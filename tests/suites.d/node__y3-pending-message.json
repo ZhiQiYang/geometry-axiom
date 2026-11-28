@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_y3_pending_message.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_y3_pending_message.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_y3_pending_message.js"
+  ],
+  "name": "node:y3-pending-message",
+  "order": "new/node__y3-pending-message",
+  "schema": "geometry-native-suite/1"
+}

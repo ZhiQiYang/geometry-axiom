@@ -79,6 +79,26 @@ static void js_string(const char *s)
     putchar('"');
 }
 
+/* Actionable arbitration diagnostics do not disclose another owner's token. */
+static void json_preview_pending_fields(void)
+{
+    const char *owner=reference_preview_exclusive_owner();
+    if(!owner)owner=g_pair_interactive.active?"boundary-pair":"preview";
+    const char *message=!strcmp(owner,"framing-template")?
+        "目前有平釘天花骨架候選待確認；請回平釘天花骨架原操作確認或取消後再預覽。":
+        !strcmp(owner,"timber-edit")?
+        "目前有角材編輯候選待確認；請回角材編輯原操作確認或取消後再預覽。":
+        !strcmp(owner,"boundary-pair")?
+        "目前有兩支互頂壁邊材候選或輸入待確認；請回兩支互頂壁邊材原操作確認或取消後再預覽。":
+        !strcmp(owner,"panel-fill-builder")?
+        "目前有建議角材候選待確認；請回建議角材原操作確認或取消後再預覽。":
+        "目前有候選待確認；請回原操作確認或取消後再預覽。";
+    fputs(",\"code\":\"PENDING\",\"pendingOwner\":",stdout);js_string(owner);
+    fputs(",\"error\":",stdout);js_string(message);
+}
+static void preview_pending_error(void)
+{fputs("{\"ok\":false",stdout);json_preview_pending_fields();fputs("}\n",stdout);}
+
 /* ---------------- JSON 版 DrawTarget ---------------- */
 
 typedef struct {
@@ -391,7 +411,7 @@ static void cmd_line(const char *text)
     printf(",\"history_changed\":%s,\"revision\":%llu,\"before_revision\":%llu",
         ok&&g_definition_revision!=before_revision?"true":"false",
         (unsigned long long)g_definition_revision,(unsigned long long)before_revision);
-    if(!ok){fputs(",\"error\":",stdout);js_string(scene_last_error());}
+    if(!ok){if(g_reference_preview_blocked)json_preview_pending_fields();else{fputs(",\"error\":",stdout);js_string(scene_last_error());}}
     if(g_preview.ready && g_preview.token!=token){fputs(",\"preview\":",stdout);json_reference_preview();}
     /* These are observed removals, not inferred identity from a fingerprint.
        Grouped delete/recreate emits the removal on the delete operation. */
