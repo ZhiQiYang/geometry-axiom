@@ -98,7 +98,11 @@ async function ready(b,mode){
   await seed(b);const f=await fixture();f.env.connection.session='z3-native-service';
   const trace={mode,confirmSent:0,cancelSent:0,preflightRejected:false};let recoveryStamp=null;
   const transport={post:(url,body)=>b.packet(url.endsWith('/read')?'framing-template-read':'framing-template-preview',body),command:async command=>{
-    if(command.startsWith('framing-template-cancel ')){trace.cancelSent++;return b.ask(command);}
+    if(command.startsWith('framing-template-cancel ')){
+      trace.cancelSent++;const result=await b.ask(command);
+      if(mode==='lost-cancel-reply'){trace.recovered={command,result};return {ok:false,transport:true,sent:true,error:'Injected lost cancellation response'};}
+      return result;
+    }
     assert.ok(command.startsWith('framing-template-confirm '));
     if(mode==='preflight'){
       f.env.oc.busy=true;let error;try{f.w.beginTimberConfirmation(command.split(' ')[1],command);}catch(e){error=e;}finally{f.env.oc.busy=false;}
@@ -108,12 +112,11 @@ async function ready(b,mode){
       await b.ok('line boundary 2 outline 0,0 10,0 10,10 0,10');
       trace.beforeRejectedConfirm=await b.observation();
     }
-    const stamp=f.w.beginTimberConfirmation(command.split(' ')[1],command);let sent=command;
+    const stamp=f.w.beginTimberConfirmation(command.split(' ')[1],command);
     if(mode==='receipt-sealed'){
       trace.receipt=sealedReceipt(command);const result=JSON.parse(trace.receipt.lateRaw);f.w.observe(command,result);f.w.finishAssemblyConfirmation(stamp);return result;
     }
-    if(mode==='native-token')sent=command.replace(/ [a-f0-9]{64}$/,' '+'0'.repeat(64));
-    trace.confirmSent++;const result=await b.ask(sent);
+    trace.confirmSent++;const result=await b.ask(command);
     if(mode==='lost-reply'){trace.recovered={command,result};recoveryStamp=stamp;return {ok:false,transport:true,sent:true,error:'Injected lost response after actual native commit'};}
     f.w.observe(command,result);f.w.finishAssemblyConfirmation(stamp);
     return result;
@@ -124,7 +127,7 @@ async function ready(b,mode){
   return {...f,s,trace,transport,recover};
 }
 
-for(const mode of ['preflight','native-token','receipt-sealed'])test('Z3 native-backed '+mode+' rejection retains exact cleanup owner', {timeout:180000},async()=>{
+for(const mode of ['preflight','receipt-sealed'])test('Z3 native-backed '+mode+' rejection retains exact cleanup owner', {timeout:180000},async()=>{
   const b=new Bridge(),extra={};let s;try{
     const f=await ready(b,mode);s=f.s;const historyBefore=await b.history();
     // history traversal is a deliberate source revision change, so read again.
@@ -132,7 +135,7 @@ for(const mode of ['preflight','native-token','receipt-sealed'])test('Z3 native-
     const before=await b.observation(),hostBefore=hostBytes(f.w);await s.preview();const token=s.candidate.token,owner=s.ownerKey;
     assert.deepEqual(await b.observation(),before,'Z3_REAL_PREVIEW_ZERO_WRITE');
     const result=await s.confirm();assert.equal(result.ok,false,'Z3_EXPECTED_REJECTION');
-    if(mode==='native-token')assert.equal(result.code,'TOKEN','Z3_NATIVE_TOKEN_REFUSAL');else assert.equal(f.trace.confirmSent,0,'Z3_PREFLIGHT_NEVER_SENT');
+    assert.equal(f.trace.confirmSent,0,'Z3_PREFLIGHT_NEVER_SENT');
     if(mode==='receipt-sealed'){assert.equal(result.error,'操作未送達，場景未變更；請重新操作。','Z3_REAL_RECEIPT_SEAL_RESPONSE');assert.deepEqual(f.trace.receipt.bridgeCalls,[]);}
     const kept=!!s.candidate&&s.candidate.token===token&&s.ownerKey===owner&&!!s.lease;
     let hostBlocked=false;try{f.w.assertEditable();}catch(_){hostBlocked=true;}
@@ -146,7 +149,7 @@ for(const mode of ['preflight','native-token','receipt-sealed'])test('Z3 native-
     f.w.assertEditable();
     Object.assign(extra,{trace:f.trace,kept,hostBlocked,cancelledViaSession,before,hostBeforeSha256:sha(hostBefore),historyBefore,terminal:s.phase});
     console.log('Z3_LIVE_RESULT '+JSON.stringify({mode,kept,hostBlocked,cancelledViaSession,nativeCandidateWasLive:true,zeroWrite:true,historyExact:true,trace:f.trace}));
-    assert.ok(kept&&hostBlocked&&cancelledViaSession,mode==='preflight'?'Z3_PREFLIGHT_RETAINS_CANCEL_OWNER':mode==='receipt-sealed'?'Z3_SEALED_RECEIPT_RETAINS_CANCEL_OWNER':'Z3_NATIVE_REJECT_RETAINS_CANCEL_OWNER');
+    assert.ok(kept&&hostBlocked&&cancelledViaSession,mode==='preflight'?'Z3_PREFLIGHT_RETAINS_CANCEL_OWNER':'Z3_SEALED_RECEIPT_RETAINS_CANCEL_OWNER');
   }finally{await b.stop(mode,extra);}
 });
 
@@ -210,4 +213,71 @@ test('Z3 actual workspace retirement cancels its real native candidate',{timeout
     Object.assign(extra,{observed,token,owner,before,historyBefore});console.log('Z3_LIVE_RESULT '+JSON.stringify({mode:'retirement',...observed,zeroWrite:true,historyExact:true}));
     assert.ok(!observed.workspacePending&&!observed.workspaceOpen&&!observed.sessionPending&&observed.hostIdle&&observed.nextNativePreview==='accepted'&&commands.length===1&&commands[0]===`framing-template-cancel ${token} ${owner}`,'Z3_RETIRE_REACHABLE_EXACT_CANCELLATION');
   }finally{await b.stop('retirement',extra);}
+});
+
+test('Z3 a TOKEN for a different owner does not consume the real candidate',{timeout:180000},async()=>{
+  const b=new Bridge();try{
+    const f=await ready(b,'wrong-owner'),s=f.s,before=await b.observation(),hostBefore=hostBytes(f.w);
+    await s.preview();const wrongOwner='0'.repeat(64);
+    assert.notEqual(s.ownerKey,wrongOwner,'Z3_DIFFERENT_OWNER_CONTROL');
+    const rejection=await b.ask(`framing-template-confirm ${s.candidate.token} ${wrongOwner}`);
+    assert.equal(rejection.ok,false);assert.equal(rejection.code,'TOKEN','Z3_NATIVE_TOKEN_REFUSAL');
+    assert.equal((await b.packet('framing-template-preview',s.payload())).code,'PENDING','Z3_NATIVE_CANDIDATE_STILL_LIVE');
+    assert.throws(()=>f.w.assertEditable(),/候選|確認/,'Z3_WRONG_OWNER_HOST_STILL_BLOCKED');
+    assert.equal((await s.cancel()).cancelled,true,'Z3_EXACT_OWNER_CANCELS_AFTER_FOREIGN_TOKEN');
+    f.w.assertEditable();assert.deepEqual(await b.observation(),before,'Z3_WRONG_OWNER_ZERO_WRITE');
+    assert.equal(hostBytes(f.w),hostBefore,'Z3_WRONG_OWNER_HOST_ZERO_WRITE');
+  }finally{await b.stop('wrong-owner');}
+});
+
+async function replaceWithEngineering(b){
+  const {revision}=await b.ok('engineering-read');
+  const r=await b.packet('engineering-preview',{schema:'engineering-transaction/1',expectedRevision:revision,operations:[
+    {op:'put-parameter',value:{id:91,name:'另一工程預覽',fields:[{id:1,name:'X',type:'dimension',input:'9'}]}}
+  ]});
+  assert.ok(r.ok&&r.preview.valid,'Z3_CROSS_FEATURE_ENGINEERING_PREVIEW_VALID');
+  return r.preview.token;
+}
+
+for(const mode of ['cancel','confirm','cancel-receipt'])test(`L498-1 ${mode}: overwritten exact owner releases R03 without permitting confirmation`,{timeout:180000},async()=>{
+  const b=new Bridge();try{
+    const f=await ready(b,mode==='cancel-receipt'?'lost-cancel-reply':'exact-owner'),s=f.s,historyBefore=await b.history();
+    await s.open();s.select('z3-recipe');s.selectSource(1,{boundary:'rc',timber:'literal'},{panel:{id:'z3-board',version:1},threshold:{parameterId:90,fieldId:1}});
+    const before=await b.observation(),hostBefore=hostBytes(f.w);
+    await s.preview();const token=s.candidate.token,owner=s.ownerKey,engine=await replaceWithEngineering(b);
+    assert.notEqual(engine,token,'Z3_CROSS_FEATURE_DISTINCT_TOKENS');
+    if(mode==='confirm'){
+      const r=await s.confirm();assert.equal(r.ok,false);assert.equal(r.code,'TOKEN','Z3_OVERWRITTEN_CONFIRM_NATIVE_TOKEN');
+    }else{
+      try{await s.cancel();}catch(error){assert.equal(error.code,'TOKEN');}
+      if(mode==='cancel-receipt'){
+        assert.equal(s.phase,'unknown','Z3_CANCEL_RECEIPT_WAIT');
+        assert.equal(s.settleRecovered(f.trace.recovered.command,f.trace.recovered.result),true,'Z3_CANCEL_RECEIPT_EXACT_MATCH');
+      }
+    }
+    // This known native red is intentionally not fixed here. In confirm mode
+    // the raw cancel is an independent probe, not a second Session cleanup.
+    const command=`framing-template-cancel ${token} ${owner}`;
+    if(mode==='confirm')await b.ask(command);
+    const oldCancel=b.rows.find(row=>row.command===command);
+    assert.ok(oldCancel,'Z3_EXACT_CANCEL_WENT_TO_BRIDGE');
+    const raw=JSON.parse(oldCancel.raw);
+    assert.equal(raw.ok,false);assert.equal(raw.code,'TOKEN','Z3_KNOWN_RED_CROSS_FEATURE_CANDIDATE_OVERWRITE');
+    console.log('Z3_KNOWN_RED_CROSS_FEATURE_CANDIDATE_OVERWRITE old_cancel '+oldCancel.raw.trim());
+    assert.equal((await b.ok('engineering-cancel '+engine)).cancelled,true,'Z3_OLD_CANCEL_PRESERVES_ENGINEERING_CANDIDATE');
+    assert.deepEqual(await b.observation(),before,'Z3_OVERWRITTEN_NATIVE_ZERO_WRITE');
+    assert.equal(hostBytes(f.w),hostBefore,'Z3_OVERWRITTEN_HOST_ZERO_WRITE');
+    assert.deepEqual(await b.history(),historyBefore,'Z3_OVERWRITTEN_HISTORY_EXACT');
+    await assert.rejects(()=>s.confirm(),/FT_NOT_CONFIRMABLE/,'Z3_OVERWRITTEN_NO_RECONFIRM');
+    const hostEditable=(()=>{try{f.w.assertEditable();return true;}catch(_){return false;}})();
+    console.log('Z3_L498_1 '+JSON.stringify({mode,pending:s.pending,hostEditable,phase:s.phase,zeroWrite:true,historyExact:true}));
+    // main already released the lease on confirmation TOKEN. The known red
+    // must still be limited to the lost candidate, not leave editing locked.
+    assert.ok(!s.pending&&hostEditable,'Z3_CROSS_FEATURE_NOT_WORSE_THAN_MAIN');
+    assert.equal(s.candidate,null);assert.equal(s.ownerKey,null);assert.equal(s.pendingCommand,null);
+    if(mode==='confirm')assert.equal(f.trace.confirmSent,1,'Z3_OVERWRITTEN_CONFIRM_NOT_RESENT');
+    f.w.assertEditable();
+    await s.open();s.select('z3-recipe');s.selectSource(1,{boundary:'rc',timber:'literal'},{panel:{id:'z3-board',version:1},threshold:{parameterId:90,fieldId:1}});
+    await s.preview();assert.notEqual(s.candidate.token,token,'Z3_OVERWRITTEN_CAN_PREVIEW_AGAIN');
+  }finally{await b.stop('overwritten-'+mode);}
 });
