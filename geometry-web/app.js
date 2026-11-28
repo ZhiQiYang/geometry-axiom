@@ -3403,6 +3403,14 @@ function feApply(keepFit = false) {
   feUpdateBackgroundGrid();
   fePlaceOverlays();
   feLenShow();
+  /* D06：縮放／平移／fit 改變吸附取樣基礎（螢幕 PDF 半徑、zoom 相依格距、指標下的場景點）。
+     依原取樣路徑在最後指標位置重建預覽並重解游標標記，不讓舊來源標籤或舊落點留在畫面上。 */
+  const cx = cxUI.fe, pv = fe.draftPreview;
+  if (fe.tool === "redraw" && fe.draft && pv && cx?.last &&
+      (pv.snapZoom !== fe.zoom || pv.snapPanX !== fe.panX || pv.snapPanY !== fe.panY)) {
+    feDraftPreviewMove(fePoint({clientX:cx.last.x, clientY:cx.last.y}));
+    cxCancelPaint(cx); cxRender(cx, cx.last.x, cx.last.y, cxAlt, cxShift);
+  }
 }
 /* B4:縮放變動後要重選格距 → transform + 重繪 */
 function feApplyZoom(keepFit = false) { feApply(keepFit); drawFaceEditor(); }
@@ -4573,7 +4581,8 @@ function cxResolveFace(x, y, alt, shift) {
   if (drawing && fe.tool === "redraw") {
     const pv = fe.draftPreview;
     const page = pv?.pdfTarget && oc.edit && ReferenceWorkspace.active(oc.edit.bid);
-    const fresh = pv && pv.snapDraft === fe.draft.pts && pv.snapOn === !!snapOn && (!pv.pdfTarget ||
+    const fresh = pv && pv.snapDraft === fe.draft.pts && pv.snapOn === !!snapOn &&
+      pv.snapZoom === fe.zoom && pv.snapPanX === fe.panX && pv.snapPanY === fe.panY && (!pv.pdfTarget ||
       (page === pv.pdfPage && fePdfSnapBasis(page) === pv.pdfBasis));
     if (fresh && pv.cur && pv.snapSource) {
       const p = cxFeSceneToVp(pv.cur[0], pv.cur[1]);
@@ -5926,7 +5935,7 @@ function feDraftPreviewMove(pt, defer = false) {
   const sample=feDraftSample(pt);
   fe.draftPreview = PolyDraft.previewMove(fe.draft, sample.point, sample.opts);
   Object.assign(fe.draftPreview,{pdfTarget:sample.target,pdfPage:sample.page,pdfBasis:sample.basis,
-    snapOn:!!sample.opts.snapOn,snapDraft:fe.draft.pts,
+    snapOn:!!sample.opts.snapOn,snapDraft:fe.draft.pts,snapZoom:fe.zoom,snapPanX:fe.panX,snapPanY:fe.panY,
     snapSource:sample.target ? `pdf-${sample.target.kind}` :
       fe.draftPreview.guides.length ? "draft-alignment" : sample.opts.snapOn ? "grid" : null});
   const cur=fe.draftPreview.cur;
