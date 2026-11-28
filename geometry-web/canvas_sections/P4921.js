@@ -95,7 +95,10 @@ module.exports = async helpers => {
         lines(before.world, 'derived-placement ').length === 1, ids);
       await ctl('.ocard[data-kind="boundary"][data-id="' + ids.on + '"] .card-enter');
       await waitForUI(`oc.focus?.t==='face'&&oc.focus.id===${ids.on}`);
-      if (await read(`document.querySelector('#workspaceToggleRight')?.getAttribute('aria-expanded')==='false'`)) {
+      // Desktop exposes the inspector directly; only the visible drawer toggle needs a click.
+      if (await read(`(()=>{const toggle=document.querySelector('#workspaceToggleRight');
+        return !!toggle?.getClientRects().length&&getComputedStyle(toggle).visibility==='visible'&&
+          toggle.getAttribute('aria-expanded')==='false';})()`)) {
         await ctl('#workspaceToggleRight', 'INSPECTOR_TOGGLE_REACHABLE ' + label);
       }
       await ctl('[data-fi-tab="prop"]', 'INSPECTOR_PROPERTIES_REACHABLE ' + label);
