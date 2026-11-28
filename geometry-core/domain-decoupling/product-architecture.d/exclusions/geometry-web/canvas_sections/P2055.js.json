@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/canvas_sections/P2055.js",
+    "reason": "R03 Q 普通孔的受限 canvas 測試模組；由既有 dispatcher 載入，以原生 fixture 和真 UI 驗逐支 G oracle，不由產品頁面載入。",
+    "sha256": "892a4846887e2adbebc88fea351d2bec8c48bec35b1f9b952fc56d1450b7d4ed"
+  },
+  "schema": "geometry-architecture-entry/1"
+}
