@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_r03_beam_oracle.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_r03_beam_oracle.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_r03_beam_oracle.py"
+  ],
+  "name": "py:test_r03_beam_oracle",
+  "order": "new/py__test_r03_beam_oracle",
+  "schema": "geometry-native-suite/1"
+}
