@@ -23,12 +23,13 @@ module.exports = async helpers => {
       await send('Input.dispatchKeyEvent', {type, key: name, code, windowsVirtualKeyCode: vk});
     }
   };
-  const ctl = async selector => {
+  const ctl = async (selector, assertion) => {
     await waitForUI('!!document.querySelector(' + JSON.stringify(selector) + ')');
     await read('document.querySelector(' + JSON.stringify(selector) + ').scrollIntoView({block:"center"});void 0');
     await sleep(80);
     const point = await read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),r=e.getBoundingClientRect();
       const x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,ready:r.width>0&&r.height>0&&!e.disabled&&e.contains(document.elementFromPoint(x,y))};})()`);
+    if (assertion) check(assertion, point.ready, {selector, ...point});
     if (!point.ready) throw Error('P4921 control unreachable: ' + selector + ' ' + JSON.stringify(point));
     await click(point.x, point.y);
     await sleep(80);
@@ -95,9 +96,9 @@ module.exports = async helpers => {
       await ctl('.ocard[data-kind="boundary"][data-id="' + ids.on + '"] .card-enter');
       await waitForUI(`oc.focus?.t==='face'&&oc.focus.id===${ids.on}`);
       if (await read(`document.querySelector('#workspaceToggleRight')?.getAttribute('aria-expanded')==='false'`)) {
-        await ctl('#workspaceToggleRight');
+        await ctl('#workspaceToggleRight', 'INSPECTOR_TOGGLE_REACHABLE ' + label);
       }
-      await ctl('[data-fi-tab="prop"]');
+      await ctl('[data-fi-tab="prop"]', 'INSPECTOR_PROPERTIES_REACHABLE ' + label);
       await ctl('[data-face-settings="' + ids.on + '"]');
       await ctl('[data-panel-fill-open="' + ids.on + '"]');
       await choose('[data-face-product-mode]', 'framing');
