@@ -68,7 +68,20 @@ node tests/diagnostics/x1_pdf_workflow_browser.cjs
 目前應紅在 `X1_BROWSER_R13_HEIGHT_RC_HANDOFF`；D07 以後列 blocked，不補假記錄、不重畫頂面續綠。
 R13 合入後仍需把該版真正的輸入與交接接進此診斷；僅宣告能力字串不會自行變成通過。
 
-## 第一片 Chromium 模組 P4921（待套用端實跑）
+## 第一片狹域撤回
+
+```bash
+python -B tests/diagnostics/x1_existing_fill_withdrawal.py --out /tmp/x1-narrow-new \
+  --only X1_PANEL_VERSION X1_FINISH_OBSTACLES X1_FRAME_AXES X1_STAGGER \
+  X1_GRID_MAIN_ALONG X1_SECOND_FINISH X1_SECOND_FILL X1_HOST_GUIDE
+```
+
+每次只在暫存來源副本撤掉一條檢查，先用原版跑同一組 subTest，再驗具名失敗、還原後重跑。
+障礙物撤回後原本的 World 柱樑守門仍拒絕，失去的是 `EXISTING_LAYOUT_MISMATCH` 拒絕碼，
+不是障礙物變得可接受。「宿主另有格」另用正式建格指令證明「一面一格」在 R03 之前就會拒絕且零寫入；
+宿主內容的具名撤回使用可合法保存的輔助線，而非人工構造非法 World。
+
+## 第一片 Chromium 模組 P4921
 
 `geometry-web/canvas_sections/P4921.js` 是獨立局部 UI 驗收，不是上述全流程的替代。
 它在專用服務用真 native 交易建立 R02 fixture，再用真正的 UI 點擊與鍵盤操作：
@@ -81,6 +94,16 @@ R13 合入後仍需把該版真正的輸入與交接接進此診斷；僅宣告�
 - 角材引用所選 host，原板材與 threshold 引用保留。
 - 一次 undo/redo 恢復精確 dump，表單不超出視窗，沒有新瀏覽器例外。
 
+依 `AGENTS.md` 啟動隔離服務後，可單跑局部模組（`GEOMETRY_FEEDBACK_DIR` 同服務且在 TEMP 下）：
+
+```bash
+GEOMETRY_TEST_URL=http://127.0.0.1:8799/ \
+GEOMETRY_CANVAS_MODULE_ONLY=1 GEOMETRY_CANVAS_MODULE=P4921 node geometry-web/cdp_test.js
+```
+
+桌面直接走屬性頁籤；只有在檢查器切換鈕可見且收合時才點它。
+上面的 partial 模式不比較 golden、不算正式 canvas 片驗收。
+
 候選 `geometry-web/cdp_sections.d/P4921.json` 只由
 `node geometry-web/canvas_registry.js stage-module --id P4921` 產生。
 目前零 count 是未採納 placeholder；不得直接改成猜測數字。
@@ -88,5 +111,5 @@ R13 合入後仍需把該版真正的輸入與交接接進此診斷；僅宣告�
 `tests/FRAGMENTED-REGISTRIES.md` 用官方 artifact 的 `import-cost` 導入真正 count/cost，
 再跑正式 canvas 兩片與 complete coverage。
 
-本交付沒有 Chromium 原始執行結果、冷開新瀏覽器的 `.gcanvas` 驗收、實體手機、IME 或輔助技術證據。
-語法檢查、片段來源閉包通過、native/Node 局部測試都不能冒稱 L4。
+P4921 不涵蓋冷開新瀏覽器的 `.gcanvas` 驗收、實體手機、IME 或輔助技術。
+局部 Chromium／native／Node 不算全鏈驗收，也不變更需求層級。

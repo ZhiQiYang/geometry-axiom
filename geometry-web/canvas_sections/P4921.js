@@ -2,7 +2,7 @@
  * Fixture construction uses real native transactions; the tested selection,
  * preview, cancellation, confirmation and undo/redo use trusted CDP input.
  * This module does not claim a PDF/R13/D07/PF-5 end-to-end result.
- * Chromium execution and exact count/cost import remain the applying side's job.
+ * Partial Chromium execution does not stand in for an exact count/cost import.
  */
 'use strict';
 const {isDeepStrictEqual: same} = require('node:util');
@@ -23,12 +23,13 @@ module.exports = async helpers => {
       await send('Input.dispatchKeyEvent', {type, key: name, code, windowsVirtualKeyCode: vk});
     }
   };
-  const ctl = async selector => {
+  const ctl = async (selector, assertion) => {
     await waitForUI('!!document.querySelector(' + JSON.stringify(selector) + ')');
     await read('document.querySelector(' + JSON.stringify(selector) + ').scrollIntoView({block:"center"});void 0');
     await sleep(80);
     const point = await read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),r=e.getBoundingClientRect();
       const x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,ready:r.width>0&&r.height>0&&!e.disabled&&e.contains(document.elementFromPoint(x,y))};})()`);
+    if (assertion) check(assertion, point.ready, {selector, ...point});
     if (!point.ready) throw Error('P4921 control unreachable: ' + selector + ' ' + JSON.stringify(point));
     await click(point.x, point.y);
     await sleep(80);
@@ -94,12 +95,16 @@ module.exports = async helpers => {
         lines(before.world, 'derived-placement ').length === 1, ids);
       await ctl('.ocard[data-kind="boundary"][data-id="' + ids.on + '"] .card-enter');
       await waitForUI(`oc.focus?.t==='face'&&oc.focus.id===${ids.on}`);
-      if (await read(`document.querySelector('#workspaceToggleRight')?.getAttribute('aria-expanded')==='false'`)) {
-        await ctl('#workspaceToggleRight');
+      // Desktop exposes the inspector directly; only the visible drawer toggle needs a click.
+      if (await read(`(()=>{const toggle=document.querySelector('#workspaceToggleRight');
+        return !!toggle?.getClientRects().length&&getComputedStyle(toggle).visibility==='visible'&&
+          toggle.getAttribute('aria-expanded')==='false';})()`)) {
+        await ctl('#workspaceToggleRight', 'INSPECTOR_TOGGLE_REACHABLE ' + label);
       }
-      await ctl('[data-fi-tab="prop"]');
+      await ctl('[data-fi-tab="prop"]', 'INSPECTOR_PROPERTIES_REACHABLE ' + label);
       await ctl('[data-face-settings="' + ids.on + '"]');
       await ctl('[data-panel-fill-open="' + ids.on + '"]');
+      await waitForUI(`!!document.querySelector('[data-face-product-mode]:not(:disabled)')`);
       await choose('[data-face-product-mode]', 'framing');
       await waitForUI(phase('ready'));
       // The shipping workspace requires a saved recipe before generation.

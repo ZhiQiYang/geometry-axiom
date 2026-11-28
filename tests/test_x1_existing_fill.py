@@ -180,6 +180,71 @@ class ExistingFillHandoff(unittest.TestCase):
                 self.assertIn('重新', result.get('error', ''), 'X1_MISMATCH_RECOVERY')
                 self.assertEqual(before, self.state(), 'X1_MISMATCH_ZERO_WRITE')
 
+    def test_narrow_existing_chain_rejects_incompatible_layout_or_content(self):
+        cases = [
+            ('X1_PANEL_VERSION', 'EXISTING_LAYOUT_MISMATCH'),
+            ('X1_FINISH_OBSTACLES', 'EXISTING_LAYOUT_MISMATCH'),
+            ('X1_FRAME_AXES', 'EXISTING_LAYOUT_MISMATCH'),
+            ('X1_STAGGER', 'EXISTING_LAYOUT_MISMATCH'),
+            ('X1_GRID_MAIN_ALONG', 'EXISTING_LAYOUT_MISMATCH'),
+            ('X1_SECOND_FINISH', 'EXISTING_LAYOUT_MISMATCH'),
+            ('X1_SECOND_FILL', 'EXISTING_LAYOUT_MISMATCH'),
+            ('X1_HOST_GUIDE', 'EXISTING_CONTENT'),
+        ]
+        for case, code in cases:
+            with self.subTest(case=case):
+                self.seed()
+                if case == 'X1_PANEL_VERSION':
+                    self.batch('engineering', [dict(op='publish-material', value=dict(
+                        id='x1-board', version=2, kind='panel', name='等尺寸新版本',
+                        width=915, length=1830, thickness='6'))])
+                elif case == 'X1_FINISH_OBSTACLES':
+                    # A real typed obstacle, outside the room: no clipping or origin change.
+                    self.ok('line column 20 at 5000 5000 size 100 100 z 2400 2700')
+                    before = self.state()
+                    unlisted = self.packet('framing-template-preview', self.request())
+                    self.assertIs(unlisted.get('ok'), False, 'X1_WORLD_RC_STILL_REJECTS')
+                    self.assertEqual('UNSUPPORTED_SCOPE', unlisted.get('code'), 'X1_UNLISTED_RC_SCOPE')
+                    self.assertEqual(before, self.state(), 'X1_UNLISTED_RC_ZERO_WRITE')
+                    self.batch('panel-fill', [dict(op='put-finish-surface',
+                        value=dict(self.finish, obstacles=['c20']))])
+                elif case == 'X1_FRAME_AXES':
+                    self.batch('panel-fill', [dict(op='put-finish-surface', value=dict(
+                        self.finish, frame=dict(self.finish['frame'], U='+Z', V='+X', N='+Y')))])
+                elif case == 'X1_STAGGER':
+                    self.batch('panel-fill', [dict(op='put-panel-fill', value=dict(
+                        self.fill, pattern='stagger', stagger=dict(axis='u', value=100)))])
+                elif case == 'X1_GRID_MAIN_ALONG':
+                    # Only the grid changes; the fill and the request still both use v.
+                    self.ok('line grid 14 on 12 from-fill 9 main-along u')
+                elif case == 'X1_SECOND_FINISH':
+                    self.batch('panel-fill', [dict(op='put-finish-surface', value=dict(self.finish, id=8))])
+                elif case == 'X1_SECOND_FILL':
+                    self.batch('panel-fill', [dict(op='put-panel-fill', value=dict(self.fill, id=10))])
+                elif case == 'X1_HOST_GUIDE':
+                    self.ok('line guide 19 12 v grid:14:u:0')
+
+                request = self.request()  # Fresh fingerprint of the modified world, not a stale request.
+                if case == 'X1_PANEL_VERSION':
+                    request['sources']['panel']['version'] = 2
+                before = self.state()
+                result = self.packet('framing-template-preview', request)
+                self.assertEqual(before, self.state(), case + '_ZERO_WRITE')
+                self.assertIs(result.get('ok'), False, case + '_REJECT')
+                self.assertEqual(code, result.get('code'), case + '_CODE: ' + repr(result.get('error')))
+                self.assertNotIn('preview', result, case + '_NO_CANDIDATE')
+
+    def test_second_main_grid_on_host_is_rejected_before_framing(self):
+        before = self.state()
+        result = self.bridge.command('line grid 15 on 12 u 100 200')
+        self.assertIs(result.get('ok'), False, 'X1_SECOND_GRID_REJECT')
+        preview = result['preview']
+        self.assertIs(preview['valid'], False, 'X1_SECOND_GRID_NOT_CONFIRMABLE')
+        self.assertTrue(any('一面一格' in row['actual'] for row in preview['violations']),
+                        'X1_SECOND_GRID_ONE_PER_HOST: ' + repr(preview['violations']))
+        self.ok('line cancel-preview')
+        self.assertEqual(before, self.state(), 'X1_SECOND_GRID_ZERO_WRITE')
+
     def test_forged_host_and_grid_ids_do_not_retarget(self):
         for field, value in [('fillId', 1234), ('hostId', 1), ('gridId', 1234)]:
             with self.subTest(field=field):
