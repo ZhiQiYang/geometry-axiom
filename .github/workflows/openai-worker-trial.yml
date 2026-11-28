@@ -28,7 +28,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: openai-worker-comment-7241829981
+  group: openai-worker-comment-7242237128
   cancel-in-progress: false
 
 env:
@@ -66,10 +66,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TASK_ISSUE: 455
-          TASK_COMMENT_ID: 7241829981
-          BASE_REF: main
+          TASK_COMMENT_ID: 7242237128
+          BASE_REF: openaiworker/46155768186
           MAX_BUDGET_USD: 30
-          MODEL: gpt-6.2-astra
+          MODEL: gpt-6.2-sol
           OWNER_LOGIN: ${{ github.repository_owner }}
           OWNER_ID: ${{ github.repository_owner_id }}
         run: |
@@ -1011,14 +1011,14 @@ jobs:
           TASK_ISSUE: ${{ needs.prepare.outputs.task_issue }}
           PREP_RESULT: ${{ needs.prepare.result }}
           PREP_REJECT: ${{ needs.prepare.outputs.reject_reason }}
-          COMMENT_ID: ${{ needs.prepare.outputs.comment_id || '7241829981' }}
+          COMMENT_ID: ${{ needs.prepare.outputs.comment_id || '7242237128' }}
           COMMENT_URL: ${{ needs.prepare.outputs.comment_url }}
           COMMENT_SHA256: ${{ needs.prepare.outputs.comment_sha256 }}
           COMMENT_UPDATED_AT: ${{ needs.prepare.outputs.comment_updated_at }}
           REFS_SUMMARY: ${{ needs.prepare.outputs.refs_summary }}
           BASE_REF: ${{ needs.prepare.outputs.base_ref }}
           BASE_SHA: ${{ needs.prepare.outputs.base_sha }}
-          MODEL: ${{ needs.prepare.outputs.model || 'gpt-6.2-astra' }}
+          MODEL: ${{ needs.prepare.outputs.model || 'gpt-6.2-sol' }}
           WORK_RESULT: ${{ needs.work.result }}
           FETCH_OUTCOME: ${{ steps.fetch.outcome }}
           PUSH_RESULT: ${{ needs.push.result }}
