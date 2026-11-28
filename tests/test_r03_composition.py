@@ -109,6 +109,8 @@ class R03CompositionTests(unittest.TestCase):
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom):
                 modules = [node.module or ""]
+                if node.level and node.module is None:
+                    modules = ["." * node.level + name.name for name in node.names]
             elif isinstance(node, ast.Import):
                 modules = [name.name for name in node.names]
             else:
