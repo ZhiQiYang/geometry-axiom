@@ -34,7 +34,14 @@ static WoodDerivedContext app_dp_context(const World *w)
 static const DerivedPlacement *dp_find(const World *w,uint32_t id)
 {WoodDerivedContext c=app_dp_context(w);return wood_dp_find(&c,id);}
 static bool dp_operation(World *w,GeoJson *j,int t,bool remove)
-{WoodDerivedContext c=app_dp_context(w);return wood_dp_operation(&c,j,t,remove);}
+{
+    WoodDerivedContext c=app_dp_context(w);
+    if(!wood_dp_operation(&c,j,t,remove))return false;
+    if(remove)return true;
+    uint32_t id;int value=geo_json_member(j,t,"value");
+    if(!eng_u32(j,geo_json_member(j,value,"id"),&id,false))return false;
+    return parameter_declare(w,PARAM_OWNER_DERIVED_HOST,id,0);
+}
 static bool dp_rebuild(World *w)
 {WoodDerivedContext c=app_dp_context(w);return wood_dp_rebuild(&c);}
 static bool dp_edge_key(const World *w,const PlacementSurface *p,size_t component,int hole,size_t edge,char *out,size_t cap)

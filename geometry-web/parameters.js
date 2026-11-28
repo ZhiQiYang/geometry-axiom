@@ -51,11 +51,9 @@ window.ParameterUI = (() => {
   function definition(c) {return {id:c.id,name:c.name,nextFieldId:c.nextFieldId,fields:c.fields.map(({id,name,type,expression})=>({id,name,type,expression}))};}
   function refs(ast,result=[]) {if(ast?.op==='ref')result.push(ast);if(ast?.left)refs(ast.left,result);if(ast?.right)refs(ast.right,result);return result;}
   function usage(id) {
-    const uses=[];
-    for(const c of cards())for(const f of c.fields)if(refs(f.expression).some(r=>r.parameterId===id))uses.push({kind:'parameter',id:c.id,label:`${c.name}.${f.name}`});
-    for(const g of oc.gridSystems)for(const a of ['u','v'])for(const [field,r] of Object.entries(g[a+'Definition']?.parameterRefs||{}))if(r.parameterId===id)uses.push({kind:'grid-system',id:g.id,label:`${g.name} · ${a} ${field}`});
-    for(const use of oc.parameterUses||[])if(use.parameterId===id)uses.push(use);
-    return uses;
+    // Native enumerates actual definition slots, including parameter expressions,
+    // grid axes and D64's one card relationship with two field paths.
+    return (oc.parameterUses||[]).filter(use=>use.parameterId===id);
   }
   function svgCard(o) {
     const short=(text,n)=>{const chars=Array.from(text);return chars.length>n?chars.slice(0,n-1).join('')+'…':text;};
@@ -694,7 +692,10 @@ window.ParameterUI = (() => {
         <p id="paramQuickHint" class="param-quick-hint" aria-live="polite"></p>
       </section>` : '';
     const usageBox = !s.fresh ? `<details id="paramUsage" class="param-details"><summary>使用關係與交換</summary>
-        <ul>${usage(c.id).map(u => `<li><button type="button" class="btn" data-param-use="${u.kind}:${u.id}">${esc(u.label)}</button></li>`).join('') || '<li>尚未被其他物件引用</li>'}</ul>
+        <ul>${usage(c.id).map(u => {
+          const target = u.navigationTarget || u;
+          return `<li><button type="button" class="btn" data-param-use="${target.kind}:${target.id}">${esc(u.label)}</button></li>`;
+        }).join('') || '<li>尚未被其他物件引用</li>'}</ul>
         <div data-parameter-evidence-host></div>
         <div class="param-detail-actions"><button type="button" class="btn" id="paramExport">匯出參數包</button><button type="button" class="btn danger" id="paramDelete">預覽刪除卡片</button></div>
       </details>` : '';
@@ -956,7 +957,8 @@ window.ParameterUI = (() => {
     if(!mayLeave())return;
     const context=ReferenceWorkspace.context();
     try {
-    if(kind==='parameter'||kind==='grid-system'||kind==='assembly-binding'){if(window.InfiniteGridWorkspace?.isOpen&&!window.InfiniteGridWorkspace.close())return;if(oc.focus){oc.stack=[];await leaveFocus();}oc.search='';$('searchInput').value='';await renderObjects();if(context!==ReferenceWorkspace.context())return;selectObject(kind,id);centerOnNode(kind,id);if(innerWidth<=900)openPanel('right',$('toggleRight'));}
+    if(kind==='boundary'||kind==='placement'||kind==='parameter'||kind==='grid-system'||kind==='assembly-binding'){if(window.InfiniteGridWorkspace?.isOpen&&!window.InfiniteGridWorkspace.close())return;if(oc.focus){oc.stack=[];await leaveFocus();}if(view3)await setView3(false,{persistPositions:false});oc.search='';$('searchInput').value='';await renderObjects({persistPositions:false});if(context!==ReferenceWorkspace.context())return;selectObject(kind,id);centerOnNode(kind,id);if(innerWidth<=900)openPanel('right',$('toggleRight'));}
+    else if(['section-profile','profile-member','profile-run'].includes(kind))await SectionProfileWorkspace.openObject(kind,id);
     else if(kind==='datum')await openDatumManager();
     else if(kind==='guide'){
       const r=await apiRequest('references'),g=r.guides?.find(g=>g.id===id);if(!g){toast('參考線已不存在。');return;}

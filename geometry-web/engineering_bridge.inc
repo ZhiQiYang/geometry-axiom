@@ -132,6 +132,7 @@ static void json_parameter_rebindings(void)
             case PARAM_OWNER_ASSEMBLY:kind="assembly-binding";snprintf(label,sizeof label,"組構配置 %u",d->id);break;
             case PARAM_OWNER_MEMBER:kind="section-profile-member";snprintf(label,sizeof label,"斷面構件 %u",d->id);break;
             case PARAM_OWNER_RUN:kind="section-profile-run";snprintf(label,sizeof label,"拉伸件 %u",d->id);break;
+            case PARAM_OWNER_DERIVED_HOST:kind="derived-placement";snprintf(label,sizeof label,"派生宿主 %u 的 h 來源",d->id);break;
             default:continue;
             }
             printf("%s{\"owner\":{\"kind\":",first?"":",");js_string(kind);printf(",\"id\":%u,\"slot\":%d},\"source\":{\"parameterId\":%u,\"fieldId\":%u},\"message\":",d->id,d->slot,r->parameter_id,r->field_id);
