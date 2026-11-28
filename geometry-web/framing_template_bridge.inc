@@ -145,18 +145,35 @@ static bool framing_template_frame_equal(const GeoFrame *a,const GeoFrame *b)
         a->axis_v.x==b->axis_v.x&&a->axis_v.y==b->axis_v.y&&a->axis_v.z==b->axis_v.z&&
         a->normal.x==b->normal.x&&a->normal.y==b->normal.y&&a->normal.z==b->normal.z;
 }
-static bool framing_template_reuse_check(FramingTemplateCall *c,const PlacementSurface *source,const int64_t bounds[4])
+typedef struct {
+    const PanelFill *fill;
+    const FinishSurface *finish;
+    const DerivedPlacement *derived;
+    const PlacementSurface *host;
+    const WoodGridApplication *grid;
+} FramingTemplateExisting;
+
+static FramingTemplateExisting framing_template_existing(const FramingTemplateCall *c)
 {
     const PanelFill *f=pf_find(&g_world,c->fill);const DerivedPlacement *d=dp_find(&g_world,c->host);
     const PlacementSurface *host=world_find_placement(&g_world,c->host);
     const WoodGridApplication *g=framing_template_grid(&g_world,c->grid);
     const FinishSurface *s=f?fs_find(&g_world,f->finish_id):NULL;
-    c->failure_code="EXISTING_SOURCE_MISMATCH";
     if(!f||!s||!d||!host||!g||s->boundary_id!=c->boundary||d->fill_id!=c->fill||host->derived_fill_id!=c->fill||
        !g->from_fill||g->from_system||g->from_binding||g->is_subgrid||g->placement_id!=c->host||g->fill_id!=c->fill)
-        return eng_fail("鋪排、宿主與來源主格不是明選的完整來源鏈；請重新讀取並明選，不會猜測替換 ID");
+        return (FramingTemplateExisting){0};
+    return (FramingTemplateExisting){f,s,d,host,g};
+}
+static bool framing_template_reuse_check(FramingTemplateCall *c,const PlacementSurface *source,const int64_t bounds[4],
+                                         const FramingTemplateExisting *selected)
+{
+    const PanelFill *f=selected->fill;const DerivedPlacement *d=selected->derived;
+    const PlacementSurface *host=selected->host;const WoodGridApplication *g=selected->grid;
+    const FinishSurface *s=selected->finish;
+    c->failure_code="EXISTING_SOURCE_MISMATCH";
+    if(!s)return eng_fail("鋪排、宿主與來源主格不是明選的完整來源鏈；請重新讀取並明選，不會猜測替換 ID");
     c->finish=s->id;c->failure_code="EXISTING_LAYOUT_MISMATCH";
-    if(!framing_template_frame_equal(&s->frame,&source->frame)||s->side!=1||s->obstacle_count||
+    if(!framing_template_frame_equal(&s->frame,&source->frame)||s->side!=1||
        strcmp(f->panel.id,c->panel.id)||f->panel.version!=c->panel.version||!f->threshold.set||
        f->threshold.parameter_id!=c->threshold.parameter_id||f->threshold.field_id!=c->threshold.field_id||
        f->gap_ref.set||f->gap!=c->parameters.gap||f->stagger_axis!=-1||f->length_axis!=c->parameters.length_axis||
@@ -186,6 +203,13 @@ static bool framing_template_scope(FramingTemplateCall *c)
     const SpaceBoundarySurface *b=world_find_boundary(&g_world,c->boundary);const PlacementSurface *p=world_find_placement(&g_world,c->on);
     c->failure_code="UNSUPPORTED_SCOPE";
     if(!b||!p||p->boundary_id!=c->boundary||p->derived_fill_id)return eng_fail("需明選此邊界的一個既有普通框架來源");
+    FramingTemplateExisting selected=c->reuse?framing_template_existing(c):(FramingTemplateExisting){0};
+    /* A typed obstacle implies a World column/beam. Name the selected finish's
+       incompatibility before the broader RC scope refusal, without relaxing it. */
+    if(!b->hole_count&&b->outline.count==4&&selected.finish&&selected.finish->obstacle_count){
+        c->failure_code="EXISTING_LAYOUT_MISMATCH";
+        return eng_fail("明選的既有完成面含障礙物；此片只沿用無障礙的鋪排，請重新確認來源範圍");
+    }
     if(b->hole_count||b->outline.count!=4||g_world.wood.column_count||g_world.wood.beam_count) /* R03_WHOLE_MAIN_SCOPE */
         return eng_fail("第一片只接受無孔矩形、且 World 無柱樑；主支不因障礙被切成多段");
     if(p->frame.normal.z!=1||p->frame.axis_u.z||p->frame.axis_v.z)return eng_fail("平釘天花首片只接受結構側朝上的水平框架");
@@ -197,7 +221,7 @@ static bool framing_template_scope(FramingTemplateCall *c)
     for(size_t i=0;i<4;++i){SurfacePoint2 q=b->outline.v[i];if((q.u!=bounds[0]&&q.u!=bounds[2])||(q.v!=bounds[1]&&q.v!=bounds[3]))return eng_fail("不是完整軸向矩形");}
     for(size_t i=0;i<g_world.wood.grid_applications.count;++i)if(g_world.wood.grid_applications.items[i].placement_id==c->on)return eng_fail("來源面已有主格；不覆寫或猜測替換");
     for(size_t i=0;i<g_world.wood.timber_count;++i)if(g_world.wood.timbers[i].placed&&g_world.wood.anchors[i].placement_id==c->on)return eng_fail("來源面已有角材；第一片不重排既有正式物件");
-    if(c->reuse&&!framing_template_reuse_check(c,p,bounds))return false;
+    if(c->reuse&&!framing_template_reuse_check(c,p,bounds,&selected))return false;
     if(!c->reuse)for(size_t i=0;i<g_world.wood.finish_surfaces.count;++i)if(g_world.wood.finish_surfaces.items[i].boundary_id==c->boundary)
         return eng_fail("邊界已有完成面或已生成骨架；第一片不在另一宿主重複排同一邊界");
     bool built=c->version==2?wood_flat_jig_build(bounds,&c->parameters,&c->plan):wood_flat_build(bounds,&c->parameters,&c->plan);
