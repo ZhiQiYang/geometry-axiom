@@ -68,6 +68,11 @@ class PanelFillSnapshot(unittest.TestCase):
                       "PF4B_NAMED_REJECTION")
         self.assertFalse(self.command("engineering-confirm %d" % preview["token"])["ok"])
         self.assertEqual(before, self.snapshot(), "PF4B_REJECTION_ATOMIC")
+        # W3 retains typed export candidates until their exact owner cancels.
+        # Invalid confirmation keeps its token; do not rely on soft replacement.
+        cancelled = self.command("engineering-cancel %d" % preview["token"])
+        self.assertTrue(cancelled.get("ok") and cancelled.get("cancelled"), "PF4B_REJECTION_EXACT_CANCEL")
+        self.assertEqual(before, self.snapshot(), "PF4B_REJECTION_CANCEL_ATOMIC")
 
     def systems(self):
         result = self.command("objects")

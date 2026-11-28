@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/pf4b_app_cold_diagnostic.js",
+    "reason": "W3 PF-4B non-acceptance cold-reopen diagnostic driver: opens the actual saved gcanvas in a fresh service and browser profile and checks independent UI edits; never loaded by product runtime.",
+    "sha256": "a69cb42eed352d47f7bfffee500af9ccd9f25610990c2fb9a04faa2b5e70f88d"
+  },
+  "schema": "geometry-architecture-entry/1"
+}
