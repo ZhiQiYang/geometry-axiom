@@ -1,5 +1,17 @@
 # DOM 合約(測試依賴清單)
 
+## 2026-11-29 確認後骨架唯讀呈現 W1／A2（候選，L2；未登錄 canvas 段）
+
+- 物件卡 `.ocard[data-kind="boundary"|"placement"]` 的預覽區內，`g.oc-skeleton[data-skeleton-card="<kind>:<id>"]` 畫出派生宿主上全部已確認角材：
+  `rect[data-skeleton-visual]` 只供顯示（`pointer-events:none`），`rect.oc-skeleton-hit[data-skeleton-timber="<timber id>"]` 是命中目標。
+  宿主卡用宿主 UV；來源面卡經兩個 frame 的世界座標換算（R41：板背 (u, s·v)），不假設 +1。
+- 單擊命中目標 = 選取該卡並記 `oc.skeletonPick`（與面內 `fe.timberSelection` 無關）；檢查器 `#inspectorContent [data-skeleton-inspector="<id>"]`
+  顯示 `[data-skeleton-length]`、`[data-skeleton-section]`、`[data-skeleton-source]`（角材→派生宿主→鋪排→完成面→來源面）與
+  `[data-skeleton-batch="unconfirmed"]`（生成批次／配方版本未確認；FT2 未採納）。選取後捲入視野。
+- `[data-skeleton-list] [data-skeleton-member]` 摺疊清單逐支選取（重疊或窄版時的替代路徑）。
+- 唯讀：已選一支骨架時 Delete／Backspace 只提示「確認後骨架為唯讀」，不刪角材、宿主或卡片。
+- 作者端真 Chromium 診斷：`tests/diagnostics/w1_skeleton_browser.cjs`（1400／390，確認／復原／重做／另存後新服務＋新 Chromium 冷開）；Node：`tests/test_w1_skeleton_presentation.js`。
+
 ## 2026-11-27 派生宿主 A1 v3（候選，P2055）
 
 資料契約及 A2 界線見 [DERIVED-HOST-READ-MODEL.md](DERIVED-HOST-READ-MODEL.md)。
