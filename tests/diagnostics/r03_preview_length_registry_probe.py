@@ -20,10 +20,25 @@ mode = sys.argv[1] if len(sys.argv) > 1 else 'baseline'
 rows = runner.native_registry.load_registry(ROOT, allow_pending=True)
 row = deepcopy(next(row for row in rows if row['name'] == NAME))
 old_rows = [row for row in rows if row['name'] != NAME]
-with mock.patch.object(runner.native_registry, 'load_registry', return_value=old_rows):
+original_paths = runner.native_registry._paths
+own_cost = runner.native_registry.key(NAME) + '.json'
+
+
+def prior_paths(root, folder):
+    # After the official import this suite has its own cost record; the prior
+    # view must drop it too, or setup fails before the judged guard is reached.
+    result = original_paths(root, folder)
+    if Path(folder) == runner.native_registry.COSTS:
+        result = [path for path in result if path.name != own_cost]
+    return result
+
+
+with mock.patch.object(runner.native_registry, 'load_registry', return_value=old_rows), \
+        mock.patch.object(runner.native_registry, '_paths', prior_paths):
     costs = runner.native_shards.added_suite_costs()
 assert NAME not in costs
-row['expected'] = {'count': 10, 'mode': 'count', 'unit': 'node test'}
+if row['expected'] == {'mode': 'pending-ci-census'}:
+    row['expected'] = {'count': 10, 'mode': 'count', 'unit': 'node test'}
 rows = [*old_rows, row]
 costs = {**costs, NAME: 12345}
 if mode == 'R2054_MISSING_ROW':
