@@ -188,11 +188,11 @@ demo-two-timbers.scene（對照）  readOnly true
 
 ## 未驗項
 
-- **第二輪審查其餘界線**：未修改 PR #459 的線上說明。`--stop` 成功只驗到已核對的服務 PID 退出，未驗其 bridge 與暫存檔是否全數清理。三場景診斷的 `--ui-scene` 仍按路徑選擇、未用 `exportSceneSha256` 守住收據與輸入的配對；本次未測錯配。兩項都不表示 T6 實際有殘留或配錯。
+- **第二輪審查其餘界線**：T31 當時未修改 PR #459 的線上說明（2026-11-29 本機 Claude 已更新，見末節）。`--stop` 成功只驗到已核對的服務 PID 退出，未驗其 bridge 與暫存檔是否全數清理。三場景診斷的 `--ui-scene` 仍按路徑選擇、未用 `exportSceneSha256` 守住收據與輸入的配對；本次未測錯配。兩項都不表示 T6 實際有殘留或配錯。
 - **T19 啟停／走查**：啟停的隔離測試用暫存子行程模擬 `exec`，未啟動真實 T6 服務。未以新版腳本重建 bridge、重走三個場景或 Chrome UI，也未驗目前 main 或 CI。瀏覽器預設開／存檔路徑與末筆歷史改變的原因未驗。
 - **三組場景的守門**：舊 `diag-output.json` 的總 `ok` 包含載入與前後 dump 相等，但 UI 比對只針對完整匯出場景。舊 `ok` 本身不保證最小場景仍有 1 支或對照組仍有 5 支。新版上述命令以 `--t6-cases` 要求完整／最小的派生宿主都是 2，各承載 53／1 支角材與 1 個網格；一般宿主是 1，承載 5 支、0 個網格、沒有派生宿主。任一不符則 `t6CasesMatch` 和總 `ok` 都為 false。本次僅拿舊數據核對這項判定，不是新的 bridge 查詢。
 - **產物來源（審查 F，無法判定）**：T19 重算了庫內 `.gcanvas` 整包及場景 bytes；整包吻合走查收據，內含 `world.scene` 也與 `manifest.json` 的 `sceneHash` 相符。內容相符不證明歷史產物未被手改。9 張 JPEG 和封裝都在庫內，但沒有當次逐圖雜湊或另一份獨立原件；本次未解碼逐圖核畫面、未在 App 冷開封裝，也沒有第二份 bridge／UI 動態輸出佐證來源。
-- **審查流程備註**：審查提到 PR #459 說明中有交付審查工作的文字；那不是走查證據或額外授權，本次未變更 PR 說明，也未獨立核實原 T6 的外部工作分工。
+- **審查流程備註**：審查提到 PR #459 說明中有交付審查工作的文字；那不是走查證據或額外授權，T31 未變更 PR 說明，也未獨立核實原 T6 的外部工作分工。
 - 復原／重做後、新程序＋新 profile 冷開後的一般畫面，本次沒有在 UI 重走。原生端的「冷開」只用全新 bridge 載入同一份場景（`diag_derived_host.py`）；#449 已記錄三次結果相同。
 - 派生宿主 h 為參數來源、負座標、多分量、孔、空集合的派生宿主，都沒有場景，未實測。
 - R02 PF-4A 的 UI 路徑（主格在面內看不到）只以同一根因推論，未走 UI。
@@ -209,3 +209,29 @@ demo-two-timbers.scene（對照）  readOnly true
 - `minimal-derived-host.scene`：最小場景。`diag-output.json`：診斷完整輸出。
 - `ui-run/`：`runtime-probe.json`、`walk_repro.log`、`walk_repro.result.json`、`r03-fixed.gcanvas`（另存，12182 B，SHA-256 `a10f6fa8…f461`）、`r03-fixed.export.scene`（匯出，10323 B，SHA-256 `44268b23…7597`）、`r03-fixed.dump.scene`（確認後 dump，與匯出檔逐 byte 相同）、`screens/`。
 - `ui-control/`：對照組 `walk_control.log`、`walk_control.result.json`、`screens/`。
+
+## 給審查的索引（2026-11-29 本機 Claude 增補）
+
+回應對抗審查 [7192825231](https://github.com/ZhiQiYang/geometry-axiom/pull/459#issuecomment-7192825231) 的 D、E、F 與「其他發現」1–2。只補說明，沒有改任何收據、腳本、截圖或場景檔。
+
+**哪些檔是 T6 產出、推送後有沒有被改（F 的一部分）**
+
+- T6 提交 `d9df8c5133e9fa7d1b60e00f824eb11962263ea5` 不是模型推的：API worker run [45675263251](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/45675263251) 的固定步驟「Check and push to a new branch」日誌記 `pushed d9df8c5133e9fa7d1b60e00f824eb11962263ea5 to apiworker/45675263251`（2026-11-25 18:45:30 UTC）。
+- 該提交與受審 head `af9f8451fc2da8316a36dd58924ef414c999be81` 的 git 物件雜湊相同的有：`ui-run/`（樹 `099c867caeeaaa0679123ef3d3ff4aea9b50369b`）、`ui-control/`（樹 `783b944a0aed6ae6e1f476536a78bc3f3d040b06`）、`diag-output.json`（`04b922e294fcd9c89c6d08edf0e520c2fa461079`）、`minimal-derived-host.scene`（`2239b4532738610477c9b9de6b7c6d59a06f631b`）。所以 9 張 JPEG、`.gcanvas`、兩份場景、日誌、結果 JSON 與診斷輸出從 T6 推送後一個位元組都沒變。
+- T6 之後改過的只有本 README 與 `scripts/` 下的檔：改 `diag_derived_host.py`、`lib.js`、`serve-wt.sh`、`walk_control.js`、`walk_repro.js`，新增 `owned_server.py`、`test_serve_wt.py`、`test_walk_identity.js`。因此庫內輸出是 **T6 版腳本**的輸出，不是現版腳本的輸出（同本檔第 6、8 行）。
+- worker 執行期間（模型自己的那一步）有沒有手改輸出，repo 內沒有獨立紀錄（逐輸出雜湊沒有另存，run 的 artifact 已依流程刪除）；要排除只能由固定步驟重跑並由 workflow 記錄雜湊。
+
+**D：本 PR 有哪些執行宣稱、各有沒有庫內原件**
+
+- 沒有先紅後綠、殺突變或具名撤回的宣稱。
+- T6 的重現與對照：原件在 `ui-run/`、`ui-control/`、`diag-output.json`（上述 T6 推送的位元組）。
+- 第 187 行 T31 的兩支隔離測試、錯埠以 2 結束、對 `d21047a4` 重跑走查得 `SUMMARY 5 / 5 ALL PASS` 與對照組 5 支：輸出寫在暫存目錄，**沒有提交進 repo**，只屬 T31 worker 報告（[#455 留言 7192398189](https://github.com/ZhiQiYang/geometry-axiom/issues/455#issuecomment-7192398189)）與本 README 的敘述，不作為本 PR 的收據；本 PR 的結論也不依賴它們。
+
+**E：層級**
+
+- 本 PR 不改 `需求帳.md`，不宣稱任何需求的層級變動；層級定義見 main 的 `需求帳.md`「層級定義」段（第 40–51 行；L4＝使用者在 App 裡用得到，須有經實際操作核對的 App 路徑）與 `AGENTS.md`。PF-4A 先前的 L4 走查與本診斷無關。
+
+**現版診斷腳本的已知限制（「其他發現」1–2，不影響 T6 收據的數值）**
+
+- `scripts/diag_derived_host.py` 的 `main()` 只以 `rep['scene'] == --ui-scene` 的路徑挑報告做 UI 比對，沒有用走查收據裡的匯出場景 SHA-256 核對實際載入的檔；路徑對但內容不同的場景也能通過。
+- 同檔 `compare_ui()` 的 S3 只比 `feSid`、面內角材數與「尚無角材」文字，沒有比網格數；`t6_cases_match()` 有核網格數（派生宿主 `{2: 1}`），但那是原生查詢，不是畫面值。T6 畫面上「尚無網格」的觀察見 `ui-run/walk_repro.result.json`，沒有納入 UI 比對的成功條件。
