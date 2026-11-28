@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/derived_host_workflow_test.js",
+    "reason": "R205D P2055 browser acceptance driver: trusted UI navigation and middle-button panning, native read model, undo/redo and real archive cold-open checks; only cdp_test.js invokes it, never a product runtime entry point.",
+    "sha256": "db46f8b7c90a64ec7bf2e3e36c2787bad03f42dbfb07836b401b2651cc087335"
+  },
+  "schema": "geometry-architecture-entry/1"
+}
