@@ -190,6 +190,7 @@ static bool app_batch_candidate_apply(void *after,GeoEvalContext *sources,void *
 /* Shared candidate flow. Each caller keeps its schema, operation, preview JSON, and token kind. */
 static void batch_preview(const char *path,const char *schema_name,const char *schema_error,const char *stale_message,const char *memory_message,const char *label,int kind,bool (*operation)(World *,GeoJson *,int),void (*write_preview)(void))
 {
+    if(reference_preview_exclusive_owner()||g_pair_interactive.active){preview_pending_error();return;} /* Y3_BATCH_OWNER_GUARD */
     g_asm_diagnostic=(AsmDiagnostic){0};
     identity_drop_serials();
     if(g_history.grouping){eng_bridge_error("HISTORY_GROUP","Finish or cancel the current history group first");return;}
@@ -213,7 +214,7 @@ static void batch_preview(const char *path,const char *schema_name,const char *s
     char *stage_label=(char *)label;
     if(!reference_stage(transaction,&stage_label,1,ok)){
         app_world_candidate_destroy(transaction);geo_json_free(&j);free(text);
-        eng_bridge_error("CAPACITY","Preview token capacity exhausted; restart the service");return;
+        if(g_reference_preview_blocked)preview_pending_error();else eng_bridge_error("CAPACITY","Preview token capacity exhausted; restart the service");return;
     }
     g_preview.engineering_batch=true;g_preview.assembly_batch=kind==1;g_preview.profile_batch=kind==2;g_preview.finish_batch=kind==3;
     g_deleted_fields_token=g_preview.token;

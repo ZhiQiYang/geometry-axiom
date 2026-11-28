@@ -104,7 +104,10 @@ const ReferenceWorkspace = (() => {
   function beginTimberConfirmation(token,command='timber-edit-confirm '+featureTokenKey(token)){
     assertTimberPreviewToken(token);
     assemblyConfirmation={...timberPreview,timberCommand:command};
-    timberPreview=null;schedulePresentation();return assemblyConfirmation;
+    // R03 keeps the same preview lease until its exact terminal result or cancellation.
+    // A rejected HTTP/preflight confirmation has not consumed the native candidate.
+    if(!command.startsWith('framing-template-confirm '))timberPreview=null; // Z3_R03_LEASE_UNTIL_TERMINAL
+    schedulePresentation();return assemblyConfirmation;
   }
   function finishTimberPreview(owner){if(owner&&timberPreview===owner){timberPreview=null;schedulePresentation();}}
   function featureTokenKey(token){

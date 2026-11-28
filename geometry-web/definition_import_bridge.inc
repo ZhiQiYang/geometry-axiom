@@ -527,6 +527,7 @@ static void cmd_definition_import_read(const char *path)
 }
 static void cmd_definition_import_preview(const char *dir)
 {
+    if(reference_preview_exclusive_owner()||g_pair_interactive.active){preview_pending_error();return;}
     if (g_history.grouping) { eng_bridge_error("HISTORY_GROUP", "請先結束目前的歷史群組"); return; }
     if (g_preview.ready) { eng_bridge_error("TOKEN", "請先確認或取消目前的預覽"); return; }
     if (!dir || !dir[0]) { eng_bridge_error("SCHEMA", "需要匯入目錄"); return; }
@@ -569,7 +570,7 @@ static void cmd_definition_import_preview(const char *dir)
     app_world_candidate_destroy(source); source = NULL;
     char *label = "definition-import";
     if (!reference_stage(target, &label, 1, true)) {
-        eng_bridge_error("CAPACITY", "Preview token capacity exhausted; restart the service"); goto done;
+        if(g_reference_preview_blocked)preview_pending_error();else eng_bridge_error("CAPACITY", "Preview token capacity exhausted; restart the service"); goto done;
     }
     staged = true; g_preview.definition_import = true;
     snprintf(g_di_sha, sizeof g_di_sha, "%s", scene_hash); g_di_sha_token = g_preview.token;
