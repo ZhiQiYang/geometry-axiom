@@ -90,6 +90,10 @@ async function observe({send,read,ctl,wait,check},spec,label){
     before.split('\n').filter(line=>line.startsWith('place ')&&line.includes(' on '+native.host.id+' ')).length===spec.members,native);
   await ctl('#zoomLevelButton');
   await ctl(`.object-row[data-kind="placement"][data-id="${native.host.id}"]`);
+  // Navigation only: v2's host sits beyond the 1400 px canvas edge. Reuse the
+  // reviewed middle-button pan (same hit checks/limits); the visibility oracle
+  // below is unchanged.
+  await panCardIntoView({send,read,ctl},`.ocard[data-kind="placement"][data-id="${native.host.id}"]`);
   const card=await read(`(()=>{const e=document.querySelector('.ocard[data-kind="placement"][data-id="${native.host.id}"]'),t=[...e.querySelectorAll('.ocard-body text')].find(n=>n.textContent.includes(' mm'));
     if(!t)return null;const r=t.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {text:t.textContent,visible:r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&!!hit&&e.contains(hit)};})()`);
   check(prefix+'_CARD_DIMENSIONS',card?.visible===true&&card.text.startsWith('3740×'+spec.height+' mm'),card);
