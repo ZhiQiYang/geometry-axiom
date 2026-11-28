@@ -64,8 +64,10 @@ class EvidenceWorkflowTests(unittest.TestCase):
         self.assertTrue(evidence, "stored current-source evidence must have its own CI gate")
         self.assertNotRegex(evidence, r"(?m)^    if:")
         self.assertNotIn("continue-on-error", evidence)
-        for test in ("test_evidence_records.py", "test_evidence_architecture.py", "test_evidence_workflow.py"):
-            self.assertIn("python3 -B .github/scripts/" + test, evidence)
+        for test in ("test_evidence_records.py", "test_evidence_candidates.py", "test_evidence_train.py",
+                     "test_evidence_architecture.py", "test_evidence_workflow.py"):
+            self.assertIn("python3 -B .github/scripts/" + test, evidence,
+                          "Y5_REQUIRED_CANDIDATE_AND_TRAIN_GATES: " + test)
         self.assertIn("python3 -B .github/scripts/evidence_records.py check", evidence)
         self.assertIn("python3 -B .github/scripts/evidence_architecture.py check", evidence)
         self.assertIn("timeout-minutes: 5", evidence)
