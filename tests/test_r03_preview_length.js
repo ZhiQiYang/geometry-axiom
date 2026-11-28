@@ -148,6 +148,14 @@ test('R2054_NATIVE_HISTORY rejects a fabricated new row with matching cost but n
   const run=require('node:child_process').spawnSync(python,['-B','tests/diagnostics/r03_preview_length_registry_probe.py','baseline'],{cwd:root,encoding:'utf8',timeout:60000});
   assert.equal(run.status,1,'R2054_FAKE_COST_MUST_NOT_EXEMPT\n'+run.stdout+run.stderr);
   assert.match(run.stderr,/ValueError: R386_NATIVE_(?:EXACT_COST_COVERAGE|STALE_SUITE_SOURCE_OR_EXECUTION)|R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY/,'R2054_FAKE_COST_REJECTED_BY_ORIGINAL_LOADER\n'+run.stderr);
+  // P470-1 will adopt a real census and cost. Simulated in memory (not a
+  // receipt): the probe must still fail inside the guarded historical test,
+  // and pass once that guard is withdrawn, or this test turns vacuous.
+  for(const [mode,status] of [['guard',1],['withdrawn',0]]){
+    const sim=require('node:child_process').spawnSync(python,['-B','tests/diagnostics/r03_preview_length_adopted_probe.py',mode],{cwd:root,encoding:'utf8',timeout:60000});
+    assert.equal(sim.status,status,'R2054_NATIVE_HISTORY_SURVIVES_ADOPTION_'+mode+'\n'+sim.stdout+sim.stderr);
+    if(status)assert.match(sim.stderr,/test_unittest_runner\.py\", line \d+, in test_workspace_historical_budget\n\s+verified = native_registry\.timing_profile\(/,'R2054_NATIVE_HISTORY_FAILS_AT_GUARD\n'+sim.stderr);
+  }
 });
 test('R2054_CANDIDATE_GATE still rejects pending count and missing canvas receipt',()=>{
   const declaration=JSON.parse(fs.readFileSync(path.join(root,'geometry-web/cdp_sections.d/P2054.json'),'utf8'));
