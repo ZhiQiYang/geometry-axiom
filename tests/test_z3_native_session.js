@@ -1,14 +1,27 @@
 'use strict';
 // Live native bridge plus the production Session/ReferenceWorkspace. The VM
 // fixture replaces DOM/PDF presentation only; it is not Chromium evidence.
-const {test}=require('node:test');
+const {before,test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const vm=require('node:vm');
 const {spawn,execFileSync}=require('node:child_process');
 const {createHash,randomBytes}=require('node:crypto');
 const ROOT=process.env.Z3_TEST_ROOT||path.resolve(__dirname,'..');
-const EXE=process.env.GEOMETRY_TEST_BRIDGE;
+const PYTHON=process.env.PYTHON||(process.platform==='win32'?'python':'python3');
+let EXE=process.env.GEOMETRY_TEST_BRIDGE;
+before(() => {
+  if (EXE) return;
+  // A bare Node run uses the shared fresh-bridge resolver just once.
+  const resolveBridge = [
+    'import sys',
+    'sys.path.insert(0, sys.argv[1])',
+    'from _bridge import find_bridge',
+    'print(find_bridge())',
+  ].join('\n');
+  EXE = execFileSync(PYTHON, ['-B', '-c', resolveBridge, path.join(ROOT, 'tests')],
+    {cwd: ROOT, encoding: 'utf8'}).trim();
+});
 const {fixture}=require(path.join(ROOT,'tests/fixtures/reference_workspace_vm.cjs'));
 const P=require(path.join(ROOT,'geometry-web/project-store.js'));
 const {Session}=require(process.env.GEOMETRY_TEST_FRAMING_SESSION||path.join(ROOT,'geometry-web/framing-template-session.js'));
@@ -36,7 +49,7 @@ late=api['recorded_api']({'session':native.session,'requestId':request_id,'cmd':
 assert not called
 print(json.dumps({'lookupRaw':lookup.decode(),'lateRaw':late.decode(),'bridgeCalls':called,'sourceSha256':hashlib.sha256((root/'geometry-web/serve.py').read_bytes()).hexdigest()},ensure_ascii=False))
 `;
-  return JSON.parse(execFileSync(process.env.PYTHON||(process.platform==='win32'?'python':'python3'),['-B','-c',code,ROOT,command],{encoding:'utf8',timeout:10000,maxBuffer:1048576}));
+  return JSON.parse(execFileSync(PYTHON,['-B','-c',code,ROOT,command],{encoding:'utf8',timeout:10000,maxBuffer:1048576}));
 }
 
 class Bridge {
