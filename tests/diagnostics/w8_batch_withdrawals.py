@@ -52,8 +52,8 @@ CASES = {
     },
     'W8_OWNER_GENERIC_CANCEL': {
         'file': 'geometry-core/transactions.inc',
-        'old': '||!strcmp(g_preview.command,"framing-template-batch-transaction")',
-        'new': '',
+        'old': 'if(g_preview.ready&&!strcmp(g_preview.command,"framing-template-batch-transaction")){scene_error(path,line_no,"Framing template cancellation requires its own token and owner key");return false;}',
+        'new': '/* mutation: let generic line cancellation discard the owned batch */',
         'scope': 'Remove batch ownership exclusion from generic line cancel-preview.',
         'tests': {
             'test_W817_line_cancel_preview_cannot_withdraw_owned_batch':
