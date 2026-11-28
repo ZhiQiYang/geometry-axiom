@@ -357,6 +357,20 @@ window.EngineeringWorkspace = (() => {
     const controls=state.mode!=='grid'&&target?`<div class="ew-button-row"><button type="button" data-ew-reveal-overrides="face">檢視本面覆寫欄位</button>${objects.length?'<button type="button" data-ew-reveal-overrides="object">檢視物件覆寫欄位</button>':''}</div>`:'';
     return `<details id="ewOverrideOverview" class="ew-override-overview" data-ew-owner="${placementId}" data-ew-face-count="${face.length}" data-ew-object-count="${objects.length}"><summary>${esc(faceName(placementId))} · 已套用覆寫 ${rows.length} 項${first?`<span>${esc(first.label)}：${esc(first.source)}${rows.length>1?' · 另 '+(rows.length-1)+' 項':''}</span>`:''}</summary><p class="ew-note">本面 ${face.length} 項 · 物件 ${objects.length} 項。這是目前工程的已套用設定；未確認的編輯另在下方欄位，須先預覽。</p>${rows.length?`<ul>${rows.map(row=>`<li>${esc(row.label)}：${esc(row.source)}${Object.hasOwn(row,'effective')?` · 生效值：${esc(row.effective??'待核心提供')} mm`:''}</li>`).join('')}</ul>`:'<p>目前沒有明示覆寫；各欄位依自己的來源取值。</p>'}${controls}${application?`<h3>目前本面核心定義</h3>${renderData(application)}`:''}</details>`;
   }
+  function appliedFaceOverrideControl(details) {
+    // Target the control of an override that the native definition actually
+    // holds, in overview order; never the first form field. Fixed material
+    // references stay {id,version,field} and so have only a mode selector.
+    const placementId=state.activePlacement,base=`application.targets.${placementId}`;
+    const application=list(state.snapshot?.applications).find(a=>a.placement_id===placementId);
+    const byField=(scope,path)=>scope?.querySelector(`[data-ew-field="${path}"]`);
+    for(const key of Object.keys(application?.overrides||{})){
+      const path=`${base}.overrides.${key==='gap'?key:key.replace(/\.(A|B)$/,'$1')}`;
+      const control=byField(details,path+'.value')||byField(details,path+'.mode');if(control)return control;
+    }
+    for(const field of ['longAxis','mainAlong'])if(application?.[field]!=null){const control=byField(dialog,`${base}.${field}`);if(control)return control;}
+    return null;
+  }
   function overrideField(label,path,value,options={}) {
     const setting=value||{mode:'inherit',value:''};
     return `<div class="ew-override">${select(label,path+'.mode',setting.mode,[...(setting.mode==='saved'?[['saved','保留目前本面覆寫']]:[]),['inherit','沿用來源'],['literal','改成本面數值'],['spec','引用具名尺寸']])}${setting.mode==='spec'?select('具名尺寸',path+'.value',setting.value,[['','請選擇'],...list(state.snapshot.specs).map(s=>[s.name,`${s.name} · ${s.value} mm`])]):setting.mode==='literal'?input(label+' mm',path+'.value',setting.value,'inputmode="numeric"'):setting.mode==='saved'?`<small>${esc(sourceLabel(setting.source))}</small>`:'<small>移除覆寫後會重新預覽來源與完整影響。</small>'}</div>`;
@@ -494,9 +508,11 @@ window.EngineeringWorkspace = (() => {
     if(button.hasAttribute('data-ew-reveal-overrides')){
       const face=button.dataset.ewRevealOverrides==='face';
       const details=dialog.querySelector(face?'[data-ew-face-overrides]':'[data-ew-source-details]');
-      if(details){details.open=true;const control=face?(details.querySelector('.ew-override [data-ew-field$=".value"]')||details.querySelector('.ew-override select')):details.querySelector('[data-ew-source-mode][data-ew-source-level="override"]');
-        for(let ancestor=control?.closest('details');ancestor&&details.contains(ancestor);ancestor=ancestor.parentElement?.closest('details'))ancestor.open=true;
-        control?.focus({preventScroll:true});control?.scrollIntoView({block:'center',inline:'nearest'});}
+      const control=face?appliedFaceOverrideControl(details):details?.querySelector('[data-ew-source-mode][data-ew-source-level="override"]');
+      if(details&&(!control||details.contains(control)))details.open=true;
+      const focusTarget=control||details?.querySelector('summary');
+      for(let ancestor=focusTarget?.closest('details');ancestor&&dialog.contains(ancestor);ancestor=ancestor.parentElement?.closest('details'))ancestor.open=true;
+      focusTarget?.focus({preventScroll:true});focusTarget?.scrollIntoView({block:'center',inline:'nearest'});
       return;
     }
     if(button.hasAttribute('data-ew-parameter')){close();window.ParameterUI?.jump('parameter',Number(button.dataset.ewParameter));return;}
