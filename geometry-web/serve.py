@@ -52,6 +52,7 @@ POST_MAX_BYTES = {
     "/panel-fill/preview": 1024 * 1024,
     "/panel-fill/builder/suggest": 1024 * 1024,
     "/panel-fill/builder/select": 1024 * 1024,
+    "/panel-fill/snapshot/preview": 1024 * 1024,
     "/section-profile/hosts": 16 * 1024 * 1024,
     "/assembly/generate-preview": 1024 * 1024,
     "/engineering/preview": 1024 * 1024,
@@ -734,6 +735,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self._send(err_json(str(exc)))
             except ModelError as exc:
                 self._send(canonical_bytes(exc.as_dict()))
+            return
+        if self.path == "/panel-fill/snapshot/preview":
+            from panel_fill_snapshot_transport import request, receipt_request
+            try:
+                receipt = receipt_request(self.headers, body, version=RUNTIME.version,
+                                          session=current_native_context().session, max_receipts=MAX_RECEIPTS)
+                self._send(recorded_api(receipt, execute=lambda: request(body, ask_bridge)))
+            except (ValueError, UnicodeError, RecursionError, TypeError):
+                self._send(err_json('獨立快照的版本、工作階段、請求識別或 ACK 不完整；未執行原生操作。'))
+            except OSError:
+                self._send(err_json('無法建立快照暫存檔，專案未變更。'))
             return
         if self.path in {"/panel-fill/builder/suggest", "/panel-fill/builder/select"}:
             from panel_fill_builder_transport import request, receipt_request

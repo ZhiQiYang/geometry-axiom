@@ -37,6 +37,7 @@ static void json_engineering_capabilities(const World *w)
     for(size_t i=0;i<sizeof required/sizeof required[0];++i)if(required[i].used){if(!first)putchar(',');first=false;js_string(required[i].name);}
     putchar(']');
     fputs(",\"native_capabilities\":[\"section-profile-native/1\",\"" FS_NATIVE_CAPABILITY "\",\"grid-subdivision-native/2\",\"panel-fill-builder-native/1\"]",stdout);
+    fputs(",\"panel_fill_snapshot\":{\"schema\":\"panel-fill-snapshot-native/1\",\"supported\":true,\"complete\":false}",stdout);
     fputs(",\"panel_fill_reader\":{\"schema\":\"panel-fill-definition-reader/1\",\"capability\":\"" FS_CAPABILITY "\","
           "\"supportedRecords\":[\"finish-surface\",\"panel-fill\",\"derived-placement\"],\"complete\":false}",stdout);
 }
@@ -202,6 +203,13 @@ static void batch_preview(const char *path,const char *schema_name,const char *s
     }
     if((uint64_t)revision!=g_definition_revision){eng_bridge_error("STALE",stale_message);geo_json_free(&j);free(text);return;}
     int count=geo_json_size(&j,operations);if(count<1||count>ENG_OPERATION_MAX){eng_bridge_error("CAPACITY","Transaction needs 1..256 operations");geo_json_free(&j);free(text);return;}
+    /* An actual export operation owns the shared slot even in an ordered batch
+     * or an invalid retained candidate. Labels and ordinary string fields do not. */
+    bool panel_fill_snapshot=false;
+    if(kind==0&&operation==eng_operation)for(int i=0;i<count;++i){
+        char op[64];int entry=geo_json_at(&j,operations,i);
+        if(geo_json_string(&j,geo_json_member(&j,entry,"op"),op,sizeof op)&&!strcmp(op,"export-fill-grid-snapshot"))panel_fill_snapshot=true;
+    }
     AppWorldCandidate *transaction=app_world_candidate_create(&g_world);
     if(!transaction){eng_bridge_error("MEMORY",memory_message);geo_json_free(&j);free(text);return;}
     g_engineering_error[0]=0;g_scene_last_error[0]=0;g_reference_issue_count=0;
@@ -217,6 +225,7 @@ static void batch_preview(const char *path,const char *schema_name,const char *s
         if(g_reference_preview_blocked)preview_pending_error();else eng_bridge_error("CAPACITY","Preview token capacity exhausted; restart the service");return;
     }
     g_preview.engineering_batch=true;g_preview.assembly_batch=kind==1;g_preview.profile_batch=kind==2;g_preview.finish_batch=kind==3;
+    g_preview.panel_fill_snapshot_batch=panel_fill_snapshot;
     g_deleted_fields_token=g_preview.token;
     if(!ok)g_preview.assembly_diagnostic=g_asm_diagnostic;
     fputs("{\"ok\":true,\"preview\":",stdout);g_parameter_preview_order=&order;write_preview();g_parameter_preview_order=NULL;fputs("}\n",stdout);

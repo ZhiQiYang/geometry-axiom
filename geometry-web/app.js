@@ -516,6 +516,7 @@ const connection = { phase: "loading", known: false, error: "", recovering: fals
 const pendingApiResults = new Map(), acknowledgedApiResults = new Set();
 const pendingApiSessions = new Map();
 const pendingAssemblyConfirmations = new Map();
+const pendingApiSnapshotRequests = new Set();
 let apiRecoveryNeedsAbort = false;
 const pageRuntimeVersion = document.querySelector('meta[name="geometry-runtime-version"]')?.content || '';
 function checkApiSession(response) {
@@ -572,6 +573,48 @@ async function panelFillBuilderPost(path, body, originSession = connection.sessi
   if (originSession === connection.session) ReferenceWorkspace.observeNativeRevision(result.preview || result);
   return result;
 }
+function panelFillSnapshotReceiptComplete(result) {
+  if(!result||typeof result.ok!=='boolean')return false;
+  if(!result.ok)return true;
+  const token=result.preview?.token;
+  return Number.isInteger(token)&&token>0&&token<=4294967295 ||
+    typeof token==='string'&&/^[1-9][0-9]{0,9}$/.test(token)&&Number(token)<=4294967295;
+}
+async function panelFillSnapshotPost(path, body, originSession = connection.session) {
+  if (path !== '/panel-fill/snapshot/preview' || !originSession || originSession !== connection.session || connection.phase !== 'ready')
+    throw Object.assign(new Error('請在原服務連線完成後預覽獨立快照。'),{transport:true,sent:false});
+  ReferenceWorkspace.assertTimberPreviewKind('pf4b');
+  const requestId=crypto.randomUUID(),command='pf4b-preview '+requestId,ack=[...acknowledgedApiResults];
+  let result;
+  try {
+    const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json',
+      'X-Geometry-Version':pageRuntimeVersion,'X-Geometry-Session':originSession,
+      'X-Geometry-Request-Id':requestId,'X-Geometry-Ack':JSON.stringify(ack)},body:JSON.stringify(body),signal:AbortSignal.timeout(15000)});
+    if(response.headers.get('X-Geometry-Stale')==='1')return {...await response.json(),stale:true};
+    if(response.headers.get('X-Geometry-Session')!==originSession)throw new Error('獨立快照的原服務工作階段已變更。');
+    checkApiSession(response);
+    if(!response.ok)throw new Error('獨立快照預覽服務回應失敗。');
+    result=await response.json();
+    if(!panelFillSnapshotReceiptComplete(result))throw new Error('獨立快照回覆缺少完整的候選識別，須核對原回執。');
+    if(!result.ok&&/橋接器.*(中斷|結束|逾時|超時)|服務.*未啟動/.test(result.error||''))throw new Error(result.error);
+  }catch(error){
+    pendingApiResults.set(requestId,command);pendingApiSessions.set(requestId,originSession);pendingApiSnapshotRequests.add(requestId);
+    try{result=await readApiReceipt(requestId,originSession);if(!panelFillSnapshotReceiptComplete(result))throw new Error('原快照回執缺少候選識別。');}catch(_){
+      connectionFailed('獨立快照預覽結果待查；重新連線只核對原回執。');
+      throw Object.assign(new Error('獨立快照結果待查，不會重送。'),{transport:true,sent:true,command,requestId,session:originSession,cause:error});
+    }
+  }
+  pendingApiResults.delete(requestId);pendingApiSessions.delete(requestId);pendingApiSnapshotRequests.delete(requestId);
+  for(const id of ack)acknowledgedApiResults.delete(id);acknowledgedApiResults.add(requestId);
+  if(originSession===connection.session)ReferenceWorkspace.observeNativeRevision(result.preview||result);
+  return result;
+}
+async function panelFillSnapshotCommand(command, originSession) {
+  const match=/^engineering-(confirm|cancel) ([1-9][0-9]{0,9})$/.exec(command);
+  if(!match||!originSession||originSession!==connection.session||!ReferenceWorkspace.ownsTimberPreviewToken(match[2],'pf4b',true))
+    return {ok:false,transport:true,sent:false,error:'獨立快照的原候選或服務工作階段已失效；未送出。'};
+  return apiRequest(command);
+}
 async function recoverApiResults() {
   const recoveringRoom = !!window.RoomCollectionWorkspace?.busy;
   const confirmations = [...pendingApiResults.keys()].map(id => pendingAssemblyConfirmations.get(id));
@@ -581,7 +624,11 @@ async function recoverApiResults() {
   for (const [requestId, cmd] of pendingApiResults) {
     const originSession = pendingApiSessions.get(requestId) || connection.session;
     const result = await readApiReceipt(requestId,originSession);
+    if(/^pf4b-preview /.test(cmd)&&!panelFillSnapshotReceiptComplete(result))
+      throw new Error('原快照回執的候選識別仍不完整，保留原回執與清理權。');
     const stamp = pendingAssemblyConfirmations.get(requestId);
+    const snapshotRequest = /^pf4b-preview /.test(cmd) || stamp?.kind === 'pf4b' ||
+      !!(window.PanelFillSnapshotWorkspace && pendingApiSnapshotRequests.has(requestId));
     const current = originSession === connection.session && (!stamp || ReferenceWorkspace.assemblyConfirmationCurrent(stamp));
     if (current) ReferenceWorkspace.observe(cmd, result);
     // A not-delivered command did not reach the core's automatic rollback path.
@@ -612,6 +659,12 @@ async function recoverApiResults() {
         window.dispatchEvent(new CustomEvent('geometry-definition-changed',{detail:{command:cmd}}));
       await window.PanelFillBuilderWorkspace?.settleRecovered(cmd,result,originSession);
     }
+    if (snapshotRequest) {
+      pendingApiSnapshotRequests.delete(requestId);
+      if (current && cmd.startsWith('engineering-confirm ') && result.ok && result.history_changed !== false)
+        window.dispatchEvent(new CustomEvent('geometry-definition-changed',{detail:{command:cmd}}));
+      await window.PanelFillSnapshotWorkspace?.settleRecovered(cmd,result,originSession);
+    }
     if (current && cmd.startsWith("panel-fill-confirm ")) {
       window.PanelFillWorkspace?.reconcileReceipt(result,cmd);
       if (result.ok && result.history_changed !== false)
@@ -631,6 +684,7 @@ async function recoverApiResults() {
     apiRecoveryNeedsAbort = false;
   }
   await window.PanelFillBuilderWorkspace?.recoverRetired?.();
+  await window.PanelFillSnapshotWorkspace?.recoverRetired?.();
   if (recoveringRoom) await window.RoomCollectionWorkspace.settleRecoveredTransaction();
 }
 // 離線只保留物件畫布右鍵的檢視入口；主工作區始終維持原 inert 保護。
@@ -701,6 +755,7 @@ function connectionFailed(message) {
   connection.phase = "error"; connection.error = message;
   window.PanelFillWorkspace?.invalidate("連線已中斷；舊預覽失效。若正在確認，保留原回執，禁止重送。");
   window.PanelFillBuilderWorkspace?.invalidate("連線已中斷；候選不可確認，只核對原操作回執。");
+  window.PanelFillSnapshotWorkspace?.invalidate("連線已中斷；獨立快照不可確認，只核對原操作回執。");
   window.FramingWorkspace?.invalidate("連線已中斷；舊預覽失效，確認或取消僅核對原回執，禁止重送。");
   showConnectionState();
 }
@@ -775,8 +830,10 @@ document.addEventListener("keydown", e => {
 async function apiRequest(cmd, roomLease = null) {
   const rollback = cmd === "line history-abort";
   const originSession = connection.session;
+  const snapshotToken = cmd.match(/^engineering-(?:confirm|cancel) (\S+)$/)?.[1];
+  const snapshotCommand = !!snapshotToken && ReferenceWorkspace.ownsTimberPreviewToken?.(snapshotToken,'pf4b',true) === true;
   const presentation = ReferenceWorkspace.isTimberPresentationCommand?.(cmd) === true;
-  if (!presentation && /^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm )/.test(cmd)) {
+  if (!presentation && !snapshotCommand && /^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm )/.test(cmd)) {
     try {
       window.BoundaryPairWorkspace?.assertWorldMutation();
       // Idle UI preflight must not move synchronous confirmation ownership to
@@ -789,6 +846,7 @@ async function apiRequest(cmd, roomLease = null) {
   }
   if (/^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |boundary-pair-confirm |framing-template-confirm |pf6-confirm )/.test(cmd)) {
     try { if (presentation) ReferenceWorkspace.assertTimberPresentation(cmd);
+      else if (snapshotCommand && cmd.startsWith('engineering-confirm ')) ReferenceWorkspace.assertTimberPreviewToken(snapshotToken,'pf4b');
       else if (cmd.startsWith('pf6-confirm ')) ReferenceWorkspace.assertTimberPreviewToken(cmd.split(' ')[1],'pf6');
       else if (/^(boundary-pair|framing-template)-confirm /.test(cmd)) ReferenceWorkspace.assertTimberPreviewToken(cmd.split(' ')[1]);
       else if (cmd.startsWith('timber-edit-confirm ')) ReferenceWorkspace.assertTimberPreviewToken(cmd.slice(20));
@@ -800,7 +858,8 @@ async function apiRequest(cmd, roomLease = null) {
   const recoveredPairCancel = connection.phase === 'loading' && window.BoundaryPairWorkspace?.isRecoveryCancel(cmd);
   const recoveredFramingCancel = connection.phase === 'loading' && window.FramingWorkspace?.isRecoveryCancel(cmd);
   const recoveredPf6Cancel = connection.phase === 'loading' && window.PanelFillBuilderWorkspace?.isRecoveryCancel(cmd);
-  if (!rollback && !recoveredRoomCancel && !recoveredPairCancel && !recoveredFramingCancel && !recoveredPf6Cancel && (connection.phase === "error" || (connection.phase === "loading" &&
+  const recoveredSnapshotCancel = connection.phase === 'loading' && snapshotCommand && window.PanelFillSnapshotWorkspace?.isRecoveryCancel(cmd);
+  if (!rollback && !recoveredRoomCancel && !recoveredPairCancel && !recoveredFramingCancel && !recoveredPf6Cancel && !recoveredSnapshotCancel && (connection.phase === "error" || (connection.phase === "loading" &&
       !/^(objects|surfaces|boundary|references|obstacles|render|pick|bhit|dump-deidentified|identity-read|dump)(\s|$)/.test(cmd))))
     return { ok: false, transport: true, sent: false, error: connection.error || "場景尚未讀取完成" };
   const localHistory = ReferenceWorkspace.tryLocalHistory?.(cmd);
@@ -811,7 +870,7 @@ async function apiRequest(cmd, roomLease = null) {
   try {
   return roomNativeResult = await (async () => {
   const t0 = performance.now();
-  const requestId = originSession && /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |timber-edit-cancel |boundary-pair-confirm |boundary-pair-cancel |framing-template-confirm |framing-template-cancel |pf6-confirm |pf6-cancel )/.test(cmd) ? crypto.randomUUID() : null;
+  const requestId = originSession && (snapshotCommand || /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |timber-edit-cancel |boundary-pair-confirm |boundary-pair-cancel |framing-template-confirm |framing-template-cancel |pf6-confirm |pf6-cancel )/.test(cmd)) ? crypto.randomUUID() : null;
   const ack = [...acknowledgedApiResults];
   let confirmation = null;
   const featureToken=cmd.match(/^line confirm (\S+)$/)?.[1];
@@ -821,10 +880,15 @@ async function apiRequest(cmd, roomLease = null) {
     if(confirmation)pendingAssemblyConfirmations.set(requestId,confirmation);
   }
   const evidenceToken=cmd.match(/^engineering-confirm (\S+)$/)?.[1];
-  if(evidenceToken&&ReferenceWorkspace.hasEvidenceConfirmation(evidenceToken)){
+  if(evidenceToken&&!snapshotCommand&&ReferenceWorkspace.hasEvidenceConfirmation(evidenceToken)){
     if(!requestId)return {ok:false,error:"請先確認服務連線，再確認證據採用。"};
     try{confirmation=ReferenceWorkspace.beginEvidenceConfirmation(evidenceToken);}catch(error){return {ok:false,error:error.message};}
     if(confirmation)pendingAssemblyConfirmations.set(requestId,confirmation);
+  }
+  if(snapshotCommand&&cmd.startsWith('engineering-confirm ')){
+    if(!requestId)return {ok:false,transport:true,sent:false,error:'請先確認原服務連線，再確認獨立快照。'};
+    try{confirmation=ReferenceWorkspace.beginTimberConfirmation(snapshotToken,cmd);}catch(error){return {ok:false,error:error.message};}
+    pendingAssemblyConfirmations.set(requestId,confirmation);
   }
   if (/^(assembly-confirm|section-profile-confirm|panel-fill-confirm|definition-import-confirm|timber-edit-confirm|boundary-pair-confirm|framing-template-confirm|pf6-confirm) /.test(cmd)) {
     if (!requestId) return {ok:false,error:"請先確認服務連線，再確認組構變更。"};
@@ -841,7 +905,7 @@ async function apiRequest(cmd, roomLease = null) {
       method: "POST", headers: { "Content-Type": "application/json", "X-Geometry-Version": pageRuntimeVersion },
       body: JSON.stringify({ cmd, ...(requestId ? {requestId,session:originSession,ack} : {}) }), signal: AbortSignal.timeout(15000)
     });
-    if (/^pf6-(confirm|cancel) /.test(cmd) && r.headers.get('X-Geometry-Session') !== originSession)
+    if ((snapshotCommand || /^pf6-(confirm|cancel) /.test(cmd)) && r.headers.get('X-Geometry-Session') !== originSession)
       throw new Error('角材確認／取消的回覆缺少原服務工作階段；僅能核對原請求回執。');
     if (r.headers.get('X-Geometry-Stale') === '1') {
       // 此拒絕未到核心。結束確認，但 PF-6 的原候選仍須精確取消。
@@ -865,6 +929,7 @@ async function apiRequest(cmd, roomLease = null) {
     if (requestId) {
       pendingApiResults.set(requestId, cmd);
       pendingApiSessions.set(requestId, originSession);
+      if(snapshotCommand)pendingApiSnapshotRequests.add(requestId);
       try { res = await readApiReceipt(requestId,originSession); recovered = true; }
       catch (_) { /* Keep editing paused until the exact result is available. */ }
     }
@@ -878,7 +943,7 @@ async function apiRequest(cmd, roomLease = null) {
       return { ok: false, transport: true, sent: true, error: message, command:cmd, requestId, session:originSession };
     }
   }
-  if (requestId) { pendingApiResults.delete(requestId); pendingApiSessions.delete(requestId); for (const id of ack) acknowledgedApiResults.delete(id); acknowledgedApiResults.add(requestId); }
+  if (requestId) { pendingApiResults.delete(requestId); pendingApiSessions.delete(requestId); if(snapshotCommand)pendingApiSnapshotRequests.delete(requestId); for (const id of ack) acknowledgedApiResults.delete(id); acknowledgedApiResults.add(requestId); }
   const bootstrapRead = !originSession && /^(objects|surfaces|boundary|references|obstacles|render|pick|bhit|dump-deidentified|identity-read|dump)(\s|$)/.test(cmd);
   const current = (bootstrapRead || originSession === connection.session) && (!confirmation || ReferenceWorkspace.assemblyConfirmationCurrent(confirmation));
   if (current) ReferenceWorkspace.observe(cmd, res);
@@ -2098,6 +2163,7 @@ function resetSceneFocus() {
   window.TimberEdit?.invalidate();
   window.PanelFillWorkspace?.retireContext();
   window.PanelFillBuilderWorkspace?.retireContext();
+  window.PanelFillSnapshotWorkspace?.retireContext();
   window.FramingWorkspace?.retireContext();
   ++oc.navigationSequence;
   hoverPickScheduler.cancel();

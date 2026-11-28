@@ -26,4 +26,9 @@
 .pf-workspace .pf-readable-table tbody th{font-weight:400;word-break:normal;overflow-wrap:normal}
 .pf-readable-table td{vertical-align:top;font-variant-numeric:tabular-nums}
 .pf-workspace pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:18rem;overflow:auto;font-size:.75rem}
+.pf-fill-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.4rem}
+.pf-workspace [data-pf-fill-actions]>summary{min-height:2.75rem;display:list-item;padding:.5rem 0}
+.pf4b-workspace fieldset{display:grid;gap:.6rem}.pf4b-workspace p{overflow-wrap:anywhere}
+.pf4b-workspace [data-pf4b-action=confirm]:not(:disabled){background:#245f42;color:white}
+.pf4b-workspace .pf-status[data-pf4b-status=unknown],.pf4b-workspace .pf-status[data-pf4b-status=cleanup-required],.pf4b-workspace .pf-status[data-pf4b-status=rejected]{border-color:#b46116;background:#fff3e6;color:#62380a}
 @media(max-width:560px){.pf-heading{align-items:flex-start;flex-direction:column}.pf-fields{grid-template-columns:1fr}.pf-workspace{padding:.1rem}.pf-actions{grid-template-columns:1fr}.pf-actions button:last-child{grid-column:auto}}

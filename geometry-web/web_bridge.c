@@ -92,6 +92,8 @@ static void json_preview_pending_fields(void)
         "目前有兩支互頂壁邊材候選或輸入待確認；請回兩支互頂壁邊材原操作確認或取消後再預覽。":
         !strcmp(owner,"panel-fill-builder")?
         "目前有建議角材候選待確認；請回建議角材原操作確認或取消後再預覽。":
+        !strcmp(owner,"panel-fill-snapshot")?
+        "目前有獨立快照候選待確認；請回獨立快照原操作確認或取消後再預覽。":
         "目前有候選待確認；請回原操作確認或取消後再預覽。";
     fputs(",\"code\":\"PENDING\",\"pendingOwner\":",stdout);js_string(owner);
     fputs(",\"error\":",stdout);js_string(message);
