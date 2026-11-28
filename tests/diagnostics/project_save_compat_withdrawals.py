@@ -1,4 +1,9 @@
-"""Named 0/1/0 X2 withdrawals in isolated Node module loaders, with bounded waits."""
+"""Named 0/1/0 X2 withdrawals in isolated Node module loaders, with bounded waits.
+
+A red counts only from the structured test event of the one selected test: the failure
+must be the test's own AssertionError (code ERR_ASSERTION) whose message is exactly the
+required assertion. Text found elsewhere in TAP, stacks or diagnostics never qualifies.
+"""
 import argparse
 import hashlib
 import json
@@ -41,12 +46,32 @@ SPOOFS = [
 ]
 
 
+# Emits one JSON line per test outcome; the TAP reporter still writes the human log.
+REPORTER = r'''export default async function* x2Events(source) {
+  for await (const event of source) {
+    if (event.type !== "test:pass" && event.type !== "test:fail") continue;
+    const data = event.data, error = data.details && data.details.error;
+    const cause = error && error.cause;
+    const describe = value => value && typeof value === "object"
+      ? {name: value.name ?? null, code: value.code ?? null, message: typeof value.message === "string" ? value.message : null}
+      : {name: null, code: null, message: null, primitive: String(value)};
+    yield JSON.stringify({type: event.type, name: data.name, nesting: data.nesting,
+      skip: data.skip ?? false, todo: data.todo ?? false,
+      error: error ? {code: error.code ?? null, failureType: error.failureType ?? null,
+                      cause: cause === undefined ? null : describe(cause)} : null}) + "\n";
+  }
+}
+'''
+
+
 class Runner:
     """Runs one selected Node test against a candidate product source, bounded to 45 s."""
 
     def __init__(self, scratch, out):
         self.scratch, self.out = scratch, out
         self.candidate, self.hook = scratch / "candidate.js", scratch / "loader.cjs"
+        self.reporter, self.events = scratch / "x2-events.mjs", scratch / "events.jsonl"
+        self.reporter.write_text(REPORTER, encoding="utf-8")
         self.hook.write_text(
             "const Module=require('node:module'),fs=require('node:fs');\n"
             "const original=Module._extensions['.js'];\n"
@@ -57,23 +82,60 @@ class Runner:
 
     def run(self, label, test, text):
         self.candidate.write_text(text, encoding="utf-8")
-        command = ["node", "--require", str(self.hook), "--test", "--test-reporter=tap",
+        if self.events.exists():
+            self.events.unlink()
+        command = ["node", "--require", str(self.hook), "--test",
+                   "--test-reporter=tap", "--test-reporter-destination=stdout",
+                   "--test-reporter=" + self.reporter.as_uri(), "--test-reporter-destination=" + str(self.events),
                    "--test-name-pattern=^" + re.escape(test) + "$", TEST]
         run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=45)
         raw = run.stdout + run.stderr
         (self.out / (label + ".log")).write_text(raw, encoding="utf-8")
-        return command, run.returncode, raw
+        try:
+            events = [json.loads(line) for line in self.events.read_text(encoding="utf-8").splitlines() if line]
+        except (OSError, ValueError):
+            events = None
+        (self.out / (label + ".events.json")).write_text(json.dumps(events, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        return command, run.returncode, (raw, events)
 
 
-def judge(name, phase, test, assertion, expected, code, raw):
+def own_assertion_message(message, assertion):
+    """The assertion's own message line, not text Node appends after it or found elsewhere.
+
+    Node 24 appends a blank line and the actual/expected diff after a custom message, and
+    assert.rejects/throws with a message report "Missing expected rejection (…): <message>".
+    """
+    if not isinstance(message, str):
+        return False
+    first = message.split("\n", 1)[0]
+    return first == assertion or re.fullmatch(
+        r"Missing expected (?:rejection|exception)(?: \([^)]*\))?: " + re.escape(assertion), first) is not None
+
+
+def judge(name, phase, test, assertion, expected, code, output):
+    raw, events = output
     if code != expected:
         raise AssertionError(f"X2_WITHDRAWAL_EXIT:{name}:{phase}:{code}")
     if not re.search(r"^# tests 1$", raw, re.M):
         raise AssertionError(f"X2_WITHDRAWAL_CENSUS:{name}:{phase}")
+    if type(events) is not list:
+        raise AssertionError(f"X2_WITHDRAWAL_EVENTS_REQUIRED:{name}:{phase}")
+    selected = [row for row in events if row.get("name") == test]
+    others = [row for row in events if row.get("name") != test]
+    if (len(selected) != 1 or selected[0].get("nesting") != 0 or selected[0].get("skip") or selected[0].get("todo")
+            or any(row.get("type") != "test:pass" or not row.get("skip") for row in others)):
+        raise AssertionError(f"X2_WITHDRAWAL_SELECTION:{name}:{phase}")
+    row = selected[0]
     if expected:
-        if not ("not ok 1 - " + test in raw and assertion in raw and "ERR_ASSERTION" in raw):
+        error = row.get("error") or {}
+        cause = error.get("cause") or {}
+        if (row.get("type") != "test:fail" or error.get("code") != "ERR_TEST_FAILURE"
+                or error.get("failureType") != "testCodeFailure"
+                or cause.get("name") != "AssertionError" or cause.get("code") != "ERR_ASSERTION"
+                or not own_assertion_message(cause.get("message"), assertion)):
             raise AssertionError(f"X2_WITHDRAWAL_WRONG_RED:{name}")
-    elif "# fail 0" not in raw or "# skipped 0" not in raw:
+    elif (row.get("type") != "test:pass" or row.get("error") is not None
+          or "# fail 0" not in raw or "# skipped 0" not in raw):
         raise AssertionError(f"X2_WITHDRAWAL_NOT_GREEN:{name}:{phase}")
 
 
@@ -82,11 +144,11 @@ def selftest(runner, source):
     receipts = []
     for marker, injected in SPOOFS:
         mutant = replace_once(source, UNPACK_ANCHOR, injected)
-        _command, code, raw = runner.run("selftest." + marker, SPOOF_TEST, mutant)
-        if code != 1 or SPOOF_ASSERTION not in raw or "ERR_ASSERTION" not in raw:
+        _command, code, output = runner.run("selftest." + marker, SPOOF_TEST, mutant)
+        if code != 1 or SPOOF_ASSERTION not in output[0] or "ERR_ASSERTION" not in output[0]:
             raise AssertionError("X2_WITHDRAWAL_SPOOF_PRECONDITION:" + marker)
         try:
-            judge(marker, "withdrawn", SPOOF_TEST, SPOOF_ASSERTION, 1, code, raw)
+            judge(marker, "withdrawn", SPOOF_TEST, SPOOF_ASSERTION, 1, code, output)
         except AssertionError as refused:
             receipts.append({"spoof": marker, "refused": str(refused)})
             continue
@@ -132,8 +194,8 @@ def main():
         for name, test, assertion, mutant in cases:
             exits = []
             for phase, text, expected in [("before", source, 0), ("withdrawn", mutant, 1), ("restored", source, 0)]:
-                command, code, raw = runner.run(name + "." + phase, test, text)
-                judge(name, phase, test, assertion, expected, code, raw)
+                command, code, output = runner.run(name + "." + phase, test, text)
+                judge(name, phase, test, assertion, expected, code, output)
                 exits.append(code)
                 results.append({"name": name, "phase": phase, "command": shlex.join(command),
                                 "exit": code, "test": test, "requiredAssertion": assertion})
