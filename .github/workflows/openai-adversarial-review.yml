@@ -413,7 +413,7 @@ jobs:
               lines.append(f"- is_error：`{res.get('is_error')}`；API 請求數：{res.get('api_calls')}")
               if err:
                   bits = [f"{k} `{err.get(k)}`" for k in ("status", "code", "type", "request_id") if err.get(k) is not None]
-                  msg = SECRET.sub("[疑似憑證已遮蔽]", str(err.get("message") or "")[:300].replace("\n", " "))
+                  msg = SECRET.sub("[疑似憑證已遮蔽]", str(err.get("message") or "")).replace("\n", " ")[:300]
                   msg = re.sub(r"@(?=[A-Za-z0-9])", "@\u200b", msg)
                   bits = [SECRET.sub("[疑似憑證已遮蔽]", b) for b in bits]
                   lines.append("- API 錯誤：" + "；".join(bits) + (f"；訊息：{msg}" if msg else ""))

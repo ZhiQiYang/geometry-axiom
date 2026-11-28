@@ -847,9 +847,9 @@ class Agent:
             stop = self.account(resp)
             if stop:
                 return stop, ""
-            if self.cost > self.a.max_budget_usd:
-                # 本輪 usage 計入後已知超過上限：不執行這輪帶回的工具，也不判正常完成。
-                self.error = {"kind": "budget", "message": f"本輪 usage 計入後估算 US${self.cost:.4f} 已超過上限 "
+            if self.cost >= self.a.max_budget_usd:
+                # 本輪 usage 計入後已知達到或超過上限：不執行這輪帶回的工具，也不判正常完成。
+                self.error = {"kind": "budget", "message": f"本輪 usage 計入後估算 US${self.cost:.4f} 已達到或超過上限 "
                               f"US${self.a.max_budget_usd}；未執行本輪工具、不判為正常完成"}
                 log(self.error["message"])
                 return "budget_exceeded", (getattr(resp, "output_text", "") or "").strip()

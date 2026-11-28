@@ -1250,7 +1250,9 @@ jobs:
           err_text = ""
           if err:
               bits = [f"{k} `{err.get(k)}`" for k in ("status", "code", "type", "request_id") if err.get(k) is not None]
-              msg = str(err.get("message") or "")[:300].replace("\n", " ")
+              # 先遮蔽再截短：截短不會把憑證切成正規式認不得的殘段。
+              msg = SECRET.sub("[疑似憑證已遮蔽]", str(err.get("message") or "")).replace("\n", " ")[:300]
+              bits = [SECRET.sub("[疑似憑證已遮蔽]", b) for b in bits]
               err_text = "；".join(bits) + (f"；訊息：{msg}" if msg else "")
           turns = res.get("num_turns") if res.get("num_turns") is not None else "未知"
           try:
