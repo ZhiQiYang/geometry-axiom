@@ -6,6 +6,15 @@
   const same=(a,b)=>canonical(a)===canonical(b);
   const DEFINITION_CHAIN=['finish-surface','panel-fill','derived-placement','from-fill','guide','timber','place'];
   const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
+  const validBeamSources=beams=>Array.isArray(beams)&&new Set(beams.map(b=>b?.id)).size===beams.length&&beams.every(b=>b&&Number.isInteger(b.id)&&b.id>=0&&b.id<=4294967295&&b.ref==='b'+b.id&&['x','y'].includes(b.axis)&&Array.isArray(b.world?.min)&&Array.isArray(b.world?.max)&&b.world.min.length===3&&b.world.max.length===3&&b.world.min.every(Number.isSafeInteger)&&b.world.max.every(Number.isSafeInteger)&&b.world.min.every((n,i)=>n<b.world.max[i]));
+  const validRect=r=>Array.isArray(r)&&r.length===4&&r.every(Number.isSafeInteger)&&r[0]<r[2]&&r[1]<r[3];
+  const validBeamCandidate=(p,s)=>{
+    if(s.template.version!==7)return true;
+    const refs=s.selectedSource?.sources?.obstacles;
+    if(refs?.length===0)return p?.beam===null;
+    const beam=p?.beam,source=s.readResult?.sources?.beams?.find(b=>b.ref===refs?.[0]);
+    return !!beam&&!!source&&beam.ref===source.ref&&same(beam.world,source.world)&&validRect(beam.projectedRect)&&Array.isArray(beam.normalInterval)&&beam.normalInterval.length===2&&beam.normalInterval.every(Number.isSafeInteger)&&beam.normalInterval[0]<beam.normalInterval[1]&&typeof beam.panelIntersects==='boolean'&&typeof beam.timberIntersects==='boolean'&&beam.panelIntersects===beam.timberIntersects&&(beam.mode==='split')===beam.timberIntersects&&['clear','split'].includes(beam.mode)&&Array.isArray(beam.components)&&beam.components.length===(beam.mode==='split'?2:1)&&beam.components.every(validRect);
+  };
   const fail=(code,message)=>Object.assign(new Error(code+'：'+message),{code});
   class Session {
     constructor({host,transport,boundaryId,template=F.TEMPLATE}){this.host=host;this.transport=transport;this.boundaryId=boundaryId;this.template=clone(template);this.phase='idle';this.reason='先保存配方，再明選本次來源並預覽。';this.collection=F.empty();this.currentRecipe=null;this.selectedSource=null;this.readResult=null;this.candidate=null;this.ownerKey=null;this.lease=null;this.pendingCommand=null;this.retired=false;this.owner=this.stamp();}
@@ -28,13 +37,14 @@
     }
     remove(id){this.assertIdle();this.assertCurrent();this.host.assertEditable();const next=F.remove(this.collection,id);this.host.setFeatureAttachment(F.KIND,next,this.owner.contextToken);this.collection=clone(next);this.currentRecipe=null;this.selectedSource=null;this.owner=this.stamp();this.reason='配方已刪除；既有正式物件保持不變。';}
     validateRead(r){
-      const version=this.template.version,scope=version===1?'rectangle-common-policy':'rectangle-fixed-jig-no-retreat';
+      const version=this.template.version,scope=version===1?'rectangle-common-policy':version===7?'single-through-beam':'rectangle-fixed-jig-no-retreat';
+      if(version===7&&!validBeamSources(r?.sources?.beams))return false;
       return r?.ok===true&&r.schema==='framing-template-read-result/'+version&&typeof r.revision==='string'&&/^(0|[1-9]\d{0,19})$/.test(r.revision)&&hash(r.contextKey)&&hash(r.definitionFingerprint)&&r.source?.boundaryId===this.boundaryId&&Array.isArray(r.source.outer)&&r.source.outer.length===4&&r.source.outer.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isSafeInteger))&&r.source.holes===0&&Array.isArray(r.source.placements)&&r.source.placements.every(p=>Number.isSafeInteger(p.id)&&p.id>=0&&p.frame&&Array.isArray(p.frame.origin)&&p.frame.origin.length===3&&p.frame.origin.every(Number.isSafeInteger)&&['+x','-x','+y','-y','+z','-z'].includes(p.frame.u)&&['+x','-x','+y','-y','+z','-z'].includes(p.frame.v))&&same({id:r.generator?.id,version:r.generator?.version,policyFingerprint:r.generator?.policyFingerprint},this.template)&&r.generator.scope===scope&&same(r.generator.defaults,F.DEFAULTS)&&Array.isArray(r.sources?.panels)&&Array.isArray(r.sources?.parameters);
     }
     async open(template=this.template){
       this.assertIdle();if(!F.availability({template}).canGenerate)throw fail('FT_GENERATOR_UNAVAILABLE','請明選目前可用的不可變模板版本。');this.template=clone(template);this.restore();this.host.assertEditable();this.phase='reading';this.reason='正在讀取本次封閉面與可明選框架。';
-      const request=this.template.version===1?{schema:'framing-template-read/1',boundaryId:this.boundaryId}:{schema:'framing-template-read/2',boundaryId:this.boundaryId,template:clone(this.template)};
-      try{const r=await this.transport.post('/framing-template/read',request);this.assertCurrent();if(!this.validateRead(r))throw fail(r?.code||'FT_READ_CONTRACT',r?.error||'來源或不可變模板契約不完整；未提供生成動作。');this.readResult=clone(r);this.phase='ready';this.reason=this.template.version===1?'矩形第一片：先保存配方，再明選本次框架與材料語意。':'政策 A 固定治具：先保存配方，再明選本次框架與材料語意；需退縫或貼邊移主支的排法仍拒絕。';return clone(r);}
+      const request=this.template.version===1?{schema:'framing-template-read/1',boundaryId:this.boundaryId}:{schema:'framing-template-read/'+(this.template.version===7?7:2),boundaryId:this.boundaryId,template:clone(this.template)};
+      try{const r=await this.transport.post('/framing-template/read',request);this.assertCurrent();if(!this.validateRead(r))throw fail(r?.code||'FT_READ_CONTRACT',r?.error||'來源或不可變模板契約不完整；未提供生成動作。');this.readResult=clone(r);this.phase='ready';this.reason=this.template.version===1?'矩形第一片：先保存配方，再明選本次框架與材料語意。':this.template.version===7?'單一直樑：明選完成面框架與正式 RC 樑；保留原高度與起鋪，預覽逐層檢查。':'政策 A 固定治具：先保存配方，再明選本次框架與材料語意；需退縫或貼邊移主支的排法仍拒絕。';return clone(r);}
       catch(error){this.phase=error.code==='FT_STALE'?'stale':'rejected';this.reason=error.message;throw error;}
     }
     selectSource(on,material,sources){
@@ -43,7 +53,13 @@
       const panel=this.readResult.sources.panels.map(p=>p.value||p).find(p=>p.id===sources?.panel?.id&&p.version===sources?.panel?.version&&p.kind==='panel');
       const card=this.readResult.sources.parameters.find(p=>p.id===sources?.threshold?.parameterId),field=card?.fields?.find(f=>f.id===sources?.threshold?.fieldId&&f.type==='dimension');
       if(!panel||!field)throw fail('FT_ENGINEERING_SOURCE_REQUIRED','請明選固定板材版本與承接門檻 X 的 dimension 欄位；不會代入隱藏常數。');
-      this.selectedSource={on,material:clone(material),sources:{panel:{id:panel.id,version:panel.version},threshold:{parameterId:card.id,fieldId:field.id}}};return clone(this.selectedSource);
+      const chosen={panel:{id:panel.id,version:panel.version},threshold:{parameterId:card.id,fieldId:field.id}};
+      if(this.template.version===7){
+        const refs=sources?.obstacles;
+        if(!Array.isArray(refs)||refs.length>1||refs.some(ref=>!this.readResult.sources.beams.some(b=>b.ref===ref)))throw fail('FT_BEAM_SOURCE_REQUIRED','請明選一根現有正式 RC 樑，或明選本次無障礙；不從位置推測，也不補樑深。');
+        chosen.obstacles=clone(refs); // W7_EXPLICIT_BEAM_SOURCE
+      }
+      this.selectedSource={on,material:clone(material),sources:chosen};return clone(this.selectedSource);
     }
     payload(){
       this.assertCurrent();F.assertGeneratable(this.currentRecipe);if(!same(this.currentRecipe,this.collection.recipes.find(r=>r.id===this.currentRecipe.id)))throw fail('FT_RECIPE_UNSAVED','請先保存這份配方，再生成。');
@@ -53,7 +69,7 @@
       if(panel.width!==this.currentRecipe.defaults.panelWidth||panel.length!==this.currentRecipe.defaults.panelLength)throw fail('FT_PANEL_MISMATCH','配方板寬／板長與明選固定板材不同；請明設並保存符合來源的配方，不會自動換尺寸。');
       return {schema:'framing-template-generate/1',expectedRevision:this.readResult.revision,contextKey:this.readResult.contextKey,boundaryId:this.boundaryId,on:this.selectedSource.on,definitionFingerprint:this.readResult.definitionFingerprint,template:clone(this.currentRecipe.template),parameters:clone(this.currentRecipe.defaults),layout:clone(this.currentRecipe.preference),material:clone(this.selectedSource.material),sources:clone(this.selectedSource.sources)};
     }
-    validCandidate(r){const p=r?.preview;return r?.ok===true&&hash(r.ownerKey)&&p?.schema==='framing-template-preview/1'&&(this.template.version===1||same(p.template,this.currentRecipe?.template)&&hash(p.definitionFingerprint))&&Number.isInteger(p.token)&&p.token>0&&p.token<=4294967295&&p.valid===true&&p.revision===this.readResult?.revision&&Array.isArray(p.members)&&p.members.length>0&&p.members.every(m=>m&&typeof m.kind==='string'&&typeof m.role==='string'&&Array.isArray(m.rect)&&m.rect.length===4&&m.rect.every(Number.isSafeInteger)&&m.rect[0]<m.rect[2]&&m.rect[1]<m.rect[3]&&Number.isSafeInteger(m.length)&&m.length>0&&Number.isSafeInteger(m.A)&&m.A>0&&Number.isSafeInteger(m.B)&&m.B>0)&&Array.isArray(p.seams?.u)&&Array.isArray(p.seams?.v)&&Array.isArray(p.marks)&&same(p.definitionChain,DEFINITION_CHAIN)&&same(p.sources,this.selectedSource?.sources)&&p.supportComplete===true&&Array.isArray(p.support)&&p.support.every(s=>['u','v'].includes(s.axis)&&typeof s.k==='string'&&/^-?(0|[1-9]\d*)$/.test(s.k)&&Array.isArray(s.range)&&s.range.length===2&&s.range.every(Number.isSafeInteger)&&s.range[0]<s.range[1]&&Number.isSafeInteger(s.left)&&s.left>=0&&Number.isSafeInteger(s.right)&&s.right>=0&&s.supported===true);}
+    validCandidate(r){if(!validBeamCandidate(r?.preview,this))return false;const p=r?.preview;return r?.ok===true&&hash(r.ownerKey)&&p?.schema==='framing-template-preview/1'&&(this.template.version===1||same(p.template,this.currentRecipe?.template)&&hash(p.definitionFingerprint))&&Number.isInteger(p.token)&&p.token>0&&p.token<=4294967295&&p.valid===true&&p.revision===this.readResult?.revision&&Array.isArray(p.members)&&p.members.length>0&&p.members.every(m=>m&&typeof m.kind==='string'&&typeof m.role==='string'&&Array.isArray(m.rect)&&m.rect.length===4&&m.rect.every(Number.isSafeInteger)&&m.rect[0]<m.rect[2]&&m.rect[1]<m.rect[3]&&Number.isSafeInteger(m.length)&&m.length>0&&Number.isSafeInteger(m.A)&&m.A>0&&Number.isSafeInteger(m.B)&&m.B>0)&&Array.isArray(p.seams?.u)&&Array.isArray(p.seams?.v)&&Array.isArray(p.marks)&&same(p.definitionChain,DEFINITION_CHAIN)&&same(p.sources,this.selectedSource?.sources)&&p.supportComplete===true&&Array.isArray(p.support)&&p.support.every(s=>['u','v'].includes(s.axis)&&typeof s.k==='string'&&/^-?(0|[1-9]\d*)$/.test(s.k)&&Array.isArray(s.range)&&s.range.length===2&&s.range.every(Number.isSafeInteger)&&s.range[0]<s.range[1]&&Number.isSafeInteger(s.left)&&s.left>=0&&Number.isSafeInteger(s.right)&&s.right>=0&&s.supported===true);}
     release(){this.host.finishTimberPreview(this.lease);this.lease=null;this.candidate=null;this.ownerKey=null;this.pendingCommand=null;}
     async preview(){
       this.assertIdle();const payload=this.payload();this.lease=this.host.beginTimberPreview();this.phase='previewing';this.reason='正在生成並核對整組候選；尚未寫入。';
