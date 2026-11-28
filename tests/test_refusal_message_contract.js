@@ -57,6 +57,19 @@ test('Z4_MESSAGE_KNOWN: ten distinct native reasons provide location, reason and
   }
 });
 
+test('Z4_MESSAGE_MANUAL_CONFLICT_PARENT: the parent id names a grid, not a cell', () => {
+  const raw = 'I25a: MANUAL_CONFLICT source 7 rule 2 manual 12 parent 10 cell (-2,1)';
+  const primary = messages.primary?.(known(raw, {}, 'Z4_MESSAGE_MANUAL_CONFLICT_PARENT')) || '';
+  assert.ok(!primary.includes('父格 ') && primary.includes('父網格 10／主格 (-2, 1)'),
+    'Z4_MESSAGE_MANUAL_CONFLICT_PARENT: ' + primary);
+});
+
+test('Z4_MESSAGE_RULE_OVERLAP_SCOPE: use the editor label for all-cells', () => {
+  const raw = 'I25a: RULE_OVERLAP source 7 rules 2/3';
+  const {fix} = known(raw, {}, 'Z4_MESSAGE_RULE_OVERLAP_SCOPE');
+  assert.ok(fix.includes('「每個主格」規則') && !fix.includes('全域規則'), 'Z4_MESSAGE_RULE_OVERLAP_SCOPE: ' + fix);
+});
+
 test('unknown variants and same-code capability/budget reasons preserve their exact raw bytes', () => {
   const capability = 'I25a: SOURCE_KIND requires grid-subdivision-rules/2 capability for REPEAT_PANEL source rules';
   const base = 'I25a: RULE_MISSING source 7 rule 2';
