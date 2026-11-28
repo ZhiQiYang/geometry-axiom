@@ -77,6 +77,7 @@
     const s=owner={context:ReferenceWorkspace.context(),edit:oc.edit,focus:oc.focus,stamp:mark,key:k,rows:[],messages:[],ticket:++sequence};
     s.timer=setTimeout(()=>query(s),80);
   }
+  const messageText=messages=>messages.join('\n\n');
   const focusInputs=()=>JSON.stringify(['gridRuleFocusKey','gridRuleCellI','gridRuleCellJ'].map(id=>$(id)?.value));
   function paintQuery(){
     drawFaceEditor();
@@ -102,7 +103,7 @@
       }}
       const after=await apiRequest('source-inspect');if(!owns()||!after.ok||before.revision!==after.revision||before.sourceFingerprint!==after.sourceFingerprint)return;
       s.rows=out;s.messages=messages;s.loaded=true;s.graph=SourceInspector.index(after);
-      s.focusStatus=focus&&focusInputs()===JSON.stringify([String(focus.rule),...focus.cell])?(messages.length?messages.join('；'):out.reduce((n,l)=>n+l.segments.length,0)===0?'完整原生 cell 已核對：本面零可見線段。':'完整原生 cell 已核對：'+out.reduce((n,l)=>n+l.segments.length,0)+' 段可見子線。'):'';
+      s.focusStatus=focus&&focusInputs()===JSON.stringify([String(focus.rule),...focus.cell])?(messages.length?messageText(messages):out.reduce((n,l)=>n+l.segments.length,0)===0?'完整原生 cell 已核對：本面零可見線段。':'完整原生 cell 已核對：'+out.reduce((n,l)=>n+l.segments.length,0)+' 段可見子線。'):'';
       if(fe.ruleSelection&&!out.some(l=>key(l.ref)===key(fe.ruleSelection)))fe.ruleSelection=null;
       paintQuery();
     }catch(error){if(owns()){s.messages=[error.message];s.focusStatus=focus?error.message:'';s.loaded=true;paintQuery();}}
@@ -144,7 +145,11 @@
       const dock=$('faceCanvasDock');
       if(dock)dock.insertBefore(note,dock.querySelector('.face-canvas-controls'));else $('faceEditorViewport').append(note);
     }
-    if(note){note.hidden=!messages.length;note.textContent=messages.join('；');}
+    if(note){
+      const text=messageText(messages);
+      note.hidden=!messages.length;note.textContent=text;
+      note.classList.toggle('is-multiline',text.includes('\n'));
+    }
   }
   function html(g){
     const source=oc.gridSystems.find(s=>s.id===g?.sourceSystem);if(!source?.rules?.length)return '';

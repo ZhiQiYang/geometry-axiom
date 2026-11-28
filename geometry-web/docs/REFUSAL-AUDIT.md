@@ -2,7 +2,7 @@
 
 本文件對應 [工作包 Z4](https://github.com/ZhiQiYang/geometry-axiom/issues/492)；共同交付規則見 [#454](https://github.com/ZhiQiYang/geometry-axiom/issues/454)。固定產品基底為 `f9c911cb17028e1fac633f15a0823f839de00ede`，盤點日期為 2026-11-28。本文是開發者的證據索引與後續工作清單，不是新增規範；行為仍以 [公理層.md](../../公理層.md) 為準。給使用者的處理方式另見 [REFUSALS.md](REFUSALS.md)。
 
-**目前只有下述來源範圍的靜態盤點，以及十個選定拒絕分支的原生／呈現層動態驗證；尚未完成逐出口動態稽核，也未達 L4。** 本地補丁、原生測試與有限 DOM 測試都不能代替使用者在 App 內實際走通。依 [需求帳.md](../../需求帳.md) 的定義，本文件不提升 R17、D17 或其他需求的 L 等級；未開 PR、未合入 main、未執行 Chromium 的狀態須分別保留。
+**本片包含下述來源範圍的靜態盤點、十個選定拒絕分支的原生／呈現層動態驗證，以及兩尺寸 Chromium partial；尚未完成逐出口動態稽核，也未達 L4。** 依 [需求帳.md](../../需求帳.md) 的定義，本文件不提升 R17、D17 或其他需求的 L 等級；局部瀏覽器測試不等於完整 CI 或使用者驗收。
 
 ## 1. 證據種類與可下的結論
 
@@ -12,7 +12,7 @@
 | 手動追查來源 | 本文第 4 節將 kernel status、模板訊息、bridge 與出貨 consumer 串起來 | 可解釋來源中的分支與文字；沒有執行個案時仍標為源碼候選。 |
 | 真原生動態驗證 | [test_refusal_diagnostics.py](../../tests/test_refusal_diagnostics.py)、[十案字面夾具](../../tests/fixtures/z4_refusal_cases.json) | 十個真 bridge 拒絕、正式狀態與歷史比較、修正後原生續行；不代表相同代碼的所有變體或全部產品拒絕。 |
 | 出貨呈現 consumer | [z4_refusal_render.js](../../tests/helpers/z4_refusal_render.js) 執行現行 `confirmReferenceImpact` 與 `GridRuleLines.rows` | 使用真 native 回覆，驗主文、原文保留、確認停用、取消與重新開啟。DOM／adapter 是明示測試邊界，不是真瀏覽器、真 HTTP 或版面證據。 |
-| 真 UI 測試碼 | [P4924.js](../canvas_sections/P4924.js) | 已寫兩尺寸的 CDP 操作路徑；Chromium 未跑，實際 assertion count、成本、焦點與版面結果待套用端實跑。 |
+| 真 UI 局部測試 | [P4924.js](../canvas_sections/P4924.js) | 在真 Chromium 以 CDP 操作來源規則與網格查詢。兩尺寸的局部測試不等於正式成本量測或完整分片驗收。 |
 
 掃描報告的 `runtime_verified_sites` 保持 **0**：掃描器本身從未觸發產品。本文與測試收據另行記錄十案，不手改靜態報告將未驗位置改成已驗。
 
@@ -118,7 +118,7 @@
 
 前八案的真 bridge 回覆送進出貨 [reference-ui.js](../reference-ui.js) 的 `confirmReferenceImpact`；其原本主文是 clause／expected／actual，P 才經 [refusal-messages.js](../refusal-messages.js) 增加中文「位置／原因／修改」。原始 `code`、clause、expected 與 actual 仍在診斷細節，不改 native payload 或確認條件。
 
-後兩案送進出貨 [grid-rule-lines.js](../grid-rule-lines.js) 的 `rows`；基底的直接 throw 是 `sites` ID `Z4-3032b52ecf77fe3e3240`。同檔的實際 `query()` 與 `readNative()` 接線，以及 [grid-system-workspace.js](../grid-system-workspace.js) 的錯誤呈現亦保留上下文；未知訊息仍保留原文。這些接線已讀碼，不能將有限 DOM 的 `rows()` 呼叫稱為整條 App 已驗。
+後兩案送進出貨 [grid-rule-lines.js](../grid-rule-lines.js) 的 `rows`；基底的直接 throw 是 `sites` ID `Z4-3032b52ecf77fe3e3240`。同檔的實際 `query()` 與 `readNative()` 接線，以及 [grid-system-workspace.js](../grid-system-workspace.js) 的錯誤呈現亦保留上下文；未知訊息仍保留原文。有限 DOM 的 `rows()` 呼叫不是整條 App 驗證；另外以 P4924 實跑 `query()` 的指定主格拒絕，核對檢查器與畫布兩個出口的分行與零寫入。
 
 | 案例 | 主文的真實位置來源 | 已跑的 consumer 邊界 |
 |---|---|---|
@@ -170,7 +170,7 @@ P 不修改 native raw、API schema、原生判定、規則定義、確認／取
 - [P4924 架構排除片段](../../geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P4924.js.json) 由原版 fragment 產生器輸出，精確綁定該 test-only module 的 LF SHA-256；它不排除 `refusal-messages.js` 或其他產品來源。
 - 沒有手寫衍生 registry 大表、mutant results、架構 scan／receipt、`.github/evidence` 或正典閱讀器。完整原始命令、exit、先紅後綠與具名撤回結果放在本次交付索引；本文不重填尚未封存的撤回結果。
 
-P4924 的預定路徑是：新專案 → 建立來源 → 7／2 拒絕 → 返回修改 → 3／2 成功 → 第二條「每個主格」規則衝突 → 返回修改 → 編輯既有規則成功。1400×900 與 390×844 都使用真 CDP 輸入；被動 fetch observer 只 clone 真回覆。測試碼與語法檢查存在，不等於這兩個尺寸已實跑。套用端須沿現行 canvas measurement 流程產生真 count／cost，再依共同規則提供 Chromium 證據。
+P4924 在 1400×900 與 390×844 以真 CDP 輸入操作：新專案 → 建立來源 → 7／2 拒絕 → 返回修改 → 3／2 成功 → 第二條「每個主格」規則衝突 → 返回修改 → 編輯既有規則成功。查詢段另以原生夾具準備指定主格的網格，再從面內檢查器點「完整定位這一格」取得真 `SELECTOR_MISS`；檢查兩個出口的文字及實際行位置。這是 Chromium partial，正式 count／cost 仍須沿現行 canvas measurement 流程量測。
 
 ## 8. 重產靜態報告與雜湊
 
@@ -201,7 +201,7 @@ python3 -B tests/diagnostics/z4_refusal_inventory.py \
 
 | 切片 | 待做工作與驗收邊界 |
 |---|---|
-| S1 本片 | 固定 main 靜態盤點、首十個真分支的原生／consumer 測試、中文呈現與使用者對照表；待正式套用、完整 CI、P4924 真瀏覽器量測與操作核對。 |
+| S1 本片 | 固定 main 靜態盤點、首十個真分支的原生／consumer 測試、中文呈現與使用者對照表；待正式套用、完整 CI、P4924 正式量測與兩片驗收。 |
 | S2 產品訊息與來源歸因 | 逐一核對高優先產品入口的 native → bridge → consumer；先補 `V_CUT_PRIORITY` 錯因候選、`NATIVE_INVALID`、`POLICY_RULE_CONFLICT` 與能力／容量變體的獨立觸發。核對 203 同碼群是否同因；每條確認出口提供必要資訊與適用的零寫入／結果未知測試，不能只增加翻譯字典。 |
 | S3 生命週期與盤點缺口 | 補來源／歷史／頁面退役、確認未知與 cleanup、確認後呈現失敗等路徑；與在途 PR 分工而不重做已修 owner。另處理 2,093 插值紀錄、9 平台腳本與其餘候選，逐筆區分拒絕、正常空結果、開發工具訊息與傳播點。只有追到真 consumer 並完成動態驗證的出口才能結案。 |
 
