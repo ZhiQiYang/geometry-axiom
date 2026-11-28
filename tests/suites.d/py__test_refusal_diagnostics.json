@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_refusal_diagnostics.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_refusal_diagnostics.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": true,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_refusal_diagnostics.py"
+  ],
+  "name": "py:test_refusal_diagnostics",
+  "order": "new/py__test_refusal_diagnostics",
+  "schema": "geometry-native-suite/1"
+}

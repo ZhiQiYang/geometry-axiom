@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/canvas_sections/P4924.js",
+    "reason": "Z4 P4924 拒絕訊息與修改後可繼續操作的受限 canvas 測試模組；由既有測試 dispatcher 載入，自備 fixture，不由產品入口載入。",
+    "sha256": "bf59a1a9e62f50efb5193b39cd39f41b1a9e4052999501bf1343762c5cac943c"
+  },
+  "schema": "geometry-architecture-entry/1"
+}
