@@ -11,7 +11,10 @@ variants that target the no-candidate state keep the candidate rendering
 unchanged; otherwise the earlier UI14 kill would hide whether P1284 itself
 observes the defect. A parent candidate always coexists with dirty=true in the
 adapter, so candidate-enabled must lift both guards (a candidate-only lift is
-an equivalent mutant there: first run at 7f8be90f exited 0). The legacy five-action contract is not reachable from
+an equivalent mutant there: first run at 7f8be90f exited 0). Lifting dirty and
+candidate still survived at 720619d8 because the phase guard (editing／
+committed only) also blocks it; the variant therefore returns "available"
+outright whenever a grid-bearing parent candidate exists. The legacy five-action contract is not reachable from
 this fixture (the real service advertises six); it stays covered by the Node
 PF6_UI14_LEGACY_NO_BUILDER test.
 
@@ -43,7 +46,7 @@ def variants(root: Path):
         ("entry-disabled", "PF4_SCOPE", AVAILABLE,
          b"if(!s.candidate||!builderSupported(s)||s.retired||s.dirty||s.candidate||!s.snapshotFresh"),
         ("candidate-enabled", "PF4_IMPACT", AVAILABLE,
-         b"if(!builderSupported(s)||s.retired||((s.dirty||s.candidate)&&!s.candidate?.uiContract?.after?.fillGrids?.length)||!s.snapshotFresh"),
+         b"if(s.candidate?.uiContract?.after?.fillGrids?.length)return true;" + AVAILABLE),
         ("duplicate-entry", "PF4_SCOPE", ENTRY_END,
          ENTRY_END.replace(b".join(''):''}", b".join('').repeat(s.candidate?1:2):''}")),
         ("wrong-fill", "PF4_SCOPE", ENTRY,
