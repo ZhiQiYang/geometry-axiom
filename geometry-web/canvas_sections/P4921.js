@@ -2,7 +2,7 @@
  * Fixture construction uses real native transactions; the tested selection,
  * preview, cancellation, confirmation and undo/redo use trusted CDP input.
  * This module does not claim a PDF/R13/D07/PF-5 end-to-end result.
- * Chromium execution and exact count/cost import remain the applying side's job.
+ * Partial Chromium execution does not stand in for an exact count/cost import.
  */
 'use strict';
 const {isDeepStrictEqual: same} = require('node:util');
@@ -104,6 +104,7 @@ module.exports = async helpers => {
       await ctl('[data-fi-tab="prop"]', 'INSPECTOR_PROPERTIES_REACHABLE ' + label);
       await ctl('[data-face-settings="' + ids.on + '"]');
       await ctl('[data-panel-fill-open="' + ids.on + '"]');
+      await waitForUI(`!!document.querySelector('[data-face-product-mode]:not(:disabled)')`);
       await choose('[data-face-product-mode]', 'framing');
       await waitForUI(phase('ready'));
       // The shipping workspace requires a saved recipe before generation.
