@@ -74,6 +74,30 @@ CASES = {
     },
 }
 
+# One source predicate at a time. The normal World RC guard stays in place
+# for the obstacle withdrawal; losing the narrow refusal code is the failure.
+NARROW_TEST = NATIVE_PREFIX + "test_narrow_existing_chain_rejects_incompatible_layout_or_content"
+NARROW_CHANGES = {
+    "X1_PANEL_VERSION": ("f->panel.version!=c->panel.version||", ""),
+    "X1_FINISH_OBSTACLES": ("selected.finish->obstacle_count){", "false){"),
+    "X1_FRAME_AXES": (
+        "a->origin.z==b->origin.z&&\n"
+        "        a->axis_u.x==b->axis_u.x&&a->axis_u.y==b->axis_u.y&&a->axis_u.z==b->axis_u.z&&\n"
+        "        a->axis_v.x==b->axis_v.x&&a->axis_v.y==b->axis_v.y&&a->axis_v.z==b->axis_v.z&&\n"
+        "        a->normal.x==b->normal.x&&a->normal.y==b->normal.y&&a->normal.z==b->normal.z;",
+        "a->origin.z==b->origin.z;",
+    ),
+    "X1_STAGGER": ("f->stagger_axis!=-1||", ""),
+    "X1_GRID_MAIN_ALONG": ("g->main_along!=c->parameters.length_axis+1||", ""),
+    "X1_SECOND_FINISH": ("if(other->boundary_id==c->boundary&&other->id!=s->id)", "if(false)"),
+    "X1_SECOND_FILL": ("if(other->finish_id==s->id&&other->id!=f->id)", "if(false)"),
+    "X1_HOST_GUIDE": (
+        "if(geo_guides_values(&g_world.geo.guide_lines)[i].placement_id==c->host)", "if(false)"),
+}
+CASES.update({name: {"kind": "native", "source": NATIVE_SOURCE, "test": NARROW_TEST,
+                     "changes": [change], "subtest": name}
+              for name, change in NARROW_CHANGES.items()})
+
 # The reporter emits actual node:test events, including error causes. Matching
 # assertion text in a source line or an arbitrary stderr message is not proof.
 NODE_REPORTER = r'''"use strict";
@@ -282,7 +306,7 @@ def command_completed(row):
     return not row.get("timedOut") and not row.get("startError") and row.get("exit") is not None
 
 
-def native_outcome(row, name, withdrawn):
+def native_outcome(row, name, withdrawn, subtest=None):
     if not command_completed(row):
         return False
     value = row.get("result", {})
@@ -293,6 +317,12 @@ def native_outcome(row, name, withdrawn):
     events = value.get("events", [])
     if not withdrawn:
         return row["exit"] == 0 and value.get("failures") == 0 and events == []
+    if subtest is not None:
+        if len(events) != 1 or not (events[0].get("subtest") or "").endswith(f" (case={subtest!r})"):
+            return False
+        message = events[0].get("message", "")
+        if not (message.endswith(": " + subtest + "_REJECT") or ": " + subtest + "_CODE:" in message):
+            return False
     method = name.rsplit(".", 1)[1]
     return (row["exit"] == 1 and value.get("failures", 0) > 0
             and value["failures"] == len(events)
@@ -353,7 +383,7 @@ def probe(shadow, output, case_id, phase, case, args):
             test["result"] = json.loads(result_path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
             test["resultParseError"] = str(error)
-        accepted = native_outcome(test, case["test"], phase == "withdrawn")
+        accepted = native_outcome(test, case["test"], phase == "withdrawn", case.get("subtest"))
         return {"build": build, "test": test, "accepted": accepted}
     command = [args.node, "--test", "--test-reporter=" + str(output / "node-reporter.cjs"),
                "--test-name-pattern=^" + re.escape(case["test"]) + "$", str(shadow / HOST_TEST)]
