@@ -56,7 +56,76 @@ module.exports = async helpers => {
   const inspect=code=>read(`(()=>{const dialog=document.querySelector('.reference-impact[open]'),item=dialog?.querySelector('[data-refusal-code="${code}"]'),response=window.__p4924Wire.replies.at(-1),issue=response?.result?.preview?.violations?.find(v=>String(v.actual||'').includes(${JSON.stringify(code)}));return {text:item?.textContent||'',raw:issue?.actual||'',details:[...dialog.querySelectorAll('details.impact-diagnostic')].map(e=>({text:e.textContent,open:e.open})),confirmDisabled:!!document.getElementById('impact-confirm')?.disabled,observerError:window.__p4924Wire.observationError||null};})()`);
   const readable=code=>read(`(()=>{const e=document.querySelector('[data-refusal-code="${code}"]');if(!e)return false;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.visibility==='visible'&&s.display!=='none'&&e.scrollWidth<=e.clientWidth+1&&r.left>=0&&r.right<=innerWidth;})()`);
 
+  const fixture=command=>read(`(async()=>{
+    let r=await apiRequest('line '+${JSON.stringify(command)});
+    if(r.preview?.valid)r=await apiRequest('line confirm '+r.preview.token);
+    if(!r.ok||r.preview)throw Error(JSON.stringify(r));
+    return true;
+  })()`);
+  const focusStatus='[data-rule-focus-status]';
+  const canvasStatus='#feRuleDensity';
+  const queryLayout=selector=>read(`(()=>{
+    const e=document.querySelector(${JSON.stringify(selector)}),text=e?.textContent||'';
+    const style=e&&getComputedStyle(e),lineHeads=['位置：','原因：','修改：','診斷：','原文：'];
+    if(!e||!e.getClientRects().length||style.visibility!=='visible')return {text,visible:false,rows:[]};
+    if(e.matches('[data-rule-focus-status]'))e.scrollIntoView({block:'center'});
+    const node=e.firstChild,range=document.createRange();
+    const rows=lineHeads.map(head=>{
+      const i=text.indexOf(head);
+      if(i<0||node?.nodeType!==Node.TEXT_NODE)return null;
+      range.setStart(node,i);range.setEnd(node,i+head.length);
+      const r=range.getBoundingClientRect();
+      return {top:r.top,bottom:r.bottom,left:r.left,right:r.right};
+    });
+    const clipping=e.matches('[data-rule-focus-status]')?e.closest('.face-inspector-panel'):e.parentElement;
+    const clip=clipping.getBoundingClientRect();
+    const visible=e.scrollWidth<=e.clientWidth+1&&rows.every(r=>r&&r.left>=Math.max(0,clip.left)&&
+      r.right<=Math.min(innerWidth,clip.right)&&r.top>=Math.max(0,clip.top)&&r.bottom<=Math.min(innerHeight,clip.bottom));
+    return {text,visible,rows};
+  })()`);
+  const queryOutsideRule=async width=>{
+    // A separate source with one specified cell; the rule must miss (1, 0).
+    // Native setup is not the action under test. Both app exits come from
+    // clicking the real "完整定位這一格" button with the native bridge online.
+    await fixture('boundary 1 outline 0,0 1200,0 1200,800 0,800');
+    const boundary=await query('boundary 1');
+    await fixture('placement 1 on boundary 1 origin 0 0 0 u +x v +y');
+    await fixture('grid-system 71 name-hex 5a342063656c6c main-along none u repeat 0 600 v repeat 0 400');
+    await fixture('grid-source-rule 71 create name-hex 63656c6c selector cell 0 0 divide 3 2');
+    await fixture('grid-binding 71 on-boundary 1 from-system 71 vertex outer 0 geometry-hash '+boundary.geometryFingerprint+' cell 0 0 anchor 0 1 0 1');
+    await fixture('grid 71 on 1 from-binding 71');
+    await read('renderObjects().then(()=>true)');
+    if(width===390&&!await read(`document.body.classList.contains('drawer-left-open')`))await ctl('#toggleLeft');
+    await ctl('#objectList .object-row[data-kind="boundary"][data-id="1"]');
+    if(width===390){
+      if(await read(`document.body.classList.contains('canvas-composition')`)){
+        if(await read(`document.body.classList.contains('drawer-left-open')`))await ctl('#toggleLeft');
+      }else if(!await read(`document.body.classList.contains('drawer-right-open')`))await ctl('#toggleRight');
+    }
+    await ctl('#inspEnter');await wait('GridRuleLines.entries().some(l=>l.segments.length)');
+    if(width===390&&!await read(`document.body.classList.contains('drawer-right-open')`))await ctl('#workspaceToggleRight');
+    await ctl('#faceInspectorTabs [data-fi-tab="components"]');
+    await ctl('[data-component-tab="grid"]');
+    await wait(`!!document.querySelector('[data-rule-exact]')`);
+    await fill('#gridRuleCellI','1');
+    const before=await dump();await capture();
+    await ctl('[data-rule-exact]');
+    const rawError='I25a: SELECTOR_MISS source 71 rule 1';
+    await wait(`document.querySelector('${focusStatus}')?.textContent.includes(${JSON.stringify(rawError)})&&$('feRuleDensity')?.textContent.includes(${JSON.stringify(rawError)})`);
+    const focus=await queryLayout(focusStatus);
+    if(width===390)await ctl('#workspaceToggleRight');
+    const canvas=await queryLayout(canvasStatus);
+    check(width+'_QUERY_REFUSAL_ZERO_WRITE',(await dump())===before&&await unchanged());
+    if(width===390&&await read(`document.body.classList.contains('drawer-left-open')`))await ctl('#workspaceToggleLeft');
+    await ctl('#workspaceBackButton');await settled();
+    return {width,focus,canvas};
+  };
+  const split=({text,visible,rows})=>visible&&
+    /^位置：來源 71／規則 1／主格 \(1, 0\)\n原因：[^\n]+\n修改：[^\n]+\n診斷：SELECTOR_MISS · I25a\n原文：I25a: SELECTOR_MISS source 71 rule 1$/.test(text)&&
+    rows.every((row,i)=>i===0||row.top>rows.at(i-1).top&&Math.abs(row.left-rows.at(0).left)<=1);
+
   try{
+    const layouts=[];
     for(const width of [1400,390]){
       await send('Emulation.setDeviceMetricsOverride',{width,height:width===390?844:900,deviceScaleFactor:1,mobile:width===390});
       await newProject();await beginObservation();
@@ -95,7 +164,11 @@ module.exports = async helpers => {
       const recovered=(await objects()).gridSystems.at(0);
       check(width+'_REJECTION_RELEASES_NEXT_REAL_EDIT',recovered.rules.length===1&&recovered.rules.at(0).name==='Z4 recovered '+width&&recovered.rules.at(0).ruleKey===1&&recovered.nextRuleKey===2&&await oneStep());
       await ctl('#igClose');await settled();await stopObservation();
+      layouts.push(await queryOutsideRule(width));
     }
+    console.log('P4924_QUERY_LAYOUT '+JSON.stringify(layouts.map(({width,focus,canvas})=>({width,focus:split(focus),canvas:split(canvas)}))));
+    check('Z4_GRID_QUERY_FOCUS_VISIBLE_LINES',layouts.every(({focus})=>split(focus)),layouts.map(({width,focus})=>({width,...focus})));
+    check('Z4_GRID_QUERY_CANVAS_VISIBLE_LINES',layouts.every(({canvas})=>split(canvas)),layouts.map(({width,canvas})=>({width,...canvas})));
     check('NO_NEW_BROWSER_EXCEPTION',exceptionCount()===exceptionsBefore);
   }finally{
     await stopObservation();

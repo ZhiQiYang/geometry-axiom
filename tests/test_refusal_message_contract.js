@@ -172,6 +172,42 @@ test('presentation preserves caller data, including frozen nested native diagnos
   }
 });
 
+test('Z4_GRID_QUERY_MESSAGES: live query presents known replies and separates them from unknown ones', async () => {
+  // Exercise refresh() -> query() -> draw(); the VM supplies only the viewport,
+  // snapshot pin and bridge replies. P4924 separately drives a real cell refusal.
+  const raw = 'R32: QUERY_CAPACITY requires 81 cells; limit 64';
+  const unknown = 'test-only unknown diagnostic';
+  const snapshot = {ok:true, revision:1, sourceFingerprint:'pinned'};
+  const requests = [];
+  const note = {};
+  let scheduled;
+  const browser = {
+    window:{GeometryRefusalMessages:messages},
+    $: id => ({feRuleDensity:note, faceEditorViewport:{getBoundingClientRect:()=>({width:600,height:400})}})[id],
+    ReferenceWorkspace:{getEvidenceState:()=>({}), history:{frame:1}, context:()=>snapshot},
+    GeometryProject:{Features:{gridSourceKey:source=>source.id}},
+    SourceInspector:{index:()=>({})},
+    oc:{edit:{}, focus:{t:'face'}, gridSystems:[{id:7, rules:[{ruleKey:1},{ruleKey:2}]}]},
+    fe:{panX:0, panY:0, zoom:1, grids:[{id:10, sourceSystem:7}], timberReferenceData:snapshot},
+    setTimeout: callback => { scheduled = callback; },
+    drawFaceEditor: () => browser.window.GridRuleLines.draw(),
+    apiRequest: async command => {
+      requests.push(command);
+      return command === 'source-inspect' ? snapshot : {ok:false, error:command.includes(' rule 1 ') ? raw : unknown};
+    }
+  };
+  vm.runInNewContext(read('geometry-web/grid-rule-lines.js'), browser, {filename:'grid-rule-lines.js', timeout:1000});
+  browser.window.GridRuleLines.refresh();
+  await scheduled();
+  assert.deepEqual(requests, ['source-inspect', 'grid-rule-query grid 10 rule 1 rect 0 0 600 400 mode sample limit 32',
+    'grid-rule-query grid 10 rule 2 rect 0 0 600 400 mode sample limit 32', 'source-inspect']);
+  assert.equal(note.hidden, false);
+  assert.match(note.textContent, /^位置：來源 7／規則 1／子線查詢\n原因：[^\n]+\n修改：[^\n]+\n診斷：QUERY_CAPACITY · R32\n原文：R32: QUERY_CAPACITY requires 81 cells; limit 64/,
+    'Z4_GRID_QUERY_PRESENTATION');
+  assert.ok(note.textContent.endsWith('原文：' + raw + '\n\n來源 7／rule 2：' + unknown),
+    'Z4_GRID_QUERY_MESSAGE_BOUNDARY: ' + note.textContent);
+});
+
 test('Z4_MESSAGE_LOAD_ORDER: the real page loads the shared presenter once before its consumers', () => {
   const html = read('geometry-web/index.html');
   const scripts = Array.from(html.matchAll(/<script\b[^>]*\bsrc=["']([^"']+)["'][^>]*>/gi), match => match[1]);
