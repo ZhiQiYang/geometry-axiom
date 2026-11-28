@@ -303,3 +303,37 @@ test('R205D_PENDING_BROWSER_DECLARATION_REMAINS_OUTSIDE_FORMAL_ACCEPTANCE',()=>{
   if(entry.provenance.kind==='candidate')assert.throws(()=>registry.load(root),/R386_CANVAS_COST_RECEIPT_REQUIRED: P2055/,'R205D_PENDING_STILL_BLOCKED');
   else assert.equal(registry.load(root).acceptance,true,'R205D_ADOPTED_REAL_RECEIPT_VALIDATED');
 });
+test('R205D_PARAM_USAGE_SURVIVES_SOURCE_INSPECTOR_MOUNT',()=>{
+  // Shipping source-inspector.js mounted on the shipping #paramUsage shape (parameters.js
+  // editorHtml): the use list must stay in the reused <details> so the user can navigate.
+  const inspector=require(path.join(root,'geometry-web','source-inspector.js'));
+  class Node {
+    constructor(doc,tag){this.ownerDocument=doc;this.tagName=tag.toUpperCase();this.id='';this.dataset={};this.children=[];this.parent=null;this.attrs={};this.open=false;this._text='';this.listeners={};this.classList={add:()=>{}};}
+    get isConnected(){let n=this;while(n.parent)n=n.parent;return n===this.ownerDocument.root;}
+    set textContent(v){this._text=String(v);this.children=[];}
+    get textContent(){return this._text+this.children.map(c=>c.textContent).join('');}
+    set innerHTML(v){this._text=String(v);this.children=[];}
+    get innerHTML(){return this._text;}
+    setAttribute(k,v){this.attrs[k]=String(v);if(k==='id')this.id=String(v);if(k.startsWith('data-'))this.dataset[k.slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase())]=String(v);}
+    append(...nodes){for(const n of nodes){n.remove();n.parent=this;this.children.push(n);}}
+    remove(){if(this.parent){this.parent.children=this.parent.children.filter(c=>c!==this);this.parent=null;}}
+    matches(sel){if(sel.startsWith('#'))return this.id===sel.slice(1);const m=sel.match(/^\[([a-z-]+)\]$/);if(m)return m[1] in this.attrs||(m[1].startsWith('data-')&&m[1].slice(5).replace(/-([a-z])/g,(_,c)=>c.toUpperCase()) in this.dataset);return this.tagName===sel.toUpperCase();}
+    all(){return this.children.flatMap(c=>[c,...c.all()]);}
+    querySelector(sel){if(sel.startsWith(':scope > '))return this.children.find(c=>c.matches(sel.slice(9)))||null;return this.all().find(n=>n.matches(sel))||null;}
+    querySelectorAll(sel){return this.all().filter(n=>n.matches(sel));}
+    addEventListener(name,fn){(this.listeners[name]??=[]).push(fn);}
+    removeEventListener(){}
+  }
+  const doc={createElement:tag=>new Node(doc,tag)};doc.root=new Node(doc,'html');
+  const mk=(tag,attrs={},parent)=>{const n=doc.createElement(tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);parent?.append(n);return n;};
+  const host=mk('section',{id:'parameterEditor'},doc.root),usage=mk('details',{id:'paramUsage'},host);
+  mk('summary',{},usage).textContent='使用關係與交換';
+  const list=mk('ul',{},usage),targets=['boundary:1','placement:10'];
+  for(const target of targets)mk('button',{'data-param-use':target},mk('li',{},list)).textContent='use '+target;
+  mk('div',{'data-parameter-evidence-host':''},usage);
+  inspector.mount(host,{selection:'parameter:90',context:()=>({}),stamp:()=>1,read:async()=>({}),readSnapshot:async()=>({}),navigate:async()=>{}});
+  assert.equal(usage.dataset.sourceInspector,'parameter:90','R205D_PARAM_USAGE_INSPECTOR_REUSES_DETAILS');
+  assert.deepEqual(usage.querySelectorAll('[data-param-use]').map(b=>b.dataset.paramUse),targets,'R205D_PARAM_USAGE_SURVIVES_SOURCE_INSPECTOR_MOUNT');
+  assert.equal(usage.querySelectorAll('[data-source-body]').length,1,'R205D_PARAM_USAGE_SINGLE_SOURCE_BODY');
+  assert.ok(usage.querySelector('[data-parameter-evidence-host]'),'R205D_PARAM_USAGE_EVIDENCE_HOST_KEPT');
+});
