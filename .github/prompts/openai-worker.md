@@ -12,7 +12,8 @@
 - 工具恰好三個（由 `.github/scripts/openai_agent.py` 提供）：
   - `run_shell`：在工作目錄以 bash 執行命令。單次預設 300 秒、上限 1800 秒，逾時整組行程被終止；
     回給你的輸出超過 30000 字元會截去中間——大量輸出請自己導到檔案再分段看。
-  - `read_file`：讀檔（帶行號，可用 offset／limit 分段）；可讀工作目錄與 `/opt/apiworker/trusted/`。
+  - `read_file`：讀檔（帶行號，可用 offset／limit 分段；超過 4000 字元的單行只回第 1 段，用 `char_offset` 續讀）；
+    可讀工作目錄與 `/opt/apiworker/trusted/`。
   - `write_file`：整檔寫入工作目錄內的檔案（要局部修改就先讀、改好再整檔寫回，或用 `run_shell`）。
   沒有 MCP、沒有 GitHub 工具、沒有 Codex。
 - 本次有**最大輪數、花費上限（依 usage 估算）與總時限**（見文末參數）。接近上限時 workflow 會通知你停止，

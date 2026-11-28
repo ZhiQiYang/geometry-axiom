@@ -301,7 +301,9 @@ jobs:
             < "$RUNNER_TEMP/review-prompt.md" > "$RUNNER_TEMP/review-result.json" || status=$?
           echo "$status" > "$RUNNER_TEMP/review-cli-exit"
           echo "agent exit status: $status"
-          jq '{is_error, end_reason, started, num_turns, api_calls, total_cost_usd, cost_is_estimate, error}' \
+          # error 只印固定欄位（訊息可能含外部內容；agent 已遮蔽疑似憑證，這裡仍不印訊息本文）。
+          jq '{is_error, end_reason, limit_trigger, started, num_turns, api_calls, total_cost_usd, cost_is_estimate,
+               cost_complete, cost_unknown_requests, error: (.error // {} | {kind, status, code, type, request_id, end_reason})}' \
             "$RUNNER_TEMP/review-result.json" || true
 
       - name: Post the review as one PR comment (no API key in this step)
@@ -350,7 +352,11 @@ jobs:
           ok = (started and exit_code == "0" and parsed and res.get("is_error") is False
                 and res.get("end_reason") == "completed" and bool(text))
           # 看起來像憑證的字串一律拒貼（含 OpenAI 金鑰格式 sk-…）。
-          if re.search(r"sk-ant-[A-Za-z0-9_-]{8,}|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}", text):
+          # 憑證樣式與 worker 相同；先檢查模型報告，最後再對整份公開留言檢查一次（含 error 欄位）。
+          SECRET = re.compile(r"sk-ant-[A-Za-z0-9_-]{8,}|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
+                              r"|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}"
+                              r"|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}|xox[abprs]-[A-Za-z0-9-]{10,}")
+          if SECRET.search(text):
               print("::error::審查輸出含疑似憑證字串，拒絕貼出", file=sys.stderr)
               sys.exit(3)
           # 不讓模型輸出 @ 到任何人：@ 後面接英數字一律插入零寬空白（U+200B），不看前一個字元，
@@ -361,6 +367,9 @@ jobs:
               cost_text = "無（模型迴圈未啟動）"
           elif parsed and res.get("started") is False:
               cost_text = "US$0（沒有送出任何 API 請求）"
+          elif isinstance(cost, (int, float)) and not isinstance(cost, bool) and res.get("cost_complete") is False:
+              cost_text = (f"已知 usage 小計約 US${cost:.4f}（估算），另有 {res.get('cost_unknown_requests')} 次請求"
+                           "沒有取得 usage，這部分費用未知；請到 OpenAI 用量頁核對")
           elif isinstance(cost, (int, float)) and not isinstance(cost, bool):
               cost_text = f"約 US${cost:.4f}（估算：依每輪 usage 與文件價格表計，偏高、非帳單金額）"
           else:
@@ -404,7 +413,9 @@ jobs:
               lines.append(f"- is_error：`{res.get('is_error')}`；API 請求數：{res.get('api_calls')}")
               if err:
                   bits = [f"{k} `{err.get(k)}`" for k in ("status", "code", "type", "request_id") if err.get(k) is not None]
-                  msg = re.sub(r"@(?=[A-Za-z0-9])", "@\u200b", str(err.get("message") or "")[:300].replace("\n", " "))
+                  msg = SECRET.sub("[疑似憑證已遮蔽]", str(err.get("message") or "")[:300].replace("\n", " "))
+                  msg = re.sub(r"@(?=[A-Za-z0-9])", "@\u200b", msg)
+                  bits = [SECRET.sub("[疑似憑證已遮蔽]", b) for b in bits]
                   lines.append("- API 錯誤：" + "；".join(bits) + (f"；訊息：{msg}" if msg else ""))
               if text:
                   lines.append("\n<details><summary>模型在收尾時輸出的部分報告（未完成，不作為審查結論）</summary>\n\n"
@@ -431,7 +442,11 @@ jobs:
               f"輪數 {res.get('num_turns') if res.get('num_turns') is not None else '未知'}／花費 {cost_text}／"
               f"[run]({env['RUN_URL']})／head `{env['HEAD_SHA']}`",
           ]
-          print("\n".join(lines))
+          body = "\n".join(lines)
+          if SECRET.search(body):
+              print("::error::留言內容含疑似憑證字串，拒絕貼出", file=sys.stderr)
+              sys.exit(3)
+          print(body)
           sys.exit(0 if ok else 2)
           PY
           if [ "$rc" -ne 0 ] && [ "$rc" -ne 2 ]; then

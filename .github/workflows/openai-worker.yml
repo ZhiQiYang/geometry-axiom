@@ -51,6 +51,11 @@ on:
         options:
           - gpt-6.2-astra
           - gpt-6.2-sol
+      allow_rerun:
+        description: 這則任務已有【OpenAI|API worker】結果時仍要重跑（只限擁有者手動觸發；派工呼叫一律不重跑）
+        required: false
+        default: false
+        type: boolean
   # 只供 main 上的 openai-dispatch.yml 呼叫（見檔頭；各 job 的 if 核對 github.workflow_ref）。
   # 輸入與 workflow_dispatch 相同，照樣由 prepare job 全部重新驗證；model 在這裡是字串，白名單仍在 prepare。
   workflow_call:
@@ -137,6 +142,8 @@ jobs:
           MODEL: ${{ inputs.model }}
           OWNER_LOGIN: ${{ github.repository_owner }}
           OWNER_ID: ${{ github.repository_owner_id }}
+          # 明示重跑只認本檔的手動觸發；workflow_call（派工）沒有這個輸入，一律不重跑。
+          ALLOW_RERUN: ${{ github.event_name == 'workflow_dispatch' && github.workflow_ref == format('{0}/.github/workflows/openai-worker.yml@refs/heads/main', github.repository) && inputs.allow_rerun == true }}
         run: |
           set -euo pipefail
           task="$RUNNER_TEMP/task"
@@ -207,6 +214,34 @@ jobs:
           body = c.get("body")
           if not isinstance(body, str) or not body.strip():
               reject(f"任務留言 {cid} 沒有內文")
+          # 去重（入場判斷）：本 job 在 concurrency 群組 openai-worker-comment-<留言 id> 之內執行；手動與派工兩個入口共用
+          # 這個群組，前一個同任務 run 要整個結束（含貼出結果留言）才會輪到這裡。所以此刻重新讀取的結果留言是最新的：
+          # 已有【OpenAI worker】／【API worker】結果（擁有者或 github-actions[bot] 發，第一行精確相符）就不再執行，
+          # 除非擁有者手動觸發並明示 allow_rerun。讀不到留言清單時失敗關閉（不執行）。
+          p = subprocess.run(["gh", "api", "--paginate", f"repos/{repo}/issues/{issue}/comments?per_page=100",
+                              "--jq", ".[] | {id, user: {login: .user.login, id: .user.id, type: .user.type}, "
+                                      "line: ((.body // \"\") | split(\"\\n\") | .[0])} | @json"],
+                             capture_output=True, text=True)
+          if p.returncode != 0:
+              reject(f"讀不到 #{issue} 的留言清單，無法確認任務 {cid} 是否已有結果（不執行）")
+          head_re = re.compile(r"(OpenAI|API) worker】任務留言 " + cid + r"（#" + issue + r"）")
+          prior = []
+          for ln in p.stdout.splitlines():
+              try:
+                  e = json.loads(ln)
+              except ValueError:
+                  reject(f"#{issue} 的留言清單無法解析，無法確認任務 {cid} 是否已有結果（不執行）")
+              u = e.get("user") or {}
+              bot = (u.get("login") == "github-actions[bot]" and str(u.get("id")) == "41898282" and u.get("type") == "Bot")
+              line = str(e.get("line") or "")
+              if line.startswith("【") and head_re.fullmatch(line[1:]) and (bot or is_owner(u)):
+                  prior.append(str(e.get("id")))
+          rerun = env.get("ALLOW_RERUN") == "true"
+          if prior and not rerun:
+              reject(f"任務留言 {cid} 已有結果留言 {'、'.join(prior[:5])}，不重複執行"
+                     "（要重跑請由擁有者手動觸發本 workflow 並設 allow_rerun=true）")
+          if prior:
+              print(f"任務留言 {cid} 已有結果留言 {'、'.join(prior[:5])}；擁有者手動觸發並設 allow_rerun，照常執行")
           raw = body.encode("utf-8")
           digest = hashlib.sha256(raw).hexdigest()
           with open(os.path.join(task, "task-comment.md"), "wb") as f:
@@ -710,7 +745,9 @@ jobs:
             "$WORKER_TIME_LIMIT_SEC" < "$RUNNER_TEMP/worker-prompt.md" > "$out/result.json" || status=$?
           echo "$status" > "$out/cli-exit"
           echo "agent exit status: $status"
-          jq '{is_error, end_reason, started, num_turns, api_calls, total_cost_usd, cost_is_estimate, error}' \
+          # error 只印固定欄位（訊息可能含外部內容；agent 已遮蔽疑似憑證，這裡仍不印訊息本文）。
+          jq '{is_error, end_reason, limit_trigger, started, num_turns, api_calls, total_cost_usd, cost_is_estimate,
+               cost_complete, cost_unknown_requests, error: (.error // {} | {kind, status, code, type, request_id, end_reason})}' \
             "$out/result.json" || true
           # 給派工的 end_reason：只放行小寫英文與底線（結果 JSON 視為不可信資料），其他一律空字串。
           reason="$(jq -r '.end_reason // empty' "$out/result.json" 2>/dev/null || true)"
@@ -1168,6 +1205,9 @@ jobs:
               cost_text = "無（模型迴圈未啟動）"
           elif parsed and api_started is False:
               cost_text = "US$0（沒有送出任何 API 請求）"
+          elif isinstance(cost, (int, float)) and not isinstance(cost, bool) and res.get("cost_complete") is False:
+              cost_text = (f"已知 usage 小計約 US${cost:.4f}（**估算**），另有 {res.get('cost_unknown_requests')} 次請求"
+                           "沒有取得 usage（連線錯誤、逾時、5xx、缺 usage 或被中斷），**這部分費用未知**；請到 OpenAI 用量頁核對")
           elif isinstance(cost, (int, float)) and not isinstance(cost, bool):
               cost_text = (f"約 US${cost:.4f}（**估算**：依每輪 usage 與文件價格表計，偏高、非帳單金額；"
                            "實際以 OpenAI 用量頁為準）")
@@ -1199,6 +1239,9 @@ jobs:
           end_reason = res.get("end_reason") if parsed else None
           if end_reason:
               end_text = f"`{end_reason}`：{END_REASONS.get(end_reason, '未知')}"
+              trig = res.get("limit_trigger")
+              if isinstance(trig, str) and re.fullmatch(r"[a-z_]{1,40}", trig):
+                  end_text += f"（在 `{trig}` 收尾時發生）"
           elif not started:
               end_text = "無（模型迴圈未啟動）"
           else:

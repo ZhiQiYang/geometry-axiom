@@ -100,6 +100,17 @@ RETRY_DELAYS = (2, 5, 15, 30)
 SECRET_ENV = ("OPENAI_API_KEY",)
 
 QUOTA_CODES = ("insufficient_quota", "billing_hard_limit_reached")
+# 不可恢復的額度類結束原因：收尾期間遇到也要成為主 end_reason（派工依它整批停止）。
+TERMINAL_API_REASONS = ("credit_balance_exhausted", "quota_or_spend_limit")
+# 與 workflow 的憑證樣式相同：錯誤訊息等要寫進 JSON／log／留言的字串，先在來源遮蔽。
+SECRET_RE = re.compile(r"sk-ant-[A-Za-z0-9_-]{8,}|sk-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
+                       r"|-----BEGIN [A-Z ]*PRIVATE KEY-----|AKIA[0-9A-Z]{16}"
+                       r"|eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}|xox[abprs]-[A-Za-z0-9-]{10,}")
+
+
+def scrub(text, limit=500):
+    """遮蔽疑似憑證並截短；用於 API 錯誤訊息等會被記錄或公開的字串。"""
+    return SECRET_RE.sub("[疑似憑證已遮蔽]", str(text or ""))[:limit]
 
 
 class Interrupted(BaseException):
@@ -142,6 +153,7 @@ class Tools:
         self.read_roots = [self.workdir] + [os.path.realpath(r) for r in read_roots if r]
         self.deadline = deadline
         self.coverage = {}   # 真實路徑 → 已交給模型的行段 [(起, 迄)]（含預先附上的段落）
+        self.long_lines = {}  # (真實路徑, 行號) → [總段數, 已交給模型的段號集合]；超長行分段續讀
         self._line_counts = {}
 
     # ---- 讀取覆蓋率（必讀檔的守門用）
@@ -159,7 +171,7 @@ class Tools:
             self.coverage.setdefault(real, []).append((first, last))
 
     def missing_ranges(self, real):
-        """回傳 real 尚未交給模型的行段（合併後）。"""
+        """回傳 real 尚未完整交給模型的行段（合併後）。超長行要每一段都交給模型才算讀完。"""
         total = self.line_count(real)
         spans = sorted(self.coverage.get(real, []))
         missing, nxt = [], 1
@@ -169,7 +181,23 @@ class Tools:
             nxt = max(nxt, b + 1)
         if nxt <= total:
             missing.append((nxt, total))
+        partial = self.partial_long_lines(real)
+        if partial:
+            merged = []
+            for a, b in sorted(missing + [(x, x) for x in partial]):
+                if merged and a <= merged[-1][1] + 1:
+                    merged[-1] = (merged[-1][0], max(merged[-1][1], b))
+                else:
+                    merged.append((a, b))
+            missing = merged
         return missing
+
+    def partial_long_lines(self, real):
+        return sorted(ln for (rp, ln), (n, got) in self.long_lines.items() if rp == real and len(got) < n)
+
+    def note_chunk(self, real, lineno, nchunks, k):
+        ent = self.long_lines.setdefault((real, lineno), [nchunks, set()])
+        ent[1].add(k)
 
     def read_lines(self, real, offset, limit, budget):
         """從 offset 起讀完整的行，直到 limit 行或字元預算用完。回傳（帶行號的行、最後一行號、總行數）。"""
@@ -182,7 +210,10 @@ class Tools:
                     break
                 line = raw.decode("utf-8", "replace").rstrip("\n")
                 if len(line) > READ_LINE_MAX:
-                    line = line[:READ_LINE_MAX] + f"…（本行共 {len(line)} 字元，已截斷）"
+                    n = -(-len(line) // READ_LINE_MAX)
+                    self.note_chunk(real, i, n, 0)
+                    line = (line[:READ_LINE_MAX] + f"…（本行共 {len(line)} 字元，只回傳第 1 段／共 {n} 段；"
+                            f"續讀請用 read_file offset={i}、char_offset={READ_LINE_MAX}）")
                 row = f"{i:6d}\t{line}"
                 if out and used + len(row) + 1 > budget:
                     break
@@ -200,8 +231,10 @@ class Tools:
             "parameters": {"type": "object", "additionalProperties": False,
                            "properties": {"path": {"type": "string"},
                                           "offset": {"type": ["integer", "null"], "description": "從第幾行開始（1 起算）"},
-                                          "limit": {"type": ["integer", "null"], "description": "最多讀幾行（預設 2000）"}},
-                           "required": ["path", "offset", "limit"]},
+                                          "limit": {"type": ["integer", "null"], "description": "最多讀幾行（預設 2000）"},
+                                          "char_offset": {"type": ["integer", "null"],
+                                                          "description": f"只讀第 offset 行、從第幾個字元起的一段（超長行續讀用；每段 {READ_LINE_MAX} 字元）"}},
+                           "required": ["path", "offset", "limit", "char_offset"]},
             "strict": True,
         }
         if self.mode == "review":
@@ -260,12 +293,14 @@ class Tools:
         except OSError as e:
             return f"錯誤：{e.strerror or e}"
 
-    def t_read_file(self, path, offset=None, limit=None):
+    def t_read_file(self, path, offset=None, limit=None, char_offset=None):
         real = resolve_inside(self.read_roots, path)
         if os.path.isdir(real):
             entries = sorted(os.listdir(real))
             return clip(f"（{path} 是目錄，共 {len(entries)} 項）\n" + "\n".join(entries))
         offset = max(int(offset or 1), 1)
+        if char_offset:
+            return self.read_line_chunk(real, path, offset, int(char_offset))
         limit = min(max(int(limit or 2000), 1), 20000)
         rows, last, total = self.read_lines(real, offset, limit, READ_CHUNK_CHARS)
         self.mark_read(real, offset, last)
@@ -276,6 +311,27 @@ class Tools:
         else:
             note = f"（本次回傳第 {offset}–{last} 行，已到檔尾，共 {total} 行）"
         return "\n".join(rows) + "\n" + note
+
+    def read_line_chunk(self, real, path, lineno, char_offset):
+        """超長行續讀：回傳第 lineno 行從 char_offset（取整到段界）起的一段，並記錄該段已讀。"""
+        with open(real, "rb") as f:
+            for i, raw in enumerate(f, 1):
+                if i == lineno:
+                    line = raw.decode("utf-8", "replace").rstrip("\n")
+                    break
+            else:
+                return f"（{path} 沒有第 {lineno} 行）"
+        n = max(-(-len(line) // READ_LINE_MAX), 1)
+        k = max(char_offset, 0) // READ_LINE_MAX
+        if k >= n:
+            return f"（{path} 第 {lineno} 行共 {len(line)} 字元，char_offset={char_offset} 已超過行尾）"
+        start = k * READ_LINE_MAX
+        if n > 1:
+            self.note_chunk(real, lineno, n, k)
+        missing = sorted(set(range(n)) - self.long_lines.get((real, lineno), [n, set(range(n))])[1])
+        nxt = (f"尚未讀的段起點 char_offset={missing[0] * READ_LINE_MAX}" if missing else "本行各段都已讀完")
+        return (f"{lineno:6d}\t[第 {k + 1} 段／共 {n} 段，字元 {start}–{min(start + READ_LINE_MAX, len(line))}／{len(line)}]"
+                + line[start:start + READ_LINE_MAX] + f"\n（{nxt}）")
 
     def t_write_file(self, path, content):
         if self.mode != "worker":
@@ -540,6 +596,9 @@ class Agent:
         self.required = []   # (顯示用路徑, 真實路徑)
         self.gates = []      # 守門紀錄：退回報告的次數與原因
         self.reasoning_context = a.reasoning_context
+        self.cost_unknown_requests = 0   # 已送出、可能計費但沒有取得 usage 的請求數（連線錯誤、逾時、5xx、缺 usage、被中斷）
+        self.in_flight = False
+        self.limit_trigger = None        # 進入收尾的原因（收尾時另遇額度耗盡，主 end_reason 改為耗盡）
         self.items = [{"role": "user", "content": prompt + self.prefill()}]
         self.turns = []
         self.cost = 0.0
@@ -568,8 +627,13 @@ class Agent:
                 self.tools.mark_read(real, 1, last)
                 text = "\n".join(rows)
                 fence = "`" * max(4, max((len(m) for m in re.findall(r"`+", text)), default=0) + 1)
-                if last >= total:
+                longs = self.tools.partial_long_lines(real)
+                tail = (f"；其中 {len(longs)} 行超長、只附第 1 段，須用 read_file 的 char_offset 續讀（例如第 {longs[0]} 行）"
+                        if longs else "")
+                if last >= total and not longs:
                     head = f"### `{shown}`（全文，共 {total} 行、{size} bytes）"
+                elif last >= total:
+                    head = f"### `{shown}`（共 {total} 行、{size} bytes{tail}）"
                 else:
                     head = (f"### `{shown}`（共 {total} 行、{size} bytes；下面只附第 1–{last} 行。"
                             f"其餘第 {last + 1}–{total} 行請用 read_file 從 offset={last + 1} 起依序讀完）")
@@ -605,6 +669,8 @@ class Agent:
                 spans = "、".join(f"{a}–{b}" for a, b in miss[:6]) + ("…" if len(miss) > 6 else "")
                 parts.append(f"`{shown}`（共 {total} 行）未讀第 {spans} 行，從 offset={miss[0][0]} 起")
             more = f"；另有 {len(missing) - 12} 個必讀檔未讀完（見審查計畫）" if len(missing) > 12 else ""
+            if any(self.tools.partial_long_lines(r) for _, r in self.required):
+                more += "；其中有超長行只讀了部分段落，請用 read_file 的 char_offset 續讀（回傳會寫明下一段）"
             self.gates.append({"kind": "coverage", "turn": len(self.turns),
                                "missing": {s: [list(x) for x in m] for s, m, _ in missing}})
             log(f"守門：必讀檔未讀完就交報告，退回（第 {n + 1} 次，共 {len(missing)} 檔未讀完）")
@@ -653,13 +719,19 @@ class Agent:
                 return None
             self.started = True
             self.api_calls += 1
+            self.in_flight = True
             try:
                 return self.client.responses.create(timeout=min(900.0, remaining), **kwargs)
+            except Interrupted:
+                self.cost_unknown_requests += 1   # 中斷時請求可能已被處理：費用未知
+                raise
             except openai.APIStatusError as e:
                 code = getattr(e, "code", None)
-                err = {"kind": "status", "status": e.status_code, "code": code,
-                       "type": getattr(e, "type", None), "message": str(getattr(e, "message", e))[:500],
-                       "request_id": getattr(e, "request_id", None)}
+                if e.status_code >= 500:
+                    self.cost_unknown_requests += 1
+                err = {"kind": "status", "status": e.status_code, "code": scrub(code, 80),
+                       "type": scrub(getattr(e, "type", None), 80), "message": scrub(getattr(e, "message", e)),
+                       "request_id": scrub(getattr(e, "request_id", None), 120)}
                 if e.status_code == 429 and code == "credit_balance_exhausted":
                     err["end_reason"] = "credit_balance_exhausted"
                     self.error = err
@@ -671,7 +743,7 @@ class Agent:
                 # 若 API 不接受 reasoning.context，拿掉它重送一次（照實記錄），不中斷整個工作。
                 if (e.status_code == 400 and self.reasoning_context
                         and "context" in f"{getattr(e, 'param', '')} {err['message']}"):
-                    log(f"API 不接受 reasoning.context={self.reasoning_context}（{err['message'][:120]}），改為不指定後重送")
+                    log(f"API 不接受 reasoning.context={self.reasoning_context}（HTTP 400），改為不指定後重送")
                     self.gates.append({"kind": "reasoning_context_rejected", "message": err["message"][:300]})
                     self.reasoning_context = None
                     kwargs["reasoning"] = self.reasoning_param()
@@ -683,13 +755,17 @@ class Agent:
                     return None
                 log(f"API {e.status_code} {code}，{RETRY_DELAYS[attempt]} 秒後重試")
             except (openai.APIConnectionError, openai.APITimeoutError) as e:
+                self.cost_unknown_requests += 1
                 if attempt >= len(RETRY_DELAYS):
-                    self.error = {"kind": "connection", "message": str(e)[:500], "end_reason": "api_error"}
+                    self.error = {"kind": "connection", "message": scrub(e), "end_reason": "api_error"}
                     return None
                 log(f"連線錯誤（{type(e).__name__}），{RETRY_DELAYS[attempt]} 秒後重試")
             except openai.OpenAIError as e:
-                self.error = {"kind": type(e).__name__, "message": str(e)[:500], "end_reason": "api_error"}
+                self.cost_unknown_requests += 1
+                self.error = {"kind": type(e).__name__, "message": scrub(e), "end_reason": "api_error"}
                 return None
+            finally:
+                self.in_flight = False
             time.sleep(min(RETRY_DELAYS[attempt], max(self.a.deadline - time.monotonic() - 10, 0)))
             attempt += 1
 
@@ -697,10 +773,12 @@ class Agent:
         """記錄一輪 usage 與估算花費。回傳 None 表示可繼續，否則回傳應停止的 end_reason。"""
         tier = getattr(resp, "service_tier", None)
         if tier not in TIER_MULTIPLIER:
+            self.cost_unknown_requests += 1
             self.turns.append({"turn": len(self.turns) + 1, "service_tier": tier, "cost_estimate_usd": None})
             return "unexpected_service_tier"
         cost, u = estimate_cost(self.a.model, getattr(resp, "usage", None), tier)
         if cost is None:
+            self.cost_unknown_requests += 1
             self.turns.append({"turn": len(self.turns) + 1, "usage": None, "cost_estimate_usd": None})
             return "usage_missing"
         self.cost += cost
@@ -757,13 +835,24 @@ class Agent:
         while True:
             reason = self.limit_reason()
             if reason:
-                return reason, self.wrapup(reason)
+                text = self.wrapup(reason)
+                if self.error and self.error.get("end_reason") in TERMINAL_API_REASONS:
+                    # 收尾請求遇到額度耗盡：主 end_reason 改為耗盡（派工據此停止），進入收尾的原因另記。
+                    self.limit_trigger = reason
+                    return self.error["end_reason"], text
+                return reason, text
             resp = self.request(max_output_tokens=TURN_MAX_OUTPUT_TOKENS)
             if resp is None:
                 return self.error.get("end_reason", "api_error"), ""
             stop = self.account(resp)
             if stop:
                 return stop, ""
+            if self.cost > self.a.max_budget_usd:
+                # 本輪 usage 計入後已知超過上限：不執行這輪帶回的工具，也不判正常完成。
+                self.error = {"kind": "budget", "message": f"本輪 usage 計入後估算 US${self.cost:.4f} 已超過上限 "
+                              f"US${self.a.max_budget_usd}；未執行本輪工具、不判為正常完成"}
+                log(self.error["message"])
+                return "budget_exceeded", (getattr(resp, "output_text", "") or "").strip()
             output = list(getattr(resp, "output", None) or [])
             calls = [o for o in output if getattr(o, "type", None) == "function_call"]
             self.items.extend(output)
@@ -875,17 +964,19 @@ def main(argv=None):
             agent = Agent(a, prompt, client, tools)
             reason, text = agent.run()
             result.update(end_reason=reason, result=text, is_error=(reason not in ("completed", "completed_partial")), error=agent.error,
-                          coverage=agent.coverage_report(), gates=agent.gates)
+                          coverage=agent.coverage_report(), gates=agent.gates, limit_trigger=agent.limit_trigger)
     except Interrupted as e:
         result.update(end_reason="interrupted", error={"kind": "signal", "message": f"收到 {e}，中斷"})
     except Exception as e:  # 任何未預期錯誤都照實記錄，仍輸出 JSON
-        result.update(end_reason="agent_error", error={"kind": type(e).__name__, "message": str(e)[:500]})
+        result.update(end_reason="agent_error", error={"kind": type(e).__name__, "message": scrub(e)})
     finally:
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
         signal.signal(signal.SIGINT, signal.SIG_IGN)
         if agent is not None:
+            unknown = agent.cost_unknown_requests
             result.update(started=agent.started, api_calls=agent.api_calls, num_turns=len(agent.turns),
-                          total_cost_usd=round(agent.cost, 6), usage=agent.totals, turns=agent.turns)
+                          total_cost_usd=round(agent.cost, 6), usage=agent.totals, turns=agent.turns,
+                          cost_unknown_requests=unknown, cost_complete=(unknown == 0))
         result["subtype"] = result["end_reason"]
         result["elapsed_sec"] = round(time.monotonic() - t0, 1)
         sys.stdout.write(json.dumps(result, ensure_ascii=False, indent=1) + "\n")
