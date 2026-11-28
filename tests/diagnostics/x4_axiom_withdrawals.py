@@ -3,12 +3,17 @@
 
 Each change is applied to a tiny isolated copy. A kill requires a completed
 unittest assertion with the named diagnostic, never an import/crash/timeout.
+The judge runs under a small structured runner: only the selected test may run,
+every failure must be an AssertionError of that test, and the assertion's own
+message (the msg argument, not text copied from a child's stderr/stdout or a
+traceback) must begin with the named marker.
 """
 import argparse
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -91,23 +96,131 @@ CASES = [
 ]
 
 
+RESULT_PREFIX = "X4_WITHDRAWAL_RESULT "
+
+# Runs exactly one judge and reports each failure's exception type and the raw msg
+# argument that the failing assertion formatted (captured before unittest joins it
+# with the standard message), so a marker copied from elsewhere cannot qualify.
+RUNNER = r'''import importlib.util
+import json
+from pathlib import Path
+import sys
+import unittest
+
+root, judge = Path(sys.argv[1]), sys.argv[2]
+_format = unittest.TestCase._formatMessage
+
+
+def _capture(self, msg, standard):
+    self._x4_assertion_msg = msg
+    return _format(self, msg, standard)
+
+
+unittest.TestCase._formatMessage = _capture
+
+
+class Result(unittest.TextTestResult):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.started, self.rows = [], []
+
+    def startTest(self, test):
+        self.started.append(test.id())
+        super().startTest(test)
+
+    def _row(self, test, err):
+        case = getattr(test, "test_case", test)
+        msg = getattr(case, "_x4_assertion_msg", None)
+        case._x4_assertion_msg = None
+        kind = err[0]
+        return {"id": test.id(), "exceptionType": kind.__module__ + "." + kind.__qualname__,
+                "assertionMsg": msg if isinstance(msg, str) else None}
+
+    def addFailure(self, test, err):
+        self.rows.append(("failures", self._row(test, err)))
+        super().addFailure(test, err)
+
+    def addError(self, test, err):
+        self.rows.append(("errors", self._row(test, err)))
+        super().addError(test, err)
+
+    def addSubTest(self, test, subtest, err):
+        if err is not None:
+            failure = issubclass(err[0], test.failureException)
+            self.rows.append(("failures" if failure else "errors", self._row(subtest, err)))
+        super().addSubTest(test, subtest, err)
+
+
+spec = importlib.util.spec_from_file_location("test_axiom_traceability", root / "tests/test_axiom_traceability.py")
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+suite = unittest.defaultTestLoader.loadTestsFromName(judge, module)
+outcome = unittest.TextTestRunner(stream=sys.stderr, verbosity=2, resultclass=Result).run(suite)
+receipt = {"run": outcome.testsRun, "tests": outcome.started,
+           "failures": [row for kind, row in outcome.rows if kind == "failures"],
+           "errors": [row for kind, row in outcome.rows if kind == "errors"],
+           "skips": [{"id": test.id(), "reason": reason} for test, reason in outcome.skipped],
+           "unexpectedSuccesses": len(outcome.unexpectedSuccesses)}
+print("X4_WITHDRAWAL_RESULT " + json.dumps(receipt, ensure_ascii=False, sort_keys=True), flush=True)
+if outcome.wasSuccessful():
+    sys.exit(0)
+sys.exit(1 if outcome.failures and not outcome.errors else 2)
+'''
+
+
 def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
 def run(root, judge, output):
-    command = [sys.executable, "-B", str(root / TEST), judge, "-v"]
+    command = [sys.executable, "-B", str(root / "x4_withdrawal_runner.py"), str(root), judge]
     started = time.monotonic()
     environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    receipt = None
     try:
         result = subprocess.run(command, cwd=root, capture_output=True, timeout=90, env=environment)
-        raw, code = result.stdout + result.stderr, result.returncode
+        raw, code, timed_out = result.stdout + result.stderr, result.returncode, False
+        lines = [line[len(RESULT_PREFIX):] for line in result.stdout.decode("utf-8", "replace").splitlines()
+                 if line.startswith(RESULT_PREFIX)]
+        if len(lines) == 1:
+            try:
+                receipt = json.loads(lines[0])
+            except ValueError:
+                receipt = None
     except subprocess.TimeoutExpired as error:
-        raw, code = (error.stdout or b"") + (error.stderr or b"") + b"\nX4_WITHDRAWAL_TIMEOUT\n", 124
+        raw, code, timed_out = (error.stdout or b"") + (error.stderr or b"") + b"\nX4_WITHDRAWAL_TIMEOUT\n", 124, True
     output.write_bytes(raw)
-    return {"command": command, "cwd": str(root), "exit": code,
+    return {"command": command, "cwd": str(root), "exit": code, "timeout": timed_out,
             "seconds": round(time.monotonic() - started, 6), "log": output.name,
-            "bytes": len(raw), "sha256": sha(raw)}, raw.decode("utf-8", "replace")
+            "bytes": len(raw), "sha256": sha(raw), "receipt": receipt}, raw.decode("utf-8", "replace")
+
+
+def marker_leads(message, marker):
+    return (isinstance(message, str) and message.startswith(marker)
+            and re.match(r"[A-Za-z0-9_]", message[len(marker):len(marker) + 1]) is None)
+
+
+def check_run(execution, judge, marker, red):
+    """Classify one phase from the structured receipt only; text in the log never qualifies."""
+    receipt = execution.get("receipt")
+    expected_id = "test_axiom_traceability." + judge
+    if (execution.get("timeout") is not False or not isinstance(receipt, dict)
+            or receipt.get("run") != 1 or receipt.get("tests") != [expected_id]
+            or receipt.get("errors") != [] or receipt.get("skips") != []
+            or receipt.get("unexpectedSuccesses") != 0 or type(receipt.get("failures")) is not list):
+        return False
+    failures = receipt["failures"]
+    if not red:
+        return execution.get("exit") == 0 and failures == []
+    return (execution.get("exit") == 1 and bool(failures)
+            and all(isinstance(row, dict)
+                    and (row.get("id") == expected_id
+                         or isinstance(row.get("id"), str) and row["id"].startswith(expected_id + " (")
+                         and row["id"].endswith(")"))
+                    and row.get("exceptionType") == "builtins.AssertionError"
+                    and marker_leads(row.get("assertionMsg"), marker)
+                    for row in failures))
 
 
 def main():
@@ -127,6 +240,8 @@ def main():
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(original)
             inputs[relative] = sha(original)
+        (isolated / "x4_withdrawal_runner.py").write_text(RUNNER, encoding="utf-8", newline="\n")
+        inputs["x4_withdrawal_runner.py"] = sha(RUNNER.encode("utf-8"))
         for identifier, relative, old, new, judge, marker in cases:
             target = isolated / relative
             original = target.read_bytes()
@@ -145,10 +260,9 @@ def main():
             third, _ = run(isolated, judge, args.out / (identifier + "-restored.log"))
             phases.append(third)
             exits = [row["exit"] for row in phases]
-            killed = (exits == [0, 1, 0] and "AssertionError" in red and marker in red
-                      and "FAILED (failures=" in red and "ERROR:" not in red
-                      and "ImportError" not in red and "ModuleNotFoundError" not in red
-                      and "X4_WITHDRAWAL_TIMEOUT" not in red)
+            killed = (exits == [0, 1, 0]
+                      and all(check_run(phase, judge, marker, red=index == 1)
+                              for index, phase in enumerate(phases)))
             row = {"id": identifier, "source": relative, "judge": judge, "assertion": marker,
                    "old": old, "new": new, "phases": phases, "exits": exits, "killed": killed}
             results.append(row)
