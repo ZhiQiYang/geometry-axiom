@@ -74,9 +74,9 @@
     match=full(/^I25a: RULE_OVERLAP source (0|[1-9]\d*) rules ([1-9]\d*)\/([1-9]\d*)$/,native);
     if(match)return make('RULE_OVERLAP','I25a',`來源 ${match[1]}／規則 ${match[2]}、${match[3]}`,
       '兩條規則涵蓋同一主格，範圍重疊。',
-      '保留其中一條，或修改規則範圍以避開同一格；全域規則不能與其他規則並存。');
+      '保留其中一條，或修改規則範圍以避開同一格；「每個主格」規則不能與其他規則並存。');
     match=full(/^I25a: MANUAL_CONFLICT source (0|[1-9]\d*) rule ([1-9]\d*) manual (0|[1-9]\d*) parent (0|[1-9]\d*) cell \((0|-?[1-9]\d*),(0|-?[1-9]\d*)\)$/,native);
-    if(match)return make('MANUAL_CONFLICT','I25a',`來源 ${match[1]}／規則 ${match[2]}／父格 ${match[4]}／主格 (${match[5]}, ${match[6]})／手動子格 ${match[3]}`,
+    if(match)return make('MANUAL_CONFLICT','I25a',`來源 ${match[1]}／規則 ${match[2]}／父網格 ${match[4]}／主格 (${match[5]}, ${match[6]})／手動子格 ${match[3]}`,
       '同一主格的手動子格與來源子規則互相衝突。',
       '取消這次變更，改選沒有衝突的主格；或先移除手動子格／修改來源規則範圍，再重新預覽。');
     if(native==='I25a: RULE_MISSING'&&target.systemId!==null&&target.ruleKey)

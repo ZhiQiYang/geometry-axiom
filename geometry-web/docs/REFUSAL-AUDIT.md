@@ -109,7 +109,7 @@
 | `Z4_04_RULE_OVERLAP` | 已有 all-cells key 1，再新增 all-cells key 2；`grid_store.c:365` 與 `grid_rules.c:30`。 | `Z4-92e759f4a1452c90a3cf`；`Z4-66645bcbb230d42b837c` | I25a：同來源 all-cells 與其他規則互斥，同 cell 不得重疊。 |
 | `Z4_05_RULE_REFERENCED` | guide 1 已引用 key 1 的子線，修改等分數；`grid_rules.c:98–99` 的 `wood_grid_rule_change_allowed`。 | `Z4-d2eadf6c7767b30f98fb` | I25a：有正式引用時不能改等分數、selector 或刪除；名稱可改。 |
 | `Z4_06_RULE_MISSING` | 來源只存在 key 1，指令明示修改 key 2；`grid_rules.c:205–206` 的編輯入口。 | `Z4-ea0ccc62c1f160e05d73` | D19a／I25a：規則身分與有效引用。 |
-| `Z4_07_MANUAL_CONFLICT` | 父格 10 的 cell (-2, 1) 已有手動子格 11，再建立命中該格的來源規則；`grid_rules.c:119–122`。 | `Z4-3febef23f2c26468a129` | I25a：來源規則與手動子格雙向衝突檢查。 |
+| `Z4_07_MANUAL_CONFLICT` | 父網格 10 的 cell (-2, 1) 已有手動子格 11，再建立命中該格的來源規則；`grid_rules.c:119–122`。 | `Z4-3febef23f2c26468a129` | I25a：來源規則與手動子格雙向衝突檢查。 |
 | `Z4_08_INDEX_RANGE` | 角材 9 引用 3 等分的 u 子線索引 2；可用內線索引為 0、1，`grid_rules.c:186–187` 拒絕。 | `Z4-1f29c9332d44d3fdb071` | I13／I25a、D19a：正式子線 tuple 必須存在。 |
 | `Z4_09_SELECTOR_MISS` | 規則只涵蓋 cell (-2, 1)，查 cell (-1, 1)；`grid_rules.c:169` 的 `geo_grid_rule_matches` 失敗。 | `Z4-ebb700cbf2e33a72c80f` | I25a；R32 唯讀查詢。 |
 | `Z4_10_QUERY_CAPACITY` | 2×2 格距，exact 查 rect (0, 0, 2050, 2)，需要 1025 格而 limit 1024；[grid_subdivision_query.inc](../../geometry-core/grid_subdivision_query.inc) 第 246 行。 | `Z4-7c136f50e569d1f8d1e3` | R32、I32／I33：完整數量與宣告容量；sample 不能冒充 exact。 |
@@ -127,7 +127,7 @@
 | 04 | native raw 的來源 0／規則 1、2 | 真 preview → `confirmReferenceImpact`；改編輯既有規則後可確認。 |
 | 05 | native raw 的來源 0／規則 1；夾具的 guide 1 是觸發證據，不因 raw 未列出就憑空加入位置 | 真 preview → `confirmReferenceImpact`；先解除夾具引用後可修改。 |
 | 06 | raw 只有 `I25a: RULE_MISSING`；來源 0／規則 2 來自同一 native preview 的原指令 | 真 preview → `confirmReferenceImpact`；改選存在的 key 1 後可確認。缺可信上下文時保持 raw。 |
-| 07 | raw 的來源 0／規則 1／父格 10／cell (-2, 1)／手動子格 11 | 真 preview → `confirmReferenceImpact`；移除衝突的夾具子格後可確認。對另一方向的新建手動子格候選也使用中性衝突說明。 |
+| 07 | raw 的來源 0／規則 1／父網格 10／cell (-2, 1)／手動子格 11 | 真 preview → `confirmReferenceImpact`；移除衝突的夾具子格後可確認。對另一方向的新建手動子格候選也使用中性衝突說明。 |
 | 08 | raw 的來源 0／規則 1；角材 9、cell (-2, 1)、u、索引 2 由同一 preview 的放置指令取得 | 真 preview → `confirmReferenceImpact`；改為存在的索引 0 後可確認。 |
 | 09 | raw 的來源 0／規則 1；cell (-1, 1) 是該次真 query target | 真 query → `GridRuleLines.rows`；查回規則涵蓋的 cell 後返回線段。 |
 | 10 | raw 的 1025／1024；來源 0／規則 1 是該次真 query target | 真 query → `GridRuleLines.rows`；縮小矩形後返回完整結果，查詢本身不寫 World。 |
@@ -170,7 +170,7 @@ P 不修改 native raw、API schema、原生判定、規則定義、確認／取
 - [P4924 架構排除片段](../../geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P4924.js.json) 由原版 fragment 產生器輸出，精確綁定該 test-only module 的 LF SHA-256；它不排除 `refusal-messages.js` 或其他產品來源。
 - 沒有手寫衍生 registry 大表、mutant results、架構 scan／receipt、`.github/evidence` 或正典閱讀器。完整原始命令、exit、先紅後綠與具名撤回結果放在本次交付索引；本文不重填尚未封存的撤回結果。
 
-P4924 的預定路徑是：新專案 → 建立來源 → 7／2 拒絕 → 返回修改 → 3／2 成功 → 第二條全域規則衝突 → 返回修改 → 編輯既有規則成功。1400×900 與 390×844 都使用真 CDP 輸入；被動 fetch observer 只 clone 真回覆。測試碼與語法檢查存在，不等於這兩個尺寸已實跑。套用端須沿現行 canvas measurement 流程產生真 count／cost，再依共同規則提供 Chromium 證據。
+P4924 的預定路徑是：新專案 → 建立來源 → 7／2 拒絕 → 返回修改 → 3／2 成功 → 第二條「每個主格」規則衝突 → 返回修改 → 編輯既有規則成功。1400×900 與 390×844 都使用真 CDP 輸入；被動 fetch observer 只 clone 真回覆。測試碼與語法檢查存在，不等於這兩個尺寸已實跑。套用端須沿現行 canvas measurement 流程產生真 count／cost，再依共同規則提供 Chromium 證據。
 
 ## 8. 重產靜態報告與雜湊
 
