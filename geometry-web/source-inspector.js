@@ -233,7 +233,7 @@
   function mount(host,{selection,context,stamp,read,readSnapshot,navigate,record=null,timberSchedule=null,project=null,getRecord=()=>record,isActive=()=>true,activate=()=>{},exportCSV=null,snapshotOnly=false,onSchedule=()=>{},onSelect=null}){
     const existing=host.querySelector(':scope > [data-source-inspector]');if(existing)existing.remove();
     const reuse=host.querySelector('#paramUsage'),detail=reuse||host.ownerDocument.createElement('details');detail.classList.add('source-inspector','inspector-block');detail.dataset.sourceInspector=selection||'model';
-    if(reuse){reuse.querySelector('summary').textContent='來源／影響與參數交換';reuse.querySelector('ul')?.remove();reuse.querySelector('[data-source-body]')?.remove();const body=host.ownerDocument.createElement('div');body.dataset.sourceBody='';body.setAttribute('role','status');body.setAttribute('aria-live','polite');body.textContent='尚未檢查';reuse.append(body);}
+    if(reuse){reuse.querySelector('summary').textContent='來源／影響與參數交換';reuse.querySelector('[data-source-body]')?.remove();const body=host.ownerDocument.createElement('div');body.dataset.sourceBody='';body.setAttribute('role','status');body.setAttribute('aria-live','polite');body.textContent='尚未檢查';reuse.append(body);}
     else {detail.innerHTML=`<summary>${snapshotOnly?'保存角材料單':'來源／影響'}</summary><div data-source-body role="status" aria-live="polite">尚未檢查</div>`;host.append(detail);}
     const body=detail.querySelector('[data-source-body]'),session=createSession({context,stamp,read,readSnapshot,project}),recordPin=record&&JSON.stringify(record);
     let result=null,schedule=null,start=selection,loadSequence=0,busy=false,active=true,order='id',unit='mm',navigationLease=null;
