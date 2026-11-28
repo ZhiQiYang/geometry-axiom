@@ -27,9 +27,77 @@ def replace_once(source, old, new):
     return source.replace(old, new, 1)
 
 
+# Negative self-tests for the classifier itself: each spoof makes the selected test fail
+# for an unrelated reason while the raw output still carries the required assertion text.
+SPOOF_TEST, SPOOF_ASSERTION = "X2_HISTORY_canvas-9_ENTRY_BYTES", "X2_ENTRY_SET:canvas-9"
+UNPACK_ANCHOR = "  async function unpack(bytes, zip) {\n"
+SPOOFS = [
+    ("X2_WITHDRAWAL_REJECTS_NON_ASSERTION_SPOOF",
+     UNPACK_ANCHOR + '    throw new TypeError("unrelated decoder crash: X2_ENTRY_SET:canvas-9 ERR_ASSERTION");\n'),
+    ("X2_WITHDRAWAL_REJECTS_UNRELATED_ASSERTION_SPOOF",
+     UNPACK_ANCHOR + '    if (!globalThis.__x2Spoof) { globalThis.__x2Spoof = true;\n'
+     '      try { const r = await unpack(bytes, zip); r.manifest.format = "X2_ENTRY_SET:canvas-9 ERR_ASSERTION"; return r; }\n'
+     '      finally { globalThis.__x2Spoof = false; } }\n'),
+]
+
+
+class Runner:
+    """Runs one selected Node test against a candidate product source, bounded to 45 s."""
+
+    def __init__(self, scratch, out):
+        self.scratch, self.out = scratch, out
+        self.candidate, self.hook = scratch / "candidate.js", scratch / "loader.cjs"
+        self.hook.write_text(
+            "const Module=require('node:module'),fs=require('node:fs');\n"
+            "const original=Module._extensions['.js'];\n"
+            "Module._extensions['.js']=function(module,filename){\n"
+            "if(filename===" + json.dumps(str(SOURCE)) + ") return module._compile(fs.readFileSync("
+            + json.dumps(str(self.candidate)) + ",'utf8'),filename);\n"
+            "return original(module,filename);};\n", encoding="utf-8")
+
+    def run(self, label, test, text):
+        self.candidate.write_text(text, encoding="utf-8")
+        command = ["node", "--require", str(self.hook), "--test", "--test-reporter=tap",
+                   "--test-name-pattern=^" + re.escape(test) + "$", TEST]
+        run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=45)
+        raw = run.stdout + run.stderr
+        (self.out / (label + ".log")).write_text(raw, encoding="utf-8")
+        return command, run.returncode, raw
+
+
+def judge(name, phase, test, assertion, expected, code, raw):
+    if code != expected:
+        raise AssertionError(f"X2_WITHDRAWAL_EXIT:{name}:{phase}:{code}")
+    if not re.search(r"^# tests 1$", raw, re.M):
+        raise AssertionError(f"X2_WITHDRAWAL_CENSUS:{name}:{phase}")
+    if expected:
+        if not ("not ok 1 - " + test in raw and assertion in raw and "ERR_ASSERTION" in raw):
+            raise AssertionError(f"X2_WITHDRAWAL_WRONG_RED:{name}")
+    elif "# fail 0" not in raw or "# skipped 0" not in raw:
+        raise AssertionError(f"X2_WITHDRAWAL_NOT_GREEN:{name}:{phase}")
+
+
+def selftest(runner, source):
+    """Every spoof must be refused as a wrong red; accepting one is a classifier defect."""
+    receipts = []
+    for marker, injected in SPOOFS:
+        mutant = replace_once(source, UNPACK_ANCHOR, injected)
+        _command, code, raw = runner.run("selftest." + marker, SPOOF_TEST, mutant)
+        if code != 1 or SPOOF_ASSERTION not in raw or "ERR_ASSERTION" not in raw:
+            raise AssertionError("X2_WITHDRAWAL_SPOOF_PRECONDITION:" + marker)
+        try:
+            judge(marker, "withdrawn", SPOOF_TEST, SPOOF_ASSERTION, 1, code, raw)
+        except AssertionError as refused:
+            receipts.append({"spoof": marker, "refused": str(refused)})
+            continue
+        raise AssertionError(marker + ": classifier accepted an unrelated failure as the named red")
+    return receipts
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--selftest", action="store_true", help="only run the classifier's negative self-tests")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     source = SOURCE.read_text(encoding="utf-8")
@@ -55,40 +123,27 @@ def main():
     ]
     results = []
     with tempfile.TemporaryDirectory(prefix="x2-withdrawal-") as temporary:
-        scratch = Path(temporary)
-        candidate, hook = scratch / "candidate.js", scratch / "loader.cjs"
-        hook.write_text(
-            "const Module=require('node:module'),fs=require('node:fs');\n"
-            "const original=Module._extensions['.js'];\n"
-            "Module._extensions['.js']=function(module,filename){\n"
-            "if(filename===" + json.dumps(str(SOURCE)) + ") return module._compile(fs.readFileSync("
-            + json.dumps(str(candidate)) + ",'utf8'),filename);\n"
-            "return original(module,filename);};\n", encoding="utf-8")
+        runner = Runner(Path(temporary), args.out)
+        spoofs = selftest(runner, source)
+        (args.out / "selftest.json").write_text(json.dumps(spoofs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("X2_WITHDRAWAL_SELFTEST: " + str(len(spoofs)) + " spoofs refused", flush=True)
+        if args.selftest:
+            cases = []
         for name, test, assertion, mutant in cases:
             exits = []
             for phase, text, expected in [("before", source, 0), ("withdrawn", mutant, 1), ("restored", source, 0)]:
-                candidate.write_text(text, encoding="utf-8")
-                command = ["node", "--require", str(hook), "--test", "--test-reporter=tap", "--test-name-pattern=^" + re.escape(test) + "$", TEST]
-                run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=45)
-                raw = run.stdout + run.stderr
-                (args.out / (name + "." + phase + ".log")).write_text(raw, encoding="utf-8")
-                if run.returncode != expected:
-                    raise AssertionError(f"X2_WITHDRAWAL_EXIT:{name}:{phase}:{run.returncode}")
-                if not re.search(r"^# tests 1$", raw, re.M):
-                    raise AssertionError(f"X2_WITHDRAWAL_CENSUS:{name}:{phase}")
-                if expected:
-                    if not ("not ok 1 - " + test in raw and assertion in raw and "ERR_ASSERTION" in raw):
-                        raise AssertionError(f"X2_WITHDRAWAL_WRONG_RED:{name}")
-                elif "# fail 0" not in raw or "# skipped 0" not in raw:
-                    raise AssertionError(f"X2_WITHDRAWAL_NOT_GREEN:{name}:{phase}")
-                exits.append(run.returncode)
+                command, code, raw = runner.run(name + "." + phase, test, text)
+                judge(name, phase, test, assertion, expected, code, raw)
+                exits.append(code)
                 results.append({"name": name, "phase": phase, "command": shlex.join(command),
-                                "exit": run.returncode, "test": test, "requiredAssertion": assertion})
+                                "exit": code, "test": test, "requiredAssertion": assertion})
             print(name + ": " + "/".join(map(str, exits)), flush=True)
     if SOURCE.read_text(encoding="utf-8") != source:
         raise AssertionError("X2_SOURCE_CHANGED_DURING_WITHDRAWALS")
     if input_hashes != {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest() for path in inputs}:
         raise AssertionError("X2_INPUT_CHANGED_DURING_WITHDRAWALS")
+    if args.selftest:
+        return
     (args.out / "results.json").write_text(json.dumps({"acceptance": False, "inputSha256": input_hashes, "executions": results}, indent=2) + "\n", encoding="utf-8")
     print("X2_NAMED_WITHDRAWALS: 6 verified; product source unchanged", flush=True)
 
