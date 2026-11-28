@@ -234,3 +234,23 @@ verify exit=2
 - `main-b3c4b981/r16/`：`walk_r16_height.result.json` 與 `.log`、`runtime-probe.json`、`runtime-probe.after.json`、`screens/`（JPEG）。
 - `main-b3c4b981/r03/`：每項 `walk_r03b.<項目>.phase{1,2}.result.json` 與 `.log`、`runtime-probe.<項目>.phase{1,2}.json`、`<項目>.gcanvas`、`oracle-compare.json` 與 `.log`、`screens/`（JPEG）。
 - `main-b3c4b981/run_all.log`、`worktree-state.txt`、`verify.txt`。
+
+## 給審查的索引（2026-11-29 本機 Claude 增補）
+
+回應對抗審查 [7192979027](https://github.com/ZhiQiYang/geometry-axiom/pull/464#issuecomment-7192979027) 的 F 與「其他發現」1–3。只補說明，沒有改任何收據、腳本、截圖或專案檔。
+
+**產物採入後有沒有被改過（F 的一部分）**
+
+- 原始走查提交 `2aa2f6f3433be666463f15fdac4ca47a1f8a3fe4` 不是模型推的：API worker run [45675297534](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/45675297534) 的固定步驟「Check and push to a new branch」日誌記 `pushed 2aa2f6f3433be666463f15fdac4ca47a1f8a3fe4 to apiworker/45675297534`（2026-11-25 19:26:05 UTC），模型那一步沒有寫入權杖。
+- 該提交與受審 head `56d241cf40ca05da6806061e331bc38a9a2070f3` 的 git 樹雜湊逐目錄相同：`main-b3c4b981/` 都是 `62cad80942fe5f428d1bc4eabad911742d6288dd`，`scripts/` 都是 `4d3158d42be799b9cb845e56a8e431b9d3b62842`。git 樹雜湊涵蓋底下每個檔的位元組，所以 210 個結果檔、截圖、`.gcanvas` 與腳本從 worker 推送後一個位元組都沒變；本目錄之後只改過這份 README（`git diff 2aa2f6f3 56d241cf -- evidence/` 只有 README 一檔）。
+- 這只證明「推送之後沒有人改」。worker 執行期間（模型自己的那一步）有沒有手改輸出，repo 內沒有獨立紀錄（模型那一步的逐輸出雜湊沒有另存，run 的 artifact 已依流程刪除）；要排除只能由固定步驟重跑兩支走查並由 workflow 記錄雜湊。
+
+**結果檔確實含三個尺寸（「其他發現」1 的本次實況）**
+
+- `main-b3c4b981/r16/walk_r16_height.result.json` 的 `sizes` 依序是 1400×900、390×844、320×844 三筆；`checks` 共 174 項，與 `verify.txt` 的 4 項 FAIL 合計 170/174 一致。probe 共 14 份：`r16/` 2 份、`r03/` 12 份；`r03/` 另有 12 份 `walk_r03b.*.result.json` 與 6 份 `.gcanvas`。
+
+**腳本的已知限制（不影響本次收據，重跑時要注意）**
+
+- `scripts/walk_r16_height.js:18` 的 `ONLY_WIDTH` 會只跑一個尺寸但寫同一個結果檔；`scripts/verify_evidence.py` 只從檔內現有 `checks` 重算 `passed`，不要求三個尺寸都在，也不比對預期的 14 份 probe 清單。所以單尺寸重跑的輸出 `verify` 仍可能回 0；那種輸出只能當診斷，不能當 R16 完整核對。
+- `scripts/serve-wt.sh:10` 用 `pkill -u <uid> -f "start_local.py --port <port>"` 與 `serve.py <port>` 停服務，沒有核對行程屬於本次工作樹。只適合在獨立的雲端 runner 上跑；同一帳號另有服務用同一埠時會被停掉。沒有證據顯示本次誤停過。
+- 需求帳 R16 列與 2026-11-26 小節原寫「滾輪與觸控都捲不到」「`page.evaluate` 只讀」，已改成與本檔第 35–36、160–166 行一致：正式原件只有 CDP 滾輪，觸控上滑只是探索觀察；`page.evaluate` 唯一改瀏覽器屬性的是 `noPickers()`。
