@@ -9,7 +9,9 @@ restored run must pass before the next variant (0／1／0).
 P128 UI14 already rejects these defects while a parent candidate exists, so
 variants that target the no-candidate state keep the candidate rendering
 unchanged; otherwise the earlier UI14 kill would hide whether P1284 itself
-observes the defect. The legacy five-action contract is not reachable from
+observes the defect. A parent candidate always coexists with dirty=true in the
+adapter, so candidate-enabled must lift both guards (a candidate-only lift is
+an equivalent mutant there: first run at 7f8be90f exited 0). The legacy five-action contract is not reachable from
 this fixture (the real service advertises six); it stays covered by the Node
 PF6_UI14_LEGACY_NO_BUILDER test.
 
@@ -41,7 +43,7 @@ def variants(root: Path):
         ("entry-disabled", "PF4_SCOPE", AVAILABLE,
          b"if(!s.candidate||!builderSupported(s)||s.retired||s.dirty||s.candidate||!s.snapshotFresh"),
         ("candidate-enabled", "PF4_IMPACT", AVAILABLE,
-         b"if(!builderSupported(s)||s.retired||s.dirty||(s.candidate&&!s.candidate.uiContract?.after?.fillGrids?.length)||!s.snapshotFresh"),
+         b"if(!builderSupported(s)||s.retired||((s.dirty||s.candidate)&&!s.candidate?.uiContract?.after?.fillGrids?.length)||!s.snapshotFresh"),
         ("duplicate-entry", "PF4_SCOPE", ENTRY_END,
          ENTRY_END.replace(b".join(''):''}", b".join('').repeat(s.candidate?1:2):''}")),
         ("wrong-fill", "PF4_SCOPE", ENTRY,
@@ -60,11 +62,17 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--preflight", action="store_true")
     parser.add_argument("--timeout", type=int, default=2100)
+    parser.add_argument("--only", action="append", default=[], help="run only these variant ids (baseline always runs)")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     root, out = args.root.resolve(), args.output.resolve()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
     selected = variants(root)
+    unknown = set(args.only) - {v[0] for v in selected}
+    if unknown:
+        parser.error("Unknown variant: " + ", ".join(sorted(unknown)))
+    if args.only:
+        selected = [v for v in selected if v[0] in args.only]
     source_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
     driver = root / "geometry-web/panel_fill_grid_workflow_test.js"
     print(json.dumps({"sourceCommit": source_sha, "driverSha256": sha(driver.read_bytes()),
