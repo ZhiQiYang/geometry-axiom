@@ -1,0 +1,104 @@
+name: Verify Z3 bridge setup and X1 architecture inventory
+on:
+  push:
+    branches: [codex/verify-498-501-20261129]
+permissions:
+  contents: read
+jobs:
+  z3:
+    name: Z3 standalone setup and strict bridge assertion
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: c314681f65ed7603813d03a47a66d605855a30ae
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exercise unchanged tests with absent, resolved, and invalid bridge paths
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/z3"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = c314681f65ed7603813d03a47a66d605855a30ae
+          test "$(git rev-parse HEAD^)" = cbde33ad04c31966ab6a4c389ec07c98a6a5832c
+          node --version > "$out/node-version.txt"
+          test ! -e /tmp/geometry-tests/bridge
+          suite=tests/test_z3_native_session.js
+          trap 'git show "HEAD:$suite" > "$suite"' EXIT
+          git show "HEAD^:$suite" > "$suite"
+          code=0
+          env -u GEOMETRY_TEST_BRIDGE -u GEOMETRY_ENGINEERING_BRIDGE node --test --test-reporter=tap "$suite" > "$out/old.log" 2>&1 || code=$?
+          test "$code" -eq 1
+          test "$(grep -c 'error:.*Z3_NATIVE_BINARY_REQUIRED' "$out/old.log")" -eq 6
+          grep -Fx '# fail 6' "$out/old.log"
+          git show "HEAD:$suite" > "$suite"
+          git diff --exit-code -- "$suite"
+          env -u GEOMETRY_TEST_BRIDGE -u GEOMETRY_ENGINEERING_BRIDGE node --test --test-reporter=tap "$suite" | tee "$out/resolved.log"
+          grep -Fx '# pass 6' "$out/resolved.log"
+          grep -Fx '# skipped 0' "$out/resolved.log"
+          python3 -B tests/binaries.py status bridge | tee "$out/freshness.txt"
+          sha256sum /tmp/geometry-tests/bridge | tee "$out/bridge-sha256.txt"
+          GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge node --test --test-reporter=tap "$suite" | tee "$out/explicit.log"
+          grep -Fx '# pass 6' "$out/explicit.log"
+          grep -Fx '# skipped 0' "$out/explicit.log"
+          code=0
+          GEOMETRY_TEST_BRIDGE="$out/nonexistent" node --test --test-reporter=tap "$suite" > "$out/invalid.log" 2>&1 || code=$?
+          test "$code" -eq 1
+          test "$(grep -c 'error:.*Z3_NATIVE_BINARY_REQUIRED' "$out/invalid.log")" -eq 6
+          grep -Fx '# fail 6' "$out/invalid.log"
+          env -u GEOMETRY_TEST_BRIDGE -u GEOMETRY_ENGINEERING_BRIDGE node --test --test-reporter=tap "$suite" | tee "$out/restored.log"
+          grep -Fx '# pass 6' "$out/restored.log"
+          printf '%s\n' 'old=1 resolved=0 explicit=0 invalid=1 restored=0' | tee "$out/exits.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: z3-bridge-comparison
+          path: ${{ runner.temp }}/z3/
+          if-no-files-found: error
+  inventory:
+    name: P4921 inventory and withdrawal
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5115616a1921905e254326cf7ab0113066790a2b
+          persist-credentials: false
+      - name: Compare the original architecture scanner with and without the fragment
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/p4921"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = 5115616a1921905e254326cf7ab0113066790a2b
+          manifest=geometry-core/domain-decoupling/product-architecture.json
+          frag=geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P4921.js.json
+          scan() {
+            python3 -B tests/architecture_contract.py --root . --manifest "$manifest"
+          }
+          scan > "$out/present.json"
+          mv "$frag" "$out/p4921-fragment.json"
+          trap 'if test -e "$out/p4921-fragment.json"; then cp "$out/p4921-fragment.json" "$frag"; fi' EXIT
+          code=0
+          scan > "$out/removed.json" || code=$?
+          test "$code" -eq 1
+          python3 -B -c 'import json,sys; rows=json.load(open(sys.argv[1]))["diagnostics"]; assert any(r["code"]=="SOURCE_UNREGISTERED" and r["path"]=="geometry-web/canvas_sections/P4921.js" for r in rows)' "$out/removed.json"
+          cp "$out/p4921-fragment.json" "$frag"
+          scan > "$out/restored.json"
+          cmp "$out/present.json" "$out/restored.json"
+          git diff --exit-code
+          printf '%s\n' 'present=0 removed=1 restored=0' | tee "$out/exits.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p4921-inventory-comparison
+          path: ${{ runner.temp }}/p4921/
+          if-no-files-found: error
