@@ -281,3 +281,96 @@ for(const mode of ['cancel','confirm','cancel-receipt'])test(`L498-1 ${mode}: ov
     await s.preview();assert.notEqual(s.candidate.token,token,'Z3_OVERWRITTEN_CAN_PREVIEW_AGAIN');
   }finally{await b.stop('overwritten-'+mode);}
 });
+
+async function recoveryWorkspace(b,mode){
+  const f=await fixture(),notices=[],failures=[],cancels=[],receipts=new Map();let captured,restores=0,denyPreviewReceipt=false;
+  class CapturedSession extends Session{constructor(options){super(options);captured=this;}}
+  const session='z3-native-recovery';
+  const reply=(result,stale=false)=>({ok:!stale,status:stale?409:200,headers:{get:key=>key==='X-Geometry-Session'?session:key==='X-Geometry-Stale'&&stale?'1':null},json:async()=>result});
+  Object.assign(f.env,{ReferenceWorkspace:f.w,performance,view3:true,$:f.element,updateStatusSummary(){},refreshSurfaces(){},drawObjects(){},
+    renderObjects:async()=>{await b.ok('objects');return true;},toast:message=>notices.push(message),
+    fetch:async(url,request)=>{
+      const body=JSON.parse(request.body);
+      if(url==='/api'){
+        if(body.receipt){
+          if(denyPreviewReceipt){denyPreviewReceipt=false;throw TypeError('Injected receipt unavailable until recovery');}
+          assert.ok(receipts.has(body.receipt),'Z3_RECOVERY_EXACT_RECEIPT_ON_WIRE');return reply({ok:true,result:receipts.get(body.receipt)});
+        }
+        cancels.push(body.cmd);assert.match(body.cmd,/^framing-template-cancel /);
+        // Only the HTTP pre-dispatch test seam is injected: a stale-version
+        // response (serve.py's X-Geometry-Stale). It never goes to the bridge.
+        if(mode.startsWith('predispatch'))return reply({ok:false,error:'Injected stale-version refusal before native dispatch'},true);
+        return reply(await b.ask(body.cmd));
+      }
+      assert.ok(['/framing-template/read','/framing-template/preview'].includes(url));
+      const result=await b.packet(url.endsWith('/read')?'framing-template-read':'framing-template-preview',body);
+      if(mode==='predispatch-preview-receipt'&&url.endsWith('/preview')){
+        denyPreviewReceipt=true;receipts.set(request.headers['X-Geometry-Request-Id'],result);throw TypeError('Injected lost real native preview reply');
+      }
+      return reply(result);
+    }
+  });
+  f.env.document.body={classList:{toggle(){}}};f.env.document.querySelector=()=>null;f.env.oc.on=true;
+  f.env.window.fbRecord=(event,detail)=>{if(event==='connection')failures.push(detail.error);};
+  f.w.restoreSession=async()=>{await b.ok('dump-deidentified');restores++;}; // DOM/storage boundary of recoverConnection
+  const appPath=path.join(ROOT,'geometry-web/app.js'),app=fs.readFileSync(appPath,'utf8');
+  const connectionCode=app.slice(app.indexOf('const connection = {'),app.indexOf('/* 只開放右鍵選單'));
+  const requestCode=app.slice(app.indexOf('async function apiRequest('),app.indexOf('async function api(cmd) {'));
+  const context=vm.createContext(f.env);
+  vm.runInContext(connectionCode+'\n'+requestCode+`
+    connection.phase='ready';connection.session=${JSON.stringify(session)};
+    globalThis.appRecovery={connection,recoverConnection};`,context,{filename:appPath});
+  const workspacePath=process.env.GEOMETRY_TEST_FRAMING_WORKSPACE||path.join(ROOT,'geometry-web/framing-template-workspace.js');
+  f.env.window.GeometryFramingRecipes=F;f.env.window.GeometryFramingSession={Session:CapturedSession};
+  vm.runInContext(fs.readFileSync(workspacePath,'utf8'),context,{filename:workspacePath});
+  const workspace=f.env.window.FramingWorkspace;
+  assert.equal(await workspace.open(1,null,1),true,'Z3_RECOVERY_WORKSPACE_OPEN');
+  const s=captured;s.save(F.create('z3-retire-refused','Z3退役拒絕'));
+  s.selectSource(1,{boundary:'rc',timber:'literal'},{panel:{id:'z3-board',version:1},threshold:{parameterId:90,fieldId:1}});
+  return {...f,...f.env.appRecovery,s,workspace,notices,failures,cancels,receipts,get restores(){return restores;}};
+}
+
+for(const mode of ['native-retire','native-recover','predispatch-retire','predispatch-recover','predispatch-preview-receipt'])test(`L498-2 ${mode}: retired refusal is not connection failure or replay`,{timeout:180000},async()=>{
+  const b=new Bridge();try{
+    await seed(b);const historyBefore=await b.history();
+    const f=await recoveryWorkspace(b,mode),s=f.s,hostBefore=hostBytes(f.w),before=await b.observation(),payload=s.payload();
+    const nativeRefusal=mode.startsWith('native');let token,owner;
+    if(mode==='predispatch-preview-receipt'){
+      await assert.rejects(s.preview(),/Injected lost real native preview reply/);
+      assert.equal(s.phase,'unknown','Z3_RETIRED_REAL_PREVIEW_AWAITS_RECEIPT');
+      const [result]=f.receipts.values();assert.ok(result.ok&&result.preview.valid);({token}=result.preview);owner=result.ownerKey;
+    }else{await s.preview();token=s.candidate.token;owner=s.ownerKey;}
+    const command=`framing-template-cancel ${token} ${owner}`;
+    const engine=nativeRefusal?await replaceWithEngineering(b):null;
+    if(mode.endsWith('-recover'))f.connection.phase='error'; // Cleanup must wait for recoverConnection's real loading gate.
+    await f.workspace.retireContext();const afterRetire=f.connection.phase;
+    await f.recoverConnection();const afterFirstRecovery=f.connection.phase;
+    await f.recoverConnection();const afterSecondRecovery=f.connection.phase;
+    const nativeCancels=b.rows.filter(row=>row.command===command);
+    if(nativeRefusal){
+      assert.ok(nativeCancels.length>0,'Z3_RETIRE_EXACT_CANCEL_REACHED_NATIVE');
+      for(const row of nativeCancels)assert.equal(JSON.parse(row.raw).code,'TOKEN','Z3_RETIRE_NATIVE_REPLY_TOKEN');
+      console.log('Z3_RETIRE_NATIVE_CANCEL '+nativeCancels[0].raw.trim());
+      assert.equal((await b.ok('engineering-cancel '+engine)).cancelled,true,'Z3_RETIRE_DOES_NOT_CANCEL_ENGINEERING');
+    }else{
+      assert.equal(nativeCancels.length,0,'Z3_PREDISPATCH_REFUSAL_DID_NOT_REACH_BRIDGE');
+      assert.equal((await b.packet('framing-template-preview',payload)).code,'PENDING','Z3_RETIRE_REFUSED_NATIVE_CANDIDATE_STILL_LIVE');
+      await b.ok(command); // Clean the still-live candidate outside the App under test.
+    }
+    assert.deepEqual(await b.observation(),before,'Z3_RETIRE_REFUSAL_NATIVE_ZERO_WRITE');
+    assert.equal(hostBytes(f.w),hostBefore,'Z3_RETIRE_REFUSAL_HOST_ZERO_WRITE');
+    assert.deepEqual(await b.history(),historyBefore,'Z3_RETIRE_REFUSAL_HISTORY_EXACT');
+    console.log('Z3_L498_2 '+JSON.stringify({mode,afterRetire,afterFirstRecovery,afterSecondRecovery,restores:f.restores,cancels:f.cancels.length,pending:s.pending,noticeCount:f.notices.length,failures:f.failures,zeroWrite:true}));
+    assert.deepEqual([afterRetire,afterFirstRecovery,afterSecondRecovery],[mode.endsWith('-retire')?'ready':'error','ready','ready'],'Z3_RETIRED_REFUSAL_CONNECTION_STAYS_READY');
+    assert.equal(f.restores,2,'Z3_RETIRED_REFUSAL_REACHES_RESTORE');
+    assert.deepEqual(f.cancels,[command],'Z3_RETIRED_REFUSAL_CANCEL_NOT_REPLAYED');
+    assert.equal(f.workspace.isOpen,false);
+    if(nativeRefusal){assert.equal(f.workspace.pending,false,'Z3_RETIRED_TOKEN_REMOVES_CLEANUP');f.w.assertEditable();}
+    else{
+      assert.ok(f.workspace.pending&&s.pending&&s.phase==='cleanup-required','Z3_RETIRED_REFUSAL_REMAINS_VISIBLE_PENDING');
+      assert.equal(f.notices.length,1,'Z3_RETIRED_REFUSAL_NOTIFIED_ONCE');
+      assert.throws(()=>f.w.assertEditable(),/候選|確認/,'Z3_RETIRED_REFUSAL_RETAINS_LEASE');
+    }
+    await assert.rejects(s.confirm(),/FT_NOT_CONFIRMABLE/,'Z3_RETIRED_REFUSAL_NO_RECONFIRM');
+  }finally{await b.stop('retired-refusal-'+mode);}
+});
