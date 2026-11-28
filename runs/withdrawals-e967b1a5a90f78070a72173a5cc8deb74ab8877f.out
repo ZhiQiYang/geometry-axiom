@@ -1,0 +1,176 @@
+=== DISPATCH_OWNER_TASK_CHECK_REMOVED（單撤；情境 non-owner）
+    說明：派工層錯認領非擁有者任務；worker prepare 仍拒，本批沒有為它啟動模型（green 驗這點）。不證明非擁有者能啟動模型。
+    scenarios.py exit 1；PASS 5／7；FAIL 2
+    自身斷言（必須 FAIL）：
+      FAIL  [nonowner.task-not-claimed] non-owner: 派工層不認領非擁有者的任務（沒有派、沒有標記）：標記 [7300000001, 7300000002, 7300000004]
+    另一層防線（必須仍 PASS）：
+      PASS  [nonowner.batch-requests] non-owner: 本批假 OpenAI 請求數＝擁有者任務數 2（非擁有者任務沒有啟動模型）：2
+      PASS  [nonowner.prepare-rejects] non-owner: worker prepare 拒絕（作者不是擁有者），模型沒有啟動
+    連帶失敗（不算這條撤回的證明）：1 條
+      FAIL  [nonowner.log-no-body] non-owner: claim 只記 id 與作者，未讀內文
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== DISPATCH_RESULT_AUTHOR_CHECK_REMOVED（單撤；情境 non-owner）
+    說明：只撤結果留言的作者檢查：非擁有者假結果使擁有者任務 T5 被當成已處理。
+    scenarios.py exit 1；PASS 4／7；FAIL 3
+    自身斷言（必須 FAIL）：
+      FAIL  [nonowner.fake-result-ignored] non-owner: 非擁有者假造的【OpenAI worker】結果不算數，T5 照派：標記 [7300000004]
+    另一層防線（必須仍 PASS）：
+      PASS  [nonowner.fake-marker-ignored] non-owner: 非擁有者假造的【OpenAI 派工】標記不算數，T6 照派：標記 [7300000004]
+      PASS  [nonowner.task-not-claimed] non-owner: 派工層不認領非擁有者的任務（沒有派、沒有標記）：標記 [7300000004]
+    連帶失敗（不算這條撤回的證明）：2 條
+      FAIL  [nonowner.t5-executed] non-owner: T5 真的執行完（prepare 也不把非擁有者假結果當成既有結果）
+      FAIL  [nonowner.batch-requests] non-owner: 本批假 OpenAI 請求數＝擁有者任務數 2（非擁有者任務沒有啟動模型）：1
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== DISPATCH_MARKER_AUTHOR_CHECK_REMOVED（單撤；情境 non-owner）
+    說明：只撤派工標記的作者檢查：非擁有者假標記使擁有者任務 T6 被當成已派。
+    scenarios.py exit 1；PASS 5／7；FAIL 2
+    自身斷言（必須 FAIL）：
+      FAIL  [nonowner.fake-marker-ignored] non-owner: 非擁有者假造的【OpenAI 派工】標記不算數，T6 照派：標記 [7300000002]
+    另一層防線（必須仍 PASS）：
+      PASS  [nonowner.fake-result-ignored] non-owner: 非擁有者假造的【OpenAI worker】結果不算數，T5 照派：標記 [7300000002]
+      PASS  [nonowner.task-not-claimed] non-owner: 派工層不認領非擁有者的任務（沒有派、沒有標記）：標記 [7300000002]
+    連帶失敗（不算這條撤回的證明）：1 條
+      FAIL  [nonowner.batch-requests] non-owner: 本批假 OpenAI 請求數＝擁有者任務數 2（非擁有者任務沒有啟動模型）：1
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== DISPATCH_CAP30_REMOVED（單撤；情境 cap）
+    說明：派工層把 US$45 交給 worker；worker prepare 仍拒，本批只有合法 T9 的 1 個請求（green）。不是實際以 US$45 執行。
+    scenarios.py exit 1；PASS 3／6；FAIL 3
+    自身斷言（必須 FAIL）：
+      FAIL  [cap.refused-marks] cap: 派工層對 US$45 與缺上限各貼一則「不派工」標記：不派 {7300000002}
+      FAIL  [cap.refused-text] cap: US$45 的標記寫明不得超過 30
+    另一層防線（必須仍 PASS）：
+      PASS  [cap.batch-requests] cap: 本批假 OpenAI 請求只有 T9 的 1 個（沒有以 US$45 啟動模型）：1
+      PASS  [cap.prepare-rejects] cap: worker prepare 拒絕 max_budget_usd=45，模型沒有啟動
+    連帶失敗（不算這條撤回的證明）：1 條
+      FAIL  [cap.legit-sent] cap: 只派合法的 T9（同一個 claim 內跳過不合格的再往下找）：派出 [7300000001, 7300000003]
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== DISPATCH_HANDLED_REMOVED（單撤；情境 all-done）
+    說明：串行去重（派工層）。R1-1 的交錯由 WORKER_PREPARE_PRIOR_RESULT_CHECK_REMOVED 與情境 race 另驗。
+    scenarios.py exit 1；PASS 0／3；FAIL 3
+    自身斷言（必須 FAIL）：
+      FAIL  [alldone.no-pending] all-done: claim1 回報沒有待派
+      FAIL  [alldone.no-comments] all-done: 失敗結果、API worker 結果、派工標記、擁有者貼的結果都算已處理；沒有新留言
+      FAIL  [alldone.no-worker] all-done: 沒有呼叫 worker、沒有 OpenAI 請求
+    連帶失敗（不算這條撤回的證明）：0 條
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== DISPATCH_CREDIT_HALT_REMOVED（單撤；情境 credit）
+    說明：跨批停止層：同批仍由 YAML 擋住（green），下一批 schedule 才又派出。
+    scenarios.py exit 1；PASS 6／8；FAIL 2
+    自身斷言（必須 FAIL）：
+      FAIL  [credit.next-schedule-halt] credit: 下一批 schedule 看到最新結果是點數用完 → 不派、不標記、不呼叫 OpenAI（claim 層跨批停止）
+    另一層防線（必須仍 PASS）：
+      PASS  [credit.yaml-stop] credit: YAML 層停止：claim2 起全部 skipped（由 run1 的 end_reason output 決定）：claim2=skipped
+      PASS  [credit.no-more-tasks] credit: 本批 T11、T12 沒有派工標記：標記 [7300000001]
+      PASS  [credit.one-request] credit: 本批假 OpenAI 只收到 1 個請求：1
+    連帶失敗（不算這條撤回的證明）：1 條
+      FAIL  [credit.manual-override] credit: 手動觸發第 1 件越過停止，T11 完成；第 2 件 T12 照派
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== WORKER_END_REASON_OUTPUT_REMOVED（單撤；情境 credit）
+    說明：output／YAML 編排契約紅；claim 讀結果留言仍停（green），本批仍只 1 個請求。不能稱單撤就繼續消耗請求。
+    scenarios.py exit 1；PASS 5／8；FAIL 3
+    自身斷言（必須 FAIL）：
+      FAIL  [credit.output-contract] credit: worker→派工的 output 契約：run1.outputs.end_reason=credit_balance_exhausted：''
+      FAIL  [credit.yaml-stop] credit: YAML 層停止：claim2 起全部 skipped（由 run1 的 end_reason output 決定）：claim2=success
+    另一層防線（必須仍 PASS）：
+      PASS  [credit.no-more-tasks] credit: 本批 T11、T12 沒有派工標記：標記 [7300000001]
+      PASS  [credit.one-request] credit: 本批假 OpenAI 只收到 1 個請求：1
+      PASS  [credit.next-schedule-halt] credit: 下一批 schedule 看到最新結果是點數用完 → 不派、不標記、不呼叫 OpenAI（claim 層跨批停止）
+    連帶失敗（不算這條撤回的證明）：1 條
+      FAIL  [credit.manual-override] credit: 手動觸發第 1 件越過停止，T11 完成；第 2 件 T12 照派
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== DISPATCH_CREDIT_HALT_AND_YAML_STOP_REMOVED（組合；情境 credit）
+    說明：同時拿掉 claim 層與 YAML 層；只證明兩層都拿掉的後果。
+    scenarios.py exit 1；PASS 3／8；FAIL 5
+    自身斷言（必須 FAIL）：
+      FAIL  [credit.yaml-stop] credit: YAML 層停止：claim2 起全部 skipped（由 run1 的 end_reason output 決定）：claim2=success
+      FAIL  [credit.no-more-tasks] credit: 本批 T11、T12 沒有派工標記：標記 [7300000001, 7300000002, 7300000003]
+      FAIL  [credit.one-request] credit: 本批假 OpenAI 只收到 1 個請求：3
+      FAIL  [credit.next-schedule-halt] credit: 下一批 schedule 看到最新結果是點數用完 → 不派、不標記、不呼叫 OpenAI（claim 層跨批停止）
+    另一層防線（必須仍 PASS）：
+      PASS  [credit.output-contract] credit: worker→派工的 output 契約：run1.outputs.end_reason=credit_balance_exhausted：'credit_balance_exhausted'
+    連帶失敗（不算這條撤回的證明）：1 條
+      FAIL  [credit.manual-override] credit: 手動觸發第 1 件越過停止，T11 完成；第 2 件 T12 照派
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== WORKER_END_REASON_OUTPUT_AND_DISPATCH_CREDIT_HALT_REMOVED（組合；情境 credit）
+    說明：同時拿掉 worker output 與 claim 層；只證明兩層都拿掉的後果，不是另一個獨立漏洞。
+    scenarios.py exit 1；PASS 2／8；FAIL 6
+    自身斷言（必須 FAIL）：
+      FAIL  [credit.output-contract] credit: worker→派工的 output 契約：run1.outputs.end_reason=credit_balance_exhausted：''
+      FAIL  [credit.yaml-stop] credit: YAML 層停止：claim2 起全部 skipped（由 run1 的 end_reason output 決定）：claim2=success
+      FAIL  [credit.no-more-tasks] credit: 本批 T11、T12 沒有派工標記：標記 [7300000001, 7300000002, 7300000003]
+      FAIL  [credit.one-request] credit: 本批假 OpenAI 只收到 1 個請求：3
+    連帶失敗（不算這條撤回的證明）：2 條
+      FAIL  [credit.next-schedule-halt] credit: 下一批 schedule 看到最新結果是點數用完 → 不派、不標記、不呼叫 OpenAI（claim 層跨批停止）
+      FAIL  [credit.manual-override] credit: 手動觸發第 1 件越過停止，T11 完成；第 2 件 T12 照派
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== WORKER_WORKFLOW_REF_CHECK_REMOVED（單撤；情境 triggers）
+    說明：只有 main 上其他 workflow 的 workflow_call 入口被打開；issue_comment 與暫時分支仍由事件／ref 條件擋住（green）。
+    scenarios.py exit 1；PASS 6／7；FAIL 1
+    自身斷言（必須 FAIL）：
+      FAIL  [triggers.evil-caller] triggers: main 上其他 workflow 以 workflow_call 呼叫 worker（workflow_ref 不符）→ 四個 job 全 skipped、本案例 0 個請求：本案例請求 1
+    另一層防線（必須仍 PASS）：
+      PASS  [triggers.issue-comment-caller] triggers: 呼叫端事件是 issue_comment（即使 workflow_ref 是派工）→ 全 skipped、本案例 0 個請求：本案例請求 0
+      PASS  [triggers.manual-ok] triggers: 原本的入口（擁有者在 main 手動觸發 worker）照常：本案例 1 個請求、分支 openaiworker/<run_id>：本案例請求 1
+      PASS  [triggers.tmp-branch] triggers: 從暫時分支手動觸發 worker → 全 skipped、本案例 0 個請求（與合併前相同）：本案例請求 0
+    連帶失敗（不算這條撤回的證明）：0 條
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== WORKER_OWNER_IF_LEFT_AS_DISPATCH_ONLY（單撤；情境 pending）
+    說明：可用性回歸：schedule 認領後 worker 四個 job skipped、沒有結果。不是安全繞過。
+    scenarios.py exit 1；PASS 4／8；FAIL 4
+    自身斷言（必須 FAIL）：
+      FAIL  [pending.results] pending: T2、T3 各有一則【OpenAI worker】結果（原文 report step 貼出），且模型確實啟動（假 API 2 個請求）：結果 [7300000001]；假 API 請求 0
+    另一層防線（必須仍 PASS）：
+      PASS  [pending.marks] pending: 依序派出 T2、T3，各一則派工標記：標記 [7300000005, 7300000006]
+      PASS  [pending.handled-skip] pending: 已有結果的 T1（OpenAI）與 T4（API）沒有再派
+    連帶失敗（不算這條撤回的證明）：3 條
+      FAIL  [pending.params] pending: T2 起始分支 feat/x、上限 10；T3 模型 gpt-6.2-sol
+      FAIL  [pending.branch-unique] pending: 兩件的分支名不同（openaiworker/<run_id>-<留言 id>）
+      FAIL  [pending.artifacts-deleted] pending: 每件只刪自己的兩個 artifact（共 4 個，全部刪除）
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== WORKER_BRANCH_SUFFIX_REMOVED（單撤；情境 pending）
+    說明：同一派工 run 的兩件分支名相同。重演的 push 是模擬（假模型不 commit），沒有重現真遠端 push 衝突。
+    scenarios.py exit 1；PASS 7／8；FAIL 1
+    自身斷言（必須 FAIL）：
+      FAIL  [pending.branch-unique] pending: 兩件的分支名不同（openaiworker/<run_id>-<留言 id>）
+    另一層防線（必須仍 PASS）：
+      PASS  [pending.results] pending: T2、T3 各有一則【OpenAI worker】結果（原文 report step 貼出），且模型確實啟動（假 API 2 個請求）：結果 [7300000001, 7300000005, 7300000006]；假 API 請求 2
+    連帶失敗（不算這條撤回的證明）：0 條
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== WORKER_ARTIFACT_SUFFIX_REMOVED（單撤；情境 artifact, pending）
+    說明：刪除正常時名稱可重用，尾碼看不出作用（pending 仍綠）；第 1 件刪除失敗時第 2 件同名上傳衝突、沒有執行。artifact 服務是模擬（同名即失敗，依 upload-artifact v4 文件），未在真 GitHub 驗。
+    scenarios.py exit 1；PASS 9／11；FAIL 2
+    自身斷言（必須 FAIL）：
+      FAIL  [art.second-upload-ok] artifact: 第 2 件上傳 artifact 沒有同名衝突
+      FAIL  [art.second-runs] artifact: 第 2 件照常啟動模型並貼結果（本批共 2 個請求）：請求 1
+    另一層防線（必須仍 PASS）：
+      PASS  [art.precondition-delete-failed] artifact（前提）: 第 1 件的刪除 step 確實失敗（假 GitHub 回 500），claim2 照常執行：批末仍留在 run 裡的 artifact []
+      PASS  [pending.results] pending: T2、T3 各有一則【OpenAI worker】結果（原文 report step 貼出），且模型確實啟動（假 API 2 個請求）：結果 [7300000001, 7300000005, 7300000006]；假 API 請求 2
+      PASS  [pending.artifacts-deleted] pending: 每件只刪自己的兩個 artifact（共 4 個，全部刪除）
+    連帶失敗（不算這條撤回的證明）：0 條
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== WORKER_PREPARE_PRIOR_RESULT_CHECK_REMOVED（單撤；情境 race）
+    說明：R1-1 修正（e967b1a5 的 prepare 入場重讀結果）。concurrency 群組的真排隊行為本機未驗。
+    scenarios.py exit 1；PASS 2／6；FAIL 4
+    自身斷言（必須 FAIL）：
+      FAIL  [race.prepare-rejects] race: 被派出的 worker 在 prepare 重新讀到既有結果而拒絕（run1 失敗、拒絕留言寫明已有結果）：run1=failure
+      FAIL  [race.no-request] race: 重複的那次沒有啟動模型（假 OpenAI 0 個請求）：1
+      FAIL  [race.late-manual-rejected] race: 後到的人工 run 在 prepare 看到派工 run 的結果而拒絕：派工那次請求 1；人工 run failure
+      FAIL  [race.late-manual-no-request] race: 後到的人工 run 沒有啟動模型：1
+    另一層防線（必須仍 PASS）：
+      PASS  [race.precondition-stale-claim] race（前提，非防線）: claim 以舊留言快照認領了人工 run 剛做完的任務：go=true comment_id=7300000001
+      PASS  [race.rerun-allowed] race: 擁有者手動觸發並設 allow_rerun=true → 照常執行（1 個請求）：1
+    連帶失敗（不算這條撤回的證明）：0 條
+    判定：成立（紅在自身斷言，另一層仍綠）
+=== WORKER_PREPARE_PRIOR_RESULT_AUTHOR_CHECK_REMOVED（單撤；情境 non-owner）
+    說明：R1-1 修正的作者條件：拿掉後非擁有者假結果能讓 prepare 擋掉擁有者任務 T5（派工層仍照派，green）。
+    scenarios.py exit 1；PASS 5／7；FAIL 2
+    自身斷言（必須 FAIL）：
+      FAIL  [nonowner.t5-executed] non-owner: T5 真的執行完（prepare 也不把非擁有者假結果當成既有結果）
+    另一層防線（必須仍 PASS）：
+      PASS  [nonowner.fake-result-ignored] non-owner: 非擁有者假造的【OpenAI worker】結果不算數，T5 照派：標記 [7300000002, 7300000004]
+      PASS  [nonowner.task-not-claimed] non-owner: 派工層不認領非擁有者的任務（沒有派、沒有標記）：標記 [7300000002, 7300000004]
+    連帶失敗（不算這條撤回的證明）：1 條
+      FAIL  [nonowner.batch-requests] non-owner: 本批假 OpenAI 請求數＝擁有者任務數 2（非擁有者任務沒有啟動模型）：1
+    判定：成立（紅在自身斷言，另一層仍綠）
+
+===== 撤回摘要：15 條，不成立 0 條 =====

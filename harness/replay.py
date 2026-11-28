@@ -23,7 +23,12 @@ sys.path.insert(0, HERE)
 import ghexpr  # noqa: E402
 import fakes   # noqa: E402
 
-AGENT_PY = "/tmp/claude-0/oaivenv/bin/python"
+# 裝了 openai==3.56.0 的 python。以環境變數 AGENT_PY 指定（README 的用法）；沒設就停，不猜路徑。
+AGENT_PY = os.environ.get("AGENT_PY", "")
+if not AGENT_PY or not os.access(AGENT_PY, os.X_OK):
+    sys.exit("replay：請以環境變數 AGENT_PY 指向裝了 openai==3.56.0 的 python 執行檔")
+# 暫存根目錄：REPLAY_TMP，沒設就用系統暫存目錄。
+TMP_ROOT = os.environ.get("REPLAY_TMP") or tempfile.gettempdir()
 
 
 def load(path):
@@ -60,7 +65,7 @@ class Sim:
         self.dispatch = load(dispatch_yml) if dispatch_yml else None
         self.worker = load(worker_yml)
         self.log = log
-        self.tmp = tempfile.mkdtemp(prefix="replay-", dir="/tmp/claude-0")
+        self.tmp = tempfile.mkdtemp(prefix="replay-", dir=TMP_ROOT)
 
     def say(self, *a):
         msg = " ".join(str(x) for x in a)
@@ -86,7 +91,7 @@ class Sim:
                            capture_output=True, text=True)
         text = (p.stdout + p.stderr).rstrip()
         self.say(f"  ┌ step {label} → exit {p.returncode}")
-        for ln in text.split("\n")[-25:]:
+        for ln in text.split("\n"):  # 全部輸出照印（不截尾）
             if ln.strip():
                 self.say(f"  │ {ln}")
         return p.returncode, parse_outputs(out_file)

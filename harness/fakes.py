@@ -23,6 +23,16 @@ class GitHubState:
         self.log = []
         self.next_id = 7300000000
         self.clock = 0
+        # 交錯注入：[(method, path_regex, fn)]，第一次命中就呼叫 fn(state) 一次（在回應之前）後移除。
+        self.hooks = []
+        # 前 n 次 DELETE artifact 回 500（模擬刪除失敗）。
+        self.delete_fail = 0
+
+    def fire(self, method, path):
+        for h in list(self.hooks):
+            if h[0] == method and re.fullmatch(h[1], path):
+                self.hooks.remove(h)
+                h[2](self)
 
     def add_comment(self, issue, user, body):
         with self.lock:
@@ -59,6 +69,7 @@ class GHHandler(BaseHTTPRequestHandler):
         per = int(q.get("per_page", ["30"])[0])
         page = int(q.get("page", ["1"])[0])
         st.log.append(("GET", u.path + ("?" + u.query if u.query else "")))
+        st.fire("GET", u.path)
         if not self.headers.get("Authorization", "").startswith(("Bearer ", "token ")):
             return self.send(401, {"message": "no token"})
         m = re.fullmatch(rf"/repos/{REPO}/issues/(\d+)/comments", u.path)
@@ -103,6 +114,9 @@ class GHHandler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         st.log.append(("DELETE", u.path))
         m = re.fullmatch(rf"/repos/{REPO}/actions/artifacts/(\d+)", u.path)
+        if m and st.delete_fail > 0:
+            st.delete_fail -= 1
+            return self.send(500, {"message": "fake: artifact delete failed"})
         if m:
             st.deleted_artifacts.append(int(m.group(1)))
             for arts in st.artifacts.values():

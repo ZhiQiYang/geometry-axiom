@@ -1,0 +1,145 @@
+
+===== 情境 all-done：全部已處理 =====
+[dispatch] job gate
+  ┌ step gate/Refuse anything but the owner on main → exit 0
+  │ event=schedule ref=refs/heads/main actor=ZhiQiYang triggering_actor=ZhiQiYang owner=ZhiQiYang
+  │ workflow_ref=ZhiQiYang/geometry-axiom/.github/workflows/openai-dispatch.yml@refs/heads/main
+  │ trigger ok
+[dispatch] job claim1
+  ┌ step claim1/Pick the next task and post the dispatch marker (no API key, no model) → exit 0
+  │ output task_issue=455
+  │ 任務 4 件；已處理 4 件；執行中 0 件；待派 4 件
+  │ 第 1 件：派任務 7300000001
+  │ output go=true
+  │ output comment_id=7300000001
+  │ output base_ref=main
+  │ output max_budget_usd=5
+  │ output model=gpt-6.2-astra
+[dispatch] job run1
+  worker inputs={"task_issue": "455", "task_comment_id": "7300000001", "base_ref": "main", "max_budget_usd": "5", "model": "gpt-6.2-astra"} WORKER_BRANCH=openaiworker/900010-7300000001
+  ┌ step prepare/validate → exit 1
+  │ ::error::任務留言 7300000001 已有結果留言 7300000002，不重複執行（要重跑請由擁有者手動觸發本 workflow 並設 allow_rerun=true）
+  worker job prepare → failure
+  worker job work：skipped
+  worker job push：skipped
+  ┌ step report/Post one 【OpenAI worker】 comment（原文） → exit 2
+  │ https://github.com/ZhiQiYang/geometry-axiom/issues/455#issuecomment-7300000010
+  ┌ step report/Delete artifacts（原文） → exit 0
+  worker job report → failure
+[dispatch] job run1 → failure outputs={"end_reason": ""}
+[dispatch] job claim2
+  ┌ step claim2/Pick the next task and post the dispatch marker (no API key, no model) → exit 0
+  │ output task_issue=455
+  │ 任務 4 件；已處理 4 件；執行中 0 件；待派 4 件
+  │ 第 2 件：派任務 7300000001
+  │ output go=true
+  │ output comment_id=7300000001
+  │ output base_ref=main
+  │ output max_budget_usd=5
+  │ output model=gpt-6.2-astra
+[dispatch] job run2
+  worker inputs={"task_issue": "455", "task_comment_id": "7300000001", "base_ref": "main", "max_budget_usd": "5", "model": "gpt-6.2-astra"} WORKER_BRANCH=openaiworker/900010-7300000001
+  ┌ step prepare/validate → exit 1
+  │ ::error::任務留言 7300000001 已有結果留言 7300000002、7300000010，不重複執行（要重跑請由擁有者手動觸發本 workflow 並設 allow_rerun=true）
+  worker job prepare → failure
+  worker job work：skipped
+  worker job push：skipped
+  ┌ step report/Post one 【OpenAI worker】 comment（原文） → exit 2
+  │ https://github.com/ZhiQiYang/geometry-axiom/issues/455#issuecomment-7300000012
+  ┌ step report/Delete artifacts（原文） → exit 0
+  worker job report → failure
+[dispatch] job run2 → failure outputs={"end_reason": ""}
+[dispatch] job claim3
+  ┌ step claim3/Pick the next task and post the dispatch marker (no API key, no model) → exit 0
+  │ output task_issue=455
+  │ 任務 4 件；已處理 4 件；執行中 0 件；待派 4 件
+  │ 第 3 件：派任務 7300000001
+  │ output go=true
+  │ output comment_id=7300000001
+  │ output base_ref=main
+  │ output max_budget_usd=5
+  │ output model=gpt-6.2-astra
+[dispatch] job run3
+  worker inputs={"task_issue": "455", "task_comment_id": "7300000001", "base_ref": "main", "max_budget_usd": "5", "model": "gpt-6.2-astra"} WORKER_BRANCH=openaiworker/900010-7300000001
+  ┌ step prepare/validate → exit 1
+  │ ::error::任務留言 7300000001 已有結果留言 7300000002、7300000010、7300000012，不重複執行（要重跑請由擁有者手動觸發本 workflow 並設 allow_rerun=true）
+  worker job prepare → failure
+  worker job work：skipped
+  worker job push：skipped
+  ┌ step report/Post one 【OpenAI worker】 comment（原文） → exit 2
+  │ https://github.com/ZhiQiYang/geometry-axiom/issues/455#issuecomment-7300000014
+  ┌ step report/Delete artifacts（原文） → exit 0
+  worker job report → failure
+[dispatch] job run3 → failure outputs={"end_reason": ""}
+[dispatch] job claim4
+  ┌ step claim4/Pick the next task and post the dispatch marker (no API key, no model) → exit 0
+  │ output task_issue=455
+  │ 任務 4 件；已處理 4 件；執行中 0 件；待派 4 件
+  │ 第 4 件：派任務 7300000001
+  │ output go=true
+  │ output comment_id=7300000001
+  │ output base_ref=main
+  │ output max_budget_usd=5
+  │ output model=gpt-6.2-astra
+[dispatch] job run4
+  worker inputs={"task_issue": "455", "task_comment_id": "7300000001", "base_ref": "main", "max_budget_usd": "5", "model": "gpt-6.2-astra"} WORKER_BRANCH=openaiworker/900010-7300000001
+  ┌ step prepare/validate → exit 1
+  │ ::error::任務留言 7300000001 已有結果留言 7300000002、7300000010、7300000012、7300000014，不重複執行（要重跑請由擁有者手動觸發本 workflow 並設 allow_rerun=true）
+  worker job prepare → failure
+  worker job work：skipped
+  worker job push：skipped
+  ┌ step report/Post one 【OpenAI worker】 comment（原文） → exit 2
+  │ https://github.com/ZhiQiYang/geometry-axiom/issues/455#issuecomment-7300000016
+  ┌ step report/Delete artifacts（原文） → exit 0
+  worker job report → failure
+[dispatch] job run4 → failure outputs={"end_reason": ""}
+[dispatch] job claim5
+  ┌ step claim5/Pick the next task and post the dispatch marker (no API key, no model) → exit 0
+  │ output task_issue=455
+  │ 任務 4 件；已處理 4 件；執行中 0 件；待派 4 件
+  │ 第 5 件：派任務 7300000001
+  │ output go=true
+  │ output comment_id=7300000001
+  │ output base_ref=main
+  │ output max_budget_usd=5
+  │ output model=gpt-6.2-astra
+[dispatch] job run5
+  worker inputs={"task_issue": "455", "task_comment_id": "7300000001", "base_ref": "main", "max_budget_usd": "5", "model": "gpt-6.2-astra"} WORKER_BRANCH=openaiworker/900010-7300000001
+  ┌ step prepare/validate → exit 1
+  │ ::error::任務留言 7300000001 已有結果留言 7300000002、7300000010、7300000012、7300000014、7300000016，不重複執行（要重跑請由擁有者手動觸發本 workflow 並設 allow_rerun=true）
+  worker job prepare → failure
+  worker job work：skipped
+  worker job push：skipped
+  ┌ step report/Post one 【OpenAI worker】 comment（原文） → exit 2
+  │ https://github.com/ZhiQiYang/geometry-axiom/issues/455#issuecomment-7300000018
+  ┌ step report/Delete artifacts（原文） → exit 0
+  worker job report → failure
+[dispatch] job run5 → failure outputs={"end_reason": ""}
+[dispatch] job claim6
+  ┌ step claim6/Pick the next task and post the dispatch marker (no API key, no model) → exit 0
+  │ output task_issue=455
+  │ 任務 4 件；已處理 4 件；執行中 0 件；待派 4 件
+  │ 第 6 件：派任務 7300000001
+  │ output go=true
+  │ output comment_id=7300000001
+  │ output base_ref=main
+  │ output max_budget_usd=5
+  │ output model=gpt-6.2-astra
+[dispatch] job run6
+  worker inputs={"task_issue": "455", "task_comment_id": "7300000001", "base_ref": "main", "max_budget_usd": "5", "model": "gpt-6.2-astra"} WORKER_BRANCH=openaiworker/900010-7300000001
+  ┌ step prepare/validate → exit 1
+  │ ::error::任務留言 7300000001 已有結果留言 7300000002、7300000010、7300000012、7300000014、7300000016，不重複執行（要重跑請由擁有者手動觸發本 workflow 並設 allow_rerun=true）
+  worker job prepare → failure
+  worker job work：skipped
+  worker job push：skipped
+  ┌ step report/Post one 【OpenAI worker】 comment（原文） → exit 2
+  │ https://github.com/ZhiQiYang/geometry-axiom/issues/455#issuecomment-7300000020
+  ┌ step report/Delete artifacts（原文） → exit 0
+  worker job report → failure
+[dispatch] job run6 → failure outputs={"end_reason": ""}
+FAIL  [alldone.no-pending] all-done: claim1 回報沒有待派
+FAIL  [alldone.no-comments] all-done: 失敗結果、API worker 結果、派工標記、擁有者貼的結果都算已處理；沒有新留言
+FAIL  [alldone.no-worker] all-done: 沒有呼叫 worker、沒有 OpenAI 請求
+
+===== 摘要 =====
+PASS 0／3；FAIL 3
