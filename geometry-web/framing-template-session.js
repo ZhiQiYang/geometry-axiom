@@ -73,12 +73,18 @@
     async cancel(){
       if(['confirming','previewing','unknown'].includes(this.phase))throw fail('FT_PENDING','結果尚未確認；請先核對原回執，不能重送或取消未知候選。');
       if(!this.candidate){this.release();this.phase='ready';this.reason='已取消本次輸入，沒有新增物件或歷史。';return {ok:true,history_changed:false};}
-      if(this.owner.session!==this.stamp().session)throw fail('FT_STALE','服務工作階段已改變，不會把舊 token 傳給別的工作。');
+      const session=this.stamp().session;
+      if(this.owner.session&&session&&this.owner.session!==session){
+        this.release();this.phase='stale';this.reason='服務工作階段已替換；舊候選已退役，沒有把舊 token 傳給新服務。';
+        return {ok:true,history_changed:false,expired:true}; // Z3_R03_EPOCH_RETIRE_NO_SEND
+      }
+      if(this.owner.session!==session)throw fail('FT_STALE','尚未核對服務工作階段，不會傳送舊 token。');
       const command=`framing-template-cancel ${this.candidate.token} ${this.ownerKey}`;
       this.phase='cancelling';this.pendingCommand=command;
       const result=await this.transport.command(command); // FT_H10_CANCEL_NO_WRITE: cancel never confirms.
+      if(result.transport&&result.sent===false){this.phase='cleanup-required';this.pendingCommand=null;this.reason='取消尚未送出，沒有待查回執；連線恢復後請取消原候選。';throw fail('FT_CANCEL_NOT_SENT',this.reason);} // Z3_R03_UNSENT_CANCEL
       if(result.transport){this.phase='unknown';this.reason='取消結果未明；重新連線只查原回執，不重送。';return result;}
-      if(!result.ok){this.phase='confirmable';this.pendingCommand=null;throw fail(result.code||'FT_CANCEL_REJECTED',result.error||'取消遭拒，候選仍待核對。');}
+      if(!result.ok){this.phase='cleanup-required';this.pendingCommand=null;throw fail(result.code||'FT_CANCEL_REJECTED',result.error||'取消遭拒，候選仍待核對。');}
       this.release();this.phase='ready';this.reason='本次生成已取消，配方與場景保持取消前原狀。';return result;
     }
     async confirm(){
@@ -86,18 +92,26 @@
       this.assertCurrent();this.host.assertTimberPreview(this.lease,this.candidate.token);
       const command=`framing-template-confirm ${this.candidate.token} ${this.ownerKey}`;this.pendingCommand=command;this.phase='confirming';
       const result=await this.transport.command(command);
+      if(result.transport&&result.sent===false){this.phase='cleanup-required';this.pendingCommand=null;this.reason='確認尚未送出；請取消原候選後重新預覽，沒有待查回執。';return result;} // Z3_R03_UNSENT_CONFIRM
       if(result.transport){this.phase='unknown';this.reason='確認結果未明；重新連線只查原回執，禁止重送。';return result;}
       this.finishConfirmation(result);return result;
     }
-    finishConfirmation(result){this.release();this.phase=result.ok?'committed':'rejected';this.reason=result.ok?'骨架已整筆確認為一般正式物件；配方不擁有物件，冷開不重新搜尋。':result.error||'確認遭拒，沒有提交本次骨架。';if(result.ok){this.owner=this.stamp();this.selectedSource=null;this.readResult=null;}}
+    finishConfirmation(result){
+      // Only these native terminal failures discard the exact R03 candidate.
+      // TOKEN, host preflight and X-Geometry-Stale do not prove consumption.
+      const consumed=result.ok||!result.stale&&!result.transport&&['STALE','NATIVE_INVALID'].includes(result.code);
+      if(!consumed){this.phase='cleanup-required';this.pendingCommand=null;this.reason=(result.error||'確認遭拒。')+' 請取消原候選後重新預覽；不會重送確認。';return;} // Z3_R03_REJECT_RETAINS_OWNER
+      this.release();this.phase=result.ok?'committed':'rejected';this.reason=result.ok?'骨架已整筆確認為一般正式物件；配方不擁有物件，冷開不重新搜尋。':result.error||'確認遭拒，沒有提交本次骨架。';
+      if(result.ok){this.owner=this.stamp();this.selectedSource=null;this.readResult=null;}
+    }
     settleRecovered(command,result){
-      if(this.phase!=='unknown'||command!==this.pendingCommand)return false;
+      if(this.phase!=='unknown'||command!==this.pendingCommand||this.owner.session!==this.stamp().session)return false; // Z3_R03_RECEIPT_SESSION
       if(command.startsWith('framing-template-confirm ')){this.finishConfirmation(result);return true;}
-      if(command.startsWith('framing-template-cancel ')){if(result.ok){this.release();this.phase='ready';this.reason='已核對原取消回執，沒有新增骨架。';}else{this.phase='confirmable';this.reason=result.error||'原取消未成功，候選仍待處理。';this.pendingCommand=null;}return true;}
+      if(command.startsWith('framing-template-cancel ')){if(result.ok){this.release();this.phase='ready';this.reason='已核對原取消回執，沒有新增骨架。';}else{this.phase='cleanup-required';this.reason=result.error||'原取消未成功，候選仍待處理。';this.pendingCommand=null;}return true;}
       return false;
     }
     async settlePreviewReceipt(command,result){
-      if(this.phase!=='unknown'||this.pendingCommand!==command||!command.startsWith('framing-template-preview '))return false;
+      if(this.phase!=='unknown'||this.pendingCommand!==command||!command.startsWith('framing-template-preview ')||this.owner.session!==this.stamp().session)return false;
       if(result?.ok&&Number.isInteger(result.preview?.token)&&result.preview.token>0&&hash(result.ownerKey)){
         this.candidate={token:result.preview.token};this.ownerKey=result.ownerKey;this.phase='confirmable';await this.cancel();
         if(this.phase!=='unknown'){this.phase='stale';this.reason='已核對並取消先前未知的預覽；請重新選取來源。';}
