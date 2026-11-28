@@ -593,6 +593,47 @@ class R14CandidateQuery(unittest.TestCase):
                 self.assertTrue(self.ask(owner + "-confirm " + str(preview["token"]))["ok"],
                                 "R14CQ_FOREIGN_CONFIRM_SURVIVES_READS")
 
+    def test_16_live_scene_import_owner_is_kind_and_not_consumed(self):
+        # P473-1: a current scene-import candidate lives in its own owner
+        # (g_load_*), not g_preview. Its valid token is the wrong kind, not stale.
+        self.seed()
+        path = self.directory / "load.scene"
+        path.write_text(self.ask("dump")["text"], encoding="utf-8")
+
+        def prepare():
+            response = self.ask("load-prepare " + str(path))
+            self.assertTrue(response.get("ok"), ("R14CQ_SETUP_LOAD_PREPARE", response))
+            return response["token"]
+
+        def kind_everywhere(token, label):
+            for kind in ("reference", "engineering"):
+                for side in ("before", "after"):
+                    with self.subTest(label=label, kind=kind, side=side):
+                        response = self.ask(f"grid-rule-candidate-query {kind} {token} side {side} "
+                                            "system 0 rule 1 cell 0 0")
+                        self.assertEqual("CANDIDATE_KIND", response.get("code"), ("R14CQ_LOAD_OWNER_KIND", response))
+                        self.assertNotIn("query", response, "R14CQ_NO_PARTIAL_GEOMETRY")
+
+        token = prepare()
+        before = self.snapshot()
+        kind_everywhere(token, "prepared")
+        self.query(token, code="CANDIDATE_KIND")
+        self.assertEqual(before, self.snapshot(), "R14CQ_LOAD_OWNER_ZERO_WRITE")
+        self.assertEqual({"ok": True, "cancelled": True}, self.ask("load-cancel " + str(token)),
+                         "R14CQ_LOAD_OWNER_NOT_CONSUMED")
+        self.query(token, code="CANDIDATE_STALE")
+
+        token = prepare()
+        kind_everywhere(token, "before-confirm")
+        confirmed = self.ask("load-confirm " + str(token))
+        self.assertTrue(confirmed.get("ok"), ("R14CQ_LOAD_OWNER_NOT_CONSUMED", confirmed))
+        self.query(token, code="CANDIDATE_STALE")
+
+        token = prepare()
+        self.commit("boundary 9 outline 0,0 100,0 100,100 0,100")
+        self.query(token, code="CANDIDATE_STALE")
+        self.assertFalse(self.ask("load-confirm " + str(token)).get("ok"), "R14CQ_STALE_LOAD_STILL_REFUSED")
+
     def test_14_open_history_group_refuses_read_then_same_token_recovers(self):
         self.seed()
         preview = self.preview(self.source(panel=922))
