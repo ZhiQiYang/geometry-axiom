@@ -1,0 +1,17 @@
+
+===== 情境 formatter-boundary：留言產生器先遮蔽再截短 =====
+  [review-boundary] exit 2；API 錯誤行：- API 錯誤：status `400`；code `bad_request`；type `invalid_request_error`；request_id `req_fake`；訊息：mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm[疑似憑證已遮蔽]；stderr：（無）
+PASS  [fmt.review-boundary] formatter-boundary: review 留言產生器，憑證跨 300 字元邊界 → 會貼出（exit 2）且不含殘段 sk-proj-X、有遮蔽標記：exit 2；含殘段=False
+  [review-short-key] exit 2；API 錯誤行：- API 錯誤：status `400`；code `bad_request`；type `invalid_request_error`；request_id `req_fake`；訊息：upstream said: [疑似憑證已遮蔽] end；stderr：（無）
+PASS  [fmt.review-short-key] formatter-boundary: review，短訊息中段有完整假金鑰 → 遮蔽後貼出（exit 2），不含金鑰：exit 2
+  [worker-boundary] exit 2；API 錯誤行：- API 錯誤：status `400`；code `bad_request`；type `invalid_request_error`；request_id `req_fake`；訊息：mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmsk-proj-XXXX；stderr：（無）
+FAIL  [fmt.worker-boundary] formatter-boundary: worker 留言產生器，憑證跨 300 字元邊界 → 會貼出（exit 2）且不含殘段 sk-proj-X、有遮蔽標記：exit 2；含殘段=True
+  [worker-short-key] exit 2；API 錯誤行：- API 錯誤：status `400`；code `bad_request`；type `invalid_request_error`；request_id `req_fake`；訊息：upstream said: [疑似憑證已遮蔽] end；stderr：（無）
+PASS  [fmt.worker-short-key] formatter-boundary: worker，短訊息中段有完整假金鑰 → 遮蔽後貼出（exit 2），不含金鑰：exit 2
+  [review-result-key] exit 3；API 錯誤行：（無）；stderr：::error::審查輸出含疑似憑證字串，拒絕貼出
+PASS  [fmt.review-result-key] formatter-boundary（既有防線）: review 的模型報告含假金鑰 → exit 3 不貼：exit 3
+  [worker-result-key] exit 2；API 錯誤行：- API 錯誤：status `400`；code `bad_request`；type `invalid_request_error`；request_id `req_fake`；訊息：plain error；stderr：（無）
+PASS  [fmt.worker-result-key] formatter-boundary（既有防線）: worker 的模型報告含假金鑰 → 報告不貼出（標明），留言不含金鑰：exit 2
+
+===== 摘要 =====
+PASS 5／6；FAIL 1

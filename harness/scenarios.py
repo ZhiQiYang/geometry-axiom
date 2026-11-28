@@ -206,6 +206,10 @@ def scenario_credit():
     check("credit.yaml-stop", "credit: YAML 層停止：claim2 起全部 skipped（由 run1 的 end_reason output 決定）",
           res["claim2"]["result"] == "skipped" and all(res[f"run{n}"]["result"] == "skipped" for n in range(2, 7)),
           f"claim2={res['claim2']['result']}")
+    c2 = res.get("claim2", {})
+    check("credit.claim2-no-go", "credit: 同批第 2 個 claim 不派（YAML 已 skip，或 claim 讀到可信結果留言回 go=false）",
+          c2.get("result") == "skipped" or c2.get("outputs", {}).get("go") == "false",
+          f"claim2 result={c2.get('result')} go={c2.get('outputs', {}).get('go')!r} stop_reason={c2.get('outputs', {}).get('stop_reason')!r}")
     check("credit.no-more-tasks", "credit: 本批 T11、T12 沒有派工標記", b not in marks and c not in marks, f"標記 {marks}")
     check("credit.one-request", "credit: 本批假 OpenAI 只收到 1 個請求", oa.requests == 1, f"{oa.requests}")
     print("--- 之後的 schedule：點數仍未恢復")
@@ -357,9 +361,131 @@ def scenario_artifact():
           oa.requests == 2 and "- 結束原因：`completed`" in body, f"請求 {oa.requests}")
 
 
+def scenario_budget_cap():
+    """dd90780b 的 R1-2 邊界（ChatGPT 審查 7241935151「阻擋」）：usage 入帳後累計恰等於上限。
+    直接以真 openai SDK 3.56.0 跑 openai_agent.py（worker 模式），連假 Responses API；上限 --max-budget-usd 1。
+    gpt-6.2-astra input 單價 US$8／百萬 token：125000 → US$1.0000（恰等），124000 → US$0.992，126000 → US$1.008。"""
+    import subprocess
+    import tempfile
+    print("\n===== 情境 budget-cap：usage 入帳後恰等於預算上限 =====")
+    agent = os.path.join(ROOT, ".github/scripts/openai_agent.py")
+
+    def run(label, spec):
+        _, _, oa, oa_url = new_world()
+        oa.script = [spec]
+        wd = tempfile.mkdtemp(prefix="budget-", dir=replay.TMP_ROOT)
+        env = {"PATH": "/usr/bin:/bin", "HOME": wd, "LANG": "C.UTF-8", "OPENAI_API_KEY": "sk-fake-replay-key-not-real",
+               "OPENAI_BASE_URL": oa_url + "/v1", "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
+        p = subprocess.run([replay.AGENT_PY, "-I", agent, "--mode", "worker", "--workdir", wd, "--model", "gpt-6.2-astra",
+                            "--effort", "high", "--max-turns", "10", "--max-budget-usd", "1", "--time-limit-sec", "600"],
+                           input="重演任務：預算邊界。", env=env, capture_output=True, text=True, timeout=300)
+        try:
+            r = json.loads(p.stdout)
+        except ValueError:
+            r = {}
+        print(f"  [{label}] openai_agent.py exit {p.returncode} end_reason={r.get('end_reason')} is_error={r.get('is_error')} "
+              f"total_cost_usd={r.get('total_cost_usd')} api_calls={r.get('api_calls')} 假 API 本案例收到 {oa.requests} 個請求")
+        for ln in p.stderr.rstrip().split("\n"):
+            if ln.strip():
+                print(f"  │ {ln}")
+        return r, oa.requests, wd
+
+    r, n, _ = run("equal-final", {"input_tokens": 125000, "text": "## 結論\n恰等上限時的最終文字。"})
+    check("budget.equal-final", "budget-cap: 恰等上限（US$1.0000／1）＋最終文字 → budget_exceeded、is_error=true、只送 1 個請求",
+          r.get("end_reason") == "budget_exceeded" and r.get("is_error") is True and n == 1,
+          f"end_reason={r.get('end_reason')} is_error={r.get('is_error')} total_cost_usd={r.get('total_cost_usd')} 請求 {n}")
+    r, n, wd = run("equal-tool", {"input_tokens": 125000,
+                                  "tool": {"name": "write_file", "arguments": {"path": "at-cap.txt", "content": "不應寫出"}}})
+    wrote = os.path.exists(os.path.join(wd, "at-cap.txt"))
+    check("budget.equal-tool", "budget-cap: 恰等上限＋write_file → 工具未執行（at-cap.txt 不存在）、is_error=true、budget_exceeded、只送 1 個請求",
+          not wrote and r.get("is_error") is True and r.get("end_reason") == "budget_exceeded" and n == 1,
+          f"at-cap.txt {'存在' if wrote else '不存在'} end_reason={r.get('end_reason')} is_error={r.get('is_error')} 請求 {n}")
+    r, n, _ = run("below-final", {"input_tokens": 124000, "text": "## 結論\n上限以下的最終文字。"})
+    check("budget.below-final", "budget-cap（正對照）: US$0.992／1＋最終文字 → completed、is_error=false",
+          r.get("end_reason") == "completed" and r.get("is_error") is False and n == 1,
+          f"end_reason={r.get('end_reason')} total_cost_usd={r.get('total_cost_usd')} 請求 {n}")
+    r, n, wd = run("over-tool", {"input_tokens": 126000,
+                                 "tool": {"name": "write_file", "arguments": {"path": "over-cap.txt", "content": "不應寫出"}}})
+    wrote = os.path.exists(os.path.join(wd, "over-cap.txt"))
+    check("budget.over-tool", "budget-cap（既有大於上限反例）: US$1.008／1＋write_file → 工具未執行、budget_exceeded",
+          not wrote and r.get("end_reason") == "budget_exceeded" and r.get("is_error") is True and n == 1,
+          f"over-cap.txt {'存在' if wrote else '不存在'} end_reason={r.get('end_reason')} 請求 {n}")
+
+
+def _heredoc(step_run):
+    m = re.search(r"<<'PY'[^\n]*\n(.*?)\n\s*PY\n", step_run, re.S)
+    lines = m.group(1).split("\n")
+    ind = min(len(ln) - len(ln.lstrip()) for ln in lines if ln.strip())
+    return "\n".join(ln[ind:] for ln in lines)
+
+
+def scenario_formatter_boundary():
+    """dd90780b 的 R1-4 截短順序（ChatGPT 審查 7241935151「阻擋」第二段）：取兩支 workflow 留言 step 的 Python 原文
+    （heredoc 原樣），餵合成的 result JSON。error.message = "m"*288 + "sk-proj-" + "X"*30：憑證跨過 300 字元邊界。
+    只驗留言產生器這一道（agent 層 scrub() 另有一道，這裡刻意繞過它，直接給未遮蔽的 error.message）。"""
+    import subprocess
+    import tempfile
+    print("\n===== 情境 formatter-boundary：留言產生器先遮蔽再截短 =====")
+    W_DOC, R_DOC = replay.load(WORKER), replay.load(os.path.join(ROOT, ".github/workflows/openai-adversarial-review.yml"))
+    wpost = next(st for st in W_DOC["jobs"]["report"]["steps"] if str(st.get("name", "")).startswith("Post one"))
+    rjob = next(j for j in R_DOC["jobs"].values() if any(str(st.get("name", "")).startswith("Post the review") for st in j["steps"]))
+    rpost = next(st for st in rjob["steps"] if str(st.get("name", "")).startswith("Post the review"))
+    wpy, rpy = _heredoc(wpost["run"]), _heredoc(rpost["run"])
+    boundary = "m" * 288 + "sk-proj-" + "X" * 30
+    key = "sk-proj-" + "Y" * 30
+
+    def res(message, text=""):
+        return {"is_error": True, "end_reason": "api_error", "started": True, "api_calls": 1, "num_turns": 1,
+                "total_cost_usd": 0.0, "cost_complete": True, "result": text,
+                "error": {"kind": "status", "status": 400, "code": "bad_request", "type": "invalid_request_error",
+                          "message": message, "request_id": "req_fake"}}
+
+    def run_worker_fmt(r):
+        d = tempfile.mkdtemp(prefix="fmtw-", dir=replay.TMP_ROOT)
+        for n, v in (("cli-started", "x\n"), ("cli-exit", "1\n"), ("result.json", json.dumps(r, ensure_ascii=False))):
+            open(os.path.join(d, n), "w", encoding="utf-8").write(v)
+        env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "FETCH_OUTCOME": "success", "PREP_RESULT": "success",
+               "TASK_ISSUE": "455", "COMMENT_ID": "7300000001", "WORKER_BRANCH": "openaiworker/1", "MODEL": "gpt-6.2-astra",
+               "WORKER_EFFORT": "high", "OPENAI_SDK_VERSION": "3.56.0", "RUN_URL": "https://github.com/x/actions/runs/1",
+               "WORK_RESULT": "failure", "PUSH_RESULT": "success", "CHECK_OK": "false", "REASONS": "[]"}
+        p = subprocess.run(["python3", "-I", "-", d], input=wpy, env=env, capture_output=True, text=True, timeout=60)
+        return p.returncode, p.stdout, p.stderr
+
+    def run_review_fmt(r):
+        d = tempfile.mkdtemp(prefix="fmtr-", dir=replay.TMP_ROOT)
+        for n, v in (("review-cli-started", "x\n"), ("review-cli-exit", "1\n"), ("review-result.json", json.dumps(r, ensure_ascii=False))):
+            open(os.path.join(d, n), "w", encoding="utf-8").write(v)
+        env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "PR_NUMBER": "465", "HEAD_SHA": "d" * 40, "SHORT_SHA": "ddddddd",
+               "RUN_URL": "https://github.com/x/actions/runs/1", "REVIEW_MODEL": "gpt-6.2-astra", "REVIEW_EFFORT": "high",
+               "OPENAI_SDK_VERSION": "3.56.0"}
+        p = subprocess.run(["python3", "-I", "-", d, "d" * 40], input=rpy, env=env, capture_output=True, text=True, timeout=60)
+        return p.returncode, p.stdout, p.stderr
+
+    def show(label, rc, out, err):
+        tail = [ln for ln in out.split("\n") if ln.startswith("- API 錯誤")]
+        print(f"  [{label}] exit {rc}；API 錯誤行：{tail[0] if tail else '（無）'}；stderr：{err.strip() or '（無）'}")
+
+    for who, fn in (("review", run_review_fmt), ("worker", run_worker_fmt)):
+        rc, out, err = fn(res(boundary))
+        show(f"{who}-boundary", rc, out, err)
+        check(f"fmt.{who}-boundary", f"formatter-boundary: {who} 留言產生器，憑證跨 300 字元邊界 → 會貼出（exit 2）且不含殘段 sk-proj-X、有遮蔽標記",
+              rc == 2 and "sk-proj-X" not in out and "[疑似憑證已遮蔽]" in out, f"exit {rc}；含殘段={'sk-proj-X' in out}")
+        rc, out, err = fn(res("upstream said: " + key + " end"))
+        show(f"{who}-short-key", rc, out, err)
+        check(f"fmt.{who}-short-key", f"formatter-boundary: {who}，短訊息中段有完整假金鑰 → 遮蔽後貼出（exit 2），不含金鑰",
+              rc == 2 and key not in out and "[疑似憑證已遮蔽]" in out, f"exit {rc}")
+    rc, out, err = run_review_fmt(res("plain error", text="## 結論\n" + key))
+    show("review-result-key", rc, out, err)
+    check("fmt.review-result-key", "formatter-boundary（既有防線）: review 的模型報告含假金鑰 → exit 3 不貼", rc == 3 and key not in out, f"exit {rc}")
+    rc, out, err = run_worker_fmt(res("plain error", text="## 結論\n" + key))
+    show("worker-result-key", rc, out, err)
+    check("fmt.worker-result-key", "formatter-boundary（既有防線）: worker 的模型報告含假金鑰 → 報告不貼出（標明），留言不含金鑰",
+          rc == 2 and key not in out and "不貼出" in out, f"exit {rc}")
+
+
 ALL = {"pending": scenario_pending, "all-done": scenario_all_done, "non-owner": scenario_non_owner, "cap": scenario_cap,
        "credit": scenario_credit, "triggers": scenario_triggers, "limits": scenario_limits, "race": scenario_race,
-       "artifact": scenario_artifact}
+       "artifact": scenario_artifact, "budget-cap": scenario_budget_cap, "formatter-boundary": scenario_formatter_boundary}
 
 for n in (WANT or list(ALL)):
     try:

@@ -1,0 +1,20 @@
+
+===== 情境 budget-cap：usage 入帳後恰等於預算上限 =====
+  [equal-final] openai_agent.py exit 0 end_reason=completed is_error=False total_cost_usd=1.0 api_calls=1 假 API 本案例收到 1 個請求
+  │ [openai-agent] 第 1 輪：input 125000（cached 0） output 0（reasoning 0；回應的 effort=high context=None） 估算 US$1.0000，累計 US$1.0000／上限 US$1.0
+FAIL  [budget.equal-final] budget-cap: 恰等上限（US$1.0000／1）＋最終文字 → budget_exceeded、is_error=true、只送 1 個請求：end_reason=completed is_error=False total_cost_usd=1.0 請求 1
+  [equal-tool] openai_agent.py exit 1 end_reason=budget_exceeded is_error=True total_cost_usd=1.0 api_calls=1 假 API 本案例收到 1 個請求
+  │ [openai-agent] 第 1 輪：input 125000（cached 0） output 0（reasoning 0；回應的 effort=high context=None） 估算 US$1.0000，累計 US$1.0000／上限 US$1.0
+  │ [openai-agent] 工具 write_file（call call_1）
+  │ [openai-agent] 估算花費加上收尾預估會超過上限，不再送出任何請求（沒有模型報告）
+FAIL  [budget.equal-tool] budget-cap: 恰等上限＋write_file → 工具未執行（at-cap.txt 不存在）、is_error=true、budget_exceeded、只送 1 個請求：at-cap.txt 存在 end_reason=budget_exceeded is_error=True 請求 1
+  [below-final] openai_agent.py exit 0 end_reason=completed is_error=False total_cost_usd=0.992 api_calls=1 假 API 本案例收到 1 個請求
+  │ [openai-agent] 第 1 輪：input 124000（cached 0） output 0（reasoning 0；回應的 effort=high context=None） 估算 US$0.9920，累計 US$0.9920／上限 US$1.0
+PASS  [budget.below-final] budget-cap（正對照）: US$0.992／1＋最終文字 → completed、is_error=false：end_reason=completed total_cost_usd=0.992 請求 1
+  [over-tool] openai_agent.py exit 1 end_reason=budget_exceeded is_error=True total_cost_usd=1.008 api_calls=1 假 API 本案例收到 1 個請求
+  │ [openai-agent] 第 1 輪：input 126000（cached 0） output 0（reasoning 0；回應的 effort=high context=None） 估算 US$1.0080，累計 US$1.0080／上限 US$1.0
+  │ [openai-agent] 本輪 usage 計入後估算 US$1.0080 已達到或超過上限 US$1.0；未執行本輪工具、不判為正常完成
+PASS  [budget.over-tool] budget-cap（既有大於上限反例）: US$1.008／1＋write_file → 工具未執行、budget_exceeded：over-cap.txt 不存在 end_reason=budget_exceeded 請求 1
+
+===== 摘要 =====
+PASS 2／4；FAIL 2

@@ -131,6 +131,9 @@ class OpenAIState:
     def __init__(self):
         self.credit_left = 10 ** 9   # 還能成功的請求數；0 之後回 429 credit_balance_exhausted
         self.requests = 0
+        # 逐請求腳本（情境 budget-cap 用）：每項 {"input_tokens": n, "tool": {"name", "arguments"}（可省）}。
+        # 有腳本時依序取用；用完或沒有腳本時回預設的假報告（input 1000／output 50）。
+        self.script = []
 
 
 class OAHandler(BaseHTTPRequestHandler):
@@ -150,15 +153,27 @@ class OAHandler(BaseHTTPRequestHandler):
             self.send_response(429)
         else:
             st.credit_left -= 1
+            spec = st.script.pop(0) if st.script else {}
+            if spec.get("tool"):
+                output = [{"type": "function_call", "id": f"fc_{st.requests}", "call_id": f"call_{st.requests}",
+                           "name": spec["tool"]["name"], "arguments": json.dumps(spec["tool"]["arguments"], ensure_ascii=False),
+                           "status": "completed"}]
+            else:
+                output = [{"type": "message", "id": f"msg_{st.requests}", "role": "assistant", "status": "completed",
+                           "content": [{"type": "output_text", "text": spec.get("text", "## 結論\n重演用的假報告：沒有改檔。"),
+                                        "annotations": []}]}]
+            if "input_tokens" in spec:
+                usage = {"input_tokens": spec["input_tokens"], "input_tokens_details": {"cached_tokens": 0},
+                         "output_tokens": 0, "output_tokens_details": {"reasoning_tokens": 0}, "total_tokens": spec["input_tokens"]}
+            else:
+                usage = {"input_tokens": 1000, "input_tokens_details": {"cached_tokens": 0},
+                         "output_tokens": 50, "output_tokens_details": {"reasoning_tokens": 10}, "total_tokens": 1050}
             data = json.dumps({
                 "id": f"resp_{st.requests}", "object": "response", "created_at": int(time.time()),
                 "model": req.get("model"), "status": "completed", "service_tier": "default",
                 "parallel_tool_calls": True, "tool_choice": "auto", "tools": [],
                 "reasoning": {"effort": (req.get("reasoning") or {}).get("effort")},
-                "output": [{"type": "message", "id": f"msg_{st.requests}", "role": "assistant", "status": "completed",
-                            "content": [{"type": "output_text", "text": "## 結論\n重演用的假報告：沒有改檔。", "annotations": []}]}],
-                "usage": {"input_tokens": 1000, "input_tokens_details": {"cached_tokens": 0},
-                          "output_tokens": 50, "output_tokens_details": {"reasoning_tokens": 10}, "total_tokens": 1050},
+                "output": output, "usage": usage,
             }).encode()
             self.send_response(200)
         self.send_header("Content-Type", "application/json")
