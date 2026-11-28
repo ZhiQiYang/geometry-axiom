@@ -4,7 +4,7 @@ window.FramingWorkspace=(()=>{
   const F=window.GeometryFramingRecipes,Session=window.GeometryFramingSession.Session;
   const clone=v=>JSON.parse(JSON.stringify(v)),esc=v=>ReferenceWorkspace.escape(String(v??''));
   const memberName=kind=>({'boundary':'邊界材','rc_parallel':'平行邊界材','main':'主支','secondary:mark':'記號副支','secondary:seam':'板縫副支'}[kind]||kind);
-  let active=null;const retired=new Set();
+  let active=null;const retired=new Set(),reportedRefusals=new WeakSet();
   const emptySources=()=>({on:'',panel:'',threshold:'',materials:false});
   const stableOwner=bid=>({context:ReferenceWorkspace.context(),incarnation:ReferenceWorkspace.history.frame.ids.get(bid),session:connection.session,bid});
   const owns=o=>o.context===ReferenceWorkspace.context()&&o.incarnation===ReferenceWorkspace.history.frame.ids.get(o.bid)&&o.session===connection.session&&connection.phase==='ready';
@@ -121,18 +121,45 @@ window.FramingWorkspace=(()=>{
   async function open(bid,trigger,version=1){if(active&&!close())return false;const template=F.TEMPLATES.find(t=>t.version===version);if(!template)return false;const s=new Session({host:ReferenceWorkspace,transport,boundaryId:Number(bid),template}),v={session:s,recipe:draft(version),sources:emptySources(),dirty:false,trigger};active=v;display();try{const pending=s.open();display();await pending;if(active!==v||s.retired)return false;const recipes=s.recipes,selected=recipes.find(r=>r.template.id===template.id&&r.template.version===version)||(version===1?recipes.find(r=>!F.availability(r).canGenerate):null);if(selected){v.recipe=s.select(selected.id);}display();return true;}catch(error){if(active===v){s.reason=error.message;display();}return false;}finally{if(s.retired)await finishRetirement(s);}}
   function close(){const v=active;if(!v)return true;const s=v.session;if(s.pending){s.reason='請先按取消本次生成；結果未明時須先重新連線核對原回執。';display();return false;}active=null;renderFaceInspector();const entry=document.querySelector(`[data-face-settings="${s.boundaryId}"]`);(entry||(v.trigger?.isConnected?v.trigger:null))?.focus({preventScroll:true});ReferenceWorkspace.present();return true;}
   function invalidate(reason){if(active){active.session.invalidate(reason);display();}}
+  function reportRetiredRefusal(s){
+    if(reportedRefusals.has(s))return;
+    reportedRefusals.add(s);toast('骨架退役清理遭拒，候選仍待核對：'+s.cancelRejection.message);
+  }
   async function cleanRetired(s){
     if(!retired.has(s)||['reading','previewing','confirming','cancelling','unknown'].includes(s.phase))return;
     if(s.pending){
       if(s.candidate&&connection.phase==='error')return;
-      await s.cancel(); // Z3_R03_RETIRED_EXACT_CANCEL
+      // A refusal is not a disconnected service and retrying the connection is
+      // not permission to resend this cancel. A verified replacement epoch can
+      // still retire the old lease locally via Session.cancel().
+      if(s.cancelRejection&&(!connection.session||s.owner.session===connection.session)){reportRetiredRefusal(s);return;}
+      try{await s.cancel();}catch(error){
+        if(error!==s.cancelRejection)throw error;
+        reportRetiredRefusal(s);
+      } // Z3_R03_RETIRED_EXACT_CANCEL
     }
     if(!s.pending)retired.delete(s);ReferenceWorkspace.present();
   }
   async function finishRetirement(s){try{await cleanRetired(s);}catch(error){connectionFailed(error.message);}}
   async function recoverRetired(){for(const s of retired)await cleanRetired(s);}
   function retireContext(){const v=active;if(!v)return;active=null;v.session.retire();if(v.session.pending){retired.add(v.session);return finishRetirement(v.session);}}
-  async function settleRecovered(command,result){for(const s of [...(active?[active.session]:[]),...retired]){const handled=command.startsWith('framing-template-preview ')?await s.settlePreviewReceipt(command,result):s.settleRecovered(command,result);if(handled){if(!s.pending)retired.delete(s);else if(retired.has(s))await cleanRetired(s);display();ReferenceWorkspace.present();return true;}}return false;}
+  async function settleRecovered(command,result){
+    for(const s of [...(active?[active.session]:[]),...retired]){
+      let handled;
+      try{handled=command.startsWith('framing-template-preview ')?await s.settlePreviewReceipt(command,result):s.settleRecovered(command,result);}
+      catch(error){
+        // A recovered preview may reveal a live candidate and immediately
+        // attempt its first cancellation. Preserve the same refusal state.
+        if(!retired.has(s)||error!==s.cancelRejection)throw error;
+        handled=true;
+      }
+      if(handled){
+        if(!s.pending)retired.delete(s);else if(retired.has(s))await cleanRetired(s);
+        display();ReferenceWorkspace.present();return true;
+      }
+    }
+    return false;
+  }
   function isRecoveryCancel(command){return [...(active?[active.session]:[]),...retired].some(s=>s.candidate&&command===`framing-template-cancel ${s.candidate.token} ${s.ownerKey}`);}
   window.addEventListener('geometry-definition-changed',event=>{if(active?.session.pendingCommand===event.detail?.command)return;invalidate('定義來源已變更，舊候選不可確認；請取消並重新讀取來源。');});
   window.addEventListener('space-models-changed',()=>{if(active&&!active.session.current()&&!['confirming','cancelling','unknown'].includes(active.session.phase))invalidate('專案或歷史已改變，請取消並重新讀取來源。');});
