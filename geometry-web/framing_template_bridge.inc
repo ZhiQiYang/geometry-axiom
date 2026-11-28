@@ -3,11 +3,14 @@
  * Private IDs are chosen against the candidate, never consumed by preview. */
 #include "../geometry-templates/woodworking/native/flat_ceiling.h"
 #include "../geometry-templates/woodworking/native/flat_ceiling_jig.h"
+#include "../geometry-templates/woodworking/native/flat_ceiling_openings.h"
 typedef struct {
     WoodFlatParameters parameters;WoodFlatPlan plan;
     uint32_t version;char candidate_fingerprint[65];
     uint32_t boundary,on,finish,fill,host,grid,ids[WOOD_FLAT_MEMBERS],guides[WOOD_FLAT_LINES];
     EngVersionRef panel;ParameterRef threshold;
+    int opening_kind;size_t opening_count;Coord opening_rect[4];
+    char opening_source[513];
     const World *before;const char *failure_code;
 } FramingTemplateCall;
 static char g_framing_context[65],g_framing_owner[65];
@@ -34,31 +37,65 @@ static bool framing_template_context(void)
 }
 static void framing_template_defaults(void)
 {fputs("{\"panelWidth\":915,\"panelLength\":1830,\"gap\":2,\"timberWidth\":27,\"timberDepth\":33,\"maxSecondarySpacing\":367}",stdout);}
+static const char *framing_template_opening_word(int kind)
+{return kind==WOOD_OPEN_LIGHT?"light_recessed":kind==WOOD_OPEN_LARGE?"large_opening":"loaded_equipment";}
+static bool framing_template_source_present(const char *text)
+{
+    /* UTF-8 validity was checked at the document boundary. Match the UI's
+     * nonblank requirement for Unicode spaces, not just ASCII U+0020. */
+    const unsigned char *p=(const unsigned char*)text;
+    while(*p){uint32_t c=*p++;
+        if(c>=0xC0){unsigned more=c<0xE0?1:c<0xF0?2:3;c&=more==1?31:more==2?15:7;
+            while(more--)c=(c<<6)|(*p++&63);
+        }
+        if(c!=32&&c!=0xA0&&c!=0x1680&&!(c>=0x2000&&c<=0x200A)&&c!=0x2028&&c!=0x2029&&c!=0x202F&&c!=0x205F&&c!=0x3000&&c!=0xFEFF)return true;
+    }
+    return false;
+}
+static bool framing_template_rect(const PolygonLoop2 *loop,Coord out[4])
+{
+    if(!loop||loop->count!=4)return false;
+    out[0]=out[1]=INT64_MAX;out[2]=out[3]=INT64_MIN;
+    for(size_t i=0;i<4;++i){SurfacePoint2 q=loop->v[i],r=loop->v[(i+1)%4];
+        if((q.u==r.u)==(q.v==r.v))return false;
+        if(q.u<out[0])out[0]=q.u;if(q.v<out[1])out[1]=q.v;if(q.u>out[2])out[2]=q.u;if(q.v>out[3])out[3]=q.v;
+    }
+    for(size_t i=0;i<4;++i)if((loop->v[i].u!=out[0]&&loop->v[i].u!=out[2])||(loop->v[i].v!=out[1]&&loop->v[i].v!=out[3]))return false;
+    return out[0]<out[2]&&out[1]<out[3];
+}
 static void cmd_framing_template_read(const char *path)
 {
     GeoJson j;char *text;if(!framing_template_document(path,&j,&text))return;
-    uint32_t boundary,version=1;char hash[65];const SpaceBoundarySurface *surface;
+    uint32_t boundary,version=1;char hash[65];SpaceBoundarySurface surface_storage;const SpaceBoundarySurface *surface;
     bool jig=framing_template_word(&j,0,"schema","framing-template-read/2");
+    bool openings=framing_template_word(&j,0,"schema","framing-template-read/4");
     int tpl=geo_json_member(&j,0,"template");
-    bool valid_schema=jig?geo_json_keys(&j,0,"schema,boundaryId,template","")&&
+    bool valid_schema=(jig||openings)?geo_json_keys(&j,0,"schema,boundaryId,template","")&&
         geo_json_keys(&j,tpl,"id,version,policyFingerprint","")&&framing_template_word(&j,tpl,"id","flat-ceiling")&&
-        eng_u32(&j,geo_json_member(&j,tpl,"version"),&version,false)&&version==2&&framing_template_word(&j,tpl,"policyFingerprint",WOOD_FLAT_JIG_POLICY):
+        eng_u32(&j,geo_json_member(&j,tpl,"version"),&version,false)&&version==(openings?4u:2u)&&framing_template_word(&j,tpl,"policyFingerprint",openings?WOOD_FLAT_OPENINGS_POLICY:WOOD_FLAT_JIG_POLICY):
         geo_json_keys(&j,0,"schema,boundaryId","")&&framing_template_word(&j,0,"schema","framing-template-read/1");
     if(!valid_schema||
-       !eng_u32(&j,geo_json_member(&j,0,"boundaryId"),&boundary,false)||!(surface=world_find_boundary(&g_world,boundary))){
+       !eng_u32(&j,geo_json_member(&j,0,"boundaryId"),&boundary,false)||!(surface=app_boundary_read(&g_world,boundary,&surface_storage))){
         eng_bridge_error("SCHEMA",jig?"需 framing-template-read/2、明選邊界與完整第二版政策身分":"需 framing-template-read/1 與明選的現有邊界");goto done;
     }
+    if(openings){Coord rect[4];if(surface->hole_count>1||!framing_template_rect(&surface->outline,rect)||(surface->hole_count&&!framing_template_rect(&surface->holes[0],rect))){
+        eng_bridge_error("UNSUPPORTED_SCOPE","普通開口第一片只收矩形外環與零或一個軸向矩形真孔");goto done;
+    }}
     if(!framing_template_context())goto done;
     if(!eng_definition_hash(&g_world,hash)){eng_bridge_error("IO","無法核對 World 定義指紋");goto done;}
     printf("{\"ok\":true,\"schema\":\"framing-template-read-result/%u\",\"revision\":\"%llu\",\"contextKey\":\"%s\",\"definitionFingerprint\":\"%s\",\"generatorInvocations\":%llu,\"source\":{\"boundaryId\":%u,\"outer\":",
         version,(unsigned long long)g_definition_revision,g_framing_context,hash,(unsigned long long)g_framing_invocations,boundary);
-    fs_json_loop(&surface->outline);printf(",\"holes\":%zu,\"placements\":[",surface->hole_count);bool first=true;
+    fs_json_loop(&surface->outline);printf(",\"holes\":%zu",surface->hole_count);
+    if(openings){fputs(",\"openings\":[",stdout);if(surface->hole_count){Coord r[4];framing_template_rect(&surface->holes[0],r);
+        printf("{\"key\":\"h0\",\"rect\":[%lld,%lld,%lld,%lld]}",(long long)r[0],(long long)r[1],(long long)r[2],(long long)r[3]);}putchar(']');}
+    fputs(",\"placements\":[",stdout);bool first=true;
     for(size_t i=0;i<world_placement_count(&g_world);++i){const PlacementSurface *p=world_placement_at(&g_world,i);
         if(p->boundary_id!=boundary||p->derived_fill_id)continue;
         printf("%s{\"id\":%u,\"frame\":{\"origin\":[%lld,%lld,%lld],\"u\":\"%s\",\"v\":\"%s\"}}",first?"":",",p->id,
             (long long)p->frame.origin.x,(long long)p->frame.origin.y,(long long)p->frame.origin.z,fs_axis_word(p->frame.axis_u),fs_axis_word(p->frame.axis_v));first=false;
     }
-    if(jig)fputs("]},\"generator\":{\"id\":\"flat-ceiling\",\"version\":2,\"policyFingerprint\":\"" WOOD_FLAT_JIG_POLICY "\",\"scope\":\"rectangle-fixed-jig-no-retreat\",\"defaults\":",stdout);
+    if(openings)fputs("]},\"generator\":{\"id\":\"flat-ceiling\",\"version\":4,\"policyFingerprint\":\"" WOOD_FLAT_OPENINGS_POLICY "\",\"scope\":\"rectangle-ordinary-openings-no-obstacles\",\"defaults\":",stdout);
+    else if(jig)fputs("]},\"generator\":{\"id\":\"flat-ceiling\",\"version\":2,\"policyFingerprint\":\"" WOOD_FLAT_JIG_POLICY "\",\"scope\":\"rectangle-fixed-jig-no-retreat\",\"defaults\":",stdout);
     else fputs("]},\"generator\":{\"id\":\"flat-ceiling\",\"version\":1,\"policyFingerprint\":\"" WOOD_FLAT_POLICY "\",\"scope\":\"rectangle-common-policy\",\"defaults\":",stdout);
     framing_template_defaults();fputs("},\"sources\":{\"panels\":[",stdout);first=true;
     for(size_t i=0;i<g_world.wood.engineering.material_count;++i){const EngMaterialVersion *m=eng_material_at(&g_world,i);if(!m||m->kind!=0||!m->has_thickness)continue;
@@ -74,7 +111,8 @@ static bool framing_template_parse(GeoJson *j,FramingTemplateCall *c)
     char context[65],hash[65],actual[65],corner[16],axis[4];uint64_t revision;uint32_t version;
     int tpl=geo_json_member(j,0,"template"),p=geo_json_member(j,0,"parameters"),layout=geo_json_member(j,0,"layout"),material=geo_json_member(j,0,"material"),sources=geo_json_member(j,0,"sources");
     int panel=geo_json_member(j,sources,"panel"),threshold=geo_json_member(j,sources,"threshold");
-    if(!geo_json_keys(j,0,"schema,expectedRevision,contextKey,definitionFingerprint,boundaryId,on,template,parameters,layout,material,sources","")||
+    if(!eng_u32(j,geo_json_member(j,tpl,"version"),&version,false))return eng_fail("需明選模板版本");
+    if(!geo_json_keys(j,0,version==4?"schema,expectedRevision,contextKey,definitionFingerprint,boundaryId,on,template,parameters,layout,material,sources,openings":"schema,expectedRevision,contextKey,definitionFingerprint,boundaryId,on,template,parameters,layout,material,sources","")||
        !framing_template_word(j,0,"schema","framing-template-generate/1")||!timber_edit_revision(j,geo_json_member(j,0,"expectedRevision"),&revision)||
        !geo_json_string(j,geo_json_member(j,0,"contextKey"),context,sizeof context)||!boundary_pair_host_key(context)||
        !geo_json_string(j,geo_json_member(j,0,"definitionFingerprint"),hash,sizeof hash)||!boundary_pair_host_key(hash)||
@@ -82,7 +120,8 @@ static bool framing_template_parse(GeoJson *j,FramingTemplateCall *c)
        !geo_json_keys(j,tpl,"id,version,policyFingerprint","")||!framing_template_word(j,tpl,"id","flat-ceiling")||
        !eng_u32(j,geo_json_member(j,tpl,"version"),&version,false)||
        !((version==1&&framing_template_word(j,tpl,"policyFingerprint",WOOD_FLAT_POLICY))||
-         (version==2&&framing_template_word(j,tpl,"policyFingerprint",WOOD_FLAT_JIG_POLICY)))||
+         (version==2&&framing_template_word(j,tpl,"policyFingerprint",WOOD_FLAT_JIG_POLICY))||
+         (version==4&&framing_template_word(j,tpl,"policyFingerprint",WOOD_FLAT_OPENINGS_POLICY)))||
        !geo_json_keys(j,p,"panelWidth,panelLength,gap,timberWidth,timberDepth,maxSecondarySpacing","")||
        !geo_json_keys(j,layout,"corner,lengthAlong","")||!geo_json_string(j,geo_json_member(j,layout,"corner"),corner,sizeof corner)||
        !geo_json_string(j,geo_json_member(j,layout,"lengthAlong"),axis,sizeof axis)||
@@ -95,6 +134,21 @@ static bool framing_template_parse(GeoJson *j,FramingTemplateCall *c)
     c->version=version;c->threshold.set=true;
     if(!g_framing_context[0]||strcmp(context,g_framing_context)){c->failure_code="CONTEXT";return eng_fail("工作區 contextKey 已失效，請重新讀取");}
     if(revision!=g_definition_revision||!eng_definition_hash(&g_world,actual)||strcmp(hash,actual)){c->failure_code="STALE";return eng_fail("來源或 World 指紋已變更，請重新讀取");}
+    if(version==4){
+        int openings=geo_json_member(j,0,"openings"),count=geo_json_size(j,openings);char kind[40];
+        if(!geo_json_is_array(j,openings)||count<0)return eng_fail("普通開口須為完整陣列");
+        if(count>1){c->failure_code="UNSUPPORTED_SCOPE";return eng_fail("普通開口第一片只收零或一個真孔");}
+        c->opening_count=(size_t)count;
+        if(count){int item=geo_json_at(j,openings,0);
+            if(!geo_json_keys(j,item,"key,kind,classificationSource","")||!framing_template_word(j,item,"key","h0")||
+               !geo_json_string(j,geo_json_member(j,item,"kind"),kind,sizeof kind)||
+               !geo_json_string(j,geo_json_member(j,item,"classificationSource"),c->opening_source,sizeof c->opening_source))
+                return eng_fail("開口需本次真孔鍵、明選用途與非空分類依據；不接受另一份 rect");
+            if(!framing_template_source_present(c->opening_source))return eng_fail("開口分類依據不可空白");
+            c->opening_kind=!strcmp(kind,"light_recessed")?WOOD_OPEN_LIGHT:!strcmp(kind,"large_opening")?WOOD_OPEN_LARGE:!strcmp(kind,"loaded_equipment")?WOOD_OPEN_LOADED:-1;
+            if(c->opening_kind<0)return eng_fail("未知普通開口用途，不自動改類");
+        }
+    }
     if(strcmp(axis,"u")&&strcmp(axis,"v"))return eng_fail("板長軸必須明選 u 或 v");
     c->parameters.length_axis=!strcmp(axis,"v");
     if(strcmp(corner,"min-min")&&strcmp(corner,"max-min")&&strcmp(corner,"min-max")&&strcmp(corner,"max-max"))return eng_fail("起鋪角無效");
@@ -115,8 +169,12 @@ static bool framing_template_scope(FramingTemplateCall *c)
     const SpaceBoundarySurface *b=world_find_boundary(&g_world,c->boundary);const PlacementSurface *p=world_find_placement(&g_world,c->on);
     c->failure_code="UNSUPPORTED_SCOPE";
     if(!b||!p||p->boundary_id!=c->boundary||p->derived_fill_id)return eng_fail("需明選此邊界的一個既有普通框架來源");
-    if(b->hole_count||b->outline.count!=4||g_world.wood.column_count||g_world.wood.beam_count) /* R03_WHOLE_MAIN_SCOPE */
+    if((c->version==4?b->hole_count>1:b->hole_count!=0)||b->outline.count!=4||g_world.wood.column_count||g_world.wood.beam_count) /* R03_WHOLE_MAIN_SCOPE */
         return eng_fail("第一片只接受無孔矩形、且 World 無柱樑；主支不因障礙被切成多段");
+    if(c->version==4){
+        if(c->opening_count!=b->hole_count){c->failure_code="SCHEMA";return eng_fail("必須逐一明選目前真孔的用途，不能遺漏或憑空新增");}
+        if(b->hole_count&&!framing_template_rect(&b->holes[0],c->opening_rect))return eng_fail("本片普通孔只收軸向矩形");
+    }
     if(p->frame.normal.z!=1||p->frame.axis_u.z||p->frame.axis_v.z)return eng_fail("平釘天花首片只接受結構側朝上的水平框架");
     int64_t bounds[4]={INT64_MAX,INT64_MAX,INT64_MIN,INT64_MIN};
     for(size_t i=0;i<4;++i){SurfacePoint2 q=b->outline.v[i],r=b->outline.v[(i+1)%4];
@@ -128,11 +186,11 @@ static bool framing_template_scope(FramingTemplateCall *c)
     for(size_t i=0;i<g_world.wood.timber_count;++i)if(g_world.wood.timbers[i].placed&&g_world.wood.anchors[i].placement_id==c->on)return eng_fail("來源面已有角材；第一片不重排既有正式物件");
     for(size_t i=0;i<g_world.wood.finish_surfaces.count;++i)if(g_world.wood.finish_surfaces.items[i].boundary_id==c->boundary)
         return eng_fail("邊界已有完成面或已生成骨架；第一片不在另一宿主重複排同一邊界");
-    bool built=c->version==2?wood_flat_jig_build(bounds,&c->parameters,&c->plan):wood_flat_build(bounds,&c->parameters,&c->plan);
+    GeoQuantity x;if(!parameter_value(&g_world,c->threshold,&x))return eng_fail(g_parameter_error);
+    bool built=c->version==4?wood_flat_openings_build(bounds,&c->parameters,c->opening_rect,c->opening_kind,x.num,x.den,&c->plan):c->version==2?wood_flat_jig_build(bounds,&c->parameters,&c->plan):wood_flat_build(bounds,&c->parameters,&c->plan);
     if(!built){c->failure_code=c->plan.code;return eng_fail(c->plan.reason);}
     /* Existing oracle's R-butt can relocate a near-wall center. That policy
      * differs from this immutable from-fill center; reject the computed case. */
-    GeoQuantity x;if(!parameter_value(&g_world,c->threshold,&x))return eng_fail(g_parameter_error);
     int a=1-c->parameters.length_axis;Coord w=c->parameters.width,gl=c->parameters.gap/2,gu=c->parameters.gap-gl;
     Coord lh=w/2,hh=w-lh;
     for(size_t i=0;i<c->plan.seam_count[a];++i){Coord center=c->plan.seams[a][i],left=center-lh-bounds[a]-w,right=bounds[a+2]-w-center-hh;
@@ -176,12 +234,35 @@ static bool framing_template_edge_key(const World *w,uint32_t host,int edge,char
 }
 static int64_t framing_template_k(const FramingTemplateCall *c,int axis,Coord coordinate)
 {return (coordinate-c->plan.origin[axis]-c->parameters.panel[axis]-c->parameters.gap/2)/(c->parameters.panel[axis]+c->parameters.gap);}
+static bool framing_template_opening_guide(World *w,const FramingTemplateCall *c,const WoodFlatMember *m,uint32_t *id)
+{
+    const PlacementSurface *host=world_find_placement(w,c->host);int cross=1-m->axis;char key[128],hex[256],text[1024],name[64];
+    if(!host||host->component_count!=1||host->components[0].hole_count!=1)return eng_fail("R03Q: missing unique derived opening source");
+    const PolygonLoop2 *loop=&host->components[0].holes[0];int edge=-1;Coord face=0;
+    /* Select the actual derived edge at the corresponding original hole face.
+     * Its persistent R41 key is stored in the guide. No numeric coordinate is
+     * saved as an alternative hole or detached generated result. */
+    for(size_t i=0;i<loop->count;++i){SurfacePoint2 p=loop->v[i],q=loop->v[(i+1)%loop->count];Coord a=cross?p.v:p.u,b=cross?q.v:q.u;
+        if(a!=b)continue;
+        if((a==c->opening_rect[cross]&&m->rect[cross+2]==a)||(a==c->opening_rect[cross+2]&&m->rect[cross]==a)){edge=(int)i;face=a;break;}
+    }
+    if(edge<0||!dp_edge_key(w,host,0,0,(size_t)edge,key,sizeof key))return eng_fail("R03Q: opening frame has no real derived edge key");
+    size_t n=strlen(key);if(n*2+1>sizeof hex)return eng_fail("CAPACITY: opening edge key too long");
+    for(size_t i=0;i<n;++i)snprintf(hex+2*i,3,"%02x",(unsigned char)key[i]);
+    WORLD_NEXT_ID(*id,geo_guides_values(&w->geo.guide_lines),geo_guides_count(&w->geo.guide_lines),false);
+    unsigned suffix=0;do{snprintf(name,sizeof name,"r03_opening_%u_%u",*id,suffix++);}while(geo_named_values_find(&w->geo.named_values,name)&&suffix);
+    if(!suffix)return eng_fail("CAPACITY: opening offset source name exhausted");
+    snprintf(text,sizeof text,"spec %s %lld",name,(long long)(m->center-face));
+    if(!framing_template_line(w,text))return false;
+    snprintf(text,sizeof text,"guide %u %u %c edge-key:%s:%c+spec:%s",*id,c->host,m->axis?'v':'u',hex,cross?'v':'u',name);
+    return framing_template_line(w,text); /* R03Q_REAL_HOLE_SOURCE */
+}
 static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *opaque)
 {
     (void)sources;FramingTemplateCall *c=opaque;World *w=after;const PlacementSurface *source=world_find_placement(c->before,c->on);
     const SpaceBoundarySurface *boundary=world_find_boundary(c->before,c->boundary);char text[4096];bool ok=true;
     const World *previous=g_subgrid_before;bool capturing=g_reference_capturing;g_subgrid_before=c->before;g_reference_capturing=true;
-    if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS||geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count>WORLD_MAX_GUIDES){ok=eng_fail("CAPACITY: full candidate exceeds existing World member/guide capacity");goto done;}
+    if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS||geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count+(c->opening_kind==WOOD_OPEN_LARGE?4:0)>WORLD_MAX_GUIDES){ok=eng_fail("CAPACITY: full candidate exceeds existing World member/guide capacity");goto done;}
     WORLD_NEXT_ID(c->finish,w->wood.finish_surfaces.items,w->wood.finish_surfaces.count,false);
     WORLD_NEXT_ID(c->fill,w->wood.finish_surfaces.fills,w->wood.finish_surfaces.fill_count,false);
     WORLD_NEXT_ID_AT(c->host,world_placement_at(w,i_),world_placement_count(w),false);
@@ -216,8 +297,9 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
     for(size_t k=0;k<c->plan.count&&ok;++k){
         const WoodFlatMember *m=&c->plan.members[k];int axis=m->axis,cross=1-axis;char anchor[256],stop0[256],stop1[256];
         WORLD_NEXT_ID(c->ids[k],w->wood.timbers,w->wood.timber_count,false);
-        const char *role=m->kind==0?"boundary":m->kind<3?"primary":"secondary";
-        snprintf(text,sizeof text,"timber %u %lld %lld role %s",c->ids[k],(long long)c->parameters.width,(long long)c->parameters.depth,role);
+        const char *role=m->kind==0?"boundary":m->kind<3?"primary":m->kind>=WOOD_OPEN_TRIMMER?"custom":"secondary";
+        if(m->kind>=WOOD_OPEN_TRIMMER)snprintf(text,sizeof text,"timber %u %lld %lld role custom priority %d",c->ids[k],(long long)c->parameters.width,(long long)c->parameters.depth,m->kind==WOOD_OPEN_TRIMMER?4:5); /* R03Q_NORMAL_FRAME_PRIORITY */
+        else snprintf(text,sizeof text,"timber %u %lld %lld role %s",c->ids[k],(long long)c->parameters.width,(long long)c->parameters.depth,role);
         if(!(ok=framing_template_line(w,text)))break;
         bool positive=true;
         if(m->kind==0||m->kind==2){
@@ -225,7 +307,10 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
             if(!(ok=framing_template_edge_key(w,c->host,edge,anchor)))break;
             SurfacePoint2 from=boundary->outline.v[edge],to=boundary->outline.v[(edge+1)%4];positive=(axis?to.v:to.u)>(axis?from.v:from.u);
             char key[256];snprintf(key,sizeof key,"%s",anchor);snprintf(anchor,sizeof anchor,"at-face %.240s",key);
-        }else if(m->kind==3){
+        }else if(m->kind==WOOD_OPEN_HEADER||m->kind==WOOD_OPEN_TRIMMER){
+            uint32_t guide;if(!(ok=framing_template_opening_guide(w,c,m,&guide)))break;
+            snprintf(anchor,sizeof anchor,"at-line guide %u",guide);
+        }else if(m->kind==3||m->kind==WOOD_OPEN_RESIDUAL_MARK){
             size_t mark=0;while(mark<c->plan.mark_count&&c->plan.marks[mark]!=m->center)++mark;
             if(mark==c->plan.mark_count){ok=false;break;}snprintf(anchor,sizeof anchor,"at-line guide %u",c->guides[mark]);
         }else snprintf(anchor,sizeof anchor,"at-line grid %u %c %lld",c->grid,cross?'v':'u',(long long)framing_template_k(c,cross,m->center));
@@ -275,12 +360,12 @@ done:
 }
 static void framing_template_json_preview(const FramingTemplateCall *c,const World *w)
 {
-    const char *kind[]={"boundary","main","rc_parallel","secondary:mark","secondary:seam"};
+    const char *kind[]={"boundary","main","rc_parallel","secondary:mark","secondary:seam","opening:header","opening:trimmer","opening:residual","opening:residual"};
     printf("{\"schema\":\"framing-template-preview/1\",\"token\":%u,\"valid\":true,\"revision\":\"%llu\",\"members\":[",g_preview.token,(unsigned long long)g_definition_revision);
     for(size_t k=0;k<c->plan.count;++k){const WoodFlatMember *m=&c->plan.members[k];int i=reference_timber_index(w,c->ids[k]);
         printf("%s{\"handle\":\"new:%zu\",\"kind\":\"%s\",\"role\":\"%s\",\"rect\":[%lld,%lld,%lld,%lld],\"length\":%lld,\"A\":%lld,\"B\":%lld,\"geometry\":",k?",":"",k,kind[m->kind],timber_role_name(w->wood.timbers[i].role),
             (long long)m->rect[0],(long long)m->rect[1],(long long)m->rect[2],(long long)m->rect[3],(long long)w->wood.timbers[i].length,(long long)w->wood.timbers[i].size_a,(long long)w->wood.timbers[i].size_b);
-        json_reference_geometry(w,i);putchar('}');
+        json_reference_geometry(w,i);if(c->version==4)printf(",\"priority\":%d",(int)w->wood.timbers[i].cut_priority);putchar('}');
     }
     fputs("],\"seams\":{",stdout);
     for(int axis=0;axis<2;++axis){printf("%s\"%c\":[",axis?",":"",axis?'v':'u');for(size_t k=0;k<c->plan.seam_count[axis];++k)printf("%s%lld",k?",":"",(long long)c->plan.seams[axis][k]);putchar(']');}
@@ -293,6 +378,11 @@ static void framing_template_json_preview(const FramingTemplateCall *c,const Wor
         else fputs("null",stdout);pf_support_free(&support);pf_free(&layout);
     }else fputs("null",stdout);
     if(c->version==2)printf(",\"template\":{\"id\":\"flat-ceiling\",\"version\":2,\"policyFingerprint\":\"" WOOD_FLAT_JIG_POLICY "\"},\"definitionFingerprint\":\"%s\"",c->candidate_fingerprint);
+    if(c->version==4){
+        printf(",\"template\":{\"id\":\"flat-ceiling\",\"version\":4,\"policyFingerprint\":\"" WOOD_FLAT_OPENINGS_POLICY "\"},\"definitionFingerprint\":\"%s\",\"openings\":[",c->candidate_fingerprint);
+        if(c->opening_count){fputs("{\"key\":\"h0\",\"kind\":",stdout);js_string(framing_template_opening_word(c->opening_kind));fputs(",\"classificationSource\":",stdout);js_string(c->opening_source);putchar('}');}
+        putchar(']');
+    }
     putchar('}');
 }
 static void cmd_framing_template_preview(const char *path)
@@ -308,7 +398,7 @@ static void cmd_framing_template_preview(const char *path)
     c->before=&transaction->before;++g_framing_invocations;identity_drop_serials();
     bool valid=app_world_candidate_evaluate(transaction,framing_template_evaluate,c)==GEO_CANDIDATE_OK;
     if(valid)valid=app_world_candidate_seal(transaction);
-    if(valid&&c->version==2)valid=eng_definition_hash(&transaction->after,c->candidate_fingerprint);
+    if(valid&&(c->version==2||c->version==4))valid=eng_definition_hash(&transaction->after,c->candidate_fingerprint);
     if(!valid){eng_bridge_error("NATIVE_INVALID",g_engineering_error[0]?g_engineering_error:"原生完整候選封存失敗");app_world_candidate_destroy(transaction);identity_drop_serials();goto free_call;}
     char *label="framing-template-transaction";
     if(!reference_stage(transaction,&label,1,true)){
