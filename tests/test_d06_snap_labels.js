@@ -297,3 +297,76 @@ test('D06_HANDLE_HIGH_ZOOM: thin legal rectangles preserve the original ten to f
     }
   }
 });
+
+/* P480-1: zoom changes the sampling basis (screen PDF radius, zoom-dependent
+ * grid). Drive the shipped wheel listener -> feSchedulePaint -> the shipped
+ * face paint scheduler -> feApply on the next animation frame, then read the
+ * marks the product itself painted. The test never calls cxResolveFace to
+ * stand in for a product refresh; it only compares with a later real move. */
+function wheelChain(f) {
+  const c = f.context, frames = [];
+  const node = () => ({setAttribute(){}, textContent:'', style:{}});
+  f.els.set('faceEditorRoot', node()); f.els.set('feZoomLevel', node());
+  Object.assign(c, {requestAnimationFrame:cb => { frames.push(cb); return frames.length; }, cancelAnimationFrame(){},
+    feSyncGridSize(){}, cancelCanvasMarquee(){}, feUpdateBackgroundGrid(){}, fePlaceOverlays(){}, feCtxMenuHide(){},
+    fevp:{addEventListener:(type, fn) => { if (type === 'wheel') c.__wheel = fn; }}});
+  const statement = (start, end) => {
+    const i = app.indexOf(start); assert.ok(i >= 0 && app.indexOf(start, i + 1) < 0, 'unique shipped ' + start);
+    const j = app.indexOf(end, i); assert.ok(j > i, 'shipped end ' + end); return app.slice(i, j + end.length);
+  };
+  // shipped('createFacePaintScheduler') also carries the shipped
+  // `const facePaintScheduler = createFacePaintScheduler(work => ...)` statement.
+  const scheduler = shipped('createFacePaintScheduler');
+  assert.ok(scheduler.includes('const facePaintScheduler = createFacePaintScheduler(work => {'), 'shipped face paint scheduler statement');
+  vm.runInContext(['fePoint', 'feApply', 'feSchedulePaint', 'cxCancelPaint'].map(shipped).join('\n') + '\n' + scheduler + '\n' +
+    statement('fevp.addEventListener("wheel", e => {', '}, { passive: false });'), c, {filename:'app.js (shipped camera chain)'});
+  assert.equal(typeof c.__wheel, 'function', 'shipped wheel listener registered');
+  return {
+    pointer(sx, sy) { // a real pointer position: viewport client coordinates of a scene point
+      const x = sx * f.fe.zoom + f.fe.panX, y = sy * f.fe.zoom + f.fe.panY;
+      f.move(sx, sy); f.host.last = {x, y}; return {x, y};
+    },
+    wheel(at, deltaY) {
+      let prevented = false;
+      c.__wheel({target:{closest:() => null}, preventDefault() { prevented = true; }, clientX:at.x, clientY:at.y, deltaY});
+      assert.equal(prevented, true, 'wheel handled by the canvas');
+      while (frames.length) frames.shift()();
+    },
+    painted() { return f.host.marks.innerHTML; },
+    clickPoint(at) { // what the immediate click places: feDown -> feDraftSample -> PolyDraft.place
+      const pt = c.fePoint({clientX:at.x, clientY:at.y}), sample = c.feDraftSample(pt);
+      const placed = PolyDraft.place(f.fe.draft, sample.point, sample.opts);
+      assert.ok(!placed.error, 'click places a point'); return Array.from(placed.state.pts.at(-1));
+    }
+  };
+}
+const paintedLabels = html => [...html.matchAll(/data-label-halo="none">([^<]*)<\/text>/g)].map(m => m[1]);
+
+test('D06_ZOOM_INVALIDATES_SOURCE: wheel without pointer motion cannot keep a PDF label the click no longer uses', () => {
+  const f = fixture({segments:[segment([402,799], [602,799])]}), w = wheelChain(f);
+  const at = w.pointer(409.5, 799);
+  assert.deepEqual(paintedLabels(w.painted()), ['PDF 端點'], 'precondition: PDF endpoint at zoom 1');
+  w.wheel(at, -100);
+  assert.equal(f.fe.zoom, 1.15);
+  const click = w.clickPoint(at), afterWheel = w.painted();
+  assert.notDeepEqual(paintedLabels(afterWheel), ['PDF 端點'],
+    'D06_ZOOM_INVALIDATES_SOURCE: cursor cannot advertise PDF endpoint when fresh real sample has no PDF target');
+  assert.deepEqual(Array.from(f.fe.draftPreview.cur), click, 'D06_ZOOM_INVALIDATES_SOURCE preview equals click');
+  f.move(409.5, 799);
+  assert.equal(afterWheel, w.painted(), 'D06_ZOOM_INVALIDATES_SOURCE painted marks equal a fresh real move');
+});
+
+test('D06_ZOOM_GRID_POINT_MATCHES_CLICK: zoom-dependent grid marker follows the next frame, not the old grid', () => {
+  const f = fixture(); f.fe.zoom = 0.5; const w = wheelChain(f);
+  const at = w.pointer(73, 113);
+  assert.deepEqual(Array.from(f.fe.draftPreview.cur), [50, 100], 'precondition: 50 mm grid at zoom 0.5');
+  const before = w.painted();
+  w.wheel(at, 100);
+  const click = w.clickPoint(at), afterWheel = w.painted();
+  assert.deepEqual(click, [100, 100], 'precondition: click uses the new 100 mm grid');
+  assert.deepEqual(Array.from(f.fe.draftPreview.cur), click,
+    'D06_ZOOM_GRID_POINT_MATCHES_CLICK: a grid marker must match the point the immediate click places');
+  assert.notEqual(afterWheel, before, 'D06_ZOOM_GRID_POINT_MATCHES_CLICK painted marker moved');
+  f.move(73, 113);
+  assert.equal(afterWheel, w.painted(), 'D06_ZOOM_GRID_POINT_MATCHES_CLICK painted marks equal a fresh real move');
+});
