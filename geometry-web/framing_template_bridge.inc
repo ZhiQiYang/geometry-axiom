@@ -7,7 +7,7 @@ typedef struct {
     WoodFlatParameters parameters;WoodFlatPlan plan;
     uint32_t version;char candidate_fingerprint[65];
     uint32_t boundary,on,finish,fill,host,grid,ids[WOOD_FLAT_MEMBERS],guides[WOOD_FLAT_LINES];
-    EngVersionRef panel;ParameterRef threshold;
+    EngVersionRef panel;ParameterRef threshold;bool reuse;
     const World *before;const char *failure_code;
 } FramingTemplateCall;
 static char g_framing_context[65],g_framing_owner[65];
@@ -34,6 +34,27 @@ static bool framing_template_context(void)
 }
 static void framing_template_defaults(void)
 {fputs("{\"panelWidth\":915,\"panelLength\":1830,\"gap\":2,\"timberWidth\":27,\"timberDepth\":33,\"maxSecondarySpacing\":367}",stdout);}
+static const WoodGridApplication *framing_template_grid(const World *w,uint32_t id)
+{
+    for(size_t i=0;i<w->wood.grid_applications.count;++i)if(w->wood.grid_applications.items[i].id==id)return &w->wood.grid_applications.items[i];
+    return NULL;
+}
+/* Offer complete typed chains, never bind the first matching geometry. The
+ * selected frame and all layout compatibility are checked again on preview. */
+static void framing_template_existing_sources(uint32_t boundary)
+{
+    bool first=true;fputs("],\"existing\":[",stdout);
+    for(size_t i=0;i<g_world.wood.grid_applications.count;++i){const WoodGridApplication *g=&g_world.wood.grid_applications.items[i];
+        if(!g->from_fill||g->from_binding||g->from_system||g->is_subgrid)continue;
+        const PanelFill *f=pf_find(&g_world,g->fill_id);const FinishSurface *s=f?fs_find(&g_world,f->finish_id):NULL;
+        const DerivedPlacement *d=dp_find(&g_world,g->placement_id);
+        if(!s||s->boundary_id!=boundary||!d||d->fill_id!=f->id)continue;
+        for(size_t k=0;k<world_placement_count(&g_world);++k){const PlacementSurface *p=world_placement_at(&g_world,k);
+            if(p->boundary_id!=boundary||p->derived_fill_id)continue;
+            printf("%s{\"fillId\":%u,\"hostId\":%u,\"gridId\":%u,\"on\":%u,\"sources\":{\"panel\":{\"id\":\"%s\",\"version\":%u},\"threshold\":{\"parameterId\":%u,\"fieldId\":%u}}}",first?"":",",f->id,d->id,g->id,p->id,f->panel.id,f->panel.version,f->threshold.parameter_id,f->threshold.field_id);first=false;
+        }
+    }
+}
 static void cmd_framing_template_read(const char *path)
 {
     GeoJson j;char *text;if(!framing_template_document(path,&j,&text))return;
@@ -58,6 +79,7 @@ static void cmd_framing_template_read(const char *path)
         printf("%s{\"id\":%u,\"frame\":{\"origin\":[%lld,%lld,%lld],\"u\":\"%s\",\"v\":\"%s\"}}",first?"":",",p->id,
             (long long)p->frame.origin.x,(long long)p->frame.origin.y,(long long)p->frame.origin.z,fs_axis_word(p->frame.axis_u),fs_axis_word(p->frame.axis_v));first=false;
     }
+    framing_template_existing_sources(boundary);
     if(jig)fputs("]},\"generator\":{\"id\":\"flat-ceiling\",\"version\":2,\"policyFingerprint\":\"" WOOD_FLAT_JIG_POLICY "\",\"scope\":\"rectangle-fixed-jig-no-retreat\",\"defaults\":",stdout);
     else fputs("]},\"generator\":{\"id\":\"flat-ceiling\",\"version\":1,\"policyFingerprint\":\"" WOOD_FLAT_POLICY "\",\"scope\":\"rectangle-common-policy\",\"defaults\":",stdout);
     framing_template_defaults();fputs("},\"sources\":{\"panels\":[",stdout);first=true;
@@ -74,7 +96,7 @@ static bool framing_template_parse(GeoJson *j,FramingTemplateCall *c)
     char context[65],hash[65],actual[65],corner[16],axis[4];uint64_t revision;uint32_t version;
     int tpl=geo_json_member(j,0,"template"),p=geo_json_member(j,0,"parameters"),layout=geo_json_member(j,0,"layout"),material=geo_json_member(j,0,"material"),sources=geo_json_member(j,0,"sources");
     int panel=geo_json_member(j,sources,"panel"),threshold=geo_json_member(j,sources,"threshold");
-    if(!geo_json_keys(j,0,"schema,expectedRevision,contextKey,definitionFingerprint,boundaryId,on,template,parameters,layout,material,sources","")||
+    if(!geo_json_keys(j,0,"schema,expectedRevision,contextKey,definitionFingerprint,boundaryId,on,template,parameters,layout,material,sources","existing")||
        !framing_template_word(j,0,"schema","framing-template-generate/1")||!timber_edit_revision(j,geo_json_member(j,0,"expectedRevision"),&revision)||
        !geo_json_string(j,geo_json_member(j,0,"contextKey"),context,sizeof context)||!boundary_pair_host_key(context)||
        !geo_json_string(j,geo_json_member(j,0,"definitionFingerprint"),hash,sizeof hash)||!boundary_pair_host_key(hash)||
@@ -93,6 +115,12 @@ static bool framing_template_parse(GeoJson *j,FramingTemplateCall *c)
        !eng_u32(j,geo_json_member(j,threshold,"fieldId"),&c->threshold.field_id,false))
         return eng_fail("需完整明選來源、固定模板版本與政策指紋，不接受缺欄、額外欄或推測材料");
     c->version=version;c->threshold.set=true;
+    int existing=geo_json_member(j,0,"existing");c->reuse=existing>=0;
+    if(c->reuse&&(!geo_json_keys(j,existing,"fillId,hostId,gridId","")||
+       !eng_u32(j,geo_json_member(j,existing,"fillId"),&c->fill,false)||
+       !eng_u32(j,geo_json_member(j,existing,"hostId"),&c->host,false)||
+       !eng_u32(j,geo_json_member(j,existing,"gridId"),&c->grid,false)))
+        return eng_fail("沿用鋪排需明選完整的 fillId、hostId、gridId，不猜測或替換來源");
     if(!g_framing_context[0]||strcmp(context,g_framing_context)){c->failure_code="CONTEXT";return eng_fail("工作區 contextKey 已失效，請重新讀取");}
     if(revision!=g_definition_revision||!eng_definition_hash(&g_world,actual)||strcmp(hash,actual)){c->failure_code="STALE";return eng_fail("來源或 World 指紋已變更，請重新讀取");}
     if(strcmp(axis,"u")&&strcmp(axis,"v"))return eng_fail("板長軸必須明選 u 或 v");
@@ -108,6 +136,49 @@ static bool framing_template_parse(GeoJson *j,FramingTemplateCall *c)
     if(!m||m->kind!=0||!m->has_thickness||m->width!=width||m->length!=length)return eng_fail("板寬、板長及板厚必須來自同一明選的固定 panel 版本");
     if(!parameter_value(&g_world,c->threshold,&x)||x.unit!=GEO_UNIT_LENGTH||x.num<=0||x.den<=0)return eng_fail("X 必須明選現存正 dimension ParameterRef；不可補隱藏預設");
     c->parameters.panel[c->parameters.length_axis]=length;c->parameters.panel[1-c->parameters.length_axis]=width;
+    return true;
+}
+static bool framing_template_frame_equal(const GeoFrame *a,const GeoFrame *b)
+{
+    return a->origin.x==b->origin.x&&a->origin.y==b->origin.y&&a->origin.z==b->origin.z&&
+        a->axis_u.x==b->axis_u.x&&a->axis_u.y==b->axis_u.y&&a->axis_u.z==b->axis_u.z&&
+        a->axis_v.x==b->axis_v.x&&a->axis_v.y==b->axis_v.y&&a->axis_v.z==b->axis_v.z&&
+        a->normal.x==b->normal.x&&a->normal.y==b->normal.y&&a->normal.z==b->normal.z;
+}
+static bool framing_template_reuse_check(FramingTemplateCall *c,const PlacementSurface *source,const int64_t bounds[4])
+{
+    const PanelFill *f=pf_find(&g_world,c->fill);const DerivedPlacement *d=dp_find(&g_world,c->host);
+    const PlacementSurface *host=world_find_placement(&g_world,c->host);
+    const WoodGridApplication *g=framing_template_grid(&g_world,c->grid);
+    const FinishSurface *s=f?fs_find(&g_world,f->finish_id):NULL;
+    c->failure_code="EXISTING_SOURCE_MISMATCH";
+    if(!f||!s||!d||!host||!g||s->boundary_id!=c->boundary||d->fill_id!=c->fill||host->derived_fill_id!=c->fill||
+       !g->from_fill||g->from_system||g->from_binding||g->is_subgrid||g->placement_id!=c->host||g->fill_id!=c->fill)
+        return eng_fail("鋪排、宿主與來源主格不是明選的完整來源鏈；請重新讀取並明選，不會猜測替換 ID");
+    c->finish=s->id;c->failure_code="EXISTING_LAYOUT_MISMATCH";
+    if(!framing_template_frame_equal(&s->frame,&source->frame)||s->side!=1||s->obstacle_count||
+       strcmp(f->panel.id,c->panel.id)||f->panel.version!=c->panel.version||!f->threshold.set||
+       f->threshold.parameter_id!=c->threshold.parameter_id||f->threshold.field_id!=c->threshold.field_id||
+       f->gap_ref.set||f->gap!=c->parameters.gap||f->stagger_axis!=-1||f->length_axis!=c->parameters.length_axis||
+       d->h.kind!=ENG_LITERAL||host->derived_h!=c->parameters.depth||g->main_along!=c->parameters.length_axis+1||g->fill_side!=1)
+        return eng_fail("既有鋪排的框架、結構側、固定板材／門檻來源、直排板縫、宿主高度或主格軸與配方不一致；請回鋪排確認，或重新保存相符配方");
+    for(int axis=0;axis<2;++axis){Coord origin=c->parameters.start_max[axis]?bounds[axis+2]-c->parameters.panel[axis]:bounds[axis];
+        if(f->origin[axis]!=origin)return eng_fail("既有鋪排起點與本次明選起鋪角不一致；請回鋪排確認，或重新保存相符配方");
+    }
+    for(size_t i=0;i<g_world.wood.finish_surfaces.count;++i){const FinishSurface *other=&g_world.wood.finish_surfaces.items[i];
+        if(other->boundary_id==c->boundary&&other->id!=s->id)return eng_fail("同邊界另有完成面；此片只沿用單一既有鋪排鏈，請重新確認來源範圍");
+    }
+    for(size_t i=0;i<g_world.wood.finish_surfaces.fill_count;++i){const PanelFill *other=&g_world.wood.finish_surfaces.fills[i];
+        if(other->finish_id==s->id&&other->id!=f->id)return eng_fail("同完成面另有鋪排；此片只沿用單一既有鋪排鏈，請重新確認來源範圍");
+    }
+    c->failure_code="EXISTING_CONTENT";
+    for(size_t i=0;i<g_world.wood.timber_count;++i)if(g_world.wood.timbers[i].placed&&g_world.wood.anchors[i].placement_id==c->host)
+        return eng_fail("既有鋪排宿主已有角材；此片不覆寫或重排，請重新確認既有物件");
+    for(size_t i=0;i<geo_guides_count(&g_world.geo.guide_lines);++i)if(geo_guides_values(&g_world.geo.guide_lines)[i].placement_id==c->host)
+        return eng_fail("既有鋪排宿主已有輔助線；此片不混入外部記號，請重新確認既有物件");
+    for(size_t i=0;i<g_world.wood.grid_applications.count;++i){const WoodGridApplication *other=&g_world.wood.grid_applications.items[i];
+        if(other->placement_id==c->host&&other->id!=c->grid)return eng_fail("既有鋪排宿主另有格；此片不混用來源，請重新確認既有物件");
+    }
     return true;
 }
 static bool framing_template_scope(FramingTemplateCall *c)
@@ -126,7 +197,8 @@ static bool framing_template_scope(FramingTemplateCall *c)
     for(size_t i=0;i<4;++i){SurfacePoint2 q=b->outline.v[i];if((q.u!=bounds[0]&&q.u!=bounds[2])||(q.v!=bounds[1]&&q.v!=bounds[3]))return eng_fail("不是完整軸向矩形");}
     for(size_t i=0;i<g_world.wood.grid_applications.count;++i)if(g_world.wood.grid_applications.items[i].placement_id==c->on)return eng_fail("來源面已有主格；不覆寫或猜測替換");
     for(size_t i=0;i<g_world.wood.timber_count;++i)if(g_world.wood.timbers[i].placed&&g_world.wood.anchors[i].placement_id==c->on)return eng_fail("來源面已有角材；第一片不重排既有正式物件");
-    for(size_t i=0;i<g_world.wood.finish_surfaces.count;++i)if(g_world.wood.finish_surfaces.items[i].boundary_id==c->boundary)
+    if(c->reuse&&!framing_template_reuse_check(c,p,bounds))return false;
+    if(!c->reuse)for(size_t i=0;i<g_world.wood.finish_surfaces.count;++i)if(g_world.wood.finish_surfaces.items[i].boundary_id==c->boundary)
         return eng_fail("邊界已有完成面或已生成骨架；第一片不在另一宿主重複排同一邊界");
     bool built=c->version==2?wood_flat_jig_build(bounds,&c->parameters,&c->plan):wood_flat_build(bounds,&c->parameters,&c->plan);
     if(!built){c->failure_code=c->plan.code;return eng_fail(c->plan.reason);}
@@ -182,6 +254,7 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
     const SpaceBoundarySurface *boundary=world_find_boundary(c->before,c->boundary);char text[4096];bool ok=true;
     const World *previous=g_subgrid_before;bool capturing=g_reference_capturing;g_subgrid_before=c->before;g_reference_capturing=true;
     if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS||geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count>WORLD_MAX_GUIDES){ok=eng_fail("CAPACITY: full candidate exceeds existing World member/guide capacity");goto done;}
+    if(!c->reuse){ /* X1_REUSE_CHAIN: retain authored R02 definitions and IDs. */
     WORLD_NEXT_ID(c->finish,w->wood.finish_surfaces.items,w->wood.finish_surfaces.count,false);
     WORLD_NEXT_ID(c->fill,w->wood.finish_surfaces.fills,w->wood.finish_surfaces.fill_count,false);
     WORLD_NEXT_ID_AT(c->host,world_placement_at(w,i_),world_placement_count(w),false);
@@ -197,6 +270,7 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
     if(!(ok=world_revalidate(w)))goto done;
     snprintf(text,sizeof text,"grid %u on %u from-fill %u main-along %c",c->grid,c->host,c->fill,c->parameters.length_axis?'v':'u');
     if(!(ok=framing_template_line(w,text)))goto done;
+    }
     for(size_t k=0;k<c->plan.mark_count&&ok;++k){
         WORLD_NEXT_ID(c->guides[k],geo_guides_values(&w->geo.guide_lines),geo_guides_count(&w->geo.guide_lines),false);
         int b=c->parameters.length_axis;bool anchored=false;
@@ -292,6 +366,7 @@ static void framing_template_json_preview(const FramingTemplateCall *c,const Wor
             printf("%s{\"axis\":\"%c\",\"k\":\"%lld\",\"range\":[%lld,%lld],\"left\":%lld,\"right\":%lld,\"supported\":%s}",i?",":"",l->axis?'v':'u',(long long)l->k,(long long)p->range[0],(long long)p->range[1],(long long)p->left,(long long)p->right,p->supported?"true":"false");}putchar(']');}
         else fputs("null",stdout);pf_support_free(&support);pf_free(&layout);
     }else fputs("null",stdout);
+    if(c->reuse)printf(",\"existing\":{\"fillId\":%u,\"hostId\":%u,\"gridId\":%u}",c->fill,c->host,c->grid);
     if(c->version==2)printf(",\"template\":{\"id\":\"flat-ceiling\",\"version\":2,\"policyFingerprint\":\"" WOOD_FLAT_JIG_POLICY "\"},\"definitionFingerprint\":\"%s\"",c->candidate_fingerprint);
     putchar('}');
 }
