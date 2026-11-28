@@ -25,6 +25,8 @@ jobs:
       - name: Prove evidence storage, source selection and CI entry points
         run: |
           python3 -B .github/scripts/test_evidence_records.py
+          python3 -B .github/scripts/test_evidence_candidates.py
+          python3 -B .github/scripts/test_evidence_train.py
           python3 -B .github/scripts/test_evidence_architecture.py
           python3 -B .github/scripts/test_evidence_workflow.py
       - name: Require complete fresh mutation records and global architecture evidence
