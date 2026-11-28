@@ -179,7 +179,7 @@ test('Z4_GRID_QUERY_MESSAGES: live query presents known replies and separates th
   const unknown = 'test-only unknown diagnostic';
   const snapshot = {ok:true, revision:1, sourceFingerprint:'pinned'};
   const requests = [];
-  const note = {};
+  const note = {classList:{toggle(){}}};
   let scheduled;
   const browser = {
     window:{GeometryRefusalMessages:messages},

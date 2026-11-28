@@ -77,10 +77,17 @@ module.exports = async helpers => {
       const r=range.getBoundingClientRect();
       return {top:r.top,bottom:r.bottom,left:r.left,right:r.right};
     });
-    const clipping=e.matches('[data-rule-focus-status]')?e.closest('.face-inspector-panel'):e.parentElement;
-    const clip=clipping.getBoundingClientRect();
-    const visible=e.scrollWidth<=e.clientWidth+1&&rows.every(r=>r&&r.left>=Math.max(0,clip.left)&&
-      r.right<=Math.min(innerWidth,clip.right)&&r.top>=Math.max(0,clip.top)&&r.bottom<=Math.min(innerHeight,clip.bottom));
+    let left=0,top=0,right=innerWidth,bottom=innerHeight;
+    for(let ancestor=e;ancestor;ancestor=ancestor.parentElement){
+      const r=ancestor.getBoundingClientRect(),s=getComputedStyle(ancestor);
+      const x=r.left+ancestor.clientLeft,y=r.top+ancestor.clientTop;
+      if(s.overflowX!=='visible'){left=Math.max(left,x);right=Math.min(right,x+ancestor.clientWidth);}
+      if(s.overflowY!=='visible'){top=Math.max(top,y);bottom=Math.min(bottom,y+ancestor.clientHeight);}
+      if(s.position==='fixed')break;
+    }
+    range.selectNodeContents(e);
+    const visible=e.scrollWidth<=e.clientWidth+1&&[...range.getClientRects()].every(r=>
+      r.left>=left&&r.right<=right&&r.top>=top&&r.bottom<=bottom);
     return {text,visible,rows};
   })()`);
   const queryOutsideRule=async width=>{
