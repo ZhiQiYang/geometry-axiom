@@ -69,9 +69,13 @@ const enterFace = async id => {
   if (await S.p.evaluate(i => oc.focus && oc.focus.t === 'face' && oc.focus.id === i, id)) return;
   const sel = `.ocard[data-kind="boundary"][data-id="${id}"]`;
   await L.click(S, sel, { wait: 300 });
-  if (await L.visible(S, `${sel} .card-enter`)) await L.click(S, `${sel} .card-enter`, { wait: 1500 });
+  const ce = await S.p.evaluate(s => { const b = document.querySelector(s); if (!b) return null; const r = b.getBoundingClientRect(); if (!r.width) return null; const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { ok: !!e && (e === b || b.contains(e)), hit: e ? (e.id || String(e.className).slice(0, 40) || e.tagName) : null }; }, `${sel} .card-enter`);
+  if (ce && !ce.ok) { R.cardEnterCovered = R.cardEnterCovered || []; R.cardEnterCovered.push({ phase: PHASE, ...ce }); }
+  if (ce && ce.ok) await L.click(S, `${sel} .card-enter`, { wait: 1500 });
+  else if (await L.visible(S, '#inspEnter')) await L.click(S, '#inspEnter', { wait: 1800 });
   else { const c = await L.rect(S, sel); await L.clickAt(S, c.left + 30, c.top + 30, { count: 2 }); await L.sleep(1500); }
   await L.lesson(S);
+  if (!(await S.p.evaluate(i => oc.focus && oc.focus.t === 'face' && oc.focus.id === i, id))) throw new Error('進不了面 ' + id);
 };
 const openFaceSettings = async () => {
   if (!(await L.visible(S, '[data-face-settings]'))) {
@@ -332,6 +336,7 @@ async function phaseB() {
     ok('B0_COLD_SCENE_EQUAL', c.sceneSha === prev.sceneSha, { cold: c.sceneSha, saved: prev.sceneSha });
     ok('B0_COLD_SPACE_MODEL_KEPT', rec.models.length === prev.models, { models: rec.models.length });
     await enterFace(1);
+    ok('B0_CARD_ENTER_BUTTON_CLICKABLE', !R.cardEnterCovered, { covered: R.cardEnterCovered || null, note: '物件畫布點選面卡後，卡片上的「進入」鈕是否點得到' });
     await ensureRight('[data-fi-tab="underlay"]'); await L.click(S, '[data-fi-tab="underlay"]', { wait: 1200 });
     rec.underlay = await S.p.evaluate(() => { const a = ReferenceWorkspace.active(oc.focus.id); if (!a) return null; const p = feUlImgToMm(a, 0, 0), q = feUlImgToMm(a, 10, 0); return { mmPerUnit: (q[0] - p[0]) / 10 }; });
     rec.calStatus = await T(S, '#refCalibrationStatus');
