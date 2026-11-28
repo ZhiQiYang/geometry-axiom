@@ -3,9 +3,11 @@
 from contextlib import contextmanager
 from pathlib import Path
 import ast
+import contextlib
 import copy
 import hashlib
 import importlib.util
+import io
 import json
 import subprocess
 import sys
@@ -575,6 +577,65 @@ class AxiomMatrixClauseParsingTests(unittest.TestCase):
                 self.assertEqual(by_id[clause_id][3], source[start:end].rstrip(), "X4_PARSER_CURRENT_EXACT_BODY")
         self.assertNotIn("\n**I63a ", by_id["I63"][3], "X4_PARSER_I63_DOES_NOT_SWALLOW")
         self.assertNotIn("\n**R58a ", by_id["R58"][3], "X4_PARSER_R58_DOES_NOT_SWALLOW")
+
+
+
+WITHDRAWALS_PATH = ROOT / "tests/diagnostics/x4_axiom_withdrawals.py"
+
+
+class X4WithdrawalClassifierSelfTest(unittest.TestCase):
+    """The local withdrawal tool may only count the judge's own named assertion as a kill.
+
+    Each probe swaps one mutant in memory (the repository files stay untouched) and runs the
+    real tool with --only, so the original runner, isolation and classifier are exercised.
+    """
+    IDENT = "X4-REVIEW-FRESHNESS"
+
+    def run_tool(self, make_new):
+        name = "x4_withdrawals_selftest_" + hashlib.sha256(make_new("M").encode("utf-8")).hexdigest()[:12]
+        spec = importlib.util.spec_from_file_location(name, WITHDRAWALS_PATH)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        rows = [index for index, row in enumerate(module.CASES) if row[0] == self.IDENT]
+        self.assertEqual(len(rows), 1, "X4_WITHDRAWAL_SELFTEST_CASE_PRESENT")
+        ident, source, old, _new, judge, marker = module.CASES[rows[0]]
+        module.CASES[rows[0]] = (ident, source, old, make_new(marker), judge, marker)
+        with tempfile.TemporaryDirectory(prefix="x4-withdrawal-selftest-") as folder:
+            out = Path(folder) / "out"
+            saved = sys.argv
+            sys.argv = [str(WITHDRAWALS_PATH), "--out", str(out), "--only", self.IDENT]
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    code = module.main()
+            finally:
+                sys.argv = saved
+            result = json.loads((out / "results.json").read_text(encoding="utf-8"))["results"]
+            withdrawn = (out / (self.IDENT + "-withdrawn.log")).read_bytes().decode("utf-8", "replace")
+        self.assertEqual(len(result), 1, "X4_WITHDRAWAL_SELFTEST_ONE_RESULT")
+        return code, result[0], withdrawn, marker
+
+    def test_real_named_assertion_is_still_killed(self):
+        code, row, _log, _marker = self.run_tool(lambda marker: 'effective = marker["status"]')
+        self.assertEqual(row["exits"], [0, 1, 0], "X4_WITHDRAWAL_ACCEPTS_REAL_NAMED_ASSERTION")
+        self.assertTrue(row["killed"], "X4_WITHDRAWAL_ACCEPTS_REAL_NAMED_ASSERTION")
+        self.assertEqual(code, 0, "X4_WITHDRAWAL_ACCEPTS_REAL_NAMED_ASSERTION")
+
+    def test_child_runtime_error_carrying_marker_is_not_a_kill(self):
+        code, row, log, marker = self.run_tool(
+            lambda marker: 'raise RuntimeError("unrelated report crash: ' + marker + '")')
+        # Precondition: this really is the spoof (named marker present only via the child's stderr).
+        self.assertEqual(row["exits"], [0, 1, 0], "X4_WITHDRAWAL_SPOOF_PRECONDITION")
+        self.assertIn("RuntimeError: unrelated report crash: " + marker, log, "X4_WITHDRAWAL_SPOOF_PRECONDITION")
+        self.assertFalse(row["killed"], "X4_WITHDRAWAL_REJECTS_CHILD_RUNTIME_ERROR")
+        self.assertNotEqual(code, 0, "X4_WITHDRAWAL_REJECTS_CHILD_RUNTIME_ERROR")
+
+    def test_unrelated_assertion_carrying_marker_is_not_a_kill(self):
+        code, row, log, marker = self.run_tool(
+            lambda marker: 'effective = marker["status"]; print("' + marker + '")')
+        self.assertEqual(row["exits"], [0, 1, 0], "X4_WITHDRAWAL_SPOOF_PRECONDITION")
+        self.assertIn("X4_JSON_REPORT_REQUIRED: " + marker, log, "X4_WITHDRAWAL_SPOOF_PRECONDITION")
+        self.assertFalse(row["killed"], "X4_WITHDRAWAL_REJECTS_UNRELATED_ASSERTION_WITH_MARKER")
+        self.assertNotEqual(code, 0, "X4_WITHDRAWAL_REJECTS_UNRELATED_ASSERTION_WITH_MARKER")
 
 
 
