@@ -95,7 +95,12 @@ MUTATIONS = (('R09B_V2_MARK_CONTINUITY',
   'kind = typed.split(":", 1)[0]',
   'kind, unused_identity = typed.split(":")',
   'test_20_ordinary_roots_keep_unrelated_composite_identity_endpoints',
-  'R09B_V3_COMPOSITE_GRAPH_ACCEPTED'))
+  'R09B_V3_COMPOSITE_GRAPH_ACCEPTED'),
+ ('R09B_D1_OBSTACLE_SCOPE',
+  'if inputs["mode"] != "faces" or inputs["obstacles"]:',
+  'if inputs["mode"] != "faces":',
+  'test_20_faces_record_with_obstacles_is_outside_d1_scope',
+  'R09B_D1_OBSTACLE_SCOPE_REJECTED'))
 
 TARGETS = {"R09B_V3_PREVIEW_CHECKER": (ORACLE, "tests.oracles.r09b_source_reassociation"),
            "R09B_V3_JS_INPUT_OBSERVER": (TEST, "tests.test_r09b_source_reassociation"),

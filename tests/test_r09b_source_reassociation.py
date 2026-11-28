@@ -690,6 +690,30 @@ class SourceReassociation(unittest.TestCase):
                 project_id=PROJECT, record_project_id=PROJECT, **self.native)
         self.assertEqual((choices, labels), inputs, "R09B_V3_EXTERNAL_INPUTS_UNCHANGED")
 
+    def test_20_faces_record_with_obstacles_is_outside_d1_scope(self):
+        # Contract section 1: D1 accepts only ordinary faces without obstacles.
+        # A candidate built with selection obstacles [] would silently drop them.
+        scene = self.bare + "column 90 at 500 500 size 200 200 z 0 3000\n"
+        inputs = {"mode": "faces", "base_scene": load_base(scene, executable=self.base)["base_scene"],
+                  "uses": deepcopy(self.legacy["input"]["uses"]), "obstacles": [{"kind": "column", "id": 90}]}
+        result = space_modeling.preview(inputs, base_executable=self.base)
+        record = dict(deepcopy(self.legacy), input=inputs, result=result,
+                      source=dict(self.legacy["source"], scene_hash=result["source_sha256"]))
+        raw = raw_record(record)
+        calls = (("inspect", lambda: self.engine.inspect(raw, scene, project_id=PROJECT,
+                                                         record_project_id=PROJECT, **self.native)),
+                 ("prepare", lambda: self.engine.prepare_candidate(raw, scene, self.choices((0, 2), record),
+                     project_id=PROJECT, record_project_id=PROJECT, carrier_ids=list(CARRIERS), **self.native)))
+        for name, call in calls:
+            with self.subTest(call=name):
+                try:
+                    call()
+                except ModelError as error:
+                    self.assertEqual(error.code, "REASSOCIATION_SCOPE", "R09B_D1_OBSTACLE_SCOPE_REJECTED")
+                else:
+                    self.fail("R09B_D1_OBSTACLE_SCOPE_REJECTED: " + name + " accepted a faces record with obstacles")
+        self.assertEqual(raw, raw_record(record), "R09B_D1_OBSTACLE_RECORD_UNCHANGED")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
