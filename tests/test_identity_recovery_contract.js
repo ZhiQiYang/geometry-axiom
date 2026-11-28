@@ -51,7 +51,7 @@ const workspacePath=path.join(temp,'reference-workspace.js');fs.writeFileSync(wo
 const frames={
   check:between(app,'function checkApiSession(response) {','async function readApiReceipt('),
   connection:between(app,'function connectionFailed(message) {','$("connectionRetry").addEventListener('),
-  api:between(app,'async function apiRequest(cmd, roomLease = null) {','function setStatus('),
+  api:between(app,'async function apiRequest(cmd, roomLease = null','function setStatus('),
   guides:between(app,'async function feLoadGuides() {','/* GEO-191:'),
   exporter:between(app,'$("btnExport").onclick = async () => {','window.addEventListener("keydown", async e => {')
 };
