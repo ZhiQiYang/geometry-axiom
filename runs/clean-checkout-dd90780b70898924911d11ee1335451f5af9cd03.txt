@@ -1,0 +1,66 @@
+# 乾淨 checkout 照 README「執行」一節逐字跑的紀錄
+
+證據分支 commit：e3132510e9a8b15fa5c160260ed6925e00a77676（本檔加入前的那一個 commit；harness 與 README 在本檔加入時未變）
+取得方式：git clone --filter=blob:none --single-branch --branch claude/openai-dispatch-replay-evidence-20261128 https://github.com/ZhiQiYang/geometry-axiom
+          git fetch --filter=blob:none origin pull/465/head（取得 dd90780b 物件）
+環境：Python 3.11.18、PyYAML 6.0.1、jq-1.7、LANG=C.UTF-8、ulimit -s 16384、Linux 6.18.44-fc-v880
+執行時間（UTC）：2026-11-28T18:52Z 前後
+
+## 執行的命令（README 原文，只把 /path/… 換成實際目錄）
+```sh
+python3 -m venv /tmp/claude-0/clean/venv && /tmp/claude-0/clean/venv/bin/pip install -q openai==3.56.0
+git archive dd90780b70898924911d11ee1335451f5af9cd03 .github | tar -x -C /tmp/claude-0/clean/root
+(cd /tmp/claude-0/clean/root && sha256sum -c "$OLDPWD/runs/source-dd90780b70898924911d11ee1335451f5af9cd03.sha256")
+AGENT_PY=/tmp/claude-0/clean/venv/bin/python python3 harness/scenarios.py /tmp/claude-0/clean/root; echo "scenarios exit $?"
+AGENT_PY=/tmp/claude-0/clean/venv/bin/python python3 harness/withdrawals.py /tmp/claude-0/clean/root --logdir /tmp/claude-0/clean/logs; echo "withdrawals exit $?"
+sha256sum -c SHA256SUMS
+```
+
+## 結果
+- 整份腳本 exit 0（bash -x）。
+- 六個產品檔 sha256sum -c：6/6 OK。
+- scenarios exit 0；摘要：PASS 63／63；FAIL 0
+- withdrawals exit 0；===== 撤回摘要：18 條，成立 18 條，不成立 0 條 =====
+- SHA256SUMS：159 個檔 OK，0 個 FAILED（stdout 無 FAILED 行：0）
+- 與 runs/green-dd90780b70898924911d11ee1335451f5af9cd03.stdout 逐行比對 63 條斷言的 PASS/FAIL 與代號：一致（diff 無輸出）。
+- 與 runs/withdrawals-dd90780b70898924911d11ee1335451f5af9cd03.stdout 比對 18 條撤回的標頭與判定行：一致（diff 無輸出）。
+- 執行後工作樹只多出 harness/__pycache__/（Python 匯入快取，不在 manifest 內，不影響 sha256sum -c）。
+
+## 原始輸出的撤回判定行（乾淨 checkout）
+=== DISPATCH_OWNER_TASK_CHECK_REMOVED（單撤；分類：權限真紅（派工層；worker 層備援仍生效）；情境 non-owner）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== DISPATCH_RESULT_AUTHOR_CHECK_REMOVED（單撤；分類：結果分類真紅（假結果被採信 → 擁有者任務被略過）；情境 non-owner）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== DISPATCH_MARKER_AUTHOR_CHECK_REMOVED（單撤；分類：結果分類真紅（假標記被採信 → 擁有者任務被略過）；情境 non-owner）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== DISPATCH_CAP30_REMOVED（單撤；分類：權限真紅（派工層；worker prepare 備援仍生效）；情境 cap）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== DISPATCH_HANDLED_REMOVED（單撤；分類：結果分類真紅（已處理的任務被重派）；情境 all-done）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== DISPATCH_CREDIT_HALT_REMOVED（單撤；分類：結果分類真紅（跨批停止失效；同批 YAML 備援仍生效）；情境 credit）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== WORKER_END_REASON_OUTPUT_REMOVED（單撤；分類：輸出契約缺失，備援仍生效（單撤不造成後續請求）；情境 credit）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== DISPATCH_CREDIT_HALT_AND_YAML_STOP_REMOVED（組合；分類：組合撤回；情境 credit）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== WORKER_END_REASON_OUTPUT_AND_DISPATCH_CREDIT_HALT_REMOVED（組合；分類：組合撤回；情境 credit）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== WORKER_WORKFLOW_REF_CHECK_REMOVED（單撤；分類：權限真紅（只在 evil.yml 入口）；情境 triggers）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== WORKER_OWNER_IF_LEFT_AS_DISPATCH_ONLY（單撤；分類：可用性退化（不是安全繞過）；情境 pending）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== WORKER_BRANCH_SUFFIX_REMOVED（單撤；分類：可用性退化（分支名衝突；真遠端 push 未覆蓋）；情境 pending）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== WORKER_ARTIFACT_SUFFIX_REMOVED（單撤；分類：可用性退化（artifact 同名衝突）；情境 artifact, pending）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== WORKER_PREPARE_PRIOR_RESULT_CHECK_REMOVED（單撤；分類：結果分類真紅（重複派工啟動模型）；情境 race）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== WORKER_PREPARE_PRIOR_RESULT_AUTHOR_CHECK_REMOVED（單撤；分類：結果分類真紅（假結果擋掉擁有者任務）；情境 non-owner）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== AGENT_BUDGET_AT_CAP_GE_REVERTED（單撤；分類：結果分類真紅（恰等上限被判 completed／工具被執行）；情境 budget-cap）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== REVIEW_FORMATTER_TRUNCATE_BEFORE_SCRUB（單撤；分類：結果分類真紅（公開留言露出憑證前綴殘段；合成假字串）；情境 formatter-boundary）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+=== WORKER_FORMATTER_TRUNCATE_BEFORE_SCRUB（單撤；分類：結果分類真紅（公開留言露出憑證前綴殘段；合成假字串）；情境 formatter-boundary）
+    判定：成立（baseline 全綠 → 紅在自身斷言、另一層仍綠 → restore 全綠）
+===== 撤回摘要：18 條，成立 18 條，不成立 0 條 =====
