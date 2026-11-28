@@ -383,6 +383,7 @@ static void cmd_timber_edit_preview(const char *path)
 {
     identity_drop_serials();
     if(g_history.grouping){eng_bridge_error("HISTORY_GROUP","Finish the existing history group first");return;}
+    if(reference_framing_batch_pending()){eng_bridge_error("PENDING","整批骨架仍待確認或取消；請先由原操作處理，原候選保持可用");return;}
     if((g_preview.ready&&g_preview.pair_batch)||g_pair_interactive.active){eng_bridge_error("PENDING","Finish or cancel the existing boundary-pair operation first");return;}
     GeoJson j;char *text;if(!timber_edit_document(path,&j,&text))return;
     TimberEditCall call={0};char schema[40];uint64_t revision;int operations=geo_json_member(&j,0,"operations");

@@ -193,6 +193,7 @@ static void batch_preview(const char *path,const char *schema_name,const char *s
     g_asm_diagnostic=(AsmDiagnostic){0};
     identity_drop_serials();
     if(g_history.grouping){eng_bridge_error("HISTORY_GROUP","Finish or cancel the current history group first");return;}
+    if(reference_framing_batch_pending()){eng_bridge_error("PENDING","整批骨架仍待確認或取消；請先由原操作處理，原候選保持可用");return;}
     size_t size;char *text=eng_read_file(path,&size);if(!text){eng_bridge_error("INPUT",g_engineering_error);return;}
     GeoJson j;if(!app_json_parse_n(&j,text,size)){eng_bridge_error("JSON",j.error);geo_json_free(&j);free(text);return;}
     char schema[40];int64_t revision;int operations=geo_json_member(&j,0,"operations");
@@ -223,7 +224,7 @@ static void batch_preview(const char *path,const char *schema_name,const char *s
 }
 static bool batch_token_kind(int kind)
 {
-    return g_preview.engineering_batch && !g_preview.timber_batch && !g_preview.pf6_batch && strcmp(g_preview.command,"framing-template-transaction") && (kind==3?g_preview.finish_batch:kind==2?g_preview.profile_batch:kind==1?g_preview.assembly_batch:!g_preview.assembly_batch&&!g_preview.profile_batch&&!g_preview.finish_batch);
+    return g_preview.engineering_batch && !g_preview.timber_batch && !g_preview.pf6_batch && strcmp(g_preview.command,"framing-template-transaction") && strcmp(g_preview.command,"framing-template-batch-transaction") && (kind==3?g_preview.finish_batch:kind==2?g_preview.profile_batch:kind==1?g_preview.assembly_batch:!g_preview.assembly_batch&&!g_preview.profile_batch&&!g_preview.finish_batch);
 }
 static void batch_confirm(const char *arg,int kind,const char *token_message,const char *stale_message)
 {
