@@ -2,6 +2,7 @@
  * exclusively from grid-rule-query; identities never come from pixels. */
 (() => {
   'use strict';
+  const refusal=typeof window==='undefined'?require('./refusal-messages.js'):window.GeometryRefusalMessages;
   const uint=(n,positive=false)=>Number.isInteger(n)&&n>=(positive?1:0)&&n<=4294967295;
   const signed=s=>typeof s==='string'&&/^(0|-?[1-9]\d*)$/.test(s)&&BigInt(s)>=-(1n<<63n)&&BigInt(s)<(1n<<63n);
   function ref(r){
@@ -22,7 +23,7 @@
   const parseAnchor=text=>parse(text,'at-line rule ',' '),parseExpression=text=>parse(text,'gridrule:',':');
   const label=(r,name='')=>`來源 ${r.systemId}／rule ${r.ruleKey}${name?'「'+name+'」':''} · 套用 ${r.appliedGridId} · cell (${r.cellI}, ${r.cellJ}) · ${r.axis} 子線 ${r.innerIndex}`;
   function rows(query,{kind,id,systemId,ruleKey,cell=null}){
-    if(!query?.ok)throw Error(query?.error||'來源子線查詢失敗。');
+    if(!query?.ok)throw Error(refusal?.text(query?.error,{systemId,ruleKey,cell})||query?.error||'來源子線查詢失敗。');
     const cells=query.cells||[query],out=[];
     for(const c of cells){
       if(c.systemId!==systemId||c.ruleKey!==ruleKey||!Array.isArray(c.cell)||c.cell.length!==2||!c.cell.every(signed)||
@@ -95,7 +96,7 @@
         const target={kind:'grid',id:g.id,systemId:source.id,ruleKey:rule.ruleKey,...(focus?{cell:focus.cell}:{})};
         const cmd=`grid-rule-query grid ${g.id} rule ${rule.ruleKey} `+(focus?`cell ${focus.cell.join(' ')}`:`rect ${viewport().join(' ')} mode sample limit 32`);
         const result=await apiRequest(cmd);if(!owns())return;
-        if(!result.ok){messages.push(`來源 ${source.id}／rule ${rule.ruleKey}：${result.error}`);continue;}
+        if(!result.ok){messages.push(refusal?.explain(result.error,target)?refusal.text(result.error,target):`來源 ${source.id}／rule ${rule.ruleKey}：${result.error}`);continue;}
         out.push(...rows(result,target).map(l=>({...l,name:rule.name,grid:g})));
         if(result.complete===false)messages.push(`來源 ${source.id}／rule ${rule.ruleKey}：抽樣未完整（${result.requiredCells} 格，每 ${result.stride} 格顯示一格）；可輸入真正 cell 索引完整定位。`);
       }}
