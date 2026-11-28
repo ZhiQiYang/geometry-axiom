@@ -11,7 +11,9 @@ module.exports=async ({send,eval_,waitForUI,makeCheck})=>{
     const is21=await read(`(async()=>{
       const R=GeometryReconstructionData,P=GeometryProject;
       let v=R.edit(null,{type:'create',name:${JSON.stringify(project)}});
-      v=R.edit(v,{type:'edit',id:'rd-1',fields:{height:{raw:${JSON.stringify(raw)},unit:'mm'},top:{raw:'2\\r\\n3',unit:'cm'}}});
+      v=R.edit(v,{type:'edit',id:'rd-1',fields:{height:{raw:${JSON.stringify(raw)},unit:'mm'},top:{raw:'2\\r\\n3',unit:'cm'},
+        wallThickness:{raw:'120',unit:'mm',basis:{kind:'distance',note:'牆厚量測備註'}}}});
+      v=R.edit(v,{type:'confirm',id:'rd-1',field:'wallThickness'}); // P468-1：已確認、帶合法備註的距離欄位
       const manifest={projectId:${JSON.stringify(project)},name:${JSON.stringify(project)},faces:[],sources:[],
         featureAttachments:{schema:P.Features.SCHEMA,records:[P.Features.record(R.KIND,v)]}};
       const scene='reset\\nsurface 4635 origin 0 0 0 u +x v +y outline 0,0 4000,0 4000,3000 0,3000\\n';
@@ -49,6 +51,10 @@ module.exports=async ({send,eval_,waitForUI,makeCheck})=>{
       const reopened=await read(data);
       check('R13_UNEDITED_RAW_REOPENS_EXACTLY '+width,JSON.stringify(reopened)===JSON.stringify(original),{
         height:reopened.records.at(0).fields.height.raw,top:reopened.records.at(0).fields.top.raw,nextRevision:reopened.nextRevision});
+      const wall=reopened.records.at(0).fields.wallThickness;
+      check('R13_UNEDITED_DISTANCE_NOTE_REOPENS_EXACTLY '+width,wall.basis.note==='牆厚量測備註'&&wall.confirmation?.value===120&&
+        JSON.stringify(wall)===JSON.stringify(original.records.at(0).fields.wallThickness)&&reopened.nextRevision===original.nextRevision,
+        {note:wall.basis.note,confirmation:wall.confirmation?.value??null,nextRevision:reopened.nextRevision});
 
       await selectRecord();
       // A 有一筆容量被拒的編輯。離開底圖，再開同樣有 rd-1 的 B，不進 B 底圖。
