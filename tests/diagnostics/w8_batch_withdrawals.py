@@ -84,6 +84,16 @@ CASES = {
                 ('W8_ANY_FACE_REJECTS_WHOLE_BATCH', 'W8_REJECTION_CAUSE'),
         },
     },
+    'W8_GLOBAL_SEAL': {
+        'file': BATCH,
+        'old': 'if((b->global_code=framing_batch_seal(j))){b->count=0;b->counts_complete=false;return true;}',
+        'new': '/* withdrawn request-wide seal; per-face parser blames face 0 */',
+        'scope': 'Withdraw the request-wide seal check so a stale/foreign seal is attributed to face 0.',
+        'tests': {
+            'test_W805_each_face_has_explicit_fields_and_scope_whitelist':
+                ('W8_GLOBAL_SEAL_NAMES_NO_FACE',),
+        },
+    },
     'W8_CAPACITY_PREFLIGHT': {
         'file': BATCH,
         'old': 'framing_batch_limit(b,i,"timbers",f->cumulative,WORLD_MAX_TIMBERS);',

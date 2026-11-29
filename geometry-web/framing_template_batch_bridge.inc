@@ -13,6 +13,7 @@ typedef struct {
     FramingBatchFace faces[FRAMING_BATCH_MAX];
     size_t count,added,existing;
     int failed;
+    const char *global_code; /* request-wide seal failure: no culprit face */
     bool counts_complete;
     const World *before;
 } FramingBatchCall;
@@ -31,6 +32,20 @@ static void framing_batch_limit(FramingBatchCall *b,size_t i,const char *resourc
     framing_batch_failure(b,i,"CAPACITY",error);
     b->faces[i].resource=resource;b->faces[i].required=required;b->faces[i].limit=limit;
 }
+/* W8_GLOBAL_SEAL: the shared revision/context/fingerprint belong to the whole
+ * request, so a stale or foreign seal is reported once with failedFace null. */
+static const char *framing_batch_seal(GeoJson *j)
+{
+    char context[65],hash[65],actual[65];uint64_t revision;
+    if(!timber_edit_revision(j,geo_json_member(j,0,"expectedRevision"),&revision)||
+       !geo_json_string(j,geo_json_member(j,0,"contextKey"),context,sizeof context)||!boundary_pair_host_key(context)||
+       !geo_json_string(j,geo_json_member(j,0,"definitionFingerprint"),hash,sizeof hash)||!boundary_pair_host_key(hash)){
+        eng_fail("共同來源封印需 expectedRevision、contextKey 與 definitionFingerprint");return "SCHEMA";
+    }
+    if(!g_framing_context[0]||strcmp(context,g_framing_context)){eng_fail("工作區 contextKey 已失效，請重新讀取");return "CONTEXT";}
+    if(revision!=g_definition_revision||!eng_definition_hash(&g_world,actual)||strcmp(hash,actual)){eng_fail("來源或 World 指紋已變更，請重新讀取");return "STALE";}
+    return NULL;
+}
 static bool framing_batch_parse(GeoJson *j,FramingBatchCall *b)
 {
     int faces=geo_json_member(j,0,"faces");
@@ -38,8 +53,9 @@ static bool framing_batch_parse(GeoJson *j,FramingBatchCall *b)
        !framing_template_word(j,0,"schema","framing-template-batch-generate/1")||
        faces<0||j->tokens[faces].type!=GEO_J_ARRAY||j->tokens[faces].size<1||j->tokens[faces].size>FRAMING_BATCH_MAX)
         return eng_fail("需 framing-template-batch-generate/1、共同來源封印與 1–16 個明選面");
-    b->count=(size_t)j->tokens[faces].size;b->existing=g_world.wood.timber_count;
-    b->failed=-1;b->counts_complete=true;size_t marks=0,planned=0;
+    b->existing=g_world.wood.timber_count;b->failed=-1;
+    if((b->global_code=framing_batch_seal(j))){b->count=0;b->counts_complete=false;return true;}
+    b->count=(size_t)j->tokens[faces].size;b->counts_complete=true;size_t marks=0,planned=0;
     for(size_t i=0;i<b->count;++i){
         FramingBatchFace *f=&b->faces[i];FramingTemplateCall *c=&f->call;int row=geo_json_at(j,faces,(int)i);
         int tpl=geo_json_member(j,row,"template");uint32_t version=0;
@@ -135,6 +151,7 @@ static void cmd_framing_template_batch_preview(const char *path)
     FramingBatchCall *b=calloc(1,sizeof *b);if(!b){eng_bridge_error("CAPACITY","批次候選記憶體不足");goto done;}
     g_engineering_error[0]=0;g_revalidate_error[0]=0;g_scene_last_error[0]=0;g_reference_issue_count=0;
     if(!framing_batch_parse(&j,b)){eng_bridge_error("SCHEMA",g_engineering_error);goto free_batch;}
+    if(b->global_code){framing_batch_reject(b,b->global_code,g_engineering_error);goto free_batch;}
     if(b->failed>=0){const FramingBatchFace *f=&b->faces[b->failed];framing_batch_reject(b,f->code,f->error);goto free_batch;}
     if(!timber_edit_random_key(g_framing_owner)){eng_bridge_error("RANDOM","無法建立批次候選擁有碼");goto free_batch;}
     AppWorldCandidate *transaction=app_world_candidate_create(&g_world);
