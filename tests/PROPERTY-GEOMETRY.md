@@ -2,7 +2,7 @@
 
 本文件對應 [issue #492 工作包 Z5](https://github.com/ZhiQiYang/geometry-axiom/issues/492)，實作基底為 `f9c911cb17028e1fac633f15a0823f839de00ede`。行為規格只取自 [公理層.md](../公理層.md)；下列測試是明列生成域內的可執行檢查，不增訂公理、不取代其他既有驗收，也不宣稱已證明所有合法 World。
 
-本批新增一個有界的原生測試 suite、一套手動搜尋／重播介面、20 條不變量的獨立述詞，以及三類獨立差分案例。新 suite 的 registry 狀態仍是 `pending-ci-census`：本機執行結果不能充作正式 CI 計數、成本或整體驗收。本文所列種子、上限及案例配置是程式設定；最終交付證據須另附實際命令、原始輸出與產物指紋。
+本批新增一個有界的原生測試 suite、一套手動搜尋／重播介面、20 條不變量的獨立述詞，以及三類獨立差分案例。新 suite 的正式計數（6 個 unittest）與規劃成本上限（120000 ms）已由 Native suite measurement run `46204387619` 的官方 artifact 匯入（見〈正式 CI 計數與成本〉）。那份量測收據本身是 `acceptance:false`；它與本機執行結果都不能充作六個 native 分片與 complete 的整體驗收。本文所列種子、上限及案例配置是程式設定；最終交付證據須另附實際命令、原始輸出與產物指紋。
 
 ## 檔案與執行分工
 
@@ -17,7 +17,7 @@
 | [tests/test_geometry_properties.py](../tests/test_geometry_properties.py) | 固定種子 CI 候選套件；同時驗覆蓋、差分、種子重現、裁判敏感度與縮減器分類。 |
 | [tests/fuzz_geometry.py](../tests/fuzz_geometry.py) | 手動 `search`／`replay`，保存搜尋摘要、原始反例、操作回應及縮減結果。 |
 | [tests/diagnostics/z5_property_mutations.py](../tests/diagnostics/z5_property_mutations.py) | 手動原生產品突變工具：隔離編譯 C 原始碼、執行具名突變與恢復對照。 |
-| [tests/suites.d/py__test_geometry_properties.json](../tests/suites.d/py__test_geometry_properties.json) | 新 suite 宣告；需要 `bridge`、外層時限 90 秒、計數等待真 CI 匯入。 |
+| [tests/suites.d/py__test_geometry_properties.json](../tests/suites.d/py__test_geometry_properties.json) | 新 suite 宣告；需要 `bridge`、外層時限 90 秒、正式計數 6（由真 CI 量測匯入，不是手填）。 |
 
 Python 部分只用標準函式庫。述詞不匯入產品建構器或產品驗證器，也不以產品回傳的 `validate.ok` 代替自行判定。產品的 `ok` 只用於辨識設定與協定操作是否成功；幾何期望值須另行計算。framing 差分使用 repo 既有、僅供測試的獨立 oracle，詳見後文。
 
@@ -25,9 +25,17 @@ Python 部分只用標準函式庫。述詞不匯入產品建構器或產品驗�
 
 `scenarios.generate_case(seed, steps=8)` 回傳 `z5-scene-case/1` JSON 資料。它先選參數再執行，沒有用「丟掉失敗案例、直到抽到產品接受者」改變分布。
 
-目前每個完整場景含一個矩形直接宿主、明選且正交的座標軸、主網格、同父 cell 的手動子網格、來源化 guide、邊界材與主支。截面同時含奇數及偶數寬度選項。另一個輪廓在矩形、單凹口或單孔之間選擇，透過真正的完成面／面材試排交易建立派生宿主及其邊界材。身分帳先檢查未啟用狀態，再明示啟用。
+目前每個完整場景含一個矩形直接宿主、明選且正交的座標軸、主網格、同父 cell 的手動子網格、來源化 guide、邊界材與主支。截面同時含奇數及偶數寬度選項。另有一個小矩形直接宿主（surface 3），它的 e2 明寫為 FREE、e0 貼一支邊界材；沒有任何端面碰到那條 FREE 邊。另一個輪廓在矩形、單凹口或單孔之間選擇，透過真正的完成面／面材試排交易建立派生宿主及其邊界材。身分帳先檢查未啟用狀態，再明示啟用。
 
 每個未縮減案例至少含八類操作：改具名規格、改主格、改角材截面、改 `canvas-pos`、物件建立／重宣告／刪除、取消預覽、非法操作拒絕、保存後載入。種類完整保留，順序與數值依種子變化；`steps` 大於八時再加入額外操作。可提交的幾何編輯在提交後執行 undo／redo，分別核對前後 checkpoint；純 `canvas-pos` 依 I14 檢查，不假設它屬於原生 World 的復原歷史。
+
+### 刻意違規的嘗試
+
+種子場景與上述編輯全部合法，單靠它們，產品從來沒有機會違反任何一條「必須拒絕」的規則：把規則拿掉的產品照樣通過每一條 snapshot 述詞。因此每次「非法操作拒絕」事件除了原有五行（含 redo 可達性探針），還會送出 `scenarios.illegal_attempts` 產生的 21 行，分別針對 I1、I2、I3、I5、I6、I7、I9、I10、I11、I12、I14、I18、I21、I25、I33。每一行都由案例參數與當下已提交觀測中的位置（只當輸入，不當期望值）構造成「接受即違反該條」，例如把 guide 移到角材半寬會超出宿主的位置、把另一支主支所在的軸改成 secondary、把邊界材端面所頂的邊改成 FREE。
+
+裁判不採信產品的說法：被拒絕時以 I8 核對完整 dump、revision、身分帳零寫入；若產品接受（含先給合法預覽再確認），先對新 World 執行全部獨立述詞，讓違反的條號以 `Z5_Ixx` 具名失敗，述詞都沒抓到時才以 `Z5_ILLEGAL_ATTEMPT_ACCEPTED` 失敗。結果的 `events` 以 `illegal-attempt` 記錄實際送出的行數。
+
+這 21 行是固定的規則邊界探針，不是對所有非法輸入的搜尋；I8、I13、I23、I70、I72 沒有對應的違規嘗試（I70 由原有的重複啟用拒絕涵蓋一種情形）。產品對同一條規則常有多層檢查，只拿掉其中一層時下一層仍會拒絕，這種單點突變不會、也不應該被這些嘗試判為失敗。
 
 這個域沒有任意多孔拓撲、任意所有權組構、全部 D6a 來源式、所有錯縫來源或全部容量邊界。測試若碰到述詞未支援的來源模式，必須回報 `domain_gaps`，不能把沒檢查的物件記為通過。
 
@@ -68,7 +76,7 @@ report = check_snapshot(snapshot, event={"kind": "undo", "expected": checkpoint}
 | [I2][i2] | 外環與孔環至少四點、非零面積、正交非零邊，排除折返、自交及非法孔相交；孔嚴格在外環內。 | 生成器只選有限輪廓家族，不是全部正交多邊形拓撲。 |
 | [I3][i3] | 每個環的 fixity 長度對應邊數，值為 F/X；本木工模板未寫時按全 F 解讀。 | 不把模板的全 FIXED 預設泛化為其他領域核心。 |
 | [I5][i5] | 從實際 timber 世界原點、軸、長度與 A 重建 A0 足跡，投影回宿主，再用環邊分割與精確有理中點檢查完整包含。 | 不是只查角點或 bbox；目前對象為生成域內的普通角材與派生宿主角材。 |
-| [I6][i6] | 足跡端面與輪廓邊有正長度接觸時，該邊必須 F。 | 沒有端面接觸時不計為本條已覆蓋。 |
+| [I6][i6] | 足跡端面與輪廓邊有正長度接觸時，該邊必須 F。 | 沒有端面接觸時不計為本條已覆蓋；載有角材的宿主上沒有任何 FREE 邊時也不計（全 FIXED 的 World 無從違反本條）。 |
 | [I7][i7] | guide 宿主存在、offset 為 D1 精確整數；獨立套用 frame 求世界點／方向，所有觀測片段位於該線。 | 不對全部 D6a 來源式重建完整依賴圖；此處檢查可觀測幾何子集。 |
 | [I8][i8] | 拒絕／取消／預覽保留完整 dump 回應與身分配號觀測；undo／redo／重開還原指定場景 bytes 與記號。 | 不將場景序列化 bytes 冒稱包含 C padding 的 World 原始記憶體；行程配號高水位不隨 undo 倒退。 |
 | [I9][i9] | boundary 先於引用它的直接 placement 保存；正式快照的 timber 定義、placed 集合、references 集合一致；grid 宿主存在。 | 只在完整提交快照執行，不將尚未 place 的互動暫態當完整 World；不涵蓋所有型別的前向引用。 |
@@ -127,7 +135,7 @@ python3 -B tests/run_all.py --build \
   --report /tmp/z5-native-measure.json
 ```
 
-固定設定包括：場景種子 `49205`、`20261128`、`71`，每個 10 個事件；差分種子 `49205`、`1`、`20261128`，每個產生 9 個案例。場景組自身限 35 秒，差分組限 25 秒；新 suite 外層時限 90 秒。這些是新增套件的預算，沒有擴大既有 suite 或 child timeout。是否符合正式分片成本，仍須真 CI 量測後判定。
+固定設定包括：場景種子 `49205`、`20261128`、`71`，每個 10 個事件；差分種子 `49205`、`1`、`20261128`，每個產生 9 個案例。場景組自身限 35 秒，差分組限 25 秒；新 suite 外層時限 90 秒。這些是新增套件的預算，沒有擴大既有 suite 或 child timeout。正式規劃成本上限 120000 ms 來自 run `46204387619` 的量測；改動本套件或生成器後的實際耗時仍以 CI 分片收據為準。
 
 套件輸出 `Z5_SCENE_COVERAGE`、`Z5_DIFFERENTIAL_COVERAGE`、`Z5_CHECKER_CONTROLS`，分別保留述詞實際檢查數、差分物件數與裁判對照結果。這些數值不是 registry 的 unittest 計數，也不能拿來推估 CI 耗時。
 
@@ -175,17 +183,38 @@ python3 -B tests/diagnostics/z5_property_mutations.py \
   --out /tmp/z5-product-mutation
 ```
 
-這個工具從編譯器取得實際 include closure，複製到 checkout 外的新目錄，對 `geometry-core/kernel/grid.c` 的具名細分運算注入 `+1`。它依序重新編譯原版、突變版、恢復版，要求三次 probe 的**真 exit code** 為 0／1／0，且突變階段只能紅在 `Z5_GRID_ALL_VALUES`。編譯錯誤、crash、逾時或錯誤斷言均屬 blocked。原碼與裁判指紋須保持一致。
+這個工具從編譯器取得實際 include closure，複製到 checkout 外的新目錄，注入 `--mutation` 指名的產品突變（預設第一個）。它依序重新編譯原版、突變版、恢復版，要求三次 probe 的**真 exit code** 為 0／1／0，且突變階段只能紅在該突變指定的斷言。編譯錯誤、crash、逾時或錯誤斷言均屬 blocked。原碼與裁判指紋須保持一致。
 
-其 `report.json` 明示 `acceptance: false`，保留 compile／probe 命令、輸出、來源與 binary 指紋。它是手動敏感度證據，不能填入或冒充既有正式 mutation 收據。20 個觀測竄改與這個 C 突變的數量、失敗碼與退出碼必須分表呈現。
+| `--mutation` | 產品改動 | 重播案例 | 唯一接受的紅 |
+|---|---|---|---|
+| `Z5_M01_SUBDIVISION_PLUS_ONE` | `geometry-core/kernel/grid.c` 的細分座標 `+1` | grid 差分（種子 49205） | `Z5_GRID_ALL_VALUES` |
+| `Z5_M02_FREE_EDGE_END_ACCEPTED` | 木工模板中每一層「FREE 邊不算合法擋面」的判斷全部拿掉（`member_reference.c`、`supports.c`、`contact_world.c` 共 8 處） | 場景（種子 49205、10 個事件） | `Z5_I6` |
+| `Z5_M03_PARALLEL_SECONDARY_ACCEPTED` | `member_reference.c` 不再拒絕與主支平行的 boundary／secondary | 同上 | `Z5_I21` |
 
-## 正式 CI 計數與成本的後續步驟
+M02、M03 是「拿掉拒絕規則」的突變：只有在生成器送出違規嘗試時，述詞才有東西可抓。加入違規嘗試之前，這兩個突變的場景 probe 以 exit 0 通過（工具回報 blocked）。
 
-遵照 [tests/FRAGMENTED-REGISTRIES.md](../tests/FRAGMENTED-REGISTRIES.md) 的首次計數與成本流程。新 suite 宣告已存在，不要重新執行 `--init-suite` 覆蓋它。
+其 `report.json` 明示 `acceptance: false`，保留 compile／probe 命令、輸出、來源與 binary 指紋。它是手動敏感度證據，不能填入或冒充既有正式 mutation 收據。20 個觀測竄改與這些 C 突變的數量、失敗碼與退出碼必須分表呈現。
 
-1. 在具有最終候選程式的分支上派發 [Native suite measurement](../.github/workflows/native-suite-measure.yml)，`suite` 精確填 `py:test_geometry_properties`。保留真 run、job、artifact 身分及原始輸出。
-2. 取得官方 `native-suite-measurement` artifact 中的 `report.json`。量測報告本身是 `acceptance=false`，不能等同六片與 complete 全過。
-3. 有官方 artifact 存取權限的執行者，使用真 ID 導入；`Z5_PLANNING_UPPER_MS` 由該次實測合理設定，須嚴格大於報告中的毫秒且小於 1200000。以下變數是需要由原件填入的輸入，沒有預設或虛構數字：
+## 正式 CI 計數與成本
+
+正式計數與成本已採入，來源如下；這些檔案由 `tests/native_registry.py --import-suite` 產生，不是手填。
+
+| 項目 | 現值與來源 |
+|---|---|
+| 計數 | [tests/suites.d/py__test_geometry_properties.json](../tests/suites.d/py__test_geometry_properties.json) 的 `expected` 為 `count: 6`（unittest）。 |
+| 成本 | [tests/native-costs.d/py__test_geometry_properties.json](../tests/native-costs.d/py__test_geometry_properties.json) 的 `planning_upper_ms: 120000`。 |
+| 原件 | [Native suite measurement](../.github/workflows/native-suite-measure.yml) run `46204387619`、job `141163583503`、artifact `15287121749` 的 `report.json`，量測的 checkout 是 `e20190687cad97214a232974da51ee214778926d`；原件保存在 `tests/registry-evidence/native/93fa341b80c3fa6f1d7526002add879a09124803e7c4b82ad7e51ec02a4b97a9.json`。 |
+
+可主張的範圍：
+
+- 那份量測報告是 `acceptance=false`、只量這一個 suite。它證明該 checkout 上 6 個測試通過及其耗時，不等於六個 native 分片與 `native complete coverage` 全過；後者以各 head 當次 `Geometry integration` 的分片收據為準，本文件不代為宣稱。
+- 收據綁定 suite 宣告與 `tests/test_geometry_properties.py` 的內容雜湊。改動那個檔案或宣告後，registry 會以 `R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION` 拒絕，必須重新量測並匯入。`tests/property_geometry/` 下的生成器、述詞與差分模組不在這個綁定內，改動它們不會讓收據過期，但也表示收據量到的耗時不含之後的改動。
+- 新 suite 已有宣告，不要重新執行 `--init-suite` 覆蓋它。
+
+需要重新量測時，遵照 [tests/FRAGMENTED-REGISTRIES.md](../tests/FRAGMENTED-REGISTRIES.md)：
+
+1. 在具有最終候選程式的分支上派發 Native suite measurement，`suite` 精確填 `py:test_geometry_properties`。保留真 run、job、artifact 身分及原始輸出。
+2. 有官方 artifact 存取權限的執行者，使用真 ID 導入；`Z5_PLANNING_UPPER_MS` 由該次實測合理設定，須嚴格大於報告中的毫秒且小於 1200000。以下變數是需要由原件填入的輸入，沒有預設或虛構數字：
 
    ```bash
    python3 -B tests/native_registry.py --import-suite py:test_geometry_properties \
@@ -194,9 +223,9 @@ python3 -B tests/diagnostics/z5_property_mutations.py \
      --out /tmp/z5-native-import-stage
    ```
 
-4. 工具在線核官方來源，輸出到 checkout 外的新 stage。將 stage 原樣採入，不手填 expected count、cost 或 artifact digest，再按 registry 文件跑一致性檢查與正式 suite，最後等待正式分片及 complete。
+3. 工具在線核官方來源，輸出到 checkout 外的新 stage。將 stage 原樣採入，不手填 expected count、cost 或 artifact digest，再按 registry 文件跑一致性檢查與正式 suite，最後等待正式分片及 complete。
 
-若無法取得或匯入原件，保持 `pending-ci-census` 並明列待辦；本機結果、手算計數與本文件都不能解除這個狀態。
+本機結果、手算計數與本文件都不能取代上述原件。
 
 ## 證據交付與缺陷狀態
 
