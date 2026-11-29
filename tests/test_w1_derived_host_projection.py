@@ -4,10 +4,11 @@
 (placement -> panel fill -> finish surface -> source boundary), the R41 structure
 side used to project host v back onto the finish/source frame, and every evaluated
 component with its holes. The reply is serialised from the existing evaluation:
-no generation, no World write, no revision change.  FT2 receipts are not part of
-this contract (not adopted); nothing here reads or invents a confirmation batch.
+no generation, no World write, no revision change.
 """
 import json
+import os
+import subprocess
 from pathlib import Path
 import sys
 import unittest
@@ -129,6 +130,32 @@ class W1DerivedHostProjection(unittest.TestCase):
                 # back inside the 1000x300 finish rectangle only with the published sign.
                 for u, v in row['components'][0]['outline']:
                     self.assertTrue(0 <= u <= 1000 and 0 <= row['sourceVSign'] * v <= 300, 'W1_NATIVE_SOURCE_V_SIGN')
+
+    def test_W1_shipping_skeleton_projection_on_native_side_data(self):
+        """Real native surfaces/references for R41 side -1/+1 fed to the shipping app.js
+        buildConfirmedSkeleton: every member lands inside the 1000x300 source face."""
+        root = Path(__file__).resolve().parents[1]
+        app = (root / 'geometry-web' / 'app.js').read_text(encoding='utf-8')
+        def between(start, end):
+            a = app.index(start)
+            return app[a:app.index(end, a + len(start))]
+        source = between('function emptyConfirmedSkeleton', 'function skeletonPickFor') + between('function feTimberRect', '\n}\n') + '\n}\n'
+        for side in (-1, 1):
+            with self.subTest(side=side):
+                case = self.fixture(hosts.PanelFillHost)
+                case.host(side)
+                case.timbers()
+                data = json.dumps({'surfaces': self.surfaces(case.command), 'timbers': case.command('references')['timbers']})
+                script = source + '\nconst d=JSON.parse(process.argv[1]);const s=buildConfirmedSkeleton(d.surfaces,d.timbers);' \
+                    'console.log(JSON.stringify({host:s.cards.get("placement:10")||[],source:s.cards.get("boundary:8")||[]}));'
+                out = subprocess.run(['node', '-e', script, data], capture_output=True, text=True, timeout=60, env=dict(os.environ))
+                self.assertEqual(0, out.returncode, out.stderr)
+                cards = json.loads(out.stdout)
+                self.assertEqual(3, len(cards['host']), 'W1_UI_NATIVE_HOST_CARD_MEMBERS')
+                self.assertEqual(3, len(cards['source']), 'W1_UI_NATIVE_SOURCE_CARD_MEMBERS')
+                for row in cards['source']:
+                    u0, v0, u1, v1 = row['rect']
+                    self.assertTrue(0 <= u0 <= u1 <= 1000 and 0 <= v0 <= v1 <= 300, ('W1_UI_NATIVE_SOURCE_R41_SIDE', side, row))
 
 
 if __name__ == '__main__':
