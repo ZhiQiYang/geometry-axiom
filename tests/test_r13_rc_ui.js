@@ -105,3 +105,39 @@ test('R13_N1_U10 native select reacquires controls replaced by each real change 
  await assert.doesNotReject(()=>select('#rdSelect','rd-1'),'R13_N1_NATIVE_SELECT_REACQUIRE');
  assert.equal(selected,'rd-1','R13_N1_NATIVE_SELECT_RETURN_FIRST_RECORD');
 });
+// P468-1: distance fields have no visible basis control. Selecting a saved
+// record and saving without typing must not rewrite their legal basis note,
+// so the direct confirmation, revisions and history stay exactly as saved.
+const DISTANCE_CASES=[['room-height',['height','wallThickness']],['rc-column',['width','depth','height']],['rc-beam',['width','depth']]];
+function distanceNoted(kind,key){
+ let value=R.edit(R.empty(),{type:'create',kind});
+ value=R.edit(value,{type:'edit',id:'rd-1',fields:{[key]:{raw:'100',unit:'mm',basis:{kind:'distance',note:'原始量測備註'}}}});
+ value=R.edit(value,{type:'confirm',id:'rd-1',field:key});R.validate(value);return value;
+}
+function selectAndFlush(value){
+ const f=fixture();f.value=value;f.change('rdSelect','rd-1');const writes=f.calls.length;f.UI.flush();
+ return {after:f.value,writes:f.calls.length-writes};
+}
+test('R13_N1_U11 unedited distance basis notes survive select and flush for every distance field',()=>{
+ for(const [kind,keys] of DISTANCE_CASES)for(const key of keys){
+  const before=distanceNoted(kind,key),{after,writes}=selectAndFlush(before),tag=' '+kind+'.'+key;
+  assert.equal(after.records[0].fields[key].basis.note,'原始量測備註','R13_UNEDITED_DISTANCE_BASIS_EXACT_SAVE'+tag);
+  assert.deepEqual(after.records[0].fields[key].confirmation,before.records[0].fields[key].confirmation,'R13_UNEDITED_DISTANCE_BASIS_EXACT_SAVE'+tag);
+  assert.equal(after.records[0].fields[key].revision,before.records[0].fields[key].revision,'R13_UNEDITED_DISTANCE_BASIS_EXACT_SAVE'+tag);
+  assert.equal(after.records[0].revision,before.records[0].revision,'R13_UNEDITED_DISTANCE_BASIS_EXACT_SAVE'+tag);
+  assert.equal(after.nextRevision,before.nextRevision,'R13_UNEDITED_DISTANCE_BASIS_EXACT_SAVE'+tag);
+  assert.equal(writes,0,'R13_UNEDITED_DISTANCE_BASIS_EXACT_SAVE'+tag);
+  assert.deepEqual(after,before,'R13_UNEDITED_DISTANCE_BASIS_EXACT_SAVE'+tag);
+ }
+});
+test('R13_N1_U12 unedited distance basis notes reopen exactly from /21 room and /22 RC archives',async()=>{
+ const P=require('../geometry-web/project-store.js'),zip=require('../geometry-web/vendor/fflate/umd/index.js');
+ const envelope=value=>({schema:P.Features.SCHEMA,records:[P.Features.record(R.KIND,value)]});
+ const manifest=value=>({projectId:'p468-1',name:'未修改距離基準',sources:[],faces:[],models:[],featureAttachments:envelope(value)});
+ for(const [kind,keys] of DISTANCE_CASES)for(const key of keys){
+  const before=distanceNoted(kind,key),{after}=selectAndFlush(before),tag=' '+kind+'.'+key;
+  const out=await P.unpack(await P.pack('reset\n',manifest(after),new Map(),zip),zip);
+  assert.equal(out.manifest.format,kind==='room-height'?'geometry-canvas/21':'geometry-canvas/22','R13_UNEDITED_DISTANCE_BASIS_REOPEN_FORMAT'+tag);
+  assert.deepEqual(out.manifest.featureAttachments,envelope(before),'R13_UNEDITED_DISTANCE_BASIS_REOPEN_EXACT'+tag);
+ }
+});

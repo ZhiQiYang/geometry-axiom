@@ -75,8 +75,11 @@
     const q=id=>binding.panel.querySelector('#'+id),id=q('rdSelect')?.value;
     if(!id)return null;
     const result={type:'edit',id,name:readText(q('rdName')),fields:{}};
+    // Distance fields have no basis control: keep the edited record's saved
+    // basis (including a legal note) instead of inventing an edit on save.
+    const base=binding.snapshot?JSON.parse(binding.snapshot):null;
     for(const [key,stem] of templates[binding.kind])result.fields[key]={raw:readText(q('rd'+stem+'Raw')),unit:q('rd'+stem+'Unit').value||null,
-      basis:position(key)?{kind:q('rd'+stem+'Basis').value,note:readText(q('rd'+stem+'Note'))}:{kind:'distance',note:''}};
+      basis:position(key)?{kind:q('rd'+stem+'Basis').value,note:readText(q('rd'+stem+'Note'))}:base?.fields?.[key]?.basis?clone(base.fields[key].basis):{kind:'distance',note:''}};
     if(binding.kind!=='room-height'){const raw=q('rdSpaceId').value;result.spaceId=raw===''?null:/^[1-9][0-9]*$/.test(raw)?Number(raw):raw;}
     if(binding.kind==='rc-beam')result.axis=q('rdAxis').value||null;
     return result;
