@@ -16,7 +16,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 42,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_r09b_source_reassociation.py"
