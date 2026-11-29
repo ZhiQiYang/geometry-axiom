@@ -495,6 +495,69 @@ apply-proj 5 c1
         self.assertGreater(r[-5]['revision'], r[-7]['revision'], 'redo cannot revive an ABA preview')
         self.assertGreater(r[-1]['revision'], r[-5]['revision'], 'cancelled edits also invalidate old previews')
 
+    def test_drag_rejection_rolls_back_open_group(self):
+        """#118：drag 在進 feed_line 之前的拒絕，與群組內 DSL 失敗同一條路：回到 begin 前像並關閉群組。"""
+        setup = ['reset', 'line surface 1 origin 0 0 2500 u +x v +y outline 0,0 4000,0 4000,3000 0,3000',
+                 'line spec start 300', 'line spec middle 600', 'line spec end 900', 'line guide 1 1 u spec:start']
+        for rejected in ('drag 0 9 2500 900', 'drag 7 2 2500 900', 'drag 0 2 2500'):
+            with self.subTest(rejected=rejected):
+                r = self.bridge(setup + ['dump', 'line history-begin', 'drag 0 2 2500 600', 'dump', rejected,
+                                         'dump', 'line history-begin', 'line history-abort'])
+                before, moved, failed, after, begin = r[len(setup)], r[-5], r[-4], r[-3], r[-2]
+                self.assertIn('guide 1 1 u spec:middle', moved['text'], 'fixture: the first drag must really move')
+                self.assertFalse(failed['ok'], failed)
+                self.assert_same_definitions(before, after, 'R118_BRIDGE_DRAG_REJECTION_ROLLS_BACK_OPEN_GROUP: '
+                                             'a rejected drag inside a group must restore the begin snapshot')
+                self.assertTrue(begin['ok'], 'R118_BRIDGE_DRAG_REJECTION_ROLLS_BACK_OPEN_GROUP: '
+                                'the rolled-back group must be closed: %r' % begin)
+
+    def test_noarg_world_replacement_rejects_trailing_input(self):
+        """#118：reset/default 是無參數命令（共用 DSL 的 reset 也是恰一個 token）；多餘輸入不得換掉 World。"""
+        setup = ['reset', 'line surface 1 origin 0 0 2500 u +x v +y outline 0,0 100,0 100,100 0,100',
+                 'line spec audit_marker 17']
+        for bad in ('reset unexpected', 'default unexpected', 'reset ', 'default '):
+            with self.subTest(command=bad):
+                r = self.bridge(setup + ['dump', bad, 'dump', 'line undo', 'dump'])
+                before, refused, after, undone = r[len(setup)], r[-4], r[-3], r[-1]
+                self.assertFalse(refused['ok'], 'R118_BRIDGE_NOARG_REPLACEMENT_REJECTS_TRAILING_INPUT: %r -> %r'
+                                 % (bad, refused))
+                self.assertEqual(before['text'], after['text'],
+                                 'R118_BRIDGE_NOARG_REPLACEMENT_REJECTS_TRAILING_INPUT: World replaced by %r' % bad)
+                self.assertTrue(r[-2]['ok'], 'refused input must keep the undo history')
+                self.assertNotIn('audit_marker', undone['text'])
+        for good in ('reset', 'default'):
+            with self.subTest(command=good):
+                r = self.bridge(setup + [good, 'dump'])
+                self.assertTrue(r[-2]['ok'], r[-2])
+                self.assertNotIn('audit_marker', r[-1]['text'])
+
+    @unittest.skipUnless(sys.platform.startswith('linux'), 'RLIMIT_FSIZE fault needs Linux')
+    def test_dump_partial_write_never_reports_success(self):
+        """#118：dump 暫存檔只寫出前段（檔案大小上限）時，不得以 ok:true 回傳截斷的場景文字。"""
+        import resource
+        import signal
+        import subprocess
+        markers = ['line spec marker_%02d %d' % (i, 100 + i) for i in range(40)]
+        commands = ['reset'] + markers + ['dump', 'dump-deidentified']
+        full = self.bridge(commands)
+        self.assertGreater(len(full[-2]['text']), 300, 'fixture: the full dump must exceed the 300-byte file limit')
+
+        def limit():
+            signal.signal(signal.SIGXFSZ, signal.SIG_IGN)
+            resource.setrlimit(resource.RLIMIT_FSIZE, (300, 300))
+
+        p = subprocess.run([_bridge.find_bridge()], input='\n'.join(commands) + '\n', text=True, encoding='utf-8',
+                           capture_output=True, timeout=20, preexec_fn=limit)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        rows = [json.loads(line) for line in p.stdout.splitlines()]
+        self.assertEqual(len(rows), len(commands), p.stdout)
+        for name, row in zip(('dump', 'dump-deidentified'), rows[-2:]):
+            with self.subTest(command=name):
+                self.assertFalse(row['ok'] and row.get('text') != full[-2]['text'],
+                                 'R118_BRIDGE_DUMP_IO_FAILURE_NEVER_PUBLISHES_PARTIAL_SUCCESS: %s returned ok:true '
+                                 'with %d of %d bytes' % (name, len(row.get('text', '')), len(full[-2]['text'])))
+                self.assertNotIn('text', row)
+
     def test_large_coordinates_rejected_without_mutation(self):
         commands = [
             'line boundary 8 outline 0,0 4000000000,0 4000000000,4000000000 0,4000000000',
