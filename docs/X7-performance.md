@@ -88,6 +88,16 @@ python3 -B tests/diagnostics/x7_withdrawals.py --fixtures /tmp/x7-scenes/browser
 
 checker 要求全部三場景、33 個操作齊全，按 raw 重算統計、逐筆比上限，拒絕缺樣本、NaN／Infinity／負數／布林數值、錯誤命令、非零 child、stderr、不同 binary、改計時邊界與不相符 bytes/hash。保存計時值只在主 report，沒有第二個獨立時鐘；保存 bytes 仍核對。合成 checker 自測中的 1／10 ms 是反例，不是這張表的量測。正式套件跑每操作三筆共 99 筆，全部必須通過。
 
+### 正式 runner 上拿得到哪些原始數字
+
+上面「超限時須附原始數字調查」的要求不變；這裡只記正式 runner 現在實際留下什麼、缺什麼。
+
+- **完整原件留不下來。** 正式 runner 經 `tests/run_all.py` 啟動本套件：子行程環境清掉外殼的全部 `GEOMETRY_*`（`child_env`，L772–775），suite 登錄的 `extra_env` 是 `{}`（`tests/suites.d/py__test_x7_performance.json` L8），而 `run_suite` 也不讀這個欄位。所以 `GEOMETRY_X7_ARTIFACTS` 到不了測試，原件寫在 `TemporaryDirectory(prefix="x7-native-")`，套件結束即清除。`report.json`、`partial-report.json`、raw 回覆、binary SHA、`budget-verdict.json` 都不會上傳。
+- **上傳的只有 suite 日誌。** `Geometry integration` 的 native 片於 `always()` 上傳 `native-logs-<片>`，內容是 `/tmp/geometry-tests/run_all-logs/`（`.github/workflows/integration-tests.yml` L66–73，保留 14 日）；`Native suite measurement` 把同一目錄複製到 `native-suite-measurement`（`.github/workflows/native-suite-measure.yml` L34–46，14 日）。其中 `py_test_x7_performance.log` 是子行程 stdout 接 stderr（`tests/run_all.py` L879、L952），另有 `.unittest.log` 與 `.json`。
+- **日誌裡的 99 筆。** benchmark 子行程成功結束、stderr 為空、`report.json` 可解析之後，`test_05` 先把 33 行 `X7_SAMPLE_MS <case> <operation> upper=<上限> <三筆 ms>` 寫到 stdout 並 flush，再交原預算裁判；所以未超限與超限（首錯仍是原 `X7_BUDGET_EXCEEDED`）兩種結果，日誌都留下全部 99 筆。每個數字是 report 該筆數值的 JSON 拼寫。套件在預算通過後另核這 33 行的格式、筆數、順序、數值來源與上限，並用記憶體中的超限反例確認進裁判時 33 行已完整寫出。
+- **仍拿不到的情況。** benchmark 子行程非零結束、逾時、stderr 非空或 report 解析失敗時，不會走到印出那一步，日誌沒有 99 筆；`setUpClass` 失敗時 test_05 也不會執行。test_01～04 個別失敗不影響 test_05。原生回覆、CPU／負載、binary SHA 與 partial report 在任何情況都不在日誌裡。
+- **怎麼取樣本。** 從該輪 run 下載上述 artifact，在 `py_test_x7_performance.log` 取 `X7_SAMPLE_MS` 行（套件落在哪一片看該輪 shard receipt）。要完整原件，只能另外跑：在乾淨 checkout 建 fresh bridge 後，不經 `run_all.py`，直接以 `GEOMETRY_X7_ARTIFACTS=<新目錄> python3 -B tests/_unittest_runner.py tests/test_x7_performance.py --json-out … --log …` 跑套件（仍守 1200 秒），或照「重跑」一節用 `x7_benchmark.py` 加 `x7_budget.py`。這樣得到的是另一輪樣本，不是當輪正式 CI 的樣本，也不是正式 receipt；現有 workflow 都沒有這種設定。
+
 本片不重寫舊 deadline、count、golden 或 byte pin。`tests/suites.d/py__test_x7_performance.json` 經 `--init-suite` 建立，宣告需要 bridge 與 Node，expected 保持 `pending-ci-census`。套用端須先跑 Native suite measurement，再由可下載官方 artifact 的 grokbot／本機 Claude 用 `--import-suite` 產生並原樣採入計數與成本，才跑正式全集。Mutation evidence／Architecture evidence 亦由正式 workflow 重產；本機不手填任何收據。
 
 ## 三個慢點與第一片的邊界
