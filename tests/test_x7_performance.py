@@ -7,7 +7,10 @@ No timing from this instrumented binary is used as a performance sample.
 """
 from __future__ import annotations
 
+import contextlib
+import copy
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -17,6 +20,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -143,6 +147,29 @@ class ProbeDialogue(scenes.Dialogue):
         scenes.require(len(replies) == len(self.rows), "X7_ONE_RAW_REPLY_PER_REQUEST")
         return [(row["command"].split()[0], reply) for row, reply in zip(self.rows, replies)
                 if not row["command"].startswith("x7-probe")]
+
+
+class SuiteStdoutRecorder:
+    """Stands in for sys.stdout while the sample lines are printed.
+
+    Every write and flush is passed on to the stream it replaced, so the
+    lines still reach the suite log; what it keeps is exactly what that
+    stream was handed, and how much of it had been flushed.
+    """
+    def __init__(self, stream):
+        self.stream, self.text, self.flushed = stream, "", 0
+
+    def write(self, text):
+        self.stream.write(text)
+        self.text += text
+        return len(text)
+
+    def flush(self):
+        self.stream.flush()
+        self.flushed = len(self.text)
+
+
+SAMPLE_LINE = re.compile(r"X7_SAMPLE_MS ([a-z0-9_]+) ([a-z0-9_]+) upper=(\S+)((?: \S+)*)\n")
 
 
 class X7NativePerformance(unittest.TestCase):
@@ -276,12 +303,11 @@ class X7NativePerformance(unittest.TestCase):
 
     @staticmethod
     def log_operation_samples(report, budget):
-        """Print each operation's raw samples (ms) to stdout; return how many were printed.
+        """Print each operation's raw samples (ms) to stdout, one line per operation.
 
         Reads the report without validating it: anything unexpected is simply
-        not counted, and the budget gate reports the malformed part by name.
+        not printed, and the budget gate reports the malformed part by name.
         """
-        printed = 0
         cases = report.get("cases") if isinstance(report, dict) else None
         for case in cases if isinstance(cases, list) else []:
             operations = case.get("operations") if isinstance(case, dict) else None
@@ -296,8 +322,120 @@ class X7NativePerformance(unittest.TestCase):
                     upper = None
                 print("X7_SAMPLE_MS", case.get("key"), operation, "upper=" + json.dumps(upper),
                       *(json.dumps(sample) for sample in samples), flush=True)
-                printed += len(samples)
-        return printed
+
+    def log_samples_then_judge(self, report, budget, out, recorder):
+        """The sample lines go out first; the unchanged gate is the only judge.
+
+        An over-budget report therefore still leaves every sample in the log,
+        not only the first one above its ceiling.
+        """
+        with contextlib.redirect_stdout(recorder):
+            self.log_operation_samples(report, budget)
+        return budget_gate.check_report(report, budget, out)
+
+    def judge_watching_the_gate(self, report, budget, out, recorder):
+        """Run log_samples_then_judge and note what the log held when the gate was entered.
+
+        The original gate is called unchanged; only the moment of the call is
+        observed. Returns (verdict, failure, at_gate): exactly one of verdict
+        and failure is set.
+        """
+        at_gate = {}
+        gate = budget_gate.check_report
+
+        def observed_gate(*arguments):
+            at_gate.update(text=recorder.text, flushed=recorder.flushed)
+            return gate(*arguments)
+
+        with mock.patch.object(budget_gate, "check_report", observed_gate):
+            try:
+                return self.log_samples_then_judge(report, budget, out, recorder), None, at_gate
+            except budget_gate.BudgetFailure as error:
+                return None, error, at_gate
+
+    def assert_log_complete_at_gate(self, recorder, at_gate):
+        self.assert_contract(bool(recorder.text) and at_gate.get("text") == recorder.text
+                             and at_gate.get("flushed") == len(recorder.text),
+                             "X7_SAMPLE_LOG_COMPLETE_BEFORE_THE_BUDGET_GATE",
+                             {"written": len(recorder.text), "at_gate": len(at_gate.get("text", "")),
+                              "flushed_at_gate": at_gate.get("flushed")})
+
+    @staticmethod
+    def measured_samples(report):
+        """Each operation's samples taken from where they were measured.
+
+        The printed lines come from the report's per-operation summary; this
+        reads the native rows, the save timing and the schedule rows instead.
+        Only for a report the gate has already accepted as well-formed.
+        """
+        measured = []
+        for case in report["cases"]:
+            values = {}
+            for sample in case["samples"]:
+                for row in sample["rows"]:
+                    if row["operation"] is not None:
+                        values.setdefault(row["operation"], []).append(row["wire_ms"])
+                values.setdefault("native_save_as", []).append(sample["native_save_as_ms"])
+            values["schedule_derive"] = [row["derive_ms"] for row in case["schedule"]["rows"]]
+            values["schedule_csv"] = [row["csv_ms"] for row in case["schedule"]["rows"]]
+            measured.extend(((case["key"], operation), values[operation]) for operation in sorted(values))
+        return measured
+
+    def assert_sample_log(self, recorder, report, budget):
+        """Judge the text that actually went to stdout, not a count reported by the printer."""
+        self.assert_contract(recorder.flushed == len(recorder.text), "X7_SAMPLE_LOG_FLUSHED_TO_STDOUT",
+                             {"written": len(recorder.text), "flushed": recorder.flushed})
+        logged = []
+        for line in recorder.text.splitlines(keepends=True):
+            match = SAMPLE_LINE.fullmatch(line)
+            self.assert_contract(match is not None, "X7_SAMPLE_LOG_LINE_FORMAT", line)
+            numbers = []
+            for token in [match.group(3), *match.group(4).split()]:
+                try:
+                    value = budget_gate.number(budget_gate.parse_json(token.encode()), "X7_BUDGET_SAMPLE_VALUE")
+                except budget_gate.BudgetFailure:
+                    value = None
+                # One spelling per number: the log can be compared as text too.
+                self.assert_contract(value is not None and json.dumps(value) == token,
+                                     "X7_SAMPLE_LOG_LINE_FORMAT", line)
+                numbers.append(value)
+            logged.append(((match.group(1), match.group(2)), numbers[0], numbers[1:]))
+        retained = sum(len(samples) for _key, _upper, samples in logged)
+        self.assert_contract(retained == 99, "X7_ALL_99_RAW_SAMPLES_RETAINED_IN_SUITE_LOG",
+                             {"expected": 99, "actual": retained})
+        measured = self.measured_samples(report)
+        self.assert_contract(len(measured) == 33
+                             and [key for key, _upper, _samples in logged] == [key for key, _values in measured],
+                             "X7_SAMPLE_LOG_33_OPERATIONS_ONCE_IN_REPORT_ORDER",
+                             {"logged": [" ".join(key) for key, _upper, _samples in logged]})
+        for (key, upper, samples), (_key, values) in zip(logged, measured):
+            self.assert_contract(len(samples) == 3 and samples == values,
+                                 "X7_SAMPLE_LOG_VALUES_ARE_THE_MEASURED_SAMPLES",
+                                 {"operation": " ".join(key), "logged": samples, "measured": values})
+            ceiling = budget["cases"][key[0]]["operations"][key[1]]["upper_ms"]
+            self.assert_contract(upper == ceiling, "X7_SAMPLE_LOG_UPPER_IS_THE_BUDGET_CEILING",
+                                 {"operation": " ".join(key), "logged": upper, "budget": ceiling})
+
+    def assert_over_budget_report_keeps_its_samples(self, report, budget, out):
+        """A labelled counterexample, not a measurement and not a budget.
+
+        The accepted report is judged again against an in-memory copy of the
+        budget whose one ceiling is half of the smallest house500 load sample.
+        The unchanged gate must refuse it at that sample, with every line
+        already written and flushed when the gate was entered.
+        """
+        measured = dict(self.measured_samples(report))[("house500", "native_load")]
+        tight = copy.deepcopy(budget)
+        tight["cases"]["house500"]["operations"]["native_load"]["upper_ms"] = min(measured) / 2
+        recorder = SuiteStdoutRecorder(io.StringIO())
+        _verdict, failure, at_gate = self.judge_watching_the_gate(report, tight, out, recorder)
+        refusal = None if failure is None else (failure.marker, failure.detail)
+        expected = ("X7_BUDGET_EXCEEDED", {"case": "house500", "operation": "native_load", "sample": 0,
+                                           "actual_ms": measured[0], "upper_ms": min(measured) / 2})
+        self.assert_contract(refusal == expected, "X7_OVER_BUDGET_COUNTEREXAMPLE_REFUSED_BY_THE_ORIGINAL_GATE",
+                             {"expected": expected, "actual": refusal})
+        self.assert_sample_log(recorder, report, tight)
+        self.assert_log_complete_at_gate(recorder, at_gate)
 
     def test_05_every_operation_sample_within_reviewed_budget(self):
         # Time only the ordinary official binary, never the observer build.
@@ -315,20 +453,20 @@ class X7NativePerformance(unittest.TestCase):
         report = budget_gate.parse_json((out / "report.json").read_bytes())
         budget = budget_gate.parse_json((ROOT / "tests/diagnostics/x7_budgets.json").read_bytes())
         # The artifact directory is temporary on the formal runner; only this
-        # suite's stdout survives there. Count the raw samples written to it.
-        # Written before the gate so an over-budget run still shows every
-        # sample, not only the first one above its ceiling. The gate below
-        # remains the only judge of these numbers and of the report's shape.
-        retained = self.log_operation_samples(report, budget)
-        try:
-            verdict = budget_gate.check_report(report, budget, out)
-        except budget_gate.BudgetFailure as error:
-            self.fail(error.marker + ": " + repr(error.detail))
+        # suite's stdout survives there. The recorder keeps what stdout was
+        # handed, so the checks below read the log text itself.
+        recorder = SuiteStdoutRecorder(sys.stdout)
+        verdict, failure, at_gate = self.judge_watching_the_gate(report, budget, out, recorder)
+        if failure is not None:
+            self.fail(failure.marker + ": " + repr(failure.detail))
         scenes.write_json(self.out / "budget-verdict.json", verdict)
         self.assertEqual(33, len(verdict["checks"]), "X7_ALL_33_OPERATION_BUDGETS")
         self.assertTrue(all(check["samples"] == 3 for check in verdict["checks"]), "X7_ALL_99_OPERATION_SAMPLES")
-        self.assert_contract(retained == 99, "X7_ALL_99_RAW_SAMPLES_RETAINED_IN_SUITE_LOG",
-                             {"expected": 99, "actual": retained})
+        # Everything from here on is about the log, after the budget verdict:
+        # a sample above its ceiling is still reported by the gate first.
+        self.assert_sample_log(recorder, report, budget)
+        self.assert_log_complete_at_gate(recorder, at_gate)
+        self.assert_over_budget_report_keeps_its_samples(report, budget, out)
 
 
 if __name__ == "__main__":
