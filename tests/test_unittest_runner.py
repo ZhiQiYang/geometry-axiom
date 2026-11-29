@@ -144,6 +144,27 @@ R443_ADDED_COSTS = {
     'node:face_length_overlay': 120000,
 }
 
+R13_ADDED_ORDERS = {
+    'node:r13_rc_data': 'new/node__r13_rc_data',
+    'node:r13_rc_geometry': 'new/node__r13_rc_geometry',
+    'node:r13_rc_store': 'new/node__r13_rc_store',
+    'node:r13_rc_ui': 'new/node__r13_rc_ui',
+    'node:r13_reconstruction': 'new/node__r13_reconstruction',
+    'node:r13_reconstruction_store': 'new/node__r13_reconstruction_store',
+    'node:r13_reconstruction_ui': 'new/node__r13_reconstruction_ui',
+    'node:r13_space_entry': 'new/node__r13_space_entry',
+}
+R13_ADDED_COSTS = {
+    'node:r13_rc_data': 10000,
+    'node:r13_rc_geometry': 6000,
+    'node:r13_rc_store': 5000,
+    'node:r13_rc_ui': 5000,
+    'node:r13_reconstruction': 20000,
+    'node:r13_reconstruction_store': 32000,
+    'node:r13_reconstruction_ui': 5000,
+    'node:r13_space_entry': 5000,
+}
+
 
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
@@ -919,9 +940,19 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_COSTS,
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        r13_rows = [row for row in rows if row['name'] in R13_ADDED_ORDERS]
+        self.assertEqual(len(R13_ADDED_ORDERS), len(r13_rows),
+                         'R13_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(R13_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in r13_rows},
+                         'R13_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(R13_ADDED_COSTS,
+                         {name: added.get(name) for name in R13_ADDED_COSTS},
+                         'R13_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | set(R13_ADDED_COSTS)
         self.assertEqual(
             R396_ADDED_SUITES,
-            set(added) - PF6_ADDED_SUITES - R443_ADDED_SUITES
+            set(added) - fragment_additions
             - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES
             - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
             'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
