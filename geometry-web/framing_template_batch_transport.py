@@ -45,4 +45,10 @@ def request(body, ask_bridge, *, mode):
         return ask_bridge(f'framing-template-batch-preview {path}')
     finally:
         if path is not None:
-            path.unlink(missing_ok=True)
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                # W8_CLEANUP_KEEPS_REPLY: once the bridge has answered, a cleanup
+                # failure must neither hide a staged candidate (token/owner stay
+                # with the caller) nor mask the bridge's own exception.
+                pass
