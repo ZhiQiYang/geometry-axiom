@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_source_schedule_app.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_source_schedule_app.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_source_schedule_app.js"
+  ],
+  "name": "node:source_schedule_app",
+  "order": "new/node__source_schedule_app",
+  "schema": "geometry-native-suite/1"
+}

@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_source_timber_schedule.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_source_timber_schedule.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_source_timber_schedule.js"
+  ],
+  "name": "node:source_timber_schedule",
+  "order": "new/node__source_timber_schedule",
+  "schema": "geometry-native-suite/1"
+}
