@@ -145,6 +145,14 @@ R443_ADDED_COSTS = {
 }
 
 
+Z2_ADDED_SUITES = frozenset({'py:test_r03_composition'})
+Z2_ADDED_ORDERS = {
+    'py:test_r03_composition': 'new/py__test_r03_composition',
+}
+Z2_ADDED_COSTS = {
+    'py:test_r03_composition': 120000,
+}
+
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
 
@@ -898,6 +906,14 @@ class NativeShardCoverage(unittest.TestCase):
         # 318-suite history and the current 324-suite/six-shard plan.
         profiles = native_shards.measured_profiles()
         added = native_shards.added_suite_costs()
+        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES
+        historical_additions = set(added) - fragment_additions
+        self.assertFalse(
+            historical_additions
+            - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES
+            - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES
+            - R03_ADDED_SUITES,
+            'Z2_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
         # Only explicitly reviewed additions may leave the 321-suite history.
         # A fabricated new/ row with a matching cost is never an exemption.
         rows = (native_registry.load_registry(run_all.ROOT)
