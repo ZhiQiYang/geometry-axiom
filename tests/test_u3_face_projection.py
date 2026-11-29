@@ -147,6 +147,34 @@ class U3FaceProjection(unittest.TestCase):
                     self.assertEqual((start, end), (edge["start"], edge["end"]), "U3_NATIVE_MEASURE_EDGE_ENDPOINTS")
                     self.assertTrue(edge["key"], "U3_NATIVE_MEASURE_FORMAL_EDGE_KEY")
 
+    # #527 P527-3: a host whose members, edges or typed keys cannot all be derived
+    # must say so; it may never publish a truncated array or key:null as complete.
+    def complete_or_unverifiable(self, row, member_ids, edge_count):
+        state = row.get("readModel")
+        self.assertIn(state, ("complete", "unverifiable"), "U3_NATIVE_READ_MODEL_STATE_DECLARED")
+        if state == "unverifiable":
+            self.assertIn(row.get("readError"), ("member-footprint", "edge-segment", "edge-key"),
+                          "U3_NATIVE_UNVERIFIABLE_NAMES_CAUSE")
+            for field in ("components", "timbers", "measureEdges"):
+                self.assertNotIn(field, row, "U3_NATIVE_UNVERIFIABLE_PUBLISHES_NO_PARTIAL_" + field.upper())
+            return
+        self.assertEqual(member_ids, sorted(t["id"] for t in row["timbers"]), "U3_NATIVE_COMPLETE_HAS_EVERY_MEMBER")
+        keys = [json.dumps(edge["key"], sort_keys=True) for edge in row["measureEdges"]]
+        self.assertEqual(edge_count, len(keys), "U3_NATIVE_COMPLETE_HAS_EVERY_EDGE")
+        self.assertTrue(all(edge["key"] for edge in row["measureEdges"]), "U3_NATIVE_COMPLETE_HAS_NO_NULL_KEY")
+        self.assertEqual(len(keys), len(set(keys)), "U3_NATIVE_COMPLETE_KEYS_UNIQUE")
+
+    def test_U3_read_model_is_complete_or_explicitly_unverifiable(self):
+        with self.subTest(case="member"):
+            self.host(1)
+            self.lower(1)
+            row = self.command("surfaces")["surfaces"]
+            self.complete_or_unverifiable(next(r for r in row if r["id"] == 10), [1], 4)
+        with self.subTest(case="hole-edges"):
+            self.region(extra="beam 20 along x from 20 to 40 at 30 width 20 depth 30 top 39\n", obstacles=["b20"])
+            row = self.command("surfaces")["surfaces"]
+            self.complete_or_unverifiable(next(r for r in row if r["id"] == 10), [], 8)
+
     def test_U3_R03_confirm_undo_redo_and_cold_definition_replay(self):
         case = framing.FramingTemplateHarness("runTest")
         case.executable = self.binary

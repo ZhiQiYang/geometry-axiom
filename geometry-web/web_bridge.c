@@ -668,6 +668,44 @@ static void surface_json_loop(const PolygonLoop2 *loop)
 /* U3: view-only coordinates come from native evaluated members and the formal
  * fill -> finish frame. A D3 boundary is local geometry, so an unrelated
  * ordinary placement sharing that boundary must never choose this projection. */
+/* U3 (#527 P527-3): every derivation the read model publishes goes through one
+ * wrapper, and the whole host is verified before any array is printed. A member,
+ * edge or typed key that cannot be derived makes the host explicitly unverifiable
+ * instead of being skipped, truncated or published as key:null. */
+static bool u3_member_footprint(const PlacementSurface *p, const Timber *t, const TimberAnchor *a, SurfaceRegion2 *rect)
+{
+    return timber_a0_footprint_uv(p, t, a, rect);
+}
+static bool u3_edge_segment(const PolygonLoop2 *loop, size_t e, SurfaceSegment2 *segment)
+{
+    return loop_get_edge_segment(loop, e, segment);
+}
+static bool u3_edge_key(const PlacementSurface *p, size_t c, int h, size_t e, char *key, size_t n)
+{
+    return dp_edge_key(&g_world, p, c, h, e, key, n);
+}
+static const char *surface_derived_unverifiable(const PlacementSurface *p, const FinishSurface *finish)
+{
+    if (finish) for (size_t i = 0; i < g_world.wood.timber_count; ++i) {
+        const Timber *t = &g_world.wood.timbers[i];
+        const TimberAnchor *a = &g_world.wood.anchors[i];
+        SurfaceRegion2 rect;
+        if (!t->placed || a->placement_id != p->id) continue;
+        if (!u3_member_footprint(p, t, a, &rect)) return "member-footprint";
+    }
+    for (size_t c = 0; c < p->component_count; ++c) {
+        const SpaceBoundarySurface *component = &p->components[c];
+        for (size_t h = 0; h <= component->hole_count; ++h) {
+            const PolygonLoop2 *loop = h ? &component->holes[h - 1] : &component->outline;
+            for (size_t e = 0; e < loop->count; ++e) {
+                SurfaceSegment2 segment; char key[512];
+                if (!u3_edge_segment(loop, e, &segment)) return "edge-segment";
+                if (!u3_edge_key(p, c, h ? (int)h - 1 : -1, e, key, sizeof key)) return "edge-key";
+            }
+        }
+    }
+    return NULL;
+}
 static void surface_json_members(const PlacementSurface *p, const FinishSurface *finish)
 {
     bool comma = false;
@@ -676,7 +714,7 @@ static void surface_json_members(const PlacementSurface *p, const FinishSurface 
         const Timber *t = &g_world.wood.timbers[i];
         const TimberAnchor *a = &g_world.wood.anchors[i];
         SurfaceRegion2 rect;
-        if (!t->placed || a->placement_id != p->id || !timber_a0_footprint_uv(p, t, a, &rect)) continue;
+        if (!t->placed || a->placement_id != p->id || !u3_member_footprint(p, t, a, &rect)) continue;
         GeoPoint2 anchor = geo_frame_project_uv(&finish->frame, t->origin);
         GeoRect2 source = geo_rectangle_footprint(&finish->frame, anchor,
             t->axis_length, t->axis_a, t->length, t->size_a);
@@ -700,10 +738,10 @@ static void surface_json_measure_edges(const PlacementSurface *p)
             const PolygonLoop2 *loop = h ? &component->holes[h - 1] : &component->outline;
             for (size_t e = 0; e < loop->count; ++e) {
                 SurfaceSegment2 segment; char key[512];
-                if (!loop_get_edge_segment(loop, e, &segment)) continue;
+                if (!u3_edge_segment(loop, e, &segment)) continue;
                 printf("%s{\"component\":%zu,\"hole\":%d,\"edge\":%zu,\"key\":",
                        comma ? "," : "", c, h ? (int)h - 1 : -1, e);
-                if (dp_edge_key(&g_world, p, c, h ? (int)h - 1 : -1, e, key, sizeof key)) fputs(key, stdout);
+                if (u3_edge_key(p, c, h ? (int)h - 1 : -1, e, key, sizeof key)) fputs(key, stdout);
                 else fputs("null", stdout);
                 printf(",\"start\":[%lld,%lld],\"end\":[%lld,%lld],\"length\":%lld}",
                        (long long)segment.start.u, (long long)segment.start.v,
@@ -725,7 +763,13 @@ static void surface_json_derived(const PlacementSurface *p)
                (unsigned)finish->id, (unsigned)finish->boundary_id, finish->side < 0 ? -1 : 1);
     else
         fputs("\"finishId\":null,\"sourceBoundaryId\":null,\"sourceVSign\":null,", stdout);
-    fputs("\"components\":[", stdout);
+    const char *unverifiable = surface_derived_unverifiable(p, finish);
+    if (unverifiable) {
+        /* No components/timbers/measureEdges: a partial array would read as complete. */
+        printf("\"readModel\":\"unverifiable\",\"readError\":\"%s\"", unverifiable);
+        return;
+    }
+    fputs("\"readModel\":\"complete\",\"components\":[", stdout);
     for (size_t c = 0; c < p->component_count; ++c) {
         const SpaceBoundarySurface *component = &p->components[c];
         printf("%s{\"outline\":", c ? "," : "");

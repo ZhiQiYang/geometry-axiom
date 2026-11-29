@@ -32,11 +32,11 @@ MUTATIONS = [
     ("U3_NATIVE_TRUNCATE_MEMBERS", (
         "U3_NATIVE_EXACT_HOST_MEMBERSHIP", "U3_NATIVE_UNDO_DROPS_UNPLACED_MEMBER",
         "U3_NATIVE_R03_ALL_CONFIRMED_MEMBERS"),
-     "if (!t->placed || a->placement_id != p->id || !timber_a0_footprint_uv(p, t, a, &rect)) continue;",
-     "if (comma || !t->placed || a->placement_id != p->id || !timber_a0_footprint_uv(p, t, a, &rect)) continue;"),
-    ("U3_NATIVE_SKIP_HOLE_MEASUREMENT", ("U3_NATIVE_ALL_COMPONENT_AND_HOLE_EDGES",),
-     "for (size_t h = 0; h <= component->hole_count; ++h) {\n            const PolygonLoop2 *loop",
-     "for (size_t h = 0; h < 1; ++h) {\n            const PolygonLoop2 *loop"),
+     "if (!t->placed || a->placement_id != p->id || !u3_member_footprint(p, t, a, &rect)) continue;",
+     "if (comma || !t->placed || a->placement_id != p->id || !u3_member_footprint(p, t, a, &rect)) continue;"),
+    ("U3_NATIVE_SKIP_HOLE_MEASUREMENT", ("U3_NATIVE_ALL_COMPONENT_AND_HOLE_EDGES", "U3_NATIVE_COMPLETE_HAS_EVERY_EDGE"),
+     "for (size_t h = 0; h <= component->hole_count; ++h) {\n            const PolygonLoop2 *loop = h ? &component->holes[h - 1] : &component->outline;\n            for (size_t e = 0; e < loop->count; ++e) {\n                SurfaceSegment2 segment; char key[512];\n                if (!u3_edge_segment(loop, e, &segment)) continue;",
+     "for (size_t h = 0; h < 1; ++h) {\n            const PolygonLoop2 *loop = h ? &component->holes[h - 1] : &component->outline;\n            for (size_t e = 0; e < loop->count; ++e) {\n                SurfaceSegment2 segment; char key[512];\n                if (!u3_edge_segment(loop, e, &segment)) continue;"),
 ]
 
 
@@ -99,7 +99,7 @@ def phase(binary, directory):
 
 def green(row):
     code, data = row
-    return (code == 0 and data["total"] == data["run"] == data["passed"] == 7
+    return (code == 0 and data["total"] == data["run"] == data["passed"] == 8
             and data["failed"] == data["skipped"] == data["blocked_by_error"] == data["extra_errors"] == 0
             and data["import_error"] is None)
 
