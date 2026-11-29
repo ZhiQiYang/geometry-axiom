@@ -1161,9 +1161,10 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
 
         if (strcmp(line, "render") == 0) {
             cmd_render();
-        } else if (strcmp(line, "default") == 0) {
+        } else if (strcmp(line, "default") == 0 && !arg) {
+            /* 無參數命令：多餘輸入落到「不認得」，不換掉 World（#118）。 */
             cmd_replace_world(true);
-        } else if (strcmp(line, "reset") == 0) {
+        } else if (strcmp(line, "reset") == 0 && !arg) {
             cmd_replace_world(false);
         } else if (strcmp(line, "line") == 0 && arg != NULL) {
             cmd_line(arg);
