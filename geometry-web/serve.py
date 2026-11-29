@@ -596,6 +596,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
             self.send_error(413)
             return
         body = self.rfile.read(length)
+        if len(body) != length:
+            # Early EOF: a valid-looking prefix is not the declared request.
+            self.send_error(400)
+            return
         if wait_trace.ENABLED:
             try:
                 trace_data = json.loads(body)
