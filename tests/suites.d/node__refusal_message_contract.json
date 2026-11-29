@@ -13,7 +13,9 @@
     "timeout": 300
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 13,
+    "mode": "count",
+    "unit": "node test"
   },
   "files": [
     "tests/test_refusal_message_contract.js"
