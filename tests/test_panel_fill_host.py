@@ -184,6 +184,17 @@ class PanelFillHost(unittest.TestCase):
         self.assertEqual(text,self.command("dump")["text"])
 
     def test_P116_E1_E2_E3_real_host_feeds_separate_R43_oracle(self):
+        contract=(Path(__file__).resolve().parents[1]/
+                  "geometry-core/panel-fill/amendment-r2.1-R43.md").read_text(encoding="utf-8")
+        markers=(
+            "純演算法單元 oracle",
+            "不經 D7 建立",
+            "合法 D7 真宿主對照",
+            "`primary` 足跡 [90,120]×[27,273]",
+        )
+        self.assertTrue(all(marker in contract for marker in markers) and
+                        "G_角材層 = F（足跡合法連續）" not in contract,
+                        "P103_R43_UNIT_INPUT_DISTINCT_FROM_LEGAL_D7_FIXTURE")
         from tests.pfh_oracle import footprint,support
         five=[[0,27,100,900],[27,50,10,20],[50,100,10,5],[100,273,10,20],[273,300,100,900]]
         three=[[0,27,100,900],[27,273,10,20],[273,300,100,900]]
