@@ -36,7 +36,7 @@ x/y 須 world-x/y；底頂須 world-z；樑 start/end 沿明選水平軸、cente
 
 ## 公開研究 API
 
-`geometry-web/reconstruction-rc-adapter.js::toGInput(records,context)` 回 `{input,provenance}`。`input` 恰含外部明選 outer/layout/params/ceiling_z 加 obstacles；context 不含預設，也不從房間 top 或樑底推完成面。這個 Node 可用的純函式不載入 App；不新增伺服路由或正式採用按鈕。
+`geometry-web/reconstruction-rc-adapter.js::toGInput(records,context)` 回 `{input,provenance}`。`input` 恰含外部明選 outer/layout/params/ceiling_z 加 obstacles；context 不含預設，也不從房間 top 或樑底推完成面。原 N1 交付僅供 Node 研究；X5 增加 UMD 載入，讓 App 的 `flat-ceiling-rc-column/1` 在明選紀錄與既有正式柱後直接使用同一函式。本次來源核對不等於採用、模型核對完成或 World 身分證明；沒有新增 N3 正式採用按鈕。有限支持域、原生逐值核對及未驗事項見 `R03-X5-CONTRACT.md`。
 
 | 紀錄 | obstacle（恰 id/type/rect/bottom_z/top_z） |
 |---|---|
