@@ -1451,6 +1451,126 @@ if "方向誤植" not in _readme:
 ok = not _rprobs
 failed |= not ok
 print(f"[{'綠' if ok else '錯!'}] README 審查 6332818768 的計數、方向、端面敘述:{_rprobs or '對'}")
+# issue #118 留言 7253099577(oracle 原始碼審查)的守門:每一項一個具名 marker,紅在那一條。
+#   輸入守門(第 1、5、6 項)要在任何幾何運算之前拒絕;用 seam_centers 當〈已進入幾何運算〉的哨兵,
+#   沒拒絕時不會真的跑到不終止的縫線列舉(P=0)或超界的大房間。
+class _R118ReachedGeometry(Exception):
+    pass
+
+
+def _r118_rejects(room_, params_, clause_):
+    """build() 必須以 ValueError 拒絕,訊息帶條號 clause_;不得回傳任何排法結果,也不得先進入縫線列舉。"""
+    orig_ = fo.seam_centers
+
+    def guard_(*a_, **k_):
+        raise _R118ReachedGeometry()
+    fo.seam_centers = guard_
+    try:
+        res_ = fo.build(room_, LT_Y, params_)
+    except _R118ReachedGeometry:
+        return False, "沒有拒絕就進入縫線列舉"
+    except ValueError as e_:
+        return clause_ in str(e_), f"ValueError {e_}"
+    except Exception as e_:  # noqa: BLE001 — 其他例外(AssertionError 等)不算具名拒絕
+        return False, f"{type(e_).__name__} {e_}"
+    finally:
+        fo.seam_centers = orig_
+    return False, f"回傳了排法結果(conflicts {sorted({c['code'] for c in res_['conflicts']})})"
+
+
+_r118_rect = RECT(4000, 3000)
+_r118_sq = lambda x0, y0, x1, y1: [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+_r118_hole = _r118_sq(1000, 1000, 1300, 1300)
+for nm_, room_ in (("外部孔", dict(_r118_rect, holes=[_r118_sq(5000, 5000, 5100, 5100)])),
+                   ("孔跨出外環", dict(_r118_rect, holes=[_r118_sq(-100, 1000, 200, 1200)])),
+                   ("兩孔重疊", dict(_r118_rect, holes=[_r118_hole, _r118_sq(1200, 1200, 1500, 1500)])),
+                   ("同一孔兩次", dict(_r118_rect, holes=[_r118_hole, _r118_hole])),
+                   ("外環零長邊", {"outer": [[0, 0], [2000, 0], [2000, 0], [4000, 0], [4000, 3000], [0, 3000]]}),
+                   ("外環自交", {"outer": [[0, 0], [4000, 0], [4000, 3000], [2000, 3000], [2000, -1000], [1000, -1000], [1000, 3000], [0, 3000]]})):
+    ok, why_ = _r118_rejects(room_, p, "I2")
+    failed |= not ok
+    print(f"[{'綠' if ok else '錯!'}] ORACLE_I2_EXTERNAL_HOLE_REJECTED_BEFORE_BUILD {nm_}:要在建構前以 I2 拒絕;實得 {why_}")
+for nm_, room_, params_ in (("半毫米座標", {"outer": [[0, 0], [4000.5, 0], [4000.5, 3000], [0, 3000]]}, p),
+                            ("座標超出 ±100,000,000", RECT(200_000_000, 3000), p),
+                            ("角材寬 w 為小數", _r118_rect, dict(p, w=26.5))):
+    ok, why_ = _r118_rejects(room_, params_, "D1")
+    failed |= not ok
+    print(f"[{'綠' if ok else '錯!'}] ORACLE_D1_INTEGER_RANGE_REJECTED_BEFORE_BUILD {nm_}:要在幾何運算前以 D1 拒絕;實得 {why_}")
+for nm_, params_ in (("P=0、gap=0(節距 0)", dict(p, P=0, gap=0)), ("gap<0", dict(p, gap=-1))):
+    ok, why_ = _r118_rejects(_r118_rect, params_, "D10a")
+    failed |= not ok
+    print(f"[{'綠' if ok else '錯!'}] ORACLE_D10A_PITCH_REJECTED_BEFORE_ENUMERATION {nm_}:要在縫線列舉前以 D10a 拒絕;實得 {why_}")
+# 第 2 項 D7:角材截面寬必須等於宣告的 w。縫上副支兩側各加寬 1 mm(29 mm),其餘幾何不動。
+_r118_base = fo.build(_r118_rect, LT_Y, p)
+_r118_ok_base = not _r118_base["conflicts"] and not fo.check(_r118_base, p)
+for nm_, dlo_, dhi_ in (("縫上副支 27→29(兩側各 +1)", 1, 1), ("縫上副支 27→28(單側 +1)", 0, 1)):
+    _r = _copy.deepcopy(_r118_base)
+    _t = next(t for t in _r["timbers"] if t.get("role") == "seam")
+    _lo, _hi = fo.rng(_t["rect"], _r["b"])
+    _t["rect"] = fo.mk(_r["b"], (_lo - dlo_, _hi + dhi_), fo.rng(_t["rect"], _r["a"]))
+    _f = fo.check(_r, p)
+    _v = fo.verdict(_r, p, _f)[0]
+    ok = _r118_ok_base and _v != "buildable" and any(f["check"] == "C14_SECTION_NOT_W" and f["id"] == _t["id"] for f in _f)
+    failed |= not ok
+    print(f"[{'紅' if ok else '沒抓到!'}] ORACLE_D7_TIMBER_SECTION_MUST_EQUAL_DECLARED_W {nm_}:預期 C14_SECTION_NOT_W 且不是 buildable;"
+          f"實得 {_v} {sorted({f['check'] for f in _f})}")
+# 第 4 項 D1/D59:角材 id 唯一且在 uint32 範圍。
+for nm_, how_ in (("兩支副支同 id", lambda r_: [t for t in r_["timbers"] if t["kind"] == "secondary"][1].__setitem__(
+                       "id", [t for t in r_["timbers"] if t["kind"] == "secondary"][0]["id"])),
+                  ("id = 2**32", lambda r_: r_["timbers"][0].__setitem__("id", 2 ** 32)),
+                  ("id = -1", lambda r_: r_["timbers"][0].__setitem__("id", -1))):
+    _r = _copy.deepcopy(_r118_base)
+    how_(_r)
+    _f = fo.check(_r, p)
+    _v = fo.verdict(_r, p, _f)[0]
+    ok = _r118_ok_base and _v != "buildable" and any(f["check"] == "C15_TIMBER_ID" for f in _f)
+    failed |= not ok
+    print(f"[{'紅' if ok else '沒抓到!'}] ORACLE_TIMBER_ID_UNIQUE_UINT32 {nm_}:預期 C15_TIMBER_ID 且不是 buildable;實得 {_v} {sorted({f['check'] for f in _f})}")
+# 第 3 項 I8a:核心限制宣告要對到同一支料、同一端面、同一種 C8 檢查;重複宣告要報。
+with withdrawn_boundary_policy("#118 審查第 3 項:核心限制宣告的種類與重數"):
+    _r118_cl = fo.build(STEP20, LAY["左上起鋪,板長沿Y"], p)
+    _pre = fo.verdict(_r118_cl, p)[0] == "core_limited" and [c["check"] for c in _r118_cl["core_limits"]] == ["C8_I19_BOUNDARY_END"]
+    _r = _copy.deepcopy(_r118_cl)
+    _r["core_limits"][0].update(code="CORE_LIMIT_MAIN_ON_EXTENSION", check="C8_MAIN_ON_EXTENSION")
+    _v1, _p1 = fo.verdict(_r, p)
+    _r = _copy.deepcopy(_r118_cl)
+    _r["core_limits"][0]["code"] = "CORE_LIMIT_EXTENSION_END_FREE"
+    _v2, _p2 = fo.verdict(_r, p)
+    _r = _copy.deepcopy(_r118_cl)
+    _r["core_limits"] = _r["core_limits"] + [_copy.deepcopy(_r["core_limits"][0])]
+    _v3, _p3 = fo.verdict(_r, p)
+    _r = _copy.deepcopy(_r118_cl)
+    _r["core_limits"][0]["code"] = "CORE_LIMIT_MAIN_ON_EXTENSION"
+    _phys = fo.candidate_phys_ok(_r, fo.check(_r, p))
+ok = (_pre and _v1 == "inconsistent" and "CORE_LIMIT_CODE_MISMATCH" in {x["check"] for x in _p1}
+      and _v2 == "inconsistent" and "CORE_LIMIT_CODE_MISMATCH" in {x["check"] for x in _p2}
+      and _v3 == "inconsistent" and "CORE_LIMIT_DUPLICATE" in {x["check"] for x in _p3} and not _phys)
+failed |= not ok
+print(f"[{'紅' if ok else '沒抓到!'}] ORACLE_CORE_LIMIT_REASON_AND_MULTIPLICITY_EXACT 前提 core_limited {_pre};"
+      f"同端點換碼與檢查 {_v1} {sorted({x['check'] for x in _p1})}、只換碼 {_v2} {sorted({x['check'] for x in _p2})}、"
+      f"重複宣告 {_v3} {sorted({x['check'] for x in _p3})}、P-182 只有核心限制 {_phys}(要 inconsistent+CODE_MISMATCH 兩次、DUPLICATE、False)")
+# 第 7 項:建構端多報一筆衝突,不得把真的檢查失敗吞掉。拿掉全部主支(C3/C5 真錯)再塞一筆假衝突。
+_r = _copy.deepcopy(_r118_base)
+_r["timbers"] = [t for t in _r["timbers"] if t["kind"] != "main"]
+_real = {f["check"] for f in fo.check(_r, p)}
+_r["conflicts"] = [dict(code="R118_FAKE_CONFLICT")]
+_v, _pb = fo.verdict(_r, p)
+ok = bool(_real) and {"C5_MAIN_GAP", "C3_EDGE_UNSUPPORTED"} <= {x["check"] for x in _pb}
+failed |= not ok
+print(f"[{'紅' if ok else '沒抓到!'}] ORACLE_CONFLICT_DOES_NOT_HIDE_CHECK_FAILURES 真錯 {sorted(_real)};加一筆假衝突後 {_v} {sorted({x['check'] for x in _pb})}"
+      f"(要仍揭露 C5_MAIN_GAP、C3_EDGE_UNSUPPORTED)")
+# 第 8 項:P-182 trace 同一候選位置出現兩筆(先宣稱失敗、再宣稱可行),要報重複,不能只驗最後一筆。
+_r = _copy.deepcopy(_baseds)
+_ch = _r["p182"]["chosen"]
+_good = next(e for e in _r["p182"]["cands"] if e["d"] == _ch)
+_r["p182"]["cands"].insert(_r["p182"]["cands"].index(_good),
+                           dict(_copy.deepcopy(_good), ok=False, codes=["MAIN_DOUBLING_BLOCKED"], checks=["C3_EDGE_UNSUPPORTED"]))
+_got = {f["check"] for f in fo.check(_r, p)}
+_pr = {x[0] for x in fo.p182_trace_problems(_r, p)}
+ok = not fo.p182_trace_problems(_baseds, p) and "C7_P182_TRACE_DUPLICATE" in _got and "C7_P182_TRACE_DUPLICATE" in _pr
+failed |= not ok
+print(f"[{'紅' if ok else '沒抓到!'}] ORACLE_P182_TRACE_DUPLICATE_CANDIDATE 雙牆階選中的 {_ch} 前面多一筆宣稱失敗的同位置紀錄:"
+      f"check {sorted(x for x in _got if x.startswith('C7'))}、trace {sorted(_pr)}(要 C7_P182_TRACE_DUPLICATE)")
 if MUTANTS_ONLY:
     print("(--mutants-only:跳過掃描)")
     sys.exit(1 if failed else 0)
