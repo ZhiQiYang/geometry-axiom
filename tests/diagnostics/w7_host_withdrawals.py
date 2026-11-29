@@ -17,13 +17,16 @@ CASES = (
     ('W7_H_DROP_OBSTACLE_BINDING', 'W7_H03', 'W7_SOURCE_IDENTITY_TO_NATIVE',
      'chosen.obstacles=clone(refs);', 'chosen.obstacles=[];'),
     ('W7_H_TRUST_INVALID_BEAM_READ', 'W7_H04', 'W7_NATIVE_BEAM_METADATA_REQUIRED',
-     'if(version===7&&!validBeamSources(r?.sources?.beams))return false;',
+     'if(beam&&!validBeamSources(r?.sources?.beams))return false;',
      'if(false)return false;'),
     ('W7_H_TRUST_CHANGED_OBSTACLE_ECHO', 'W7_H05', 'Missing expected rejection',
      'same(p.sources,this.selectedSource?.sources)',
      '(this.template.version===7||same(p.sources,this.selectedSource?.sources))'),
     ('W7_H_TRUST_CONTRADICTORY_LAYERS', 'W7_H09', 'W7_CONSISTENT_NATIVE_BEAM_LAYERS',
      "beam.panelIntersects===beam.timberIntersects&&(beam.mode==='split')===beam.timberIntersects&&", ''),
+    ('W7_H_VERSION_ONLY_DISPATCH', 'W7_H10', 'W7_EXPLICIT_TEMPLATE_DISPATCH',
+     "const profile=t=>{const key=templateKey(t);if(key===null||!Object.hasOwn(PROFILES,key))throw fail(",
+     "const profile=t=>{const key='flat-ceiling/'+(t?.version===1?1:t?.version===7?7:2);if(false)throw fail("),
 )
 
 

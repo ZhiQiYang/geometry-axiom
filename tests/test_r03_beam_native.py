@@ -254,13 +254,19 @@ class BeamNative(ft.FramingTemplateHarness):
                     self.assertFalse(reply.get("ok"), "W7_NATIVE_TEMPLATE_DISPATCH: "+label+" "+repr(reply))
                     self.assertEqual("SCHEMA", reply.get("code"), "W7_NATIVE_TEMPLATE_DISPATCH: "+repr(reply))
                     self.assertEqual(before, self.snapshot(), "W7_NATIVE_TEMPLATE_DISPATCH_ZERO_WRITE")
-            with self.subTest(preview=label):
-                request = self.request(); request["template"] = dict(template)
-                before = self.snapshot(); reply = self.packet("framing-template-preview", request)
-                self.assertFalse(reply.get("ok"), "W7_NATIVE_TEMPLATE_DISPATCH: "+label+" "+repr(reply))
-                self.assertEqual("SCHEMA", reply.get("code"), "W7_NATIVE_TEMPLATE_DISPATCH: "+repr(reply))
-                self.assertNotIn("preview", reply, "W7_NATIVE_TEMPLATE_DISPATCH_NO_CANDIDATE")
-                self.assertEqual(before, self.snapshot(), "W7_NATIVE_TEMPLATE_DISPATCH_ZERO_WRITE")
+            # 兩種來源形狀都送：帶 obstacles（/7 形狀）與不帶（/1、/2 形狀，且 World 無樑），
+            # 只比版本的查表會把 rbutt/1 的後者接到 flat-ceiling/1 生成器。
+            for shape, world in (("with-obstacles", beam_case()), ("without-obstacles", base_case())):
+                with self.subTest(preview=label, shape=shape):
+                    self.setup_case(world)
+                    request = self.request(); request["template"] = dict(template)
+                    if shape == "without-obstacles":
+                        del request["sources"]["obstacles"]
+                    before = self.snapshot(); reply = self.packet("framing-template-preview", request)
+                    self.assertFalse(reply.get("ok"), "W7_NATIVE_TEMPLATE_DISPATCH: "+label+" "+shape+" "+repr(reply.get("code")))
+                    self.assertEqual("SCHEMA", reply.get("code"), "W7_NATIVE_TEMPLATE_DISPATCH: "+repr(reply))
+                    self.assertNotIn("preview", reply, "W7_NATIVE_TEMPLATE_DISPATCH_NO_CANDIDATE")
+                    self.assertEqual(before, self.snapshot(), "W7_NATIVE_TEMPLATE_DISPATCH_ZERO_WRITE")
         self.assertEqual(invocations, self.read()["generatorInvocations"], "W7_NATIVE_TEMPLATE_DISPATCH_NO_GENERATOR")
 
 if __name__ == "__main__":

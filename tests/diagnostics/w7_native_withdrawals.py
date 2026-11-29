@@ -98,6 +98,11 @@ def main():
              new="if(false&&view.relation==FS_INTERIOR&&view.q[0]<t+c->parameters.depth&&view.q[1]>0){",
              target="BeamNative.test_N11_unselected_rc_crossing_a_layer_is_refused_whole_face",
              expected="W7_UNSELECTED_RC_REFUSED", detail="unselected RC crossing a layer must refuse the whole face, never be penetrated"),
+        dict(id="W7_NATIVE_EXPLICIT_TEMPLATE_DISPATCH", source=inc,
+             old="if(!strcmp(id,p->id)&&version==p->version)return framing_template_word(j,tpl,\"policyFingerprint\",p->policy)?p:NULL;",
+             new="if(version==p->version)return framing_template_word(j,tpl,\"policyFingerprint\",p->policy)?p:NULL;",
+             target="BeamNative.test_N12_unshipped_template_pairs_are_refused_by_name",
+             expected="W7_NATIVE_TEMPLATE_DISPATCH", detail="a version-only lookup lets flat-ceiling-rbutt/1 reach the flat-ceiling/1 generator"),
     ]
     blocked = ("ImportError", "ModuleNotFoundError", "SyntaxError", "FAILED (errors=", "ERROR:")
     for number, mutation in enumerate(mutations, 1):
@@ -134,7 +139,7 @@ def main():
         (out/"receipt.json").write_text(json.dumps(records, ensure_ascii=False, indent=2))
         print(json.dumps(dict(id=mutation["id"], result=entry["result"],
                               exits=[baseline["exit"], failed["exit"] if failed else None, restored["exit"]]), ensure_ascii=False), flush=True)
-    records["valid"] = records["valid"] and len(records["cases"]) == len(mutations) == 5
+    records["valid"] = records["valid"] and len(records["cases"]) == len(mutations) == 6
     records["liveSourcesUnchanged"] = all((repo/path).read_bytes() == content for path,content in originals.items())
     records["targetTestsUnchanged"] = sha(repo/"tests/test_r03_beam_native.py") == records["targetTestSha256"]
     records["valid"] = records["valid"] and records["liveSourcesUnchanged"] and records["targetTestsUnchanged"]
