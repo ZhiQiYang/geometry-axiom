@@ -91,7 +91,7 @@ def _run(bridge, directory, seed, clauses):
     # guide 1's. Both guide definitions are independently legal (I7 permits
     # an invisible line). Changing only the anchor id keeps the candidate
     # width, span, host, role and support geometry unchanged if I13 is lost.
-    text = scene_text(case) + f"guide 3 1 u {p['x']+p['width']//4}\n"
+    text = scene_text(case) + "guide 3 1 u spec:xpos\n"
     scene = directory / "reject-contract.scene"
     require(_load(bridge, scene, text).get("ok") is True, "Z5_SETUP_REJECTION_SCENE", text)
     require(bridge.command("identity-epoch " + secrets.token_hex(16)).get("ok") is True,
