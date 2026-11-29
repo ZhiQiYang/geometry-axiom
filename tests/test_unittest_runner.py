@@ -144,6 +144,16 @@ R443_ADDED_COSTS = {
     'node:face_length_overlay': 120000,
 }
 
+A1V4_ADDED_ORDERS = {
+    'node:derived_host_presentation': 'new/node__derived_host_presentation',
+    'py:test_derived_host_read_model': 'new/py__test_derived_host_read_model',
+}
+A1V4_ADDED_COSTS = {
+    'node:derived_host_presentation': 30000,
+    'py:test_derived_host_read_model': 21000,
+}
+A1V4_ADDED_SUITES = frozenset(A1V4_ADDED_ORDERS)
+
 
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
@@ -902,12 +912,8 @@ class NativeShardCoverage(unittest.TestCase):
         # validator before they leave this historical 321-suite scope.
         # Merely inventing a new/ row and an added-cost dictionary is not proof.
         verified = native_registry.timing_profile(run_all.ROOT)['added']
-        self.assertEqual(verified, added,
-                         'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY')
         rows = (native_registry.load_registry(run_all.ROOT)
                 if native_registry.active(run_all.ROOT) else [])
-        fragment_additions = {row['name'] for row in rows
-                              if row['order'].startswith('new/')}
         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]
         self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),
                          'PF6_NEW_SUITES_REGISTERED_ONCE')
@@ -925,12 +931,24 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_COSTS,
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        a1_rows = [row for row in rows if row['name'] in A1V4_ADDED_SUITES]
+        self.assertEqual(len(A1V4_ADDED_SUITES), len(a1_rows),
+                         'A1V4_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(A1V4_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in a1_rows},
+                         'A1V4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(A1V4_ADDED_COSTS,
+                         {name: added.get(name) for name in A1V4_ADDED_SUITES},
+                         'A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | set(A1V4_ADDED_COSTS)
         self.assertEqual(
             R396_ADDED_SUITES,
             set(added) - fragment_additions
             - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES
             - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
             'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        self.assertEqual(verified, added,
+                         'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY')
         historical_names = set(profiles[0]) - set(added)
         self.assertEqual(315, len(historical_names), 'R348_HISTORICAL_315_UNCHANGED')
         selected_names = historical_names | R380_ADDED_SUITES | R396_ADDED_SUITES
