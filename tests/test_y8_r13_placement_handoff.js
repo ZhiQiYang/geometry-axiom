@@ -68,6 +68,7 @@ function fixture(width = 1400) {
     get focusedElement() { return focusedElement; }, rebuildWhenLeavingUnderlay() { rebuildOnTab=true; },
     snapshot:()=>JSON.stringify(value),
     place(id=19) { surface={id, boundary:7}; ui.bindPane(pane, 7); },
+    seed(saved) { value=clone(saved); ui.bindPane(pane, 7); },
     switchContext() { context={}; token='project-b'; value=R.empty(); },
     block() { blocked=true; }, mismatchFace() { pane.dataset.bid='8'; element('placeSubmit').dataset.bid='8'; }};
 }
@@ -149,4 +150,25 @@ test('Y8 R13 placement focus survives the existing inspector redraw on tab chang
   assert.notEqual(f.e('placeOX'),old, 'Y8_R13_REDRAW_REPLACED_CONTROL');
   assert.equal(f.focusedElement===f.e('placeOX'),true, 'Y8_R13_FOCUS_CURRENT_PLACEMENT_INPUT');
   assert.equal(f.snapshot(),before, 'Y8_R13_REDRAW_KEEPS_CONFIRMED_DATA');
+});
+
+// L518-1 / P468-1: a saved room height whose distance basis carries a legal
+// note must reach the placement form without collect() inventing an edit.
+test('Y8 R13 unplaced handoff keeps a saved distance basis note without a write', async () => {
+  let saved=R.edit(R.empty(), {type:'create', kind:'room-height', name:'已保存房間'});
+  const id=saved.records.at(-1).id;
+  saved=R.edit(saved, {type:'edit', id, fields:{
+    bottom:{raw:'-20', unit:'mm', basis:{kind:'world-z', note:'本案明確的世界 Z'}},
+    height:{raw:'250.1', unit:'cm', basis:{kind:'distance', note:'原始量測備註'}}}});
+  saved=R.edit(saved, {type:'confirm', id, field:'bottom'});
+  saved=R.edit(saved, {type:'confirm', id, field:'height'});
+  R.validate(saved);
+  const f=fixture(); f.seed(saved); f.change('rdSelect', id);
+  const before=f.snapshot(), count=f.writes.length, confirmation=clone(f.value.records[0].fields.height.confirmation);
+  assert.notEqual(confirmation, null);
+  await f.click('rdAdopt');
+  assert.equal(f.writes.length, count, 'Y8_R13_NOTED_DISTANCE_ZERO_HISTORY');
+  assert.equal(f.snapshot(), before, 'Y8_R13_NOTED_DISTANCE_ATTACHMENT_BYTES');
+  assert.deepEqual(f.value.records[0].fields.height.confirmation, confirmation, 'Y8_R13_NOTED_DISTANCE_CONFIRMATION');
+  assert.deepEqual(f.tabs, ['prop'], 'Y8_R13_NOTED_DISTANCE_REACHES_PLACEMENT');
 });

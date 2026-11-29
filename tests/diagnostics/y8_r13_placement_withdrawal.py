@@ -30,6 +30,7 @@ TESTS = [
     "Y8 R13 previous project pane cannot navigate the next project",
     "Y8 R13 outstanding operation still blocks handoff",
     "Y8 R13 placement focus survives the existing inspector redraw on tab change",
+    "Y8 R13 unplaced handoff keeps a saved distance basis note without a write",
 ]
 MUTATIONS = [
     ("Y8_R13_ROUTE", "fiShowTab('prop');", "void 0; /* withdrawn navigation */",
