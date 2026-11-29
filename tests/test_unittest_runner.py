@@ -145,6 +145,48 @@ R443_ADDED_COSTS = {
 }
 
 
+_FIXED_NATIVE_ADDITION_GROUPS = (
+    R380_ADDED_SUITES, R379_ADDED_SUITES, R396_ADDED_SUITES,
+    R17_ADDED_SUITES, R12_ADDED_SUITES, PF4A_ADDED_SUITES,
+    R03_ADDED_SUITES, PF6_ADDED_SUITES, R443_ADDED_SUITES,
+)
+_FIXED_NATIVE_ADDITIONS = frozenset().union(*_FIXED_NATIVE_ADDITION_GROUPS)
+
+
+def _declarative_new_native_suites(rows, added):
+    """Project post-baseline new/ fragments out of every frozen history.
+
+    The production caller passes `added` only after native_registry.timing_profile
+    has authenticated exact cost coverage, the content-addressed CI source and
+    its current suite declaration/test-file binding. This helper owns grouping,
+    not receipt validation.
+    """
+    counts = Counter(row.get('name') for row in rows)
+    duplicates = sorted(name for name, count in counts.items() if count != 1)
+    if duplicates:
+        raise AssertionError(
+            'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS: '
+            'R396_DECLARATIVE_NEW_SUITE_REGISTERED_ONCE ' + repr(duplicates))
+    orders = {row['name']: row.get('order') for row in rows}
+    declared = {
+        name for name, order in orders.items()
+        if isinstance(order, str) and order.startswith('new/')
+        and name not in _FIXED_NATIVE_ADDITIONS
+    }
+    costed = set(added) - _FIXED_NATIVE_ADDITIONS
+    missing = sorted(declared - costed)
+    if missing:
+        raise AssertionError(
+            'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS: '
+            'R396_DECLARATIVE_NEW_SUITE_COST_REQUIRED ' + repr(missing))
+    misplaced = sorted(costed - declared)
+    if misplaced:
+        raise AssertionError(
+            'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS: '
+            'R396_DECLARATIVE_NEW_SUITE_NEW_FRAGMENT_REQUIRED ' + repr(misplaced))
+    return frozenset(declared)
+
+
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
 
@@ -907,8 +949,8 @@ class NativeShardCoverage(unittest.TestCase):
                          'R396_DECLARATIVE_NEW_SUITE_ACCEPTED')
         profiles = native_shards.measured_profiles()
         added = native_shards.added_suite_costs()
-        # Only explicitly reviewed additions may leave the 321-suite history.
-        # A fabricated new/ row with a matching cost is never an exemption.
+        # Historical named groups stay frozen. Later suites leave this replay
+        # only through a validated new/ fragment plus source-bound CI cost.
         rows = (native_registry.load_registry(run_all.ROOT)
                 if native_registry.active(run_all.ROOT) else [])
         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]
@@ -928,15 +970,20 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_COSTS,
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        declarative_additions = _declarative_new_native_suites(rows, added)
+        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | declarative_additions
+        historical_additions = set(added) - fragment_additions
         self.assertEqual(
             R396_ADDED_SUITES,
-            set(added) - PF6_ADDED_SUITES - R443_ADDED_SUITES
+            historical_additions
             - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES
             - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
             'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         historical_names = set(profiles[0]) - set(added)
         self.assertEqual(315, len(historical_names), 'R348_HISTORICAL_315_UNCHANGED')
         selected_names = historical_names | R380_ADDED_SUITES | R396_ADDED_SUITES
+        self.assertFalse(declarative_additions & selected_names,
+                         'R396_DECLARATIVE_NEW_SUITE_NOT_IN_HISTORICAL_BUDGET')
         suites = [s for s in run_all.build_suites() if s.name in selected_names]
         self.assertEqual(selected_names, {s.name for s in suites}, 'R396_HISTORICAL_321_REGISTRY')
         self.assertEqual(321, len(suites), 'R396_HISTORICAL_321_REGISTRY')

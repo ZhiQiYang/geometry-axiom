@@ -4,6 +4,27 @@
 
 完成片段遷移後，套件宣告／精確計數改讀 `suites.d/`，新成本改讀 `native-costs.d/` 與 `registry-evidence/native/`；下文四份歷史原件及其原值保留。正式六片拒絕缺成本，不以歷史 scalar replay 的 1000 ms 預設替新 suite 補值。新增流程、真 CI census／成本匯入、來源到期承繼、確定性遷移及與單次建置補丁的關係見 [FRAGMENTED-REGISTRIES.md](FRAGMENTED-REGISTRIES.md)。
 
+## R396 後續新 suite 的宣告式歸組
+
+R379、R380、R396、R17、R12、PF-4A、R03、PF6 與 R443 的具名集合、歷史套件數、預算重播及原撤回保持不變。這些集合只描述已審查的歷史切片，不再為每張後續 PR 增加一組常數。
+
+後續新增 suite 一律由 `native_registry.py --init-suite` 產生 `order: new/<suite-key>` 片段；正式 `Native suite measurement` 與 `native_registry.py --import-suite` 再產生精確 census、`native-costs.d/<suite-key>.json` 及 `registry-evidence/native/<source_sha256>.json`。`timing_profile()` 在歸組前已驗：套件／order／檔案 owner 唯一、成本全集恰好等於 registry、來源檔名等於內容 SHA-256、原 GitHub run／job／artifact bytes、suite declaration 與目前測試檔 bytes／LF SHA-256。只填 `planning_upper_ms`、缺 receipt、移植別套 receipt 或來源／測試已變都拒絕。
+
+`test_workspace_historical_budget` 只把同時符合下列條件、且不屬上述固定集合的名稱視為「基線後新增」：
+
+1. registry 中恰有一筆；
+2. `order` 以 `new/` 開頭；
+3. 已出現在 `timing_profile()['added']`，也就是已通過上列來源綁定；
+4. 從 R396 的 321-suite 歷史集合與其他固定歷史重播中投影掉，但仍留在現行六片完整 registry、成本與 coverage。
+
+因此漏成本、重複登錄、把新 suite 偽裝成 legacy／歷史成本、把成本指向不相符的測試來源，都仍會拒絕。位元完全相同的 importer 產物無法從 Git bytes 判斷是由哪個編輯器寫出；可驗且必守的是原 CI receipt、內容位址與目前來源綁定，不能把「寫檔工具身分」冒充成可驗事實。
+
+### 在途 PR 遷移
+
+- #497：刪除 `Z2_ADDED_SUITES`／`Z2_ADDED_ORDERS`／`Z2_ADDED_COSTS`，以及為 Z2 增補到 `known_added`、各歷史互扣等式、`fragment_additions` 與逐項 Z2 對帳的 `tests/test_unittest_runner.py` 變更。保留 `tests/suites.d/py__test_r03_composition.json`、正式成本、content-addressed receipt、Z2 測試／產品與原量測證據。
+- #511：同樣刪除 `W7_ADDED_SUITES`／`W7_ADDED_ORDERS`／`W7_ADDED_COSTS` 及所有 W7 專用互扣／逐項對帳；保留三個 W7 suite 片段、成本、receipts、測試與產品。
+- 其他在途 PR：只撤掉為本 PR 新 suite 增加的 `*_ADDED_SUITES`／`*_ADDED_ORDERS`／`*_ADDED_COSTS` 與對歷史等式的修改；不得刪 suite、cost、receipt，也不得把 pending/candidate 手填成正式值。修改既有 suite census 的 PR 仍須走 amendment／正式重量測，不屬本機制。
+
 ## R03 新 suite 的獨立工作樹量測（基底 fa83e6ad）
 
 R03 本片的完整基底是 `fa83e6ad8444c569b9f2f5e91f2de9a5622a92cb`。新增
