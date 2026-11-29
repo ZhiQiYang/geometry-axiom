@@ -1,0 +1,62 @@
+name: R396 history and current native partition
+on:
+  push:
+    branches: [codex/verify-r396-20261129]
+permissions:
+  contents: read
+jobs:
+  proof:
+    name: R396 and native coverage for PR ${{ matrix.pr }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pr: 489
+            previous: a896d9aedda94770f70aafc33564aa5dec0a65f0
+            checkout: f8d226582ea32a6a157af2392e71791192b83851
+          - pr: 491
+            previous: d36e7ef8a378b9de53bd69773488a3ce5457489b
+            checkout: 6ceceb46c70c97bea88c428fb46d44d7d174df2f
+          - pr: 496
+            previous: a47b13c95a09e5038f99f6a953bb33a6fb208a29
+            checkout: f50e4d5459016f8b207910b63f10253c3ad3dc42
+          - pr: 500
+            previous: 81589ff9358d3b162fa7c9dd79771c6462cc8103
+            checkout: e736a7c79e577c08552a3804563555ad9f63e9d0
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.checkout }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Reproduce the original historical assertion and verify the revised test
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ matrix.checkout }}
+          EXPECTED_PARENT: ${{ matrix.previous }}
+        run: |
+          set -euo pipefail
+          export PYTHONDONTWRITEBYTECODE=1
+          mkdir -p "$RUNNER_TEMP/r396"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          test "$(git rev-parse HEAD^)" = "$EXPECTED_PARENT"
+          file=tests/test_unittest_runner.py
+          testcase=tests.test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget
+          trap 'git show "HEAD:$file" > "$file"' EXIT
+          git show "HEAD^:$file" > "$file"
+          code=0
+          python3 -B -m unittest -v "$testcase" > "$RUNNER_TEMP/r396/original.log" 2>&1 || code=$?
+          test "$code" -eq 1
+          grep -F 'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS' "$RUNNER_TEMP/r396/original.log"
+          git show "HEAD:$file" > "$file"
+          git diff --exit-code -- "$file"
+          python3 -B -m unittest -v "$testcase"             tests.test_unittest_runner.NativeShardCoverage.test_partition_covers_actual_suite_registry_once             tests.test_unittest_runner.NativeShardCoverage.test_profile_balances_measured_work             2>&1 | tee "$RUNNER_TEMP/r396/fixed.log"
+          python3 -B tests/native_sharding_mutation_check.py --r443-r396 --output "$RUNNER_TEMP/r396/withdrawals"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: r396-pr-${{ matrix.pr }}
+          path: ${{ runner.temp }}/r396/
+          if-no-files-found: error
