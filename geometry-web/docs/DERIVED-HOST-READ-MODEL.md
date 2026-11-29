@@ -98,4 +98,4 @@ A2 在 A1 套用與真跑結果回來後再交 T/P。新增可見入口若無法
 `components: [{outline, holes}]`。全部直接序列化既有求值結果，不重跑生成、不寫 World、revision 不變；普通承載面欄位不變。
 來源鏈是正式定義鏈 placement → panel fill → finish surface → boundary；`sourceVSign` 是完成面 structureSide（R41：板背 (u, s·v)）。
 逐支長度、A、B 仍只讀 `references.timbers[].geometry`，外框與畫面像素不充當尺寸。
-生成批次與配方版本沒有正式收據，UI 一律標「未確認」；FT2 候選條文未採納，本片不依賴它。
+檢查器只顯示長度、A×B、角色與上述正式來源鏈，不另設任何生成或確認紀錄列。
