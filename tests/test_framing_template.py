@@ -516,11 +516,49 @@ RECTANGLE = [(0, 0), (3740, 0), (3740, 2000), (0, 2000)]
 
 
 class FramingTemplateReview118(FramingTemplateHarness):
-    """Issue #118 review of framing_template_bridge.inc: derived edge
-    provenance, report atomicity, IDs and diagnostics."""
+    """Issue #118 review of framing_template_bridge.inc: cross-entry candidate
+    lifecycle, derived edge provenance, report atomicity, IDs and diagnostics.
+    R118_01/02 stay red until the cross-entry and orphan-recovery contracts
+    are decided; they pin the observed defect, not a chosen API."""
 
     def outline(self, ring, identifier=1):
         self.ok('line surface %d origin 0 0 2500 u +x v +y outline %s' % (identifier, ' '.join('%d,%d' % p for p in ring)))
+
+    def engineering_parameter(self, identifier, valid=True):
+        revision = self.ok('engineering-read')['revision']
+        field = {'id': 1, 'name': 'Y', 'type': 'dimension', 'input': '5' if valid else 'not-a-dimension'}
+        return self.packet('engineering-preview', {'schema': 'engineering-transaction/1', 'expectedRevision': revision,
+                           'operations': [{'op': 'put-parameter', 'value': {'id': identifier, 'name': 'y', 'fields': [field]}}]})
+
+    def test_R118_01_foreign_preview_cannot_evict_pending_owner(self):
+        for name, foreign in (('engineering-valid', lambda: self.engineering_parameter(91)),
+                              ('engineering-invalid', lambda: self.engineering_parameter(92, valid=False)),
+                              ('scene-line-preview', lambda: self.cmd('line preview spec r118_foreign 5'))):
+            with self.subTest(foreign=name):
+                self.surface(3740, 2000)
+                before = self.snapshot()
+                pending = self.accepted()
+                foreign()
+                cancelled = self.terminal(pending, cancel=True)
+                self.assertTrue(cancelled.get('ok') and cancelled.get('cancelled'),
+                                'R03_FOREIGN_PREVIEW_CANNOT_EVICT_OWNER: ' + name + ' ' + repr(cancelled))
+                self.cmd('line cancel-preview')
+                self.assertEqual(before, self.snapshot(), 'R03_FOREIGN_PREVIEW_ZERO_WRITE')
+
+    def test_R118_02_orphan_after_reload_is_recognisable_or_settleable(self):
+        # Same native service, a new workspace without the old JS token/owner:
+        # it can only read again. Its read must not offer generation while the
+        # entry is silently blocked by an invisible pending candidate.
+        before = self.snapshot()
+        self.accepted()
+        fresh = self.read()
+        retry = self.packet('framing-template-preview', self.request(read=fresh))
+        generic = self.cmd('line cancel-preview')
+        declared = any(key.lower().startswith('pending') for key in fresh)
+        self.assertTrue(retry.get('ok') or declared,
+                        'R03_RELOAD_ORPHAN_RECOGNISABLE: read=%r retry=%r generic-cancel=%r' %
+                        (sorted(fresh), retry, generic))
+        self.assertEqual(before, self.snapshot(), 'R03_RELOAD_ORPHAN_ZERO_WRITE')
 
     def assert_edge_keys_name_true_source_edges(self, ring, rows, members):
         for row, member in zip(sorted(rows, key=lambda r: r['id']), members):
