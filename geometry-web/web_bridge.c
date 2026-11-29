@@ -1001,7 +1001,8 @@ static void emit_dump_text(bool deidentified)
     FILE *tmp = tmpfile();
 
     if (tmp == NULL) {
-        fputs("{\"ok\":false,\"error\":\"暫存檔失敗\"}\n", stdout);
+        /* 與下方寫出／讀回失敗同一份 IO 拒絕契約。 */
+        fputs("{\"ok\":false,\"code\":\"IO\",\"error\":\"暫存檔失敗，未存檔\"}\n", stdout);
         return;
     }
     bool saved_marks = g_identity_include_marks;
