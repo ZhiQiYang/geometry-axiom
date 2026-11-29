@@ -558,6 +558,35 @@ apply-proj 5 c1
                                  'with %d of %d bytes' % (name, len(row.get('text', '')), len(full[-2]['text'])))
                 self.assertNotIn('text', row)
 
+    def test_nul_input_never_commits_prefix_or_skips_record(self):
+        """#118：原始 NUL 讓 C 字串長度短於實際收到的位元組；NUL 之後的資料不得被靜默丟掉。"""
+        with self.subTest(entry='stdin line'):
+            r = self.bridge_bytes([b'reset', b'line spec nul_prefix 17\x00 garbage \xff zz', b'dump'])
+            command = json.loads(r[1].decode('utf-8'))
+            dump = json.loads(r[2].decode('utf-8'))
+            self.assertFalse(command['ok'] or 'nul_prefix' in dump['text'],
+                             'R118_BRIDGE_NUL_INPUT_NEVER_COMMITS_PREFIX: %r / %r' % (command, dump['text']))
+        with tempfile.TemporaryDirectory() as tmp:
+            scene = pathlib.Path(tmp) / 'nul.scene'
+            scene.write_bytes(b'spec first 1\n\x00this is not dsl at all\nspec third 3\n')
+            for verb in ('loadfile', 'load-prepare'):
+                with self.subTest(verb=verb):
+                    r = self.bridge([verb + ' ' + str(scene)])
+                    self.assertFalse(r[0]['ok'], 'R118_BRIDGE_NUL_RECORD_NEVER_SKIPPED_ON_LOAD: %s -> %r'
+                                     % (verb, r[0]))
+
+    def test_query_ids_and_views_are_parsed_exactly(self):
+        """#118：查詢 ID 不得截斷／窄化成另一個實體；不存在的視圖不得回成「合法未命中」。"""
+        setup = ['reset', 'line surface 1 origin 0 0 2500 u +x v +y outline 0,0 4000,0 4000,3000 0,3000']
+        for query in ('boundary 1.5', 'boundary 1extra', 'boundary 4294967297', 'obstacles 4294967297',
+                      'uv 2 100 100 4294967297', 'pick 9 100 100 10'):
+            with self.subTest(query=query):
+                r = self.bridge(setup + [query])
+                self.assertFalse(r[-1]['ok'], 'R118_BRIDGE_QUERY_INPUT_PARSED_EXACTLY: %r -> %r'
+                                 % (query, r[-1]))
+        r = self.bridge(setup + ['boundary 1', 'uv 2 100 100 1', 'pick 2 100 100 10'])
+        self.assertTrue(all(x['ok'] for x in r), r)
+
     def test_large_coordinates_rejected_without_mutation(self):
         commands = [
             'line boundary 8 outline 0,0 4000000000,0 4000000000,4000000000 0,4000000000',
