@@ -102,6 +102,27 @@ class PanelFillHost(unittest.TestCase):
             self.assertTrue(reply["ok"],"PFH_D6A_ARITHMETIC: "+json.dumps(reply,ensure_ascii=False))
         self.assertEqual([50,50],[g["off"] for g in self.command("references")["guides"]])
 
+    def test_R5_derived_edge_key_snap_available(self):
+        # R5 snaps to the nearest legal reference; on a derived host the only legal
+        # edge identity is the R41 edge-key (vertex:/edge: aliases are rejected).
+        self.region()
+        right=self.key([["e1",0,1]]).split(":")[1]
+        left=self.key([["e3",0,1]]).split(":")[1]
+        bottom=self.key([["e0",0,1]]).split(":")[1]
+        for command,expected in [("snap 10 v 0 97 8","edge-key:"+right+":u"),
+                                 ("snap 10 u 0 3 8","edge-key:"+bottom+":v")]:
+            reply=self.command(command)
+            self.assertTrue(reply["ok"],"R5_DERIVED_EDGE_KEY_SNAP_AVAILABLE: "+command+" "+json.dumps(reply,ensure_ascii=False))
+            self.assertEqual(expected,reply["expression"],"R5_DERIVED_EDGE_KEY_SNAP_AVAILABLE: "+command)
+        self.assertTrue(self.command("line guide 1 10 v edge-key:"+left+":u")["ok"])
+        dragged=self.command("snap 10 v 1 97 8")
+        self.assertTrue(dragged["ok"],"R5_DERIVED_EDGE_KEY_SNAP_AVAILABLE: drag "+json.dumps(dragged,ensure_ascii=False))
+        self.assertEqual("edge-key:"+right+":u",dragged["expression"],"R5_DERIVED_EDGE_KEY_SNAP_AVAILABLE: drag")
+        self.assertTrue(self.command("line move 1 "+dragged["expression"])["ok"])
+        self.assertEqual([100],[g["off"] for g in self.command("references")["guides"]])
+        text=self.command("dump")["text"];self.load_text(text,"snap.scene")
+        self.assertEqual(text,self.command("dump")["text"])
+
     def test_I53_atomic_height_and_B_source_update(self):
         self.host();self.timbers()
         self.reject([dict(op="put-derived-placement",value=dict(id=10,fillId=1,h=31))],"V_DERIVED_TIMBER")
