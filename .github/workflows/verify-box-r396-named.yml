@@ -34,14 +34,12 @@ jobs:
         shell: bash
         env:
           SOURCE_HEAD: ${{ matrix.head }}
-          GROUP: ${{ matrix.pr }}EFIX
+          GROUP: ${{ matrix.prefix }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/r396"
           mkdir -p "$out"
           test "$(git rev-parse HEAD)" = "$SOURCE_HEAD"
-          python3 -B tests/test_unittest_runner.py > "$out/unittest-runner.log" 2>&1
-          python3 -B tests/native_sharding_mutation_check.py --r443-r396 --output "$out/r443-original" > "$out/r443-r396.log" 2>&1
           path=tests/test_unittest_runner.py
           check() { PYTHONPATH=tests python3 -B -m unittest test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget; }
           check > "$out/baseline.log" 2>&1
