@@ -435,6 +435,25 @@ class EvidenceCandidateTests(unittest.TestCase):
             self.assertEqual(value.strict_records(self.root, loaded)["exit_code"], 0,
                              "Y5_IN_FLIGHT_MIGRATE_THEN_MERGE_FRESH")
 
+    def test_dangling_candidate_without_ref_keeps_corruption_diagnostic(self):
+        with self.implementation() as value:
+            _, records, summary = self.artifact()
+            candidate = self.append_candidate(value, records["A"], summary)
+            self.assertTrue(candidate.is_file(), "fixture: immutable candidate exists")
+            self.assertFalse((self.store / "refs/A.json").exists(),
+                             "fixture: no legacy or v2 descriptor exists")
+            for operation, marker in (
+                    (lambda: value.load_records(self.root, self.store),
+                     "Y5_DANGLING_CANDIDATE_CORRUPTION_DIAGNOSTIC_READER"),
+                    (lambda: value.migrate(self.root, self.store),
+                     "Y5_DANGLING_CANDIDATE_CORRUPTION_DIAGNOSTIC_MIGRATE")):
+                with self.subTest(marker=marker):
+                    before = self.snapshot()
+                    with self.assertRaisesRegex(
+                            ValueError, r"^candidate ID has no v2 descriptor: A$", msg=marker):
+                        operation()
+                    self.assertEqual(self.snapshot(), before, marker + "_ZERO_WRITE")
+
     def test_two_independent_prs_real_git_merge_stays_fresh_without_rewriting_selectors(self):
         with self.implementation() as value:
             loaded, base_selectors = self.independent_git_merge(value)
