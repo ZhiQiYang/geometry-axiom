@@ -1076,6 +1076,138 @@ class BridgeServerTests(unittest.TestCase):
             thread.join(timeout=2)
             server.server_close()
 
+    def test_short_post_body_never_dispatches_even_when_the_prefix_is_valid(self):
+        # Issue #118 serve review item 2: a body shorter than Content-Length (early EOF)
+        # must be rejected before any route sees it, even if the prefix parses.
+        import socket
+        mod = self.server_module
+
+        def raw_post(port, route, body, declared):
+            with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
+                sock.sendall((f"POST {route} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n"
+                              f"Content-Length: {declared}\r\nConnection: close\r\n\r\n").encode() + body)
+                sock.shutdown(socket.SHUT_WR)
+                reply = b""
+                while chunk := sock.recv(65536):
+                    reply += chunk
+            # An empty reply means the dispatched route raised and the connection dropped.
+            return int(reply.split(b" ", 2)[1]) if reply else None
+
+        with patch.object(mod, "upload_scene", return_value=b'{"ok":true,"token":9}') as upload, \
+                self.http_server() as base:
+            port = int(base.rsplit(":", 1)[1])
+            api = json.dumps({"cmd": "reset"}).encode()
+            statuses = {"/api": raw_post(port, "/api", api, len(api) + 1),
+                        "/upload/prepare": raw_post(port, "/upload/prepare", b"# valid prefix\n", 64)}
+        self.assertEqual(statuses, {"/api": 400, "/upload/prepare": 400},
+                         "R118S2_SHORT_BODY_DISPATCHED")
+        self.assertEqual(self.process.stdin.getvalue(), b"", "R118S2_SHORT_BODY_REACHED_NATIVE")
+        upload.assert_not_called()
+        self.assertIsNone(mod.root_context.prepared_upload)
+
+    def test_known_committed_confirm_survives_an_unparseable_dump_reply(self):
+        # Issue #118 serve review item 4: once native confirmed the load, a malformed
+        # follow-up dump must not erase the committed terminal outcome.
+        mod = self.server_module
+        for token, dump in [(41, b"not json\n"), (42, b"[]\n")]:
+            with self.subTest(dump=dump):
+                self.responses.put(b'{"ok":true,"token":%d}\n' % token)
+                self.assertTrue(json.loads(mod.upload_scene(b"reset\n", "prepare"))["ok"])
+                self.responses.put(b'{"ok":true,"revision":3}\n')
+                self.responses.put(b'{"ok":true}\n')
+                self.responses.put(dump)
+                try:
+                    committed = json.loads(mod.upload_scene(str(token).encode(), "confirm"))
+                except (ValueError, AttributeError) as exc:
+                    self.fail(f"R118S4_COMMITTED_OUTCOME_LOST: {type(exc).__name__}: {exc}")
+                finally:
+                    for source in mod.root_context.upload_temps:
+                        pathlib.Path(source).unlink(missing_ok=True)
+                    mod.root_context.upload_temps.clear()
+                self.assertEqual((committed["ok"], committed["state"]), (True, "committed"))
+                self.assertNotIn("scene_sha256", committed)
+                commands = self.process.stdin.getvalue()
+                self.assertEqual(json.loads(mod.upload_scene(str(token).encode(), "confirm")), committed)
+                self.assertEqual(self.process.stdin.getvalue(), commands)
+                self.assertFalse(mod.root_context.upload_lock.locked())
+
+    def test_editor_create_does_not_publish_a_context_whose_epoch_handshake_failed(self):
+        # Issue #118 serve review item 3B: a create whose native identity-epoch handshake
+        # hit EOF must not answer ok/context; resolve would call the same context unavailable.
+        import scenario_verify
+        mod = self.server_module
+        data = {"action": "create", "requestId": str(uuid.uuid4()), "sequence": 1,
+                "session": mod.root_context.session}
+        with self.isolated_context() as (native, responses, process):
+            responses.put(b"")  # The child ends before answering identity-epoch.
+            native.reader.join(timeout=2)
+            process.poll.return_value = 1
+            with patch.object(scenario_verify, "_program", return_value=("fresh-isolated-bridge", "b" * 64)), \
+                    patch.object(mod, "NativeContext", return_value=native):
+                handler = self.post_handler("/scenarios/editor", json.dumps(data).encode())
+                handler.do_POST()
+            created = json.loads(handler._send.call_args.args[0])
+            try:
+                self.assertIsNotNone(native.bridge_failure)
+                self.assertFalse(created.get("ok") is True and "context" in created,
+                                 f"R118S3_DEAD_EDITOR_PUBLISHED: {created} failure={native.bridge_failure}")
+                self.assertEqual(mod.scenario_contexts, {})
+                self.assertEqual(mod.root_context.editor_sequence, 0)
+            finally:
+                mod.scenario_contexts.clear()
+                mod.root_context.editor_creations.clear()
+                mod.root_context.editor_sequence = 0
+
+    def test_editor_close_retry_after_failed_termination_still_reclaims_sources(self):
+        # Issue #118 serve review item 7: a failed first close must leave the context
+        # retryable; a retry may not report retired while the reclaim never ran.
+        mod = self.server_module
+        data = {"action": "create", "requestId": str(uuid.uuid4()), "sequence": 1,
+                "session": mod.root_context.session}
+        with self.isolated_context() as (native, responses, process), tempfile.TemporaryDirectory() as directory:
+            source = pathlib.Path(directory) / "editor.scene"
+            source.write_bytes(b"scene")
+            native.upload_temps.append(str(source))
+            process.terminate.side_effect = [OSError("terminate failed"), None]
+            mod.scenario_contexts[native.session] = native
+            mod.root_context.editor_sequence = 1
+            mod.root_context.editor_creations[data["requestId"]] = {"sequence": 1, "context": native.session}
+            try:
+                close = {**data, "action": "close"}
+                first = self.post_handler("/scenarios/editor", json.dumps(close).encode())
+                first.do_POST()
+                self.assertFalse(json.loads(first._send.call_args.args[0])["ok"])
+                retry = self.post_handler("/scenarios/editor", json.dumps(close).encode())
+                retry.do_POST()
+                retired = json.loads(retry._send.call_args.args[0])
+                self.assertFalse(retired == {"ok": True, "state": "retired"} and source.exists(),
+                                 f"R118S7_RETIRED_WITHOUT_RECLAIM: {retired} terminate_calls={process.terminate.call_count}")
+            finally:
+                mod.scenario_contexts.clear()
+                mod.root_context.editor_creations.clear()
+                mod.root_context.editor_sequence = 0
+                native.upload_temps.clear()
+
+    def test_engineering_temp_write_failure_removes_the_created_file(self):
+        # Issue #118 serve review item 6 (first half): the engineering adapter must own
+        # its temporary file as soon as it exists, so a failed write leaves no residue.
+        import engineering_transport
+        payload = json.dumps({"schema": "engineering-transaction/1", "operations": [{"op": "publish-material"}],
+                              "expectedRevision": 3}).encode()
+        with tempfile.TemporaryDirectory() as directory:
+            real = engineering_transport.tempfile.NamedTemporaryFile
+
+            def failing(*args, **kwargs):
+                stream = real(*args, dir=directory, **kwargs)
+                stream.write = Mock(side_effect=OSError("disk full"))
+                return stream
+            with patch.object(engineering_transport.tempfile, "NamedTemporaryFile", side_effect=failing), \
+                    patch.object(self.server_module, "ask_bridge", side_effect=AssertionError("native reached")):
+                handler = self.post_handler("/engineering/preview", payload)
+                handler.do_POST()
+            self.assertFalse(json.loads(handler._send.call_args.args[0])["ok"])
+            self.assertEqual(sorted(os.listdir(directory)), [], "R118S6_ENGINEERING_TEMP_LEAKED")
+
 
 if __name__ == "__main__":
     unittest.main()
