@@ -1562,6 +1562,10 @@ def _p182_audit(res, p):
     last = seams[-1]
     dc = tA(last)
     ents = {e["d"]: e for e in (tr or {}).get("cands", [])}
+    # 同一個候選位置只能有一筆紀錄:上面的 dict 會留最後一筆,前面互相矛盾的宣稱就看不到了(#118 留言 7253099577 第 8 項)
+    ds_ = [e["d"] for e in (tr or {}).get("cands", [])]
+    for d_ in sorted({d_ for d_ in ds_ if ds_.count(d_) > 1}):
+        out.append(("C7_P182_TRACE_DUPLICATE", world(d_), ds_.count(d_)))
     if not tr or d0 not in ents:
         out.append(("C7_P182_TRACE_MISSING", exp[-1], cset))
         return out, False
@@ -2023,6 +2027,23 @@ def check(res, p, _cand=False):
         ln = rng(t["rect"], k)[1] - rng(t["rect"], k)[0]
         if ln < minp:
             fails.append(dict(check="C10_SHORT_PIECE", id=t["id"], kind=t["kind"], length=ln, min_piece=minp))
+    # C14 D7:角材截面要明示,本模板的截面寬就是參數 w。C10 只量長度軸,這裡量另一軸(足跡的短軸)必須恰等於 w
+    #     (#118 留言 7253099577 第 2 項:縫上副支加寬成 28、29 mm 時,其餘檢查都看不出來)。
+    for t in res["timbers"]:
+        k = b if t["kind"] in ("main", "rc_parallel") else a
+        cr = rng(t["rect"], 1 - k)
+        if cr[1] - cr[0] != w:
+            fails.append(dict(check="C14_SECTION_NOT_W", id=t["id"], kind=t["kind"], width=cr[1] - cr[0], w=w))
+    # C15 D1/D59:角材 id 是 uint32,而且同一型別的 id 只代表一支料(後面多處以 id 當鍵;#118 第 4 項)。
+    seen_ids = set()
+    for t in res["timbers"]:
+        tid = t["id"]
+        if not (type(tid) is int and 0 <= tid < 2 ** 32):
+            fails.append(dict(check="C15_TIMBER_ID", id=tid, reason="not_uint32"))
+        elif tid in seen_ids:
+            fails.append(dict(check="C15_TIMBER_ID", id=tid, reason="duplicate"))
+        else:
+            seen_ids.add(tid)
     # C11 R-butt:主支和相鄰平行料(主支、沿牆料、孔邊料、併料)之間有 0 < 間隙,而把主支平移這段間隙後,
     #     縫兩側板邊承接仍 >= X(縫位用獨立推算的 exp_a 驗過的那條),就必須貼住;已經貼住某一支就不再要求。
     gl, gu = g // 2, g - g // 2
@@ -2180,6 +2201,9 @@ def layout_name(l):
 # ---------------------------------------------------------------- 排法的判定:物理衝突與核心限制分開(#251 審查 3d858c3 阻擋 1)
 CORE_CHECKS = ("C8_I22_NON_BOUNDARY_EXTENDS", "C8_EXTENSION_END_FREE", "C8_I19_BOUNDARY_END", "C8_I19_PRIORITY",
                "C8_MAIN_ON_EXTENSION", "C8_END_NOT_ON_ONE_TIMBER")  # C8 這一族:核心可表示,不是物理
+# 每一種核心限制碼由哪一種 C8 檢查佐證(檢查端自己的表,不讀建構端宣告裡的 check 當真)
+CORE_LIMIT_CHECK = {"CORE_LIMIT_BOUNDARY_END_FREE": "C8_I19_BOUNDARY_END", "CORE_LIMIT_BOUNDARY_END_RC": "C8_I19_BOUNDARY_END",
+                    "CORE_LIMIT_MAIN_ON_EXTENSION": "C8_MAIN_ON_EXTENSION", "CORE_LIMIT_EXTENSION_END_FREE": "C8_EXTENSION_END_FREE"}
 
 
 def core_limit_problems(res, fails):
@@ -2193,6 +2217,20 @@ def core_limit_problems(res, fails):
     hit = {(f.get("id"), f.get("end")) for f in core}
     out += [dict(check="CORE_LIMIT_UNCONFIRMED", code=c["code"], id=c["id"], end=c["end"])
             for c in res.get("core_limits", []) if (c["id"], c["end"]) not in hit]
+    # #118 留言 7253099577 第 3 項:端點對上還不夠。宣告的碼要和它指名的 C8 檢查是同一族(CORE_LIMIT_CHECK),
+    #   而且那一種 C8 失敗真的出現在同一支料同一個端面;同一筆宣告(碼、料、端面)不得重複。
+    #   一筆宣告佐證同端面另一種 C8 失敗(例:主支頂延伸段同時讓 C8_I19_PRIORITY 紅)維持原樣,不在此收緊。
+    kinds = {(f["check"], f.get("id"), f.get("end")) for f in core}
+    seen = set()
+    for c in res.get("core_limits", []):
+        key = (c["code"], c["id"], c["end"])
+        if key in seen:
+            out.append(dict(check="CORE_LIMIT_DUPLICATE", code=c["code"], id=c["id"], end=c["end"]))
+        seen.add(key)
+        if (c["id"], c["end"]) in hit and (CORE_LIMIT_CHECK.get(c["code"]) != c.get("check")
+                                           or (c.get("check"), c["id"], c["end"]) not in kinds):
+            out.append(dict(check="CORE_LIMIT_CODE_MISMATCH", code=c["code"], declared_check=c.get("check"), id=c["id"], end=c["end"],
+                            found=sorted(k for k, i, e in kinds if (i, e) == (c["id"], c["end"]))))
     return out
 
 
