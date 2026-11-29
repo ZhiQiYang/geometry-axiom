@@ -53,8 +53,9 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
     const r=e.getBoundingClientRect(), l=layout.getBoundingClientRect();
     const t=Math.max(l.top,r.top,0)+4,b=Math.min(l.bottom,r.bottom,innerHeight)-4;
     const left=Math.max(0,r.left),right=Math.min(r.right,innerWidth);
-    for (const xFrac of [0.5,0.25,0.75]) {
-      for (const yFrac of direction>0?[0.8,0.6,0.4]:[0.2,0.4,0.6]) {
+    const columns=owner==='#igHeightDock'?[0.5,0.25,0.75]:[0.5,0.25,0.75,0.05];
+    for (const xFrac of columns) {
+      for (const yFrac of direction>0?[0.8,0.6,0.4,0.9,0.2]:[0.2,0.4,0.6,0.1,0.8]) {
         const x=Math.round(left+(right-left)*xFrac), y=Math.round(t+(b-t)*yFrac);
         const hit=document.elementFromPoint(x,y);
         if (b-t>=36&&e.contains(hit)&&!hit.closest('svg,textarea,select,input[type=number]'))
