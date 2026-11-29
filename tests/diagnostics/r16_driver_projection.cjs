@@ -8,6 +8,7 @@ const root=path.resolve(__dirname,'../..'),registry=require('../../geometry-web/
 const extensionFile=path.join(__dirname,'r16_canvas_extension.cjs');
 const ownRequire=createRequire(extensionFile);
 const clone=value=>structuredClone(value);
+const LATER_SECTION='P9998',LATER_ASSERTIONS=7;
 function compile(filename,source,require_){
   const module={exports:{}};
   vm.runInThisContext('(function(require,module,exports,__filename,__dirname){'+source+'\n})',{filename})(
@@ -23,6 +24,10 @@ function extension(phase){
     const anchor="  assert.deepEqual(plan.shards[1].sections.slice(-4), ['P1161', 'P1162', SECTION, 'P359'], 'R16_R433_EXACT_TAIL');";
     assert.equal(source.split(anchor).length,2,'R16_R433_WITHDRAWAL_ANCHOR');
     source=source.replace(anchor,'');
+  }else if(phase==='withdraw-before-touch-projection'){
+    const anchor="  const view = registeredView(current, [SECTION, 'P1162', 'P2052']);\n  return beforeTouch(view.golden, view.plan);";
+    assert.equal(source.split(anchor).length,2,'R16_REGISTERED_BEFORE_TOUCH_WITHDRAWAL_ANCHOR');
+    source=source.replace(anchor,'  return beforeTouch(current.golden, current.plan);');
   }else assert.equal(phase,'baseline');
   return compile(extensionFile,source,ownRequire);
 }
@@ -44,6 +49,25 @@ function fixture(){
     assert.equal(unit.sections.at(at+1),'P353');unit.sections.splice(at+1,0,'P2052');
     value.golden.sections.P2052=28;value.golden.total+=28;
   }
+  return value;
+}
+function withLaterModule(current, registered=true){
+  const value=clone(current);
+  const ids=new Set([...value.baseline.ids,...value.extensions.map(row=>row.id),
+    ...(value.drivers||[]).map(row=>row.id)]);
+  assert.equal(ids.has(LATER_SECTION),false,'R16_LATER_FIXTURE_ID_UNUSED');
+  const row={id:LATER_SECTION,assertions:LATER_ASSERTIONS,unit:2,
+    execution:{kind:'module',module:'geometry-web/canvas_sections/'+LATER_SECTION+'.js',export:'default'},
+    order:{after:[],before:[]},
+    provenance:{kind:'ci-capture',executionSha:'c'.repeat(40),headSha:'c'.repeat(40),runId:'3',attempt:'1'},
+    sourceSha256:'e'.repeat(64),
+    cost:{receipt:'geometry-web/canvas-registry/costs/'+LATER_SECTION+'/3/receipt.json',sha256:'f'.repeat(64)},
+    balance:null};
+  if(registered)value.extensions.push(row);
+  const unit=value.plan.shards[1],at=unit.sections.lastIndexOf('P359');
+  assert.equal(at,unit.sections.length-1,'R16_LATER_FIXTURE_STORAGE_RESET_LAST');
+  unit.sections.splice(at,0,LATER_SECTION);
+  value.golden.sections[LATER_SECTION]=LATER_ASSERTIONS;value.golden.total+=LATER_ASSERTIONS;
   return value;
 }
 function projected(value){
@@ -106,11 +130,51 @@ function checkTouchInput(ext, current) {
   assert.throws(() => ext.beforeTouch(golden, wrongOwner), /R16_R433_HEIGHT_OWNER/, 'R16_R433_REJECT_WRONG_UNIT');
   return cases.map(([name]) => name).concat('wrong-unit');
 }
+function checkLaterModuleTail(ext,current){
+  const expanded=withLaterModule(current),before=clone(expanded);
+  const touch=typeof ext.registeredBeforeTouch==='function'
+    ? ext.registeredBeforeTouch(expanded)
+    : ext.beforeTouch(expanded.golden,expanded.plan);
+  assert.deepEqual(expanded,before,'R16_LATER_FORMAL_FIXTURE_UNCHANGED');
+  assert.equal(expanded.golden.sections[LATER_SECTION],LATER_ASSERTIONS,'R16_LATER_MODULE_REMAINS_IN_FULL_UNION');
+  assert.equal(touch.golden.sections[LATER_SECTION],undefined,'R16_LATER_MODULE_ONLY_PROJECTED_FROM_HISTORICAL_JUDGE');
+  assert.deepEqual(touch.plan.shards[1].sections.slice(-3),['P1161','P1162','P359'],
+    'R16_R433_HISTORICAL_TAIL_PRESERVED');
+  return {id:LATER_SECTION,assertions:LATER_ASSERTIONS,unit:2};
+}
+function checkProjectionEscape(ext,current){
+  const unregistered=withLaterModule(current,false);
+  assert.throws(()=>ext.registeredView(unregistered),/R16_REGISTRY_EXACT_UNION/,
+    'R16_UNREGISTERED_LATER_MODULE_NOT_PROJECTED_AWAY');
+  // registeredView is deliberately not a second receipt importer. Replace one
+  // final module descriptor in memory only and prove the real registry loader
+  // rejects its missing cost before the historical projection can run.
+  const descriptor=path.join(root,'geometry-web/cdp_sections.d/P1162.json');
+  const originalRead=fs.readFileSync;
+  fs.readFileSync=function(file,...args){
+    const raw=originalRead.call(fs,file,...args);
+    if(path.resolve(String(file))!==descriptor)return raw;
+    const row=JSON.parse(Buffer.isBuffer(raw)?raw.toString('utf8'):String(raw));row.cost=null;
+    const rendered=JSON.stringify(row,null,2)+'\n';
+    return Buffer.isBuffer(raw)?Buffer.from(rendered):rendered;
+  };
+  try{
+    assert.throws(()=>registry.load(root,{allowCandidates:true}),/R386_CANVAS_COST_RECEIPT_REQUIRED: P1162/,
+      'R16_NO_COST_MODULE_NOT_PROJECTED_AWAY');
+  }finally{fs.readFileSync=originalRead;}
+  const caller=fs.readFileSync(path.join(root,'tests/test_canvas_shards.js'),'utf8');
+  const loadAt=caller.indexOf('const registered = registry.load(ROOT)');
+  const projectAt=caller.indexOf('r16Extension.registeredBeforeTouch(registered)');
+  assert.ok(loadAt>=0&&projectAt>loadAt,'R16_STRICT_LOAD_PRECEDES_HISTORICAL_PROJECTION');
+  return ['unregistered-later-module','no-cost-formal-loader'];
+}
 function run(phase='baseline'){
   const current=fixture(),ext=extension(phase==='withdraw-union'?'baseline':phase);
   const view=ext.registeredView(current),legacy=projected(current);
   assert.deepEqual({plan:ext.projectPlan(view.plan),golden:ext.projectGolden(view.golden)},legacy,
     'R16_DRIVER_AND_MODULE_PROJECT_TO_CURRENT_LEGACY');
+  const laterModule=checkLaterModuleTail(ext,current);
+  const projectionNegatives=checkProjectionEscape(ext,current);
   const negatives=[];
   for(const kind of ['driver-count','driver-missing','driver-duplicate-owner','unknown-section','legacy-count']){
     const bad=clone(current);
@@ -129,7 +193,8 @@ function run(phase='baseline'){
     results.push({file,cases});
     assert.ok(cases.every(row=>row.passed),'R16_SHARED_DRIVER_ORACLES '+JSON.stringify(results));
   }
-  return {browserExecuted:false,formalAcceptance:false,syntheticP1231:17,driverP2052:28,phase,negatives,touchNegatives:checkTouchInput(ext,current),results};
+  return {browserExecuted:false,formalAcceptance:false,syntheticP1231:17,driverP2052:28,
+    phase,laterModule,projectionNegatives,negatives,touchNegatives:checkTouchInput(ext,current),results};
 }
 function main(){
   if(!process.argv.includes('--withdraw-checks')){const i=process.argv.indexOf('--phase');console.log(JSON.stringify(run(i<0?'baseline':process.argv.at(i+1)),null,2));return;}
@@ -137,7 +202,8 @@ function main(){
   for(const [id,phase,marker] of [
     ['R16_WITHDRAW_DRIVER_PROJECTION','withdraw-drivers','R16_REGISTRY_EXACT_UNION'],
     ['R16_WITHDRAW_DRIVER_FULL_UNION','withdraw-union','R16_EXACT_SECTION_UNION'],
-    ['R16_R433_WITHDRAW_JOINT_ORDER','withdraw-joint-order','R16_R433_REJECT_swapped']]){
+    ['R16_R433_WITHDRAW_JOINT_ORDER','withdraw-joint-order','R16_R433_REJECT_swapped'],
+    ['R16_WITHDRAW_REGISTERED_BEFORE_TOUCH','withdraw-before-touch-projection','R16_R433_EXACT_TAIL']]){
     const execute=value=>{const r=spawnSync(process.execPath,[__filename,'--phase',value],{cwd:root,encoding:'utf8',timeout:30000});
       assert.equal(r.error,undefined);assert.equal(r.signal,null);return {exit:r.status,stdout:r.stdout,stderr:r.stderr};};
     const baseline=execute('baseline'),withdrawn=execute(phase),restored=execute('baseline');
