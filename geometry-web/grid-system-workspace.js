@@ -428,8 +428,10 @@
     s.candidatePending=(s.candidatePending||0)+1;
     return queueCandidate(async()=>{
       if(!ownsInput())return null;
+      // Rejected previews release their native lease. An explicit preview
+      // revalidates; only automatic redraws may reuse the rejected diagnostic.
       if(s.candidate?.key===key&&s.candidate.ready&&(!line||s.candidate.command===line)&&
-         (!s.candidate.preview.valid||candidateOwner===s.candidate)&&candidateCurrent(s.candidate))return s.candidate;
+         (s.candidate.preview.valid?candidateOwner===s.candidate:!line)&&candidateCurrent(s.candidate))return s.candidate;
       await cancelCandidateOwner();
       if(!ownsInput())return null;
       let command;
@@ -1017,7 +1019,10 @@
     const dirty = !s.source || !!s.sourceDirty, tone = count ? 'error' : dirty||s.ruleDraft ? 'pending' : 'ok';
     const pill = $('igSourcePill'); pill.dataset.tone = !s.source ? 'idle' : dirty ? 'pending' : 'ok'; pill.textContent = !s.source ? '建立' : dirty ? '已變更' : '已在場景';
     $('igStateLine').dataset.tone = tone;
-    $('igStateText').textContent = count ? `${count} 個欄位需要修正` : !s.source ? '草稿 · 尚未建立' : dirty ? '有變更，尚未確認' : s.ruleDraft ? '來源已在場景 · 規則輸入尚未確認' : '已在目前場景';
+    // Only sources with child rules or a rule draft get W4's automatic preview.
+    // Other dirty sources still need the original explicit preview action.
+    const sourceChangeText = s.source?.rules?.length || s.ruleDraft ? '有變更，尚未確認' : '有變更，尚未預覽';
+    $('igStateText').textContent = count ? `${count} 個欄位需要修正` : !s.source ? '草稿 · 尚未建立' : dirty ? sourceChangeText : s.ruleDraft ? '來源已在場景 · 規則輸入尚未確認' : '已在目前場景';
     $('igStateDetail').hidden = !noAxis; $('igStateDetail').textContent = noAxis ? '至少設定一軸。' : '';
     $('igMainNote').textContent = mainError || (s.mainAlongValue === 'u' ? '沿 u 的主支來自 v 座標線。' : s.mainAlongValue === 'v' ? '沿 v 的主支來自 u 座標線。' : '');
     drawDefinition(s, data);
