@@ -1,0 +1,158 @@
+name: Verify box inventory and native test triage
+on:
+  push:
+    branches: [codex/verify-box-reds-20261129]
+permissions:
+  contents: read
+jobs:
+  inventory:
+    name: Architecture inventory PR ${{ matrix.pr }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pr: '479'
+            head: 3b9e7c57805e219ec61ebb8a47bb7da8306b7a10
+            path: canvas_sections/P4549.js
+          - pr: '480'
+            head: 8727781ada4a29a43b7919d62ac450f3d6c1c3b5
+            path: canvas_sections/P1236.js
+          - pr: '485'
+            head: d02b97941778d2a341cf27ba607be3f9df1283f2
+            path: timber_reuse_test.js
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.head }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exercise the original scanner and restore the pin
+        env:
+          FRAGMENT: ${{ matrix.path }}
+          HEAD_SHA: ${{ matrix.head }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/inventory"
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          manifest=geometry-core/domain-decoupling/product-architecture.json
+          path="geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/$FRAGMENT.json"
+          call() { python3 -B tests/architecture_contract.py --root . --manifest "$manifest"; }
+          call > "$RUNNER_TEMP/inventory/fixed.json"
+          trap 'git show "HEAD:$path" > "$path"' EXIT
+          git show "HEAD^:$path" > "$path"
+          rc=0
+          call > "$RUNNER_TEMP/inventory/old.json" || rc=$?
+          test "$rc" -eq 1
+          python3 -B -c 'import json,sys; d=json.load(open(sys.argv[2])); assert any(x["code"]=="EXCLUSION_DIGEST" and x["path"]=="geometry-web/"+sys.argv[1] for x in d["diagnostics"])' "$FRAGMENT" "$RUNNER_TEMP/inventory/old.json"
+          git show "HEAD:$path" > "$path"
+          call > "$RUNNER_TEMP/inventory/restored.json"
+          cmp "$RUNNER_TEMP/inventory/fixed.json" "$RUNNER_TEMP/inventory/restored.json"
+          printf '%s\n' 'fixed=0 old=1 restored=0' | tee "$RUNNER_TEMP/inventory/exits.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: inventory-${{ matrix.pr }}
+          path: ${{ runner.temp }}/inventory/
+          if-no-files-found: error
+  native:
+    name: Fresh native input PR ${{ matrix.pr }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pr: '466'
+            head: 10b5369c04a1b90f2aea7aed5854fedf34da9284
+            suites: 'py:test_r09b_source_reassociation'
+          - pr: '468'
+            head: 42333c5433dce642886f8fe8e9920c4dd7dc0371
+            suites: 'node:r13_reconstruction node:r13_reconstruction_store'
+          - pr: '515'
+            head: d0025eb225b08f0179883b6ebd9b10e79e401442
+            suites: 'py:test_panel_fill_builder_app_view py:test_panel_fill_snapshot_owner py:test_y3_candidate_arbitration node:z3_native_session'
+          - pr: '516'
+            head: 5c0e2a83b7413bed33f568e0dfcc7f6052081969
+            suites: 'py:test_y3_candidate_arbitration node:z3_native_session'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.head }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Build and run the exact registered suites on a fresh runner
+        env:
+          SUITES: ${{ matrix.suites }}
+          HEAD_SHA: ${{ matrix.head }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          out="$RUNNER_TEMP/native"
+          mkdir -p "$out"
+          rc=0
+          for suite in $SUITES; do
+            stem="${suite//:/_}"
+            code=0
+            python3 -B tests/run_all.py --build --measure-suite "$suite" --report "$out/$stem.json" > "$out/$stem.log" 2>&1 || code=$?
+            printf '%s %s\n' "$suite" "$code" | tee -a "$out/exits.txt"
+            if test "$code" -ne 0; then rc=1; fi
+            if test -d /tmp/geometry-tests/run_all-logs; then
+              cp -a /tmp/geometry-tests/run_all-logs/. "$out"
+            fi
+          done
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-${{ matrix.pr }}
+          path: ${{ runner.temp }}/native/
+          if-no-files-found: error
+  x4:
+    name: X4 negative-control output ordering
+    strategy:
+      matrix:
+        include:
+          - head: 258f2ecc2780b34be8d16bb9c96d1bcd3fcfda53
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.head }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Compare the original fixture with explicit flush
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/x4"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = 258f2ecc2780b34be8d16bb9c96d1bcd3fcfda53
+          file=tests/test_axiom_traceability.py
+          target=tests.test_axiom_traceability.X4WithdrawalClassifierSelfTest
+          python3 --version | tee "$out/python.txt"
+          trap 'git show "HEAD:$file" > "$file"' EXIT
+          git show "HEAD^:$file" > "$file"
+          code=0
+          env -u PYTHONUNBUFFERED python3 -B -m unittest -v "$target.test_unrelated_assertion_carrying_marker_is_not_a_kill" > "$out/old.log" 2>&1 || code=$?
+          if test "$code" -ne 0; then
+            test "$code" -eq 1
+            grep -F 'X4_WITHDRAWAL_SPOOF_PRECONDITION' "$out/old.log"
+          fi
+          printf '%s\n' "$code" > "$out/old-exit.txt"
+          git show "HEAD:$file" > "$file"
+          env -u PYTHONUNBUFFERED python3 -B -m unittest -v "$target" 2>&1 | tee "$out/fixed.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: x4-490
+          path: ${{ runner.temp }}/x4/
+          if-no-files-found: error
