@@ -1,0 +1,60 @@
+name: Verify exact named additions to the R396 historical audit
+on:
+  push:
+    branches: [codex/verify-box-r396-named-20261130]
+permissions:
+  contents: read
+jobs:
+  r396:
+    name: R396 history PR ${{ matrix.pr }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pr: '466'
+            head: c47feb7edcd8c366beeff19ff88f6e208ac5d6da
+            prefix: R09B
+          - pr: '468'
+            head: 2ebcf639b01b7ae660452bc9920a0ac9b54f1b12
+            prefix: R13
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.head }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: See the whole suite and both old and new withdrawals
+        shell: bash
+        env:
+          SOURCE_HEAD: ${{ matrix.head }}
+          GROUP: ${{ matrix.pr }}EFIX
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/r396"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = "$SOURCE_HEAD"
+          python3 -B tests/test_unittest_runner.py > "$out/unittest-runner.log" 2>&1
+          python3 -B tests/native_sharding_mutation_check.py --r443-r396 > "$out/r443-r396.log" 2>&1
+          path=tests/test_unittest_runner.py
+          check() { PYTHONPATH=tests python3 -B -m unittest test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget; }
+          check > "$out/baseline.log" 2>&1
+          trap 'git restore -- "$path"' EXIT
+          python3 -B -c 'import os; from pathlib import Path; p=Path("tests/test_unittest_runner.py"); b=p.read_bytes(); a=(" | set("+os.environ["GROUP"]+"_ADDED_COSTS)").encode(); assert b.count(a)==1; p.write_bytes(b.replace(a,b""))'
+          rc=0
+          check > "$out/withdrawn.log" 2>&1 || rc=$?
+          test "$rc" -eq 1
+          grep -F R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS "$out/withdrawn.log"
+          git restore -- "$path"
+          git diff --exit-code
+          check > "$out/restored.log" 2>&1
+          echo 'baseline=0 group-withdrawn=1 restored=0' | tee "$out/exits.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: r396-${{ matrix.pr }}
+          path: ${{ runner.temp }}/r396/
+          if-no-files-found: error
