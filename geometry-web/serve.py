@@ -394,8 +394,13 @@ def upload_scene(body: bytes, phase=None) -> bytes:
         tmp = None  # The successful scene owns this source until the next load.
         if phase == "confirm":
             merged["state"] = "committed"
-            snapshot = json.loads(ask_bridge("dump"))
-            if snapshot.get("ok") is True and isinstance(snapshot.get("text"), str):
+            # The commit is already known; a malformed dump only omits the digest.
+            try:
+                snapshot = json.loads(ask_bridge("dump"))
+            except ValueError:
+                snapshot = None
+            if (isinstance(snapshot, dict) and snapshot.get("ok") is True
+                    and isinstance(snapshot.get("text"), str)):
                 merged["scene_sha256"] = hashlib.sha256(snapshot["text"].encode("utf-8")).hexdigest()
             return remember_upload_outcome(token, merged)
         return json.dumps(merged, ensure_ascii=False).encode("utf-8")
