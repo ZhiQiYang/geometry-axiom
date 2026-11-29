@@ -1,0 +1,28 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_framing_template_batch.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_framing_template_batch.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 20,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_framing_template_batch.py"
+  ],
+  "name": "py:test_framing_template_batch",
+  "order": "new/py__test_framing_template_batch",
+  "schema": "geometry-native-suite/1"
+}
