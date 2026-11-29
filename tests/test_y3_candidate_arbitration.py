@@ -56,7 +56,11 @@ class RecordedBridge:
         self.selector.register(self.process.stdout, selectors.EVENT_READ)
 
     def command(self, command, request=None):
-        self.process.stdin.write((command + "\n").encode())
+        # Raw bytes reach the bridge unchanged (L516-1 invalid UTF-8 case).
+        data = command if isinstance(command, bytes) else command.encode()
+        if isinstance(command, bytes):
+            command = command.decode(errors="backslashreplace")
+        self.process.stdin.write(data + b"\n")
         self.process.stdin.flush()
         deadline = time.monotonic() + 10
         while b"\n" not in self.pending:
@@ -344,6 +348,33 @@ class CandidateArbitration(unittest.TestCase):
                     self.release(new_family, second)
                     self.assertEqual(before, self.formal(), "Y3_SOFT_REPLACE_ZERO_WRITE")
         self.assertEqual(history, self.history_walk(), "Y3_SOFT_REPLACE_HISTORY_ZERO_WRITE")
+
+    def test_Y3_pre_parse_error_after_pending_keeps_original_error(self):
+        """L516-1: a stale PENDING diagnosis must not replace the next line's own error."""
+        history = self.history_walk()
+        request, blocked_line = self.prepare("r03"), "line preview spec y3_reference 11"
+        bad_lines = (
+            # bridge stdin buffer (4096) rejects before feed_line; boundary of the same diagnosis
+            ("overlong", "line spec " + "x" * 5000, "指令超過單行上限"),
+            ("invalid-utf8", b"line spec y3_reference \xff\xfe", "無效的 UTF-8"),
+            ("too-many-fields", "line spec " + " ".join(["x"] * 700), "欄位太多"),
+        )
+        before = self.formal()
+        owned = self.accepted(self.invoke(request))
+        for name, line, expected in bad_lines:
+            with self.subTest(bad=name):
+                self.pending(self.command(blocked_line), "r03", "Y3_L516_BLOCKED_LINE_PENDING_" + name)
+                reply = self.command(line)
+                self.assertFalse(reply.get("ok"), "Y3_L516_BAD_LINE_REJECTED_" + name + ": " + repr(reply))
+                self.assertNotEqual("PENDING", reply.get("code"),
+                                    "Y3_L516_STALE_PENDING_NOT_REUSED_" + name + ": " + repr(reply))
+                self.assertNotIn("pendingOwner", reply, "Y3_L516_NO_STALE_OWNER_" + name)
+                self.assertIn(expected, reply.get("error", ""), "Y3_L516_ORIGINAL_ERROR_" + name + ": " + repr(reply))
+        cancelled = self.release("r03", owned)
+        after = self.formal()
+        self.assertEqual(before, after, "Y3_L516_WORLD_ID_ZERO_WRITE")
+        self.assertEqual(history, self.history_walk(), "Y3_L516_HISTORY_ZERO_WRITE")
+        self.assertTrue(cancelled.get("ok") and cancelled.get("cancelled"), "Y3_L516_EXACT_OWNER_REACHABLE")
 
     def test_Y3_load_prepare_has_independent_slot(self):
         for owner in OWNERS:
