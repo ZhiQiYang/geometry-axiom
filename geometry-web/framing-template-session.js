@@ -7,8 +7,11 @@
   const DEFINITION_CHAIN=['finish-surface','panel-fill','derived-placement','from-fill','guide','timber','place'];
   const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
   const fail=(code,message)=>Object.assign(new Error(code+'：'+message),{code});
+  // With the exact token and owner from this service's preview, native TOKEN
+  // means that pair no longer names a live R03 candidate, not that it can retry.
+  const missingCandidate=result=>result.ok===false&&!result.stale&&!result.transport&&result.code==='TOKEN';
   class Session {
-    constructor({host,transport,boundaryId,template=F.TEMPLATE}){this.host=host;this.transport=transport;this.boundaryId=boundaryId;this.template=clone(template);this.phase='idle';this.reason='先保存配方，再明選本次來源並預覽。';this.collection=F.empty();this.currentRecipe=null;this.selectedSource=null;this.readResult=null;this.candidate=null;this.ownerKey=null;this.lease=null;this.pendingCommand=null;this.retired=false;this.owner=this.stamp();}
+    constructor({host,transport,boundaryId,template=F.TEMPLATE}){this.host=host;this.transport=transport;this.boundaryId=boundaryId;this.template=clone(template);this.phase='idle';this.reason='先保存配方，再明選本次來源並預覽。';this.collection=F.empty();this.currentRecipe=null;this.selectedSource=null;this.readResult=null;this.candidate=null;this.ownerKey=null;this.lease=null;this.pendingCommand=null;this.cancelRejection=null;this.retired=false;this.owner=this.stamp();}
     get recipes(){return clone(this.collection.recipes);}
     get pending(){return !!this.lease||['reading','previewing','confirmable','confirming','cancelling','unknown'].includes(this.phase);}
     stamp(){const p=this.host.getProjectState(),e=this.host.getEvidenceState();return {contextToken:p.contextToken,revision:p.revision,session:e.session};}
@@ -54,7 +57,7 @@
       return {schema:'framing-template-generate/1',expectedRevision:this.readResult.revision,contextKey:this.readResult.contextKey,boundaryId:this.boundaryId,on:this.selectedSource.on,definitionFingerprint:this.readResult.definitionFingerprint,template:clone(this.currentRecipe.template),parameters:clone(this.currentRecipe.defaults),layout:clone(this.currentRecipe.preference),material:clone(this.selectedSource.material),sources:clone(this.selectedSource.sources)};
     }
     validCandidate(r){const p=r?.preview;return r?.ok===true&&hash(r.ownerKey)&&p?.schema==='framing-template-preview/1'&&(this.template.version===1||same(p.template,this.currentRecipe?.template)&&hash(p.definitionFingerprint))&&Number.isInteger(p.token)&&p.token>0&&p.token<=4294967295&&p.valid===true&&p.revision===this.readResult?.revision&&Array.isArray(p.members)&&p.members.length>0&&p.members.every(m=>m&&typeof m.kind==='string'&&typeof m.role==='string'&&Array.isArray(m.rect)&&m.rect.length===4&&m.rect.every(Number.isSafeInteger)&&m.rect[0]<m.rect[2]&&m.rect[1]<m.rect[3]&&Number.isSafeInteger(m.length)&&m.length>0&&Number.isSafeInteger(m.A)&&m.A>0&&Number.isSafeInteger(m.B)&&m.B>0)&&Array.isArray(p.seams?.u)&&Array.isArray(p.seams?.v)&&Array.isArray(p.marks)&&same(p.definitionChain,DEFINITION_CHAIN)&&same(p.sources,this.selectedSource?.sources)&&p.supportComplete===true&&Array.isArray(p.support)&&p.support.every(s=>['u','v'].includes(s.axis)&&typeof s.k==='string'&&/^-?(0|[1-9]\d*)$/.test(s.k)&&Array.isArray(s.range)&&s.range.length===2&&s.range.every(Number.isSafeInteger)&&s.range[0]<s.range[1]&&Number.isSafeInteger(s.left)&&s.left>=0&&Number.isSafeInteger(s.right)&&s.right>=0&&s.supported===true);}
-    release(){this.host.finishTimberPreview(this.lease);this.lease=null;this.candidate=null;this.ownerKey=null;this.pendingCommand=null;}
+    release(){this.host.finishTimberPreview(this.lease);this.lease=null;this.candidate=null;this.ownerKey=null;this.pendingCommand=null;this.cancelRejection=null;}
     async preview(){
       this.assertIdle();const payload=this.payload();this.lease=this.host.beginTimberPreview();this.phase='previewing';this.reason='正在生成並核對整組候選；尚未寫入。';
       try{
@@ -70,6 +73,9 @@
         this.host.bindTimberPreview(this.lease,this.candidate.token);this.phase='confirmable';this.reason='整組候選已通過原生驗證；確認才寫入一筆歷史。';return clone(r.preview);
       }catch(error){if(error.transport){this.phase='unknown';this.pendingCommand=error.command||null;}else if(this.phase==='previewing'){this.release();this.phase=error.code==='FT_STALE'?'stale':'rejected';}this.reason=error.message;throw error;}
     }
+    finishMissingCandidate(){
+      this.release();this.phase='rejected';this.reason='本次候選已不存在，不能再確認；請重新預覽。';
+    }
     async cancel(){
       if(['confirming','previewing','unknown'].includes(this.phase))throw fail('FT_PENDING','結果尚未確認；請先核對原回執，不能重送或取消未知候選。');
       if(!this.candidate){this.release();this.phase='ready';this.reason='已取消本次輸入，沒有新增物件或歷史。';return {ok:true,history_changed:false};}
@@ -80,12 +86,20 @@
       }
       if(this.owner.session!==session)throw fail('FT_STALE','尚未核對服務工作階段，不會傳送舊 token。');
       const command=`framing-template-cancel ${this.candidate.token} ${this.ownerKey}`;
-      this.phase='cancelling';this.pendingCommand=command;
+      this.phase='cancelling';this.pendingCommand=command;this.cancelRejection=null;
       const result=await this.transport.command(command); // FT_H10_CANCEL_NO_WRITE: cancel never confirms.
       if(result.transport&&result.sent===false){this.phase='cleanup-required';this.pendingCommand=null;this.reason='取消尚未送出，沒有待查回執；連線恢復後請取消原候選。';throw fail('FT_CANCEL_NOT_SENT',this.reason);} // Z3_R03_UNSENT_CANCEL
       if(result.transport){this.phase='unknown';this.reason='取消結果未明；重新連線只查原回執，不重送。';return result;}
-      if(!result.ok){this.phase='cleanup-required';this.pendingCommand=null;throw fail(result.code||'FT_CANCEL_REJECTED',result.error||'取消遭拒，候選仍待核對。');}
-      this.release();this.phase='ready';this.reason='本次生成已取消，配方與場景保持取消前原狀。';return result;
+      const rejection=this.finishCancellation(result);if(rejection)throw rejection;return result;
+    }
+    finishCancellation(result,recovered=false){
+      if(missingCandidate(result)){this.finishMissingCandidate();return;}
+      if(result.ok){this.release();this.phase='ready';this.reason=recovered?'已核對原取消回執，沒有新增骨架。':'本次生成已取消，配方與場景保持取消前原狀。';return;}
+      this.phase='cleanup-required';this.pendingCommand=null;
+      this.reason=result.error||(recovered?'原取消未成功，候選仍待處理。':'取消遭拒，候選仍待核對。');
+      const rejection=fail(result.code||'FT_CANCEL_REJECTED',this.reason);
+      if(!result.transport)this.cancelRejection=rejection;
+      return rejection;
     }
     async confirm(){
       if(this.phase!=='confirmable'||!this.candidate)throw fail('FT_NOT_CONFIRMABLE','沒有可確認的本次候選。');
@@ -97,8 +111,8 @@
       this.finishConfirmation(result);return result;
     }
     finishConfirmation(result){
-      // Only these native terminal failures discard the exact R03 candidate.
-      // TOKEN, host preflight and X-Geometry-Stale do not prove consumption.
+      if(missingCandidate(result)){this.finishMissingCandidate();return;}
+      // Host preflight and X-Geometry-Stale do not prove native consumption.
       const consumed=result.ok||!result.stale&&!result.transport&&['STALE','NATIVE_INVALID'].includes(result.code);
       if(!consumed){this.phase='cleanup-required';this.pendingCommand=null;this.reason=(result.error||'確認遭拒。')+' 請取消原候選後重新預覽；不會重送確認。';return;} // Z3_R03_REJECT_RETAINS_OWNER
       this.release();this.phase=result.ok?'committed':'rejected';this.reason=result.ok?'骨架已整筆確認為一般正式物件；配方不擁有物件，冷開不重新搜尋。':result.error||'確認遭拒，沒有提交本次骨架。';
@@ -107,7 +121,7 @@
     settleRecovered(command,result){
       if(this.phase!=='unknown'||command!==this.pendingCommand||this.owner.session!==this.stamp().session)return false; // Z3_R03_RECEIPT_SESSION
       if(command.startsWith('framing-template-confirm ')){this.finishConfirmation(result);return true;}
-      if(command.startsWith('framing-template-cancel ')){if(result.ok){this.release();this.phase='ready';this.reason='已核對原取消回執，沒有新增骨架。';}else{this.phase='cleanup-required';this.reason=result.error||'原取消未成功，候選仍待處理。';this.pendingCommand=null;}return true;}
+      if(command.startsWith('framing-template-cancel ')){this.finishCancellation(result,true);return true;}
       return false;
     }
     async settlePreviewReceipt(command,result){
