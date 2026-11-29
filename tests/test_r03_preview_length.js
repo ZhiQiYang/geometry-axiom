@@ -102,6 +102,8 @@ function withdrawalJudge(caseName){
   const python=process.env.GEOMETRY_PYTHON||(process.platform==='win32'?'python':'python3');
   const run=require('node:child_process').spawnSync(python,['-B','tests/diagnostics/r03_preview_length_judge_contract.py',caseName],{cwd:root,encoding:'utf8',timeout:60000});
   assert.equal(run.status,0,'R2054_WITHDRAWAL_JUDGE_'+caseName+'\n'+run.stdout+run.stderr);
+  const browser=require('node:child_process').spawnSync(python,['-B','tests/diagnostics/r03_preview_length_browser_judge_contract.py',caseName],{cwd:root,encoding:'utf8',timeout:60000});
+  assert.equal(browser.status,0,'R2054_BROWSER_WITHDRAWAL_JUDGE_'+caseName+'\n'+browser.stdout+browser.stderr);
 }
 test('R2054_WITHDRAWAL_JUDGE rejects a passed marker plus an unrelated AssertionError',()=>withdrawalJudge('wrong-failure'));
 test('R2054_WITHDRAWAL_JUDGE rejects a skipped test',()=>withdrawalJudge('skip'));
@@ -127,20 +129,33 @@ test('R2054_HISTORICAL_CANVAS_VIEW validates the complete registry then keeps th
   const tail=current.plan.shards[1].sections;tail.splice(tail.length-1,0,'P9998');
   const driver=structuredClone(independent);driver.id='P9997';current.drivers.push(driver);
   current.golden.sections.P9997=2;current.golden.total+=2;tail.splice(tail.length-1,0,'P9997');
+  // A later independent fragment must leave this historical scope both while
+  // pending (zero assertions) and after adoption. Never extend a PR blacklist.
+  const later=structuredClone(independent);later.id='P9996';later.assertions=0;
+  current.extensions.push(later);current.golden.sections.P9996=0;tail.splice(tail.length-1,0,'P9996');
+  for(const count of [0,7]){
+  current.golden.total+=count-later.assertions;later.assertions=count;current.golden.sections.P9996=count;
   const before=JSON.stringify(current);
   for(const file of ['tests/test_canvas_shards.js','tests/test_boundary_pair_browser_scope.js']){
     let view;
     assert.doesNotThrow(()=>{view=touchInputFromCurrentCaller(file,current);},'R2054_HISTORY_NO_PER_PR_EXCEPTION');
+    // Independent oracle: baseline plus the two already-adopted historical
+    // additions. It does not call the projection under test or enumerate peers
+    // to subtract; a zero-count candidate must leave the scope just as a
+    // measured fragment does. P1231 is removed by the before-touch contract.
+    const retained=new Set([...current.baseline.ids,'P1162','P2052']);
     const expected=structuredClone(current.golden);
-    for(const id of ['P2054','P9998','P9997','P1231']){expected.total-=expected.sections[id];delete expected.sections[id];}
+    expected.sections=Object.fromEntries(Object.entries(expected.sections).filter(([id])=>retained.has(id)));
+    expected.total=Object.values(expected.sections).reduce((sum,count)=>sum+count,0);
     assert.deepEqual(view.golden,expected,'R2054_HISTORY_EXACT_COUNTS');
-    assert.deepEqual(view.plan.shards,current.plan.shards.map(row=>({...row,sections:row.sections.filter(id=>!['P2054','P9998','P9997','P1231'].includes(id))})),'R2054_HISTORY_EXACT_ORDER');
+    assert.deepEqual(view.plan.shards,current.plan.shards.map(row=>({...row,sections:row.sections.filter(id=>retained.has(id))})),'R2054_HISTORY_EXACT_ORDER');
     assert.deepEqual(view.plan.boundaries,current.plan.boundaries,'R2054_HISTORY_HANDOFF');
     assert.equal(JSON.stringify(current),before,'R2054_HISTORY_INPUT_UNCHANGED');
     for(const corrupt of [r=>{r.golden.sections.P9998=1;r.golden.total--;},r=>r.plan.shards[0].sections.push('P9998'),r=>{r.golden.sections.P8888=1;r.golden.total++;}]){
       const bad=structuredClone(current);corrupt(bad);
       assert.throws(()=>touchInputFromCurrentCaller(file,bad),/R16_REGISTRY_|R16_REGISTERED_COUNT/,'R2054_HISTORY_COMPLETE_UNION_GUARD');
     }
+  }
   }
 });
 test('R2054_NATIVE_HISTORY rejects a fabricated new row with matching cost but no original receipt',()=>{
@@ -156,6 +171,8 @@ test('R2054_NATIVE_HISTORY rejects a fabricated new row with matching cost but n
     assert.equal(sim.status,status,'R2054_NATIVE_HISTORY_SURVIVES_ADOPTION_'+mode+'\n'+sim.stdout+sim.stderr);
     if(status)assert.match(sim.stderr,/test_unittest_runner\.py\", line \d+, in test_workspace_historical_budget\n\s+verified = native_registry\.timing_profile\(/,'R2054_NATIVE_HISTORY_FAILS_AT_GUARD\n'+sim.stderr);
   }
+  const contract=require('node:child_process').spawnSync(python,['-B','tests/diagnostics/r03_preview_length_adopted_contract.py'],{cwd:root,encoding:'utf8',timeout:60000});
+  assert.equal(contract.status,0,'R2054_NATIVE_ADOPTION_CONTRACT\n'+contract.stdout+contract.stderr);
 });
 test('R2054_CANDIDATE_GATE still rejects pending count and missing canvas receipt',()=>{
   const declaration=JSON.parse(fs.readFileSync(path.join(root,'geometry-web/cdp_sections.d/P2054.json'),'utf8'));

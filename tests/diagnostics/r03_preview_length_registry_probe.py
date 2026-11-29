@@ -1,8 +1,9 @@
 """R2054 exact historical projection probe. NOT a timing/CI receipt.
 
 The one new count and 12345 ms below are synthetic inputs to the set guard.
-All prior declarations and costs are read through the real registry. Nothing
-is written to registry, evidence or receipt files.
+Pending new peer suites have no official costs yet and are excluded only from
+this diagnostic view. All counted prior declarations and costs still pass the
+real registry. Nothing is written to registry, evidence or receipt files.
 """
 from copy import deepcopy
 from pathlib import Path
@@ -19,15 +20,26 @@ NAME = 'node:r03_preview_length'
 mode = sys.argv[1] if len(sys.argv) > 1 else 'baseline'
 rows = runner.native_registry.load_registry(ROOT, allow_pending=True)
 row = deepcopy(next(row for row in rows if row['name'] == NAME))
-old_rows = [row for row in rows if row['name'] != NAME]
+pending_peers = {row['name'] for row in rows if row['name'] != NAME
+                 and row['order'].startswith('new/')
+                 and row['expected'] == {'mode': 'pending-ci-census'}}
+old_rows = [row for row in rows if row['name'] != NAME and row['name'] not in pending_peers]
 original_paths = runner.native_registry._paths
 own_cost = runner.native_registry.key(NAME) + '.json'
+peer_costs = {runner.native_registry.key(name) + '.json' for name in pending_peers}
+
+
+def isolated_paths(root, folder):
+    result = original_paths(root, folder)
+    if Path(folder) == runner.native_registry.COSTS:
+        result = [path for path in result if path.name not in peer_costs]
+    return result
 
 
 def prior_paths(root, folder):
     # After the official import this suite has its own cost record; the prior
     # view must drop it too, or setup fails before the judged guard is reached.
-    result = original_paths(root, folder)
+    result = isolated_paths(root, folder)
     if Path(folder) == runner.native_registry.COSTS:
         result = [path for path in result if path.name != own_cost]
     return result
@@ -58,7 +70,8 @@ elif mode == 'R2054_DROP_PRIOR_COST':
 elif mode not in ('baseline', 'base-source', 'native-program'):
     raise ValueError(mode)
 
-with mock.patch.object(runner.native_registry, 'load_registry', return_value=rows):
+with mock.patch.object(runner.native_registry, 'load_registry', return_value=rows), \
+        mock.patch.object(runner.native_registry, '_paths', isolated_paths):
     with mock.patch.object(runner.native_shards, 'added_suite_costs', return_value=costs):
         if mode == 'base-source':
             source = subprocess.check_output(['git', 'show',
