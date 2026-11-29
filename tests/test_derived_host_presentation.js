@@ -277,7 +277,7 @@ test('R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE',as
 test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   const registry=require('../geometry-web/canvas_registry.js'),current=registry.load(root,{allowCandidates:true});
   // Explicit structural fixture counts; no measured artifact or fragment is written.
-  const own=current.drivers.find(row=>row.id==='P2055');current.golden.total+=106-own.assertions;own.assertions=106;current.golden.sections.P2055=106;
+  const own=current.drivers.find(row=>row.id==='P2055');current.golden.total+=53-own.assertions;own.assertions=53;current.golden.sections.P2055=53;
   const extra=structuredClone(current.extensions[0]);extra.id='P9998';extra.assertions=2;current.extensions.push(extra);current.golden.sections.P9998=2;current.golden.total+=2;
   current.plan.shards[1].sections.splice(-1,0,'P9998');
   const before=JSON.stringify(current),expected=structuredClone(current.golden);
