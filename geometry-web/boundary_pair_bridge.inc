@@ -184,7 +184,7 @@ static void cmd_boundary_pair_preview(const char *path)
         g_pair_interactive.active=false;
         if(!report.written)eng_bridge_error("BOUNDARY_PAIR_INVALID",scene_last_error()[0]?scene_last_error():"無法建立成組候選");goto done;
     }
-    pending.token=g_preview.token;g_boundary_pair_host_pending=pending;
+    pending.token=g_preview.token;g_boundary_pair_host_pending=pending;g_pair_host_owned_token=pending.token;
     printf("{\"ok\":true,\"history_changed\":false,\"revision\":\"%llu\",\"ownerKey\":",(unsigned long long)g_definition_revision);js_string(pending.owner);
     fputs(",\"preview\":{\"type\":\"boundary-pair\",\"kind\":",stdout);js_string(kind);
     printf(",\"noOp\":%s,",world_definitions_equal(&g_preview.transaction->before,&g_preview.transaction->after)?"true":"false");
@@ -202,12 +202,14 @@ static void cmd_boundary_pair_token(const char *arg,bool cancel)
         eng_bridge_error("TOKEN","成組 token 已失效、擁有碼不符或屬於其他候選");return;
     }
     if(!cancel&&g_history.grouping){
-        boundary_pair_discard_preview();memset(&g_boundary_pair_host_pending,0,sizeof g_boundary_pair_host_pending);
+        boundary_pair_discard_preview();g_pair_host_owned_token=0;memset(&g_boundary_pair_host_pending,0,sizeof g_boundary_pair_host_pending);
         eng_bridge_error("HISTORY_GROUP","歷史群組已改變，請結束群組後重新預覽整組");return;
     }
     uint64_t before=g_definition_revision;char line[80];
     snprintf(line,sizeof line,cancel?"boundary-pair cancel":"boundary-pair confirm %u",token);
+    bool saved=g_pair_host_settling;g_pair_host_settling=true;
     bool ok=feed_line("boundary-pair-host",++g_input_line_no,line,&g_world);
+    g_pair_host_settling=saved;g_pair_host_owned_token=0;
     memset(&g_boundary_pair_host_pending,0,sizeof g_boundary_pair_host_pending);
     printf("{\"ok\":%s,\"history_changed\":%s,\"revision\":\"%llu\",\"before_revision\":\"%llu\",\"transaction_id\":%u",ok?"true":"false",ok&&before!=g_definition_revision?"true":"false",(unsigned long long)g_definition_revision,(unsigned long long)before,token);
     if(cancel)printf(",\"cancelled\":%s",ok?"true":"false");

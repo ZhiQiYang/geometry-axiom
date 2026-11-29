@@ -1,5 +1,9 @@
 /* I8/I8a: one atomic entry point shared by file parser, CLI, GDI and bridge. */
 static bool g_pair_internal;   /* D16a: set only while a boundary-pair route re-enters the parser */
+/* R17/I8: a host adapter may own a pair candidate (runtime metadata only).
+ * Its token is then settled solely through that host while it re-enters. */
+static uint32_t g_pair_host_owned_token;
+static bool g_pair_host_settling;
 typedef struct {
     bool ready, valid;
     bool engineering_batch, assembly_batch, profile_batch, finish_batch, definition_import, timber_batch, pair_batch, pf6_batch;
@@ -963,6 +967,10 @@ static bool boundary_pair_route(const char *path,int line_no,char *tokens[],int 
     if(!strcmp(verb,"end"))return boundary_pair_route_refuse(NULL,path,line_no,"D16a: 沒有進行中的 boundary-pair 輸入");
     if(g_parsing_scene_file&&(!strcmp(verb,"confirm")||!strcmp(verb,"cancel")))
         return boundary_pair_route_refuse(NULL,path,line_no,"D16a/R4: 場景檔不保存 token；confirm／cancel 只用於互動");
+    bool host_owned=g_preview.ready&&g_preview.pair_batch&&g_pair_host_owned_token&&
+        g_preview.token==g_pair_host_owned_token&&!g_pair_host_settling;
+    if(host_owned&&(!strcmp(verb,"cancel")||!strcmp(verb,"confirm")))
+        return boundary_pair_route_refuse(NULL,path,line_no,"I8/R17: 此成組候選屬於宿主操作，請由原操作以 token 與擁有碼確認或取消");
     if(!strcmp(verb,"cancel")&&count==2){
         if(g_preview.ready&&g_preview.pair_batch){boundary_pair_discard_preview();return true;}
         return boundary_pair_route_refuse(NULL,path,line_no,"D16a: 沒有可取消的 boundary-pair 輸入或預覽");
