@@ -20,14 +20,6 @@ jobs:
             head: 'b3cd8baa8f7e2e360eea10c92d3caeeea3813453'
             native: '46279645229 46279647654 46279647466 46279647724 46279647628 46279647635 46279647718 46279647599'
             canvas: 'P4313:46279648097 P4314:46279649762 P4635:46279649773'
-          - pr: '466'
-            head: 'a1b05e5ecd8c0952908d5731698e3f2cefdc0858'
-            native: '46279649983 46279706613'
-            canvas: ''
-          - pr: '511'
-            head: '2bc443cf528d575ccdc38b8fb45917bdb7dadd49'
-            native: '46279978907 46279982020'
-            canvas: ''
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:

@@ -1,3 +1,4 @@
+import hashlib
 import io
 import json
 import math
@@ -27,7 +28,6 @@ def artifact(run_id, name):
     assert len(matches) == 1, (run_id, name)
     item = matches[0]
     raw = gh(f'actions/artifacts/{item["id"]}/zip')
-    import hashlib
     assert item['digest'] == 'sha256:' + hashlib.sha256(raw).hexdigest(), item['id']
     assert item['workflow_run']['head_sha'] == head, item['id']
     return item['id'], raw
@@ -58,14 +58,32 @@ for run_id in os.environ['NATIVE_RUNS'].split():
             shutil.copyfile(path, target)
     source_runs.append({'suite': suite, 'run': int(run_id), 'artifact': aid, 'count': row['total'], 'cost_ms': margin})
 
-for pair in os.environ['CANVAS_RUNS'].split():
-    section, run_id = pair.split(':')
+canvas_pairs = [pair.split(':') for pair in os.environ['CANVAS_RUNS'].split()]
+for index, (section, run_id) in enumerate(canvas_pairs):
     aid, raw = artifact(run_id, f'canvas-section-{section}')
     path = Path(os.environ['RUNNER_TEMP']) / f'{section}.zip'
     path.write_bytes(raw)
-    subprocess.run(['node', 'geometry-web/canvas_registry.js', 'import-cost', '--id', section,
-                    '--artifact-id', str(aid), '--artifact', str(path)], check=True)
-    source_runs.append({'section': section, 'run': int(run_id), 'artifact': aid})
+    result = subprocess.run(['node', 'geometry-web/canvas_registry.js', 'import-cost',
+        '--id', section, '--artifact-id', str(aid), '--artifact', str(path)],
+        text=True, capture_output=True, check=False)
+    print(result.stdout, end='')
+    print(result.stderr, end='')
+    fragment = json.loads((Path('geometry-web/cdp_sections.d') / f'{section}.json').read_bytes())
+    receipt = Path(fragment['cost']['receipt'])
+    target = Path('geometry-web/canvas-registry/costs') / section / str(aid)
+    assert receipt == target / 'receipt.json'
+    assert fragment['provenance']['kind'] == 'ci-capture' and fragment['assertions'] > 0
+    receipt_bytes = receipt.read_bytes()
+    assert hashlib.sha256(receipt_bytes).hexdigest() == fragment['cost']['sha256']
+    assert (target / 'artifact.zip').read_bytes() == raw
+    assert json.loads(receipt_bytes)['artifact']['id'] == aid
+    if result.returncode:
+        # import-cost writes the verified section before running the entire
+        # registry. Only the remaining measured candidates may be pending here.
+        remaining = {f'R386_CANVAS_COST_RECEIPT_REQUIRED: {pending}'
+                     for pending, _ in canvas_pairs[index + 1:]}
+        assert result.returncode == 1 and result.stderr.strip() in remaining, result.stderr
+    source_runs.append({'section': section, 'run': int(run_id), 'artifact': aid, 'count': fragment['assertions']})
 
 changed = []
 for item in subprocess.check_output(['git', 'status', '--porcelain=v1', '-z', '-uall']).split(b'\0'):
