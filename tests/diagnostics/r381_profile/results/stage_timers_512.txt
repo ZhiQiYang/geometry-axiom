@@ -1,0 +1,38 @@
+commands 1043  revalidations 1036  sizeof(World) 7061472 bytes
+process CPU inside command handling 282.31s; inside world_revalidate_candidate 237.33s (84.1%); outside 44.98s (15.9%)
+
+== whole history: share of command CPU ==
+   32.01%     90.367s  reference_rebuild
+   26.27%     74.154s  reference_check_all
+   25.25%     71.277s  world_validate_derived
+   25.19%     71.122s  derived.wood_world_validate_members
+    6.77%     19.109s  OUTSIDE revalidation: everything else
+    5.42%     15.292s  OUTSIDE revalidation: memcmp of blocks >=64KiB (113.8 GiB, 16.6 World-sizes/command)
+    3.70%     10.446s  OUTSIDE revalidation: memcpy/memmove of blocks >=64KiB (59.3 GiB, 8.6 World-sizes/command)
+    0.29%      0.816s  reference_parameters_rebuild
+    0.20%      0.553s  reference_capture_trial
+  (inclusive, nested in the stages above) collect_stop_faces: 95.593s = 33.86%, 789537 calls
+  (inclusive, nested in the stages above) resolve_auto_span: 29.599s = 10.48%, 263179 calls
+  (nested) big memcmp/memcpy/memset inside revalidation: 4.339s = 1.54%
+
+== one command at n placed members: mean CPU ms (window n-7..n; samples [16, 16, 17]) ==
+part                                               n=128       n=256       n=512 slope 128-256 slope 256-512 share@512
+[command total]                                   85.992     228.177     698.092          1.41          1.61    100.0%
+[revalidation total]                              54.766     181.966     636.379          1.73          1.81     91.2%
+[outside revalidation]                            31.226      46.211      61.713          0.57          0.42      8.8%
+[outside: other]                                   8.373      18.476      36.063          1.14          0.96      5.2%
+[outside: big memcmp]                             13.988      15.933      14.775          0.19         -0.11      2.1%
+[outside: big memcpy]                              8.744      11.668      10.751          0.42         -0.12      1.5%
+[outside: big memset]                              0.120       0.135       0.124          0.16         -0.12      0.0%
+(nested) collect_stop_faces calls                373.500     757.500    1525.765          1.02          1.01
+(nested) resolve_auto_span calls                 124.500     252.500     508.588          1.02          1.01
+reference_rebuild                                 18.321      67.616     271.427          1.88          2.01     38.9%
+(nested) collect_stop_faces                       22.177      70.605     250.915          1.67          1.83     35.9%
+reference_check_all                               16.615      54.320     184.761          1.71          1.77     26.5%
+world_validate_derived                            18.479      58.535     178.689          1.66          1.61     25.6%
+derived.wood_world_validate_members               18.361      58.418     178.563          1.67          1.61     25.6%
+(nested) resolve_auto_span                         6.074      22.335      88.295          1.88          1.98     12.6%
+reference_parameters_rebuild                       0.742       0.817       0.770          0.14         -0.09      0.1%
+reference_capture_trial                            0.465       0.517       0.571          0.15          0.14      0.1%
+subgrid_world_valid                                0.081       0.085       0.084          0.07         -0.02      0.0%
+grid_rules_world_valid                             0.019       0.019       0.023         -0.04          0.31      0.0%

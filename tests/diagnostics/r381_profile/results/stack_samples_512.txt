@@ -1,0 +1,127 @@
+samples 511, busy 511
+
+-- self (innermost frame) --
+   12.7%    65  geo_source_edge
+   12.5%    64  __memcpy_avx512_unaligned_erms
+   11.7%    60  __memcmp_evex_movbe
+    6.8%    35  geo_source_ref_equal
+    5.1%    26  __memset_avx512_unaligned_erms
+    4.7%    24  reference_contact_facts
+    3.9%    20  reference_member_placement_depend
+    2.7%    14  geo_source_node
+    2.3%    12  reference_member_anchor_read
+    2.0%    10  __GI___libc_free
+    2.0%    10  memcpy
+    1.8%     9  unlink_chunk
+    1.8%     9  _int_malloc
+    1.4%     7  app_contact_facts_prepare
+    1.2%     6  geo_strip_intervals
+    1.2%     6  contact_face_index_covered
+    1.2%     6  geo_source_node_hash
+    1.0%     5  contact_face_index_build
+    1.0%     5  geo_eval_node_at
+    1.0%     5  contact_face_index_before
+    1.0%     5  contact_order_slot
+    0.8%     4  malloc_consolidate
+    0.8%     4  geo_source_scope_end
+    0.8%     4  reference_eval_timber_relation
+    0.8%     4  app_anchor_memo_read
+    0.8%     4  contact_face_plane_compare
+    0.8%     4  geo_eval_depend_hint
+    0.6%     3  wd_write
+    0.6%     3  wood_contact_result_remember
+    0.6%     3  wood_contact_source_read_u64
+
+-- inclusive (anywhere on the stack) --
+  100.0%   511  main
+   99.8%   510  cmd_line
+   99.4%   508  feed_line
+   99.4%   508  apply_interactive_tokens
+   98.0%   501  apply_scene_line
+   90.8%   464  apply_scene_line_candidate
+   85.5%   437  app_candidate_evaluate
+   85.5%   437  app_world_candidate_evaluate
+   84.7%   433  geo_candidate_evaluate
+   83.8%   428  world_revalidate_candidate
+   72.6%   371  geo_eval_source
+   57.3%   293  app_contact_sources_collect
+   57.1%   292  wood_contact_sources_collect
+   44.4%   227  app_world_candidate_revalidate_commit
+   43.2%   221  app_scene_candidate_apply
+   42.3%   216  world_revalidate
+   42.3%   216  apply_scene_line_unchecked
+   42.3%   216  apply_reference_place
+   42.3%   216  reference_checked
+   42.1%   215  wood_contact_source_evaluate
+   41.5%   212  app_world_commit_revalidate_evaluate
+   41.5%   212  app_world_revalidate_evaluate
+   38.9%   199  wood_contact_source_collection
+   36.6%   187  reference_contact_facts
+   34.2%   175  app_reference_end_faces
+   34.2%   175  wood_contact_end_faces_with_sources
+   34.2%   175  app_reference_end_stops
+   32.1%   164  reference_rebuild
+   32.1%   164  collect_stop_faces
+   31.9%   163  reference_eval_timber
+   31.9%   163  reference_eval_timber_relation
+   31.7%   162  reference_source_evaluate
+   31.7%   162  reference_compute_timber
+   27.2%   139  reference_check_all
+   26.0%   133  geo_eval_depend_hint
+   25.2%   129  app_contact_resolve_stops
+   24.1%   123  wood_world_validate_members
+   24.1%   123  world_validate_derived
+   22.3%   114  reference_place_geometry
+   22.3%   114  wood_member_reference_place
+   17.8%    91  reference_member_placement_depend
+   17.8%    91  geo_source_edge
+   16.6%    85  reference_member_contact_read
+   13.5%    69  geo_source_ref_equal
+   12.9%    66  geo_source_node
+   12.9%    66  app_validation_end_faces
+   12.5%    64  __memcpy_avx512_unaligned_erms
+   11.7%    60  __memcmp_evex_movbe
+   11.4%    58  resolve_auto_span
+   11.4%    58  app_member_reference_span
+    9.4%    48  app_member_reference_end
+    9.4%    48  wood_member_reference_compute
+    8.0%    41  wood_contact_collect_stops
+    7.6%    39  app_member_reference_at
+    7.4%    38  memcpy
+    7.0%    36  contact_indexed_dedup
+    5.5%    28  reference_host_read
+    5.3%    27  __GI___libc_free
+    5.1%    26  __memset_avx512_unaligned_erms
+    4.9%    25  app_world_candidate_destroy
+
+-- libc memory leaves by calling chain --
+    4.7%    24  malloc/free <- geo_eval_clear <- geo_eval_destroy <- geo_candidate_destroy <- app_candidate_destroy
+    3.3%    17  memcpy/move <- geo_source_grow <- geo_source_edge <- geo_eval_depend_hint <- reference_member_placement_depend
+    2.0%    10  memcpy/move <- app_member_reference_at <- wood_member_reference_compute <- reference_compute_timber <- reference_source_evaluate
+    1.8%     9  malloc/free <- geo_source_node <- geo_eval_source <- wood_contact_sources_collect <- app_contact_sources_collect
+    1.8%     9  memcmp <- geo_source_ref_equal <- geo_eval_depend_hint <- reference_member_placement_depend <- reference_member_contact_read
+    1.4%     7  memcpy/move <- app_history_record <- history_record <- apply_interactive_tokens <- feed_line
+    1.4%     7  memset <- app_placement_at <- app_placement_read <- reference_host_read <- reference_contact_facts
+    1.4%     7  memcmp <- geo_source_ref_equal <- geo_eval_depend_hint <- reference_contact_facts <- wood_contact_source_collection
+    1.2%     6  memcpy/move <- app_candidate_capture_snapshot <- app_candidate_create_with_deferred_sha <- app_candidate_create_deferred_sha <- app_world_candidate_create
+    1.2%     6  memset <- app_grid_host_value <- wood_world_validate_members <- world_validate_derived <- world_revalidate_candidate
+    1.2%     6  memcmp <- geo_source_ref_equal <- geo_source_find_node <- geo_source_node <- geo_eval_source
+    1.0%     5  memcpy/move <- app_candidate_create_with_deferred_sha <- app_candidate_create_deferred_sha <- app_world_candidate_create <- apply_scene_line
+    1.0%     5  memcpy/move <- reference_host_read <- reference_contact_facts <- wood_contact_source_collection <- wood_contact_source_evaluate
+    1.0%     5  memset <- wood_contact_source_collection <- wood_contact_source_evaluate <- geo_eval_source <- wood_contact_sources_collect
+    1.0%     5  memcmp <- geo_source_ref_equal <- geo_eval_depend_hint <- reference_contact_facts <- app_reference_end_stops
+    0.8%     4  memcmp <- app_scene_candidate_commit_validated <- app_scene_candidate_apply <- geo_candidate_evaluate <- app_candidate_evaluate
+    0.8%     4  memcpy/move <- wood_contact_result_remember <- wood_contact_source_collection <- wood_contact_source_evaluate <- geo_eval_source
+    0.6%     3  memcmp <- app_candidate_hash_matches <- app_candidate_seal <- app_world_candidate_seal <- app_world_candidate_revalidate_commit
+    0.6%     3  memcmp <- geo_candidate_digest_matches <- geo_candidate_check_state <- geo_candidate_check <- app_candidate_check
+    0.6%     3  memcmp <- app_candidate_hash_matches <- app_candidate_check <- app_candidate_publish <- app_world_candidate_publish
+    0.6%     3  memcmp <- geo_source_ref_equal <- geo_source_node <- geo_eval_source <- wood_contact_sources_collect
+    0.6%     3  memcmp <- geo_source_ref_equal <- geo_eval_depend_hint <- reference_member_definition_read <- app_member_reference_at
+    0.4%     2  memcmp <- app_candidate_hash_matches <- app_candidate_seal <- app_world_candidate_seal <- apply_scene_line_candidate
+    0.4%     2  memcmp <- geo_candidate_digest_matches <- geo_candidate_check_state <- geo_candidate_check <- geo_candidate_mark_published
+    0.4%     2  memset <- reference_host_read <- reference_contact_facts <- wood_contact_source_collection <- wood_contact_source_evaluate
+    0.4%     2  memcmp <- world_definitions_equal <- app_world_candidate_equal <- app_candidate_check <- app_world_candidate_current
+    0.4%     2  memcpy/move <- app_candidate_capture_snapshot <- app_candidate_evaluate <- app_world_candidate_evaluate <- app_world_candidate_revalidate_commit
+    0.4%     2  malloc/free <- wood_contact_sources_collect <- app_contact_sources_collect <- app_contact_resolve_stops <- app_reference_end_stops
+    0.4%     2  memcpy/move <- cmd_line <- main
+    0.4%     2  memcpy/move <- geo_source_grow <- geo_source_edge <- geo_eval_depend_hint <- wood_contact_source_evaluate

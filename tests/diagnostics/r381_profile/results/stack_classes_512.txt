@@ -1,0 +1,23 @@
+busy samples 511
+   46.4%   237  graph: source nodes/edges/depend hints/alloc+free
+   20.4%   104  collector: contact facts/stop index/coverage/sources
+   18.2%    93  DTO reads + final pairwise validation
+   10.0%    51  World copy/compare/hash, candidate & history plumbing
+    3.7%    19  other
+    1.4%     7  strip: geo_strip_intervals and rect/region kernel
+  other, top frames: geo_eval_is_sealed 3, geo_vector_dot 2, geo_loop_point_on_edge 2, wood_grid_result 1, __glibc_morecore 1, wood_grid_prepare_application 1, reference_capture_trial 1, new_do_write 1
+inclusive:
+    2.0%    10  geo_strip_intervals
+    2.3%    12  wood_member_resolve_span
+   11.4%    58  resolve_auto_span
+    4.7%    24  geo_eval_clear
+    4.7%    24  app_candidate_destroy
+    8.0%    41  wood_contact_collect_stops
+    3.1%    16  contact_face_index_build
+   26.0%   133  geo_eval_depend_hint
+   17.8%    91  geo_source_edge
+   12.9%    66  geo_source_node
+    1.6%     8  app_candidate_capture_snapshot
+    1.4%     7  app_history_record
+    0.4%     2  reference_member_footprint
+    0.4%     2  app_footprint_memo_read
