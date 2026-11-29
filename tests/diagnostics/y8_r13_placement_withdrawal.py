@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Four bounded single-change withdrawals against the shipped R13 DOM adapter.
+"""Five bounded single-change withdrawals against the shipped R13 DOM adapter.
 
 Only the exact named ERR_ASSERTION failures below count. Build/import/timeout,
 skips, altered counts, or any unrelated failure are not accepted as red.
@@ -34,8 +34,9 @@ TESTS = [
 ]
 MUTATIONS = [
     ("Y8_R13_ROUTE", "fiShowTab('prop');", "void 0; /* withdrawn navigation */",
-     [TESTS[0], TESTS[1], TESTS[2], TESTS[8]],
-     ["Y8_R13_UNPLACED_OPENS_PLACEMENT", "Y8_R13_MOBILE_PLACEMENT_TAB", "Y8_R13_RETURN_STARTS_FROM_PLACEMENT", "Y8_R13_REDRAW_REACHES_PLACEMENT"]),
+     [TESTS[0], TESTS[1], TESTS[2], TESTS[8], TESTS[9]],
+     ["Y8_R13_UNPLACED_OPENS_PLACEMENT", "Y8_R13_MOBILE_PLACEMENT_TAB", "Y8_R13_RETURN_STARTS_FROM_PLACEMENT", "Y8_R13_REDRAW_REACHES_PLACEMENT",
+      "Y8_R13_NOTED_DISTANCE_REACHES_PLACEMENT"]),
     ("Y8_R13_FACE_OWNER",
      "if(!pane||Number(pane.dataset.bid)!==binding.bid||Number(submit?.dataset.bid)!==binding.bid||!input)",
      "if(!pane||!submit||!input)", [TESTS[5]], ["Y8_R13_PLACEMENT_FACE_OWNER"]),
@@ -44,6 +45,10 @@ MUTATIONS = [
      "void 0; /* withdrawn mobile panel visibility */", [TESTS[1]], ["Y8_R13_MOBILE_PLACEMENT_VISIBLE"]),
     ("Y8_R13_CURRENT_INPUT", "const currentInput=pane.querySelector('#placeOX');",
      "const currentInput=input;", [TESTS[8]], ["Y8_R13_FOCUS_CURRENT_PLACEMENT_INPUT"]),
+    # L518-1 / P468-1: collect() must keep the saved distance basis note.
+    ("Y8_R13_DISTANCE_BASIS",
+     ":base?.fields?.[key]?.basis?clone(base.fields[key].basis):{kind:'distance',note:''}};",
+     ":{kind:'distance',note:''}};", [TESTS[9]], ["Y8_R13_NOTED_DISTANCE_ZERO_HISTORY"]),
 ]
 
 
