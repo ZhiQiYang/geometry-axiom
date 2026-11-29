@@ -296,23 +296,30 @@ static void cmd_pick(int v, Coord x, Coord y, Coord r)
 #include "grid_subdivision_bridge.inc"
 #include "reference_bridge.inc"
 
+/* drag 是寫入命令：在進 feed_line 之前被拒，也與群組內 DSL 失敗同一條路
+ * (公理層 I8：群組內一律依群組語意整組回滾)，回到 begin 前像並關閉群組（#118）。 */
+static void drag_reject_rollback(void)
+{
+    if (g_history.grouping) history_group_rollback(&g_world);
+}
+
 static void cmd_drag(int guide_idx, int v, Coord x, Coord y)
 {
     if (guide_idx<0 || guide_idx>=(int)geo_guides_count(&g_world.geo.guide_lines) || v<0 || v>=VIEW_COUNT) {
-        fputs("{\"ok\":false}\n",stdout); return;
+        drag_reject_rollback(); fputs("{\"ok\":false}\n",stdout); return;
     }
     const GuideLine *g=&geo_guides_values(&g_world.geo.guide_lines)[guide_idx];
     if (g->source==GUIDE_DATUM) {
-        fputs("{\"ok\":false,\"error\":\"R5: 這是共用基準參考線，請編輯共同基準或具名規格\"}\n",stdout); return;
+        drag_reject_rollback(); fputs("{\"ok\":false,\"error\":\"R5: 這是共用基準參考線，請編輯共同基準或具名規格\"}\n",stdout); return;
     }
     const PlacementSurface *p=world_find_placement(&g_world,g->placement_id); SurfacePoint2 uv;
     if (!p || !view_unproject_on_surface(&VIEW_FRAMES[v],p,(ViewPoint2){x,y},&uv)) {
-        fputs("{\"ok\":false}\n",stdout); return;
+        drag_reject_rollback(); fputs("{\"ok\":false}\n",stdout); return;
     }
     Coord at=g->direction==GUIDE_ALONG_U?uv.v:uv.u;
     char expr[REF_EXPR_MAX],command[REF_EXPR_MAX+64];
     if (!reference_snap(&g_world,g->placement_id,g->direction,g->id,at,80,expr)) {
-        fputs("{\"ok\":false,\"error\":\"R5: 附近沒有合法引用\"}\n",stdout); return;
+        drag_reject_rollback(); fputs("{\"ok\":false,\"error\":\"R5: 附近沒有合法引用\"}\n",stdout); return;
     }
     snprintf(command,sizeof command,"move %u %s",g->id,expr);
     uint32_t token=g_preview.token;
@@ -1286,6 +1293,7 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
                 view_coord_in_range(x) && view_coord_in_range(y)) {
                 cmd_drag(gi, v, (Coord)x, (Coord)y);
             } else {
+                drag_reject_rollback();
                 fputs("{\"ok\":false,\"error\":\"drag 用法：drag idx v x y\"}\n", stdout);
             }
         } else if (strcmp(line, "uv") == 0 && arg != NULL) {
