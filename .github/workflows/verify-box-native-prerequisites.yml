@@ -1,0 +1,83 @@
+name: Verify current box native prerequisites
+on:
+  push:
+    branches: [codex/verify-box-native-prerequisites-20261129]
+permissions:
+  contents: read
+jobs:
+  r13:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b3cd8baa8f7e2e360eea10c92d3caeeea3813453
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check Q38 fixture with current model-base and missing-path control
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/native-fixture"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = b3cd8baa8f7e2e360eea10c92d3caeeea3813453
+          python3 -B tests/binaries.py build model-base | tee "$out/build.log"
+          python3 -B tests/binaries.py status model-base | tee "$out/status.log"
+          fixture="$(PYTHONPATH=tests python3 -B -c 'import binaries; item=binaries.inspect_one(binaries.BY_NAME["model-base"]); assert item.state=="fresh", item.reason; print(item.path.resolve())')"
+          check() { GEOMETRY_MODEL_BASE="$1" node --test --test-reporter=spec tests/test_space_profile_store.js; }
+          check "$fixture" > "$out/baseline.log"
+          rc=0
+          check "$RUNNER_TEMP/absent-native-fixture/model-base" > "$out/missing.log" 2>&1 || rc=$?
+          test "$rc" -eq 1
+          grep -F Q38JB_NATIVE_FIXTURE "$out/missing.log"
+          check "$fixture" > "$out/restored.log"
+          printf '%s\n' 'baseline=0 missing=1 restored=0' | tee "$out/exits.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: current-q38-fixture
+          path: ${{ runner.temp }}/native-fixture/
+          if-no-files-found: error
+  r09b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a1b05e5ecd8c0952908d5731698e3f2cefdc0858
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check R09b with current binaries and a genuine stale-source control
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/native-fixture"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = a1b05e5ecd8c0952908d5731698e3f2cefdc0858
+          python3 -B tests/binaries.py build bridge model-base | tee "$out/build.log"
+          python3 -B tests/binaries.py status bridge model-base | tee "$out/status.log"
+          check() { PYTHONPATH=tests python3 -B -m unittest tests.test_r09b_source_reassociation; }
+          check > "$out/baseline.log" 2>&1
+          source=geometry-web/panel_fill_bridge.inc
+          trap 'git restore -- "$source"' EXIT
+          printf '\n/* isolated CI fingerprint comparison */\n' >> "$source"
+          rc=0
+          check > "$out/stale.log" 2>&1 || rc=$?
+          test "$rc" -eq 1
+          grep -F 'R09B_NATIVE_ENVIRONMENT bridge:' "$out/stale.log" | grep -F panel_fill_bridge.inc
+          git restore -- "$source"
+          git diff --exit-code
+          check > "$out/restored.log" 2>&1
+          printf '%s\n' 'baseline=0 stale=1 restored=0' | tee "$out/exits.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: current-r09b-fixture
+          path: ${{ runner.temp }}/native-fixture/
+          if-no-files-found: error
