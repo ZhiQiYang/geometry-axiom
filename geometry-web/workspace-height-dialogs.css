@@ -191,6 +191,9 @@
     scroll-padding-bottom: calc(var(--r123h-grid-footer-height, 260px) + 12px);
   }
   #igHeightDock {
+    /* W2_MOBILE_VERTICAL_CHAIN: at the dock boundary, continue vertically
+       into the layout settings without taking over the SVG camera gestures. */
+    overscroll-behavior-y: auto;
     height: calc(var(--r123h-layout-height, 100vh) - var(--r123h-dialog-header) - var(--r123h-grid-footer-height, 260px));
   }
   #infiniteGridWorkspace .ig-inspector .ig-footer {
