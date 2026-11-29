@@ -1223,7 +1223,7 @@ static bool reference_snap(World *w,uint32_t pid,GuideDirection dir,uint32_t exc
     Coord best=radius+1; bool found=false;
     const PlacementSurface *p=world_find_placement(w,pid); if (!p){free(ctx);return false;}
     const SpaceBoundarySurface *b=world_placement_boundary(w,p); char axis=dir==GUIDE_ALONG_V?'u':'v';
-    enum { SNAP_MAX = WORLD_MAX_SPECS + WORLD_MAX_GUIDES + (POLY_MAX_HOLES+1)*POLY_MAX_VERTICES + WORLD_MAX_GRIDS*GRID_MAX_LINES + WORLD_MAX_TIMBERS*2 };
+    enum { SNAP_MAX = WORLD_MAX_SPECS + WORLD_MAX_GUIDES + DP_COMPONENT_MAX*(POLY_MAX_HOLES+1)*POLY_MAX_VERTICES + WORLD_MAX_GRIDS*GRID_MAX_LINES + WORLD_MAX_TIMBERS*2 };
     char (*candidates)[REF_EXPR_MAX]=malloc(sizeof *candidates*(size_t)SNAP_MAX);
     if(!candidates){free(ctx);return false;}
     World *trial=NULL;
@@ -1232,6 +1232,21 @@ static bool reference_snap(World *w,uint32_t pid,GuideDirection dir,uint32_t exc
     for (size_t i=0;i<geo_guides_count(&w->geo.guide_lines) && n<SNAP_MAX;++i) if (geo_guides_values(&w->geo.guide_lines)[i].id!=exclude && geo_guides_values(&w->geo.guide_lines)[i].placement_id==pid && geo_guides_values(&w->geo.guide_lines)[i].direction==dir)
         snprintf(candidates[n++],REF_EXPR_MAX,"guide:%u",geo_guides_values(&w->geo.guide_lines)[i].id);
     PolygonLoop2 rect; placement_outline(p,b,&rect);
+    if (p->derived_fill_id) {
+        /* D6a/R41: a derived host rejects vertex:/edge: index aliases; its only
+         * edge identity is the stable edge-key of each edge parallel to the guide. */
+        for (size_t c=0;c<p->component_count;++c) for (int h=-1;h<(int)p->components[c].hole_count;++h) {
+            const PolygonLoop2 *loop=h<0?&p->components[c].outline:&p->components[c].holes[h];
+            for (size_t e=0;e<loop->count && n<SNAP_MAX;++e) {
+                SurfacePoint2 a=loop->v[e],z=loop->v[(e+1)%loop->count]; char key[512];
+                if ((axis=='u'?a.u!=z.u:a.v!=z.v) || !dp_edge_key(w,p,c,h,e,key,sizeof key)) continue;
+                size_t used=(size_t)snprintf(candidates[n],REF_EXPR_MAX,"edge-key:");
+                const unsigned char *k=(const unsigned char *)key;
+                for (;*k && used+5<REF_EXPR_MAX;++k) used+=(size_t)snprintf(candidates[n]+used,REF_EXPR_MAX-used,"%02x",*k);
+                if (!*k && used+3<REF_EXPR_MAX) { snprintf(candidates[n]+used,REF_EXPR_MAX-used,":%c",axis); ++n; }
+            }
+        }
+    } else
     for (int h=-1; h<(b?(int)b->hole_count:0); ++h) {
         const PolygonLoop2 *loop=h<0?&rect:&b->holes[h];
         for (size_t i=0;i<loop->count && n<SNAP_MAX;++i) {
