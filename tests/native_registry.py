@@ -521,7 +521,7 @@ def _workspace_module():
     return _WORKSPACE_MODULE
 
 
-def _added_workspace(raw, artifact_bytes):
+def _added_workspace(raw, artifact_bytes, *, prefetch=None):
     """Return the planning bounds of an R03 workspace source after full validation.
 
     `raw` is the exact top-level JSON; `artifact_bytes(rel)` returns the bytes of
@@ -542,6 +542,10 @@ def _added_workspace(raw, artifact_bytes):
         paths = [item['path'] for item in descriptors]
     except (KeyError, TypeError) as exc:
         raise ValueError('R386_NATIVE_WORKSPACE_SHAPE') from exc
+    # Only a transport hint. The original per-path reads and workspace.load()
+    # remain authoritative, including their failure paths.
+    if prefetch is not None and all(workspace.safe_path(relative) for relative in paths):
+        prefetch(paths)
     with tempfile.TemporaryDirectory(prefix='geometry-native-workspace-') as temporary:
         directory = Path(temporary)
         for relative in paths:
@@ -679,6 +683,33 @@ def _git_bytes(root, revision, path):
     return result.stdout
 
 
+def _prefetch_git_paths(root, revision, paths):
+    """Batch cold promisor blobs; never use tar output as original evidence.
+
+    A local-only object census avoids extra network work on full/warm clones.
+    Git archive already batches missing blobs. Individual git show calls below
+    still read and judge the exact raw Git objects (including export-ignored
+    paths); an unsuccessful optimization is not an authentication result.
+    """
+    paths = sorted(set(paths))
+    if len(paths) < 2 or any('\n' in path or '\r' in path for path in paths):
+        return
+    prefix = ['git', '-C', str(root)]
+    requests = ''.join(revision + ':' + path + '\n' for path in paths).encode('utf-8')
+    result = subprocess.run([*prefix, 'cat-file', '--batch-check=%(objectname) %(objecttype)'],
+                            input=requests, env={**os.environ, 'GIT_NO_LAZY_FETCH': '1'},
+                            capture_output=True, timeout=30, check=False)
+    lines = result.stdout.splitlines()
+    if result.returncode or len(lines) != len(paths):
+        return
+    missing = [path for path, line in zip(paths, lines)
+               if line == (revision + ':' + path + ' missing').encode('utf-8')]
+    if len(missing) > 1:
+        subprocess.run([*prefix, '--literal-pathspecs', 'archive', '--format=tar',
+                        revision, '--', *missing], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.PIPE, timeout=30, check=False)
+
+
 def _legacy_base_sources(root, base_sha):
     if not re.fullmatch(r'[a-f0-9]{40}', base_sha or ''):
         raise ValueError('R386_NATIVE_LEGACY_BASE_FULL_SHA_REQUIRED')
@@ -692,6 +723,7 @@ def _legacy_base_sources(root, base_sha):
              or re.fullmatch(r'tests/native_shard_added_evidence[A-Za-z0-9_]*\.json', path)]
     if 'tests/native_shard_timings.json' not in paths:
         raise ValueError('R386_NATIVE_LEGACY_TIMINGS_ORIGINAL_REQUIRED')
+    _prefetch_git_paths(root, base_sha, paths)
     sources, originals, names = [], {}, set()
     for path in sorted(paths):
         raw = _git_bytes(root, base_sha, path)
@@ -703,7 +735,8 @@ def _legacy_base_sources(root, base_sha):
             kind, suites = 'historical-receipts', sorted(_added_receipts(data))
         elif type(data) is dict and data.get('schema') == WORKSPACE_SCHEMA:
             kind, suites = 'historical-workspace', sorted(_added_workspace(
-                raw, lambda relative: _git_bytes(root, base_sha, 'tests/' + relative)))
+                raw, lambda relative: _git_bytes(root, base_sha, 'tests/' + relative),
+                prefetch=lambda paths: _prefetch_git_paths(root, base_sha, ['tests/' + p for p in paths])))
         else:
             kind, suites = 'historical-added', sorted(_added(data))
         if names & set(suites):
@@ -929,7 +962,10 @@ def _receipt_original(data):
 
 
 def _new_receipt(data, row, expected_entry, *, root, record):
-    report = _receipt_original(data)
+    return _bound_receipt_cost(_receipt_original(data), row, expected_entry, root=root, record=record)
+
+
+def _bound_receipt_cost(report, row, expected_entry, *, root, record):
     if report['suite_binding'] != measurement_binding(root, record):
         raise ValueError('R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: ' + row['name'])
     rows = [r for r in report.get('rows', []) if r.get('name') == row['name']]
@@ -1103,28 +1139,30 @@ def timing_profile(root):
         raise ValueError('R386_NATIVE_EXACT_COST_COVERAGE: missing=%r extra=%r' %
                          (sorted(registry.keys() - records.keys()), sorted(records.keys() - registry.keys())))
     sources = {path.stem: _source(root, path.stem) for path in _paths(root, SOURCES)}
-    workspace_bounds = {}
+    # These maps belong to this invocation's freshly read, content-addressed
+    # sources only. No filesystem, catalog or validation result survives a call.
+    historical_results, added_bounds, receipt_reports, workspace_bounds = {}, {}, {}, {}
     for source_hash, data in sources.items():
         schema = data.get('schema')
         if schema == 'native-ci-timings/1':
             if source_hash not in allowed_legacy:
                 raise ValueError('R386_NATIVE_NEW_SOURCE_CANNOT_CLAIM_LEGACY')
-            _historical(data)
+            historical_results[source_hash] = _historical(data)
         elif schema == 'native-shard-added-suite-evidence/1':
             if source_hash not in allowed_legacy:
                 raise ValueError('R386_NATIVE_NEW_SOURCE_CANNOT_CLAIM_LEGACY')
-            _added(data)
+            added_bounds[source_hash] = _added(data)
         elif schema == 'native-shard-added-receipts/1':
             if source_hash not in allowed_legacy:
                 raise ValueError('R386_NATIVE_NEW_SOURCE_CANNOT_CLAIM_LEGACY')
-            _added_receipts(data)
+            added_bounds[source_hash] = _added_receipts(data)
         elif schema == WORKSPACE_SCHEMA:
             if source_hash not in allowed_legacy:
                 raise ValueError('R386_NATIVE_NEW_SOURCE_CANNOT_CLAIM_LEGACY')
             workspace_bounds[source_hash] = _added_workspace(
                 (root / SOURCES / (source_hash + '.json')).read_bytes(), _tree_artifact(root))
         elif schema == 'geometry-native-ci-receipt/1':
-            _receipt_original(data)
+            receipt_reports[source_hash] = _receipt_original(data)
         else:
             raise ValueError('R386_NATIVE_UNKNOWN_COST_SOURCE_SCHEMA')
     for row in records.values():
@@ -1134,7 +1172,8 @@ def timing_profile(root):
     if len(historical) != 1:
         raise ValueError('R386_NATIVE_HISTORICAL_SCENARIOS_REQUIRED')
     history = next(iter(historical))
-    weights, profiles = _historical(sources[history])
+    weights, profiles = (historical_results[history] if history in historical_results
+                         else _historical(sources[history]))
     profiles = [dict(p) for p in profiles]
     added, legacy_names = {}, set()
     for name, row in records.items():
@@ -1148,12 +1187,12 @@ def timing_profile(root):
                 raise ValueError('R386_NATIVE_HISTORICAL_NAMED_OBSERVATION: ' + name)
             legacy_names.add(name)
         elif row['kind'] == 'historical-added':
-            bounds = _added(sources[row['source_sha256']])
+            bounds = added_bounds[row['source_sha256']]
             if name not in bounds or 'planning_upper_ms' in row:
                 raise ValueError('R386_NATIVE_ADDED_NAMED_OBSERVATION: ' + name)
             added[name] = bounds[name]
         elif row['kind'] == 'historical-receipts':
-            bounds = _added_receipts(sources[row['source_sha256']])
+            bounds = added_bounds[row['source_sha256']]
             if name not in bounds or 'planning_upper_ms' in row:
                 raise ValueError('R386_NATIVE_ADDED_NAMED_OBSERVATION: ' + name)
             added[name] = bounds[name]
@@ -1163,8 +1202,11 @@ def timing_profile(root):
                 raise ValueError('R386_NATIVE_ADDED_NAMED_OBSERVATION: ' + name)
             added[name] = bounds[name]
         elif row['kind'] == 'ci-report':
-            added[name] = _new_receipt(sources[row['source_sha256']], row, registry[name]['expected'],
-                                       root=root, record=registry[name])
+            source_hash = row['source_sha256']
+            # Unknown/wrong receipt schema must still fail at the original judge.
+            report = receipt_reports[source_hash] if source_hash in receipt_reports else _receipt_original(sources[source_hash])
+            added[name] = _bound_receipt_cost(report, row, registry[name]['expected'],
+                                              root=root, record=registry[name])
         else:
             raise ValueError('R386_NATIVE_COST_KIND: ' + name)
     if legacy_names != profiles[0].keys() or legacy_names & added.keys():
