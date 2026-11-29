@@ -724,6 +724,38 @@ class ReferenceContract(unittest.TestCase):
         self.assertEqual(before, self.dump(), 'I9 rejected replay must preserve the current World')
         self.assertEqual(refs, self.refs())
 
+    def test_apply_proj_item_33_missing_rejects_entire_transaction(self):
+        """#118 審查第 2 項：apply-proj 第 33 個項目起不得被靜默截掉（R15、I33）。"""
+        self.ok('reset')
+        self.ok('surface 1 origin 0 0 0 u +x v +y outline 0,0 1000,0 1000,1000 0,1000')
+        self.ok('column 1 at 100 100 size 50 50 z 0 100')
+        for i in range(1, 32):
+            self.ok(f'beam {i} along x from 0 to 1000 at 500 width 100 depth 100 top 0')
+        prefix = 'apply-proj 1 ' + ' '.join([f'b{i}' for i in range(1, 32)] + ['c1'])
+        before = self.dump()
+        result = self.line(prefix + ' b999')
+        self.assertFalse(result['ok'], 'R15: item 33 (b999) does not exist; the whole transaction must be rejected')
+        self.assertFalse(result.get('history_changed'), result)
+        self.assertEqual(before, self.dump(), 'R15 rejection must leave the World untouched')
+        self.ok(prefix)  # positive control: the 32-item prefix itself is legal
+        self.assertIn('hole ', self.dump())
+
+    def test_horizontal_column_split_never_spawns_face_at_column_y_as_z(self):
+        """#118 審查第 3 項：水平面上的柱拆片只得兩片原平面面片，不得把柱的 Y 當 Z 生成第三片。"""
+        for normal, outline, origin in (('+y', '0,0 1000,0 1000,1000 0,1000', '0 0 0'),
+                                        ('-y', '0,0 1000,0 1000,-1000 0,-1000', '0 0 100')):
+            with self.subTest(v=normal):
+                self.ok('reset')
+                self.ok(f'surface 1 origin {origin} u +x v {normal} outline {outline}')
+                self.ok('column 1 at 0 400 size 1000 100 z 0 100')
+                self.assertEqual('split', self.s.send('obstacles 1')['items'][0]['cls'])
+                self.ok('apply-proj 1 c1')
+                placements = [line for line in self.dump().splitlines() if line.startswith('placement ')]
+                self.assertEqual(2, len(placements),
+                                 'horizontal column split must yield exactly the two split pieces: %r' % placements)
+                for line in placements:
+                    self.assertIn('origin ' + origin + ' ', line)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

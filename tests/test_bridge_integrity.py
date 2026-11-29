@@ -592,6 +592,29 @@ apply-proj 5 c1
         self.assertIn("UTF-8", decoded[2].get("error", ""), decoded[2])
         self.assertEqual(decoded[1]["text"], decoded[3]["text"], "loadfile 失敗卻動了世界")
 
+    def test_scene_load_rejects_incomplete_byte_stream_without_world_or_history_write(self):
+        """#118 審查第 1 項:讀取錯誤或內嵌 NUL 不得被當成正常讀完(R4、I8)。
+        目錄當場景檔:Linux 上 fopen 成功、第一次讀取 EISDIR;內嵌 NUL:strlen 會把其後內容藏起來。
+        三種都要整份拒絕、講理由、World 與歷史不動;完整雙行檔為陽性對照。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "a-directory").mkdir()
+            (root / "leading-nul.scene").write_bytes(b"\x00space 17\nspace 18\n")
+            (root / "trailing-nul.scene").write_bytes(b"space 1\x00unknown")
+            (root / "complete.scene").write_bytes(b"space 17\nspace 18\n")
+            for name in ("a-directory", "leading-nul.scene", "trailing-nul.scene"):
+                with self.subTest(case=name):
+                    rows = self.bridge(["reset", "line space 99", "dump",
+                                        "loadfile " + str(root / name), "dump", "line undo", "dump"])
+                    self.assertFalse(rows[3]["ok"], "incomplete scene byte stream must be rejected: %r" % rows[3])
+                    self.assertTrue(rows[3].get("error"), rows[3])
+                    self.assertEqual(rows[2]["text"], rows[4]["text"], "rejected load changed the World")
+                    self.assertTrue(rows[5]["ok"], rows[5])
+                    self.assertNotIn("space 99", rows[6]["text"], "rejected load must not be recorded in history")
+            rows = self.bridge(["reset", "loadfile " + str(root / "complete.scene"), "dump"])
+            self.assertTrue(rows[1]["ok"], rows[1])
+            self.assertEqual("space 17\nspace 18\n", rows[2]["text"])
+
     def test_all_accepted_scenes_keep_geometry_and_canonical_dump(self):
         # Use the repository's accepted fixtures, including role/grid/projection combinations.
         from run_tests import TESTS
