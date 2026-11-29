@@ -28,7 +28,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from tests.property_geometry import scenarios  # noqa: E402
+from tests.property_geometry import rejections, scenarios  # noqa: E402
 from tests.property_geometry.differential import (  # noqa: E402
     DifferentialFailure, evaluate_case, generate_cases)
 from tests.property_geometry.driver import Bridge, signature  # noqa: E402
@@ -63,6 +63,7 @@ MUTATIONS = {
         "code": "Z5_I21", "case": lambda: scenarios.generate_case(49205, 10),
         "edits": [(_WOOD + "member_reference.c", b"if (t_axis == axis) {", b"if (0) {", 1)]},
 }
+MUTATIONS.update(rejections.MUTATIONS)
 
 
 def sha(data):
@@ -77,9 +78,11 @@ def write_json(path, value):
 def probe(binary, case_path, code=CODE):
     """Child verdict: only the expected named failure has exit status 1."""
     case = json.loads(Path(case_path).read_text(encoding="utf-8"))
-    if case.get("schema") == "z5-scene-case/1":
+    if case.get("schema") in ("z5-scene-case/1", rejections.SCHEMA):
         try:
-            result = run_case(binary, case, seconds=25)
+            result = (rejections.run_case(binary, case, seconds=25)
+                      if case.get("schema") == rejections.SCHEMA
+                      else run_case(binary, case, seconds=25))
         except AssertionError as error:
             found = signature(error)
             print(json.dumps({"status": "assertion", "code": found, "detail": str(error)[:2000]},
@@ -187,7 +190,7 @@ def run(output, name=NAME):
 
     judge_paths = [Path(__file__).resolve()] + [
         ROOT / "tests/property_geometry" / (module + ".py")
-        for module in ("differential", "driver", "predicates", "runner", "scenarios")]
+        for module in ("differential", "driver", "predicates", "rejections", "runner", "scenarios")]
     judges = {str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in judge_paths}
     records = []
     for stage, data, expected_exit in (

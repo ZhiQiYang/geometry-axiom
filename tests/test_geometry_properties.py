@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tests._bridge import find_bridge
-from tests.property_geometry import differential, scenarios
+from tests.property_geometry import differential, rejections, scenarios
 from tests.property_geometry.controls import check_controls
 from tests.property_geometry.driver import Bridge
 from tests.property_geometry.predicates import CLAUSES
@@ -35,6 +35,12 @@ class GeometryProperties(unittest.TestCase):
             covered.update(result["exercised"])
             checks.update(result["checks"])
         self.assertEqual(set(CLAUSES), covered, "Z5_TWENTY_NONVACUOUS_CLAUSES")
+        remaining = 35-(time.monotonic()-began)
+        self.assertGreater(remaining, 0, "Z5_CI_SCENE_BUDGET")
+        rejection_result = rejections.run_case(self.binary, seconds=min(12, remaining))
+        self.assertEqual(list(rejections.ALL), rejection_result["rejection_contracts"])
+        self.assertEqual([], rejection_result["domain_gaps"])
+        print("Z5_REJECTION_CONTRACTS", rejection_result["rejection_contracts"])
         self.assertLess(time.monotonic()-began, 35, "Z5_CI_SCENE_BUDGET")
         print("Z5_SCENE_COVERAGE", dict(sorted(checks.items())))
 
