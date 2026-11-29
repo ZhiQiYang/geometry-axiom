@@ -3,6 +3,12 @@
 Every phase freshly compiles the recorded native source closure.  A kill is a
 completed named unittest assertion failure.  Timeouts, compiler failures,
 imports, crashes, skips and unrelated failures are blocked evidence.
+
+A case with 'failures' additionally names every assertion that must fail while
+withdrawn, as MARKER:kind, and nothing else may fail.  The kinds are 'accepted'
+(the request was no longer rejected), 'unequal' (another value, e.g. another
+rejection code, answered) and 'missing' (the code matched but the named reason
+fragment did not).  The observed set is recorded for every case.
 """
 from __future__ import annotations
 
@@ -26,6 +32,7 @@ BRIDGE = 'geometry-web/framing_template_bridge.inc'
 TRANSPORT = 'geometry-web/framing_template_transport.py'
 TEST = 'tests/test_framing_openings.py'
 OPENINGS = 'geometry-templates/woodworking/native/flat_ceiling_openings.h'
+SUPPORT = 'geometry-templates/woodworking/native/panel_support.c'
 BAY = '    if(lo==INT64_MIN||hi==INT64_MAX) /* R03Q_UNCUT_PRIMARY_BAY */'
 CASES = {
     'Q_NATIVE_LIGHT_NO_WOOD': {
@@ -34,32 +41,89 @@ CASES = {
                    'if(false) /* R03Q_LIGHT_NO_WOOD */')],
         'test': 'FramingOpeningsNative.test_Q05_one_mm_wood_touch_is_allowed_but_intrusion_is_rejected',
         'killer': 'Q_LIGHT_ONE_MM_COLLISION',
-        'scope': 'A light hole inside one board may intrude 1 mm into a timber; a later rejection must not stand in for this guard.'},
+        'failures': ['Q_LIGHT_ONE_MM_COLLISION:unequal'],
+        'scope': 'A light hole inside one board may intrude 1 mm into a timber; the later NATIVE_INVALID (I9/I13) rejection must not stand in for this guard.'},
     'Q_NATIVE_LIGHT_ONE_BOARD': {
         'file': OPENINGS,
         'edits': [('if(!wood_opening_clear_panel(p,v,hole)) /* R03Q_LIGHT_ONE_BOARD */',
                    'if(false) /* R03Q_LIGHT_ONE_BOARD */')],
         'test': 'FramingOpeningsNative.test_Q06_light_cross_seam_and_secondary_collision_do_not_reclassify',
         'killer': 'Q_LIGHT_CROSS_SEAM',
+        'failures': ['Q_LIGHT_CROSS_SEAM:missing'],
         'scope': 'A light hole across a board seam is no longer refused as leaving its board; the timber guard under the seam answers the same code.'},
     'Q_NATIVE_UNCUT_PRIMARY_BAY': {
         'file': OPENINGS,
         'edits': [(BAY, '    if(false) /* R03Q_UNCUT_PRIMARY_BAY */')],
         'test': 'FramingOpeningsNative.test_Q17_large_hole_needs_a_whole_primary_on_both_sides',
         'killer': 'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT',
+        'failures': ['Q_UNCUT_PRIMARY_BAY_NO_WHOLE_PRIMARY:unequal',
+                     'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT_HIGH_U:unequal',
+                     'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT_LOW_U:unequal'],
         'scope': 'A large hole with no whole existing primary beside it proceeds to framing instead of being refused for that reason.'},
-    'Q_NATIVE_UNCUT_PRIMARY_BAY_START_SIDE': {
+    # Low/high are geometric u sides of the hole, not the start/far of a layout.
+    'Q_NATIVE_UNCUT_PRIMARY_BAY_LOW_U': {
         'file': OPENINGS,
         'edits': [(BAY, '    if(hi==INT64_MAX) /* R03Q_UNCUT_PRIMARY_BAY */')],
         'test': 'FramingOpeningsNative.test_Q17_large_hole_needs_a_whole_primary_on_both_sides',
-        'killer': 'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT',
-        'scope': 'Only the far side is checked for a whole existing primary.'},
-    'Q_NATIVE_UNCUT_PRIMARY_BAY_FAR_SIDE': {
+        'killer': 'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT_LOW_U',
+        'failures': ['Q_UNCUT_PRIMARY_BAY_NO_WHOLE_PRIMARY:unequal',
+                     'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT_LOW_U:unequal'],
+        'scope': 'Only the high-u side is checked for a whole existing primary; the high-u boundary still passes.'},
+    'Q_NATIVE_UNCUT_PRIMARY_BAY_HIGH_U': {
         'file': OPENINGS,
         'edits': [(BAY, '    if(lo==INT64_MIN) /* R03Q_UNCUT_PRIMARY_BAY */')],
         'test': 'FramingOpeningsNative.test_Q17_large_hole_needs_a_whole_primary_on_both_sides',
-        'killer': 'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT',
-        'scope': 'Only the start side is checked for a whole existing primary.'},
+        'killer': 'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT_HIGH_U',
+        'failures': ['Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT_HIGH_U:unequal'],
+        'scope': 'Only the low-u side is checked for a whole existing primary; the low-u boundary and the 40 mm case still pass.'},
+    'Q_NATIVE_FRAME_MAIN_COLLISION_ONE_MM': {
+        'file': OPENINGS,
+        'edits': [('if(wood_opening_overlap(p->members[k].rect,frames[f])) /* R03Q_FRAME_NO_MAIN_COLLISION */',
+                   'if(false) /* R03Q_FRAME_NO_MAIN_COLLISION */')],
+        'test': 'FramingOpeningsNative.test_Q05_one_mm_wood_touch_is_allowed_but_intrusion_is_rejected',
+        'killer': 'Q_FRAME_ONE_MM_MAIN_COLLISION',
+        'failures': ['Q_FRAME_ONE_MM_MAIN_COLLISION:unequal'],
+        'scope': 'A trimmer may intrude 1 mm into a primary while the hole body stays clear.'},
+    'Q_NATIVE_FRAME_MAIN_COLLISION_TRANSPOSED': {
+        'file': OPENINGS,
+        'edits': [('if(wood_opening_overlap(p->members[k].rect,frames[f])) /* R03Q_FRAME_NO_MAIN_COLLISION */',
+                   'if(false) /* R03Q_FRAME_NO_MAIN_COLLISION */')],
+        'test': 'FramingOpeningsNative.test_Q15_opening_frame_transposes_without_changing_source_hole',
+        'killer': 'Q_LITERAL_HOLE_MUST_NOT_MOVE',
+        'failures': ['Q_LITERAL_HOLE_MUST_NOT_MOVE:unequal'],
+        'scope': 'In the transposed layout a trimmer may intrude 24 mm into a primary while the hole body stays clear.'},
+    'Q_NATIVE_FRAME_MIN_PIECE': {
+        'file': OPENINGS,
+        'edits': [('if(hole[b+2]-hole[b]<w) /* R03Q_FRAME_MIN_PIECE */',
+                   'if(false) /* R03Q_FRAME_MIN_PIECE */')],
+        'test': 'FramingOpeningsNative.test_Q07_short_frame_boundary_is_27_not_26_mm',
+        'killer': 'Q_FRAME_MIN_PIECE_BELOW',
+        'failures': ['Q_FRAME_MIN_PIECE_BELOW:accepted'],
+        'scope': 'A 26 mm trimmer, one millimetre under the shortest piece, is framed.'},
+    'Q_NATIVE_SECONDARY_SPACING': {
+        'file': OPENINGS,
+        'edits': [('    return wood_opening_spacing(v,hole,p); /* R03Q_TRUE_UNSUPPORTED_GAPS */',
+                   '    (void)wood_opening_spacing;return true; /* R03Q_TRUE_UNSUPPORTED_GAPS */')],
+        'test': 'FramingOpeningsNative.test_Q16_visible_secondary_gap_is_340_not_341_mm',
+        'killer': 'Q_VISIBLE_SECONDARY_GAP_ONE_MM_OVER',
+        'failures': ['Q_VISIBLE_SECONDARY_GAP_ONE_MM_OVER:accepted'],
+        'scope': 'A framed hole leaving a 341 mm unsupported span is no longer refused for spacing.'},
+    'Q_NATIVE_EXACT_X_TRUNCATED': {
+        'file': SUPPORT,
+        'edits': [('{return d>x.num/x.den||(d==x.num/x.den&&x.num%x.den==0);}',
+                   '{return d>=x.num/x.den;}')],
+        'test': 'FramingOpeningsNative.test_Q13_old_versions_still_reject_holes_and_x_is_exact',
+        'killer': 'Q_X_EXACT_12_5_NOT_ROUNDED_DOWN',
+        'failures': ['Q_X_EXACT_12_5_NOT_ROUNDED_DOWN:accepted'],
+        'scope': 'The exact threshold X=25/2 is truncated to 12, so 12 mm of bearing passes.'},
+    'Q_NATIVE_R43_SUPPORT_REFUSAL': {
+        'file': BRIDGE,
+        'edits': [('for(size_t i=0;i<support.part_count&&ok;++i)if(!support.parts[i].supported){',
+                   'for(size_t i=0;i<support.part_count&&ok;++i)if(false){')],
+        'test': 'FramingOpeningsNative.test_Q13_old_versions_still_reject_holes_and_x_is_exact',
+        'killer': 'Q_X_EXACT_12_5_NOT_ROUNDED_DOWN',
+        'failures': ['Q_X_EXACT_12_5_NOT_ROUNDED_DOWN:accepted'],
+        'scope': 'The complete candidate is no longer refused for an unsupported seam segment.'},
     'Q_NATIVE_CLASSIFICATION_SOURCE': {
         'file': BRIDGE,
         'edits': [('if(!framing_template_source_present(c->opening_source))', 'if(false)')],
@@ -149,11 +213,31 @@ def run(command, *, cwd, env=None, timeout=120):
             'stdout': result.stdout, 'stderr': result.stderr}
 
 
-def accepted(result, phase, killer):
+def observed_failures(text):
+    """Every completed FAIL block as MARKER:kind, sorted; '?' is never expected."""
+    found = []
+    for block in re.split(r'^={70}\n', text, flags=re.MULTILINE)[1:]:
+        if not block.startswith('FAIL: '):
+            found.append('?:' + block.split('\n', 1)[0])
+            continue
+        body = block.split('\nAssertionError: ', 1)
+        body = body[1].split('\n' + '-' * 70 + '\n', 1)[0] if len(body) == 2 else ''
+        marker = re.search(r' : (Q_[A-Z0-9_]+)', body)
+        kind = ('accepted' if body.startswith('True is not false') else
+                'missing' if ' not found in ' in body.split('\n', 1)[0] else
+                'unequal' if ' != ' in body.split('\n', 1)[0] else 'other')
+        found.append((marker.group(1) if marker else '?') + ':' + kind)
+    return sorted(found)
+
+
+def accepted(result, phase, killer, failures=None):
     text = result['stderr']
     if re.search(r'^ERROR:|\berrors=|\bskipped\b|NameError|TypeError|KeyError|SyntaxError|ImportError|ModuleNotFoundError', text, re.MULTILINE):
         return False
     if phase == 'withdrawn':
+        if failures is not None and (observed_failures(text) != sorted(failures) or re.search(
+                r'^FAILED \(failures=' + str(len(failures)) + r'\)\s*$', text, re.MULTILINE) is None):
+            return False
         return (result['exit'] == 1 and killer in text
                 and re.search(r'^AssertionError:', text, re.MULTILINE) is not None
                 and re.search(r'^FAILED \(failures=[1-9][0-9]*\)\s*$', text, re.MULTILINE) is not None)
@@ -204,6 +288,8 @@ def main():
                 raise RuntimeError('BLOCKED: expected one exact source anchor: ' + name + ': ' + repr(old))
             changed = changed.replace(old, new)
         row = {k: case[k] for k in ('file', 'scope', 'test', 'killer')}
+        if 'failures' in case:
+            row['failures'] = sorted(case['failures'])
         row.update(name=name, phases=[])
         with tempfile.TemporaryDirectory(prefix='q-native-withdrawal-') as temporary:
             directory = Path(temporary)
@@ -230,9 +316,10 @@ def main():
                     (output / ('test.' + field)).write_text(result[field], encoding='utf-8')
                 (output / 'test.exit').write_text(str(result['exit']) + '\n')
                 item = {'phase': phase, 'sourceSha256': digest(target.read_bytes()),
-                        'binarySha256': digest(binary.read_bytes()), 'compile': compile_result, 'test': result}
+                        'binarySha256': digest(binary.read_bytes()), 'compile': compile_result, 'test': result,
+                        'observedFailures': observed_failures(result['stderr'])}
                 row['phases'].append(item)
-                if not accepted(result, phase, case['killer']):
+                if not accepted(result, phase, case['killer'], case.get('failures')):
                     report['blocked'] = row
                     report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
                     raise RuntimeError('BLOCKED, not 0/1/0: ' + name + ' ' + phase + ': ' + result['stderr'])
@@ -241,7 +328,7 @@ def main():
         row['result'] = [phase['test']['exit'] for phase in row['phases']]
         report['cases'].append(row)
         report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
-        print(name + ': 0 / 1 / 0', flush=True)
+        print(name + ': 0 / 1 / 0 ' + json.dumps(row['phases'][1]['observedFailures']), flush=True)
     for name, data in source.items():
         if origins[name].read_bytes() != data:
             raise RuntimeError('BLOCKED: original source changed during evidence run: ' + name)
