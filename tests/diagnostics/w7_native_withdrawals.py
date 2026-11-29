@@ -128,6 +128,12 @@ def main():
         dict(id="W7_NATIVE_UNSELECTED_RC_PLAN_TOUCH_IS_NOT_CROSSING", source=inc, old="if(view.relation==FS_INTERIOR&&view.q[0]<t+c->parameters.depth&&view.q[1]>0){",
              new="if(view.relation!=FS_SEPARATE&&view.q[0]<t+c->parameters.depth&&view.q[1]>0){",
              target="BeamNative.test_N11a_unselected_rc_layer_and_touch_boundaries", expected="W7_UNSELECTED_RC_PLAN_TOUCH_ACCEPTED", detail="edge or corner contact with F has zero area and must not refuse"),
+        dict(id="W7_NATIVE_UNSELECTED_RC_SEPARATE_FIRST_REMOVED", source=inc, old="if(pn[0]>t+c->parameters.depth||pn[1]<0||pu[0]>face[2]||pu[1]<face[0]||pv[0]>face[3]||pv[1]<face[1])continue;",
+             new="if(0)continue;",
+             target="BeamNative.test_N11b_far_unselected_rc_is_separate_not_a_source_error", expected="W7_UNSELECTED_RC_FAR_SEPARATE_ACCEPTED", detail="without the exact separation test a far, legal RC is reported as an unusable source"),
+        dict(id="W7_NATIVE_UNSELECTED_RC_SEPARATE_FIRST_TOO_WIDE", source=inc, old="if(pn[0]>t+c->parameters.depth||pn[1]<0||pu[0]>face[2]||pu[1]<face[0]||pv[0]>face[3]||pv[1]<face[1])continue;",
+             new="if(pn[0]>t+c->parameters.depth||pn[1]<0||pu[0]>face[0]||pu[1]<face[0]||pv[0]>face[3]||pv[1]<face[1])continue;",
+             target="BeamNative.test_N11b_far_unselected_rc_is_separate_not_a_source_error", expected="W7_UNSELECTED_RC_NEAR_STILL_REFUSED", detail="the separation test must not skip an RC that reaches into F"),
     ]
     blocked = ("ImportError", "ModuleNotFoundError", "SyntaxError", "FAILED (errors=", "ERROR:")
     for number, mutation in enumerate(mutations, 1):
@@ -164,7 +170,7 @@ def main():
         (out/"receipt.json").write_text(json.dumps(records, ensure_ascii=False, indent=2))
         print(json.dumps(dict(id=mutation["id"], result=entry["result"],
                               exits=[baseline["exit"], failed["exit"] if failed else None, restored["exit"]]), ensure_ascii=False), flush=True)
-    records["valid"] = records["valid"] and len(records["cases"]) == len(mutations) == 12
+    records["valid"] = records["valid"] and len(records["cases"]) == len(mutations) == 14
     records["liveSourcesUnchanged"] = all((repo/path).read_bytes() == content for path,content in originals.items())
     records["targetTestsUnchanged"] = sha(repo/"tests/test_r03_beam_native.py") == records["targetTestSha256"]
     records["valid"] = records["valid"] and records["liveSourcesUnchanged"] and records["targetTestsUnchanged"]

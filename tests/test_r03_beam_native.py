@@ -305,6 +305,35 @@ class BeamNative(ft.FramingTemplateHarness):
                 self.assertEqual(["b20"], reply["preview"]["sources"]["obstacles"], marker+"_SCOPE")
                 self.assertTrue(self.terminal(reply, cancel=True).get("cancelled"))
 
+    def test_N11b_far_unselected_rc_is_separate_not_a_source_error(self):
+        # 終審 7257284491 M1：未選的 RC 與 F 必然分離時，不得因它在本完成面框架下的投影超出 D1
+        # 就被當成 BEAM_SOURCE。框架原點放在 +9e7，游離柱放在 -9e7：兩者各自都在 D1（±1e8）內，
+        # 但柱的局部 u 是 -1.8e8。同一個遠端框架下，真的伸進 F 的未選柱仍須具名拒絕。
+        far = 90000000
+        def room(u_axis="+x", v_axis="+y"):
+            case = base_case(); self.ok("reset")
+            points = " ".join(",".join(map(str, p)) for p in case["room"]["outer"])
+            self.ok(f"line surface 1 origin {far} 0 {case['ceiling_z']} u {u_axis} v {v_axis} outline {points}")
+            self.seed_sources(threshold=str(case["threshold"]["num"])+"/"+str(case["threshold"]["den"]))
+            self.selected = []
+            return case
+        # u=+y、v=-x 仍是法向朝上的水平框架（u×v=+z），用來驗 U／V 交換後遠端物件落在局部 v 軸。
+        for label, axes, column in (("far-column-u-x", ("+x", "+y"), f"line column 23 at {-far} 1000 size 100 100 z 0 3000"),
+                                    ("far-column-u-y", ("+y", "-x"), f"line column 23 at {-far} 1000 size 100 100 z 0 3000"),
+                                    ("far-beam", ("+x", "+y"), f"line beam 24 along y from 0 to 3301 at {-far+50} width 100 depth 300 top 2700")):
+            with self.subTest(accepted=label):
+                room(*axes); self.ok(column)
+                reply = self.preview(obstacles=[])
+                self.assertTrue(reply.get("ok") and reply.get("preview", {}).get("valid"),
+                                "W7_UNSELECTED_RC_FAR_SEPARATE_ACCEPTED: "+label+" "+repr(reply.get("code"))+" "+repr(reply.get("error")))
+                self.assertEqual([], reply["preview"]["sources"]["obstacles"], "W7_UNSELECTED_RC_FAR_SEPARATE_SCOPE")
+                self.assertTrue(self.terminal(reply, cancel=True).get("cancelled"))
+        room(); self.ok(f"line column 23 at {far+1050} 1050 size 100 100 z 0 3000")
+        before = self.snapshot(); reply = self.preview(obstacles=[])
+        self.assertFalse(reply.get("ok"), "W7_UNSELECTED_RC_NEAR_STILL_REFUSED: 遠端框架下伸進 F 的未選柱被接受")
+        self.assertEqual("BEAM_UNSELECTED_RC", reply.get("code"), "W7_UNSELECTED_RC_NEAR_STILL_REFUSED: "+repr(reply))
+        self.assertNotIn("preview", reply, "W7_UNSELECTED_RC_NEAR_NO_PARTIAL_CANDIDATE")
+        self.assertEqual(before, self.snapshot(), "W7_UNSELECTED_RC_NEAR_ZERO_WRITE")
 
     def test_N12_unshipped_template_pairs_are_refused_by_name(self):
         # L511-2：原生分派以 (id, version) 明列對照；未出貨的 flat-ceiling/3 與撞號的
