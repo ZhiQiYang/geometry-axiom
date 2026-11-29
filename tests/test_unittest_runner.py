@@ -143,6 +143,15 @@ R443_ADDED_COSTS = {
     'node:engineering_override_display': 120000,
     'node:face_length_overlay': 120000,
 }
+# A1 v4 (PR #504). The exact costs join this group only after the formal
+# import adopts both receipts; until then they are never typed in by hand.
+A1V4_ADDED_SUITES = frozenset({
+    'node:derived_host_presentation', 'py:test_derived_host_read_model',
+})
+A1V4_ADDED_ORDERS = {
+    'node:derived_host_presentation': 'new/node__derived_host_presentation',
+    'py:test_derived_host_read_model': 'new/py__test_derived_host_read_model',
+}
 
 
 class BrowserPathScopeWiring(unittest.TestCase):
@@ -898,16 +907,10 @@ class NativeShardCoverage(unittest.TestCase):
         # 318-suite history and the current 324-suite/six-shard plan.
         profiles = native_shards.measured_profiles()
         added = native_shards.added_suite_costs()
-        # New fragments must pass the original receipt/declaration/source
-        # validator before they leave this historical 321-suite scope.
-        # Merely inventing a new/ row and an added-cost dictionary is not proof.
-        verified = native_registry.timing_profile(run_all.ROOT)['added']
-        self.assertEqual(verified, added,
-                         'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY')
+        # Only explicitly reviewed additions may leave the 321-suite history.
+        # A new/ row with a matching cost is never an exemption by itself.
         rows = (native_registry.load_registry(run_all.ROOT)
                 if native_registry.active(run_all.ROOT) else [])
-        fragment_additions = {row['name'] for row in rows
-                              if row['order'].startswith('new/')}
         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]
         self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),
                          'PF6_NEW_SUITES_REGISTERED_ONCE')
@@ -925,12 +928,25 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_COSTS,
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        a1v4_rows = [row for row in rows if row['name'] in A1V4_ADDED_SUITES]
+        self.assertEqual(len(A1V4_ADDED_SUITES), len(a1v4_rows),
+                         'A1V4_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(A1V4_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in a1v4_rows},
+                         'A1V4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(A1V4_ADDED_SUITES, set(added) & A1V4_ADDED_SUITES,
+                         'A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
         self.assertEqual(
             R396_ADDED_SUITES,
-            set(added) - fragment_additions
+            set(added) - PF6_ADDED_SUITES - R443_ADDED_SUITES - A1V4_ADDED_SUITES
             - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES
             - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
             'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        # Naming a group is not a cost exemption: every current cost must also
+        # be the one the original receipt/declaration/source validator returns.
+        verified = native_registry.timing_profile(run_all.ROOT)['added']
+        self.assertEqual(verified, added,
+                         'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY')
         historical_names = set(profiles[0]) - set(added)
         self.assertEqual(315, len(historical_names), 'R348_HISTORICAL_315_UNCHANGED')
         selected_names = historical_names | R380_ADDED_SUITES | R396_ADDED_SUITES
