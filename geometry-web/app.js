@@ -4204,7 +4204,7 @@ function feSetTool(t) {
   cancelCanvasMarquee();
   const hadTimberSelection = fe.timberSelection.size > 0;
   const keepTimberSelection = t === "pan" || (t === "select" && (fe.tool === "select" || fe.tool === "pan"));
-  if (t === "guide" && !feSid(oc.edit && oc.edit.bid)) {
+  if (t === "guide" && feSid(oc.edit && oc.edit.bid) == null) {
     setStatus("游離面沒有承載面，不能放參考線——先在檢視器「放置」");
     toast("游離面不能放參考線（先在檢視器「放置」)");
     return;
@@ -4274,7 +4274,7 @@ function feSetTool(t) {
   /* 游離面：參考線工具停用 */
   const gb = document.querySelector('[data-face-tool="guide"]');
   if (gb) {
-    const free = !feSid(oc.edit && oc.edit.bid);
+    const free = feSid(oc.edit && oc.edit.bid) == null;
     gb.disabled = free;
     gb.title = free ? "游離面不能放參考線（先放置）" : "參考線 (l)";
   }
@@ -5963,7 +5963,7 @@ async function feDown(pt, ev) {
     return;
   }
   if (fe.tool === "guide") {
-    if (!feSid(e.bid)) {
+    if (feSid(e.bid) == null) {
       toast("游離面不能放參考線——先在檢視器「放置」"); return;
     }
     fe.drag = { kind: "guideNew", x0: pt.x, y0: pt.y, x1: pt.x, y1: pt.y,
@@ -6311,7 +6311,7 @@ async function feUp(pt) {
     const r = feRectBool(oc.bmap[e.bid], "sub", rect);
     if (!r) { toast("矩形沒有蓋到面,或會讓面消失"); drawFaceEditor(); return; }
     if (r.split) { toast("這個矩形會把面切成兩片——核心會拒絕"); drawFaceEditor(); return; }
-    const feat = { id: feFeatSeq++, type: feClassifyRect(oc.bmap[e.bid][0].verts, rect), op: "sub", rect };
+    const feat = { id: feFeatSeq++, type: feClassifyRect(oc.bmap[e.bid][0].verts, rect), op: "sub", rect, delta: r.delta };
     Object.assign(feat, feNearestSides(feat, r.loops[0]));
     if (await emitBoundary(e.bid, r.loops)) { feFeats(e.bid).push(feat); await feAfterChange(); }
     else drawFaceEditor();
@@ -6347,7 +6347,7 @@ async function feUp(pt) {
     const r = feRectBool(oc.bmap[e.bid], "sub", rect);
     if (!r) { toast("矩形沒有蓋到面,或會讓面消失"); drawFaceEditor(); return; }
     if (r.split) { toast("這個矩形會把面切成兩片——核心會拒絕"); drawFaceEditor(); return; }
-    const feat = { id: feFeatSeq++, type: "corner", op: "sub", rect: rect.map(Math.round) };
+    const feat = { id: feFeatSeq++, type: "corner", op: "sub", rect: rect.map(Math.round), delta: r.delta };
     Object.assign(feat, feNearestSides(feat, r.loops[0]));
     if (await emitBoundary(e.bid, r.loops)) { feFeats(e.bid).push(feat); await feAfterChange(); }
     else drawFaceEditor();
@@ -6611,21 +6611,25 @@ function feAlignLoop(oldVs, vs) {
 }
 /* 正交多邊形(外環+孔)對矩形 rect=[x0,y0,x1,y1] 做 sub/add。
    回傳 {loops:[{verts,fixity}], split} 或 null(面消失)。split=結果不止一片。 */
-function feRectBool(loops, op, rect) {
+function feRectBool(loops, op, rect, only = null) {
   const [x0, y0, x1, y1] = [Math.min(rect[0], rect[2]), Math.min(rect[1], rect[3]),
                             Math.max(rect[0], rect[2]), Math.max(rect[1], rect[3])];
   if (x1 - x0 < 1 || y1 - y0 < 1) return null;
   const vl = loops.map(l => l.verts);
   const xs = new Set([x0, x1]), ys = new Set([y0, y1]);
   vl.forEach(l => l.forEach(([x, y]) => { xs.add(x); ys.add(y); }));
+  if (only) for (const c of only) { xs.add(c[0]); xs.add(c[2]); ys.add(c[1]); ys.add(c[3]); }
   const X = [...xs].sort((a, b) => a - b), Y = [...ys].sort((a, b) => a - b);
   const nx = X.length - 1, ny = Y.length - 1;
-  const F = new Uint8Array(nx * ny);
+  const F = new Uint8Array(nx * ny), delta = [];
   for (let j = 0; j < ny; ++j) for (let i = 0; i < nx; ++i) {
     const cx = (X[i] + X[i + 1]) / 2, cy = (Y[j] + Y[j + 1]) / 2;
     const ins = feInsideVerts(vl, cx, cy);
-    const inR = cx > x0 && cx < x1 && cy > y0 && cy < y1;
+    /* only = 限定作用格(特徵實際改過的範圍);delta 回報這次真的改變的格,供日後只還原自己 */
+    const inR = cx > x0 && cx < x1 && cy > y0 && cy < y1 &&
+      (!only || only.some(c => cx > c[0] && cx < c[2] && cy > c[1] && cy < c[3]));
     F[j * nx + i] = (op === "sub" ? (ins && !inR) : (ins || inR)) ? 1 : 0;
+    if (F[j * nx + i] !== (ins ? 1 : 0)) delta.push([X[i], Y[j], X[i + 1], Y[j + 1]]);
   }
   const get = (i, j) => (i < 0 || j < 0 || i >= nx || j >= ny) ? 0 : F[j * nx + i];
   /* 邊界段:有料格與無料格之間,固定繞向(左手在料側) */
@@ -6675,7 +6679,7 @@ function feRectBool(loops, op, rect) {
     out.push({ verts: feAlignLoop(ref, h) });
   });
   for (const l of out) l.fixity = feInheritFixity(loops, l.verts);
-  return { loops: out, split: outers.length > 1 };
+  return { loops: out, split: outers.length > 1, delta };
 }
 /* 減料矩形分類(方案 D 的判準):蓋到外環凸角 = corner、碰到邊 = notch、全在面內 = hole */
 function feClassifyRect(vs, rect) {
@@ -6806,6 +6810,8 @@ function feStartOp(type, target, ref) {
   feSyncOverlays(); drawFaceEditor();
 }
 function feCancelOp() { fe.op = null; feSyncOverlays(); drawFaceEditor(); }
+/* 鍵入尺寸只收整數字面;空白、小數、非數字 = NaN(無效,套用時拒絕),不補 0、不取整 */
+function feIntText(text) { const t = String(text ?? "").trim(); return /^-?\d+$/.test(t) ? Number(t) : NaN; }
 function feOpKind(op = fe.op) {
   if (op.type === "push") return op.params.dir === "out" ? "add" : "sub";
   return FE_OPS[op.type].op;
@@ -6916,7 +6922,7 @@ async function feApplyOp() {
     if (ed.axis === "h") ay = ed.outSign < 0 ? "top" : "bottom";
     else ax = ed.outSign < 0 ? "left" : "right";
   } else if (op.target === "point") { ax = op.params.ax; ay = op.params.ay; }
-  const feat = { id: feFeatSeq++, type: op.type, op: kind, rect: rect.map(Math.round), ax, ay, edgeAxis };
+  const feat = { id: feFeatSeq++, type: op.type, op: kind, rect: rect.map(Math.round), ax, ay, edgeAxis, delta: r.delta };
   if (!feat.ax || !feat.ay) Object.assign(feat, feNearestSides(feat, r.loops[0]));
   fe.op = null; fe.sel = null;
   feSyncOverlays();
@@ -6925,10 +6931,11 @@ async function feApplyOp() {
     await feAfterChange();
   } else drawFaceEditor();
 }
-/* 特徵:刪除 = 反向布林;改尺寸 = 反向再正向;鏡射 = 以外環中心翻另一份 */
+/* 特徵:刪除 = 只對特徵實際改過的格(delta)做反向布林,矩形裡原本就是孔/原本就有料的部分不動;
+   改尺寸 = 反向再正向;鏡射 = 以外環中心翻另一份 */
 async function feFeatDelete(f) {
   const e = oc.edit; if (!e || oc.busy) return;
-  const r = feRectBool(oc.bmap[e.bid], f.op === "sub" ? "add" : "sub", f.rect);
+  const r = feRectBool(oc.bmap[e.bid], f.op === "sub" ? "add" : "sub", f.rect, f.delta);
   if (!r || r.split) { toast("無法還原這個特徵(會讓面消失或拆成兩片)"); return; }
   fe.feats[e.bid] = feFeats(e.bid).filter(x => x.id !== f.id);
   if (fe.selFeat === f.id) fe.selFeat = null;
@@ -6940,13 +6947,13 @@ async function feFeatSet(f, patch) {
   const m = { ...feFeatMeta(f, oc.bmap[e.bid]), ...patch };
   if (!(m.w > 0) || !(m.h > 0) || !(m.dx >= 0) || !(m.dy >= 0)) { toast("尺寸要是正整數 mm"); return; }
   const rect = feRectFromMeta(m).map(Math.round);
-  const back = feRectBool(oc.bmap[e.bid], f.op === "sub" ? "add" : "sub", f.rect);
+  const back = feRectBool(oc.bmap[e.bid], f.op === "sub" ? "add" : "sub", f.rect, f.delta);
   if (!back || back.split) { toast("無法改這個特徵(還原時會讓面消失或拆成兩片)"); return; }
   const r = feRectBool(back.loops, f.op, rect);
   if (!r) { toast("尺寸無效:會讓面消失"); return; }
   if (r.split) { toast("尺寸無效:會把面拆成兩片"); return; }
-  const old = { rect: f.rect, ax: f.ax, ay: f.ay };
-  f.rect = rect; f.ax = m.ax; f.ay = m.ay;
+  const old = { rect: f.rect, ax: f.ax, ay: f.ay, delta: f.delta };
+  f.rect = rect; f.ax = m.ax; f.ay = m.ay; f.delta = r.delta;
   if (await emitBoundary(e.bid, r.loops)) await feAfterChange();
   else { Object.assign(f, old); renderFaceInspector(); }
 }
@@ -6962,7 +6969,7 @@ async function feFeatMirror(f, axis = "x") {
   const r = feRectBool(oc.bmap[e.bid], f.op, rect);
   if (!r) { toast("鏡射後會讓面消失"); return; }
   if (r.split) { toast("鏡射後會把面拆成兩片"); return; }
-  const feat = { id: feFeatSeq++, type: f.type, op: f.op, rect, ax: nax, ay: nay, edgeAxis: f.edgeAxis };
+  const feat = { id: feFeatSeq++, type: f.type, op: f.op, rect, ax: nax, ay: nay, edgeAxis: f.edgeAxis, delta: r.delta };
   if (await emitBoundary(e.bid, r.loops)) {
     feFeats(e.bid).push(feat);
     await feAfterChange();
@@ -7178,7 +7185,7 @@ function feRenderOpPanel(panel, outer) {
   };
   for (const inp of panel.querySelectorAll("[data-fe-param]")) {
     inp.addEventListener("input", () => {
-      p[inp.dataset.feParam] = Math.round(+inp.value || 0);
+      p[inp.dataset.feParam] = feIntText(inp.value);
       feSyncPanelValues(panel, inp); drawFaceEditor();
     });
     inp.addEventListener("keydown", keyHandler);
@@ -7186,7 +7193,8 @@ function feRenderOpPanel(panel, outer) {
   for (const inp of panel.querySelectorAll("[data-fe-keep]")) {
     inp.addEventListener("input", () => {
       const key = inp.dataset.feKeep;
-      p[key] = Math.max(0, K[key] - Math.round(+inp.value || 0));
+      const kept = feIntText(inp.value);
+      p[key] = Number.isNaN(kept) ? NaN : Math.max(0, K[key] - kept);
       feSyncPanelValues(panel, inp); drawFaceEditor();
     });
     inp.addEventListener("keydown", keyHandler);
@@ -7369,7 +7377,7 @@ async function feTimberEditApply(id) {
   }
   const pane = $("faceInspectorContent");
   const sid = feSid(oc.edit && oc.edit.bid);
-  if (!sid) return false;
+  if (sid == null) return false;
   const A = Number(pane.querySelector("#tbEditA")?.value);
   const B = Number(pane.querySelector("#tbEditB")?.value);
   if (!Number.isSafeInteger(A) || !Number.isSafeInteger(B) || A <= 0 || B <= 0) {
@@ -7458,8 +7466,7 @@ function feBindShapePane(pane, bid) {
       mb.addEventListener("click", () => feFeatMirror(f, mb.dataset.featMirror));
     for (const inp of row.querySelectorAll("[data-feat-num]"))
       inp.addEventListener("change", () => {
-        const v = Math.round(+inp.value);
-        feFeatSet(f, { [inp.dataset.featNum]: v });
+        feFeatSet(f, { [inp.dataset.featNum]: feIntText(inp.value) });
       });
     for (const sel of row.querySelectorAll("[data-feat-side]"))
       sel.addEventListener("change", () => {
@@ -8426,7 +8433,11 @@ const GridEditor = (() => {
     s.change();
   }
   function addLine(s,a,mm) {
-    const p=prefix(a), source=val(s.pane,p+"Source"), coords=s.result?.[a] || [];
+    const p=prefix(a), source=val(s.pane,p+"Source"), raw=source === "explicit" ? val(s.pane,p).split(/[\s,]+/).filter(Boolean) : [];
+    // While the draft is pending or invalid there is no native result: keep the
+    // explicit raw coordinates; other sources must wait for the native preview.
+    if(!s.result && (source === "explicit" ? raw.some(t=>!/^-?\d+$/.test(t)) : source !== "none")) {toast("格線草稿仍在檢查或有錯誤，請等檢查完成再新增。");return;}
+    const coords=s.result?.[a] || raw.map(Number);
     if(coords.includes(mm)) {highlight(a,coords.indexOf(mm));return;}
     const apply=()=>{get(s.pane,p+"Source").value="explicit";get(s.pane,p).value=[...coords,mm].sort((a,b)=>a-b).join(" ");get(s.pane,"gridSourceConversion").hidden=true;s.change();};
     if(["explicit","none"].includes(source)) apply();
@@ -11056,8 +11067,8 @@ fevp.addEventListener("pointerleave", () => cxHide("fe"));
 for (const b of document.querySelectorAll("#feGuidePick button"))
   b.addEventListener("click", async () => {
     const pk = $("feGuidePick"); pk.hidden = true;
-    const e = oc.edit, sid = e && feSid(e.bid);
-    if (!sid) return;
+    const e = oc.edit, sid = e ? feSid(e.bid) : null;
+    if (sid == null) return;
     const axis = b.dataset.axis;
     const off = Math.round(+(axis === "u" ? pk.dataset.v : pk.dataset.u));
     const refresh = feGuidePresentationRefresh();
