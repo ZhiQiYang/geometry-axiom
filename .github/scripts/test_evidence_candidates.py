@@ -369,6 +369,64 @@ class EvidenceCandidateTests(unittest.TestCase):
         self.assertEqual((self.root / "tests/mutants_results.json").read_bytes(), self.seed_raw)
         return loaded, base_selectors
 
+    def in_flight_legacy_pr(self, value):
+        """Real Git: v1 merge-base, migrated main, and a PR that adopted under v1 (#505 L505-1)."""
+        (self.root / "A.input").write_text("legacy A\n", encoding="utf-8")
+        _, records, summary = self.artifact()
+        self.overlay(records["A"], summary)
+        self.overlay(records["B"], summary, "B")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "synthetic legacy v1 merge-base")
+        base = self.git("rev-parse", "HEAD").stdout.strip()
+        self.git("checkout", "-qb", "migrated-main", base)
+        value.migrate(self.root, self.store)
+        self.git("add", "-A")
+        self.git("commit", "-qm", "synthetic shared tool-generated migration")
+        self.git("checkout", "-qb", "legacy-pr", base)
+        (self.root / "A.input").write_text("in-flight PR A\n", encoding="utf-8")
+        self.git("add", "A.input")
+        self.git("commit", "-qm", "in-flight PR synthetic source")
+        execution_head = self.git("rev-parse", "HEAD").stdout.strip()
+        folder, incoming, _ = self.artifact(head=execution_head, run_id="7")
+        value.adopt(self.root, folder, self.store)
+        self.assertEqual(json.loads((self.store / "refs/A.json").read_bytes())["schema"],
+                         "geometry-mutation-record-ref/1", "fixture: PR adopted under the v1 format")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "in-flight PR synthetic v1 adoption")
+        return incoming
+
+    def test_in_flight_v1_pr_must_migrate_before_merging_migrated_main(self):
+        with self.implementation() as value:
+            incoming = self.in_flight_legacy_pr(value)
+            pr_head = self.git("rev-parse", "HEAD").stdout.strip()
+            # Wrong order: merge first. The edited v1 ref conflicts; keeping the PR's ref
+            # next to main's candidates must be refused by both reader and migrate.
+            self.git("checkout", "-qb", "merge-first", pr_head)
+            naive = self.git("merge", "--no-edit", "migrated-main", check=False)
+            self.assertNotEqual(naive.returncode, 0, "Y5_IN_FLIGHT_MERGE_FIRST_CONFLICTS_ON_EDITED_REF")
+            self.git("checkout", "--ours", "--", ".github/evidence/mutations/refs/A.json")
+            self.git("add", "-A")
+            self.git("commit", "-qm", "wrong order: keep in-flight v1 ref")
+            self.assert_refused(lambda: value.load_records(self.root, self.store),
+                                "Y5_IN_FLIGHT_V1_REF_BESIDE_CANDIDATES_REJECT")
+            self.assert_refused(lambda: value.migrate(self.root, self.store),
+                                "Y5_IN_FLIGHT_MERGE_FIRST_CANNOT_MIGRATE")
+            # Documented order: migrate the PR branch with the shared tool, commit, then merge.
+            self.git("checkout", "-qf", "legacy-pr")
+            self.git("clean", "-qfdx")
+            value.migrate(self.root, self.store)
+            self.git("add", "-A")
+            self.git("commit", "-qm", "in-flight PR tool-generated migration")
+            result = self.git("merge", "--no-edit", "migrated-main", check=False)
+            self.assertEqual(result.returncode, 0, "Y5_IN_FLIGHT_MIGRATE_THEN_MERGE_HAS_NO_CONFLICT: "
+                             + result.stdout + result.stderr)
+            loaded = value.load_records(self.root, self.store)
+            self.assertEqual(loaded["A"], incoming["A"], "Y5_IN_FLIGHT_PR_RECORD_IS_SELECTED")
+            self.assertEqual(len(list((self.store / "candidates/A").glob("*/*.json"))), 2,
+                             "Y5_IN_FLIGHT_MERGE_RETAINS_MAIN_AND_PR_CANDIDATES")
+            self.assertEqual(value.strict_records(self.root, loaded)["exit_code"], 0,
+                             "Y5_IN_FLIGHT_MIGRATE_THEN_MERGE_FRESH")
+
     def test_two_independent_prs_real_git_merge_stays_fresh_without_rewriting_selectors(self):
         with self.implementation() as value:
             loaded, base_selectors = self.independent_git_merge(value)

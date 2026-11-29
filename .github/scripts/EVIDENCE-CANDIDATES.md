@@ -75,8 +75,14 @@ python -B .github/scripts/evidence_records.py plan --root .
 
 新 reader 可同時讀 v1 與 v2 ID。v1 ID 仍以原 ref 為唯一選擇；
 有候選卻沒有對應 v2 descriptor 是錯誤，不回退到 seed。
-在途分支在共同遷移提交進 main 後，先接上共同提交，再以工具轉其餘舊 refs。
-不要手選 ours／theirs 消除同 ID 舊 selector 的來源衝突。
+在途分支要接上已遷移的 main，順序是**先遷移、再合流**（#505 審查 L505-1）。
+在 v1 格式下採入過新收據的 PR，其 `refs/<ID>.json` 與 merge-base 不同；main 遷移後同一檔成為 selector，
+若先 merge main 必定衝突。保留 PR 的 v1 ref 會與 main 帶來的 `candidates/<ID>/` 並存，reader 與 `migrate`
+都以「candidate ID has no v2 descriptor」拒絕；改採 main 的 selector 則丟掉 PR 的收據。兩者都不可。
+正確作法：在 PR 分支用 main 版 `evidence_records.py` 跑 `migrate --root .` 並提交，再 merge main。
+此時兩邊的 selector 與 `refs/format.json` bytes 相同，候選路徑不相交，Git 不衝突，候選取聯集。
+不要手選 ours／theirs 消除同 ID 舊 selector 的來源衝突。具名守門：
+`test_in_flight_v1_pr_must_migrate_before_merging_migrated_main`。
 
 `adopt` 的必要條件不變：**完整 incoming artifact 先過目前的分片／全 ID／全表 strict**，
 再考慮保留現有 fresh 筆。不是只驗本次要換掉的幾筆。
@@ -235,7 +241,16 @@ python -B .github/scripts/test_evidence_workflow.py
    先讓原格式的 main 收據在新 reader 下通過；再在同一候選分支用 `migrate` 生成格式遷移，
    保留原 bytes，跑 check、materialize 與原 `tests/mutate.py --check`。
    格式遷移提交若獨立成第二 PR，必須先合 reader，再合工具生成的遷移；任何提交都須原 gate 綠。
-3. 共同遷移提交進 main 後，在途 PR 接上該提交；對它們尚未轉換的 legacy refs 跑 migrate。
+3. 共同遷移提交進 main 後，在途 PR **先遷移、再合流**（見 §2；未改過 refs 的 PR 可直接 merge main）：
+   ```sh
+   git fetch origin main
+   git show origin/main:.github/scripts/evidence_records.py > "$RUNNER_TEMP/evidence_records.py"
+   python3 -B "$RUNNER_TEMP/evidence_records.py" migrate --root .
+   git add .github/evidence/mutations && git commit -m "以 main 版工具遷移本分支 legacy refs"
+   git merge origin/main      # 不得以 ours／theirs 解 refs 衝突；出現衝突即停下回報
+   python3 -B .github/scripts/evidence_records.py check --root .
+   ```
+   `$RUNNER_TEMP` 可換成任何 repo 外的暫存目錄；工具以 `--root` 讀本分支的 `tests/mutate.py` 原 judge。
    收據原件取聯集，來源正常合流。遇不同 fresh 完整 record 歧義必須停在終審，不手挑綠。
 4. 每班以當下固定 main、完整 heads 和順序重新組車。前綴各留 rerun 清單與追溯。
    現階段原完整 Mutation evidence workflow 沒有改成 partial runner；
