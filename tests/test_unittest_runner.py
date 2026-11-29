@@ -555,7 +555,7 @@ class NativeShardCoverage(unittest.TestCase):
         added = native_shards.added_suite_costs()
         known_added = (R380_ADDED_SUITES | R379_ADDED_SUITES | R396_ADDED_SUITES
                        | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES
-                       | R03_ADDED_SUITES | Z2_ADDED_SUITES)
+                       | R03_ADDED_SUITES | Z2_ADDED_SUITES | W7_ADDED_SUITES)
         retained_added = set(added) & known_added
         legacy_added = {row['name']: row['planning_upper_ms'] for row in json.loads(
             native_shards.ADDED_EVIDENCE.read_text(encoding='utf-8'))['observations']}
@@ -565,26 +565,32 @@ class NativeShardCoverage(unittest.TestCase):
                           'node:panel_fill_grid_read_compat': 2000},
                          {name: added.get(name) for name in legacy_added},
                          'R380_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(R380_ADDED_SUITES, retained_added - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES,
+        self.assertEqual(R380_ADDED_SUITES, retained_added - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
                          'R380_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(R379_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES,
+        self.assertEqual(R379_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
                          'R379_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(R396_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES,
+        self.assertEqual(R396_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
                          'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(R17_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES,
+        self.assertEqual(R17_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
                          'R17_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(R12_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES,
+        self.assertEqual(R12_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
                          'R12_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(PF4A_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES,
+        self.assertEqual(PF4A_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
                          'PF4A_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(R03_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - Z2_ADDED_SUITES,
+        self.assertEqual(R03_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
                          'R03_NEW_SUITES_HAVE_SOURCE_BOUND_WORKSPACE_RECEIPTS')
         self.assertEqual(
             Z2_ADDED_SUITES,
             retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES
             - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES
-            - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
+            - PF4A_ADDED_SUITES - R03_ADDED_SUITES - W7_ADDED_SUITES,
             'Z2_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        self.assertEqual(
+            W7_ADDED_SUITES,
+            retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES
+            - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES
+            - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES,
+            'W7_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         profiles = native_shards.measured_profiles()
         historical_names = set(profiles[0]) - set(added)
         self.assertEqual({s.name for s in suites}, historical_names | set(added),
@@ -716,8 +722,8 @@ class NativeShardCoverage(unittest.TestCase):
         profiles = native_shards.measured_profiles()
         added = native_shards.added_suite_costs()
         self.assertEqual(R379_ADDED_SUITES,
-                         set(added) & (R379_ADDED_SUITES | R380_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES | Z2_ADDED_SUITES)
-                         - R380_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES,
+                         set(added) & (R379_ADDED_SUITES | R380_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES | Z2_ADDED_SUITES | W7_ADDED_SUITES)
+                         - R380_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
                          'R379_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         historical_names = set(profiles[0]) - set(added)
         self.assertEqual(315, len(historical_names), 'R348_HISTORICAL_315_UNCHANGED')
@@ -795,8 +801,8 @@ class NativeShardCoverage(unittest.TestCase):
                           'py:test_r14_browser_receipt': 2000},
                          {name: bounds.get(name) for name in R379_ADDED_SUITES},
                          'R379_ADDED_SUITE_OBSERVED_UPPER_BOUNDS')
-        self.assertEqual(R379_ADDED_SUITES | R380_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES | Z2_ADDED_SUITES,
-                         set(bounds) & (R379_ADDED_SUITES | R380_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES | Z2_ADDED_SUITES),
+        self.assertEqual(R379_ADDED_SUITES | R380_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES | Z2_ADDED_SUITES | W7_ADDED_SUITES,
+                         set(bounds) & (R379_ADDED_SUITES | R380_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES | Z2_ADDED_SUITES | W7_ADDED_SUITES),
                          'R379_ADDED_SUITE_OBSERVED_UPPER_BOUNDS')
         # R17 (PR #419) is a third independent /1 source. It passes the same
         # field, provenance, all-passed and margin checks, and must not repeat a
@@ -929,7 +935,7 @@ class NativeShardCoverage(unittest.TestCase):
         # 318-suite history and the current 324-suite/six-shard plan.
         profiles = native_shards.measured_profiles()
         added = native_shards.added_suite_costs()
-        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
+        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES | W7_ADDED_SUITES
         historical_additions = set(added) - fragment_additions
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,
@@ -970,6 +976,15 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(Z2_ADDED_COSTS,
                          {name: added.get(name) for name in Z2_ADDED_SUITES},
                          'Z2_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        w7_rows = [row for row in rows if row['name'] in W7_ADDED_SUITES]
+        self.assertEqual(len(W7_ADDED_SUITES), len(w7_rows),
+                         'W7_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(W7_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in w7_rows},
+                         'W7_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(W7_ADDED_COSTS,
+                         {name: added.get(name) for name in W7_ADDED_SUITES},
+                         'W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
         self.assertEqual(
             R396_ADDED_SUITES,
             historical_additions
