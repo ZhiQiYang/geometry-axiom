@@ -103,3 +103,20 @@ test('W7_H10 dispatch is an explicit (id, version) table: unknown pairs are refu
     await assert.rejects(()=>s.open(),/STOP/);assert.deepEqual(calls,[request],'W7_SHIPPED_READ_SHAPES '+template.version);
   }
 });
+test('W7_H11 a bare legacy version keeps naming its shipped template when another id reuses the number',()=>{
+  // 預審 7252042851 必修 1：#478 的 flat-ceiling-rbutt/1 加入後，裸數字 1 不得因「版本號不再唯一」而拒絕既有 flat-ceiling/1。
+  assert.equal(typeof F.resolveTemplate,'function','W7_LEGACY_VERSION_TABLE: recipes must expose the explicit resolver');
+  const rbutt=Object.freeze({id:'flat-ceiling-rbutt',version:1,policyFingerprint:'a'.repeat(64)}),table=[...F.TEMPLATES,rbutt];
+  for(const [bare,shipped] of [[1,F.TEMPLATE],[2,F.POLICY_A_TEMPLATE],[7,F.TEMPLATE_V7]]){
+    assert.equal(F.resolveTemplate(bare,table),shipped,'W7_LEGACY_VERSION_TABLE '+bare);
+    assert.equal(F.resolveTemplate(bare),shipped,'W7_LEGACY_VERSION_TABLE default '+bare);
+  }
+  assert.equal(F.resolveTemplate({id:'flat-ceiling-rbutt',version:1},table),rbutt,'W7_EXPLICIT_PAIR_SELECTS_NEW_TEMPLATE');
+  assert.equal(F.resolveTemplate({id:'flat-ceiling',version:1},table),F.TEMPLATE,'W7_EXPLICIT_PAIR_SELECTS_SHIPPED_TEMPLATE');
+  for(const unknown of [3,0,'1',null,{id:'flat-ceiling',version:3},{id:'flat-ceiling-rbutt',version:1}])
+    assert.equal(F.resolveTemplate(unknown,unknown===3?table:undefined),null,'W7_UNLISTED_TEMPLATE_IS_NOT_GUESSED '+JSON.stringify(unknown));
+  const bytes=v=>JSON.stringify(v);
+  assert.equal(bytes(F.create('r','n')),bytes(F.create('r','n',undefined,undefined,1)),'W7_LEGACY_CREATE_BYTES');
+  assert.equal(bytes(F.create('r','n').template),bytes(F.TEMPLATE),'W7_LEGACY_CREATE_BYTES');
+  assert.throws(()=>F.create('r','n',undefined,undefined,3),/FT_GENERATOR_UNAVAILABLE/,'W7_UNLISTED_TEMPLATE_IS_NOT_GUESSED');
+});

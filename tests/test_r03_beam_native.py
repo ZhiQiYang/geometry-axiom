@@ -106,18 +106,40 @@ class BeamNative(ft.FramingTemplateHarness):
                     self.assertEqual(before, self.snapshot(), "W7_ODD_WIDTH_ZERO_WRITE")
 
     def test_N03_no_beam_is_exact_v2_wire_and_clear_beam_is_exact_v2_geometry(self):
-        self.setup_case(base_case())
-        current = self.accept_case(base_case()); members = current["preview"]["members"]
-        self.assertTrue(self.terminal(current, cancel=True).get("cancelled"))
-        v2read = self.packet("framing-template-read", dict(schema="framing-template-read/2", boundaryId=1,
-                    template=dict(id="flat-ceiling", version=2, policyFingerprint=ft.POLICY_A)))
-        self.assertTrue(v2read.get("ok"), "W7_V2_CONTROL_ENTRY")
-        request = self.request(read=v2read); request["template"] = dict(id="flat-ceiling", version=2, policyFingerprint=ft.POLICY_A)
-        del request["sources"]["obstacles"]
-        old = self.packet("framing-template-preview", request)
-        self.assertTrue(old.get("ok"), "W7_V2_CONTROL_VALID")
-        self.assertEqual(old["preview"]["members"], members, "W7_NO_BEAM_NATIVE_V2_EXACT")
-        self.assertTrue(self.terminal(old, cancel=True).get("cancelled"))
+        default_layout = base_case()["layout"]
+        members = None
+        for corner in ("min-min", "max-min", "min-max", "max-max"):
+            for along in ("u", "v"):
+                with self.subTest(no_beam_corner=corner, lengthAlong=along):
+                    case = base_case(); case["layout"] = dict(corner=corner, lengthAlong=along)
+                    self.setup_case(case)
+                    current = self.preview(corner=corner, along=along, obstacles=[])
+                    self.assertTrue(current.get("ok") and current.get("preview", {}).get("valid"),
+                                    "W7_NO_BEAM_V7_CONTROL_VALID: "+repr(current))
+                    self.assertEqual(47 if along == "u" else 53, len(current["preview"]["members"]),
+                                     "W7_NO_BEAM_MATRIX_MEMBER_COUNT")
+                    self.assertTrue(self.terminal(current, cancel=True).get("cancelled"))
+                    v2read = self.packet("framing-template-read", dict(schema="framing-template-read/2", boundaryId=1,
+                                template=dict(id="flat-ceiling", version=2, policyFingerprint=ft.POLICY_A)))
+                    self.assertTrue(v2read.get("ok"), "W7_V2_CONTROL_ENTRY")
+                    request = self.request(read=v2read, corner=corner, along=along, obstacles=[])
+                    request["template"] = dict(id="flat-ceiling", version=2, policyFingerprint=ft.POLICY_A)
+                    del request["sources"]["obstacles"]
+                    old = self.packet("framing-template-preview", request)
+                    self.assertTrue(old.get("ok"), "W7_V2_CONTROL_VALID")
+                    label = corner+"/"+along
+                    self.assertEqual(old["preview"]["members"], current["preview"]["members"],
+                                     "W7_NO_BEAM_V2_MEMBERS_EXACT: "+label)
+                    self.assertEqual(old["preview"]["seams"], current["preview"]["seams"],
+                                     "W7_NO_BEAM_V2_SEAMS_EXACT: "+label)
+                    self.assertEqual(old["preview"]["marks"], current["preview"]["marks"],
+                                     "W7_NO_BEAM_V2_MARKS_EXACT: "+label)
+                    if case["layout"] == default_layout:
+                        self.assertEqual(old["preview"]["members"], current["preview"]["members"],
+                                         "W7_NO_BEAM_NATIVE_V2_EXACT")
+                        members = deepcopy(current["preview"]["members"])
+                    self.assertTrue(self.terminal(old, cancel=True).get("cancelled"))
+        self.assertIsNotNone(members, "W7_NO_BEAM_DEFAULT_CONTROL_CAPTURED")
         for case in (beam_case(bottom=2539, top=2800), beam_case(bottom=2300, top=2500)):
             self.setup_case(case); pending = self.accept_case(case)
             self.assertEqual(members, pending["preview"]["members"], "W7_CLEAR_NATIVE_V2_EXACT")
@@ -158,6 +180,17 @@ class BeamNative(ft.FramingTemplateHarness):
         self.assertFalse(reply.get("ok"), "W7_FORMAL_SOURCE_REQUIRED")
         self.assertEqual("BEAM_SOURCE", reply.get("code"), "W7_FORMAL_SOURCE_REQUIRED: "+repr(reply))
         self.assertEqual(before, self.snapshot(), "W7_SOURCE_ZERO_WRITE")
+
+    def test_N05a_hole_without_selected_beam_is_named_scope_zero_write(self):
+        self.setup_case(base_case())
+        self.ok("line surface 1 origin 0 0 2500 u +x v +y outline 0,0 3740,0 3740,3301 0,3301 hole 100,100 200,100 200,200 100,200")
+        before = self.snapshot(); reply = self.preview(obstacles=[])
+        self.assertFalse(reply.get("ok"), "W7_HOLE_WITHOUT_BEAM_REJECTED")
+        self.assertNotIn("樑與孔", reply.get("error", ""), "W7_HOLE_WITHOUT_BEAM_SCOPE_MESSAGE: "+repr(reply))
+        self.assertEqual("UNSUPPORTED_SCOPE", reply.get("code"), "W7_HOLE_WITHOUT_BEAM_SCOPE_CODE: "+repr(reply))
+        self.assertIn("無孔矩形", reply.get("error", ""), "W7_HOLE_WITHOUT_BEAM_SCOPE_MESSAGE: "+repr(reply))
+        self.assertNotIn("preview", reply, "W7_HOLE_WITHOUT_BEAM_NO_PARTIAL_CANDIDATE")
+        self.assertEqual(before, self.snapshot(), "W7_HOLE_WITHOUT_BEAM_ZERO_WRITE")
 
     def test_N06_unselected_objects_do_not_expand_obstacle_scope(self):
         case = beam_case(); self.setup_case(case)
@@ -238,6 +271,40 @@ class BeamNative(ft.FramingTemplateHarness):
         self.assertEqual(["b20"], pending["preview"]["sources"]["obstacles"], "W7_UNSELECTED_CLEAR_RC_ACCEPTED")
         self.assertTrue(self.terminal(pending, cancel=True).get("cancelled"))
 
+    def test_N11a_unselected_rc_layer_and_touch_boundaries(self):
+        # 預審 7252042851 必修 2：鎖住單層相交、法向接觸等號、F 邊／角接觸與多根順序。
+        # 完成面 2500、板厚 6、角材高 33：板層 (2500,2506)、角材層 (2506,2539)，皆為開區間。
+        # line column 的 at 是 AABB 的最小角（D13），房間是 [0,3740]×[0,3301]。
+        beam = "line beam %d along x from 0 to 3740 at 850 width 100 depth %d top %d"
+        refused = (("plate-only", [beam % (22, 303, 2503)], "W7_UNSELECTED_RC_PLATE_ONLY"),
+                   ("timber-only", [beam % (22, 280, 2800)], "W7_UNSELECTED_RC_TIMBER_ONLY"),
+                   ("corner-positive-area", ["line column 22 at -50 -50 size 100 100 z 0 3000"], "W7_UNSELECTED_RC_CORNER_AREA"),
+                   ("clear-then-crossing", ["line column 23 at 10000 10000 size 100 100 z 0 3000",
+                                            beam % (22, 300, 2700)], "W7_UNSELECTED_RC_LATER_ONE"))
+        for label, extra, marker in refused:
+            with self.subTest(refused=label):
+                self.setup_case(beam_case())
+                for command in extra:
+                    self.ok(command)
+                before = self.snapshot(); reply = self.preview(obstacles=["b20"])
+                self.assertFalse(reply.get("ok"), marker+": "+label+" 被接受")
+                self.assertEqual("BEAM_UNSELECTED_RC", reply.get("code"), marker+": "+repr(reply))
+                self.assertNotIn("preview", reply, marker+"_NO_PARTIAL_CANDIDATE")
+                self.assertEqual(before, self.snapshot(), marker+"_ZERO_WRITE")
+        accepted = (("top-touches-finish", [beam % (22, 300, 2500)], "W7_UNSELECTED_RC_NORMAL_TOUCH_ACCEPTED"),
+                    ("bottom-touches-timber-top", [beam % (22, 261, 2800)], "W7_UNSELECTED_RC_NORMAL_TOUCH_ACCEPTED"),
+                    ("edge-touches-room", ["line column 22 at 3740 1000 size 100 100 z 0 3000"], "W7_UNSELECTED_RC_PLAN_TOUCH_ACCEPTED"),
+                    ("corner-point-touch", ["line column 22 at -100 -100 size 100 100 z 0 3000"], "W7_UNSELECTED_RC_PLAN_TOUCH_ACCEPTED"))
+        for label, extra, marker in accepted:
+            with self.subTest(accepted=label):
+                self.setup_case(beam_case())
+                for command in extra:
+                    self.ok(command)
+                reply = self.preview(obstacles=["b20"])
+                self.assertTrue(reply.get("ok") and reply.get("preview", {}).get("valid"), marker+": "+label+" "+repr(reply.get("code"))+" "+repr(reply.get("error")))
+                self.assertEqual(["b20"], reply["preview"]["sources"]["obstacles"], marker+"_SCOPE")
+                self.assertTrue(self.terminal(reply, cancel=True).get("cancelled"))
+
 
     def test_N12_unshipped_template_pairs_are_refused_by_name(self):
         # L511-2：原生分派以 (id, version) 明列對照；未出貨的 flat-ceiling/3 與撞號的
@@ -253,6 +320,8 @@ class BeamNative(ft.FramingTemplateHarness):
                     reply = self.packet("framing-template-read", dict(schema=schema, boundaryId=1, template=template))
                     self.assertFalse(reply.get("ok"), "W7_NATIVE_TEMPLATE_DISPATCH: "+label+" "+repr(reply))
                     self.assertEqual("SCHEMA", reply.get("code"), "W7_NATIVE_TEMPLATE_DISPATCH: "+repr(reply))
+                    self.assertNotRegex(reply.get("error", ""), r"framing-template-read/\d", "W7_NATIVE_TEMPLATE_DISPATCH_MESSAGE: 未列組合的診斷不得指向某個已出貨版本 "+repr(reply))
+                    self.assertIn("未列出", reply.get("error", ""), "W7_NATIVE_TEMPLATE_DISPATCH_MESSAGE: "+repr(reply))
                     self.assertEqual(before, self.snapshot(), "W7_NATIVE_TEMPLATE_DISPATCH_ZERO_WRITE")
             # 兩種來源形狀都送：帶 obstacles（/7 形狀）與不帶（/1、/2 形狀，且 World 無樑），
             # 只比版本的查表會把 rbutt/1 的後者接到 flat-ceiling/1 生成器。

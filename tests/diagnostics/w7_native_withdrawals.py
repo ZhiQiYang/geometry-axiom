@@ -103,6 +103,31 @@ def main():
              new="if(version==p->version)return framing_template_word(j,tpl,\"policyFingerprint\",p->policy)?p:NULL;",
              target="BeamNative.test_N12_unshipped_template_pairs_are_refused_by_name",
              expected="W7_NATIVE_TEMPLATE_DISPATCH", detail="a version-only lookup lets flat-ceiling-rbutt/1 reach the flat-ceiling/1 generator"),
+        dict(id="W7_NATIVE_NO_BEAM_V2_EXACT_WIRE", source=inc,
+             old="(long long)w->wood.timbers[i].length,(long long)w->wood.timbers[i].size_a",
+             new="(long long)(w->wood.timbers[i].length+(c->profile->beam&&!c->beam_selected&&k==0)),(long long)w->wood.timbers[i].size_a",
+             target="BeamNative.test_N03_no_beam_is_exact_v2_wire_and_clear_beam_is_exact_v2_geometry",
+             expected="W7_NO_BEAM_V2_MEMBERS_EXACT", detail="v7 no-beam wire length shifted by 1 mm must differ from the same v2 request"),
+        dict(id="W7_NATIVE_HOLE_MESSAGE_MATCHES_SELECTION", source=inc,
+             old=('if(c->profile->beam&&b->hole_count){\n'
+                  '        if(c->beam_selected){c->failure_code="BEAM_COMBINATION";return eng_fail("本片不接受樑與孔的組合");}\n'
+                  '        return eng_fail("無樑路徑只接受無孔矩形");\n'
+                  '    }'),
+             new='if(c->profile->beam&&b->hole_count){c->failure_code="BEAM_COMBINATION";return eng_fail("本片不接受樑與孔的組合");}',
+             target="BeamNative.test_N05a_hole_without_selected_beam_is_named_scope_zero_write",
+             expected="W7_HOLE_WITHOUT_BEAM_SCOPE_MESSAGE", detail="removing the selection split must not relabel an empty obstacle set as beam plus hole"),
+        dict(id="W7_NATIVE_UNSELECTED_RC_PLATE_LAYER_ONLY", source=inc, old="if(view.relation==FS_INTERIOR&&view.q[0]<t+c->parameters.depth&&view.q[1]>0){",
+             new="if(view.relation==FS_INTERIOR&&view.q[0]<t&&view.q[1]>0){",
+             target="BeamNative.test_N11a_unselected_rc_layer_and_touch_boundaries", expected="W7_UNSELECTED_RC_TIMBER_ONLY", detail="judging the board layer alone lets an RC that only crosses the timber layer through"),
+        dict(id="W7_NATIVE_UNSELECTED_RC_TIMBER_LAYER_ONLY", source=inc, old="if(view.relation==FS_INTERIOR&&view.q[0]<t+c->parameters.depth&&view.q[1]>0){",
+             new="if(view.relation==FS_INTERIOR&&view.q[0]<t+c->parameters.depth&&view.q[1]>t){",
+             target="BeamNative.test_N11a_unselected_rc_layer_and_touch_boundaries", expected="W7_UNSELECTED_RC_PLATE_ONLY", detail="judging the timber layer alone lets an RC that only crosses the board layer through"),
+        dict(id="W7_NATIVE_UNSELECTED_RC_NORMAL_TOUCH_IS_NOT_CROSSING", source=inc, old="if(view.relation==FS_INTERIOR&&view.q[0]<t+c->parameters.depth&&view.q[1]>0){",
+             new="if(view.relation==FS_INTERIOR&&view.q[0]<=t+c->parameters.depth&&view.q[1]>=0){",
+             target="BeamNative.test_N11a_unselected_rc_layer_and_touch_boundaries", expected="W7_UNSELECTED_RC_NORMAL_TOUCH_ACCEPTED", detail="closed intervals would refuse an RC that only touches the finish or the timber top"),
+        dict(id="W7_NATIVE_UNSELECTED_RC_PLAN_TOUCH_IS_NOT_CROSSING", source=inc, old="if(view.relation==FS_INTERIOR&&view.q[0]<t+c->parameters.depth&&view.q[1]>0){",
+             new="if(view.relation!=FS_SEPARATE&&view.q[0]<t+c->parameters.depth&&view.q[1]>0){",
+             target="BeamNative.test_N11a_unselected_rc_layer_and_touch_boundaries", expected="W7_UNSELECTED_RC_PLAN_TOUCH_ACCEPTED", detail="edge or corner contact with F has zero area and must not refuse"),
     ]
     blocked = ("ImportError", "ModuleNotFoundError", "SyntaxError", "FAILED (errors=", "ERROR:")
     for number, mutation in enumerate(mutations, 1):
@@ -139,7 +164,7 @@ def main():
         (out/"receipt.json").write_text(json.dumps(records, ensure_ascii=False, indent=2))
         print(json.dumps(dict(id=mutation["id"], result=entry["result"],
                               exits=[baseline["exit"], failed["exit"] if failed else None, restored["exit"]]), ensure_ascii=False), flush=True)
-    records["valid"] = records["valid"] and len(records["cases"]) == len(mutations) == 6
+    records["valid"] = records["valid"] and len(records["cases"]) == len(mutations) == 12
     records["liveSourcesUnchanged"] = all((repo/path).read_bytes() == content for path,content in originals.items())
     records["targetTestsUnchanged"] = sha(repo/"tests/test_r03_beam_native.py") == records["targetTestSha256"]
     records["valid"] = records["valid"] and records["liveSourcesUnchanged"] and records["targetTestsUnchanged"]
