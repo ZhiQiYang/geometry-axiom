@@ -1228,7 +1228,7 @@
     // Cancellation is unscoped in native. An old editor must not cancel a
     // newer context's candidate after its delayed preview response arrives.
     if(!current(s))return false;
-    if(!result.preview)throw Error(result.error||'無法取得預覽。');
+    if(!result.preview)throw Error(window.GeometryRefusalMessages?.text(result.error,{command:line})||result.error||'無法取得預覽。');
     if(expectNew&&result.preview[expectNew[0]]?.some(row=>row.id===expectNew[1]&&row.before!=null)){await apiRequest('line cancel-preview');throw Error('新編號已被其他操作使用，請重新預覽建立。');}
     try{if(clearDraft&&result.preview.valid){await validateDraftPins(s);await stillSame(s);
       const draft=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
