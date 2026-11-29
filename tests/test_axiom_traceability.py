@@ -631,7 +631,7 @@ class X4WithdrawalClassifierSelfTest(unittest.TestCase):
 
     def test_unrelated_assertion_carrying_marker_is_not_a_kill(self):
         code, row, log, marker = self.run_tool(
-            lambda marker: 'effective = marker["status"]; print("' + marker + '")')
+            lambda marker: 'effective = marker["status"]; print("' + marker + '", flush=True)')
         self.assertEqual(row["exits"], [0, 1, 0], "X4_WITHDRAWAL_SPOOF_PRECONDITION")
         self.assertIn("X4_JSON_REPORT_REQUIRED: " + marker, log, "X4_WITHDRAWAL_SPOOF_PRECONDITION")
         self.assertFalse(row["killed"], "X4_WITHDRAWAL_REJECTS_UNRELATED_ASSERTION_WITH_MARKER")
