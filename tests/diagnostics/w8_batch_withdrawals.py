@@ -105,6 +105,26 @@ CASES = {
                 ('W8_REJECTION_CAUSE',),
         },
     },
+    'W8_CAPACITY_RESOURCE_NAME': {
+        'file': BATCH,
+        'old': 'framing_batch_limit(b,i,"guides",',
+        'new': 'framing_batch_limit(b,i,"timbers",',
+        'scope': 'Misreport the guide overflow as the timber resource; the rejection itself remains.',
+        'tests': {
+            'test_W808_guide_and_placement_limits_are_not_timber_capacity':
+                ('W8_CAPACITY_RESOURCE',),
+        },
+    },
+    'W8_CAPACITY_REQUIRED_LIMIT': {
+        'file': BATCH,
+        'old': 'b->faces[i].required=required;b->faces[i].limit=limit;',
+        'new': 'b->faces[i].required=limit;b->faces[i].limit=required;',
+        'scope': 'Swap the reported required/limit of an overflow row; the rejection itself remains.',
+        'tests': {
+            'test_W808_guide_and_placement_limits_are_not_timber_capacity':
+                ('W8_CAPACITY_REQUIRED_LIMIT',),
+        },
+    },
     'W8_COMPLETE_FACE_SUPPORT': {
         'file': BATCH,
         'old': 'for(at=0;at<b->count&&ok;++at)ok=framing_template_check_values(w,&b->faces[at].call);',

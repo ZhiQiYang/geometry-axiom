@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import sys
 import unittest
+from unittest import mock
 
 import test_framing_template as single
 import geo300_scene_generator as capacity_scene
@@ -298,12 +299,23 @@ class FramingTemplateBatch(single.FramingTemplateHarness):
         self.ok('line spec w8_existing_guide 100')
         for identifier in range(100, 109):
             self.ok(f'line guide {identifier} 1 u spec:w8_existing_guide')
-        self.rejected([self.face(1), self.face(2)], 'CAPACITY', 1)
+        # 9 existing guides + 4 marks per face: the second face needs 17 of 16.
+        self.assert_capacity_row(self.rejected([self.face(1), self.face(2)], 'CAPACITY', 1), 'guides', 17, 16)
         path = self.directory / 'restore.scene'
         path.write_text(original, encoding='utf-8'); self.ok('loadfile ' + str(path))
         for identifier in range(3, 16):
             self.ok(f'line placement {identifier} on boundary 1 origin 0 0 {3000+identifier} u +x v +y')
-        self.rejected([self.face(1), self.face(2)], 'CAPACITY', 1)
+        # 15 existing placements + one host per face: the second face needs 17 of 16.
+        self.assert_capacity_row(self.rejected([self.face(1), self.face(2)], 'CAPACITY', 1), 'placements', 17, 16)
+
+    def assert_capacity_row(self, result, resource, required, limit):
+        preview = result['preview']
+        self.assertTrue(preview['countsComplete'], 'W8_CAPACITY_COUNTS_COMPLETE: ' + repr(preview))
+        row = preview['faces'][1]
+        self.assertEqual(resource, row.get('resource'), 'W8_CAPACITY_RESOURCE: ' + repr(row))
+        self.assertEqual((required, limit), (row.get('required'), row.get('limit')),
+                         'W8_CAPACITY_REQUIRED_LIMIT: ' + repr(row))
+        self.assertNotIn('resource', preview['faces'][0], 'W8_CAPACITY_ONLY_FIRST_OVERFLOW_ROW: ' + repr(preview))
 
     def test_W809_pending_wrong_owner_and_foreign_token_keep_candidate(self):
         single_pending = super().accepted()
@@ -457,6 +469,36 @@ class FramingTemplateBatch(single.FramingTemplateHarness):
         with self.assertRaisesRegex(RuntimeError, 'W8_SENTINEL_BRIDGE_FAILURE'):
             transport.request(body, failed_ask, mode='preview')
         self.assertTrue(all(not path.exists() for path in paths), 'W8_PRIVATE_FILE_REMOVED_AFTER_BRIDGE_FAILURE')
+
+        # A cleanup failure after native success must not hide the staged candidate:
+        # the caller keeps its token/owner, can cancel it, and the next preview starts.
+        class FailingCleanupPath(type(Path())):
+            def unlink(self, missing_ok=False):
+                raise OSError('W8_SENTINEL_CLEANUP_FAILURE')
+
+        before = self.full_state()
+        with mock.patch.object(transport, 'Path', FailingCleanupPath):
+            try:
+                kept, cleanup_error = json.loads(transport.request(body, ask, mode='preview')), None
+            except OSError as error:
+                kept, cleanup_error = None, error
+        Path(paths[-1]).unlink(missing_ok=True)
+        self.assertIsNone(cleanup_error, 'W8_CLEANUP_FAILURE_KEEPS_CANDIDATE_REPLY: ' + repr(cleanup_error))
+        self.assertTrue(kept.get('ok') and kept['preview']['token'] and kept.get('ownerKey'),
+                        'W8_CLEANUP_FAILURE_KEEPS_CANDIDATE_REPLY: ' + repr(kept))
+        token_body = json.dumps({'token': kept['preview']['token'], 'ownerKey': kept['ownerKey']}).encode()
+        cancelled = json.loads(transport.request(token_body, lambda cmd: json.dumps(self.cmd(cmd)).encode(), mode='cancel'))
+        self.assertTrue(cancelled.get('cancelled'), 'W8_CLEANUP_FAILURE_CANDIDATE_CANCELLABLE')
+        self.assertEqual(before, self.full_state(), 'W8_CLEANUP_FAILURE_NO_HIDDEN_PENDING')
+        self.assertTrue(self.terminal_batch(self.accepted_batch(), cancel=True)['cancelled'],
+                        'W8_CLEANUP_FAILURE_NEXT_PREVIEW_STARTS')
+        with mock.patch.object(transport, 'Path', FailingCleanupPath):
+            try:
+                transport.request(body, failed_ask, mode='preview'); raised = None
+            except Exception as error:
+                raised = error
+        Path(paths[-1]).unlink(missing_ok=True)
+        self.assertIsInstance(raised, RuntimeError, 'W8_CLEANUP_DOES_NOT_MASK_BRIDGE_ERROR: ' + repr(raised))
 
     def assert_batch_survives_foreign_entry(self, entry, confirm=False):
         before_marker = self.ok('dump')['text']
