@@ -407,10 +407,18 @@ class EvidenceCandidateTests(unittest.TestCase):
             self.git("checkout", "--ours", "--", ".github/evidence/mutations/refs/A.json")
             self.git("add", "-A")
             self.git("commit", "-qm", "wrong order: keep in-flight v1 ref")
-            self.assert_refused(lambda: value.load_records(self.root, self.store),
-                                "Y5_IN_FLIGHT_V1_REF_BESIDE_CANDIDATES_REJECT")
-            self.assert_refused(lambda: value.migrate(self.root, self.store),
-                                "Y5_IN_FLIGHT_MERGE_FIRST_CANNOT_MIGRATE")
+            order_help = (r"Y5_IN_FLIGHT_MIGRATION_ORDER:.*migrate --root \."
+                          r".*then merge main.*ours/theirs")
+            for operation, marker in (
+                    (lambda: value.load_records(self.root, self.store),
+                     "Y5_IN_FLIGHT_V1_REF_BESIDE_CANDIDATES_REJECT"),
+                    (lambda: value.migrate(self.root, self.store),
+                     "Y5_IN_FLIGHT_MERGE_FIRST_CANNOT_MIGRATE")):
+                with self.subTest(marker=marker):
+                    before = self.snapshot()
+                    with self.assertRaisesRegex(ValueError, order_help, msg=marker):
+                        operation()
+                    self.assertEqual(self.snapshot(), before, marker + "_ZERO_WRITE")
             # Documented order: migrate the PR branch with the shared tool, commit, then merge.
             self.git("checkout", "-qf", "legacy-pr")
             self.git("clean", "-qfdx")
