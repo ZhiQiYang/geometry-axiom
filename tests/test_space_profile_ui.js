@@ -401,6 +401,18 @@ check('P118-UI28 a re-pinned activation leaves the same source able to preview a
   assert.equal(h.state.phase,'preview','P118_SPACE_ACTIVATION_REPIN_CAN_PREVIEW_AGAIN: '+JSON.stringify(h.messages.at(-1)));
   assert.equal(h.requests.length,sent+1,'P118_SPACE_ACTIVATION_REPIN_PREVIEW_REQUEST_SENT');
 });
+// Pending decision (see the #118 report): either fix keeps this test green,
+// restoring a still-verified explicit selection or refusing to drop it silently.
+check('P118-UI29 drawing alignment keeps an explicit profile selection or refuses to drop it silently',async()=>{
+  const h=p118();h.selectProfile(1);
+  assert.deepEqual(plain(h.sandbox.makeInput().profile_runs),[{kind:'profile-run',id:1}],'P118 explicit selection before alignment');
+  await h.sandbox.confirmProjection();
+  assert.equal(h.writes('placement'),1,'alignment committed: '+JSON.stringify(h.messages.at(-1)));
+  assert.ok(h.state.source.profileRuns.some(run=>run.id===1),'run #1 is still a candidate of the verified re-read');
+  let input=null,error=null;try{input=h.sandbox.makeInput();}catch(e){error=e;}
+  if(error)assert.match(error.message,/拉伸件/,'P118_SPACE_ALIGNMENT_RETAINS_EXPLICIT_PROFILE_SELECTION');
+  else assert.deepEqual(plain(input.profile_runs),[{kind:'profile-run',id:1}],'P118_SPACE_ALIGNMENT_RETAINS_EXPLICIT_PROFILE_SELECTION');
+});
 check('P118-UI30 an undo/redo history frame retires a wall-height candidate even when the saved record is identical',async()=>{
   for(const [label,legacy,changeFrame] of [['profile record control',false,false],['legacy record control',true,false],['profile record',false,true],['legacy record',true,true]]){
     const h=p118(),record=plain(fixture.model);if(legacy)delete record.input.profile_runs;
