@@ -25,7 +25,41 @@ import binaries
 BRIDGE = 'geometry-web/framing_template_bridge.inc'
 TRANSPORT = 'geometry-web/framing_template_transport.py'
 TEST = 'tests/test_framing_openings.py'
+OPENINGS = 'geometry-templates/woodworking/native/flat_ceiling_openings.h'
+BAY = '    if(lo==INT64_MIN||hi==INT64_MAX) /* R03Q_UNCUT_PRIMARY_BAY */'
 CASES = {
+    'Q_NATIVE_LIGHT_NO_WOOD': {
+        'file': OPENINGS,
+        'edits': [('if(wood_opening_overlap(hole,p->members[k].rect)) /* R03Q_LIGHT_NO_WOOD */',
+                   'if(false) /* R03Q_LIGHT_NO_WOOD */')],
+        'test': 'FramingOpeningsNative.test_Q05_one_mm_wood_touch_is_allowed_but_intrusion_is_rejected',
+        'killer': 'Q_LIGHT_ONE_MM_COLLISION',
+        'scope': 'A light hole inside one board may intrude 1 mm into a timber; a later rejection must not stand in for this guard.'},
+    'Q_NATIVE_LIGHT_ONE_BOARD': {
+        'file': OPENINGS,
+        'edits': [('if(!wood_opening_clear_panel(p,v,hole)) /* R03Q_LIGHT_ONE_BOARD */',
+                   'if(false) /* R03Q_LIGHT_ONE_BOARD */')],
+        'test': 'FramingOpeningsNative.test_Q06_light_cross_seam_and_secondary_collision_do_not_reclassify',
+        'killer': 'Q_LIGHT_CROSS_SEAM',
+        'scope': 'A light hole across a board seam is no longer refused as leaving its board; the timber guard under the seam answers the same code.'},
+    'Q_NATIVE_UNCUT_PRIMARY_BAY': {
+        'file': OPENINGS,
+        'edits': [(BAY, '    if(false) /* R03Q_UNCUT_PRIMARY_BAY */')],
+        'test': 'FramingOpeningsNative.test_Q17_large_hole_needs_a_whole_primary_on_both_sides',
+        'killer': 'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT',
+        'scope': 'A large hole with no whole existing primary beside it proceeds to framing instead of being refused for that reason.'},
+    'Q_NATIVE_UNCUT_PRIMARY_BAY_START_SIDE': {
+        'file': OPENINGS,
+        'edits': [(BAY, '    if(hi==INT64_MAX) /* R03Q_UNCUT_PRIMARY_BAY */')],
+        'test': 'FramingOpeningsNative.test_Q17_large_hole_needs_a_whole_primary_on_both_sides',
+        'killer': 'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT',
+        'scope': 'Only the far side is checked for a whole existing primary.'},
+    'Q_NATIVE_UNCUT_PRIMARY_BAY_FAR_SIDE': {
+        'file': OPENINGS,
+        'edits': [(BAY, '    if(lo==INT64_MIN) /* R03Q_UNCUT_PRIMARY_BAY */')],
+        'test': 'FramingOpeningsNative.test_Q17_large_hole_needs_a_whole_primary_on_both_sides',
+        'killer': 'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT',
+        'scope': 'Only the start side is checked for a whole existing primary.'},
     'Q_NATIVE_CLASSIFICATION_SOURCE': {
         'file': BRIDGE,
         'edits': [('if(!framing_template_source_present(c->opening_source))', 'if(false)')],

@@ -31,6 +31,9 @@ TEMPLATE = {'id': 'flat-ceiling', 'version': 4, 'policyFingerprint': POLICY}
 PARAMETERS = {'panelWidth': 915, 'panelLength': 1830, 'gap': 2,
               'timberWidth': 27, 'timberDepth': 33, 'maxSecondarySpacing': 367}
 CLASSIFICATION = 'Q explicit test fixture; not a rated installation'
+# Both light-hole guards answer LIGHT_NOT_CLEAR_BOARD; these are their reasons.
+LIGHT_BOARD = '同一塊板內'
+LIGHT_WOOD = '侵入角材'
 
 
 def oracle_adapter():
@@ -218,12 +221,16 @@ class FramingOpeningsNative(unittest.TestCase):
         return self.session.command('framing-template-' + ('cancel' if cancel else 'confirm') + ' ' +
             str(pending['preview']['token']) + ' ' + (owner or pending['ownerKey']))
 
-    def rejected(self, request, marker, code=None):
+    def rejected(self, request, marker, code=None, reason=None):
         before = self.snapshot()
         value = self.packet('framing-template-preview', request)
         self.assertFalse(value.get('ok'), marker + ': ' + repr(value))
         if code:
             self.assertEqual(code, value.get('code'), marker + ': ' + repr(value))
+        if reason:
+            # Two guards may share one code; the named reason keeps a later
+            # rejection from standing in for the guard under test.
+            self.assertIn(reason, value.get('error', ''), marker + ': ' + repr(value))
         self.assertNotIn('preview', value, marker + ': rejected request exposed candidate')
         self.assertNotIn('ownerKey', value, marker + ': rejected request exposed owner')
         self.assertEqual(before, self.snapshot(), marker + ': zero formal writes')
@@ -332,18 +339,19 @@ class FramingOpeningsNative(unittest.TestCase):
         pending = self.assert_g([930, 500, 940, 580], 'light_recessed', 'Q_LIGHT_TOUCH_NOT_COLLISION', 53)
         self.assertTrue(self.terminal(pending, cancel=True)['cancelled'])
         self.surface([929, 500, 939, 580])
-        self.rejected(self.request('light_recessed'), 'Q_LIGHT_ONE_MM_COLLISION')
+        self.rejected(self.request('light_recessed'), 'Q_LIGHT_ONE_MM_COLLISION',
+                      'LIGHT_NOT_CLEAR_BOARD', LIGHT_WOOD)
         pending = self.assert_g([850, 500, 876, 900], 'large_opening', 'Q_FRAME_TOUCH_NOT_COLLISION', 57)
         self.assertTrue(self.terminal(pending, cancel=True)['cancelled'])
         self.surface([850, 500, 877, 900])
         self.rejected(self.request('large_opening'), 'Q_FRAME_ONE_MM_MAIN_COLLISION')
 
     def test_Q06_light_cross_seam_and_secondary_collision_do_not_reclassify(self):
-        for rect, marker in (([900, 500, 940, 580], 'Q_LIGHT_CROSS_SEAM'),
-                             ([200, 720, 280, 740], 'Q_LIGHT_SECONDARY_COLLISION')):
+        for rect, marker, reason in (([900, 500, 940, 580], 'Q_LIGHT_CROSS_SEAM', LIGHT_BOARD),
+                                     ([200, 720, 280, 740], 'Q_LIGHT_SECONDARY_COLLISION', LIGHT_WOOD)):
             with self.subTest(marker=marker):
                 self.surface(rect)
-                self.rejected(self.request('light_recessed'), marker)
+                self.rejected(self.request('light_recessed'), marker, 'LIGHT_NOT_CLEAR_BOARD', reason)
 
     def test_Q07_short_frame_boundary_is_27_not_26_mm(self):
         pending = self.assert_g([200, 500, 500, 527], 'large_opening', 'Q_FRAME_MIN_PIECE_EQUAL', 57)
@@ -511,6 +519,27 @@ class FramingOpeningsNative(unittest.TestCase):
                         'Q_VISIBLE_GAP_INDEPENDENT_CHECKER')
         self.surface(rect)
         self.rejected(self.request('large_opening'), 'Q_VISIBLE_SECONDARY_GAP_ONE_MM_OVER')
+
+    def test_Q17_large_hole_needs_a_whole_primary_on_both_sides(self):
+        # The wall member ends 27 mm from the start side; a 27 mm trimmer
+        # needs the hole at least 54 mm in.  One millimetre nearer leaves no
+        # whole existing primary on that side, on either starting corner.
+        for corner, near, far in (('min-min', [54, 500, 300, 900], [53, 500, 300, 900]),
+                                  ('max-min', [3440, 500, 3686, 900], [3440, 500, 3687, 900])):
+            with self.subTest(corner=corner):
+                self.surface(near)
+                pending = self.accepted('large_opening', corner=corner, marker='Q_UNCUT_PRIMARY_BAY_EQUAL')
+                self.oracle.require_product(research_case(near, 'large_opening', corner), pending['preview'])
+                self.assertTrue(self.terminal(pending, cancel=True)['cancelled'])
+                self.assertNotEqual('geometry_ok',
+                    self.oracle.expected(research_case(far, 'large_opening', corner))['status'],
+                    'Q_UNCUT_PRIMARY_BAY_G_NEGATIVE_CONTROL')
+                self.surface(far)
+                self.rejected(self.request('large_opening', corner=corner),
+                              'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT', 'OPENING_NEEDS_UNCUT_PRIMARY_BAY')
+        self.surface([40, 500, 300, 900])
+        self.rejected(self.request('large_opening'), 'Q_UNCUT_PRIMARY_BAY_NO_WHOLE_PRIMARY',
+                      'OPENING_NEEDS_UNCUT_PRIMARY_BAY')
 
 
 class FramingOpeningsHTTP(unittest.TestCase):
