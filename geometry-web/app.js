@@ -2316,7 +2316,6 @@ function emptyConfirmedSkeleton() { return { timbers: new Map(), cards: new Map(
 function buildConfirmedSkeleton(surfs, timbers) {
   const out = emptyConfirmedSkeleton(), hosts = new Map(surfs.filter(s => s.derived).map(s => [s.id, s]));
   const push = (key, row) => { if (!out.cards.has(key)) out.cards.set(key, []); out.cards.get(key).push(row); };
-  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   for (const t of timbers) {
     const g = t.geometry, host = g && hosts.get(g.surface);
     if (!host) continue;
@@ -2324,14 +2323,11 @@ function buildConfirmedSkeleton(surfs, timbers) {
     out.timbers.set(t.id, { id: t.id, role: t.role, host: host.id, fillId: host.fillId, finishId: host.finishId,
       sourceBoundaryId: host.sourceBoundaryId, length: g.length, A: g.A, B: g.B, dir: g.dir, side: g.side, rect });
     push("placement:" + host.id, { id: t.id, rect });
-    const source = surfs.find(s => !s.derived && s.boundary === host.sourceBoundaryId);
-    /* With an ordinary source placement, both native frames decide; otherwise the
-       native R41 side maps board-back (u, v) back to the finish/source face as (u, s*v). */
-    if (!source && host.sourceVSign !== 1 && host.sourceVSign !== -1) continue;
-    const local = source ? ([u, v]) => {
-      const d = [0, 1, 2].map(i => host.origin[i] + u * host.u[i] + v * host.v[i] - source.origin[i]);
-      return [dot(d, source.u), dot(d, source.v)];
-    } : ([u, v]) => [u, host.sourceVSign * v];
+    /* Formal chain only: placement -> fill -> FinishSurface -> boundary. The finish face's
+       own coordinates are the source boundary's, and R41 maps board-back (u, v) to (u, s*v).
+       An ordinary placement that merely references the same boundary is not in that chain. */
+    if (host.sourceVSign !== 1 && host.sourceVSign !== -1) continue;
+    const local = ([u, v]) => [u, host.sourceVSign * v];
     const a = local([rect[0], rect[1]]), b = local([rect[2], rect[3]]);
     push("boundary:" + host.sourceBoundaryId, { id: t.id,
       rect: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])] });
