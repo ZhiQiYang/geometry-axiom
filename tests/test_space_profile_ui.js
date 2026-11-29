@@ -101,7 +101,8 @@ function harness({schemas=['geometry-space-preview/1','geometry-space-preview/2'
   return {sandbox,state,$,sourceRead,history,source,selected,requests,saved,records,messages,calls,
     get rendered(){return rendered;},
     choose(...ids){selected.splice(0,selected.length,...ids.map(id=>({dataset:{smProfileRun:String(id)}})));},
-    editSaved(){records.push(plain(fixture.model));state.editing={record:plain(fixture.model),context_id:context.id};$('smEditHeight').value=String(fixture.model.input.settings.height);},
+    // Mirrors beginHeightEdit, including its owner pin (#118 review item 5).
+    editSaved(){records.push(plain(fixture.model));state.editing={record:plain(fixture.model),context_id:context.id};sandbox.heightEditOwner={editing:state.editing,model:ReferenceWorkspace.getModelOperationState()};$('smEditHeight').value=String(fixture.model.input.settings.height);},
     changeSource(){sourceRead.revision++;},changeScene(){scene+='\n# changed';},replaceProject(){context={id:'other-project'};},
     hold(command){const item={command,used:false,entered:deferred(),release:deferred()};pending.push(item);return {entered:item.entered.promise,release:()=>item.release.resolve()};},
   };
@@ -285,4 +286,150 @@ check('R430-UI25 legacy models do not acquire the profile-only hash step',async(
   for(const key of ['profile_run_count','profile_member_count','profile_material_volume_mm3','profile_overlap_checked'])delete h.state.result.summary[key];
   h.sandbox.GeometryProject.validateSpaceModelHashes=()=>assert.fail('R430_LEGACY_NO_PROFILE_HASH_STEP');
   await h.sandbox.create();assert.equal(h.saved.length,1,'R430_LEGACY_CREATE_UNCHANGED: '+JSON.stringify(h.messages));
+});
+
+// ---- issue #118 review of space-workspace.js: cancellation and controller
+// lifetime, explicit selection retention, candidate history ownership and the
+// faces confirmation list. The shipped workspace functions and the shipped
+// app.js mutate() run against a finite native seam that owns World placement,
+// native revision, ledger state, the history group and the undo stack. Each
+// held reply is delivered after its native effect, as a late network reply.
+const P118Viewer=require('../geometry-web/model-viewer.js');
+const p118App=fs.readFileSync(process.env.GEOMETRY_SPACE_APP_SOURCE||path.join(__dirname,'../geometry-web/app.js'),'utf8');
+function p118AppFunction(header) {
+  const at=p118App.indexOf('\n'+header);assert.ok(at>=0,'app function exists: '+header);
+  const end=p118App.indexOf('\n}\n',at);assert.ok(end>at,'app function boundary exists: '+header);
+  return p118App.slice(at+1,end+3);
+}
+function p118({previewResult=()=>plain(fixture.model.result)}={}) {
+  const h=harness(),{sandbox,state,history,source}=h,delegate=sandbox.api,holds=[],commands=[];
+  const native={ledger:false,group:null,frame:{origin:[0,0,0],u:[1,0,0],v:[0,1,0]}};
+  source.frame=plain(native.frame);source.loops=[{verts:[[0,0],[4000,0],[4000,5703],[0,5703]]}];
+  Object.assign(state,{projectionSequence:0,projectionPending:false,activationSequence:0});
+  h.$('smProjectionView').value='top';
+  const dialog=sandbox.dialog;dialog.close=()=>{dialog.open=false;};
+  Object.assign(sandbox.document,{body:{classList:{add(){},remove(){}}},activeElement:null});
+  Object.assign(sandbox.oc,{busy:false});
+  Object.assign(sandbox,{GeometryModelViewer:P118Viewer,AXIS_WORD:{'1,0,0':'+x','-1,0,0':'-x','0,1,0':'+y','0,-1,0':'-y','0,0,1':'+z','0,0,-1':'-z'},
+    WorkspaceShell:{detach(){}},clearSnapshotNavigation(){},rememberDraft(){},libraryLease:null,viewerOpenSequence:0,
+    renderObjects:async()=>{},renderOutline(){},toast(){},timberRole:role=>String(role||''),setTimeout,clearTimeout,AbortController});
+  const axis={'+x':[1,0,0],'-x':[-1,0,0],'+y':[0,1,0],'-y':[0,-1,0]};
+  function execute(line) {
+    if(line==='history-begin'){if(native.group)return {ok:false,error:'group open'};native.group={dirty:false};return {ok:true};}
+    if(line==='history-end'){const dirty=native.group?.dirty;native.group=null;return {ok:true,dirty};}
+    if(line==='history-abort'){native.group=null;return {ok:true};}
+    if(line==='identity-ledger activate'){const before=h.sourceRead.revision;native.ledger=true;h.sourceRead.revision++;
+      return {ok:true,history_changed:true,before_revision:before,revision:before+1,step:true};}
+    const m=/^placement 1 on boundary 1 origin (-?\d+) (-?\d+) (-?\d+) u ([+-][xy]) v ([+-][xy])$/.exec(line);
+    if(m){native.frame={origin:m.slice(1,4).map(Number),u:axis[m[4]].slice(),v:axis[m[5]].slice()};
+      sandbox.oc.surfs[0]={...sandbox.oc.surfs[0],...plain(native.frame)};h.sourceRead.revision++;h.changeScene();
+      if(native.group)native.group.dirty=true;return {ok:true};}
+    throw Error('unexpected native line: '+line);
+  }
+  // Mirrors apiRequest: ContextHistory.observe and geometry-definition-changed
+  // happen when the reply reaches the page, not when the core executes it.
+  function observe(line,reply) {
+    if(line==='history-begin'&&reply.ok)history.group={dirty:false};
+    else if(line==='history-abort')history.group=null;
+    else if(line==='history-end'){if(reply.dirty)history.undo.push({kind:'core'});history.group=null;}
+    else if(reply.step)history.undo.push({kind:'core',action:'identity'});
+    else if(history.group)history.group.dirty=true;
+    if(line!=='history-begin'&&line!=='history-end'&&line!=='history-abort')sandbox.invalidateLiveSource(true);
+  }
+  sandbox.api=async command=>{
+    commands.push(command);
+    let reply;
+    if(command.startsWith('line ')) reply=execute(command.slice(5));
+    else if(command==='identity-read') reply={ok:true,active:native.ledger};
+    else reply=await delegate(command);
+    const hold=holds.find(item=>item.command===command&&!item.used);
+    if(hold){hold.used=true;hold.entered.resolve();await hold.release.promise;}
+    if(command.startsWith('line ')){observe(command.slice(5),reply);const {dirty,step,...visible}=reply;return visible;}
+    return reply;
+  };
+  sandbox.fetch=async(url,init={})=>{
+    if(url==='/model/capabilities')return {ok:true,json:async()=>({space_preview_schemas:['geometry-space-preview/1','geometry-space-preview/2','geometry-space-preview/3'],capabilities:['section-profile/1']})};
+    if(url!=='/model/space-preview')throw Error('unexpected fetch: '+url);
+    if(init.signal?.aborted)throw new DOMException('This operation was aborted','AbortError');
+    h.requests.push(JSON.parse(init.body));
+    return {ok:true,json:async()=>previewResult()};
+  };
+  vm.runInContext([...['syncIdentityOffer','captureActivationPin','repinAfterActivation','activateIdentity','cancelProjectionConfirmation','close',
+    'currentProjection','needsDrawingAlignment','confirmProjection','renderTimberCandidates','request','beginHeightEdit'].map(shipped),
+    p118AppFunction('async function mutate(lines, opts) {')].join('\n'),sandbox,{filename:'space-workspace.p118-functions.js'});
+  // Browser checkbox semantics: rendering new markup replaces the controls.
+  let profileControls=[];
+  Object.defineProperty(h.$('smProfileCandidates'),'innerHTML',{configurable:true,get(){return this.html;},set(value){this.html=value;
+    profileControls=[...String(value).matchAll(/<input type="checkbox" data-sm-profile-run="(\d+)"([^>]*)>/g)].map(match=>({type:'checkbox',dataset:{smProfileRun:match[1]},checked:/\schecked(?:[\s=>]|$)/.test(match[2])}));}});
+  const listAll=dialog.querySelectorAll,findOne=dialog.querySelector;
+  dialog.querySelectorAll=selector=>selector==='[data-sm-profile-run]:checked'?profileControls.filter(control=>control.checked):
+    selector==='[data-sm-profile-run]'?profileControls:listAll.call(dialog,selector);
+  dialog.querySelector=selector=>{const match=/^\[data-sm-profile-run="(\d+)"\]$/.exec(selector);
+    return match?profileControls.find(control=>control.dataset.smProfileRun===match[1])||null:findOne.call(dialog,selector);};
+  return {...h,native,commands,
+    writes:prefix=>commands.filter(command=>command.startsWith('line '+prefix)).length,
+    nativeSnapshot:()=>plain({revision:h.sourceRead.revision,ledger:native.ledger,group:native.group,frame:native.frame,undo:history.undo.length,historyGroup:history.group}),
+    selectProfile(id){h.sandbox.renderProfileCandidates(h.state.source);profileControls.find(control=>control.dataset.smProfileRun===String(id)).checked=true;},
+    hold(command){const item={command,used:false,entered:deferred(),release:deferred()};holds.push(item);return {entered:item.entered.promise,release:()=>item.release.resolve()};}};
+}
+check('P118-UI26 closing before the activation command is dispatched writes nothing',async()=>{
+  const control=p118();await control.sandbox.activateIdentity();
+  assert.equal(control.writes('identity-ledger activate'),1,'P118_SPACE_ACTIVATION_POSITIVE_CONTROL');
+  assert.equal(control.history.undo.length,1,'P118_SPACE_ACTIVATION_ONE_HISTORY_STEP');
+  const h=p118(),before=h.nativeSnapshot(),hold=h.hold('identity-read'),operation=h.sandbox.activateIdentity();
+  await hold.entered;h.sandbox.close();assert.equal(h.sandbox.dialog.open,false);hold.release();await operation;
+  assert.equal(h.writes('identity-ledger activate'),0,'P118_SPACE_ACTIVATION_CLOSE_BEFORE_COMMAND_IS_ZERO_WRITE');
+  assert.deepEqual(h.nativeSnapshot(),before,'P118_SPACE_ACTIVATION_CLOSE_NATIVE_AND_HISTORY_UNCHANGED');
+});
+check('P118-UI27 closing after history-begin and before the placement is sent leaves World and history unchanged',async()=>{
+  const control=p118();await control.sandbox.confirmProjection();
+  assert.equal(control.writes('placement'),1,'P118_SPACE_ALIGNMENT_POSITIVE_CONTROL: '+JSON.stringify(control.messages.at(-1)));
+  assert.deepEqual(control.native.frame,{origin:[0,5703,0],u:[1,0,0],v:[0,-1,0]});assert.equal(control.history.undo.length,1);
+  const h=p118(),before=h.nativeSnapshot(),hold=h.hold('line history-begin'),operation=h.sandbox.confirmProjection();
+  await hold.entered;h.sandbox.close();hold.release();await operation;
+  assert.equal(h.writes('placement'),0,'P118_SPACE_ALIGNMENT_CANCEL_BEFORE_MUTATION_DISPATCH');
+  assert.deepEqual(h.nativeSnapshot(),before,'P118_SPACE_ALIGNMENT_CANCEL_NATIVE_AND_HISTORY_UNCHANGED');
+});
+check('P118-UI28 a re-pinned activation leaves the same source able to preview again',async()=>{
+  const h=p118();await h.sandbox.preview();assert.equal(h.state.phase,'preview',JSON.stringify(h.messages.at(-1)));
+  const sent=h.requests.length;await h.sandbox.activateIdentity();
+  assert.equal(h.writes('identity-ledger activate'),1);
+  assert.equal(h.sandbox.sameSourceHistory(h.state.source.history_token),true,'P118_SPACE_ACTIVATION_REPIN_BRANCH_REACHED');
+  assert.equal(h.state.source.profileRevision,h.sourceRead.revision,'P118_SPACE_ACTIVATION_REPIN_BRANCH_REACHED');
+  assert.equal(h.state.previewRevision,-1,'activation still expires the earlier preview');
+  await h.sandbox.preview();
+  assert.equal(h.state.phase,'preview','P118_SPACE_ACTIVATION_REPIN_CAN_PREVIEW_AGAIN: '+JSON.stringify(h.messages.at(-1)));
+  assert.equal(h.requests.length,sent+1,'P118_SPACE_ACTIVATION_REPIN_PREVIEW_REQUEST_SENT');
+});
+check('P118-UI30 an undo/redo history frame retires a wall-height candidate even when the saved record is identical',async()=>{
+  for(const [label,legacy,changeFrame] of [['profile record control',false,false],['legacy record control',true,false],['profile record',false,true],['legacy record',true,true]]){
+    const h=p118(),record=plain(fixture.model);if(legacy)delete record.input.profile_runs;
+    h.records.push(record);h.sandbox.beginHeightEdit(record.id);h.$('smEditHeight').value='3200';
+    await h.sandbox.preview();assert.equal(h.state.phase,'preview',label+': '+JSON.stringify(h.messages.at(-1)));
+    const before=JSON.stringify(h.records);
+    // Undo then redo of an unrelated step: a new frame, the same model bytes.
+    if(changeFrame)h.history.frame={ids:new Map(h.history.frame.ids)};
+    await h.sandbox.create();
+    if(!changeFrame){assert.equal(h.saved.length,1,'P118_SPACE_HEIGHT_EDIT_POSITIVE_CONTROL: '+label+' '+JSON.stringify(h.messages.at(-1)));continue;}
+    assert.equal(h.saved.length,0,'P118_SPACE_HEIGHT_EDIT_HISTORY_FRAME_OWNER: '+label);
+    assert.equal(JSON.stringify(h.records),before,'P118_SPACE_HEIGHT_EDIT_RECORD_UNCHANGED: '+label);
+  }
+});
+check('P118-UI31 a faces preview lists every explicit face, orientation and purpose for confirmation',async()=>{
+  const faces=()=>{const result=plain(fixture.model.result);Object.assign(result.summary,{source_placement:null,source_z:null,bottom:null,top:null,generated_faces:[],missing:[],face_count:2});return result;};
+  const h=p118({previewResult:faces}),uses=[{id:'1',orientation:'1',purpose:'boundary'},{id:'2',orientation:'-1',purpose:'calculation-cap'}];
+  const dialog=h.sandbox.dialog,listAll=dialog.querySelectorAll,findOne=dialog.querySelector;
+  dialog.querySelectorAll=selector=>selector==='[data-sm-face]:checked'?uses.map(use=>({dataset:{smFace:use.id}})):listAll(selector);
+  dialog.querySelector=selector=>{const match=/^\[data-sm-(orientation|purpose)="(\d+)"\]$/.exec(selector);
+    return match?{value:uses.find(use=>use.id===match[2])[match[1]]}:findOne(selector);};
+  h.$('smMode').value='faces';await h.sandbox.preview();
+  assert.equal(h.state.phase,'preview',JSON.stringify(h.messages.at(-1)));
+  assert.deepEqual(plain(h.requests.at(-1).uses),[{placement_id:1,orientation:1,purpose:'boundary'},{placement_id:2,orientation:-1,purpose:'calculation-cap'}]);
+  const list=h.$('smGeneratedFaces').innerHTML;
+  assert.equal((list.match(/<li>/g)||[]).length,2,'P118_SPACE_FACES_REVIEW_LISTS_EXPLICIT_USES');
+  assert.match(list,/#1 · \+1 · 實際邊界/,'P118_SPACE_FACES_REVIEW_LISTS_EXPLICIT_USES');
+  assert.match(list,/#2 · −1 · 僅作體積計算封口/,'P118_SPACE_FACES_REVIEW_LISTS_EXPLICIT_USES');
+  assert.match(h.$('smCommitSummary').textContent,/1 面實際邊界、1 面計算封口/,'P118_SPACE_FACES_REVIEW_COUNTS_PURPOSES');
+  const plan=p118();await plan.sandbox.preview();
+  assert.equal((plan.$('smGeneratedFaces').innerHTML.match(/<li>/g)||[]).length,fixture.model.result.summary.generated_faces.length,'P118_SPACE_PLAN_REVIEW_UNCHANGED');
 });

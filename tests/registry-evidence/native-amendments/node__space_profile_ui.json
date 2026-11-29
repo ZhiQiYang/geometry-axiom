@@ -1,0 +1,30 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "--test",
+        "--test-reporter=spec",
+        "tests/test_space_profile_ui.js"
+      ],
+      "extra_env": {},
+      "kind": "node-test",
+      "label": "tests/test_space_profile_ui.js",
+      "needs": [],
+      "needs_node": true,
+      "timeout": 300
+    },
+    "expected": {
+      "count": 30,
+      "mode": "count",
+      "unit": "node test"
+    },
+    "files": [
+      "tests/test_space_profile_ui.js"
+    ],
+    "order": "legacy/000259"
+  },
+  "before_sha256": "8be695a4d767688b8ec7b3cd0214e2f6f01d194420b3386c90dbd5143695a7f0",
+  "name": "node:space_profile_ui",
+  "reason": "issue #118 審查：新增 P118-UI26/27/28/30/31 五個具名案例（取消／controller 生命週期、牆高候選歷史所有權、faces 核對清單），既有 25 案不變。",
+  "schema": "geometry-native-legacy-amendment/1"
+}
