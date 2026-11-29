@@ -28,8 +28,8 @@ function v2Expected(item){
 }
 module.exports=async helpers=>{
   const {send,eval_,sleep,click,dblclick,waitForUI,makeCheck,expectNativeDialog,exceptionCount}=helpers;
-  const check=makeCheck({prefix:'P2056 ',throwOnFail:true}),initialExceptions=exceptionCount();
-  const read=async expression=>{const value=await eval_(expression);if(value?.__err)throw Error('P2056 browser: '+value.__err);return value;};
+  const check=makeCheck({prefix:'P2055 ',throwOnFail:true}),initialExceptions=exceptionCount();
+  const read=async expression=>{const value=await eval_(expression);if(value?.__err)throw Error('P2055 browser: '+value.__err);return value;};
   const wait=expression=>waitForUI(expression,15000);
   const idle=()=>wait('!oc.busy&&!ReferenceWorkspace.busy&&connection.phase==="ready"&&(!window.__qWire||window.__qWire.pending===0)');
   const frames=()=>read('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
@@ -42,13 +42,13 @@ module.exports=async helpers=>{
       if(probe.width>0&&probe.height>0&&probe.hit&&!probe.disabled)return probe;
       await sleep(50);
     }
-    throw Error('P2056 unreachable '+selector+' '+JSON.stringify(probe));
+    throw Error('P2055 unreachable '+selector+' '+JSON.stringify(probe));
   }
   async function ctl(selector){const p=await point(selector);await click(p.x,p.y);await frames();}
   async function fill(selector,value){await ctl(selector);await key('a','KeyA',65,2);await send('Input.insertText',{text:String(value)});await frames();}
   async function choose(selector,value){
     const index=await read(`[...document.querySelector(${JSON.stringify(selector)}).options].findIndex(o=>o.value===${JSON.stringify(String(value))})`);
-    if(index<0)throw Error('P2056 missing explicit option '+selector+' '+value);
+    if(index<0)throw Error('P2055 missing explicit option '+selector+' '+value);
     await ctl(selector);await key('Home','Home',36);for(let i=0;i<index;i++)await key('ArrowDown','ArrowDown',40);await key('Enter','Enter',13);
     await wait(`document.querySelector(${JSON.stringify(selector)})?.value===${JSON.stringify(String(value))}`);
   }
@@ -97,7 +97,7 @@ module.exports=async helpers=>{
   async function newSurface(item,ordinal){
     return read(`(async()=>{const before=(await apiRequest('dump')).text,free=await apiRequest('newid 1');if(!free.ok||!Array.isArray(free.surfaces)||free.surfaces.length!==1)throw Error('newid surfaces contract');const id=free.surfaces[0];if(before.split('\\n').some(line=>new RegExp('^(boundary|placement|derived-placement) '+id+' ').test(line)))throw Error('surface id already occupied');const item=${JSON.stringify(item)},hole=item.rect?' hole '+[[item.rect[0],item.rect[1]],[item.rect[2],item.rect[1]],[item.rect[2],item.rect[3]],[item.rect[0],item.rect[3]]].map(p=>p.join(',')).join(' '):'';const result=await apiRequest('line surface '+id+' origin '+${ordinal}*10000+' 0 '+item.input.ceiling_z+' u +x v +y outline '+item.input.outer.map(p=>p.join(',')).join(' ')+hole);if(!result.ok)throw Error(JSON.stringify(result));await renderObjects();return {id,before,after:(await apiRequest('dump')).text};})()`);
   }
-  console.log('=== P2056. R03 普通孔：逐支 G oracle、兩寬 UI、原面保全 ===');
+  console.log('=== P2055. R03 普通孔：逐支 G oracle、兩寬 UI、原面保全 ===');
   await send('Emulation.setDeviceMetricsOverride',{width:1400,height:1000,deviceScaleFactor:1,mobile:false});await frames();
   await key('Escape','Escape',27);
   const oldProject=await read('ReferenceWorkspace.getProjectState().id'),dirty=await read('ReferenceWorkspace.getProjectState().dirty');
