@@ -9555,17 +9555,18 @@ async function objEmitFace(pts) {
   const ids = await api("newid");
   if (!ids.ok) { setStatus("✗ " + (ids.error || "取不到新編號")); toast(ids.error || "取不到新編號"); return; }
   const bid = ids.boundary;
-  const r = await api(`line boundary ${bid} outline ` + vertsStr(pts));
-  if (!r.ok) { setStatus("✗ " + (r.error || "")); toast(r.error || "指令失敗"); return; }
   const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
   const x0 = Math.min(...xs), y0 = Math.min(...ys);
   const x1 = Math.max(...xs), y1 = Math.max(...ys);
-  /* bbox 左上落點——搶在 renderObjects() 的 homeless 自動排格分支之前送出 */
-  await api(`line canvas-pos boundary ${bid} ${x0} ${y0}`);
+  /* 邊界與 bbox 左上落點同一交易(#118 Q4-1,同 objNewPolyFace);落點搶在
+     renderObjects() 的 homeless 自動排格分支之前。任一步失敗整筆回滾，不報成功。 */
+  const made = await mutate([`boundary ${bid} outline ` + vertsStr(pts),
+    `canvas-pos boundary ${bid} ${x0} ${y0}`],
+    {afterSettlement:committed => committed ? renderObjects() : undefined});
+  if (!made) return;
   const msg = `✓ 面 ${bid} 已建立 · ${pts.length} 頂點 · ${x1 - x0}×${y1 - y0} mm · Ctrl+Z 復原`;
   /* setStatus 對 ✓ 開頭的訊息已經自動發 .toast.ok;GEO-185 #6 拿掉這裡重複的第二則 */
   setStatus(msg);
-  await renderObjects();
   selectObject("boundary", bid);
   if (pendingSlot && pendingSlot.bid == null) {
     pendingSlot.bid = bid;
