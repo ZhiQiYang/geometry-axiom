@@ -75,7 +75,7 @@ UI 預設最多 48 個關係、6 層；重複 key／環不重複展開，到容�
 
 ## single-owner 接線契約
 
-`source-inspector-app.js` 是可獨立 cherry-pick 的接線 adapter，index.html 載入。接既有 `inspectorContent`、`faceInspectorContent`、`smLibraryList`，不新增工作區。MutationObserver 只補按需 disclosure，不重建使用者表單。參數既有 `paramUsage` 使用清單合併為共用來源／影響，原匯出／刪除控制仍保留。
+`source-inspector-app.js` 是可獨立 cherry-pick 的接線 adapter，index.html 載入。接既有 `inspectorContent`、`faceInspectorContent`、`smLibraryList`，不新增工作區。MutationObserver 只補按需 disclosure，不重建使用者表單。參數既有 `paramUsage` 與共用來源／影響合用同一個 disclosure（summary 改為「來源／影響與參數交換」），原使用處 `<ul>`（`[data-param-use]` 導覽按鈕）、匯出／刪除控制都保留，來源本體 `[data-source-body]` 接在其後（2026-11-28，PR #504）。
 
 single owner 可將 adapter 的 `SourceInspectorApp.sync()` 移到既有 render hook；介面仍用 `SourceInspector.mount(host,{selection,context,stamp,read,readSnapshot,navigate,record})`。此次沒有競寫 app.js/reference-workspace.js/project-store.js/native common；web_bridge.c 僅 include 與兩條 dispatch，serve.py 僅唯讀路由／WSL 路徑入口。
 
