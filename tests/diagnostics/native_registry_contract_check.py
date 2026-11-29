@@ -294,7 +294,26 @@ class NativeRegistryContract(unittest.TestCase):
         self.assertEqual(aggregate['execution']['cmd'], original.cmd)
 
     def test_migration_preserves_every_actual_timing_scenario(self):
-        profile = registry.timing_profile(self.root)
+        # Count real validator executions, not a substitute validator. The
+        # catalog and source loop each judge historical originals; the per-row
+        # pass must consume those results, not revalidate each source again.
+        schemas = [json.loads(p.read_bytes())['schema']
+                   for p in (self.root / registry.SOURCES).glob('*.json')]
+        validators = {
+            '_historical': 2 * schemas.count('native-ci-timings/1'),
+            '_added': 2 * schemas.count('native-shard-added-suite-evidence/1'),
+            '_added_receipts': 2 * schemas.count('native-shard-added-receipts/1'),
+            '_added_workspace': 2 * schemas.count(registry.WORKSPACE_SCHEMA),
+            '_receipt_original': schemas.count(CI_RECEIPT_SCHEMA),
+        }
+        with contextlib.ExitStack() as stack:
+            probes = {name: stack.enter_context(mock.patch.object(
+                registry, name, wraps=getattr(registry, name))) for name in validators}
+            profile = registry.timing_profile(self.root)
+        for name, expected in validators.items():
+            with self.subTest(validator=name):
+                self.assertEqual(probes[name].call_count, expected,
+                                 'R386_NATIVE_ONE_VALIDATION_PER_SOURCE_PHASE: ' + name)
         self.assertEqual(native_shards.measured_profiles(), profile['profiles'])
         self.assertEqual(native_shards.timing_weights(), profile['weights'])
         self.assertEqual(native_shards.added_suite_costs(), profile['added'])
@@ -353,7 +372,84 @@ class NativeRegistryContract(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'LEGACY_CATALOG_IS_IMMUTABLE'):
                 registry._verify_legacy_catalog(self.root, catalog['base_sha'])
 
+    def assert_batched_legacy_git_reads(self):
+        # A real Git partial clone, with the original bytes copied from the
+        # existing fixture. This is a transport test, not a new cost receipt.
+        catalog = registry._legacy_catalog(self.root)
+        origin = self.base / (self._testMethodName + '-origin')
+        origin.mkdir()
+        def git(directory, *args):
+            return subprocess.check_output(['git', '-C', str(directory), *args],
+                                           stderr=subprocess.PIPE, timeout=30).strip()
+        git(origin, 'init', '-q')
+        git(origin, 'config', 'core.autocrlf', 'false')
+        git(origin, 'config', 'uploadpack.allowFilter', 'true')
+        git(origin, 'config', 'uploadpack.allowAnySHA1InWant', 'true')
+        originals = {}
+        for source in catalog['sources']:
+            relative = source['path']
+            raw = (self.root / registry.SOURCES / (source['sha256'] + '.json')).read_bytes()
+            originals[relative] = raw
+            target = origin / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
+        shutil.copytree(self.root / 'tests/native_shard_evidence',
+                        origin / 'tests/native_shard_evidence')
+        def commit(message):
+            git(origin, 'add', '.')
+            git(origin, '-c', 'user.name=R386 fixture', '-c', 'user.email=r386@example.invalid',
+                '-c', 'commit.gpgsign=false', 'commit', '-qm', message)
+            return git(origin, 'rev-parse', 'HEAD').decode()
+        base = commit('original')
+        relative = 'tests/native_shard_timings.json'
+        changed = originals[relative] + b' '
+        (origin / relative).write_bytes(changed)
+        newer = commit('changed exact bytes')
+        clone = self.base / (self._testMethodName + '-partial')
+        git(origin, 'clone', '-q', '--filter=blob:none', '--no-checkout', '--depth=2',
+            origin.as_uri(), str(clone))
+        trace = self.base / (self._testMethodName + '-git.trace')
+        with mock.patch.dict('os.environ', {'GIT_TRACE': str(trace)}):
+            actual, raw = registry._legacy_base_sources(clone, base)
+        self.assertEqual(actual['sources'], catalog['sources'])
+        self.assertEqual(raw, originals)
+        fetches = sum('built-in: git fetch ' in line for line in trace.read_text().splitlines())
+        self.assertGreater(fetches, 0, 'R386_NATIVE_COLD_PROMISOR_FIXTURE')
+        self.assertLessEqual(fetches, 2, 'R386_NATIVE_HISTORICAL_BLOB_FETCH_BATCH')
+        actual_new, raw_new = registry._legacy_base_sources(clone, newer)
+        self.assertEqual(raw_new, {**originals, relative: changed})
+        self.assertNotEqual(actual_new['sources'], actual['sources'],
+                            'R386_NATIVE_HISTORICAL_REVISION_CHANGE_INVALIDATES')
+        self.assertEqual(registry._legacy_base_sources(clone, base), (actual, raw))
+
     def test_original_receipt_bytes_are_content_addressed(self):
+        self.assert_batched_legacy_git_reads()
+        before = registry.timing_profile(self.root)
+        by_schema = {}
+        for source in sorted((self.root / registry.SOURCES).glob('*.json')):
+            by_schema.setdefault(json.loads(source.read_bytes())['schema'], source)
+        for schema, source in by_schema.items():
+            with self.subTest(schema=schema):
+                raw = source.read_bytes()
+                try:
+                    source.write_bytes(raw + b' ')
+                    with self.assertRaisesRegex(ValueError, 'SOURCE_BYTES'):
+                        registry.timing_profile(self.root)
+                finally:
+                    source.write_bytes(raw)
+        # The workspace source hash is unchanged; its nested original still
+        # has to be reread and revalidated on the next call.
+        workspace = json.loads(by_schema[registry.WORKSPACE_SCHEMA].read_bytes())
+        artifact = self.root / 'tests' / workspace['source']['manifest']['path']
+        raw = artifact.read_bytes()
+        try:
+            artifact.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
+            with self.assertRaisesRegex(ValueError, 'R03_CI_ARTIFACT_SHA256:source'):
+                registry.timing_profile(self.root)
+        finally:
+            artifact.write_bytes(raw)
+        self.assertEqual(registry.timing_profile(self.root), before,
+                         'R386_NATIVE_SOURCE_PHASE_REVALIDATES_AFTER_RESTORE')
         path = next((self.root / registry.SOURCES).glob('*.json'))
         path.write_bytes(path.read_bytes() + b' ')
         with self.assertRaisesRegex(ValueError, 'SOURCE_BYTES'):
