@@ -153,6 +153,22 @@ Z2_ADDED_COSTS = {
     'py:test_r03_composition': 120000,
 }
 
+W7_ADDED_SUITES = frozenset({
+    'node:framing_beam_session',
+    'py:test_r03_beam_native',
+    'py:test_r03_beam_oracle',
+})
+W7_ADDED_ORDERS = {
+    'node:framing_beam_session': 'new/node__framing_beam_session',
+    'py:test_r03_beam_native': 'new/py__test_r03_beam_native',
+    'py:test_r03_beam_oracle': 'new/py__test_r03_beam_oracle',
+}
+W7_ADDED_COSTS = {
+    'node:framing_beam_session': 120000,
+    'py:test_r03_beam_native': 120000,
+    'py:test_r03_beam_oracle': 120000,
+}
+
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
 
@@ -915,6 +931,9 @@ class NativeShardCoverage(unittest.TestCase):
         added = native_shards.added_suite_costs()
         fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
         historical_additions = set(added) - fragment_additions
+        self.assertFalse(
+            (set(added) & W7_ADDED_SUITES) - fragment_additions,
+            'W7_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
         self.assertFalse(
             historical_additions
             - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES
