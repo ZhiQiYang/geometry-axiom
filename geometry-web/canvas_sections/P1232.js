@@ -93,7 +93,8 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
     for (let step=0; !ready && p.rect?.height>0 && step<maxSteps; step++) {
       const direction = p.rect.top < p.effectiveClip.top ? -1 : 1;
       const point = owner && layoutTop===before.layout.top ? await launchPoint(owner,direction) :
-        await launchPoint('.ig-settings',direction) || await launchPoint('#igHeightDock',direction);
+        await launchPoint('.ig-settings',direction) || await launchPoint('#igHeightDock',direction) ||
+        await launchPoint('#igResultSection',direction);
       if (!point) break;
       const deficit = direction<0?p.clipDeficit.top:p.clipDeficit.bottom;
       const dy = direction*Math.max(36,Math.min(200,Math.ceil(deficit)+18));
@@ -158,8 +159,133 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
       {before,after,steps,canvasHit:svg.points[0].hit});
   }
   const dump = () => read(`apiRequest('dump').then(r=>{if(!r.ok)throw Error(r.error);return r.text;})`);
+  // Fixtures are the only writes made outside trusted browser input. Use the
+  // ordinary native declarations; every action under test is through controls.
+  const fixtureIds = {card:710, source:711, mapped:712, alternate:713, surface:714, binding:715};
+  async function seedFixtures(addBinding=false) {
+    await call(async (ids,addBinding)=>{
+      const world=await apiRequest('objects');
+      const reserved=Object.values(ids);
+      const occupied=[...world.faces,...world.gridSystems,...world.gridBindings,...world.parameters]
+        .filter(row=>reserved.includes(row.id));
+      if (!world.ok || occupied.some(row=>!addBinding||![ids.card,ids.mapped].includes(row.id)))
+        throw Error('W2 reserved fixture IDs are not free');
+      if (addBinding) {
+        for (const line of [
+          `grid-system ${ids.source} name-hex 573220736f75726365 main-along none u repeat 0 600 v repeat 0 400`,
+          `grid-system ${ids.alternate} name-hex 573220616c7465726e617465 main-along none u repeat 0 1200 v repeat 0 800`,
+          `surface ${ids.surface} origin 0 0 2500 u +x v +y outline 100,200 2500,200 2500,1800 100,1800`,
+          `boundary-vertex-keys ${ids.surface} outer 1 2 3 4 next-key 5`,
+          `grid-binding ${ids.binding} on-boundary ${ids.surface} from-system ${ids.source} vertex-key 1 cell 0 0 anchor 0 1 0 1`
+        ]) {
+          let r=await apiRequest('line '+line);
+          if (r.preview?.valid) r=await apiRequest('line confirm '+r.preview.token);
+          if (!r.ok || r.preview) throw Error('W2 fixture '+line+' '+r.error);
+        }
+      } else {
+        const initial=await apiRequest('engineering-read');
+        const p=await EngineeringAdapter.preview({expectedRevision:initial.revision,operations:[
+          {op:'put-parameter',value:{id:ids.card,name:'W2 lengths',fields:[
+            {id:3,name:'600 mm',type:'dimension',input:'600'},
+            {id:8,name:'400 mm',type:'dimension',input:'400'}]}},
+          {op:'put-grid-system',value:{id:ids.mapped,name:'W2 mapped',mainAlong:'none',
+            u:'repeat 0 card',v:'repeat 0 card',cardReference:{parameterId:ids.card,uFieldId:3,vFieldId:8}}}
+        ]});
+        if (!p.valid || !(await EngineeringAdapter.confirm({token:p.token})).ok) throw Error('W2 card fixture failed');
+      }
+      if (!await renderObjects()) throw Error('W2 fixture render failed');
+      return true;
+    },fixtureIds,addBinding);
+  }
+  async function openCard(kind,id) {
+    await key('Escape','Escape',27);
+    await key('f','KeyF',70);
+    await settle();
+    const card=`.ocard[data-kind="${kind}"][data-id="${id}"]`;
+    const p=await probe(card);
+    if (!p.points?.[0].hit) throw Error('W2 fixture card center not hittable '+JSON.stringify(p));
+    await tap(p.points[0].x,p.points[0].y);
+    await waitForUI(`!!$('gridObjectOpen')`);
+    await visibleClick('#gridObjectOpen');
+    await waitForUI(`$('infiniteGridWorkspace')?.open && !!$('igGridView')?.dataset.igCamera && !oc.busy && !ReferenceWorkspace.busy`);
+  }
+  async function previewCancel(action,label) {
+    const scene=await dump();
+    await control(action,label);
+    await waitForUI(`!!document.querySelector('.reference-impact[open]')`);
+    check(`W2_CANDIDATE_PREVIEW ${label} ${action}`,await read(`!$('impact-confirm').disabled`)&&await dump()===scene);
+    await visibleClick('#impact-cancel');
+    await waitForUI(`!document.querySelector('.reference-impact[open]') && !oc.busy && !ReferenceWorkspace.busy`);
+    check(`W2_CANDIDATE_CANCEL ${label} ${action}`,await dump()===scene);
+  }
+  async function cardSettings(label) {
+    await select('#igCard',String(fixtureIds.card),label);
+    await select('#igCardU','3',label);
+    await select('#igCardV','8',label);
+    await control('#igCardSwap',label);
+    check(`W2_CARD_SWAP ${label}`,await value('#igCardU')==='8'&&await value('#igCardV')==='3');
+    await select('#igCard','',label);
+  }
+  async function savedSettings(label) {
+    await openCard('grid-system',fixtureIds.mapped);
+    try {
+      await control('#igCardUnbind > summary',label);
+      for (const mode of ['Parameter','Direct']) await previewCancel('#igCardUnbind'+mode,label);
+    } finally { await closeGrid(); }
+    await openCard('grid-system',fixtureIds.source);
+    try {
+      await control('#igRuleAdd',label);
+      await fill('#igRuleName','W2 signed cell',label);
+      await select('#igRuleSelector','cell',label);
+      for (const [field,text] of [['CellI',-1],['CellJ',1],['U',2],['V',4]]) await fill('#igRule'+field,text,label);
+      await previewCancel('#igRulePreview',label);
+      await control('#igRuleCancel',label);
+      check(`W2_RULE_DISCARD ${label}`,await read(`$('igRuleEditor').hidden`));
+    } finally { await closeGrid(); }
+    await openCard('grid-binding',fixtureIds.binding);
+    try {
+      await select('#igSystem',String(fixtureIds.alternate),label);
+      await select('#igBoundary','',label);
+      await select('#igBoundary',String(fixtureIds.surface),label);
+      const keys=await read(`[...$('igVertex').options].map(o=>o.value).filter(Boolean)`);
+      await select('#igVertex',keys.at(1),label);
+      await fill('#igCellI','-2',label);
+      await fill('#igCellJ','1',label);
+      await control('#igLocateCell',label);
+      check(`W2_LOCATE_CELL ${label}`,await read(`!!$('igGridView').querySelector('[data-ig-cell="-2,1"]')`));
+      for (const u of [0,1,2]) for (const v of [0,1,2]) {
+        const anchor=`[data-ig-anchor="${u},${v}"]`;
+        await control(anchor,label);
+        check(`W2_ANCHOR ${label} ${u},${v}`,await read(`${q(anchor)}.getAttribute('aria-pressed')==='true'`));
+      }
+      await control('.ig-rational > summary',label);
+      for (const [field,text] of [['UN',1],['UD',3],['VN',1],['VD',4]]) await fill('#igAnchor'+field,text,label);
+      await previewCancel('#igSaveBinding',label);
+      // Discard the edited configuration before the independent apply/edge cases.
+    } finally { await closeGrid(); }
+    await openCard('grid-binding',fixtureIds.binding);
+    try {
+      await select('#igSurface',String(fixtureIds.surface),label);
+      await previewCancel('#igApplyBinding',label);
+      await select('#igSurface','',label);
+      await control('#igKeyedEditor > summary',label);
+      await fill('#igKey1U',90,label);
+      // Keep the keyed edge orthogonal when changing its two vertices.
+      await fill('#igKey4U',90,label);
+      await previewCancel('#igSaveBoundary',label);
+      for (const [side,text] of [['Left',10],['Right',20],['Top',30],['Bottom',40]]) await fill('#igGrow'+side,text,label);
+      await control('#igGrowBoundary',label);
+      const corners=await read(`[1,2,3,4].map(k=>[$('igKey'+k+'U').valueAsNumber,$('igKey'+k+'V').valueAsNumber])`);
+      check(`W2_GROW_APPLIED_TO_DRAFT ${label}`,JSON.stringify(corners)==='[[90,170],[2520,170],[2520,1840],[90,1840]]',corners);
+      await previewCancel('#igSaveBoundary',label);
+      await control('#igDiscardDraft',label);
+      await visibleClick('#igDiscardCancel');
+      check(`W2_KEEP_DRAFT ${label}`,await value('#igKey1V')==='170');
+    } finally { await closeGrid(); }
+  }
   async function sourceSettings(label) {
     const scene=await dump();
+    await cardSettings(label);
     await fill('#igName','W2 phone source',label);
     for (const axis of ['U','V']) {
       const base='#ig'+axis, lower=axis.toLowerCase();
@@ -247,8 +373,11 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
       typeof connection!=='undefined' && connection.phase==='ready' && !ReferenceWorkspace.busy && ReferenceWorkspace.getProjectInfo().recovery.state!=='pending'`);
   };
   try {
-    for (const [width,height] of [[390,844],[320,568]]) {
-      for (const input of ['wheel','touch']) {
+    await seedFixtures();
+    const sizes=[[390,844],[320,568]], inputs=['wheel','touch'];
+    let allChains=true;
+    for (const [width,height] of sizes) {
+      for (const input of inputs) {
         for (const teaching of [true,false]) {
           method=input;
           const label=`${width}x${height} ${input} ${teaching?'teaching':'normal'}`;
@@ -263,6 +392,7 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
             const passed = transition.ready && transition.before.viewport.join('x')===`${width}x${height}` &&
               transition.before.layout.top===0 && transition.after.layout.top>0 && transition.steps.length>0;
             check(`W2_MOBILE_VERTICAL_CHAIN ${label}`,passed,transition);
+            allChains &&= passed;
             if (passed) {
               await focusOrder(label);
               await sourceSettings(label);
@@ -271,6 +401,15 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
             await closeGrid();
           }
         }
+      }
+    }
+    if (allChains) {
+      // Add binding review views only after the first-visit reload matrix.
+      await seedFixtures(true);
+      for (const [width,height] of sizes) for (const input of inputs) {
+        method=input;
+        await viewport(width,height);
+        await savedSettings(`${width}x${height} ${input} existing`);
       }
     }
     method='wheel';
