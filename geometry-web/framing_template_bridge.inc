@@ -84,11 +84,11 @@ static void cmd_framing_template_read(const char *path)
 {
     GeoJson j;char *text;if(!framing_template_document(path,&j,&text))return;
     uint32_t boundary;char hash[65];const SpaceBoundarySurface *surface;
-    bool jig=framing_template_word(&j,0,"schema","framing-template-read/2");
     const FramingTemplateProfile *profile=framing_template_read_profile(&j);
     if(!profile||
        !eng_u32(&j,geo_json_member(&j,0,"boundaryId"),&boundary,false)||!(surface=world_find_boundary(&g_world,boundary))){
-        eng_bridge_error("SCHEMA",jig?"需 framing-template-read/2、明選邊界與完整第二版政策身分":"需 framing-template-read/1 與明選的現有邊界");goto done;
+        eng_bridge_error("SCHEMA",profile?"需明選的現有邊界（uint32 boundaryId）"
+            :"未列出的模板組合：read schema、模板 id、版本與政策指紋必須是同一個已出貨模板的完整身分；不代換成其他版本");goto done;
     }
     if(!framing_template_context())goto done;
     if(!eng_definition_hash(&g_world,hash)){eng_bridge_error("IO","無法核對 World 定義指紋");goto done;}
@@ -175,7 +175,10 @@ static bool framing_template_scope(FramingTemplateCall *c)
     const SpaceBoundarySurface *b=world_find_boundary(&g_world,c->boundary);const PlacementSurface *p=world_find_placement(&g_world,c->on);
     c->failure_code="UNSUPPORTED_SCOPE";
     if(!b||!p||p->boundary_id!=c->boundary||p->derived_fill_id)return eng_fail("需明選此邊界的一個既有普通框架來源");
-    if(c->profile->beam&&b->hole_count){c->failure_code="BEAM_COMBINATION";return eng_fail("本片不接受樑與孔的組合");}
+    if(c->profile->beam&&b->hole_count){
+        if(c->beam_selected){c->failure_code="BEAM_COMBINATION";return eng_fail("本片不接受樑與孔的組合");}
+        return eng_fail("無樑路徑只接受無孔矩形");
+    }
     if(b->hole_count||b->outline.count!=4||(!c->profile->beam&&(g_world.wood.column_count||g_world.wood.beam_count))) /* R03_WHOLE_MAIN_SCOPE */
         return eng_fail("第一片只接受無孔矩形、且 World 無柱樑；主支不因障礙被切成多段");
     if(p->frame.normal.z!=1||p->frame.axis_u.z||p->frame.axis_v.z)return eng_fail("平釘天花首片只接受結構側朝上的水平框架");

@@ -50,8 +50,16 @@
   const empty=()=>({schema:SCHEMA,recipes:[]});
   function upsert(value,recipe){const current=value||empty();validate(current);assertGeneratable(recipe);const previous=current.recipes.find(r=>r.id===recipe.id);if(previous)assertGeneratable(previous);const next=clone(current),index=next.recipes.findIndex(r=>r.id===recipe.id);if(index<0)next.recipes.push(clone(recipe));else next.recipes[index]=clone(recipe);return validate(next);}
   function remove(value,id){validate(value);if(!value.recipes.some(r=>r.id===id))fail('FT_RECIPE_MISSING','配方不存在。');return validate({...clone(value),recipes:value.recipes.filter(r=>r.id!==id).map(clone)});}
+  // L511-2: an explicit {id, version} selects exactly that template. A bare number is the pre-/7 calling
+  // convention and is resolved through this closed table of shipped templates, never by "the version number is
+  // unique": another id reusing a number (flat-ceiling-rbutt/1) must not make flat-ceiling/1 unavailable.
+  const LEGACY_VERSIONS=Object.freeze({1:TEMPLATE,2:POLICY_A_TEMPLATE,7:TEMPLATE_V7});
+  function resolveTemplate(selector,table=TEMPLATES){
+    if(selector&&typeof selector==='object')return table.find(t=>t.id===selector.id&&t.version===selector.version)||null;
+    if(!Number.isSafeInteger(selector)||!Object.hasOwn(LEGACY_VERSIONS,selector))return null;
+    const shipped=LEGACY_VERSIONS[selector];return table.includes(shipped)?shipped:null;
+  }
   function create(id,name,defaults={...DEFAULTS},preference={corner:'min-min',lengthAlong:'v'},version=1){
-    // L511-2: an explicit {id, version} selects exactly that template; a bare number is accepted only while it names one template.
-    const matches=version&&typeof version==='object'?TEMPLATES.filter(t=>t.id===version.id&&t.version===version.version):TEMPLATES.filter(t=>t.version===version),template=matches.length===1?matches[0]:null;if(!template)fail('FT_GENERATOR_UNAVAILABLE','請明選可用的不可變模板版本。');return validateRecipe({id,name,template:{...template},defaults:clone(defaults),preference:clone(preference),sourceSlots:[...SLOTS],sourceHints:[]});}
-  return Object.freeze({KIND,SCHEMA,CAPABILITY,POLICY_FINGERPRINT,TEMPLATE,POLICY_A_TEMPLATE,TEMPLATE_V7,TEMPLATES,DEFAULTS,SLOTS,CORNERS,MAX_RECIPES,validate,validateRecipe,availability,assertGeneratable,empty,upsert,remove,create});
+    const template=resolveTemplate(version);if(!template)fail('FT_GENERATOR_UNAVAILABLE','請明選可用的不可變模板版本。');return validateRecipe({id,name,template:{...template},defaults:clone(defaults),preference:clone(preference),sourceSlots:[...SLOTS],sourceHints:[]});}
+  return Object.freeze({KIND,SCHEMA,CAPABILITY,POLICY_FINGERPRINT,TEMPLATE,POLICY_A_TEMPLATE,TEMPLATE_V7,TEMPLATES,DEFAULTS,SLOTS,CORNERS,MAX_RECIPES,validate,validateRecipe,availability,assertGeneratable,empty,upsert,remove,create,resolveTemplate});
 });
