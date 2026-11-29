@@ -373,7 +373,10 @@ window.EngineeringWorkspace = (() => {
   }
   function overrideField(label,path,value,options={}) {
     const setting=value||{mode:'inherit',value:''};
-    return `<div class="ew-override">${select(label,path+'.mode',setting.mode,[...(setting.mode==='saved'?[['saved','保留目前本面覆寫']]:[]),['inherit','沿用來源'],['literal','改成本面數值'],['spec','引用具名尺寸']])}${setting.mode==='spec'?select('具名尺寸',path+'.value',setting.value,[['','請選擇'],...list(state.snapshot.specs).map(s=>[s.name,`${s.name} · ${s.value} mm`])]):setting.mode==='literal'?input(label+' mm',path+'.value',setting.value,'inputmode="numeric"'):setting.mode==='saved'?`<small>${esc(sourceLabel(setting.source))}</small>`:'<small>移除覆寫後會重新預覽來源與完整影響。</small>'}</div>`;
+    // D28: a role A/B face override may name a fixed D26 timber version field;
+    // the axis of this control fixes the field, so only id/version is chosen.
+    const material=/(A|B)$/.test(path)&&!path.endsWith('.gap');
+    return `<div class="ew-override">${select(label,path+'.mode',setting.mode,[...(setting.mode==='saved'?[['saved','保留目前本面覆寫']]:[]),['inherit','沿用來源'],['literal','改成本面數值'],['spec','引用具名尺寸'],...(material?[['material','引用固定材料版本']]:[])])}${setting.mode==='spec'?select('具名尺寸',path+'.value',setting.value,[['','請選擇'],...list(state.snapshot.specs).map(s=>[s.name,`${s.name} · ${s.value} mm`])]):setting.mode==='material'&&material?select('固定材料版本',path+'.value',setting.value,recordOptions('materials','timber')):setting.mode==='literal'?input(label+' mm',path+'.value',setting.value,'inputmode="numeric"'):setting.mode==='saved'?`<small>${esc(sourceLabel(setting.source))}</small>`:'<small>移除覆寫後會重新預覽來源與完整影響。</small>'}</div>`;
   }
   function bindingsForPlacement(id) {
     const gridIds=new Set(list(state.snapshot.grids).filter(g=>(g.placement_id??g.surface)===id).map(g=>g.id));
@@ -697,7 +700,8 @@ window.EngineeringWorkspace = (() => {
       const application={id:existing?.id??'application-'+crypto.randomUUID(),placement_id:target.placement_id,method:clone(d.method),longAxis:target.longAxis==='inherit'?null:target.longAxis,mainAlong:target.mainAlong==='inherit'?null:target.mainAlong,overrides:target.preserveOverrides?clone(existing?.overrides||{}):{},anchorOptions:clone(existing?.anchorOptions||{u:null,v:null})};
       for(const [field,setting] of Object.entries(target.overrides)){
         const key=field==='gap'?field:field.replace(/(A|B)$/,'.$1');
-        const source=sourceFromDraft(setting,key==='gap'?0:1);
+        // A face material reference binds the timber field named by its own axis (D28).
+        const source=sourceFromDraft(setting.mode==='material'&&key!=='gap'?{...setting,field:key.slice(-1)}:setting,key==='gap'?0:1);
         if(source===null)delete application.overrides[key];else application.overrides[key]=source;
       }
       if(target.gridAction==='create'||target.gridAction==='defaults'||target.gridAction==='application')for(const axis of ['u','v']){
