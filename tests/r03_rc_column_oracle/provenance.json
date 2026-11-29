@@ -1,0 +1,54 @@
+{
+  "schema": "r03-x5-g-source-provenance/1",
+  "source_issue": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-7173437704",
+  "design": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-7173110264",
+  "original_base": "b3c4b981bb96b118c1c05b7a1bd98062d710c8b2",
+  "original_archive_bytes": 441744,
+  "original_archive_sha256": "4e694d3eb226318b8854aae9c197f0d4d38ced5a11ec71f37b711192d6bb8a9f",
+  "source_comments": [
+    7173340855,
+    7173341668,
+    7173342343,
+    7173345152,
+    7173345713,
+    7173346414,
+    7173351433,
+    7173352144,
+    7173352932,
+    7173353706
+  ],
+  "files": [
+    {
+      "path": "obstacle_oracle.py",
+      "original_archive_path": "r03g/g-oracle/obstacle_oracle.py",
+      "bytes": 26629,
+      "sha256": "40458176160c02a1c119bf791f1466512e9ba096965f79292cabb14c35c73f55",
+      "git_blob": "7a670e1bd148edde48c359b861481073e4ff633c",
+      "unchanged": true
+    },
+    {
+      "path": "obstacle_check.py",
+      "original_archive_path": "r03g/g-oracle/obstacle_check.py",
+      "bytes": 46374,
+      "sha256": "e5a906eb986cab31485287235b838c51c829f3a1d976b4c5fcc02f9ec170ef26",
+      "git_blob": "25ab0afdc50253ad639c0459f68415cd5d91f8f3",
+      "unchanged": true
+    },
+    {
+      "path": "fixtures.py",
+      "original_archive_path": "r03g/g-oracle/fixtures.py",
+      "bytes": 2804,
+      "sha256": "7f3b3ace0dfbc9dcc8e0a009c3519bf264df2dad2af63c70b1fe877695c2eb07",
+      "git_blob": "bb8f7ee525d949517c3e2781805018526fe953c6",
+      "unchanged": true
+    }
+  ],
+  "existing_repository_dependency": {
+    "path": "geometry-core/framing-template/oracle/framing_oracle.py",
+    "bytes": 139970,
+    "sha256": "7aa56990aa36abab695aee816c64710ffa60974cf1880879634885259406b359",
+    "unchanged": true
+  },
+  "package_scope": "test-only original constructor and independent checker; no product implementation",
+  "copied_historical_receipts": false
+}

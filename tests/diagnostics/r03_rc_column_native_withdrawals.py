@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""Bounded X5 native 0/1/0 withdrawals in isolated source trees and binaries.
+
+No shared binaries.py output or live working-tree product is changed. The
+compiler's own local include closure and the named tests' runtime inputs are
+copied and hashed before execution. Compile/import/timeout/signal errors do
+not count as a target assertion kill. This is local evidence, not CI acceptance.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shlex
+import shutil
+import signal
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+BRIDGE = 'geometry-web/framing_template_bridge.inc'
+COMPILE_SECONDS = 900  # Existing binaries.py compile limit, unchanged.
+TEST_SECONDS = 60
+MUTANTS = (
+    dict(name='X5_NATIVE_DROP_FORMAL_RC_FINISH',
+         needle='if(c->rc_column)snprintf(obstacle,sizeof obstacle,',
+         replacement='if(false)snprintf(obstacle,sizeof obstacle,',
+         test='test_X5_N02_every_member_g_oracle_and_native_vertices',
+         assertion='X5_NATIVE_COMPLETE_COLUMN',
+         claim='Removing the explicit typed RC finish prevents the complete native column candidate; it does not produce a partial success.'),
+    dict(name='X5_NATIVE_DROP_COLUMN_X_MATCH',
+         needle='lo[0]!=c->column[0]||', replacement='',
+         test='test_X5_N05_source_and_context_corruption_refuse_zero_write',
+         assertion='X5_SOURCE_CONTEXT_EARLY_GUARD',
+         claim='Removing the selected native column X endpoint equality is detected by the early-source-code assertion. Later native rejection is not reported as a successful confirm bypass.'),
+    dict(name='X5_NATIVE_DROP_GLOBAL_MAIN_BEARING',
+         needle='if(!wood_flat_width_enough(low,x.num,x.den)||!wood_flat_width_enough(high,x.num,x.den)){ /* X5_G_GLOBAL_MAIN_BEARING */',
+         replacement='if(false){ /* X5_G_GLOBAL_MAIN_BEARING */',
+         test='test_X5_N14_global_main_bearing_guard_without_seams',
+         assertion='X5_G_GLOBAL_MAIN_BEARING_NO_VACUOUS_SUPPORT',
+         claim='The original G global bearing policy remains mandatory on a small face without effective seams; an empty R43 seam set cannot waive it.'),
+)
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def recorded(command, cwd, directory, prefix, timeout, env=None):
+    environment = dict(os.environ if env is None else env)
+    begin = time.monotonic(); process = subprocess.Popen(command, cwd=cwd, env=environment,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+    timed_out = False
+    try:
+        stdout, stderr = process.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        timed_out = True; os.killpg(process.pid, signal.SIGKILL)
+        stdout, stderr = process.communicate()
+    (directory/(prefix+'.stdout')).write_bytes(stdout)
+    (directory/(prefix+'.stderr')).write_bytes(stderr)
+    result = dict(command=command, cwd=str(cwd), env=environment, exit=process.returncode,
+                  timedOut=timed_out, timeoutSeconds=timeout,
+                  seconds=round(time.monotonic()-begin,3),
+                  stdoutFile=prefix+'.stdout', stderrFile=prefix+'.stderr',
+                  stdoutSha256=digest(stdout), stderrSha256=digest(stderr))
+    (directory/(prefix+'.json')).write_text(json.dumps(result,indent=2)+'\n')
+    return result, stdout.decode(errors='replace'), stderr.decode(errors='replace')
+
+
+def source_closure(directory):
+    command = [os.environ.get('CC','cc'), '-std=c11', '-MM', 'geometry-web/web_bridge.c']
+    result, stdout, stderr = recorded(command,ROOT,directory,'dependency',60)
+    if result['timedOut'] or result['exit']:
+        raise RuntimeError('X5_NATIVE_DEPENDENCY_INFRA_FAILURE: '+stderr)
+    paths = set()
+    for word in shlex.split(stdout.replace('\\\n',' ').split(':',1)[1]):
+        path = (ROOT/word).resolve(); relative = path.relative_to(ROOT)
+        paths.add(str(relative))
+    runtime = {
+        'tests/test_framing_template_rc_column.py', 'tests/test_framing_template.py',
+        'tests/test_timber_edit.py', 'tests/fixtures/r03_rc_column_input.cjs',
+        'tests/r03_rc_column_oracle/api.py', 'tests/r03_rc_column_oracle/reference_adapter.py',
+        'tests/r03_rc_column_oracle/obstacle_oracle.py', 'tests/r03_rc_column_oracle/obstacle_check.py',
+        'tests/r03_rc_column_oracle/fixtures.py',
+        'geometry-core/framing-template/oracle/framing_oracle.py',
+        'geometry-web/framing_template_transport.py',
+        'tests/diagnostics/r03_rc_column_native_withdrawals.py',
+    }
+    pending = ['tests/fixtures/r03_rc_column_input.cjs']; visited = set()
+    while pending:
+        relative = pending.pop()
+        if relative in visited:
+            continue
+        visited.add(relative); runtime.add(relative)
+        for request in re.findall(r"require\(\s*['\"]([^'\"]+)['\"]\s*\)", (ROOT/relative).read_text()):
+            if request.startswith('.'):
+                path = ((ROOT/relative).parent/request).resolve()
+                if not path.is_file():
+                    raise RuntimeError('X5_NATIVE_RUNTIME_CLOSURE_MISSING: '+str(path))
+                pending.append(str(path.relative_to(ROOT)))
+    paths |= runtime
+    contents = {path:(ROOT/path).read_bytes() for path in sorted(paths)}
+    manifest = [dict(path=path,bytes=len(data),sha256=digest(data),
+                     role='runtime' if path in runtime else 'compiler-include')
+                for path,data in contents.items()]
+    for path,data in contents.items():
+        if (ROOT/path).read_bytes() != data:
+            raise RuntimeError('X5_NATIVE_SNAPSHOT_CHANGED_DURING_READ: '+path)
+    (directory/'source-manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+    return contents, manifest
+
+
+def phase(directory, contents, bridge, test, reuse=None):
+    directory.mkdir(parents=True); tree=directory/'source'; tree.mkdir()
+    for relative,data in contents.items():
+        target=tree/relative; target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes(bridge if relative==BRIDGE else data)
+    binary=directory/'bridge'
+    if reuse is None:
+        command=[os.environ.get('CC','cc'),'-std=c11','-O2','geometry-web/web_bridge.c','-o',str(binary),'-lm']
+        compilation,_,stderr=recorded(command,tree,directory,'compile',COMPILE_SECONDS)
+        if compilation['timedOut'] or compilation['exit']:
+            raise RuntimeError('X5_NATIVE_COMPILE_INFRA_FAILURE: '+stderr)
+    else:
+        old_directory, old_phase, compiler_paths = reuse
+        for relative in compiler_paths:
+            expected = bridge if relative==BRIDGE else contents[relative]
+            if (old_directory/'source'/relative).read_bytes()!=expected:
+                raise RuntimeError('X5_NATIVE_REUSE_SOURCE_MISMATCH: '+relative)
+        old_binary=old_directory/'bridge'
+        if digest(old_binary.read_bytes())!=old_phase['binarySha256']:
+            raise RuntimeError('X5_NATIVE_REUSE_BINARY_MISMATCH')
+        if old_phase['compile']['exit'] or old_phase['compile']['timedOut']:
+            raise RuntimeError('X5_NATIVE_REUSE_ORIGINAL_COMPILE_NOT_GREEN')
+        shutil.copy2(old_binary,binary)
+        compilation=dict(reused=True,originDirectory=str(old_directory),
+                         originCompile=old_phase['compile'],
+                         originCompileReceiptSha256=digest((old_directory/'compile.json').read_bytes()),
+                         binarySha256=digest(binary.read_bytes()),
+                         matchedCompilerSourceFiles=len(compiler_paths))
+        (directory/'compile-reuse.json').write_text(json.dumps(compilation,indent=2)+'\n')
+    env=dict(os.environ,GEOMETRY_TEST_BRIDGE=str(binary),
+             GEOMETRY_FRAMING_RECEIPTS=str(directory/'receipts'))
+    command=[sys.executable,'-B','-m','unittest','-v',
+             'test_framing_template_rc_column.FramingRcColumnNative.'+test]
+    run,stdout,stderr=recorded(command,tree/'tests',directory,'test',TEST_SECONDS,env)
+    return dict(compile=compilation,test=run,binarySha256=digest(binary.read_bytes()),
+                bridgeSha256=digest(bridge), stdout=stdout,stderr=stderr)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--reuse-compiled',type=Path,
+                        help='Reuse earlier phase binaries only after exact compiler-input and binary hash checks; keep earlier evidence unchanged.')
+    args=parser.parse_args(); args.out=args.out.resolve(); args.out.mkdir(parents=True)
+    contents,manifest=source_closure(args.out); original=contents[BRIDGE]
+    previous=None; reuse_report=None
+    compiler_paths={row['path'] for row in manifest if row['role']=='compiler-include'}
+    if args.reuse_compiled:
+        args.reuse_compiled=args.reuse_compiled.resolve()
+        previous=json.loads((args.reuse_compiled/'summary.json').read_text())
+        old_manifest=json.loads((args.reuse_compiled/'source-manifest.json').read_text())
+        old_by_path={row['path']:row for row in old_manifest}
+        if previous['originalBridgeSha256']!=digest(original):
+            raise RuntimeError('X5_NATIVE_REUSE_PRODUCT_CHANGED')
+        old_compiler={row['path'] for row in old_manifest if row['role']=='compiler-include'}
+        if compiler_paths!=old_compiler or any(digest(contents[p])!=old_by_path[p]['sha256'] for p in compiler_paths):
+            raise RuntimeError('X5_NATIVE_REUSE_COMPILER_CLOSURE_CHANGED')
+        runtime_changes=[dict(path=row['path'],previousSha256=old_by_path.get(row['path'],{}).get('sha256'),
+                              currentSha256=row['sha256']) for row in manifest
+                         if row['role']=='runtime' and old_by_path.get(row['path'],{}).get('sha256')!=row['sha256']]
+        reuse_report=dict(originDirectory=str(args.reuse_compiled),
+                          originSummarySha256=digest((args.reuse_compiled/'summary.json').read_bytes()),
+                          originManifestSha256=digest((args.reuse_compiled/'source-manifest.json').read_bytes()),
+                          compilerInputsUnchanged=True,runtimeChanges=runtime_changes)
+    source=original.decode('utf-8'); report=[]
+    for mutant in MUTANTS:
+        needle=mutant['needle']
+        if source.count(needle)!=1:
+            raise AssertionError('X5_NATIVE_WITHDRAWAL_TARGET_NOT_UNIQUE: '+mutant['name'])
+        changed=source.replace(needle,mutant['replacement']).encode('utf-8'); phases=[]
+        for name,bridge in (('baseline',original),('withdrawn',changed),('restored',original)):
+            print(mutant['name']+' '+name+' start',flush=True)
+            reuse=None
+            if previous:
+                old_row=next(row for row in previous['withdrawals'] if row['name']==mutant['name'])
+                old_phase=next(row for row in old_row['phases'] if row['phase']==name)
+                reuse=(args.reuse_compiled/mutant['name']/name,old_phase,compiler_paths)
+            result=phase(args.out/mutant['name']/name,contents,bridge,mutant['test'],reuse); result['phase']=name
+            code=result['test']['exit']; stderr=result['stderr']
+            if result['test']['timedOut'] or code<0 or 'ERROR:' in stderr or 'skipped=' in stderr:
+                raise RuntimeError('X5_NATIVE_TEST_INFRA_FAILURE: '+json.dumps(result,ensure_ascii=False))
+            if name=='withdrawn':
+                if code!=1 or mutant['assertion'] not in stderr or 'FAILED (failures=' not in stderr:
+                    raise AssertionError('X5_NATIVE_NOT_TARGET_ASSERTION_KILL: '+json.dumps(result,ensure_ascii=False))
+            elif code or not re.search(r'\nOK\s*$',stderr):
+                raise AssertionError('X5_NATIVE_BASELINE_OR_RESTORE_NOT_GREEN: '+json.dumps(result,ensure_ascii=False))
+            phases.append(result); print(mutant['name']+' '+name+' exit '+str(code),flush=True)
+        row=dict(name=mutant['name'],assertion=mutant['assertion'],claim=mutant['claim'],
+                 exits=[p['test']['exit'] for p in phases],phases=phases)
+        report.append(row)
+        (args.out/mutant['name']/'summary.json').write_text(json.dumps(row,ensure_ascii=False,indent=2)+'\n')
+    summary=dict(schema='x5-column-native-withdrawals/1',sourceManifestSha256=digest((args.out/'source-manifest.json').read_bytes()),
+                 originalBridgeSha256=digest(original),sourceCount=len(manifest),withdrawals=report,
+                 acceptance=False,sharedBinaryDirectoryUsed=False,
+                 reusedCompilation=reuse_report,
+                 limits=dict(compileSeconds=COMPILE_SECONDS,testSeconds=TEST_SECONDS))
+    (args.out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
+    print(json.dumps(dict(sourceCount=len(manifest),withdrawals=[{k:r[k] for k in ('name','assertion','exits','claim')} for r in report]),ensure_ascii=False))
+    return 0
+
+
+if __name__=='__main__':
+    raise SystemExit(main())
