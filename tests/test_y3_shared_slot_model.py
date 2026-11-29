@@ -273,5 +273,22 @@ class SharedSlotCalibrations(unittest.TestCase):
         self.assertEqual(M.shared_step(PROPOSED, after, "r03.c0.cancel_stale"), after)
 
 
+class RetiredReverseSpecifications(unittest.TestCase):
+    """L516-2: PR #498's reproduction of the L498-1/L498-2 lock-up is retired.
+
+    It asserted the fixed behaviour (cleanup-required, repeated TOKEN failures,
+    reconnect still in error) as required, so it must not return to the tree."""
+    ROOT = Path(__file__).resolve().parents[1]
+    RETIRED = "tests/diagnostics/y3_r03_pr498.js"
+    SIGNATURE = "PR #498 L498-1 / L498-2: one isolated, real native bridge per case"
+
+    def test_y3_pr498_lockup_reproducer_stays_removed(self):
+        self.assertFalse((self.ROOT / self.RETIRED).exists(),
+                         "Y3_L516_PR498_REVERSE_SPEC_RETIRED: " + self.RETIRED)
+        revived = sorted(str(path.relative_to(self.ROOT)) for path in (self.ROOT / "tests").rglob("*.js")
+                         if self.SIGNATURE in path.read_text(encoding="utf-8", errors="replace"))
+        self.assertEqual([], revived, "Y3_L516_PR498_REVERSE_SPEC_NOT_RENAMED")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
