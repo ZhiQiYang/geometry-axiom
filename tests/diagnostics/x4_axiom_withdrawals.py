@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 """Bounded named withdrawals of X4 guards; local observations, not CI receipts.
 
-Each change is applied to a tiny isolated copy. A kill requires a completed
+Each change is applied to an isolated copy. A kill requires a completed
 unittest assertion with the named diagnostic, never an import/crash/timeout.
 The judge runs under a small structured runner: only the selected test may run,
 every failure must be an AssertionError of that test, and the assertion's own
 message (the msg argument, not text copied from a child's stderr/stdout or a
 traceback) must begin with the named marker.
+
+X4-D10A-FLOOR-TO-CEIL rebuilds the real core in all three phases and uses the
+registered odd-gap scene's exact endpoints. --selftest also checks compiler and
+run_one infrastructure failures; these local diagnostics do not alter CI census.
 """
 import argparse
 import hashlib
+import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -19,11 +25,16 @@ import subprocess
 import sys
 import tempfile
 import time
+import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = "geometry-guide/axiom_traceability.py"
 MATRIX = "geometry-guide/axiom_matrix.py"
 TEST = "tests/test_axiom_traceability.py"
+GEOMETRY_TEST = "tests/diagnostics/x4_geometry_judge.py"
+GEOMETRY_CASE = "X4-D10A-FLOOR-TO-CEIL"
+GEOMETRY_JUDGE = "X4GeometryEndpointContracts.test_d10a_odd_gap_endpoints"
 C = "AxiomTraceabilityContracts."
 P = "AxiomMatrixClauseParsingTests."
 
@@ -93,6 +104,10 @@ CASES = [
     ("X4-SCENE-JUDGE-LINK", TOOL, 'kinds["test"].extend(scene_owners[item["path"]])',
      'pass  # withdrawn registered scene judge link',
      C + "test_scene_reference_links_to_the_registered_judge_without_claiming_execution", "X4_SCENE_LINKS_TO_ITS_REAL_JUDGE"),
+    (GEOMETRY_CASE, "geometry-core/kernel/grid.c",
+     '{ return geo_period_body(anchor,body,gap,k)+body+gap/2; }',
+     '{ return geo_period_body(anchor,body,gap,k)+body+(gap+1)/2; }',
+     GEOMETRY_JUDGE, "X4_D10A_ODD_GAP_ENDPOINTS"),
 ]
 
 
@@ -151,7 +166,8 @@ class Result(unittest.TextTestResult):
         super().addSubTest(test, subtest, err)
 
 
-spec = importlib.util.spec_from_file_location("test_axiom_traceability", root / "tests/test_axiom_traceability.py")
+test_file = sys.argv[3] if len(sys.argv) > 3 else "tests/test_axiom_traceability.py"
+spec = importlib.util.spec_from_file_location(Path(test_file).stem, root / test_file)
 module = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = module
 spec.loader.exec_module(module)
@@ -173,10 +189,16 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def run(root, judge, output):
-    command = [sys.executable, "-B", str(root / "x4_withdrawal_runner.py"), str(root), judge]
+def judge_file(judge):
+    return GEOMETRY_TEST if judge == GEOMETRY_JUDGE else TEST
+
+
+def run(root, judge, output, core=None):
+    command = [sys.executable, "-B", str(root / "x4_withdrawal_runner.py"), str(root), judge, judge_file(judge)]
     started = time.monotonic()
     environment = dict(os.environ, PYTHONDONTWRITEBYTECODE="1")
+    if core is not None:
+        environment["GEOMETRY_TEST_CORE"] = str(core)
     receipt = None
     try:
         result = subprocess.run(command, cwd=root, capture_output=True, timeout=90, env=environment)
@@ -204,7 +226,7 @@ def marker_leads(message, marker):
 def check_run(execution, judge, marker, red):
     """Classify one phase from the structured receipt only; text in the log never qualifies."""
     receipt = execution.get("receipt")
-    expected_id = "test_axiom_traceability." + judge
+    expected_id = Path(judge_file(judge)).stem + "." + judge
     if (execution.get("timeout") is not False or not isinstance(receipt, dict)
             or receipt.get("run") != 1 or receipt.get("tests") != [expected_id]
             or receipt.get("errors") != [] or receipt.get("skips") != []
@@ -223,18 +245,113 @@ def check_run(execution, judge, marker, red):
                     for row in failures))
 
 
+def load_script(root, relative, name):
+    spec = importlib.util.spec_from_file_location(name, root / relative)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def build_geometry(root, output, build_dir):
+    """Use the existing registry/flags/timeouts; force a new binary in private temp space."""
+    binaries = load_script(root, "tests/binaries.py", "x4_geometry_build")
+    binaries.OUT_DIR = build_dir
+    commands, raw = [], []
+    execute = subprocess.run
+
+    def log(message):
+        raw.append(str(message) + "\n")
+
+    def observe(command, **kwargs):
+        record = {"command": [str(part) for part in command],
+                  "cwd": str(kwargs.get("cwd", root)), "timeout": kwargs.get("timeout")}
+        commands.append(record)
+        log("X4_GEOMETRY_BUILD_COMMAND " + json.dumps(record, ensure_ascii=False))
+        try:
+            result = execute(command, **kwargs)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            record.update(exit=None, error=type(error).__name__)
+            log(str(error))
+            raise
+        record["exit"] = result.returncode
+        log("X4_GEOMETRY_BUILD_EXIT " + str(result.returncode))
+        for value in (result.stdout, result.stderr):
+            if value:
+                raw.append(value.decode("utf-8", "replace") if isinstance(value, bytes) else value)
+        return result
+
+    started = time.monotonic()
+    with patch.object(binaries.subprocess, "run", side_effect=observe):
+        result = binaries.build(["core"], log=log, force=True)["core"]
+    core = binaries.BY_NAME["core"]
+    info = binaries.inspect_one(core)
+    okay = result.status == "built" and info.state == "fresh"
+    log("X4_GEOMETRY_BUILD_RESULT " + result.status + ": " + result.detail)
+    data = "".join(raw).encode("utf-8")
+    output.write_bytes(data)
+    record = {"state": result.status, "exit": 0 if okay else 2, "commands": commands,
+              "seconds": round(time.monotonic() - started, 6), "log": output.name,
+              "bytes": len(data), "sha256": sha(data), "fingerprint": info.fingerprint,
+              "binary_sha256": sha(core.path.read_bytes()) if okay else None}
+    return record, core.path
+
+
+def run_geometry(root, judge, output, build_dir):
+    build, core = build_geometry(root, output.with_name(output.stem + "-build.log"), build_dir)
+    if build["exit"] != 0:
+        raw = "X4_GEOMETRY_BUILD_BLOCKED: " + build["state"] + "\n"
+        output.write_text(raw, encoding="utf-8")
+        execution = {"command": None, "cwd": str(root), "exit": 2, "timeout": False,
+                     "seconds": 0, "log": output.name, "bytes": len(raw.encode("utf-8")),
+                     "sha256": sha(raw.encode("utf-8")), "receipt": None}
+    else:
+        execution, raw = run(root, judge, output, core=core)
+    execution["build"] = build
+    return execution, raw
+
+
+def selftest(out):
+    """Full-repository geometry/negative probes; diagnostic only, no native census edits."""
+    with tempfile.TemporaryDirectory(prefix="x4-geometry-selftest-build-") as folder:
+        build, core = build_geometry(ROOT, out / "selftest-build.log", Path(folder))
+        if build["exit"] != 0:
+            print("X4_GEOMETRY_SELFTEST_BUILD_BLOCKED: " + build["state"])
+            return 2
+        module = load_script(ROOT, GEOMETRY_TEST, "x4_geometry_selftest")
+        module.ARTIFACT_ROOT = out
+        suite = unittest.defaultTestLoader.loadTestsFromModule(module)
+        stream = io.StringIO()
+        with patch.dict(os.environ, GEOMETRY_TEST_CORE=str(core), PYTHONDONTWRITEBYTECODE="1"):
+            result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
+        raw = stream.getvalue()
+        (out / "selftest.log").write_text(raw, encoding="utf-8")
+        print(raw, end="")
+        return 0 if result.wasSuccessful() else 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--only", choices=[row[0] for row in CASES])
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--only", choices=[row[0] for row in CASES])
+    selection.add_argument("--selftest", action="store_true", help="run real geometry and false-kill probes")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
+    if args.selftest:
+        return selftest(args.out)
     cases = [row for row in CASES if not args.only or row[0] == args.only]
     results = []
     with tempfile.TemporaryDirectory(prefix="x4-withdrawals-") as temporary:
         isolated = Path(temporary)
         inputs = {}
-        for relative in (TOOL, MATRIX, TEST, "tests/run_tests.py", "公理層.md"):
+        relatives = {TOOL, MATRIX, TEST, "tests/run_tests.py", "公理層.md",
+                     "tests/diagnostics/x4_axiom_withdrawals.py"}
+        if any(row[0] == GEOMETRY_CASE for row in cases):
+            binaries = load_script(ROOT, "tests/binaries.py", "x4_geometry_inputs")
+            relatives.update(path.relative_to(ROOT).as_posix() for path in binaries._scan_shared() if path.is_file())
+            relatives.update({GEOMETRY_TEST, "tests/binaries.py", "_edge_grid_panel_odd_gap.scene"})
+        for relative in sorted(relatives):
             original = (ROOT / relative).read_bytes()
             target = isolated / relative
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -249,28 +366,38 @@ def main():
             if before.count(old) != 1:
                 raise ValueError("X4_WITHDRAWAL_ANCHOR_NOT_UNIQUE: " + identifier)
             phases = []
+            source_hashes = []
+            def execute(output):
+                source_hashes.append(sha(target.read_bytes()))
+                if identifier == GEOMETRY_CASE:
+                    return run_geometry(isolated, judge, output, isolated / "build")
+                return run(isolated, judge, output)
             try:
-                first, _ = run(isolated, judge, args.out / (identifier + "-before.log"))
+                first, _ = execute(args.out / (identifier + "-before.log"))
                 phases.append(first)
                 target.write_text(before.replace(old, new, 1), encoding="utf-8", newline="")
-                second, red = run(isolated, judge, args.out / (identifier + "-withdrawn.log"))
+                second, red = execute(args.out / (identifier + "-withdrawn.log"))
                 phases.append(second)
             finally:
                 target.write_bytes(original)
-            third, _ = run(isolated, judge, args.out / (identifier + "-restored.log"))
+            third, _ = execute(args.out / (identifier + "-restored.log"))
             phases.append(third)
             exits = [row["exit"] for row in phases]
-            killed = (exits == [0, 1, 0]
+            killed = (exits == [0, 1, 0] and target.read_bytes() == original
                       and all(check_run(phase, judge, marker, red=index == 1)
                               for index, phase in enumerate(phases)))
             row = {"id": identifier, "source": relative, "judge": judge, "assertion": marker,
-                   "old": old, "new": new, "phases": phases, "exits": exits, "killed": killed}
+                   "old": old, "new": new, "source_sha256": source_hashes,
+                   "phases": phases, "exits": exits, "killed": killed}
             results.append(row)
             print(identifier + ": " + str(exits) + " " + ("killed" if killed else "BLOCKED"), flush=True)
     value = {"schema": "geometry-x4-local-withdrawals/1", "acceptance": False,
-             "not_mutation_workflow_receipt": True, "inputs": inputs, "results": results}
+             "not_mutation_workflow_receipt": True, "inputs": inputs, "results": results,
+             "source_unchanged": all(sha((ROOT / relative).read_bytes()) == digest
+                                     for relative, digest in inputs.items()
+                                     if relative != "x4_withdrawal_runner.py")}
     (args.out / "results.json").write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    return 0 if results and all(row["killed"] for row in results) else 1
+    return 0 if value["source_unchanged"] and results and all(row["killed"] for row in results) else 1
 
 
 if __name__ == "__main__":
