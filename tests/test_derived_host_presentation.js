@@ -296,7 +296,9 @@ test('R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION',()=
   const python=process.env.GEOMETRY_PYTHON||(process.platform==='win32'?'python':'python3');
   const run=require('node:child_process').spawnSync(python,['-B','tests/diagnostics/derived_host_registry_adversary.py'],{cwd:root,encoding:'utf8',timeout:60000});
   assert.equal(run.status,1,'R205D_FAKE_COST_REJECTED\n'+run.stdout+run.stderr);
-  assert.match(run.stderr,/ValueError: R386_NATIVE_(?:EXACT_COST_COVERAGE|STALE_SUITE_SOURCE_OR_EXECUTION)|R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY/,'R205D_FAKE_COST_ORIGINAL_RECEIPT_JUDGE\n'+run.stderr);
+  const target=run.stderr.split(/\r?\n/).filter(line=>line.startsWith('R205D_TARGET_NATIVE_RECEIPT: '));
+  assert.equal(target.length,1,'R205D_FAKE_COST_ORIGINAL_RECEIPT_JUDGE\n'+run.stdout+run.stderr);
+  assert.match(target[0],/^R205D_TARGET_NATIVE_RECEIPT: R386_NATIVE_EXACT_COST_COVERAGE: missing=\['node:derived_host_presentation'(?:, 'py:test_derived_host_read_model')?\] extra=\[\]$/);
 });
 test('R205D_PENDING_BROWSER_DECLARATION_REMAINS_OUTSIDE_FORMAL_ACCEPTANCE',()=>{
   const registry=require('../geometry-web/canvas_registry.js'),entry=JSON.parse(fs.readFileSync(path.join(root,'geometry-web/cdp_sections.d/P2055.json'),'utf8'));
