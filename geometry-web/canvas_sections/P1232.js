@@ -14,7 +14,17 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
     return value;
   };
   const call = (fn, ...args) => read(`(${fn.toString()})(${args.map(x=>JSON.stringify(x)).join(',')})`);
-  const probe = selector => call(controlProbe, selector);
+  const probe = async selector => {
+    const p=await call(controlProbe,selector);
+    // A field-reference select is intentionally transparent over visible
+    // chrome. Require its visible backing and all five real hits.
+    if (/^#ig[UV](Step|Phase|Panel|Gap|Anchor|Stagger)Source$/.test(selector) &&
+        p.computed?.opacity==='0' && p.fullyInsideClip && p.points.every(point=>point.hit)) {
+      const backing=await call(controlProbe,`.ig-pf-main:has(${selector}) .ig-pf-box`);
+      if (backing.visible) return {...p,visible:true,reachable:true};
+    }
+    return p;
+  };
   const q = selector => `document.querySelector(${JSON.stringify(selector)})`;
   const geometry = () => read(`(()=>{
     const layout=document.querySelector('.ig-layout'), dock=$('igHeightDock'), svg=$('igGridView');
@@ -112,7 +122,6 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
     const target=await reach(selector);
     check(`W2_SETTING_REACH ${label} ${selector}`,target.ready,target);
     if (!target.ready) throw Error(`W2_SETTING_REACH ${label} ${selector}`);
-    if (target.steps.length) console.log('W2_SETTING_SCROLL '+JSON.stringify({label,...target}));
     await visibleClick(selector);
   }
   const value = selector => read(`${q(selector)}.value`);
@@ -165,10 +174,12 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
   async function seedFixtures(addBinding=false) {
     await call(async (ids,addBinding)=>{
       const world=await apiRequest('objects');
+      const surfaces=await apiRequest('surfaces');
+      if (!world.ok || !surfaces.ok) throw Error('W2 could not inspect fixture ID namespaces');
       const reserved=Object.values(ids);
-      const occupied=[...world.faces,...world.gridSystems,...world.gridBindings,...world.parameters]
+      const occupied=[...world.faces,...world.gridSystems,...world.gridBindings,...world.parameters,...surfaces.surfaces]
         .filter(row=>reserved.includes(row.id));
-      if (!world.ok || occupied.some(row=>!addBinding||![ids.card,ids.mapped].includes(row.id)))
+      if (occupied.some(row=>!addBinding||![ids.card,ids.mapped].includes(row.id)))
         throw Error('W2 reserved fixture IDs are not free');
       if (addBinding) {
         for (const line of [
@@ -207,7 +218,9 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
     await tap(p.points[0].x,p.points[0].y);
     await waitForUI(`!!$('gridObjectOpen')`);
     await visibleClick('#gridObjectOpen');
-    await waitForUI(`$('infiniteGridWorkspace')?.open && !!$('igGridView')?.dataset.igCamera && !oc.busy && !ReferenceWorkspace.busy`);
+    await waitForUI(`$('infiniteGridWorkspace')?.open && !!$('igGridView')?.dataset.igCamera &&
+      !oc.busy && !ReferenceWorkspace.busy && $('igDiscardDraft')?.disabled===false &&
+      ($('igBindingForm').hidden || ($('igVertex').options.length>1 && $('igSurface').options.length>1))`);
   }
   async function previewCancel(action,label) {
     const scene=await dump();
@@ -241,6 +254,15 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
       await previewCancel('#igRulePreview',label);
       await control('#igRuleCancel',label);
       check(`W2_RULE_DISCARD ${label}`,await read(`$('igRuleEditor').hidden`));
+      const name=`W2 published ${label}`;
+      await fill('#igName',name,label);
+      await control('#igSaveSource',label);
+      await waitForUI(`!!document.querySelector('.reference-impact[open]')`);
+      await visibleClick('#impact-confirm');
+      await waitForUI(`!document.querySelector('.reference-impact[open]') && !oc.busy &&
+        !ReferenceWorkspace.busy && $('igTitle')?.textContent===${JSON.stringify(name)}`);
+      const saved=await call(async id=>(await apiRequest('objects')).gridSystems.find(row=>row.id===id)?.name,fixtureIds.source);
+      check(`W2_SAVE_CONFIRMED ${label}`,saved===name,{saved,name});
     } finally { await closeGrid(); }
     await openCard('grid-binding',fixtureIds.binding);
     try {
@@ -282,6 +304,20 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
       await visibleClick('#igDiscardCancel');
       check(`W2_KEEP_DRAFT ${label}`,await value('#igKey1V')==='170');
     } finally { await closeGrid(); }
+    await openCard('grid-binding',fixtureIds.binding);
+    try {
+      await control('#igEditSource',label);
+      // Both forms are mounted, even in binding mode. A name value alone
+      // cannot tell that the asynchronous source navigation has rendered.
+      await waitForUI(`$('igSourceForm')?.hidden===false && $('igBindingForm')?.hidden===true && $('igDiscardDraft')?.disabled===false`);
+      check(`W2_BACK_TO_SOURCE ${label}`,await value('#igName')===`W2 published ${label}`);
+    } finally { await closeGrid(); }
+  }
+  async function dimension(selector,text,label) {
+    await select(selector+'Source',`${fixtureIds.card}:3`,label);
+    check(`W2_PARAMETER_FIELD ${label} ${selector}`,await read(`${q(selector)}.readOnly`)&&await value(selector)==='600');
+    await select(selector+'Source','',label);
+    await fill(selector,text,label);
   }
   async function sourceSettings(label) {
     const scene=await dump();
@@ -291,12 +327,12 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
       const base='#ig'+axis, lower=axis.toLowerCase();
       await radio(base+'Source','none',label);
       await radio(base+'Source','repeat',label);
-      await fill(base+'Step',axis==='U'?800:480,label);
-      await fill(base+'Phase',axis==='U'?10:-20,label);
+      await dimension(base+'Step',axis==='U'?800:480,label);
+      await dimension(base+'Phase',axis==='U'?10:-20,label);
       await radio(base+'Source','repeat-panel',label);
-      for (const [field,text] of [['Panel',650],['Gap',20],['Anchor',30]]) await fill(base+field,text,label);
+      for (const [field,text] of [['Panel',650],['Gap',20],['Anchor',30]]) await dimension(base+field,text,label);
       await control(`[data-ig-add-stagger="${lower}"]`,label);
-      await fill(base+'Stagger',40,label);
+      await dimension(base+'Stagger',40,label);
       await control(`[data-ig-remove-stagger="${lower}"]`,label);
       check(`W2_REMOVE_STAGGER ${label} ${axis}`,(await probe(base+'Stagger')).rect?.height===0&&await value(base+'Stagger')==='');
     }
@@ -346,10 +382,12 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
     }
     if (await read(`!!$('gridDraftChooser')?.open`))
       await visibleClick('#gridDraftChooser button:not([data-draft-id]):nth-last-child(2)');
-    await waitForUI(`$('infiniteGridWorkspace')?.open && !!$('igGridView')?.dataset.igCamera && !ReferenceWorkspace.busy`);
+    await waitForUI(`$('infiniteGridWorkspace')?.open && !!$('igGridView')?.dataset.igCamera &&
+      !ReferenceWorkspace.busy && $('igDiscardDraft')?.disabled===false`);
   }
   async function closeGrid() {
     if (await read(`!!$('infiniteGridWorkspace')?.open`)) {
+      await waitForUI(`!oc.busy && !ReferenceWorkspace.busy && $('igDiscardDraft')?.disabled===false`);
       await visibleClick('#igDiscardDraft');
       await visibleClick('#igDiscardConfirm');
       await waitForUI(`!$('infiniteGridWorkspace')?.open`);
