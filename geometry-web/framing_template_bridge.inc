@@ -279,13 +279,32 @@ static bool framing_template_beam_plan(const World *w,FramingTemplateCall *c)
        * 否則整面拒絕，不產生穿過未選 RC 的角材（/2 的 R03_WHOLE_MAIN_SCOPE 之 /7 收窄版）。 */
         const PlacementSurface *source=world_find_placement(w,c->on);
         FinishSurface finish={0};finish.boundary_id=c->boundary;finish.frame=source->frame;finish.side=1;
+        const SpaceBoundarySurface *room=world_find_boundary(w,c->boundary);
+        if(!room||room->hole_count||room->outline.count!=4){c->failure_code="BEAM_NATIVE_DOMAIN";return eng_fail("本片的 F 必須是完整無孔矩形");}
+        Coord face[4]={room->outline.v[0].u,room->outline.v[0].v,room->outline.v[0].u,room->outline.v[0].v};
+        for(size_t i=1;i<4;++i){SurfacePoint2 q=room->outline.v[i];
+            if(q.u<face[0])face[0]=q.u;if(q.v<face[1])face[1]=q.v;if(q.u>face[2])face[2]=q.u;if(q.v>face[3])face[3]=q.v;}
         for(int kind=0;kind<2;++kind){
             size_t n=kind==FS_OBSTACLE_BEAM?w->wood.beam_count:w->wood.column_count;
             for(size_t i=0;i<n;++i){
                 uint32_t id=kind==FS_OBSTACLE_BEAM?w->wood.beams[i].id:w->wood.columns[i].id;
                 if(kind==FS_OBSTACLE_BEAM&&c->beam_selected&&id==c->beam_id)continue;
                 FinishObstacleRef ref={(uint32_t)kind,id};FsObstacleView view;
-                if(!fs_obstacle_view(w,&finish,&ref,&view)){c->failure_code="BEAM_SOURCE";return eng_fail("未明選的 RC 投影或座標無法求值");}
+                { /* W7_UNSELECTED_RC_SEPARATE_FIRST: F 是完整無孔軸向矩形、RC 是軸向盒，兩者在本框架下
+                   * 都是精確整數區間。與 F 的包圍矩形或兩層合併區間 [0,t+h] 嚴格分離（連接觸都沒有）者，
+                   * 必然沒有正體積交集，不影響本次結果；先排除它，不因它在本框架下的局部座標超出 D1 而
+                   * 拒絕整面。接觸與相交者仍交給下面的 R41 求值與開區間判式決定。 */
+                    Coord lo[3],hi[3],pu[2],pv[2],pn[2];
+                    if(!fs_obstacle_box(w,&ref,lo,hi)){c->failure_code="BEAM_SOURCE";return eng_fail("未明選的 RC 來源不存在");}
+                    geo_aabb_project_interval(lo,hi,source->frame.origin,source->frame.axis_u,pu);
+                    geo_aabb_project_interval(lo,hi,source->frame.origin,source->frame.axis_v,pv);
+                    geo_aabb_project_interval(lo,hi,source->frame.origin,source->frame.normal,pn);
+                    if(pn[0]>t+c->parameters.depth||pn[1]<0||pu[0]>face[2]||pu[1]<face[0]||pv[0]>face[3]||pv[1]<face[1])continue;
+                }
+                if(!fs_obstacle_view(w,&finish,&ref,&view)){
+                    c->failure_code=g_fs_diagnostic==FS_DIAGNOSTIC_CAPACITY?"CAPACITY":"BEAM_SOURCE";
+                    return eng_fail("未明選的 RC 投影或座標無法求值");
+                }
                 if(view.relation==FS_INTERIOR&&view.q[0]<t+c->parameters.depth&&view.q[1]>0){
                     char message[256];
                     snprintf(message,sizeof message,"未明選的 %c%u 與本完成面的板層或角材層相交；本片不把它猜入障礙，也不讓角材穿過，請明選或改用其他範圍",
