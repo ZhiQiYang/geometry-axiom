@@ -78,11 +78,24 @@ python -B .github/scripts/evidence_records.py plan --root .
 在途分支要接上已遷移的 main，順序是**先遷移、再合流**（#505 審查 L505-1）。
 在 v1 格式下採入過新收據的 PR，其 `refs/<ID>.json` 與 merge-base 不同；main 遷移後同一檔成為 selector，
 若先 merge main 必定衝突。保留 PR 的 v1 ref 會與 main 帶來的 `candidates/<ID>/` 並存，reader 與 `migrate`
-都以「candidate ID has no v2 descriptor」拒絕；改採 main 的 selector 則丟掉 PR 的收據。兩者都不可。
+都以 `Y5_IN_FLIGHT_MIGRATION_ORDER` 拒絕，並指示退回衝突 merge、先用 main 版工具遷移、提交後再合流；
+改採 main 的 selector 則丟掉 PR 的收據。兩者都不可。
 正確作法：在 PR 分支用 main 版 `evidence_records.py` 跑 `migrate --root .` 並提交，再 merge main。
 此時兩邊的 selector 與 `refs/format.json` bytes 相同，候選路徑不相交，Git 不衝突，候選取聯集。
 不要手選 ours／theirs 消除同 ID 舊 selector 的來源衝突。具名守門：
 `test_in_flight_v1_pr_must_migrate_before_merging_migrated_main`。
+
+候選集合是單調增加的 Git 歷史：base 已有的每一個
+`candidates/<ID>/<input-key>/<ref-sha>.json`，head 必須保留相同路徑、mode 與 blob bytes；
+只允許增加候選。CI 以兩個完整 commit SHA 執行：
+
+```sh
+python3 -B .github/scripts/evidence_candidate_monotonic.py \
+  --root . --base "$BASE_SHA" --head "$HEAD_SHA"
+```
+
+刪除或重寫既有候選以 `Y5_CANDIDATE_SUBSET` 拒絕。這只證明不可變集合沒有倒退，
+不宣稱候選 fresh，也不取代 `evidence_records.py check`。
 
 `adopt` 的必要條件不變：**完整 incoming artifact 先過目前的分片／全 ID／全表 strict**，
 再考慮保留現有 fresh 筆。不是只驗本次要換掉的幾筆。
@@ -219,6 +232,7 @@ P 套上後依序跑：
 ```sh
 python -B .github/scripts/test_evidence_candidates.py
 python -B .github/scripts/test_evidence_train.py
+python -B .github/scripts/test_evidence_candidate_monotonic.py
 python -B .github/scripts/test_evidence_records.py
 python -B .github/scripts/test_evidence_architecture.py
 python -B .github/scripts/test_evidence_workflow.py
