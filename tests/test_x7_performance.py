@@ -274,6 +274,31 @@ class X7NativePerformance(unittest.TestCase):
         self.assertEqual(old["full"], work["full"], "X7_SNAPSHOT_FAILURE_ORIGINAL_VALIDATIONS")
         self.assertEqual(int(work["hasBatch"]), work["snapshotFailures"], "X7_SNAPSHOT_FAILURE_ACTUALLY_INJECTED")
 
+    @staticmethod
+    def log_operation_samples(report, budget):
+        """Print each operation's raw samples (ms) to stdout; return how many were printed.
+
+        Reads the report without validating it: anything unexpected is simply
+        not counted, and the budget gate reports the malformed part by name.
+        """
+        printed = 0
+        cases = report.get("cases") if isinstance(report, dict) else None
+        for case in cases if isinstance(cases, list) else []:
+            operations = case.get("operations") if isinstance(case, dict) else None
+            for operation in sorted(operations) if isinstance(operations, dict) else []:
+                record = operations[operation]
+                samples = record.get("samples") if isinstance(record, dict) else None
+                if not isinstance(samples, list):
+                    continue
+                try:
+                    upper = budget["cases"][case["key"]]["operations"][operation]["upper_ms"]
+                except (KeyError, TypeError):
+                    upper = None
+                print("X7_SAMPLE_MS", case.get("key"), operation, "upper=" + json.dumps(upper),
+                      *(json.dumps(sample) for sample in samples), flush=True)
+                printed += len(samples)
+        return printed
+
     def test_05_every_operation_sample_within_reviewed_budget(self):
         # Time only the ordinary official binary, never the observer build.
         out = self.out / "operation-budget"
@@ -291,7 +316,10 @@ class X7NativePerformance(unittest.TestCase):
         budget = budget_gate.parse_json((ROOT / "tests/diagnostics/x7_budgets.json").read_bytes())
         # The artifact directory is temporary on the formal runner; only this
         # suite's stdout survives there. Count the raw samples written to it.
-        retained = 0
+        # Written before the gate so an over-budget run still shows every
+        # sample, not only the first one above its ceiling. The gate below
+        # remains the only judge of these numbers and of the report's shape.
+        retained = self.log_operation_samples(report, budget)
         try:
             verdict = budget_gate.check_report(report, budget, out)
         except budget_gate.BudgetFailure as error:
