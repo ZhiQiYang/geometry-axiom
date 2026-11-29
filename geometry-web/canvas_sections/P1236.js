@@ -83,6 +83,24 @@ module.exports = async helpers => {
   const gestureObservation = () => read(`(()=>({kind:fe.drag?.kind,side:fe.drag?.side,rect:fe.drag?.rect,opRect:fe.op&&feOpRect(),
     labels:[...document.querySelectorAll('.cx-layer[data-cx-host="fe"] .cx-marks text')].map(e=>e.textContent),
     zoomGrid:feGridStep(),fixedGrid:+$('faceGridSizeSelect').value,zoom:fe.zoom}))()`);
+  const zoomObservation = p => read(`(()=>{const root=document.querySelector('.cx-layer[data-cx-host="fe"]'),marks=root?.querySelector('.cx-marks'),
+    glyph=marks?.querySelector(':scope > rect, :scope > path, :scope > circle'),matrix=$('faceEditorRoot').getScreenCTM(),pv=fe.draftPreview;
+    const point=new DOMPoint(${p.x},${p.y}).matrixTransform(matrix.inverse());
+    const endpoint=new DOMPoint(400,1800).matrixTransform(matrix);
+    let painted=null;
+    if(glyph){const box=glyph.getBBox(),screen=new DOMPoint(box.x+box.width/2,box.y+box.height/2).matrixTransform(glyph.getScreenCTM()),scene=screen.matrixTransform(matrix.inverse());painted=[scene.x,scene.y];}
+    return {labels:[...marks.querySelectorAll('text')].map(e=>e.textContent),visible:getComputedStyle(root).visibility==='visible',
+      painted,svg:marks.innerHTML,cur:pv?.cur,source:pv?.pdfTarget?.kind||null,points:fe.draft?.pts,grid:feDraftOpts().gridMm,zoom:fe.zoom,
+      input:[point.x,point.y],endpointDistance:Math.hypot(endpoint.x-${p.x},endpoint.y-${p.y}),pointerMoves:window.__p1236Stationary?.moves};})()`);
+  // SVG matrices/bounds cross Chromium's float storage. Bound only that
+  // readback error to 1/1024 screen pixel; native preview/click points remain
+  // exact integer arrays below, with no geometry tolerance.
+  const paintedAt = (observation, point) => Array.isArray(observation.painted) && observation.painted.length===2 &&
+    observation.painted.every((value,index)=>Math.abs(value-point.at(index))*observation.zoom<1/1024);
+  const startStationary = () => read(`(()=>{const probe={moves:0};probe.listener=()=>probe.moves++;
+    window.__p1236Stationary=probe;$('faceEditorViewport').addEventListener('pointermove',probe.listener,true);return true;})()`);
+  const stopStationary = () => read(`(()=>{const probe=window.__p1236Stationary;
+    if(probe)$('faceEditorViewport').removeEventListener('pointermove',probe.listener,true);delete window.__p1236Stationary;return true;})()`);
   for (const size of [{width:390,height:844},{width:1400,height:900}]) {
     await send('Emulation.setDeviceMetricsOverride', {...size,deviceScaleFactor:1,mobile:size.width===390});
     await settle();
@@ -153,6 +171,58 @@ module.exports = async helpers => {
     await send('Input.dispatchKeyEvent',{type:'keyUp',key:' ',code:'Space',windowsVirtualKeyCode:32});
     await ctl('#faceDraftCancel');
     check('D06_PREVIEWS_ZERO '+size.width,await unchanged());
+    // Preserve the stationary-pointer regression in this existing section.
+    // A real wheel must change the sampling basis; no resolver, camera setter,
+    // preview injection or mouseMoved may repair the SVG before the click.
+    for (const zc of [{name:'pdf-endpoint',delta:-100},{name:'grid',delta:100}]) {
+      let zp;
+      if(zc.name==='pdf-endpoint')zp=await sourcePoint(40,180,7.5,0);
+      else {
+        zp=await facePoint(760,1240,'#faceEditorSvg');
+        await send('Input.dispatchMouseEvent',{type:'mouseMoved',...zp});await settle();
+        // Establish the same 250 -> 500 mm boundary at both viewport widths
+        // using ordinary wheel input, before the stationary interval begins.
+        for(let steps=0;steps<8;steps++){
+          const gridMm=(await observation()).grid;if(gridMm===250)break;
+          await send('Input.dispatchMouseEvent',{type:'mouseWheel',...zp,deltaX:0,deltaY:gridMm>250?-100:100});await settle();
+        }
+        await send('Input.dispatchMouseEvent',{type:'mouseMoved',...zp});await settle();
+      }
+      await startStationary();
+      try {
+        const before=await zoomObservation(zp);
+        if(zc.name==='pdf-endpoint')check('D06_ZOOM_PDF_PRECONDITION '+size.width,
+          before.visible&&before.points.length===0&&JSON.stringify(before.labels)==='["PDF 端點"]'&&before.source==='endpoint'&&
+          JSON.stringify(before.cur)==='[400,1800]'&&paintedAt(before,[400,1800])&&before.endpointDistance>7&&before.endpointDistance<8,before);
+        else check('D06_ZOOM_GRID_PRECONDITION '+size.width,
+          before.visible&&before.points.length===0&&before.grid===250&&before.source===null&&JSON.stringify(before.labels)==='["格點"]'&&
+          JSON.stringify(before.cur)==='[750,1250]'&&paintedAt(before,[750,1250]),before);
+        let steps=0;
+        do {
+          await send('Input.dispatchMouseEvent',{type:'mouseWheel',...zp,deltaX:0,deltaY:zc.delta});await settle();steps++;
+        } while(zc.name==='grid'&&steps<8&&(await observation()).grid===before.grid);
+        const after=await zoomObservation(zp);
+        check('D06_ZOOM_NO_POINTER_MOTION '+zc.name+' '+size.width,
+          before.pointerMoves===0&&after.pointerMoves===0&&after.zoom!==before.zoom&&steps>0,{before,after,steps});
+        if(zc.name==='pdf-endpoint'){
+          const expected=after.input.map(value=>Math.round(value/after.grid)*after.grid);
+          check('D06_ZOOM_INVALIDATES_SOURCE '+size.width,
+            after.visible&&after.zoom>before.zoom&&after.endpointDistance>8&&after.source===null&&
+            JSON.stringify(after.labels)==='["格點"]'&&JSON.stringify(after.cur)===JSON.stringify(expected)&&paintedAt(after,expected),{before,after,expected});
+        }
+        // The original click helper sends only pressed/released events.
+        await click(zp.x,zp.y);await settle();
+        const placed=await read('fe.draft.pts');
+        const motion=await read('window.__p1236Stationary.moves');
+        console.log('P1236_STATIONARY_WHEEL '+JSON.stringify({case:zc.name,size,steps,before,after,placed,pointerMovesAtClick:motion}));
+        check(zc.name==='grid'?'D06_ZOOM_GRID_POINT_MATCHES_CLICK '+size.width:'D06_ZOOM_MARK_MATCHES_CLICK pdf-endpoint '+size.width,
+          motion===0&&placed.length===1&&JSON.stringify(after.cur)===JSON.stringify(placed.at(0))&&paintedAt(after,placed.at(0))&&
+          (zc.name!=='grid'||after.visible&&after.zoom<before.zoom&&after.grid===500&&after.source===null&&
+            JSON.stringify(after.labels)==='["格點"]'&&JSON.stringify(placed.at(0))==='[1000,1000]'),{before,after,placed,motion});
+      } finally {await stopStationary();}
+      await ctl('#faceDraftCancel');
+      check('D06_ZOOM_CANCEL_ZERO '+zc.name+' '+size.width,await unchanged()&&await read('fe.draft.pts.length===0'));
+    }
     await key('v','KeyV',86);
     await rightPane(); await ctl('[data-fi-tab="prop"]'); await closeRight();
     await ctl('#feZoomFit'); await dismissLesson();
