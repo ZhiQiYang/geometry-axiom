@@ -10,6 +10,7 @@ import importlib.util
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -102,23 +103,29 @@ class R03CompositionTests(unittest.TestCase):
         self.assertGreaterEqual(len(sources), 6)
         self.assertTrue(all(r["bytes"] > 0 and len(r["sha256"]) == 64 for r in sources))
 
+    def assert_checker_independence(self, path):
+        forbidden = ("generator", "geometry_helpers", "conformance", "legacy", "framing_oracle")
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ImportFrom):
+                modules = [node.module or ""]
+                if node.level and node.module is None:
+                    modules = ["." * node.level + name.name for name in node.names]
+            elif isinstance(node, ast.Import):
+                modules = [name.name for name in node.names]
+            else:
+                continue
+            for module in modules:
+                self.assertFalse(any(x in module for x in forbidden),
+                                 f"Z2_CHECKER_INDEPENDENCE: {path.name}:{node.lineno}: {module}")
+
     def test_06_generator_checker_have_no_shared_geometry_imports(self):
         self.api()
         directory = HERE / "r03_composition"
         for filename in ("checker.py", "checker_geometry.py"):
             path = directory / filename
-            if not path.exists():
-                continue
-            tree = ast.parse(path.read_text())
-            for node in ast.walk(tree):
-                if isinstance(node, ast.ImportFrom):
-                    self.assertFalse(any(x in (node.module or "") for x in
-                        ("generator", "geometry_helpers", "conformance", "legacy", "framing_oracle")),
-                        "Z2_CHECKER_INDEPENDENCE")
-                if isinstance(node, ast.Import):
-                    self.assertFalse(any(any(x in name.name for x in
-                        ("generator", "geometry_helpers", "conformance", "legacy", "framing_oracle"))
-                        for name in node.names), "Z2_CHECKER_INDEPENDENCE")
+            if path.exists():
+                self.assert_checker_independence(path)
 
     def test_07_checker_does_not_call_constructor_or_trust_diagnostics(self):
         api = self.api(); c = base_case(); result = api.construct(c)
@@ -263,6 +270,33 @@ class R03CompositionTests(unittest.TestCase):
         wrong = deepcopy(out); wrong["members"] = [m for m in wrong["members"] if m["id"] != 2]
         self.assertIn("Z2_REQUIRED_MAIN_FROM_INPUT", {v["code"] for v in api.check(c,wrong)},
                       "Z2_EXTENSION_REMOVAL_MUST_FAIL")
+
+
+    def test_21_unverified_p182_preference_must_reject(self):
+        api = self.api()
+        c = next(r["case"] for r in targeted_cases()
+                 if r["name"] == "TRIPLE-min-min-u-ft02-0")
+        result = api.evaluate(c)
+        self.assertEqual(result["status"], "rejected", "Z2_P182_PREFERENCE_MUST_REJECT")
+        self.assertIn("Z2_P182_PREFERENCE_UNVERIFIED", failures(result),
+                      "Z2_P182_PREFERENCE_REFUSAL_CODE")
+
+    def test_22_checker_independence_checks_bare_relative_imports(self):
+        self.api()
+        checker = HERE / "r03_composition" / "checker.py"
+        # Parse disposable sources; never execute the appended imports.
+        allowed = checker.read_text(encoding="utf-8") + "\nfrom . import checker_geometry\n"
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / checker.name
+            path.write_text(allowed, encoding="utf-8")
+            self.assert_checker_independence(path)
+            for statement in ("from . import geometry_helpers",
+                              "from . import checker_geometry, generator as candidate"):
+                with self.subTest(statement=statement):
+                    path.write_text(allowed + statement + "\n", encoding="utf-8")
+                    with self.assertRaisesRegex(AssertionError, "Z2_CHECKER_INDEPENDENCE",
+                                                msg=f"Z2_CHECKER_INDEPENDENCE: {statement}"):
+                        self.assert_checker_independence(path)
 
 
 if __name__ == "__main__":
