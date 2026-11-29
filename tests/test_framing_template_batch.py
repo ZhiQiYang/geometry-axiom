@@ -250,6 +250,11 @@ class FramingTemplateBatch(single.FramingTemplateHarness):
             result = self.batch(request=request)
             self.assertFalse(result.get('ok'), 'W8_STRICT_BATCH_ENVELOPE')
             self.assertEqual(expected, result.get('code'), variant + ': ' + repr(result))
+            if variant in ('bad-context', 'bad-revision'):
+                # A request-wide seal failure names no face (W8-BATCH.md: failedFace null).
+                self.assertIsNone(result['preview']['failedFace'], 'W8_GLOBAL_SEAL_NAMES_NO_FACE: ' + repr(result))
+                self.assertFalse([row for row in result['preview']['faces'] if row.get('code') in ('CONTEXT', 'STALE')],
+                                 'W8_GLOBAL_SEAL_NOT_FACE_CODE: ' + repr(result))
             self.assertEqual(before, self.full_state(), 'W8_BAD_ENVELOPE_ZERO_WRITE')
 
     def test_W806_duplicate_boundary_including_other_frame_rejected(self):
