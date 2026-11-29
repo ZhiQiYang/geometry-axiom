@@ -145,29 +145,38 @@ R443_ADDED_COSTS = {
 }
 
 
-Z2_ADDED_SUITES = frozenset({'py:test_r03_composition'})
-Z2_ADDED_ORDERS = {
-    'py:test_r03_composition': 'new/py__test_r03_composition',
-}
-Z2_ADDED_COSTS = {
-    'py:test_r03_composition': 120000,
-}
+REVIEWED_NATIVE_ADDITIONS = Path(__file__).with_name('reviewed-native-additions.d')
 
-W7_ADDED_SUITES = frozenset({
-    'node:framing_beam_session',
-    'py:test_r03_beam_native',
-    'py:test_r03_beam_oracle',
-})
-W7_ADDED_ORDERS = {
-    'node:framing_beam_session': 'new/node__framing_beam_session',
-    'py:test_r03_beam_native': 'new/py__test_r03_beam_native',
-    'py:test_r03_beam_oracle': 'new/py__test_r03_beam_oracle',
-}
-W7_ADDED_COSTS = {
-    'node:framing_beam_session': 120000,
-    'py:test_r03_beam_native': 120000,
-    'py:test_r03_beam_oracle': 120000,
-}
+
+def _read_reviewed_native_additions(directory):
+    """Explicit review decisions, independent of registry rows and CI cost data."""
+    marker = 'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS'
+    try:
+        native_registry._safe_path(directory.parent, directory)
+        records = {}
+        for path in sorted(directory.iterdir()):
+            native_registry._safe_path(directory, path)
+            if path.name == 'README.md' and path.is_file():
+                continue
+            if not path.is_file() or path.suffix != '.json':
+                raise ValueError('unexpected reviewed declaration: ' + str(path))
+            row = native_registry._read(path)
+            if type(row) is not dict or set(row) != {'name', 'order', 'planning_upper_ms'}:
+                raise ValueError('reviewed declaration shape: ' + str(path))
+            name = row['name']
+            key = native_registry.key(name)
+            if (path.name != key + '.json' or name in records
+                    or row['order'] != 'new/' + key
+                    or type(row['planning_upper_ms']) is not int
+                    or row['planning_upper_ms'] <= 0):
+                raise ValueError('reviewed declaration identity/order/cost: ' + str(path))
+            records[name] = row
+        return records
+    except (OSError, ValueError) as exc:
+        # A malformed review catalog is never an exemption. Keep the same
+        # accounting marker even when its own input cannot be interpreted.
+        raise AssertionError(marker + ': ' + str(exc)) from exc
+
 
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
@@ -554,8 +563,7 @@ class NativeShardCoverage(unittest.TestCase):
         # mutation proofs. It is historical coverage, not the current CI plan.
         added = native_shards.added_suite_costs()
         known_added = (R380_ADDED_SUITES | R379_ADDED_SUITES | R396_ADDED_SUITES
-                       | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES
-                       | R03_ADDED_SUITES | Z2_ADDED_SUITES | W7_ADDED_SUITES)
+                       | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES)
         retained_added = set(added) & known_added
         legacy_added = {row['name']: row['planning_upper_ms'] for row in json.loads(
             native_shards.ADDED_EVIDENCE.read_text(encoding='utf-8'))['observations']}
@@ -565,32 +573,20 @@ class NativeShardCoverage(unittest.TestCase):
                           'node:panel_fill_grid_read_compat': 2000},
                          {name: added.get(name) for name in legacy_added},
                          'R380_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(R380_ADDED_SUITES, retained_added - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
+        self.assertEqual(R380_ADDED_SUITES, retained_added - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
                          'R380_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(R379_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
+        self.assertEqual(R379_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
                          'R379_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(R396_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
+        self.assertEqual(R396_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
                          'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(R17_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
+        self.assertEqual(R17_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
                          'R17_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(R12_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
+        self.assertEqual(R12_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
                          'R12_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(PF4A_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
+        self.assertEqual(PF4A_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - R03_ADDED_SUITES,
                          'PF4A_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(R03_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
+        self.assertEqual(R03_ADDED_SUITES, retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES,
                          'R03_NEW_SUITES_HAVE_SOURCE_BOUND_WORKSPACE_RECEIPTS')
-        self.assertEqual(
-            Z2_ADDED_SUITES,
-            retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES
-            - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES
-            - PF4A_ADDED_SUITES - R03_ADDED_SUITES - W7_ADDED_SUITES,
-            'Z2_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        self.assertEqual(
-            W7_ADDED_SUITES,
-            retained_added - R380_ADDED_SUITES - R379_ADDED_SUITES
-            - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES
-            - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES,
-            'W7_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         profiles = native_shards.measured_profiles()
         historical_names = set(profiles[0]) - set(added)
         self.assertEqual({s.name for s in suites}, historical_names | set(added),
@@ -722,8 +718,8 @@ class NativeShardCoverage(unittest.TestCase):
         profiles = native_shards.measured_profiles()
         added = native_shards.added_suite_costs()
         self.assertEqual(R379_ADDED_SUITES,
-                         set(added) & (R379_ADDED_SUITES | R380_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES | Z2_ADDED_SUITES | W7_ADDED_SUITES)
-                         - R380_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES - Z2_ADDED_SUITES - W7_ADDED_SUITES,
+                         set(added) & (R379_ADDED_SUITES | R380_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES)
+                         - R380_ADDED_SUITES - R396_ADDED_SUITES - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
                          'R379_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         historical_names = set(profiles[0]) - set(added)
         self.assertEqual(315, len(historical_names), 'R348_HISTORICAL_315_UNCHANGED')
@@ -935,11 +931,6 @@ class NativeShardCoverage(unittest.TestCase):
         # 318-suite history and the current 324-suite/six-shard plan.
         profiles = native_shards.measured_profiles()
         added = native_shards.added_suite_costs()
-        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES | W7_ADDED_SUITES
-        historical_additions = set(added) - fragment_additions
-        self.assertFalse(
-            (set(added) & W7_ADDED_SUITES) - fragment_additions,
-            'W7_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
         # Only explicitly reviewed additions may leave the 321-suite history.
         # A fabricated new/ row with a matching cost is never an exemption.
         rows = (native_registry.load_registry(run_all.ROOT)
@@ -961,38 +952,35 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_COSTS,
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
-        z2_rows = [row for row in rows if row['name'] in Z2_ADDED_SUITES]
-        self.assertEqual(len(Z2_ADDED_SUITES), len(z2_rows),
-                         'Z2_NEW_SUITES_REGISTERED_ONCE')
-        self.assertEqual(Z2_ADDED_ORDERS,
-                         {row['name']: row['order'] for row in z2_rows},
-                         'Z2_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
-        self.assertEqual(Z2_ADDED_COSTS,
-                         {name: added.get(name) for name in Z2_ADDED_SUITES},
-                         'Z2_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
-        w7_rows = [row for row in rows if row['name'] in W7_ADDED_SUITES]
-        self.assertEqual(len(W7_ADDED_SUITES), len(w7_rows),
-                         'W7_NEW_SUITES_REGISTERED_ONCE')
-        self.assertEqual(W7_ADDED_ORDERS,
-                         {row['name']: row['order'] for row in w7_rows},
-                         'W7_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
-        self.assertEqual(W7_ADDED_COSTS,
-                         {name: added.get(name) for name in W7_ADDED_SUITES},
-                         'W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        reviewed = _read_reviewed_native_additions(REVIEWED_NATIVE_ADDITIONS)
+        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | reviewed.keys()
         self.assertEqual(
             R396_ADDED_SUITES,
-            historical_additions
+            set(added) - fragment_additions
             - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES
             - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
             'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        # Kept after the R396 check so an unlisted new/ row is still rejected
-        # under the R396 marker that tests/diagnostics/r447_pf6_historical_budget.py pins.
-        self.assertFalse(
-            historical_additions
-            - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES
-            - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES
-            - R03_ADDED_SUITES,
-            'Z2_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        # Keep all new checks AFTER the original R396 unknown-name gate.
+        # These records are not additional historical evidence sources.
+        historical_added = (R380_ADDED_SUITES | R379_ADDED_SUITES | R396_ADDED_SUITES
+                            | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES
+                            | R03_ADDED_SUITES)
+        self.assertFalse(reviewed.keys() & (historical_added | PF6_ADDED_SUITES
+                                            | R443_ADDED_SUITES | (set(profiles[0]) - set(added))),
+                         'R396_REVIEWED_NEW_SUITE_DISJOINT')
+        reviewed_rows = [row for row in rows if row['name'] in reviewed]
+        self.assertEqual(Counter({name: 1 for name in reviewed}),
+                         Counter(row['name'] for row in reviewed_rows),
+                         'R396_LATER_CI_SUITES_REGISTERED_ONCE')
+        self.assertEqual({name: row['order'] for name, row in reviewed.items()},
+                         {row['name']: row['order'] for row in reviewed_rows},
+                         'R396_LATER_CI_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual({name: row['planning_upper_ms'] for name, row in reviewed.items()},
+                         {name: added.get(name) for name in reviewed},
+                         'R396_LATER_CI_SUITES_HAVE_INDEPENDENT_COSTS')
+        self.assertEqual(fragment_additions,
+                         {row['name'] for row in rows if row['order'].startswith('new/')},
+                         'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         historical_names = set(profiles[0]) - set(added)
         self.assertEqual(315, len(historical_names), 'R348_HISTORICAL_315_UNCHANGED')
         selected_names = historical_names | R380_ADDED_SUITES | R396_ADDED_SUITES
@@ -1012,6 +1000,81 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertLess(max(replay) + 120000 + 30000, 1200000,
                         'R348_MEASURED_RECEIPT_BUDGET: R396 historical per-suite envelope')
         self._assert_four_native_workflow()
+
+        self._assert_reviewed_native_addition_controls(rows, added, profiles)
+
+    def _assert_reviewed_native_addition_controls(self, rows, added, profiles):
+        # Synthetic inputs exercise the actual historical-accounting entry.
+        # The outer method has already run the complete 321-suite proof;
+        # stop each isolated probe exactly at its subsequent build_suites call.
+        # Nothing here creates a suite fragment, CI cost, or receipt on disk.
+        class ReachedHistoricalReplay(Exception):
+            pass
+
+        name = 'py:test_r396_reviewed_accounting_fixture'
+        order = 'new/' + native_registry.key(name)
+        template = next(row for row in rows if row['name'] == 'py:test_panel_fill_builder')
+        cost = added[template['name']]
+        self.assertNotIn(name, added)
+        self.assertFalse(any(row['name'] == name for row in rows))
+        forged = dict(template, name=name, order=order)
+        listed_rows = [*rows, forged]
+        listed_costs = {**added, name: cost}
+        marker = 'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS'
+        with tempfile.TemporaryDirectory(prefix='r396-reviewed-native-') as directory:
+            catalog = Path(directory)
+            for path in REVIEWED_NATIVE_ADDITIONS.glob('*.json'):
+                shutil.copyfile(path, catalog / path.name)
+            declaration = catalog / (native_registry.key(name) + '.json')
+
+            def probe(candidate_rows, candidate_costs):
+                fixture_profiles = [{**p, **({name: candidate_costs[name]}
+                                            if name in candidate_costs else {})}
+                                    for p in profiles]
+                with mock.patch.object(sys.modules[__name__], 'REVIEWED_NATIVE_ADDITIONS', catalog), \
+                     mock.patch.object(native_registry, 'load_registry', return_value=candidate_rows), \
+                     mock.patch.object(native_shards, 'added_suite_costs', return_value=candidate_costs), \
+                     mock.patch.object(native_shards, 'measured_profiles', return_value=fixture_profiles), \
+                     mock.patch.object(run_all, 'build_suites', side_effect=ReachedHistoricalReplay):
+                    try:
+                        self.test_workspace_historical_budget()
+                    except ReachedHistoricalReplay:
+                        return
+                self.fail('R396_REVIEWED_NEW_SUITE_DID_NOT_REACH_HISTORICAL_REPLAY')
+
+            with self.assertRaisesRegex(AssertionError, marker,
+                                        msg='R396_REVIEWED_NEW_SUITE_UNLISTED'):
+                probe(listed_rows, listed_costs)
+            declaration.write_bytes(native_registry.canonical_bytes(
+                {'name': name, 'order': order, 'planning_upper_ms': cost}))
+            try:
+                probe(listed_rows, listed_costs)
+            except AssertionError as exc:
+                self.fail('R396_REVIEWED_NEW_SUITE_ACCEPTED: ' + str(exc))
+
+            controls = (
+                ('MISSING_COST', listed_rows, added,
+                 'R396_LATER_CI_SUITES_HAVE_INDEPENDENT_COSTS'),
+                ('DUPLICATE_ROW', [*listed_rows, forged], listed_costs,
+                 'R396_LATER_CI_SUITES_REGISTERED_ONCE'),
+                ('WRONG_ORDER', [*rows, dict(forged, order='legacy/999999')], listed_costs,
+                 'R396_LATER_CI_SUITES_REGISTERED_IN_NEW_FRAGMENT'),
+                ('COST_MISMATCH', listed_rows, {**listed_costs, name: cost + 1},
+                 'R396_LATER_CI_SUITES_HAVE_INDEPENDENT_COSTS'),
+                ('WRONG_NEW_ORDER', [*rows, dict(forged, order='new/wrong_fixture')], listed_costs,
+                 'R396_LATER_CI_SUITES_REGISTERED_IN_NEW_FRAGMENT'),
+                ('MISSING_ROW', rows, listed_costs,
+                 'R396_LATER_CI_SUITES_REGISTERED_ONCE'),
+            )
+            for label, candidate_rows, candidate_costs, expected in controls:
+                with self.subTest(reviewed_native=label):
+                    with self.assertRaisesRegex(AssertionError, expected,
+                                                msg='R396_REVIEWED_NEW_SUITE_' + label):
+                        probe(candidate_rows, candidate_costs)
+            declaration.unlink()
+            with self.assertRaisesRegex(AssertionError, marker,
+                                        msg='R396_REVIEWED_NEW_SUITE_UNLISTED_AGAIN'):
+                probe(listed_rows, listed_costs)
 
     def test_workspace_receipt_provenance_rejects_named_mutations(self):
         bounds = native_shards.added_suite_costs()
