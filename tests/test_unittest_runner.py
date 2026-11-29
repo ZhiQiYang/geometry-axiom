@@ -940,12 +940,6 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,
             'W7_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
-        self.assertFalse(
-            historical_additions
-            - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES
-            - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES
-            - R03_ADDED_SUITES,
-            'Z2_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
         # Only explicitly reviewed additions may leave the 321-suite history.
         # A fabricated new/ row with a matching cost is never an exemption.
         rows = (native_registry.load_registry(run_all.ROOT)
@@ -991,6 +985,14 @@ class NativeShardCoverage(unittest.TestCase):
             - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES
             - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
             'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        # Kept after the R396 check so an unlisted new/ row is still rejected
+        # under the R396 marker that tests/diagnostics/r447_pf6_historical_budget.py pins.
+        self.assertFalse(
+            historical_additions
+            - R380_ADDED_SUITES - R379_ADDED_SUITES - R396_ADDED_SUITES
+            - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES
+            - R03_ADDED_SUITES,
+            'Z2_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
         historical_names = set(profiles[0]) - set(added)
         self.assertEqual(315, len(historical_names), 'R348_HISTORICAL_315_UNCHANGED')
         selected_names = historical_names | R380_ADDED_SUITES | R396_ADDED_SUITES
