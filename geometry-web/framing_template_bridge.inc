@@ -128,6 +128,7 @@ static bool framing_template_scope(FramingTemplateCall *c)
     for(size_t i=0;i<g_world.wood.timber_count;++i)if(g_world.wood.timbers[i].placed&&g_world.wood.anchors[i].placement_id==c->on)return eng_fail("來源面已有角材；第一片不重排既有正式物件");
     for(size_t i=0;i<g_world.wood.finish_surfaces.count;++i)if(g_world.wood.finish_surfaces.items[i].boundary_id==c->boundary)
         return eng_fail("邊界已有完成面或已生成骨架；第一片不在另一宿主重複排同一邊界");
+    ++g_framing_invocations; /* R03_GENERATOR_CALL_COUNTED */
     bool built=c->version==2?wood_flat_jig_build(bounds,&c->parameters,&c->plan):wood_flat_build(bounds,&c->parameters,&c->plan);
     if(!built){c->failure_code=c->plan.code;return eng_fail(c->plan.reason);}
     /* Existing oracle's R-butt can relocate a near-wall center. That policy
@@ -161,11 +162,17 @@ static bool framing_template_line(World *w,char *text)
     }
     return false;
 }
-static int framing_template_edge(const SpaceBoundarySurface *b,int axis,Coord value)
+/* R03_DERIVED_EDGE_INDEX: dp_edge_key takes an edge of the derived host's
+ * component-0 outline. R41 rotates that loop to its least vertex, so the source
+ * D3 outline index is a different identity; never reuse it here. */
+static int framing_template_edge(const World *w,uint32_t host,int axis,Coord value)
 {
+    const PlacementSurface *p=world_find_placement(w,host);int found=-1;
+    if(!p||!p->derived_fill_id||p->component_count!=1)return -1;
+    const SpaceBoundarySurface *b=&p->components[0];
     for(size_t i=0;i<b->outline.count;++i){SurfacePoint2 a=b->outline.v[i],z=b->outline.v[(i+1)%b->outline.count];
-        if((axis?a.v:a.u)==value&&(axis?z.v:z.u)==value)return (int)i;}
-    return -1;
+        if((axis?a.v:a.u)==value&&(axis?z.v:z.u)==value){if(found>=0)return -1;found=(int)i;}}
+    return found;
 }
 static bool framing_template_edge_key(const World *w,uint32_t host,int edge,char text[256])
 {
@@ -179,11 +186,11 @@ static int64_t framing_template_k(const FramingTemplateCall *c,int axis,Coord co
 static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *opaque)
 {
     (void)sources;FramingTemplateCall *c=opaque;World *w=after;const PlacementSurface *source=world_find_placement(c->before,c->on);
-    const SpaceBoundarySurface *boundary=world_find_boundary(c->before,c->boundary);char text[4096];bool ok=true;
+    char text[4096];bool ok=true;
     const World *previous=g_subgrid_before;bool capturing=g_reference_capturing;g_subgrid_before=c->before;g_reference_capturing=true;
-    if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS||geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count>WORLD_MAX_GUIDES){ok=eng_fail("CAPACITY: full candidate exceeds existing World member/guide capacity");goto done;}
-    WORLD_NEXT_ID(c->finish,w->wood.finish_surfaces.items,w->wood.finish_surfaces.count,false);
-    WORLD_NEXT_ID(c->fill,w->wood.finish_surfaces.fills,w->wood.finish_surfaces.fill_count,false);
+    if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS||geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count>WORLD_MAX_GUIDES){c->failure_code="CAPACITY";ok=eng_fail("CAPACITY: full candidate exceeds existing World member/guide capacity");goto done;}
+    WORLD_NEXT_ID(c->finish,w->wood.finish_surfaces.items,w->wood.finish_surfaces.count,true); /* R03_POSITIVE_FINISH_FILL_ID */
+    WORLD_NEXT_ID(c->fill,w->wood.finish_surfaces.fills,w->wood.finish_surfaces.fill_count,true);
     WORLD_NEXT_ID_AT(c->host,world_placement_at(w,i_),world_placement_count(w),false);
     WORLD_NEXT_ID(c->grid,w->wood.grid_applications.items,w->wood.grid_applications.count,false);
     snprintf(text,sizeof text,"{\"op\":\"put-finish-surface\",\"value\":{\"id\":%u,\"name\":\"R03 ceiling\",\"boundaryId\":%u,\"frame\":{\"origin\":[%lld,%lld,%lld],\"U\":\"%s\",\"V\":\"%s\",\"N\":\"%s\"},\"structureSide\":1,\"obstacles\":[]}}",
@@ -206,7 +213,7 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
          * the grid term stays live, without rerunning the template on load. */
         char name[64];unsigned suffix=0;
         do{snprintf(name,sizeof name,"r03_mark_%u_%u",c->guides[k],suffix++);}while(geo_named_values_find(&w->geo.named_values,name)&&suffix);
-        if(!suffix){ok=eng_fail("CAPACITY: no unclaimed mark source name");break;}
+        if(!suffix){c->failure_code="CAPACITY";ok=eng_fail("CAPACITY: no unclaimed mark source name");break;}
         snprintf(text,sizeof text,"spec %s %lld",name,(long long)(anchored?c->plan.mark_delta[k]:c->plan.marks[k]));
         if(!(ok=framing_template_line(w,text)))break;
         if(anchored)snprintf(text,sizeof text,"guide %u %u %c grid:%u:%c:%lld+spec:%s",c->guides[k],c->host,b?'u':'v',c->grid,b?'v':'u',(long long)framing_template_k(c,b,c->plan.mark_anchor[k]),name);
@@ -221,17 +228,18 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
         if(!(ok=framing_template_line(w,text)))break;
         bool positive=true;
         if(m->kind==0||m->kind==2){
-            int edge=framing_template_edge(boundary,cross,m->center);
+            int edge=framing_template_edge(w,c->host,cross,m->center);
             if(!(ok=framing_template_edge_key(w,c->host,edge,anchor)))break;
-            SurfacePoint2 from=boundary->outline.v[edge],to=boundary->outline.v[(edge+1)%4];positive=(axis?to.v:to.u)>(axis?from.v:from.u);
+            const SpaceBoundarySurface *derived=&world_find_placement(w,c->host)->components[0];
+            SurfacePoint2 from=derived->outline.v[edge],to=derived->outline.v[(edge+1)%derived->outline.count];positive=(axis?to.v:to.u)>(axis?from.v:from.u);
             char key[256];snprintf(key,sizeof key,"%s",anchor);snprintf(anchor,sizeof anchor,"at-face %.240s",key);
         }else if(m->kind==3){
             size_t mark=0;while(mark<c->plan.mark_count&&c->plan.marks[mark]!=m->center)++mark;
             if(mark==c->plan.mark_count){ok=false;break;}snprintf(anchor,sizeof anchor,"at-line guide %u",c->guides[mark]);
         }else snprintf(anchor,sizeof anchor,"at-line grid %u %c %lld",c->grid,cross?'v':'u',(long long)framing_template_k(c,cross,m->center));
         if(m->kind==0){
-            ok=framing_template_edge_key(w,c->host,framing_template_edge(boundary,axis,m->rect[axis]),stop0)&&
-               framing_template_edge_key(w,c->host,framing_template_edge(boundary,axis,m->rect[axis+2]),stop1);
+            ok=framing_template_edge_key(w,c->host,framing_template_edge(w,c->host,axis,m->rect[axis]),stop0)&&
+               framing_template_edge_key(w,c->host,framing_template_edge(w,c->host,axis,m->rect[axis+2]),stop1);
         }else{
             int stops[2]={-1,-1};
             for(size_t q=0;q<k;++q){const WoodFlatMember *s=&c->plan.members[q];
@@ -273,7 +281,7 @@ done:
     if(!ok&&!g_engineering_error[0])eng_fail(g_revalidate_error[0]?g_revalidate_error:scene_last_error()[0]?scene_last_error():"R03: complete native candidate rejected");
     g_subgrid_before=previous;g_reference_capturing=capturing;return ok;
 }
-static void framing_template_json_preview(const FramingTemplateCall *c,const World *w)
+static void framing_template_json_preview(const FramingTemplateCall *c,const World *w,const PfLayout *layout,const PfSupport *support)
 {
     const char *kind[]={"boundary","main","rc_parallel","secondary:mark","secondary:seam"};
     printf("{\"schema\":\"framing-template-preview/1\",\"token\":%u,\"valid\":true,\"revision\":\"%llu\",\"members\":[",g_preview.token,(unsigned long long)g_definition_revision);
@@ -286,12 +294,9 @@ static void framing_template_json_preview(const FramingTemplateCall *c,const Wor
     for(int axis=0;axis<2;++axis){printf("%s\"%c\":[",axis?",":"",axis?'v':'u');for(size_t k=0;k<c->plan.seam_count[axis];++k)printf("%s%lld",k?",":"",(long long)c->plan.seams[axis][k]);putchar(']');}
     fputs("},\"marks\":[",stdout);for(size_t k=0;k<c->plan.mark_count;++k)printf("%s%lld",k?",":"",(long long)c->plan.marks[k]);
     printf("],\"sources\":{\"panel\":{\"id\":\"%s\",\"version\":%u},\"threshold\":{\"parameterId\":%u,\"fieldId\":%u}},\"definitionChain\":[\"finish-surface\",\"panel-fill\",\"derived-placement\",\"from-fill\",\"guide\",\"timber\",\"place\"],\"supportComplete\":true,\"support\":",c->panel.id,c->panel.version,c->threshold.parameter_id,c->threshold.field_id);
-    const PanelFill *fill=pf_find(w,c->fill);PfLayout layout;PfSupport support={0};
-    if(fill&&pf_build(w,fill,&layout)){
-        if(pf_support_build(w,fill,&layout,&support)){putchar('[');for(size_t i=0;i<support.part_count;++i){const PfSupportPart *p=&support.parts[i];const PfEffectiveSeam *s=&support.seams[p->seam];const WoodPanelSeamLine *l=&layout.layout.seams[s->line];
-            printf("%s{\"axis\":\"%c\",\"k\":\"%lld\",\"range\":[%lld,%lld],\"left\":%lld,\"right\":%lld,\"supported\":%s}",i?",":"",l->axis?'v':'u',(long long)l->k,(long long)p->range[0],(long long)p->range[1],(long long)p->left,(long long)p->right,p->supported?"true":"false");}putchar(']');}
-        else fputs("null",stdout);pf_support_free(&support);pf_free(&layout);
-    }else fputs("null",stdout);
+    /* R03_REPORT_BUILT_BEFORE_STAGE: no allocation can fail after success is announced. */
+    putchar('[');for(size_t i=0;i<support->part_count;++i){const PfSupportPart *p=&support->parts[i];const PfEffectiveSeam *s=&support->seams[p->seam];const WoodPanelSeamLine *l=&layout->layout.seams[s->line];
+        printf("%s{\"axis\":\"%c\",\"k\":\"%lld\",\"range\":[%lld,%lld],\"left\":%lld,\"right\":%lld,\"supported\":%s}",i?",":"",l->axis?'v':'u',(long long)l->k,(long long)p->range[0],(long long)p->range[1],(long long)p->left,(long long)p->right,p->supported?"true":"false");}putchar(']');
     if(c->version==2)printf(",\"template\":{\"id\":\"flat-ceiling\",\"version\":2,\"policyFingerprint\":\"" WOOD_FLAT_JIG_POLICY "\"},\"definitionFingerprint\":\"%s\"",c->candidate_fingerprint);
     putchar('}');
 }
@@ -301,22 +306,33 @@ static void cmd_framing_template_preview(const char *path)
     if(g_preview.ready||g_pair_interactive.active){eng_bridge_error("PENDING","已有待確認候選，請先確認或取消");return;}
     GeoJson j;char *text;if(!framing_template_document(path,&j,&text))return;
     FramingTemplateCall *c=calloc(1,sizeof *c);if(!c){eng_bridge_error("CAPACITY","候選記憶體不足");goto done;}
-    c->failure_code="SCHEMA";g_engineering_error[0]=0;g_revalidate_error[0]=0;g_scene_last_error[0]=0;g_reference_issue_count=0;
+    c->failure_code="SCHEMA";g_engineering_error[0]=0;g_revalidate_error[0]=0;g_scene_last_error[0]=0;g_reference_issue_count=0;g_fs_diagnostic=FS_DIAGNOSTIC_INVALID;
     if(!framing_template_parse(&j,c)||!framing_template_scope(c)){eng_bridge_error(c->failure_code,g_engineering_error);goto free_call;}
     if(!timber_edit_random_key(g_framing_owner)){eng_bridge_error("RANDOM","無法建立候選擁有碼");goto free_call;}
     AppWorldCandidate *transaction=app_world_candidate_create(&g_world);if(!transaction){eng_bridge_error("CAPACITY","完整 World 候選記憶體不足");goto free_call;}
-    c->before=&transaction->before;++g_framing_invocations;identity_drop_serials();
+    c->before=&transaction->before;identity_drop_serials();c->failure_code=NULL;
     bool valid=app_world_candidate_evaluate(transaction,framing_template_evaluate,c)==GEO_CANDIDATE_OK;
     if(valid)valid=app_world_candidate_seal(transaction);
     if(valid&&c->version==2)valid=eng_definition_hash(&transaction->after,c->candidate_fingerprint);
+    if(!valid&&((c->failure_code&&!strcmp(c->failure_code,"CAPACITY"))||g_fs_diagnostic==FS_DIAGNOSTIC_CAPACITY)){ /* R03_CAPACITY_IS_NOT_INVALID (I33) */
+        eng_bridge_error("CAPACITY",g_engineering_error);app_world_candidate_destroy(transaction);identity_drop_serials();goto free_call;
+    }
     if(!valid){eng_bridge_error("NATIVE_INVALID",g_engineering_error[0]?g_engineering_error:"原生完整候選封存失敗");app_world_candidate_destroy(transaction);identity_drop_serials();goto free_call;}
+    const PanelFill *fill=pf_find(&transaction->after,c->fill);PfLayout layout;PfSupport support={0};
+    bool built=fill&&pf_build(&transaction->after,fill,&layout),reported=built&&pf_support_build(&transaction->after,fill,&layout,&support);
+    if(!reported){
+        if(built){pf_support_free(&support);pf_free(&layout);}
+        app_world_candidate_destroy(transaction);identity_drop_serials();
+        eng_bridge_error("CAPACITY","無法完整產生承接明細；未留下候選，場景未變更");goto free_call;
+    }
     char *label="framing-template-transaction";
     if(!reference_stage(transaction,&label,1,true)){
-        app_world_candidate_destroy(transaction);identity_drop_serials();
+        pf_support_free(&support);pf_free(&layout);app_world_candidate_destroy(transaction);identity_drop_serials();
         eng_bridge_error("CAPACITY","Preview token capacity exhausted; restart the service");goto free_call;
     }
     g_preview.engineering_batch=true;g_framing_token=g_preview.token;
-    printf("{\"ok\":true,\"history_changed\":false,\"ownerKey\":\"%s\",\"preview\":",g_framing_owner);framing_template_json_preview(c,&transaction->after);fputs("}\n",stdout);
+    printf("{\"ok\":true,\"history_changed\":false,\"ownerKey\":\"%s\",\"preview\":",g_framing_owner);framing_template_json_preview(c,&transaction->after,&layout,&support);fputs("}\n",stdout);
+    pf_support_free(&support);pf_free(&layout);
 free_call:free(c);
 done:geo_json_free(&j);free(text);
 }
@@ -338,7 +354,9 @@ static void cmd_framing_template_token(const char *arg,bool cancel)
         g_preview.ready=false;app_world_candidate_discard(g_preview.transaction);eng_bridge_error("STALE","來源或歷史已變更，請重新預覽");return;
     }
     if(before==UINT64_MAX||!app_world_candidate_revalidate(g_preview.transaction,&g_world)){
-        identity_drop_serials();g_preview.ready=false;app_world_candidate_discard(g_preview.transaction);eng_bridge_error("NATIVE_INVALID",g_revalidate_error);return;
+        bool exhausted=before==UINT64_MAX; /* R03_REVISION_EXHAUSTION_REASON: short-circuit skipped revalidation */
+        identity_drop_serials();g_preview.ready=false;app_world_candidate_discard(g_preview.transaction);
+        if(exhausted)eng_bridge_error("CAPACITY","Definition revision capacity is exhausted; World unchanged");else eng_bridge_error("NATIVE_INVALID",g_revalidate_error);return;
     }
     history_record(&g_world);
     if(!app_world_candidate_publish(g_preview.transaction,&g_world,true)){
