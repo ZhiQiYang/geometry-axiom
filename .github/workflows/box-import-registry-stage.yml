@@ -13,13 +13,9 @@ jobs:
       matrix:
         include:
           - pr: '504'
-            head: 'caa5651dced161a0eada78a01dfe64f404f842ce'
-            native: '46279645381 46279645375'
-            canvas: 'P2055:46279645811 P20551:46279645123'
-          - pr: '468'
-            head: 'b3cd8baa8f7e2e360eea10c92d3caeeea3813453'
-            native: '46279645229 46279647654 46279647466 46279647724 46279647628 46279647635 46279647718 46279647599'
-            canvas: 'P4313:46279648097 P4314:46279649762 P4635:46279649773'
+            head: 'ef68661e4cb2f3ccbd19a3c8abbfb05003653693'
+            native: '46280822132 46280825522'
+            canvas: 'P2055:46280828834 P20551:46280832933'
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -48,6 +44,28 @@ jobs:
           python3 -B ../orchestration/.github/scripts/box_import_registry_stage.py
           python3 -B -c 'import sys; from pathlib import Path; sys.path.insert(0,"tests"); import native_registry; p=native_registry.timing_profile(Path.cwd()); print("verified native registry", len(p["added"]))' | tee "$RUNNER_TEMP/registry-stage/native-preflight.log"
           node -e 'const d=require("./geometry-web/canvas_registry").load(process.cwd()); if(!d.acceptance)process.exit(1); console.log("verified canvas registry",d.golden.total)' | tee "$RUNNER_TEMP/registry-stage/canvas-preflight.log"
+      - name: Run the original failing suites and withdraw the named check
+        shell: bash
+        working-directory: subject
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/registry-stage"
+          python3 -B tests/test_unittest_runner.py > "$out/unittest-runner.log" 2>&1
+          node --test --test-reporter=spec tests/test_boundary_pair_browser_scope.js tests/test_canvas_shards.js > "$out/canvas-tests.log" 2>&1
+          guard=tests/test_unittest_runner.py
+          check() { node --test --test-reporter=spec --test-name-pattern '^R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION$' tests/test_derived_host_presentation.js; }
+          check > "$out/guard-baseline.log" 2>&1
+          trap 'git restore -- "$guard"' EXIT
+          python3 -B -c 'from pathlib import Path; p=Path("tests/test_unittest_runner.py"); b=p.read_bytes(); a=b"verified = native_registry.timing_profile(run_all.ROOT)[\x27added\x27]"; assert b.count(a)==1; p.write_bytes(b.replace(a,b"verified = added"))'
+          rc=0
+          check > "$out/guard-withdrawn.log" 2>&1 || rc=$?
+          test "$rc" -eq 1
+          grep -F R205D_FAKE_COST_ORIGINAL_RECEIPT_JUDGE "$out/guard-withdrawn.log"
+          git restore -- "$guard"
+          git diff --exit-code -- "$guard"
+          check > "$out/guard-restored.log" 2>&1
+          node --test --test-reporter=spec tests/test_derived_host_presentation.js tests/diagnostics/derived_host_canvas_contract.cjs > "$out/native-node-after-import.log" 2>&1
+          echo 'baseline=0 original-check-withdrawn=1 restored=0' | tee "$out/guard-exits.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

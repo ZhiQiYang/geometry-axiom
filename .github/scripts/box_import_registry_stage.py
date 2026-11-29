@@ -46,6 +46,8 @@ for run_id in os.environ['NATIVE_RUNS'].split():
     assert row['name'] == suite and row['process_exit_code'] == 0 and row['failed'] == row['skipped'] == 0
     old_cost = Path('tests/native-costs.d') / (suite.replace(':', '__') + '.json')
     margin = json.loads(old_cost.read_bytes())['planning_upper_ms'] if old_cost.is_file() else max(5000, math.ceil(2 * row['seconds'] + 1) * 1000)
+    if suite == 'node:derived_host_presentation':
+        margin = max(margin, 30000)  # adopted judge also validates the complete receipt set
     assert row['seconds'] * 1000 < margin < 1200000
     staging = Path(tempfile.mkdtemp(dir=os.environ['RUNNER_TEMP']))
     subprocess.run(['python3', '-B', 'tests/native_registry.py', '--import-suite', suite,
