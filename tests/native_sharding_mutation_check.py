@@ -206,10 +206,12 @@ if mode == 'r443-r396-baseline' or mode.startswith('R443F_R396_'):
         import inspect, textwrap, test_unittest_runner as checks
         original = checks.NativeShardCoverage.test_workspace_historical_budget
         source = textwrap.dedent(inspect.getsource(original))
-        projection = 'set(added) - fragment_additions'
+        # Withdraw exactly the R443 exemption from the current named union.
+        # Keep PF6 and every other historical exclusion and all budget pins.
+        projection = 'set(added) - PF6_ADDED_SUITES - R443_ADDED_SUITES'
         assert source.count(projection) == 1, 'R443F_R396_WITHDRAWAL_SITE'
         namespace = dict(vars(checks))
-        exec(compile(source.replace(projection, 'set(added)', 1),
+        exec(compile(source.replace(projection, 'set(added) - PF6_ADDED_SUITES', 1),
                      '<R443F_R396_RESTORE_UNPROJECTED_SOURCE>', 'exec'), namespace)
         checks.NativeShardCoverage.test_workspace_historical_budget = namespace[original.__name__]
     elif mode == 'R443F_R396_DROP_HISTORICAL_COST':

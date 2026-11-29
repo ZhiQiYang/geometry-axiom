@@ -41,13 +41,24 @@ function executeCases(source,fixture){
 }
 
 function run(phase='baseline'){
-  const current=registry.load(root,{allowCandidates:true});
+  let current=registry.load(root,{allowCandidates:true});
   const candidate=current.fragments.find(row=>row.id==='P1231');
-  assert.equal(current.acceptance,false,'R16_PENDING_IS_NOT_ACCEPTANCE');
-  assert.equal(candidate?.cost,null,'R16_DIAGNOSTIC_REQUIRES_PENDING_P1231_USE_FORMAL_SUITE_AFTER_IMPORT');
-  assert.equal(current.golden.sections.P1231,0,'R16_PENDING_COUNT_NOT_FABRICATED');
-  assert.throws(()=>registry.load(root),/R386_CANVAS_COST_RECEIPT_REQUIRED: P1231/,
-    'R16_STRICT_COST_GATE_STILL_REJECTS');
+  assert.ok(candidate,'R16_REGISTERED_HEIGHT_REQUIRED');
+  if(candidate.cost===null){
+    assert.equal(current.acceptance,false,'R16_PENDING_IS_NOT_ACCEPTANCE');
+    assert.equal(candidate?.cost,null,'R16_DIAGNOSTIC_REQUIRES_PENDING_P1231_USE_FORMAL_SUITE_AFTER_IMPORT');
+    assert.equal(current.golden.sections.P1231,0,'R16_PENDING_COUNT_NOT_FABRICATED');
+    assert.throws(()=>registry.load(root),/R386_CANVAS_COST_RECEIPT_REQUIRED: P1231/,
+      'R16_STRICT_COST_GATE_STILL_REJECTS');
+  }else{
+    const formal=registry.load(root);
+    assert.equal(formal.acceptance,true,'R16_FORMAL_COST_GATE_INTACT');
+    assert.ok(Number.isSafeInteger(candidate.assertions)&&candidate.assertions>0,'R16_ADOPTED_HEIGHT_COUNT');
+    assert.equal(formal.golden.sections.P1231,candidate.assertions,'R16_ADOPTED_HEIGHT_COUNT');
+    assert.deepEqual(formal.plan,current.plan,'R16_ADOPTED_PLAN');
+    assert.deepEqual(formal.golden,current.golden,'R16_ADOPTED_GOLDEN');
+    current=formal;
+  }
   const original=fs.readFileSync(file,'utf8');let source=original;
   if(phase==='withdraw-projection'){
     assert.equal(source.split(newLine).length,2,'R335_EXACT_ADAPTER_WITHDRAWAL_ANCHOR');
@@ -72,7 +83,7 @@ function run(phase='baseline'){
   assert.equal(fs.readFileSync(file,'utf8'),original,'R335_LIVE_SOURCE_NOT_MODIFIED');
   return {schema:'r16-boundary-candidate-diagnostic/1',browserExecuted:false,formalCostFabricated:false,
     phase,sourceSha256:createHash('sha256').update(original).digest('hex'),
-    actualP1231:{assertions:current.golden.sections.P1231,cost:candidate.cost},strictLoaderRejected:true,cases,negatives};
+    actualP1231:{assertions:current.golden.sections.P1231,cost:candidate.cost},strictLoaderRejected:candidate.cost===null,cases,negatives};
 }
 
 function main(){

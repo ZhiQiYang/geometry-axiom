@@ -28,6 +28,20 @@ function extension(phase){
 }
 function fixture(){
   const current=registry.load(root,{allowCandidates:true});
+  const height=current.fragments.find(row=>row.id==='P1231');
+  assert.ok(height,'R16_REGISTERED_HEIGHT_REQUIRED');
+  if(height.cost!==null){
+    // An adopted fragment must pass the real strict loader. Never substitute
+    // the former synthetic count or invent a driver for a formal registry.
+    const formal=registry.load(root);
+    assert.equal(formal.acceptance,true,'R16_FORMAL_COST_GATE_INTACT');
+    assert.ok(Number.isSafeInteger(height.assertions)&&height.assertions>0,'R16_ADOPTED_HEIGHT_COUNT');
+    assert.equal(formal.golden.sections.P1231,height.assertions,'R16_ADOPTED_HEIGHT_COUNT');
+    assert.deepEqual(formal.plan,current.plan,'R16_ADOPTED_PLAN');
+    assert.deepEqual(formal.golden,current.golden,'R16_ADOPTED_GOLDEN');
+    assert.ok(formal.drivers.some(row=>row.id==='P2052'),'R16_REGISTERED_DRIVER_REQUIRED');
+    return formal;
+  }
   assert.equal(current.fragments.find(row=>row.id==='P1231')?.cost,null,'R16_PENDING_ONLY_USE_FORMAL_SUITE_AFTER_IMPORT');
   assert.equal(current.golden.sections.P1231,0,'R16_PENDING_COUNT_REMAINS_ZERO');
   assert.throws(()=>registry.load(root),/R386_CANVAS_COST_RECEIPT_REQUIRED: P1231/,'R16_FORMAL_COST_GATE_INTACT');
@@ -129,7 +143,9 @@ function run(phase='baseline'){
     results.push({file,cases});
     assert.ok(cases.every(row=>row.passed),'R16_SHARED_DRIVER_ORACLES '+JSON.stringify(results));
   }
-  return {browserExecuted:false,formalAcceptance:false,syntheticP1231:17,driverP2052:28,phase,negatives,touchNegatives:checkTouchInput(ext,current),results};
+  return {browserExecuted:false,formalAcceptance:false,p1231Count:current.golden.sections.P1231,
+    syntheticP1231:current.fragments.find(row=>row.id==='P1231').cost===null?17:null,
+    driverP2052:current.golden.sections.P2052,phase,negatives,touchNegatives:checkTouchInput(ext,current),results};
 }
 function main(){
   if(!process.argv.includes('--withdraw-checks')){const i=process.argv.indexOf('--phase');console.log(JSON.stringify(run(i<0?'baseline':process.argv.at(i+1)),null,2));return;}
