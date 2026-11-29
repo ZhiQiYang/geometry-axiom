@@ -1,0 +1,16 @@
+{
+  "execution": {
+    "cmd": ["{python}", "{root}/tests/_unittest_runner.py", "{root}/tests/test_r03_beam_low_checker.py"],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_r03_beam_low_checker.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {"mode": "pending-ci-census"},
+  "files": ["tests/test_r03_beam_low_checker.py", "tests/r03_beam_low/oracle.py", "tests/r03_beam_low/checker.py", "tests/r03_beam_low/__init__.py"],
+  "name": "py:test_r03_beam_low_checker",
+  "order": "new/py__test_r03_beam_low_checker",
+  "schema": "geometry-native-suite/1"
+}

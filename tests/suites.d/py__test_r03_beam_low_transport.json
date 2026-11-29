@@ -1,0 +1,16 @@
+{
+  "execution": {
+    "cmd": ["{python}", "{root}/tests/_unittest_runner.py", "{root}/tests/test_r03_beam_low_transport.py"],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_r03_beam_low_transport.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {"mode": "pending-ci-census"},
+  "files": ["tests/test_r03_beam_low_transport.py"],
+  "name": "py:test_r03_beam_low_transport",
+  "order": "new/py__test_r03_beam_low_transport",
+  "schema": "geometry-native-suite/1"
+}

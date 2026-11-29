@@ -1,0 +1,16 @@
+{
+  "execution": {
+    "cmd": ["node", "--test", "{root}/tests/test_framing_beam_low_session.js"],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_framing_beam_low_session.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 1200
+  },
+  "expected": {"mode": "pending-ci-census"},
+  "files": ["tests/test_framing_beam_low_session.js"],
+  "name": "node:framing_beam_low_session",
+  "order": "new/node__framing_beam_low_session",
+  "schema": "geometry-native-suite/1"
+}

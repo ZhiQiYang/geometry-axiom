@@ -1,0 +1,16 @@
+{
+  "execution": {
+    "cmd": ["{python}", "{root}/tests/_unittest_runner.py", "{root}/tests/test_r03_beam_low_native.py"],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_r03_beam_low_native.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {"mode": "pending-ci-census"},
+  "files": ["tests/test_r03_beam_low_native.py"],
+  "name": "py:test_r03_beam_low_native",
+  "order": "new/py__test_r03_beam_low_native",
+  "schema": "geometry-native-suite/1"
+}
