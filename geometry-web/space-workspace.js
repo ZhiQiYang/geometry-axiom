@@ -6,9 +6,9 @@ window.SpaceModelWorkspace = (() => {
   const copy = v => JSON.parse(JSON.stringify(v));
   const DEFAULT_WALL_HEIGHT = 3000;
   const EXAMPLE_PROJECTION = {kind:"space-boundary-plan",view:"top",region:"interior",wallSide:"outside"};
-  const state = { source: null, result: null, input: null, revision: 0, previewRevision: -1, sequence: 0, phase: "empty", createdId: null, examples: null, viewer: null, controller: null, readonly: false, editing: null, committingId: null, recordSignature: null, projectionPending: false, projectionSequence: 0 };
+  const state = { source: null, result: null, input: null, revision: 0, previewRevision: -1, sequence: 0, phase: "empty", createdId: null, examples: null, viewer: null, controller: null, readonly: false, editing: null, committingId: null, recordSignature: null, projectionPending: false, projectionSequence: 0, activationSequence: 0 };
   let draft = null, viewerLoad = null, viewerOpenSequence = 0;
-  let savedContext=null, snapshotNavigation=null, libraryLease=null;
+  let savedContext=null, snapshotNavigation=null, libraryLease=null, heightEditOwner=null;
   function clearSnapshotNavigation(){snapshotNavigation=null;state.viewer?.setSelectableRoots([]);state.viewer?.selectRoot(null);}
   function snapshotRecord(){
     if(!dialog.open||$('smMain').hidden||!state.readonly||state.editing||savedContext!==ReferenceWorkspace.context())return null;
@@ -183,7 +183,7 @@ window.SpaceModelWorkspace = (() => {
     state.controller?.abort();state.sequence++;state.phase=state.source?"ready":"empty";state.previewRevision=-1;$("smConfirmFaces").checked=false;
     $("smResultBadge").textContent="建模操作已取消";updateActions();
   }
-  function close() { libraryLease=null;viewerOpenSequence++;clearSnapshotNavigation();rememberDraft();cancelProjectionConfirmation();cancelSourceLoad();if(dialog.open)dialog.close();WorkspaceShell.detach(dialog); }
+  function close() { libraryLease=null;viewerOpenSequence++;state.activationSequence++;clearSnapshotNavigation();rememberDraft();cancelProjectionConfirmation();cancelSourceLoad();if(dialog.open)dialog.close();WorkspaceShell.detach(dialog); }
   function setTab(tab) { $("smMain").dataset.tab = tab; for (const [id, key] of [["smTabPreview", "preview"], ["smTabSetup", "setup"]]) $(id).setAttribute("aria-selected", String(tab === key)); }
   function viewChanged(viewState) {
     for(const button of dialog.querySelectorAll("[data-sm-view]")){const active=button.dataset.smView===viewState.view;button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));}
@@ -319,21 +319,36 @@ window.SpaceModelWorkspace = (() => {
       message("請等這次處理結束，再啟用物件身分追蹤。", "warning");
       return;
     }
+    // Activation is a formal one-step commit (R56). Closing the workspace,
+    // choosing another source or switching project before the command is sent
+    // retires it; a late reply never sends it or touches another source's UI.
+    const serial = state.activationSequence = (state.activationSequence || 0) + 1, owner = state.source, ownerContext = contextId();
+    const current = () => serial === state.activationSequence && state.source === owner && contextId() === ownerContext;
     let read;
     try { read = await api("identity-read"); }
-    catch (error) { message(error.message, "error"); return; }
+    catch (error) { if (current()) message(error.message, "error"); return; }
+    if (!current()) return;
     if (!read?.ok) { message(read?.error || "無法讀取身分帳。", "error"); return; }
     if (read.active) { state.ledgerKnown = true; state.ledgerActive = true; syncIdentityOffer(); return; }
     const hadPreview = state.result && state.previewRevision === state.revision;
     const pin = captureActivationPin();
     let line;
     try { line = await api("line identity-ledger activate"); }
-    catch (error) { message(error.message, "error"); return; }
-    if (!line?.ok) { message(line?.error || "未能啟用物件身分追蹤。", "error"); return; }
+    catch (error) { if (current()) message(error.message, "error"); return; }
+    if (!line?.ok) { if (current()) message(line?.error || "未能啟用物件身分追蹤。", "error"); return; }
     state.ledgerKnown = true;
     state.ledgerActive = true;
     syncIdentityOffer();
-    if (pin && !await repinAfterActivation(pin, line)) {
+    if (!current()) return;
+    const repinned = pin ? await repinAfterActivation(pin, line) : null;
+    if (!current()) return;
+    if (repinned) {
+      // The activation's own definition event retired the source controller.
+      // The re-pinned source is current again, so its next request needs a live one.
+      if (state.controller?.signal?.aborted) state.controller = new AbortController();
+      state.phase = "ready";
+    }
+    if (repinned === false) {
       state.previewRevision = -1;
       state.phase = "ready";
       message("已啟用物件身分追蹤。來源讀取後另有變更，請重新「使用目前面」再預覽。", "warning");
@@ -497,7 +512,7 @@ window.SpaceModelWorkspace = (() => {
   }
   function startSource() {
     clearSnapshotNavigation();savedContext=null;
-    rememberDraft();cancelProjectionConfirmation();
+    rememberDraft();cancelProjectionConfirmation();state.activationSequence++;
     state.controller?.abort(); state.controller = new AbortController(); state.sequence++; state.phase = "loading";
     state.result = null; state.input = null; state.source = null; state.createdId = null; state.readonly = false; state.editing = null; state.recordSignature = null; state.revision++; state.previewRevision = -1;
     $("smConfirmFaces").checked = false; $("smPreviewDetails").hidden = true; $("smWelcome").hidden = true; $("smSettings").disabled = true;
@@ -692,7 +707,13 @@ window.SpaceModelWorkspace = (() => {
         const line=`placement ${source.placement_id} on boundary ${source.boundary_id} origin ${candidate.origin.join(' ')} u ${axis(candidate.u)} v ${axis(candidate.v)}`;
         // The ordinary native path owns I8/I8a preview, cancellation and one undo.
         // Projection metadata stays unchanged; no mixed native/local transaction.
-        if(!await mutate([line])) {if(active())message('方向對齊未套用；原放置保持不變。','warning');return;}
+        // Closing or retiring this confirmation before the placement is sent
+        // cancels it; mutate() then settles only the group this operation owns.
+        const ownerContext=ReferenceWorkspace.context();let group=null;
+        const ownsNativeTransaction=()=>ownerContext===ReferenceWorkspace.context()&&group!==null&&group===ReferenceWorkspace.history.group;
+        const operation={current:active,ownsNativeTransaction,transactionCurrent:()=>active()&&ownsNativeTransaction(),
+          beginTransaction(){group=ReferenceWorkspace.history.group;return operation.transactionCurrent();}};
+        if(!await mutate([line],{operation})) {if(active())message('方向對齊未套用；原放置保持不變。','warning');return;}
         if(!active()||source.context_id!==contextId()||source.face_key!==faceKey(source.boundary_id))return;
         await renderObjects();if(!active())return;
         const token=sourceHistoryToken(),profilesBefore=await api('section-profile-read'),updated=await api('surfaces'),references=await api('references'),nextDump=await api('dump-deidentified'),profilesAfter=await api('section-profile-read');
@@ -779,12 +800,15 @@ window.SpaceModelWorkspace = (() => {
     $("smResultBadge").textContent=wallMissing?"材料牆缺失 · 未滿足建模要求":s.closed?"已封閉 · 可計算體積":"開放空間 · 體積未定"; $("smResultBadge").dataset.state=wallMissing?"stale":s.closed?"complete":"open";
     $("smPreviewDetails").hidden=false;
     $("smPreviewDescription").textContent=`共 ${s.face_count} 個面${typeof s.bottom==="number"?`，牆底 ${s.bottom} mm、牆頂 ${s.top} mm`:""}。${s.closed?"邊界已封閉。空間體積、扣除後淨空與材料量分別呈現。":"可建立部分空間；尚未封閉，因此沒有確定的內部體積。"}`;
-    const purposes=(s.generated_faces||[]).reduce((totals,face)=>{totals[face.purpose]=(totals[face.purpose]||0)+1;return totals;},{});
+    // Plan mode generates faces; faces mode reviews the explicit D21 uses this
+    // preview evaluated. Neither list invents a face, orientation or purpose.
+    const reviewFaces=state.input?.mode==="faces"?(state.input.uses||[]):(s.generated_faces||[]);
+    const purposes=reviewFaces.reduce((totals,face)=>{totals[face.purpose]=(totals[face.purpose]||0)+1;return totals;},{});
     const purposeSummary=[purposes.boundary?`${purposes.boundary} 面實際邊界`:null,purposes['calculation-cap']?`${purposes['calculation-cap']} 面計算封口`:null].filter(Boolean).join('、');
     const wallSummary=wallMissing?'要求的材料牆未完整產生':result.walls?`材料牆 ${state.input?.settings?.wall_thickness} mm`:s.wall_diagnostics?.length?'材料牆未能建立':'未建立材料牆';
     $('smCommitSummary').textContent=`${s.closed?'封閉空間':'開放空間，體積未定'} · ${s.face_count} 個面${typeof s.bottom==='number'?` · z ${s.bottom}～${s.top} mm`:''}。${purposeSummary?purposeSummary+'。':''}${wallSummary}；角材 ${count} 支${runCount?`，拉伸件 ${runCount} 條 · 來源快照`:""}。`;
     $('smReviewFaces').open=false;
-    $("smGeneratedFaces").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||"放置面 #"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?"−1":"+1"} · ${f.purpose==="calculation-cap"?"僅作體積計算封口":"實際邊界"}</span></li>`).join("");
+    $("smGeneratedFaces").innerHTML=reviewFaces.map(f=>`<li><strong>${esc(f.label||"放置面 #"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?"−1":"+1"} · ${f.purpose==="calculation-cap"?"僅作體積計算封口":"實際邊界"}</span></li>`).join("");
     const missing=[...(s.missing||[]),...(s.wall_diagnostics||[]).map(d=>typeof d==="string"?d:d.message||d.code||"材料牆尚未確定"),...(wallMissing?['此保存模型要求材料牆，但結果未完整包含材料牆。原記錄保留；不能把它當成已完成材料的模型。']:[])];
     $("smMissing").hidden=!missing.length; $("smMissing").innerHTML=missing.map(d=>`<p>${esc(d)}</p>`).join("");
     for(const option of $("smExportKind").options)option.disabled=!result[option.value];
@@ -911,6 +935,10 @@ window.SpaceModelWorkspace = (() => {
     if(!editing||editing.context_id!==contextId())throw new Error("專案已切換，這次修改已失效。請重新開啟要修改的模型。");
     const current=ReferenceWorkspace.getSpaceModels().find(m=>m.id===editing.record.id);
     if(!current||JSON.stringify(current)!==JSON.stringify(editing.record))throw new Error("原模型已被修改、移除或復原。請重新開啟模型後再修改牆高。");
+    // D51: an in-progress candidate belongs to its context, history frame and
+    // project revision. Undo/redo opens a new frame even when bytes are equal.
+    const owner=heightEditOwner?.editing===editing?heightEditOwner.model:null,now=ReferenceWorkspace.getModelOperationState?.();
+    if(!owner||!now||['context','frame','revision','contextToken'].some(key=>now[key]!==owner[key]))throw new Error("專案歷史已變更（復原、重做或其他修改），這次牆高修改已失效。請重新開啟模型後再修改。");
   }
   function beginHeightEdit(id = state.createdId) {
     const record=ReferenceWorkspace.getSpaceModels().find(m=>m.id===id);
@@ -922,7 +950,7 @@ window.SpaceModelWorkspace = (() => {
     if(record.input.mode!=="plan")return;
     if(!state.viewer&&!show(()=>beginHeightEdit(id)))return;
     openRecord(id);
-    state.editing={record:copy(record),context_id:contextId()};state.createdId=null;state.phase="editing";state.previewRevision=-1;
+    state.editing={record:copy(record),context_id:contextId()};heightEditOwner={editing:state.editing,model:ReferenceWorkspace.getModelOperationState?.()||null};state.createdId=null;state.phase="editing";state.previewRevision=-1;
     $("smEditHeight").value=record.input.settings.height;$("smConfirmFaces").checked=false;
     $("smHeightEditSummary").textContent=`目前牆高 ${record.input.settings.height} mm，牆底 ${record.input.settings.bottom} mm。此處沿用保存來源只改牆高；採用現行畫布來源須另行明選及核對差異。`;
     $("smResultBadge").textContent="原模型 · 修改後請更新預覽";$("smResultBadge").dataset.state="stale";
@@ -967,8 +995,8 @@ window.SpaceModelWorkspace = (() => {
   $('smConfirmProjection').onclick=confirmProjection;
   $('smProjectionView').onchange=()=>{const pending=state.projectionPending;cancelProjectionConfirmation();updateActions();if(pending)message('觀看方向已變更，請重新確認用途與觀看方向。');};
   $('smBottomZero').onclick=()=>{$('smBottom').value='0';stale();message('牆底已明確設為 0 mm；圖面維持原來的 z。確認設定後按「更新預覽」。');$('smBottom').focus();};
-  dialog.addEventListener("cancel",()=>{viewerOpenSequence++;state.viewerLoading=false;rememberDraft();cancelProjectionConfirmation();cancelSourceLoad();});
-  dialog.addEventListener("close",()=>{libraryLease=null;viewerOpenSequence++;clearSnapshotNavigation();state.viewerLoading=false;rememberDraft();cancelProjectionConfirmation();cancelSourceLoad();if(state.editing)cancelHeightEdit();window.dispatchEvent(new Event('space-model-view-changed'));});
+  dialog.addEventListener("cancel",()=>{viewerOpenSequence++;state.activationSequence++;state.viewerLoading=false;rememberDraft();cancelProjectionConfirmation();cancelSourceLoad();});
+  dialog.addEventListener("close",()=>{libraryLease=null;viewerOpenSequence++;state.activationSequence++;clearSnapshotNavigation();state.viewerLoading=false;rememberDraft();cancelProjectionConfirmation();cancelSourceLoad();if(state.editing)cancelHeightEdit();window.dispatchEvent(new Event('space-model-view-changed'));});
   const reviewJump=()=>{setTab("setup");if(state.result&&state.previewRevision===state.revision){$('smReviewFaces').open=true;$("smPreviewDetails").scrollIntoView({block:"start"});}};$("smReviewJump").onclick=reviewJump;
   $('smMobileNext').onclick=()=>{setTab('setup');if(state.result&&state.previewRevision===state.revision&&!state.createdId)$('smConfirmFaces').focus({preventScroll:true});};
   $("smSourceSelect").onchange=()=>openCurrentFace($("smSourceSelect").value);$("smMode").onchange=()=>toggleMode();$("smFit").onclick=()=>state.viewer?.fit();
