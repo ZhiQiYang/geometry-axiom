@@ -31,11 +31,33 @@ Python 部分只用標準函式庫。述詞不匯入產品建構器或產品驗�
 
 ### 刻意違規的嘗試
 
-種子場景與上述編輯全部合法，單靠它們，產品從來沒有機會違反任何一條「必須拒絕」的規則：把規則拿掉的產品照樣通過每一條 snapshot 述詞。因此每次「非法操作拒絕」事件除了原有五行（含 redo 可達性探針），還會送出 `scenarios.illegal_attempts` 產生的 21 行，分別針對 I1、I2、I3、I5、I6、I7、I9、I10、I11、I12、I14、I18、I21、I25、I33。每一行都由案例參數與當下已提交觀測中的位置（只當輸入，不當期望值）構造成「接受即違反該條」，例如把 guide 移到角材半寬會超出宿主的位置、把另一支主支所在的軸改成 secondary、把邊界材端面所頂的邊改成 FREE。
+種子場景與上述編輯全部合法，單靠它們，產品從來沒有機會違反任何一條「必須拒絕」的規則：把規則拿掉的產品照樣通過每一條 snapshot 述詞。因此每次「非法操作拒絕」事件除了原有五行（含 redo 可達性探針），還會送出 `scenarios.illegal_attempts` 產生的 21 行，分別針對 I1、I2、I3、I5、I6、I7、I10、I11、I12、I14、I18、I21、I25、I33，另有一行刪除保護（R20：刪掉仍掛著承載面的邊界面；被接受時由 I9 述詞看見承載面失去邊界）。每一行都由案例參數與當下已提交觀測中的位置（只當輸入，不當期望值）構造成「接受即違反該條」，例如在角材寬度帶上開一個孔、把另一支主支所在的軸改成 secondary、把邊界材端面所頂的邊改成 FREE。
+
+能單獨違反的條號，該行**只**違反那一條，其他條件全部合法；這是用「在私有建置把該條的產品檢查拿掉」實測確認的：拿掉後該行被接受、並由該條的述詞具名抓到，檢查還在時被拒絕且零寫入。例如 I7 那行是 `guide 3 77 v spec:xpos`（只缺宿主；具名規格、軸與 D1 都合法，不再夾帶 D6a 的裸 mm 數字），I10 那行是在沒有網格、也沒有子格依賴的 surface 3 上寫遞減的 `u 300 100`（不再同時打斷子格 2 的 I25 父線）。
+
+兩條在本產品結構下無法單獨違反：R6(b) 推導每一段 auto 跨距時，只保留整條寬度帶都在有效範圍內、且不與已放角材正面積相交的 cell——這就是 I5 的包含判式與 I11 的重疊判式，所以違反 I5 或 I11 的行必然也違反 R6(b)，產品先在跨距推導時拒絕。I5 那行改成在宿主 1 開一個只吃進角材 1 半邊寬度的孔：角材 1 兩端仍頂在 90、91 的全寬側面，只有包含判式會拒絕它（原本「把 guide 移到右邊緣」那行同時讓兩端失去全寬擋面，違反 R6(d)）。I11 那行讓 guide 1 落到 guide 2 一個料寬內。兩條都由下面的具名突變 M10、M11 一併拿掉 R6(b) 與其後各層，證明述詞能具名抓到。
+
+I9 自己的規則（「收尾時仍有未放置角材 → 整份拒絕」）只在整份場景檔或歷史群組收尾時成立；互動模式單行 `timber` 後再 `place` 是合法的兩步編輯，所以它不在這 21 行裡，而是 `rejections.py` 的一條拒絕契約（見下）。
 
 裁判不採信產品的說法：被拒絕時以 I8 核對完整 dump、revision、身分帳零寫入；若產品接受（含先給合法預覽再確認），先對新 World 執行全部獨立述詞，讓違反的條號以 `Z5_Ixx` 具名失敗，述詞都沒抓到時才以 `Z5_ILLEGAL_ATTEMPT_ACCEPTED` 失敗。結果的 `events` 以 `illegal-attempt` 記錄實際送出的行數。
 
-這 21 行是固定的規則邊界探針，不是對所有非法輸入的搜尋；I8、I13、I23、I70、I72 沒有對應的違規嘗試（I70 由原有的重複啟用拒絕涵蓋一種情形）。產品對同一條規則常有多層檢查，只拿掉其中一層時下一層仍會拒絕，這種單點突變不會、也不應該被這些嘗試判為失敗。
+這 21 行是固定的規則邊界探針，不是對所有非法輸入的搜尋。產品對同一條規則常有多層檢查，只拿掉其中一層時下一層仍會拒絕，這種單點突變不會、也不應該被這些嘗試判為失敗。
+
+### 拒絕契約（`rejections.py`）
+
+有些規則從 snapshot 看不出來（例如被產品默默補齊的輸入），或只能用整份載入觸發。`rejections.run_case` 在同一個合法場景上逐條送出一個獨立構造的非法命令，涵蓋 I3、I8、I9、I13、I23、I70、I72：
+
+| 條號 | 命令 | 只違反這一條的理由 |
+|---|---|---|
+| I3 | `boundary 99 … fixity F X F`（四條邊、三個值） | 輪廓本身合法；另先以 `boundary` 讀回原有兩個邊界的 fixity。 |
+| I8 | 載入一份 frame 非法的整份場景 | 失敗後 revision、redo／undo 目標與記號都不得改變。 |
+| I9 | 載入「契約場景＋一行從未 place 的 `timber 5`」 | 其餘每一行都是剛載入成功的同一份場景。 |
+| I13 | `place 1 … at-line guide 3`，guide 3 與 guide 1 同 offset、但沿 u 軸 | 寬度、跨距、宿主、角色與擋面都不變。 |
+| I23 | 主格 u 軸在子格 cell 兩界之外再加一條線 | 子格的界、等分與既有索引都不變，只改了父線數。 |
+| I70 | 把一個記號改成另一個物件已有的記號 | 兩個鍵都存在、記號格式合法。 |
+| I72 | 只刪掉 `requires identity-ledger/1` | 鍵與記號全部保留。 |
+
+被接受時先對新 World 執行全部獨立述詞；述詞看不出時（例如產品把三個 fixity 默默補成四個），才由輸入 oracle 以 `Z5_<條號>` 失敗。預覽路徑要求確認也被拒絕，且預覽本身不得是 valid。
 
 這個域沒有任意多孔拓撲、任意所有權組構、全部 D6a 來源式、所有錯縫來源或全部容量邊界。測試若碰到述詞未支援的來源模式，必須回報 `domain_gaps`，不能把沒檢查的物件記為通過。
 
@@ -77,7 +99,7 @@ report = check_snapshot(snapshot, event={"kind": "undo", "expected": checkpoint}
 | [I3][i3] | 每個環的 fixity 長度對應邊數，值為 F/X；本木工模板未寫時按全 F 解讀。 | 不把模板的全 FIXED 預設泛化為其他領域核心。 |
 | [I5][i5] | 從實際 timber 世界原點、軸、長度與 A 重建 A0 足跡，投影回宿主，再用環邊分割與精確有理中點檢查完整包含。 | 不是只查角點或 bbox；目前對象為生成域內的普通角材與派生宿主角材。 |
 | [I6][i6] | 足跡端面與輪廓邊有正長度接觸時，該邊必須 F。 | 沒有端面接觸時不計為本條已覆蓋；載有角材的宿主上沒有任何 FREE 邊時也不計（全 FIXED 的 World 無從違反本條）。 |
-| [I7][i7] | guide 宿主存在、offset 為 D1 精確整數；獨立套用 frame 求世界點／方向，所有觀測片段位於該線。 | 不對全部 D6a 來源式重建完整依賴圖；此處檢查可觀測幾何子集。 |
+| [I7][i7] | dump 保存的每條 guide 宿主存在，references 不得把已保存的 guide 輸出成空項；offset 為 D1 精確整數；獨立套用 frame 求世界點／方向，所有觀測片段位於該線。 | 不對全部 D6a 來源式重建完整依賴圖；此處檢查可觀測幾何子集。 |
 | [I8][i8] | 拒絕／取消／預覽保留完整 dump 回應與身分配號觀測；undo／redo／重開還原指定場景 bytes 與記號。 | 不將場景序列化 bytes 冒稱包含 C padding 的 World 原始記憶體；行程配號高水位不隨 undo 倒退。 |
 | [I9][i9] | boundary 先於引用它的直接 placement 保存；正式快照的 timber 定義、placed 集合、references 集合一致；grid 宿主存在。 | 只在完整提交快照執行，不將尚未 place 的互動暫態當完整 World；不涵蓋所有型別的前向引用。 |
 | [I10][i10] | 網格總數上限、每宿主一主格、各軸嚴格遞增與線數上限；有限確切序列位於有效 bounds。 | `from-fill` 取樣不是完整無限序列，也不要求無限來源所有線都在面內。 |
@@ -190,8 +212,18 @@ python3 -B tests/diagnostics/z5_property_mutations.py \
 | `Z5_M01_SUBDIVISION_PLUS_ONE` | `geometry-core/kernel/grid.c` 的細分座標 `+1` | grid 差分（種子 49205） | `Z5_GRID_ALL_VALUES` |
 | `Z5_M02_FREE_EDGE_END_ACCEPTED` | 木工模板中每一層「FREE 邊不算合法擋面」的判斷全部拿掉（`member_reference.c`、`supports.c`、`contact_world.c` 共 8 處） | 場景（種子 49205、10 個事件） | `Z5_I6` |
 | `Z5_M03_PARALLEL_SECONDARY_ACCEPTED` | `member_reference.c` 不再拒絕與主支平行的 boundary／secondary | 同上 | `Z5_I21` |
+| `Z5_M04_FAILED_LOAD_ADVANCES_REVISION` | `web_bridge.c` 載入失敗時仍把定義 revision 加一 | 拒絕契約 I8 | `Z5_I8` |
+| `Z5_M05_WRONG_GUIDE_AXIS_ACCEPTED` | `member_reference.c` 的 at-line 不再比對 guide 的軸 | 拒絕契約 I13 | `Z5_I13` |
+| `Z5_M06_PARENT_CARDINALITY_CHANGE_ACCEPTED` | `grid_cells.c` 不再拒絕子格底下父格線數改變 | 拒絕契約 I23 | `Z5_I23` |
+| `Z5_M07_DUPLICATE_INCARNATION_ACCEPTED` | `identity_ledger.inc` 不再拒絕兩個鍵共用同一記號 | 拒絕契約 I70 | `Z5_I70` |
+| `Z5_M08_INFER_MISSING_IDENTITY_CAPABILITY` | `identity_ledger.inc` 缺 `requires identity-ledger/1` 時自行補上 | 拒絕契約 I72 | `Z5_I72` |
+| `Z5_M09_FIXITY_COUNT_MISMATCH_ACCEPTED` | `current_geometry.c` 的 `n != loop->count` 拿掉（單一檢查點） | 拒絕契約 I3 | `Z5_I3` |
+| `Z5_M10_FOOTPRINT_OUTSIDE_REGION_ACCEPTED` | kernel `geo_strip_intervals` 的 cell 包含判式（R6(b)）改為恆真，並拿掉 `wood_member_place_a0` 的錨點與整矩形包含（共 3 處） | 場景（種子 49205、10 個事件） | `Z5_I5` |
+| `Z5_M11_PARTIAL_OVERLAP_ACCEPTED` | kernel `geo_strip_intervals` 的碰撞只算橫跨整個寬度帶的已放角材，並拿掉 `references.inc` 與 `world_validation.c` 的兩兩重驗（共 3 處） | 同上 | `Z5_I11` |
 
-M02、M03 是「拿掉拒絕規則」的突變：只有在生成器送出違規嘗試時，述詞才有東西可抓。加入違規嘗試之前，這兩個突變的場景 probe 以 exit 0 通過（工具回報 blocked）。
+M02、M03、M10、M11 是「拿掉拒絕規則」的突變：只有在生成器送出違規嘗試時，述詞才有東西可抓。加入違規嘗試之前，M02、M03 的場景 probe 以 exit 0 通過（工具回報 blocked）。
+
+I5、I11 沒有能單獨拿掉的檢查點：M10 只拿掉 R6(b) 包含判式時，`wood_member_place_a0` 仍以「I5/I6 footprint outside effective region」拒絕；只拿掉後者時，跨距推導以「跨距歧義」拒絕。M11 只拿掉兩兩重驗時，跨距推導仍以「中線上沒有任何合法跨距」拒絕；只放寬跨距碰撞時，`references.inc` 以 I11 拒絕；把跨距碰撞整個刪掉則連合法種子場景都載不進去（已放角材同時是合法跨距的擋點），所以 M11 只把它放寬到「部分重疊看不見」。M09 由輸入 oracle 抓到：突變後產品把三個 fixity 默默補成 `F X F F`，保存的 World 看起來合法。
 
 其 `report.json` 明示 `acceptance: false`，保留 compile／probe 命令、輸出、來源與 binary 指紋。它是手動敏感度證據，不能填入或冒充既有正式 mutation 收據。20 個觀測竄改與這些 C 突變的數量、失敗碼與退出碼必須分表呈現。
 

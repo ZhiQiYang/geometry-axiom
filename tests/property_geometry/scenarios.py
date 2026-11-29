@@ -83,6 +83,15 @@ def illegal_attempts(case, snapshot, value):
     resulting World shows that, the predicate of that clause fails by name.
     The judges remain the independent predicates and the I8 rejection /
     zero-write check; no product verdict is trusted.
+
+    Where a clause can be broken on its own, the line breaks only that
+    clause; every other input is legal.  Two clauses cannot be isolated in
+    this product: R6(b) derives every auto span from cells whose whole strip
+    lies inside the effective region and clear of placed timbers, which is
+    the I5 containment and the I11 overlap test restated, so their lines
+    are necessarily R6(b) violations too.  I9's own rule (a timber still
+    unplaced when a file ends) needs a whole-file load and is a rejection
+    contract in rejections.py.
     """
     p = case["parameters"]
     w, h, x, y, a, b = (p[k] for k in ("width", "height", "x", "y", "A", "B"))
@@ -90,23 +99,38 @@ def illegal_attempts(case, snapshot, value):
     grid = next(g for g in refs["grids"] if g["id"] == 1)
     left, right = grid["u"][0], grid["u"][-1]
     other = next(g for g in refs["guides"] if g["id"] == 2)["off"]
+    mine = next(g for g in refs["guides"] if g["id"] == 1)["off"]
+    middle = y+h//2
+    # A 40 x 80 hole whose left edge lies strictly inside timber 1's width
+    # strip (guide 1 stays about w/4 >= 380 mm from guide 2 and the outline).
+    # The hole itself is legal (I2); only timber 1's footprint would enter it.
+    hole = f"{mine},{middle-40} {mine+40},{middle-40} {mine+40},{middle+40} {mine},{middle+40}"
+    outline = f"{x},{y} {x+w},{y} {x+w},{y+h} {x},{y+h}"
     child = "subgrid 2 parent 1 cell u line:0 line:1 v line:0 line:1 divisions"
     return [
         ("I1", "surface 4 origin 0 0 0 u +x v -x outline 0,0 80,0 80,80 0,80"),
         ("I2", "boundary 99 outline 0,0 80,0 80,80 40,80 40,-40 0,-40"),
         ("I2", "boundary 99 outline 0,0 400,0 400,400 0,400 hole 300,300 500,300 500,350 300,350"),
         ("I3", "boundary 99 outline 0,0 80,0 80,80 0,80 fixity F F F"),
-        # Timber 1 follows guide 1: half its width leaves the host.
-        ("I5", f"spec xpos {x+w-value}"),
+        # Host 1 gains a hole that part of timber 1's width would cross.  The
+        # timber keeps both full-width end stops (timbers 90 and 91), so only
+        # containment (I5, restated by R6(b)) can reject it.
+        ("I5", f"boundary 1 outline {outline} hole {hole}"),
         # Timber 92 ends on e1 / would end on e2: both become or are FREE.
         ("I6", f"boundary 3 outline {FREE_HOST} fixity F X X F"),
         ("I6", "place 92 on 3 at-face e3 +v +n"),
-        ("I7", "guide 3 77 v 100"),
-        ("I9", "delete boundary 1"),
-        ("I10", f"grid 1 on 1 main-along v u {right} {left}"),
+        # Only the host is missing: a named spec, the axis and D1 are legal.
+        ("I7", "guide 3 77 v spec:xpos"),
+        # Delete protection (R20), not I9: if accepted, the I9 predicate sees
+        # a placement whose boundary is gone.
+        ("R20", "delete boundary 1"),
+        # Host 3 has no grid and nothing depends on one there: only the strict
+        # increase of the u sequence is broken (both values inside the host).
+        ("I10", "grid 3 on 3 main-along v u 300 100"),
         ("I10", f"grid 1 on 1 main-along v u {x-80*value} {right}"),
         ("I10", f"grid 3 on 1 main-along v u {left} {right}"),
-        # Guide 1 lands within one timber width of guide 2: timbers 1 and 2 overlap.
+        # Guide 1 lands within one timber width of guide 2: timbers 1 and 2
+        # overlap (I11, restated by R6(b)'s collision test).
         ("I11", f"spec xpos {other+value}"),
         ("I12", f"place 1 on 1 at {left} {y+h//2} +v +n"),
         ("I14", "canvas-pos boundary 77 0 0"),

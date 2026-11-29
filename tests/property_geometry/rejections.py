@@ -11,11 +11,12 @@ import secrets
 import tempfile
 
 from .driver import Bridge, require
+from .predicates import check_snapshot
 from .scenarios import generate_case, scene_text
 
 
 SCHEMA = "z5-rejection-case/1"
-ALL = ("I3", "I8", "I13", "I23", "I70", "I72")
+ALL = ("I3", "I8", "I9", "I13", "I23", "I70", "I72")
 
 
 def case_for(clause):
@@ -50,6 +51,10 @@ def _reject(bridge, command, clause):
         require(bridge.command("line cancel-preview").get("ok") is True,
                 "Z5_REJECTION_CLEANUP", clause)
     else:
+        if reply.get("ok") is not False:
+            # Accepted: the independent snapshot predicates name the broken
+            # clause first (as for the scene generator's illegal attempts).
+            check_snapshot(bridge.snapshot(), before, None)
         # This is an input oracle, not a post-hoc snapshot coverage count:
         # the independently constructed command is illegal even if silently
         # repaired/canonicalised to a legal World by the product.
@@ -122,6 +127,14 @@ def _run(bridge, directory, seed, clauses):
         undone = bridge.snapshot()
         require(undone["dump"]["text"] == before["dump"]["text"] and
                 undone["identity"]["marks"] == before["identity"]["marks"], "Z5_I8", "wrong undo target")
+    if "I9" in clauses:
+        # The contract scene itself, plus one declared timber that is never
+        # placed: every other line loads (I9: unplaced at the end of a file
+        # rejects the whole file). The interactive two-step timber/place is
+        # not this rule; only a complete file or history group closes.
+        bad = directory / "unplaced-timber.scene"
+        bad.write_bytes((text + f"timber 5 {p['A']} {p['B']} role primary\n").encode("utf-8"))
+        _reject(bridge, "loadfile " + str(bad), "I9")
     if "I13" in clauses:
         _reject(bridge, "line place 1 on 1 at-line guide 3 +v +n", "I13")
     if "I23" in clauses:

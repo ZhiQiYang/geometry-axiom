@@ -7,10 +7,30 @@ Compiler errors, crashes, timeouts and different assertion codes are blocked,
 not killed.
 
 M01 changes the real C subdivision output by one millimetre; the independent
-Fraction oracle must notice the numerical difference.  M02 and M03 remove a
-rejection rule (I6 FREE-edge ends, I21 parallel secondary) at every site that
-enforces it; the generated illegal attempts must then leave a World in which
-the independent snapshot predicate of that clause is false.
+Fraction oracle must notice the numerical difference.  The others remove a
+rejection rule at every site that enforces it, so that one illegal input is
+accepted and must then be named by its clause:
+
+  scene case (seed 49205, 10 events; the generated illegal attempts):
+    M02  I6   FREE-edge end accepted (8 sites)
+    M03  I21  secondary parallel to the primary axis accepted
+    M10  I5   footprint outside the effective region accepted (R6(b) strip
+              containment in the kernel + both A0 placement checks)
+    M11  I11  partial side-by-side overlap accepted (R6(b) strip collision
+              narrowed to full-width blockers + both pairwise re-checks)
+  rejection-contract case (rejections.py; one command per clause):
+    M04  I8   failed whole-file load advances the revision
+    M05  I13  at-line on a guide of the other axis accepted
+    M06  I23  parent line count change under a child grid accepted
+    M07  I70  duplicate incarnation mark accepted
+    M08  I72  missing identity capability silently inferred
+    M09  I3   fixity list shorter than the ring accepted
+
+A scene-case kill is named by the independent snapshot predicate of the
+accepted World.  A rejection-contract kill is named by that predicate when it
+sees the defect, otherwise by the input oracle (M09: the mutated product pads
+the list to four entries, so the saved World looks legal; only the input
+oracle knows three were given).
 """
 from __future__ import annotations
 
@@ -62,6 +82,41 @@ MUTATIONS = {
     "Z5_M03_PARALLEL_SECONDARY_ACCEPTED": {
         "code": "Z5_I21", "case": lambda: scenarios.generate_case(49205, 10),
         "edits": [(_WOOD + "member_reference.c", b"if (t_axis == axis) {", b"if (0) {", 1)]},
+    # One site: a fixity list of any nonzero length is accepted for the ring.
+    "Z5_M09_FIXITY_COUNT_MISMATCH_ACCEPTED": {
+        "code": "Z5_I3", "case": lambda: rejections.case_for("I3"),
+        "edits": [("current_geometry.c", b"if (n == 0 || n != loop->count) {", b"if (n == 0) {", 1)]},
+    # Containment is enforced twice: R6(b) builds spans only from strip cells
+    # inside the effective region (kernel), and the A0 placement re-checks the
+    # anchor and the whole rectangle (also used by full revalidation).
+    # Removing either alone is still rejected by the other.
+    "Z5_M10_FOOTPRINT_OUTSIDE_REGION_ACCEPTED": {
+        "code": "Z5_I5", "case": lambda: scenarios.generate_case(49205, 10),
+        "edits": [
+            ("geometry-core/kernel/geometry.c", b"ok=geo_region_set_contains_rect(domain,&cell);", b"ok=true;", 1),
+            (_WOOD + "member_reference.c", b"if(!point_inside)return false;", b"", 1),
+            (_WOOD + "member_reference.c", b"if(component==domain->count)return false;",
+             b"if(component==domain->count)component=0;", 1)]},
+    # Overlap is enforced three times: R6(b)'s strip collision test, and the
+    # pairwise re-checks of the reference layer and the woodworking validator.
+    # The strip test cannot simply be deleted: placed timbers are also what
+    # stops a legal span, so the seeded scene itself would stop loading. It
+    # is narrowed to blockers spanning the whole strip width, so a partial
+    # side-by-side overlap is no longer seen; both pairwise checks are removed.
+    "Z5_M11_PARTIAL_OVERLAP_ACCEPTED": {
+        "code": "Z5_I11", "case": lambda: scenarios.generate_case(49205, 10),
+        "edits": [
+            ("geometry-core/kernel/geometry.c",
+             b"for(size_t k=0;ok&&k<obstacle_count;++k)if(geo_rect_overlap_positive(&cell,&obstacles[k]))ok=false;",
+             b"for(size_t k=0;ok&&k<obstacle_count;++k)if(geo_rect_overlap_positive(&cell,&obstacles[k])&&"
+             b"(along_v?obstacles[k].min_u<=cross.start&&obstacles[k].max_u>=cross.end:"
+             b"obstacles[k].min_v<=cross.start&&obstacles[k].max_v>=cross.end))ok=false;", 1),
+            ("geometry-core/references.inc",
+             b"if (uv_rects_overlap(f.min_u,f.min_v,f.max_u,f.max_v,other.min_u,other.min_v,other.max_u,other.max_v)) {",
+             b"if (0) {", 1),
+            (_WOOD + "world_validation.c",
+             b"host_confirmed=true;\n            if(geo_rect_overlap_positive(&left,&right))return false;",
+             b"host_confirmed=true;\n", 1)]},
 }
 MUTATIONS.update(rejections.MUTATIONS)
 

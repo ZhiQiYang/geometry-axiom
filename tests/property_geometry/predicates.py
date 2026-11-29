@@ -137,7 +137,8 @@ def _loop(tokens, pos):
 
 def _parse_dump(text):
     result = {"boundaries": {}, "hosts": {}, "declared": defaultdict(set), "placements": set(),
-              "timber_roles": {}, "canvas": [], "positions": {}, "lines": text.splitlines()}
+              "timber_roles": {}, "canvas": [], "positions": {}, "guide_hosts": {},
+              "lines": text.splitlines()}
     for order, line in enumerate(result["lines"]):
         words = line.split()
         if not words:
@@ -183,6 +184,8 @@ def _parse_dump(text):
                 result["timber_roles"][int(words[1])] = (None, "priority" in words)
         elif kind == "place":
             result["placements"].add(int(words[1]))
+        elif kind == "guide" and len(words) > 2 and words[2].isdigit():
+            result["guide_hosts"][int(words[1])] = int(words[2])
         elif kind == "canvas-pos":
             result["canvas"].append((words[1], int(words[2])))
     for host in result["hosts"].values():
@@ -203,7 +206,10 @@ class Observation:
         self.refs = snapshot["references"]
         self.objects = snapshot["objects"]
         self.grids = {g["id"]: g for g in self.refs["grids"]}
-        self.guides = {g["id"]: g for g in self.refs["guides"]}
+        # A saved guide the bridge cannot render (null entry) is judged by
+        # I7 below, from the dump, instead of crashing the observation.
+        self.guides = {g["id"]: g for g in self.refs["guides"] if isinstance(g, dict)}
+        self.unrendered_guides = sum(not isinstance(g, dict) for g in self.refs["guides"])
         self.timbers = {t["id"]: t for t in self.refs["timbers"]}
         self.hosts = self.scene["hosts"]
         for record in snapshot.get("panel", {}).get("state", {}).get("derivedPlacements", []):
@@ -312,6 +318,9 @@ def _i6(o):
 
 
 def _i7(o):
+    for key, host in o.scene["guide_hosts"].items():
+        o.require("I7", host in o.hosts, f"guide {key}: saved on missing host {host}")
+    o.require("I7", not o.unrendered_guides, "references omit the geometry of a saved guide")
     for key, g in o.guides.items():
         o.require("I7", g["surface"] in o.hosts, f"guide {key}: missing host")
         h = o.hosts[g["surface"]]
