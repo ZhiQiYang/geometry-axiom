@@ -6,7 +6,8 @@
   const TEMPLATE=Object.freeze({id:'flat-ceiling',version:1,policyFingerprint:POLICY_FINGERPRINT});
   const POLICY_A_TEMPLATE=Object.freeze({id:'flat-ceiling',version:2,policyFingerprint:'3641dec4060cfcf062e2f1d55f341ecb5ae5023da4a4d8a3aba2c3c4110b6d58'});
   const TEMPLATE_V7=Object.freeze({id:'flat-ceiling',version:7,policyFingerprint:'927938b689f2422c2ad5ab2f30870b4fbd504fc81047c0b4874dfd8702ba4f15'});
-  const TEMPLATES=Object.freeze([TEMPLATE,POLICY_A_TEMPLATE,TEMPLATE_V7]);
+  const TEMPLATE_BEAM_LOW=Object.freeze({id:'flat-ceiling-beam-low',version:1,policyFingerprint:'4f1114c5dddc8c585fdab64e8c43e31fd6a7003ad897f3a5845dd9351f54339e'});
+  const TEMPLATES=Object.freeze([TEMPLATE,POLICY_A_TEMPLATE,TEMPLATE_V7,TEMPLATE_BEAM_LOW]);
   const DEFAULTS=Object.freeze({panelWidth:915,panelLength:1830,gap:2,timberWidth:27,timberDepth:33,maxSecondarySpacing:367});
   const SLOTS=Object.freeze(['boundary','frame','material-semantics','panel-version','support-threshold']);
   const CORNERS=Object.freeze(['min-min','max-min','min-max','max-max']);
@@ -61,5 +62,5 @@
   }
   function create(id,name,defaults={...DEFAULTS},preference={corner:'min-min',lengthAlong:'v'},version=1){
     const template=resolveTemplate(version);if(!template)fail('FT_GENERATOR_UNAVAILABLE','請明選可用的不可變模板版本。');return validateRecipe({id,name,template:{...template},defaults:clone(defaults),preference:clone(preference),sourceSlots:[...SLOTS],sourceHints:[]});}
-  return Object.freeze({KIND,SCHEMA,CAPABILITY,POLICY_FINGERPRINT,TEMPLATE,POLICY_A_TEMPLATE,TEMPLATE_V7,TEMPLATES,DEFAULTS,SLOTS,CORNERS,MAX_RECIPES,validate,validateRecipe,availability,assertGeneratable,empty,upsert,remove,create,resolveTemplate});
+  return Object.freeze({KIND,SCHEMA,CAPABILITY,POLICY_FINGERPRINT,TEMPLATE,POLICY_A_TEMPLATE,TEMPLATE_V7,TEMPLATE_BEAM_LOW,TEMPLATES,DEFAULTS,SLOTS,CORNERS,MAX_RECIPES,validate,validateRecipe,availability,assertGeneratable,empty,upsert,remove,create,resolveTemplate});
 });

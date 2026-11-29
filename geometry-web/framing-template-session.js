@@ -13,17 +13,24 @@
   const PROFILES=Object.freeze({
     'flat-ceiling/1':Object.freeze({scope:'rectangle-common-policy',readTemplate:false,versionedPreview:false,beam:false,ready:'矩形第一片：先保存配方，再明選本次框架與材料語意。'}),
     'flat-ceiling/2':Object.freeze({scope:'rectangle-fixed-jig-no-retreat',readTemplate:true,versionedPreview:true,beam:false,ready:'政策 A 固定治具：先保存配方，再明選本次框架與材料語意；需退縫或貼邊移主支的排法仍拒絕。'}),
-    'flat-ceiling/7':Object.freeze({scope:'single-through-beam',readTemplate:true,versionedPreview:true,beam:true,ready:'單一直樑：明選完成面框架與正式 RC 樑；保留原高度與起鋪，預覽逐層檢查。'}),
+    'flat-ceiling/7':Object.freeze({scope:'single-through-beam',readTemplate:true,versionedPreview:true,beam:true,beamLow:false,ready:'單一直樑：明選完成面框架與正式 RC 樑；保留原高度與起鋪，預覽逐層檢查。'}),
+    'flat-ceiling-beam-low/1':Object.freeze({scope:'single-explicit-beam-soffit',readTemplate:true,versionedPreview:true,beam:true,beamLow:true,ready:'樑下低面：明選已定位水平完成面框架與一根正式 RC 樑；不從上方天花推高度。'}),
   });
   const templateKey=t=>t&&typeof t==='object'&&typeof t.id==='string'&&Number.isSafeInteger(t.version)?t.id+'/'+t.version:null;
   const profile=t=>{const key=templateKey(t);if(key===null||!Object.hasOwn(PROFILES,key))throw fail('FT_TEMPLATE_DISPATCH','此模板 id／版本組合不在本版的明列對照表內；不送讀取、不改走其他版本或生成器。');return PROFILES[key];};
   const validRect=r=>Array.isArray(r)&&r.length===4&&r.every(Number.isSafeInteger)&&r[0]<r[2]&&r[1]<r[3];
   const validBeamCandidate=(p,s)=>{
-    if(!profile(s.template).beam)return true;
+    const cfg=profile(s.template);if(!cfg.beam)return true;
     const refs=s.selectedSource?.sources?.obstacles;
-    if(refs?.length===0)return p?.beam===null;
+    if(refs?.length===0)return !cfg.beamLow&&p?.beam===null;
     const beam=p?.beam,source=s.readResult?.sources?.beams?.find(b=>b.ref===refs?.[0]);
-    return !!beam&&!!source&&beam.ref===source.ref&&same(beam.world,source.world)&&validRect(beam.projectedRect)&&Array.isArray(beam.normalInterval)&&beam.normalInterval.length===2&&beam.normalInterval.every(Number.isSafeInteger)&&beam.normalInterval[0]<beam.normalInterval[1]&&typeof beam.panelIntersects==='boolean'&&typeof beam.timberIntersects==='boolean'&&beam.panelIntersects===beam.timberIntersects&&(beam.mode==='split')===beam.timberIntersects&&['clear','split'].includes(beam.mode)&&Array.isArray(beam.components)&&beam.components.length===(beam.mode==='split'?2:1)&&beam.components.every(validRect);
+    const common=!!beam&&!!source&&beam.ref===source.ref&&same(beam.world,source.world)&&validRect(beam.projectedRect)&&Array.isArray(beam.normalInterval)&&beam.normalInterval.length===2&&beam.normalInterval.every(Number.isSafeInteger)&&beam.normalInterval[0]<beam.normalInterval[1]&&typeof beam.panelIntersects==='boolean'&&typeof beam.timberIntersects==='boolean'&&Array.isArray(beam.components)&&beam.components.every(validRect);
+    if(!common)return false;
+    if(!cfg.beamLow)return beam.panelIntersects===beam.timberIntersects&&(beam.mode==='split')===beam.timberIntersects&&['clear','split'].includes(beam.mode)&&beam.components.length===(beam.mode==='split'?2:1);
+    const outer=s.readResult?.source?.outer||[],xs=outer.map(q=>q[0]),ys=outer.map(q=>q[1]);
+    const bounds=outer.length===4?[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]:null;
+    const panel=(s.readResult?.sources?.panels||[]).map(row=>row.value||row).find(row=>row.id===s.selectedSource?.sources?.panel?.id&&row.version===s.selectedSource?.sources?.panel?.version);
+    return !!bounds&&Number.isSafeInteger(panel?.thickness)&&panel.thickness>0&&beam.mode==='low'&&beam.relation==='soffit-contact'&&!beam.panelIntersects&&!beam.timberIntersects&&beam.components.length===1&&same(beam.projectedRect,bounds)&&same(beam.components[0],bounds)&&beam.normalInterval[0]===panel.thickness+s.currentRecipe.defaults.timberDepth;
   };
   const fail=(code,message)=>Object.assign(new Error(code+'：'+message),{code});
   class Session {
@@ -66,7 +73,8 @@
       const chosen={panel:{id:panel.id,version:panel.version},threshold:{parameterId:card.id,fieldId:field.id}};
       if(profile(this.template).beam){
         const refs=sources?.obstacles;
-        if(!Array.isArray(refs)||refs.length>1||refs.some(ref=>!this.readResult.sources.beams.some(b=>b.ref===ref)))throw fail('FT_BEAM_SOURCE_REQUIRED','請明選一根現有正式 RC 樑，或明選本次無障礙；不從位置推測，也不補樑深。');
+        const cfg=profile(this.template);
+        if(!Array.isArray(refs)||refs.length>1||cfg.beamLow&&refs.length!==1||refs.some(ref=>!this.readResult.sources.beams.some(b=>b.ref===ref)))throw fail('FT_BEAM_SOURCE_REQUIRED',cfg.beamLow?'樑下低面必須明選一根現有正式 RC 樑；不從位置、上方天花或名稱推測。':'請明選一根現有正式 RC 樑，或明選本次無障礙；不從位置推測，也不補樑深。');
         chosen.obstacles=clone(refs); // W7_EXPLICIT_BEAM_SOURCE
       }
       this.selectedSource={on,material:clone(material),sources:chosen};return clone(this.selectedSource);

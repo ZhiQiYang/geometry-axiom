@@ -48,21 +48,22 @@ def request(body, ask_bridge, *, mode):
             raise ValueError('需 1 MiB 內完整 read／preview JSON')
         value = json.loads(body.decode('utf-8'), object_pairs_hook=_pairs, parse_constant=_constant)
         _strings(value)
-        versioned = mode == 'read' and type(value) is dict and value.get('schema') in ('framing-template-read/2', 'framing-template-read/7')
+        versioned = mode == 'read' and type(value) is dict and set(value) == {'schema', 'boundaryId', 'template'}
         keys = ({'schema', 'boundaryId', 'template'} if versioned else {'schema', 'boundaryId'}) if mode == 'read' else {
             'schema', 'boundaryId', 'on', 'contextKey', 'definitionFingerprint',
             'expectedRevision', 'template', 'parameters', 'layout', 'material', 'sources'}
         if type(value) is not dict or set(value) != keys or not _u32(value['boundaryId']):
             raise ValueError('需完整明示欄位與 uint32 邊界識別')
-        schema = (value['schema'] if versioned else 'framing-template-read/1') if mode == 'read' else 'framing-template-generate/1'
+        schema = 'framing-template-generate/1' if mode == 'preview' else ('framing-template-read/' + str(value['template'].get('version')) if versioned and type(value.get('template')) is dict else 'framing-template-read/1')
         if value['schema'] != schema:
             raise ValueError('不支援的配方資料版本')
         if versioned:
             template = value['template']
             if (type(template) is not dict or set(template) != {'id', 'version', 'policyFingerprint'}
-                    or template['id'] != 'flat-ceiling' or type(template['version']) is not int
-                    or template['version'] != int(schema.rsplit('/', 1)[1]) or not _key(template['policyFingerprint'])):
-                raise ValueError('版本化 read 需明選對應的 flat-ceiling 版本與政策指紋')
+                    or type(template['id']) is not str or re.fullmatch('[a-zA-Z0-9_-]{1,100}', template['id']) is None
+                    or type(template['version']) is not int or not 1 <= template['version'] <= 4294967295
+                    or not _key(template['policyFingerprint'])):
+                raise ValueError('版本化 read 需明選合法模板 id、版本與政策指紋')
         if mode == 'preview':
             revision = value['expectedRevision']
             if (not _u32(value['on']) or not _key(value['contextKey']) or not _key(value['definitionFingerprint'])

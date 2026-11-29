@@ -10,12 +10,13 @@
 typedef enum {FRAMING_GENERATOR_COMMON,FRAMING_GENERATOR_FIXED_JIG} FramingTemplateGenerator;
 typedef struct {
     const char *id;uint32_t version;const char *policy,*scope;bool read_template;
-    FramingTemplateGenerator generator;bool candidate_fingerprint,beam;
+    FramingTemplateGenerator generator;bool candidate_fingerprint,beam,beam_low;
 } FramingTemplateProfile;
 static const FramingTemplateProfile g_framing_profiles[]={
-    {"flat-ceiling",1,WOOD_FLAT_POLICY,"rectangle-common-policy",false,FRAMING_GENERATOR_COMMON,false,false},
-    {"flat-ceiling",2,WOOD_FLAT_JIG_POLICY,"rectangle-fixed-jig-no-retreat",true,FRAMING_GENERATOR_FIXED_JIG,true,false},
-    {"flat-ceiling",7,WOOD_FLAT_BEAM_POLICY,"single-through-beam",true,FRAMING_GENERATOR_FIXED_JIG,true,true},
+    {"flat-ceiling",1,WOOD_FLAT_POLICY,"rectangle-common-policy",false,FRAMING_GENERATOR_COMMON,false,false,false},
+    {"flat-ceiling",2,WOOD_FLAT_JIG_POLICY,"rectangle-fixed-jig-no-retreat",true,FRAMING_GENERATOR_FIXED_JIG,true,false,false},
+    {"flat-ceiling",7,WOOD_FLAT_BEAM_POLICY,"single-through-beam",true,FRAMING_GENERATOR_FIXED_JIG,true,true,false},
+    {"flat-ceiling-beam-low",1,WOOD_FLAT_BEAM_LOW_POLICY,"single-explicit-beam-soffit",true,FRAMING_GENERATOR_FIXED_JIG,true,true,true},
 };
 #define FRAMING_PROFILE_COUNT (sizeof g_framing_profiles/sizeof *g_framing_profiles)
 typedef struct {
@@ -137,6 +138,7 @@ static bool framing_template_parse(GeoJson *j,FramingTemplateCall *c)
         int obstacles=geo_json_member(j,sources,"obstacles");
         if(!geo_json_is_array(j,obstacles))return eng_fail("需明選障礙集合；無樑須明示空陣列");
         int count=geo_json_size(j,obstacles);
+        if(c->profile->beam_low&&count!=1){c->failure_code="BEAM_LOW_SOURCE";return eng_fail("樑下低面必須明選一根正式直樑；不接受無樑、柱或多樑");}
         if(count>1){
             for(int i=0;i<count&&i<FS_OBSTACLE_MAX;++i){char ref[32];FinishObstacleRef typed;
                 if(geo_json_string(j,geo_json_at(j,obstacles,i),ref,sizeof ref)&&fs_obstacle_parse(ref,&typed)&&typed.kind!=FS_OBSTACLE_BEAM){
@@ -196,8 +198,10 @@ static bool framing_template_scope(FramingTemplateCall *c)
         if(!fs_obstacle_view(&g_world,&finish,&ref,&view)){c->failure_code="BEAM_SOURCE";return eng_fail("正式樑的投影或座標無法求值");}
         memcpy(c->beam_rect,view.rect,sizeof c->beam_rect);memcpy(c->beam_q,view.q,sizeof c->beam_q);
         int axis=(c->beam.axis?p->frame.axis_u.y:p->frame.axis_u.x)?0:1,cross=1-axis;
-        if(view.relation!=FS_INTERIOR||view.rect[axis]>bounds[axis]||view.rect[axis+2]<bounds[axis+2]||
-           view.rect[cross]<=bounds[cross]||view.rect[cross+2]>=bounds[cross+2])
+        if(c->profile->beam_low){
+            for(int i=0;i<4;++i)if(view.rect[i]!=bounds[i]){c->failure_code="BEAM_LOW_PLAN";return eng_fail("樑下低面的明設矩形必須逐邊等於所選直樑投影；不自動延伸或取外接盒");}
+        }else if(view.relation!=FS_INTERIOR||view.rect[axis]>bounds[axis]||view.rect[axis+2]<bounds[axis+2]||
+                 view.rect[cross]<=bounds[cross]||view.rect[cross+2]>=bounds[cross+2])
             return eng_fail("本片需單樑貫穿整個房間，且兩側都留在房間內；短樑、貼牆樑及斜樑另片");
         c->failure_code="UNSUPPORTED_SCOPE";
     }
@@ -266,7 +270,11 @@ static bool framing_template_beam_plan(const World *w,FramingTemplateCall *c)
     if(c->beam_selected){
         c->beam_panel=c->beam_q[0]<t&&c->beam_q[1]>0;
         c->beam_timber=c->beam_q[0]<t+c->parameters.depth&&c->beam_q[1]>t;
-        if(c->beam_panel!=c->beam_timber){ /* W7_SEPARATE_LAYER_GATE */
+        if(c->profile->beam_low){
+            int64_t bounds[4];memcpy(bounds,c->plan.bounds,sizeof bounds);
+            if(!wood_flat_beam_low_validate(bounds,c->beam_rect,c->beam_q,t,c->parameters.depth,&c->plan)){c->failure_code=c->plan.code;return eng_fail(c->plan.reason);}
+            c->beam_panel=c->beam_timber=false;
+        }else if(c->beam_panel!=c->beam_timber){ /* W7_SEPARATE_LAYER_GATE */
             char message[256];const PlacementSurface *source=world_find_placement(w,c->on);
             snprintf(message,sizeof message,"板層與角材層的樑裁切不同，本片拒絕；完成面 %lld、板厚 %lld、角材高 %lld、樑底 %lld mm；樑下水平面最高可明設 %lld mm，未自動降高",
                 (long long)source->frame.origin.z,(long long)t,(long long)c->parameters.depth,(long long)c->beam.z_lo,
@@ -314,7 +322,7 @@ static bool framing_template_beam_plan(const World *w,FramingTemplateCall *c)
             }
         }
     }
-    size_t expected=c->beam_timber?2:1;
+    size_t expected=c->profile->beam_low?1:c->beam_timber?2:1;
     if(host->component_count!=expected||host->component_count>2){c->failure_code="BEAM_NATIVE_DOMAIN";return eng_fail("R41 原生分層結果不在本片的一或二個矩形範圍");}
     c->component_count=host->component_count;
     for(size_t k=0;k<c->component_count;++k){
@@ -329,6 +337,7 @@ static bool framing_template_beam_plan(const World *w,FramingTemplateCall *c)
             if((q.u!=r[0]&&q.u!=r[2])||(q.v!=r[1]&&q.v!=r[3])){c->failure_code="BEAM_NATIVE_DOMAIN";return eng_fail("R41 分量不是完整矩形");}
         }
     }
+    if(c->profile->beam_low)return true;
     int64_t bounds[4];memcpy(bounds,c->plan.bounds,sizeof bounds);
     if(!wood_flat_beam_components(bounds,&c->parameters,c->components,c->component_count,&c->plan)){
         c->failure_code=c->plan.code;return eng_fail(c->plan.reason);
@@ -487,10 +496,12 @@ static void framing_template_json_preview(const FramingTemplateCall *c,const Wor
         fputs(",\"beam\":",stdout);
         if(!c->beam_selected)fputs("null",stdout);
         else {
-            printf("{\"ref\":\"b%u\",\"world\":{\"min\":[%lld,%lld,%lld],\"max\":[%lld,%lld,%lld]},\"projectedRect\":[%lld,%lld,%lld,%lld],\"normalInterval\":[%lld,%lld],\"panelIntersects\":%s,\"timberIntersects\":%s,\"mode\":\"%s\",\"components\":[",
+            printf("{\"ref\":\"b%u\",\"world\":{\"min\":[%lld,%lld,%lld],\"max\":[%lld,%lld,%lld]},\"projectedRect\":[%lld,%lld,%lld,%lld],\"normalInterval\":[%lld,%lld],\"panelIntersects\":%s,\"timberIntersects\":%s,\"mode\":\"%s\"",
                 c->beam_id,(long long)c->beam.x_lo,(long long)c->beam.y_lo,(long long)c->beam.z_lo,(long long)c->beam.x_hi,(long long)c->beam.y_hi,(long long)c->beam.z_hi,
                 (long long)c->beam_rect[0],(long long)c->beam_rect[1],(long long)c->beam_rect[2],(long long)c->beam_rect[3],
-                (long long)c->beam_q[0],(long long)c->beam_q[1],c->beam_panel?"true":"false",c->beam_timber?"true":"false",c->beam_timber?"split":"clear");
+                (long long)c->beam_q[0],(long long)c->beam_q[1],c->beam_panel?"true":"false",c->beam_timber?"true":"false",c->profile->beam_low?"low":c->beam_timber?"split":"clear");
+            if(c->profile->beam_low)fputs(",\"relation\":\"soffit-contact\"",stdout);
+            fputs(",\"components\":[",stdout);
             for(size_t i=0;i<c->component_count;++i)printf("%s[%lld,%lld,%lld,%lld]",i?",":"",(long long)c->components[i][0],(long long)c->components[i][1],(long long)c->components[i][2],(long long)c->components[i][3]);
             fputs("]}",stdout);
         }

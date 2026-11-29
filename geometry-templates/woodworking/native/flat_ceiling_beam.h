@@ -7,6 +7,25 @@
 #include "flat_ceiling_jig.h"
 #define WOOD_FLAT_BEAM_POLICY "927938b689f2422c2ad5ab2f30870b4fbd504fc81047c0b4874dfd8702ba4f15"
 #define WOOD_FLAT_BEAM_POLICY_DESCRIPTOR "flat-ceiling/7;single-explicit-through-beam;rectangle-no-holes;fixed-jig-global-origin-and-lines;separate-board-and-timber-layers;same-cut-or-clear;component-boundary-support;no-seam-retreat;no-r-butt;no-auto-wrap;formal-beam-source;whole-candidate-native-validation;ordinary-world-definitions;no-search-on-load"
+#define WOOD_FLAT_BEAM_LOW_POLICY "4f1114c5dddc8c585fdab64e8c43e31fd6a7003ad897f3a5845dd9351f54339e"
+#define WOOD_FLAT_BEAM_LOW_POLICY_DESCRIPTOR "flat-ceiling-beam-low/1;single-explicit-straight-beam;explicit-horizontal-finish;selected-beam-plan-equals-face;timber-top-touches-beam-soffit;rectangle-no-holes;fixed-jig-global-origin-and-lines;separate-board-and-timber-layers;no-side-seal;no-corner-policy;no-auto-height;formal-beam-source;whole-candidate-native-validation;ordinary-world-definitions;no-search-on-load"
+/* The low face is already an explicit D41 frame. This helper only checks the
+ * selected D14 beam against that face and the actual panel/timber thicknesses;
+ * it never derives a height from the upper ceiling or another face. */
+static bool wood_flat_beam_low_validate(const int64_t bounds[4],const Coord projected[4],
+                                        const Coord normal[2],Coord panel_thickness,
+                                        Coord timber_depth,WoodFlatPlan *p)
+{
+    if(!bounds||!projected||!normal||panel_thickness<=0||timber_depth<=0||
+       panel_thickness>INT64_MAX-timber_depth||normal[0]>=normal[1])
+        return wood_flat_fail(p,"BEAM_LOW_SOURCE","樑下低面需要可求值的正式樑、正板厚與正角材高");
+    for(int i=0;i<4;++i)if(projected[i]!=bounds[i])
+        return wood_flat_fail(p,"BEAM_LOW_PLAN","樑下低面的明設矩形必須逐邊等於所選直樑投影；不以外接盒或自動延伸補齊");
+    Coord top=panel_thickness+timber_depth;
+    if(normal[0]<top)return wood_flat_fail(p,"BEAM_LOW_OVERLAP","樑底侵入樑下低面的板層或角材層；不自動降低完成面");
+    if(normal[0]>top)return wood_flat_fail(p,"BEAM_LOW_CONTACT","角材頂面未貼到所選樑底；裸 RC 或空隙不能代替完整承接");
+    return true;
+}
 static bool wood_flat_beam_components(const int64_t bounds[4],const WoodFlatParameters *v,
                                      const int64_t components[2][4],size_t n,WoodFlatPlan *p)
 {
