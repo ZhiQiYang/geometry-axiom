@@ -149,6 +149,15 @@ class BoundaryPairHostNative(unittest.TestCase):
         self.assertFalse(self.cmd('line confirm ' + str(pending['preview']['token']))['ok'])
         self.assertFalse(self.cmd('line cancel-preview')['ok'])
         self.assertEqual(before, self.snapshot(), 'R17_HOST_FOREIGN_TOKEN_ZERO_WRITE')
+        # The interactive D16a DSL route must not settle a host-owned candidate
+        # without its owner key, nor absorb it into another history group.
+        token = str(pending['preview']['token'])
+        self.assertFalse(self.cmd('line boundary-pair cancel')['ok'], 'R17_HOST_DSL_CANNOT_SETTLE_OWNED_PAIR')
+        self.assertFalse(self.cmd('line boundary-pair confirm ' + token)['ok'], 'R17_HOST_DSL_CANNOT_SETTLE_OWNED_PAIR')
+        self.ok('line history-begin')
+        self.assertFalse(self.cmd('line boundary-pair confirm ' + token)['ok'], 'R17_HOST_DSL_CANNOT_SETTLE_OWNED_PAIR')
+        self.cmd('line history-end')  # a refused line inside a group already rolls the group back
+        self.assertEqual(before, self.snapshot(), 'R17_HOST_DSL_CANNOT_SETTLE_OWNED_PAIR')
         self.confirm(pending)
 
     def test_H03_cancel_expires_owned_token_without_world_or_identity_write(self):
