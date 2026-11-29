@@ -628,6 +628,11 @@ def check_snapshot(snapshot, previous=None, event=None):
     exercised = {clause: bool(o.checks[clause]) for clause in CLAUSES}
     for clause in ("I1", "I9"):
         exercised[clause] = bool(o.hosts) and exercised[clause]
+    # I6 can only be false where a FREE edge exists on a host that carries
+    # timbers; an all-FIXED World is not coverage of this clause.
+    exercised["I6"] = exercised["I6"] and any(
+        "X" in fix for t in o.timbers.values()
+        for region in o.hosts[t["geometry"]["surface"]]["regions"] for fix in region["fixity"])
     exercised["I10"] = bool(o.grids)
     exercised["I23"] = bool(o.grids) and exercised["I23"]
     exercised["I70"] = bool(o.raw["identity"]["active"] and o.raw["identity"]["marks"])

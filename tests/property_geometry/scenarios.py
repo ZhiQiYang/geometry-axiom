@@ -49,8 +49,13 @@ def scene_text(case):
         other = "0,0 800,0 800,320 400,320 400,640 0,640"
     elif p["shape"] == "hole":
         other += " hole 300,240 500,240 500,400 300,400"
+    # Host 3 carries one FREE edge that no timber end touches. Without a FREE
+    # edge in the World the I6 predicate has nothing it could ever reject.
+    free = f"{p['origin'][0]} {p['origin'][1]} {p['origin'][2]+3500}"
     lines = [
         f"surface 1 origin {o} u {p['axes'][0]} v {p['axes'][1]} outline {outline}",
+        f"surface 3 origin {free} u {p['axes'][0]} v {p['axes'][1]} "
+        f"outline {FREE_HOST} fixity F F X F",
         f"boundary 8 outline {other} kind room_plan",
         f"grid 1 on 1 main-along v u {x+w//4} {x+3*w//4} v {y+h//4} {y+3*h//4}",
         "subgrid 2 parent 1 cell u line:0 line:1 v line:0 line:1 divisions u 2 v 2",
@@ -58,8 +63,61 @@ def scene_text(case):
         f"timber 90 {a} {b} role boundary", "place 90 on 1 at-face e0 +u +n",
         f"timber 91 {a} {b} role boundary", "place 91 on 1 at-face e2 +u +n",
         f"timber 1 {a} {b} role primary", "place 1 on 1 at-line guide 1 +v +n",
-        f"timber 2 {a} {b} role primary", "place 2 on 1 at-line guide 2 +v +n"]
+        f"timber 2 {a} {b} role primary", "place 2 on 1 at-line guide 2 +v +n",
+        f"timber 92 {a} {b} role boundary", "place 92 on 3 at-face e0 +u +n"]
     return "\n".join(lines) + "\n"
+
+
+FREE_HOST = "0,0 400,0 400,400 0,400"
+
+
+def illegal_attempts(case, snapshot, value):
+    """(clause, line) operations built so that accepting one breaks that clause.
+
+    The seeded scene and the lifecycle events are all legal, so on their own
+    they never give the product a chance to violate a rejection rule: a product
+    that dropped the rule would still satisfy every snapshot predicate.  Each
+    line below is constructed from the case parameters and from positions read
+    in the current committed observation (inputs only, never an expected
+    result) so that accepting it contradicts the named clause; where the
+    resulting World shows that, the predicate of that clause fails by name.
+    The judges remain the independent predicates and the I8 rejection /
+    zero-write check; no product verdict is trusted.
+    """
+    p = case["parameters"]
+    w, h, x, y, a, b = (p[k] for k in ("width", "height", "x", "y", "A", "B"))
+    refs = snapshot["references"]
+    grid = next(g for g in refs["grids"] if g["id"] == 1)
+    left, right = grid["u"][0], grid["u"][-1]
+    other = next(g for g in refs["guides"] if g["id"] == 2)["off"]
+    child = "subgrid 2 parent 1 cell u line:0 line:1 v line:0 line:1 divisions"
+    return [
+        ("I1", "surface 4 origin 0 0 0 u +x v -x outline 0,0 80,0 80,80 0,80"),
+        ("I2", "boundary 99 outline 0,0 80,0 80,80 40,80 40,-40 0,-40"),
+        ("I2", "boundary 99 outline 0,0 400,0 400,400 0,400 hole 300,300 500,300 500,350 300,350"),
+        ("I3", "boundary 99 outline 0,0 80,0 80,80 0,80 fixity F F F"),
+        # Timber 1 follows guide 1: half its width leaves the host.
+        ("I5", f"spec xpos {x+w-value}"),
+        # Timber 92 ends on e1 / would end on e2: both become or are FREE.
+        ("I6", f"boundary 3 outline {FREE_HOST} fixity F X X F"),
+        ("I6", "place 92 on 3 at-face e3 +v +n"),
+        ("I7", "guide 3 77 v 100"),
+        ("I9", "delete boundary 1"),
+        ("I10", f"grid 1 on 1 main-along v u {right} {left}"),
+        ("I10", f"grid 1 on 1 main-along v u {x-80*value} {right}"),
+        ("I10", f"grid 3 on 1 main-along v u {left} {right}"),
+        # Guide 1 lands within one timber width of guide 2: timbers 1 and 2 overlap.
+        ("I11", f"spec xpos {other+value}"),
+        ("I12", f"place 1 on 1 at {left} {y+h//2} +v +n"),
+        ("I14", "canvas-pos boundary 77 0 0"),
+        ("I18", f"timber 1 {a} {b} role invalid"),
+        ("I18", f"timber 1 {a} {b} role custom"),
+        ("I18", f"timber 1 {a} {b} role primary priority 3"),
+        # Timber 1 runs along the primary axis kept by timber 2.
+        ("I21", f"timber 1 {a} {b} role secondary"),
+        ("I25", f"{child} u 66 v 2"),
+        ("I33", "spec xpos 100000001"),
+    ]
 
 
 def seed_derived(bridge):
@@ -164,6 +222,22 @@ def evaluate_case(executable, case, directory, *, seconds=25, transcript=None):
             inspect(redone, {"kind": "undo", "expected": old})
             kinds["rejection-history-probe"] += 1
 
+        def attempt(clause, line, before):
+            """One illegal attempt; the outcome is judged, not assumed."""
+            result = bridge.command("line " + line)
+            preview = result.get("preview")
+            if isinstance(preview, dict) and preview.get("valid"):
+                result = bridge.command("line confirm " + str(preview["token"]))
+            if result.get("ok"):
+                # Accepted: let the independent predicates name the broken
+                # clause on the new World first, then report the acceptance.
+                inspect(before)
+                raise CheckFailure("Z5_ILLEGAL_ATTEMPT_ACCEPTED",
+                                   {"clause": clause, "line": line, "reply": result})
+            require(not result.get("history_changed", False), "Z5_REJECT_HISTORY_CHANGED", line)
+            kinds["illegal-attempt"] += 1
+            return inspect(before, "rejected")
+
         require(bridge.command("reset").get("ok"), "Z5_SETUP_RESET", "reset")
         source = directory / "initial.scene"
         source.write_bytes(scene_text(case).encode())
@@ -202,6 +276,9 @@ def evaluate_case(executable, case, directory, *, seconds=25, transcript=None):
                              "subgrid 2 parent 1 cell u line:0 line:1 v line:0 line:1 divisions u 0 v 2",
                              "surface 1 origin 0 0 0 u +x v +x outline 0,0 100,0 100,100 0,100"):
                     reject(line)
+                current = inspect()
+                for clause, line in illegal_attempts(case, current, value):
+                    current = attempt(clause, line, current)
             elif kind == "reopen":
                 old = inspect()
                 saved = directory / "saved.scene"
