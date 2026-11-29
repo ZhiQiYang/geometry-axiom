@@ -512,6 +512,178 @@ class FramingTemplatePolicyA(FramingTemplateHarness):
         self.assertEqual(before, self.snapshot(), 'R03A_STALE_ZERO_WRITE')
 
 
+RECTANGLE = [(0, 0), (3740, 0), (3740, 2000), (0, 2000)]
+
+
+class FramingTemplateReview118(FramingTemplateHarness):
+    """Issue #118 review of framing_template_bridge.inc: derived edge
+    provenance, report atomicity, IDs and diagnostics."""
+
+    def outline(self, ring, identifier=1):
+        self.ok('line surface %d origin 0 0 2500 u +x v +y outline %s' % (identifier, ' '.join('%d,%d' % p for p in ring)))
+
+    def assert_edge_keys_name_true_source_edges(self, ring, rows, members):
+        for row, member in zip(sorted(rows, key=lambda r: r['id']), members):
+            rect, axis = member['rect'], 0 if row['geometry']['dir'].endswith('u') else 1
+            definition = row['definition']
+            keys = [('anchor', word) for word in definition['anchor'].split() if word.startswith('key-hex:')]
+            keys += [('stop', word) for word in definition.get('selector', '').split() if word.startswith('key-hex:')]
+            for role, word in keys:
+                parts = json.loads(bytes.fromhex(word[8:]))
+                self.assertEqual(1, len(parts), 'R03_EDGE_KEY_SINGLE_SOURCE')
+                name = parts[0][0]
+                self.assertRegex(name, r'^e[0-3]$')
+                a, b = ring[int(name[1:])], ring[(int(name[1:]) + 1) % 4]
+                constant = 0 if a[0] == b[0] else 1
+                value = a[constant]
+                self.assertIn(value, (rect[constant], rect[constant + 2]),
+                              'R03_EDGE_KEY_NAMES_TRUE_SOURCE_EDGE: %s %s %s' % (role, name, rect))
+                self.assertEqual(role == 'stop', constant == axis, 'R03_EDGE_KEY_ROLE_ORIENTATION: %s %s' % (role, name))
+
+    def test_R118_03_rotated_source_outline_keeps_edge_provenance(self):
+        baseline = None
+        for start in range(4):
+            ring = RECTANGLE[start:] + RECTANGLE[:start]
+            with self.subTest(start=start):
+                self.ok('reset')
+                self.outline(ring)
+                self.seed_sources()
+                read = self.read()
+                self.assertEqual([list(p) for p in ring], read['source']['outer'], 'R03_SOURCE_ORDER_PRESERVED')
+                before = self.snapshot()
+                result = self.preview(read=read)
+                self.assertTrue(result.get('ok') and result['preview']['valid'],
+                                'R03_ROTATED_OUTLINE_EDGE_PROVENANCE: start=%d %r' % (start, result))
+                members = self.members(result['preview']['members'])
+                if baseline is None:
+                    baseline = members
+                self.assertEqual(baseline, members, 'R03_ROTATED_OUTLINE_SAME_MEMBERS')
+                self.assertEqual(before, self.snapshot(), 'R03_PREVIEW_ZERO_WRITE')
+                committed = self.terminal(result)
+                self.assertTrue(committed.get('ok') and committed.get('history_changed'), committed)
+                self.assert_edge_keys_name_true_source_edges(ring, self.ok('references')['timbers'], result['preview']['members'])
+                self.ok('line undo')
+                self.assertEqual(before[0], self.ok('dump')['text'], 'R03_ONE_HISTORY_FRAME')
+
+    def test_R118_05_finish_and_fill_ids_skip_reserved_zero_after_wrap(self):
+        top = 4294967295
+        for name, operations in (
+                ('finish', [{'op': 'put-finish-surface', 'value': {'id': top, 'name': 'other', 'boundaryId': 2,
+                             'frame': {'origin': [0, 0, 2500], 'U': '+X', 'V': '+Y', 'N': '+Z'},
+                             'structureSide': 1, 'obstacles': []}}]),
+                ('fill', [{'op': 'put-finish-surface', 'value': {'id': 7, 'name': 'other', 'boundaryId': 2,
+                           'frame': {'origin': [0, 0, 2500], 'U': '+X', 'V': '+Y', 'N': '+Z'},
+                           'structureSide': 1, 'obstacles': []}},
+                          {'op': 'put-panel-fill', 'value': {'id': top, 'finishSurfaceId': 7,
+                           'panel': {'id': 'r03-board', 'version': 1}, 'lengthAlong': 'v', 'origin': [5000, 0], 'gap': 2,
+                           'pattern': 'straight', 'threshold': {'parameterId': 90, 'fieldId': 1}}}])):
+            with self.subTest(seed=name):
+                self.surface(3740, 2000)
+                self.ok('line surface 2 origin 0 0 2500 u +x v +y outline 5000,0 8740,0 8740,2000 5000,2000')
+                seed = self.packet('panel-fill-preview', {'schema': 'panel-fill-transaction/1',
+                                   'expectedRevision': self.ok('panel-fill-read')['revision'], 'operations': operations})
+                self.assertTrue(seed.get('ok') and seed['preview']['valid'], 'R118_SEED_MAXIMUM_ID: ' + repr(seed))
+                self.ok('panel-fill-confirm ' + str(seed['preview']['token']))
+                state = self.ok('panel-fill-read')['state']
+                seeded = [s['id'] for s in state['finishSurfaces']] if name == 'finish' else [f['definition']['id'] for f in state['panelFills']]
+                self.assertIn(top, seeded, 'R118_SEED_MAXIMUM_ID')
+                other = self.ok('dump')['text']
+                result = self.preview()
+                self.assertTrue(result.get('ok') and result['preview']['valid'], 'R03_POSITIVE_FINISH_FILL_ID_WRAP: ' + repr(result))
+                self.assertTrue(self.terminal(result)['ok'])
+                state = self.ok('panel-fill-read')['state']
+                surfaces = [s['id'] for s in state['finishSurfaces']]
+                fills = [f['definition']['id'] for f in state['panelFills']]
+                self.assertTrue(all(i > 0 for i in surfaces + fills), 'R03_POSITIVE_FINISH_FILL_ID_WRAP')
+                self.assertEqual(len(surfaces), len(set(surfaces)))
+                self.assertEqual(len(fills), len(set(fills)))
+                for line in other.splitlines():
+                    if line.startswith(('finish-surface ', 'panel-fill ')):
+                        self.assertIn(line, self.ok('dump')['text'].splitlines(), 'R118_OTHER_DEFINITIONS_UNCHANGED')
+                self.ok('line undo')
+                self.assertEqual(other, self.ok('dump')['text'], 'R03_ONE_HISTORY_FRAME')
+
+    def test_R118_06_capacity_is_not_reported_as_invalid_geometry(self):
+        for index in range(1, 14):
+            self.ok('line spec r118_guide_%d %d' % (index, 100 * index))
+            self.ok('line guide %d 1 u spec:r118_guide_%d' % (index, index))
+        before = self.snapshot()
+        result = self.preview()
+        self.assertFalse(result.get('ok'), result)
+        self.assertIn('CAPACITY', result.get('error', ''), result)
+        self.assertEqual('CAPACITY', result.get('code'), 'R03_CAPACITY_NOT_NATIVE_INVALID: ' + repr(result))
+        self.assertEqual(before, self.snapshot(), 'R03_CAPACITY_ZERO_WRITE')
+        self.surface(3740, 2000)
+        self.seed_sources(threshold='14')
+        result = self.preview()
+        self.assertEqual('NATIVE_INVALID', result.get('code'), 'R03_INVALID_STAYS_INVALID: ' + repr(result))
+
+    def test_R118_08_generator_invocations_count_actual_generator_calls(self):
+        start = self.read()['generatorInvocations']
+        request = self.request()
+        del request['material']
+        self.assertFalse(self.packet('framing-template-preview', request).get('ok'))
+        self.assertEqual(start, self.read()['generatorInvocations'], 'R03_SCHEMA_REJECT_NOT_COUNTED')
+        self.surface(3700, 2000)
+        rejected = self.preview()
+        self.assertEqual('POLICY_RULE_CONFLICT', rejected.get('code'), rejected)
+        self.assertEqual(start + 1, self.read()['generatorInvocations'], 'R03_GENERATOR_REJECT_COUNTED')
+        self.surface(3740, 2000)
+        pending = self.accepted()
+        self.assertEqual(start + 2, self.read()['generatorInvocations'], 'R03_GENERATOR_SUCCESS_COUNTED')
+        self.terminal(pending, cancel=True)
+
+
+class FramingTemplateReview118Harness(FramingTemplateHarness):
+    """Boundary branches reachable only with test controls on the real closure."""
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        if os.name == 'nt':
+            raise unittest.SkipTest('POSIX harness compiler required')
+        cls.build = tempfile.TemporaryDirectory(prefix='r03-review118-')
+        binary = Path(cls.build.name) / 'r03-review118-harness'
+        built = subprocess.run([os.environ.get('CC', 'cc'), '-std=c11', '-O0', '-U_FORTIFY_SOURCE', '-D_FORTIFY_SOURCE=0',
+                                '-Wno-format', str(ROOT / 'tests/r03_review118_harness.c'), '-lm', '-o', str(binary)],
+                               capture_output=True, text=True)
+        if built.returncode:
+            cls.build.cleanup()
+            raise AssertionError('R118_HARNESS_BUILD: ' + built.stderr[-2000:])
+        cls.executable = str(binary)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.build.cleanup()
+
+    def test_R118_04_report_failure_after_success_prefix_leaves_no_pending(self):
+        before = self.snapshot()
+        self.ok('harness-fail-after-ok')
+        result = self.preview()
+        failed = self.ok('harness-failed')['failedAllocations']
+        if result.get('ok'):
+            preview = result['preview']
+            self.assertIsInstance(preview.get('support'), list,
+                                  'R03_PREVIEW_REPORT_COMPLETE_OR_REFUSED: failed=%d %r' % (failed, preview.get('support')))
+            self.assertTrue(preview['supportComplete'] and preview['valid'])
+            self.assertTrue(self.terminal(result, cancel=True)['cancelled'])
+        self.assertEqual(before, self.snapshot(), 'R03_PREVIEW_REPORT_FAILURE_ZERO_WRITE')
+        again = self.accepted(marker='R03_PREVIEW_REPORT_FAILURE_ZERO_PENDING')
+        self.assertIsInstance(again['preview']['support'], list)
+        self.assertTrue(self.terminal(again, cancel=True)['cancelled'])
+
+    def test_R118_07_revision_exhaustion_has_its_own_reason(self):
+        self.ok('harness-revision 18446744073709551615')
+        before = self.snapshot()
+        self.assertEqual(18446744073709551615, int(before[1]))
+        pending = self.accepted()
+        result = self.terminal(pending)
+        self.assertFalse(result.get('ok'), result)
+        self.assertEqual('CAPACITY', result.get('code'), 'R03_REVISION_EXHAUSTION_REASON: ' + repr(result))
+        self.assertRegex(result.get('error', ''), '(?i)revision', 'R03_REVISION_EXHAUSTION_REASON')
+        self.assertEqual(before, self.snapshot(), 'R03_REVISION_EXHAUSTION_ZERO_WRITE')
+
+
 class FramingTemplateHTTP(unittest.TestCase):
     def test_H02_read_two_transport_is_exact_and_reaches_native(self):
         executable = os.environ.get('GEOMETRY_TEST_BRIDGE')
