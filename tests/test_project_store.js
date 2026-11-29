@@ -324,3 +324,65 @@ test('current group rollback preserves its frame lease while undo creates a fres
     h.observe('line boundary 1 outline ...',{ok:true});h.observe('line undo',{ok:true});assert.notEqual(h.frame,frame);
   }
 });
+// Issue #118 review of project-store.js: rejected writes leave history and data
+// untouched; the core-only fallback keeps saved values; native refs are unambiguous.
+test('R_STORE_REJECTED_LOCAL_WRITE_PRESERVES_HISTORY: failed local writes leave frame, undo, redo and preview untouched',()=>{
+  const fresh=()=>({id:'p',groups:new Map(),models:[{id:'m0'}],faceProjections:new Map([['k',[{placement_id:1}]]])});
+  const h=new P.ContextHistory(fresh);
+  h.observe('line boundary 1 outline ...',{ok:true});h.observe('line undo',{ok:true});
+  h.boundaryPreview={token:'5',frame:h.frame,session:null,changes:[]};
+  const state=()=>({frame:h.frame,context:h.frame.context,models:clone(h.frame.context.models),
+    projections:JSON.stringify([...h.frame.context.faceProjections]),undo:h.undo.length,redo:h.redo.length,
+    redoTop:h.redo.at(-1),blockCoreRedo:h.blockCoreRedo,preview:h.boundaryPreview,group:h.group});
+  const before=state();
+  assert.equal(before.redo,1,'fixture has a core redo branch');assert.equal(before.blockCoreRedo,false);
+  const cyclic=[{id:'m1'}];cyclic[0].self=cyclic;
+  assert.throws(()=>h.changeModels(cyclic));
+  assert.deepEqual(state(),before,'R_STORE_REJECTED_LOCAL_WRITE_PRESERVES_HISTORY: changeModels');
+  assert.throws(()=>h.changeFaceProjections(new Map([['k',[{placement_id:2n}]]])));
+  assert.deepEqual(state(),before,'R_STORE_REJECTED_LOCAL_WRITE_PRESERVES_HISTORY: changeFaceProjections');
+  assert.throws(()=>h.replace(fresh(),5,'bad ids'));
+  assert.deepEqual(state(),before,'R_STORE_REJECTED_LOCAL_WRITE_PRESERVES_HISTORY: replace');
+  // Accepted writes keep their existing history semantics.
+  h.changeModels([{id:'m2'}]);assert.deepEqual(h.frame.context.models,[{id:'m2'}]);
+  assert.equal(h.undo.length,1);assert.equal(h.redo.length,0);assert.equal(h.blockCoreRedo,true);
+});
+test('R_STORE_CORE_UNDO_FALLBACK_PRESERVES_SCENARIO_CATALOG_AND_ASSET_CLOSURE: core-only fallback keeps the catalog and its sources',()=>{
+  const hash='a'.repeat(64),other='b'.repeat(64);
+  const catalog={schema:P.ScenarioCatalog.SCHEMA,scenarios:[{scenarioId:'scenario-A',snapshot:{projectManifest:{sources:[{id:hash}]},worldScene:'reset\n',assetHashes:[hash]}}]};
+  const create=()=>({id:'fresh-project',sources:new Map(),groups:new Map(),featureAttachments:[],scenarioCatalog:null});
+  const h=new P.ContextHistory(create);
+  h.frame.context.id='project-a';h.frame.context.scenarioCatalog=clone(catalog);
+  h.frame.context.sources.set(hash,{bytes:new Uint8Array([1,2,3])});h.frame.context.sources.set(other,{bytes:new Uint8Array([4])});
+  const original=h.frame.context;
+  for(const command of ['line undo','line redo','line undo']){
+    h.observe(command,{ok:true});
+    const c=h.frame.context;
+    assert.deepEqual(c.scenarioCatalog,catalog,'R_STORE_CORE_UNDO_FALLBACK_PRESERVES_SCENARIO_CATALOG_AND_ASSET_CLOSURE: catalog after '+command);
+    assert.deepEqual(c.sources.get(hash)?.bytes,new Uint8Array([1,2,3]),'R_STORE_CORE_UNDO_FALLBACK_PRESERVES_SCENARIO_CATALOG_AND_ASSET_CLOSURE: scenario-only source after '+command);
+    assert.equal(c.id,'project-a');
+  }
+  assert.notEqual(h.frame.context,original);
+  // The fallback itself still keeps only the saved-value closure.
+  const g=new P.ContextHistory(create);g.frame.context.scenarioCatalog=clone(catalog);
+  g.frame.context.sources.set(hash,{bytes:new Uint8Array([1])});g.frame.context.sources.set(other,{bytes:new Uint8Array([4])});
+  g.observe('line undo',{ok:true});assert.equal(g.frame.context.sources.has(other),false);
+});
+test('R_STORE_NATIVE_OBJECT_REFS_REJECT_DUPLICATE_IDS: duplicate native ids reject regardless of order',()=>{
+  const projection={kind:'space-boundary-plan',view:'top',region:'interior',wallSide:'outside'};
+  const manifest={faces:[],faceProjections:[{bid:1,placement_id:7,projection}]};
+  const good={id:7,bid:1,horizontal:true},bad={id:7,bid:2,horizontal:false};
+  assert.doesNotThrow(()=>P.validateProjectObjectRefs(manifest,{boundaries:[1,2],placements:[good]}));
+  for(const placements of [[bad,good],[good,bad]])
+    assert.throws(()=>P.validateProjectObjectRefs(manifest,{boundaries:[1,2],placements}),/原生候選物件清單/,
+      'R_STORE_NATIVE_OBJECT_REFS_REJECT_DUPLICATE_IDS: placements '+JSON.stringify(placements.map(p=>p.bid)));
+  assert.throws(()=>P.validateProjectObjectRefs(manifest,{boundaries:[1,1,2],placements:[good]}),/原生候選物件清單/,
+    'R_STORE_NATIVE_OBJECT_REFS_REJECT_DUPLICATE_IDS: boundaries');
+});
+test('R_STORE_SCENE_REFS_HONOR_INLINE_COMMENT_RESET: scene reference parser follows the native # comment rule',()=>{
+  const declared='boundary 1 outline 0,0 10,0 10,10\nplacement 7 on boundary 1 origin 0 0 0 u +x v +y\n';
+  assert.doesNotThrow(()=>P.validateFaceProjectionRefs([{bid:1,placement_id:7}],declared));
+  assert.throws(()=>P.validateFaceProjectionRefs([{bid:1,placement_id:7}],declared+'reset\nboundary 2 outline 0,0 10,0 10,10\n'));
+  assert.throws(()=>P.validateFaceProjectionRefs([{bid:1,placement_id:7}],declared+'reset # migration marker\nboundary 2 outline 0,0 10,0 10,10\n'),
+    /不存在於場景/,'R_STORE_SCENE_REFS_HONOR_INLINE_COMMENT_RESET: reset with inline comment');
+});
