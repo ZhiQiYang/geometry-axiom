@@ -88,21 +88,114 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
       return {p, ready:controlWithinClip(p)};
     };
     let {p,ready}=await observe();
+    let layoutTop=before.layout.top;
     for (let step=0; !ready && p.rect?.height>0 && step<maxSteps; step++) {
       const direction = p.rect.top < p.effectiveClip.top ? -1 : 1;
-      const point = owner ? await launchPoint(owner,direction) :
+      const point = owner && layoutTop===before.layout.top ? await launchPoint(owner,direction) :
         await launchPoint('.ig-settings',direction) || await launchPoint('#igHeightDock',direction);
       if (!point) break;
       const deficit = direction<0?p.clipDeficit.top:p.clipDeficit.bottom;
       const dy = direction*Math.max(36,Math.min(200,Math.ceil(deficit)+18));
       await scroll(point,dy);
       const g = await geometry();
+      layoutTop=g.layout.top;
       steps.push({hit:point.hit,owner:point.owner,x:point.x,y:point.y,dy,dock:g.dock.top,layout:g.layout.top});
       ({p,ready}=await observe());
       if (steps.length>=3 && steps.slice(-3).every(s=>s.dock===g.dock.top&&s.layout===g.layout.top)) break;
     }
     return {ready,before,steps,after:await geometry(),target:{selector,rect:p.rect,clip:p.effectiveClip,
       disabled:p.disabled,hits:p.points?.map(({hit,hitTarget})=>[hit,hitTarget?.id||hitTarget?.tag])}};
+  }
+  async function control(selector, label) {
+    const target=await reach(selector);
+    check(`W2_SETTING_REACH ${label} ${selector}`,target.ready,target);
+    if (!target.ready) throw Error(`W2_SETTING_REACH ${label} ${selector}`);
+    if (target.steps.length) console.log('W2_SETTING_SCROLL '+JSON.stringify({label,...target}));
+    await visibleClick(selector);
+  }
+  const value = selector => read(`${q(selector)}.value`);
+  async function fill(selector, text, label) {
+    const prior = await value(selector);
+    await control(selector,label);
+    await key('a','KeyA',65,2);
+    await send('Input.insertText',{text:String(text)});
+    await settle();
+    const actual=await value(selector);
+    check(`W2_SETTING_CHANGE ${label} ${selector}`,actual===String(text)&&actual!==prior,{prior,actual,text});
+  }
+  async function radio(group, choice, label) {
+    await control(`${group} label:has(input[value="${choice}"])`,label);
+    const checked = await read(`${q(group)}.querySelector('input:checked').value`);
+    check(`W2_SETTING_RADIO ${label} ${group} ${choice}`,checked===choice,{checked,choice});
+  }
+  async function select(selector, choice, label) {
+    // The select must be reached by the chosen scroll gesture *before* any
+    // keyboard input. Use the native select's arrow/Enter handling.
+    const index=await read(`[...${q(selector)}.options].filter(o=>!o.disabled).findIndex(o=>o.value===${JSON.stringify(choice)})`);
+    if (index<0) throw Error(`No enabled option ${selector}=${choice}`);
+    await control(selector,label);
+    await key('Home','Home',36);
+    for (let i=0;i<index;i++) await key('ArrowDown','ArrowDown',40);
+    await key('Enter','Enter',13);
+    await settle();
+    const actual=await value(selector);
+    check(`W2_SETTING_SELECT ${label} ${selector}`,actual===choice,{actual,choice});
+  }
+  async function returnToPreview(label) {
+    const before=await geometry(), steps=[];
+    for (let i=0;i<24;i++) {
+      const g=await geometry();
+      if (g.layout.top===0) break;
+      const point=await launchPoint('.ig-settings',-1)||await launchPoint('#igHeightDock',-1);
+      if (!point) break;
+      await scroll(point,-Math.min(240,g.layout.top+20));
+      const after=await geometry();
+      steps.push({...point,dock:after.dock.top,layout:after.layout.top});
+    }
+    const after=await geometry(), svg=await probe('#igGridView');
+    check(`W2_RETURN_TO_PREVIEW ${label}`,before.layout.top>0&&after.layout.top===0&&svg.points[0].hit,
+      {before,after,steps,canvasHit:svg.points[0].hit});
+  }
+  const dump = () => read(`apiRequest('dump').then(r=>{if(!r.ok)throw Error(r.error);return r.text;})`);
+  async function sourceSettings(label) {
+    const scene=await dump();
+    await fill('#igName','W2 phone source',label);
+    for (const axis of ['U','V']) {
+      const base='#ig'+axis, lower=axis.toLowerCase();
+      await radio(base+'Source','none',label);
+      await radio(base+'Source','repeat',label);
+      await fill(base+'Step',axis==='U'?800:480,label);
+      await fill(base+'Phase',axis==='U'?10:-20,label);
+      await radio(base+'Source','repeat-panel',label);
+      for (const [field,text] of [['Panel',650],['Gap',20],['Anchor',30]]) await fill(base+field,text,label);
+      await control(`[data-ig-add-stagger="${lower}"]`,label);
+      await fill(base+'Stagger',40,label);
+      await control(`[data-ig-remove-stagger="${lower}"]`,label);
+      check(`W2_REMOVE_STAGGER ${label} ${axis}`,(await probe(base+'Stagger')).rect?.height===0&&await value(base+'Stagger')==='');
+    }
+    await radio('#igMainAlong','v',label);
+    await control('#igTrial > summary',label);
+    await control('#igTrialEnabled',label);
+    check(`W2_TRIAL_ENABLED ${label}`,await read(`$('igTrialEnabled').checked && !!$('igGridView').querySelector('[data-ig-trial-boundary]')`));
+    for (const [field,text] of [['Width',2600],['Height',1900],['X',60],['Y',80],['Offset',10]]) await fill('#igTrial'+field,text,label);
+    await select('#igTrialDirection','both',label);
+    await select('#igTrialAlign','min',label);
+    const nextFace=await read(`[...$('igTrialFace').options].find(o=>o.value!=='0'&&o.value!==$('igTrialFace').value)?.value`);
+    await select('#igTrialFace',nextFace,label);
+    const camera=await read(`$('igGridView').dataset.igCamera`);
+    await control('#igTrialFit',label);
+    const trial=await read(`({camera:$('igGridView').dataset.igCamera,rect:$('igGridView').querySelector('[data-ig-trial-boundary]')?.getAttribute('data-ig-trial-boundary')})`);
+    check(`W2_TRIAL_FIT ${label}`,trial.camera!==camera&&trial.rect==='60,80,2660,1980',trial);
+    // Return from the lowest edited controls to the name and then to preview.
+    const back=await reach('#igName');
+    check(`W2_RETURN_TO_NAME ${label}`,back.ready&&back.after.layout.top<back.before.layout.top,back);
+    await returnToPreview(label);
+    await control('#igSaveSource',label);
+    await waitForUI(`!!document.querySelector('.reference-impact[open]')`);
+    check(`W2_SOURCE_PREVIEW ${label}`,await read(`!$('impact-confirm').disabled`)&&await dump()===scene);
+    await visibleClick('#impact-cancel');
+    await waitForUI(`!document.querySelector('.reference-impact[open]') && !ReferenceWorkspace.busy`);
+    check(`W2_SOURCE_CANCEL ${label}`,await dump()===scene);
   }
   async function focusOrder(label) {
     await visibleClick('#igName');
@@ -133,6 +226,9 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
       await visibleClick('#igDiscardDraft');
       await visibleClick('#igDiscardConfirm');
       await waitForUI(`!$('infiniteGridWorkspace')?.open`);
+      // Give the existing 600 ms recovery debounce time to persist the
+      // discard before the next first-visit reload can restore a draft.
+      await sleep(850);
     }
   }
   const lessonKey='geometry-tool-lessons-v1';
@@ -166,7 +262,10 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
             const passed = transition.ready && transition.before.viewport.join('x')===`${width}x${height}` &&
               transition.before.layout.top===0 && transition.after.layout.top>0 && transition.steps.length>0;
             check(`W2_MOBILE_VERTICAL_CHAIN ${label}`,passed,transition);
-            if (passed) await focusOrder(label);
+            if (passed) {
+              await focusOrder(label);
+              await sourceSettings(label);
+            }
           } finally {
             await closeGrid();
           }
