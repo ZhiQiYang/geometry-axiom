@@ -553,11 +553,13 @@ def _inventory(root, store, judge):
             _no_links(ids)
             _require(ids.is_dir() and _id(ids.name),
                      "invalid candidate ID directory: " + ids.name)
-            _require(versions.get(ids.name) == 2,
+            _require(versions.get(ids.name) != 1,
                      "Y5_IN_FLIGHT_MIGRATION_ORDER: candidate ID " + ids.name +
                      " has a legacy ref beside migrated candidates; abort or reset that merge, run the "
                      "main-version evidence_records.py migrate --root . on the PR branch, commit the "
                      "generated evidence files, then merge main; do not resolve refs with ours/theirs")
+            _require(versions.get(ids.name) == 2,
+                     "candidate ID has no v2 descriptor: " + ids.name)
             for group in sorted(ids.iterdir()):
                 _no_links(group)
                 _require(group.is_dir() and _hex(group.name), "invalid candidate input key directory")
