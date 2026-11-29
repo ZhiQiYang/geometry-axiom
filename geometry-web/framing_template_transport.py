@@ -48,21 +48,26 @@ def request(body, ask_bridge, *, mode):
             raise ValueError('需 1 MiB 內完整 read／preview JSON')
         value = json.loads(body.decode('utf-8'), object_pairs_hook=_pairs, parse_constant=_constant)
         _strings(value)
+        version_four = type(value) is dict and ((mode == 'read' and value.get('schema') == 'framing-template-read/4')
+                       or (mode == 'preview' and type(value.get('template')) is dict and value['template'].get('version') == 4))
         version_two = mode == 'read' and type(value) is dict and value.get('schema') == 'framing-template-read/2'
-        keys = ({'schema', 'boundaryId', 'template'} if version_two else {'schema', 'boundaryId'}) if mode == 'read' else {
+        versioned_read = version_two or (mode == 'read' and version_four)
+        keys = ({'schema', 'boundaryId', 'template'} if versioned_read else {'schema', 'boundaryId'}) if mode == 'read' else {
             'schema', 'boundaryId', 'on', 'contextKey', 'definitionFingerprint',
             'expectedRevision', 'template', 'parameters', 'layout', 'material', 'sources'}
+        if mode == 'preview' and version_four:
+            keys.add('openings')
         if type(value) is not dict or set(value) != keys or not _u32(value['boundaryId']):
             raise ValueError('需完整明示欄位與 uint32 邊界識別')
-        schema = ('framing-template-read/2' if version_two else 'framing-template-read/1') if mode == 'read' else 'framing-template-generate/1'
+        schema = ('framing-template-read/4' if version_four else 'framing-template-read/2' if version_two else 'framing-template-read/1') if mode == 'read' else 'framing-template-generate/1'
         if value['schema'] != schema:
             raise ValueError('不支援的配方資料版本')
-        if version_two:
+        if versioned_read:
             template = value['template']
             if (type(template) is not dict or set(template) != {'id', 'version', 'policyFingerprint'}
                     or template['id'] != 'flat-ceiling' or type(template['version']) is not int
-                    or template['version'] != 2 or not _key(template['policyFingerprint'])):
-                raise ValueError('read/2 需明選完整的 flat-ceiling/2 版本與政策指紋')
+                    or template['version'] != (4 if version_four else 2) or not _key(template['policyFingerprint'])):
+                raise ValueError('需明選與 read schema 相同的完整 flat-ceiling 版本及政策指紋')
         if mode == 'preview':
             revision = value['expectedRevision']
             if (not _u32(value['on']) or not _key(value['contextKey']) or not _key(value['definitionFingerprint'])
@@ -73,6 +78,8 @@ def request(body, ask_bridge, *, mode):
             # The transport rejects non-object substitutions before any file.
             if any(type(value[key]) is not dict for key in ('template', 'parameters', 'layout', 'material', 'sources')):
                 raise ValueError('模板、參數、排向、材料與來源必須是完整物件')
+            if version_four and type(value['openings']) is not list:
+                raise ValueError('普通開口需完整用途陣列；數量及真孔對應由原生判定')
     except (ValueError, UnicodeError, RecursionError, TypeError, KeyError) as error:
         return json.dumps({'ok': False, 'code': 'SCHEMA', 'error': str(error)}, ensure_ascii=False).encode()
     path = None
