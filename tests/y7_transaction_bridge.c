@@ -25,7 +25,7 @@ typedef struct {
     size_t world_bytes, snapshot_size, capacity;
     size_t undo_count, redo_count, undo_head, redo_head;
     bool grouping, group_dirty;
-    uint64_t revision, identity_next_serial;
+    uint64_t revision, identity_next_serial, identity_pending_count;
     unsigned char identity_epoch[16];
     bool identity_epoch_set, identity_serial_exhausted;
 } Y7Snapshot;
@@ -106,6 +106,7 @@ static void y7_capture(void)
     if (s->grouping) memcpy(s->group_base, g_history.group_base, s->snapshot_size);
     s->revision = g_definition_revision;
     s->identity_next_serial = g_identity_next_serial;
+    s->identity_pending_count = g_identity_pending_count;
     s->identity_epoch_set = g_identity_epoch_set;
     s->identity_serial_exhausted = g_identity_serial_exhausted;
     memcpy(s->identity_epoch, g_identity_epoch, sizeof s->identity_epoch);
@@ -139,15 +140,22 @@ static void y7_compare(void)
         s->identity_epoch_set == g_identity_epoch_set &&
         s->identity_serial_exhausted == g_identity_serial_exhausted &&
         !memcmp(s->identity_epoch, g_identity_epoch, sizeof s->identity_epoch);
+    /* Reserved-but-uncommitted identity serials shape the next allocation, so
+     * they are reported on their own: a legal preview may reserve them, while
+     * a rejection, save or failed cancel must leave them exactly as captured. */
+    bool identity_pending = s->identity_pending_count == g_identity_pending_count;
     bool world = s->world_bytes == sizeof g_world &&
         !memcmp(s->world, &g_world, sizeof g_world);
     printf("{\"ok\":true,\"schema\":\"y7-native-observer/1\",\"world_equal\":%s,"
         "\"history_equal\":%s,\"history_controls_equal\":%s,\"undo_equal\":%s,"
         "\"redo_equal\":%s,\"group_base_equal\":%s,\"revision_equal\":%s,"
-        "\"identity_session_equal\":%s,", y7_bool(world),
+        "\"identity_session_equal\":%s,\"identity_pending_equal\":%s,"
+        "\"identity_pending_before\":\"%llu\",\"identity_pending_after\":\"%llu\",", y7_bool(world),
         y7_bool(controls && undo && redo && group), y7_bool(controls), y7_bool(undo),
         y7_bool(redo), y7_bool(group), y7_bool(s->revision == g_definition_revision),
-        y7_bool(identity_session));
+        y7_bool(identity_session), y7_bool(identity_pending),
+        (unsigned long long)s->identity_pending_count,
+        (unsigned long long)g_identity_pending_count);
     y7_write_history_fields(); fputs("}\n", stdout);
 }
 
@@ -195,15 +203,31 @@ static bool y7_exact_command(const char *line, const char *command)
         (!line[n] || !strcmp(line + n, "\n") || !strcmp(line + n, "\r\n"));
 }
 
+#ifdef Y7_JUDGE_MUTANT_PENDING_LEAK
+/* Judge withdrawal only, never in the real observer: after any product
+ * "*-cancel" command returns, leave one identity serial reserved. Nothing else
+ * changes, so only the pending-count judgement can notice it (Y522-2). */
+static bool y7_mutant_leak_next;
+#endif
 static char *y7_observer_fgets(char *buffer, int capacity, FILE *stream)
 {
     for (;;) {
+#ifdef Y7_JUDGE_MUTANT_PENDING_LEAK
+        if (stream == stdin && y7_mutant_leak_next) {
+            g_identity_pending_count = 1; y7_mutant_leak_next = false;
+        }
+#endif
         char *result = fgets(buffer, capacity, stream);
         if (!result || stream != stdin) return result;
         if (y7_exact_command(buffer, "y7-capture")) y7_capture();
         else if (y7_exact_command(buffer, "y7-compare")) y7_compare();
         else if (y7_exact_command(buffer, "y7-history")) y7_history();
-        else return result;
+        else {
+#ifdef Y7_JUDGE_MUTANT_PENDING_LEAK
+            if (strstr(buffer, "-cancel ")) y7_mutant_leak_next = true;
+#endif
+            return result;
+        }
         fflush(stdout);
     }
 }

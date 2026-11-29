@@ -13,7 +13,6 @@ import hashlib
 import json
 from pathlib import Path
 import random
-import secrets
 import time
 
 from tests.property_geometry.driver import Bridge, InfrastructureError
@@ -69,7 +68,7 @@ def make_case(seed, index):
                          "reachable": False, "optional": True})
     elif mode == "reject-edit":
         plan += [{"op": "reject-edit"}, cancel]
-    return {"schema": "y7-transaction-case/1", "seed": seed, "index": index,
+    case = {"schema": "y7-transaction-case/1", "seed": seed, "index": index,
             "family": family, "mode": mode, "geometry": geometry,
             "panel": {"width": rng.choice((90, 100, 110)),
                       "length": rng.choice((100, 120, 150)),
@@ -78,6 +77,11 @@ def make_case(seed, index):
                       "offset": [rng.randrange(1, 9), rng.randrange(0, 5)],
                       "A": rng.choice((20, 21, 27)), "B": rng.choice((30, 33))},
             "ledger": bool(rng.getrandbits(1)), "plan": plan}
+    # Y522-1: the identity epoch is part of the saved native input. Draw it
+    # last so every earlier field of existing seeds is unchanged, and never
+    # from an unrecorded source: replay and reduction must send the same bytes.
+    case["identity_epoch"] = ("%032x" % (rng.getrandbits(128) | 1)) if case["ledger"] else None
+    return case
 
 
 def fill(case, *, changed=False):
@@ -148,7 +152,10 @@ def prepare(bridge, case):
     _setup_ok(bridge.command("reset"), "RESET_HISTORY")
     _setup_ok(bridge.command(f"loadfile {source}"), "RELOAD")
     if case["ledger"]:
-        _setup_ok(bridge.command("identity-epoch " + secrets.token_hex(16)), "EPOCH")
+        epoch = case.get("identity_epoch")
+        if not isinstance(epoch, str) or len(epoch) != 32:
+            raise InfrastructureError("Y7_CASE_IDENTITY_EPOCH_MISSING: saved case predates Y522-1")
+        _setup_ok(bridge.command("identity-epoch " + epoch), "EPOCH")
         _setup_ok(bridge.command("line identity-ledger activate"), "LEDGER")
 
 
@@ -193,12 +200,17 @@ def evaluate_case(executable, case, directory, *, oracle_root=None, seconds=20):
             def capture():
                 return _setup_ok(bridge.command("y7-capture"), "OBSERVER_CAPTURE")
 
-            def unchanged(kind):
+            def unchanged(kind, *, pending=True):
                 comparison = _setup_ok(bridge.command("y7-compare"), "OBSERVER_COMPARE")
                 check(comparison["world_equal"], f"Y7_{kind}_WORLD_BYTES", comparison)
                 check(comparison["history_equal"], f"Y7_{kind}_HISTORY_BYTES", comparison)
                 check(comparison["revision_equal"], f"Y7_{kind}_REVISION", comparison)
                 check(comparison["identity_session_equal"], f"Y7_{kind}_IDENTITY_SESSION", comparison)
+                if pending:
+                    # Y522-2: reserved identity serials are process state that
+                    # shapes the next allocation; a no-op path must keep them.
+                    check(comparison["identity_pending_equal"], f"Y7_{kind}_IDENTITY_PENDING", comparison)
+                return comparison
 
             def snapshot():
                 return _setup_ok(bridge.command("dump"), "OBSERVE_DUMP")["text"]
@@ -263,8 +275,11 @@ def evaluate_case(executable, case, directory, *, oracle_root=None, seconds=20):
                 if op == "preview":
                     before_preview = capture()
                     result = preview(event["family"], allow_rejection=event.get("allow_rejection", False))
-                    unchanged("PREVIEW")
+                    previewed = unchanged("PREVIEW", pending=False)
                     valid = bool(result.get("ok") and result.get("preview", {}).get("valid"))
+                    if not valid:
+                        # A refused preview may not reserve identity serials.
+                        check(previewed["identity_pending_equal"], "Y7_PREVIEW_REJECTED_IDENTITY_PENDING", previewed)
                     if valid:
                         slots[event["slot"]] = (event["family"], result)
                         slot_revisions[event["slot"]] = before_preview["revision"]
@@ -318,7 +333,17 @@ def evaluate_case(executable, case, directory, *, oracle_root=None, seconds=20):
                         check(redone.get("ok") and snapshot() == after_text,
                               "Y7_CONFIRM_REDO_WHOLE", redone)
                     else:
-                        unchanged("CANCEL" if op == "cancel" else "REJECT")
+                        compared = unchanged("CANCEL" if op == "cancel" else "REJECT", pending=op != "cancel")
+                        cancelled_now = op == "cancel" and result.get("ok") and result.get("cancelled") is True
+                        if op == "cancel" and not cancelled_now:
+                            # An ineffective cancel is a no-op and keeps reservations.
+                            check(compared["identity_pending_equal"], "Y7_CANCEL_IDENTITY_PENDING", compared)
+                        if cancelled_now:
+                            # Once no candidate remains, nothing may stay reserved.
+                            ended = _setup_ok(bridge.command("y7-history"), "HISTORY")
+                            if not ended["pending"]:
+                                check(ended["identity_session"]["pending_count"] == "0",
+                                      "Y7_CANCEL_IDENTITY_PENDING_DROPPED", ended)
                         if op == "cancel" and event.get("reachable"):
                             state = bridge.command("y7-history")
                             check(result.get("ok") and result.get("cancelled") is True,

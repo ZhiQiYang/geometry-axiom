@@ -5,6 +5,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const crypto=require('node:crypto'),readline=require('node:readline'),{spawn}=require('node:child_process');
+const {isDeepStrictEqual}=require('node:util');
 const {fixture}=require('../fixtures/reference_workspace_vm.cjs');
 const {Session}=require('../../geometry-web/framing-template-session.js');
 const P=require('../../geometry-web/project-store.js'),F=P.Features.Framing;
@@ -97,8 +98,10 @@ async function setup(name,{invalid=false,prelude=false}={}){
 function leaseState(scope){const {w,session:s}=scope;let editable=true,reason=null;try{w.assertEditable();}catch(e){editable=false;reason=e.message;}
   return {phase:s.phase,pending:s.pending,sessionHasLease:!!s.lease,sessionHasCandidate:!!s.candidate,
     candidateToken:s.candidate?.token??null,editable,reason,localHistoryCount:w.history.undo.length,project:w.getProjectState()};}
-async function snapshot(scope){const value={lease:leaseState(scope),dump:(await scope.bridge.ok('dump')).text};
+async function snapshot(scope){const value={lease:leaseState(scope),attachments:structuredClone(scope.w.context().featureAttachments),dump:(await scope.bridge.ok('dump')).text};
   if(observer){value.native=await scope.bridge.ok('y7-history');value.rawComparison=await scope.bridge.ok('y7-compare');}return value;}
+// Y522-2: every cancel/reject/cross path must leave the JS project and feature attachments exactly as before.
+function jsUnchanged(s,after){return {projectUnchanged:isDeepStrictEqual(after.lease.project,s.before.project),attachmentsUnchanged:isDeepStrictEqual(after.attachments,s.before.attachments)};}
 async function errorOf(fn){try{return {value:await fn(),error:null};}catch(e){return {value:null,error:{name:e.name,code:e.code??null,message:e.message}};}}
 
 async function scenario(name,options,run){const scope=await setup(name,options);try{const result=await run(scope);write(path.join(scope.dir,'result.json'),result);return {name,...result};}finally{await scope.bridge.close();}}
@@ -109,16 +112,16 @@ async function main(){const results=[];
   for(const [name,options]of [['plain-cancel',{}],['edit-undo-redo-then-cancel',{prelude:true}]])await add(name,options,async s=>{
     await s.session.preview();const held=leaseState(s);const cancelled=await s.session.cancel(),after=await snapshot(s);
     return {held,cancelled,after,cancelReachable:cancelled.ok&&cancelled.cancelled===true&&!after.lease.pending&&after.lease.editable,
-      serializedWorldUnchanged:after.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history};});
+      serializedWorldUnchanged:after.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history,...jsUnchanged(s,after)};});
   await add('preview-rejected', {invalid:true},async s=>{
     const rejected=await errorOf(()=>s.session.preview()),after=await snapshot(s);
     return {rejected,after,cancelReachable:!after.lease.pending&&after.lease.editable,
-      serializedWorldUnchanged:after.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history};});
+      serializedWorldUnchanged:after.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history,...jsUnchanged(s,after)};});
   for(const [name,cmd]of [['edit-blocked-while-lease','line spec y7blocked 12'],['undo-blocked-while-lease','line undo']])await add(name,{},async s=>{
     await s.session.preview();const beforeRequests=s.bridge.records.length,rejected=await errorOf(()=>s.command(cmd));
     const reachedNative=s.bridge.records.length!==beforeRequests,cancelled=await s.session.cancel(),after=await snapshot(s);
     return {rejected,reachedNative,cancelled,after,cancelReachable:cancelled.ok&&cancelled.cancelled===true&&!after.lease.pending&&after.lease.editable,
-      serializedWorldUnchanged:after.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history};});
+      serializedWorldUnchanged:after.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history,...jsUnchanged(s,after)};});
   await add('confirm-one-history',{},async s=>{
     await s.session.preview();const reply=await s.session.confirm(),after=await snapshot(s);
     const nativeDelta=observer?after.native.undo_count-s.nativeBefore.undo_count:null;
@@ -134,7 +137,7 @@ async function main(){const results=[];
     const exactCancelSucceeded=[firstCancel,retryCancel].some(r=>r.value?.ok===true&&r.value.cancelled===true);
     return {held,laterToken:later?.token??null,laterValid:later?.valid??false,laterError:laterAttempt.error,firstCancel,afterFirst,laterCancel,retryCancel,afterRetry,
       exactCancelSucceeded,cancelReachable:exactCancelSucceeded&&!afterRetry.lease.pending&&afterRetry.lease.editable,
-      serializedWorldUnchanged:afterRetry.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history};});
+      serializedWorldUnchanged:afterRetry.dump===s.before.dump,localHistoryUnchanged:s.w.history.undo.length===s.before.history,...jsUnchanged(s,afterRetry)};});
   const failures=results.filter(r=>!r.cancelReachable).map(r=>r.name);
   const sourceFiles=['geometry-web/framing-template-session.js','geometry-web/reference-workspace.js','geometry-web/engineering-adapter.js','geometry-web/project-store.js','tests/fixtures/reference_workspace_vm.cjs'];
   const receipt={schema:'y7-real-js-native-lease-probe/1',source_revision:BASE,binary:path.resolve(binary),binary_sha256:hash(fs.readFileSync(binary)),observer,seed,group,

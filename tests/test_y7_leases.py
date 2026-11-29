@@ -105,8 +105,16 @@ class Y7LeaseContracts(unittest.TestCase):
                           "retry_cancel": row["retryCancel"],
                           "remaining_lease": row["afterRetry"]["lease"],
                       }, ensure_ascii=False, sort_keys=True))
+        self.assert_js_unchanged(row)
         self.assertEqual([], summary["failures"])
         self.assertEqual(0, exit_code)
+
+    def assert_js_unchanged(self, row):
+        # Y522-2: a cancel, rejection or cross preview must not leave residue in
+        # the production ProjectStore state or the feature attachments.
+        self.assertIs(row["projectUnchanged"], True,
+                      "Y7_JS_PROJECT_UNCHANGED: " + json.dumps(row.get("after", row.get("afterRetry", {})).get("lease", {}).get("project"), ensure_ascii=False, sort_keys=True))
+        self.assertIs(row["attachmentsUnchanged"], True, "Y7_JS_FEATURE_ATTACHMENTS_UNCHANGED")
 
     def test_fixed_seed_cancel_edit_undo_reject_and_confirm_controls(self):
         summary, exit_code = self.run_probe("controls")
@@ -124,6 +132,7 @@ class Y7LeaseContracts(unittest.TestCase):
                     self.assertTrue(row["serializedWorldUnchanged"])
                     # This is the production JS undo entry count, not raw bytes.
                     self.assertTrue(row["localHistoryUnchanged"])
+                    self.assert_js_unchanged(row)
                 if name in ("edit-blocked-while-lease", "undo-blocked-while-lease"):
                     self.assertIsNotNone(row["rejected"]["error"])
                     self.assertFalse(row["reachedNative"])

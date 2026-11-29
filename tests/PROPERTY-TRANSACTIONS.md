@@ -23,6 +23,8 @@ Z2 來源：[issue #205，comment 7239751136](https://github.com/ZhiQiYang/geome
 | 性質 | 真正觀察與裁判 |
 |---|---|
 | 預覽、取消、拒絕零寫入 | `Y7_*_WORLD_BYTES`、`Y7_*_HISTORY_BYTES`：`memcmp` 完整 live World 與邏輯有效歷史 entry；另核對 revision 與 identity session |
+| 身分保留序號（Y522-2） | `Y7_{REJECT,SAVE,CANCEL}_IDENTITY_PENDING`、`Y7_PREVIEW_REJECTED_IDENTITY_PENDING`：無效動作不得改 `g_identity_pending_count`；成功取消且已無候選時 `Y7_CANCEL_IDENTITY_PENDING_DROPPED` 要求歸零。裁判撤回以 `-DY7_JUDGE_MUTANT_PENDING_LEAK` 的 mutant observer 驗證 |
+| JS 專案與附件（Y522-2） | `Y7_JS_PROJECT_UNCHANGED`、`Y7_JS_FEATURE_ATTACHMENTS_UNCHANGED`：取消／拒絕／交錯後 ProjectStore 狀態與 featureAttachments 與 baseline 深度相等 |
 | 確認一筆歷史 | `Y7_CONFIRM_EXACTLY_ONE_HISTORY`：有效 undo count 恰加一、redo 清空；一筆 undo 的完整 World bytes 與 canonical 定義回復、一筆 redo 完整定義回復 |
 | 取消可達 | `Y7_OWNER_CANCEL_REACHABLE`：送出原 family 的公開取消指令，必須收到該 token 的 `cancelled:true`；成功取消／確認後該 native candidate 不再 active |
 | 真 JS 租約 | `Y7_R03_LEASE_HAS_REACHABLE_CANCEL`：main 的真 Session、ReferenceWorkspace、EngineeringAdapter 與真 bridge，驗原 Session 能取消並釋放 lease |
@@ -41,7 +43,7 @@ observer 的 sidecar 記錄 compiler、flags、實際 `cc -MM` include 閉包及
 
 ## 產生器
 
-`make_case(seed, index)` 在讀取產品回應前決定房間、參數、交易 family、交錯序列與是否啟用 identity ledger。沒有因產品失敗重抽。幾何 family 另行抽取，避免與 lifecycle mode 固定綁定。
+`make_case(seed, index)` 在讀取產品回應前決定房間、參數、交易 family、交錯序列與是否啟用 identity ledger。啟用 ledger 時，128-bit `identity_epoch` 也由同一 RNG 最後抽出並寫進 case（Y522-1），重播與減例送出相同 bytes；本修正前保存的 case 沒有這個欄位，重播會回 `Y7_CASE_IDENTITY_EPOCH_MISSING`（infrastructure）。沒有因產品失敗重抽。幾何 family 另行抽取，避免與 lifecycle mode 固定綁定。
 
 十種 mode 為單純取消、確認→undo→redo→冷開、錯 token、普通編輯後過期、undo/redo 後過期、同程序重開後過期、另存→取消→重開原檔、兩功能交錯、三功能交錯、拒絕普通編輯。R02、PF-6、R03 交叉覆蓋；engineering preview 是跨功能干擾者。
 

@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -53,7 +54,8 @@ class Y7TransactionContracts(unittest.TestCase):
     def unchanged(self, bridge):
         result = self.ok(bridge, "y7-compare")
         for field in ("world_equal", "history_equal", "history_controls_equal", "undo_equal",
-                      "redo_equal", "group_base_equal", "revision_equal", "identity_session_equal"):
+                      "redo_equal", "group_base_equal", "revision_equal", "identity_session_equal",
+                      "identity_pending_equal"):
             self.assertIs(result[field], True, (field, result))
         return result
 
@@ -187,6 +189,61 @@ class Y7TransactionContracts(unittest.TestCase):
             copied.write_bytes(raw[:-1] + bytes([raw[-1] ^ 1]))
             with self.assertRaisesRegex(ObserverInfrastructureError, "Y7_OBSERVER_STALE"):
                 verify_observer(copied)
+
+    # --- Y522 (ChatGPT pre-review 7252623130) ---------------------------------
+
+    @staticmethod
+    def _ledger_case(mode, family):
+        from tests.property_y7_transactions import make_case
+        for index in range(400):
+            case = make_case(7001, index)
+            if case["ledger"] and case["mode"] == mode and case["family"] == family:
+                return case
+        raise RuntimeError("Y522_FIXTURE: no ledger case for %s/%s" % (mode, family))
+
+    def test_saved_case_replays_identical_native_input_across_processes(self):
+        # Y522-1: a saved case carries its own identity epoch, so two fresh
+        # observer processes receive byte-identical requests and replies.
+        from tests.property_y7_transactions import evaluate_case
+        saved = json.loads(json.dumps(self._ledger_case("cancel", "r02")))
+        epoch = saved["identity_epoch"]
+        self.assertRegex(epoch, r"^[0-9a-f]{32}$", "Y7_CASE_IDENTITY_EPOCH_RECORDED")
+        runs = []
+        for _ in range(2):
+            with tempfile.TemporaryDirectory(prefix="geometry-y7-replay-") as directory:
+                result = evaluate_case(self.observer, json.loads(json.dumps(saved)),
+                                       Path(directory), seconds=20)
+                text = json.dumps(result["commands"], ensure_ascii=False, sort_keys=True)
+                runs.append((result["status"], text.replace(str(Path(directory).resolve()), "<case-dir>")
+                             .replace(directory, "<case-dir>")))
+        self.assertEqual("pass", runs[0][0], runs[0][1][:2000])
+        self.assertIn('"identity-epoch ' + epoch + '"', runs[0][1], "Y7_REPLAY_SENDS_SAVED_EPOCH")
+        self.assertEqual(runs[0][1], runs[1][1], "Y7_REPLAY_IDENTICAL_NATIVE_INPUT")
+
+    def test_pending_only_identity_leak_is_caught(self):
+        # Y522-2 judge withdrawal: a mutant observer leaves one identity serial
+        # reserved after a successful cancel and changes nothing else. The real
+        # observer passes the same case; the mutant must fail on that marker.
+        from tests.property_y7_transactions import evaluate_case
+        from tests.y7_observer import ENTRY, FLAGS, source_identity
+        case = self._ledger_case("cancel", "r02")
+        compiler = source_identity()[0]["compiler"]
+        with tempfile.TemporaryDirectory(prefix="geometry-y7-mutant-") as directory:
+            mutant = Path(directory) / "observer-pending-leak"
+            built = subprocess.run([compiler, *FLAGS, "-DY7_JUDGE_MUTANT_PENDING_LEAK", ENTRY,
+                                    "-lm", "-o", str(mutant)], cwd=ROOT, capture_output=True,
+                                   text=True, timeout=60)
+            if built.returncode:
+                raise RuntimeError("Y522_MUTANT_BUILD: " + built.stderr[-2000:])
+            results = {}
+            for name, executable in (("real", self.observer), ("mutant", str(mutant))):
+                run_dir = Path(directory) / name
+                run_dir.mkdir()
+                results[name] = evaluate_case(executable, json.loads(json.dumps(case)), run_dir, seconds=20)
+        codes = {name: {f["code"] for f in r["failures"]} for name, r in results.items()}
+        self.assertEqual("pass", results["real"]["status"], codes["real"])
+        self.assertIn("Y7_CANCEL_IDENTITY_PENDING_DROPPED", codes["mutant"],
+                      "Y7_JUDGE_CATCHES_PENDING_ONLY_LEAK: " + json.dumps(results["mutant"]["failures"])[:2000])
 
 
 if __name__ == "__main__":
