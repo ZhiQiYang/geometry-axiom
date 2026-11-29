@@ -148,6 +148,36 @@ R443_ADDED_COSTS = {
 REVIEWED_NATIVE_ADDITIONS = Path(__file__).with_name('reviewed-native-additions.d')
 
 
+def _read_reviewed_native_additions(directory):
+    """Explicit review decisions, independent of registry rows and CI cost data."""
+    marker = 'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS'
+    try:
+        native_registry._safe_path(directory.parent, directory)
+        records = {}
+        for path in sorted(directory.iterdir()):
+            native_registry._safe_path(directory, path)
+            if path.name == 'README.md' and path.is_file():
+                continue
+            if not path.is_file() or path.suffix != '.json':
+                raise ValueError('unexpected reviewed declaration: ' + str(path))
+            row = native_registry._read(path)
+            if type(row) is not dict or set(row) != {'name', 'order', 'planning_upper_ms'}:
+                raise ValueError('reviewed declaration shape: ' + str(path))
+            name = row['name']
+            key = native_registry.key(name)
+            if (path.name != key + '.json' or name in records
+                    or row['order'] != 'new/' + key
+                    or type(row['planning_upper_ms']) is not int
+                    or row['planning_upper_ms'] <= 0):
+                raise ValueError('reviewed declaration identity/order/cost: ' + str(path))
+            records[name] = row
+        return records
+    except (OSError, ValueError) as exc:
+        # A malformed review catalog is never an exemption. Keep the same
+        # accounting marker even when its own input cannot be interpreted.
+        raise AssertionError(marker + ': ' + str(exc)) from exc
+
+
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
 
@@ -922,12 +952,35 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_COSTS,
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        reviewed = _read_reviewed_native_additions(REVIEWED_NATIVE_ADDITIONS)
+        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | reviewed.keys()
         self.assertEqual(
             R396_ADDED_SUITES,
-            set(added) - PF6_ADDED_SUITES - R443_ADDED_SUITES
+            set(added) - fragment_additions
             - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES
             - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
             'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        # Keep all new checks AFTER the original R396 unknown-name gate.
+        # These records are not additional historical evidence sources.
+        historical_added = (R380_ADDED_SUITES | R379_ADDED_SUITES | R396_ADDED_SUITES
+                            | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES
+                            | R03_ADDED_SUITES)
+        self.assertFalse(reviewed.keys() & (historical_added | PF6_ADDED_SUITES
+                                            | R443_ADDED_SUITES | (set(profiles[0]) - set(added))),
+                         'R396_REVIEWED_NEW_SUITE_DISJOINT')
+        reviewed_rows = [row for row in rows if row['name'] in reviewed]
+        self.assertEqual(Counter({name: 1 for name in reviewed}),
+                         Counter(row['name'] for row in reviewed_rows),
+                         'R396_LATER_CI_SUITES_REGISTERED_ONCE')
+        self.assertEqual({name: row['order'] for name, row in reviewed.items()},
+                         {row['name']: row['order'] for row in reviewed_rows},
+                         'R396_LATER_CI_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual({name: row['planning_upper_ms'] for name, row in reviewed.items()},
+                         {name: added.get(name) for name in reviewed},
+                         'R396_LATER_CI_SUITES_HAVE_INDEPENDENT_COSTS')
+        self.assertEqual(fragment_additions,
+                         {row['name'] for row in rows if row['order'].startswith('new/')},
+                         'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         historical_names = set(profiles[0]) - set(added)
         self.assertEqual(315, len(historical_names), 'R348_HISTORICAL_315_UNCHANGED')
         selected_names = historical_names | R380_ADDED_SUITES | R396_ADDED_SUITES
