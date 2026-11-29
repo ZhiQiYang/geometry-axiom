@@ -7569,17 +7569,101 @@ function feBindUnderlayPane(pane, bid) {
 function feTimberScheduleSnapshot() {
   const sid = feSid(oc.edit?.bid), context = ReferenceWorkspace.context();
   if (!fe.scheduleView || fe.scheduleView.surface !== sid || fe.scheduleView.context !== context)
-    fe.scheduleView = {surface:sid,context,ids:null,unit:"mm",order:"id"};
-  return TimberSchedule.derive(fe.timberReferenceData,sid,fe.scheduleView.ids);
+    fe.scheduleView = {surface:sid,context,ids:null,includeDerived:true,unit:"mm",order:"id"};
+  const source=TimberSchedule.deriveSource(fe.timberReferenceData,sid,fe.scheduleView.ids);
+  return fe.scheduleView.includeDerived!==false ? {...source,availableHosts:source.hosts} :
+    {...TimberSchedule.derive(fe.timberReferenceData,sid,fe.scheduleView.ids),boundaryId:source.boundaryId,
+      hosts:[{surface:sid}],availableHosts:source.hosts};
+}
+function feScheduleModelGuard() {
+  const context=ReferenceWorkspace.context(),project=ReferenceWorkspace.getProjectState(),
+    projectRevision=project.revision,contextToken=project.contextToken,
+    frame=ReferenceWorkspace.history.frame,session=connection.session,
+    nativeRevision=ReferenceWorkspace.getEvidenceState().nativeRevision;
+  return () => ReferenceWorkspace.context()===context&&ReferenceWorkspace.getProjectState().contextToken===contextToken&&
+    ReferenceWorkspace.getProjectState().revision===projectRevision&&ReferenceWorkspace.history.frame===frame&&
+    connection.session===session&&connection.phase==='ready'&&ReferenceWorkspace.getEvidenceState().nativeRevision===nativeRevision;
+}
+async function feOpenScheduleCutting() {
+  try {
+    const edit=oc.edit,snapshot=feTimberScheduleSnapshot(),view=fe.scheduleView,current=feScheduleModelGuard(),
+      key=JSON.stringify([view.ids,view.includeDerived]),latest=await apiRequest('references');
+    if(!current()||oc.edit!==edit||fe.scheduleView!==view||key!==JSON.stringify([view.ids,view.includeDerived])||
+      !latest.ok||latest.sourceFingerprint!==snapshot.sourceFingerprint)
+      throw Error('料單來源或範圍已變更，請重新核對再開啟裁切。');
+    const scopes=TimberSchedule.cuttingScopes(snapshot),context=ReferenceWorkspace.context(),
+      contextToken=ReferenceWorkspace.getProjectState().contextToken,session=connection.session;
+    CuttingWorkspace.open({workspace:ReferenceWorkspace,references:()=>apiRequest('references'),scopes,
+      locate:(piece,plan)=>{
+        if(ReferenceWorkspace.context()!==context||ReferenceWorkspace.getProjectState().contextToken!==contextToken||
+          connection.session!==session||connection.phase!=='ready'){
+          toast('此裁切方案的專案或工作階段已變更，請重新開啟並求方案。');return false;
+        }
+        return feLocateScheduleTimber(piece.timberId,{sourceFingerprint:plan.worldFingerprint,
+          rows:[{kind:'timber',id:piece.timberId,surface:piece.surface}]});
+      }});
+    return true;
+  } catch(error) {toast(error.message);return false;}
+}
+async function feLocateScheduleTimber(id,snapshot=feTimberScheduleSnapshot()) {
+  try {
+    const row=snapshot.rows.find(r=>r.id===id),edit=oc.edit,current=feScheduleModelGuard();
+    if(!row)throw Error('料單中已沒有這支角材，請重新核對。');
+    const latest=await apiRequest('references');
+    if(!current()||oc.edit!==edit||!latest.ok||latest.sourceFingerprint!==snapshot.sourceFingerprint||
+      latest.timbers.filter(t=>t.id===id&&t.geometry?.surface===row.surface).length!==1)
+      throw Error('料單來源已變更，請重新核對後定位。');
+    const local=oc.edit&&feSid(oc.edit.bid)===row.surface&&fe.timbers.find(t=>t.id===id);
+    if(local){
+      feSelectTimber(id);const box=feTimberRect(local),vp=$('faceEditorViewport');
+      fe.panX=vp.clientWidth/2-(box[0]+box[2])/2*fe.zoom;fe.panY=vp.clientHeight/2-(box[1]+box[3])/2*fe.zoom;
+      feApplyZoom();return true;
+    }
+    const actual=latest.scheduleScopes?.ok&&latest.scheduleScopes.scopes.find(s=>s.surface===row.surface);
+    if(!actual||!window.WorkspaceView||!window.WorkspaceProperties)throw Error('此角材的原生定位尚未就緒。');
+    if(!window.DraftGate.ask())return false;
+    const change=setView3(true,{persistPositions:false}),navigation=oc.navigationSequence;
+    await change;
+    if(!current()||!view3||oc.focus||oc.navigationSequence!==navigation)return false;
+    const owns=()=>current()&&view3&&!oc.focus&&oc.navigationSequence===navigation,
+      scope={kind:'project'},state=WorkspaceView.state(scope),target={root:{kind:'timber',id},placementId:row.surface,
+        boundaryId:actual.boundaryId,memberFace:null};
+    if(!state.layers.includes('timber'))state.layers.push('timber');
+    state.hidden=state.hidden.filter(root=>root.kind!=='timber'||root.id!==id);
+    // Restore all three existing projections so a hidden/focused view cannot
+    // turn a real timber into a successful but invisible locate operation.
+    state.views=[0,1,2];state.presentation={mode:'three',focus:null};
+    await render(owns);
+    if(!owns()||!state.snapshot?.ops.some(op=>op.owner?.kind==='timber'&&op.owner.id===id))
+      throw Error('三視圖尚未提供這支角材，未完成定位。');
+    const nodes=[...world.querySelectorAll('[data-owner-kind="timber"][data-owner-id="'+id+'"]')].filter(n=>n.tagName.toLowerCase()!=='text');
+    if(!nodes.length)throw Error('三視圖尚未畫出這支角材，未完成定位。');
+    const shown=await WorkspaceProperties.show(target,owns);
+    if(!shown||!owns())return false;
+    // A narrow-screen inspector overlays the canvas. Keep its read-only
+    // content available through the existing toggle, but reveal the member.
+    if(innerWidth<=900)closePanels();
+    for(const node of nodes){node.classList.add('schedule-located');node.setAttribute('data-schedule-located',String(id));}
+    const chosen=nodes.reduce((a,b)=>{const x=a.getBoundingClientRect(),y=b.getBoundingClientRect();return x.width*x.height>=y.width*y.height?a:b;});
+    // Bounds here belong to already-rendered native ops and only move the
+    // camera. No length, host transform or demand geometry is inferred in JS.
+    const before=chosen.getBoundingClientRect(),viewport=cv.getBoundingClientRect();
+    zoom=Math.max(.05,Math.min(20,zoom*Math.min(viewport.width*.6/Math.max(10,before.width),viewport.height*.6/Math.max(10,before.height))));
+    applyTransform();const after=chosen.getBoundingClientRect();
+    panX+=viewport.left+viewport.width/2-(after.left+after.width/2);
+    panY+=viewport.top+viewport.height/2-(after.top+after.height/2);applyTransform();
+    state.lastTarget=target;if(!chosen.hasAttribute('tabindex'))chosen.setAttribute('tabindex','-1');chosen.focus?.({preventScroll:true});
+    setStatus(`已定位角材 ${id} · 承載面 ${row.surface} · ${innerWidth<=900?'由「檢查器」查看唯讀屬性':'唯讀屬性'}`);return true;
+  } catch(error) {toast(error.message);return false;}
 }
 async function feExportTimberSchedule() {
   try {
     const edit=oc.edit, context=ReferenceWorkspace.context(), view=fe.scheduleView, snapshot=feTimberScheduleSnapshot();
     const referenceData=fe.timberReferenceData,loadSeq=fe.guidesLoadSeq;
     const projectRevision=ReferenceWorkspace.getProjectState().revision;
-    const viewKey=JSON.stringify([view.ids,view.unit,view.order]);
+    const viewKey=JSON.stringify([view.ids,view.includeDerived,view.unit,view.order]);
     const latest=await apiRequest("references");
-    if (oc.edit !== edit || ReferenceWorkspace.context() !== context || fe.scheduleView !== view || JSON.stringify([view.ids,view.unit,view.order])!==viewKey)
+    if (oc.edit !== edit || ReferenceWorkspace.context() !== context || fe.scheduleView !== view || JSON.stringify([view.ids,view.includeDerived,view.unit,view.order])!==viewKey)
       throw new Error("料單範圍已變更，請重新核對再匯出。");
     if(!latest.ok || fe.timberReferenceData !== referenceData || fe.guidesLoadSeq !== loadSeq || ReferenceWorkspace.getProjectState().revision !== projectRevision)
       throw new Error("料單來源已刷新或無法核對，請重新核對再匯出。");
@@ -7682,40 +7766,44 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
         fe.panX=vp.clientWidth/2-(box[0]+box[2])/2*fe.zoom;fe.panY=vp.clientHeight/2-(box[1]+box[3])/2*fe.zoom;feApplyZoom();};
       r.onmouseenter=()=>{fe.hoverTimber=timber.id;drawFaceEditor();};r.onmouseleave=()=>{fe.hoverTimber=null;drawFaceEditor();};
     }
+  } else emptyGroup("角材", "此承載面沒有直屬角材 · 設定並放置", "timber");
+  {
     let schedule;
     try { schedule=feTimberScheduleSnapshot(); }
     catch(error) { const note=document.createElement("p");note.id="timberScheduleStatus";note.textContent=error.message;schedulePane?.append(note); }
     const view=fe.scheduleView;
     const controls=document.createElement("div");controls.className="timber-schedule-controls";
-    controls.innerHTML='<label>範圍<select id="timberScheduleScope"><option value="surface">此承載面的全部角材</option><option value="selection">所選角材集合</option></select></label><label>顯示單位<select id="timberScheduleUnit"><option>mm</option><option>cm</option></select></label><label>料單檢視<select id="timberScheduleOrder"><option value="id">構件身分</option><option value="length">完成長度</option><option value="cutting">裁切與採購…</option></select></label><button type="button" id="timberScheduleCSV" class="btn">匯出精確 mm CSV</button>';
+    const related=(schedule?.availableHosts?.length||0)>1;
+    controls.innerHTML='<label>範圍<select id="timberScheduleScope">'+(related?'<option value="source">本承載面與此邊界的派生宿主</option>':'')+'<option value="surface">此承載面的全部角材</option><option value="selection">所選角材集合</option></select></label><label>顯示單位<select id="timberScheduleUnit"><option>mm</option><option>cm</option></select></label><label>料單檢視<select id="timberScheduleOrder"><option value="id">構件身分</option><option value="length">完成長度</option><option value="cutting">裁切與採購…</option></select></label><button type="button" id="timberScheduleCSV" class="btn">匯出精確 mm CSV</button>';
     schedulePane?.append(controls);
-    controls.querySelector('#timberScheduleScope').value=view.ids===null?'surface':'selection';
+    controls.querySelector('#timberScheduleScope').value=view.ids!==null?'selection':related&&view.includeDerived!==false?'source':'surface';
     controls.querySelector('#timberScheduleScope').onchange=ev=>{
-      if(ev.target.value==='selection' && !fe.timberSelection.size){toast('請先選取角材，再選擇料單範圍。');ev.target.value=view.ids===null?'surface':'selection';return;}
-      view.ids=ev.target.value==='selection'?[...fe.timberSelection]:null;renderFaceLayers();
+      if(ev.target.value==='selection' && !fe.timberSelection.size){toast('請先選取角材，再選擇料單範圍。');renderFaceLayers();return;}
+      view.ids=ev.target.value==='selection'?[...fe.timberSelection]:null;
+      if(ev.target.value!=='selection')view.includeDerived=ev.target.value==='source';renderFaceLayers();
     };
     controls.querySelector('#timberScheduleUnit').value=view.unit;
     controls.querySelector('#timberScheduleUnit').onchange=ev=>{view.unit=ev.target.value;renderFaceLayers();};
     controls.querySelector('#timberScheduleOrder').value=view.order;
     controls.querySelector('#timberScheduleOrder').onchange=ev=>{
-      if(ev.target.value==='cutting'){ev.target.value=view.order;CuttingWorkspace.open({workspace:ReferenceWorkspace,references:()=>apiRequest('references'),scope:{surface:view.surface,ids:view.ids===null?null:[...view.ids]}});return;}
+      if(ev.target.value==='cutting'){ev.target.value=view.order;feOpenScheduleCutting();return;}
       view.order=ev.target.value;renderFaceLayers();
     };
     controls.querySelector('#timberScheduleCSV').disabled=!schedule?.rows.length;
     controls.querySelector('#timberScheduleCSV').onclick=feExportTimberSchedule;
-    if(schedule){const status=document.createElement('p');status.id='timberScheduleStatus';status.className='fi-note';status.textContent=`承載面 ${schedule.surface} · ${schedule.rows.length} 支正式角材 · 材料／加工未設定者保持未知`;schedulePane?.append(status);}
+    if(schedule){const status=document.createElement('p');status.id='timberScheduleStatus';status.className='fi-note';status.textContent=`${schedule.scope==='source'&&related?`來源邊界 ${schedule.boundaryId} · 本承載面與派生宿主 ${schedule.hosts.map(h=>h.surface).join('、')}`:`承載面 ${schedule.surface}`} · ${schedule.rows.length} 支正式角材 · 材料／加工未設定者保持未知`;schedulePane?.append(status);}
     /* GEO-191:角材列可選——不用共用的 row()(它沒有 hover/click/data-timber-id 掛鉤),
        hover → 畫布矩形加 .hover;點列(非 ✕ 鈕)→ 與畫布點選同一效果。 */
     for (const item of TimberSchedule.sorted(schedule?.rows || [],view.order)) {
       const t2=fe.timbers.find(t=>t.id===item.id);
-      const selT = feTimberSelected(t2.id);
+      const selT = !!t2&&feTimberSelected(item.id);
       const r = document.createElement("div");
       r.className = "timber-schedule-row" + (selT ? " sel" : "");
-      r.dataset.timberId=t2.id;
+      r.dataset.timberId=item.id;r.dataset.scheduleSurface=item.surface;
       const copy=document.createElement('span');copy.className='face-layer-copy';
       const pick=document.createElement('button');pick.type='button';pick.className='timber-schedule-pick';pick.dataset.scheduleTimber=item.id;
       pick.setAttribute('aria-pressed',String(selT));pick.setAttribute('aria-label',`定位角材 ${item.id}`);
-      const name=document.createElement('strong');name.textContent=`角材 ${item.id}`;
+      const name=document.createElement('strong');name.textContent=`角材 ${item.id} · 承載面 ${item.surface}`;
       const dims=document.createElement('small');dims.textContent=`完成 L ${TimberSchedule.dimension(item.L,view.unit)} × A ${TimberSchedule.dimension(item.A,view.unit)} × B ${TimberSchedule.dimension(item.B,view.unit)} ${view.unit} · ${item.dir}${item.side}`;
       pick.append(name,dims);copy.append(pick);
       const details=document.createElement('details');details.className='timber-schedule-source';
@@ -7723,22 +7811,23 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
       const text=document.createElement('p');text.textContent=`${TimberSchedule.sourceText(item)}。定位：${item.anchor}。跨距：${item.selector}。起端世界 mm ${JSON.stringify(item.origin)}；末端 ${JSON.stringify(item.finish)}。材料／加工：未知或未設定。來源指紋 ${item.sourceFingerprint}`;
       details.append(title,text);copy.append(details);
       const symbol=document.createElement('span');symbol.className='face-layer-icon';symbol.innerHTML=icon('timber');r.append(symbol,copy);
-      const del = document.createElement("button");
+      if(t2){const del = document.createElement("button");
       del.className = "face-layer-del"; del.title = `刪除角材 ${t2.id}`; del.textContent = "✕";
       del.setAttribute("aria-label", del.title); del.disabled = fe.timberSelection.size > 1;
       del.addEventListener("click", async ev => { ev.stopPropagation(); await feDeleteTimber(t2.id); });
       r.appendChild(del);
       r.addEventListener("mouseenter", () => { fe.hoverTimber = t2.id; drawFaceEditor(); });
       r.addEventListener("mouseleave", () => { fe.hoverTimber = null; drawFaceEditor(); });
+      }
       r.addEventListener("click", ev => {
         if(ev.target.closest('details'))return;
-        feSelectTimber(t2.id,ev.shiftKey);
-        const box=feTimberRect(t2),cx=(box[0]+box[2])/2,cy=(box[1]+box[3])/2,vp=$('faceEditorViewport');
-        fe.panX=vp.clientWidth/2-cx*fe.zoom;fe.panY=vp.clientHeight/2-cy*fe.zoom;feApplyZoom();
+        if(ev.target.closest('.face-layer-del'))return;
+        if(t2&&ev.shiftKey){feSelectTimber(item.id,true);return;}
+        feLocateScheduleTimber(item.id,schedule);
       });
       schedulePane?.appendChild(r);
     }
-  } else emptyGroup("角材", "尚無角材 · 設定並放置", "timber");
+  }
   if ((fe.grids || []).length) {
     group("網格");
     for (const g of fe.grids) {

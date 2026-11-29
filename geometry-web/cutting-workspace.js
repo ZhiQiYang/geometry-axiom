@@ -34,12 +34,12 @@
   };return session;
  }
  let activeSession=null,activeDialog=null;
- function open({workspace,references,scope,locate}){
+ function open({workspace,references,scope,scopes,locate}){
   activeDialog?.remove();
   const host={state:()=>({...workspace.getProjectState(),context:workspace.context()}),settings:()=>workspace.readFeatureAttachment(Settings.KIND),references,
    download:csv=>{const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='cutting-plan.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}};
   if(!activeSession)activeSession=createSession(host);else Object.assign(activeSession.host,host);
-  const session=activeSession;session.addScope(scope);const contextToken=workspace.getProjectState().contextToken;
+  const session=activeSession;for(const selected of scopes||[scope])session.addScope(selected);const contextToken=workspace.getProjectState().contextToken;
   let draft=copy(host.settings()||Settings.empty()),baseSettings=Settings.canonical(draft),edited=false,calculating=false;
   const dialog=document.createElement('dialog');dialog.id='cuttingDialog';dialog.className='cutting-dialog';activeDialog=dialog;
   dialog.innerHTML='<form method="dialog" class="cutting-heading"><h2>裁切與採購</h2><button class="btn" aria-label="關閉裁切與採購">關閉</button></form><div class="cutting-body"><p class="fi-note">尺寸一律宣告為整數 mm。未填的鋸縫、加工餘量與留用下限保持未設定；剩料須由使用者另行宣告。</p><section><h3>裁切設定</h3><div id="cuttingGlobals" class="cutting-fields"></div><h4>原材種類</h4><div id="cuttingStocks"></div><button type="button" id="cuttingAddStock" class="btn">新增原材種類</button><h4>宣告餘料</h4><div id="cuttingRemnants"></div><button type="button" id="cuttingAddRemnant" class="btn">新增宣告餘料</button><button type="button" id="cuttingSave" class="btn">保存設定</button></section><section><h3>本次需求範圍</h3><ol id="cuttingScopes"></ol></section><div class="cutting-actions"><button type="button" id="cuttingCalculate" class="btn">求本次方案</button><button type="button" id="cuttingExport" class="btn" disabled>匯出精確 mm CSV</button><label>顯示單位<select id="cuttingUnit"><option>mm</option><option>cm</option></select></label><label>件的排序<select id="cuttingOrder"><option value="id">構件身分</option><option value="length">完成長度</option></select></label></div><p id="cuttingStatus" role="status"></p><div id="cuttingPlan"></div></div>';
@@ -77,7 +77,10 @@
     for(const s of g.stocks){const title=document.createElement('h4');title.textContent=`${s.label} · 實長 ${dimension(s.length)} ${unit} · 下刀 ${s.cuts} 次`;section.append(title);
      const table=document.createElement('table'),head=document.createElement('tr');for(const label of ['構件','承載面','完成長度 '+unit,'加工長度 '+unit,'在料上的區間 '+unit]){const th=document.createElement('th');th.textContent=label;head.append(th);}table.append(head);
      const pieces=[...s.pieces].sort($('cuttingOrder').value==='length'?(a,b)=>a.L-b.L||a.timberId-b.timberId:(a,b)=>a.timberId-b.timberId);
-     for(const piece of pieces){const tr=document.createElement('tr');tr.dataset.cuttingTimber=piece.timberId;for(const value of [piece.timberId,piece.surface,dimension(piece.L),dimension(piece.C),`${dimension(piece.start)}–${dimension(piece.end)}`]){const td=document.createElement('td');td.textContent=value;tr.append(td);}if(locate)tr.onclick=()=>{dialog.close();locate(piece);};table.append(tr);}section.append(table);
+     for(const piece of pieces){const tr=document.createElement('tr');tr.dataset.cuttingTimber=piece.timberId;for(const value of [piece.timberId,piece.surface,dimension(piece.L),dimension(piece.C),`${dimension(piece.start)}–${dimension(piece.end)}`]){const td=document.createElement('td');td.textContent=value;tr.append(td);}if(locate)tr.onclick=()=>{
+       if(activeDialog!==dialog||activeSession!==session||!dialog.open||session.plan!==p||workspace.getProjectState().contextToken!==contextToken)return;
+       dialog.close();locate(piece,p);
+     };table.append(tr);}section.append(table);
      const end=document.createElement('p');end.textContent=`末端：${{trim:'修整',none:'原端面',separate:'末刀分離'}[s.tail.kind]}，耗損 ${dimension(s.tail.consumed)} ${unit}；${s.leftover?`剩料 ${dimension(s.leftover.length)} ${unit}，可用 ${dimension(s.leftover.usable)} ${unit}（${s.leftover.class==='reusable'?'可留用':'廢料'}）`:'無剩料'}`;section.append(end);
     }const unused=document.createElement('p');unused.textContent='未使用宣告餘料：'+(g.unusedRemnants.map(k=>'R'+k).join('、')||'無');section.append(unused);area.append(section);
    }
