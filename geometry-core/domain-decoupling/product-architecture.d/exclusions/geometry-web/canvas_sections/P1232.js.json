@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/canvas_sections/P1232.js",
+    "reason": "W2 P1232 real-CDP scroll and focus regression; loaded only by the canvas test harness, not an application dependency.",
+    "sha256": "a268f93d519c393cb59dd58c418b0a5aae724680f05dd06c71a49487ce88dbbb"
+  },
+  "schema": "geometry-architecture-entry/1"
+}
