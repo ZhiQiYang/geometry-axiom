@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-core/framing-template/oracle/u4_stagger_checker.py",
+    "reason": "U4 研究參考的獨立檢查器；不載入建構器或產品幾何輔助函式，自輸入重建 signed 板片並逐板四邊驗連續承接、碰撞、來源及完整治具義務。僅由研究 oracle 與測試載入，不是產品入口或受管產品模組。",
+    "sha256": "a686a65eb5dc35ad95b10a73a00749c0a26d2ad13d56e8ff4c85d5136ac85fbe"
+  },
+  "schema": "geometry-architecture-entry/1"
+}
