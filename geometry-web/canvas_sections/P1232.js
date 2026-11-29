@@ -6,7 +6,7 @@ const {controlProbe, controlWithinClip} = require('../../tests/diagnostics/r16_c
 // clipping and hit-testing are read together; no focus or auto-scroll to reveal.
 module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, exceptionCount}) => {
   console.log('=== P1232. W2 網格設定的真實捲動與鍵盤順序 ===');
-  const check = makeCheck({prefix:'P1232 ', throwOnFail:false});
+  const check = makeCheck({prefix:'P1232 ', throwOnFail:false, detailWhenPassing:true});
   const initialExceptions = exceptionCount();
   const read = async expression => {
     const value = await eval_(expression);
@@ -182,14 +182,14 @@ module.exports = async ({send, eval_, sleep, click, drag, waitForUI, makeCheck, 
     await select('#igTrialAlign','min',label);
     const nextFace=await read(`[...$('igTrialFace').options].find(o=>o.value!=='0'&&o.value!==$('igTrialFace').value)?.value`);
     await select('#igTrialFace',nextFace,label);
-    const camera=await read(`$('igGridView').dataset.igCamera`);
-    await control('#igTrialFit',label);
-    const trial=await read(`({camera:$('igGridView').dataset.igCamera,rect:$('igGridView').querySelector('[data-ig-trial-boundary]')?.getAttribute('data-ig-trial-boundary')})`);
-    check(`W2_TRIAL_FIT ${label}`,trial.camera!==camera&&trial.rect==='60,80,2660,1980',trial);
     // Return from the lowest edited controls to the name and then to preview.
     const back=await reach('#igName');
     check(`W2_RETURN_TO_NAME ${label}`,back.ready&&back.after.layout.top<back.before.layout.top,back);
     await returnToPreview(label);
+    const camera=await read(`$('igGridView').dataset.igCamera`);
+    await control('#igTrialFit',label);
+    const trial=await read(`({camera:$('igGridView').dataset.igCamera,rect:$('igGridView').querySelector('[data-ig-trial-boundary]')?.getAttribute('data-ig-trial-boundary')})`);
+    check(`W2_TRIAL_FIT ${label}`,trial.camera!==camera&&trial.rect==='60,80,2660,1980',trial);
     await control('#igSaveSource',label);
     await waitForUI(`!!document.querySelector('.reference-impact[open]')`);
     check(`W2_SOURCE_PREVIEW ${label}`,await read(`!$('impact-confirm').disabled`)&&await dump()===scene);
