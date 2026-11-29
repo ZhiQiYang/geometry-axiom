@@ -67,3 +67,39 @@ test('W7_H09 contradictory native layer metadata is cancelled before confirmatio
     assert.deepEqual(state.commands,['framing-template-cancel 41 '+'e'.repeat(64)]);assert.equal(state.lease,null);await assert.rejects(()=>s.confirm(),/FT_NOT_CONFIRMABLE/);
   }
 });
+test('W7_H10 dispatch is an explicit (id, version) table: unknown pairs are refused by name with zero requests and zero writes',async()=>{
+  // L511-2：合流時配方登錄（#477／#478）可能先認得新模板，但 session 的讀取分派若只看版本數字，
+  // flat-ceiling/3 會被送成 read/2、flat-ceiling-rbutt/1 會撞號成 read/1。這裡模擬「登錄已認得」，
+  // 斷言 session 自己的 (id, version) 對照表仍具名拒絕，且不送任何原生請求、不寫專案。
+  const recipesPath=require.resolve('../geometry-web/framing-recipes.js'),sessionPath=require.resolve('../geometry-web/framing-template-session.js');
+  const unshipped=[{id:'flat-ceiling',version:3,policyFingerprint:'3'.repeat(64)},{id:'flat-ceiling-rbutt',version:1,policyFingerprint:'b'.repeat(64)}];
+  const listed=t=>unshipped.some(u=>u.id===t?.id&&u.version===t?.version&&u.policyFingerprint===t?.policyFingerprint);
+  const merged={...F,TEMPLATES:Object.freeze([...F.TEMPLATES,...unshipped]),availability:r=>listed(r?.template)?{canGenerate:true,reason:''}:F.availability(r)};
+  const real=require.cache[recipesPath].exports;let Merged;
+  try{require.cache[recipesPath].exports=merged;delete require.cache[sessionPath];Merged=require(sessionPath).Session;}
+  finally{require.cache[recipesPath].exports=real;delete require.cache[sessionPath];}
+  const outcomes=[];
+  for(const template of unshipped){
+    const state={writes:0,calls:[],commands:[],lease:null};
+    const host={getProjectState:()=>({contextToken:'project',revision:0}),getEvidenceState:()=>({session:'browser-session'}),assertEditable(){},readFeatureAttachment:()=>null,setFeatureAttachment:()=>{state.writes++;},beginTimberPreview:()=>state.lease={owner:'host'},bindTimberPreview(){},assertTimberPreview(){},finishTimberPreview:()=>{state.lease=null;}};
+    const transport={post:async(path,body)=>{state.calls.push([path,clone(body)]);return clone(sourceRead());},command:async command=>{state.commands.push(command);return {ok:true};}};
+    const s=new Merged({host,transport,boundaryId:1,template:TEMPLATE});
+    let error=null;try{await s.open(template);}catch(e){error=e;}
+    outcomes.push({template,state,s,error});
+  }
+  const sent=outcomes.map(o=>o.template.id+'/'+o.template.version+'→'+(o.state.calls.map(c=>c[1].schema).join(',')||'none')+'→'+(o.error?.code||'accepted')).join('; ');
+  for(const {template,state,s,error} of outcomes){
+    const label=template.id+'/'+template.version+' ('+sent+')';
+    assert.equal(error?.code,'FT_TEMPLATE_DISPATCH','W7_EXPLICIT_TEMPLATE_DISPATCH '+label+' '+JSON.stringify(state.calls.map(c=>c[1].schema)));
+    assert.deepEqual(state.calls,[],'W7_EXPLICIT_TEMPLATE_DISPATCH_NO_REQUEST '+label);
+    assert.equal(state.writes,0,'W7_EXPLICIT_TEMPLATE_DISPATCH_ZERO_WRITE '+label);
+    assert.deepEqual(state.commands,[],'W7_EXPLICIT_TEMPLATE_DISPATCH_ZERO_WRITE '+label);
+    assert.equal(state.lease,null);assert.deepEqual(s.template,TEMPLATE,'W7_EXPLICIT_TEMPLATE_DISPATCH_KEEPS_SESSION '+label);
+  }
+  // 已出貨的三組合仍由同一張表組出原 read 形狀。
+  for(const [template,request] of [[F.TEMPLATE,{schema:'framing-template-read/1',boundaryId:1}],[F.POLICY_A_TEMPLATE,{schema:'framing-template-read/2',boundaryId:1,template:clone(F.POLICY_A_TEMPLATE)}],[TEMPLATE,{schema:'framing-template-read/7',boundaryId:1,template:clone(TEMPLATE)}]]){
+    const calls=[],host={getProjectState:()=>({contextToken:'project',revision:0}),getEvidenceState:()=>({session:'browser-session'}),assertEditable(){},readFeatureAttachment:()=>null,setFeatureAttachment(){}};
+    const s=new Merged({host,transport:{post:async(path,body)=>{calls.push(clone(body));return {ok:false,code:'STOP',error:'stop'};}},boundaryId:1,template});
+    await assert.rejects(()=>s.open(),/STOP/);assert.deepEqual(calls,[request],'W7_SHIPPED_READ_SHAPES '+template.version);
+  }
+});

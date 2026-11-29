@@ -239,5 +239,29 @@ class BeamNative(ft.FramingTemplateHarness):
         self.assertTrue(self.terminal(pending, cancel=True).get("cancelled"))
 
 
+    def test_N12_unshipped_template_pairs_are_refused_by_name(self):
+        # L511-2：原生分派以 (id, version) 明列對照；未出貨的 flat-ceiling/3 與撞號的
+        # flat-ceiling-rbutt/1 在 read 與 preview 都具名拒絕、零寫入，不落到任何既有生成器。
+        case = beam_case(); self.setup_case(case); invocations = self.read()["generatorInvocations"]
+        unshipped = (dict(id="flat-ceiling", version=3, policyFingerprint=POLICY),
+                     dict(id="flat-ceiling-rbutt", version=1, policyFingerprint=ft.POLICY))
+        for template in unshipped:
+            label = template["id"]+"/"+str(template["version"])
+            for schema in ("framing-template-read/"+str(template["version"]), "framing-template-read/7"):
+                with self.subTest(read=label, schema=schema):
+                    before = self.snapshot()
+                    reply = self.packet("framing-template-read", dict(schema=schema, boundaryId=1, template=template))
+                    self.assertFalse(reply.get("ok"), "W7_NATIVE_TEMPLATE_DISPATCH: "+label+" "+repr(reply))
+                    self.assertEqual("SCHEMA", reply.get("code"), "W7_NATIVE_TEMPLATE_DISPATCH: "+repr(reply))
+                    self.assertEqual(before, self.snapshot(), "W7_NATIVE_TEMPLATE_DISPATCH_ZERO_WRITE")
+            with self.subTest(preview=label):
+                request = self.request(); request["template"] = dict(template)
+                before = self.snapshot(); reply = self.packet("framing-template-preview", request)
+                self.assertFalse(reply.get("ok"), "W7_NATIVE_TEMPLATE_DISPATCH: "+label+" "+repr(reply))
+                self.assertEqual("SCHEMA", reply.get("code"), "W7_NATIVE_TEMPLATE_DISPATCH: "+repr(reply))
+                self.assertNotIn("preview", reply, "W7_NATIVE_TEMPLATE_DISPATCH_NO_CANDIDATE")
+                self.assertEqual(before, self.snapshot(), "W7_NATIVE_TEMPLATE_DISPATCH_ZERO_WRITE")
+        self.assertEqual(invocations, self.read()["generatorInvocations"], "W7_NATIVE_TEMPLATE_DISPATCH_NO_GENERATOR")
+
 if __name__ == "__main__":
     unittest.main()
