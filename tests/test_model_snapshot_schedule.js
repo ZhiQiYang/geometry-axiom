@@ -119,6 +119,51 @@ test('R05_F4B_INCOMPLETE_READ: incomplete or missing facts never certify equal s
   assert.equal(row.definition,'missing');
   assert.equal(row.exactSupport,'unchecked','R05_F4B_EXACT_SUPPORT_REQUIRES_PLACEMENT');
 });
+test('R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED: a present key whose node kind/id differs is not a typed root',()=>{
+  // P472-1：沿用上一測的兩端角材面回覆形狀（明示反事實，不是新原生夾具）。
+  // baseline 與 live 都涵蓋：placement 根錯 id／錯 kind／缺根都不得判一致。
+  const faces=clone(sourceFixtures.independent);
+  for(const entry of faces.snapshot.timberSupports.entries){
+    for(const [end,face,normal] of [['start','START',1],['finish','END',-1]]){
+      const {surface,stop}=entry[end].relation;
+      entry[end].relation={kind:'timber-face',source:{kind:'timber',id:entry.id===0?4:0},
+        localFace:face,normalWorld:[normal,0,0],owner:null,surface,stop};
+    }
+  }
+  faces.snapshot.timberReferences.timberSupports=clone(faces.snapshot.timberSupports);
+  faces.live.timberSupports=clone(faces.snapshot.timberSupports);
+  const variant=(side,mode)=>{
+    const e=clone(faces),data=side==='baseline'?e.snapshot:e.live;
+    for(const rootKey of ['placement:0','timber:0']){
+      const node=data.nodes.find(n=>n.key===rootKey);
+      if(mode==='wrong-id:'+rootKey)node.id='99';
+      if(mode==='wrong-kind:'+rootKey)node.kind=rootKey==='placement:0'?'beam':'placement';
+      if(mode==='numeric-id:'+rootKey)node.id=0;
+      if(mode==='wrong-key:'+rootKey)node.key=rootKey.replace(':0',':99');
+      if(mode==='absent:'+rootKey)data.nodes=data.nodes.filter(n=>n.key!==rootKey);
+    }
+    return checks(e,e.live).rows[0];
+  };
+  const valid=variant('live','valid');
+  for(const field of ['definition','effectiveValues','exactSupport'])assert.equal(valid[field],'consistent','R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED:valid:'+field);
+  assert.equal(valid.sourceContent.contentStatus,'consistent','R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED:valid:sourceContent');
+  // 兩端的角材根身分矛盾維持整張拒絕，不降級成可供計量的局部料單。
+  for(const side of ['baseline','live'])for(const mode of ['wrong-id','wrong-kind','numeric-id','wrong-key','absent'])
+    assert.throws(()=>variant(side,mode+':timber:0'),/角材/,'R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED:'+side+':'+mode+':timber:0:rejected');
+  for(const side of ['baseline','live'])for(const rootKey of ['placement:0'])
+    for(const mode of ['wrong-id','wrong-kind','numeric-id','wrong-key','absent']){
+      const r=variant(side,mode+':'+rootKey),label='R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED:'+side+':'+mode+':'+rootKey;
+      assert.equal(r.definition,'missing',label+':definition');
+      assert.equal(r.effectiveValues,'missing',label+':effectiveValues');
+      assert.equal(r.exactSupport,'unchecked',label+':exactSupport');
+      assert.notEqual(r.sourceContent.contentStatus,'consistent',label+':sourceContent');
+      if(!['absent','wrong-key'].includes(mode)){
+        assert.equal(r.sourceContent.status,'unknown',label+':typedSourceStatus');
+        assert.equal(r.sourceContent.contentStatus,'unchecked',label+':typedSourceContent');
+        assert.deepEqual(r.sourceContent.changes,[{key:rootKey,kind:'identity-unknown'}],label+':typedSourceIdentity');
+      }
+    }
+});
 test('R05_F4B_NO_MERGE_AUTHORITY: repeated saved representations remain independent',()=>{
   const a=sourceSample(),b=clone(a);b.record.id='separate-saved-view';b.record.name='Another view';
   const x=derive(a,a.live),y=derive(b,b.live);checks(a);checks(b);

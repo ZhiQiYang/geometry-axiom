@@ -198,7 +198,28 @@ test('U476_CT33_EXACT_ITEM_REPRESENTATION_MODEL_LIMITS_ACCEPT',()=>{
 });
 test('U476_CT34_NATIVE_FIXTURE_SOURCE_BYTES_AND_GENERATOR_PINS',()=>{
   const fixture=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/r05_takeoff_native.json'),'utf8'));
-  assert.equal(fixture.schema,'U476-native-fixture/1');assert.equal(fixture.base,'19c00180228f6dfdff65684b47160736d2fae7e9');assert.equal(fixture.cases.length,8);
+  assert.equal(fixture.schema,'U476-native-fixture/1');assert.equal(fixture.base,'bde62952333fb30dbd6c6ba9d38338778b14606a','P472_EXPLICIT_REBUILD_BASE');assert.equal(fixture.cases.length,8);
+  const manifestBytes=fs.readFileSync(path.join(root,fixture.sourceManifest.path)),manifest=JSON.parse(manifestBytes);
+  assert.equal(manifestBytes.length,fixture.sourceManifest.bytes,'P472_SOURCE_MANIFEST_BYTES');
+  assert.equal(createHash('sha256').update(manifestBytes).digest('hex'),fixture.sourceManifest.sha256,'P472_SOURCE_MANIFEST_HASH');
+  assert.equal(manifest.schema,'U476-native-sources/1');assert.equal(manifest.base,fixture.base);
+  assert.deepEqual(manifest.paths,['current_geometry.c','geometry-core','geometry-web','geometry-app','geometry-templates','tests/binaries.py','公理層.md','.gitattributes'],'P472_FULL_SOURCE_SCOPE');
+  for(const name of ['geometry-web/source-inspector.js','geometry-core/timber-takeoff/research/native_reproduce.py','geometry-core/timber-takeoff/research/native_fixture.py']){
+    assert.ok(manifest.files[name]&&manifest.changes[name],'P472_ACTUAL_REVISED_SOURCE '+name);
+  }
+  for(const [name,pin]of Object.entries(manifest.files)){
+    const raw=fs.readFileSync(path.join(root,name)),bytes=Buffer.from(raw.toString('latin1').replace(/\r\n/g,'\n'),'latin1');
+    assert.equal(bytes.length,pin.bytes,'P472_FROZEN_SOURCE_BYTES '+name);assert.equal(createHash('sha256').update(bytes).digest('hex'),pin.sha256,'P472_FROZEN_SOURCE_HASH '+name);
+    const rawBlob=createHash('sha1').update(Buffer.from('blob '+raw.length+'\0')).update(raw).digest('hex');
+    const cleanBlob=rawBlob===pin.gitBlob?rawBlob:execFileSync('git',['hash-object','--path',name,'--stdin'],{cwd:root,input:raw,timeout:30000}).toString('ascii').trim();
+    assert.equal(cleanBlob,pin.gitBlob,'P472_FROZEN_GIT_CLEAN_BLOB '+name);
+  }
+  const original=fixture.historicalOriginals.find(x=>x.base==='19c00180228f6dfdff65684b47160736d2fae7e9');
+  assert.ok(original,'P472_HISTORICAL_NATIVE_ORIGINAL_PRESERVED');
+  for(const [name,bytes,sha256]of [['fixture',185969,'5f9c5d5bfbd9de1e168acdb7780f8c36e83d2665f023501190f614ee0071dba3'],['provenance',5774,'35c6b7c3840464b8851483b3ccbfb495f51451c5ff9a79da4e54f1bfe3872831']]){
+    assert.equal(original[name].bytes,bytes,'P472_HISTORICAL_SIZE '+name);assert.equal(original[name].sha256,sha256,'P472_HISTORICAL_PIN '+name);
+    const raw=fs.readFileSync(path.join(root,original[name].path));assert.equal(raw.length,bytes,'P472_HISTORICAL_BYTES '+name);assert.equal(createHash('sha256').update(raw).digest('hex'),sha256,'P472_HISTORICAL_HASH '+name);
+  }
   assert.ok(Object.keys(fixture.sourceInputs).length>300,'U476_REAL_SOURCE_CLOSURE');
   for(const [name,pin]of Object.entries(fixture.sourceInputs)){
     const normalized=Buffer.from(fs.readFileSync(path.join(root,name),'utf8').replace(/\r\n/g,'\n'));
@@ -207,6 +228,54 @@ test('U476_CT34_NATIVE_FIXTURE_SOURCE_BYTES_AND_GENERATOR_PINS',()=>{
   for(const [name,pin]of Object.entries(fixture.generatorScripts)){
     const bytes=fs.readFileSync(path.join(study,name));assert.equal(bytes.length,pin.bytes,'U476_GENERATOR_BYTES '+name);assert.equal(createHash('sha256').update(bytes).digest('hex'),pin.sha256,'U476_GENERATOR_HASH '+name);
   }
+});
+test('U476_CT37_FROZEN_REBUILD_INPUT_REJECTS_CHANGED_OR_OMITTED_SOURCES',()=>{
+  const fixture=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/r05_takeoff_native.json'),'utf8'));
+  assert.ok(fixture.sourceManifest?.path,'P472_FROZEN_REBUILD_INPUT_REQUIRED');
+  // CT34 checks the complete actual generated source pins. This small real Git repository
+  // exercises the same verifier without assuming CI fetched an older PR commit.
+  const verifier=process.env.GEOMETRY_R05_SOURCE_VERIFIER||path.join(study,'native_reproduce.py');
+  const program='import importlib.util,sys;from pathlib import Path;s=importlib.util.spec_from_file_location("p472_verifier",sys.argv[1]);m=importlib.util.module_from_spec(s);s.loader.exec_module(m);m.record_source_manifest(Path(sys.argv[2]),sys.argv[3],Path(sys.argv[4]),["geometry-web/source-inspector.js","geometry-core/timber-takeoff/research/native_reproduce.py"]) if sys.argv[5]=="record" else m.verify_base_sources(Path(sys.argv[2]),sys.argv[3],Path(sys.argv[4]));print("P472_SOURCE_CLOSURE_ACCEPTED")';
+  const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'p472-source-verifier-'));
+  const inspector='geometry-web/source-inspector.js',generator='geometry-core/timber-takeoff/research/native_reproduce.py',probe='geometry-core/timber-takeoff/research/native_root_probe.py';
+  const put=(name,value)=>{const target=path.join(tmp,name);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,value);};
+  try{
+    execFileSync('git',['init','-q',tmp],{timeout:30000});
+    for(const name of [inspector,generator,probe,'current_geometry.c','tests/binaries.py','公理層.md'])put(name,'explicit verifier test source: '+name+'\n');
+    put('.gitattributes','/current_geometry.c -text\n/geometry-web/source-inspector.js text eol=lf\n');
+    put('current_geometry.c',Buffer.from('a\r\n\0b'));
+    execFileSync('git',['-C',tmp,'add','.'],{timeout:30000});
+    execFileSync('git',['-C',tmp,'-c','user.name=P472 verifier test','-c','user.email=p472@example.invalid','-c','commit.gpgsign=false','commit','-qm','P472 isolated verifier baseline'],{timeout:30000});
+    const base=execFileSync('git',['-C',tmp,'rev-parse','HEAD'],{encoding:'utf8',timeout:30000}).trim();
+    put(inspector,'explicit changed inspector input\n');put(generator,'explicit changed generator input\n');
+    const recorded=path.join(tmp,'recorded-sources.json');
+    const invoke=(file,action='verify')=>spawnSync(PY,['-B','-c',program,verifier,tmp,base,file,action],{encoding:'utf8',timeout:30000,maxBuffer:1024*1024});
+    const frozen=invoke(recorded,'record');assert.equal(frozen.status,0,'P472_REAL_GIT_SOURCE_FREEZE '+frozen.stderr);
+    const original=JSON.parse(fs.readFileSync(recorded,'utf8'));
+    assert.deepEqual(Object.keys(original.changes).sort(),[generator,inspector].sort(),'P472_REAL_GIT_EXACT_BASE_DELTA');
+    const run=value=>{const file=path.join(tmp,'input.json');fs.writeFileSync(file,JSON.stringify(value)+'\n');return invoke(file);};
+    const good=run(original);assert.equal(good.status,0,'P472_FROZEN_SOURCE_ACCEPTS_REVIEWED_INPUT '+good.stderr);
+    for(const name of [inspector,generator]){
+      const changed=clone(original);changed.files[name].sha256='0'.repeat(64);const bad=run(changed);
+      assert.notEqual(bad.status,0,'P472_REBUILD_CHANGED_SOURCE_MUST_REJECT '+name);assert.ok(bad.stderr.includes('U476_SOURCE_INPUT_CHANGED: '+name),'P472_REBUILD_CHANGED_SOURCE_REASON '+name);
+    }
+    const omitted=clone(original);delete omitted.files[probe];const absent=run(omitted);
+    assert.notEqual(absent.status,0,'P472_REBUILD_RESEARCH_SOURCE_MUST_NOT_BE_EXEMPT');assert.ok(absent.stderr.includes('U476_SOURCE_INVENTORY_CHANGED'),'P472_REBUILD_INVENTORY_REASON');
+    const hidden=clone(original);delete hidden.changes[generator];const delta=run(hidden);
+    assert.notEqual(delta.status,0,'P472_REBUILD_GENERATOR_DELTA_MUST_BE_EXPLICIT');assert.ok(delta.stderr.includes('U476_SOURCE_BASE_DELTA_CHANGED'),'P472_REBUILD_DELTA_REASON');
+    const saved=fs.readFileSync(path.join(tmp,generator));put(generator,'unrecorded real generator edit\n');
+    const actualChange=run(original);assert.notEqual(actualChange.status,0,'P472_REAL_GENERATOR_CHANGE_MUST_REJECT');assert.ok(actualChange.stderr.includes('U476_SOURCE_INPUT_CHANGED: '+generator));put(generator,saved);
+    const prior=fs.readFileSync(path.join(tmp,probe));fs.unlinkSync(path.join(tmp,probe));
+    const deleted=run(original);assert.notEqual(deleted.status,0,'P472_REAL_RESEARCH_DELETE_MUST_REJECT');assert.ok(deleted.stderr.includes('U476_SOURCE_MISSING_OR_NONREGULAR: '+probe));put(probe,prior);
+    put('geometry-core/timber-takeoff/research/unrecorded.py','new real research input\n');
+    const added=run(original);assert.notEqual(added.status,0,'P472_REAL_RESEARCH_ADDITION_MUST_REJECT');assert.ok(added.stderr.includes('U476_SOURCE_INVENTORY_CHANGED'));
+    fs.unlinkSync(path.join(tmp,'geometry-core/timber-takeoff/research/unrecorded.py'));
+    put('current_geometry.c',Buffer.from('a\n\0b'));
+    const binary=run(original);assert.notEqual(binary.status,0,'P472_BINARY_RAW_CR_REMOVAL_MUST_REJECT');assert.ok(binary.stderr.includes('U476_SOURCE_INPUT_CHANGED: current_geometry.c'));
+    put('current_geometry.c',Buffer.from('a\r\n\0b'));
+    put(inspector,'explicit changed inspector input\r\n');
+    const textCheckout=run(original);assert.equal(textCheckout.status,0,'P472_GIT_TEXT_CHECKOUT_NORMALIZATION '+textCheckout.stderr);
+  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
 });
 test('U476_CT35_FRESH_NATIVE_EIGHT_CASES_MATCH_INDEPENDENT_CHECKER',()=>{
   const fixture=JSON.parse(fs.readFileSync(path.join(root,'tests/fixtures/r05_takeoff_native.json'),'utf8'));
