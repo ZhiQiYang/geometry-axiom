@@ -896,6 +896,15 @@ class NativeShardCoverage(unittest.TestCase):
     def test_workspace_historical_budget(self):
         # Keep the PR's 321-suite/four-shard proof separate from R379's
         # 318-suite history and the current 324-suite/six-shard plan.
+        future_name = 'py:test_future_native_accounting'
+        future_rows = [{'name': future_name,
+                        'order': 'new/py__test_future_native_accounting'}]
+        future_added = {future_name: 120000}
+        classifier = globals().get('_declarative_new_native_suites')
+        classified = (classifier(future_rows, future_added)
+                      if classifier is not None else frozenset())
+        self.assertEqual(frozenset({future_name}), classified,
+                         'R396_DECLARATIVE_NEW_SUITE_ACCEPTED')
         profiles = native_shards.measured_profiles()
         added = native_shards.added_suite_costs()
         # Only explicitly reviewed additions may leave the 321-suite history.
@@ -946,6 +955,61 @@ class NativeShardCoverage(unittest.TestCase):
         self._assert_four_native_workflow()
 
     def test_workspace_receipt_provenance_rejects_named_mutations(self):
+        records = native_registry.load_registry(run_all.ROOT)
+        record = next(row for row in records if row['order'].startswith('new/'))
+        omitted = native_registry.key(record['name']) + '.json'
+        original_paths = native_registry._paths
+
+        def without_cost(root, folder):
+            paths = original_paths(root, folder)
+            if folder == native_registry.COSTS:
+                return [path for path in paths if path.name != omitted]
+            return paths
+
+        with mock.patch.object(native_registry, '_paths', side_effect=without_cost):
+            with self.assertRaisesRegex(
+                    ValueError, 'R386_NATIVE_EXACT_COST_COVERAGE',
+                    msg='R396_DECLARATIVE_NEW_SUITE_MISSING_COST'):
+                native_registry.timing_profile(run_all.ROOT)
+
+        duplicate = (Path(run_all.ROOT) / native_registry.SUITES /
+                     (native_registry.key(record['name']) + '.json'))
+
+        def duplicate_suite(root, folder):
+            paths = original_paths(root, folder)
+            return paths + [duplicate] if folder == native_registry.SUITES else paths
+
+        with mock.patch.object(native_registry, '_paths', side_effect=duplicate_suite):
+            with self.assertRaisesRegex(
+                    ValueError, 'R386_NATIVE_UNIQUE_SUITE',
+                    msg='R396_DECLARATIVE_NEW_SUITE_REGISTERED_ONCE'):
+                native_registry.load_registry(run_all.ROOT)
+
+        by_name = {row['name']: row for row in records}
+        cost = source = receipt_record = None
+        for path in native_registry._paths(run_all.ROOT, native_registry.COSTS):
+            candidate = native_registry._read(path)
+            if candidate.get('kind') == 'ci-report':
+                cost = candidate
+                receipt_record = by_name[cost['name']]
+                source = native_registry._source(run_all.ROOT, cost['source_sha256'])
+                break
+        self.assertIsNotNone(cost, 'R396_DECLARATIVE_NEW_SUITE_SOURCE_RECEIPT_FIXTURE')
+        self.assertTrue(receipt_record['order'].startswith('new/'),
+                        'R396_DECLARATIVE_NEW_SUITE_SOURCE_RECEIPT_FIXTURE')
+        with tempfile.TemporaryDirectory(prefix='native-declarative-source-mismatch-') as directory:
+            root = Path(directory)
+            for relative in receipt_record['files']:
+                target = root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((Path(run_all.ROOT) / relative).read_bytes())
+            target = root / receipt_record['files'][0]
+            target.write_bytes(target.read_bytes() + b'\n')
+            with self.assertRaisesRegex(
+                    ValueError, 'R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION',
+                    msg='R396_DECLARATIVE_NEW_SUITE_SOURCE_SHA256_MISMATCH'):
+                native_registry._new_receipt(
+                    source, cost, receipt_record['expected'], root=root, record=receipt_record)
         bounds = native_shards.added_suite_costs()
         self.assertEqual({'node:workspace_view_state': 1000,
                           'py:test_workspace_view_server': 2000,
