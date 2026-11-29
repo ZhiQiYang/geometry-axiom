@@ -158,7 +158,10 @@
     const result=rows.map(row=>{
       const timberRoot={kind:'timber',id:row.id},placementRoot={kind:'placement',id:row.surface};
       const roots=[key('timber',row.id),key('placement',row.surface)];
-      const haveRoots=roots.every(k=>baseline.nodes.has(k)&&current.nodes.has(k));
+      // P472-1: an index key is not a typed root; the node must name itself.
+      const typed=(graph,root)=>{const n=graph.nodes.get(key(root.kind,root.id));return !!n&&n.key===key(root.kind,root.id)&&n.kind===root.kind&&n.id===String(root.id);};
+      const haveRoots=[timberRoot,placementRoot].every(root=>typed(baseline,root)&&typed(current,root));
+      const mistyped=roots.filter((k,i)=>baseline.nodes.has(k)&&current.nodes.has(k)&&![baseline,current].every(g=>typed(g,[timberRoot,placementRoot][i])));
       const axis=field=>{
         if(!haveRoots)return 'missing';
         if(!complete)return 'unchecked';
@@ -171,7 +174,7 @@
         definition:axis('definitionFingerprint'),effectiveValues:axis('valueFingerprint'),exactSupport,
         // The two root axes above do not certify the referenced source closure.
         // Keep its typed edges, source pins and support checks independently.
-        sourceContent:freshness(baseline,current,roots)};
+        sourceContent:mistyped.length?{status:'unknown',contentStatus:'unchecked',changes:mistyped.map(k=>({key:k,kind:'identity-unknown'})),message:'來源根身分無法核對。'}:freshness(baseline,current,roots)};
     });
     return {purpose:'source-diagnostics',scopeProof:'unverified',physicalSameness:'unverified',rows:result};
   }

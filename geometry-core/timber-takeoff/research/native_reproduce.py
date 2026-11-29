@@ -21,7 +21,6 @@ import sys
 import threading
 import time
 
-BASE = "19c00180228f6dfdff65684b47160736d2fae7e9"
 HERE = Path(__file__).resolve().parent
 
 
@@ -36,22 +35,112 @@ def digest(path):
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
 
 
-def verify_base_sources(repo):
-    """Allow new isolated research files; do not waive any existing input."""
-    paths = ["current_geometry.c", "geometry-core", "geometry-web", "geometry-app", "geometry-templates", "tests/binaries.py"]
-    names = subprocess.check_output(["git", "ls-tree", "-r", "-z", "--name-only", BASE, "--", *paths],
-                                    cwd=repo, timeout=15).split(b"\0")
-    existing = [name.decode("utf-8") for name in names if name]
-    assert existing, "U476_EXISTING_NATIVE_INPUTS_EMPTY"
-    # Passing the exact pinned BASE inventory excludes only files that did not exist
-    # at this base. Existing source changes/deletions remain an error.
-    diff = subprocess.run(["git", "diff", "--name-only", "--exit-code", BASE, "--", *existing], cwd=repo,
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=30)
-    if diff.returncode:
-        detail = (diff.stdout or diff.stderr).decode("utf-8", errors="replace")[:2000]
-        raise RuntimeError("U476_PINNED_BASE_SOURCE_CHANGED: " + detail)
-    return existing
+SOURCE_PATHS = ("current_geometry.c", "geometry-core", "geometry-web", "geometry-app",
+                "geometry-templates", "tests/binaries.py", "公理層.md", ".gitattributes")
+SOURCE_SCHEMA = "U476-native-sources/1"
 
+
+def normalized_pin(data):
+    data = data.replace(b"\r\n", b"\n")
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+
+
+def source_snapshot(repo, base):
+    """Close every existing source and every added source; research is not exempt."""
+    if len(base) != 40 or any(c not in "0123456789abcdef" for c in base):
+        raise RuntimeError("U476_EXPLICIT_FULL_BASE_REQUIRED")
+    resolved = subprocess.check_output(["git", "rev-parse", "--verify", base + "^{commit}"],
+                                      cwd=repo, text=True, timeout=15).strip()
+    if resolved != base:
+        raise RuntimeError("U476_EXPLICIT_FULL_BASE_REQUIRED")
+    tree = subprocess.check_output(["git", "ls-tree", "-r", "-z", base, "--", *SOURCE_PATHS],
+                                   cwd=repo, timeout=15)
+    existing = {}
+    for entry in tree.split(b"\0"):
+        if not entry:
+            continue
+        metadata, name = entry.split(b"\t", 1)
+        mode, kind, blob = metadata.decode("ascii").split()
+        if kind != "blob" or mode not in ("100644", "100755"):
+            raise RuntimeError("U476_SOURCE_FILE_TYPE: " + name.decode("utf-8"))
+        existing[name.decode("utf-8")] = {"blob": blob, "mode": mode}
+    if not existing:
+        raise RuntimeError("U476_EXISTING_NATIVE_INPUTS_EMPTY")
+    listed = subprocess.check_output(["git", "ls-files", "-z", "--cached", "--others",
+                                      "--exclude-standard", "--", *SOURCE_PATHS], cwd=repo, timeout=15)
+    names = set(existing) | {name.decode("utf-8") for name in listed.split(b"\0") if name}
+    files, changes = {}, {}
+    for name in sorted(names):
+        path = repo / name
+        if not path.is_file() or path.is_symlink():
+            raise RuntimeError("U476_SOURCE_MISSING_OR_NONREGULAR: " + name)
+        raw = path.read_bytes()
+        mode = "100755" if path.stat().st_mode & 0o111 else "100644"
+        old = existing.get(name)
+        object_id = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+        # Retain Git's clean-byte identity as well as the legacy normalized pin.
+        # In particular, binary and -text inputs must not lose CR bytes silently.
+        clean_blob = old["blob"] if old and object_id == old["blob"] else subprocess.check_output(
+            ["git", "hash-object", "--path", name, "--stdin"], input=raw, cwd=repo, timeout=15).decode("ascii").strip()
+        after = {"mode": mode, "gitBlob": clean_blob, **normalized_pin(raw)}
+        before = None
+        if old:
+            base_raw = raw if object_id == old["blob"] else subprocess.check_output(
+                ["git", "cat-file", "blob", old["blob"]], cwd=repo, timeout=15)
+            before = {"mode": old["mode"], "gitBlob": old["blob"], **normalized_pin(base_raw)}
+        files[name] = {**after, "baseBlob": old["blob"] if old else None,
+                       "baseMode": old["mode"] if old else None}
+        if before != after:
+            changes[name] = {"before": before, "after": after}
+    return {"schema": SOURCE_SCHEMA, "base": base, "paths": list(SOURCE_PATHS),
+            "files": files, "changes": changes}
+
+
+def record_source_manifest(repo, base, path, allowed_changes):
+    """Explicitly freeze the reviewed delta, including this generator's bytes."""
+    state = source_snapshot(repo, base)
+    if sorted(set(allowed_changes)) != sorted(state["changes"]):
+        raise RuntimeError("U476_REBASE_DELTA_MUST_BE_EXPLICIT: " + json.dumps(
+            {"actual": sorted(state["changes"]), "declared": sorted(set(allowed_changes))}))
+    target = path.resolve()
+    for name in SOURCE_PATHS:
+        source = repo / name
+        if target == source or source in target.parents:
+            raise RuntimeError("U476_SOURCE_MANIFEST_CANNOT_PIN_ITSELF")
+    if target.exists():
+        raise RuntimeError("U476_SOURCE_MANIFEST_ALREADY_EXISTS: choose a new explicit output")
+    save(target, state)
+    return state
+
+
+def verify_base_sources(repo, base, source_manifest):
+    """Verify the frozen full closure and its exact base delta, not directory waivers."""
+    pinned = json.loads(source_manifest.read_text(encoding="utf-8"))
+    actual = source_snapshot(repo, base)
+    if set(pinned) != set(actual) or any(pinned.get(k) != actual[k] for k in ("schema", "base", "paths")):
+        raise RuntimeError("U476_SOURCE_MANIFEST_CONTEXT")
+    if set(pinned["files"]) != set(actual["files"]):
+        raise RuntimeError("U476_SOURCE_INVENTORY_CHANGED")
+    for name, pin in pinned["files"].items():
+        if pin != actual["files"][name]:
+            raise RuntimeError("U476_SOURCE_INPUT_CHANGED: " + name)
+    if pinned["changes"] != actual["changes"]:
+        raise RuntimeError("U476_SOURCE_BASE_DELTA_CHANGED")
+    return pinned
+
+
+
+def refresh_generator_pins(repo):
+    """Regenerate only the two existing exact-source architecture entries."""
+    for name in ("native_reproduce.py", "native_fixture.py"):
+        source = "geometry-core/timber-takeoff/research/" + name
+        target = repo / ("geometry-core/domain-decoupling/product-architecture.d/exclusions/" + source + ".json")
+        value = json.loads(target.read_text(encoding="utf-8"))
+        if value.get("schema") != "geometry-architecture-entry/1" or value.get("collection") != "exclusions" or value["entry"].get("path") != source or value["entry"].get("hashMode") != "lf":
+            raise RuntimeError("U476_EXACT_GENERATOR_PIN_REQUIRED: " + source)
+        value["entry"]["sha256"] = normalized_pin((repo / source).read_bytes())["sha256"]
+        save(target, value)
+        print(json.dumps({"generatorPin": str(target.relative_to(repo)), "sha256": value["entry"]["sha256"]}))
 
 def registry(repo, out):
     spec = importlib.util.spec_from_file_location("u476_binaries", repo / "tests/binaries.py")
@@ -63,7 +152,7 @@ def registry(repo, out):
     return binaries
 
 
-def build(repo, out):
+def build(repo, out, base, source_manifest):
     binaries = registry(repo, out)
     with binaries.ProcessLock("build"):
         results = binaries.build(["bridge", "model-base"])
@@ -74,7 +163,7 @@ def build(repo, out):
         entries.append({"name": name, "path": str(binary.path), "command": binary.command_string(),
                         "result": vars(results[name]), "fingerprint": json.loads(binary.sidecar.read_text()),
                         **digest(binary.path)})
-    save(out / "build.json", {"base": BASE, "binaries": entries})
+    save(out / "build.json", {"base": base, "sourceManifest": digest(source_manifest), "binaries": entries})
     print(json.dumps({"stage": "build", "ok": True, "binaries": [e["name"] for e in entries]}))
 
 
@@ -140,7 +229,7 @@ class Native:
         assert code == 0, code
 
 
-def native_run(repo, out):
+def native_run(repo, out, base, source_manifest):
     sys.path.insert(0, str(repo))
     sys.path.insert(0, str(repo / "geometry-web"))
     binaries = registry(repo, out)
@@ -206,7 +295,7 @@ def native_run(repo, out):
         scenario(native, "independent-control", [0, 4])
     finally:
         native.close()
-    save(out / "native-run.json", {"base": BASE, "nativeIdentityEpoch": epoch,
+    save(out / "native-run.json", {"base": base, "sourceManifest": digest(source_manifest), "nativeIdentityEpoch": epoch,
          "freshRandomHostEpoch": True, "modelPinsComeFromOriginalLiveGraph": True,
          "candidateIncarnationsNotUsed": True, "literalDimensionsOnly": True})
 
@@ -241,25 +330,58 @@ def bounded(command, repo, out, name, timeout):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--base", required=True, help="explicit full source-base commit; never silently advanced")
+    parser.add_argument("--source-manifest", type=Path, help="frozen complete source inventory and reviewed base delta")
+    parser.add_argument("--record-source-manifest", type=Path, help="freeze a new source input; does not run native")
+    parser.add_argument("--allow-change", action="append", default=[], help="one exact reviewed changed source path")
+    parser.add_argument("--verify-sources", action="store_true", help="verify the frozen input without compiling")
+    parser.add_argument("--refresh-generator-pins", action="store_true", help="regenerate the two existing exact generator source entries")
     parser.add_argument("--candidate", type=Path, help="optional U476 research candidate.cjs for history and K1 projection")
     parser.add_argument("--fixture", type=Path, help="write the eight generated U476 facts and provenance as a portable fixture")
     parser.add_argument("--stage", choices=("all", "build", "native"), default="all")
     args = parser.parse_args()
-    repo, out = args.repo.resolve(), args.out.resolve()
+    repo = args.repo.resolve()
+    if Path(__file__).resolve() != repo / "geometry-core/timber-takeoff/research/native_reproduce.py":
+        raise RuntimeError("U476_GENERATOR_LOCATION_MISMATCH")
+    if args.refresh_generator_pins:
+        if args.record_source_manifest or args.source_manifest or args.verify_sources or args.allow_change:
+            parser.error("pin generation is a separate source preparation step")
+        refresh_generator_pins(repo)
+        return
+    if args.record_source_manifest:
+        if args.source_manifest or args.verify_sources:
+            parser.error("recording and verification are separate operations")
+        state = record_source_manifest(repo, args.base, args.record_source_manifest, args.allow_change)
+        print(json.dumps({"recorded": str(args.record_source_manifest), "base": args.base,
+                          "sourceFiles": len(state["files"]), "changes": sorted(state["changes"]),
+                          **digest(args.record_source_manifest)}, ensure_ascii=False))
+        return
+    if not args.source_manifest or args.allow_change:
+        parser.error("reproduction requires --source-manifest; --allow-change is only for recording")
+    source_manifest = args.source_manifest.resolve()
+    state = verify_base_sources(repo, args.base, source_manifest)
+    if args.verify_sources:
+        print(json.dumps({"verified": True, "base": args.base, "sourceFiles": len(state["files"]),
+                          "changes": sorted(state["changes"]), **digest(source_manifest)}))
+        return
+    if not args.out:
+        parser.error("reproduction requires --out")
+    out, base = args.out.resolve(), args.base
     out.mkdir(parents=True, exist_ok=True)
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True, timeout=10).strip()
-    inventory = verify_base_sources(repo)
-    save(out / "source-state.json", {"base": BASE, "observedHead": head,
-         "existingBaseFilesVerified": len(inventory), "onlyAdditiveResearchHeadAllowed": True})
+    save(out / "source-state.json", {"base": base, "observedHead": head,
+         "sourceManifest": digest(source_manifest), "sourceFilesVerified": len(state["files"]),
+         "reviewedChanges": state["changes"], "researchDirectoryExempt": False})
     if args.stage == "build":
-        build(repo, out)
+        build(repo, out, base, source_manifest)
         return
     if args.stage == "native":
-        native_run(repo, out)
+        native_run(repo, out, base, source_manifest)
         return
     script = str(Path(__file__).resolve())
-    common = [sys.executable, script, "--repo", str(repo), "--out", str(out)]
+    common = [sys.executable, script, "--repo", str(repo), "--out", str(out),
+              "--base", base, "--source-manifest", str(source_manifest)]
     bounded([*common, "--stage", "build"], repo, out, "build", 240)
     bounded([*common, "--stage", "native"], repo, out, "native-run", 240)
     bounded(["node", str(HERE / "native_consume.cjs"), str(repo), str(out)], repo, out, "consume", 90)
@@ -272,11 +394,13 @@ def main():
                 repo, out, "cutting-projection", 90)
     if args.fixture:
         bounded([sys.executable, str(HERE / "native_fixture.py"), "--repo", str(repo), "--artifacts", str(out),
-                 "--fixture", str(args.fixture.resolve())], repo, out, "fixture-pack", 90)
+                 "--fixture", str(args.fixture.resolve()), "--base", base,
+                 "--source-manifest", str(source_manifest)], repo, out, "fixture-pack", 90)
+    verify_base_sources(repo, base, source_manifest)
     files = {str(p.relative_to(out)): digest(p) for p in sorted(out.rglob("*"))
              if p.is_file() and "binaries" not in p.relative_to(out).parts and p.name != "artifact-manifest.json"}
-    save(out / "artifact-manifest.json", {"base": BASE, "observedHead": head, "researchOnly": True, "files": files})
-    print(json.dumps({"ok": True, "base": BASE, "observedHead": head, "output": str(out), "freshNative": True,
+    save(out / "artifact-manifest.json", {"base": base, "observedHead": head, "researchOnly": True, "sourceManifest": digest(source_manifest), "files": files})
+    print(json.dumps({"ok": True, "base": base, "observedHead": head, "output": str(out), "freshNative": True,
                       "ownerScope": "explicit offline research, not a product owner service",
                       "formalTakeoffCapability": False, "browserRun": False}), flush=True)
 
