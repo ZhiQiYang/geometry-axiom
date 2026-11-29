@@ -261,19 +261,15 @@ async function run(width) {
     testCase.observations.savedModel = built;
     save('saved-model-' + width + '.json', model); fs.writeFileSync(path.join(OUT, 'live-after-model-' + width + '.scene'), built.world);
     passed('D07 saved model'); await page.screenshot({path: path.join(OUT, 'model-' + width + '.png')});
-    await ctl('#smLibrary');
-    const card = page.locator('.sm-model-card').filter({has: page.locator('[data-sm-open-model="' + model.id + '"]')});
-    const actions = await card.locator('button').allTextContents();
-    testCase.observations.modelActions = actions;
-    // This assertion intentionally documents the unimplemented, unapproved
-    // handoff. It is not acceptance of a UI name or of any future adoption
-    // semantics. A later approved slice must replace this checkpoint with its
-    // complete real transaction and continue using exactly this model output.
-    requireCheck(testCase, 'Y8_D07_MODEL_TO_LIVE_FINISH_ENTRY', actions.some(label => /(?:取值|依此模型面).*建立.*完成面/.test(label)),
-      {modelId: model.id, actualActions: actions, liveWorldUnchanged: built.world === afterPlace.world,
+    // D07 saved model -> live finish has no approved clause. This checkpoint
+    // is a fixed, named blocked failure: it inspects no button text and
+    // presumes no candidate operation semantics, so no UI label can turn it
+    // green. An approved slice must replace it with its real transaction.
+    testCase.stages.find(stage => stage.name === 'D07 to live finish').blockedReason = '待使用者核可候選條文';
+    requireCheck(testCase, 'Y8_D07_TO_LIVE_FINISH_BLOCKED_PENDING_APPROVAL', false,
+      {reason: '待使用者核可候選條文', modelId: model.id, liveWorldUnchanged: built.world === afterPlace.world,
         owner: 'D07 -> live finish: candidate clause approval, then X1 follow-up T/P',
         unverified: 'No live finish, fill, framing, schedule or procurement was created from this model.'});
-    throw Error('Y8_APPROVED_DOWNSTREAM_ADAPTER_REQUIRED: an entrance alone cannot prove the full chain');
   } catch (error) {
     testCase.firstFailure = {kind: error instanceof ProductStop ? 'named-assertion' : 'harness-or-product-execution', message: error.message};
     if (!(error instanceof ProductStop)) {testCase.errors.push({kind: 'execution', stack: error.stack}); console.error(error.stack);}
