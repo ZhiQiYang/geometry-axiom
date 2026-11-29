@@ -85,25 +85,25 @@ test('Z3 host transport stale flag overrides native-looking terminal code',async
 });
 
 test('Z3 host only native terminal consumption releases after rejected confirmation',async()=>{
-  for(const code of ['STALE','NATIVE_INVALID']){
+  for(const code of ['STALE','NATIVE_INVALID','TOKEN']){
     const f=await pending(async(command,host)=>{const lease=host.w.beginTimberConfirmation(TOKEN,command);host.w.finishAssemblyConfirmation(lease);return {ok:false,code,error:'native terminal rejection'};});
     await f.s.confirm();assert.equal(f.s.phase,'rejected');assert.equal(f.s.pending,false);assert.equal(f.s.candidate,null);f.w.assertEditable();unchanged(f);
   }
 });
 
-test('Z3 host TOKEN rejection retains actual lease while confirm capability is revoked',async()=>{
+test('Z3 host pre-dispatch stale rejection retains actual lease while confirm capability is revoked',async()=>{
   const f=await pending(async(command,host)=>{
     if(command===CANCEL)return {ok:true,history_changed:false};
     const lease=host.w.beginTimberConfirmation(TOKEN,command);host.w.finishAssemblyConfirmation(lease);
-    return {ok:false,code:'TOKEN',error:'candidate identity mismatch'};
+    return {ok:false,code:'TOKEN',stale:true,error:'non-native refusal before dispatch'};
   });
   await f.s.confirm();assert.equal(f.s.phase,'cleanup-required');retained(f);
   await assert.rejects(()=>f.s.confirm(),/FT_NOT_CONFIRMABLE/);await f.s.cancel();assert.deepEqual(f.calls,[CONFIRM,CANCEL]);f.w.assertEditable();unchanged(f);
 });
 
 test('Z3 host rejected cancellation retains cleanup ownership and cannot re-confirm',async()=>{
-  let attempts=0;const f=await pending(async command=>{assert.equal(command,CANCEL);return ++attempts===1?{ok:false,code:'TOKEN',error:'cancel identity refused'}:{ok:true,history_changed:false};});
-  await assert.rejects(()=>f.s.cancel(),/TOKEN/);retained(f);assert.equal(f.s.phase,'cleanup-required');
+  let attempts=0;const f=await pending(async command=>{assert.equal(command,CANCEL);return ++attempts===1?{ok:false,code:'REJECTED',error:'non-terminal cancellation refusal'}:{ok:true,history_changed:false};});
+  await assert.rejects(()=>f.s.cancel(),/REJECTED/);retained(f);assert.equal(f.s.phase,'cleanup-required');
   assert.equal(f.s.pendingCommand,null);await assert.rejects(()=>f.s.confirm(),/FT_NOT_CONFIRMABLE/);
   await f.s.cancel();assert.deepEqual(f.calls,[CANCEL,CANCEL]);assert.equal(f.s.pending,false);f.w.assertEditable();unchanged(f);
 });
