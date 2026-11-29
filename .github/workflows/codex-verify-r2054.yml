@@ -1,0 +1,45 @@
+name: R2054 composed-registry and withdrawal proof
+on:
+  push:
+    branches: [codex/verify-r2054-20261129]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 591d71abeb7165e4416dafe532843061b109d6bc
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check the isolated T and P cases on the verified source
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/r2054"
+          mkdir -p "$out" "$RUNNER_TEMP/r2054-private"
+          export TMPDIR="$RUNNER_TEMP/r2054-private"
+          test "$(git rev-parse HEAD)" = 591d71abeb7165e4416dafe532843061b109d6bc
+          git checkout --detach 'HEAD^'
+          code=0
+          node --test --test-reporter=tap tests/test_r03_preview_length.js > "$out/t.log" 2>&1 || code=$?
+          test "$code" -eq 1
+          grep -Fx '# pass 13' "$out/t.log"
+          grep -Fx '# fail 5' "$out/t.log"
+          git checkout --detach 591d71abeb7165e4416dafe532843061b109d6bc
+          node --test --test-reporter=tap tests/test_r03_preview_length.js | tee "$out/p.log"
+          grep -Fx '# pass 18' "$out/p.log"
+          grep -Fx '# skipped 0' "$out/p.log"
+          python3 -B tests/diagnostics/r03_preview_length_adopted_contract.py 2>&1 | tee "$out/adopted.log"
+          python3 -B tests/diagnostics/r03_preview_length_withdrawals.py --out "$out/source-withdrawals" 2>&1 | tee "$out/withdrawals.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: r2054-source-proof
+          path: ${{ runner.temp }}/r2054/
+          if-no-files-found: error
