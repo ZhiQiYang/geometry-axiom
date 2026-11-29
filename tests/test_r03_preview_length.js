@@ -139,10 +139,16 @@ test('R2054_HISTORICAL_CANVAS_VIEW validates the complete registry then keeps th
   for(const file of ['tests/test_canvas_shards.js','tests/test_boundary_pair_browser_scope.js']){
     let view;
     assert.doesNotThrow(()=>{view=touchInputFromCurrentCaller(file,current);},'R2054_HISTORY_NO_PER_PR_EXCEPTION');
+    // Independent oracle: baseline plus the two already-adopted historical
+    // additions. It does not call the projection under test or enumerate peers
+    // to subtract; a zero-count candidate must leave the scope just as a
+    // measured fragment does. P1231 is removed by the before-touch contract.
+    const retained=new Set([...current.baseline.ids,'P1162','P2052']);
     const expected=structuredClone(current.golden);
-    for(const id of ['P2054','P9998','P9997','P1231']){expected.total-=expected.sections[id];delete expected.sections[id];}
+    expected.sections=Object.fromEntries(Object.entries(expected.sections).filter(([id])=>retained.has(id)));
+    expected.total=Object.values(expected.sections).reduce((sum,count)=>sum+count,0);
     assert.deepEqual(view.golden,expected,'R2054_HISTORY_EXACT_COUNTS');
-    assert.deepEqual(view.plan.shards,current.plan.shards.map(row=>({...row,sections:row.sections.filter(id=>!['P2054','P9998','P9997','P1231'].includes(id))})),'R2054_HISTORY_EXACT_ORDER');
+    assert.deepEqual(view.plan.shards,current.plan.shards.map(row=>({...row,sections:row.sections.filter(id=>retained.has(id))})),'R2054_HISTORY_EXACT_ORDER');
     assert.deepEqual(view.plan.boundaries,current.plan.boundaries,'R2054_HISTORY_HANDOFF');
     assert.equal(JSON.stringify(current),before,'R2054_HISTORY_INPUT_UNCHANGED');
     for(const corrupt of [r=>{r.golden.sections.P9998=1;r.golden.total--;},r=>r.plan.shards[0].sections.push('P9998'),r=>{r.golden.sections.P8888=1;r.golden.total++;}]){

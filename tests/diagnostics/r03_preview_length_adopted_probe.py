@@ -63,8 +63,9 @@ with tempfile.TemporaryDirectory(prefix='r2054-adopted-') as directory:
     def adopted_paths(root, folder):
         result = original_paths(root, folder)
         if Path(folder) == native_registry.COSTS:
-            assert all(path.name != cost.name for path in result), 'R2054_ADOPTED_SIM_ALREADY_ADOPTED'
-            result = sorted([*result, cost])
+            # The real import may already have created this cost. Replace only
+            # its entry in the mock view; never replace the real file or source.
+            result = sorted([path for path in result if path.name != cost.name] + [cost])
         return result
 
     sys.argv = [str(ROOT / 'tests/diagnostics/r03_preview_length_registry_probe.py'), 'baseline']
