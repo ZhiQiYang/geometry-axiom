@@ -93,6 +93,11 @@ def main():
              new="p->marks[kept]=p->marks[k]+1;p->mark_anchor[kept]=p->mark_anchor[k];",
              target="BeamNative.test_N02_split_both_axes_and_four_corners_every_member",
              expected="W7_NATIVE_COMPLETE_CANDIDATE", detail="one millimetre phase movement invalidates complete native plan"),
+        dict(id="W7_NATIVE_UNSELECTED_RC_SCOPE", source=inc,
+             old="if(view.relation==FS_INTERIOR&&view.q[0]<t+c->parameters.depth&&view.q[1]>0){",
+             new="if(false&&view.relation==FS_INTERIOR&&view.q[0]<t+c->parameters.depth&&view.q[1]>0){",
+             target="BeamNative.test_N11_unselected_rc_crossing_a_layer_is_refused_whole_face",
+             expected="W7_UNSELECTED_RC_REFUSED", detail="unselected RC crossing a layer must refuse the whole face, never be penetrated"),
     ]
     blocked = ("ImportError", "ModuleNotFoundError", "SyntaxError", "FAILED (errors=", "ERROR:")
     for number, mutation in enumerate(mutations, 1):
@@ -129,7 +134,7 @@ def main():
         (out/"receipt.json").write_text(json.dumps(records, ensure_ascii=False, indent=2))
         print(json.dumps(dict(id=mutation["id"], result=entry["result"],
                               exits=[baseline["exit"], failed["exit"] if failed else None, restored["exit"]]), ensure_ascii=False), flush=True)
-    records["valid"] = records["valid"] and len(records["cases"]) == 4
+    records["valid"] = records["valid"] and len(records["cases"]) == len(mutations) == 5
     records["liveSourcesUnchanged"] = all((repo/path).read_bytes() == content for path,content in originals.items())
     records["targetTestsUnchanged"] = sha(repo/"tests/test_r03_beam_native.py") == records["targetTestSha256"]
     records["valid"] = records["valid"] and records["liveSourcesUnchanged"] and records["targetTestsUnchanged"]

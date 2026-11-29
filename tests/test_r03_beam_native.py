@@ -213,6 +213,31 @@ class BeamNative(ft.FramingTemplateHarness):
         self.assertTrue(response.get("ok"), "W7_TRANSPORT_READ_SEVEN: "+repr(response))
         self.assertEqual(1, len(seen), "W7_TRANSPORT_NATIVE_ONCE")
 
+    def test_N11_unselected_rc_crossing_a_layer_is_refused_whole_face(self):
+        # 未列入的 D13／D14 不猜入障礙集合（D41），但只要依 R41 開區間判式與 int(F)
+        # 及板層或角材層有正體積交集，本片就整面具名拒絕，不讓角材穿過未選的 RC。
+        cross = "line beam 21 along y from 0 to 3301 at 1700 width 100 depth 300 top 2700"
+        column = "line column 21 at 1050 1050 size 100 100 z 0 3000"
+        for label, extra, obstacles in (("unselected-b20", [], []),
+                                        ("unselected-cross-beam", [cross], ["b20"]),
+                                        ("unselected-column", [column], ["b20"])):
+            with self.subTest(case=label):
+                self.setup_case(beam_case())
+                for command in extra:
+                    self.ok(command)
+                before = self.snapshot(); reply = self.preview(obstacles=obstacles)
+                self.assertFalse(reply.get("ok"), "W7_UNSELECTED_RC_REFUSED: "+label+" "+repr(reply.get("preview", {}).get("valid")))
+                self.assertEqual("BEAM_UNSELECTED_RC", reply.get("code"), "W7_UNSELECTED_RC_REFUSED: "+repr(reply))
+                self.assertNotIn("preview", reply, "W7_UNSELECTED_RC_NO_PARTIAL_CANDIDATE")
+                self.assertEqual(before, self.snapshot(), "W7_UNSELECTED_RC_ZERO_WRITE")
+        # 對照：未選但只在兩層之外（樑底高於角材頂）或與 F 分離者，不因此拒絕。
+        case = beam_case(); self.setup_case(case)
+        self.ok("line beam 22 along x from 0 to 3740 at 850 width 100 depth 100 top 2700")
+        self.ok("line column 23 at 10000 10000 size 100 100 z 0 3000")
+        pending = self.accept_case(case)
+        self.assertEqual(["b20"], pending["preview"]["sources"]["obstacles"], "W7_UNSELECTED_CLEAR_RC_ACCEPTED")
+        self.assertTrue(self.terminal(pending, cancel=True).get("cancelled"))
+
 
 if __name__ == "__main__":
     unittest.main()

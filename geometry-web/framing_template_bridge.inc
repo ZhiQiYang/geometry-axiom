@@ -243,6 +243,27 @@ static bool framing_template_beam_plan(const World *w,FramingTemplateCall *c)
             c->failure_code="BEAM_LAYER_MISMATCH";return eng_fail(message);
         }
     }
+    { /* W7_UNSELECTED_RC_SCOPE: D41 不把未列入者猜入障礙集合；本片範圍因此只接受
+       * 未列入的 D13／D14 依 R41 開區間判式與 int(F) 及板層或角材層皆無正體積交集，
+       * 否則整面拒絕，不產生穿過未選 RC 的角材（/2 的 R03_WHOLE_MAIN_SCOPE 之 /7 收窄版）。 */
+        const PlacementSurface *source=world_find_placement(w,c->on);
+        FinishSurface finish={0};finish.boundary_id=c->boundary;finish.frame=source->frame;finish.side=1;
+        for(int kind=0;kind<2;++kind){
+            size_t n=kind==FS_OBSTACLE_BEAM?w->wood.beam_count:w->wood.column_count;
+            for(size_t i=0;i<n;++i){
+                uint32_t id=kind==FS_OBSTACLE_BEAM?w->wood.beams[i].id:w->wood.columns[i].id;
+                if(kind==FS_OBSTACLE_BEAM&&c->beam_selected&&id==c->beam_id)continue;
+                FinishObstacleRef ref={(uint32_t)kind,id};FsObstacleView view;
+                if(!fs_obstacle_view(w,&finish,&ref,&view)){c->failure_code="BEAM_SOURCE";return eng_fail("未明選的 RC 投影或座標無法求值");}
+                if(view.relation==FS_INTERIOR&&view.q[0]<t+c->parameters.depth&&view.q[1]>0){
+                    char message[256];
+                    snprintf(message,sizeof message,"未明選的 %c%u 與本完成面的板層或角材層相交；本片不把它猜入障礙，也不讓角材穿過，請明選或改用其他範圍",
+                        kind==FS_OBSTACLE_BEAM?'b':'c',(unsigned)id);
+                    c->failure_code="BEAM_UNSELECTED_RC";return eng_fail(message);
+                }
+            }
+        }
+    }
     size_t expected=c->beam_timber?2:1;
     if(host->component_count!=expected||host->component_count>2){c->failure_code="BEAM_NATIVE_DOMAIN";return eng_fail("R41 原生分層結果不在本片的一或二個矩形範圍");}
     c->component_count=host->component_count;
