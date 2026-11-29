@@ -145,6 +145,9 @@ R443_ADDED_COSTS = {
 }
 
 
+REVIEWED_NATIVE_ADDITIONS = Path(__file__).with_name('reviewed-native-additions.d')
+
+
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
 
@@ -944,6 +947,81 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertLess(max(replay) + 120000 + 30000, 1200000,
                         'R348_MEASURED_RECEIPT_BUDGET: R396 historical per-suite envelope')
         self._assert_four_native_workflow()
+
+        self._assert_reviewed_native_addition_controls(rows, added, profiles)
+
+    def _assert_reviewed_native_addition_controls(self, rows, added, profiles):
+        # Synthetic inputs exercise the actual historical-accounting entry.
+        # The outer method has already run the complete 321-suite proof;
+        # stop each isolated probe exactly at its subsequent build_suites call.
+        # Nothing here creates a suite fragment, CI cost, or receipt on disk.
+        class ReachedHistoricalReplay(Exception):
+            pass
+
+        name = 'py:test_r396_reviewed_accounting_fixture'
+        order = 'new/' + native_registry.key(name)
+        template = next(row for row in rows if row['name'] == 'py:test_panel_fill_builder')
+        cost = added[template['name']]
+        self.assertNotIn(name, added)
+        self.assertFalse(any(row['name'] == name for row in rows))
+        forged = dict(template, name=name, order=order)
+        listed_rows = [*rows, forged]
+        listed_costs = {**added, name: cost}
+        marker = 'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS'
+        with tempfile.TemporaryDirectory(prefix='r396-reviewed-native-') as directory:
+            catalog = Path(directory)
+            for path in REVIEWED_NATIVE_ADDITIONS.glob('*.json'):
+                shutil.copyfile(path, catalog / path.name)
+            declaration = catalog / (native_registry.key(name) + '.json')
+
+            def probe(candidate_rows, candidate_costs):
+                fixture_profiles = [{**p, **({name: candidate_costs[name]}
+                                            if name in candidate_costs else {})}
+                                    for p in profiles]
+                with mock.patch.object(sys.modules[__name__], 'REVIEWED_NATIVE_ADDITIONS', catalog), \
+                     mock.patch.object(native_registry, 'load_registry', return_value=candidate_rows), \
+                     mock.patch.object(native_shards, 'added_suite_costs', return_value=candidate_costs), \
+                     mock.patch.object(native_shards, 'measured_profiles', return_value=fixture_profiles), \
+                     mock.patch.object(run_all, 'build_suites', side_effect=ReachedHistoricalReplay):
+                    try:
+                        self.test_workspace_historical_budget()
+                    except ReachedHistoricalReplay:
+                        return
+                self.fail('R396_REVIEWED_NEW_SUITE_DID_NOT_REACH_HISTORICAL_REPLAY')
+
+            with self.assertRaisesRegex(AssertionError, marker,
+                                        msg='R396_REVIEWED_NEW_SUITE_UNLISTED'):
+                probe(listed_rows, listed_costs)
+            declaration.write_bytes(native_registry.canonical_bytes(
+                {'name': name, 'order': order, 'planning_upper_ms': cost}))
+            try:
+                probe(listed_rows, listed_costs)
+            except AssertionError as exc:
+                self.fail('R396_REVIEWED_NEW_SUITE_ACCEPTED: ' + str(exc))
+
+            controls = (
+                ('MISSING_COST', listed_rows, added,
+                 'R396_LATER_CI_SUITES_HAVE_INDEPENDENT_COSTS'),
+                ('DUPLICATE_ROW', [*listed_rows, forged], listed_costs,
+                 'R396_LATER_CI_SUITES_REGISTERED_ONCE'),
+                ('WRONG_ORDER', [*rows, dict(forged, order='legacy/999999')], listed_costs,
+                 'R396_LATER_CI_SUITES_REGISTERED_IN_NEW_FRAGMENT'),
+                ('COST_MISMATCH', listed_rows, {**listed_costs, name: cost + 1},
+                 'R396_LATER_CI_SUITES_HAVE_INDEPENDENT_COSTS'),
+                ('WRONG_NEW_ORDER', [*rows, dict(forged, order='new/wrong_fixture')], listed_costs,
+                 'R396_LATER_CI_SUITES_REGISTERED_IN_NEW_FRAGMENT'),
+                ('MISSING_ROW', rows, listed_costs,
+                 'R396_LATER_CI_SUITES_REGISTERED_ONCE'),
+            )
+            for label, candidate_rows, candidate_costs, expected in controls:
+                with self.subTest(reviewed_native=label):
+                    with self.assertRaisesRegex(AssertionError, expected,
+                                                msg='R396_REVIEWED_NEW_SUITE_' + label):
+                        probe(candidate_rows, candidate_costs)
+            declaration.unlink()
+            with self.assertRaisesRegex(AssertionError, marker,
+                                        msg='R396_REVIEWED_NEW_SUITE_UNLISTED_AGAIN'):
+                probe(listed_rows, listed_costs)
 
     def test_workspace_receipt_provenance_rejects_named_mutations(self):
         bounds = native_shards.added_suite_costs()
