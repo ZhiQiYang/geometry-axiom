@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/canvas_sections/P5193.js",
+    "reason": "U3 P5193 受限 canvas 測試模組：真輸入走下角材確認、面內骨架與派生宿主唯讀入口；僅由測試 dispatcher 載入，不是產品執行相依。",
+    "sha256": "5faa48c261a2e7b8d1ca3c3c10bcf38fb9638e5c59734c9430aee2534464e134"
+  },
+  "schema": "geometry-architecture-entry/1"
+}

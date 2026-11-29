@@ -1,5 +1,38 @@
 # DOM 合約(測試依賴清單)
 
+## 2026-11-29 U3 面內骨架與派生承載面唯讀（#519 候選補丁）
+
+基底是 PR #512 `117203912b12b88dc7312bc67cc3945a33310fac`。本節是待套用的來源契約，驗收輸出與正式 census 分開；不提升需求完成層級。
+
+- 來源面的面內工作區讀 `surfaces` 的派生 host `timbers[].sourceRect`；派生工作區讀 `timbers[].rect`。
+  兩者均由原生求值。JS 不依第一個 ordinary placement 或 frame 重算座標、不從 SVG 長寬推角材長度。
+  `timbers[].length/A/B` 是尺寸；`measureEdges[]` 是原生邊識別、端點與邊長；`components[]` 保留全部分量、孔與合法空範圍。
+- `#faceEditorRoot [data-face-skeleton-visual="<timber id>"]` 只供顯示；
+  `[data-face-skeleton-timber="<timber id>"]` 是相同矩形的命中目標。
+  `fe.sel.kind="skeleton"` 與普通角材 `fe.timberSelection` 分離。
+  骨架顯示／命中位於底圖、背景格點、面輪廓之後，輔助線、普通角材與活動把手之前；標註最後。
+  選取以外的繪圖工具不攔截骨架；重疊採 R1 的 SVG 繪製順序。本基底沒有一般面材鋪排的常駐面內繪圖 hook。
+- 選中後 `#faceInspectorContent [data-face-skeleton-inspector="<id>"]` 顯示
+  `[data-face-skeleton-length]`、`[data-face-skeleton-section]` 與 `[data-face-skeleton-source]`。
+  來源鏈是角材 → 派生承載面 → 鋪排 → 完成面 → 來源面。此選取不開啟修改／刪除／複製普通角材的入口。
+  既有面內物件清單以 `[data-face-skeleton-list-member]` 提供相同的唯讀選取；有骨架時不誤稱「尚無角材」。
+- 派生 placement 沿原卡片、清單與 `#inspEnter` 開啟面內工作區；
+  `oc.focus={t:"face",id:<source boundary>,derivedHost:<placement>}`，
+  `oc.edit` 另帶 `readonly:true`。不能因為使用來源 boundary 的身分而變成來源面的編輯器。
+  `[data-derived-readonly]` 明示唯讀與來源，`[data-derived-source]` 返回普通來源面。
+  派生輪廓逐 component 依 native outline／holes 畫 `evenodd` path；空域不以外接矩形代替。
+- `[data-derived-edge]` 使用 native `measureEdges[].key` 的 JSON 序列化身分；選中後 `[data-derived-edge-length]` 顯示原生長度。
+  「量測」限於輪廓邊長及角材 L/A/B，不宣稱任意兩點量尺。
+  派生頁可選取、平移、縮放、全圖；編輯工具、表單、快捷鍵、右鍵及底圖來源修改入口均受唯讀限制。
+  全域復原／重做維持既有歷史；host 消失時清掉選取與舊快照，返回來源面。
+- `feLoadGuides` 的既有讀取世代保護涵蓋 U3：來源變更、歷史、導航與連線切換後不得發佈舊資料。
+  來源面沒有 ordinary placement 時仍可顯示由 finish frame 推得的疊圖。
+  `fe.skeleton.status` 區分 `loading`／`ready`／`unavailable`；只有成功讀取後確認 host 不存在，才在入口、模型刷新或重連時回來源。
+  讀取失敗清除舊幾何並維持唯讀，畫面明示資料未取得；native 真正存在的空 host 才顯示空有效範圍。
+- 真 Chromium 段 `canvas_sections/P5193.js` 使用下角材確認、清單、檢查器與實際 pointer／keyboard，覆蓋 1400 與 390 px、33 根 native 骨架、長度、復原／重做、唯讀與返回來源。
+  作者診斷 `tests/diagnostics/u3_face_skeleton_browser.cjs` 執行同一段。
+  新段與 suite 使用分片註冊；計數、成本與正式收據由現有工具／runner 產生，不能由本文件代替。
+
 ## 2026-11-29 確認後骨架唯讀呈現 W1／A2（候選，L2；未登錄 canvas 段）
 
 - 物件卡 `.ocard[data-kind="boundary"|"placement"]` 的預覽區內，`g.oc-skeleton[data-skeleton-card="<kind>:<id>"]` 畫出派生宿主上全部已確認角材：
