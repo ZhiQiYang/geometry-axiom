@@ -87,6 +87,23 @@ def catalog():
             '        switches.update(("no_sliver", "no_seam_retreat", "no_main_band_depth"))',
             '        switches.update(("no_sliver", "no_seam_retreat"))',
             "test_19_none_disables_all_three_retreat_routes", "Z2_P182_ROUTE_DISABLED"),
+        Withdrawal("W_P182_PREFERENCE_REFUSAL", checker,
+            "                fail('Z2_P182_PREFERENCE_UNVERIFIED',category='unsupported',\n"
+            "                     detail='Candidate belongs to the independently derived set; earlier candidate feasibility remains unproved.')",
+            "                pass  # source withdrawal: conservative P182 refusal",
+            "test_21_unverified_p182_preference_must_reject", "Z2_P182_PREFERENCE_REFUSAL_CODE"),
+        Withdrawal("W_ORDERED_ORIGINAL_VALUE", PACKAGE + "/generator.py",
+            "        members=members, policy_a_members=baseline, panels=panels,",
+            "        members=([dict(members[0], rect=[members[0]['rect'][0]+1, *members[0]['rect'][1:]]),\n"
+            "                  *members[1:]] if members else members),\n"
+            "        policy_a_members=baseline, panels=panels,",
+            "test_04_all_original_oracles_are_ordered_special_cases", "Z2_ORDERED_ORIGINAL_SPECIAL_CASE"),
+        Withdrawal("W_CHECKER_BARE_RELATIVE_IMPORT", "tests/test_r03_composition.py",
+            '                modules = [node.module or ""]\n'
+            "                if node.level and node.module is None:\n"
+            '                    modules = ["." * node.level + name.name for name in node.names]\n',
+            '                modules = [node.module or ""]\n',
+            "test_22_checker_independence_checks_bare_relative_imports", "Z2_CHECKER_INDEPENDENCE"),
         Withdrawal("W_SOURCE_KIND", checker,
             "        elif m['kind'] not in ('boundary','opening_header','opening_trimmer'):\n            fail('Z2_MEMBER_SOURCE_KIND',member=m['id'],kind=m['kind'])",
             "        elif m['kind'] not in ('boundary','opening_header','opening_trimmer'):\n            pass  # source withdrawal: undocumented generation kind",
