@@ -919,9 +919,18 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_COSTS,
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        # This suite was admitted by a later, independently measured CI receipt.
+        later_costs = {'node:d06_snap_labels': 120000}
+        self.assertEqual(
+            {name: 'new/' + native_registry.key(name) for name in later_costs},
+            {row['name']: row['order'] for row in rows if row['name'] in later_costs},
+            'R396_LATER_CI_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(later_costs, {name: added.get(name) for name in later_costs},
+                         'R396_LATER_CI_SUITES_HAVE_INDEPENDENT_COSTS')
+        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | later_costs.keys()
         self.assertEqual(
             R396_ADDED_SUITES,
-            set(added) - PF6_ADDED_SUITES - R443_ADDED_SUITES
+            set(added) - fragment_additions
             - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES
             - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
             'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
