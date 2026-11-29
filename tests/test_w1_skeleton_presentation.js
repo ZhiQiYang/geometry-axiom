@@ -15,8 +15,14 @@ function load() {
   const source = between('function emptyConfirmedSkeleton', 'function pickConfirmedSkeleton') + '\n' +
     between('function feTimberRect', '\n}\n') + '\n}\n';
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const context = vm.createContext({oc: {sel: null, selection: [], skeleton: null, skeletonPick: null}, ReferenceWorkspace: {escape: esc}, Map, JSON, Math});
-  vm.runInContext(source + '\nthis.api={buildConfirmedSkeleton,confirmedSkeletonHTML,skeletonPickFor};', context);
+  const calls = [];
+  const context = vm.createContext({oc: {sel: null, selection: [], skeleton: null, skeletonPick: null, skeletonListOpen: false},
+    ReferenceWorkspace: {escape: esc}, Map, JSON, Math, calls,
+    toast: m => calls.push(['toast', m]), deleteObject: async (k, i) => calls.push(['delete', k, i]),
+    drawObjects: () => calls.push(['draw']), renderInspector: () => calls.push(['inspector']), $: () => null,
+    // Stand-in for the shipping ocSetSelection effect: any selection change clears the pick.
+    selectObject(kind, id) { calls.push(['select', kind, id]); context.oc.skeletonPick = null; context.oc.sel = {kind, id}; context.oc.selection = [context.oc.sel]; }});
+  vm.runInContext(source + '\nthis.api={buildConfirmedSkeleton,confirmedSkeletonHTML,skeletonPickFor,ocDeleteKey,ocCardClickSelect};', context);
   return context;
 }
 const plain = v => JSON.parse(JSON.stringify(v));
@@ -49,7 +55,43 @@ test('W1_UI_INSPECTOR_READS_NATIVE_LENGTH_SECTION_AND_CHAIN', () => {
   assert.match(html, /data-skeleton-length="1800">1800 mm</, 'W1_UI_INSPECTOR_LENGTH');
   assert.match(html, /data-skeleton-section="45x30">45 × 30 mm</, 'W1_UI_INSPECTOR_SECTION');
   assert.match(html, /data-skeleton-source="timber:7>placement:2>panel-fill:1>finish-surface:1>boundary:1"/, 'W1_UI_INSPECTOR_SOURCE_CHAIN');
-  assert.match(html, /data-skeleton-batch="unconfirmed">未確認</, 'W1_UI_BATCH_UNCONFIRMED_NOT_FT2');
+  // Decided for W1 (issue #205 7243931484): no generation-batch row in the inspector.
+  assert.doesNotMatch(html, /生成批次|配方版本|data-skeleton-batch/, 'W1_UI_NO_BATCH_ROW');
   oc.sel = {kind: 'boundary', id: 9}; oc.selection = [oc.sel];
   assert.equal(api.skeletonPickFor('boundary', 1), null, 'W1_UI_PICK_CLEARED_WITH_SELECTION');
+});
+
+test('W1_UI_DELETE_ON_PICKED_MEMBER_DELETES_NOTHING', async () => {
+  const context = load(), {api, oc, calls} = context;
+  oc.skeleton = api.buildConfirmedSkeleton([source, host(1)], [timber(7, 2, 500, 100, '+v', 1800)]);
+  oc.sel = {kind: 'boundary', id: 1}; oc.selection = [oc.sel]; oc.skeletonPick = {kind: 'boundary', id: 1, timber: 7};
+  let prevented = 0;
+  assert.equal(await api.ocDeleteKey({preventDefault: () => prevented++}), true, 'W1_UI_DELETE_HANDLED');
+  assert.deepEqual(plain(calls.filter(c => c[0] === 'delete')), [], 'W1_UI_DELETE_READONLY_GUARD');
+  assert.equal(prevented, 1, 'W1_UI_DELETE_READONLY_GUARD');
+  oc.skeletonPick = null;
+  await api.ocDeleteKey({preventDefault() {}});
+  assert.deepEqual(plain(calls.filter(c => c[0] === 'delete')), [['delete', 'boundary', 1]], 'W1_UI_DELETE_UNPICKED_CARD_UNCHANGED');
+});
+
+test('W1_UI_CARD_CLICK_ON_MEMBER_PICKS_IT_AND_PLAIN_CLICK_CLEARS', () => {
+  const context = load(), {api, oc} = context;
+  oc.skeleton = api.buildConfirmedSkeleton([source, host(1)], [timber(7, 2, 500, 100, '+v', 1800)]);
+  oc.ocFind = () => true;
+  api.ocCardClickSelect({kind: 'boundary', id: 1, additive: false, skeleton: '7'});
+  assert.deepEqual(plain(oc.skeletonPick), {kind: 'boundary', id: 1, timber: 7}, 'W1_UI_CLICK_RECORDS_PICK');
+  assert.equal(api.skeletonPickFor('boundary', 1)?.id, 7, 'W1_UI_CLICK_RECORDS_PICK');
+  api.ocCardClickSelect({kind: 'boundary', id: 1, additive: false, skeleton: null});
+  assert.equal(oc.skeletonPick, null, 'W1_UI_PLAIN_CLICK_CLEARS_PICK');
+  api.ocCardClickSelect({kind: 'boundary', id: 1, additive: true, skeleton: '7'});
+  assert.equal(oc.skeletonPick, null, 'W1_UI_ADDITIVE_CLICK_NO_PICK');
+});
+
+test('W1_UI_MEMBER_LIST_KEEPS_OPEN_STATE', () => {
+  const context = load(), {api, oc} = context;
+  oc.skeleton = api.buildConfirmedSkeleton([source, host(1)], [timber(7, 2, 500, 100, '+v', 1800)]);
+  oc.sel = {kind: 'boundary', id: 1}; oc.selection = [oc.sel];
+  assert.match(api.confirmedSkeletonHTML(oc.sel), /<details><summary>確認後骨架/, 'W1_UI_LIST_DEFAULT_CLOSED');
+  oc.skeletonListOpen = true;
+  assert.match(api.confirmedSkeletonHTML(oc.sel), /<details open><summary>確認後骨架/, 'W1_UI_LIST_KEEPS_OPEN');
 });

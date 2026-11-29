@@ -75,11 +75,15 @@ async function ctl(page, selector) {
     if (innerWidth > 900) return null; const e = document.querySelector(sel); if (!e) return null;
     const side = e.closest('.sidebar-left') ? 'toggleLeft' : e.closest('.inner-panel') ? 'workspaceToggleRight' : e.closest('.sidebar-right') ? 'toggleRight' : null;
     if (side === 'workspaceToggleRight') return document.body.classList.contains('drawer-right-open') ? null : side;
-    return side && document.getElementById(side)?.getAttribute('aria-expanded') !== 'true' ? side : null; }, selector);
+    const toggle = document.getElementById(side), shown = toggle && toggle.getBoundingClientRect().width > 0 && getComputedStyle(toggle).visibility !== 'hidden';
+    return side && shown && toggle.getAttribute('aria-expanded') !== 'true' ? side : null; }, selector);
   if (drawer) await page.click('#' + drawer);
   await page.locator(selector).first().scrollIntoViewIfNeeded().catch(() => {});
   await page.locator(selector).first().click({timeout: 15000});
   await page.waitForTimeout(80);
+}
+async function closeLeft(page) {
+  if (await page.evaluate(() => innerWidth <= 900 && document.getElementById('toggleLeft')?.getAttribute('aria-expanded') === 'true')) await page.click('#toggleLeft');
 }
 async function choose(page, selector, value) {
   await page.selectOption(selector, String(value));
@@ -188,13 +192,13 @@ async function inspectorRead(page) {
     const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
     return {timber: +box.dataset.skeletonInspector, length: length.textContent, lengthValue: +length.dataset.skeletonLength,
       section: box.querySelector('[data-skeleton-section]').textContent, source: box.querySelector('[data-skeleton-source]').dataset.skeletonSource,
-      batch: box.querySelector('[data-skeleton-batch]').textContent, readable: r.width > 0 && r.height > 0 && !!hit && (hit === length || length.contains(hit))}; });
+      noBatchRow: !box.querySelector('[data-skeleton-batch]') && !/生成批次|配方版本/.test(document.querySelector('#inspectorContent').textContent), readable: r.width > 0 && r.height > 0 && !!hit && (hit === length || length.contains(hit))}; });
 }
 async function observe(page, spec, label) {
   const native = await nativeExpect(page, spec), prefix = `${spec.key}_${label}`;
   check(prefix + '_NATIVE_HOST', !!native && native.timbers.length === spec.members, native && {host: native.host, count: native.timbers.length});
   if (!native) return;
-  await page.evaluate(() => { if (innerWidth <= 900) document.getElementById('toggleLeft')?.getAttribute('aria-expanded') === 'true' && document.getElementById('toggleLeft').click(); });
+  await closeLeft(page);
   for (const [kind, id] of [['boundary', spec.boundary], ['placement', native.host]]) {
     const card = `.ocard[data-kind="${kind}"][data-id="${id}"]`;
     const drawn = await page.evaluate(sel => [...document.querySelectorAll(`${sel} [data-skeleton-timber]`)].map(e => +e.dataset.skeletonTimber).sort((a, b) => a - b), card);
@@ -207,12 +211,27 @@ async function observe(page, spec, label) {
     if (clicked == null) console.log('W1_MISS ' + JSON.stringify({prefix, kind, lastMiss}));
     check(`${prefix}_${kind.toUpperCase()}_CLICK_LENGTH`, !!got && !!want && got.timber === clicked && got.lengthValue === want.length && got.length === `${want.length} mm` && got.readable, {clicked, got, want});
     check(`${prefix}_${kind.toUpperCase()}_SECTION`, !!got && !!want && got.section === `${want.A} × ${want.B} mm`, got && {section: got.section, want: want && [want.A, want.B]});
-    check(`${prefix}_${kind.toUpperCase()}_SOURCE_CHAIN`, !!got && got.source === `timber:${clicked}>placement:${native.host}>panel-fill:${native.fillId}>finish-surface:${native.finishId}>boundary:${native.sourceBoundaryId}` && got.batch === '未確認', got && got.source);
+    check(`${prefix}_${kind.toUpperCase()}_SOURCE_CHAIN`, !!got && got.source === `timber:${clicked}>placement:${native.host}>panel-fill:${native.fillId}>finish-surface:${native.finishId}>boundary:${native.sourceBoundaryId}` && got.noBatchRow, got && got.source);
     if (clicked == null) { check(`${prefix}_${kind.toUpperCase()}_READONLY`, false, 'no member clicked; Delete not attempted'); continue; }
     await page.keyboard.press('Delete'); await page.waitForTimeout(150);
     const settled = await idle(page, 5000).then(() => true, () => false);
     check(`${prefix}_${kind.toUpperCase()}_READONLY`, settled && await dump(page) === before && !!await page.$(card), {settled});
     if (!settled) throw Error('W1 app stayed busy after Delete on a read-only member');
+    if (kind !== 'boundary') continue;
+    // Member list: opened through its real summary, picking a member keeps it open.
+    // The open state is kept across re-renders, so only a closed list needs its summary.
+    if (!await page.evaluate(() => document.querySelector('#inspectorContent [data-skeleton-list] > details')?.open))
+      await ctl(page, `#inspectorContent [data-skeleton-list] > details > summary`);
+    const other = native.timbers.map(t => t.id).find(t => t !== clicked);
+    await ctl(page, `#inspectorContent [data-skeleton-member="${other}"]`);
+    const list = await page.evaluate(() => ({open: !!document.querySelector('#inspectorContent [data-skeleton-list] > details')?.open,
+      picked: +document.querySelector('#inspectorContent [data-skeleton-inspector]')?.dataset.skeletonInspector}));
+    check(`${prefix}_LIST_PICK_KEEPS_OPEN`, list.open && list.picked === other, list);
+    // Selecting another object and coming back must not resurrect the old pick.
+    await ctl(page, `.object-row[data-kind="placement"][data-id="${native.host}"]`);
+    await ctl(page, `.object-row[data-kind="boundary"][data-id="${spec.boundary}"]`);
+    await closeLeft(page);
+    check(`${prefix}_RESELECT_CLEARS_PICK`, !await page.$('#inspectorContent [data-skeleton-inspector]'), null);
   }
   return native;
 }
