@@ -166,6 +166,14 @@ module.exports = async helpers => {
     await fill('#igName',`W4 native overlay ${width}`);await ctl('input[name="igUSource"][value="repeat-panel"]');
     await fill('#igUPanel','915');await fill('#igUGap','2');await fill('#igUAnchor','0');await fill('#igVStep','400');await fill('#igVPhase','0');
     await ctl('#igSaveSource');await impact();await confirm();await wait(`!!$('igRuleAdd')&&!$('igRuleAdd').disabled`);
+    // A source without child rules still uses the explicit preview action.
+    // Keep P70's original exact wording while the W4 overlay path says confirm.
+    const withoutRulesWorld=await dump(),withoutRulesSource=(await objects()).gridSystems.at(0);
+    await fill('#igUAnchor','1');
+    const withoutRules=await read(`({state:$('igStateText').textContent,pill:$('igSourcePill').textContent,candidateLines:$('igGridView').querySelectorAll('[data-ig-candidate-line]').length})`);
+    redCheck(`W4_NO_RULES_AWAITS_PREVIEW ${width}`,withoutRulesSource.rules.length===0&&withoutRules.state==='有變更，尚未預覽'&&withoutRules.pill==='已變更'&&withoutRules.candidateLines===0&&(await dump())===withoutRulesWorld,withoutRules);
+    await screenshot(width,'no-rule-status','#igStateText');
+    await discard();await openSource(withoutRulesSource.id);
     await ctl('#igRuleAdd');await fill('#igRuleName','W4 七等分');await fill('#igRuleU','7');await fill('#igRuleV','2');
     await ctl('#igRulePreview');await impact();await confirm();await wait(`!!$('igRuleAdd')&&!$('igRuleAdd').disabled`);
     const source=(await objects()).gridSystems.at(0),sid=source.id;
@@ -182,6 +190,8 @@ module.exports = async helpers => {
         await discard();continue;
       }
       let latest=await lastCandidate(),overlay=await readOverlay();
+      const candidateState=await read(`$('igStateText').textContent`);
+      check(`W4_CANDIDATE_AWAITS_CONFIRMATION ${width}`,candidateState==='有變更，尚未確認',{state:candidateState});
       check(`W4_PANEL_NATIVE_SEGMENTS ${width}`,latest.data.source.uDefinition.panel===922&&latest.data.metrics.u.pitch===924&&same(canonical(overlay),canonical(expectedSegments(latest.data))),{latest,overlay});
       const confirmed=await sourceLines();
       check(`W4_DISTINCT_CONFIRMED_AND_CANDIDATE ${width}`,confirmed.length===7&&overlay.every(l=>l.ref==='none'&&l.dash&&l.stroke!==confirmed.at(0).stroke)&&confirmed.every(l=>!l.dash||l.dash==='none'));
@@ -210,6 +220,15 @@ module.exports = async helpers => {
       await fill('#igUGap','8');
       await until(`W4_INVALID_QUANTITY_REASON ${width}`,`$('igCandidateNote')?.textContent.includes('u')&&$('igCandidateNote').textContent.includes('930')&&$('igCandidateNote').textContent.includes('7')&&$('igCandidateNote').textContent.includes('無法整除')`);
       check(`W4_INVALID_KEEPS_CONFIRMED_ZERO_WRITE ${width}`,(await readOverlay()).length===0&&(await sourceLines()).length===7&&(await dump())===baseline&&await unchangedHistory(),{note:await note()});
+      // A rejected automatic preview has released its native lease. A real
+      // explicit preview must revalidate while keeping raw, World and history.
+      const rejectedRaw=await read(`JSON.stringify(ReferenceWorkspace.readGridDrafts())`);
+      const rejectedPreviews=await read(`window.__w4Wire.records.filter(r=>r.cmd.startsWith('line preview grid-system ')).length`);
+      await ctl('#igSaveSource');await impact();
+      const rejectedPreview=await read(`({confirmDisabled:$('impact-confirm').disabled,violation:!!document.querySelector('.impact-violation'),previewDelta:window.__w4Wire.records.filter(r=>r.cmd.startsWith('line preview grid-system ')).length-${rejectedPreviews},rawUnchanged:JSON.stringify(ReferenceWorkspace.readGridDrafts())===${JSON.stringify(rejectedRaw)}})`);
+      rejectedPreview.worldUnchanged=(await dump())===baseline;rejectedPreview.historyUnchanged=await unchangedHistory();
+      redCheck(`W4_REJECTED_PREVIEW_REVALIDATES ${width}`,rejectedPreview.confirmDisabled&&rejectedPreview.violation&&rejectedPreview.previewDelta===1&&rejectedPreview.rawUnchanged&&rejectedPreview.worldUnchanged&&rejectedPreview.historyUnchanged,rejectedPreview);
+      await cancelImpact();
       await fill('#igUGap','9');await until(`W4_RECOVER_FROM_INVALID ${width}`,candidateReady());
 
       await read(`window.__w4Wire.mode='skew';void 0`);await fill('#igUAnchor','50');
@@ -280,6 +299,26 @@ module.exports = async helpers => {
     }finally{
       await read(`window.__w4Wire?.release?.();window.__w4Wire?.releasePrepare?.();window.__w4Wire?.releaseCancelSend?.();void 0`);await restoreWire();
     }
+    // Reproduce P87's 600/7 rule rejection and observe each original operand
+    // after the automatic preview has finished, without changing P87 itself.
+    await newProject();await ctl('#emptyNewGridSystem');await wait(`!!$('igName')&&!$('igName').disabled`);
+    await fill('#igName',`W4 rejected rule ${width}`);await ctl('#igSaveSource');await impact();await confirm();
+    await wait(`!!$('igRuleAdd')&&!$('igRuleAdd').disabled`);
+    await ctl('#igRuleAdd');await fill('#igRuleU','7');await fill('#igRuleV','2');
+    await wait(`$('igCandidateNote')?.textContent.includes('600')&&$('igCandidateNote').textContent.includes('7')&&$('igCandidateNote').textContent.includes('無法整除')`);
+    const ruleRejectedWorld=await dump();await captureHistory();
+    const ruleRejectedRaw=await read(`JSON.stringify(ReferenceWorkspace.readGridDrafts())`);
+    await read(`window.__w4RejectedApi=apiRequest;window.__w4RejectedWrites=[];apiRequest=async function(cmd,...rest){if(cmd.startsWith('line '))__w4RejectedWrites.push(cmd);return __w4RejectedApi(cmd,...rest);};void 0`);
+    try{
+      await ctl('#igRulePreview');await impact();
+      const rejectedRule=await read(`({confirmDisabled:$('impact-confirm').disabled,violation:!!document.querySelector('.impact-violation'),manualNativePreview:__w4RejectedWrites.some(cmd=>cmd.startsWith('line preview grid-source-rule ')),writes:__w4RejectedWrites.slice(),rawUnchanged:JSON.stringify(ReferenceWorkspace.readGridDrafts())===${JSON.stringify(ruleRejectedRaw)}})`);
+      rejectedRule.worldUnchanged=(await dump())===ruleRejectedWorld;rejectedRule.historyUnchanged=await unchangedHistory();
+      redCheck(`W4_REJECTED_RULE_PREVIEW_REVALIDATES ${width}`,rejectedRule.confirmDisabled&&rejectedRule.violation&&rejectedRule.manualNativePreview&&rejectedRule.rawUnchanged&&rejectedRule.worldUnchanged&&rejectedRule.historyUnchanged,rejectedRule);
+      await cancelImpact();
+    }finally{
+      await read(`apiRequest=__w4RejectedApi;delete window.__w4RejectedApi;delete window.__w4RejectedWrites;delete window.__w4History;void 0`);
+    }
+    await ctl('#igRuleCancel');await leave();
   }
   await send('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});await newProject();
   check('W4_NO_BROWSER_EXCEPTIONS',exceptionCount()===initialErrors);
