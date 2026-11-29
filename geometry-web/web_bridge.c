@@ -190,6 +190,9 @@ static const DrawTarget JSON_TARGET = {
 /* 一行文字 → split_tokens → apply_scene_line。與 GDI 的 interactive_apply_line 同路。 */
 static bool feed_line(const char *path, int line_no, const char *text, World *world)
 {
+    /* L516-1: a previous line's arbitration diagnosis must not survive into this
+     * line's pre-parse failures; reference_stage sets it again if this line is blocked. */
+    g_reference_preview_blocked = false;
     char line[SCENE_MAX_LINE];
     if (strlen(text) > sizeof line - 2) {
         scene_error(path, line_no, "指令超過 DSL 單行上限");
