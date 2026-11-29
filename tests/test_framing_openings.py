@@ -34,6 +34,8 @@ CLASSIFICATION = 'Q explicit test fixture; not a rated installation'
 # Both light-hole guards answer LIGHT_NOT_CLEAR_BOARD; these are their reasons.
 LIGHT_BOARD = '同一塊板內'
 LIGHT_WOOD = '侵入角材'
+# OPENING_CANNOT_CUT_MAIN is shared by the hole body and its frame.
+FRAME_MAIN = '孔框侵入'
 
 
 def oracle_adapter():
@@ -227,10 +229,10 @@ class FramingOpeningsNative(unittest.TestCase):
         self.assertFalse(value.get('ok'), marker + ': ' + repr(value))
         if code:
             self.assertEqual(code, value.get('code'), marker + ': ' + repr(value))
-        if reason:
+        for part in ((reason,) if isinstance(reason, str) else reason or ()):
             # Two guards may share one code; the named reason keeps a later
             # rejection from standing in for the guard under test.
-            self.assertIn(reason, value.get('error', ''), marker + ': ' + repr(value))
+            self.assertIn(part, value.get('error', ''), marker + ': ' + repr(value))
         self.assertNotIn('preview', value, marker + ': rejected request exposed candidate')
         self.assertNotIn('ownerKey', value, marker + ': rejected request exposed owner')
         self.assertEqual(before, self.snapshot(), marker + ': zero formal writes')
@@ -344,7 +346,8 @@ class FramingOpeningsNative(unittest.TestCase):
         pending = self.assert_g([850, 500, 876, 900], 'large_opening', 'Q_FRAME_TOUCH_NOT_COLLISION', 57)
         self.assertTrue(self.terminal(pending, cancel=True)['cancelled'])
         self.surface([850, 500, 877, 900])
-        self.rejected(self.request('large_opening'), 'Q_FRAME_ONE_MM_MAIN_COLLISION')
+        self.rejected(self.request('large_opening'), 'Q_FRAME_ONE_MM_MAIN_COLLISION',
+                      'OPENING_CANNOT_CUT_MAIN', FRAME_MAIN)
 
     def test_Q06_light_cross_seam_and_secondary_collision_do_not_reclassify(self):
         for rect, marker, reason in (([900, 500, 940, 580], 'Q_LIGHT_CROSS_SEAM', LIGHT_BOARD),
@@ -357,7 +360,8 @@ class FramingOpeningsNative(unittest.TestCase):
         pending = self.assert_g([200, 500, 500, 527], 'large_opening', 'Q_FRAME_MIN_PIECE_EQUAL', 57)
         self.assertTrue(self.terminal(pending, cancel=True)['cancelled'])
         self.surface([200, 500, 500, 526])
-        self.rejected(self.request('large_opening'), 'Q_FRAME_MIN_PIECE_BELOW')
+        self.rejected(self.request('large_opening'), 'Q_FRAME_MIN_PIECE_BELOW',
+                      'OPENING_FRAME_SHORT_PIECE')
 
     def test_Q08_loaded_equipment_never_exposes_partial_confirmable_frame(self):
         self.surface([200, 500, 500, 900])
@@ -473,14 +477,22 @@ class FramingOpeningsNative(unittest.TestCase):
         old = self.request(version=2)
         old['template'] = {'id': 'flat-ceiling', 'version': 1, 'policyFingerprint': POLICY_OLD}
         self.rejected(old, 'Q_V1_HOLE_SCOPE_UNCHANGED', 'UNSUPPORTED_SCOPE')
-        revision = self.ok('engineering-read')['revision']
-        value = {'schema': 'engineering-transaction/1', 'expectedRevision': revision,
-            'operations': [{'op': 'put-parameter', 'value': {'id': 90, 'name': 'Q 承接', 'fields': [
-                {'id': 1, 'name': 'X', 'type': 'dimension', 'input': '25/2'}]}}]}
-        pending = self.packet('engineering-preview', value)
-        self.assertTrue(pending.get('ok') and pending.get('preview', {}).get('valid'), pending)
-        self.ok('engineering-confirm ' + str(pending['preview']['token']))
-        self.rejected(self.request('light_recessed'), 'Q_X_EXACT_12_5_NOT_ROUNDED_DOWN')
+        # The 27 mm timber under a 2 mm seam bears 12 mm on one board and 13 mm
+        # on the other: X=12 is met exactly, X=25/2 is not, and 12.5 must not
+        # be truncated to 12.
+        for x in ('12', '25/2'):
+            revision = self.ok('engineering-read')['revision']
+            value = {'schema': 'engineering-transaction/1', 'expectedRevision': revision,
+                'operations': [{'op': 'put-parameter', 'value': {'id': 90, 'name': 'Q 承接', 'fields': [
+                    {'id': 1, 'name': 'X', 'type': 'dimension', 'input': x}]}}]}
+            pending = self.packet('engineering-preview', value)
+            self.assertTrue(pending.get('ok') and pending.get('preview', {}).get('valid'), pending)
+            self.ok('engineering-confirm ' + str(pending['preview']['token']))
+            if x == '12':
+                pending = self.accepted('light_recessed', marker='Q_X_EXACT_12_MET')
+                self.assertTrue(self.terminal(pending, cancel=True)['cancelled'])
+        self.rejected(self.request('light_recessed'), 'Q_X_EXACT_12_5_NOT_ROUNDED_DOWN',
+                      'NATIVE_INVALID', ('R43: ', 'left/right 12/13 mm', 'X=25/2 mm'))
 
     def test_Q15_opening_frame_transposes_without_changing_source_hole(self):
         for kind, original in (('light_recessed', [200, 500, 280, 580]),
@@ -498,12 +510,15 @@ class FramingOpeningsNative(unittest.TestCase):
                                      pending['preview']['openings'], 'Q_CLASSIFICATION_EXACT_ECHO')
                     self.assertTrue(self.terminal(pending, cancel=True)['cancelled'])
         # A literal hole is a source definition, not something the generator
-        # may move to make the transposed layout work.  This one crosses a
-        # primary member for A=y and is rejected by the independent G oracle.
+        # may move to make the transposed layout work.  For A=y the hole body
+        # clears every primary, but its 27 mm trimmer at v=[900,927] intrudes
+        # 24 mm into the primary at v=[903,930]; the independent G oracle
+        # rejects it too.
         self.surface([200, 500, 500, 900])
         case = research_case([200, 500, 500, 900], 'large_opening', along='u')
         self.assertNotEqual('geometry_ok', self.oracle.expected(case)['status'], 'Q_LITERAL_HOLE_G_NEGATIVE_CONTROL')
-        self.rejected(self.request('large_opening', along='u'), 'Q_LITERAL_HOLE_MUST_NOT_MOVE')
+        self.rejected(self.request('large_opening', along='u'), 'Q_LITERAL_HOLE_MUST_NOT_MOVE',
+                      'OPENING_CANNOT_CUT_MAIN', FRAME_MAIN)
 
     def test_Q16_visible_secondary_gap_is_340_not_341_mm(self):
         rect = [200, 377, 500, 777]
@@ -518,14 +533,17 @@ class FramingOpeningsNative(unittest.TestCase):
         self.assertTrue(any(row['code'] == 'G_SECONDARY_SPACING' for row in oracle['independent_failures']),
                         'Q_VISIBLE_GAP_INDEPENDENT_CHECKER')
         self.surface(rect)
-        self.rejected(self.request('large_opening'), 'Q_VISIBLE_SECONDARY_GAP_ONE_MM_OVER')
+        self.rejected(self.request('large_opening'), 'Q_VISIBLE_SECONDARY_GAP_ONE_MM_OVER',
+                      'OPENING_SECONDARY_SPACING')
 
     def test_Q17_large_hole_needs_a_whole_primary_on_both_sides(self):
-        # The wall member ends 27 mm from the start side; a 27 mm trimmer
-        # needs the hole at least 54 mm in.  One millimetre nearer leaves no
-        # whole existing primary on that side, on either starting corner.
-        for corner, near, far in (('min-min', [54, 500, 300, 900], [53, 500, 300, 900]),
-                                  ('max-min', [3440, 500, 3686, 900], [3440, 500, 3687, 900])):
+        # Each wall member is 27 mm wide; a 27 mm trimmer needs the hole at
+        # least 54 mm in from that wall.  One millimetre nearer leaves no whole
+        # existing primary on that geometric side: low u at u=53, high u at
+        # u=3687.  The sides are low/high u, not the start/far of the layout.
+        for corner, side, near, far in (
+                ('min-min', 'LOW_U', [54, 500, 300, 900], [53, 500, 300, 900]),
+                ('max-min', 'HIGH_U', [3440, 500, 3686, 900], [3440, 500, 3687, 900])):
             with self.subTest(corner=corner):
                 self.surface(near)
                 pending = self.accepted('large_opening', corner=corner, marker='Q_UNCUT_PRIMARY_BAY_EQUAL')
@@ -536,7 +554,8 @@ class FramingOpeningsNative(unittest.TestCase):
                     'Q_UNCUT_PRIMARY_BAY_G_NEGATIVE_CONTROL')
                 self.surface(far)
                 self.rejected(self.request('large_opening', corner=corner),
-                              'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT', 'OPENING_NEEDS_UNCUT_PRIMARY_BAY')
+                              'Q_UNCUT_PRIMARY_BAY_ONE_MM_SHORT_' + side,
+                              'OPENING_NEEDS_UNCUT_PRIMARY_BAY')
         self.surface([40, 500, 300, 900])
         self.rejected(self.request('large_opening'), 'Q_UNCUT_PRIMARY_BAY_NO_WHOLE_PRIMARY',
                       'OPENING_NEEDS_UNCUT_PRIMARY_BAY')
