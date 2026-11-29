@@ -45,6 +45,20 @@ test('W1_UI_SKELETON_PROJECTS_TO_HOST_AND_SOURCE_CARDS', () => {
   }
 });
 
+test('W1_UI_SOURCE_CARD_IGNORES_UNRELATED_PLACEMENTS_ON_SAME_BOUNDARY', () => {
+  const {api} = load();
+  // Decoys reference boundary 1 but are not the FinishSurface: translated, rotated and mirrored frames.
+  const decoys = [{id: 5, boundary: 1, origin: [900, -400, 3100], u: [0, 1, 0], v: [-1, 0, 0]},
+    {id: 6, boundary: 1, origin: [-50, 70, 2500], u: [-1, 0, 0], v: [0, 0, 1]}];
+  for (const side of [1, -1]) {
+    const v0 = side > 0 ? 100 : -1900, timbers = [timber(7, 2, 500, v0, '+v', 1800)];
+    for (const surfs of [[...decoys, source, host(side)], [host(side), source, ...decoys], [host(side), ...decoys]]) {
+      const s = api.buildConfirmedSkeleton(surfs, timbers);
+      assert.deepEqual(plain(s.cards.get('boundary:1')), [{id: 7, rect: [455, 100, 500, 1900]}], 'W1_UI_SOURCE_RECT_FORMAL_CHAIN_ONLY');
+    }
+  }
+});
+
 test('W1_UI_INSPECTOR_READS_NATIVE_LENGTH_SECTION_AND_CHAIN', () => {
   const context = load(), {api, oc} = context;
   oc.skeleton = api.buildConfirmedSkeleton([source, host(1)], [timber(7, 2, 500, 100, '+v', 1800)]);

@@ -25,9 +25,14 @@ GUARD = '''  if (skeletonPickFor(oc.sel.kind, oc.sel.id)) {
   }
 '''
 WITHDRAWALS = [
-    ('W1_UI_IGNORE_FRAMES', 'node', 'W1_UI_SOURCE_R41_SIDE',
-     'const d = [0, 1, 2].map(i => host.origin[i] + u * host.u[i] + v * host.v[i] - source.origin[i]);\n      return [dot(d, source.u), dot(d, source.v)];',
-     'return [u, v];'),
+    ('W1_UI_USES_SAME_BOUNDARY_PLACEMENT', 'node', 'W1_UI_SOURCE_RECT_FORMAL_CHAIN_ONLY',
+     '    const local = ([u, v]) => [u, host.sourceVSign * v];',
+     '    const source = surfs.find(s => !s.derived && s.boundary === host.sourceBoundaryId);\n'
+     '    const local = source ? ([u, v]) => { const d = [0, 1, 2].map(i => host.origin[i] + u * host.u[i] + v * host.v[i] - source.origin[i]);\n'
+     '      return [d[0] * source.u[0] + d[1] * source.u[1] + d[2] * source.u[2], d[0] * source.v[0] + d[1] * source.v[1] + d[2] * source.v[2]]; }\n'
+     '      : ([u, v]) => [u, host.sourceVSign * v];'),
+    ('W1_UI_IGNORES_SIDE', 'node', 'W1_UI_SOURCE_R41_SIDE',
+     '    const local = ([u, v]) => [u, host.sourceVSign * v];', '    const local = ([u, v]) => [u, v];'),
     ('W1_UI_WRONG_HOST_IN_CHAIN', 'node', 'W1_UI_INSPECTOR_SOURCE_CHAIN',
      'out.timbers.set(t.id, { id: t.id, role: t.role, host: host.id,', 'out.timbers.set(t.id, { id: t.id, role: t.role, host: host.sourceBoundaryId,'),
     ('W1_UI_BATCH_ROW_RESTORED', 'node', 'W1_UI_NO_BATCH_ROW',
@@ -36,10 +41,10 @@ WITHDRAWALS = [
     ('W1_UI_CLICK_DOES_NOT_PICK', 'node', 'W1_UI_CLICK_RECORDS_PICK', '  oc.skeletonPick = pick;\n  drawObjects(); renderInspector(); revealConfirmedSkeleton();',
      '  drawObjects(); renderInspector(); revealConfirmedSkeleton();'),
     ('W1_UI_LIST_FORGETS_OPEN', 'node', 'W1_UI_LIST_KEEPS_OPEN', '<details${oc.skeletonListOpen ? " open" : ""}>', '<details>'),
-    ('W1_UI_NO_SOURCE_FALLBACK', 'native', 'W1_UI_NATIVE_SOURCE_CARD_MEMBERS',
-     'if (!source && host.sourceVSign !== 1 && host.sourceVSign !== -1) continue;', 'if (!source) continue;'),
-    ('W1_UI_FALLBACK_IGNORES_SIDE', 'native', 'W1_UI_NATIVE_SOURCE_R41_SIDE',
-     '} : ([u, v]) => [u, host.sourceVSign * v];', '} : ([u, v]) => [u, v];'),
+    ('W1_UI_SKIPS_SOURCE_CARD', 'native', 'W1_UI_NATIVE_SOURCE_CARD_MEMBERS',
+     '    if (host.sourceVSign !== 1 && host.sourceVSign !== -1) continue;', '    continue;'),
+    ('W1_UI_NATIVE_IGNORES_SIDE', 'native', 'W1_UI_NATIVE_SOURCE_R41_SIDE',
+     '    const local = ([u, v]) => [u, host.sourceVSign * v];', '    const local = ([u, v]) => [u, v];'),
     ('W1_UI_NO_CARD_DRAW', 'browser', 'CARD_DRAWS_ALL', '  if (oc.skeleton) drawConfirmedSkeleton(f, th, k);\n', ''),
     ('W1_UI_NO_REVEAL', 'browser', 'BOUNDARY_CLICK_LENGTH', 'drawObjects(); renderInspector(); revealConfirmedSkeleton();\n}\nfunction revealConfirmedSkeleton',
      'drawObjects(); renderInspector();\n}\nfunction revealConfirmedSkeleton'),

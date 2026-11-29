@@ -64,7 +64,8 @@ def main():
     rows, ok = [], True
     with tempfile.TemporaryDirectory(prefix='w1-withdrawal-') as scratch:
         baseline = run(build(Path(scratch) / 'green'), out, 'green')
-        ok &= baseline['exit'] == 0 and baseline['passed'] == 5
+        # Baseline: clean green, whatever the current suite size is (no hard-coded count).
+        ok &= baseline['exit'] == 0 and bool(baseline['passed']) and baseline['failed'] == 0 and baseline['errors'] == 0
         for name, assertion, old, new in WITHDRAWALS:
             text = original.decode('utf-8')
             if text.count(old) != 1:
@@ -85,7 +86,8 @@ def main():
                    'mutantFailed': mutant['failed'], 'namedEvents': events, 'otherBlocks': other,
                    'restoredPassed': restored['passed'], 'restoredBytesExact': sha(SOURCE.read_bytes()) == sha(original)}
             row['ok'] = (row['exits'] == [0, 1, 0] and events > 0 and not other and mutant['errors'] == 0
-                         and restored['passed'] == 5 and row['restoredBytesExact'])
+                         and restored['exit'] == 0 and restored['passed'] == baseline['passed']
+                         and restored['failed'] == 0 and restored['errors'] == 0 and row['restoredBytesExact'])
             ok &= row['ok']
             rows.append(row)
             print(json.dumps(row, ensure_ascii=False), flush=True)
