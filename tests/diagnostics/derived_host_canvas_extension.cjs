@@ -2,7 +2,7 @@
 // P2055's authored assertion contract. This is not a Chrome count/cost receipt.
 // Only historical judges receive this projection; formal coverage retains P2055.
 const assert=require('node:assert/strict');
-const SECTION='P2055',COUNT=53;
+const SECTION='P2055',COUNT=106;
 const clone=value=>JSON.parse(JSON.stringify(value));
 function project(golden,plan){
   assert.equal(require('../../geometry-web/derived_host_workflow_test.js').ASSERTIONS.length,COUNT,'R205D_CANVAS_AUTHOR_COUNT');
