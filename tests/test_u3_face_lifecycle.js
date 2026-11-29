@@ -6,7 +6,7 @@ const fs = require('node:fs'), path = require('node:path'), vm = require('node:v
 const root = process.env.U3_UI_ROOT || process.env.GEOMETRY_U3_UI_ROOT || path.join(__dirname, '..');
 const app = fs.readFileSync(path.join(root, 'geometry-web/app.js'), 'utf8');
 const plain = value => JSON.parse(JSON.stringify(value));
-const nativeHost = (id=7) => ({id,derived:true,sourceBoundaryId:1,fillId:4,finishId:3,
+const nativeHost = (id=7) => ({id,derived:true,readModel:'complete',sourceBoundaryId:1,fillId:4,finishId:3,
   components:[{outline:[[0,0],[80,0],[80,50],[0,50]],holes:[]}],measureEdges:[],
   timbers:[{id:21,role:'primary',length:1900,A:27,B:33,rect:[100,-1900,127,0],sourceRect:[731,19,758,1919]}]});
 function section(start,end) {

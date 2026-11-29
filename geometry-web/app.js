@@ -4903,9 +4903,24 @@ function faceSkeletonReadMessage() {
   if (fe.skeleton.status === "loading") return "正在讀取派生承載面資料";
   return fe.skeleton.host ? "空有效範圍" : "派生承載面已不存在；請返回來源面。";
 }
+/* #527 P527-4: "ready" only for a host the native read model declared complete
+ * and whose every field is well formed; anything else is unavailable, never an
+ * empty domain inferred from a missing array. */
+function faceDerivedHostVerified(h) {
+  const int = Number.isSafeInteger, point = p => Array.isArray(p) && p.length === 2 && p.every(int),
+    loop = l => Array.isArray(l) && l.length >= 3 && l.every(point), rect = r => Array.isArray(r) && r.length === 4 && r.every(int);
+  if (!h || h.readModel !== "complete" || ![h.id,h.sourceBoundaryId,h.fillId,h.finishId].every(int)) return false;
+  if (!Array.isArray(h.components) || !h.components.every(c => loop(c?.outline) && Array.isArray(c.holes) && c.holes.every(loop))) return false;
+  if (!Array.isArray(h.timbers) || !h.timbers.every(t => int(t?.id) && typeof t.role === "string" &&
+    [t.length,t.A,t.B].every(int) && rect(t.rect) && rect(t.sourceRect))) return false;
+  if (new Set(h.timbers.map(t => t.id)).size !== h.timbers.length || !Array.isArray(h.measureEdges)) return false;
+  if (!h.measureEdges.every(e => e?.key && [e.component,e.hole,e.edge,e.length].every(int) && point(e.start) && point(e.end))) return false;
+  return new Set(h.measureEdges.map(faceDerivedEdgeKey)).size === h.measureEdges.length;
+}
 function faceSkeletonSnapshot(surfaces, sourceBid, hostId = null) {
   const hosts = surfaces.filter(s => s.derived === true && s.sourceBoundaryId === sourceBid && (hostId == null || s.id === hostId));
-  return {status:"ready",host:hostId == null ? null : hosts[0] || null, members:hosts.flatMap(host => (host.timbers || []).map(t => ({
+  if (!hosts.every(faceDerivedHostVerified)) return {status:"unavailable",host:null,members:[]};
+  return {status:"ready",host:hostId == null ? null : hosts[0] || null, members:hosts.flatMap(host => host.timbers.map(t => ({
     ...t, host:host.id, fillId:host.fillId, finishId:host.finishId, sourceBoundaryId:host.sourceBoundaryId,
     rect:[...(hostId == null ? t.sourceRect : t.rect)]
   })))};

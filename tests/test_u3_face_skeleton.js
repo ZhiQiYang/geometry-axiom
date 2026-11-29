@@ -14,7 +14,7 @@ function load() {
     Map, Set, JSON});
   vm.runInContext(app.slice(a,b),context); return {context,draws};
 }
-const host = (id=7,source=1) => ({id,derived:true,sourceBoundaryId:source,fillId:4,finishId:3,
+const host = (id=7,source=1) => ({id,derived:true,readModel:'complete',sourceBoundaryId:source,fillId:4,finishId:3,
   sourceVSign:-1,origin:[900,-300,80],u:[0,0,1],v:[0,-1,0],components:[],measureEdges:[],
   timbers:[{id:21,role:'primary',length:1900,A:27,B:33,rect:[100,-1900,127,0],sourceRect:[731,19,758,1919]}]});
 
@@ -82,4 +82,37 @@ test('U3_EMPTY_NATIVE_HOST_HAS_NO_FAKE_RECTANGLE',()=>{
   context.drawDerivedFaceEditor();
   assert.equal(draws.filter(x=>x.attrs['data-derived-component']||x.attrs['data-face-skeleton-timber']).length,0,'U3_EMPTY_HOST_NO_DRAWN_GEOMETRY');
   assert.ok(draws.some(x=>x.tag==='text'&&x.textContent==='空有效範圍'),'U3_EMPTY_HOST_EXPLICIT_MESSAGE');
+});
+
+// #527 P527-4: a successful reply whose host read model is incomplete or malformed
+// is "unavailable", never an empty or partial "ready" view.
+const edgeHost=()=>({...host(),components:[{outline:[[0,0],[80,0],[80,50],[0,50]],holes:[]}],
+  measureEdges:[{key:['e',0,0,0],component:0,hole:-1,edge:0,start:[0,0],end:[80,0],length:80},
+    {key:['e',0,0,1],component:0,hole:-1,edge:1,start:[80,0],end:[80,50],length:50}]});
+test('U3_MALFORMED_SUCCESS_IS_UNAVAILABLE_NOT_EMPTY',()=>{
+  const {context}=load();
+  assert.equal(context.faceSkeletonSnapshot([edgeHost()],1,7).status,'ready','U3_WELL_FORMED_HOST_IS_READY');
+  const broken={
+    declaredUnverifiable:h=>{h.readModel='unverifiable';h.readError='edge-key';},
+    missingTimbers:h=>{delete h.timbers;},
+    missingComponents:h=>{delete h.components;},
+    missingEdges:h=>{delete h.measureEdges;},
+    nullKey:h=>{h.measureEdges[1].key=null;},
+    duplicateKey:h=>{h.measureEdges[1].key=h.measureEdges[0].key;},
+    undeclared:h=>{delete h.readModel;},
+    fractionalRect:h=>{h.timbers[0].rect=[100.5,-1900,127,0];},
+    duplicateTimber:h=>{h.timbers.push({...h.timbers[0]});},
+    missingSourceChain:h=>{h.finishId=null;},
+  };
+  for(const [name,breakIt] of Object.entries(broken)){
+    for(const hostId of [7,null]){
+      const input=edgeHost();breakIt(input);
+      const view=context.faceSkeletonSnapshot([input],1,hostId);
+      assert.equal(view.status,'unavailable','U3_MALFORMED_SUCCESS_UNAVAILABLE:'+name+':'+hostId);
+      assert.equal(view.host,null,'U3_MALFORMED_SUCCESS_NO_HOST:'+name+':'+hostId);
+      assert.deepEqual(plain(view.members),[],'U3_MALFORMED_SUCCESS_NO_MEMBERS:'+name+':'+hostId);
+    }
+  }
+  context.fe.skeleton={status:'unavailable',host:null,members:[]};
+  assert.notEqual(context.faceSkeletonReadMessage(),'空有效範圍','U3_UNAVAILABLE_IS_NOT_EMPTY_DOMAIN');
 });
