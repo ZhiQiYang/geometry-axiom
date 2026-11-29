@@ -281,7 +281,7 @@ test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   const extra=structuredClone(current.extensions[0]);extra.id='P9998';extra.assertions=2;current.extensions.push(extra);current.golden.sections.P9998=2;current.golden.total+=2;
   current.plan.shards[1].sections.splice(-1,0,'P9998');
   const before=JSON.stringify(current),expected=structuredClone(current.golden);
-  for(const id of ['P2055','P9998','P1231']){expected.total-=expected.sections[id];delete expected.sections[id];}
+  for(const id of ['P2055','P20551','P9998','P1231']){expected.total-=expected.sections[id];delete expected.sections[id];}
   for(const file of ['tests/test_canvas_shards.js','tests/test_boundary_pair_browser_scope.js']){
     const text=fs.readFileSync(path.join(root,file),'utf8'),line=text.split('\n').find(row=>/^\s*const touchInput\s*=/.test(row));
     assert.ok(line,'R205D_HISTORY_ORIGINAL_CALL_SITE');
