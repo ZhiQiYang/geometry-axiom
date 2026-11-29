@@ -19,14 +19,17 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'geometry-web' / 'web_bridge.c'
 TEST = 'tests/test_w1_derived_host_projection.py'
+# (name, target, declared downstream assertions, anchor, mutant). The shipping
+# front-end projection test reads the same native wire, so a wrong source boundary
+# or a lost side legitimately also breaks it; anything else is not a clean kill.
 WITHDRAWALS = [
-    ('W1_NATIVE_WRONG_SOURCE_BOUNDARY', 'W1_NATIVE_SOURCE_CHAIN_EXACT',
+    ('W1_NATIVE_WRONG_SOURCE_BOUNDARY', 'W1_NATIVE_SOURCE_CHAIN_EXACT', ('W1_UI_NATIVE_SOURCE_CARD_MEMBERS',),
      '(unsigned)finish->id, (unsigned)finish->boundary_id, finish->side',
      '(unsigned)finish->id, (unsigned)p->id, finish->side'),
-    ('W1_NATIVE_TRUNCATE_COMPONENTS', 'W1_NATIVE_COMPONENTS_EXACT',
+    ('W1_NATIVE_TRUNCATE_COMPONENTS', 'W1_NATIVE_COMPONENTS_EXACT', (),
      'for (size_t c = 0; c < p->component_count; ++c) {\n        const SpaceBoundarySurface *component',
      'for (size_t c = 0; c < (p->component_count ? 1 : 0); ++c) {\n        const SpaceBoundarySurface *component'),
-    ('W1_NATIVE_IGNORE_SOURCE_SIDE', 'W1_NATIVE_SOURCE_V_SIGN',
+    ('W1_NATIVE_IGNORE_SOURCE_SIDE', 'W1_NATIVE_SOURCE_V_SIGN', ('W1_UI_NATIVE_SOURCE_R41_SIDE',),
      'finish->side < 0 ? -1 : 1);', '1);'),
 ]
 
@@ -66,7 +69,7 @@ def main():
         baseline = run(build(Path(scratch) / 'green'), out, 'green')
         # Baseline: clean green, whatever the current suite size is (no hard-coded count).
         ok &= baseline['exit'] == 0 and bool(baseline['passed']) and baseline['failed'] == 0 and baseline['errors'] == 0
-        for name, assertion, old, new in WITHDRAWALS:
+        for name, assertion, downstream, old, new in WITHDRAWALS:
             text = original.decode('utf-8')
             if text.count(old) != 1:
                 rows.append({'name': name, 'error': 'anchor not unique'}); ok = False; continue
@@ -80,9 +83,12 @@ def main():
             # multi-line diff, so judge whole blocks: each FAIL names the target and
             # there is no ERROR block (setup/import/key errors are not a kill).
             blocks = re.split(r'^(?=(?:FAIL|ERROR): )', mutant['log'], flags=re.M)[1:]
+            allowed = (assertion,) + downstream
             events = sum(block.startswith('FAIL: ') and assertion in block for block in blocks)
-            other = [block.splitlines()[0] for block in blocks if not (block.startswith('FAIL: ') and assertion in block)]
-            row = {'name': name, 'assertion': assertion, 'exits': [baseline['exit'], mutant['exit'], restored['exit']],
+            downstreamEvents = {name: sum(block.startswith('FAIL: ') and name in block for block in blocks) for name in downstream}
+            other = [block.splitlines()[0] for block in blocks
+                     if not (block.startswith('FAIL: ') and any(name in block for name in allowed))]
+            row = {'name': name, 'assertion': assertion, 'downstream': downstreamEvents, 'exits': [baseline['exit'], mutant['exit'], restored['exit']],
                    'mutantFailed': mutant['failed'], 'namedEvents': events, 'otherBlocks': other,
                    'restoredPassed': restored['passed'], 'restoredBytesExact': sha(SOURCE.read_bytes()) == sha(original)}
             row['ok'] = (row['exits'] == [0, 1, 0] and events > 0 and not other and mutant['errors'] == 0
