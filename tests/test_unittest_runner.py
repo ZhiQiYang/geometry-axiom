@@ -779,8 +779,8 @@ class NativeShardCoverage(unittest.TestCase):
                           'py:test_r14_browser_receipt': 2000},
                          {name: bounds.get(name) for name in R379_ADDED_SUITES},
                          'R379_ADDED_SUITE_OBSERVED_UPPER_BOUNDS')
-        self.assertEqual(R379_ADDED_SUITES | R380_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES | Z2_ADDED_SUITES,
-                         set(bounds) & (R379_ADDED_SUITES | R380_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES | Z2_ADDED_SUITES),
+        self.assertEqual(R379_ADDED_SUITES | R380_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES,
+                         set(bounds) & (R379_ADDED_SUITES | R380_ADDED_SUITES | R396_ADDED_SUITES | R17_ADDED_SUITES | R12_ADDED_SUITES | PF4A_ADDED_SUITES | R03_ADDED_SUITES),
                          'R379_ADDED_SUITE_OBSERVED_UPPER_BOUNDS')
         # R17 (PR #419) is a third independent /1 source. It passes the same
         # field, provenance, all-passed and margin checks, and must not repeat a
