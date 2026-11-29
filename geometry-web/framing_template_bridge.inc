@@ -181,7 +181,18 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
     (void)sources;FramingTemplateCall *c=opaque;World *w=after;const PlacementSurface *source=world_find_placement(c->before,c->on);
     const SpaceBoundarySurface *boundary=world_find_boundary(c->before,c->boundary);char text[4096];bool ok=true;
     const World *previous=g_subgrid_before;bool capturing=g_reference_capturing;g_subgrid_before=c->before;g_reference_capturing=true;
-    if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS||geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count>WORLD_MAX_GUIDES){ok=eng_fail("CAPACITY: full candidate exceeds existing World member/guide capacity");goto done;}
+    if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS){
+        c->failure_code="CAPACITY";
+        snprintf(text,sizeof text,"位置：下角材。原因：目前 %zu 支，本次新增 %zu 支，上限 %u 支。修改：請刪除未引用的角材，或拆分專案。",
+            w->wood.timber_count,c->plan.count,(unsigned)WORLD_MAX_TIMBERS);
+        ok=eng_fail(text);goto done;
+    }
+    if(geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count>WORLD_MAX_GUIDES){
+        c->failure_code="CAPACITY";
+        snprintf(text,sizeof text,"位置：下角材的輔助線。原因：目前 %zu 條，本次新增 %zu 條，上限 %u 條。修改：請刪除未引用的輔助線，或拆分專案。",
+            geo_guides_count(&w->geo.guide_lines),c->plan.mark_count,(unsigned)WORLD_MAX_GUIDES);
+        ok=eng_fail(text);goto done;
+    }
     WORLD_NEXT_ID(c->finish,w->wood.finish_surfaces.items,w->wood.finish_surfaces.count,false);
     WORLD_NEXT_ID(c->fill,w->wood.finish_surfaces.fills,w->wood.finish_surfaces.fill_count,false);
     WORLD_NEXT_ID_AT(c->host,world_placement_at(w,i_),world_placement_count(w),false);
@@ -305,11 +316,16 @@ static void cmd_framing_template_preview(const char *path)
     if(!framing_template_parse(&j,c)||!framing_template_scope(c)){eng_bridge_error(c->failure_code,g_engineering_error);goto free_call;}
     if(!timber_edit_random_key(g_framing_owner)){eng_bridge_error("RANDOM","無法建立候選擁有碼");goto free_call;}
     AppWorldCandidate *transaction=app_world_candidate_create(&g_world);if(!transaction){eng_bridge_error("CAPACITY","完整 World 候選記憶體不足");goto free_call;}
-    c->before=&transaction->before;++g_framing_invocations;identity_drop_serials();
+    c->before=&transaction->before;c->failure_code="NATIVE_INVALID";++g_framing_invocations;identity_drop_serials();
     bool valid=app_world_candidate_evaluate(transaction,framing_template_evaluate,c)==GEO_CANDIDATE_OK;
     if(valid)valid=app_world_candidate_seal(transaction);
     if(valid&&c->version==2)valid=eng_definition_hash(&transaction->after,c->candidate_fingerprint);
-    if(!valid){eng_bridge_error("NATIVE_INVALID",g_engineering_error[0]?g_engineering_error:"原生完整候選封存失敗");app_world_candidate_destroy(transaction);identity_drop_serials();goto free_call;}
+    if(!valid){
+        const char *message=g_engineering_error[0]?g_engineering_error:"原生完整候選封存失敗";
+        if(!strcmp(c->failure_code,"CAPACITY"))eng_bridge_capacity_error(message);
+        else eng_bridge_error(c->failure_code,message);
+        app_world_candidate_destroy(transaction);identity_drop_serials();goto free_call;
+    }
     char *label="framing-template-transaction";
     if(!reference_stage(transaction,&label,1,true)){
         app_world_candidate_destroy(transaction);identity_drop_serials();

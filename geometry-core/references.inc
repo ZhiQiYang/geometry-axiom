@@ -916,6 +916,9 @@ static bool apply_reference_guide(const char *p,int n,char **tokens,int count,Wo
         if(!lookup_keyword(tokens[3],GUIDE_DIRECTION_WORDS,&dir)||!reference_expression(tokens,4,count,expression))return false;
         g.direction=(GuideDirection)dir;
     }
+    if(!geo_guides_find(&w->geo.guide_lines,g.id)&&geo_guides_count(&w->geo.guide_lines)>=WORLD_MAX_GUIDES){
+        scene_guide_capacity_error(p,n,geo_guides_count(&w->geo.guide_lines),WORLD_MAX_GUIDES);return false;
+    }
     if(!app_guide_put(w,&g,expression)){scene_error(p,n,"D6: guide capacity exceeded");return false;}
     return reference_checked(p,n,w);
 }
