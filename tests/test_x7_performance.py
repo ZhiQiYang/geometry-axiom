@@ -289,6 +289,9 @@ class X7NativePerformance(unittest.TestCase):
         self.assertEqual(b"", result.stderr, "X7_BUDGET_REAL_COMMAND_STDERR")
         report = budget_gate.parse_json((out / "report.json").read_bytes())
         budget = budget_gate.parse_json((ROOT / "tests/diagnostics/x7_budgets.json").read_bytes())
+        # The artifact directory is temporary on the formal runner; only this
+        # suite's stdout survives there. Count the raw samples written to it.
+        retained = 0
         try:
             verdict = budget_gate.check_report(report, budget, out)
         except budget_gate.BudgetFailure as error:
@@ -296,6 +299,8 @@ class X7NativePerformance(unittest.TestCase):
         scenes.write_json(self.out / "budget-verdict.json", verdict)
         self.assertEqual(33, len(verdict["checks"]), "X7_ALL_33_OPERATION_BUDGETS")
         self.assertTrue(all(check["samples"] == 3 for check in verdict["checks"]), "X7_ALL_99_OPERATION_SAMPLES")
+        self.assert_contract(retained == 99, "X7_ALL_99_RAW_SAMPLES_RETAINED_IN_SUITE_LOG",
+                             {"expected": 99, "actual": retained})
 
 
 if __name__ == "__main__":
