@@ -2928,7 +2928,7 @@ static bool reference_preview_pending(void);
 static uint32_t reference_preview_token(void);
 static bool reference_preview_valid(void);
 static bool reference_rebuild(World *world);
-static bool reference_check_all(const World *w);
+static bool reference_check_all(const World *w,void *footprints,void *anchors);
 static bool boundary_pair_check_all(World *w);
 static int boundary_pair_index(const World *w,uint32_t id);
 static bool reference_snap(World *world, uint32_t pid, GuideDirection dir, uint32_t exclude, Coord at, Coord radius, char *out);
@@ -6362,7 +6362,7 @@ static bool grid_subdivision_used(const World *);
 #include "geometry-core/subgrid_world.inc"
 
 #include "geometry-app/native/world_validation.inc"
-static bool world_validate_derived(const World *world)
+static bool world_validate_derived(const World *world,AppValidationInputs *inputs)
 {
     for (size_t i = 0; i < world_boundary_count(world); ++i) {
         if (!boundary_is_valid(world_boundary_at(world,i))) {
@@ -6394,8 +6394,7 @@ static bool world_validate_derived(const World *world)
         }
     }
 
-    AppValidationInputs inputs={0};
-    WoodWorldValidationContext context=app_world_validation_context(world,&inputs);
+    WoodWorldValidationContext context=app_world_validation_context_ready(inputs);
     char error[256]="";
     if(!wood_world_validate_members(&context,error,sizeof error)){
         if(error[0])set_revalidate_error(error);return false;
@@ -6470,7 +6469,9 @@ static bool world_revalidate_candidate(World *world,World *candidate)
 
     bool rebuilt=reference_rebuild(candidate);
     char rebuild_error[256]; snprintf(rebuild_error,sizeof rebuild_error,"%s",g_revalidate_error);
-    bool all_checks=reference_check_all(candidate);
+    AppValidationInputs validation_inputs;
+    app_validation_inputs_begin(&validation_inputs,candidate);
+    bool all_checks=reference_check_all(candidate,&validation_inputs.footprints,&validation_inputs.anchors);
     if (!rebuilt || !all_checks) {
         if (!rebuilt && rebuild_error[0]) set_revalidate_error(rebuild_error);
         return false;
@@ -6489,7 +6490,7 @@ static bool world_revalidate_candidate(World *world,World *candidate)
            !geo_enclosures_stage(&candidate->geo.enclosures,&rebuilt))return false;
     }
 
-    if (!world_validate_derived(candidate)) {
+    if (!world_validate_derived(candidate,&validation_inputs)) {
         if (g_revalidate_error[0] == '\0') {
             set_revalidate_error("場景重驗失敗");
         }
