@@ -1290,3 +1290,139 @@ test('caller mutation during real hashes cannot replace the detached snapshot ve
   await reached.promise;receipt.observations.after.rules[0].value.members[0].slotId=7;gate.resolve();await rejected;
   assert.equal(f.w.readFeatureAttachment(P.Features.CASE_KIND),null);assert.equal(f.w.history.undo.length,undo);assert.deepEqual(f.w.getProjectState(),before);
 });
+// #118 7253538702 review follow-up (reference-workspace.js save chain).
+// Replies below are copied from the real main bridge under a child-only
+// RLIMIT_FSIZE (100 bytes / 0 bytes): dump said ok:true, returned a truncated
+// or empty scene and, because the definition hash shares the failed tmpfile
+// path, carried no definition_sha256.
+const truncatedDumpReplies=[
+  ['truncated',{ok:true,text:'boundary 1 outline 0,0 100,0 100,100 0,100\nboundary 2 outline 0,0 300,0 300,300 0,300\nplacement 1 on',revision:3}],
+  ['empty',{ok:true,text:'',revision:3}]];
+for(const [label,reply] of truncatedDumpReplies)test('RW_SAVE_REJECTS_DUMP_WITHOUT_DEFINITION_HASH '+label+' scene is not packed or written',async()=>{
+  const f=await fixture({writeGate:{promise:Promise.resolve()},api:async command=>{assert.equal(command,'dump');f.calls.push(command);return structuredClone(reply);}});
+  const before=f.w.getProjectState(),undo=f.w.history.undo.length;assert.equal(f.w.context().dirty,true);
+  let outcome='rejected';
+  try{await f.w.save();outcome='written';}catch(error){}
+  assert.deepEqual({outcome,writes:f.writes.length},{outcome:'rejected',writes:0},
+    'RW_SAVE_REJECTS_DUMP_WITHOUT_DEFINITION_HASH: a '+label+' scene without its definition hash was packed and written'+
+    (f.writes.length?' (written scene: '+JSON.stringify((await P.unpack(f.writes[0],zip)).scene)+')':''));
+  assert.equal(f.w.context().dirty,true);assert.equal(f.w.history.undo.length,undo);assert.deepEqual(f.w.getProjectState(),before);
+  await assert.rejects(()=>f.w.exportBytes(),/場景|完整|核對/,'RW_SAVE_REJECTS_DUMP_WITHOUT_DEFINITION_HASH: exportBytes must not pack it either');
+});
+
+// RW-01: a token-less load (.scene open, new/clear project) whose native commit
+// happened but whose reply was lost. The fake native keeps one World; /upload
+// replaces it exactly like the bridge (a load is one undoable native step).
+async function rawLoadFixture(sceneA,uploadText,lose=true) {
+  const native={scene:sceneA,revision:5,uploads:[]};
+  const f=await fixture({api:async command=>{assert.equal(command,'dump');return {ok:true,text:native.scene,revision:native.revision};}});
+  f.env.connectionFailed=()=>{};f.env.toast=s=>f.statuses.push(s);f.env.markSceneItem=()=>{};f.env.sceneMenuDisplay=x=>x;f.env.curScene={};
+  f.env.fetch=async(url,request)=>{
+    assert.equal(url,'/upload','RW_RAW_LOAD: token-less recovery must not reach '+url);
+    native.uploads.push(request.body);native.scene=request.body==='reset\n'?'':request.body;native.revision++;
+    if(lose){lose=false;throw new TypeError('reply lost after native commit');}
+    return {ok:true,json:async()=>({ok:true,path:'loaded',revision:native.revision})};
+  };
+  f.w.history.changeModels([]);
+  const A=f.w.context(),pages=f.w.group(1).pages.map(p=>p.id),undo=f.w.history.undo.length;assert.ok(undo>0,'fixture: project A has an undo step');
+  if(lose)await assert.rejects(()=>f.w.uploadScene(uploadText),/reply lost/);
+  else assert.equal((await f.w.uploadScene(uploadText)).ok,true);
+  assert.equal(native.uploads.length,1,'fixture: first load reached native');
+  return {f,native,A,pages,undo};
+}
+test('RW_RAW_LOAD control: a delivered token-less load keeps project A as its single undo predecessor',async()=>{
+  const {f,native,A,pages}=await rawLoadFixture('boundary 1 outline 0,0 800,0 800,700 0,700\n','boundary 1 outline 0,0 800,0 800,700 0,700\n',false);
+  assert.equal(await f.w.recoverLoad(),true);assert.equal(native.uploads.length,1);
+  assert.equal(f.w.history.undo.filter(frame=>frame.context===A&&[...frame.groups.values()].some(g=>g.pages?.length===pages.length)).length,2);
+});
+for(const [label,text] of [['identical .scene','boundary 1 outline 0,0 800,0 800,700 0,700\n'],['third World .scene','boundary 1 outline 0,0 900,0 900,700 0,700\n']])
+  test('RW_RAW_LOAD_RECOVERY_SINGLE_COMMIT_PRESERVES_PREDECESSOR '+label,async()=>{
+    const sceneA='boundary 1 outline 0,0 800,0 800,700 0,700\n';
+    const {f,native,A,pages,undo}=await rawLoadFixture(sceneA,text);
+    if(label.startsWith('third')){native.scene='boundary 1 outline 0,0 10,0 10,10 0,10\n';native.revision++;}
+    let recovered;try{recovered=await f.w.recoverLoad();}catch(error){recovered=error.message;}
+    const aFrames=f.w.history.undo.filter(frame=>frame.context===A&&[...frame.groups.values()].some(g=>g.pages?.length===pages.length));
+    const kept=f.w.context()===A?aFrames.length>=1:aFrames.length>=2;
+    assert.deepEqual({uploads:native.uploads.length,predecessorKept:kept},
+      {uploads:1,predecessorKept:true},
+      'RW_RAW_LOAD_RECOVERY_SINGLE_COMMIT_PRESERVES_PREDECESSOR: recovery re-sent the load or dropped project A as its predecessor '+
+      JSON.stringify({recovered,uploads:native.uploads.length,undoBefore:undo,undoAfter:f.w.history.undo.length,framesOfA:aFrames.length,nativeScene:native.scene}));
+  });
+
+// RW-02: reference-page and source-record edits must be refused with the same
+// limits the save contract enforces, before they reach the project.
+const rwPage=(id,sourceId,n=1)=>({id,sourceId,page:n,imgW:100,imgH:80,crop:[0,0,100,80],mmPerPx:10,x:0,y:0,rot:0,opacity:.5,locked:false,calibration:null,reviewRequired:false,records:[]});
+const referenceSnapshot=w=>JSON.stringify({groups:[...w.context().groups].map(([k,g])=>[k,g.activePageId,g.pages.map(p=>[p.id,p.sourceId,p.records.length])]),
+  sources:[...w.context().sources.keys()],state:w.getProjectState(),undo:w.history.undo.length});
+async function admissionCase(f,label,admit){
+  const before=referenceSnapshot(f.w);let refused=null;
+  try{await admit();}catch(error){refused=error.message;}
+  const after=referenceSnapshot(f.w);let saved=null;
+  try{await f.w.exportBytes();saved='ok';}catch(error){saved=error.message;}
+  assert.deepEqual({refused:refused!==null,unchanged:after===before,saved},{refused:true,unchanged:true,saved:'ok'},
+    'RW_REFERENCE_ADMISSION_LIMIT_PRESERVES_SAVEABLE_PROJECT '+label+': '+JSON.stringify({refused,saved}));
+}
+test('RW_REFERENCE_ADMISSION_LIMIT_PRESERVES_SAVEABLE_PROJECT 501st page on one face',async()=>{
+  const f=await fixture(),hash=f.source.meta.id;
+  for(let n=4;n<=500;n++)f.w.addPage(1,rwPage('page-'+n,hash));
+  assert.equal(f.w.group(1).pages.length,500);await f.w.exportBytes();
+  await admissionCase(f,'501st page',()=>f.w.addPage(1,rwPage('page-501',hash)));
+});
+test('RW_REFERENCE_ADMISSION_LIMIT_PRESERVES_SAVEABLE_PROJECT duplicate page id',async()=>{
+  const f=await fixture();await f.w.exportBytes();
+  await admissionCase(f,'duplicate page id',()=>f.w.addPage(1,rwPage('page-2',f.source.meta.id)));
+});
+test('RW_REFERENCE_ADMISSION_LIMIT_PRESERVES_SAVEABLE_PROJECT 257th source',async()=>{
+  const f=await fixture(),c=f.w.context();
+  for(let n=2;n<=256;n++){
+    const bytes=new TextEncoder().encode('source '+n),hash=await P.sha(bytes);
+    c.sources.set(hash,{meta:{id:hash,hash,name:'s'+n+'.png',type:'image/png',size:bytes.length,path:'sources/'+hash},bytes});
+    f.w.addPage(1,rwPage('src-page-'+n,hash));
+  }
+  await f.w.exportBytes();
+  const bytes=new TextEncoder().encode('source 257'),hash=await P.sha(bytes);
+  await admissionCase(f,'257th source',()=>{c.sources.set(hash,{meta:{id:hash,hash,name:'s257.png',type:'image/png',size:bytes.length,path:'sources/'+hash},bytes});
+    try{return f.w.addPage(1,rwPage('src-page-257',hash));}catch(error){c.sources.delete(hash);throw error;}});
+});
+test('RW_REFERENCE_ADMISSION_LIMIT_PRESERVES_SAVEABLE_PROJECT 1001st source record from the page form',async()=>{
+  const f=await fixture(),p=f.w.active(1);
+  p.records=Array.from({length:1000},(_,i)=>({id:'record-'+i,label:'項目'+i,value:i,unit:'mm',location:'',datum:''}));
+  await f.w.exportBytes();
+  const handlers={},fields={'#refRecordValue':'12','#refRecordLabel':'新項目','#refRecordUnit':'mm','#refRecordLocation':'','#refRecordDatum':''};
+  const pane={querySelector:selector=>({value:fields[selector]??'',addEventListener:(type,fn)=>{handlers[selector]=fn;}}),querySelectorAll:()=>[]};
+  f.w.bindPane(pane,1);assert.equal(typeof handlers['#refRecordAdd'],'function');
+  const toasts=f.statuses.length;
+  await admissionCase(f,'1001st record',async()=>{await handlers['#refRecordAdd']();if(f.statuses.length===toasts)return;throw new Error(f.statuses.at(-1));});
+});
+
+// RW-04: a prepared project candidate rejected by the browser after /upload/prepare
+// whose cancellation never reached the service must stay an unresolved candidate.
+test('RW_PREPARED_LOAD_REJECTION_CANCEL_UNKNOWN_STAYS_PENDING',async()=>{
+  const f=await openFixture({withPDF:true,pdfLibrary:countedPDF().library}),bytes=f.bytes,wire=[];let cancelReachable=false;
+  f.env.fetch=async(url,request)=>{wire.push([url,request.body]);
+    if(url==='/upload/prepare')return {ok:true,json:async()=>({ok:true,token:7,capabilities:nativeCapabilities,required_capabilities:[],final_objects:{boundaries:[],placements:[]}})};
+    if(url==='/upload/cancel'){if(!cancelReachable)throw new TypeError('cancel not delivered');return {ok:true,json:async()=>({ok:true,state:'cancelled'})};}
+    throw new Error('unexpected '+url);};
+  const before=f.w.getProjectState(),A=f.w.context();
+  await assert.rejects(()=>f.w.importBytes(bytes),/面|來源|物件|不存在|引用/);
+  assert.equal(f.w.context(),A);assert.deepEqual(f.w.getProjectState(),before,'fixture: rejection kept project A');
+  assert.deepEqual(wire.map(([url])=>url),['/upload/prepare','/upload/cancel'],'fixture: one undelivered cancel');
+  cancelReachable=true;const recovered=await f.w.recoverLoad();
+  const cancels=wire.slice(2).filter(([url,body])=>url==='/upload/cancel'&&body==='7').length;
+  assert.deepEqual({unresolvedOrRetried:cancels>0||f.w.getProjectInfo().editingBlocked},{unresolvedOrRetried:true},
+    'RW_PREPARED_LOAD_REJECTION_CANCEL_UNKNOWN_STAYS_PENDING: token 7 was forgotten after an undelivered cancel '+JSON.stringify({recovered,wire:wire.map(([u,b])=>u+' '+(u==='/upload/cancel'?b:''))}));
+});
+
+// RW-05 (legacy/test helper adoptLegacy only, not the ordinary import UI):
+// a rejected source fetch must settle its pending work and keep the project saveable.
+test('RW_LEGACY_SOURCE_REJECTED_PENDING_SETTLES',async()=>{
+  const gate=deferred(),f=await fixture({legacyGate:gate,writeGate:{promise:Promise.resolve()}});
+  const pagesBefore=f.w.group(1).pages.map(p=>p.id);
+  f.w.adoptLegacy(1,legacyPage());await f.fetchReached.promise;
+  gate.reject(new TypeError('legacy image fetch failed'));await turn();await turn();
+  const afterFailure={pages:f.w.group(1).pages.map(p=>p.sourceId==='pending'?'pending':p.id)};
+  f.w.remove(1);
+  let saved='ok';try{await f.w.exportBytes();}catch(error){saved=error.message;}
+  assert.deepEqual({saved},{saved:'ok'},'RW_LEGACY_SOURCE_REJECTED_PENDING_SETTLES: the rejected legacy fetch still blocks every later save '+
+    JSON.stringify({pagesBefore,afterFailure,afterRemove:f.w.group(1)?.pages.map(p=>p.id)??null}));
+});
