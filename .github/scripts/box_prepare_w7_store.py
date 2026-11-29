@@ -72,7 +72,9 @@ for item in prepared_arch.rglob('*'):
             shutil.copyfile(item, target)
 architecture = result('architecture-check.json', '.github/scripts/evidence_architecture.py',
                       'check', '--root', '.')
-assert architecture['ok'] is True and architecture['origin']['sourceHead'] == ORIGIN
+assert architecture['ok'] is True and any(
+    item['sourceHead'] == ORIGIN and item['runId'] == RUN_ID for item in architecture['origins']
+)
 paths = []
 for item in subprocess.check_output(['git','status','--porcelain=v1','-z','-uall']).split(b'\0'):
     if item:
