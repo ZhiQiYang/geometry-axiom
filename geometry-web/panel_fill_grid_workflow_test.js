@@ -71,7 +71,7 @@ module.exports=async({send,eval_:evaluate,sleep,click,dblclick,waitForUI,excepti
   check('PF4_NEGATIVE_STAGGER native lattice and panel-row mapping remain exact',created.definition.hostId===10&&created.definition.fillId===1&&created.definition.mainAlong==='u'&&created.derived.side===-1&&created.derived.staggerAxis==='u'&&created.derived.staggerDelta==='20'&&created.derived.axes.u.baseCoordinate==='101'&&created.derived.axes.v.baseCoordinate==='-101'&&created.derived.axes.v.pitch==='-103'&&created.derived.bandIndexSpace==='panel-row',created);
   check('PF4_PREVIEW_ZERO_WRITE native dump revision and history remain unchanged',same(await snapshot(),baseline)&&await history.unchanged(baselineHistory));
   const displayEvidence=await inspectReadablePreview({send,read,ctl,gridId:created.id});
-  check('PF4_IMPACT visible native grid before after and shared confirm row; PF4A_DISPLAY_390_1400 readable exact fields',await read(`!!document.querySelector('[data-pf-grid-impact]')&&document.querySelector('[data-pf-native-changes]').textContent.includes('來源主格')&&document.querySelectorAll('[data-pf-action="confirm"]').length===1`)&&displayEvidence.every(r=>r.ok)&&same(await snapshot(),baseline)&&await history.unchanged(baselineHistory),displayEvidence);
+  check('PF4_IMPACT visible native grid before after and shared confirm row, PF-6 entry disabled while a parent candidate exists; PF4A_DISPLAY_390_1400 readable exact fields',await read(`!!document.querySelector('[data-pf-grid-impact]')&&document.querySelector('[data-pf-native-changes]').textContent.includes('來源主格')&&document.querySelectorAll('[data-pf-action="confirm"]').length===1&&document.querySelectorAll('[data-pf-action="suggest-timbers"]').length===1&&document.querySelector('[data-pf-action="suggest-timbers"]').disabled===true`)&&displayEvidence.every(r=>r.ok)&&same(await snapshot(),baseline)&&await history.unchanged(baselineHistory),displayEvidence);
   await ctl(action('cancel'));
   check('PF4_CANCEL_ZERO_WRITE cancel keeps the exact original native world and history',same(await snapshot(),baseline)&&await history.unchanged(baselineHistory));
   await openPF();await createDraft();await preview();const committed=await confirm(),grid=committed.state.fillGrids[0],gridId=grid.id;
@@ -95,7 +95,26 @@ module.exports=async({send,eval_:evaluate,sleep,click,dblclick,waitForUI,excepti
   const projectPin=await read(`({dirty:ReferenceWorkspace.context().dirty,undo:ReferenceWorkspace.history.undo.length,redo:ReferenceWorkspace.history.redo.length,nativeRevision:ReferenceWorkspace.getEvidenceState().nativeRevision})`);
   await ctl(action('preview'));await wait(`document.querySelector('[data-pf-status]')?.textContent.includes('沒有變更')`);
   check('PF4_NOOP existing exact definition has zero request zero revision and zero history',same(await snapshot(),noopBefore)&&await history.unchanged(noopHistory)&&(await records()).filter(r=>r.url==='/panel-fill/preview').length===previewCount&&same(projectPin,await read(`({dirty:ReferenceWorkspace.context().dirty,undo:ReferenceWorkspace.history.undo.length,redo:ReferenceWorkspace.history.redo.length,nativeRevision:ReferenceWorkspace.getEvidenceState().nativeRevision})`)));
-  check('PF4_SCOPE complete false and remaining PF actions stay unavailable',(await official()).complete===false&&await read(`!document.querySelector('[data-pf-action="suggest-timbers"],[data-pf-action="export-grid-snapshot"]')&&document.querySelector('.pf-source-preparation').textContent.includes('獨立網格快照')`));
+  // PF4_SCOPE_PF6_FORMAL_ENTRY: migrated with the PF-6 wire contract. Still one
+  // check (P1284 count unchanged). complete:false and the absent grid-snapshot
+  // export stay required; the PF-6 entry must be the single formal one for this
+  // committed fill, enabled, and a trusted click must open the builder for fill
+  // 1 with zero native write, then return. A missing entry is a named failure.
+  const PF6_ACTIONS=['read','edit-definitions','read-layout','read-support','create-from-fill-grid','suggest-timbers'];
+  const poll=async expr=>{const end=Date.now()+15000;while(Date.now()<end){if(await read(expr)===true)return true;await new Promise(r=>setTimeout(r,50));}return false;};
+  const scopeOfficial=await official(),scopeBefore=await snapshot(),scopeHistory=await history.capture();
+  const scopeEntry=await read(`(()=>{const all=[...document.querySelectorAll('[data-pf-action="suggest-timbers"]')],e=all[0];return {count:all.length,fillId:e?.dataset.pfFillId??null,disabled:e?e.disabled:null,label:e?.textContent??null,exported:!!document.querySelector('[data-pf-action="export-grid-snapshot"]'),opener:!!document.querySelector('[data-pf6-open]'),snapshotText:document.querySelector('.pf-source-preparation').textContent.includes('獨立網格快照')};})()`);
+  const scopeStatic=scopeOfficial.complete===false&&same(scopeOfficial.uiContract.supportedActions,PF6_ACTIONS)&&scopeEntry.count===1&&scopeEntry.fillId==='1'&&scopeEntry.disabled===false&&scopeEntry.label==='鋪排 #1：建議角材'&&!scopeEntry.exported&&!scopeEntry.opener&&scopeEntry.snapshotText;
+  let scopeDispatch=null;
+  if(scopeStatic){
+    await ctl('[data-pf-action="suggest-timbers"][data-pf-fill-id="1"]');
+    const opened=await poll(`document.querySelectorAll('[data-pf6-workspace]').length===1&&!!document.querySelector('[data-pf6-workspace="8"]')&&document.querySelector('[data-pf6-workspace="8"]').textContent.includes('正式鋪排 #1')&&!document.querySelector('[data-pf-workspace]')`);
+    const openedZero=same(await snapshot(),scopeBefore)&&await history.unchanged(scopeHistory);
+    let returned=false;
+    if(opened){await ctl('[data-pf6-action="close"]');returned=await poll(`!document.querySelector('[data-pf6-workspace]')&&!!document.querySelector('[data-pf-workspace="8"]')&&document.querySelectorAll('[data-pf-action="suggest-timbers"]').length===1&&document.activeElement===document.querySelector('[data-pf-action="suggest-timbers"][data-pf-fill-id="1"]')`);}
+    scopeDispatch={opened,openedZero,returned,closedZero:same(await snapshot(),scopeBefore)&&await history.unchanged(scopeHistory)};
+  }
+  check('PF4_SCOPE complete false and remaining PF actions stay unavailable; PF4_SCOPE_PF6_FORMAL_ENTRY one enabled formal entry dispatches fill 1 with zero write',scopeStatic&&scopeDispatch?.opened===true&&scopeDispatch.openedZero===true&&scopeDispatch.returned===true&&scopeDispatch.closedZero===true,{actions:scopeOfficial.uiContract?.supportedActions,complete:scopeOfficial.complete,entry:scopeEntry,dispatch:scopeDispatch});
   const out=process.env.GEOMETRY_PANEL_FILL_ARTIFACT_DIR||path.join(os.tmpdir(),'geometry-tests','panel-fill-grid-ui');fs.mkdirSync(out,{recursive:true});
   const screenshot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,'PF4A-confirmed.png'),Buffer.from(screenshot.result.data,'base64'));
   await ctl(action('close'));
