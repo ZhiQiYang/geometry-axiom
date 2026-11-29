@@ -23,7 +23,7 @@ function section(source,start,end){
 const leaseSource=section(workspace,'  function assertConfirmationIdle()','  function prepareFeatureConfirmation(')+
   section(workspace,'  function finishAssemblyConfirmation(','  const safe =');
 const requestSource=section(app,'function checkApiSession(response)','// 離線只保留')+
-  section(app,'async function apiRequest(cmd, roomLease = null)','async function api(cmd)');
+  section(app,'async function apiRequest(cmd, roomLease = null','async function api(cmd)');
 const member=(id,edge,on=0)=>({id,role:'boundary',A:27,B:20,
   source:{surface:on,kind:'at-face',edge,dir:'+u',side:'+n'},order:id,
   interval:edge==='e0'?[0,500]:[500,1000],cross:edge==='e0'?[0,27]:[13,40],

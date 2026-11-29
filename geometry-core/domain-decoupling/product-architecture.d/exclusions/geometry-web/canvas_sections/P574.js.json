@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/canvas_sections/P574.js",
+    "reason": "R14 W4 P574 strict independent canvas module: real-CDP native candidate-overlay acceptance at 1400 and 390 px, dispatched only by canvas_registry.js; never a product runtime or served application dependency.",
+    "sha256": "b38b4ce8a1503f0ea1451e5ec9b37802e0d83a5b1d5d13fe97407ab354f9d51e"
+  },
+  "schema": "geometry-architecture-entry/1"
+}

@@ -17,7 +17,7 @@ function originalSpan(start, end) {
   return app.slice(first, last);
 }
 const originalRecovery = originalSpan('function connectionFailed(message) {', '$("connectionRetry").addEventListener');
-const originalApiRequest = originalSpan('async function apiRequest(cmd, roomLease = null) {', 'async function api(cmd) {');
+const originalApiRequest = originalSpan('async function apiRequest(cmd, roomLease = null', 'async function api(cmd) {');
 
 function fixture(options = {}) {
   const calls = [];

@@ -430,6 +430,9 @@
     if (value.mode === 'batch' && (!value.read?.eligible || proposed.length > value.read.maxOperations)) throw Error('選取超過可修改範圍或資格已失效。');
     await cancelCandidate(value); if (!live(value)) return;
     const generation = value.generation, input = rawForm();
+    const retiringGrid = window.InfiniteGridWorkspace?.retireForExternalPreview?.();
+    if (retiringGrid) await retiringGrid;
+    if (!live(value) || generation !== value.generation || input !== rawForm()) return;
     value.lease = ReferenceWorkspace.beginTimberPreview();value.busy = true;updateActions(value);
     const expectedRevision = value.mode === 'create' ? value.recipe.nativeRevision : value.read.revision;
     value.previewUncertain = true;

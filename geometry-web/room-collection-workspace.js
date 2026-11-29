@@ -142,6 +142,11 @@ const RoomCollectionWorkspace = (() => {
       readBoundary: async id => {const result = await request("boundary " + id); return result.ok ? result : null;},
       boundaryCommand,
       previewBoundary: async command => {
+        const operation=instance,intent=operation.intent;
+        const retiringGrid=window.InfiniteGridWorkspace?.retireForExternalPreview?.();
+        if(retiringGrid)await retiringGrid;
+        if(instance!==operation)throw new Error('房間工作區已切換，未建立預覽。');
+        operation.assertCurrent(intent);
         lease = integration.beginTransaction(token());
         ownedPreviewCommand = "line preview " + command;
         const result = await request("line preview " + command);

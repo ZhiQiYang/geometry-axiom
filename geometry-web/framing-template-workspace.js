@@ -103,7 +103,14 @@ window.FramingWorkspace=(()=>{
       if(action==='new'||action==='copy'){s.assertIdle();const r=action==='new'?draft(s.template.version):validatedRecipe(v);if(action==='copy'){F.assertGeneratable(r);r.id=crypto.randomUUID();r.name+=' 副本';}s.currentRecipe=null;v.recipe=r;v.sources=emptySources();v.dirty=true;display();return;}
       if(action==='delete'){s.remove(s.currentRecipe.id);v.recipe=draft(s.template.version);v.sources=emptySources();v.dirty=false;display();return;}
       if(action==='save'){v.recipe=s.save(validatedRecipe(v));v.dirty=false;v.sources=emptySources();display();ReferenceWorkspace.present();return;}
-      if(action==='preview'){if(!isSaved(v))throw Error('配方仍有未保存內容。');takeSources(v);const pending=s.preview();display();await pending;}
+      if(action==='preview'){
+        if(!isSaved(v))throw Error('配方仍有未保存內容。');
+        s.assertIdle();s.assertCurrent();ReferenceWorkspace.assertEditable();
+        const input=JSON.stringify([v.recipe,v.sources]),retiringGrid=window.InfiniteGridWorkspace?.retireForExternalPreview?.();
+        if(retiringGrid)await retiringGrid;
+        if(active!==v||JSON.stringify([v.recipe,v.sources])!==input)return;
+        s.assertCurrent();takeSources(v);const pending=s.preview();display();await pending;
+      }
       if(action==='confirm'){const pending=s.confirm();display();const result=await pending;if(result.ok&&s.phase==='committed'){
         const context=ReferenceWorkspace.context(),frame=ReferenceWorkspace.history.frame,session=connection.session;
         const current=()=>active===v&&context===ReferenceWorkspace.context()&&frame===ReferenceWorkspace.history.frame&&session===connection.session;
