@@ -48,22 +48,28 @@ read 回傳現行來源 `openings: [{key: "h0", rect: [...]}]`。`h0` 是本次�
 
 native/HTTP 的 `tests/test_framing_openings.py` 驗逐支種類、角色、優先序、方向、矩形、長度、世界高度及實際板材孔扣面積，並驗零孔第二片等值、來源／owner／陳舊、取消、確認、復原重做、另存原生冷開及錯誤輸入。Node 的 `tests/test_framing_openings_session.js` 驗嚴格來源、payload、候選綁定、拒絕與真正 project-store pack/unpack 不升版。各自另有可攜具名撤回工具。
 
-P2055 在 1400/390 px 透過真 UI 操作三個完整夾具、配方保存及整組交易。幾何／材料夾具用明示原生命令準備；進場從物件列真雙擊、屬性、面設定、完成面／骨架選單進入，不直接改 `oc`／`fe` 或呼叫工作區內部 `open()`。先從同一路徑選固定治具 v2、保存配方、明選框架／板材／X／材料，再按預覽與確認。`Session.preview()` 自然執行 `beginTimberPreview → transport.post → bindTimberPreview`，確認沿原 `assertTimberPreviewToken`、收據與一次歷史提交；不能用直接 fetch 取得的 token 冒充工作階段持有者。
+P20550 在 1400/390 px 透過真 UI 操作三個完整夾具、配方保存及整組交易。幾何／材料夾具用明示原生命令準備；進場從物件列真雙擊、屬性、面設定、完成面／骨架選單進入，不直接改 `oc`／`fe` 或呼叫工作區內部 `open()`。先從同一路徑選固定治具 v2、保存配方、明選框架／板材／X／材料，再按預覽與確認。`Session.preview()` 自然執行 `beginTimberPreview → transport.post → bindTimberPreview`，確認沿原 `assertTimberPreviewToken`、收據與一次歷史提交；不能用直接 fetch 取得的 token 冒充工作階段持有者。
 
 新增 `UI_SEED_*` 檢查 v2 每支既有欄位與八頂點、預覽零寫入、同一 session/requestId/token/owner、真按鈕事件及一筆歷史。v2 原協定沒有 `priority` 欄位，種子不虛構此欄；v4 的完整優先序檢查保留。既有 World 只有 16 條 guide 容量，原大矩形種子與大孔候選共需 20 條而正確被拒；因此以 `r03q_seed_fixture.py` 從 Z2 產生另一本 3740×1000、18 支／2 guides 的 v2 種子原件，與大孔 12 guides 共存時不放寬容量。原三案 golden、53 支無孔與 58 支大孔驗收完全保留。每案完整確認、復原、重做及種子保全後，再以真 UI 復原清理該案，防止跨案例累積。之後以 `newid n` 的 `.surfaces` 建新面，逐行驗原種子保全。
 
-本輪真 Chromium 158 在 1400×1000 與 390×844 完整執行 P2055：120 通過、0 失敗、0 略過、0 未預期例外，`completed=true`；四張孔分類／預覽表原始截圖與全部命令、退出碼和原始輸出隨交付索引。候選 SVG 現階段畫外環和角材，孔座標由來源欄明示。目視 1400 截圖仍可見既有預覽表四位數長度折行；這是 #454 A 明列的獨立小片，未混入 Q 修改。P2055 的 `LAYOUT` 只驗容器寬度與控件可達，不冒稱已驗數字不折行。正式 canvas 成本不由本次局部執行代填。
+前次真 Chromium 158 在 1400×1000 與 390×844 完整執行原 P2055（本次更名為 P20550）：120 通過、0 失敗、0 略過、0 未預期例外，`completed=true`；四張孔分類／預覽表原始截圖與全部命令、退出碼和原始輸出隨交付索引。候選 SVG 現階段畫外環和角材，孔座標由來源欄明示。目視 1400 截圖仍可見既有預覽表四位數長度折行；這是 #454 A 明列的獨立小片，未混入 Q 修改。P20550 的 `LAYOUT` 只驗容器寬度與控件可達，不冒稱已驗數字不折行。正式 canvas 成本不由本次局部執行代填。
 
-既有 P205／P2052 本輪真 Chromium 分別 25／28 項全過，包含原下載 `.gcanvas` 在全新服務與 Chrome profile 冷開且零重新搜尋。這不能代替普通孔 `/4` 的完整 `.gcanvas` 冷開；Q 該項、實體觸控、Windows 及設備施工能力仍未驗。
+前次紀錄中的既有 P205／P2052 真 Chromium 分別 25／28 項全過，包含原下載 `.gcanvas` 在全新服務與 Chrome profile 冷開且零重新搜尋。這不能代替普通孔 `/4` 的完整 `.gcanvas` 冷開；Q 該項、實體觸控、Windows 及設備施工能力仍未驗。
 
 ## 套用端次序與衍生檔
 
-先套 T 並保留具名預期紅原始輸出，再套 P，編譯 bridge、跑新舊測試與具名撤回。T/P 解碼 bytes、sha256、完整命令和 exit code 以 issue #205 實作索引為準。新增 native suites 是 `py:test_framing_openings`、`py:test_framing_openings_composition`、`node:framing_openings_session`，片段仍為 `pending-ci-census`；worker 用 `Native suite measurement` 及 `native_registry.py --import-suite` 真實導入計數／成本。P2055 也保留未量測宣告；本輪局部 120 項不手寫成正式 census 或成本。
+先套 T 並保留具名預期紅原始輸出，再套 P，編譯 bridge、跑新舊測試與具名撤回。T/P 解碼 bytes、sha256、完整命令和 exit code 以 issue #205 實作索引為準。新增 native suites 是 `py:test_framing_openings`、`py:test_framing_openings_composition`、`node:framing_openings_session`，片段仍為 `pending-ci-census`；worker 用 `Native suite measurement` 及 `native_registry.py --import-suite` 真實導入計數／成本。P20550 也保留未量測宣告；本輪局部 120 項不手寫成正式 census 或成本。
 
 實際核對 P2052 的 `driver-identity` 及既有官方 artifact 的 `manifest.driver_sha256`，兩者均為 `6e147dfd2cbd1edbbccf303395a056304e0ce8ccb09e3a2fbfaf815cea7e6b13`。本片修改的 recipes/session/workspace、H bridge 與 transport 不在該 driver 的來源身分閉包，不能推定舊成本失效；原成本保留，worker 仍須跑 P2052 真回歸。這訂正設計交付時過度預告「P2052 成本需重測」的說法。若之後合流真的改動 driver 閉包、派發或具名腳本，才依原守門重量測 P2052，絕不手改 hash。
 
-P2055 新片段由 `stage-module` 產生，`assertions: 0 / cost: null` 明示尚未量測；套用端以 `Canvas section measurement` 真跑後用 `canvas_registry.js import-cost` 導入官方原件，不可直接改成手算數字。正式全段驗收前仍須跑實際兩寬 UI 及既有斷言。所有操作細節依 `tests/FRAGMENTED-REGISTRIES.md`，不改封存 golden、既有斷言或時限。Mutation evidence、架構正式掃描收據與其他受來源變更影響的衍生檔由原 producer 重產，這份候選不附偽造收據。
+P20550 新片段由 `stage-module` 產生，`assertions: 0 / cost: null` 明示尚未量測；套用端以 `Canvas section measurement` 真跑後用 `canvas_registry.js import-cost` 導入官方原件，不可直接改成手算數字。正式全段驗收前仍須跑實際兩寬 UI 及既有斷言。所有操作細節依 `tests/FRAGMENTED-REGISTRIES.md`，不改封存 golden、既有斷言或時限。Mutation evidence、架構正式掃描收據與其他受來源變更影響的衍生檔由原 producer 重產，這份候選不附偽造收據。
 
 建議合流順序為 #477（凹室／L 形）→ #478（R-butt）→ 本片 Q，每個前綴各跑自己的新舊回歸。本片仍直接以固定 main 為基底，沒有夾帶兩張 PR 的產品檔。共同接點是 framing recipes/session/workspace/bridge/transport 與面內選單，不能以整檔覆蓋處理衝突。read 協定與模板版本不能只按數字相等分派：#477 的 `/3`、Q 的 `/4`，以及 #478 的 `framing-template-read/2` 加 `flat-ceiling-rbutt/1` 要依完整 tuple 對照；並保留邊界值讀取與儲存區的生命期。
 
-合流後須補：各版本零孔與既有輸出的逐支同一性；普通孔與 L／凹室、R-butt、需 FT02 退縫的交叉案例仍依各版本明定範圍拒絕；拒絕零寫入及不留下租約；模式切換不重用其他版本的 source/read/token；混合配方保存、未知版本唯讀、錯 pin 拒絕、取消／確認／復原重做／冷開不搜尋；P2052／兩張 PR 各自 UI／P2055 在1400與390寬依真入口串接。新的組合生成政策若未授權，不因三片共存就開啟。只有真實改動 driver 閉包時重量測既有成本；新段與正式證據仍走原 producer。多孔、非矩形孔與設備吊筋是後續片。
+合流後須補：各版本零孔與既有輸出的逐支同一性；普通孔與 L／凹室、R-butt、需 FT02 退縫的交叉案例仍依各版本明定範圍拒絕；拒絕零寫入及不留下租約；模式切換不重用其他版本的 source/read/token；混合配方保存、未知版本唯讀、錯 pin 拒絕、取消／確認／復原重做／冷開不搜尋；P2052／兩張 PR 各自 UI／P20550 在1400與390寬依真入口串接。新的組合生成政策若未授權，不因三片共存就開啟。只有真實改動 driver 閉包時重量測既有成本；新段與正式證據仍走原 producer。多孔、非矩形孔與設備吊筋是後續片。
+
+## 段落身分更正（2026-11-29）
+
+本 PR 的普通孔 module 改名為 `P20550`，讓 `P2055` 專屬 #504 的派生宿主 driver。上述前次 Chromium 120 項紀錄原來以 `P2055` 印出；歷史 log 不改寫，也不因改名宣稱重新執行。當前 source 僅更換段 ID／檔名／前綴與排除 pin，原斷言、15000 ms、8 次重試與 golden 不變。新 run 使用 `GEOMETRY_CANVAS_MODULE_ONLY=1 GEOMETRY_CANVAS_MODULE=P20550`，再以 `node tests/diagnostics/r03q_section_identity.cjs . 原始stdout路徑` 核對完整120項具名順序。此 census 是局部原始輸出檢查，不替代正式 Canvas section measurement 收據與成本。
+
+本次身分更正後另外完成一輪真 Chromium 158.0.8127.0：P20550 的 1400／390 全部 120 項通過、0 失敗、0 略過；`sectionOrder=["P20550"]`、`sections={"P20550":120}`，完整具名順序由上述裁判核對。原始命令與輸出保留在本次交付包 `503-module-final/`；前次四張截圖、P205／P2052 舊紀錄仍屬歷史原件，不混稱本次重跑。
