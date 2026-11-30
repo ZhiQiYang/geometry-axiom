@@ -2912,8 +2912,8 @@ function drawCrumb() {
 /* ---- 焦點導航 ---- */
 async function enterFocus(t, id, options = {}) {
   if (window.RoomCollectionWorkspace?.hasWork && oc.focus && (oc.focus.t !== t || oc.focus.id !== id)) throw new Error("請先完成或取消目前房間草稿。");
-  if (!window.DraftGate.ask()) return;
-  if (window.PanelFillWorkspace?.close() === false || window.FramingWorkspace?.close() === false) return;
+  if (!window.DraftGate.ask()) return false;
+  if (window.PanelFillWorkspace?.close() === false || window.FramingWorkspace?.close() === false) return false;
   const navigation = ++oc.navigationSequence;
   const matchesTarget = oc.sel?.kind === (t === "space" ? "space" : "boundary") && oc.sel.id === id;
   clearCanvasSelections({keepSingleObject:matchesTarget});
@@ -2932,40 +2932,40 @@ async function enterFocus(t, id, options = {}) {
     // Publish the existing focus identity synchronously before source loading;
     // source-navigation owners retain that identity across this async work.
     if (window.RoomCollectionWorkspace) await RoomCollectionWorkspace.prepareSharedPages();
-    if (!isCurrent()) return;
+    if (!isCurrent()) return false;
     const b = await api("boundary " + id);
-    if (!isCurrent()) return;
+    if (!isCurrent()) return false;
     if (!b.ok) {
       /* 自帶矩形面沒有邊界可編輯——退回上一層 */
       oc.focus = oc.stack.pop() || null;
       setStatus("這片是自帶矩形面，沒有邊界可編輯");
       drawObjects();
-      return;
+      return false;
     }
     oc.bmap[id] = b.loops;
     oc.edit = { bid: id, contextId };
-    await openFaceWorkspace(id);
-    if (!isCurrent()) return;
+    const opened = await openFaceWorkspace(id);
+    if (!isCurrent() || opened === false) return false;
     drawObjects();
-    return;
+    return true;
   } else {
-    await openSpaceWorkspace(id);
-    if (!isCurrent()) return;
+    const opened = await openSpaceWorkspace(id);
+    if (!isCurrent() || opened === false) return false;
     drawObjects();
-    return;
+    return true;
   }
 }
 
 async function leaveFocus() {
-  if (window.PanelFillWorkspace?.close() === false || window.FramingWorkspace?.close() === false) return null;
+  if (window.PanelFillWorkspace?.close() === false || window.FramingWorkspace?.close() === false) return false;
   if (window.RoomCollectionWorkspace?.hasWork && (RoomCollectionWorkspace.busy || RoomCollectionWorkspace.dialogOpen)) {
-    toast("請先確認、取消或恢復目前房間交易，再返回。"); return null;
+    toast("請先確認、取消或恢復目前房間交易，再返回。"); return false;
   }
   const navigation = ++oc.navigationSequence, context = ReferenceWorkspace.context(), contextId = context.id;
   const isCurrent = () => oc.navigationSequence === navigation && ReferenceWorkspace.context() === context && context.id === contextId;
   if (window.RoomCollectionWorkspace?.hasWork) {
-    try {await RoomCollectionWorkspace.cancel();} catch (error) {if(isCurrent())toast(error.message); return null;}
-    if (!isCurrent()) return null;
+    try {await RoomCollectionWorkspace.cancel();} catch (error) {if(isCurrent())toast(error.message); return false;}
+    if (!isCurrent()) return false;
   }
   finishFocusExit(oc.stack.pop() || null);
   if (oc.focus && oc.focus.t === "face") {
@@ -2973,17 +2973,17 @@ async function leaveFocus() {
     const edit = oc.edit = { bid: oc.focus.id, contextId };
     if (!oc.bmap[oc.focus.id]) {
       const b = await api("boundary " + oc.focus.id);
-      if (!isCurrent() || oc.edit !== edit) return null;
+      if (!isCurrent() || oc.edit !== edit) return false;
       if (b.ok) oc.bmap[edit.bid] = b.loops;
     }
-    await openFaceWorkspace(edit.bid);
+    if (await openFaceWorkspace(edit.bid) === false) return false;
   } else if (oc.focus && oc.focus.t === "space") {
-    await openSpaceWorkspace(oc.focus.id);
+    if (await openSpaceWorkspace(oc.focus.id) === false) return false;
   } else finishObjectCanvasExit();
-  if (!isCurrent()) return null;
+  if (!isCurrent()) return false;
   drawObjects();
   if (!oc.focus)setStatus(objectCanvasHelp());
-  return navigation;
+  return true;
 }
 /* Shared normal navigation lifecycle: presentation exits preserve boundary
  * loops and authored face features. Only a project replacement resets them. */
@@ -3957,11 +3957,36 @@ function renderSpaceInspector(sp) {
   for (const b of pane.querySelectorAll("[data-slot-preset]")) {
     b.addEventListener("click", async () => {
       const presetName = b.dataset.slotPreset, label = b.dataset.slotLabel;
-      pendingSlot = { space: sp.id, presetName, label, bid: null };
+      const nextSlot = { space: sp.id, presetName, label, bid: null };
+      const previous = {
+        pendingSlot,
+        focus: oc.focus,
+        stack: oc.stack.slice(),
+        rect: oc.rect,
+        edit: oc.edit,
+        tool: oc.tool,
+        drawTool: oc.drawTool,
+        placementTarget: fe.placementTarget
+      };
+      const restoreNavigation = () => {
+        pendingSlot = previous.pendingSlot;
+        oc.focus = previous.focus;
+        oc.stack = previous.stack;
+        oc.rect = previous.rect;
+        oc.edit = previous.edit;
+        oc.tool = previous.tool;
+        oc.drawTool = previous.drawTool;
+        fe.placementTarget = previous.placementTarget;
+        renderCanvasModeHint();
+      };
       const freeList = oc.faces.filter(f => f.kind === "boundary" && !f.placed);
       if (!freeList.length) {
         oc.stack = [];
-        await leaveFocus();
+        let left = false;
+        try { left = await leaveFocus(); }
+        catch (error) { restoreNavigation(); throw error; }
+        if (!left) { restoreNavigation(); return; }
+        pendingSlot = nextSlot;
         setOcTool("rect");
         /* diff#2(§5.A.1.2):#canvasModeHint 已改三段結構容器，不能整份 textContent 覆寫
            (會把 .hint-tool/.hint-context/.hint-kbd 三個常駐子元素一起清掉)——改寫對應子元素。 */
@@ -3972,8 +3997,14 @@ function renderSpaceInspector(sp) {
         return;
       }
       const target = freeList[0];
-      pendingSlot.bid = target.id;
-      await enterFocus("face", target.id);
+      nextSlot.bid = target.id;
+      let entered = false;
+      try { entered = await enterFocus("face", target.id); }
+      catch (error) { restoreNavigation(); throw error; }
+      if (!entered) { restoreNavigation(); return; }
+      pendingSlot = nextSlot;
+      if (typeof renderFaceInspector === "function") renderFaceInspector();
+      if (typeof fiShowTab === "function") fiShowTab("prop");
       const p2 = $("faceInspectorContent");
       const preset = PLACE_PRESETS[presetName];
       if (p2 && preset) {
