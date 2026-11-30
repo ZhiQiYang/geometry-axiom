@@ -116,22 +116,25 @@ static bool host_oom_line(World *world,const char *text)
  int count=split_tokens(line,tokens,SCENE_MAX_TOKENS);return apply_scene_line("placement-oom",1,tokens,count,world);}
 /* #118 item 4: a valid redeclare whose World-sized allocations fail one at a time.
  * Every rejection can only come from the injected fault, so it must keep the World and say CAPACITY.
- * The same loop drives every public spelling of the redeclare; tag[] names the assertions of one spelling. */
+ * The same loop drives every public spelling of the redeclare; tag[] names the assertions of one spelling.
+ * dependents says which route the spelling must take: a redeclare nothing depends on is accepted outright and
+ * refused straight through scene_last_error(); only one with dependents may go through the impact preview. */
 enum {OOM_MEMORY,OOM_SETUP,OOM_CONTROL,OOM_UNCHANGED,OOM_CAPACITY,OOM_EXHAUSTED,OOM_REACHED,OOM_TAGS};
 static const char *host_oom_scene;
 static bool host_oom_setup(World *world,const char *setup)
 {return setup?host_oom_line(world,setup):host_oom_scene&&parse_scene_file(host_oom_scene,world);}
 /* A redeclare with dependents is refused into an impact preview: its reason is the preview issue, and the
- * unfaulted control is accepted by confirming that preview. */
-static bool host_oom_reports_capacity(void)
+ * unfaulted control is accepted by confirming that preview. Without dependents neither route is open. */
+static bool host_oom_reports_capacity(bool dependents)
 {
     if(strstr(scene_last_error(),"CAPACITY"))return true;
+    if(!dependents)return false;
     for(size_t i=0;g_preview.ready&&!g_preview.valid&&i<g_preview.issue_count;++i)if(strstr(g_preview.issues[i].actual,"CAPACITY"))return true;
     return false;
 }
-static bool host_oom_confirm(World *world)
-{char line[64];if(!reference_preview_valid())return false;snprintf(line,sizeof line,"confirm %u",(unsigned)reference_preview_token());return host_oom_line(world,line);}
-static int host_redeclare_oom(const char *setup,const char *redeclare,const char *const tag[OOM_TAGS])
+static bool host_oom_confirm(World *world,bool dependents)
+{char line[64];if(!dependents||!reference_preview_valid())return false;snprintf(line,sizeof line,"confirm %u",(unsigned)reference_preview_token());return host_oom_line(world,line);}
+static int host_redeclare_oom(const char *setup,const char *redeclare,const char *const tag[OOM_TAGS],bool dependents)
 {
     World *world=calloc(1,sizeof *world),*before=calloc(1,sizeof *before);CHECK(tag[OOM_MEMORY],world&&before);
     g_scene_error_muted=true;host_oom_world_size=sizeof(World);unsigned rejected=0;bool exhausted=false;
@@ -140,10 +143,10 @@ static int host_redeclare_oom(const char *setup,const char *redeclare,const char
         CHECK(tag[OOM_SETUP],host_oom_setup(world,setup));
         memcpy(before,world,sizeof *world);host_oom_fired=0;host_oom_arm=nth;
         bool ok=host_oom_line(world,redeclare);host_oom_arm=-1;
-        if(!host_oom_fired){CHECK(tag[OOM_CONTROL],(ok||host_oom_confirm(world))&&memcmp(before,world,sizeof *world));exhausted=true;continue;}
+        if(!host_oom_fired){CHECK(tag[OOM_CONTROL],(ok||host_oom_confirm(world,dependents))&&memcmp(before,world,sizeof *world));exhausted=true;continue;}
         if(ok)continue;++rejected;
         CHECK(tag[OOM_UNCHANGED],!memcmp(before,world,sizeof *world));
-        CHECK(tag[OOM_CAPACITY],host_oom_reports_capacity());
+        CHECK(tag[OOM_CAPACITY],host_oom_reports_capacity(dependents));
     }
     CHECK(tag[OOM_EXHAUSTED],exhausted);
     CHECK(tag[OOM_REACHED],rejected>0);
@@ -153,14 +156,14 @@ static int host_placement_redeclare_oom(void)
 {
     static const char *const tag[OOM_TAGS]={"placement-oom-memory","placement-oom-setup","placement-oom-unfaulted-control-accepts",
         "placement-oom-world-unchanged","placement-redeclare-oom-reports-capacity","placement-oom-fault-points-exhausted","placement-oom-required-allocation-reached"};
-    return host_redeclare_oom("placement 1 origin 0 0 0 u +x v +y rect 0 0 100 100","placement 1 origin 1 0 0 u +x v +y rect 0 0 100 100",tag);
+    return host_redeclare_oom("placement 1 origin 0 0 0 u +x v +y rect 0 0 100 100","placement 1 origin 1 0 0 u +x v +y rect 0 0 100 100",tag,false);
 }
 /* The outline-free `surface` spelling is the same redeclare through a second public entry. */
 static int host_surface_redeclare_oom(void)
 {
     static const char *const tag[OOM_TAGS]={"surface-oom-memory","surface-oom-setup","surface-oom-unfaulted-control-accepts",
         "surface-oom-world-unchanged","surface-redeclare-oom-reports-capacity","surface-oom-fault-points-exhausted","surface-oom-required-allocation-reached"};
-    return host_redeclare_oom("surface 1 origin 0 0 0 u +x v +y rect 0 0 100 100","surface 1 origin 1 0 0 u +x v +y rect 0 0 100 100",tag);
+    return host_redeclare_oom("surface 1 origin 0 0 0 u +x v +y rect 0 0 100 100","surface 1 origin 1 0 0 u +x v +y rect 0 0 100 100",tag,false);
 }
 /* The combined `surface ... outline` redeclare replaces a boundary and its placement in one line and has no
  * World-sized allocation of its own once a snapshot is cached; the one it can lose belongs to the full
@@ -170,7 +173,7 @@ static int host_surface_outline_redeclare_oom(const char *scene)
     static const char *const tag[OOM_TAGS]={"surface-outline-oom-memory","surface-outline-oom-setup","surface-outline-oom-unfaulted-control-accepts",
         "surface-outline-oom-world-unchanged","surface-outline-redeclare-oom-reports-capacity","surface-outline-oom-fault-points-exhausted","surface-outline-oom-required-allocation-reached"};
     host_oom_scene=scene;
-    return host_redeclare_oom(NULL,"surface 1 origin 0 0 2600 u +x v +y outline 0,0 500,0 500,13 1000,13 1000,1000 0,1000",tag);
+    return host_redeclare_oom(NULL,"surface 1 origin 0 0 2600 u +x v +y outline 0,0 500,0 500,13 1000,13 1000,1000 0,1000",tag,true);
 }
 /* #118: the scene stream fails after every possible prefix of a valid two-line scene. A read failure is the
  * only reason any of these loads can be refused, so each must say so, whatever the bytes read so far look like. */
