@@ -19,6 +19,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import tempfile
 
 # Match the Windows link flag /STACK:16777216 (tests/_cl.bat) on POSIX hosts.
 # The core keeps multi-MB frames (apply_surface_combined_line ~4.87 MB); the
@@ -305,12 +306,19 @@ def run_one(exe: str, spec: dict) -> str:
         return "INFRA error_not only applies to a rejection"
     if not scene.is_file():
         return f"INFRA missing fixture: {scene}"
-    proc = subprocess.run(
-        [exe, "--scene", str(scene), "--no-window"],
-        capture_output=True, text=True, encoding="utf-8", errors="replace",
-        timeout=30,
-    )
+    with tempfile.TemporaryDirectory(prefix="geometry-run-tests-") as tmp:
+        output = pathlib.Path(tmp) / (scene.stem + ".svg")
+        proc = subprocess.run(
+            [exe, "--scene", str(scene), "--out", str(output), "--no-window"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=30,
+        )
+        output_exists = output.is_file()
     out, err = proc.stdout, proc.stderr
+    if proc.returncode == 1 and "無法輸出 SVG 三視圖" in err:
+        return f"INFRA SVG output failed: {err.strip()[:200]}"
+    if proc.returncode == 0 and not output_exists:
+        return "INFRA executable reported success without SVG output"
     # Domain rejection is exit 1. A signal, loader error or Windows crash is
     # not evidence that the requested geometric rule rejected this scene.
     if proc.returncode not in (0, 1):
