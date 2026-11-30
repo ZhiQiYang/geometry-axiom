@@ -3031,6 +3031,7 @@ const fe = {
   specs: [],
   guidesLoadSeq: 0,        /* 同面並行讀取只接受最後一次請求 */
   guidesOwner: null,       /* 已發布的面內快照屬於哪一次面內編輯（oc.edit 物件）；換面後不得沿用 */
+  guidesReference: null,   /* 上一份已發布的 references 回覆；重讀失敗時 timberReferenceData 還原成它 */
   timbers: [],             /* [{id,u,v,dir,side,L,A,B}] 本面承載的角材 */
   timberSelection: new Set(), /* GEO-209:只存展示選取，不進 World 或歷史 */
   grids: [],               /* [{id, u:[], v:[]}] 本面網格 */
@@ -4789,7 +4790,7 @@ async function feLoadGuides() {
   const edit = oc.edit, focus = oc.focus, context = ReferenceWorkspace.context(), frame = ReferenceWorkspace.history.frame, session = connection.session;
   const current = () => loadSeq === fe.guidesLoadSeq && oc.edit === edit && oc.focus === focus && ReferenceWorkspace.context() === context && ReferenceWorkspace.history.frame === frame && connection.session === session;
   const fail = message => {
-    if (current()) toast(message || "面內資料讀取失敗");
+    if (current()) { fe.timberReferenceData = fe.guidesReference ?? null; toast(message || "面內資料讀取失敗"); }
     return false;
   };
   const bid = edit && edit.bid, sid = bid != null ? feSid(bid) : null;
@@ -4799,12 +4800,15 @@ async function feLoadGuides() {
   if (fe.guidesOwner !== edit) {
     GridRuleLines.clear();
     fe.guides = []; fe.specs = []; fe.timbers = []; fe.timberReferenceData = null; fe.grids = []; fe.gridPreview = null; fe.obstacles = null;
-    fe.guidesOwner = edit;
+    fe.guidesOwner = edit; fe.guidesReference = null;
   }
+  /* 重讀期間 fe.timberReferenceData 照舊是 null：既有的重讀守門與瀏覽器驗收（P56-6a／7a）
+     靠它分辨「新資料還沒到」。其餘快照留著；讀取失敗時由 fail() 還原成上一份已發布的回覆。 */
+  fe.timberReferenceData = null;
   if (sid == null) {
     if (!current()) return false;
     GridRuleLines.clear();
-    fe.guides = []; fe.specs = []; fe.timbers = []; fe.timberReferenceData = null; fe.grids = []; fe.gridPreview = null; fe.obstacles = null;
+    fe.guides = []; fe.specs = []; fe.timbers = []; fe.grids = []; fe.gridPreview = null; fe.obstacles = null; fe.guidesReference = null;
     ReferenceVisibility.prune();
     return true;
   }
@@ -4842,7 +4846,7 @@ async function feLoadGuides() {
   for (const g of grids) g.references = gridRefs.filter(m => +m[2] === g.id).map(m => ({timber:+m[1],axis:m[3],index:g.indexSpace==="lattice" ? m[4] : +m[4]}));
   if (!current()) return false;
   GridRuleLines.clear();
-  fe.guides = guides; fe.specs = r.specs || []; fe.timbers = timbers; fe.grids = grids; fe.timberReferenceData = r;
+  fe.guides = guides; fe.specs = r.specs || []; fe.timbers = timbers; fe.grids = grids; fe.timberReferenceData = fe.guidesReference = r;
   fe.gridPreview = null; fe.obstacles = null; fe.referenceRevision = sourceIndex.revision;
   const alive = new Set(timbers.map(t => t.id));
   const hadTimber = fe.timberSelection.size || fe.sel?.kind === "timber";
