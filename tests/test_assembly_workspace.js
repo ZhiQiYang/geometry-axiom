@@ -806,3 +806,18 @@ test('#118-6 switching a literal size to a typed source does not keep showing th
   assert.deepEqual(copy(f.state.draft.data.slots[0].A),{kind:'material',id:'pine',version:1,field:'A'});assert.equal(value.disabled,true);
   assert.notEqual(value.value,'27','ASM_TYPED_SOURCE_HIDES_SUPERSEDED_LITERAL');
 });
+test('#118-followup-4 switching a material source to literal seeds and saves a numeric value',async()=>{
+  const f=fixture(),material={kind:'timber',id:'pine',version:1,name:'松木',A:40,B:90},data=bindingValue(4);
+  data.slots[0].A={kind:'material',id:'pine',version:1,field:'A'};
+  f.state.read={revision:1,state:{rules:[{value:rule(),fingerprint:'a'.repeat(64)}],bindings:[]}};f.state.engineering={materials:[material],parameters:[],specs:[]};
+  const b={id:'binding-draft',kind:'binding',base_ref:null,binding_intent:{mode:'create'},data,updated_at:'2026-11-30T00:00:00Z'};
+  f.context().assemblyDrafts=[copy(b)];f.state.draft=copy(b);f.state.draftsRef=f.context().assemblyDrafts;f.state.preview=null;f.t.render();
+  const source=f.element('asmSource1A'),value=f.element('asmValue1A');source.value='literal';value.value='';
+  await source.onchange({currentTarget:source,target:source});
+  assert.equal(value.disabled,false);assert.equal(value.value,'40','ASM_MATERIAL_TO_LITERAL_SEEDS_CURRENT_DIMENSION');
+  assert.deepEqual(copy(f.state.draft.data.slots[0].A),{kind:'literal',value:40});
+  assert.deepEqual(copy(f.context().assemblyDrafts[0].data.slots[0].A),{kind:'literal',value:40},'ASM_MATERIAL_TO_LITERAL_SAVES_NUMERIC_VALUE');
+  value.value='';await value.oninput({currentTarget:value,target:value});
+  assert.equal(f.state.draft.data.slots[0].A,null,'ASM_EMPTY_LITERAL_IS_UNSET');
+  assert.equal(f.context().assemblyDrafts[0].data.slots[0].A,null);
+});
