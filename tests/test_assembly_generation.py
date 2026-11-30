@@ -184,6 +184,11 @@ class Generation(unittest.TestCase):
         self.line('delete guide 4');before=self.dump();self.apply([op]);self.assertEqual([],self.read()['state']['instances']);self.assertEqual(2,len(self.command('references')['timbers']));self.command('line undo');self.assertEqual(before,self.dump());self.command('line redo');self.assertEqual([],self.read()['state']['instances'])
     def test_binding_revision_and_guarded_create_reject_duplicates_and_wrong_hash(self):
         v=self.create();v['expectedBindingFingerprint']='0'*64;self.reject([v],'STALE');self.apply([self.create()]);self.reject([self.create()],'already exists');op=self.edit();op['expectedFingerprint']='g'*64;self.reject([op],'I42')
+        # R34: a well-formed request whose generation operation lacks a
+        # required field names that missing input instead of an empty message.
+        v=self.create(self.source(2));del v['expectedBindingFingerprint'];self.reject([v],'I42: expected binding fingerprint required')
+        v=self.create(self.source(2));v['unexpected']=1;self.reject([v],'I42: invalid guarded instance create')
+        for v in ({},{'op':7}):self.reject([v],'I42: generation operation requires a string op')
     def test_parameter_source_update_recomputes_without_reallocating(self):
         self.apply([{'op':'put-parameter','value':{'id':1,'name':'section','fields':[{'id':1,'name':'width','type':'dimension','input':'27'}]}}],False)
         b=self.read()['state']['bindings'][0];v=deepcopy(b['value'])
