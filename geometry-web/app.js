@@ -2944,15 +2944,16 @@ async function enterFocus(t, id, options = {}) {
     }
     oc.bmap[id] = b.loops;
     oc.edit = { bid: id, contextId };
+    /* 焦點已發布：工作區開啟失敗也照常重畫麵包屑與返回列，只是回報失敗 */
     const opened = await openFaceWorkspace(id);
-    if (!isCurrent() || opened === false) return false;
+    if (!isCurrent()) return false;
     drawObjects();
-    return true;
+    return opened !== false;
   } else {
     const opened = await openSpaceWorkspace(id);
-    if (!isCurrent() || opened === false) return false;
+    if (!isCurrent()) return false;
     drawObjects();
-    return true;
+    return opened !== false;
   }
 }
 
@@ -2970,6 +2971,7 @@ async function leaveFocus() {
     if (!isCurrent()) return null;
   }
   finishFocusExit(oc.stack.pop() || null);
+  let opened;
   if (oc.focus && oc.focus.t === "face") {
     /* 上層仍是面工作區（巢狀）：重開 */
     const edit = oc.edit = { bid: oc.focus.id, contextId };
@@ -2978,14 +2980,14 @@ async function leaveFocus() {
       if (!isCurrent() || oc.edit !== edit) return null;
       if (b.ok) oc.bmap[edit.bid] = b.loops;
     }
-    if (await openFaceWorkspace(edit.bid) === false) return null;
+    opened = await openFaceWorkspace(edit.bid);
   } else if (oc.focus && oc.focus.t === "space") {
-    if (await openSpaceWorkspace(oc.focus.id) === false) return null;
+    opened = await openSpaceWorkspace(oc.focus.id);
   } else finishObjectCanvasExit();
   if (!isCurrent()) return null;
   drawObjects();
   if (!oc.focus)setStatus(objectCanvasHelp());
-  return navigation;
+  return opened === false ? null : navigation;
 }
 /* Shared normal navigation lifecycle: presentation exits preserve boundary
  * loops and authored face features. Only a project replacement resets them. */
@@ -3475,7 +3477,9 @@ async function openFaceWorkspace(bid) {
   fe.lastPD = null;   /* GEO-192 D:進新面內工作區,不沿用前一個面殘留的雙擊時間/位置基準 */
   fe.ulCalib = null; fe.ulDrag = null;  /* GEO-190:量比例尺/拖曳底圖是暫態,不跨面沿用 */
   feFit(loopsBBox(oc.bmap[bid]));
-  if (!await feLoadGuides()) {
+  /* 讀取被同一次編輯內較新的 feLoadGuides 接手時，發布歸對方，這裡照常完成開啟（補丁前的行為）。 */
+  const loadSeq = fe.guidesLoadSeq + 1, loaded = await feLoadGuides();
+  if (!loaded && fe.guidesLoadSeq === loadSeq) {
     /* 讀取失敗（錯誤已由 feLoadGuides 顯示）：畫面仍換成這一面目前擁有的快照，
        不留下前一個面的圖層與檢視器；只是不寫「面 N · 選取」。 */
     if (oc.edit === edit && edit.contextId === ReferenceWorkspace.context().id) {
