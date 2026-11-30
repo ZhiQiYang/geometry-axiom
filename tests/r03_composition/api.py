@@ -5,6 +5,9 @@ from .checker import check
 
 
 def evaluate(case):
+    if isinstance(case, dict) and case.get("schema") == "r03-composition/2":
+        from .beam_api import evaluate as evaluate_beam
+        return evaluate_beam(case)
     try:
         data = validate(case)
         result = construct(data)
