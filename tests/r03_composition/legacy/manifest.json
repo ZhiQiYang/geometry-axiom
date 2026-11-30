@@ -1,0 +1,178 @@
+{
+  "base": "f9c911cb17028e1fac633f15a0823f839de00ede",
+  "files": [
+    {
+      "bytes": 139970,
+      "path": "repo/geometry-core/framing-template/oracle/framing_oracle.py",
+      "sha256": "7aa56990aa36abab695aee816c64710ffa60974cf1880879634885259406b359",
+      "sources": [
+        {
+          "kind": "git",
+          "path": "geometry-core/framing-template/oracle/framing_oracle.py",
+          "ref": "f9c911cb17028e1fac633f15a0823f839de00ede"
+        }
+      ]
+    },
+    {
+      "bytes": 44407,
+      "path": "repo/tests/diagnostics/r03_notch_oracle.py",
+      "sha256": "bd0274911113ff4332e337293411838014977223f02d4cb7e3a6b6c8ca012bec",
+      "sources": [
+        {
+          "kind": "git",
+          "path": "tests/diagnostics/r03_notch_oracle.py",
+          "pr": 477,
+          "ref": "22e4f85d0e076034ee083fb183c6a9f1a708de7a"
+        }
+      ]
+    },
+    {
+      "bytes": 43462,
+      "path": "repo/tests/diagnostics/r03_retreat_oracle.py",
+      "sha256": "49b5f718b81c2c65af4039facbd307374dce9f29c0cd7ddf1e80af362656f0a5",
+      "sources": [
+        {
+          "kind": "git",
+          "path": "tests/diagnostics/r03_retreat_oracle.py",
+          "pr": 478,
+          "ref": "233097379ecdb4873fa67939686c3bdcfbf7fe30"
+        }
+      ]
+    },
+    {
+      "bytes": 26629,
+      "path": "g/obstacle_oracle.py",
+      "sha256": "40458176160c02a1c119bf791f1466512e9ba096965f79292cabb14c35c73f55",
+      "sources": [
+        {
+          "comments": [
+            7229902058,
+            7229909665,
+            7229910186,
+            7229910700,
+            7229911188,
+            7229911612
+          ],
+          "kind": "issue-delivery-patch",
+          "patch_sha256": "9422db8c303b9dfd5d2c20967ecc245f876100a3c7c8c513874cfc95dfb9222e",
+          "path": "tests/diagnostics/r03_openings_q_oracle/obstacle_oracle.py",
+          "pr": 483
+        },
+        {
+          "comments": [
+            7237760839,
+            7237762275,
+            7237762623,
+            7237763025,
+            7237763373,
+            7237764839,
+            7237765136
+          ],
+          "kind": "issue-delivery-patch",
+          "patch_sha256": "ebbc6bb2dd6976c1afd33b4ca6e0050effad6b322109523dee9cd6358870d33a",
+          "path": "tests/r03_rc_column_oracle/obstacle_oracle.py",
+          "pr": 488
+        },
+        {
+          "archive_bytes": 441744,
+          "archive_sha256": "4e694d3eb226318b8854aae9c197f0d4d38ced5a11ec71f37b711192d6bb8a9f",
+          "index": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-7173437704",
+          "kind": "original-G-archive",
+          "original_base": "b3c4b981bb96b118c1c05b7a1bd98062d710c8b2",
+          "path": "r03g/g-oracle/obstacle_oracle.py"
+        }
+      ]
+    },
+    {
+      "bytes": 46374,
+      "path": "g/obstacle_check.py",
+      "sha256": "e5a906eb986cab31485287235b838c51c829f3a1d976b4c5fcc02f9ec170ef26",
+      "sources": [
+        {
+          "comments": [
+            7229902058,
+            7229909665,
+            7229910186,
+            7229910700,
+            7229911188,
+            7229911612
+          ],
+          "kind": "issue-delivery-patch",
+          "patch_sha256": "9422db8c303b9dfd5d2c20967ecc245f876100a3c7c8c513874cfc95dfb9222e",
+          "path": "tests/diagnostics/r03_openings_q_oracle/obstacle_check.py",
+          "pr": 483
+        },
+        {
+          "comments": [
+            7237760839,
+            7237762275,
+            7237762623,
+            7237763025,
+            7237763373,
+            7237764839,
+            7237765136
+          ],
+          "kind": "issue-delivery-patch",
+          "patch_sha256": "ebbc6bb2dd6976c1afd33b4ca6e0050effad6b322109523dee9cd6358870d33a",
+          "path": "tests/r03_rc_column_oracle/obstacle_check.py",
+          "pr": 488
+        },
+        {
+          "archive_bytes": 441744,
+          "archive_sha256": "4e694d3eb226318b8854aae9c197f0d4d38ced5a11ec71f37b711192d6bb8a9f",
+          "index": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-7173437704",
+          "kind": "original-G-archive",
+          "original_base": "b3c4b981bb96b118c1c05b7a1bd98062d710c8b2",
+          "path": "r03g/g-oracle/obstacle_check.py"
+        }
+      ]
+    },
+    {
+      "bytes": 2804,
+      "path": "g/fixtures.py",
+      "sha256": "7f3b3ace0dfbc9dcc8e0a009c3519bf264df2dad2af63c70b1fe877695c2eb07",
+      "sources": [
+        {
+          "comments": [
+            7229902058,
+            7229909665,
+            7229910186,
+            7229910700,
+            7229911188,
+            7229911612
+          ],
+          "kind": "issue-delivery-patch",
+          "patch_sha256": "9422db8c303b9dfd5d2c20967ecc245f876100a3c7c8c513874cfc95dfb9222e",
+          "path": "tests/diagnostics/r03_openings_q_oracle/fixtures.py",
+          "pr": 483
+        },
+        {
+          "comments": [
+            7237760839,
+            7237762275,
+            7237762623,
+            7237763025,
+            7237763373,
+            7237764839,
+            7237765136
+          ],
+          "kind": "issue-delivery-patch",
+          "patch_sha256": "ebbc6bb2dd6976c1afd33b4ca6e0050effad6b322109523dee9cd6358870d33a",
+          "path": "tests/r03_rc_column_oracle/fixtures.py",
+          "pr": 488
+        },
+        {
+          "archive_bytes": 441744,
+          "archive_sha256": "4e694d3eb226318b8854aae9c197f0d4d38ced5a11ec71f37b711192d6bb8a9f",
+          "index": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-7173437704",
+          "kind": "original-G-archive",
+          "original_base": "b3c4b981bb96b118c1c05b7a1bd98062d710c8b2",
+          "path": "r03g/g-oracle/fixtures.py"
+        }
+      ]
+    }
+  ],
+  "schema": "r03-composition-immutable-references/1",
+  "scope": "Test-only immutable witnesses. These modules never implement the unified constructor or checker.",
+  "source_note": "PR483/488 current heads retired their implementation; the preserved issue-delivery T patch is the source, never the retired head."
+}
