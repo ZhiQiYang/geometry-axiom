@@ -107,10 +107,35 @@ module.exports=async({send,eval_,sleep,click,waitForUI,exceptionCount})=>{
   await ctl('#paramConfirm');await wait('!ParameterUI.pending');
   check('同名參數包匯入為獨立副本',await read(`oc.parameters.length===5&&oc.parameters.filter(p=>p.name==='板材尺寸').length===2&&oc.parameters.filter(p=>p.name==='排格設定').length===2`));
   await read(`ParameterUI.jump('parameter',${panel.id})`);
-  await read(`window.__manualPreviewOriginal=EngineeringAdapter.preview;window.__manualPreviewCalls=0;window.__manualPreviewReleases=[];EngineeringAdapter.preview=async request=>{window.__manualPreviewCalls++;const result=await window.__manualPreviewOriginal(request);return new Promise(resolve=>window.__manualPreviewReleases.push(()=>resolve(result)));};void 0`);
-  await fill(`[data-param-field="${width}"] [data-input]`,'930');await ctl('#paramPreview');await wait(`window.__manualPreviewReleases.length>0`);await sleep(650);
+  await read(`(()=>{
+    window.__manualPreviewOriginal=EngineeringAdapter.preview;
+    window.__manualPreviewCalls=0;
+    window.__manualPreviewReleases=[];
+    window.__manualPreviewSetTimeout=window.setTimeout;
+    window.__manualPreviewClearTimeout=window.clearTimeout;
+    window.__manualPreviewTimer={scheduled:0,cleared:0,ids:new Set(),next:0};
+    window.setTimeout=function(callback,delay,...args){
+      if(delay===450&&String(callback).includes('preview(s,true)')){
+        const id={p76AutoPreview:++window.__manualPreviewTimer.next};
+        window.__manualPreviewTimer.ids.add(id);window.__manualPreviewTimer.scheduled++;return id;
+      }
+      return window.__manualPreviewSetTimeout.call(this,callback,delay,...args);
+    };
+    window.clearTimeout=function(id){
+      if(window.__manualPreviewTimer.ids.delete(id)){window.__manualPreviewTimer.cleared++;return;}
+      return window.__manualPreviewClearTimeout.call(this,id);
+    };
+    EngineeringAdapter.preview=request=>{
+      window.__manualPreviewCalls++;
+      return new Promise((resolve,reject)=>window.__manualPreviewReleases.push(async()=>{
+        try{resolve(await window.__manualPreviewOriginal(request));}catch(error){reject(error);}
+      }));
+    };
+  })()`);
+  await fill(`[data-param-field="${width}"] [data-input]`,'930');await ctl('#paramPreview');
+  await wait(`window.__manualPreviewReleases.length===1&&window.__manualPreviewCalls===1&&window.__manualPreviewTimer.scheduled>0&&window.__manualPreviewTimer.cleared===window.__manualPreviewTimer.scheduled&&window.__manualPreviewTimer.ids.size===0`);
   check('手動試算取消待執行的自動試算，回覆前不能確認',await read(`window.__manualPreviewCalls===1&&$('paramConfirm').disabled`));
-  await read(`EngineeringAdapter.preview=window.__manualPreviewOriginal;window.__manualPreviewReleases.forEach(release=>release());void 0`);
+  await read(`(()=>{window.setTimeout=window.__manualPreviewSetTimeout;window.clearTimeout=window.__manualPreviewClearTimeout;EngineeringAdapter.preview=window.__manualPreviewOriginal;const releases=window.__manualPreviewReleases.splice(0);for(const release of releases)release();})()`);
   await wait(`!$('paramConfirm').disabled`);await ctl('#paramConfirm');await wait(`!ParameterUI.pending`);
   check('修改原卡不影響匯入副本',await read(`oc.parameters.filter(p=>p.name==='排格設定').map(p=>p.card.fields[0].value.num).sort().join(',')==='922,932'`));
   await read(`ParameterUI.jump('parameter',${panel.id});void 0`);await wait(`$('paramName')?.value==='板材尺寸'`);await editorTop();await sleep(4500);
