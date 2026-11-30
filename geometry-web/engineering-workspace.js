@@ -105,7 +105,10 @@ window.EngineeringWorkspace = (() => {
     ensure(); opener = document.activeElement;
     invalidate();
     const nextContext = context();
-    if (!sameContext(nextContext, state.context)) { state.context=nextContext;restoreDraft(); }
+    // A snapshot and its rendered form belong to one project context; never
+    // leave the previous project's editable form visible while reading another.
+    const contextChanged=!sameContext(nextContext, state.context);
+    if (contextChanged) { state.context=nextContext;state.snapshot=null;restoreDraft(); }
     state.mode=options.mode==='grid'?'grid':null;
     if(state.mode==='grid'){
       state.previousSection=state.section==='grid'?'apply':state.section;
@@ -121,6 +124,7 @@ window.EngineeringWorkspace = (() => {
     $('ewClose').textContent=options.returnLabel||'返回畫布';
     $('ewClose').setAttribute('aria-label',options.returnLabel||'返回畫布');
     dialog.querySelector('.ew-nav').hidden=state.mode==='grid';
+    if (contextChanged)render();
     if (!dialog.open)dialog.showModal();
     placeStudioLesson($('ewWorkspaceLesson'), 'engineering:first', '這裡改面材與角材來源；預覽確認後才影響用到它的物件。');
     WorkspaceShell.attach(dialog, {saveBlocked:()=>state.busy || !adapter?.saveProject,
@@ -737,11 +741,16 @@ window.EngineeringWorkspace = (() => {
     if(error){message(error,'error');if($('ewFormError')){$('ewFormError').textContent=error;$('ewFormError').scrollIntoView({block:'nearest'});}return;}
     invalidate();state.busy=true;updateActions();
     const sequence=state.request,sourceContext=context(),formRevision=state.formRevision;
+    // I8a: a candidate this request obtained but did not hand to state.preview
+    // is retired here, whether it arrived late or post-processing rejected it.
+    let token=null;
+    const retire=()=>{const abandoned=token;token=null;if(abandoned&&state.preview?.token!==abandoned&&adapter?.cancel)Promise.resolve().then(()=>adapter.cancel({token:abandoned})).catch(()=>{});};
     try {
       const operations=await buildOperations(clone(intent),clone(state.snapshot));
       if(!current(sequence,sourceContext)||formRevision!==state.formRevision)return;
       const result=await adapter.preview({operations,expectedRevision:state.snapshot.revision});
-      if(!current(sequence,sourceContext)||formRevision!==state.formRevision){if(result.token)adapter.cancel?.({token:result.token});return;}
+      token=result?.token??null;
+      if(!current(sequence,sourceContext)||formRevision!==state.formRevision){retire();return;}
       if(result.ok===false)throw new Error(result.error||'核心未接受此預覽，工程保持不變。');
       const normalized=result.preview?{...result.preview,diagnostics:result.preview.violations??result.diagnostics}:result;
       if(!normalized.rows && (normalized.before||normalized.after))normalized.rows=diffSnapshots(normalized.before,normalized.after);
@@ -756,7 +765,7 @@ window.EngineeringWorkspace = (() => {
         }
       }
       state.preview=normalized;state.intent={...intent,operations,publishedMaterial:ref(operations.find(o=>o.op==='publish-material')?.value),publishedMethod:ref(operations.find(o=>o.op==='publish-method')?.value)};renderPreview();message(normalized.valid?'預覽檢查通過。請核對完整影響，再確認套用。':'這次變更有阻擋，整個工程尚未改動。','warning');
-    } catch(error){if(current(sequence,sourceContext))message(error.message,'error');}
+    } catch(error){retire();if(current(sequence,sourceContext))message(error.message,'error');}
     finally{if(sequence===state.request){state.busy=false;updateActions();}}
   }
   function renderPreview() {
@@ -810,9 +819,15 @@ window.EngineeringWorkspace = (() => {
     if(state.mode==='grid'&&adapter?.isGridContextCurrent?.(state.gridFlow)===false){invalidate();message('畫布已切換，請返回目前面重新開啟網格。','error');return;}
     if(!sameContext(context(),state.context)){close();return;}
     const token=state.preview.token,intent=state.intent;state.busy=true;$('ewConfirm').dataset.committing='true';updateActions();
+    // Once native confirmation succeeded, the submitted form is retired even if
+    // presenting the result fails; offering it again would publish twice.
+    let committed=false,refreshError=null;
     try {
-      const result=await adapter.confirm({token});
+      let result;
+      try {result=await adapter.confirm({token});}
+      catch(error){if(error?.engineeringConfirmation?.ok!==true)throw error;result=error.engineeringConfirmation;refreshError=error;}
       if(result?.ok===false)throw new Error(result.error||'套用失敗，請重新預覽。');
+      committed=true;
       if(!sameContext(context(),state.context)){dialog.close();return;}
       state.preview=null;state.intent=null;
       if(intent.action==='publishMaterial'){
@@ -844,8 +859,13 @@ window.EngineeringWorkspace = (() => {
       }
       saveDraft();const reloaded=await load(false);$('ewReview').hidden=true;
       if(intent.action==='grid'&&reloaded!==true){message('網格已確認套用，但最新來源讀取失敗。請按「重新讀取」核對；請勿重複建立網格。','error');return;}
+      if(reloaded!==true){message('已套用到目前工程，但最新定義讀取失敗。請按「重新讀取」核對；請勿重複提交。','error');return;}
+      if(refreshError){message('已套用到目前工程，但畫布更新未完成：'+refreshError.message+'。請返回畫布核對；請勿重複提交。','error');return;}
       message(intent.action==='grid'?'已套用到目前工程。網格已依材料固定版本建立；返回畫布可查看格線與來源。按「保存專案」寫入專案檔案。':'已套用到目前工程。按「保存專案」後，才會寫入專案檔案。','success');
-    }catch(error){message(error.message,'error');invalidate();}
+    }catch(error){
+      if(committed){state.preview=null;state.intent=null;$('ewReview').hidden=true;message('已套用到目前工程，但後續更新未完成：'+error.message+'。請按「重新讀取」核對；請勿重複提交。','error');}
+      else {message(error.message,'error');invalidate();}
+    }
     finally{state.busy=false;delete $('ewConfirm').dataset.committing;updateActions();}
   }
   function strictJSON(text) {
