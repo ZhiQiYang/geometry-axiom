@@ -64,7 +64,7 @@
       "timeout": 900
     },
     "expected": {
-      "count": 840,
+      "count": 846,
       "mode": "count",
       "unit": "node test"
     },
@@ -122,6 +122,6 @@
   },
   "before_sha256": "9923c9509746455ff44d52877d53f5f307b33e8b47ae01888e5ecca33b859a71",
   "name": "node:tests-js",
-  "reason": "#118 comment 7254359492 review: 8 named node tests added to tests/test_assembly_workspace.js (832 -> 840)",
+  "reason": "832→840（#118 組構工作區靜態審查新增 8 條具名反例）→846（issue #118 留言 7283537600 後續五點新增 6 條：連線類與非連線類收尾文案 1、重開後待清理 token 說明 1、asm-warning 樣式 1、材料切回直接輸入 1、捨棄確認框確認與取消 2）",
   "schema": "geometry-native-legacy-amendment/1"
 }
