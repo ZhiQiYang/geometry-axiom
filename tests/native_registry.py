@@ -553,13 +553,25 @@ def update_expected(root, entries):
         value = entries[row['name']]
         if not _expected(value, row['execution']['kind']):
             raise ValueError('R386_NATIVE_EXACT_EXPECTED: ' + row['name'])
-    payloads = {}
+    payloads, changed = {}, []
     for row in records:
         if row['expected'] != entries[row['name']]:
             updated = dict(row)
             updated['expected'] = entries[row['name']]
             payloads[root / SUITES / (key(row['name']) + '.json')] = canonical_bytes(updated)
+            changed.append(row['name'])
     _replace_payloads(root, payloads)
+    if not payloads:
+        return
+    try:
+        load_registry(root)
+    except ValueError as exc:
+        sealed = _execution_catalog(root)['suites']
+        required = sorted(name for name in changed if name in sealed)
+        if required:
+            raise ValueError('R386_NATIVE_EXPECTED_AMENDMENT_REQUIRED: fragments written; '
+                             'run --amend-suite for ' + ', '.join(required)) from exc
+        raise ValueError('R386_NATIVE_UPDATE_REVALIDATION: fragments written; ' + str(exc)) from exc
 
 
 def _source(root, digest):

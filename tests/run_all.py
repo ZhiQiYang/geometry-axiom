@@ -1178,7 +1178,11 @@ def update_expected(rows, suites, registry_errors):
         'suites': suites_out,
     }
     if native_registry.active(ROOT):
-        native_registry.update_expected(ROOT, suites_out)
+        try:
+            native_registry.update_expected(ROOT, suites_out)
+        except (OSError, RuntimeError, ValueError) as exc:
+            print('\n--update-expected 未完成：%s' % exc)
+            return False
     else:
         EXPECTED_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print('\n已重寫 %s：' % expected_source())
