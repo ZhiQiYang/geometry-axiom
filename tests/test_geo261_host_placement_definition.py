@@ -59,6 +59,7 @@ class HostPlacementDefinition(unittest.TestCase):
     def test_missing_and_snapshot_gates_remain_direct(self): self.case('gates')
     def test_malformed_definition_keeps_output_and_authored_world_unchanged(self): self.case('malformed')
     def test_derived_host_definition_does_not_evaluate_derived_geometry(self): self.case('derived')
+    def test_placement_redeclare_allocation_failure_reports_capacity(self): self.case('redeclare-oom')  # #118 item 4
 
     def test_two_isolated_controls_fail_precise_h_authority_oracles(self):
         build = native()

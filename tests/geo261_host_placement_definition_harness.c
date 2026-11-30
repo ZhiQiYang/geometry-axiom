@@ -2,9 +2,16 @@
 #ifdef _WIN32
 #undef _WIN32
 #endif
+#include <stdlib.h>
+/* #118: fail exactly the n-th World-sized malloc after arming; unarmed it is plain malloc. */
+static size_t host_oom_world_size;static int host_oom_arm=-1,host_oom_fired;
+static void *host_oom_malloc(size_t n)
+{if(host_oom_world_size&&n==host_oom_world_size&&host_oom_arm>=0&&host_oom_arm--==0){host_oom_fired=1;return NULL;}return malloc(n);}
+#define malloc host_oom_malloc
 #define main geometry_cli_main
 #include "../current_geometry.c"
 #undef main
+#undef malloc
 #define CHECK(tag,c) do{if(!(c)){fprintf(stderr,"ASSERT:%s\n",tag);return 1;}}while(0)
 enum {HOST_INPUT=91,HOST_CONSUMER=92};
 typedef struct {
@@ -91,5 +98,28 @@ static int host_definition_derived(void)
     CHECK("host-placement-only-definition-evaluated",geo_eval_node_at(context.sources,0,&node)&&node.source.provider==APP_SOURCE_PLACEMENT&&geo_placement_source_decode(&node.source,&kind,&id)&&kind==GEO_PLACEMENT_SOURCE_DEFINITION&&node.value&&node.value->kind==GEO_SOURCE_DEFINITION);
     reference_sources_dispose(&context);free(world);return 0;
 }
+static bool host_oom_line(World *world,const char *text)
+{char line[SCENE_MAX_LINE],*tokens[SCENE_MAX_TOKENS];snprintf(line,sizeof line,"%s",text);
+ int count=split_tokens(line,tokens,SCENE_MAX_TOKENS);return apply_scene_line("placement-oom",1,tokens,count,world);}
+/* #118 item 4 (I33): a valid placement redeclare whose World-sized allocations fail one at a time.
+ * Every rejection can only come from the injected fault, so it must keep the World and say CAPACITY. */
+static int host_placement_redeclare_oom(void)
+{
+    World *world=calloc(1,sizeof *world),*before=calloc(1,sizeof *before);CHECK("placement-oom-memory",world&&before);
+    g_scene_error_muted=true;host_oom_world_size=sizeof(World);unsigned rejected=0;bool exhausted=false;
+    for(int nth=0;nth<64&&!exhausted;++nth){
+        memset(world,0,sizeof *world);
+        CHECK("placement-oom-setup",host_oom_line(world,"placement 1 origin 0 0 0 u +x v +y rect 0 0 100 100"));
+        memcpy(before,world,sizeof *world);host_oom_fired=0;host_oom_arm=nth;
+        bool ok=host_oom_line(world,"placement 1 origin 1 0 0 u +x v +y rect 0 0 100 100");host_oom_arm=-1;
+        if(!host_oom_fired){CHECK("placement-oom-unfaulted-control-accepts",ok);exhausted=true;continue;}
+        if(ok)continue;++rejected;
+        CHECK("placement-oom-world-unchanged",!memcmp(before,world,sizeof *world));
+        CHECK("placement-redeclare-oom-reports-capacity",strstr(scene_last_error(),"CAPACITY")!=NULL);
+    }
+    CHECK("placement-oom-fault-points-exhausted",exhausted);
+    CHECK("placement-oom-required-allocation-reached",rejected>0);
+    free(before);free(world);return 0;
+}
 int main(int argc,char **argv)
-{if(argc!=2)return 2;return !strcmp(argv[1],"actual")?host_definition_actual():!strcmp(argv[1],"gates")?host_definition_gates():!strcmp(argv[1],"malformed")?host_definition_malformed():!strcmp(argv[1],"derived")?host_definition_derived():2;}
+{if(argc!=2)return 2;if(!strcmp(argv[1],"redeclare-oom"))return host_placement_redeclare_oom();return !strcmp(argv[1],"actual")?host_definition_actual():!strcmp(argv[1],"gates")?host_definition_gates():!strcmp(argv[1],"malformed")?host_definition_malformed():!strcmp(argv[1],"derived")?host_definition_derived():2;}
