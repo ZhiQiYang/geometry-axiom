@@ -3451,7 +3451,7 @@ function feResizeViewport() {
 
 async function openFaceWorkspace(bid) {
   const edit = oc.edit;
-  if (!edit || edit.bid !== bid || edit.contextId !== ReferenceWorkspace.context().id) return;
+  if (!edit || edit.bid !== bid || edit.contextId !== ReferenceWorkspace.context().id) return false;
   if (pendingSlot?.bid === bid) fiShowTab("prop");
   $("objectWorkspace").hidden = false;
   $("faceWorkspaceLayout").hidden = false;
@@ -3467,19 +3467,22 @@ async function openFaceWorkspace(bid) {
   fe.tool = "select"; fe.panHold = null; fe.work = null;
   fe.draft = PolyDraft.createState(); fe.draftPreview = null; feSyncDraftMirror();
   fe.projOpen = false; fe.projViews = new Set();
-  fe.timberSelection.clear();
-  fe.sel = null; fe.op = null; fe.selFeat = null; fe.hoverFeat = null; fe.hoverTimber = null;
+  fe.op = null; fe.selFeat = null; fe.hoverFeat = null; fe.hoverTimber = null;
   fe.anchorPreview = false;  /* GEO-195:定位引用預示不跨面沿用 */
   fe.lastPD = null;   /* GEO-192 D:進新面內工作區,不沿用前一個面殘留的雙擊時間/位置基準 */
   fe.ulCalib = null; fe.ulDrag = null;  /* GEO-190:量比例尺/拖曳底圖是暫態,不跨面沿用 */
   feFit(loopsBBox(oc.bmap[bid]));
-  await feLoadGuides();
-  if (oc.edit !== edit || edit.contextId !== ReferenceWorkspace.context().id) return;
+  if (!await feLoadGuides()) return false;
+  if (oc.edit !== edit || edit.contextId !== ReferenceWorkspace.context().id) return false;
+  fe.timberSelection.clear();
+  fe.sel = null;
+  ReferenceVisibility.prune();
   feSetTool("select");
   drawFaceEditor();
   renderFaceLayers();
   renderFaceInspector();
   setStatus(`面 ${bid} · 選取`);
+  return true;
 }
 
 /* Both initial entry and model refresh use the current placement/ownership. */
@@ -4760,18 +4763,31 @@ function feGuidePickShow(u, v, cx, cy) {
 }
 
 async function feLoadGuides() {
-  GridRuleLines.clear();
   const loadSeq = ++fe.guidesLoadSeq;
-  fe.guides = []; fe.specs = []; fe.timbers = []; fe.timberReferenceData = null; fe.grids = []; fe.gridPreview = null; fe.obstacles = null;
   const edit = oc.edit, focus = oc.focus, context = ReferenceWorkspace.context(), frame = ReferenceWorkspace.history.frame, session = connection.session;
   const current = () => loadSeq === fe.guidesLoadSeq && oc.edit === edit && oc.focus === focus && ReferenceWorkspace.context() === context && ReferenceWorkspace.history.frame === frame && connection.session === session;
+  const fail = message => {
+    if (current()) toast(message || "面內資料讀取失敗");
+    return false;
+  };
   const bid = edit && edit.bid, sid = bid != null ? feSid(bid) : null;
-  if (sid == null) return;
+  if (sid == null) {
+    if (!current()) return false;
+    GridRuleLines.clear();
+    fe.guides = []; fe.specs = []; fe.timbers = []; fe.timberReferenceData = null; fe.grids = []; fe.gridPreview = null; fe.obstacles = null;
+    ReferenceVisibility.prune();
+    return true;
+  }
   /* R7/R9：已放置面才有柱樑鬼影（不改 boundary） */
-  const ob = await api("obstacles " + bid);
-  if (!current()) return;
-  const r = await api("references");
-  if (!current() || !r.ok) return;
+  let ob;
+  try { ob = await api("obstacles " + bid); }
+  catch (error) { return fail(error.message || String(error)); }
+  if (!current()) return false;
+  let r;
+  try { r = await api("references"); }
+  catch (error) { return fail(error.message || String(error)); }
+  if (!current()) return false;
+  if (!r.ok) return fail(r.error || "參考資料讀取失敗");
   const guides = r.guides.filter(g => g.surface === sid);
   const timbers = r.timbers.filter(t => t.geometry.surface === sid).map(t => ({
     id:t.id, role:t.role, definition:t.definition, ...t.geometry, L:t.geometry.length,
@@ -4779,20 +4795,30 @@ async function feLoadGuides() {
   }));
   const grids = (r.grids || []).filter(g => g.surface === sid);
   for(const grid of grids)grid.engineeringSources=(r.engineeringSources || []).filter(source=>source.target.kind==='grid' && source.target.id===grid.id);
-  const dump = await api("dump");
-  if (!current()) return;
-  const sourceIndex=await apiRequest('source-inspect');
-  if(!current()||!sourceIndex.ok||sourceIndex.sourceFingerprint!==r.sourceFingerprint)return;
-  fe.referenceRevision=sourceIndex.revision;
+  let dump;
+  try { dump = await api("dump"); }
+  catch (error) { return fail(error.message || String(error)); }
+  if (!current()) return false;
+  if (!dump.ok) return fail(dump.error || "場景資料讀取失敗");
+  let sourceIndex;
+  try { sourceIndex = await apiRequest('source-inspect'); }
+  catch (error) { return fail(error.message || String(error)); }
+  if (!current()) return false;
+  if (!sourceIndex.ok) return fail(sourceIndex.error || "來源索引讀取失敗");
+  if (sourceIndex.sourceFingerprint !== r.sourceFingerprint) return fail("面內來源已變更，請重新讀取。");
   const gridRefs = [...(dump.text || "").matchAll(/^place (\d+) on \d+ at-line grid (\d+) ([uv]) (-?\d+)(?: band (-?\d+))?(?=\s|$)/gm)];
   for (const g of grids) g.references = gridRefs.filter(m => +m[2] === g.id).map(m => ({timber:+m[1],axis:m[3],index:g.indexSpace==="lattice" ? m[4] : +m[4]}));
+  if (!current()) return false;
+  GridRuleLines.clear();
   fe.guides = guides; fe.specs = r.specs || []; fe.timbers = timbers; fe.grids = grids; fe.timberReferenceData = r;
+  fe.gridPreview = null; fe.obstacles = null; fe.referenceRevision = sourceIndex.revision;
   const alive = new Set(timbers.map(t => t.id));
   const hadTimber = fe.timberSelection.size || fe.sel?.kind === "timber";
   fe.timberSelection = new Set([...fe.timberSelection].filter(id => alive.has(id)));
   if (hadTimber) fe.sel = fe.timberSelection.size === 1 ? {kind:"timber",id:[...fe.timberSelection][0]} : null;
   if (ob.ok && ob.items && ob.items.length) fe.obstacles = ob;
   ReferenceVisibility.prune();
+  return true;
 }
 /* GEO-191:角材 A0 足跡矩形(uv),與 drawFaceEditor 的畫法同一份算法，
    feSelAnchor/feDown 選取高亮都靠它定位,不要各自重算一次會漂移。 */
