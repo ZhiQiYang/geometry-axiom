@@ -261,6 +261,24 @@ class FramingTemplateNative(FramingTemplateHarness):
                     self.assertEqual(before, self.snapshot(), 'TX_RESERVED_CANDIDATE_REACHABLE_AFTER_FOREIGN_PREVIEW')
                 finally:
                     self.cmd('line cancel-preview')  # release whichever ordinary preview remains
+        # Settlement (I8a): an explicit or implicit impact preview from outside is
+        # refused as PENDING without a token; the owner then cancels as usual.
+        for foreign in ('line preview spec r03_foreign 1', 'line preview timber 99 0 0 role nonsense',
+                        'line engineering r03_foreign'):
+            with self.subTest(pending_refusal=foreign):
+                pending = self.accepted()
+                before = self.snapshot()
+                try:
+                    refused = self.cmd(foreign)
+                    self.assertTrue(not refused.get('ok') and 'preview' not in refused and
+                                    'PENDING' in refused.get('error', ''),
+                                    'TX_RESERVED_CANDIDATE_FOREIGN_PREVIEW_PENDING: ' + repr(refused))
+                    result = self.terminal(pending, cancel=True)
+                    self.assertTrue(result.get('ok') and result.get('cancelled'),
+                                    'TX_RESERVED_CANDIDATE_FOREIGN_PREVIEW_PENDING: ' + repr(result))
+                    self.assertEqual(before, self.snapshot(), 'TX_RESERVED_CANDIDATE_FOREIGN_PREVIEW_PENDING')
+                finally:
+                    self.cmd('line cancel-preview')
 
     def test_N06_only_closed_rectangle_without_holes_or_obstacles(self):
         self.ok('line surface 1 origin 0 0 2500 u +x v +y outline 0,0 3740,0 3740,2000 0,2000 hole 1000,500 1200,500 1200,700 1000,700')
