@@ -1532,7 +1532,7 @@ async function emitNewSurface(pts, current = presentationCurrent(), s = curSurf(
   if (!current() || canvasGesture) return false;
   if (!s) { setStatus("✗ 沒有選工作面"); return false; }
   if (s.isNew && !Number.isInteger(s.origin?.[2])) {
-    setStatus("✗ 請填寫新平面高度");
+    setStatus("✗ 新平面高度須為整數");
     return false;
   }
   const ids = await api("newid");
