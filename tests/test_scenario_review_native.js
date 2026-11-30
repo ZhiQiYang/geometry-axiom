@@ -228,6 +228,33 @@ test('real reset and delete/recreate of the same native IDs erase copy origins b
   });
 });
 
+// PR #530 review S530-4: the duplicate-receipt guard rejects colliding final
+// identities, not a scene text that legally declares the same ID more than once.
+test('R_STORE_NATIVE_OBJECT_REFS_ACCEPT_LEGAL_SAME_ID_REDECLARATION: real native receipts stay unique and the project opens',async t=>{
+  const marker='R_STORE_NATIVE_OBJECT_REFS_ACCEPT_LEGAL_SAME_ID_REDECLARATION: ';
+  const recreated=basicScene.replace('600,0 600,400','1200,0 1200,400');
+  const projection={kind:'space-boundary-plan',view:'top',region:'interior',wallSide:'outside'};
+  const scenes=[['delete then recreate',basicScene+'delete placement 0\ndelete boundary 1\n'+recreated],
+    ['redeclare boundary and placement',basicScene+recreated],
+    ['redeclare boundary only',basicScene+'boundary 1 outline 0,0 1200,0 1200,400 0,400\n']];
+  for(const [label,scene] of scenes)await t.test(label,async()=>{
+    assert.ok(scene.match(/^boundary 1 /gm).length>1,'The scene text declares boundary 1 more than once');
+    const saved=await project(scene,P.PROJECTION_FORMAT,{faceProjections:[{bid:1,placement_id:0,projection}]});
+    const receipt=await native({manifest:saved.manifest,scene:saved.scene});
+    assert.deepEqual(receipt.final_objects.boundaries,[1],marker+'final boundaries of '+label);
+    assert.deepEqual(receipt.final_objects.placements,[{id:0,bid:1,horizontal:true}],marker+'final placements of '+label);
+    assert.deepEqual(receipt.final_objects.boundaryFingerprints,await fullBoundaryPins(scene,[1]));
+    const reopened=await P.unpack(await P.pack(saved.scene,saved.manifest,saved.sources,zip),zip);
+    assert.deepEqual(reopened.manifest.faceProjections,saved.manifest.faceProjections);
+    assert.doesNotThrow(()=>P.validateFaceProjectionRefs(reopened.manifest.faceProjections,reopened.scene),marker+'scene refs of '+label);
+    assert.doesNotThrow(()=>P.validateProjectObjectRefs(reopened.manifest,receipt.final_objects),marker+'native refs of '+label);
+    // The guard is unchanged: the same real receipt with a repeated identity still rejects.
+    assert.throws(()=>P.validateProjectObjectRefs(reopened.manifest,{...receipt.final_objects,boundaries:[1,1]}),/原生候選物件清單/);
+    assert.throws(()=>P.validateProjectObjectRefs(reopened.manifest,{...receipt.final_objects,
+      placements:[...receipt.final_objects.placements,...receipt.final_objects.placements]}),/原生候選物件清單/);
+  });
+});
+
 test('foreign project replacement with identical valid native IDs is rejected atomically',async()=>{
   const initial=await outlineProject(),foreign=copy(initial);foreign.manifest.projectId='foreign-project';
   P.validate(foreign.manifest);const proof=await native({manifest:foreign.manifest,scene:foreign.scene});
