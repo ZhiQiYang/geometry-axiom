@@ -544,7 +544,8 @@ window.AssemblyWorkspace=(()=>{
       if(unchanged&&tx.draftId){x.draft=null;ownDraft=true;try{ReferenceWorkspace.removeAssemblyDraft(tx.draftId,tx.context,false);}finally{ownDraft=false;}}
       else if(tx.draftId&&JSON.stringify(x.draft)===tx.draft&&JSON.stringify(saved)!==tx.draft)x.draft=saved||null;
       x.record=null;x.operations=null;x.preview=null;
-      await readState(x);await renderObjects();
+      await readState(x);const refreshed=await renderObjects();
+      if(refreshed===false)throw Error('畫面更新失敗。');
       if(current(x)){unlockConfirm(x);render();report(x.draft?'已套用送出時的內容；後續草稿仍保留，請重新預覽。':'已套用，可使用畫布復原；請保存專案。');}
     }catch(error){
       if(error.transport&&typeof connection!=='undefined'){
@@ -553,6 +554,10 @@ window.AssemblyWorkspace=(()=>{
         // A recovered result is read back, never inferred or re-submitted here.
         while(current(x)&&connection.phase!=='ready')await new Promise(resolve=>setTimeout(resolve,250));
         if(current(x)){await readState(x);unlockConfirm(x);render();report(committed?'已套用且畫面已更新；請保存專案。':'連線已恢復，草稿仍保留；請核對已發布內容，再重新預覽。');}
+        return;
+      }
+      if(committed){
+        if(current(x)){x.preview=null;unlockConfirm(x);render();report('已套用，但畫面更新失敗；返回畫布後重新連線，勿重送。',true);}
         return;
       }
       if(current(x)){x.preview=null;unlockConfirm(x);render();}

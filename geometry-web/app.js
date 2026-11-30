@@ -2512,24 +2512,28 @@ function rcCard(o, kind) {
 }
 
 /* ---- 渲染 ---- */
+const RENDER_SUPERSEDED = Symbol("render-superseded");
 async function renderObjects({ persistPositions = true, current = () => true } = {}) {
-  if (!current()) return false;
+  if (!current()) return RENDER_SUPERSEDED;
   const seq = ++ocSeq;
   const r = await api("objects");
-  if (!r.ok || seq !== ocSeq || !current()) return;
+  if (!r.ok) return false;
+  if (seq !== ocSeq || !current()) return RENDER_SUPERSEDED;
   const sf = await api("surfaces");
-  if (!sf.ok || seq !== ocSeq || !current()) return false;
+  if (!sf.ok) return false;
+  if (seq !== ocSeq || !current()) return RENDER_SUPERSEDED;
   if (!Array.isArray(r.faces) || !Array.isArray(r.spaces) || !Array.isArray(sf.surfaces)) {
     connectionFailed("服務回傳的場景資料不完整，請重試。"); return false;
   }
   const boundaries = {};
   for (const f of r.faces.filter(f => f.kind === "boundary")) {
-    if (seq !== ocSeq || !current()) return false;
+    if (seq !== ocSeq || !current()) return RENDER_SUPERSEDED;
     const b = await api("boundary " + f.id);
     if (!b.ok || !Array.isArray(b.loops)) return false;
     boundaries[f.id] = b.loops;
   }
-  if (seq !== ocSeq || !current() || connection.phase === "error") return false;
+  if (seq !== ocSeq || !current()) return RENDER_SUPERSEDED;
+  if (connection.phase === "error") return false;
   oc.faces = r.faces; oc.spaces = r.spaces;
   oc.columns = r.columns || []; oc.beams = r.beams || [];
   oc.gridSystems = r.gridSystems || [];
@@ -2549,14 +2553,15 @@ async function renderObjects({ persistPositions = true, current = () => true } =
                     ...oc.gridSystems.filter(g => !g.hasPos),
                     ...oc.gridBindings.filter(g => !g.hasPos), ...oc.parameters.filter(g => !g.hasPos), ...oc.assemblyRules.filter(g=>!g.hasPos), ...oc.assemblyBindings.filter(g=>!g.hasPos)];
   for (const o of homeless) {
-    if (seq !== ocSeq || !current()) return false;
+    if (seq !== ocSeq || !current()) return RENDER_SUPERSEDED;
     const [cx, cy] = nextCardPosition(o, occupied);
     o.cx = cx; o.cy = cy;
     o.hasPos = true;
     const kind = o.members ? "space" : o.kind;
     if (persistPositions && connection.phase === "ready") {
       const placed = await api(`line canvas-pos ${kind} ${o.id} ${cx} ${cy}`);
-      if (!placed.ok || seq !== ocSeq || !current()) return false;
+      if (!placed.ok) return false;
+      if (seq !== ocSeq || !current()) return RENDER_SUPERSEDED;
     }
   }
 
@@ -2564,7 +2569,7 @@ async function renderObjects({ persistPositions = true, current = () => true } =
      HTTP connections when a projection creates many faces, and abandon an
      obsolete refresh before it can overwrite the current boundary cache.
      Keep the published cache usable until its complete replacement is ready. */
-  if (seq !== ocSeq || !current()) return;
+  if (seq !== ocSeq || !current()) return RENDER_SUPERSEDED;
   drawObjects();
   /* C5:任何 mutate 成功後,空間工作區(含三視圖投影)自動重繪 */
   if (oc.focus && oc.focus.t === "space") await renderSpaceWorkspace();
