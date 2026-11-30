@@ -115,7 +115,7 @@ module.exports=async({send,eval_,sleep,click,waitForUI,exceptionCount})=>{
     window.__manualPreviewClearTimeout=window.clearTimeout;
     window.__manualPreviewTimer={scheduled:0,cleared:0,ids:new Set(),next:0};
     window.setTimeout=function(callback,delay,...args){
-      if(delay===450&&String(callback).includes('preview(s,true)')){
+      if(delay===450&&String(callback).split(' ').join('').includes('preview(s,true)')){
         const id={p76AutoPreview:++window.__manualPreviewTimer.next};
         window.__manualPreviewTimer.ids.add(id);window.__manualPreviewTimer.scheduled++;return id;
       }
