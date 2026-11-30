@@ -1,5 +1,5 @@
 /* R03 host transaction owner. Native owns generation, checking and World writes. */
-(function(root,factory){const api=factory(typeof module==='object'&&module.exports?require('./framing-recipes.js'):root.GeometryFramingRecipes);if(typeof module==='object'&&module.exports)module.exports=api;else root.GeometryFramingSession=api;})(typeof globalThis!=='undefined'?globalThis:this,F=>{
+(function(root,factory){const node=typeof module==='object'&&module.exports,api=factory(node?require('./framing-recipes.js'):root.GeometryFramingRecipes,node?require('./reconstruction-data.js'):root.GeometryReconstructionData,node?require('./reconstruction-rc-adapter.js'):root.GeometryReconstructionRcAdapter);if(node)module.exports=api;else root.GeometryFramingSession=api;})(typeof globalThis!=='undefined'?globalThis:this,(F,R,RC)=>{
   'use strict';
   const clone=v=>JSON.parse(JSON.stringify(v));
   const canonical=v=>Array.isArray(v)?'['+v.map(canonical).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canonical(v[k])).join(',')+'}':JSON.stringify(v);
@@ -8,33 +8,36 @@
   const hash=v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v);
   const fail=(code,message)=>Object.assign(new Error(code+'：'+message),{code});
   class Session {
-    constructor({host,transport,boundaryId,template=F.TEMPLATE}){this.host=host;this.transport=transport;this.boundaryId=boundaryId;this.template=clone(template);this.phase='idle';this.reason='先保存配方，再明選本次來源並預覽。';this.collection=F.empty();this.currentRecipe=null;this.selectedSource=null;this.readResult=null;this.candidate=null;this.ownerKey=null;this.lease=null;this.pendingCommand=null;this.retired=false;this.owner=this.stamp();}
+    constructor({host,transport,boundaryId,template=F.TEMPLATE}){this.host=host;this.transport=transport;this.boundaryId=boundaryId;this.template=clone(template);this.phase='idle';this.reason='先保存配方，再明選本次來源並預覽。';this.collection=F.empty();this.currentRecipe=null;this.selectedSource=null;this.rcRecord=null;this.readResult=null;this.candidate=null;this.ownerKey=null;this.lease=null;this.pendingCommand=null;this.retired=false;this.owner=this.stamp();}
     get recipes(){return clone(this.collection.recipes);}
     get pending(){return !!this.lease||['reading','previewing','confirmable','confirming','cancelling','unknown'].includes(this.phase);}
     stamp(){const p=this.host.getProjectState(),e=this.host.getEvidenceState();return {contextToken:p.contextToken,revision:p.revision,session:e.session};}
-    current(){return !this.retired&&same(this.owner,this.stamp());}
-    assertCurrent(){if(!this.current())throw fail('FT_STALE','面、專案、工作階段或來源已變更，請重新選取；舊候選不能確認。');}
+    isRcColumn(){return F.sameTemplate(this.template,F.RC_COLUMN_TEMPLATE);}
+    rcRecords(){const value=this.host.readFeatureAttachment(R.KIND)||R.empty();R.validate(value);return clone(value.records.filter(record=>record.kind==='rc-column'));}
+    rcRecordCurrent(){if(!this.rcRecord)return true;try{return same(this.rcRecords().find(record=>record.id===this.rcRecord.id),this.rcRecord);}catch(_){return false;}}
+    current(){return !this.retired&&same(this.owner,this.stamp())&&this.rcRecordCurrent();}
+    assertCurrent(){if(!this.current()){if(this.isRcColumn()&&!['confirming','cancelling','unknown'].includes(this.phase))this.phase='stale';throw fail('FT_STALE','面、專案、工作階段或本次補資料已變更，請重新選取；舊候選不能確認。');}}
     assertIdle(){if(this.pending)throw fail('FT_PENDING','請先確認或取消候選；結果未明時只能核對原回執。');}
     restore(){
       this.assertIdle();const value=this.host.readFeatureAttachment(F.KIND)||F.empty();F.validate(value);
       this.collection=clone(value); // FT_H11_COLD_OPEN_NO_SEARCH: restoration has no native request.
-      this.currentRecipe=null;this.selectedSource=null;this.readResult=null;this.owner=this.stamp();this.phase='idle';return this.recipes;
+      this.currentRecipe=null;this.selectedSource=null;this.rcRecord=null;this.readResult=null;this.owner=this.stamp();this.phase='idle';return this.recipes;
     }
-    select(id){this.assertIdle();this.assertCurrent();const r=this.collection.recipes.find(r=>r.id===id);if(!r)throw fail('FT_RECIPE_MISSING','請選現有配方。');this.currentRecipe=clone(r);this.selectedSource=null;return clone(r);}
+    select(id){this.assertIdle();this.assertCurrent();const r=this.collection.recipes.find(r=>r.id===id);if(!r)throw fail('FT_RECIPE_MISSING','請選現有配方。');this.currentRecipe=clone(r);this.selectedSource=null;this.rcRecord=null;return clone(r);}
     save(recipe){
       this.assertIdle();this.assertCurrent();this.host.assertEditable();const next=F.upsert(this.collection,recipe);
       this.host.setFeatureAttachment(F.KIND,next,this.owner.contextToken);
-      this.collection=clone(next);this.currentRecipe=clone(recipe);this.owner=this.stamp();this.selectedSource=null;this.phase='ready';this.reason='配方已保存為一筆專案紀錄，尚未新增骨架。';return clone(recipe);
+      this.collection=clone(next);this.currentRecipe=clone(recipe);this.owner=this.stamp();this.selectedSource=null;this.rcRecord=null;this.phase='ready';this.reason='配方已保存為一筆專案紀錄，尚未新增骨架。';return clone(recipe);
     }
-    remove(id){this.assertIdle();this.assertCurrent();this.host.assertEditable();const next=F.remove(this.collection,id);this.host.setFeatureAttachment(F.KIND,next,this.owner.contextToken);this.collection=clone(next);this.currentRecipe=null;this.selectedSource=null;this.owner=this.stamp();this.reason='配方已刪除；既有正式物件保持不變。';}
+    remove(id){this.assertIdle();this.assertCurrent();this.host.assertEditable();const next=F.remove(this.collection,id);this.host.setFeatureAttachment(F.KIND,next,this.owner.contextToken);this.collection=clone(next);this.currentRecipe=null;this.selectedSource=null;this.rcRecord=null;this.owner=this.stamp();this.reason='配方已刪除；既有正式物件保持不變。';}
     validateRead(r){
-      const version=this.template.version,scope=version===1?'rectangle-common-policy':'rectangle-fixed-jig-no-retreat';
-      return r?.ok===true&&r.schema==='framing-template-read-result/'+version&&typeof r.revision==='string'&&/^(0|[1-9]\d{0,19})$/.test(r.revision)&&hash(r.contextKey)&&hash(r.definitionFingerprint)&&r.source?.boundaryId===this.boundaryId&&Array.isArray(r.source.outer)&&r.source.outer.length===4&&r.source.outer.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isSafeInteger))&&r.source.holes===0&&Array.isArray(r.source.placements)&&r.source.placements.every(p=>Number.isSafeInteger(p.id)&&p.id>=0&&p.frame&&Array.isArray(p.frame.origin)&&p.frame.origin.length===3&&p.frame.origin.every(Number.isSafeInteger)&&['+x','-x','+y','-y','+z','-z'].includes(p.frame.u)&&['+x','-x','+y','-y','+z','-z'].includes(p.frame.v))&&same({id:r.generator?.id,version:r.generator?.version,policyFingerprint:r.generator?.policyFingerprint},this.template)&&r.generator.scope===scope&&same(r.generator.defaults,F.DEFAULTS)&&Array.isArray(r.sources?.panels)&&Array.isArray(r.sources?.parameters);
+      const first=F.sameTemplate(this.template,F.TEMPLATE),version=first?1:2,scope=this.isRcColumn()?'rectangle-explicit-rc-column':first?'rectangle-common-policy':'rectangle-fixed-jig-no-retreat';
+      return r?.ok===true&&r.schema==='framing-template-read-result/'+version&&typeof r.revision==='string'&&/^(0|[1-9]\d{0,19})$/.test(r.revision)&&hash(r.contextKey)&&hash(r.definitionFingerprint)&&r.source?.boundaryId===this.boundaryId&&Array.isArray(r.source.outer)&&r.source.outer.length===4&&r.source.outer.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isSafeInteger))&&r.source.holes===0&&Array.isArray(r.source.placements)&&r.source.placements.every(p=>Number.isSafeInteger(p.id)&&p.id>=0&&p.frame&&Array.isArray(p.frame.origin)&&p.frame.origin.length===3&&p.frame.origin.every(Number.isSafeInteger)&&['+x','-x','+y','-y','+z','-z'].includes(p.frame.u)&&['+x','-x','+y','-y','+z','-z'].includes(p.frame.v))&&same({id:r.generator?.id,version:r.generator?.version,policyFingerprint:r.generator?.policyFingerprint},this.template)&&r.generator.scope===scope&&same(r.generator.defaults,F.DEFAULTS)&&Array.isArray(r.sources?.panels)&&Array.isArray(r.sources?.parameters)&&(!this.isRcColumn()||Array.isArray(r.sources.columns)&&r.sources.columns.every(c=>Number.isInteger(c.id)&&c.id>=0&&c.id<=4294967295&&Array.isArray(c.rect)&&c.rect.length===4&&c.rect.every(Number.isSafeInteger)&&Number.isSafeInteger(c.bottom_z)&&Number.isSafeInteger(c.top_z))&&new Set(r.sources.columns.map(c=>c.id)).size===r.sources.columns.length);
     }
     async open(template=this.template){
       this.assertIdle();if(!F.availability({template}).canGenerate)throw fail('FT_GENERATOR_UNAVAILABLE','請明選目前可用的不可變模板版本。');this.template=clone(template);this.restore();this.host.assertEditable();this.phase='reading';this.reason='正在讀取本次封閉面與可明選框架。';
-      const request=this.template.version===1?{schema:'framing-template-read/1',boundaryId:this.boundaryId}:{schema:'framing-template-read/2',boundaryId:this.boundaryId,template:clone(this.template)};
-      try{const r=await this.transport.post('/framing-template/read',request);this.assertCurrent();if(!this.validateRead(r))throw fail(r?.code||'FT_READ_CONTRACT',r?.error||'來源或不可變模板契約不完整；未提供生成動作。');this.readResult=clone(r);this.phase='ready';this.reason=this.template.version===1?'矩形第一片：先保存配方，再明選本次框架與材料語意。':'政策 A 固定治具：先保存配方，再明選本次框架與材料語意；需退縫或貼邊移主支的排法仍拒絕。';return clone(r);}
+      const request=F.sameTemplate(this.template,F.TEMPLATE)?{schema:'framing-template-read/1',boundaryId:this.boundaryId}:{schema:'framing-template-read/2',boundaryId:this.boundaryId,template:clone(this.template)};
+      try{const r=await this.transport.post('/framing-template/read',request);this.assertCurrent();if(!this.validateRead(r))throw fail(r?.code||'FT_READ_CONTRACT',r?.error||'來源或不可變模板契約不完整；未提供生成動作。');this.readResult=clone(r);this.phase='ready';this.reason=this.isRcColumn()?'RC 柱第一片：明選已確認補資料與目前正式柱；只核對本次來源，不建立 RC 或採用收據。':F.sameTemplate(this.template,F.TEMPLATE)?'矩形第一片：先保存配方，再明選本次框架與材料語意。':'政策 A 固定治具：先保存配方，再明選本次框架與材料語意；需退縫或貼邊移主支的排法仍拒絕。';return clone(r);}
       catch(error){this.phase=error.code==='FT_STALE'?'stale':'rejected';this.reason=error.message;throw error;}
     }
     selectSource(on,material,sources){
@@ -43,17 +46,38 @@
       const panel=this.readResult.sources.panels.map(p=>p.value||p).find(p=>p.id===sources?.panel?.id&&p.version===sources?.panel?.version&&p.kind==='panel');
       const card=this.readResult.sources.parameters.find(p=>p.id===sources?.threshold?.parameterId),field=card?.fields?.find(f=>f.id===sources?.threshold?.fieldId&&f.type==='dimension');
       if(!panel||!field)throw fail('FT_ENGINEERING_SOURCE_REQUIRED','請明選固定板材版本與承接門檻 X 的 dimension 欄位；不會代入隱藏常數。');
-      this.selectedSource={on,material:clone(material),sources:{panel:{id:panel.id,version:panel.version},threshold:{parameterId:card.id,fieldId:field.id}}};return clone(this.selectedSource);
+      this.selectedSource={on,material:clone(material),sources:{panel:{id:panel.id,version:panel.version},threshold:{parameterId:card.id,fieldId:field.id}}};this.rcRecord=null;return clone(this.selectedSource);
+    }
+    async selectRcSource(recordId,target){
+      this.assertIdle();this.assertCurrent();
+      if(!this.isRcColumn()||!this.selectedSource||!/^c(?:0|[1-9]\d{0,9})$/.test(target)||!this.readResult.sources.columns.some(c=>'c'+c.id===target))throw fail('FT_RC_SOURCE_REQUIRED','請明選一筆 RC 柱補資料及目前已成立的正式柱；不會由名稱或座標自動配對。');
+      const record=this.rcRecords().find(record=>record.id===recordId);if(!record)throw fail('FT_RC_SOURCE_REQUIRED','請明選本專案目前的 RC 柱補資料。');
+      const selection=this.selectedSource,frame=this.readResult.source.placements.find(p=>p.id===selection.on)?.frame;
+      if(frame?.u!=='+x'||frame?.v!=='+y'||frame.origin[0]!==0||frame.origin[1]!==0)throw fail('FT_RC_FRAME','柱第一片只接 U=+X、V=+Y、XY 原點為 0 的水平框架；不會把世界座標當成另一個面內座標。');
+      const defaults=this.currentRecipe?.defaults,preference=this.currentRecipe?.preference;if(!defaults||defaults.timberWidth!==27)throw fail('FT_RC_WIDTH','柱第一片角材寬須為 27 mm，短料下限也為 27 mm。');
+      const panel=this.readResult.sources.panels.map(p=>p.value||p).find(p=>p.id===selection.sources.panel.id&&p.version===selection.sources.panel.version);
+      const field=this.readResult.sources.parameters.find(p=>p.id===selection.sources.threshold.parameterId)?.fields.find(f=>f.id===selection.sources.threshold.fieldId);
+      const natural=value=>((typeof value==='number'&&Number.isSafeInteger(value)&&value>=0)||(typeof value==='string'&&/^(0|[1-9]\d*)$/.test(value)))?BigInt(value):null;
+      const numerator=natural(field?.value?.num),denominator=natural(field?.value?.den),thickness=natural(panel?.thickness);
+      if(numerator===null||denominator===null||denominator===0n||numerator%denominator!==0n||thickness===null)throw fail('FT_RC_EXACT_INPUT','柱第一片須使用整數 mm 的板厚與承接門檻；不會截短或捨入來源值。');
+      const A=preference.lengthAlong==='u'?'y':'x',starts=preference.corner.split('-');
+      const context={outer:clone(this.readResult.source.outer),layout:{A,a_start:starts[A==='x'?0:1],b_start:starts[A==='x'?1:0]},params:{P:defaults.panelWidth,L:defaults.panelLength,gap:defaults.gap,w:defaults.timberWidth,h:defaults.timberDepth,t:Number(thickness),M:defaults.maxSecondarySpacing,X:Number(numerator/denominator),min_piece:27},ceiling_z:frame.origin[2]};
+      const snapshot=clone(record),adapter=RC.toGInput([snapshot],context),bytes=new TextEncoder().encode(R.canonical(snapshot));
+      if(!globalThis.crypto?.subtle)throw fail('FT_RC_HASH','目前環境不能核對完整補資料指紋。');
+      const recordFingerprint=Array.from(new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+      this.assertCurrent();if(this.selectedSource!==selection||!same(this.rcRecords().find(item=>item.id===recordId),snapshot))throw fail('FT_STALE','補資料或本次來源選擇在核對時已變更，請重新明選。');
+      this.rcRecord=snapshot;this.selectedSource={...selection,sources:{...selection.sources,rc:{adapter,target,recordFingerprint}}};return clone(this.selectedSource.sources.rc);
     }
     payload(){
       this.assertCurrent();F.assertGeneratable(this.currentRecipe);if(!same(this.currentRecipe,this.collection.recipes.find(r=>r.id===this.currentRecipe.id)))throw fail('FT_RECIPE_UNSAVED','請先保存這份配方，再生成。');
       if(!same(this.currentRecipe.template,this.template))throw fail('FT_VERSION_SOURCE','配方與本次讀取的模板版本不同，請明選該版本並重新讀取來源；不會自動換版。');
       if(!this.readResult||!this.selectedSource)throw fail('FT_SOURCE_REQUIRED','每次生成都要明選目前來源、放置框架與材料語意。');
+      if(this.isRcColumn()&&(!this.rcRecord||!this.selectedSource.sources.rc))throw fail('FT_RC_SOURCE_REQUIRED','請明選已確認柱資料及本次正式柱來源；不會直接把待補資料當正式 RC。');
       const panel=this.readResult.sources.panels.map(p=>p.value||p).find(p=>p.id===this.selectedSource.sources.panel.id&&p.version===this.selectedSource.sources.panel.version);
       if(panel.width!==this.currentRecipe.defaults.panelWidth||panel.length!==this.currentRecipe.defaults.panelLength)throw fail('FT_PANEL_MISMATCH','配方板寬／板長與明選固定板材不同；請明設並保存符合來源的配方，不會自動換尺寸。');
       return {schema:'framing-template-generate/1',expectedRevision:this.readResult.revision,contextKey:this.readResult.contextKey,boundaryId:this.boundaryId,on:this.selectedSource.on,definitionFingerprint:this.readResult.definitionFingerprint,template:clone(this.currentRecipe.template),parameters:clone(this.currentRecipe.defaults),layout:clone(this.currentRecipe.preference),material:clone(this.selectedSource.material),sources:clone(this.selectedSource.sources)};
     }
-    validCandidate(r){const p=r?.preview;return r?.ok===true&&hash(r.ownerKey)&&p?.schema==='framing-template-preview/1'&&(this.template.version===1||same(p.template,this.currentRecipe?.template)&&hash(p.definitionFingerprint))&&Number.isInteger(p.token)&&p.token>0&&p.token<=4294967295&&p.valid===true&&p.revision===this.readResult?.revision&&Array.isArray(p.members)&&p.members.length>0&&p.members.every(m=>m&&typeof m.kind==='string'&&typeof m.role==='string'&&Array.isArray(m.rect)&&m.rect.length===4&&m.rect.every(Number.isSafeInteger)&&m.rect[0]<m.rect[2]&&m.rect[1]<m.rect[3]&&Number.isSafeInteger(m.length)&&m.length>0&&Number.isSafeInteger(m.A)&&m.A>0&&Number.isSafeInteger(m.B)&&m.B>0)&&Array.isArray(p.seams?.u)&&Array.isArray(p.seams?.v)&&Array.isArray(p.marks)&&same(p.definitionChain,DEFINITION_CHAIN)&&same(p.sources,this.selectedSource?.sources)&&p.supportComplete===true&&Array.isArray(p.support)&&p.support.every(s=>['u','v'].includes(s.axis)&&typeof s.k==='string'&&/^-?(0|[1-9]\d*)$/.test(s.k)&&Array.isArray(s.range)&&s.range.length===2&&s.range.every(Number.isSafeInteger)&&s.range[0]<s.range[1]&&Number.isSafeInteger(s.left)&&s.left>=0&&Number.isSafeInteger(s.right)&&s.right>=0&&s.supported===true);}
+    validCandidate(r){const p=r?.preview;return r?.ok===true&&hash(r.ownerKey)&&p?.schema==='framing-template-preview/1'&&(F.sameTemplate(this.template,F.TEMPLATE)||same(p.template,this.currentRecipe?.template)&&hash(p.definitionFingerprint))&&Number.isInteger(p.token)&&p.token>0&&p.token<=4294967295&&p.valid===true&&p.revision===this.readResult?.revision&&Array.isArray(p.members)&&p.members.length>0&&p.members.every(m=>m&&typeof m.kind==='string'&&typeof m.role==='string'&&Array.isArray(m.rect)&&m.rect.length===4&&m.rect.every(Number.isSafeInteger)&&m.rect[0]<m.rect[2]&&m.rect[1]<m.rect[3]&&Number.isSafeInteger(m.length)&&m.length>0&&Number.isSafeInteger(m.A)&&m.A>0&&Number.isSafeInteger(m.B)&&m.B>0)&&Array.isArray(p.seams?.u)&&Array.isArray(p.seams?.v)&&Array.isArray(p.marks)&&same(p.definitionChain,DEFINITION_CHAIN)&&same(p.sources,this.selectedSource?.sources)&&p.supportComplete===true&&Array.isArray(p.support)&&p.support.every(s=>['u','v'].includes(s.axis)&&typeof s.k==='string'&&/^-?(0|[1-9]\d*)$/.test(s.k)&&Array.isArray(s.range)&&s.range.length===2&&s.range.every(Number.isSafeInteger)&&s.range[0]<s.range[1]&&Number.isSafeInteger(s.left)&&s.left>=0&&Number.isSafeInteger(s.right)&&s.right>=0&&s.supported===true);}
     release(){this.host.finishTimberPreview(this.lease);this.lease=null;this.candidate=null;this.ownerKey=null;this.pendingCommand=null;}
     async preview(){
       this.assertIdle();const payload=this.payload();this.lease=this.host.beginTimberPreview();this.phase='previewing';this.reason='正在生成並核對整組候選；尚未寫入。';
@@ -89,7 +113,7 @@
       if(result.transport){this.phase='unknown';this.reason='確認結果未明；重新連線只查原回執，禁止重送。';return result;}
       this.finishConfirmation(result);return result;
     }
-    finishConfirmation(result){this.release();this.phase=result.ok?'committed':'rejected';this.reason=result.ok?'骨架已整筆確認為一般正式物件；配方不擁有物件，冷開不重新搜尋。':result.error||'確認遭拒，沒有提交本次骨架。';if(result.ok){this.owner=this.stamp();this.selectedSource=null;this.readResult=null;}}
+    finishConfirmation(result){if(this.isRcColumn()&&result.ok&&String(result.transaction_id)!==String(this.candidate?.token)){this.phase='unknown';this.reason='確認回執與本次柱骨架候選不符，結果未確認；保留原操作且不重送。';throw fail('FT_RC_RECEIPT',this.reason);}this.release();this.phase=result.ok?'committed':'rejected';this.reason=result.ok?'骨架已整筆確認為一般正式物件；配方不擁有物件，冷開不重新搜尋。':result.error||'確認遭拒，沒有提交本次骨架。';if(result.ok){this.owner=this.stamp();this.selectedSource=null;this.rcRecord=null;this.readResult=null;}}
     settleRecovered(command,result){
       if(this.phase!=='unknown'||command!==this.pendingCommand)return false;
       if(command.startsWith('framing-template-confirm ')){this.finishConfirmation(result);return true;}

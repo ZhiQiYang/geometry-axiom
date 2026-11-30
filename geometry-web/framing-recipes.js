@@ -5,7 +5,8 @@
   const POLICY_FINGERPRINT='21d364e9cbc1d98bf7d3663d0878829c00adc17f43957127d6cea748b3cebd83';
   const TEMPLATE=Object.freeze({id:'flat-ceiling',version:1,policyFingerprint:POLICY_FINGERPRINT});
   const POLICY_A_TEMPLATE=Object.freeze({id:'flat-ceiling',version:2,policyFingerprint:'3641dec4060cfcf062e2f1d55f341ecb5ae5023da4a4d8a3aba2c3c4110b6d58'});
-  const TEMPLATES=Object.freeze([TEMPLATE,POLICY_A_TEMPLATE]);
+  const RC_COLUMN_TEMPLATE=Object.freeze({id:'flat-ceiling-rc-column',version:1,policyFingerprint:'c168340bcb42fda02fc7b5207db0e33ee08a5d404153b731a5e568ed9091dbbf'});
+  const TEMPLATES=Object.freeze([TEMPLATE,POLICY_A_TEMPLATE,RC_COLUMN_TEMPLATE]);
   const DEFAULTS=Object.freeze({panelWidth:915,panelLength:1830,gap:2,timberWidth:27,timberDepth:33,maxSecondarySpacing:367});
   const SLOTS=Object.freeze(['boundary','frame','material-semantics','panel-version','support-threshold']);
   const CORNERS=Object.freeze(['min-min','max-min','min-max','max-max']);
@@ -49,6 +50,13 @@
   const empty=()=>({schema:SCHEMA,recipes:[]});
   function upsert(value,recipe){const current=value||empty();validate(current);assertGeneratable(recipe);const previous=current.recipes.find(r=>r.id===recipe.id);if(previous)assertGeneratable(previous);const next=clone(current),index=next.recipes.findIndex(r=>r.id===recipe.id);if(index<0)next.recipes.push(clone(recipe));else next.recipes[index]=clone(recipe);return validate(next);}
   function remove(value,id){validate(value);if(!value.recipes.some(r=>r.id===id))fail('FT_RECIPE_MISSING','配方不存在。');return validate({...clone(value),recipes:value.recipes.filter(r=>r.id!==id).map(clone)});}
-  function create(id,name,defaults={...DEFAULTS},preference={corner:'min-min',lengthAlong:'v'},version=1){const template=TEMPLATES.find(t=>t.version===version);if(!template)fail('FT_GENERATOR_UNAVAILABLE','請明選可用的不可變模板版本。');return validateRecipe({id,name,template:{...template},defaults:clone(defaults),preference:clone(preference),sourceSlots:[...SLOTS],sourceHints:[]});}
-  return Object.freeze({KIND,SCHEMA,CAPABILITY,POLICY_FINGERPRINT,TEMPLATE,POLICY_A_TEMPLATE,TEMPLATES,DEFAULTS,SLOTS,CORNERS,MAX_RECIPES,validate,validateRecipe,availability,assertGeneratable,empty,upsert,remove,create});
+  function sameTemplate(a,b){return !!a&&!!b&&a.id===b.id&&a.version===b.version&&a.policyFingerprint===b.policyFingerprint;}
+  function resolveTemplate(selection=TEMPLATE){
+    // Numeric callers retain the original flat-ceiling namespace. A different
+    // generator with version 1 must be chosen by its full immutable identity.
+    const template=typeof selection==='number'?TEMPLATES.find(t=>t.id==='flat-ceiling'&&t.version===selection):TEMPLATES.find(t=>sameTemplate(t,selection));
+    if(!template)fail('FT_GENERATOR_UNAVAILABLE','請明選可用的完整不可變模板身分。');return template;
+  }
+  function create(id,name,defaults={...DEFAULTS},preference={corner:'min-min',lengthAlong:'v'},selection=TEMPLATE){const template=resolveTemplate(selection);return validateRecipe({id,name,template:{...template},defaults:clone(defaults),preference:clone(preference),sourceSlots:[...SLOTS],sourceHints:[]});}
+  return Object.freeze({KIND,SCHEMA,CAPABILITY,POLICY_FINGERPRINT,TEMPLATE,POLICY_A_TEMPLATE,RC_COLUMN_TEMPLATE,TEMPLATES,DEFAULTS,SLOTS,CORNERS,MAX_RECIPES,sameTemplate,resolveTemplate,validate,validateRecipe,availability,assertGeneratable,empty,upsert,remove,create});
 });
