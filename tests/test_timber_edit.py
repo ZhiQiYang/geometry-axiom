@@ -372,6 +372,11 @@ class TimberEditNative(unittest.TestCase):
         rows = self.read([1, 2])['timbers']
         rejected = self.preview([patch(1, A=direct(50))])
         self.assertFalse(rejected['preview']['valid'])
+        # A second edit is a new owner attempt. Match the App's explicit
+        # cancelCandidate handoff; an invalid candidate still owns its token.
+        self.assertTrue(self.command('timber-edit-cancel ' + str(rejected['preview']['token']))['cancelled'],
+                        'Y3_R11_EXPLICIT_CANCEL_BEFORE_REVISED_PREVIEW')
+        self.assertEqual(before, self.snapshot(), 'Y3_R11_CANCELLED_INVALID_ZERO_WRITE')
         result = self.preview([patch(1, A=direct(50)), patch(2, A=direct(50))])
         self.assertTrue(result['preview']['valid'], killer('all-fields-before-evaluation'))
         self.assertEqual(before, self.snapshot())
@@ -455,8 +460,12 @@ class TimberEditNative(unittest.TestCase):
         self.line('place 1 on 0 at-line guide 1 +v +n')
         self.confirm(self.preview([patch(1, A=expected_a, B=expected_b)]))
         before = self.read([1])['timbers'][0]
+        formal_before_invalid = self.snapshot()
         invalid = self.preview([patch(1, role='custom')])
         self.assertFalse(invalid.get('preview', {}).get('valid', False))
+        self.assertTrue(self.command('timber-edit-cancel ' + str(invalid['preview']['token']))['cancelled'],
+                        'Y3_R11_EXPLICIT_CANCEL_BEFORE_VALID_CUSTOM_ROLE')
+        self.assertEqual(formal_before_invalid, self.snapshot(), 'Y3_R11_CUSTOM_ROLE_CANCEL_ZERO_WRITE')
         result = self.preview([patch(1, role='custom', priority=7, direction='-v')])
         self.confirm(result)
         after = self.read([1])['timbers'][0]

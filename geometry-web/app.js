@@ -663,6 +663,7 @@ async function recoverConnection() {
   showConnectionState();
   try {
     await recoverApiResults();
+    await window.FramingWorkspace?.recoverRetired(); // Z3_R03_RECONNECT_CLEANUP
     if (!(await ReferenceWorkspace.recoverLoad())) { connectionFailed("仍無法確認場景載入結果，請重試。"); return; }
     if (!connection.session) {
       const handshake = await api('dump-deidentified');
