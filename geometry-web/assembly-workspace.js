@@ -591,7 +591,7 @@ window.AssemblyWorkspace=(()=>{
         return;
       }
       if(committed){
-        if(current(x)){x.preview=null;unlockConfirm(x);render();report('已套用，但畫面更新失敗；返回畫布後重新連線，勿重送。',true);}
+        if(current(x)){const detail=error?.message||'未知錯誤';x.preview=null;unlockConfirm(x);render();report(`已套用，但工作區收尾未完成：${detail}。請返回畫布後重新開啟組構工作區；勿重送。`,true);}
         return;
       }
       if(current(x)){x.preview=null;unlockConfirm(x);render();}
