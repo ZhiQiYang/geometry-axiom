@@ -31,6 +31,7 @@ function fixture({reviewState='needs-review',association='aa'.repeat(32),pin='bb
   getModelOperationState:()=>({context:history.frame.context.id,frame:scope(),contextToken:scope()+':'+connection.session,revision,blocked:connection.phase!=='ready',group:!!history.group}),
   active:()=>page,assertEditable(){assert.equal(connection.phase,'ready');},assertAssemblyIdle(){},hasFeatureConfirmation:()=>false,escape:String,sync(){},
   readFeatureAttachment(kind,token){if(token!==undefined)assert.equal(token,scope());return structuredClone(history.frame.context.featureAttachments.find(r=>r.kind===kind)?.value||null);},
+  assertFeatureAttachmentCapacity(kind,value,token){assert.equal(token,scope());if(value&&kind===D.KIND)D.validate(value);},
   setFeatureAttachment(kind,value,token,options){assert.equal(token,scope());if(value&&kind===D.KIND)D.validate(value);writes.push({kind,value:structuredClone(value),options:structuredClone(options)});history.frame.context.featureAttachments=history.frame.context.featureAttachments.filter(r=>r.kind!==kind);if(value)history.frame.context.featureAttachments.push(P.Features.record(kind,value));revision++;},
   observe(command,result){history.observe(command,result,connection.session);workspace?.observeNativeResult(command,result);if(result.ok&&!result.preview&&/^(line (?!history-|preview|cancel-preview)|drag )/.test(command))revision++;}
  };
