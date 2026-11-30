@@ -1,0 +1,30 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "--test",
+        "--test-reporter=spec",
+        "tests/test_parameter_confirmation_settlement.js"
+      ],
+      "extra_env": {},
+      "kind": "node-test",
+      "label": "tests/test_parameter_confirmation_settlement.js",
+      "needs": [],
+      "needs_node": true,
+      "timeout": 300
+    },
+    "expected": {
+      "count": 24,
+      "mode": "count",
+      "unit": "node test"
+    },
+    "files": [
+      "tests/test_parameter_confirmation_settlement.js"
+    ],
+    "order": "legacy/000285"
+  },
+  "before_sha256": "e07b1e9ad32d37b4f09811ce5a3c13e91d042d01c600f4a5e68b2aed9251f241",
+  "name": "node:parameter_confirmation_settlement",
+  "reason": "issue #118 parameters.js review: eight named regression tests added (16 -> 24 node tests) for legacy spec late success, package import ordering, I8a impact identities/types, unsent-confirm candidate retirement and refused draft position",
+  "schema": "geometry-native-legacy-amendment/1"
+}
