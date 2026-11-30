@@ -650,6 +650,17 @@ static bool app_scene_candidate_apply(void *after,GeoEvalContext *sources,void *
     if(ok)app_scene_candidate_commit_validated(call,candidate);
     return ok&&!call->identity_failed;
 }
+/* I8a: a candidate reserved by its own operation (PF-6, framing template,
+ * timber batch, boundary-pair) ends only through that operation's token.
+ * These are exactly the kinds cancel-preview refuses to discard; an ordinary
+ * or impact preview must not destroy them either. A DSL pair package may
+ * still restage its own unowned pair preview. */
+static bool reference_preview_reserved(void)
+{
+    if(!g_preview.ready)return false;
+    if(g_preview.pf6_batch||g_preview.timber_batch||!strcmp(g_preview.command,"framing-template-transaction"))return true;
+    return g_preview.pair_batch&&(!g_pair_internal||(g_pair_host_owned_token&&g_preview.token==g_pair_host_owned_token));
+}
 static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens[],int count,World *world,AppWorldCandidate *transaction,bool *retained)
 {
     World *candidate=&transaction->after;
@@ -724,6 +735,11 @@ static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens
     if (!call.finalized && (explicit_preview ||
         (engineering_edit || assembly_dimensions_changed(world,candidate) || system_edit || application_edit || binding_edit || rule_edit || keyed_edit || parameter_reference_edit(world,tokens,count) ||
         (affects && (!ok || reference_geometry_changed(world,candidate)))))) {
+        if(reference_preview_reserved()){
+            identity_drop_serials();
+            scene_error(path,line_no,"I8a PENDING: another operation holds a pending candidate; confirm or cancel it there first (no new preview, World unchanged)");
+            return false;
+        }
         char replay_error[512];snprintf(replay_error,sizeof replay_error,"%s",g_scene_last_error);
         if(ok&&!app_world_candidate_seal(transaction)){ok=false;scene_error(path,line_no,"I8: candidate seal failed; World unchanged");}
         if(!ok)transaction->after=g_reference_trial;
