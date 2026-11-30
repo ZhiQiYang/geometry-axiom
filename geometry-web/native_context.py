@@ -2,6 +2,7 @@
 import os
 import queue
 import subprocess
+import sys
 import threading
 import uuid
 
@@ -23,6 +24,8 @@ class NativeContext:
         self.editor_sequence = 0
         self.receipt_lock = threading.Lock()
         self.closed = False
+        self.close_complete = False
+        self.close_failure = None
         self.reader = threading.Thread(target=self._read, daemon=True)
         self.reader.start()
 
@@ -37,28 +40,62 @@ class NativeContext:
                 return
 
     def close(self):
-        # Same ordering as a load transaction: no command or late confirm can
-        # enter a retired context, and closing B never acquires A's locks.
-        if hasattr(self, "case_host"):
-            self.case_host.close()
+        # Retire once. Failures are recorded, never retried by a later request;
+        # local files and pipe handles are still reclaimed best-effort.
         with self.upload_lock, self.bridge_lock:
             if self.closed:
-                return
+                return self.close_complete and self.close_failure is None
             self.closed = True
             self.bridge_failure = "方案編輯已結束，請重新開啟方案。"
+            paths = list(dict.fromkeys(self.upload_temps +
+                         ([self.prepared_upload[1]] if self.prepared_upload else [])))
+            self.upload_temps.clear()
+            self.prepared_upload = None
+
+        failures = []
+        case_host = getattr(self, "case_host", None)
+        if case_host is not None:
+            try:
+                case_host.close()
+            except Exception as exc:
+                failures.append(f"case host close: {type(exc).__name__}: {exc}")
+
+        try:
             self.bridge.terminate()
+        except Exception as exc:
+            failures.append(f"bridge terminate: {type(exc).__name__}: {exc}")
+        else:
             try:
                 self.bridge.wait(timeout=2)
             except subprocess.TimeoutExpired:
-                self.bridge.kill()
-                self.bridge.wait(timeout=2)
-            paths = self.upload_temps[:]
-            if self.prepared_upload:
-                paths.append(self.prepared_upload[1])
-            for path in paths:
                 try:
-                    os.unlink(path)
-                except OSError:
-                    pass
-            self.upload_temps.clear()
-            self.prepared_upload = None
+                    self.bridge.kill()
+                    self.bridge.wait(timeout=2)
+                except Exception as exc:
+                    failures.append(f"bridge kill/wait: {type(exc).__name__}: {exc}")
+            except Exception as exc:
+                failures.append(f"bridge wait: {type(exc).__name__}: {exc}")
+
+        for name in ("stdin", "stdout", "stderr"):
+            stream = getattr(self.bridge, name, None)
+            if stream is None:
+                continue
+            try:
+                stream.close()
+            except Exception as exc:
+                failures.append(f"bridge {name} close: {type(exc).__name__}: {exc}")
+
+        for path in paths:
+            try:
+                os.unlink(path)
+            except FileNotFoundError:
+                pass
+            except OSError as exc:
+                failures.append(f"temporary file cleanup: {type(exc).__name__}: {exc}")
+
+        self.close_failure = "; ".join(failures) if failures else None
+        self.close_complete = True
+        if self.close_failure:
+            print("NativeContext close warning: " + self.close_failure,
+                  file=sys.stderr, flush=True)
+        return self.close_failure is None

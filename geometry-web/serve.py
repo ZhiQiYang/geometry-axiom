@@ -735,14 +735,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         raise ValueError('方案編輯器未建立，變更未送達：' + failed_reason)
                     self._send(canonical_bytes({'ok': True, 'context': native.session}))
                 else:
+                    native = None
                     with scenario_context_lock:
                         previous=root_context.editor_creations.get(data['requestId'])
                         if previous:
                             if previous['sequence']!=data['sequence']:
                                 raise ValueError('方案編輯請求身分不一致。')
-                            native=scenario_contexts[previous['context']]
-                            native.close()
-                            scenario_contexts.pop(previous['context'])
+                            native=scenario_contexts.pop(previous['context'])
                             root_context.editor_creations.pop(data['requestId'])
                         elif data['sequence']==root_context.editor_sequence+1:
                             # Cancellation can arrive before an uncertain create.
@@ -751,6 +750,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                             root_context.editor_sequence=data['sequence']
                         elif data['sequence']>root_context.editor_sequence:
                             raise ValueError('無效的方案編輯序號。')
+                    if native is not None and native.close() is False:
+                        raise ValueError('方案編輯已結束；關閉異常已記錄，變更不會再送往該編輯器。')
                     self._send(canonical_bytes({'ok': True,'state':'retired'}))
             except (ValueError, TypeError, OSError) as exc:
                 self._send(err_json(str(exc)))
