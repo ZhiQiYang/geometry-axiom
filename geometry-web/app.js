@@ -4056,6 +4056,9 @@ async function renderSpaceProjection() {
   const scope = {kind:'space',id:focus.id};
   hoverPickScheduler.cancel();
   const svg = $("spaceProjSvg");
+  /* 上一張投影只在同一次空間焦點內重讀時保留到新回覆；換到別的空間時那是別的空間的圖，
+     照舊在讀取前清空，讀取失敗也不會把它留在這個空間的頁面上。 */
+  if (renderSpaceProjection.owner !== focus) { svg.textContent = ""; renderSpaceProjection.owner = focus; }
   let r;
   try {r = window.WorkspaceView ? await WorkspaceView.read(scope,isCurrent) : await api('render');}
   catch (error) {if (isCurrent()) toast(error.message); return;}
