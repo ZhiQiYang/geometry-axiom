@@ -1110,6 +1110,7 @@ def validate(source: str, axiom: str, plain: str) -> dict:
     assert len({b["id"] for b in data["blocks"]}) == len(data["blocks"]), "unique block ids"
     by_id = {b["id"]: b for b in data["blocks"]}
     for actual, expected in zip(clauses, normative):
+        assert actual["title"] == expected["title"], "SSOT title: " + actual["id"]
         assert actual["body"] == expected["body"], "SSOT full body: " + actual["id"]
         assert actual["plain"] == expected_plain[actual["id"]], "SSOT plain: " + actual["id"]
         assert actual["subs"] == subs_for(expected["body"]), "SSOT subclauses: " + actual["id"]
@@ -1139,9 +1140,21 @@ def validate(source: str, axiom: str, plain: str) -> dict:
         assert target["blockId"] in by_id, "comment anchor removed"
         assert target["section"] == by_id[target["blockId"]]["section"], "comment section changed"
         assert digest(target["sourceSnapshot"]) == target["sourceHash"], "comment snapshot changed"
-    for cid in [c["id"] for c in clauses]:
+    for expected in normative:
+        cid = expected["id"]
         art = re.search(r'<article\b[^>]*(?<![\w-])id="' + re.escape(cid) + r'"[^>]*>.*?</article>', source, re.S)
         assert art, "missing article " + cid
+        article_tag = art[0].split(">", 1)[0]
+        data_title = re.search(r'\bdata-title="([^"]*)"', article_tag)
+        assert data_title and html.unescape(data_title[1]) == expected["title"], "article data-title: " + cid
+        heading = re.search(r'<h2\b[^>]*(?<![\w-])id="title-' + re.escape(cid) + r'"[^>]*>(.*?)</h2>', art[0], re.S)
+        assert heading and visible_text(heading[1]) == expected["title"], "clause h2 title: " + cid
+        toc = list(re.finditer(r'<a\b(?=[^>]*(?<![\w-])data-clause="' + re.escape(cid) +
+                               r'")[^>]*>.*?</a>', source, re.S))
+        assert len(toc) == 1, "toc item: " + cid
+        toc_title = re.search(r'<span\b[^>]*class="toc-title"[^>]*>(.*?)</span>',
+                              toc[0].group(0), re.S)
+        assert toc_title and visible_text(toc_title[1]) == expected["title"], "toc title: " + cid
         body_at, plain_at = art[0].find("original-section"), art[0].find("plain-section")
         assert 0 <= body_at < plain_at, "GEO-147 原文必須排在白話之前: " + cid
     assert not search_regressions(source), "GEO-142 搜尋行為: " + "; ".join(search_regressions(source))
