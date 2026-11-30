@@ -1,13 +1,16 @@
 """Keep mutation receipts in the repository without rewriting the frozen ledger.
 
-The Git ledger is an immutable migration seed. Explicit per-ID references select
-content-addressed, lossless records from a verified complete CI artifact. The
-unchanged mutation judge decides freshness; this module never edits a receipt,
-computes a replacement record seal, or claims to reverify absent binary bytes.
+The Git ledger is an immutable migration seed. Legacy per-ID references coexist
+with v2 immutable candidates indexed by recorded input identity. The original
+mutation judge decides freshness; this module never narrows its dependency
+closure, edits a receipt, computes a replacement record seal, or claims to
+reverify absent binary bytes. Storage migration alone is not Y5's read tracing.
 """
 from __future__ import annotations
 
 import argparse
+import base64
+import contextlib
 import gzip
 import hashlib
 import importlib.util
@@ -35,6 +38,10 @@ FROZEN_SEED = {
 }
 GOOD = {"killed", "crashed", "equivalent", "retired"}
 COUNTERS = GOOD | {"survived", "invalid", "stale", "blocked", "unrun"}
+SELECTOR_SCHEMA = "geometry-mutation-record-selector/2"
+FORMAT = {"schema": "geometry-mutation-record-store/2"}
+FORMAT_REF = "format.json"
+JOURNAL = "transaction.json"
 
 
 def _sha(raw):
@@ -84,12 +91,60 @@ def _require(condition, message):
 
 def _read(path):
     path = Path(path)
+    _no_links(path)
     _require(path.is_file() and not path.is_symlink(), "missing or linked evidence file: " + str(path))
     return path.read_bytes()
 
 
 def _store(root, store):
-    return Path(store).resolve() if store is not None else Path(root).resolve() / STORE
+    path = Path(store).absolute() if store is not None else Path(root).resolve() / STORE
+    _no_links(path)
+    return path.resolve()
+
+
+def _no_links(path):
+    for part in (Path(path), *Path(path).parents):
+        _require(not part.is_symlink(), "linked evidence path: " + str(part))
+
+
+@contextlib.contextmanager
+def _locked(store):
+    """Cooperating readers/writers share a persistent advisory lock inode.
+
+    The lock is outside the Git evidence store and is not an evidence receipt.
+    A killed writer releases its OS lock; its journal still makes readers fail
+    closed until explicit recovery. Never unlink a lock with possible waiters.
+    """
+    store.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        gitdir = Path(_git(store.parent, "rev-parse", "--absolute-git-dir").decode().strip())
+    except subprocess.CalledProcessError:
+        gitdir = None
+    if gitdir is None:
+        lock = store.parent / ("." + store.name + ".lock")
+    else:
+        lock = gitdir / "evidence-locks" / (_sha(str(store).encode()) + ".lock")
+        _no_links(lock)
+        lock.parent.mkdir(parents=True, exist_ok=True)
+    _no_links(lock)
+    with lock.open("a+b") as stream:
+        if os.name == "nt":
+            import msvcrt
+            if stream.tell() == 0:
+                stream.write(b"\0"); stream.flush()
+            stream.seek(0)
+            msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            if os.name == "nt":
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
 
 
 def _git(root, *arguments):
@@ -104,6 +159,7 @@ def _head(root):
 
 def _atomic(path, raw):
     path = Path(path)
+    _no_links(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     _require(not path.is_symlink(), "refuse linked evidence destination")
     temporary = None
@@ -125,6 +181,101 @@ def _immutable(path, raw):
         _require(_read(path) == raw, "immutable evidence object differs: " + str(path))
     else:
         _atomic(path, raw)
+
+
+def _transaction_path(store, name):
+    _require(isinstance(name, str) and "\\" not in name and
+             re.fullmatch(r"(?:refs|candidates|inputs|objects|origins|ledgers)/[A-Za-z0-9_./-]+", name)
+             and all(p not in ("", ".", "..") for p in name.split("/")),
+             "invalid evidence transaction path")
+    path = store / name
+    _no_links(path)
+    return path
+
+
+def _rollback(store, journal):
+    _require(isinstance(journal, dict) and set(journal) == {"schema", "entries"}
+             and journal["schema"] == "geometry-mutation-store-transaction/1"
+             and isinstance(journal["entries"], list), "invalid evidence transaction journal")
+    entries, names = [], set()
+    # Validate the ENTIRE recovery instruction before the first rollback write.
+    for item in journal["entries"]:
+        _require(isinstance(item, dict) and set(item) == {"path", "before", "after_sha256"}
+                 and isinstance(item["path"], str) and item["path"] not in names and _hex(item["after_sha256"]),
+                 "invalid evidence transaction entry")
+        names.add(item["path"])
+        path = _transaction_path(store, item["path"])
+        before = item["before"]
+        _require(before is None or isinstance(before, str), "invalid transaction backup")
+        try:
+            before = None if before is None else base64.b64decode(before, validate=True)
+        except ValueError as exc:
+            raise ValueError("invalid transaction backup encoding") from exc
+        if path.exists():
+            now = _read(path)
+            _require(_sha(now) == item["after_sha256"] or now == before,
+                     "recovery refuses independently changed evidence: " + item["path"])
+        entries.append((path, before))
+    for path, before in reversed(entries):
+        if before is None:
+            path.unlink(missing_ok=True)
+            parent = path.parent
+            while parent != store:
+                try:
+                    parent.rmdir()
+                except OSError:
+                    break
+                parent = parent.parent
+        elif not path.exists() or _read(path) != before:
+            _atomic(path, before)
+    (store / JOURNAL).unlink()
+
+
+def _publish(store, pending):
+    """Validate first, journal, publish, and rollback on a caught write failure.
+
+    pending entries are (relative path, exact bytes, immutable). The journal is
+    also the crash boundary: every reader refuses it. A failed rollback leaves
+    the journal for `recover`; it never silently exposes a half-selected view.
+    """
+    _require(not (store / JOURNAL).exists() and not (store / JOURNAL).is_symlink(),
+             "unfinished or linked evidence transaction; run recover")
+    entries, writes, seen = [], [], {}
+    for name, raw, immutable in pending:
+        path = _transaction_path(store, name)
+        if name in seen:
+            _require(seen[name] == raw, "conflicting pending evidence bytes: " + name)
+            continue
+        seen[name] = raw
+        before = _read(path) if path.exists() else None
+        _require(not immutable or before is None or before == raw,
+                 "immutable evidence object differs: " + str(path))
+        if before == raw:
+            continue
+        entries.append({"path": name, "before": None if before is None else
+                        base64.b64encode(before).decode("ascii"), "after_sha256": _sha(raw)})
+        writes.append((path, raw))
+    if not writes:
+        return
+    journal = {"schema": "geometry-mutation-store-transaction/1", "entries": entries}
+    _atomic(store / JOURNAL, _canonical(journal))
+    try:
+        for path, raw in writes:
+            _atomic(path, raw)
+        (store / JOURNAL).unlink()
+    except BaseException:
+        # If rollback itself fails the original journal remains, and readers
+        # fail closed. Do not erase the only recovery information in finally.
+        _rollback(store, journal)
+        raise
+
+
+def recover(root=ROOT, store=None):
+    store = _store(root, store)
+    with _locked(store):
+        journal = _json(_read(store / JOURNAL))
+        _rollback(store, journal)
+    return {"schema": "geometry-mutation-store-recovery/1", "rolled_back": True}
 
 
 class OriginalJudge:
@@ -181,6 +332,8 @@ def _judge(root):
 
 def _record(judge, rid, record):
     _require(_id(rid) and isinstance(record, dict), "invalid mutation record ID/object")
+    _require("execution" not in record or isinstance(record["execution"], dict),
+             "invalid mutation execution object: " + rid)
     _require(_hex(record.get("record_sha256")) and
              record["record_sha256"] == judge.record_hash(record), "original record seal differs: " + rid)
 
@@ -295,46 +448,232 @@ def _original_ledger(store, summary, membership):
     return records
 
 
+def input_identity(record):
+    """Input identity only; never an execution identity or a replacement seal.
+
+    Legacy evidence keeps its conservative source/oracle obligations. Including
+    an input key in a filename does NOT narrow the original evaluator's reads.
+    Runtime dates, heads, outputs, run IDs and adoption locations are excluded.
+    """
+    fields = ("source_file", "source_sha256", "closure_sha256", "oracle_sha256", "mutant_sha256")
+    result = {"schema": "geometry-mutation-input-identity/1",
+              "definition_description": record.get("desc"),
+              "record_inputs": {key: record[key] for key in fields if key in record}}
+    if (record.get("stale_from") or record.get("verdict")) in ("equivalent", "retired"):
+        result["definition_proof"] = record.get("why")
+    execution = record.get("execution", {})
+    if isinstance(execution, dict):
+        names = ("schema", "platform", "tool_sha256", "compile_sha256", "compile_command",
+                 "test_command", "methods", "restored_methods", "oracle_sha256")
+        result["execution_inputs"] = {key: execution[key] for key in names if key in execution}
+        builds = {}
+        for name in ("baseline_identity", "mutant_identity", "restored_identity"):
+            sidecar = execution.get(name, {}).get("sidecar", {})
+            if isinstance(sidecar, dict):
+                builds[name] = {k: sidecar[k] for k in ("fingerprint", "files", "command") if k in sidecar}
+        if any(builds.values()):
+            result["build_inputs"] = builds
+    return result
+
+
+def input_key(record):
+    return _sha(_canonical(input_identity(record)))
+
+
+def _selector(rid):
+    return {"schema": SELECTOR_SCHEMA, "id": rid}
+
+
+def _reference(store, judge, rid, raw, origins):
+    """One original reference, with the complete pre-v2 provenance chain."""
+    ref = _json(raw)
+    _require(isinstance(ref, dict) and set(ref) == {"schema", "id", "object_sha256",
+             "origin_summary_sha256", "origin_ledger_sha256"}, "invalid ref fields")
+    _require(ref["schema"] == "geometry-mutation-record-ref/1" and ref["id"] == rid
+             and all(_hex(ref[key]) for key in ("object_sha256", "origin_summary_sha256", "origin_ledger_sha256")),
+             "ref ID or hash differs")
+    payload_raw = _read(store / "objects" / (ref["object_sha256"] + ".json"))
+    _require(_sha(payload_raw) == ref["object_sha256"], "CAS object hash differs")
+    payload = _json(payload_raw)
+    _require(isinstance(payload, dict) and set(payload) == {"schema", "id", "record"}
+             and payload["schema"] == "geometry-mutation-record-object/1" and payload["id"] == rid,
+             "CAS object/ref ID differs")
+    record = payload["record"]
+    _record(judge, rid, record)
+    origin_sha = ref["origin_summary_sha256"]
+    if origin_sha not in origins:
+        origin_raw = _read(store / "origins" / (origin_sha + ".json"))
+        _require(_sha(origin_raw) == origin_sha, "original summary hash differs")
+        summary = _json(origin_raw)
+        membership = _summary(summary)
+        origins[origin_sha] = summary, membership, _original_ledger(store, summary, membership)
+    summary, membership, original = origins[origin_sha]
+    _require(summary["ledger_sha256"] == ref["origin_ledger_sha256"], "ref original ledger hash differs")
+    _require(record == original.get(rid), "selected record differs from its original ledger member: " + rid)
+    _origin_record(record, rid, summary, membership)
+    manifest = membership[rid]
+    trace = {"candidate_sha256": _sha(raw), "input_key": input_key(record),
+             **{k: ref[k] for k in ("object_sha256", "origin_summary_sha256", "origin_ledger_sha256")},
+             "execution_head": record.get("execution", {}).get("head"),
+             "run_id": manifest["run_id"], "run_attempt": manifest["run_attempt"]}
+    return {"record": record, "raw": raw, "trace": trace}
+
+
+def _inventory(root, store, judge):
+    _require(not (store / JOURNAL).exists() and not (store / JOURNAL).is_symlink(),
+             "unfinished or linked evidence transaction; run recover")
+    _, seed = _seed(root, store)
+    for rid, record in seed.items():
+        _record(judge, rid, record)
+    choices, versions, origins = {}, {}, {}
+    references = store / "refs"
+    if references.exists() or references.is_symlink():
+        _no_links(references)
+        _require(references.is_dir(), "invalid reference directory")
+        for path in sorted(references.iterdir()):
+            _require(path.suffix == ".json" and _id(path.stem), "invalid ref filename")
+            raw = _read(path)
+            ref = _json(raw)
+            if path.name == FORMAT_REF:
+                _require(ref == FORMAT, "invalid evidence format marker")
+                continue
+            rid = path.stem
+            if isinstance(ref, dict) and ref.get("schema") == SELECTOR_SCHEMA:
+                _require(ref == _selector(rid), "invalid candidate selector descriptor")
+                versions[rid] = 2
+                choices[rid] = []
+            else:
+                versions[rid] = 1
+                choices[rid] = [_reference(store, judge, rid, raw, origins)]
+    directory = store / "candidates"
+    if directory.exists() or directory.is_symlink():
+        _no_links(directory)
+        _require(directory.is_dir(), "invalid candidate directory")
+        for ids in sorted(directory.iterdir()):
+            _no_links(ids)
+            _require(ids.is_dir() and _id(ids.name),
+                     "invalid candidate ID directory: " + ids.name)
+            _require(versions.get(ids.name) != 1,
+                     "Y5_IN_FLIGHT_MIGRATION_ORDER: candidate ID " + ids.name +
+                     " has a legacy ref beside migrated candidates; abort or reset that merge, run the "
+                     "main-version evidence_records.py migrate --root . on the PR branch, commit the "
+                     "generated evidence files, then merge main; do not resolve refs with ours/theirs")
+            _require(versions.get(ids.name) == 2,
+                     "candidate ID has no v2 descriptor: " + ids.name)
+            for group in sorted(ids.iterdir()):
+                _no_links(group)
+                _require(group.is_dir() and _hex(group.name), "invalid candidate input key directory")
+                paths = sorted(group.iterdir())
+                _require(bool(paths), "empty candidate input key directory")
+                for path in paths:
+                    _require(path.suffix == ".json" and _hex(path.stem), "invalid candidate filename")
+                    raw = _read(path)
+                    _require(_sha(raw) == path.stem, "candidate bytes hash differs")
+                    candidate = _reference(store, judge, ids.name, raw, origins)
+                    _require(input_key(candidate["record"]) == group.name, "candidate input key differs from original record")
+                    choices[ids.name].append(candidate)
+    for rid, version in versions.items():
+        _require(version != 2 or choices[rid], "v2 descriptor has no candidate: " + rid)
+    # A legacy selector remains the authority for its ID. The frozen seed is
+    # fallback only, not an additional candidate competing with a selected run.
+    for rid in set(seed) - set(choices):
+        record = seed[rid]
+        choices[rid] = [{"record": record, "raw": None,
+                         "trace": {"kind": "frozen-seed", "input_key": input_key(record),
+                                   "execution_head": record.get("execution", {}).get("head")}}]
+    return choices, versions
+
+
+def _select(root, store, judge=None, evaluate=False):
+    judge = judge or _judge(root)
+    choices, versions = _inventory(root, store, judge)
+    needs = {rid: items for rid, items in choices.items() if evaluate or versions.get(rid) == 2}
+    # Evaluate candidates in complete-ID batches, rather than loading all source
+    # files once per historical receipt. The evaluator, not the input directory,
+    # decides applicability. Missing IDs remain visible in plan/strict below.
+    depth = max((len(items) for items in needs.values()), default=0)
+    for index in range(depth):
+        batch = {rid: items[index]["record"] for rid, items in needs.items() if index < len(items)}
+        table = judge.evaluate(batch)["table"]
+        for rid in batch:
+            needs[rid][index]["effective"] = table.get(rid)
+    selected, trace = {}, {}
+    for rid, items in choices.items():
+        chosen = items[0]
+        if versions.get(rid) == 2:
+            bad = [x for x in items if x["effective"] is not None
+                   and x["effective"].get("verdict") not in GOOD | {"stale"}]
+            _require(not bad, "applicable bad candidate cannot be hidden: " + rid + ": " +
+                     "; ".join(str(x["effective"].get("verdict")) for x in bad))
+            fresh = [x for x in items if x["effective"] is not None and x["effective"].get("verdict") in GOOD]
+            _require(not fresh or all(x["record"] == fresh[0]["record"] for x in fresh),
+                     "ambiguous distinct fresh candidates: " + rid)
+            if fresh:
+                chosen = fresh[0]
+        selected[rid] = chosen["record"]
+        effective = chosen.get("effective", chosen["record"])
+        verdict = "unrun" if effective is None else effective.get("verdict", "invalid")
+        fresh = verdict in GOOD
+        rows = []
+        for candidate in items:
+            row = candidate.get("effective", candidate["record"])
+            rows.append({**candidate["trace"], "verdict": "unrun" if row is None else row.get("verdict", "invalid"),
+                         "reason": None if row is None else row.get("stale_why") or row.get("why")})
+        trace[rid] = {"id": rid, "verdict": verdict,
+                      "stale_why": None if effective is None else effective.get("stale_why") or effective.get("why"),
+                      "expected_input_key": input_key(chosen["record"]) if fresh else None,
+                      "selected": chosen["trace"] if fresh else None, "candidates": rows}
+    return selected, trace, versions, choices
+
+
 def load_records(root=ROOT, store=None):
     root, store = Path(root).resolve(), _store(root, store)
-    _, records = _seed(root, store)
-    judge = _judge(root)
-    for rid, record in records.items():
-        _record(judge, rid, record)
-    references = store / "refs"
-    origins = {}
-    if not references.exists():
-        return records
-    _require(references.is_dir() and not references.is_symlink(), "invalid reference directory")
-    for path in sorted(references.iterdir()):
-        _require(path.suffix == ".json" and _id(path.stem), "invalid ref filename")
-        ref = _json(_read(path))
-        _require(isinstance(ref, dict) and set(ref) == {"schema", "id", "object_sha256",
-                 "origin_summary_sha256", "origin_ledger_sha256"}, "invalid ref fields")
-        _require(ref["schema"] == "geometry-mutation-record-ref/1" and ref["id"] == path.stem
-                 and all(_hex(ref[key]) for key in ("object_sha256", "origin_summary_sha256", "origin_ledger_sha256")),
-                 "ref ID or hash differs")
-        raw = _read(store / "objects" / (ref["object_sha256"] + ".json"))
-        _require(_sha(raw) == ref["object_sha256"], "CAS object hash differs")
-        payload = _json(raw)
-        _require(isinstance(payload, dict) and set(payload) == {"schema", "id", "record"}
-                 and payload["schema"] == "geometry-mutation-record-object/1" and payload["id"] == ref["id"],
-                 "CAS object/ref ID differs")
-        rid, record = ref["id"], payload["record"]
-        _record(judge, rid, record)
-        origin_sha = ref["origin_summary_sha256"]
-        if origin_sha not in origins:
-            origin_raw = _read(store / "origins" / (origin_sha + ".json"))
-            _require(_sha(origin_raw) == origin_sha, "original summary hash differs")
-            summary = _json(origin_raw)
-            membership = _summary(summary)
-            origins[origin_sha] = summary, membership, _original_ledger(store, summary, membership)
-        summary, membership, original = origins[origin_sha]
-        _require(summary["ledger_sha256"] == ref["origin_ledger_sha256"], "ref original ledger hash differs")
-        _require(record == original.get(rid), "selected record differs from its original ledger member: " + rid)
-        _origin_record(record, rid, summary, membership)
-        records[rid] = record
-    return records
+    with _locked(store):
+        return _select(root, store)[0]
+
+
+def migrate(root=ROOT, store=None):
+    """Repackage original selected references; never recertify stale evidence."""
+    root, store = Path(root).resolve(), _store(root, store)
+    with _locked(store):
+        judge = _judge(root)
+        choices, versions = _inventory(root, store, judge)
+        pending, migrated = [], []
+        for rid in sorted(versions):
+            if versions[rid] != 1:
+                continue
+            candidate = choices[rid][0]
+            raw, key = candidate["raw"], input_key(candidate["record"])
+            pending.append((f"candidates/{rid}/{key}/{_sha(raw)}.json", raw, True))
+            pending.append((f"refs/{rid}.json", _canonical(_selector(rid)), False))
+            migrated.append(rid)
+        pending.append(("refs/" + FORMAT_REF, _canonical(FORMAT), True))
+        _publish(store, pending)
+    return {"schema": "geometry-mutation-record-migration/2", "migrated": migrated,
+            "original_bytes_preserved": True, "freshness_recertified": False,
+            "binary_bytes_reverified": False}
+
+
+def plan(root=ROOT, store=None):
+    root, store = Path(root).resolve(), _store(root, store)
+    with _locked(store):
+        judge = _judge(root)
+        records, trace, _, _ = _select(root, store, judge, evaluate=True)
+        for rid in set(judge.ids) - set(records):
+            trace[rid] = {"id": rid, "verdict": "unrun", "stale_why": "missing current ID",
+                          "expected_input_key": None, "selected": None, "candidates": []}
+        counts = {key: 0 for key in COUNTERS}
+        for row in trace.values():
+            counts[row["verdict"] if row["verdict"] in COUNTERS else "invalid"] += 1
+        rerun = sorted(rid for rid in judge.ids if trace[rid]["verdict"] in ("stale", "unrun"))
+        blocking = sorted(rid for rid, row in trace.items() if rid not in judge.ids or
+                          row["verdict"] not in GOOD | {"stale", "unrun"})
+        code = 2 if counts["blocked"] else int(bool(rerun or blocking))
+        return {"schema": "geometry-mutation-record-plan/2", "head": _head(root),
+                "tree": _git(root, "rev-parse", "HEAD^{tree}").decode().strip(),
+                "integrity_ok": True, "strict_exit": code, "current_ids": list(judge.ids),
+                "records": trace, "counts": counts, "rerun_ids": rerun, "blocking_ids": blocking,
+                "binary_bytes_reverified": False}
 
 
 def strict_records(root, records):
@@ -382,7 +721,12 @@ def adopt(root, artifact_dir, store=None):
              "verified summary differs from actual complete ledger")
     for rid, record in incoming.items():
         _origin_record(record, rid, summary, membership)
-    current = load_records(root, store)
+    with _locked(store):
+        return _adopt_verified(root, store, summary_raw, ledger_raw, summary, incoming, judge)
+
+
+def _adopt_verified(root, store, summary_raw, ledger_raw, summary, incoming, judge):
+    current, _, versions, choices = _select(root, store, judge)
     _require(set(current) <= set(judge.ids), "current store has unknown mutation IDs")
     effective = judge.evaluate(current)["table"]
     updated, retained, combined = [], [], dict(current)
@@ -400,18 +744,30 @@ def adopt(root, artifact_dir, store=None):
     origin_sha = _sha(summary_raw)
     # All validation completes before any persistent object or ref is written.
     pending = []
+    version_two = (store / "refs" / FORMAT_REF).exists() or 2 in versions.values()
     for rid in updated:
         raw = _canonical({"schema": "geometry-mutation-record-object/1", "id": rid, "record": incoming[rid]})
         object_sha = _sha(raw)
         ref = {"schema": "geometry-mutation-record-ref/1", "id": rid, "object_sha256": object_sha,
                "origin_summary_sha256": origin_sha, "origin_ledger_sha256": summary["ledger_sha256"]}
-        pending.append((rid, object_sha, raw, _canonical(ref)))
+        ref_raw = _canonical(ref)
+        pending.append(("objects/" + object_sha + ".json", raw, True))
+        if version_two:
+            # A legacy ID can coexist during rollout. Before its first v2
+            # update, retain the original selected reference byte for byte.
+            if versions.get(rid) == 1:
+                old = choices[rid][0]
+                old_raw, old_key = old["raw"], input_key(old["record"])
+                pending.append((f"candidates/{rid}/{old_key}/{_sha(old_raw)}.json", old_raw, True))
+            key = input_key(incoming[rid])
+            pending.append((f"candidates/{rid}/{key}/{_sha(ref_raw)}.json", ref_raw, True))
+            pending.append((f"refs/{rid}.json", _canonical(_selector(rid)), False))
+        else:
+            pending.append((f"refs/{rid}.json", ref_raw, False))
     if updated:
-        _immutable(store / "origins" / (origin_sha + ".json"), summary_raw)
-        _immutable(store / "ledgers" / (summary["ledger_sha256"] + ".json.gz"), _gzip(ledger_raw))
-    for rid, object_sha, raw, ref_raw in pending:
-        _immutable(store / "objects" / (object_sha + ".json"), raw)
-        _atomic(store / "refs" / (rid + ".json"), ref_raw)
+        pending = [("origins/" + origin_sha + ".json", summary_raw, True),
+                   ("ledgers/" + summary["ledger_sha256"] + ".json.gz", _gzip(ledger_raw), True), *pending]
+    _publish(store, pending)
     return {"schema": "geometry-mutation-record-adoption/1", "head": _head(root),
             "origin_head": summary["head"], "origin_summary_sha256": origin_sha,
             "origin_ledger_sha256": summary["ledger_sha256"], "updated": updated, "retained": retained,
@@ -421,7 +777,7 @@ def adopt(root, artifact_dir, store=None):
 
 def build_parser():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("init", "check", "materialize", "adopt"))
+    parser.add_argument("mode", choices=("init", "check", "materialize", "adopt", "migrate", "plan", "recover"))
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--store", type=Path)
     parser.add_argument("--destination", type=Path)
@@ -434,6 +790,12 @@ def main():
     try:
         if args.mode == "init":
             result = init_store(args.root, args.store)
+        elif args.mode == "migrate":
+            result = migrate(args.root, args.store)
+        elif args.mode == "plan":
+            result = plan(args.root, args.store)
+        elif args.mode == "recover":
+            result = recover(args.root, args.store)
         elif args.mode == "materialize":
             result = materialize(args.root, args.store, args.destination)
         elif args.mode == "adopt":
@@ -447,6 +809,9 @@ def main():
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
         return 0
     except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as exc:
+        if args.mode == "plan":
+            print(json.dumps({"schema": "geometry-mutation-record-plan/2", "integrity_ok": False,
+                              "error": str(exc), "binary_bytes_reverified": False}, sort_keys=True))
         print("EVIDENCE_RECORDS_REFUSED: " + str(exc), file=sys.stderr)
         return 1
 
