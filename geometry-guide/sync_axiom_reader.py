@@ -1195,6 +1195,36 @@ def _patch_snippet(text: str, limit: int = 70) -> str:
     return flat if len(flat) <= limit else flat[:limit] + "…"
 
 
+def style_blocks(source: str) -> list[str]:
+    """Return only text parsed inside real <style> elements."""
+    class Styles(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=True)
+            self.current = None
+            self.blocks = []
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "style":
+                if self.current is not None:
+                    raise ValueError("Nested style element")
+                self.current = []
+
+        def handle_data(self, value):
+            if self.current is not None:
+                self.current.append(value)
+
+        def handle_endtag(self, tag):
+            if tag == "style" and self.current is not None:
+                self.blocks.append("".join(self.current))
+                self.current = None
+
+    parser = Styles()
+    parser.feed(source)
+    if parser.current is not None:
+        raise ValueError("Unclosed style element")
+    return parser.blocks
+
+
 class PatchLog:
     """這次同步套用了哪些補丁,以及每個補丁「套用後一定存在 / 一定不存在」的標記。
 
@@ -1212,6 +1242,7 @@ class PatchLog:
     def reset(self):
         self.present: list[tuple[str, str]] = []
         self.absent: list[tuple[str, str]] = []
+        self.styles: list[tuple[str, str]] = []
 
     def expect_present(self, label: str, marker: str):
         if marker:
@@ -1220,6 +1251,10 @@ class PatchLog:
     def expect_absent(self, label: str, marker: str):
         if marker:
             self.absent.append((label, marker))
+
+    def expect_style(self, label: str, marker: str):
+        if marker:
+            self.styles.append((label, marker))
 
     def verify(self, source: str) -> list[str]:
         bad = []
@@ -1231,10 +1266,15 @@ class PatchLog:
             if marker in source:
                 bad.append("補丁「%s」應該刪掉的內容還在 → %s"
                            % (label, _patch_snippet(marker)))
+        styles = style_blocks(source)
+        for label, marker in self.styles:
+            if not any(marker in block for block in styles):
+                bad.append("補丁「%s」應該位於 <style> 內的內容不見了 → %s"
+                           % (label, _patch_snippet(marker)))
         return bad
 
     def __len__(self):
-        return len(self.present) + len(self.absent)
+        return len(self.present) + len(self.absent) + len(self.styles)
 
 
 PATCHES = PatchLog()
@@ -1249,9 +1289,11 @@ def inject_css(template: str, css: str, marker: str) -> str:
     """
     if marker not in css:
         raise ValueError("inject_css:守衛字串不在 css 裡,守衛會失效 → " + marker)
-    PATCHES.expect_present("CSS " + _patch_snippet(marker, 40), marker)
-    if marker in template:
+    PATCHES.expect_style("CSS " + _patch_snippet(marker, 40), marker)
+    if any(marker in block for block in style_blocks(template)):
         return template
+    if "</style>" not in template:
+        raise ValueError("inject_css:找不到 <style> 結尾")
     return template.replace("</style>", css + "</style>", 1)
 
 
