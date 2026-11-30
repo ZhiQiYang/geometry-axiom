@@ -797,12 +797,13 @@ static void parameters_dump(const World *w,FILE *out)
 }
 static bool apply_parameters_line(const char *path,int line_no,char **t,int count,World *w)
 {
-    bool ok=false;if(!g_parameter_scene_loading){scene_error(path,line_no,"I39: parameter blocks require atomic full-scene loading; use parameter transactions for editing");return false;}
+    /* I39: a rejected record reports only this record, never an earlier request's diagnostic. */
+    bool ok=false;g_parameter_error[0]=0;if(!g_parameter_scene_loading){scene_error(path,line_no,"I39: parameter blocks require atomic full-scene loading; use parameter transactions for editing");return false;}
     if(count==2&&!strcmp(t[1],"begin")){if(w->app.parameter_loading)goto fail;w->app.parameter_loading=true;return true;}
     if(!w->app.parameter_loading)goto fail;
     if(count==2&&!strcmp(t[1],"end")){w->app.parameter_loading=false;for(size_t i=0;i<geo_parameters_card_count(&w->geo.parameters);++i)if(!geo_parameters_cards(&w->geo.parameters)[i].count)goto fail;char e[512];if(!parameters_rebuild(w,e,sizeof e)){scene_error(path,line_no,e);return false;}return true;}
     if(count!=3)goto fail;unsigned char decoded[4000];size_t n=0;if(!geo_base64_decode(t[2],strlen(t[2]),decoded,sizeof decoded-1,&n))goto fail;decoded[n]=0;
-    GeoJson j;if(!app_json_parse_n(&j,(char*)decoded,n)){geo_json_free(&j);goto fail;}
+    GeoJson j;if(!app_json_parse_n(&j,(char*)decoded,n)){parameter_fail("I39: invalid parameter block record: %s",j.error);geo_json_free(&j);goto fail;}
     if(!strcmp(t[1],"card")){
         ParameterSet c={0};if(geo_json_keys(&j,0,"id,name,nextFieldId","")&&parameter_u32(&j,geo_json_member(&j,0,"id"),&c.id)&&parameter_u32(&j,geo_json_member(&j,0,"nextFieldId"),&c.next_field_id)&&parameter_name(&j,geo_json_member(&j,0,"name"),c.name)&&geo_parameters_stage_card(&w->geo.parameters,&c)){ok=true;}
     }else if(!strcmp(t[1],"field")){
