@@ -766,6 +766,19 @@ test('#118-4 a failed cleanup cancel does not mask the original preview diagnost
   assert.ok(f.calls.includes('assembly-cancel incomplete'));
   assert.match(error?.message||'',/缺少完整幾何預覽/,'ASM_CANCEL_FAILURE_KEEPS_PREVIEW_DIAGNOSTIC');
 });
+test('#118-followup-2 a reopened workspace explains its retained cleanup token',async()=>{
+  const f=fixture(),original=f.env.apiRequest;
+  f.env.apiRequest=async cmd=>cmd.startsWith('assembly-cancel ')?(f.calls.push(cmd),{ok:false,error:'background cancel failed'}):original(cmd);
+  f.t.changed();await tick();
+  assert.ok(f.calls.includes('assembly-cancel candidate-A'));
+  f.w.close();f.element('asmStatus').textContent='';
+  await f.w.open();
+  assert.equal(f.element('asmPreview').hidden,true);
+  assert.equal(f.element('asmCancel').hidden,false);
+  const status=f.element('asmStatus').textContent;
+  assert.match(status,/候選 candidate-A 尚未清理/);
+  assert.match(status,/取消預覽.*重試/,`ASM_PENDING_CLEANUP_REOPEN_EXPLAINS_CANCEL_ONLY_STATE:${status}`);
+});
 test('#118-5 a stored rule draft with duplicate slot ids never yields one control that edits two slots',async()=>{
   const dup=draft('dup');dup.data.slots=[{id:1,name:'甲'},{id:1,name:'乙'}];dup.data.members=[];dup.data.joints=[];
   let accepted=true;try{validateAssemblyDraft(copy(dup));}catch{accepted=false;}
