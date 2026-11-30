@@ -93,25 +93,41 @@ window.FaceProjection = (() => {
     try {
       const source = await readSource(Number(bid));
       if (seq !== serial || ReferenceWorkspace.context().id !== contextId) return;
-      session = {bid:Number(bid),contextId,source,options,invalid:false,generation:seq,
+      const requested = pid == null ? null : Number(pid);
+      const requestedExists = requested !== null && source.surfaces.some(s => s.id === requested);
+      const missingPlacement = pid != null && !requestedExists;
+      session = {bid:Number(bid),contextId,source,options,invalid:missingPlacement,
+        missingPlacement,requestedPlacement:pid,generation:seq,
         frame:ReferenceWorkspace.history.frame,historyTop:ReferenceWorkspace.history.undo.at(-1),
         faceKey:ReferenceWorkspace.history.frame.ids.get(Number(bid))};
       $("fpTitle").textContent = `面 ${bid} · 平面投影定義`;
-      $("fpPlacement").innerHTML = source.surfaces.map(s => `<option value="${s.id}">放置 #${s.id} · ${horizontal(s) ? `水平面 z=${escape(s.origin[2])} mm` : "立面"}</option>`).join("") || '<option value="">尚未放置</option>';
-      if (source.surfaces.some(s => s.id === Number(pid))) $("fpPlacement").value = String(pid);
+      const choices = source.surfaces.map(s => `<option value="${s.id}">放置 #${s.id} · ${horizontal(s) ? `水平面 z=${escape(s.origin[2])} mm` : "立面"}</option>`).join("");
+      $("fpPlacement").innerHTML = missingPlacement
+        ? `<option value="">原放置 #${escape(pid)} 已不存在，請重新選取</option>${choices}`
+        : choices || '<option value="">尚未放置</option>';
+      if (requestedExists) $("fpPlacement").value = String(requested);
       loadSelected(); if (!dialog.open) dialog.showModal();
     } catch (e) { if (seq === serial) { if (dialog.open) message(e.message, true); else if (typeof toast === "function") toast(e.message); } }
   }
   function loadSelected() {
     if (!session) return;
-    session.surface = session.source.surfaces.find(s => s.id === Number($("fpPlacement").value)) || null;
+    const selected = $("fpPlacement").value;
+    session.surface = selected === "" ? null :
+      session.source.surfaces.find(s => s.id === Number(selected)) || null;
+    if (session.missingPlacement && session.surface) {
+      session.missingPlacement = false;
+      session.invalid = false;
+    }
     session.original = session.surface ? get(session.bid, session.surface.id) : null;
     session.signature = signature(session.surface,session.source.loops);
     const def = session.original;
     $("fpPurpose").value = def ? "space-boundary-plan" : "general";
     $("fpView").value = def?.view || "top"; $("fpInterior").checked = !!def;
     session.formSignature=formSignature();
-    message("選擇用途與觀看方向，再套用定義；取消不會保存本次修改。"); update();
+    if (session.missingPlacement)
+      message(`原放置 #${escape(session.requestedPlacement)} 已不存在，請重新選取來源放置。`, true);
+    else message("選擇用途與觀看方向，再套用定義；取消不會保存本次修改。");
+    update();
   }
   function update() {
     if (!session) return;
@@ -121,7 +137,8 @@ window.FaceProjection = (() => {
     $("fpZ").textContent = s ? `z＝${s.origin[2]} mm` : "尚未放置";
     $("fpView").disabled = $("fpInterior").disabled = !plan || !valid || applying;
     $("fpPurpose").disabled = !s || applying;
-    $("fpPlacement").disabled = applying || session.source.surfaces.length < 2;
+    $("fpPlacement").disabled = applying || session.source.surfaces.length === 0 ||
+      (!session.missingPlacement && session.source.surfaces.length < 2);
     const canApply = !!s && !session.invalid && !applying && (!plan || valid && $("fpInterior").checked);
     $("fpApply").disabled = !canApply; $("fpApplyBuild").disabled = !canApply || !plan;
     $("fpGoPlace").disabled = applying; $("fpCancel").disabled = $("fpClose").disabled = applying;
