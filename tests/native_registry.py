@@ -150,6 +150,12 @@ def _relative(value):
             and all(p not in ('', '.', '..') for p in value.split('/')))
 
 
+def _top_level_unittest_file(value):
+    path = PurePosixPath(value)
+    return (len(path.parts) == 2 and path.parts[0] == 'tests'
+            and path.suffix == '.py' and path.name.startswith('test_'))
+
+
 def _expected(entry, kind):
     if kind in EXIT_ONLY:
         return entry == {'mode': 'exit-code-only'}
@@ -205,6 +211,9 @@ def load_registry(root, *, allow_pending=False):
         if (type(files) is not list or not files or len(set(files)) != len(files)
                 or any(not _relative(f) or not (root / f).is_file() for f in files)):
             raise ValueError('R386_NATIVE_FILE_COVERAGE: ' + name)
+        if (execution['kind'] == 'python-script'
+                and any(_top_level_unittest_file(file) for file in files)):
+            raise ValueError('R386_NATIVE_TEST_FILE_REQUIRES_UNITTEST: ' + name)
         for file in files:
             _safe_path(root, root / file)
             if file in owners:
@@ -438,6 +447,8 @@ def init_suite(root, *, name, file, kind, needs=()):
         # An exit-code-only script cannot be a py: suite (py: means counted unittest).
         if name.startswith(('py:', 'node:')) or not file.endswith('.py'):
             raise ValueError('R386_NATIVE_INIT_SCRIPT_IDENTITY')
+        if _top_level_unittest_file(file):
+            raise ValueError('R386_NATIVE_TEST_FILE_REQUIRES_UNITTEST: ' + file)
         cmd, timeout = _generated_script_command(kind, [file]), 300
     else:
         if not name.startswith('node:') or Path(file).suffix not in ('.js', '.cjs', '.mjs'):
