@@ -888,8 +888,8 @@ function updateStatusSummary() {
 async function refreshActive(options = {}) {
   if (oc.on) return (await renderObjects(options)) === true ? false : null;
   await render();
-  if (!layout) return null;
-  return refreshSurfaces();
+  const workSurfaceLost = await refreshSurfaces();
+  return layout ? workSurfaceLost : null;
 }
 function setHover(t) { hoverEl.textContent = t; }
 function touchCanvasUI() { return innerWidth <= 680 || matchMedia("(pointer: coarse)").matches; }
