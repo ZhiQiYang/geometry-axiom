@@ -41,7 +41,7 @@
 2. **對可信 base 驗真**（`verify_legacy_execution`，registry contract 與 `--verify-ci` 都會跑）：
    - base 已有這個檔：Git bytes 必須相同（`..._CATALOG_IS_IMMUTABLE`）。
    - base 尚未遷移（第一次採用，例如 #434 對 main）：從 base 的 Git 物件抽出 `tests/` 頂層與宣告提到的檔，執行 base **自己的** `build_suites()`／`load_expected()`，用遷移工具同一個正規化函式重新推導，必須逐值相等（`..._NOT_IN_TRUSTED_BASE`）。抽出不足只會推導出不同結果而紅，不會放行。
-3. **結構綁定**（所有 suite，含新 suite）：`py:` ⇔ `unittest`；`node:` ⇔ `node-*` 且 `needs_node`；`python-script` 的 cmd 開頭必須是 `{python} {root}/<files[0]>`；`node-script`／`node-canvas` 的 `cmd[0]` 必須是 `files[0]`；`mutation:check` 的 cmd 固定（`R386_NATIVE_EXECUTION_FILE_BINDING`）。
+3. **結構綁定**（所有 suite，含新 suite）：`py:` ⇔ `unittest`；`node:` ⇔ `node-*` 且 `needs_node`；封存 suite 的完整 argv 仍由封存宣告逐值釘住；非封存 `new/` 的 `python-script` 必須完全等於工具產生的 `[{python}, {root}/<files[0]>]`，`node-script` 必須完全等於 `[files[0]]`，`node-canvas` 必須完全等於 `[files[0], direct]`；`mutation:check` 的 cmd 固定（`R386_NATIVE_EXECUTION_FILE_BINDING`）。
 
 新 suite 不進封存目錄；它的 `name`／`execution`／`files` 由 CI 收據的 `suite_binding.declaration_sha256` 綁定，改了就 `R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION`，必須重新量測。
 

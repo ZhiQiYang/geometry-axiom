@@ -256,8 +256,23 @@ def _check_sealed_declaration(row, sealed, amendments):
                          % (name, ' amended' if name in amendments else '', ','.join(changed)))
 
 
+def _generated_script_command(kind, files):
+    if len(files) != 1:
+        return None
+    if kind == 'python-script':
+        return ['{python}', '{root}/' + files[0]]
+    if kind == 'node-script':
+        return [files[0]]
+    if kind == 'node-canvas':
+        return [files[0], 'direct']
+    return None
+
+
 def _check_execution_binding(row):
-    """Every kind must execute the file it claims; new suites get no free-form cmd."""
+    """Every kind executes its owned file; new scripts keep the generated argv.
+
+    Legacy argv remains fully sealed by _check_sealed_declaration.
+    """
     name, execution, files = row['name'], row['execution'], row['files']
     kind, cmd = execution['kind'], execution['cmd']
     node = kind.startswith('node-')
@@ -266,10 +281,11 @@ def _check_execution_binding(row):
           and (not node or execution['needs_node'] is True)
           and (BUILTIN_KINDS.get(name, kind) == kind)
           and (kind not in BUILTIN_KINDS.values() or BUILTIN_KINDS.get(name) == kind))
-    if kind == 'python-script':
-        ok = ok and len(files) == 1 and cmd[:2] == ['{python}', '{root}/' + files[0]]
-    elif kind in ('node-script', 'node-canvas'):
-        ok = ok and len(files) == 1 and cmd[0] == files[0]
+    if kind in ('python-script', 'node-script', 'node-canvas'):
+        generated = _generated_script_command(kind, files)
+        prefix_matches = generated is not None and cmd[:len(generated)] == generated
+        ok = ok and generated is not None and (
+            cmd == generated if row['order'].startswith('new/') else prefix_matches)
     elif kind == 'mutation-check':
         ok = ok and cmd == MUTATION_CHECK_CMD and files == ['tests/mutate.py']
     elif kind in ('integrity', 'run_tests'):
@@ -422,11 +438,12 @@ def init_suite(root, *, name, file, kind, needs=()):
         # An exit-code-only script cannot be a py: suite (py: means counted unittest).
         if name.startswith(('py:', 'node:')) or not file.endswith('.py'):
             raise ValueError('R386_NATIVE_INIT_SCRIPT_IDENTITY')
-        cmd, timeout = ['{python}', '{root}/' + file], 300
+        cmd, timeout = _generated_script_command(kind, [file]), 300
     else:
         if not name.startswith('node:') or Path(file).suffix not in ('.js', '.cjs', '.mjs'):
             raise ValueError('R386_NATIVE_INIT_NODE_IDENTITY')
-        cmd = ['--test', '--test-reporter=spec', file] if kind == 'node-test' else [file]
+        cmd = (['--test', '--test-reporter=spec', file] if kind == 'node-test'
+               else _generated_script_command(kind, [file]))
         timeout = 300
     # Exit-code-only kinds have no count to discover; they still need a real
     # CI measurement (cost receipt) before formal runs accept them.
