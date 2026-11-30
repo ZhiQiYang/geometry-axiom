@@ -229,7 +229,7 @@ window.AssemblyWorkspace=(()=>{
     bind('asmInstanceBinding','change',e=>{
       const b=s.read.state.bindings.find(r=>r.value.id===Number(e.target.value)),r=s.read.state.rules.find(r=>r.value.id===b?.value.rule.id&&r.value.version===b?.value.rule.version);
       if(!b?.complete||!r)throw Error('材料配置或固定規則來源不存在。');
-      if(repeat)GeometryApplication.woodworking.assemblyBayRepeatShape(r.value);
+      if(repeat){try{GeometryApplication.woodworking.assemblyBayRepeatShape(r.value);}catch(error){render();throw error;}}
       else if(!GeometryApplication.woodworking.canRetargetAssemblyInstance(d.members,r.value)){render();throw Error('換版必須保留三個構件身分與主副支角色。');}
       d.bindingId=b.value.id;d.rule={...b.value.rule,fingerprint:r.fingerprint};
       if(!repeat){const sec=d.members.find(m=>m.role==='secondary');for(const k of ['start','finish'])sec.ends[k]=GeometryApplication.woodworking.assemblyInstanceEnd(r.value,k);}
