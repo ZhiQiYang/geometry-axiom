@@ -176,7 +176,7 @@ window.AssemblyWorkspace=(()=>{
     bind('asmPreview','click',preview);bind('asmConfirm','click',confirm);bind('asmCancel','click',cancelPreview);
     if(s.draft){if(s.draft.kind==='rule')ruleForm();else if(s.draft.kind==='instance')instanceForm();else bindingForm();}
     else if(s.record)published();else $('asmEditor').innerHTML='<h3>建立自己的接合關係</h3>';
-    syncFooter();placeStudioLesson(dialog.querySelector('#asmWorkspaceLesson'),'assembly:first','這裡定義誰抵住誰；尺寸在材料配置，確認後才寫進場景。');WorkspaceShell.refresh(dialog);dialog.removeAttribute('aria-busy');lockConfirm();
+    syncFooter();const cleanup=cleanupFor(x);if(cleanup){const status=$('asmStatus');status.textContent=cleanupMessage(cleanup.token,{message:cleanup.error});status.classList.toggle('asm-error',true);}placeStudioLesson(dialog.querySelector('#asmWorkspaceLesson'),'assembly:first','這裡定義誰抵住誰；尺寸在材料配置，確認後才寫進場景。');WorkspaceShell.refresh(dialog);dialog.removeAttribute('aria-busy');lockConfirm();
   }
   function ruleForm(){
     const d=s.draft.data,duplicateSlots=[...new Set(d.slots.filter((slot,index)=>d.slots.findIndex(other=>other.id===slot.id)!==index).map(slot=>slot.id))];
