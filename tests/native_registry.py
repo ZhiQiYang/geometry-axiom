@@ -211,9 +211,6 @@ def load_registry(root, *, allow_pending=False):
         if (type(files) is not list or not files or len(set(files)) != len(files)
                 or any(not _relative(f) or not (root / f).is_file() for f in files)):
             raise ValueError('R386_NATIVE_FILE_COVERAGE: ' + name)
-        if (execution['kind'] == 'python-script'
-                and any(_top_level_unittest_file(file) for file in files)):
-            raise ValueError('R386_NATIVE_TEST_FILE_REQUIRES_UNITTEST: ' + name)
         for file in files:
             _safe_path(root, root / file)
             if file in owners:
@@ -230,6 +227,10 @@ def load_registry(root, *, allow_pending=False):
         if not pending and not _expected(row['expected'], execution['kind']):
             raise ValueError('R386_NATIVE_EXACT_EXPECTED: ' + name)
         _check_sealed_declaration(row, sealed, amendments)
+        # After the sealed pin: retyping a sealed suite keeps its existing named rejection.
+        if (execution['kind'] == 'python-script'
+                and any(_top_level_unittest_file(file) for file in files)):
+            raise ValueError('R386_NATIVE_TEST_FILE_REQUIRES_UNITTEST: ' + name)
         _check_execution_binding(row)
         names.add(name)
         orders.add(order)
