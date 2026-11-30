@@ -1429,8 +1429,10 @@ function unmapView(m, x, y) {
 function curSurf() {
   const sel = $("workSurf").value;
   if (sel === "new") {
+    const rawZ = String($("newZ").value ?? "").trim();
+    const z = rawZ === "" ? NaN : Number(rawZ);
     return { id: 0, boundary: 0,
-             origin: [0, 0, (+$("newZ").value) || 0],
+             origin: [0, 0, z],
              u: [1, 0, 0], v: [0, 1, 0], isNew: true };
   }
   return workSurfaces.find(s => s.id === +sel) || null;
@@ -1512,9 +1514,14 @@ async function emitLine(text, options = {}) {
 
 /* 在選定平面上建新「surface」（boundary + placement 合體一行）。 */
 async function emitNewSurface(pts, current = presentationCurrent(), s = curSurf()) {
-  const ids = await api("newid");
   if (!current() || canvasGesture) return false;
   if (!s) { setStatus("✗ 沒有選工作面"); return false; }
+  if (s.isNew && !Number.isInteger(s.origin?.[2])) {
+    setStatus("✗ 請填寫新平面高度");
+    return false;
+  }
+  const ids = await api("newid");
+  if (!current() || canvasGesture) return false;
   /* GEO-157：`surface` 一行同時宣告 boundary 與 placement，所以 id 必須兩邊都空。
      原本用 Math.max(ids.boundary, ids.placement) 湊——那只在「沒有回繞」時成立
      （兩者都大於各自類別的所有既有 id）。回繞時湊出來的號碼可能是另一類的既有物件，
