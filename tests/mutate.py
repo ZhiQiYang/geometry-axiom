@@ -1125,6 +1125,59 @@ def write_sidecar(exe, fp, note=""):
     binaries._write_json_atomic(sc, data)
 
 
+@contextlib.contextmanager
+def _cache_publish_lock(directory):
+    """Serialize the two-file publication; readers still fail closed without the lock."""
+    directory = pathlib.Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    lock_path = directory / ".publish.lock"
+    with lock_path.open("a+b") as stream:
+        if os.name == "nt":
+            import msvcrt
+            stream.seek(0, os.SEEK_END)
+            if stream.tell() == 0:
+                stream.write(b"\0")
+                stream.flush()
+            stream.seek(0)
+            msvcrt.locking(stream.fileno(), msvcrt.LK_LOCK, 1)
+            try:
+                yield
+            finally:
+                stream.seek(0)
+                msvcrt.locking(stream.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+            try:
+                yield
+            finally:
+                fcntl.flock(stream.fileno(), fcntl.LOCK_UN)
+
+
+def _publish_cached_exe(staged, exe, fp, note):
+    """Publish bytes and their precomputed sidecar without certifying another build."""
+    staged = pathlib.Path(staged)
+    exe = pathlib.Path(exe)
+    staged_sidecar = sidecar_path(staged)
+    write_sidecar(staged, fp, note)
+    with _cache_publish_lock(exe.parent):
+        if cache_state(exe, fp) == "hit":
+            return False
+        final_sidecar = sidecar_path(exe)
+        final_sidecar.unlink(missing_ok=True)
+        os.replace(staged, exe)
+        try:
+            os.replace(staged_sidecar, final_sidecar)
+        except OSError:
+            exe.unlink(missing_ok=True)
+            raise
+        if cache_state(exe, fp) != "hit":
+            final_sidecar.unlink(missing_ok=True)
+            exe.unlink(missing_ok=True)
+            raise OSError("published binary identity does not match staged build")
+    return True
+
+
 def prepare_mutant_exe(m, src, mut_dir, compile_fn, rec=None, compile_sha=None):
     """讓 mut_dir/_mut.exe 處於可用狀態。回傳 (status, exe, message)。
 
@@ -1138,28 +1191,28 @@ def prepare_mutant_exe(m, src, mut_dir, compile_fn, rec=None, compile_sha=None):
         fp = mutant_fingerprint(m, src, compile_sha)
     except ValueError as exc:
         return "invalid", exe, str(exc)
-    state = cache_state(exe, fp)
-    if state == "hit":
+    if cache_state(exe, fp) == "hit":
         return "cached", exe, ""
     mut_dir.mkdir(parents=True, exist_ok=True)
-    exe.unlink(missing_ok=True)                    # 舊二進位不得冒充這次的編譯結果
-    sidecar_path(exe).unlink(missing_ok=True)
-    ok, msg = compile_fn(m, exe)
-    if not ok or not exe.exists():
-        exe.unlink(missing_ok=True)
-        return "blocked" if msg.startswith("INFRA ") else "invalid", exe, msg
+    stage_dir = pathlib.Path(tempfile.mkdtemp(prefix=".build-", dir=mut_dir))
+    staged = stage_dir / "_mut.exe"
     try:
-        write_sidecar(exe, fp, "built")
-    except OSError as exc:
-        sidecar_path(exe).unlink(missing_ok=True)
-        return "blocked", exe, "cannot publish binary identity: " + str(exc)
-    return "built", exe, msg
+        ok, msg = compile_fn(m, staged)
+        if not ok or not staged.exists():
+            return "blocked" if msg.startswith("INFRA ") else "invalid", exe, msg
+        try:
+            published = _publish_cached_exe(staged, exe, fp, "built")
+        except OSError as exc:
+            return "blocked", exe, "cannot publish binary identity: " + str(exc)
+        return ("built" if published else "cached"), exe, msg
+    finally:
+        shutil.rmtree(stage_dir, ignore_errors=True)
 
 
 def prepare_baseline_exe(src, base_dir, compile_fn, compile_sha=None):
-    """未變異原始碼的 exe:來源閉包與編譯指令沒變就沿用。回傳 (cached|built|invalid, exe, message)。
+    """未變異原始碼的 exe:來源閉包與編譯指令沒變就沿用。回傳 (cached|built|invalid|blocked, exe, message)。
 
-    先編到 baseline.<pid>.exe 再換名,兩個 mutate.py 同時跑時不會在同一個檔上互踩。
+    先編到唯一暫存目錄，雜湊其 bytes 與 sidecar，再以發布鎖換成正名。
     """
     base_dir = pathlib.Path(base_dir)
     exe = base_dir / "baseline.exe"
@@ -1167,20 +1220,19 @@ def prepare_baseline_exe(src, base_dir, compile_fn, compile_sha=None):
     if cache_state(exe, fp) == "hit":
         return "cached", exe, ""
     base_dir.mkdir(parents=True, exist_ok=True)
-    tmp = base_dir / f"baseline.{os.getpid()}.exe"
-    tmp.unlink(missing_ok=True)
-    ok, msg = compile_fn(tmp)
-    if not ok or not tmp.exists():
-        tmp.unlink(missing_ok=True)
-        return "invalid", exe, msg
-    sidecar_path(exe).unlink(missing_ok=True)
-    os.replace(tmp, exe)
+    stage_dir = pathlib.Path(tempfile.mkdtemp(prefix=".baseline-build-", dir=base_dir))
+    staged = stage_dir / "baseline.exe"
     try:
-        write_sidecar(exe, fp, "built")
-    except OSError as exc:
-        sidecar_path(exe).unlink(missing_ok=True)
-        return "blocked", exe, "cannot publish baseline identity: " + str(exc)
-    return "built", exe, msg
+        ok, msg = compile_fn(staged)
+        if not ok or not staged.exists():
+            return "invalid", exe, msg
+        try:
+            published = _publish_cached_exe(staged, exe, fp, "built")
+        except OSError as exc:
+            return "blocked", exe, "cannot publish baseline identity: " + str(exc)
+        return ("built" if published else "cached"), exe, msg
+    finally:
+        shutil.rmtree(stage_dir, ignore_errors=True)
 
 
 def sweep_old_baseline_dirs(mut_root, max_age_s=3600):
@@ -1652,18 +1704,21 @@ def _run_core_pass(mutants, only, root=ROOT, results_path=RESULTS, today=None, o
 
     def compile_mutant(m, exe):
         # .c 必須跟 current_geometry.c 同目錄:它的 #include "geometry-core/…" 是相對於
-        # 被包含檔所在目錄解析的。每個變異用自己的檔名,平行跑不互撞;允許清單制的
-        # .gitignore 會忽略它,而且編完就刪。exe 才放 %TEMP%(SAC 在意的是 exe 的位置)。
-        mut_src = root / f"_mutant_{m['id']}.c"
+        # 被包含檔所在目錄解析的。暫存檔名必須跨行程唯一；exe 則先編進各自的 staging
+        # 目錄，完成雜湊與 sidecar 後才發布到共用快取。
+        fd, name = tempfile.mkstemp(prefix=f"_mutant_{m['id']}_", suffix=".c", dir=root)
+        os.close(fd)
+        mut_src = pathlib.Path(name)
         try:
-            mut_src.write_text(build_mutant_source(m, src), encoding="utf-8", newline="\n")
-        except ValueError as exc:
-            return False, str(exc)
-        try:
-            build = run_cmd(compile_command(mut_src, exe),
-                            cwd=exe.parent, timeout=300)
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            return False, "INFRA compiler launch/timeout: " + str(exc)
+            try:
+                mut_src.write_text(build_mutant_source(m, src), encoding="utf-8", newline="\n")
+            except ValueError as exc:
+                return False, str(exc)
+            try:
+                build = run_cmd(compile_command(mut_src, exe),
+                                cwd=exe.parent, timeout=300)
+            except (OSError, subprocess.TimeoutExpired) as exc:
+                return False, "INFRA compiler launch/timeout: " + str(exc)
         finally:
             mut_src.unlink(missing_ok=True)      # 成敗都清掉,不在 repo 留暫存
         if not exe.exists() or build.returncode != 0:
