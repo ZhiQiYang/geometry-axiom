@@ -115,6 +115,11 @@ class NativeRegistryReview7253299263(unittest.TestCase):
                  ('node-script', 'node:r118_extra', 'tests/r118_extra_check.js', EXIT_ONLY_NODE))
         for kind, name, relative, body in cases:
             with self.subTest(kind=kind):
+                # One fixture per subTest: the tampered fragment of one kind must not be what
+                # stops the other kind (init_suite reloads the whole registry first).
+                self.root = self.base / ('%s-%s' % (self._testMethodName, kind))
+                shutil.copytree(self.template, self.root)
+                self.assertNotEqual(self.root.resolve(), ROOT.resolve(), 'R118_NR_FIXTURE_MUST_BE_TEMPORARY')
                 (self.root / relative).write_text(body)
                 if kind == 'python-script':
                     # The weakening is real: declared run fails, --help passes.
@@ -210,19 +215,59 @@ class NativeRegistryReview7253299263(unittest.TestCase):
             entries[name]['count'] += 1
         return entries
 
-    def test_nr4a_update_expected_returns_normally_but_leaves_registry_unloadable(self):
+    def test_nr4a_update_expected_of_sealed_suite_writes_then_demands_amendment(self):
+        """Decided direction: write, revalidate, do not roll the fragment back, name the suite.
+
+        update_expected() must not return normally while the registry is unloadable; it
+        raises a named error listing the sealed suite that needs --amend-suite, keeps the
+        new fragment, touches nothing else, and the named remedy really restores the registry.
+        """
         name = 'py:test_unittest_runner'
+        relative = self.path(name).relative_to(self.root).as_posix()
+        entries = self.bumped_entries(name)
+        row = json.loads(self.path(name).read_bytes())
+        wanted = dict(row, expected=entries[name])
+        self.assertNotEqual(row['expected'], entries[name])
         before = snapshot(self.root, (registry.SUITES,))
+        self.assertIn(relative, before)
+        amendment = self.root / registry.AMENDMENTS / (registry.key(name) + '.json')
+        self.assertFalse(amendment.exists())
         try:
-            registry.update_expected(self.root, self.bumped_entries(name))
-        except ValueError:
-            self.assertEqual(snapshot(self.root, (registry.SUITES,)), before)
-            return
-        try:
-            registry.load_registry(self.root)
+            registry.update_expected(self.root, entries)
         except ValueError as exc:
-            self.fail('R118_NR4_UPDATE_EXPECTED_SILENT_INVALID: update_expected returned normally, '
-                      'then load_registry raised %s' % str(exc)[:160])
+            message = str(exc)
+        else:
+            try:
+                registry.load_registry(self.root)
+            except ValueError as exc:
+                self.fail('R118_NR4_UPDATE_EXPECTED_SILENT_INVALID: update_expected returned normally, '
+                          'then load_registry raised %s' % str(exc)[:160])
+            self.fail('R118_NR4_UPDATE_EXPECTED_NO_AMENDMENT_DEMAND: update_expected changed the expected '
+                      'of sealed %s and returned normally without demanding --amend-suite' % name)
+        if 'R386_NATIVE_EXPECTED_AMENDMENT_REQUIRED' not in message or name not in message:
+            self.fail('R118_NR4_UPDATE_EXPECTED_UNNAMED_REFUSAL: expected '
+                      'R386_NATIVE_EXPECTED_AMENDMENT_REQUIRED naming %s, got %s' % (name, message[:200]))
+        after = snapshot(self.root, (registry.SUITES,))
+        if after.get(relative) != registry.canonical_bytes(wanted):
+            state = 'unchanged' if after.get(relative) == before[relative] else 'neither old nor new'
+            self.fail('R118_NR4_UPDATE_EXPECTED_FRAGMENT_NOT_KEPT: after the refusal %s is %s; the decided '
+                      'direction keeps the written fragment (no pre-write refusal, no rollback)'
+                      % (relative, state))
+        self.assertEqual(json.loads(after[relative])['expected'], entries[name])
+        others = sorted(p for p in before.keys() | after.keys()
+                        if p != relative and before.get(p) != after.get(p))
+        if others:
+            self.fail('R118_NR4_UPDATE_EXPECTED_TOUCHED_OTHER_FRAGMENTS: %r' % others)
+        self.assertFalse(amendment.exists(), 'update_expected must not write the amendment by itself')
+        # Until the amendment exists the registry stays honestly unloadable.
+        with self.assertRaisesRegex(ValueError, 'R386_NATIVE_LEGACY_EXECUTION_PIN'):
+            registry.load_registry(self.root)
+        # The remedy named by the message works on exactly this state.
+        registry.amend_suite(self.root, name=name, reason='R118 NR4a fixture: reviewed count increase')
+        self.assertTrue(amendment.is_file())
+        loaded = {r['name']: r['expected'] for r in registry.load_registry(self.root)}
+        self.assertEqual(loaded[name], entries[name])
+        self.assertEqual(snapshot(self.root, (registry.SUITES,)), after)
 
     def test_nr4b_update_expected_second_write_failure_is_not_rolled_back(self):
         names = ('py:test_unittest_runner', 'py:test_serve')
