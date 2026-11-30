@@ -4056,11 +4056,13 @@ async function renderSpaceProjection() {
   const scope = {kind:'space',id:focus.id};
   hoverPickScheduler.cancel();
   const svg = $("spaceProjSvg");
-  svg.textContent = "";
   let r;
   try {r = window.WorkspaceView ? await WorkspaceView.read(scope,isCurrent) : await api('render');}
   catch (error) {if (isCurrent()) toast(error.message); return;}
-  if (!isCurrent() || !r.ok || !r.layout) return;
+  if (!isCurrent() || r?.stale) return;
+  if (!r?.ok) {toast(r?.error || "三視圖讀取失敗"); return;}
+  if (!r.layout) return;
+  svg.textContent = "";
   let x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18;
   for (const L of r.layout.views) {
     const b = L.bounds;
