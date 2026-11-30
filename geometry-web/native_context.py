@@ -76,15 +76,7 @@ class NativeContext:
             except Exception as exc:
                 failures.append(f"bridge wait: {type(exc).__name__}: {exc}")
 
-        for name in ("stdin", "stdout", "stderr"):
-            stream = getattr(self.bridge, name, None)
-            if stream is None:
-                continue
-            try:
-                stream.close()
-            except Exception as exc:
-                failures.append(f"bridge {name} close: {type(exc).__name__}: {exc}")
-
+        # Local files first: nothing a pipe does below may strand them.
         for path in paths:
             try:
                 os.unlink(path)
@@ -92,6 +84,27 @@ class NativeContext:
                 pass
             except OSError as exc:
                 failures.append(f"temporary file cleanup: {type(exc).__name__}: {exc}")
+
+        # stdin goes first so a process that outlived terminate sees EOF. While
+        # that process is still running the reader thread is blocked inside
+        # stdout and holds its buffer lock; closing it here would block this
+        # request forever, so the read side is left to the reader.
+        try:
+            running = self.bridge.poll() is None
+        except Exception as exc:
+            running = True
+            failures.append(f"bridge poll: {type(exc).__name__}: {exc}")
+        for name in ("stdin", "stdout", "stderr"):
+            stream = getattr(self.bridge, name, None)
+            if stream is None:
+                continue
+            if running and name != "stdin":
+                failures.append(f"bridge {name} left open: process still running")
+                continue
+            try:
+                stream.close()
+            except Exception as exc:
+                failures.append(f"bridge {name} close: {type(exc).__name__}: {exc}")
 
         self.close_failure = "; ".join(failures) if failures else None
         self.close_complete = True
