@@ -648,7 +648,8 @@
       for (const k of ['step', 'panel']) {
         const id = p + FIELD[k][0], input = $(id), ref = $(id + 'Source'), locked = on && k === key;
         if (!input) continue;
-        input.readOnly = locked; input.closest('[data-ig-field]')?.classList.toggle('ig-card-locked', locked);
+        // A per-field parameter reference stays read-only (ParameterUI.bindSource).
+        input.readOnly = locked || !!ref?.value; input.closest('[data-ig-field]')?.classList.toggle('ig-card-locked', locked);
         if (locked && (fromUser===true||Array.isArray(fromUser)&&fromUser.includes(a))) {
           const value = cardLength(a); if (value !== '' && input.value !== value) { input.value = value; s?.rawOverrides?.delete(id); }
           if (ref?.value) { ref.value = ''; ref.dispatchEvent(new Event('change', {bubbles: true})); }
@@ -905,7 +906,9 @@
   function highlightAnchor(un,ud,vn,vd){
     for(const b of dialog.querySelectorAll('[data-ig-anchor]')) {const [u,v]=b.dataset.igAnchor.split(',').map(Number);b.setAttribute('aria-pressed',String(u*Number(ud)===2*Number(un)&&v*Number(vd)===2*Number(vn)));}
   }
-  function anchor() { const un=int('igAnchorUN','u 比例分子',0), ud=int('igAnchorUD','u 比例分母',1), vn=int('igAnchorVN','v 比例分子',0), vd=int('igAnchorVD','v 比例分母',1); if(un>ud||vn>vd)throw Error('格子內比例必須介於 0 與 1。');return [un,ud,vn,vd]; }
+  // D30/I37: ratio operands are unitless uint32 tokens (native reduces them and
+  // checks the integer-mm offset); the D1 coordinate LIMIT does not apply.
+  function anchor() { const U32=4294967295,un=int('igAnchorUN','u 比例分子',0,U32), ud=int('igAnchorUD','u 比例分母',1,U32), vn=int('igAnchorVN','v 比例分子',0,U32), vd=int('igAnchorVD','v 比例分母',1,U32); if(un>ud||vn>vd)throw Error('格子內比例必須介於 0 與 1。');return [un,ud,vn,vd]; }
   function alignment(s) {
     if (!current(s)) return;
     try { const i=signed('igCellI','cell i'),j=signed('igCellJ','cell j'),[un,ud,vn,vd]=anchor();
@@ -929,8 +932,12 @@
   function cellAtPoint(s, event) {
     const defs = s.defs;
     if (!defs?.every(Boolean)) throw Error('選擇 cell 需要兩軸皆有定義。');
-    const p = cameraPoint(s, event);
-    return [0, 1].map(a => s.base[a] + BigInt(Math.floor((p[a] - defs[a].phase) / defs[a].pitch)));
+    const p = cameraPoint(s, event), plain = [0, 1].map(a => s.base[a] + BigInt(Math.floor((p[a] - defs[a].phase) / defs[a].pitch)));
+    // D30/D10b: a single staggered axis shifts by δ inside odd bands of the
+    // other axis, exactly as rectOf and the native binding base do. Two
+    // staggered axes keep the earlier unshifted choice (no ownership rule).
+    const lone = [0, 1].filter(a => defs[a].stagger && !defs[1 - a].stagger);
+    return [0, 1].map(a => !lone.includes(a) || !(plain[1 - a] & 1n) ? plain[a] : s.base[a] + BigInt(Math.floor((p[a] - defs[a].phase - defs[a].stagger) / defs[a].pitch)));
   }
   function hoverCell(s, event) {
     let next = null;
