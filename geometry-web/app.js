@@ -708,7 +708,7 @@ async function recoverConnection() {
     connection.phase = "ready"; connection.known = true; connection.error = "";
     ReferenceWorkspace.sync();
     showConnectionState(); drawObjects();
-    if (workSurfaceLost) {
+    if (workSurfaceLost === true) {
       setStatus(WORK_SURFACE_LOST_NOTICE);
       toast(WORK_SURFACE_LOST_NOTICE);
     }
@@ -1606,11 +1606,6 @@ function syncV3PlaneControls() {
   $("v3ExistingZ").textContent = surf ? String(surf.origin[2]) : "0";
 }
 const WORK_SURFACE_LOST_NOTICE = "原工作面已不存在，已切換到「＋新水平面」；請重新選擇工作面，或輸入整數高度建立新水平面。";
-function resetWorkSurfaceSelection(clearValue = false) {
-  const sel = $("workSurf");
-  delete sel._geometryWorkSurfaceSelection;
-  if (clearValue) sel.value = "";
-}
 function workSurfaceStatus(message,lost) {
   return lost === true ? `${message}；${WORK_SURFACE_LOST_NOTICE}` : message;
 }
@@ -2125,6 +2120,11 @@ function resetSceneFocus() {
   fe.feats = {};
   resetWorkSurfaceSelection(true);
   $("objectWorkspace").hidden = true;
+}
+function resetWorkSurfaceSelection(clearValue = false) {
+  const sel = $("workSurf");
+  delete sel._geometryWorkSurfaceSelection;
+  if (clearValue) sel.value = "";
 }
 async function loadScene(path, name) {
   if (oc.busy) { toast("操作進行中,請稍候"); return; }
@@ -10584,7 +10584,7 @@ async function doUndoRedo(verb) {
       await render();
       workSurfaceLost = await refreshSurfaces();
     }
-    setStatus(workSurfaceStatus(successText,workSurfaceLost));
+    setStatus(workSurfaceLost === true ? workSurfaceStatus(successText,true) : successText);
   } finally {
     oc.busy = false;
     document.body.classList.remove("oc-busy");
