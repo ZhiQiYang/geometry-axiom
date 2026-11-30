@@ -669,3 +669,102 @@ test('a refused preview lists the readable reason once and keeps the raw native 
   assert.ok(html.includes('candidate rejected'));
   assert.equal(f.element('asmConfirm').disabled,true);
 });
+// Issue #118 comment 7254359492 (static review of assembly-workspace.js).
+// strictDrafts mirrors ReferenceWorkspace.setAssemblyDraft's real validator and
+// 256-draft ceiling; reflectSelects models a browser recreating <select> on innerHTML.
+const {validateAssemblyDraft}=require('../geometry-web/project-store.js');
+function strictDrafts(f){
+  const loose=f.ref.setAssemblyDraft;
+  f.ref.setAssemblyDraft=(d,t)=>{validateAssemblyDraft(copy(d));if(!f.context().assemblyDrafts.some(x=>x.id===d.id)&&f.context().assemblyDrafts.length>=256)throw Error('單一專案最多 256 份組構草稿。');return loose(d,t);};
+}
+function reflectSelects(f,host='asmEditor'){
+  const e=f.element(host);let html='';
+  Object.defineProperty(e,'innerHTML',{get:()=>html,set(v){html=v;for(const m of v.matchAll(/<select id="([^"]+)"[^>]*>(.*?)<\/select>/gs)){const picked=m[2].match(/<option value="([^"]*)" selected>/)||m[2].match(/<option value="([^"]*)"/);f.element(m[1]).value=picked?picked[1]:'';}}});
+}
+test('#118-1 a rejected rule draft edit can still leave the workspace with the saved legal draft',async()=>{
+  for(const leave of ['close','escape']){
+    const f=fixture();strictDrafts(f);f.state.preview=null;f.t.render();
+    const saved=JSON.stringify(f.context().assemblyDrafts),undo=f.history.undo.length;
+    await f.element('asmName').handlers.input({target:{value:'x'.repeat(257)}});
+    assert.match(f.element('asmStatus').textContent,/組構規則草稿結構不合法/);
+    assert.equal(JSON.stringify(f.context().assemblyDrafts),saved);assert.equal(f.history.undo.length,undo);
+    let error=null;try{if(leave==='close')f.w.close();else f.element('dialog').handlers.cancel({preventDefault(){}});}catch(e){error=e;}
+    assert.equal(f.w.isOpen,false,`ASM_REJECTED_DRAFT_EDIT_CAN_CLOSE_WITHOUT_DISCARD:${leave}:${error?.message||''}`);
+    assert.equal(JSON.stringify(f.context().assemblyDrafts),saved);
+  }
+});
+test('#118-1 a rejected 257th draft keeps the previous draft active and closable',async()=>{
+  const f=fixture();strictDrafts(f);f.state.preview=null;
+  f.context().assemblyDrafts=Array.from({length:256},(_,i)=>{const d=draft('draft-'+i);d.data.id=100+i;return d;});
+  f.state.draft=copy(f.context().assemblyDrafts[0]);f.state.draftsRef=f.context().assemblyDrafts;f.t.render();
+  const saved=JSON.stringify(f.context().assemblyDrafts);
+  await assert.rejects(f.t.newDraft('rule'),/最多 256 份/);
+  assert.equal(JSON.stringify(f.context().assemblyDrafts),saved);
+  assert.equal(f.state.draft?.id,'draft-0','ASM_REJECTED_NEW_DRAFT_KEEPS_PREVIOUS_DRAFT');
+  let error=null;try{f.w.close();}catch(e){error=e;}
+  assert.equal(f.w.isOpen,false,'ASM_REJECTED_NEW_DRAFT_CAN_CLOSE:'+(error?.message||''));
+});
+test('#118-2 a rejected repeat retarget keeps the visible binding equal to the draft source',async()=>{
+  const f=instanceFixture();reflectSelects(f);
+  const ok={value:{...instanceRule(),members:[{id:1,slotId:1},{id:2,slotId:2},{id:3,slotId:1}]},fingerprint:'a'.repeat(64)},
+    bad={value:{...instanceRule(),id:2},fingerprint:'c'.repeat(64)},b8={value:{...bindingValue(8),rule:{id:2,version:1}},complete:true};
+  f.setWorld({rules:[ok,bad],bindings:[f.b,b8],instances:[]});f.captureWorld();
+  const data={id:7,name:'repeat',bindingId:4,rule:{id:1,version:1,fingerprint:ok.fingerprint},surfaceId:10,layout:'bay-repeat',
+    primaries:[1,2].map(key=>({key,at:{kind:'guide',id:key},ends:{start:{kind:'timber',id:100},finish:{kind:'timber',id:101}}})),
+    secondaryLines:[{key:1,at:{kind:'guide',id:13}}],omit:[]};
+  f.state.draft={id:'repeat-draft',kind:'instance',base_ref:null,data,updated_at:'2026-11-30T00:00:00Z'};
+  f.context().assemblyDrafts=[copy(f.state.draft)];f.state.draftsRef=f.context().assemblyDrafts;
+  f.state.surfaces=[{id:10,outerEdges:[]}];f.state.references={guides:[],grids:[],timbers:[]};f.t.render();
+  f.state.preview={valid:true,token:'candidate-repeat'};
+  const control=f.element('asmInstanceBinding');assert.equal(control.value,'4');
+  const before=JSON.stringify(f.context().assemblyDrafts);
+  control.value='8';await control.handlers.change({target:control,currentTarget:control});
+  assert.match(f.element('asmStatus').textContent,/重複開間只支援/);
+  assert.equal(f.state.draft.data.bindingId,4);assert.equal(JSON.stringify(f.context().assemblyDrafts),before);
+  assert.equal(f.element('asmInstanceBinding').value,String(f.state.draft.data.bindingId),'ASM_REPEAT_REJECTED_RETARGET_KEEPS_VISIBLE_SOURCE_CONSISTENT');
+});
+test('#118-3 a committed confirm whose canvas refresh fails reports commit and incomplete view',async()=>{
+  for(const failure of ['false','throw']){
+    const f=fixture();f.t.render();
+    f.env.renderObjects=async()=>{if(failure==='throw')throw Error('canvas refresh broke');return false;};
+    const pending=f.element('asmConfirm').handlers.click({currentTarget:f.element('asmConfirm')});f.gate.resolve();await pending;
+    assert.equal(f.calls.filter(c=>c.startsWith('assembly-confirm ')).length,1);assert.deepEqual(f.removed,['draft-A']);
+    const status=f.element('asmStatus').textContent;
+    assert.ok(/已套用/.test(status)&&/畫面.*(未|失敗)/.test(status),`ASM_COMMITTED_REFRESH_FAILURE_REPORTS_COMMIT_AND_INCOMPLETE_VIEW:${failure}:${status}`);
+  }
+});
+test('#118-4 a failed cancel is not reported as a completed cancel',async()=>{
+  const f=fixture(),original=f.env.apiRequest;f.t.render();
+  f.env.apiRequest=async cmd=>cmd.startsWith('assembly-cancel ')?(f.calls.push(cmd),{ok:false,error:'cancel did not reach native'}):original(cmd);
+  await f.element('asmCancel').handlers.click({currentTarget:f.element('asmCancel')});await tick();
+  assert.ok(f.calls.includes('assembly-cancel candidate-A'));
+  assert.doesNotMatch(f.element('asmStatus').textContent,/已取消預覽/,'ASM_CANCEL_FAILURE_PRESERVES_CLEANUP_STATE');
+});
+test('#118-4 a failed cleanup cancel does not mask the original preview diagnostic',async()=>{
+  const f=fixture(),original=f.env.apiRequest;f.state.preview=null;f.env.checkApiSession=()=>{};
+  f.env.apiRequest=async cmd=>cmd.startsWith('assembly-cancel ')?(f.calls.push(cmd),{ok:false,error:'cancel did not reach native'}):original(cmd);
+  f.env.fetch=async()=>({ok:true,json:async()=>({ok:true,preview:{token:'incomplete',valid:true,before:{rules:[],bindings:[]},after:{rules:[],bindings:[]},violations:[]}})});
+  const error=await f.t.preview().then(()=>null,e=>e);
+  assert.ok(f.calls.includes('assembly-cancel incomplete'));
+  assert.match(error?.message||'',/缺少完整幾何預覽/,'ASM_CANCEL_FAILURE_KEEPS_PREVIEW_DIAGNOSTIC');
+});
+test('#118-5 a stored rule draft with duplicate slot ids never yields one control that edits two slots',async()=>{
+  const dup=draft('dup');dup.data.slots=[{id:1,name:'甲'},{id:1,name:'乙'}];dup.data.members=[];dup.data.joints=[];
+  let accepted=true;try{validateAssemblyDraft(copy(dup));}catch{accepted=false;}
+  if(!accepted)return;
+  const f=fixture(),listeners=[],slot=f.element('asmSlot1');slot.addEventListener=(name,fn)=>{if(name==='input')listeners.push(fn);};
+  f.context().assemblyDrafts=[copy(dup)];f.state.draft=copy(dup);f.state.draftsRef=f.context().assemblyDrafts;f.state.preview=null;f.t.render();
+  for(const fn of listeners)await fn({target:{value:'丙'},currentTarget:slot});
+  const names=f.state.draft.data.slots.map(v=>v.name);
+  assert.ok(names.filter(n=>n==='丙').length<=1,'ASM_DUPLICATE_SLOT_ID_EDITS_ONE_SLOT:'+JSON.stringify(names));
+});
+test('#118-6 switching a literal size to a typed source does not keep showing the superseded literal',async()=>{
+  const f=fixture(),material={kind:'timber',id:'pine',version:1,name:'松木',A:40,B:90};
+  f.state.read={revision:1,state:{rules:[{value:rule(),fingerprint:'a'.repeat(64)}],bindings:[]}};f.state.engineering={materials:[material],parameters:[],specs:[]};
+  const b={id:'binding-draft',kind:'binding',base_ref:null,binding_intent:{mode:'create'},data:{...bindingValue(4),slots:[{slotId:1,A:{kind:'literal',value:27},B:null,contactFace:null,orientation:null},{slotId:2,A:null,B:null,contactFace:null,orientation:null}]},updated_at:'2026-11-30T00:00:00Z'};
+  f.context().assemblyDrafts=[copy(b)];f.state.draft=copy(b);f.state.draftsRef=f.context().assemblyDrafts;f.state.preview=null;f.t.render();
+  const source=f.element('asmSource1A'),value=f.element('asmValue1A');value.value='27';
+  source.value=JSON.stringify({kind:'material',id:'pine',version:1,field:'A'});await source.onchange({currentTarget:source});
+  assert.deepEqual(copy(f.state.draft.data.slots[0].A),{kind:'material',id:'pine',version:1,field:'A'});assert.equal(value.disabled,true);
+  assert.notEqual(value.value,'27','ASM_TYPED_SOURCE_HIDES_SUPERSEDED_LITERAL');
+});
