@@ -1307,6 +1307,21 @@ def force(text: str, old: str, new: str, label: str, marker: str | None = None) 
     return result
 
 
+def force_all(text: str, old: str, new: str, label: str, expected: int) -> str:
+    """Counted idempotent migration for a deliberately repeated exact string."""
+    old_count, new_count = text.count(old), text.count(new)
+    if old_count == expected and new_count == 0:
+        result = text.replace(old, new)
+    elif old_count == 0 and new_count == expected:
+        result = text
+    else:
+        raise ValueError("reader template drift (%s): expected %d old or %d new; got old=%d new=%d" %
+                         (label, expected, expected, old_count, new_count))
+    PATCHES.expect_absent(label, old)
+    PATCHES.expect_present(label, new)
+    return result
+
+
 def _force_result(text: str, old: str, new: str, label: str, marker: str | None) -> str:
     """冪等模板補丁:先找 old 換成 new;已經是 new 就不動;兩者都找不到 = 模板漂移,失敗不靜默略過。
 
@@ -1870,7 +1885,8 @@ def rebuild(template: str, axiom: str, plain: str, review=None) -> str:
         c["plain"] = plain_by_id[c["id"]]
         c["subs"] = subs_for(c["body"])
     # All clause families support suffixes: I7a and I8a must not link to I7 / I8.
-    template = template.replace(r"D\d+[a-z]?|I\d+|R\d+", r"[DIR]\d+[a-z]?")
+    template = force_all(template, r"D\d+[a-z]?|I\d+|R\d+", r"[DIR]\d+[a-z]?",
+                         "clause reference suffix regex", 2)
     blocks = []
     for c in clauses:
         blocks += new_blocks(c, "plain", old["blocks"])
@@ -2010,7 +2026,7 @@ def rebuild(template: str, axiom: str, plain: str, review=None) -> str:
     review_script = script_text(template, "review-script")
     old_sub_sync = "for(const b of state.blocks.filter(b=>b.clauseId===item.id&&b.section==='body'&&b.sub)){if(b.source===b.originalSource&&b.originalSub!==null){item.subs[b.sub]=b.originalSub;}else if(b.source!==b.originalSource){item.subs[b.sub]=b.source.replace(/^\\s*\\([a-z]\\)\\s*/,'');}}"
     new_sub_sync = "item.subs={};for(const b of state.blocks.filter(b=>b.clauseId===item.id&&b.section==='body'&&b.sub)){item.subs[b.sub]=b.source.replace(/^\\s*\\([a-z]\\)\\s*/,'');}"
-    review_script = review_script.replace(old_sub_sync, new_sub_sync)
+    review_script = force(review_script, old_sub_sync, new_sub_sync, "review subclause synchronization")
     template = replace_script(template, "review-script", review_script)
     template = replace_script(template, "clause-data", safe_json(clauses))
     template = replace_script(template, "axiom-review-data", safe_json(state))
