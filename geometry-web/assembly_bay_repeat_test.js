@@ -20,6 +20,14 @@ module.exports=async function assemblyBayRepeat({send,eval_:evaluate,sleep,click
   const baseCtl=cdp.makeCtl({eval_:read,sleep,click},{scroll:'center',attempts:5,pollMs:80,settleMs:80,
     before:cdp.openCreateObjectMenu(read,selector=>ctl(selector))});
   ctl=async selector=>{await wait(`!!document.querySelector(${JSON.stringify(selector)})`);await baseCtl(selector);};
+  const bindingReady=id=>`(()=>{const d=$('assemblyWorkspace'),e=document.querySelector('[data-asm-binding="${id}"]');if(!d?.open||!e||e.disabled||!e.getClientRects().length)return false;const r=e.getBoundingClientRect(),h=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return e.contains(h);})()`;
+  const openBinding=async(id=1,control=ctl,waiting=wait,reader=read)=>{
+    const selector=`[data-asm-binding="${id}"]`;
+    await control('#btnNewAssembly');
+    await reader(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'center',inline:'nearest'});void 0`);
+    await waiting(bindingReady(id),'R06 assembly workspace binding '+id+' ready');
+    await control(selector);
+  };
   const fill=cdp.makeFill({ctl,key,send,sleep},{afterMs:40});
   const choose=async(selector,value)=>{
     const wanted=String(value),index=await read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});return e?[...e.options].filter(o=>!o.disabled).findIndex(o=>o.value===${JSON.stringify(wanted)}):-1;})()`);
@@ -58,7 +66,7 @@ module.exports=async function assemblyBayRepeat({send,eval_:evaluate,sleep,click
     // Keep the single-layout instance #1 (timbers 1-3, u 500..2500) and its guides;
     // the repeated bays go to u 3000..3500 so nothing collides with it.
     if(mode==='legacy'){await nativeFixture(['grid 1 on 1 u 3000 3500 v 1000 2000']);await settle();return;}
-    await ctl('#btnNewAssembly');await ctl('[data-asm-binding="1"]');await ctl('#asmInstanceDelete1');await previewReady();await confirm();await ctl('#asmClose');
+    await openBinding();await ctl('#asmInstanceDelete1');await previewReady();await confirm();await ctl('#asmClose');
     await nativeFixture(['spec position2 1500','guide 2 1 v spec:position2','spec position3 2500','guide 3 1 v spec:position3']);
     if(mode==='grid'){
       await nativeFixture(['grid-system 1 name-hex 523036 main-along none u repeat 500 1000 v repeat 1000 1000']);
@@ -70,7 +78,7 @@ module.exports=async function assemblyBayRepeat({send,eval_:evaluate,sleep,click
   }
   const previewReady=()=>wait(`!!$('asmConfirm')&&!$('asmConfirm').disabled`);
   async function newRepeat(){
-    await ctl('#btnNewAssembly');await ctl('[data-asm-binding="1"]');await ctl('#asmGenerate');
+    await openBinding();await ctl('#asmGenerate');
     // The existing creator awaits native state and a new ID before rendering.
     // Wait for the common single/repeat form, then keep the mode assertion exact.
     await wait(`!!$('asmInstanceName')&&!!$('asmInstanceSurface')`);
@@ -166,7 +174,7 @@ module.exports=async function assemblyBayRepeat({send,eval_:evaluate,sleep,click
       await serviceCapabilityRejections(cold,saved.file,'R06_BR12_SERVICE_CAP_REJECT');
       check('R06_BR12_COLD_ERRORS 冷開服務沒有未處理頁面例外',cold.errors.length===0,cold.errors);
     }finally{await cold.close();}
-    await ctl('#btnNewAssembly');await ctl('[data-asm-binding="1"]');await ctl('#asmInstanceDelete'+original.value.source.id);await previewReady();await confirm();await ctl('#asmClose');
+    await openBinding();await ctl('#asmInstanceDelete'+original.value.source.id);await previewReady();await confirm();await ctl('#asmClose');
     const draftOnlyRaw=await readDrafts(),only=await io.save();
     check('R06_BR12_DRAFT_FILE 僅有重複草稿也走實際檔案保存',only.completed===true&&only.size>0,only);
     const onlyArchive=await unpackFile(only),onlyCold=await io.cold();
@@ -302,7 +310,7 @@ module.exports=async function assemblyBayRepeat({send,eval_:evaluate,sleep,click
     const undone=(await dump())===before&&(await state()).instances.length===0&&(await readDrafts()).some(d=>same(d.data,selected.data));
     await ctl('#btnRedo');await settle();
     check('R06_R41_HISTORY 復原重做整筆保留來源鍵owned與草稿',undone&&(await dump())===committed&&same((await state()).instances,[original])&&same(await readDrafts(),committedDrafts));
-    await ctl('#btnNewAssembly');await ctl('[data-asm-binding="1"]');await ctl('#asmInstanceEdit'+original.value.source.id);
+    await openBinding();await ctl('#asmInstanceEdit'+original.value.source.id);
     await fill('#asmInstanceName','衍生外輪廓未提交草稿');await screenshot('r06-derived-outline-draft');await ctl('#asmClose');
     const drafts=await readDrafts(),saved=await io.save();
     check('R06_R41_SAVE_FILE 衍生宿主與重複來源經正式保存實際下載檔案',saved.completed===true&&saved.size>0&&typeof saved.file==='string'&&fs.existsSync(saved.file),saved);
@@ -316,8 +324,7 @@ module.exports=async function assemblyBayRepeat({send,eval_:evaluate,sleep,click
       await derivedHostRejections(cold,saved);
       await serviceCapabilityRejections(cold,saved.file,'R06_R41_ENGINEERING_CLOSURE_REJECT',['engineering-spec/1','parameters/1']);
       await cdp.openCreateObjectMenu(cold.read,cold.ctl)('#btnNewAssembly');
-      await cold.ctl('#btnNewAssembly');await cold.wait(`!!document.querySelector('[data-asm-binding="1"]')`);
-      await cold.ctl('[data-asm-binding="1"]');await cold.wait(`!!$('asmInstanceEdit${original.value.source.id}')`);
+      await openBinding(1,selector=>cold.ctl(selector),(condition,label)=>cold.wait(condition,label),expression=>cold.read(expression));await cold.wait(`!!$('asmInstanceEdit${original.value.source.id}')`);
       await cold.ctl('#asmInstanceEdit'+original.value.source.id);await cold.wait(`!!$('asmPrimaryEdge1')&&!!$('asmPrimaryEdge2')`);
       const controls=await cold.read(`[$('asmPrimaryEdge1').value,$('asmPrimaryEdge2').value]`);
       check('R06_R41_COLD_CONTROLS 重開的實例草稿仍明選原R41來源鍵',same(controls,[key(3),key(1)])&&cold.errors.length===0,{controls,errors:cold.errors});
@@ -373,7 +380,7 @@ module.exports=async function assemblyBayRepeat({send,eval_:evaluate,sleep,click
     // An otherwise valid fixed rule with different primary slots is fixture
     // data; the tested refusal is the existing generation entry's mode control.
     await read(`(async()=>{const a=await apiRequest('assembly-read'),base=structuredClone(a.state.rules[0].value),binding=structuredClone(a.state.bindings[0].value);base.id=2;base.name='R06 不支援的主支槽位';base.members.find(m=>m.id===2).slotId=2;binding.id=2;binding.rule={id:2,version:1};const response=await fetch('/assembly/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({schema:'assembly-transaction/1',expectedRevision:a.revision,operations:[{op:'publish-rule',value:base},{op:'create-binding',value:binding}]})});const r=await response.json();if(!r.ok||!r.preview?.valid)throw Error(JSON.stringify(r));const c=await apiRequest('assembly-confirm '+r.preview.token);if(!c.ok)throw Error(JSON.stringify(c));await renderObjects();})()`);
-    const before=await dump();await ctl('#btnNewAssembly');await ctl('[data-asm-binding="2"]');await ctl('#asmGenerate');
+    const before=await dump();await openBinding(2);await ctl('#asmGenerate');
     await wait(`!!$('asmInstanceName')&&!!$('asmInstanceSurface')`);
     check('R06_BR14_UNSUPPORTED 不相容規則不能切入重複模式且不改規則',await read(`$('asmInstanceLayout').querySelector('option[value="bay-repeat"]').disabled&&$('asmInstanceLayout').value==='single'&&!$('asmRepeatPrimaries')`)===true&&(await dump())===before);
     await ctl('#asmDeleteDraft');await ctl('#asmClose');
