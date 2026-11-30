@@ -247,6 +247,20 @@ class FramingTemplateNative(FramingTemplateHarness):
         self.assertFalse(self.preview().get('ok'), 'R03_FOREIGN_PREVIEW_NOT_REPLACED')
         self.ok('line spec r03_unrelated 123')
         self.assertFalse(self.terminal(pending).get('ok'), 'R03_STALE_CONFIRM_ZERO_WRITE')
+        # A reserved candidate must stay reachable by its owner (or end with a
+        # defined retirement receipt) after an unrelated valid/invalid DSL preview.
+        for foreign in ('line preview spec r03_foreign 1', 'line preview timber 99 0 0 role nonsense'):
+            with self.subTest(foreign=foreign):
+                pending = self.accepted()
+                before = self.snapshot()
+                try:
+                    self.cmd(foreign)
+                    result = self.terminal(pending, cancel=True)
+                    self.assertNotEqual('TOKEN', result.get('code'),
+                                        'TX_RESERVED_CANDIDATE_REACHABLE_AFTER_FOREIGN_PREVIEW: ' + repr(result))
+                    self.assertEqual(before, self.snapshot(), 'TX_RESERVED_CANDIDATE_REACHABLE_AFTER_FOREIGN_PREVIEW')
+                finally:
+                    self.cmd('line cancel-preview')  # release whichever ordinary preview remains
 
     def test_N06_only_closed_rectangle_without_holes_or_obstacles(self):
         self.ok('line surface 1 origin 0 0 2500 u +x v +y outline 0,0 3740,0 3740,2000 0,2000 hole 1000,500 1200,500 1200,700 1000,700')
