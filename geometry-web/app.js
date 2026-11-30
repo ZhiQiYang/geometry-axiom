@@ -691,7 +691,7 @@ async function recoverConnection() {
       if (connection.phase !== "error") connectionFailed("無法讀取完整場景，請重試。");
       return;
     }
-    await refreshSurfaces();
+    const workSurfaceLost = await refreshSurfaces();
     if (connection.phase === "error") return;
     if (oc.focus?.t === "face") {
       if (!oc.bmap[oc.focus.id]) resetSceneFocus();
@@ -702,6 +702,10 @@ async function recoverConnection() {
     connection.phase = "ready"; connection.known = true; connection.error = "";
     ReferenceWorkspace.sync();
     showConnectionState(); drawObjects();
+    if (workSurfaceLost) {
+      setStatus(WORK_SURFACE_LOST_NOTICE);
+      toast(WORK_SURFACE_LOST_NOTICE);
+    }
   } catch (e) {
     connectionFailed(e.message || "場景資料未能完整讀取，請確認服務後重試。");
     window.fbRecord?.("connection", { error: e.message });
@@ -882,8 +886,10 @@ function updateStatusSummary() {
   el.textContent = `${n} 物件 · ${open} 空間開放 · ${free} 游離`;
 }
 async function refreshActive(options = {}) {
-  if (oc.on) await renderObjects(options);
-  else { await render(); await refreshSurfaces(); }
+  if (oc.on) return (await renderObjects(options)) === true ? false : null;
+  await render();
+  if (!layout) return null;
+  return refreshSurfaces();
 }
 function setHover(t) { hoverEl.textContent = t; }
 function touchCanvasUI() { return innerWidth <= 680 || matchMedia("(pointer: coarse)").matches; }
@@ -1497,14 +1503,17 @@ async function emitLine(text, options = {}) {
   const r = await api("line " + text);
   if (!current()) return r.ok;
   if (r.ok) {
-    setStatus("✓ " + (options.successText || text));
+    const successText = "✓ " + (options.successText || text);
+    setStatus(successText);
+    let workSurfaceLost = false;
     rectStart = null; previewClear();
     selected = null;
     if (oc.on) await renderObjects({ current });
     else {
       await render(current);
-      if (current()) await refreshSurfaces(current);
+      if (current()) workSurfaceLost = await refreshSurfaces(current);
     }
+    if (workSurfaceLost) setStatus(workSurfaceStatus(successText,true));
   } else {
     setStatus("✗ " + (r.error || ""));
     toast(r.error || "指令失敗");
@@ -1547,11 +1556,17 @@ async function emitBoundary(bid, loops) {
 }
 
 async function refreshSurfaces(current = presentationCurrent()) {
-  if (!current()) return;
+  if (!current()) return null;
   const r = await api("surfaces");
-  if (!r.ok || !current()) return;
+  if (!r.ok || !current()) return null;
   workSurfaces = r.surfaces;
-  const sel = $("workSurf"), keep = sel.value;
+  const sel = $("workSurf"), keep = sel.value, previous = sel._geometryWorkSurfaceSelection;
+  // The browser's first-option default is not user intent. A selection is
+  // explicit after a change event, or when a caller changes the value between
+  // two completed refreshes (the lifecycle test exercises that direct seam).
+  const userSelected = !!previous && (previous.explicit === true || keep !== previous.value);
+  const selectedSurfaceDisappeared = userSelected && keep !== "" && keep !== "new" &&
+    !workSurfaces.some(s => String(s.id) === keep);
   sel.textContent = "";
   for (const s of workSurfaces) {
     const o = document.createElement("option");
@@ -1562,9 +1577,15 @@ async function refreshSurfaces(current = presentationCurrent()) {
   const nw = document.createElement("option");
   nw.value = "new"; nw.textContent = "＋新水平面";
   sel.appendChild(nw);
-  sel.value = [...sel.options].some(o => o.value === keep) ? keep : sel.value;
+  const stillExists = [...sel.options].some(o => o.value === keep);
+  if (stillExists) sel.value = keep;
+  else if (selectedSurfaceDisappeared) sel.value = "new";
+  sel._geometryWorkSurfaceSelection = {
+    value:sel.value, explicit:selectedSurfaceDisappeared || (userSelected && stillExists)
+  };
   syncV3PlaneControls();
   if (tool === "edit") await enterEdit();
+  return selectedSurfaceDisappeared;
 }
 function syncV3PlaneControls() {
   const sel = $("workSurf"), bar = $("v3ToolbarSurf");
@@ -1577,6 +1598,15 @@ function syncV3PlaneControls() {
   $("v3ExistingZ").hidden = isNew;
   const surf = workSurfaces.find(s => String(s.id) === sel.value);
   $("v3ExistingZ").textContent = surf ? String(surf.origin[2]) : "0";
+}
+const WORK_SURFACE_LOST_NOTICE = "原工作面已不存在，已切換到「＋新水平面」；請重新選擇工作面，或輸入整數高度建立新水平面。";
+function resetWorkSurfaceSelection(clearValue = false) {
+  const sel = $("workSurf");
+  delete sel._geometryWorkSurfaceSelection;
+  if (clearValue) sel.value = "";
+}
+function workSurfaceStatus(message,lost) {
+  return lost === true ? `${message}；${WORK_SURFACE_LOST_NOTICE}` : message;
 }
 
 /* ---- 編輯工具 ---- */
@@ -1826,6 +1856,8 @@ for (const c of document.querySelectorAll("[data-v3-view],[data-v3-layer]"))
     else if (view3) render();
   });
 $("workSurf").addEventListener("change", async () => {
+  const sel = $("workSurf");
+  sel._geometryWorkSurfaceSelection = {value:sel.value,explicit:true};
   retireCanvasGesture(null, true);
   syncV3PlaneControls();
   if (tool === "edit") await enterEdit();
@@ -2041,8 +2073,11 @@ $("cmd").addEventListener("keydown", async e => {
   if (e.key !== "Enter") return;
   const text = e.target.value;
   const r = await api("line " + text);
-  if (r.ok) { setStatus("✓ 已套用"); e.target.value = ""; selected = null; refreshActive(); }
-  else { setStatus("✗ " + (r.error || "")); toast(r.error || "指令失敗"); }
+  if (r.ok) {
+    e.target.value = ""; selected = null;
+    const workSurfaceLost = await refreshActive();
+    if (workSurfaceLost !== null) setStatus(workSurfaceStatus("✓ 已套用",workSurfaceLost));
+  } else { setStatus("✗ " + (r.error || "")); toast(r.error || "指令失敗"); }
 });
 $("btnClear").onclick = async () => {
   closeMenus();
@@ -2082,6 +2117,7 @@ function resetSceneFocus() {
   fe.draft = PolyDraft.createState(); fe.draftPreview = null; feSyncDraftMirror();
   fe.guides = []; fe.timbers = []; fe.grids = []; fe.obstacles = null;
   fe.feats = {};
+  resetWorkSurfaceSelection(true);
   $("objectWorkspace").hidden = true;
 }
 async function loadScene(path, name) {
@@ -2095,7 +2131,9 @@ async function loadScene(path, name) {
     ReferenceWorkspace.noteSceneSource({name, kind:'scene-example'});
     $("sceneMenuLabel").textContent = sceneMenuDisplay(name);
     markSceneItem();
-    setStatus("✓ 已載入 " + name); selected = null; refreshActive();
+    selected = null;
+    const workSurfaceLost = await refreshActive();
+    if (workSurfaceLost !== null) setStatus(workSurfaceStatus("✓ 已載入 " + name,workSurfaceLost));
   } else { setStatus("✗ " + (r.error || "")); toast(r.error || "載入失敗"); }
 }
 let canvasMenuTrigger = null;
@@ -2216,7 +2254,9 @@ $("file").addEventListener("change", async e => {
     ReferenceWorkspace.noteSceneSource({name:f.name,kind:'scene-file'});
     $("sceneMenuLabel").textContent = sceneMenuDisplay(f.name);
     markSceneItem();
-    setStatus("✓ 已載入 " + f.name); selected = null; refreshActive();
+    selected = null;
+    const workSurfaceLost = await refreshActive();
+    if (workSurfaceLost !== null) setStatus(workSurfaceStatus("✓ 已載入 " + f.name,workSurfaceLost));
   }
   else setStatus("✗ " + (r.error || ""));
   e.target.value = "";
@@ -10515,6 +10555,7 @@ async function doUndoRedo(verb) {
     const r = await api(`line ${verb}`);
     if (ReferenceWorkspace.context().id !== contextId) clearCanvasSelections();
     if (!r.ok) { setStatus("✗ " + (r.error || "")); toast(r.error || "指令失敗"); return; }
+    let workSurfaceLost = false;
     if (oc.on) {
       await renderObjects();
       const exists = f => f.t === "face"
@@ -10535,9 +10576,9 @@ async function doUndoRedo(verb) {
       if (oc.focus && oc.focus.t === "face") await feAfterChange();
     } else {
       await render();
-      await refreshSurfaces();
+      workSurfaceLost = await refreshSurfaces();
     }
-    setStatus(successText);
+    setStatus(workSurfaceStatus(successText,workSurfaceLost));
   } finally {
     oc.busy = false;
     document.body.classList.remove("oc-busy");
@@ -11176,6 +11217,7 @@ async function setView3(on, { persistPositions = true } = {}) {
   ++oc.navigationSequence;
   clearCanvasSelections();
   if (on === view3) return;
+  if (on) resetWorkSurfaceSelection();
   disarmEdgeInputs($("inspectorContent"));
   disarmEdgeInputs($("faceInspectorContent"));
   hoverPickScheduler.cancel();
