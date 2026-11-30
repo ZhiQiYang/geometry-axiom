@@ -9263,6 +9263,17 @@ static bool proj_apply_one(
 }
 
 #define APPLYPROJ_MAX_TOKENS 36
+/* #118：apply-proj 的固定容量集中在這裡，並在編譯期綁到它們要涵蓋的上限
+ * （typedef 陣列而非 _Static_assert：MSVC 預設 C 模式沒有後者）。數值不變。 */
+#define APPLYPROJ_MAX_ITEMS (APPLYPROJ_MAX_TOKENS - 2)   /* 指令字與面 id 之外的每個欄位 */
+#define APPLYPROJ_MAX_OBSTACLES 64                        /* 一個面上的全部柱與樑 */
+#define APPLYPROJ_MAX_PARTS 32                            /* 原面片加拆分出的新面片 */
+typedef char applyproj_items_cover_dispatcher_check[APPLYPROJ_MAX_ITEMS==34?1:-1];
+typedef char applyproj_obstacles_cover_world_check[
+    sizeof(((World *)0)->wood.columns)/sizeof(((World *)0)->wood.columns[0])+
+    sizeof(((World *)0)->wood.beams)/sizeof(((World *)0)->wood.beams[0])<=APPLYPROJ_MAX_OBSTACLES?1:-1];
+typedef char applyproj_parts_cover_boundaries_check[APPLYPROJ_MAX_PARTS>=WORLD_MAX_BOUNDARIES?1:-1];
+typedef char applyproj_parts_cover_placements_check[APPLYPROJ_MAX_PARTS>=WORLD_MAX_PLACEMENTS?1:-1];
 /* 公理 R12：項目 id 加 c/b 前綴消歧（柱樑共用數值 id 空間）。
  * 公理 R15：列出的每個 id 都必須匹配到項目，否則整筆拒絕回滾——
  *           不靜默忽略、不部分套用。 */
@@ -9307,8 +9318,8 @@ static bool apply_applyproj_line(
 
     bool cut_strip = false;
     /* #118：容量涵蓋 dispatcher 允許的全部項目；超出就拒絕，不截斷。 */
-    uint32_t ids[APPLYPROJ_MAX_TOKENS - 2];
-    int types[APPLYPROJ_MAX_TOKENS - 2];   /* -1=不限,0=柱,1=樑;柱樑 id 空間相同,需型別消歧 */
+    uint32_t ids[APPLYPROJ_MAX_ITEMS];
+    int types[APPLYPROJ_MAX_ITEMS];   /* -1=不限,0=柱,1=樑;柱樑 id 空間相同,需型別消歧 */
     size_t nids = 0;
     for (int i = 2; i < count; ++i) {
         if (strcmp(tokens[i], "cut-strip") == 0) { cut_strip = true; continue; }
@@ -9334,8 +9345,8 @@ static bool apply_applyproj_line(
 
     World *backup = world_snapshot_take(snapshot, world);
     if (backup == NULL) { scene_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
-    FaceObstacle items[64];
-    size_t n = world_face_obstacles(world, b, items, 64);
+    FaceObstacle items[APPLYPROJ_MAX_OBSTACLES];
+    size_t n = world_face_obstacles(world, b, items, APPLYPROJ_MAX_OBSTACLES);
     if (n == SIZE_MAX) {
         scene_error(path, line_no, "面未放置，推不出障礙物");
         return false;
@@ -9343,10 +9354,10 @@ static bool apply_applyproj_line(
 
     /* 面片清單:拆分產生的新片與原片同平面同框,後續項要套到
        含它的那片(一筆交易內多條帶的情境)。 */
-    SpaceBoundarySurface boundary_parts[32];
-    PlacementSurface placement_parts[32];
-    SpaceBoundarySurface *pb[32];
-    const PlacementSurface *pp[32];
+    SpaceBoundarySurface boundary_parts[APPLYPROJ_MAX_PARTS];
+    PlacementSurface placement_parts[APPLYPROJ_MAX_PARTS];
+    SpaceBoundarySurface *pb[APPLYPROJ_MAX_PARTS];
+    const PlacementSurface *pp[APPLYPROJ_MAX_PARTS];
     size_t np = 1;
     pb[0] = b; pp[0] = pl;
 
@@ -9403,7 +9414,7 @@ static bool apply_applyproj_line(
             }
             if(!app_boundary_stage(world,tb)){*world=*backup;return false;}
             ++applied;
-            if (new_bid != 0 && np < 32) {
+            if (new_bid != 0 && np < APPLYPROJ_MAX_PARTS) {
                 pb[np] = NULL; pp[np] = NULL;
                 for (size_t j = 0; j < world_boundary_count(world); ++j) {
                     if (geo_regions_at(&world->geo.region_data,j)->id == new_bid) {
