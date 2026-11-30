@@ -707,6 +707,11 @@ static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens
             scene_error(path,line_no,"I8a: preview <command>; preview cannot wrap preview or confirm (World unchanged)");return false;
         }
         ++tokens; --count;
+        /* D12/I14: presentation data is not a transaction. A token here would
+         * confirm "successfully" while publication keeps the live position. */
+        if(!strcmp(tokens[0],"canvas-pos")){
+            scene_error(path,line_no,"I14/D12: canvas-pos is presentation data and takes no preview; send canvas-pos directly (no token, World unchanged)");return false;
+        }
     }
     if(!app_scene_direct_dimensions_allowed(path,line_no,tokens,count,world))return false;
     g_scene_last_error[0]='\0'; g_engineering_error[0]='\0'; g_reference_issue_count=0;
