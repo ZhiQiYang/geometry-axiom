@@ -568,7 +568,7 @@ window.AssemblyWorkspace=(()=>{
     // Capture the candidate before awaiting. The lock keeps local edits out of the
     // native history step; identity/content checks also protect external updates.
     const tx={context:x.context,generation:x.generation,token:x.preview.token,draftId:x.draft?.id,draft:JSON.stringify(x.draft)};
-    x.confirming=tx;lockConfirm();let committed=false;
+    x.confirming=tx;lockConfirm();let committed=false,refreshing=false;
     try{
       await command('assembly-confirm '+tx.token);
       committed=true;
@@ -578,8 +578,9 @@ window.AssemblyWorkspace=(()=>{
       if(unchanged&&tx.draftId){x.draft=null;ownDraft=true;try{ReferenceWorkspace.removeAssemblyDraft(tx.draftId,tx.context,false);}finally{ownDraft=false;}}
       else if(tx.draftId&&JSON.stringify(x.draft)===tx.draft&&JSON.stringify(saved)!==tx.draft)x.draft=saved||null;
       x.record=null;x.operations=null;x.preview=null;
-      await readState(x);const refreshed=await renderObjects();
+      await readState(x);refreshing=true;const refreshed=await renderObjects();
       if(refreshed===false)throw Error('畫面更新失敗。');
+      refreshing=false;
       if(current(x)){unlockConfirm(x);render();report(x.draft?'已套用送出時的內容；後續草稿仍保留，請重新預覽。':'已套用，可使用畫布復原；請保存專案。');}
     }catch(error){
       if(error.transport&&typeof connection!=='undefined'){
@@ -591,7 +592,8 @@ window.AssemblyWorkspace=(()=>{
         return;
       }
       if(committed){
-        if(current(x)){const detail=error?.message||'未知錯誤';x.preview=null;unlockConfirm(x);render();report(`已套用，但工作區收尾未完成：${detail}。請返回畫布後重新開啟組構工作區；勿重送。`,true);}
+        // A failed canvas redraw keeps its own wording: reopening this workspace does not redraw the canvas.
+        if(current(x)){const detail=String(error?.message||'未知錯誤').replace(/[。.\s]+$/,'');x.preview=null;unlockConfirm(x);render();report(refreshing?'已套用，但畫面更新失敗；返回畫布後重新連線，勿重送。':`已套用，但工作區收尾未完成：${detail}。請返回畫布後重新開啟組構工作區；勿重送。`,true);}
         return;
       }
       if(current(x)){x.preview=null;unlockConfirm(x);render();}
