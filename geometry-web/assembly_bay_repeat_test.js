@@ -324,7 +324,7 @@ module.exports=async function assemblyBayRepeat({send,eval_:evaluate,sleep,click
       await derivedHostRejections(cold,saved);
       await serviceCapabilityRejections(cold,saved.file,'R06_R41_ENGINEERING_CLOSURE_REJECT',['engineering-spec/1','parameters/1']);
       await cdp.openCreateObjectMenu(cold.read,cold.ctl)('#btnNewAssembly');
-      await openBinding(1,selector=>cold.ctl(selector),(condition,label)=>cold.wait(condition,label),expression=>cold.read(expression));await cold.wait(`!!$('asmInstanceEdit${original.value.source.id}')`);
+      await openBinding(1,selector=>cold.ctl(selector),condition=>cold.wait(condition),expression=>cold.read(expression));await cold.wait(`!!$('asmInstanceEdit${original.value.source.id}')`);
       await cold.ctl('#asmInstanceEdit'+original.value.source.id);await cold.wait(`!!$('asmPrimaryEdge1')&&!!$('asmPrimaryEdge2')`);
       const controls=await cold.read(`[$('asmPrimaryEdge1').value,$('asmPrimaryEdge2').value]`);
       check('R06_R41_COLD_CONTROLS 重開的實例草稿仍明選原R41來源鍵',same(controls,[key(3),key(1)])&&cold.errors.length===0,{controls,errors:cold.errors});
