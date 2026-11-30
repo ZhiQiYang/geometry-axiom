@@ -243,6 +243,8 @@ def load_registry(root, *, allow_pending=False):
         raise ValueError('R386_NATIVE_SUITE_FRAGMENTS_REQUIRED')
     sealed = _execution_catalog(root)['suites']
     amendments = _amendments(root, sealed)
+    import binaries
+    known_needs = frozenset(binary.name for binary in binaries.REGISTRY)
     records, names, orders, owners = [], set(), set(), {}
     for path in paths:
         row = _read(path)
@@ -268,6 +270,9 @@ def load_registry(root, *, allow_pending=False):
                 or any(type(k) is not str or type(v) is not str for k, v in execution['extra_env'].items())
                 or type(execution['label']) is not str):
             raise ValueError('R386_NATIVE_EXECUTION_SHAPE: ' + name)
+        unknown_needs = sorted(set(execution['needs']) - known_needs)
+        if unknown_needs:
+            raise ValueError('R386_NATIVE_UNKNOWN_NEED: %s %r' % (name, unknown_needs))
         cmd = execution['cmd']
         if cmd is not None and (type(cmd) is not list or not cmd or any(type(c) is not str for c in cmd)):
             raise ValueError('R386_NATIVE_COMMAND: ' + name)
