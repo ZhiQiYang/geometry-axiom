@@ -2512,7 +2512,9 @@ function rcCard(o, kind) {
 }
 
 /* ---- 渲染 ---- */
-const RENDER_SUPERSEDED = Symbol("render-superseded");
+/* Falsy on purpose: callers that test `!result` or `result !== true` keep
+   treating a superseded refresh as "not loaded"; only `=== false` is a failure. */
+const RENDER_SUPERSEDED = null;
 async function renderObjects({ persistPositions = true, current = () => true } = {}) {
   if (!current()) return RENDER_SUPERSEDED;
   const seq = ++ocSeq;
