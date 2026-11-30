@@ -328,9 +328,24 @@ async function main(){
  const archive=require(path.join(ROOT,'geometry-web/vendor/fflate/umd/index.js')).unzipSync(fs.readFileSync(saved));
  const manifest=JSON.parse(Buffer.from(archive['manifest.json']).toString());
  await check('ZIP contains exact accepted rooms only, one original source and no candidate session',equal(manifest.featureAttachments.records.find(r=>r.kind==='source-rooms').value,await attachment())&&manifest.sources.length===1&&!JSON.stringify(manifest).includes('candidateId')&&!JSON.stringify(manifest).includes('unapplied B raw'));
- await history('undo');await wait(`RoomCollectionWorkspace.candidateSnapshot()?.stale`);
- await check('undo invalidates parked session and atomically removes B',(await attachment()).rooms.length===1&&(await session()).stale);
- await history('redo');await check('redo restores B with stale candidate list',(await attachment()).rooms.length===2&&(await session()).stale);
+ // I65: explicit parking is its own local metadata history step. Undo it
+ // before undoing B's grouped native + candidate-draft acceptance.
+ await history('undo');
+ await wait(`(()=>{const s=RoomCollectionWorkspace.candidateSnapshot(),a=ReferenceWorkspace.readFeatureAttachment('source-rooms',ReferenceWorkspace.getProjectState().contextToken);return a?.rooms.length===2&&s?.parked&&!s.stale&&!s.nativePending&&s.candidates[1]?.status==='accepted'&&s.candidates[2]?.status==='pending'&&s.candidates[2]?.rawInputs?.refRoomLength==='';})()`);
+ s=await session();await check('first undo reverts only C park metadata and keeps B accepted',
+   (await attachment()).rooms.length===2&&s.parked&&!s.stale&&s.candidates[1].status==='accepted'&&s.candidates[2].status==='pending'&&s.candidates[2].rawInputs.refRoomLength==='',s);
+ await history('undo');
+ await wait(`RoomCollectionWorkspace.candidateSnapshot()===null&&ReferenceWorkspace.readFeatureAttachment('source-rooms',ReferenceWorkspace.getProjectState().contextToken)?.rooms.length===1`);
+ await check('second undo atomically removes B and retires the foreign runtime session',
+   (await attachment()).rooms.length===1&&(await session())===null);
+ await history('redo');
+ await wait(`(()=>{const s=RoomCollectionWorkspace.candidateSnapshot(),a=ReferenceWorkspace.readFeatureAttachment('source-rooms',ReferenceWorkspace.getProjectState().contextToken);return a?.rooms.length===2&&s?.parked&&!s.stale&&!s.nativePending&&s.candidates[1]?.status==='accepted'&&s.candidates[2]?.status==='pending'&&s.candidates[2]?.rawInputs?.refRoomLength==='';})()`);
+ s=await session();await check('first redo atomically restores B and its fresh candidate draft',
+   (await attachment()).rooms.length===2&&s.parked&&!s.stale&&s.candidates[1].status==='accepted'&&s.candidates[2].status==='pending'&&s.candidates[2].rawInputs.refRoomLength==='',s);
+ await history('redo');
+ await wait(`(()=>{const s=RoomCollectionWorkspace.candidateSnapshot(),a=ReferenceWorkspace.readFeatureAttachment('source-rooms',ReferenceWorkspace.getProjectState().contextToken);return a?.rooms.length===2&&s?.parked&&!s.stale&&!s.nativePending&&s.candidates[1]?.status==='accepted'&&s.candidates[2]?.status==='pending'&&s.candidates[2]?.rawInputs?.refRoomLength==='3900';})()`);
+ s=await session();await check('second redo restores C park metadata without another room write',
+   (await attachment()).rooms.length===2&&s.parked&&!s.stale&&s.candidates[1].status==='accepted'&&s.candidates[2].status==='pending'&&s.candidates[2].rawInputs.refRoomLength==='3900',s);
  await panel();await ctl('#roomCandidatesDiscard');await workerRaces();
  current='accept-C';await ctl('#roomNew');await wait(`RoomCollectionWorkspace.candidateSnapshot()?.total===3`);
  await ctl('[data-room-candidate="2"]');await ctl('#refRoomReviewed');await ctl('#refRoomConfirm');await wait(`$('roomConfirm')`);await ctl('#roomConfirm');
