@@ -1607,6 +1607,10 @@ def format_counts(counts):
     return text + (f" / 未跑 unrun {counts['unrun']}" if counts["unrun"] else "")
 
 
+class LedgerReadError(RuntimeError):
+    """An existing ledger could not be read without losing its original bytes."""
+
+
 def load_records(path):
     path = pathlib.Path(path)
     if not path.exists():
@@ -1617,8 +1621,15 @@ def load_records(path):
             raise ValueError("top level is not an object")
         return data
     except (OSError, ValueError) as exc:
-        print(f"⚠ 結果檔讀不了({exc}),視為空白:{path}")
-        return {}
+        raise LedgerReadError(f"結果檔讀不了({exc}):{path}") from exc
+
+
+def _load_records_or_block(path):
+    try:
+        return load_records(path)
+    except LedgerReadError as exc:
+        print("LEDGER BLOCKED: " + str(exc))
+        return None
 
 
 def save_records(path, records):
@@ -1665,7 +1676,9 @@ def _run_core_pass(mutants, only, root=ROOT, results_path=RESULTS, today=None, o
         label = {"equivalent": "EQUIVALENT", "retired": "RETIRED", "invalid": "INVALID"}[kind]
         print(f"{m['id']}  {label:<10} {m['desc']}" + (f"  <- {why}" if kind == "invalid" else ""))
 
-    existing = load_records(results_path)
+    existing = _load_records_or_block(results_path)
+    if existing is None:
+        return 2
 
     def persist(final):
         merged = dict(existing)
@@ -1855,12 +1868,18 @@ def run_pass(mutants, only, root=ROOT, results_path=RESULTS, today=None, oracle=
     core_ids = selected & {m["id"] for m in core}
     # The legacy core writer evaluates exactly its table. Preserve bridge rows
     # around it so a core-only subset never silently deletes other receipts.
-    previous = {k: v for k, v in load_records(results_path).items() if k in {m["id"] for m in bridge}}
+    loaded = _load_records_or_block(results_path)
+    if loaded is None:
+        return 2
+    previous = {k: v for k, v in loaded.items() if k in {m["id"] for m in bridge}}
     if core_ids:
         code = _run_core_pass(core, None if not only else core_ids, root, results_path, today, oracle, audit_equivalents)
-        records = load_records(results_path); records.update(previous); save_records(results_path, records)
         if code == 2:
             return 2
+        records = _load_records_or_block(results_path)
+        if records is None:
+            return 2
+        records.update(previous); save_records(results_path, records)
     wanted = [m for m in bridge if m["id"] in selected]
     if wanted:
         import mutation_bridge
@@ -1869,7 +1888,10 @@ def run_pass(mutants, only, root=ROOT, results_path=RESULTS, today=None, oracle=
         except (OSError, RuntimeError, subprocess.SubprocessError) as exc:
             print("BRIDGE BASELINE BLOCKED:", str(exc)); return 2
     src = Sources(root)
-    table = evaluate_table(mutants, load_records(results_path), src, today or datetime.date.today().isoformat(),
+    records = _load_records_or_block(results_path)
+    if records is None:
+        return 2
+    table = evaluate_table(mutants, records, src, today or datetime.date.today().isoformat(),
                            oracle or oracle_hash(), require_execution=audit_equivalents)
     save_records(results_path, {k: v for k, v in table.items() if v is not None})
     counts = tally(table, selected)
@@ -1881,7 +1903,10 @@ def check_pass(mutants, root=ROOT, results_path=RESULTS, killers=False, oracle=N
     """不編譯、不跑:把結果檔對照現行來源與變異表,彙總並給結束碼。"""
     src = Sources(root)
     today = datetime.date.today().isoformat()
-    table = evaluate_table(mutants, load_records(results_path), src, today, oracle or oracle_hash(), require_execution)
+    records = _load_records_or_block(results_path)
+    if records is None:
+        return 2
+    table = evaluate_table(mutants, records, src, today, oracle or oracle_hash(), require_execution)
     counts = tally(table)
     print(f"結果檔 {results_path}")
     print(f"變異表 {len(mutants)} 筆,紀錄 {len([r for r in table.values() if r is not None])} 筆")
