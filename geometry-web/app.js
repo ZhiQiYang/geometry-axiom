@@ -4825,7 +4825,9 @@ async function feLoadGuides() {
   try { dump = await api("dump"); }
   catch (error) { return fail(error.message || String(error)); }
   if (!current()) return false;
-  if (!dump.ok) return fail(dump.error || "場景資料讀取失敗");
+  /* dump 被拒（例如身分帳不完整）是既定的降級：其餘面內資料照常發布，只有網格的角材引用清空。
+     不算整份讀取失敗，但原因要看得到。 */
+  if (!dump.ok) toast(dump.error || "場景資料讀取失敗，網格的角材引用暫不顯示");
   let sourceIndex;
   try { sourceIndex = await apiRequest('source-inspect'); }
   catch (error) { return fail(error.message || String(error)); }
