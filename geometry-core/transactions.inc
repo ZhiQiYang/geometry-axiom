@@ -656,7 +656,7 @@ static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens
     identity_drop_serials();
     if (!count) return true;
     if (!strcmp(tokens[0],"cancel-preview")) {
-        if (count!=1) return false;
+        if (count!=1) {scene_error(path,line_no,"I8a: cancel-preview takes no arguments");return false;}
         if(g_preview.ready&&g_preview.pf6_batch){scene_error(path,line_no,"PF-6 cancellation requires its own token");return false;}
         if(g_preview.ready&&!strcmp(g_preview.command,"framing-template-transaction")){scene_error(path,line_no,"Framing template cancellation requires its own token and owner key");return false;}
         if(g_preview.ready&&g_preview.timber_batch){scene_error(path,line_no,"Timber cancellation requires its own token");return false;}
@@ -692,7 +692,9 @@ static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens
     }
     bool explicit_preview=!strcmp(tokens[0],"preview");
     if (explicit_preview) {
-        if (count<2 || !strcmp(tokens[1],"preview") || !strcmp(tokens[1],"confirm")) return false;
+        if (count<2 || !strcmp(tokens[1],"preview") || !strcmp(tokens[1],"confirm")) {
+            scene_error(path,line_no,"I8a: preview <command>; preview cannot wrap preview or confirm (World unchanged)");return false;
+        }
         ++tokens; --count;
     }
     if(!app_scene_direct_dimensions_allowed(path,line_no,tokens,count,world))return false;
