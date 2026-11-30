@@ -211,13 +211,55 @@ class BoundaryPairHostNative(unittest.TestCase):
         self.ok('line timber 0 27 20 role boundary')
         self.ok('line place 0 on 3 at-face e0 +u +n')
 
-    def ordinary_preview(self):
+    def ordinary_preview(self, value=25):
         return self.packet('timber-edit-preview', {'schema': 'timber-edit-transaction/1',
             'boundaryId': 3, 'expectedRevision': str(self.ok('engineering-read')['revision']),
-            'operations': [{'op': 'update-timber-fields', 'id': 0, 'fields': {'B': {'mode': 'direct', 'value': 25}}}]})
+            'operations': [{'op': 'update-timber-fields', 'id': 0, 'fields': {'B': {'mode': 'direct', 'value': value}}}]})
+
+    BATCH_PREVIEWS = ('engineering', 'assembly', 'assembly-generation', 'section-profile', 'panel-fill')
+
+    def batch_preview(self, entry):
+        # Every batch family stages through one shared function; an operation
+        # its family does not know is still staged there as an invalid candidate.
+        return self.packet(entry + '-preview', {'schema': entry + '-transaction/1',
+            'expectedRevision': self.ok('engineering-read')['revision'],
+            'operations': [{'op': 'put-parameter', 'value': {'id': 91, 'name': 'foreign host preview', 'fields': [
+                {'id': 1, 'name': 'A', 'type': 'dimension', 'input': '27'}]}}]})
+
+    def dsl_pair(self, first=40, second=41):
+        self.ok('line boundary-pair begin %d %d' % (first, second))
+        for identifier in (first, second):
+            self.ok('line timber %d 27 20 role boundary' % identifier)
+        for identifier, edge in ((first, 'e0'), (second, 'e2')):
+            self.ok('line place %d on 1 at-face %s +u +n' % (identifier, edge))
+        return self.cmd('line boundary-pair end')
+
+    def batch_previews_keep_reserved(self, owner, make, cancel):
+        """I8a/R17 (#531 M531-1): make() stages a reserved candidate; cancel(it) is its owner's own cancel."""
+        for entry in self.BATCH_PREVIEWS:
+            with self.subTest(owner=owner, foreign_preview=entry):
+                candidate = make()
+                before = self.snapshot()
+                marker = 'TX_RESERVED_CANDIDATE_HOST_PREVIEW_PENDING: %s <- %s-preview: ' % (owner, entry)
+                try:
+                    refused = self.batch_preview(entry)
+                    self.assertTrue(refused.get('ok') is False and refused.get('code') == 'PENDING' and
+                                    'preview' not in refused, marker + repr(refused)[:400])
+                    self.assertEqual(before, self.snapshot(), marker + 'zero write')
+                    self.assertTrue(cancel(candidate), marker + 'owner can still cancel')
+                    self.assertEqual(before, self.snapshot(), marker + 'cancel zero write')
+                finally:
+                    self.cmd('line cancel-preview')  # release whichever ordinary preview remains
 
     def test_H06_foreign_timber_pending_survives_pair_read_preview_confirm_cancel(self):
         self.seed_ordinary()
+
+        def timber_candidate():
+            result = self.ordinary_preview()
+            self.assertTrue(result.get('ok') and result['preview']['valid'], result)
+            return result
+        self.batch_previews_keep_reserved('timber-edit', timber_candidate, lambda result: self.ok(
+            'timber-edit-cancel ' + str(result['preview']['token']))['cancelled'])
         foreign = self.ordinary_preview()
         self.assertTrue(foreign['ok'], foreign)
         token = foreign['preview']['token']
@@ -229,9 +271,30 @@ class BoundaryPairHostNative(unittest.TestCase):
             self.assertEqual('TOKEN', self.cmd('boundary-pair-%s %s %s' % (action, token, '0' * 64))['code'])
         self.assertEqual(before, self.snapshot(), 'R17_HOST_FOREIGN_PENDING_PRESERVED')
         self.ok('timber-edit-confirm ' + str(token))
+        # Observed policy, pinned without deciding it (#531 M531-1): a timber
+        # candidate carries no owner key, so a second timber-edit preview is its
+        # own family restaging. It supersedes the first; the first token ends.
+        first, second = self.ordinary_preview(26), self.ordinary_preview(27)
+        marker = 'TX_TIMBER_EDIT_REPREVIEW_SUPERSEDES_OWN_FAMILY: '
+        self.assertTrue(first.get('ok') and second.get('ok') and second['preview']['valid'], marker + repr(second)[:300])
+        self.assertEqual(first['preview']['token'] + 1, second['preview']['token'], marker + 'one token per staging')
+        before = self.snapshot()
+        self.assertFalse(self.ok('timber-edit-cancel ' + str(first['preview']['token']))['cancelled'], marker + 'first token ended')
+        self.assertEqual('TOKEN', self.cmd('timber-edit-confirm ' + str(first['preview']['token'])).get('code'), marker + 'first token ended')
+        self.assertEqual(before, self.snapshot(), marker + 'zero write')
+        self.assertEqual([0], self.ok('timber-edit-confirm ' + str(second['preview']['token']))['changedIds'], marker + 'second settles')
 
     def test_H07_pair_pending_survives_timber_preview_and_cancel(self):
         self.seed_ordinary()
+        self.batch_previews_keep_reserved('boundary-pair host', self.accepted, lambda result: (
+            lambda reply: reply.get('ok') and reply.get('cancelled'))(self.token(result, cancel=True)))
+
+        def dsl_candidate():
+            result = self.dsl_pair()
+            self.assertTrue(result.get('ok') and result['preview']['valid'], result)
+            return result
+        self.batch_previews_keep_reserved('boundary-pair DSL', dsl_candidate,
+                                          lambda result: self.cmd('line boundary-pair cancel').get('ok'))
         pending = self.accepted()
         self.assertEqual('PENDING', self.ordinary_preview()['code'])
         cancelled = self.ok('timber-edit-cancel ' + str(pending['preview']['token']))

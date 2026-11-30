@@ -279,6 +279,87 @@ class FramingTemplateNative(FramingTemplateHarness):
                     self.assertEqual(before, self.snapshot(), 'TX_RESERVED_CANDIDATE_FOREIGN_PREVIEW_PENDING')
                 finally:
                     self.cmd('line cancel-preview')
+        # I8a/R17 (#531 M531-1): a host preview entry is as foreign as a DSL
+        # preview. Each one answers PENDING, issues no token and leaves the
+        # reserved candidate for its owner to cancel.
+        self.host_previews_keep_reserved('framing-template', self.accepted,
+                                         lambda pending: self.terminal(pending, cancel=True))
+        fixture = self.pf6_fixture()
+
+        def selected():
+            suggestion = fixture.suggest()
+            preview = fixture.select(suggestion, fixture.all_keys(suggestion))
+            self.assertTrue(preview['valid'], 'PF6_REAL_SELECTED_CANDIDATE: ' + repr(preview)[:300])
+            return {'preview': preview}
+        self.host_previews_keep_reserved('pf6', selected,
+                                         lambda pending: self.cmd('pf6-cancel ' + str(pending['preview']['token'])))
+
+    HOST_PREVIEWS = ('timber-edit', 'engineering', 'assembly', 'assembly-generation', 'section-profile', 'panel-fill')
+
+    def pf6_fixture(self):
+        """The PF-6 suite's own real fixture and selection, driven through this test's bridge."""
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from tests import test_panel_fill_builder as pf6
+        owner = self
+
+        class Fixture(pf6.PanelFillBuilder):  # local: never collected as a test
+            def runTest(self):
+                pass
+
+            def command(self, text):
+                return owner.cmd(text)
+        fixture = Fixture()
+        fixture.directory = self.directory
+        self.ok('reset')
+        fixture.fixture()
+        return fixture
+
+    def host_preview(self, entry):
+        revision = self.ok('engineering-read')['revision']
+        if entry == 'timber-edit':
+            return self.packet('timber-edit-preview', {
+                'schema': 'timber-edit-transaction/1', 'boundaryId': 93, 'expectedRevision': str(revision),
+                'operations': [{'op': 'update-timber-fields', 'id': 93,
+                                'fields': {'B': {'mode': 'direct', 'value': 25}}}]})
+        # Every batch family stages through one shared function; an operation
+        # its family does not know is still staged there as an invalid candidate.
+        return self.packet(entry + '-preview', {
+            'schema': entry + '-transaction/1', 'expectedRevision': revision,
+            'operations': [{'op': 'put-parameter', 'value': {'id': 92, 'name': 'foreign host preview', 'fields': [
+                {'id': 1, 'name': 'A', 'type': 'dimension', 'input': '27'}]}}]})
+
+    def host_previews_keep_reserved(self, owner, make, cancel):
+        """make() stages the owner's reserved candidate; cancel(it) is that owner's own cancel reply."""
+        # An ordinary literal timber on its own face: a real, eligible target
+        # for the foreign timber-edit-preview.
+        for line in ('surface 93 origin 0 0 5000 u +x v +y outline 0,0 1000,0 1000,1000 0,1000',
+                     'timber 93 27 20 role boundary', 'place 93 on 93 at-face e0 +u +n'):
+            self.ok('line ' + line)
+        for entry in self.HOST_PREVIEWS:
+            with self.subTest(owner=owner, host_preview=entry):
+                pending = make()
+                before = self.snapshot()
+                marker = 'TX_RESERVED_CANDIDATE_HOST_PREVIEW_PENDING: %s <- %s-preview: ' % (owner, entry)
+                refused = {}
+                try:
+                    refused = self.host_preview(entry)
+                    self.assertTrue(refused.get('ok') is False and refused.get('code') == 'PENDING' and
+                                    'preview' not in refused, marker + repr(refused)[:400])
+                    self.assertEqual(before, self.snapshot(), marker + 'zero write')
+                    result = cancel(pending)
+                    self.assertTrue(result.get('ok') and result.get('cancelled'), marker + 'owner cancel: ' + repr(result))
+                    self.assertEqual(before, self.snapshot(), marker + 'cancel zero write')
+                    # The shared serial did not move: the refused entry issued no token.
+                    following = self.cmd('line preview spec host_preview_serial 1')
+                    self.assertEqual(pending['preview']['token'] + 1, following.get('preview', {}).get('token'),
+                                     marker + 'no token issued: ' + repr(following)[:200])
+                finally:
+                    # Release whichever foreign candidate was wrongly staged, so every entry is judged alone.
+                    self.cmd('line cancel-preview')
+                    token = (refused.get('preview') or {}).get('token') if entry == 'timber-edit' else None
+                    if token is not None:
+                        self.cmd('timber-edit-cancel ' + str(token))
 
     def test_N06_only_closed_rectangle_without_holes_or_obstacles(self):
         self.ok('line surface 1 origin 0 0 2500 u +x v +y outline 0,0 3740,0 3740,2000 0,2000 hole 1000,500 1200,500 1200,700 1000,700')
