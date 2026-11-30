@@ -389,9 +389,10 @@ bool wood_assembly_instance_check_direct(const WoodAssemblyContext *w,const AsmI
 }
 bool wood_assembly_generation_operation(WoodAssemblyContext *w,GeoJson *j,int t)
 {
-    char op[24];if(!geo_json_string(j,geo_json_member(j,t,"op"),op,sizeof op))return false;bool create=!strcmp(op,"create-instance"),edit=!strcmp(op,"edit-instance"),del=!strcmp(op,"delete-instance");if(!create&&!edit&&!del)return wood_assembly_operation(w,j,t);
+    char op[24];if(!geo_json_string(j,geo_json_member(j,t,"op"),op,sizeof op))return wood_asm_error(w,"I42: generation operation requires a string op");bool create=!strcmp(op,"create-instance"),edit=!strcmp(op,"edit-instance"),del=!strcmp(op,"delete-instance");if(!create&&!edit&&!del)return wood_assembly_operation(w,j,t);
     uint32_t id;AsmInstance value,*old=NULL;char expected[65],actual[65];int source=geo_json_member(j,t,"value");
-    if(create){if(!geo_json_keys(j,t,"op,expectedBindingFingerprint,value","")||!wood_asm_instance_parse(w,j,source,&value))return false;id=value.id;if(wood_assembly_instance(w,id))return wood_asm_error(w,"I42: instance already exists");}
+    if(create){if(geo_json_member(j,t,"expectedBindingFingerprint")<0)return wood_asm_error(w,"I42: expected binding fingerprint required");
+        if(!geo_json_keys(j,t,"op,expectedBindingFingerprint,value",""))return wood_asm_error(w,"I42: invalid guarded instance create");if(!wood_asm_instance_parse(w,j,source,&value))return false;id=value.id;if(wood_assembly_instance(w,id))return wood_asm_error(w,"I42: instance already exists");}
     else {if(!geo_json_keys(j,t,edit?"op,id,expectedFingerprint,expectedBindingFingerprint,value":"op,id,expectedFingerprint","")||!wood_eng_u32(j,geo_json_member(j,t,"id"),&id,true)||!wood_asm_hash_token(j,geo_json_member(j,t,"expectedFingerprint"),expected))return wood_asm_error(w,"I42: invalid guarded instance edit/delete");old=wood_assembly_instance(w,id);if(!old)return wood_asm_error(w,"I42: instance does not exist");geo_sha256(old->content,strlen(old->content),actual);if(strcmp(expected,actual))return wood_asm_error(w,"STALE: instance source changed");}
     if((del&&old->bay_repeat)||(!del&&((old&&old->bay_repeat)||geo_json_member(j,source,"layout")>=0)))return wood_asm_bay_operation(w,j,t,op,old);
     if(del){
