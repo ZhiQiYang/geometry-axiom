@@ -2956,16 +2956,18 @@ async function enterFocus(t, id, options = {}) {
   }
 }
 
+/* 回傳值：成功是這次導航的序號（恆為正整數，parameters.js 與 source-inspector-app.js 會拿它
+   和 oc.navigationSequence 比對所有權），被拒、過期或開啟失敗一律 null。 */
 async function leaveFocus() {
-  if (window.PanelFillWorkspace?.close() === false || window.FramingWorkspace?.close() === false) return false;
+  if (window.PanelFillWorkspace?.close() === false || window.FramingWorkspace?.close() === false) return null;
   if (window.RoomCollectionWorkspace?.hasWork && (RoomCollectionWorkspace.busy || RoomCollectionWorkspace.dialogOpen)) {
-    toast("請先確認、取消或恢復目前房間交易，再返回。"); return false;
+    toast("請先確認、取消或恢復目前房間交易，再返回。"); return null;
   }
   const navigation = ++oc.navigationSequence, context = ReferenceWorkspace.context(), contextId = context.id;
   const isCurrent = () => oc.navigationSequence === navigation && ReferenceWorkspace.context() === context && context.id === contextId;
   if (window.RoomCollectionWorkspace?.hasWork) {
-    try {await RoomCollectionWorkspace.cancel();} catch (error) {if(isCurrent())toast(error.message); return false;}
-    if (!isCurrent()) return false;
+    try {await RoomCollectionWorkspace.cancel();} catch (error) {if(isCurrent())toast(error.message); return null;}
+    if (!isCurrent()) return null;
   }
   finishFocusExit(oc.stack.pop() || null);
   if (oc.focus && oc.focus.t === "face") {
@@ -2973,17 +2975,17 @@ async function leaveFocus() {
     const edit = oc.edit = { bid: oc.focus.id, contextId };
     if (!oc.bmap[oc.focus.id]) {
       const b = await api("boundary " + oc.focus.id);
-      if (!isCurrent() || oc.edit !== edit) return false;
+      if (!isCurrent() || oc.edit !== edit) return null;
       if (b.ok) oc.bmap[edit.bid] = b.loops;
     }
-    if (await openFaceWorkspace(edit.bid) === false) return false;
+    if (await openFaceWorkspace(edit.bid) === false) return null;
   } else if (oc.focus && oc.focus.t === "space") {
-    if (await openSpaceWorkspace(oc.focus.id) === false) return false;
+    if (await openSpaceWorkspace(oc.focus.id) === false) return null;
   } else finishObjectCanvasExit();
-  if (!isCurrent()) return false;
+  if (!isCurrent()) return null;
   drawObjects();
   if (!oc.focus)setStatus(objectCanvasHelp());
-  return true;
+  return navigation;
 }
 /* Shared normal navigation lifecycle: presentation exits preserve boundary
  * loops and authored face features. Only a project replacement resets them. */
@@ -3968,7 +3970,15 @@ function renderSpaceInspector(sp) {
         drawTool: oc.drawTool,
         placementTarget: fe.placementTarget
       };
+      const sequenceBefore = oc.navigationSequence, contextBefore = ReferenceWorkspace.context().id;
+      /* 只在這次導航沒有開始（守門拒絕），或開始後無人接手、焦點仍是原本那一個時才還原。
+         被較新的導航取代、或 enterFocus 已進面（面內資料讀取失敗）時，焦點屬於對方，
+         倒回會把別人已發布的 focus／stack 蓋掉；那時只是不發布槽位。 */
+      const ownsRestore = () => ReferenceWorkspace.context().id === contextBefore &&
+        (oc.navigationSequence === sequenceBefore ||
+         (oc.navigationSequence === sequenceBefore + 1 && oc.focus === previous.focus));
       const restoreNavigation = () => {
+        if (!ownsRestore()) return;
         pendingSlot = previous.pendingSlot;
         oc.focus = previous.focus;
         oc.stack = previous.stack;
