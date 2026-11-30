@@ -3,11 +3,38 @@ window.AssemblyWorkspace=(()=>{
   'use strict';
   const esc=ReferenceWorkspace.escape,clone=structuredClone,$=id=>document.getElementById(id);
   const dialog=document.createElement('dialog');dialog.id='assemblyWorkspace';dialog.setAttribute('aria-label','組構規則');document.body.append(dialog);
-  let s=null,ownDraft=false,serial=0,entryBusy=false;
+  let s=null,ownDraft=false,serial=0,entryBusy=false,pendingCleanup=null;
   const token=()=>ReferenceWorkspace.getProjectState().contextToken;
   const current=x=>!!x&&s===x&&x.context===token();
   const checked=r=>{if(!r?.ok)throw Object.assign(Error(r?.error||'組構操作失敗。'),{transport:!!r?.transport});return r;};
-  const command=async c=>checked(await apiRequest(c));
+  const command=async c=>{
+    const prefix='assembly-cancel ',cancelling=c.startsWith(prefix),context=cancelling?token():null,candidateToken=cancelling?c.slice(prefix.length):null;
+    try{
+      const result=checked(await apiRequest(c));
+      if(cancelling&&pendingCleanup?.context===context&&pendingCleanup.token===candidateToken)pendingCleanup=null;
+      return result;
+    }catch(error){
+      if(cancelling){pendingCleanup={context,token:candidateToken,error:error.message,diagnostic:null};if(current(s)){report(cleanupMessage(candidateToken,error),true);syncFooter();}}
+      throw error;
+    }
+  };
+  function cleanupMessage(candidateToken,error){return `候選 ${candidateToken} 尚未清理：${error.message}。可再按「取消預覽」重試；正式來源未變更。`;}
+  async function cancelCandidate(x,candidate,diagnostic=null){
+    if(!candidate?.token)return true;
+    try{await command('assembly-cancel '+candidate.token);if(pendingCleanup?.context===x.context&&pendingCleanup.token===candidate.token)pendingCleanup=null;return true;}
+    catch(error){
+      pendingCleanup={context:x.context,token:candidate.token,error:error.message,diagnostic:diagnostic?.message||null};
+      if(diagnostic){diagnostic.cleanupFailure={token:candidate.token,error:error.message};diagnostic.message+=`；候選清理失敗（${candidate.token}）：${error.message}`;}
+      if(current(x)){if(x.preview?.token===candidate.token)x.preview={...x.preview,valid:false};if($('asmConfirm'))$('asmConfirm').disabled=true;report(cleanupMessage(candidate.token,error),true);syncFooter();}
+      return false;
+    }
+  }
+  function clearPreviewView(x=s){if(x){x.preview=null;x.generation++;}if($('asmConfirm'))$('asmConfirm').disabled=true;if($('asmPreviewResult'))$('asmPreviewResult').textContent='';syncFooter();}
+  async function cancelPreview(){
+    const x=s,candidate=x?.preview||cleanupFor(x);if(!candidate)return;
+    if(!await cancelCandidate(x,candidate))return;
+    x.operations=null;clearPreviewView(x);report('已取消預覽；正式來源未變更。');
+  }
   const MAX_ID=0xffffffff;
   const positiveId=v=>Number.isInteger(v)&&v>0&&v<=MAX_ID;
   const referenceId=v=>Number.isInteger(v)&&v>=0&&v<=MAX_ID;
@@ -32,7 +59,8 @@ window.AssemblyWorkspace=(()=>{
   const sideWord={'+u':'右側','-u':'左側','+v':'下側','-v':'上側'},endWord={start:'起點',finish:'終點'};
   const plainName=(rule,id)=>rule.slots.find(v=>v.id===rule.members.find(m=>m.id===id)?.slotId)?.name?.trim()||'未命名槽位';
   const spoken=(rule,id)=>{const name=plainName(rule,id),ids=rule.members.filter(m=>plainName(rule,m.id)===name).map(m=>m.id).sort((a,b)=>a-b);return ids.length<2?name:ids.length===2?(ids[0]===id?name:'另一根'+name):`第 ${ids.indexOf(id)+1} 根${name}`;};
-  function syncFooter(){const foot=$('asmFooter'),preview=$('asmPreview'),confirm=$('asmConfirm'),cancel=$('asmCancel');if(!foot||!preview||!confirm||!cancel)return;const pending=!!s?.preview,can=!!(s?.draft||s?.operations)&&!pending;preview.hidden=!can;confirm.hidden=!pending;cancel.hidden=!pending;foot.hidden=!pending&&!can;}
+  const cleanupFor=x=>pendingCleanup&&x?.context===pendingCleanup.context?pendingCleanup:null;
+  function syncFooter(){const foot=$('asmFooter'),preview=$('asmPreview'),confirm=$('asmConfirm'),cancel=$('asmCancel');if(!foot||!preview||!confirm||!cancel)return;const previewPending=!!s?.preview,cleanupPending=!!cleanupFor(s),pending=previewPending||cleanupPending,can=!!(s?.draft||s?.operations)&&!pending;preview.hidden=!can;confirm.hidden=!previewPending;cancel.hidden=!pending;if(cleanupPending)confirm.disabled=true;foot.hidden=!pending&&!can;}
   const select=(id,items,value)=>`<select id="${id}">${items.map(([v,t])=>`<option value="${esc(String(v))}"${String(v)===String(value)?' selected':''}>${esc(t)}</option>`).join('')}</select>`;
   const input=(id,v,type='text')=>`<input id="${id}" type="${type}" value="${esc(String(v??''))}"${type==='number'?' min="1" step="1"':''}>`;
   const field=(t,control)=>`<label>${esc(t)}${control}</label>`;
@@ -145,7 +173,7 @@ window.AssemblyWorkspace=(()=>{
     for(const b of dialog.querySelectorAll('[data-asm-draft]'))b.onclick=safe(()=>{if(!leaveDraft())return;invalidate();s.draft=ReferenceWorkspace.getAssemblyDrafts().find(d=>d.id===b.dataset.asmDraft);s.record=null;s.operations=null;s.draftWriteFailure=null;render();});
     for(const b of dialog.querySelectorAll('[data-asm-rule]'))b.onclick=safe(()=>{if(!leaveDraft())return;invalidate();const [id,v]=b.dataset.asmRule.split(':').map(Number);s.draft=null;s.operations=null;s.draftWriteFailure=null;s.record=s.read.state.rules.find(r=>r.value.id===id&&r.value.version===v);s.kind='assembly-rule';render();});
     for(const b of dialog.querySelectorAll('[data-asm-binding]'))b.onclick=safe(()=>{if(!leaveDraft())return;invalidate();s.draft=null;s.operations=null;s.draftWriteFailure=null;s.record=s.read.state.bindings.find(r=>r.value.id===Number(b.dataset.asmBinding));s.kind='assembly-binding';render();});
-    bind('asmPreview','click',preview);bind('asmConfirm','click',confirm);bind('asmCancel','click',()=>{s.operations=null;invalidate();report('已取消預覽；正式來源未變更。');});
+    bind('asmPreview','click',preview);bind('asmConfirm','click',confirm);bind('asmCancel','click',cancelPreview);
     if(s.draft){if(s.draft.kind==='rule')ruleForm();else if(s.draft.kind==='instance')instanceForm();else bindingForm();}
     else if(s.record)published();else $('asmEditor').innerHTML='<h3>建立自己的接合關係</h3>';
     syncFooter();placeStudioLesson(dialog.querySelector('#asmWorkspaceLesson'),'assembly:first','這裡定義誰抵住誰；尺寸在材料配置，確認後才寫進場景。');WorkspaceShell.refresh(dialog);dialog.removeAttribute('aria-busy');lockConfirm();
@@ -497,7 +525,7 @@ window.AssemblyWorkspace=(()=>{
     return `<h4>${esc(title)}</h4>${rows.length?`<div class="asm-diff">${rows.map(([a,b])=>`<p><span>${esc(a)}</span><span>${esc(b)}</span></p>`).join('')}</div>`:'<p>正式內容不會改變。</p>'}`;
   }
   async function preview(){
-    if(confirming())return;flush();ReferenceWorkspace.assertEditable();invalidate();const x=s,g=x.generation,seq=++serial,operations=x.operations||[{op:x.draft.kind==='rule'?'publish-rule':'create-binding',value:clone(x.draft.data)}],read=await command('assembly-read');if(!current(x)||g!==x.generation)return;
+    if(confirming())return;const cleanup=cleanupFor(s);if(cleanup)throw Error(`候選 ${cleanup.token} 尚未清理；請先按「取消預覽」重試。`);flush();ReferenceWorkspace.assertEditable();invalidate();const x=s,g=x.generation,seq=++serial,operations=x.operations||[{op:x.draft.kind==='rule'?'publish-rule':'create-binding',value:clone(x.draft.data)}],read=await command('assembly-read');if(!current(x)||g!==x.generation)return;
     const repeat=x.draft?.kind==='instance'&&x.draft.data.layout==='bay-repeat'||read.state.instances?.some(r=>r.value.source.layout==='bay-repeat');
     if(repeat)assertRepeatService(read.state);
     if(!x.operations){
@@ -523,9 +551,9 @@ window.AssemblyWorkspace=(()=>{
     }
     const generation=operations.some(o=>o.op.endsWith('-instance'));
     const response=await fetch(generation?'/assembly/generate-preview':'/assembly/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({schema:generation?'assembly-generation-transaction/1':'assembly-transaction/1',expectedRevision:read.revision,operations}),signal:AbortSignal.timeout(30000)});checkApiSession(response);if(!response.ok)throw Error('預覽服務失敗（'+response.status+'）。');const p=checked(await response.json()).preview;
-    if(!current(x)||g!==x.generation||seq!==serial){command('assembly-cancel '+p.token).catch(()=>{});return;}
-    if(p.impact?.schema!=='candidate-geometry/1'||!Array.isArray(p.impact.timbers)||!Array.isArray(p.impact.guides)){await command('assembly-cancel '+p.token);throw Error('原生服務缺少完整幾何預覽，請更新服務再預覽；草稿仍保留。');}
-    if(repeat){try{assertRepeatPreview(p);}catch(error){await command('assembly-cancel '+p.token);throw error;}}
+    if(!current(x)||g!==x.generation||seq!==serial){void cancelCandidate(x,p);return;}
+    if(p.impact?.schema!=='candidate-geometry/1'||!Array.isArray(p.impact.timbers)||!Array.isArray(p.impact.guides)){const error=Error('原生服務缺少完整幾何預覽，請更新服務再預覽；草稿仍保留。');await cancelCandidate(x,p,error);throw error;}
+    if(repeat){try{assertRepeatPreview(p);}catch(error){await cancelCandidate(x,p,error);throw error;}}
     x.preview=p;$('asmConfirm').disabled=!p.valid;
     $('asmPreviewResult').innerHTML=`${previewCopy(p)}${renderRepeatCells(p)}<ul>${shownViolations(p).map(v=>`<li>${esc(violationWords(v))}</li>`).join('')}</ul><details><summary>完整資料，給除錯對照</summary>${(p.violations||[]).length?`<h5>核心回報的原因</h5><pre>${esc(JSON.stringify(p.violations,null,2))}</pre>`:''}<h5>變更前</h5><pre>${esc(JSON.stringify(p.before,null,2))}</pre><h5>變更後</h5><pre>${esc(JSON.stringify(p.after,null,2))}</pre><h5>完整幾何對照</h5><pre>${esc(JSON.stringify(p.impact,null,2))}</pre></details>`;bindRepeatCells(p);syncFooter();report(p.valid?'驗證通過，確認後才會套用。':'尚不能套用，請依上列原因修正。',!p.valid);
   }
