@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <stdarg.h>
 static bool wood_bay_retired(const WoodAssemblyContext *,uint32_t);
+static bool wood_bay_repeat_reserved(const WoodAssemblyContext *,uint32_t);
+static bool wood_bay_reserve_legacy(WoodAssemblyContext *,const AsmInstance *);
 
 /* Authoring validates sources and local topology; it never generates timber. */
 const AsmRuleVersion *wood_assembly_rule(const WoodAssemblyContext *w,uint32_t id,uint32_t version)
@@ -307,6 +309,8 @@ bool wood_assembly_generation_integrity(const WoodAssemblyContext *w)
     if(w->state->instance_count&&!w->state->generation_required)return wood_asm_error(w,"I42: missing required generation capability");
     if(repeat&&!w->state->bay_required)return wood_asm_error(w,"I69: missing required assembly-bay-repeat/1 capability");
     if(w->bay_report)for(size_t i=0;i<w->bay_report->retired_count;++i)if(w->member(w->user,w->bay_report->retired[i],NULL))return wood_asm_error(w,"I69: a removed owned timber id cannot be reused in this candidate");
+    if(w->bay_report)for(size_t i=0;i<w->state->instance_count;++i)if(w->state->instances[i].bay_repeat)for(size_t m=0;m<w->state->instances[i].mapping_count;++m)
+        if(wood_bay_repeat_reserved(w,w->state->instances[i].mapping[m].timber))return wood_asm_error(w,"I69: repeat allocation reused an id deleted from a legacy instance in this candidate");
     for(size_t i=0;i<w->state->owner_count;++i){const AsmOwner *o=&w->state->owners[i];bool found=false;
         for(size_t k=0;k<w->state->instance_count;++k){const AsmInstance *a=&w->state->instances[k];for(size_t m=0;m<wood_assembly_mapping_count(a);++m){AsmMapping map=wood_assembly_mapping_at(a,m);if(o->instance==a->id&&wood_assembly_identity_equal(wood_assembly_owner_identity(o),map.identity)&&o->timber==map.timber)found=true;}}
         if(!found||!w->member(w->user,o->timber,NULL))return wood_asm_error(w,"I42: invalid owned mapping");
@@ -395,6 +399,7 @@ bool wood_assembly_generation_operation(WoodAssemblyContext *w,GeoJson *j,int t)
         if(!geo_json_keys(j,t,"op,expectedBindingFingerprint,value",""))return wood_asm_error(w,"I42: invalid guarded instance create");if(!wood_asm_instance_parse(w,j,source,&value))return false;id=value.id;if(wood_assembly_instance(w,id))return wood_asm_error(w,"I42: instance already exists");}
     else {if(!geo_json_keys(j,t,edit?"op,id,expectedFingerprint,expectedBindingFingerprint,value":"op,id,expectedFingerprint","")||!wood_eng_u32(j,geo_json_member(j,t,"id"),&id,true)||!wood_asm_hash_token(j,geo_json_member(j,t,"expectedFingerprint"),expected))return wood_asm_error(w,"I42: invalid guarded instance edit/delete");old=wood_assembly_instance(w,id);if(!old)return wood_asm_error(w,"I42: instance does not exist");geo_sha256(old->content,strlen(old->content),actual);if(strcmp(expected,actual))return wood_asm_error(w,"STALE: instance source changed");}
     if((del&&old->bay_repeat)||(!del&&((old&&old->bay_repeat)||geo_json_member(j,source,"layout")>=0)))return wood_asm_bay_operation(w,j,t,op,old);
+    if(del&&!wood_bay_reserve_legacy(w,old))return false;
     if(del){
         AsmInstance copy=*old;size_t at=(size_t)(old-w->state->instances);memmove(old,old+1,(w->state->instance_count-at-1)*sizeof *old);memset(&w->state->instances[--w->state->instance_count],0,sizeof *old);
         for(int m=0;m<3;++m)if(!w->remove_member(w->user,copy.timber[m]))return false;
@@ -650,6 +655,23 @@ static bool wood_assembly_bay_plan(WoodAssemblyContext *w,AsmInstance *stored,Wo
     if(!wood_bay_dependencies(w,a,true))return false;
     return wood_assembly_bay_cells(w,plan,secondary_width);
 }
+static bool wood_bay_repeat_reserved(const WoodAssemblyContext *w,uint32_t id)
+{
+    if(w->bay_report)for(size_t i=0;i<w->bay_report->repeat_reserved_count;++i)
+        if(w->bay_report->repeat_reserved[i]==id)return true;
+    return false;
+}
+static bool wood_bay_reserve_legacy(WoodAssemblyContext *w,const AsmInstance *a)
+{
+    if(!w->bay_report)return true;
+    for(int m=0;m<3;++m){uint32_t id=a->timber[m];
+        if(!w->member(w->user,id,NULL)||wood_bay_repeat_reserved(w,id))continue;
+        if(w->bay_report->repeat_reserved_count==ASM_OWNER_MAX)
+            return wood_bay_capacity(w,a->id,"candidate repeat-reserved identity capacity exceeded");
+        w->bay_report->repeat_reserved[w->bay_report->repeat_reserved_count++]=id;
+    }
+    return true;
+}
 static bool wood_bay_retired(const WoodAssemblyContext *w,uint32_t id)
 {if(w->bay_report)for(size_t i=0;i<w->bay_report->retired_count;++i)if(w->bay_report->retired[i]==id)return true;return false;}
 static bool wood_bay_retire(WoodAssemblyContext *w,uint32_t instance,uint32_t id)
@@ -679,7 +701,7 @@ static bool wood_assembly_bay_reconcile(WoodAssemblyContext *w,WoodBayPlan *plan
         for(size_t p=0;p<count;++p){WoodBayPlan *plan=&plans[p];for(size_t i=0;i<plan->value.mapping_count;++i){const AsmMapping *old=&plan->value.mapping[i];bool keep=false;for(size_t j=0;j<plan->count;++j)if(wood_assembly_identity_equal(old->identity,plan->next[j].identity))keep=true;if(!keep&&!w->remove_member(w->user,old->timber))return false;}}
         for(size_t i=w->state->owner_count;i>0;--i){bool repeat=false;for(size_t p=0;p<count;++p)if(w->state->owners[i-1].instance==plans[p].value.id)repeat=true;if(repeat){memmove(&w->state->owners[i-1],&w->state->owners[i],(w->state->owner_count-i)*sizeof(AsmOwner));memset(&w->state->owners[--w->state->owner_count],0,sizeof(AsmOwner));}}
         for(int phase=0;phase<2;++phase)for(size_t p=0;p<count;++p)for(size_t i=0;i<plans[p].count;++i){AsmMapping *m=&plans[p].next[i];if((m->identity.kind==ASM_ID_SECONDARY)!=(phase!=0)||m->timber)continue;
-            uint32_t id=1;while(w->member(w->user,id,NULL)||wood_bay_retired(w,id)){if(id==UINT32_MAX)return wood_bay_capacity(w,plans[p].value.id,"no free timber identity");++id;}m->timber=id;w->allocate_member(w->user,id);}
+            uint32_t id=1;while(w->member(w->user,id,NULL)||wood_bay_retired(w,id)||wood_bay_repeat_reserved(w,id)){if(id==UINT32_MAX)return wood_bay_capacity(w,plans[p].value.id,"no free timber identity");++id;}m->timber=id;w->allocate_member(w->user,id);}
         for(size_t p=0;p<count;++p){WoodBayPlan *plan=&plans[p];plan->value.mapping_count=plan->count;memset(plan->value.mapping,0,sizeof plan->value.mapping);memcpy(plan->value.mapping,plan->next,plan->count*sizeof(AsmMapping));
             for(size_t i=0;i<plan->count;++i){const AsmMapping *m=&plan->next[i];w->state->owners[w->state->owner_count++]=(AsmOwner){m->timber,plan->value.id,m->identity.key,m->identity.kind,m->identity.left,m->identity.right};}
             if(!wood_bay_store(w,&plan->value))return wood_bay_capacity(w,plan->value.id,"canonical source plus mapping exceeds declared instance byte limit");*plan->target=plan->value;}

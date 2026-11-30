@@ -125,6 +125,7 @@ typedef struct {
     AsmBayCellReport cells[ASM_INSTANCE_MAX*ASM_BAY_CELL_MAX]; size_t cell_count;
     AsmBayPrimaryReport primaries[ASM_INSTANCE_MAX*ASM_BAY_PRIMARY_MAX]; size_t primary_count;
     AsmBayIssue issues[ASM_OWNER_MAX]; size_t issue_count;
+    uint32_t repeat_reserved[ASM_OWNER_MAX]; size_t repeat_reserved_count;
     uint32_t retired[ASM_OWNER_MAX]; size_t retired_count;
 } AsmBayReport;
 typedef struct {
