@@ -1853,7 +1853,7 @@ def _run_core_pass(mutants, only, root=ROOT, results_path=RESULTS, today=None, o
     table = {rid: merged.get(rid) for rid in [m["id"] for m in mutants]}
     table.update({rid: rec for rid, rec in merged.items() if rid not in table})
     ids_run = {m["id"] for m in selected}
-    counts = tally(table, ids_run)
+    counts = tally(table, None if not only else ids_run)
     print("\n本次 " + str(len(ids_run)) + ":" + format_counts(counts))
     if set(table) != ids_run:
         print("歷次紀錄(不是本次覆蓋)" + str(len([r for r in table.values() if r is not None])) + ":"
@@ -1905,7 +1905,7 @@ def run_pass(mutants, only, root=ROOT, results_path=RESULTS, today=None, oracle=
     table = evaluate_table(mutants, records, src, today or datetime.date.today().isoformat(),
                            oracle or oracle_hash(), require_execution=audit_equivalents)
     save_records(results_path, {k: v for k, v in table.items() if v is not None})
-    counts = tally(table, selected)
+    counts = tally(table, None if not only else selected)
     print("本次 " + str(len(selected)) + ":" + format_counts(counts))
     return exit_code(counts, strict=not only)
 
