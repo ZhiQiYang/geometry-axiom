@@ -420,7 +420,9 @@ const RoomCollectionWorkspace = (() => {
       const data = state(), collection = data.collections.find(item => item.id === anchor.collectionId);
       const plane = collection && data.planes.find(item => item.id === collection.planeId);
       const here = collectionFor(bid);
-      if (!here && !(plane && plane.sourceId === page.sourceId && plane.page === page.page)) return;
+      // R51/I65: freshness follows the draft's own anchor only. Entering an unrelated
+      // collection never judges (or rebinds) it with that collection's fingerprints.
+      if (here ? collection && here.id !== collection.id : !(plane && plane.sourceId === page.sourceId && plane.page === page.page)) return;
     }
     const candidates = saved.rows.map(row => ({id: row.rowKey, sourcePoints: row.sourcePoints, points: row.pointsMm, deviation: row.deviation, method: row.method,
       warnings: row.warnings, dimensions: row.dimensions, rawInputs: row.rawInputs, reviewed: false, revision: row.draftRevision,
@@ -902,7 +904,7 @@ const RoomCollectionWorkspace = (() => {
   function otherAttachments() {
     // R52: every project attachment except source rooms and the room-candidate draft.
     const F=typeof GeometryFeatureAttachments!=='undefined'?GeometryFeatureAttachments:null;
-    const kinds=F?[F.GRID_KIND,F.Evidence?.KIND,F.CASE_KIND,F.Cutting?.KIND]:['grid-draft','evidence-links','rule-cases','cutting-settings'];
+    const kinds=F?[F.GRID_KIND,F.Evidence?.KIND,F.CASE_KIND,F.Cutting?.KIND,F.Framing?.KIND]:['grid-draft','evidence-links','rule-cases','cutting-settings','framing-template-recipes'];
     return kinds.filter(Boolean).map(kind=>[kind,W().readFeatureAttachment(kind,token())]);
   }
   async function commitRoomDraft(pts) {
