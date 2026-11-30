@@ -23,6 +23,9 @@ import re
 import shutil
 import subprocess
 
+if not __debug__:
+    raise SystemExit("sync_axiom_reader.py requires assertions; do not use python -O or PYTHONOPTIMIZE")
+
 HERE = Path(__file__).resolve().parent
 import sys
 sys.path.insert(0, str(HERE))
