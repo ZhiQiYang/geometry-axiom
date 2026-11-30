@@ -386,3 +386,96 @@ test('R_STORE_SCENE_REFS_HONOR_INLINE_COMMENT_RESET: scene reference parser foll
   assert.throws(()=>P.validateFaceProjectionRefs([{bid:1,placement_id:7}],declared+'reset # migration marker\nboundary 2 outline 0,0 10,0 10,10\n'),
     /不存在於場景/,'R_STORE_SCENE_REFS_HONOR_INLINE_COMMENT_RESET: reset with inline comment');
 });
+// PR #530 review S530-1: the accepted paths of the three guarded writers, pinned directly.
+test('R_STORE_ACCEPTED_PROJECTION_WRITE_ROUND_TRIPS_LOCAL_HISTORY: changeFaceProjections then local undo and redo',()=>{
+  const marker='R_STORE_ACCEPTED_PROJECTION_WRITE_ROUND_TRIPS_LOCAL_HISTORY: ';
+  const h=new P.ContextHistory(()=>({id:'p',groups:new Map(),faceProjections:new Map([['k',[{placement_id:1}]]])}));
+  const context=h.frame.context,value=()=>JSON.stringify([...h.frame.context.faceProjections]);
+  const shape=()=>({undo:h.undo.map(e=>[e.kind,e.action]),redo:h.redo.map(e=>[e.kind,e.action]),blockCoreRedo:h.blockCoreRedo,group:h.group});
+  const before=value(),input=new Map([['k',[{placement_id:1},{placement_id:2}]],['n',[{placement_id:3}]]]);
+  h.changeFaceProjections(input);
+  const after=value();
+  assert.equal(after,JSON.stringify([...input]),marker+'written value');
+  assert.deepEqual(shape(),{undo:[['local',null]],redo:[],blockCoreRedo:true,group:null},marker+'history after write');
+  // The history owns a value copy: later edits of the caller's Map do not leak in.
+  input.get('k')[0].placement_id=99;input.delete('n');
+  assert.equal(value(),after,marker+'value is copied');
+  assert.deepEqual(h.tryLocal('line undo'),{ok:true,local:true});
+  assert.equal(value(),before,marker+'value after undo');assert.equal(h.frame.context,context);
+  assert.deepEqual(shape(),{undo:[],redo:[['local',null]],blockCoreRedo:true,group:null},marker+'history after undo');
+  assert.deepEqual(h.tryLocal('line redo'),{ok:true,local:true});
+  assert.equal(value(),after,marker+'value after redo');assert.equal(h.frame.context,context);
+  assert.deepEqual(shape(),{undo:[['local',null]],redo:[],blockCoreRedo:true,group:null},marker+'history after redo');
+  // The local branch still refuses a leftover bridge redo beyond its own timeline.
+  assert.equal(h.tryLocal('line redo')?.ok,false,marker+'core redo stays blocked');
+  assert.equal(value(),after);
+});
+test('R_STORE_ACCEPTED_REPLACE_ROUND_TRIPS_CORE_HISTORY: replace then core undo and redo keeps label, preview and redo gate',()=>{
+  const marker='R_STORE_ACCEPTED_REPLACE_ROUND_TRIPS_CORE_HISTORY: ',label='開啟專案「試用工程」';
+  const h=new P.ContextHistory(()=>({id:'original',groups:new Map(),models:[]}));
+  const original=h.frame.context;
+  h.observe('line boundary 1 outline ...',{ok:true});const firstId=h.frame.ids.get(1);
+  // A local write blocks core redo; an accepted replace is a core entry and lifts it.
+  h.changeModels([{id:'m1'}]);assert.equal(h.blockCoreRedo,true);
+  h.boundaryPreview={token:'5',frame:h.frame,session:null,changes:[]};
+  const opened={id:'new',groups:new Map(),models:[{id:'opened'}]},ids=[[3,'key-3']];
+  h.replace(opened,ids,label);
+  assert.equal(h.frame.context,opened,marker+'context');assert.deepEqual([...h.frame.ids],[[3,'key-3']]);
+  assert.equal(h.boundaryPreview,null,marker+'preview cleared');assert.equal(h.group,null);
+  assert.equal(h.blockCoreRedo,false,marker+'blockCoreRedo after replace');
+  assert.deepEqual(h.undo.map(e=>[e.kind,e.action]),[['core',null],['local',null],['core',label]],marker+'undo entries');
+  assert.equal(h.redo.length,0);assert.equal(h.actionLabel('undo'),label);assert.equal(h.actionLabel('redo'),null);
+  ids.push([4,'key-4']);assert.equal(h.frame.ids.has(4),false,marker+'ids are copied');
+  // The replace entry is core history: the browser never steps it locally.
+  assert.equal(h.tryLocal('line undo'),null,marker+'replace is not a local step');
+  h.boundaryPreview={token:'6',frame:h.frame,session:null,changes:[]};
+  h.observe('line undo',{ok:true});
+  assert.equal(h.frame.context,original,marker+'context after undo');assert.deepEqual([...h.frame.ids],[[1,firstId]]);
+  assert.deepEqual(h.frame.context.models,[{id:'m1'}]);
+  assert.equal(h.actionLabel('redo'),label,marker+'redo label');assert.equal(h.actionLabel('undo'),null);
+  assert.deepEqual(h.redo.map(e=>[e.kind,e.action]),[['core',label]]);assert.equal(h.undo.length,2);
+  assert.equal(h.boundaryPreview,null,marker+'preview cleared by undo');assert.equal(h.blockCoreRedo,false,marker+'blockCoreRedo after undo');
+  assert.equal(h.tryLocal('line redo'),null,marker+'core redo is not refused');
+  h.observe('line redo',{ok:true});
+  assert.equal(h.frame.context,opened,marker+'context after redo');assert.deepEqual([...h.frame.ids],[[3,'key-3']]);
+  assert.deepEqual(h.frame.context.models,[{id:'opened'}]);
+  assert.equal(h.actionLabel('undo'),label,marker+'undo label after redo');assert.equal(h.actionLabel('redo'),null);
+  assert.deepEqual(h.undo.map(e=>[e.kind,e.action]),[['core',null],['local',null],['core',label]]);assert.equal(h.redo.length,0);
+  assert.equal(h.boundaryPreview,null);assert.equal(h.blockCoreRedo,false,marker+'blockCoreRedo after redo');assert.equal(h.group,null);
+});
+// PR #530 review S530-3: the same fallback with a catalog the product can really save.
+test('R_STORE_CORE_UNDO_FALLBACK_KEEPS_A_SAVABLE_SCENARIO_CATALOG: validated catalog and its asset survive pack and unpack',async()=>{
+  const marker='R_STORE_CORE_UNDO_FALLBACK_KEEPS_A_SAVABLE_SCENARIO_CATALOG: ';
+  const S=require('../geometry-web/scenario-snapshots.js');
+  const source=async text=>{
+    const bytes=new TextEncoder().encode(text),hash=await P.sha(bytes);
+    return {meta:{id:hash,hash,name:text+'.pdf',type:'application/pdf',size:bytes.length,path:'sources/'+hash},bytes};
+  };
+  const asset=await source('scenario asset'),other=await source('unrelated source');
+  const leaf=await P.unpack(await P.pack('reset\n',{projectId:'project-a',name:'A',faces:[],sources:[asset.meta]},
+    new Map([[asset.meta.id,asset.bytes]]),zip),zip);
+  const archive=S.create({project:P,featureAttachments:{validate:P.Features.validate,references:P.Features.sourceIds},
+    verifyProject:async()=>({ok:true,capabilities:[],final_objects:{boundaries:[],placements:[]},objects:[]})});
+  await archive.capture(leaf,{scenarioId:'scenario-A',label:'A'});
+  const catalog={schema:S.SCHEMA,scenarios:archive.list()};
+  P.ScenarioCatalog.validate(catalog);
+  assert.deepEqual(catalog.scenarios[0].snapshot.assetHashes,[asset.meta.id]);
+  const h=new P.ContextHistory(()=>({id:'fresh-project',sources:new Map(),groups:new Map(),featureAttachments:[],scenarioCatalog:null}));
+  const c=h.frame.context;c.id='project-a';c.scenarioCatalog=clone(catalog);
+  c.sources.set(asset.meta.id,asset);c.sources.set(other.meta.id,other);
+  // No browser history exists for this native step: the core-only fallback runs.
+  h.observe('line undo',{ok:true});
+  const kept=h.frame.context;
+  assert.notEqual(kept,c);assert.equal(kept.id,'project-a');
+  assert.doesNotThrow(()=>P.ScenarioCatalog.validate(kept.scenarioCatalog),marker+'catalog still validates');
+  assert.deepEqual([...kept.sources.keys()],[asset.meta.id],marker+'source closure');
+  const manifest={projectId:kept.id,name:'A',faces:[],sources:[...kept.sources.values()].map(entry=>entry.meta),scenarioCatalog:kept.scenarioCatalog};
+  const packed=await P.pack('reset\n',manifest,new Map([...kept.sources].map(([id,entry])=>[id,entry.bytes])),zip);
+  const reopened=await P.unpack(packed,zip);
+  assert.equal(reopened.manifest.format,P.SCENARIO_FORMAT);
+  assert.deepEqual(reopened.manifest.scenarioCatalog,catalog,marker+'catalog after pack and unpack');
+  assert.deepEqual(reopened.sources.get(asset.meta.id),asset.bytes,marker+'required asset bytes');
+  assert.equal(reopened.sources.has(other.meta.id),false,marker+'unrelated source dropped');
+  assert.deepEqual(reopened.manifest.sources.map(entry=>entry.id),[asset.meta.id]);
+  assert.equal(Object.keys(zip.unzipSync(packed)).filter(name=>name.startsWith('sources/')).length,1);
+});
