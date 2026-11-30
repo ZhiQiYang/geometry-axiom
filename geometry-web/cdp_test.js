@@ -4443,9 +4443,8 @@ async function main() {
   await fillInput('#faceInspectorContent #placeOZ','3000');
   await clickSelector('#faceInspectorContent #placeSubmit');
   // Placement refresh is asynchronous; wait for its visible completion instead of a 120 ms machine-speed assumption.
-  const waitPlaceHeader = async value => {
-    for(let i=0;i<100;i++) { if(await eval_(`$('workspacePlaceTag').textContent.includes(${JSON.stringify(value)})`))return; await sleep(50); }
-  };
+  const waitPlaceHeader = value => waitForUI(
+    `$('workspacePlaceTag').textContent.includes(${JSON.stringify(value)})`,5000);
   await waitPlaceHeader('3000');
   check('P37 placement update refreshes header',await eval_(`document.querySelector('#workspacePlaceTag').textContent.includes('3000')`));
   await clickSelector('#faceUndoButton');
@@ -4481,12 +4480,8 @@ async function main() {
     gate.refresh=renderObjects();
   })()`);
   try {
-    let pendingBoundary=false;
-    for(let i=0;i<100;i++) {
-      pendingBoundary=await eval_(`window.__p37BoundaryGate.waiting`);
-      if(pendingBoundary) break;
-      await sleep(25);
-    }
+    await waitForUI(`window.__p37BoundaryGate.waiting===true`,2500);
+    const pendingBoundary=await eval_(`window.__p37BoundaryGate.waiting===true`);
     const cache=await eval_(`({same:oc.bmap===window.__p37BoundaryGate.oldCache,ids:Object.keys(oc.bmap),focus:oc.focus?.id})`);
     check('P37 pending multi-face refresh retains complete published cache',pendingBoundary && cache.same && cache.ids.includes('1') && cache.ids.includes('2') && cache.focus===2,cache);
     await clickSelector('#faceEditorRoot [data-face-hit="e:0:0"]');
@@ -4514,7 +4509,8 @@ async function main() {
 
   for (const width of [390,320]) {
     await send('Emulation.setDeviceMetricsOverride',{width,height:804,deviceScaleFactor:1,mobile:false});
-    await eval_(`closePanels();closeMenus()`);await sleep(200);
+    await eval_(`closePanels();closeMenus()`);
+    await waitForUI(`innerWidth===${width}&&!document.body.classList.contains('drawer-left-open')&&!document.body.classList.contains('drawer-right-open')`,200);
     const buttons=await eval_(`[...document.querySelectorAll('.topbar button')].filter(e=>e.getClientRects().length && getComputedStyle(e).visibility!=='hidden').map(e=>{const r=e.getBoundingClientRect();return {id:e.id,inside:r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}})`);
     check('P37 all visible topbar buttons fit and are reachable @'+width,buttons.length>0 && buttons.every(b=>b.inside && b.hit),buttons);
     if (width===390) await eval_(`showCommand(true)`);
@@ -7314,12 +7310,14 @@ async function main() {
   { // First-version space-model entry points; the full real-browser flow lives in space_model_test.js.
     console.log('=== P65. 從面建立 3D 空間入口 ===');
     const check=bodyCheck();
-    await eval_(`leaveFocus();setView3(false)`);await sleep(200);
+    await eval_(`leaveFocus();setView3(false)`);
+    await waitForUI(`!oc.focus&&!oc.edit`,200);
     check('P65-1 正式版本載入建模模組並提供現成範例入口',await eval_(`typeof SpaceModelWorkspace==='object' && typeof SpaceModelWorkspace.openCurrentFace==='function' && !!$('btnSpaceModelTrial') && !!$('btnSpaceModels') && $('btnSpaceModelTrial').textContent.includes('現成範例')`));
     /* 牙齒:入口存在但工作區點擊前必須是關的、入口標籤是真內容(3D 模型 <n>),否則 P65-1 只證明 id 在。 */
     const p65Entry=await eval_(`({open:document.getElementById('smWorkspace')?.open,count:document.getElementById('spaceModelCount')?.textContent,library:document.getElementById('btnSpaceModels')?.textContent})`);
     check('P65-1b 點擊前建模工作區關閉,模型庫入口顯示「3D 模型 <數量>」',p65Entry.open!==true && /^\d+$/.test(p65Entry.count||'') && /^3D 模型\s*\d+$/.test((p65Entry.library||'').trim()),p65Entry);
-    await clickControl('#btnSpaceModelTrial');await sleep(200);
+    await clickControl('#btnSpaceModelTrial');
+    await waitForUI(`$('smWorkspace').open&&!!$('smTryRectangle')&&!!$('smTryLShape')&&!!$('smBottom')&&!!$('smHeight')&&!!$('smPreview')&&!!$('smConfirmFaces')&&!!$('smCreate')`,200);
     check('P65-2 三步操作、範例與明示高度欄位皆在正式工作區',await eval_(`$('smWorkspace').open && !!$('smTryRectangle') && !!$('smTryLShape') && !!$('smBottom') && !!$('smHeight') && !!$('smPreview') && !!$('smConfirmFaces') && !!$('smCreate')`));
     /* 牙齒:點「現成範例」的可觀察結果(DOM-CONTRACT:96-100)——載入矩形範例並自動預覽:來源 example、牆高預設 3000、
        厚度 100、核心回傳閉合 6 面體(4 外環邊+底+頂)且面清單同步列出 6 面。 */
@@ -7327,7 +7325,7 @@ async function main() {
     const p65Example=await eval_(`(()=>{const s=SpaceModelWorkspace.snapshot(),r=s.resultSummary||{};return {sourceKind:s.sourceKind,stale:s.stale,height:$('smHeight').value,thickness:$('smThickness').value,closed:r.closed,faceCount:r.face_count,top:r.top,listed:document.querySelectorAll('#smGeneratedFaces li').length};})()`);
     check('P65-2b 點現成範例後載入矩形範例並預覽出閉合 6 面體',p65Example.sourceKind==='example' && p65Example.stale===false && p65Example.height==='3000' && p65Example.thickness==='100' && p65Example.closed===true && p65Example.faceCount===6 && p65Example.top===3000 && p65Example.listed===6,p65Example);
     for (const type of ['keyDown','keyUp']) await send('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27});
-    await sleep(100);
+    await waitForUI(`!$('smWorkspace').open`,100);
     check('P65-3 Esc 可關閉建模工作區',await eval_(`!$('smWorkspace').open`));
   }
 
