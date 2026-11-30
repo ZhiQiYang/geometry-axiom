@@ -1874,12 +1874,14 @@ def run_pass(mutants, only, root=ROOT, results_path=RESULTS, today=None, oracle=
     previous = {k: v for k, v in loaded.items() if k in {m["id"] for m in bridge}}
     if core_ids:
         code = _run_core_pass(core, None if not only else core_ids, root, results_path, today, oracle, audit_equivalents)
-        if code == 2:
-            return 2
+        # A blocked core pass may already have rewritten the bridge rows as
+        # orphans; put them back unless the ledger itself can no longer be read.
         records = _load_records_or_block(results_path)
         if records is None:
             return 2
         records.update(previous); save_records(results_path, records)
+        if code == 2:
+            return 2
     wanted = [m for m in bridge if m["id"] in selected]
     if wanted:
         import mutation_bridge
