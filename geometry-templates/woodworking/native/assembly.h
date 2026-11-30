@@ -122,6 +122,7 @@ typedef struct { uint32_t instance,line,left,right,timber; bool omitted; } AsmBa
 typedef struct { uint32_t instance,key; GeoRect2 range; } AsmBayPrimaryReport;
 /* Candidate-only evidence: never copied into World/history or serialized. */
 typedef struct {
+    uint32_t pending_legacy[ASM_INSTANCE_MAX]; size_t pending_legacy_count;
     AsmBayCellReport cells[ASM_INSTANCE_MAX*ASM_BAY_CELL_MAX]; size_t cell_count;
     AsmBayPrimaryReport primaries[ASM_INSTANCE_MAX*ASM_BAY_PRIMARY_MAX]; size_t primary_count;
     AsmBayIssue issues[ASM_OWNER_MAX]; size_t issue_count;

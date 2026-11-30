@@ -100,7 +100,11 @@ static bool apply_assembly_owned_line(const char *path,int line_no,char **t,int 
  * provisional mapping can become a source of the published candidate. */
 static bool assembly_bay_prepare(World *w)
 {
-    bool repeat=false;for(size_t i=0;i<w->wood.assembly.instance_count;++i)repeat|=w->wood.assembly.instances[i].bay_repeat;if(!repeat)return true;
+    bool repeat=false;for(size_t i=0;i<w->wood.assembly.instance_count;++i)repeat|=w->wood.assembly.instances[i].bay_repeat;
+    if(!repeat){
+        if(!g_active_app_candidate||w!=&g_active_app_candidate->after||!g_active_app_candidate->bay_report.pending_legacy_count)return true;
+        WoodAssemblyContext assembly=app_asm_context(w);return wood_assembly_bay_prepare(&assembly);
+    }
     if(g_active_app_candidate&&w==&g_active_app_candidate->after){g_active_app_candidate->bay_report.cell_count=0;g_active_app_candidate->bay_report.primary_count=0;}
     size_t previous_issues=g_reference_issue_count;
     char previous_error[sizeof g_revalidate_error],previous_engineering[sizeof g_engineering_error];
