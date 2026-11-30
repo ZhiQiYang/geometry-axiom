@@ -3852,7 +3852,8 @@ function renderSpacePlan(sp) {
     svg.dataset.spMoved = "";
     preview.setAttribute("visibility", "hidden");
     const ids = await api("newid");
-    if (!ids.ok || !d.current() || $("spacePlaceColumn").disabled) return;
+    if (!ids.ok) { if (d.current()) toast(ids.error || "取不到新編號"); return; }
+    if (!d.current() || $("spacePlaceColumn").disabled) return;
     let line;
     if (!d.moved) {
       const s = planColSide();
@@ -4076,14 +4077,15 @@ $("shapeSubmit").addEventListener("click", async () => {
   const e = oc.edit;
   if (!e) { closeDialogs(); return; }
   const kind = (document.querySelector('input[name="shapeKind"]:checked') || {}).value || "L";
-  const W = Math.round(+$("shapeW").value || 0),
-        D = Math.round(+$("shapeD").value || 0),
-        a = Math.round(+$("shapeA").value || 0),
-        b = Math.round(+$("shapeB").value || 0);
-  if (W <= 0 || D <= 0 || a <= 0 || a >= Math.min(W, D)) {
+  /* 非整數不取整：使用者填的值就是要寫的值（同截面 A/B） */
+  const W = Number($("shapeW").value),
+        D = Number($("shapeD").value),
+        a = Number($("shapeA").value),
+        b = Number($("shapeB").value);
+  if (![W, D, a].every(Number.isSafeInteger) || W <= 0 || D <= 0 || a <= 0 || a >= Math.min(W, D)) {
     setStatus("形狀參數:W/D/a 要是正整數且 a 小於 W、D"); return;
   }
-  if (kind === "T" && (b <= 0 || b >= W)) {
+  if (kind === "T" && (!Number.isSafeInteger(b) || b <= 0 || b >= W)) {
     setStatus("T 形:肋寬 b 要是正整數且小於 W"); return;
   }
   const loops = oc.bmap[e.bid].map(l =>
@@ -4129,11 +4131,11 @@ function openMemberDialog(sid) {
 
 /* 快速六面盒（§5.6）：W/D/H + 含地板 → mutate 6/5 行 surface + 1 行 space */
 async function submitBox6() {
-  const W = Math.round(+$("box6W").value || 0);
-  const D = Math.round(+$("box6D").value || 0);
-  const H = Math.round(+$("box6H").value || 0);
+  const W = Number($("box6W").value);
+  const D = Number($("box6D").value);
+  const H = Number($("box6H").value);
   const floor = $("box6Floor").checked;
-  if (!(W > 0 && D > 0 && H > 0)) { toast("W / D / H 必須為正整數"); return; }
+  if (![W, D, H].every(Number.isSafeInteger) || !(W > 0 && D > 0 && H > 0)) { toast("W / D / H 必須為正整數"); return; }
   const ids = await api("newid 6");
   if (!ids.ok) { toast(ids.error || "取不到新編號"); return; }
   /* GEO-157：六個面各要一個 boundary/placement 兩邊都空的 id。
@@ -5219,8 +5221,8 @@ async function fePlaceTimberFromForm(bid) {
     const warning=feSubgridRoleWarning(bid,dir,role);
     if(warning) {toast(warning);feMarkInvalid($("tbRole"));feTimberShowSuggestion();return false;}
   }
-  const pri = Math.round(+($("tbPri")?.value || 0));
-  if (role === "custom" && !(pri >= 1)) {
+  const pri = Number($("tbPri")?.value || 0);
+  if (role === "custom" && !(Number.isSafeInteger(pri) && pri >= 1)) {
     toast("自訂角色須填優先序（≥1 的整數）"); feMarkInvalid($("tbPri")); return false;
   }
   const selector = $("tbSelector")?.value.trim() || "";
