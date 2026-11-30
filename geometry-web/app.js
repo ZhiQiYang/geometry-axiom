@@ -3028,6 +3028,7 @@ const fe = {
   guides: [],              /* 引用式及其求值結果來自 references API */
   specs: [],
   guidesLoadSeq: 0,        /* 同面並行讀取只接受最後一次請求 */
+  guidesOwner: null,       /* 已發布的面內快照屬於哪一次面內編輯（oc.edit 物件）；換面後不得沿用 */
   timbers: [],             /* [{id,u,v,dir,side,L,A,B}] 本面承載的角材 */
   timberSelection: new Set(), /* GEO-209:只存展示選取，不進 World 或歷史 */
   grids: [],               /* [{id, u:[], v:[]}] 本面網格 */
@@ -3467,12 +3468,24 @@ async function openFaceWorkspace(bid) {
   fe.tool = "select"; fe.panHold = null; fe.work = null;
   fe.draft = PolyDraft.createState(); fe.draftPreview = null; feSyncDraftMirror();
   fe.projOpen = false; fe.projViews = new Set();
+  /* 換面：前一個面的選取不跨面沿用（同一次編輯重開才留到讀取成功後再清） */
+  if (fe.guidesOwner !== edit) { fe.timberSelection.clear(); fe.sel = null; }
   fe.op = null; fe.selFeat = null; fe.hoverFeat = null; fe.hoverTimber = null;
   fe.anchorPreview = false;  /* GEO-195:定位引用預示不跨面沿用 */
   fe.lastPD = null;   /* GEO-192 D:進新面內工作區,不沿用前一個面殘留的雙擊時間/位置基準 */
   fe.ulCalib = null; fe.ulDrag = null;  /* GEO-190:量比例尺/拖曳底圖是暫態,不跨面沿用 */
   feFit(loopsBBox(oc.bmap[bid]));
-  if (!await feLoadGuides()) return false;
+  if (!await feLoadGuides()) {
+    /* 讀取失敗（錯誤已由 feLoadGuides 顯示）：畫面仍換成這一面目前擁有的快照，
+       不留下前一個面的圖層與檢視器；只是不寫「面 N · 選取」。 */
+    if (oc.edit === edit && edit.contextId === ReferenceWorkspace.context().id) {
+      feSetTool("select");
+      drawFaceEditor();
+      renderFaceLayers();
+      renderFaceInspector();
+    }
+    return false;
+  }
   if (oc.edit !== edit || edit.contextId !== ReferenceWorkspace.context().id) return false;
   fe.timberSelection.clear();
   fe.sel = null;
@@ -4771,6 +4784,14 @@ async function feLoadGuides() {
     return false;
   };
   const bid = edit && edit.bid, sid = bid != null ? feSid(bid) : null;
+  /* 上一份快照只在同一次面內編輯（同一個 oc.edit）重讀時保留到新資料發布。
+     換面或重進時它屬於別的面：照舊在讀取前清空，讀取失敗也不會把別的面的
+     參考線／角材／網格留在這一面上。 */
+  if (fe.guidesOwner !== edit) {
+    GridRuleLines.clear();
+    fe.guides = []; fe.specs = []; fe.timbers = []; fe.timberReferenceData = null; fe.grids = []; fe.gridPreview = null; fe.obstacles = null;
+    fe.guidesOwner = edit;
+  }
   if (sid == null) {
     if (!current()) return false;
     GridRuleLines.clear();
