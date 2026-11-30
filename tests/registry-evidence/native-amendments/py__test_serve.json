@@ -1,0 +1,30 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "{python}",
+        "{root}/tests/_unittest_runner.py",
+        "{root}/tests/test_serve.py"
+      ],
+      "extra_env": {},
+      "kind": "unittest",
+      "label": "tests/test_serve.py",
+      "needs": [],
+      "needs_node": false,
+      "timeout": 1200
+    },
+    "expected": {
+      "count": 58,
+      "mode": "count",
+      "unit": "test"
+    },
+    "files": [
+      "tests/test_serve.py"
+    ],
+    "order": "legacy/000231"
+  },
+  "before_sha256": "34022383db544017d283a4c70f460974cb6e1e293546fa02ed16170e9b3baec0",
+  "name": "py:test_serve",
+  "reason": "issue #118 serve.py 靜態審查（S2、S3、S4、S6、S7）在 commit 16ea54c66 於 tests/test_serve.py 新增 5 條具名測試（R118S2_SHORT_BODY_DISPATCHED、R118S3_DEAD_EDITOR_PUBLISHED、R118S4_COMMITTED_OUTCOME_LOST、R118S6_ENGINEERING_TEMP_LEAKED、R118S7_RETIRED_WITHOUT_RECLAIM），實得測試數由 53 變為 58；對應修正已全數進入本分支，58 項實跑全綠。只改 expected.count，kind／cmd／files／order／timeout 不變。",
+  "schema": "geometry-native-legacy-amendment/1"
+}
