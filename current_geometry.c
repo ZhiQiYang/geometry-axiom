@@ -6342,6 +6342,23 @@ static bool app_boundary_replace(World *world,const SpaceBoundarySurface *value)
 static bool app_placement_replace(World *world,const PlacementSurface *value)
 {World *backup=malloc(sizeof *backup);if(!backup){set_revalidate_error("CAPACITY: placement snapshot unavailable");return false;}*backup=*world;
  bool ok=app_placement_stage(world,value)&&world_revalidate(world);if(!ok)*world=*backup;free(backup);return ok;}
+/* #118：承載面重宣告的失敗一律經這裡回報，底層原因（含 CAPACITY）接在固定前綴之後，
+ * 不被固定訊息蓋掉。`placement`、無 outline 的 `surface`、合體 `surface` 三個入口共用。 */
+static void scene_error_redeclare(const char *path,int line_no,const char *kind,uint32_t id)
+{
+    char detail[512];
+    snprintf(detail,sizeof detail,"重宣告後有物件失效（參考線/角材/空間沒全過）: %s %u: %s",
+        kind,id,g_revalidate_error[0]?g_revalidate_error:"dependent objects invalid");
+    scene_error(path, line_no, detail);
+}
+static bool scene_placement_redeclare(const char *path,int line_no,World *world,const PlacementSurface *value)
+{
+    /* 分段拒絕不會走到重驗；先清掉前一道指令留下的診斷。 */
+    g_revalidate_error[0] = '\0';
+    if (app_placement_replace(world,value)) return true;
+    scene_error_redeclare(path,line_no,"placement",value->id);
+    return false;
+}
 
 /*
  * World 全量重驗：
@@ -7037,16 +7054,7 @@ static bool apply_placement_line(
 
     for (size_t i = 0; i < world_placement_count(world); ++i) {
         if (geo_placements_at(&world->geo.placement_data,i)->id == id) {
-            /* #118：與 boundary 重宣告同一傳遞方式；CAPACITY 等底層原因不得被固定訊息蓋掉。 */
-            g_revalidate_error[0] = '\0';
-            if (!app_placement_replace(world,&candidate)) {
-                char detail[512];
-                snprintf(detail,sizeof detail,"重宣告後有物件失效（參考線/角材/空間沒全過）: placement %u: %s",
-                    id,g_revalidate_error[0]?g_revalidate_error:"dependent objects invalid");
-                scene_error(path, line_no, detail);
-                return false;
-            }
-            return true;
+            return scene_placement_redeclare(path,line_no,world,&candidate);
         }
     }
 
@@ -7141,12 +7149,7 @@ static bool apply_surface_combined_line(
 
         for (size_t i = 0; i < world_placement_count(world); ++i) {
             if (geo_placements_at(&world->geo.placement_data,i)->id == id) {
-                if (!app_placement_replace(world,&candidate)) {
-                    scene_error(path, line_no,
-                        "重宣告後有物件失效");
-                    return false;
-                }
-                return true;
+                return scene_placement_redeclare(path,line_no,world,&candidate);
             }
         }
 
@@ -7278,10 +7281,10 @@ static bool apply_surface_combined_line(
         *world=*backup;return false;
     }
 
+    g_revalidate_error[0] = '\0';
     if (!world_revalidate(world)) {
         *world = *backup;
-        scene_error(path, line_no,
-            "重宣告後有物件失效（參考線/角材/空間沒全過）");
+        scene_error_redeclare(path,line_no,"surface",id);
         return false;
     }
 
@@ -10317,7 +10320,7 @@ static bool apply_scene_line_unchecked(const char *path, int line_no, char *toke
 
 /* 與 fgets 同語意（讀到換行或 cap-1 位元組為止），但回報實際讀到的位元組數，
  * 讓內嵌 NUL 不會被 strlen 藏起來。回 false = 沒讀到任何位元組（EOF 或讀取錯誤，
- * 由呼叫端以 ferror 區分）。 */
+ * 由呼叫端以 ferror 區分）。回 true 也可能是讀到一半才失敗，呼叫端用這一行之前要先看 ferror。 */
 static bool scene_read_line(FILE *in, char *buf, size_t cap, size_t *length)
 {
     size_t n = 0;
@@ -10376,6 +10379,13 @@ static bool parse_scene_file(const char *path, World *out_world)
     size_t length = 0;
     while (ok && scene_read_line(in, line, sizeof line, &length)) {
         ++line_no;
+
+        /* #118：讀到一半才失敗時，手上只有殘缺的前綴；不解析、不套用，直接回報讀取失敗。 */
+        if (ferror(in)) {
+            scene_error(path, line_no, "讀取場景檔失敗（未讀完），整份拒絕");
+            ok = false;
+            break;
+        }
 
         /* #118：NUL 之後的內容 strlen 看不到，會被靜默丟掉。 */
         if (memchr(line, '\0', length) != NULL) {
