@@ -64,6 +64,15 @@ static int lifecycle(const char *path)
     CHECK(g_world.app.canvas_pos_count==1&&g_world.app.canvas_pos[0].x==17&&g_world.app.canvas_pos[0].y==29,"presentation-preserved");
     CHECK(line("undo")&&geo_named_values_find(&g_world.geo.named_values,"x")->value==500,"one-history-step");
     CHECK(g_world.app.canvas_pos_count==1&&g_world.app.canvas_pos[0].x==17,"undo-preserves-presentation");
+    /* An explicit preview whose own operation is canvas-pos must either be refused
+     * without a token, or publish exactly that position. Never report success while
+     * the confirmed presentation edit is silently replaced by the old position. */
+    uint32_t prior=g_preview.ready?g_preview.token:0;
+    if(line("preview canvas-pos placement 1 40 60")&&g_preview.ready&&g_preview.token!=prior){
+        CHECK(confirm(),"TX_CANVAS_PREVIEW_NO_FALSE_SUCCESS:confirm");
+        CHECK(g_world.app.canvas_pos_count==1&&g_world.app.canvas_pos[0].x==40&&g_world.app.canvas_pos[0].y==60,
+              "TX_CANVAS_PREVIEW_NO_FALSE_SUCCESS:published-position");
+    }else CHECK((!g_preview.ready||g_preview.token==prior)&&g_world.app.canvas_pos[0].x==17,"TX_CANVAS_PREVIEW_NO_FALSE_SUCCESS:refused-without-token");
     free(before);return 0;
 }
 static int tamper(const char *path,int which)
