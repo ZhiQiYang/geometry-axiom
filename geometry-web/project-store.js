@@ -109,7 +109,7 @@
   function sceneProjectionRefs(scene) {
     const boundaries = new Set(), placements = new Map();
     for (const raw of scene.replace(/\r\n/g, "\n").split("\n")) {
-      const line = raw.trim();
+      const line = raw.split("#")[0].trim();
       if (/^(reset|default)$/.test(line)) { boundaries.clear(); placements.clear(); continue; }
       const deletion = line.match(/^delete\s+(boundary|placement)\s+(\d+)(?:\s|$)/);
       if (deletion) { (deletion[1] === "boundary" ? boundaries : placements).delete(+deletion[2]); continue; }
