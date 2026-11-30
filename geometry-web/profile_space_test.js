@@ -147,7 +147,7 @@ function profileSpaceRegression(h) {
   const history=makeHistoryOracle(read,'r12-profile-space');
   const state=()=>E('state'),sections=()=>E('sections'),ui=()=>E('ui');
   const run=id=>'[data-sm-profile-run="'+id+'"]',updateRun=id=>'[data-mu-profile-run="'+id+'"]';
-  const idle=()=>h.wait(`connection.phase==='ready'&&!ReferenceWorkspace.busy&&!oc.busy`,'R12 application idle');
+  const idle=()=>h.wait(`(()=>{const state={connection:typeof connection==='object'?connection.phase:null,referenceBusy:typeof ReferenceWorkspace==='object'?!!ReferenceWorkspace.busy:null,objectBusy:typeof oc==='object'?!!oc.busy:null};window.__r12IdleStage=state;return state.connection==='ready'&&state.referenceBusy===false&&state.objectBusy===false;})()`,'R12 application idle');
   const closeSpace=async()=>{if(await read(`!!$('smWorkspace')?.open`))await h.click('#smClose');};
   const sectionReady=()=>h.wait(`!$('spClose').disabled&&$('spPreview').disabled&&!ReferenceWorkspace.busy`,'R12 section transaction settled');
   const sectionPreview=async()=>{await h.click('#spPreview');await h.wait(`!$('spImpact').hidden&&!$('spConfirm').disabled`,'R12 native section preview');};
@@ -224,7 +224,7 @@ function profileSpaceRegression(h) {
   const reload=async()=>{
     // Page.reload returns before navigation; mark the old document so readiness cannot be read from it.
     await read(`window.__r12OldDocument=true;void 0`);
-    await h.send('Page.reload');await h.wait(`!window.__r12OldDocument&&document.readyState==='complete'&&typeof api==='function'&&connection.phase==='ready'&&!!window.SpaceModelWorkspace`,'R12 cold page ready');
+    await h.send('Page.reload');await h.wait(`(()=>{const state={oldDocument:!!window.__r12OldDocument,readyState:document.readyState,api:typeof api,connection:typeof connection==='object'?connection.phase:null,workspace:!!window.SpaceModelWorkspace};window.__r12ColdStage=state;return !state.oldDocument&&state.readyState==='complete'&&state.api==='function'&&state.connection==='ready'&&state.workspace;})()`,'R12 cold page ready');
     await E('init');
   };
 

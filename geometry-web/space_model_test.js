@@ -139,7 +139,7 @@ async function wait(expression, label, timeout = 30000) {
     if (await evaluate(expression) === true) return;
     await delay(75);
   }
-  throw Error('Timed out: ' + label + '. UI: ' + JSON.stringify(await evaluate(`({status:document.querySelector('#smStatus')?.textContent,snapshot:window.SpaceModelWorkspace?.snapshot(),connection:typeof connection==='object'?connection.phase:null})`)));
+  throw Error('Timed out: ' + label + '. UI: ' + JSON.stringify(await evaluate(`({readyState:document.readyState,status:document.querySelector('#smStatus')?.textContent,snapshot:window.SpaceModelWorkspace?.snapshot(),connection:typeof connection==='object'?connection.phase:null,referenceBusy:typeof ReferenceWorkspace==='object'?!!ReferenceWorkspace.busy:null,objectBusy:typeof oc==='object'?!!oc.busy:null,r12ColdStage:window.__r12ColdStage||null,r12IdleStage:window.__r12IdleStage||null})`)));
 }
 async function settle() {
   await evaluate('window.__spaceTestSettle()');
@@ -554,6 +554,7 @@ async function spaceFlowRegression() {
   }
   await viewport(1400,900);
   await click('#smReviewJump');
+  await wait(`document.querySelector('#smReviewFaces').open && document.querySelector('#smGeneratedFaces').getBoundingClientRect().height>0`,'GEO210 review disclosure and generated face list');
   check('GEO210 review disclosure opens the actual generated face list',await evaluate(`document.querySelector('#smReviewFaces').open && document.querySelector('#smGeneratedFaces').getBoundingClientRect().height>0`));
   await checked('#smConfirmFaces',true);await input('#smHeight','3200');
   check('GEO210 changing a field still invalidates preview and clears confirmation',await evaluate(`SpaceModelWorkspace.snapshot().stale && !document.querySelector('#smConfirmFaces').checked && document.querySelector('#smCreate').disabled`));
