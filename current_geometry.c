@@ -9205,8 +9205,10 @@ static bool proj_apply_one(
         }
         proj_space_drop_member(world, b->id);
 
-        /* 立面貼牆柱:柱露出側面生成新立面(同牆平面/法向) */
-        if (!it->is_beam) {
+        /* 立面貼牆柱:柱露出側面生成新立面(同牆平面/法向)。
+         * #118：水平面(±Z)的柱拆片不是貼牆柱，沒有這個側面；
+         * 否則會把柱的 Y 區間當成 Z 高程生成虛構的水平面。 */
+        if (!it->is_beam && axis_index(pl->frame.normal) != 2) {
             const RcColumn *c = NULL;
             for (size_t i = 0; i < world->wood.column_count; ++i)
                 if (world->wood.columns[i].id == it->id) c = &world->wood.columns[i];
@@ -9253,6 +9255,7 @@ static bool proj_apply_one(
     }
 }
 
+#define APPLYPROJ_MAX_TOKENS 36
 /* 公理 R12：項目 id 加 c/b 前綴消歧（柱樑共用數值 id 空間）。
  * 公理 R15：列出的每個 id 都必須匹配到項目，否則整筆拒絕回滾——
  *           不靜默忽略、不部分套用。 */
@@ -9296,11 +9299,16 @@ static bool apply_applyproj_line(
     }
 
     bool cut_strip = false;
-    uint32_t ids[32];
-    int types[32];   /* -1=不限,0=柱,1=樑;柱樑 id 空間相同,需型別消歧 */
+    /* #118：容量涵蓋 dispatcher 允許的全部項目；超出就拒絕，不截斷。 */
+    uint32_t ids[APPLYPROJ_MAX_TOKENS - 2];
+    int types[APPLYPROJ_MAX_TOKENS - 2];   /* -1=不限,0=柱,1=樑;柱樑 id 空間相同,需型別消歧 */
     size_t nids = 0;
-    for (int i = 2; i < count && nids < 32; ++i) {
+    for (int i = 2; i < count; ++i) {
         if (strcmp(tokens[i], "cut-strip") == 0) { cut_strip = true; continue; }
+        if (nids == sizeof ids / sizeof ids[0]) {
+            scene_error(path, line_no, "CAPACITY: apply-proj 項目過多（整筆拒絕）");
+            return false;
+        }
         int t = -1;
         const char *num = tokens[i];
         if (num[0] == 'c') { t = 0; ++num; }
@@ -10239,7 +10247,7 @@ static const struct {
         apply_beam_line_with_snapshot
     },
     {
-        "apply-proj", 3, 36, false,
+        "apply-proj", 3, APPLYPROJ_MAX_TOKENS, false,
         "apply-proj 邊界面id 項目id… [cut-strip]",
         apply_applyproj_line_with_snapshot
     },
@@ -10303,6 +10311,23 @@ static bool apply_scene_line_unchecked(const char *path, int line_no, char *toke
 
 #include "geometry-core/transactions.inc"
 
+/* 與 fgets 同語意（讀到換行或 cap-1 位元組為止），但回報實際讀到的位元組數，
+ * 讓內嵌 NUL 不會被 strlen 藏起來。回 false = 沒讀到任何位元組（EOF 或讀取錯誤，
+ * 由呼叫端以 ferror 區分）。 */
+static bool scene_read_line(FILE *in, char *buf, size_t cap, size_t *length)
+{
+    size_t n = 0;
+    while (n + 1 < cap) {
+        int c = getc(in);
+        if (c == EOF) break;
+        buf[n++] = (char)c;
+        if (c == '\n') break;
+    }
+    buf[n] = '\0';
+    *length = n;
+    return n > 0;
+}
+
 /*
  * 一行一筆，由上往下套用。id 要先宣告才能被引用，
  * 所以「place 寫在 timber 前面」這種錯誤自然變成「id 不存在」，不必另外規定。
@@ -10344,10 +10369,16 @@ static bool parse_scene_file(const char *path, World *out_world)
     int line_no = 0;
     bool ok = true;
 
-    while (ok && fgets(line, sizeof line, in) != NULL) {
+    size_t length = 0;
+    while (ok && scene_read_line(in, line, sizeof line, &length)) {
         ++line_no;
 
-        size_t length = strlen(line);
+        /* #118：NUL 之後的內容 strlen 看不到，會被靜默丟掉。 */
+        if (memchr(line, '\0', length) != NULL) {
+            scene_error(path, line_no, "這一行含 NUL 位元組（場景 DSL 是文字），整份拒絕");
+            ok = false;
+            break;
+        }
 
         if (length > 0 && line[length - 1] != '\n' && !feof(in)) {
             scene_error(path, line_no, "這一行太長");
@@ -10418,6 +10449,11 @@ static bool parse_scene_file(const char *path, World *out_world)
         /* R32: requirements accumulate across replay, including later deletes,
          * reset or an explicit change back from PANEL to REPEAT. */
         if(ok && grid_subdivision_panel_used(out_world))g_rule_scene_panel_encountered=true;
+    }
+    /* #118：讀取錯誤不是 EOF；已讀前綴不能冒充完整場景。 */
+    if (ok && ferror(in)) {
+        scene_error(path, line_no, "讀取場景檔失敗（未讀完），整份拒絕");
+        ok = false;
     }
     {
         /* GEO-300: a buffered invalid line still wins over a later lexical error. */
