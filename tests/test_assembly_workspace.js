@@ -704,6 +704,24 @@ test('#118-1 a rejected 257th draft keeps the previous draft active and closable
   let error=null;try{f.w.close();}catch(e){error=e;}
   assert.equal(f.w.isOpen,false,'ASM_REJECTED_NEW_DRAFT_CAN_CLOSE:'+(error?.message||''));
 });
+test('#118-followup-5 confirming discard reaches the prompt and closes with the saved draft',async()=>{
+  let prompt='';const f=fixture({confirm:text=>{prompt=text;return true;}});strictDrafts(f);f.state.preview=null;f.t.render();
+  const saved=JSON.stringify(f.context().assemblyDrafts);
+  await f.element('asmName').handlers.input({target:{value:'x'.repeat(257)}});
+  f.w.close();
+  assert.match(prompt,/要捨棄未保存的編輯/,'ASM_CONFIRM_DISCARD_BRANCH_REACHED');
+  assert.equal(f.w.isOpen,false);assert.equal(JSON.stringify(f.context().assemblyDrafts),saved);
+});
+test('#118-followup-5 cancelling discard keeps the rejected edit and workspace open',async()=>{
+  let prompt='';const f=fixture({confirm:text=>{prompt=text;return false;}});strictDrafts(f);f.state.preview=null;f.t.render();
+  const saved=JSON.stringify(f.context().assemblyDrafts),rejected='x'.repeat(257);
+  await f.element('asmName').handlers.input({target:{value:rejected}});
+  f.w.close();
+  assert.match(prompt,/要捨棄未保存的編輯/,'ASM_CANCEL_DISCARD_BRANCH_REACHED');
+  assert.equal(f.w.isOpen,true,'ASM_CANCEL_DISCARD_STAYS_IN_WORKSPACE');
+  assert.equal(f.state.draft.data.name,rejected);assert.equal(JSON.stringify(f.context().assemblyDrafts),saved);
+  assert.match(f.element('asmStatus').textContent,/未保存的編輯仍留在表單/);
+});
 test('#118-2 a rejected repeat retarget keeps the visible binding equal to the draft source',async()=>{
   const f=instanceFixture();reflectSelects(f);
   const ok={value:{...instanceRule(),members:[{id:1,slotId:1},{id:2,slotId:2},{id:3,slotId:1}]},fingerprint:'a'.repeat(64)},
