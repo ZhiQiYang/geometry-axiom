@@ -1,0 +1,30 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "--test",
+        "--test-reporter=spec",
+        "tests/test_face_projection_lifecycle.js"
+      ],
+      "extra_env": {},
+      "kind": "node-test",
+      "label": "tests/test_face_projection_lifecycle.js",
+      "needs": [],
+      "needs_node": true,
+      "timeout": 300
+    },
+    "expected": {
+      "count": 17,
+      "mode": "count",
+      "unit": "node test"
+    },
+    "files": [
+      "tests/test_face_projection_lifecycle.js"
+    ],
+    "order": "legacy/000288"
+  },
+  "before_sha256": "5acce8f537d80401cb9d5e2db0a6ff8c2c8ed5cb97b7f93b1226b4931c8a82c7",
+  "name": "node:face_projection_lifecycle",
+  "reason": "#118 留言 7253022857 app.js 第一段審查：新增 3 項具名紅測（R118_Q1_*），修法待決",
+  "schema": "geometry-native-legacy-amendment/1"
+}

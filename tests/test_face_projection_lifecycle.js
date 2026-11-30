@@ -192,3 +192,91 @@ test('a changed source still rejects apply and keeps the saved definition', asyn
   assert.equal(h.element('fpDialog').open, true); assert.equal(h.element('fpApply').disabled, true);
   assert.match(h.element('fpMessage').textContent, /來源面、放置或定義已變更/);
 });
+
+// #118 comment 7253022857 (app.js first quarter). Each case names the review
+// item and asserts only the identity contract, not one particular repair.
+function originalSpan(start, end) {
+  const first = source.indexOf(start), last = source.indexOf(end, first + start.length);
+  assert.ok(first >= 0 && first === source.lastIndexOf(start), `unique original app anchor: ${start}`);
+  assert.ok(last > first, `original app anchor after ${start}: ${end}`);
+  return source.slice(first, last);
+}
+
+test('R118_Q1_STALE_FACE_PLACEMENT_ID_MUST_NOT_REBIND: a vanished placement cannot open as its sibling', async () => {
+  const elements = new Map(), writes = [];
+  // Boundary 1 had placements 11 and 12; 12 is gone before its settings open.
+  const surfaces = [{id: 11, boundary: 1, origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0]}];
+  class Element {
+    constructor(tag = 'div') { this.tagName = tag.toUpperCase(); this.value = ''; this.checked = false; this.disabled = false; this.hidden = false; this.textContent = ''; this.classList = {toggle() {}}; }
+    set innerHTML(text) {
+      this.html = text;
+      for (const match of text.matchAll(/<([a-z]+)[^>]*\bid="([^"]+)"/g)) { const item = new Element(match[1]); item.id = match[2]; elements.set(item.id, item); }
+      if (this.tagName === 'SELECT') this.value = /<option value="([^"]*)"/.exec(text)?.[1] || '';
+    }
+    get innerHTML() { return this.html || ''; }
+    setAttribute() {} addEventListener() {} showModal() { this.open = true; } close() { this.open = false; }
+  }
+  const window = {addEventListener() {}};
+  vm.runInNewContext(projectionSource, {
+    window, oc: {surfs: surfaces}, toast() {},
+    document: {getElementById: id => elements.get(id), createElement: tag => new Element(tag), addEventListener() {}, body: {appendChild: element => elements.set(element.id, element)}},
+    ReferenceWorkspace: {context: () => ({id: 'project'}), history: {frame: {ids: new Map([[1, 'face-one']])}, undo: []},
+      getFaceProjection: () => null, setFaceProjection: (bid, pid, value) => writes.push({bid, pid, value})},
+    api: async command => command === 'surfaces' ? {ok: true, surfaces: plain(surfaces)} : {ok: true, loops: [{verts: [[0, 0], [10, 0], [10, 10], [0, 10]]}]},
+  }, {filename: 'FaceProjection.production.js'});
+  await window.FaceProjection.open(1, 12);
+  for (const [id, value] of [['fpPurpose', 'space-boundary-plan'], ['fpView', 'top']]) { elements.get(id).value = value; elements.get(id).onchange(); }
+  elements.get('fpInterior').checked = true; elements.get('fpInterior').onchange();
+  const rebound = elements.get('fpPlacement').value === '11' && !elements.get('fpApply').disabled;
+  if (!rebound) { await elements.get('fpApply').onclick(); await elements.get('fpApplyBuild').onclick(); }
+  assert.ok(!rebound && writes.length === 0,
+    `R118_Q1_STALE_FACE_PLACEMENT_ID_MUST_NOT_REBIND: requested placement 12 opened as placement ${elements.get('fpPlacement').value} with apply ${elements.get('fpApply').disabled ? 'disabled' : 'enabled'}`);
+});
+
+test('R118_Q1_WORK_SURFACE_REFRESH_MUST_NOT_REBIND: a vanished work surface is not replaced by the first one', async () => {
+  class Select {
+    constructor() { this.options = []; this.index = -1; }
+    get value() { return this.index < 0 ? '' : this.options[this.index].value; }
+    set value(text) { this.index = this.options.findIndex(option => option.value === String(text)); }
+    set textContent(text) { this.options = []; this.index = -1; }
+    appendChild(option) { option.value = String(option.value); this.options.push(option); if (this.index < 0) this.index = 0; }
+  }
+  const sel = new Select(), replies = [];
+  const context = {
+    $: id => ({workSurf: sel, newZ: {value: '0'}})[id], tool: 'rect', workSurfaces: [],
+    document: {createElement: () => ({})}, syncV3PlaneControls() {}, enterEdit() {},
+    api: async command => { assert.equal(command, 'surfaces'); return replies.shift(); },
+  };
+  vm.createContext(context);
+  vm.runInContext(originalSpan('function curSurf() {', '/* 工作面的 uv 映射') +
+    originalSpan('async function refreshSurfaces(current = presentationCurrent()) {', 'function syncV3PlaneControls() {'), context);
+  const A = {id: 11, boundary: 11, origin: [0, 0, 0], u: [1, 0, 0], v: [0, 1, 0]};
+  const B = {id: 12, boundary: 12, origin: [0, 0, 3000], u: [1, 0, 0], v: [0, 1, 0]};
+  replies.push({ok: true, surfaces: [A, B]}, {ok: true, surfaces: [A]});
+  await context.refreshSurfaces(() => true); sel.value = '12';
+  assert.equal(context.curSurf().id, 12, 'precondition: surface 12 is the selected work surface');
+  await context.refreshSurfaces(() => true); // undo/load/redeclare removed 12
+  const after = context.curSurf();
+  assert.ok(!(after && !after.isNew && after.id !== 12),
+    `R118_Q1_WORK_SURFACE_REFRESH_MUST_NOT_REBIND: vanished surface 12 silently became surface ${after?.id}`);
+});
+
+test('R118_Q1_BLANK_NEW_SURFACE_Z_MUST_NOT_DEFAULT_TO_ZERO: a cleared height is not drawn at z=0', async () => {
+  const fields = {workSurf: {value: 'new'}, newZ: {value: '0'}}, emitted = [], statuses = [];
+  const context = {
+    $: id => fields[id], workSurfaces: [], canvasGesture: null, AXIS_WORD: {'1,0,0': 'x', '0,1,0': 'y'},
+    setStatus: text => statuses.push(text), emitLine: async line => { emitted.push(line); return true; },
+    api: async command => { assert.equal(command, 'newid'); return {ok: true, surfaces: [7]}; },
+  };
+  vm.createContext(context);
+  vm.runInContext(originalSpan('function curSurf() {', '/* 工作面的 uv 映射') +
+    originalSpan('function vertsStr(pts) {', 'function fixityStr(fx) {') +
+    originalSpan('async function emitNewSurface(', '/* 邊界面整體重宣告'), context);
+  const outline = [[0, 0], [1000, 0], [1000, 800], [0, 800]];
+  await context.emitNewSurface(outline, () => true, context.curSurf());
+  assert.match(emitted[0] || '', /^surface 7 origin 0 0 0 /, 'control: an explicit 0 still creates z=0');
+  emitted.length = 0; fields.newZ.value = ''; // the user cleared the height field (or badInput)
+  await context.emitNewSurface(outline, () => true, context.curSurf());
+  assert.equal(emitted.length, 0,
+    `R118_Q1_BLANK_NEW_SURFACE_Z_MUST_NOT_DEFAULT_TO_ZERO: blank height emitted ${emitted[0]}`);
+});
