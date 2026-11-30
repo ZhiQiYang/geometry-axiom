@@ -229,17 +229,18 @@ heredoc 會把 `
 ## 正典重建與驗證
 
 ```sh
-python3 geometry-guide/sync_axiom_reader.py          # 就地重建正典
-python3 geometry-guide/sync_axiom_reader.py --check  # 只驗現有產物
-python3 tests/test_axiom_reader.py                   # 冪等 + 補丁 + 資料一致性
+python3 geometry-guide/sync_axiom_reader.py          # 就地重建、完整驗證後原子覆蓋唯一正典
+python3 geometry-guide/sync_axiom_reader.py --check  # 不寫檔；驗現有產物並做記憶體重建逐位元比對
+python3 tests/test_axiom_reader.py                   # 冪等、補丁漂移、資料一致性與負例
 ```
 
-**這三條各驗各的,`--check` 綠燈不代表整條管線健康**:
-`--check` 只對既有的 HTML 跑 `validate()`,**不呼叫 `rebuild()`**,
-所以它的輸出永遠是 `"patches": 0`——`PatchLog`(專門攔「補丁被靜默跳過」)
-在這條路徑上是空的。位元組冪等也不是 `--check` 驗的,是
-`test_axiom_reader.py::test_rebuild_is_byte_idempotent_and_keeps_reviews`。
-動過補丁或追溯資料之後,**三條都要跑**。
+**這三條都要跑，但責任不同，不能互相代替**：
+
+- 無參數命令：在記憶體重建並跑完整驗證，全部通過後才原子覆蓋唯一正典。
+- `--check`：不寫檔；先驗現有 HTML，再在記憶體執行一次 `rebuild()`，要求結果與現有正典逐位元相同。這條會執行 PatchLog，`patches` 不再固定為 `0`。
+- `tests/test_axiom_reader.py`：驗證冪等、補丁遷移／漂移拒絕、資料一致性及負例；它仍不能被前兩條取代。
+
+動過補丁或追溯資料之後，三條都要跑；任一條失敗都不得更新或交付正典。
 
 既有正典 HTML 是版本化模板的一部分；缺失時從 Git 還原，不另造閱讀器。
 可用 `--review-json` 合併同源批註備份；相同 ID 內容衝突必須拒絕，不自動覆寫。
