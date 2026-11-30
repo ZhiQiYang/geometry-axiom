@@ -1,0 +1,30 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "--test",
+        "--test-reporter=spec",
+        "tests/test_face_reference_settlement.js"
+      ],
+      "extra_env": {},
+      "kind": "node-test",
+      "label": "tests/test_face_reference_settlement.js",
+      "needs": [],
+      "needs_node": true,
+      "timeout": 300
+    },
+    "expected": {
+      "count": 36,
+      "mode": "count",
+      "unit": "node test"
+    },
+    "files": [
+      "tests/test_face_reference_settlement.js"
+    ],
+    "order": "legacy/000286"
+  },
+  "before_sha256": "6f075dbf47aee446699bc02229935bfc5e780e8e2ea4275ccfc49f20a91bf440",
+  "name": "node:face_reference_settlement",
+  "reason": "#118 app.js 第二段審查：test_face_reference_settlement 新增 14 項（非整數 mm／custom priority 拒絕、平面取號失敗可見）",
+  "schema": "geometry-native-legacy-amendment/1"
+}

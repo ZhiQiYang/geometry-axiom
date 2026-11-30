@@ -244,3 +244,97 @@ test('a presentation retired during a held successful read receives no late rend
     assert.equal(calls.length, 0); assert.equal(bar.hidden, true);
   });
 }
+
+/* ---- #118 app.js 第二段審查（2026-11-30）：整數輸入不得暗中取整、取號失敗要說出原因 ----
+ * 執行 app.js 裡實際的處理器本文（從原始碼取出、在 vm 裡跑）；表單值與原生回覆是有限替身，不跑瀏覽器或原生幾何。
+ * 對照：同一表單的截面 A/B 與角材編輯的 priority 已用 Number.isSafeInteger 拒絕非整數；
+ * 這三處入口自己的提示也寫「正整數」「≥1 的整數」。六面盒取號失敗已 toast(ids.error || "取不到新編號")。 */
+{
+  const app=source;
+  const shapeSource=between(app,'$("shapeSubmit").addEventListener("click", async () => {','/* 編輯成員');
+  const box6Source=between(app,'async function submitBox6() {','/* First-use tool lessons');
+  const pointerUpStart='svg.onpointerup = async ev => {';
+  const pointerUpSource=between(app,pointerUpStart,'\n  svg.onpointercancel').slice('svg.onpointerup = '.length);
+  function shapeHarness(values){
+    const elements=Object.fromEntries(Object.entries(values).map(([id,value])=>[id,{value}])),handlers={},writes=[],status=[];
+    elements.shapeSubmit={addEventListener:(type,fn)=>{handlers[type]=fn;}};
+    vm.runInNewContext(shapeSource,{oc:{edit:{bid:1},bmap:{1:[{verts:[[0,0],[9,0],[9,9],[0,9]],fixity:[1,1,1,1]}]}},
+      $:id=>elements[id],document:{querySelector:()=>({value:'L'})},setStatus:message=>status.push(message),
+      closeDialogs:()=>writes.push('close'),feAfterChange:async()=>writes.push('after'),
+      shapeOutline:(kind,W,D,a)=>[[0,0],[W,0],[W,a],[a,a],[a,D],[0,D]],
+      emitBoundary:async(bid,loops)=>{writes.push(['boundary',bid,JSON.stringify(loops[0].verts)]);return true;}},{filename:'shape-submit.production.js'});
+    return {submit:handlers.click,writes,status};
+  }
+  function box6Harness(values){
+    const elements=Object.fromEntries(Object.entries(values).map(([id,value])=>[id,{value,checked:true}])),writes=[],notices=[];
+    const sandbox={$:id=>elements[id],toast:message=>notices.push(message),
+      api:async command=>{writes.push(command);return {ok:true,surfaces:[11,12,13,14,15,16],space:9};},
+      mutate:async lines=>{writes.push(['mutate',...lines]);return true;},closeDialogs(){},renderObjects:async()=>{},ocFitAll(){},setStatus(){}};
+    vm.runInNewContext(box6Source,sandbox,{filename:'box6.production.js'});
+    return {submit:sandbox.submitBox6,writes,notices};
+  }
+  const integerBox={box6W:'4000',box6D:'3000',box6H:'2500',box6Floor:''};
+  for(const [field,value] of [['shapeW','4000.6'],['shapeD','3000.5'],['shapeA','1000.4']])
+    test(`APP_Q2_FRACTIONAL_MM_AUTHORING_REFUSES_ZERO_WRITE shape library ${field}=${value}`,async()=>{
+      const h=shapeHarness({shapeW:'4000',shapeD:'3000',shapeA:'1000',shapeB:'0',[field]:value});
+      await h.submit();
+      assert.deepEqual(h.writes,[],`APP_Q2_FRACTIONAL_MM_AUTHORING_REFUSES_ZERO_WRITE: 形狀庫把 ${field}=${value} 取整後寫入 ${JSON.stringify(h.writes)}`);
+      assert.equal(h.status.length,1);
+    });
+  for(const [field,value] of [['box6W','4000.6'],['box6D','3000.5'],['box6H','2500.4']])
+    test(`APP_Q2_FRACTIONAL_MM_AUTHORING_REFUSES_ZERO_WRITE six-face box ${field}=${value}`,async()=>{
+      const h=box6Harness({...integerBox,[field]:value});
+      await h.submit();
+      assert.deepEqual(h.writes,[],`APP_Q2_FRACTIONAL_MM_AUTHORING_REFUSES_ZERO_WRITE: 六面盒把 ${field}=${value} 取整後取號／寫入 ${JSON.stringify(h.writes)}`);
+      assert.deepEqual(h.notices,['W / D / H 必須為正整數']);
+    });
+  test('integer shape library and six-face box input still author the requested millimetres',async()=>{
+    const s=shapeHarness({shapeW:'4000',shapeD:'3000',shapeA:'1000',shapeB:'0'});await s.submit();
+    assert.deepEqual(s.writes,[['boundary',1,'[[0,0],[4000,0],[4000,1000],[1000,1000],[1000,3000],[0,3000]]'],'close','after']);
+    const b=box6Harness(integerBox);await b.submit();
+    assert.equal(b.writes[0],'newid 6');assert.equal(b.writes[1][1],'surface 11 origin 0 0 2500 u +x v +y outline 0,0 4000,0 4000,3000 0,3000');
+  });
+
+  function customPlacement(priority){
+    const inputs=Object.fromEntries(Object.entries({tbA:'20',tbB:'30',tbAnchor:'at-face e0',tbSelector:'',tbDir:'+u',tbSide:'+n',tbRole:'custom',tbPri:priority}).map(([id,value])=>[id,{value}]));
+    inputs.faceInspectorContent={dataset:{}};
+    const calls=[],invalid=[],notices=[];
+    const sandbox={oc:{busy:false},$:id=>inputs[id]||null,feSid:()=>2,feSurf:()=>({id:2}),feTimberSuggestion:()=>null,toast:message=>notices.push(message),
+      feMarkInvalid:element=>invalid.push(element),GridRuleLines:{parseAnchor:()=>null},
+      faceReferenceOperation:()=>({current:()=>true,verify:async()=>true,sameOwner:()=>false}),
+      api:async command=>{calls.push(command);return {ok:true,timber:8};},mutate:async lines=>{calls.push(['mutate',...lines]);return true;}};
+    vm.runInNewContext(placementSource.slice(placementSource.indexOf('async function fePlaceTimberFromForm(bid) {')),sandbox,{filename:'custom-priority.production.js'});
+    return {place:sandbox.fePlaceTimberFromForm,calls,invalid,notices,inputs};
+  }
+  for(const priority of ['1.5','1.4','0.6','9007199254740993'])test(`APP_Q2_CUSTOM_PRIORITY_FRACTION_REFUSES_EXACT priority ${priority}`,async()=>{
+    const h=customPlacement(priority);
+    assert.equal(await h.place(1),false,`APP_Q2_CUSTOM_PRIORITY_FRACTION_REFUSES_EXACT: priority ${priority} 被改成另一個整數後放置 ${JSON.stringify(h.calls)}`);
+    assert.deepEqual(h.calls,[]);assert.deepEqual(h.invalid,[h.inputs.tbPri]);assert.deepEqual(h.notices,['自訂角色須填優先序（≥1 的整數）']);
+  });
+  test('an exact custom priority is declared unchanged',async()=>{
+    const h=customPlacement('7');assert.equal(await h.place(1),true);
+    assert.deepEqual(h.calls,['newid',['mutate','timber 8 20 30 role custom priority 7','place 8 on 2 at-face e0  +u +n']]);
+  });
+
+  function planPointerUp(reply){
+    const calls=[],notices=[],hidden=[];let current=true;
+    const sandbox={window:{},api:async command=>{calls.push(command);return reply;},toast:message=>notices.push(message),
+      $:()=>({disabled:false}),planColSide:()=>400,planBeamDims:()=>[300,600],sp:{id:3},
+      emitLine:async line=>{calls.push(['line',line]);return true;},renderSpaceWorkspace:async()=>calls.push('render'),
+      preview:{setAttribute:(name,value)=>hidden.push([name,value])},svg:{dataset:{},cancelSpaceGesture(){}}};
+    vm.runInNewContext(`var drag=null;var up=${pointerUpSource};var begin=d=>{drag=d;};`,sandbox,{filename:'space-plan-pointerup.production.js'});
+    sandbox.begin({pointerId:1,p0:[1000,1000],p1:[1000,1000],moved:false,current:()=>current});
+    return {up:()=>sandbox.up({button:0,pointerId:1}),calls,notices,hidden,retire:()=>{current=false;}};
+  }
+  test('APP_Q2_PLAN_NEWID_REFUSAL_IS_VISIBLE',async()=>{
+    const h=planPointerUp({ok:false,error:'柱編號已用完'});await h.up();
+    assert.deepEqual(h.calls,['newid']);
+    assert.deepEqual(h.notices,['柱編號已用完'],'APP_Q2_PLAN_NEWID_REFUSAL_IS_VISIBLE: 平面放柱取號失敗沒有任何可見回報');
+    const bare=planPointerUp({ok:false});await bare.up();assert.deepEqual(bare.notices,['取不到新編號']);
+  });
+  test('a retired plan gesture stays silent on newid refusal and a granted id still places',async()=>{
+    const stale=planPointerUp({ok:false,error:'柱編號已用完'});stale.retire();await stale.up();assert.deepEqual(stale.notices,[]);
+    const ok=planPointerUp({ok:true,column:21,beam:22});await ok.up();
+    assert.deepEqual(ok.calls,['newid',['line','column 21 in 3 at 800 800 size 400 400'],'render']);assert.deepEqual(ok.notices,[]);
+  });
+}
