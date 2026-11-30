@@ -688,6 +688,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     if BRIDGE_WSL or len(BRIDGE_CMD) != 1:
                         raise ValueError('目前環境缺少可隔離的原生執行器。')
                     command, _ = _program(BRIDGE_CMD[0])
+                    failed_native = None
+                    failed_reason = None
                     with scenario_context_lock:
                         previous=root_context.editor_creations.get(data['requestId'])
                         if previous and previous['sequence']!=data['sequence']:
@@ -699,13 +701,38 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         if not previous and len(scenario_contexts) >= MAX_SCENARIO_EDITORS:
                             raise ValueError('方案編輯數量已達上限，請先結束其他編輯。')
                         if previous:
-                            native=scenario_contexts[previous['context']]
+                            native=scenario_contexts.get(previous['context'])
+                            if native is None:
+                                failed_reason = '方案編輯器已不存在。'
+                                root_context.editor_creations.pop(data['requestId'], None)
                         else:
                             native = wait_trace.native(NativeContext([command]))
                             install_epoch(native)
-                            scenario_contexts[native.session] = native
-                            root_context.editor_sequence=data['sequence']
-                            root_context.editor_creations[data['requestId']]={'sequence':data['sequence'],'context':native.session}
+                        if failed_reason is None:
+                            failure = native.bridge_failure if isinstance(native.bridge_failure, str) else None
+                            try:
+                                exited = native.bridge.poll()
+                            except Exception:
+                                exited = 1
+                                failure = failure or '無法確認原生行程狀態。'
+                            if native.closed is True or failure is not None or type(exited) is int:
+                                failed_native = native
+                                failed_reason = failure or '原生行程已結束。'
+                                if previous:
+                                    scenario_contexts.pop(previous['context'], None)
+                                    root_context.editor_creations.pop(data['requestId'], None)
+                            elif not previous:
+                                scenario_contexts[native.session] = native
+                                root_context.editor_sequence=data['sequence']
+                                root_context.editor_creations[data['requestId']]={'sequence':data['sequence'],'context':native.session}
+                    if failed_reason is not None:
+                        if failed_native is not None:
+                            try:
+                                failed_native.close()
+                            except Exception as exc:
+                                print(f'方案編輯器啟動失敗後關閉失敗：{type(exc).__name__}: {exc}',
+                                      file=sys.stderr, flush=True)
+                        raise ValueError('方案編輯器未建立，變更未送達：' + failed_reason)
                     self._send(canonical_bytes({'ok': True, 'context': native.session}))
                 else:
                     with scenario_context_lock:
