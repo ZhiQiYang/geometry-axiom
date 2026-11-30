@@ -144,6 +144,15 @@ R443_ADDED_COSTS = {
     'node:face_length_overlay': 120000,
 }
 
+R09B_ADDED_ORDERS = {
+    'py:test_r09b_source_reassociation': 'new/py__test_r09b_source_reassociation',
+    'script:r09b_source_oracle': 'new/script__r09b_source_oracle',
+}
+R09B_ADDED_COSTS = {
+    'py:test_r09b_source_reassociation': 184000,
+    'script:r09b_source_oracle': 26000,
+}
+
 
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
@@ -919,9 +928,19 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_COSTS,
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        r09b_rows = [row for row in rows if row['name'] in R09B_ADDED_ORDERS]
+        self.assertEqual(len(R09B_ADDED_ORDERS), len(r09b_rows),
+                         'R09B_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(R09B_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in r09b_rows},
+                         'R09B_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(R09B_ADDED_COSTS,
+                         {name: added.get(name) for name in R09B_ADDED_COSTS},
+                         'R09B_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | set(R09B_ADDED_COSTS)
         self.assertEqual(
             R396_ADDED_SUITES,
-            set(added) - PF6_ADDED_SUITES - R443_ADDED_SUITES
+            set(added) - fragment_additions
             - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES
             - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
             'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
