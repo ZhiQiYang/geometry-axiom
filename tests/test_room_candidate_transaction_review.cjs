@@ -29,6 +29,8 @@ function harness(options={}) {
     labelTransaction:(l,label)=>{assert.equal(l,ownedLease);if(options.fail==='label')throw Error('injected label failure');history.undo.at(-1).label=label;},adoptLegacySource:()=>{throw Error('unused');}};
   const W={getProjectState,getModelOperationState:modelState,history,escape:String,
     active:bid=>workspace?.sourcePage(bid)||(bid===1?page:null),readFeatureAttachment:kind=>clone(attachments[kind]||null),
+    assertFeatureAttachmentCapacity:(kind,value,token)=>{assert.equal(token,'ctx');if(kind===D.KIND&&value!==null)D.validate(value);
+      if(faults.draftCapacity&&kind===D.KIND)throw Error('injected manifest capacity rejection');},
     setFeatureAttachment:(kind,value,token,opts={})=>{assert.equal(token,'ctx');if(opts.recordHistory===false){assert.equal(opts.roomLease,ownedLease);assert.ok(history.group?.dirty);}if(kind==='source-rooms')S.validate(value);else if(kind===D.KIND&&value!==null)D.validate(value);else if(kind===E.KIND&&value!==null)E.validate(value);
       if(options.fail==='draft-write'&&kind===D.KIND&&opts.recordHistory===false)throw Error('injected draft write failure');
       // P118: the host's whole-manifest capacity check rejects a draft that passes its own 1 MiB check.

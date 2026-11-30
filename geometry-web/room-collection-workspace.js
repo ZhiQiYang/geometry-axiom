@@ -565,11 +565,12 @@ const RoomCollectionWorkspace = (() => {
   async function parkCandidates() {
     const s=assertCandidates(),actionStamp=s.stamp;
     if(s.active!==null)snapshotActive(s);
-    Drafts().persistValue(draftFromSession(s));
+    const value=Drafts().persistValue(draftFromSession(s));
+    W().assertFeatureAttachmentCapacity(Drafts().KIND,value,s.ownerToken);
     await releaseCandidateEditor(s);
     if(s.stamp!==actionStamp)throw Error('候選操作期間專案版本已變更，請重新暫停。');
     assertCandidates(s);
-    writeSavedCandidates(s,{recordHistory:true});
+    writeSavedCandidates(s,{recordHistory:true},value);
     s.parked=true;renderFaceInspector();drawFaceEditor();setStatus('候選已暫停。未接受的房間候選已寫入專案，重新開啟後仍在；接受後才進入場景。');
   }
   // I65 discard: one metadata history step that removes the stored draft, then the work.

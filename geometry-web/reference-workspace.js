@@ -640,6 +640,15 @@ const ReferenceWorkspace = (() => {
     else assertMetadataCapacity({featureAttachments:next});
     return next;
   }
+  function assertFeatureAttachmentCapacity(kind,value,expectedContextToken) {
+    P.Features.assertKind(kind);
+    assertEditable();
+    if (typeof expectedContextToken !== "string" || expectedContextToken !== getProjectState().contextToken)
+      throw new Error("專案已切換或缺少編輯上下文，未預檢功能附件容量。");
+    if (busy || oc.busy || history.group || preparingSceneLoad || pendingLoad || nativePending)
+      throw new Error("請先完成目前操作，再預檢功能附件容量。");
+    featureProposal(kind,value);
+  }
   async function validateRuleCaseClosure(envelope, assertCurrent=()=>{}) {
     for(const record of envelope?.records||[])if(record.kind===P.Features.CASE_KIND){
       P.Features.Cases.validate(record.value);await P.Features.Cases.verifyHashes(record.value);assertCurrent();
@@ -2277,7 +2286,7 @@ const ReferenceWorkspace = (() => {
     reconstructionState,reconstructionStatusHTML,markReconstructionReviewed,documentFor,library,tracingFeatures,sourceFromFile,openSource,renderPage,preparePage,addPage,selectPage,chooseFile,fitReference,
     addSpaceModel,updateSpaceModel,removeSpaceModel,getSpaceModels,tryLocalHistory,
     getFaceProjection,getFaceProjections,setFaceProjection,
-    readFeatureAttachment,setFeatureAttachment,prepareFeatureAttachment,commitPreparedFeatureAttachment,validateRuleCaseClosure,getRoomIntegration:()=>roomIntegration,
+    readFeatureAttachment,assertFeatureAttachmentCapacity,setFeatureAttachment,prepareFeatureAttachment,commitPreparedFeatureAttachment,validateRuleCaseClosure,getRoomIntegration:()=>roomIntegration,
     getAssemblyDrafts,setAssemblyDraft,removeAssemblyDraft,getEngineeringDrafts,setEngineeringDraft,removeEngineeringDraft,getProjectState,getModelOperationState,getProjectInfo,restoreSession,retryRecovery,persistSession,assertEditable,assertWritableLease,
     assertAssemblyIdle,beginAssemblyConfirmation,assemblyConfirmationCurrent,finishAssemblyConfirmation,
     beginTimberPreview,assertTimberPreview,bindTimberPreview,assertTimberPreviewToken,beginTimberConfirmation,finishTimberPreview,
