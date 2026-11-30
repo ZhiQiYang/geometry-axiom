@@ -1,0 +1,30 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "--test",
+        "--test-reporter=spec",
+        "tests/test_grid_lesson_control_ownership.js"
+      ],
+      "extra_env": {},
+      "kind": "node-test",
+      "label": "tests/test_grid_lesson_control_ownership.js",
+      "needs": [],
+      "needs_node": true,
+      "timeout": 300
+    },
+    "expected": {
+      "count": 20,
+      "mode": "count",
+      "unit": "node test"
+    },
+    "files": [
+      "tests/test_grid_lesson_control_ownership.js"
+    ],
+    "order": "legacy/000284"
+  },
+  "before_sha256": "2145eed209c50e69fb77868a08b5a0636ccb06426d2a2c509f497e329375c358",
+  "name": "node:grid_lesson_control_ownership",
+  "reason": "#118 審查留言 7254830222：grid-system-workspace 具名回歸新增 5 項（15→20）",
+  "schema": "geometry-native-legacy-amendment/1"
+}
