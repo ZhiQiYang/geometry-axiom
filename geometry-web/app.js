@@ -102,8 +102,11 @@ window.FaceProjection = (() => {
         faceKey:ReferenceWorkspace.history.frame.ids.get(Number(bid))};
       $("fpTitle").textContent = `面 ${bid} · 平面投影定義`;
       const choices = source.surfaces.map(s => `<option value="${s.id}">放置 #${s.id} · ${horizontal(s) ? `水平面 z=${escape(s.origin[2])} mm` : "立面"}</option>`).join("");
+      const missingChoice = source.surfaces.length
+        ? `原放置 #${escape(pid)} 已不存在，請重新選取`
+        : `原放置 #${escape(pid)} 已不存在；目前沒有可選放置`;
       $("fpPlacement").innerHTML = missingPlacement
-        ? `<option value="">原放置 #${escape(pid)} 已不存在，請重新選取</option>${choices}`
+        ? `<option value="">${missingChoice}</option>${choices}`
         : choices || '<option value="">尚未放置</option>';
       if (requestedExists) $("fpPlacement").value = String(requested);
       loadSelected(); if (!dialog.open) dialog.showModal();
@@ -115,6 +118,7 @@ window.FaceProjection = (() => {
     session.surface = selected === "" ? null :
       session.source.surfaces.find(s => s.id === Number(selected)) || null;
     if (session.missingPlacement && session.surface) {
+      $("fpPlacement").querySelector?.('option[value=""]')?.remove();
       session.missingPlacement = false;
       session.invalid = false;
     }
@@ -125,7 +129,9 @@ window.FaceProjection = (() => {
     $("fpView").value = def?.view || "top"; $("fpInterior").checked = !!def;
     session.formSignature=formSignature();
     if (session.missingPlacement)
-      message(`原放置 #${escape(session.requestedPlacement)} 已不存在，請重新選取來源放置。`, true);
+      message(session.source.surfaces.length
+        ? `原放置 #${escape(session.requestedPlacement)} 已不存在，請重新選取來源放置。`
+        : `原放置 #${escape(session.requestedPlacement)} 已不存在，且目前沒有可選放置；請先新增或還原放置。`, true);
     else message("選擇用途與觀看方向，再套用定義；取消不會保存本次修改。");
     update();
   }
