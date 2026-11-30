@@ -44,16 +44,42 @@ window.AssemblyWorkspace=(()=>{
   function unlockConfirm(x){for(const [n,disabled] of x.confirming?.controls||[])n.disabled=disabled;x.confirming=null;}
   function bind(id,event,fn){$(id)?.addEventListener(event,safe(fn));}
   function invalidate(){if(s?.preview)command('assembly-cancel '+s.preview.token).catch(()=>{});if(s){s.preview=null;s.generation++;}if($('asmConfirm'))$('asmConfirm').disabled=true;if($('asmPreviewResult'))$('asmPreviewResult').textContent='';syncFooter();}
-  function flush(){if(!s?.draft||!current(s))return;const old=ReferenceWorkspace.getAssemblyDrafts().find(d=>d.id===s.draft.id);if(old&&JSON.stringify(old.data)===JSON.stringify(s.draft.data)&&identityValue(old.base_ref)===identityValue(s.draft.base_ref))return;s.draft.updated_at=new Date().toISOString();ownDraft=true;try{ReferenceWorkspace.setAssemblyDraft(s.draft,s.context);}finally{ownDraft=false;}s.draftsRef=ReferenceWorkspace.context().assemblyDrafts;}
+  function flush(){
+    if(!s?.draft||!current(s))return;
+    const old=ReferenceWorkspace.getAssemblyDrafts().find(d=>d.id===s.draft.id),same=old&&JSON.stringify(old.data)===JSON.stringify(s.draft.data)&&identityValue(old.base_ref)===identityValue(s.draft.base_ref);
+    if(same){s.draftWriteFailure=null;return;}
+    s.draft.updated_at=new Date().toISOString();ownDraft=true;
+    try{ReferenceWorkspace.setAssemblyDraft(s.draft,s.context);s.draftWriteFailure=null;}
+    catch(error){s.draftWriteFailure={draftId:s.draft.id,message:error.message};throw error;}
+    finally{ownDraft=false;}
+    s.draftsRef=ReferenceWorkspace.context().assemblyDrafts;
+  }
+  function restoreSavedDraft(x=s){
+    if(!x)return;
+    const id=x.draft?.id,saved=id==null?null:ReferenceWorkspace.getAssemblyDrafts().find(d=>d.id===id);
+    if(x.draft)x.draft=saved?clone(saved):null;
+    x.draftWriteFailure=null;
+  }
+  function leaveDraft(){
+    if(!s?.draft)return true;
+    if(!s.draftWriteFailure)try{flush();}catch{}
+    const failure=s.draftWriteFailure;if(!failure)return true;
+    const prompt=`這次編輯未保存：${failure.message}\n\n要捨棄未保存的編輯，回到上次成功保存的草稿嗎？`;
+    if(typeof window.confirm==='function'&&!window.confirm(prompt)){report('未保存的編輯仍留在表單；請修正後再離開。',true);return false;}
+    restoreSavedDraft(s);report('已捨棄未保存的編輯，保留上次成功保存的草稿。');return true;
+  }
   function changed(redraw=false){invalidate();flush();if(redraw)render();else diagram();report('草稿已保留；保存專案可寫入檔案。');}
   async function readState(x,isCurrent=()=>current(x)){const a=await command('assembly-read'),e=await command('engineering-read'),r=await command('references'),surfaces=await command('surfaces'),b=await command('assembly-read');if(!isCurrent())throw Error('專案或工作區已切換。');if(a.revision!==b.revision||e.revision!==b.revision)throw Error('來源已變更，請重新開啟。');x.read=b;x.references=r;x.surfaces=Array.isArray(surfaces.surfaces)?surfaces.surfaces:null;x.engineering={...e.state,specs:r.specs||[]};}
-  async function open(kind=null,id=null){if(confirming()){report(pendingMessage);return;}flush();ReferenceWorkspace.assertEditable();if(window.DraftGate&&!window.DraftGate.ask())return;invalidate();const x={context:token(),generation:0,kind,id,rotation:0,zoom:1,draftsRef:ReferenceWorkspace.context().assemblyDrafts};s=x;await readState(x);if(!current(x))return;if(kind==='assembly-rule')x.record=x.read.state.rules.filter(r=>r.value.id===id).sort((a,b)=>b.value.version-a.value.version)[0];if(kind==='assembly-binding')x.record=x.read.state.bindings.find(r=>r.value.id===id);render();if(!dialog.open)dialog.showModal();WorkspaceShell.attach(dialog);}
-  function close(){window.RuleCaseHost?.close();if(confirming()&&!s.confirming.uncertain){report(pendingMessage);return;}flush();invalidate();s=null;++serial;dialog.close();WorkspaceShell.detach(dialog);}
+  async function open(kind=null,id=null){if(confirming()){report(pendingMessage);return;}if(!leaveDraft())return;ReferenceWorkspace.assertEditable();if(window.DraftGate&&!window.DraftGate.ask())return;invalidate();const x={context:token(),generation:0,kind,id,rotation:0,zoom:1,draftsRef:ReferenceWorkspace.context().assemblyDrafts};s=x;await readState(x);if(!current(x))return;if(kind==='assembly-rule')x.record=x.read.state.rules.filter(r=>r.value.id===id).sort((a,b)=>b.value.version-a.value.version)[0];if(kind==='assembly-binding')x.record=x.read.state.bindings.find(r=>r.value.id===id);render();if(!dialog.open)dialog.showModal();WorkspaceShell.attach(dialog);}
+  function close(){window.RuleCaseHost?.close();if(confirming()&&!s.confirming.uncertain){report(pendingMessage);return;}if(!leaveDraft())return;invalidate();s=null;++serial;dialog.close();WorkspaceShell.detach(dialog);}
   async function newDraft(kind,source=null,revision=false){
-    if(confirming())return;if(kind!=='binding')flush();const x=s,g=x.generation;
+    if(confirming())return;if(kind!=='binding'&&!leaveDraft())return;const x=s,g=x.generation;
     const draft=await prepareDraft(x,kind,source,revision,()=>current(x)&&!x.confirming&&g===x.generation);
-    if(!draft)return;if(kind==='binding')flush();
-    invalidate();x.draft=draft;x.record=null;x.operations=null;flush();render();
+    if(!draft)return;if(kind==='binding'&&!leaveDraft())return;
+    const previous={draft:x.draft,record:x.record,operations:x.operations,draftWriteFailure:x.draftWriteFailure};
+    invalidate();x.draft=draft;x.record=null;x.operations=null;
+    try{flush();}catch(error){Object.assign(x,previous);render();throw error;}
+    render();
   }
   async function prepareDraft(x,kind,source,revision,isCurrent,resolveSource=null){
     const creatingBinding=kind==='binding'&&!source?.value?.rule,editingBinding=kind==='binding'&&!!source?.value?.rule;
@@ -91,7 +117,7 @@ window.AssemblyWorkspace=(()=>{
     const isCurrent=()=>context===token()&&s===old&&g===old?.generation&&entrySerial===serial&&!confirming()&&isSelected();
     if(!isCurrent())return false;
     const x={context,generation:0,kind:'assembly-rule',id:pinned.id,rotation:0,zoom:1,draftsRef:ReferenceWorkspace.context().assemblyDrafts};
-    entryBusy=true;
+    entryBusy=true;let transitionError=false;
     try{
       // Stage reads/allocation without replacing, flushing or cancelling the
       // old owner. A stale entry cannot consume its pending preview or inputs.
@@ -103,18 +129,20 @@ window.AssemblyWorkspace=(()=>{
       ReferenceWorkspace.assertEditable();
       if(window.DraftGate&&!window.DraftGate.ask())return false;
       if(!isCurrent())return false;
-      flush();invalidate();s=x;x.draft=draft;flush();render();
-      if(!dialog.open)dialog.showModal();WorkspaceShell.attach(dialog);return true;
-    }catch(error){if(!isCurrent())return false;throw error;}finally{entryBusy=false;}
+      if(!leaveDraft())return false;
+      const previous=s;invalidate();s=x;x.draft=draft;
+      try{flush();}catch(error){s=previous;render();transitionError=true;throw error;}
+      render();if(!dialog.open)dialog.showModal();WorkspaceShell.attach(dialog);return true;
+    }catch(error){if(transitionError)throw error;if(!isCurrent())return false;throw error;}finally{entryBusy=false;}
   }
   function render(){
     window.RuleCaseHost?.close();
     if(!s||!current(s))return;s.draftsRef=ReferenceWorkspace.context().assemblyDrafts;const x=s,header=dialog.querySelector(':scope > .workspace-project-header');header?.remove();
     dialog.innerHTML=`<header class="asm-header"><h2>組構規則</h2>${btn('asmClose','返回畫布')}</header><p id="asmWorkspaceLesson" class="studio-first-lesson" hidden></p><div class="asm-layout"><nav aria-label="組構來源"><h3>草稿</h3>${ReferenceWorkspace.getAssemblyDrafts().map(d=>`<button type="button" data-asm-draft="${esc(d.id)}">${esc(d.data.name||'未命名草稿')} · ${d.kind==='rule'?'規則':d.kind==='instance'?'角材實例':'配置'}</button>`).join('')}${btn('asmNewRule','新增規則')}${btn('asmCases','規則案例')}<h3>已發布規則</h3>${s.read.state.rules.map(r=>`<button type="button" data-asm-rule="${r.value.id}:${r.value.version}">${esc(r.value.name)} · 第 ${r.value.version} 版</button>`).join('')}<h3>材料配置</h3>${s.read.state.bindings.map(r=>`<button type="button" data-asm-binding="${r.value.id}">${esc(r.value.name)} · ${r.complete?'完整':'未完成'}</button>`).join('')}</nav><main class="asm-body"><div id="asmEditor"></div><section id="asmCasePanel" hidden></section><p id="asmStatus" role="status" aria-live="polite"></p></main></div><div id="asmPreviewResult"></div><footer id="asmFooter">${btn('asmPreview','預覽變更',!s.draft&&!s.operations)}${btn('asmConfirm','確認套用',true,'primary-button')}${btn('asmCancel','取消預覽')}</footer>`;
-    if(header)dialog.prepend(header);bind('asmClose','click',close);bind('asmNewRule','click',()=>newDraft('rule'));bind('asmCases','click',()=>{flush();return RuleCaseHost.open($('asmCasePanel'));});
-    for(const b of dialog.querySelectorAll('[data-asm-draft]'))b.onclick=safe(()=>{flush();invalidate();s.draft=ReferenceWorkspace.getAssemblyDrafts().find(d=>d.id===b.dataset.asmDraft);s.record=null;s.operations=null;render();});
-    for(const b of dialog.querySelectorAll('[data-asm-rule]'))b.onclick=safe(()=>{flush();invalidate();const [id,v]=b.dataset.asmRule.split(':').map(Number);s.draft=null;s.operations=null;s.record=s.read.state.rules.find(r=>r.value.id===id&&r.value.version===v);s.kind='assembly-rule';render();});
-    for(const b of dialog.querySelectorAll('[data-asm-binding]'))b.onclick=safe(()=>{flush();invalidate();s.draft=null;s.operations=null;s.record=s.read.state.bindings.find(r=>r.value.id===Number(b.dataset.asmBinding));s.kind='assembly-binding';render();});
+    if(header)dialog.prepend(header);bind('asmClose','click',close);bind('asmNewRule','click',()=>newDraft('rule'));bind('asmCases','click',()=>{if(!leaveDraft())return;return RuleCaseHost.open($('asmCasePanel'));});
+    for(const b of dialog.querySelectorAll('[data-asm-draft]'))b.onclick=safe(()=>{if(!leaveDraft())return;invalidate();s.draft=ReferenceWorkspace.getAssemblyDrafts().find(d=>d.id===b.dataset.asmDraft);s.record=null;s.operations=null;s.draftWriteFailure=null;render();});
+    for(const b of dialog.querySelectorAll('[data-asm-rule]'))b.onclick=safe(()=>{if(!leaveDraft())return;invalidate();const [id,v]=b.dataset.asmRule.split(':').map(Number);s.draft=null;s.operations=null;s.draftWriteFailure=null;s.record=s.read.state.rules.find(r=>r.value.id===id&&r.value.version===v);s.kind='assembly-rule';render();});
+    for(const b of dialog.querySelectorAll('[data-asm-binding]'))b.onclick=safe(()=>{if(!leaveDraft())return;invalidate();s.draft=null;s.operations=null;s.draftWriteFailure=null;s.record=s.read.state.bindings.find(r=>r.value.id===Number(b.dataset.asmBinding));s.kind='assembly-binding';render();});
     bind('asmPreview','click',preview);bind('asmConfirm','click',confirm);bind('asmCancel','click',()=>{s.operations=null;invalidate();report('已取消預覽；正式來源未變更。');});
     if(s.draft){if(s.draft.kind==='rule')ruleForm();else if(s.draft.kind==='instance')instanceForm();else bindingForm();}
     else if(s.record)published();else $('asmEditor').innerHTML='<h3>建立自己的接合關係</h3>';
@@ -138,7 +166,7 @@ window.AssemblyWorkspace=(()=>{
     }
     bind('asmRotate','click',()=>{s.rotation=(s.rotation+90)%360;diagram();});bind('asmZoomIn','click',()=>{s.zoom=Math.min(1.5,s.zoom+.1);diagram();});bind('asmZoomOut','click',()=>{s.zoom=Math.max(.6,s.zoom-.1);diagram();});bindDeleteDraft();diagram();
   }
-  function bindDeleteDraft(){bind('asmDeleteDraft','click',()=>{const id=s.draft.id;s.draft=null;ReferenceWorkspace.removeAssemblyDraft(id,s.context);invalidate();render();});}
+  function bindDeleteDraft(){bind('asmDeleteDraft','click',()=>{const id=s.draft.id;s.draft=null;s.draftWriteFailure=null;ReferenceWorkspace.removeAssemblyDraft(id,s.context);invalidate();render();});}
   function diagram(){
     const container=$('asmDiagram'),d=s?.draft?.kind==='rule'?s.draft.data:s?.record?.value;if(!container||!d?.joints)return;
     const caption=j=>(j.kind==='end-to-side'?`${spoken(d,j.terminatedMember)}的${endWord[j.end]||j.end}抵住${spoken(d,j.targetMember)}的${sideWord[j.side]||j.side}`:`${spoken(d,j.continuousMember)}在此連續通過；分段一 ${spoken(d,j.splitMembers[0])}的終點抵住${sideWord[j.side]}，分段二 ${spoken(d,j.splitMembers[1])}的起點抵住相反側`)+`；局部走向 ${j.dir}。規則示意，非施工尺寸。`;
@@ -544,9 +572,9 @@ window.AssemblyWorkspace=(()=>{
     if(!s?.read||!dialog.open||confirming()||s.context!==event.detail?.previousContextToken||token()!==event.detail.contextToken)return;
     invalidate();s.context=event.detail.contextToken;
     const saved=ReferenceWorkspace.getAssemblyDrafts().find(d=>d.id===s.draft?.id);
-    if(s.draft)s.draft=saved||null;render();
+    if(s.draft){s.draft=saved||null;s.draftWriteFailure=null;}render();
   });
-  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});window.addEventListener('geometry-definition-changed',()=>{if(s&&!confirming()){invalidate();report('工程來源已變更，請重新預覽。');}});window.addEventListener('project-info-changed',()=>{if(s&&!current(s)){unlockConfirm(s);s=null;dialog.close();WorkspaceShell.detach(dialog);}else if(s?.read&&!ownDraft&&s.draftsRef!==ReferenceWorkspace.context().assemblyDrafts){const saved=ReferenceWorkspace.getAssemblyDrafts().find(d=>d.id===s.draft?.id);if(s.draft)s.draft=saved||null;invalidate();render();}});
+  dialog.addEventListener('cancel',e=>{e.preventDefault();close();});window.addEventListener('geometry-definition-changed',()=>{if(s&&!confirming()){invalidate();report('工程來源已變更，請重新預覽。');}});window.addEventListener('project-info-changed',()=>{if(s&&!current(s)){unlockConfirm(s);s=null;dialog.close();WorkspaceShell.detach(dialog);}else if(s?.read&&!ownDraft&&s.draftsRef!==ReferenceWorkspace.context().assemblyDrafts){const saved=ReferenceWorkspace.getAssemblyDrafts().find(d=>d.id===s.draft?.id);if(s.draft){s.draft=saved||null;s.draftWriteFailure=null;}invalidate();render();}});
   $('btnNewAssembly').onclick=safe(async()=>{$('createObjectPop').hidden=true;await open();});
   return {open,close,flush,card,inspector,remove,createBindingFromRule,get isOpen(){return dialog.open;},get canCloseForRecovery(){return dialog.open&&!!s?.confirming?.uncertain&&current(s);}};
 })();
