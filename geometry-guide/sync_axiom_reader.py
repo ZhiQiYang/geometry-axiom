@@ -996,11 +996,13 @@ class TargetText(HTMLParser):
         super().__init__(convert_charrefs=True)
         self.stack = []
         self.targets = {}
+        self.signatures = {}
         self.current_block = None
         self.target = None
         self.ids = set()
 
     def handle_starttag(self, tag, attrs):
+        signature_attrs = sorted(attrs)
         attrs = dict(attrs)
         if "id" in attrs:
             if attrs["id"] in self.ids:
@@ -1013,10 +1015,15 @@ class TargetText(HTMLParser):
             if self.target in self.targets:
                 raise ValueError("Duplicate review target: " + self.target)
             self.targets[self.target] = ""
+            self.signatures[self.target] = []
+        if self.target:
+            self.signatures[self.target].append(("start", tag, signature_attrs))
         if tag not in {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}:
             self.stack.append((tag, self.target))
 
     def handle_endtag(self, tag):
+        if self.target:
+            self.signatures[self.target].append(("end", tag))
         if self.stack:
             popped = self.stack.pop()
             if popped[0] != tag:
@@ -1027,6 +1034,7 @@ class TargetText(HTMLParser):
     def handle_data(self, data):
         if self.target:
             self.targets[self.target] += data
+            self.signatures[self.target].append(("text", data))
 
 
 def visible_text(source: str) -> str:
@@ -1116,8 +1124,13 @@ def validate(source: str, axiom: str, plain: str) -> dict:
         assert "block-" + block["id"] in parser.ids, "Missing visible block: " + block["id"]
         assert digest(block["source"]) == block["sourceHash"], "assert 4 sourceHash: " + block["id"]
         assert digest(block["originalSource"]) == block["originalHash"], "original snapshot hash"
+        if block["section"] in {"body", "plain"}:
+            assert block.get("editable") is True, "body/plain block must be editable: " + block["id"]
     for block, markup in zip(editable, rendered):
         assert parser.targets.get(block["id"]) == visible_text(markup), "assert 5 DOM: " + block["id"]
+        expected_target = '<p class="review-target">' + markup + "</p>"
+        assert parser.signatures.get(block["id"]) == markup_signature(expected_target), (
+            "assert 5 DOM markup: " + block["id"])
     for comment in data["comments"]:
         target = comment["target"]
         assert target["blockId"] in by_id, "comment anchor removed"
