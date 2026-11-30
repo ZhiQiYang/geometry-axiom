@@ -562,11 +562,23 @@ def replace_script(source: str, identifier: str, value: str) -> str:
 def source_clauses(text: str) -> list[dict]:
     # Only normative sections I–III. Section IV deliberately mentions reserved IDs.
     text = text.split("## 四、", 1)[0]
+    headings = list(re.finditer(r"^## ([一二三])、[^\n]*(?:\n|$)", text, re.M))
+    if [heading[1] for heading in headings] != ["一", "二", "三"]:
+        raise ValueError("SSOT normative chapters must contain unique headings 一、二、三 in order")
     starts = list(CLAUSE_START.finditer(text))
+    # Preamble is owned by source_sections(); within chapters I–III every other
+    # non-whitespace character must belong to a clause or one of the three headings.
+    owned = [False] * len(text)
+    owned[:headings[0].start()] = [True] * headings[0].start()
+    for heading in headings:
+        owned[heading.start():heading.end()] = [True] * (heading.end() - heading.start())
     result = []
     for index, m in enumerate(starts):
         end = starts[index + 1].start() if index + 1 < len(starts) else len(text)
-        body = text[m.start():end].split("\n## ", 1)[0].rstrip("\n")
+        heading_at = text.find("\n## ", m.start(), end)
+        body_end = heading_at if heading_at >= 0 else end
+        body = text[m.start():body_end].rstrip("\n")
+        owned[m.start():m.start() + len(body)] = [True] * len(body)
         first = body.splitlines()[0]
         label = re.sub(r"^\*\*|\*\*", "", first)
         label = re.sub(r"^[DIR]\d+[a-z]?\s+", "", label)
@@ -578,6 +590,14 @@ def source_clauses(text: str) -> list[dict]:
     ids = {item["id"] for item in result}
     if len(result) < 60 or len(ids) != len(result):
         raise ValueError("Missing or duplicate SSOT clauses; refusing to write")
+    unowned = next((index for index, (char, claimed) in enumerate(zip(text, owned))
+                    if not claimed and not char.isspace()), None)
+    if unowned is not None:
+        line_end = text.find("\n", unowned)
+        if line_end < 0:
+            line_end = len(text)
+        raise ValueError("Unowned SSOT normative bytes at line %d: %r" %
+                         (text.count("\n", 0, unowned) + 1, text[unowned:line_end]))
     for item in result:
         for ref in CLAUSE_REF.finditer(item["body"]):
             if ref[1] not in ids:
