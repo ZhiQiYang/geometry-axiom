@@ -130,6 +130,72 @@ def _safe_path(root, path):
             raise ValueError('R386_NATIVE_SYMLINK: ' + str(current))
 
 
+def _replace_payloads(root, payloads):
+    """Prepare every new byte string before replacing any target.
+
+    Existing targets are snapshotted into same-directory temporary files so a
+    later os.replace failure restores exact bytes. A preparation failure never
+    reaches a target path.
+    """
+    root = Path(root).resolve()
+    token = '.native-registry-%d-%x' % (os.getpid(), id(payloads))
+    prepared, seen = [], set()
+    for index, (path, raw) in enumerate(sorted(payloads.items(), key=lambda item: os.fspath(item[0]))):
+        if type(raw) is not bytes:
+            raise TypeError('R386_NATIVE_TRANSACTION_BYTES: ' + str(path))
+        target = Path(os.path.abspath(path))
+        _safe_path(root, target)
+        if target in seen:
+            raise ValueError('R386_NATIVE_TRANSACTION_DUPLICATE_TARGET: ' + str(target))
+        seen.add(target)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        before = target.read_bytes() if target.exists() else None
+        suffix = token + '.%d' % index
+        candidate = target.with_name(target.name + suffix + '.new')
+        snapshot = target.with_name(target.name + suffix + '.old')
+        for temporary in (candidate, snapshot):
+            _safe_path(root, temporary)
+            if temporary.exists():
+                raise ValueError('R386_NATIVE_TRANSACTION_TEMP_EXISTS: ' + str(temporary))
+        prepared.append((target, before, candidate, snapshot, raw))
+
+    try:
+        for target, before, candidate, snapshot, raw in prepared:
+            if before is not None:
+                snapshot.write_bytes(before)
+            candidate.write_bytes(raw)
+    except Exception:
+        for _, _, candidate, snapshot, _ in prepared:
+            candidate.unlink(missing_ok=True)
+            snapshot.unlink(missing_ok=True)
+        raise
+
+    replaced = []
+    try:
+        for entry in prepared:
+            os.replace(entry[2], entry[0])
+            replaced.append(entry)
+    except Exception as exc:
+        rollback_errors = []
+        for target, before, _, snapshot, _ in reversed(replaced):
+            try:
+                if before is None:
+                    target.unlink(missing_ok=True)
+                else:
+                    os.replace(snapshot, target)
+            except Exception as rollback:
+                rollback_errors.append('%s: %s' % (target, rollback))
+        for _, _, candidate, snapshot, _ in prepared:
+            candidate.unlink(missing_ok=True)
+            snapshot.unlink(missing_ok=True)
+        if rollback_errors:
+            raise RuntimeError('R386_NATIVE_TRANSACTION_ROLLBACK: ' + '; '.join(rollback_errors)) from exc
+        raise
+
+    for _, _, _, snapshot, _ in prepared:
+        snapshot.unlink(missing_ok=True)
+
+
 def _paths(root, folder):
     path = Path(root) / folder
     _safe_path(root, path)
@@ -479,7 +545,7 @@ def init_suite(root, *, name, file, kind, needs=()):
 
 def update_expected(root, entries):
     """Only run_all's existing complete-census gate may call this writer."""
-    root = Path(root)
+    root = Path(root).resolve()
     records = load_registry(root)
     if set(entries) != {r['name'] for r in records}:
         raise ValueError('R386_NATIVE_CENSUS_MUST_BE_COMPLETE')
@@ -487,10 +553,13 @@ def update_expected(root, entries):
         value = entries[row['name']]
         if not _expected(value, row['execution']['kind']):
             raise ValueError('R386_NATIVE_EXACT_EXPECTED: ' + row['name'])
+    payloads = {}
     for row in records:
         if row['expected'] != entries[row['name']]:
-            row['expected'] = entries[row['name']]
-            (root / SUITES / (key(row['name']) + '.json')).write_bytes(canonical_bytes(row))
+            updated = dict(row)
+            updated['expected'] = entries[row['name']]
+            payloads[root / SUITES / (key(row['name']) + '.json')] = canonical_bytes(updated)
+    _replace_payloads(root, payloads)
 
 
 def _source(root, digest):
@@ -1005,7 +1074,7 @@ def _github_bytes(endpoint):
 def import_ci_cost(root, out_root, *, name, run_id, job_id, artifact_id, member, planning_upper_ms,
                    fetch=None):
     """Fetch real GitHub originals. The only caller-selected cost is a strict upper margin."""
-    root, out_root = Path(root), Path(out_root)
+    root, out_root = Path(root).resolve(), Path(out_root).resolve()
     fetch = fetch or _github_bytes
     records = {row['name']: row for row in load_registry(root, allow_pending=True)}
     if name not in records:
@@ -1060,10 +1129,7 @@ def import_ci_cost(root, out_root, *, name, run_id, job_id, artifact_id, member,
         if target.exists() and target.read_bytes() != value and not (
                 pending_target and target.read_bytes() == canonical_bytes(records[name])):
             raise ValueError('R386_NATIVE_IMPORT_REFUSES_OVERWRITE: ' + str(rel))
-    for rel, value in payloads.items():
-        target = out_root / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(value)
+    _replace_payloads(out_root, {out_root / rel: value for rel, value in payloads.items()})
     return [{'path': rel.as_posix(), 'bytes': len(value), 'sha256': _sha(value)}
             for rel, value in sorted(payloads.items())]
 
@@ -1328,10 +1394,9 @@ def migrate(root, out_root, *, base_sha=None):
             payloads[(COSTS / (key(name) + '.json')).as_posix()] = canonical_bytes(cost)
     for rel, raw in sorted(payloads.items()):
         path = out_root / rel
-        path.parent.mkdir(parents=True, exist_ok=True)
         if path.exists() and path.read_bytes() != raw:
             raise ValueError('R386_NATIVE_MIGRATION_REFUSES_OVERWRITE: ' + rel)
-        path.write_bytes(raw)
+    _replace_payloads(out_root, {out_root / rel: raw for rel, raw in payloads.items()})
     return [{'path': rel, 'bytes': len(raw), 'sha256': _sha(raw)} for rel, raw in sorted(payloads.items())]
 
 
@@ -1370,15 +1435,18 @@ def main():
     else:
         if args.out is None:
             parser.error('migration / import requires --out')
+        root, out = args.root.resolve(), args.out.resolve()
+        if out == root:
+            parser.error('R386_NATIVE_OUTPUT_ROOT: --out must not equal --root')
         if args.import_suite:
             if any(value is None for value in (args.run_id, args.job_id, args.artifact_id,
                                                args.member, args.planning_upper_ms)):
                 parser.error('--import-suite requires run/job/artifact IDs, member and planning upper milliseconds')
-            paths = import_ci_cost(args.root, args.out, name=args.import_suite, run_id=args.run_id,
+            paths = import_ci_cost(root, out, name=args.import_suite, run_id=args.run_id,
                                    job_id=args.job_id, artifact_id=args.artifact_id, member=args.member,
                                    planning_upper_ms=args.planning_upper_ms)
         else:
-            paths = migrate(args.root, args.out, base_sha=args.base_sha)
+            paths = migrate(root, out, base_sha=args.base_sha)
         result = {'files': paths}
     print(json.dumps(result, ensure_ascii=False, indent=2))
 
