@@ -1598,6 +1598,15 @@ def exit_code(counts, strict):
     return 1 if bad else 0
 
 
+def _unique_json_object(pairs):
+    values = {}
+    for key, value in pairs:
+        if key in values:
+            raise ValueError("duplicate JSON key: " + key)
+        values[key] = value
+    return values
+
+
 def format_counts(counts):
     text = " / ".join(f"{name} {counts[key]}" for name, key in (
         ("殺死 killed", "killed"), ("崩潰 crashed", "crashed"),
@@ -1616,7 +1625,7 @@ def load_records(path):
     if not path.exists():
         return {}
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_json_object)
         if not isinstance(data, dict):
             raise ValueError("top level is not an object")
         return data
