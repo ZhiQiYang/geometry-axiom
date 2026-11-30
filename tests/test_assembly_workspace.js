@@ -733,6 +733,24 @@ test('#118-3 a committed confirm whose canvas refresh fails reports commit and i
     assert.ok(/已套用/.test(status)&&/畫面.*(未|失敗)/.test(status),`ASM_COMMITTED_REFRESH_FAILURE_REPORTS_COMMIT_AND_INCOMPLETE_VIEW:${failure}:${status}`);
   }
 });
+test('#118-followup-1 committed non-transport failures name local recovery instead of reconnection',async()=>{
+  for(const failure of ['source-changed','draft-remove']){
+    const f=fixture();
+    if(failure==='source-changed'){
+      const original=f.env.apiRequest;
+      f.env.apiRequest=async cmd=>{
+        const result=await original(cmd);
+        return cmd==='engineering-read'?{...result,revision:2}:result;
+      };
+    }else f.ref.removeAssemblyDraft=()=>{throw Error('draft removal broke');};
+    const pending=f.t.confirm();f.gate.resolve();await pending;
+    const status=f.element('asmStatus').textContent;
+    assert.match(status,/已套用/);
+    assert.match(status,failure==='source-changed'?/來源已變更/:/draft removal broke/);
+    assert.doesNotMatch(status,/重新連線/,`ASM_COMMITTED_NONTRANSPORT_FAILURE_NOT_CONNECTION:${failure}:${status}`);
+    assert.match(status,/重新開啟組構工作區/,`ASM_COMMITTED_NONTRANSPORT_FAILURE_HAS_LOCAL_RECOVERY:${failure}:${status}`);
+  }
+});
 test('#118-4 a failed cancel is not reported as a completed cancel',async()=>{
   const f=fixture(),original=f.env.apiRequest;f.t.render();
   f.env.apiRequest=async cmd=>cmd.startsWith('assembly-cancel ')?(f.calls.push(cmd),{ok:false,error:'cancel did not reach native'}):original(cmd);
