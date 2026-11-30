@@ -3,7 +3,7 @@
 
 Python 3 standard library + Node.js; no network, npm packages or alternate reader.
 The existing canonical HTML is the versioned UI/illustration/review template.
-Only 公理層-閱讀器.html is ever written. --check validates without writing.
+Only 公理層-閱讀器.html is ever written. --check validates and byte-compares an in-memory rebuild without writing.
 GEO-131 witness figures (geometry-guide/witness/*.svg) are embedded read-only; the
 engine is never run here — byte drift of those figures is witness.py --check's job.
 --review-json optionally merges an exported axiom-review/v1 review backup.
@@ -1186,6 +1186,8 @@ def validate(source: str, axiom: str, plain: str) -> dict:
         assert "<style" not in sec, "GEO-141 Q8 圖的樣式內聯了,會汙染全域"
     assert not stale_counts(source, counts), "GEO-140 殘留硬編碼計數: " + "; ".join(stale_counts(source, counts))
     assert not re.search(r"https?://|<link\b|<script\b[^>]*\bsrc\s*=|@import", source, re.I), "external reader resource"
+    rebuilt = rebuild(source, axiom, plain)
+    assert rebuilt == source, "--check in-memory rebuild byte drift"
     return {"clauses": len(clauses), "blocks": len(data["blocks"]), "comments": len(data["comments"]), "witness": counts["witness"], "examples": counts["examples"], "textRevision": counts["textRevision"], "five_asserts": "pass", "independent_ssot": "pass", "source_sections": "pass", "patches": len(PATCHES), "counts_single_source": "pass", "geo120": "pass", "search": "pass", "color_tokens": "pass", "documentHash": data["documentHash"]}
 
 
@@ -2054,7 +2056,8 @@ def rebuild(template: str, axiom: str, plain: str, review=None) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="Verify existing canonical reader against current source")
+    parser.add_argument("--check", action="store_true",
+                        help="Verify the canonical reader and require an identical in-memory rebuild")
     parser.add_argument("--review-json", type=Path, help="Merge a same-base exported review backup; conflicting records reject")
     args = parser.parse_args()
     source = CANONICAL.read_text(encoding="utf-8")
