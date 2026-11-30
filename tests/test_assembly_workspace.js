@@ -789,6 +789,13 @@ test('#118-5 a stored rule draft with duplicate slot ids never yields one contro
   const names=f.state.draft.data.slots.map(v=>v.name);
   assert.ok(names.filter(n=>n==='丙').length<=1,'ASM_DUPLICATE_SLOT_ID_EDITS_ONE_SLOT:'+JSON.stringify(names));
 });
+test('#118-followup-3 asm-warning has an explicit visible warning style',()=>{
+  const css=fs.readFileSync(require.resolve('../geometry-web/assembly-workspace.css'),'utf8');
+  const warning=css.match(/\.asm-warning\{([^}]*)\}/);
+  assert.ok(warning,'ASM_WARNING_HAS_EXPLICIT_STYLE');
+  assert.match(warning[1],/\bcolor\s*:/,'ASM_WARNING_HAS_TEXT_CONTRAST');
+  assert.match(warning[1],/(?:background|border(?:-left)?)\s*:/,'ASM_WARNING_HAS_VISIBLE_CONTAINER');
+});
 test('#118-6 switching a literal size to a typed source does not keep showing the superseded literal',async()=>{
   const f=fixture(),material={kind:'timber',id:'pine',version:1,name:'松木',A:40,B:90};
   f.state.read={revision:1,state:{rules:[{value:rule(),fingerprint:'a'.repeat(64)}],bindings:[]}};f.state.engineering={materials:[material],parameters:[],specs:[]};
