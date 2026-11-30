@@ -1,0 +1,213 @@
+'use strict';
+// Live native bridge plus the production Session/ReferenceWorkspace. The VM
+// fixture replaces DOM/PDF presentation only; it is not Chromium evidence.
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+const vm=require('node:vm');
+const {spawn,execFileSync}=require('node:child_process');
+const {createHash,randomBytes}=require('node:crypto');
+const ROOT=process.env.Z3_TEST_ROOT||path.resolve(__dirname,'..');
+const EXE=process.env.GEOMETRY_TEST_BRIDGE;
+const {fixture}=require(path.join(ROOT,'tests/fixtures/reference_workspace_vm.cjs'));
+const P=require(path.join(ROOT,'geometry-web/project-store.js'));
+const {Session}=require(process.env.GEOMETRY_TEST_FRAMING_SESSION||path.join(ROOT,'geometry-web/framing-template-session.js'));
+const F=P.Features.Framing;
+const sha=b=>createHash('sha256').update(b).digest('hex');
+function sealedReceipt(command){
+  // Execute the existing test loader of the actual serve.py functions. The
+  // bridge callback is an assertion trap: this early lookup must seal the id
+  // and the late confirm must not dispatch to the already-live native process.
+  const code=`import hashlib,importlib.util,json,pathlib,sys,threading,uuid
+from types import SimpleNamespace
+root=pathlib.Path(sys.argv[1])
+spec=importlib.util.spec_from_file_location('z3_receipt_source',root/'tests/test_recorded_api_receipts.py')
+module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+api=module.load_receipt_functions()
+native=SimpleNamespace(session=uuid.uuid4().hex,api_receipts={},api_sealed=set(),receipt_lock=threading.Lock())
+called=[]
+def no_dispatch(command):
+ called.append(command)
+ raise AssertionError('Z3_SEALED_RECEIPT_MUST_NOT_DISPATCH')
+api.update(current_native_context=lambda:native,ask_bridge=no_dispatch)
+request_id=str(uuid.uuid4())
+lookup=api['recorded_api']({'session':native.session,'receipt':request_id})
+late=api['recorded_api']({'session':native.session,'requestId':request_id,'cmd':sys.argv[2]})
+assert not called
+print(json.dumps({'lookupRaw':lookup.decode(),'lateRaw':late.decode(),'bridgeCalls':called,'sourceSha256':hashlib.sha256((root/'geometry-web/serve.py').read_bytes()).hexdigest()},ensure_ascii=False))
+`;
+  return JSON.parse(execFileSync(process.env.PYTHON||(process.platform==='win32'?'python':'python3'),['-B','-c',code,ROOT,command],{encoding:'utf8',timeout:10000,maxBuffer:1048576}));
+}
+
+class Bridge {
+  constructor(){
+    assert.ok(EXE&&fs.existsSync(EXE),'Z3_NATIVE_BINARY_REQUIRED');
+    this.dir=fs.mkdtempSync(path.join(os.tmpdir(),'z3-native-case-'));
+    this.proc=spawn(EXE,[],{cwd:ROOT,stdio:['pipe','pipe','pipe']});
+    this.rows=[];this.queue=[];this.buffer='';this.stderr='';this.closed=false;
+    this.proc.stderr.setEncoding('utf8');this.proc.stderr.on('data',s=>this.stderr+=s);
+    this.proc.stdout.setEncoding('utf8');this.proc.stdout.on('data',s=>{
+      this.buffer+=s;for(;;){const n=this.buffer.indexOf('\n');if(n<0)break;const line=this.buffer.slice(0,n+1);this.buffer=this.buffer.slice(n+1);const item=this.queue.shift();
+        if(!item)throw Error('Z3_UNSOLICITED_NATIVE_REPLY');clearTimeout(item.timer);
+        this.rows.push({command:item.command,raw:line});try{item.resolve(JSON.parse(line));}catch(e){item.reject(e);}
+      }
+    });
+    this.proc.on('error',e=>{for(const item of this.queue.splice(0)){clearTimeout(item.timer);item.reject(e);}});
+    this.proc.on('close',(code,signal)=>{this.closed=true;this.exitCode=code;this.exitSignal=signal;for(const item of this.queue.splice(0)){clearTimeout(item.timer);item.reject(Error(`Z3_NATIVE_EXIT code=${code} signal=${signal} ${this.stderr}`));}});
+  }
+  ask(command){
+    assert.equal(this.queue.length,0,'Z3_SERIAL_NATIVE_REQUESTS');
+    return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{this.proc.kill('SIGKILL');reject(Error('Z3_NATIVE_TIMEOUT '+command));},30000);this.queue.push({command,resolve,reject,timer});this.proc.stdin.write(command+'\n');});
+  }
+  async ok(command){const r=await this.ask(command);assert.equal(r.ok,true,'Z3_NATIVE_ENTRY '+command+' '+JSON.stringify(r));return r;}
+  async packet(command,value){const filename=path.join(this.dir,'request.json');fs.writeFileSync(filename,JSON.stringify(value));return this.ask(command+' '+filename);}
+  async observation(){const r={};for(const c of ['dump','identity-read','newid','engineering-read']){await this.ok(c);r[c]=this.rows.at(-1).raw;}return r;}
+  async history(){
+    const original=(await this.ok('dump')).text,redo=[],undo=[];
+    for(let i=0;i<34;i++){const r=await this.ask('line redo');if(!r.ok)break;redo.push((await this.ok('dump')).text);assert.ok(i<32,'Z3_REDO_BOUND');}
+    for(let i=0;i<34;i++){const r=await this.ask('line undo');if(!r.ok)break;undo.push((await this.ok('dump')).text);assert.ok(i<32,'Z3_UNDO_BOUND');}
+    for(let i=0;i<undo.length-redo.length;i++)await this.ok('line redo');
+    assert.equal((await this.ok('dump')).text,original,'Z3_HISTORY_CURSOR_RESTORED');
+    return {redo,undo};
+  }
+  async stop(label,extra={}){
+    if(!this.closed){await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{this.proc.kill('SIGKILL');reject(Error('Z3_NATIVE_CLEANUP_TIMEOUT'));},3000);this.proc.once('close',()=>{clearTimeout(timer);resolve();});this.proc.stdin.end();});}
+    const dir=process.env.GEOMETRY_Z3_RECEIPTS;if(dir){fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,label+'.json'),JSON.stringify({schema:'z3-live-bridge/1',binary:EXE,binarySha256:sha(fs.readFileSync(EXE)),rows:this.rows,stderr:this.stderr,...extra},null,2));}
+    fs.rmSync(this.dir,{recursive:true,force:true});
+    assert.equal(this.exitCode,0,'Z3_NATIVE_NORMAL_EXIT '+this.exitSignal);
+  }
+}
+function hostBytes(w){
+  // Snapshot all serializable attachment/history values, retaining Map/Set
+  // entries and binary source bytes. Shared PDF runtime functions are excluded
+  // by the product snapshot contract and checked through source identities.
+  const replacer=(_k,v)=>v instanceof Map?{map:[...v]}:v instanceof Set?{set:[...v]}:v instanceof Uint8Array?{bytes:[...v]}:typeof v==='function'?'[runtime function]':v;
+  return JSON.stringify({project:w.getProjectState(),frame:w.history.snapshot(),undo:w.history.undo,redo:w.history.redo,group:w.history.group,blockCoreRedo:w.history.blockCoreRedo},replacer);
+}
+async function seed(b){
+  await b.ok('reset');await b.ok('identity-epoch '+randomBytes(16).toString('hex'));
+  await b.ok('line surface 1 origin 0 0 2500 u +x v +y outline 0,0 3740,0 3740,2000 0,2000');
+  const revision=(await b.ok('engineering-read')).revision;
+  const r=await b.packet('engineering-preview',{schema:'engineering-transaction/1',expectedRevision:revision,operations:[
+    {op:'publish-material',value:{id:'z3-board',version:1,kind:'panel',name:'Z3試驗板材',width:915,length:1830,thickness:'6'}},
+    {op:'put-parameter',value:{id:90,name:'承接',fields:[{id:1,name:'X',type:'dimension',input:'8'}]}}
+  ]});assert.ok(r.ok&&r.preview.valid,'Z3_SEED_VALID');await b.ok('engineering-confirm '+r.preview.token);
+  await b.ok('line identity-ledger activate');await b.ok('line canvas-pos boundary 1 10 20');await b.ok('line undo');
+}
+async function ready(b,mode){
+  await seed(b);const f=await fixture();f.env.connection.session='z3-native-service';
+  const trace={mode,confirmSent:0,cancelSent:0,preflightRejected:false};let recoveryStamp=null;
+  const transport={post:(url,body)=>b.packet(url.endsWith('/read')?'framing-template-read':'framing-template-preview',body),command:async command=>{
+    if(command.startsWith('framing-template-cancel ')){trace.cancelSent++;return b.ask(command);}
+    assert.ok(command.startsWith('framing-template-confirm '));
+    if(mode==='preflight'){
+      f.env.oc.busy=true;let error;try{f.w.beginTimberConfirmation(command.split(' ')[1],command);}catch(e){error=e;}finally{f.env.oc.busy=false;}
+      assert.ok(error,'Z3_REAL_HOST_PREFLIGHT_REJECTED');trace.preflightRejected=true;return {ok:false,error:error.message};
+    }
+    if(mode==='native-stale'){
+      await b.ok('line boundary 2 outline 0,0 10,0 10,10 0,10');
+      trace.beforeRejectedConfirm=await b.observation();
+    }
+    const stamp=f.w.beginTimberConfirmation(command.split(' ')[1],command);let sent=command;
+    if(mode==='receipt-sealed'){
+      trace.receipt=sealedReceipt(command);const result=JSON.parse(trace.receipt.lateRaw);f.w.observe(command,result);f.w.finishAssemblyConfirmation(stamp);return result;
+    }
+    if(mode==='native-token')sent=command.replace(/ [a-f0-9]{64}$/,' '+'0'.repeat(64));
+    trace.confirmSent++;const result=await b.ask(sent);
+    if(mode==='lost-reply'){trace.recovered={command,result};recoveryStamp=stamp;return {ok:false,transport:true,sent:true,error:'Injected lost response after actual native commit'};}
+    f.w.observe(command,result);f.w.finishAssemblyConfirmation(stamp);
+    return result;
+  }};
+  const s=new Session({host:f.w,transport,boundaryId:1});await s.open();s.save(F.create('z3-recipe','Z3候選取消'));
+  s.selectSource(1,{boundary:'rc',timber:'literal'},{panel:{id:'z3-board',version:1},threshold:{parameterId:90,fieldId:1}});
+  const recover=()=>{assert.ok(recoveryStamp,'Z3_EXACT_RECEIPT_PENDING');f.w.observe(trace.recovered.command,trace.recovered.result);f.w.finishAssemblyConfirmation(recoveryStamp);recoveryStamp=null;};
+  return {...f,s,trace,transport,recover};
+}
+
+for(const mode of ['preflight','native-token','receipt-sealed'])test('Z3 native-backed '+mode+' rejection retains exact cleanup owner', {timeout:180000},async()=>{
+  const b=new Bridge(),extra={};let s;try{
+    const f=await ready(b,mode);s=f.s;const historyBefore=await b.history();
+    // history traversal is a deliberate source revision change, so read again.
+    await s.open();s.select('z3-recipe');s.selectSource(1,{boundary:'rc',timber:'literal'},{panel:{id:'z3-board',version:1},threshold:{parameterId:90,fieldId:1}});
+    const before=await b.observation(),hostBefore=hostBytes(f.w);await s.preview();const token=s.candidate.token,owner=s.ownerKey;
+    assert.deepEqual(await b.observation(),before,'Z3_REAL_PREVIEW_ZERO_WRITE');
+    const result=await s.confirm();assert.equal(result.ok,false,'Z3_EXPECTED_REJECTION');
+    if(mode==='native-token')assert.equal(result.code,'TOKEN','Z3_NATIVE_TOKEN_REFUSAL');else assert.equal(f.trace.confirmSent,0,'Z3_PREFLIGHT_NEVER_SENT');
+    if(mode==='receipt-sealed'){assert.equal(result.error,'操作未送達，場景未變更；請重新操作。','Z3_REAL_RECEIPT_SEAL_RESPONSE');assert.deepEqual(f.trace.receipt.bridgeCalls,[]);}
+    const kept=!!s.candidate&&s.candidate.token===token&&s.ownerKey===owner&&!!s.lease;
+    let hostBlocked=false;try{f.w.assertEditable();}catch(_){hostBlocked=true;}
+    const retry=await b.packet('framing-template-preview',s.payload());assert.equal(retry.code,'PENDING','Z3_NATIVE_CANDIDATE_STILL_LIVE');
+    assert.deepEqual(await b.observation(),before,'Z3_REJECT_ZERO_WRITE');assert.equal(hostBytes(f.w),hostBefore,'Z3_HOST_REJECT_ZERO_WRITE');
+    // Exercise the public Session cancel, then independently rescue only if
+    // baseline lost its handle, so every red run also proves native cleanup.
+    await s.cancel();const cancelledViaSession=f.trace.cancelSent>0;
+    if(!cancelledViaSession)await b.ok('framing-template-cancel '+token+' '+owner);
+    assert.deepEqual(await b.observation(),before,'Z3_CANCEL_ZERO_WRITE');assert.deepEqual(await b.history(),historyBefore,'Z3_UNDO_REDO_CONTENT_EXACT');
+    f.w.assertEditable();
+    Object.assign(extra,{trace:f.trace,kept,hostBlocked,cancelledViaSession,before,hostBeforeSha256:sha(hostBefore),historyBefore,terminal:s.phase});
+    console.log('Z3_LIVE_RESULT '+JSON.stringify({mode,kept,hostBlocked,cancelledViaSession,nativeCandidateWasLive:true,zeroWrite:true,historyExact:true,trace:f.trace}));
+    assert.ok(kept&&hostBlocked&&cancelledViaSession,mode==='preflight'?'Z3_PREFLIGHT_RETAINS_CANCEL_OWNER':mode==='receipt-sealed'?'Z3_SEALED_RECEIPT_RETAINS_CANCEL_OWNER':'Z3_NATIVE_REJECT_RETAINS_CANCEL_OWNER');
+  }finally{await b.stop(mode,extra);}
+});
+
+test('Z3 actual native stale rejection consumes candidate and releases lease',{timeout:180000},async()=>{
+  const b=new Bridge(),extra={};try{
+    const f=await ready(b,'native-stale'),s=f.s;await s.preview();const token=s.candidate.token,owner=s.ownerKey,hostBefore=hostBytes(f.w);
+    const result=await s.confirm();assert.equal(result.ok,false);assert.equal(result.code,'STALE','Z3_ACTUAL_NATIVE_STALE');
+    assert.deepEqual(await b.observation(),f.trace.beforeRejectedConfirm,'Z3_STALE_REJECT_ZERO_WRITE');
+    assert.equal(hostBytes(f.w),hostBefore,'Z3_STALE_HOST_ZERO_WRITE');
+    const prior=await b.ask('framing-template-cancel '+token+' '+owner);assert.equal(prior.ok,false);assert.equal(prior.code,'TOKEN','Z3_NATIVE_STALE_ALREADY_CONSUMED');
+    assert.equal(s.pending,false,'Z3_CONSUMED_REJECTION_RELEASES_LEASE');f.w.assertEditable();
+    await s.open();s.select('z3-recipe');s.selectSource(1,{boundary:'rc',timber:'literal'},{panel:{id:'z3-board',version:1},threshold:{parameterId:90,fieldId:1}});
+    await s.preview();await s.cancel();f.w.assertEditable();Object.assign(extra,{trace:f.trace,token,result,prior});
+    console.log('Z3_LIVE_RESULT '+JSON.stringify({mode:'native-stale',nativeCandidateConsumed:true,hostReleased:true,newPreviewAndCancel:true}));
+  }finally{await b.stop('native-stale',extra);}
+});
+
+test('Z3 native committed lost reply settles once with one complete history frame',{timeout:180000},async()=>{
+  const b=new Bridge(),extra={};try{
+    const f=await ready(b,'lost-reply'),s=f.s;const before=(await b.ok('dump')).text,hostFrames=f.w.history.undo.length;
+    await s.preview();const token=s.candidate.token;const unknown=await s.confirm();assert.equal(unknown.transport,true);assert.equal(s.phase,'unknown');
+    const after=(await b.ok('dump')).text;assert.notEqual(after,before,'Z3_REAL_NATIVE_COMMIT');
+    assert.equal(f.w.history.undo.length,hostFrames,'Z3_UNRECOVERED_HOST_HISTORY_UNCHANGED');assert.throws(()=>f.w.assertEditable(),undefined,'Z3_UNKNOWN_CONFIRM_BLOCKS_HOST');
+    await assert.rejects(()=>s.confirm(),/FT_NOT_CONFIRMABLE/,'Z3_UNKNOWN_CONFIRM_NO_RESEND');
+    assert.equal(s.settleRecovered('framing-template-confirm 999 '+'f'.repeat(64),f.trace.recovered.result),false,'Z3_WRONG_RECEIPT_IGNORED');
+    f.recover();assert.equal(s.settleRecovered(f.trace.recovered.command,f.trace.recovered.result),true);assert.equal(s.phase,'committed');
+    assert.equal(s.settleRecovered(f.trace.recovered.command,f.trace.recovered.result),false,'Z3_RECEIPT_CONSUMED_ONCE');
+    assert.equal(f.trace.confirmSent,1,'Z3_EXACTLY_ONE_NATIVE_CONFIRM');assert.equal(f.w.history.undo.length,hostFrames+1,'Z3_EXACTLY_ONE_HOST_HISTORY');
+    await b.ok('line undo');assert.equal((await b.ok('dump')).text,before,'Z3_COMPLETE_NATIVE_UNDO');await b.ok('line redo');assert.equal((await b.ok('dump')).text,after,'Z3_COMPLETE_NATIVE_REDO');
+    Object.assign(extra,{trace:f.trace,token,before,after,hostFrames});console.log('Z3_LIVE_RESULT '+JSON.stringify({mode:'lost-reply',confirmSent:1,hostHistoryDelta:1,nativeUndoRedoExact:true}));
+  }finally{await b.stop('lost-reply',extra);}
+});
+
+test('Z3 actual workspace retirement cancels its real native candidate',{timeout:180000},async()=>{
+  const b=new Bridge(),extra={};try{
+    await seed(b);const historyBefore=await b.history(),f=await fixture();f.env.connection.session='z3-retirement-service';let captured;
+    class CapturedSession extends Session{constructor(options){super(options);captured=this;}}
+    const commands=[];
+    Object.assign(f.env,{ReferenceWorkspace:f.w,acknowledgedApiResults:new Set(),pendingApiResults:new Map(),
+      apiRequest:async command=>{commands.push(command);return b.ask(command);},
+      connectionFailed:message=>{throw Error('Z3_RETIRE_UNEXPECTED_TRANSPORT_FAILURE '+message);},
+      readApiReceipt:async()=>{throw Error('Z3_RETIRE_HAS_NO_UNKNOWN_RECEIPT');},
+      fetch:async(url,request)=>{assert.ok(['/framing-template/read','/framing-template/preview'].includes(url));const result=await b.packet(url.endsWith('/read')?'framing-template-read':'framing-template-preview',JSON.parse(request.body));return {ok:true,headers:{get:key=>key==='X-Geometry-Session'?f.env.connection.session:null},json:async()=>result};}
+    });
+    f.env.window.GeometryFramingRecipes=F;f.env.window.GeometryFramingSession={Session:CapturedSession};
+    // Rendering is deliberately absent; the shipped workspace ownership and
+    // retirement code still executes. This is not a DOM/Chromium assertion.
+    f.env.document.querySelector=()=>null;
+    const filename=process.env.GEOMETRY_TEST_FRAMING_WORKSPACE||path.join(ROOT,'geometry-web/framing-template-workspace.js');
+    vm.runInNewContext(fs.readFileSync(filename,'utf8'),f.env,{filename});const workspace=f.env.window.FramingWorkspace;
+    assert.equal(await workspace.open(1,null,1),true,'Z3_REAL_WORKSPACE_OPEN');const s=captured;
+    s.save(F.create('z3-retired','Z3退役候選'));s.selectSource(1,{boundary:'rc',timber:'literal'},{panel:{id:'z3-board',version:1},threshold:{parameterId:90,fieldId:1}});
+    const before=await b.observation(),hostBefore=hostBytes(f.w),payload=s.payload();await s.preview();const token=s.candidate.token,owner=s.ownerKey;
+    assert.deepEqual(await b.observation(),before,'Z3_RETIRE_PREVIEW_ZERO_WRITE');await workspace.retireContext();
+    const observed={workspacePending:workspace.pending,workspaceOpen:workspace.isOpen,sessionPending:s.pending,commands:[...commands]};
+    let hostIdle=true;try{f.w.assertEditable();}catch(_){hostIdle=false;}observed.hostIdle=hostIdle;
+    const next=await b.packet('framing-template-preview',payload);observed.nextNativePreview=next.ok?'accepted':next.code;
+    if(next.ok)await b.ok('framing-template-cancel '+next.preview.token+' '+next.ownerKey);
+    else{assert.equal(next.code,'PENDING','Z3_RETIRE_BASELINE_NATIVE_PENDING');await b.ok('framing-template-cancel '+token+' '+owner);}
+    assert.deepEqual(await b.observation(),before,'Z3_RETIRE_CANCEL_ZERO_WRITE');assert.equal(hostBytes(f.w),hostBefore,'Z3_RETIRE_HOST_ZERO_WRITE');assert.deepEqual(await b.history(),historyBefore,'Z3_RETIRE_HISTORY_EXACT');
+    Object.assign(extra,{observed,token,owner,before,historyBefore});console.log('Z3_LIVE_RESULT '+JSON.stringify({mode:'retirement',...observed,zeroWrite:true,historyExact:true}));
+    assert.ok(!observed.workspacePending&&!observed.workspaceOpen&&!observed.sessionPending&&observed.hostIdle&&observed.nextNativePreview==='accepted'&&commands.length===1&&commands[0]===`framing-template-cancel ${token} ${owner}`,'Z3_RETIRE_REACHABLE_EXACT_CANCELLATION');
+  }finally{await b.stop('retirement',extra);}
+});

@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/canvas_sections/P4923.js",
+    "reason": "Z3 P4923 strict independent canvas test: trusted UI preview/cancel and explicit R03 retirement lifecycle injection; dispatched only by canvas_registry.js, never a product runtime dependency.",
+    "sha256": "3eff1363e99a4250a62bfcf1fbe28a30ed591bbd262b4aaac0b5421971ebff55"
+  },
+  "schema": "geometry-architecture-entry/1"
+}
