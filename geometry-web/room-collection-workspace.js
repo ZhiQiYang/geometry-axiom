@@ -953,11 +953,19 @@ const RoomCollectionWorkspace = (() => {
     const current = () => instance === operation && operation.generation === settledGeneration && token() === settledContext;
     await renderObjects(); if (!current()) return true;
     await prepareSharedPages(); if (!current()) return true;
+    const statusNode=document.getElementById("status"),statusBeforeFocus=statusNode?.textContent||"";
     await enterFocus("face", room.boundaryId); if (!current()) return true;
+    const focusReached=oc.edit?.bid===room.boundaryId,statusAfterFocus=statusNode?.textContent||"";
+    const focusHint=!focusReached&&statusAfterFocus&&statusAfterFocus!==statusBeforeFocus?statusAfterFocus:"";
     fiShowTab("underlay"); feSetTool("select");
     const saveAfter = W().saveOutcome;
-    if (saveAfter && saveAfter.seq > saveMark && saveAfter.ok === false)
-      setStatus("⚠ 專案尚未保存：" + saveAfter.message + " 房間「" + name + "」已確認為獨立邊界 · 可復原；請再保存一次專案。");
+    if (saveAfter && saveAfter.seq > saveMark && saveAfter.ok === false) {
+      if (focusReached)
+        setStatus("⚠ 專案尚未保存：" + saveAfter.message + " 房間「" + name + "」已確認為獨立邊界 · 可復原；請再保存一次專案。");
+      else
+        setStatus("⚠ 專案尚未保存：" + saveAfter.message + " 房間「" + name + "」已建立、畫面未切到 · 可復原；請再保存一次專案。" + (focusHint ? " " + focusHint : ""));
+    } else if (!focusReached)
+      setStatus("房間「" + name + "」已建立、畫面未切到 · 可復原。" + (focusHint ? " " + focusHint : ""));
     else setStatus("✓ 房間「" + name + "」已保存為獨立邊界 · 可復原");
     return true;
   }
