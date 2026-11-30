@@ -159,6 +159,96 @@ class BoundaryPairHostNative(unittest.TestCase):
         self.cmd('line history-end')  # a refused line inside a group already rolls the group back
         self.assertEqual(before, self.snapshot(), 'R17_HOST_DSL_CANNOT_SETTLE_OWNED_PAIR')
         self.confirm(pending)
+        self.ownership_marks_end_with_their_candidate()
+
+    def ownership_marks_end_with_their_candidate(self):
+        """#531 建議 1: the runtime ownership marks never outlive the candidate they name.
+
+        Each row ends a host-owned candidate another way. Afterwards the old
+        host token and owner key settle nothing, a pure DSL pair is cancelled
+        and confirmed by the DSL route, and a new host candidate is again closed
+        to that route. The settling flag itself is not observable from outside;
+        the last step is its observable consequence (were it left set, the DSL
+        route would settle the new host-owned candidate).
+        """
+        scene = self.directory / 'ownership.scene'
+
+        def replaced(command):
+            def run(pending):
+                self.ok(command)
+                if command == 'default':  # the default World is not this fixture
+                    self.assertEqual('TOKEN', self.token(pending).get('code'), marker + 'default')
+                    self.ok('reset')
+                self.ok('line ' + SURFACE)
+            return run
+
+        def loadfile(pending):
+            self.ok('loadfile ' + str(scene))
+
+        def load_confirm(pending):
+            prepared = self.ok('load-prepare ' + str(scene))
+            self.ok('load-confirm ' + str(prepared['token']))
+
+        def undo_redo(pending):
+            self.ok('line undo')
+            self.ok('line redo')
+
+        def group_rollback(pending):
+            self.ok('line history-begin')
+            self.ok('line spec ownership_group 1')
+            self.assertFalse(self.cmd('line no-such-command')['ok'])
+            self.assertFalse(self.cmd('line history-end')['ok'], marker + 'the refused line already rolled the group back')
+
+        def group_confirm(pending):
+            self.ok('line history-begin')
+            self.assertEqual('HISTORY_GROUP', self.token(pending).get('code'))
+            self.ok('line history-end')
+
+        def direct_commit(pending):
+            self.ok('line spec ownership_direct 1')
+
+        marker = 'R17_HOST_OWNERSHIP_MARK_LIFECYCLE: '
+        rows = (('reset', replaced('reset'), 'TOKEN'), ('default', replaced('default'), 'TOKEN'),
+                ('loadfile', loadfile, 'TOKEN'), ('load-confirm', load_confirm, 'TOKEN'),
+                ('undo-redo', undo_redo, 'STALE_OR_INVALID'), ('history-group-rollback', group_rollback, 'STALE_OR_INVALID'),
+                ('history-group-host-confirm', group_confirm, 'TOKEN'), ('direct-commit', direct_commit, 'STALE_OR_INVALID'))
+        for name, transition, first_code in rows:
+            with self.subTest(transition=name):
+                self.ok('reset')
+                self.ok('line ' + SURFACE)
+                self.ok('line spec ownership_history 1')
+                scene.write_text(self.ok('dump')['text'], encoding='utf-8', newline='\n')
+                old = self.accepted()
+                transition(old)
+                # A candidate that is still staged but stale ends at its owner; a discarded one is already gone.
+                self.assertEqual(first_code, self.token(old).get('code'), marker + name)
+                for cancel in (False, True):
+                    self.assertEqual('TOKEN', self.token(old, cancel=cancel).get('code'), marker + name + ': old host token')
+                before = self.snapshot()
+                staged = self.dsl_pair()
+                self.assertTrue(staged.get('ok') and staged['preview']['valid'], marker + name + ': ' + repr(staged)[:300])
+                token = staged['preview']['token']
+                self.assertNotEqual(old['preview']['token'], token, marker + name + ': tokens never reused')
+                for cancel in (False, True):
+                    for candidate in (token, old['preview']['token']):
+                        self.assertEqual('TOKEN', self.token(old, cancel=cancel, token=candidate).get('code'),
+                                         marker + name + ': old owner key cannot settle a DSL pair')
+                self.assertEqual(before, self.snapshot(), marker + name + ': zero write')
+                self.assertTrue(self.cmd('line boundary-pair cancel').get('ok'), marker + name + ': DSL pair cancels by DSL')
+                self.assertEqual(before, self.snapshot(), marker + name + ': cancel zero write')
+                staged = self.dsl_pair()
+                done = self.cmd('line boundary-pair confirm ' + str(staged['preview']['token']))
+                self.assertTrue(done.get('ok') and done.get('history_changed'), marker + name + ': DSL pair confirms by DSL: ' + repr(done)[:300])
+                group = self.read()['groups'][0]
+                self.assertEqual([40, 41], group['ids'], marker + name)
+                fresh = self.accepted({'op': 'delete', 'ids': group['ids']})
+                before = self.snapshot()
+                self.assertFalse(self.cmd('line boundary-pair cancel')['ok'], marker + name + ': new host candidate stays owned')
+                self.assertFalse(self.cmd('line boundary-pair confirm ' + str(fresh['preview']['token']))['ok'],
+                                 marker + name + ': new host candidate stays owned')
+                self.assertEqual(before, self.snapshot(), marker + name + ': owned candidate zero write')
+                cancelled = self.token(fresh, cancel=True)
+                self.assertTrue(cancelled.get('ok') and cancelled.get('cancelled'), marker + name + ': ' + repr(cancelled))
 
     def test_H03_cancel_expires_owned_token_without_world_or_identity_write(self):
         before = self.snapshot()
