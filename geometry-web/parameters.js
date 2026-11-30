@@ -616,7 +616,7 @@ window.ParameterUI = (() => {
     const p = s.preview;
     const navigation = oc.navigationSequence;
     const ownsPresentation = () => current(s) && navigation === oc.navigationSequence;
-    let committed = false;
+    let committed = false, sent = false, placement = null;
     status('正在套用…');
     try {
       const id = s.card.id;
@@ -625,6 +625,7 @@ window.ParameterUI = (() => {
         await window.EvidenceLinksApp.prepareAdoption(clone(s.evidenceAdoption),p);
         if(!ownsPresentation()||s.preview!==p)throw new Error('採用期間參數或畫面已變更，未送出確認。');
       }
+      sent = true;
       await EngineeringAdapter.confirm({token: p.token});
       committed = true;
       // The native token has been consumed. A later presentation failure must
@@ -632,7 +633,7 @@ window.ParameterUI = (() => {
       s.preview = null;
       if (!ownsPresentation()) return;
       /* 真卡落在草稿卡的位置（同一份座標，不受確認前平移或欄寬變化影響）。 */
-      if (s.fresh && s.draftPos) await api(`line canvas-pos parameter ${id} ${s.draftPos.cx} ${s.draftPos.cy}`);
+      if (s.fresh && s.draftPos) placement = await api(`line canvas-pos parameter ${id} ${s.draftPos.cx} ${s.draftPos.cy}`);
       if (!ownsPresentation()) return;
       // Keep pending/mayLeave locked through the final refresh. Clearing state
       // earlier lets a new face navigation race the late parameter selection.
@@ -651,9 +652,15 @@ window.ParameterUI = (() => {
         selectObject('parameter', id);
         centerOnNode('parameter', id);
       } else renderInspector();
-      toast('參數與引用物件已整筆更新，可復原。', 'success');
+      // The definition is committed either way; a refused D12 position write
+      // is reported separately and never retried with the consumed token.
+      if (placement && placement.ok === false) toast('參數已套用，但卡片位置未保存：' + (placement.error || '位置寫入被拒絕'), 'error');
+      else toast('參數與引用物件已整筆更新，可復原。', 'success');
     } catch (e) {
       ReferenceWorkspace.cancelEvidenceConfirmation?.(p.token);
+      // A refusal before engineering-confirm was submitted leaves the native
+      // candidate live; the editor is giving up this token, so retire it there.
+      if (!sent) EngineeringAdapter.cancel({token: p.token}).catch(() => {});
       if (e.engineeringConfirmation?.ok === true) committed = true;
       if (current(s)) {
         s.preview = null;
@@ -892,16 +899,21 @@ window.ParameterUI = (() => {
     });
     $('paramImport').onclick = () => $('paramFile').click();
     $('paramFile').onchange = async e => {
+      // The latest selected package owns the import; an earlier read that
+      // finishes late cannot preview, report errors or retire its candidate.
+      let pick = null;
+      const owns = () => current(s) && s.importPick === pick;
       try {
         const file = e.target.files[0];
         if (!file) return;
+        pick = s.importPick = (s.importPick || 0) + 1;
         if (file.size > 1024 * 1024) throw Error('參數包超過 1 MB。');
         const pkg = JSON.parse(await file.text());
-        if (!current(s)) return;
+        if (!owns()) return;
         s.changed = true;
         paintBadge(s);
         preview(s, false, [{op: 'import-parameters', value: pkg}]);
-      } catch (e) { status(e.message, true); }
+      } catch (e) { if (owns()) status(e.message, true); }
     };
     pane.querySelectorAll('[data-param-use]').forEach(b => b.onclick = () => {
       const [kind, id] = b.dataset.paramUse.split(':');
@@ -969,7 +981,10 @@ window.ParameterUI = (() => {
     $('paramLegacy').innerHTML=`<label>既有具名規格<select id="paramSpec"><option value="">選擇原規格</option>${r.specs.map(x=>`<option value="${esc(x.name)}">${esc(x.name)} · ${x.value} mm</option>`).join('')}</select></label><label>數值 mm<input id="paramSpecValue" type="number" step="1"></label><button class="btn" id="paramSpecSave">預覽更新原規格</button>`;
     if (s.busy) lockConfirmation(s);
     $('paramSpec').onchange=e=>{if(s.busy)return;$('paramSpecValue').value=r.specs.find(x=>x.name===e.target.value)?.value??'';};
-    $('paramSpecSave').onclick=async()=>{if(s.busy)return;const name=$('paramSpec').value,raw=$('paramSpecValue').value;if(!name||!/^[-+]?\d+$/.test(raw)){status('請選規格並輸入整數 mm。',true);return;}if(s.changed){status('請先完成或捨棄參數草稿，再更新原規格。',true);return;}if(await emitLine(`spec ${name} ${raw}`)){state=null;await refreshActive();}};
+    $('paramSpecSave').onclick=async()=>{if(s.busy)return;const name=$('paramSpec').value,raw=$('paramSpecValue').value;if(!name||!/^[-+]?\d+$/.test(raw)){status('請選規格並輸入整數 mm。',true);return;}if(s.changed){status('請先完成或捨棄參數草稿，再更新原規格。',true);return;}if(await emitLine(`spec ${name} ${raw}`)){
+      // Retire only this still-unchanged owner. Raw accepted while the spec
+      // request was pending stays; definition-changed already expired its preview.
+      if(state===s&&!s.changed)state=null;await refreshActive();}};
   }
   async function openLegacy() {
     if(!mayLeave())return;
