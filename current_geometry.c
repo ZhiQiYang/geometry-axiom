@@ -7037,9 +7037,13 @@ static bool apply_placement_line(
 
     for (size_t i = 0; i < world_placement_count(world); ++i) {
         if (geo_placements_at(&world->geo.placement_data,i)->id == id) {
+            /* #118：與 boundary 重宣告同一傳遞方式；CAPACITY 等底層原因不得被固定訊息蓋掉。 */
+            g_revalidate_error[0] = '\0';
             if (!app_placement_replace(world,&candidate)) {
-                scene_error(path, line_no,
-                    "重宣告後有物件失效（參考線/角材/空間沒全過）");
+                char detail[512];
+                snprintf(detail,sizeof detail,"重宣告後有物件失效（參考線/角材/空間沒全過）: placement %u: %s",
+                    id,g_revalidate_error[0]?g_revalidate_error:"dependent objects invalid");
+                scene_error(path, line_no, detail);
                 return false;
             }
             return true;
