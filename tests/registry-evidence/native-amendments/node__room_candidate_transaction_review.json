@@ -1,0 +1,30 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "--test",
+        "--test-reporter=spec",
+        "tests/test_room_candidate_transaction_review.cjs"
+      ],
+      "extra_env": {},
+      "kind": "node-test",
+      "label": "tests/test_room_candidate_transaction_review.cjs",
+      "needs": [],
+      "needs_node": true,
+      "timeout": 300
+    },
+    "expected": {
+      "count": 15,
+      "mode": "count",
+      "unit": "node test"
+    },
+    "files": [
+      "tests/test_room_candidate_transaction_review.cjs"
+    ],
+    "order": "legacy/000319"
+  },
+  "before_sha256": "434819bda291feeb64b3d6347bbb5d11e7bbc52fd8933bb72997ea5117fded56",
+  "name": "node:room_candidate_transaction_review",
+  "reason": "#118 審查：新增四項具名回歸（I65 暫停容量拒絕、R51 跨集合錨點、R52 框架配方、提交後導航失敗），11 -> 15",
+  "schema": "geometry-native-legacy-amendment/1"
+}
