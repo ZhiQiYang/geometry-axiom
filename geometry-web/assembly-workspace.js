@@ -66,7 +66,9 @@ window.AssemblyWorkspace=(()=>{
     const failure=s.draftWriteFailure;if(!failure)return true;
     const prompt=`這次編輯未保存：${failure.message}\n\n要捨棄未保存的編輯，回到上次成功保存的草稿嗎？`;
     if(typeof window.confirm==='function'&&!window.confirm(prompt)){report('未保存的編輯仍留在表單；請修正後再離開。',true);return false;}
-    restoreSavedDraft(s);report('已捨棄未保存的編輯，保留上次成功保存的草稿。');return true;
+    // Redraw from the restored record: the old form's handlers still write
+    // into the discarded object, so later edits would be lost without notice.
+    restoreSavedDraft(s);render();report('已捨棄未保存的編輯，保留上次成功保存的草稿。');return true;
   }
   function changed(redraw=false){invalidate();flush();if(redraw)render();else diagram();report('草稿已保留；保存專案可寫入檔案。');}
   async function readState(x,isCurrent=()=>current(x)){const a=await command('assembly-read'),e=await command('engineering-read'),r=await command('references'),surfaces=await command('surfaces'),b=await command('assembly-read');if(!isCurrent())throw Error('專案或工作區已切換。');if(a.revision!==b.revision||e.revision!==b.revision)throw Error('來源已變更，請重新開啟。');x.read=b;x.references=r;x.surfaces=Array.isArray(surfaces.surfaces)?surfaces.surfaces:null;x.engineering={...e.state,specs:r.specs||[]};}
