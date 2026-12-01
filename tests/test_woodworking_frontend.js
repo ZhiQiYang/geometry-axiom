@@ -238,3 +238,159 @@ test('assembly retargeting retains identities and the original secondary role co
   assert.deepEqual(provider.assemblyInstanceEnd(rule,'finish'),{kind:'member',memberId:17});
   assert.throws(()=>provider.assemblyInstanceEnd({...rule,joints:rule.joints.slice(1)},'start'),/新版缺少副支端接來源/);
 });
+
+/* #118 review 7253016369: confirmation/read/cancel lifecycles of the shipped
+ * workspace against a minimal host. The fake adapter mirrors the actual
+ * engineering-adapter receipts and native expectedRevision/token rules.
+ * GEOMETRY_P118_WORKSPACE_SOURCE runs the same judge on a withdrawn copy. */
+const workspaceSource=process.env.GEOMETRY_P118_WORKSPACE_SOURCE?fs.readFileSync(process.env.GEOMETRY_P118_WORKSPACE_SOURCE,'utf8'):read('geometry-web/engineering-workspace.js');
+const workspaceBoundary='return {configure,open,close,refresh:()=>load(false),get isOpen()';
+assert.equal(workspaceSource.split(workspaceBoundary).length,2,'one actual EngineeringWorkspace export boundary');
+const workflowExecutable=workspaceSource.replace(workspaceBoundary,'return {__workflowTest:{state,open,close,confirm,requestPreview,handleInput,newMaterial,updateActions},configure,open,close,refresh:()=>load(false),get isOpen()');
+const ProjectStore=require('../geometry-web/project-store.js');
+function fakeElement(tag,created){
+  const cache=new Map(),attributes={};
+  const element={tagName:String(tag).toUpperCase(),dataset:{},hidden:false,disabled:false,inert:false,checked:false,textContent:'',innerHTML:'',open:false,isConnected:true,
+    setAttribute(key,value){attributes[key]=String(value);},getAttribute(key){return attributes[key]??null;},removeAttribute(key){delete attributes[key];},hasAttribute(key){return Object.hasOwn(attributes,key);},
+    addEventListener(){},querySelectorAll(){return [];},insertAdjacentHTML(){},scrollIntoView(){},focus(){},append(){},closest(){return null;},
+    showModal(){this.open=true;},close(){this.open=false;},
+    querySelector(selector){
+      if(!/^#[\w-]+$/.test(selector)&&selector!=='.ew-nav'&&selector!=='h2')return null;
+      if(!cache.has(selector))cache.set(selector,fakeElement('div',created));
+      return cache.get(selector);
+    }};
+  created.push(element);return element;
+}
+function workflow(){
+  const created=[],projects={A:{token:'11',drafts:[],native:{revision:1,materials:[]}},B:{token:'22',drafts:[],native:{revision:1,materials:[]}}};
+  const log={publishes:0,previews:0,cancels:[],confirms:0},hooks={};
+  let active='A',nextToken=1;const candidates=new Map();
+  const snapshot=name=>({capability:'engineering-spec/1',revision:projects[name].native.revision,placements:[{id:name==='A'?1:2}],
+    materials:plain(projects[name].native.materials),methods:[],applications:[],grids:[],guides:[],timbers:[],sources:[],specs:[]});
+  const adapter={
+    getProjectState:()=>({id:active,contextToken:projects[active].token}),
+    getEngineeringDrafts:()=>plain(projects[active].drafts),
+    setEngineeringDraft(record,token){
+      if(token!==projects[active].token)throw new Error('專案已切換，未將先前的工程草稿寫入目前專案。');
+      // Same-realm copy: the shipped store validates host-realm plain JSON.
+      record=plain(record);ProjectStore.validateEngineeringDraft(record);
+      const drafts=projects[active].drafts,index=drafts.findIndex(item=>item.id===record.id);
+      if(index<0)drafts.push(plain(record));else drafts[index]=plain(record);
+    },
+    removeEngineeringDraft(id,token){if(token!==projects[active].token)throw new Error('專案已切換。');projects[active].drafts=projects[active].drafts.filter(item=>item.id!==id);},
+    async read(){const name=active;if(hooks.read)return hooks.read(name,()=>snapshot(name));return snapshot(name);},
+    async preview({operations,expectedRevision}){
+      const native=projects[active].native;log.previews++;
+      if(expectedRevision!==native.revision)throw new Error('STALE: Engineering source changed; read current definitions and preview again');
+      const token=String(nextToken++),after=[...native.materials,...operations.filter(o=>o.op==='publish-material').map(o=>o.value)];
+      candidates.set(token,{name:active,operations});
+      const result={valid:true,token,before:{materials:plain(native.materials)},after:{materials:plain(after)}};
+      return hooks.preview?hooks.preview(result):result;
+    },
+    async confirm({token}){
+      const candidate=candidates.get(token),native=candidate&&projects[candidate.name].native;
+      if(!candidate||candidate.name!==active)throw new Error('TOKEN');
+      candidates.delete(token);log.confirms++;
+      for(const operation of candidate.operations)if(operation.op==='publish-material'){native.materials.push(plain(operation.value));log.publishes++;}
+      const result={ok:true,history_changed:true,revision:++native.revision,transaction_id:Number(token)};
+      // engineering-adapter.js: refresh failures after native success keep the receipt.
+      if(hooks.afterCommit){try{hooks.afterCommit();}catch(cause){const error=new Error(cause.message,{cause});error.engineeringConfirmation=result;throw error;}}
+      return result;
+    },
+    async cancel({token}){log.cancels.push(token);const live=candidates.delete(token);if(hooks.cancel)return hooks.cancel(token);return {ok:true,cancelled:live};},
+    saveProject(){},subscribe(){return ()=>{};}};
+  const env={window:{confirm:()=>true},document:{createElement:tag=>fakeElement(tag,created),body:{append(){}},activeElement:null},
+    GeometryApplication:require('../geometry-app/application.js'),WorkspaceShell:{attach(){},detach(){},refresh(){}},
+    placeStudioLesson(){},appendSectionProfileImpact(){},CSS:{escape:String},crypto:globalThis.crypto,TextEncoder,console,setTimeout};
+  vm.runInNewContext(workflowExecutable,env,{filename:'engineering-workspace.production.js'});
+  const workspace=env.window.EngineeringWorkspace,seam=workspace.__workflowTest;
+  workspace.configure(adapter);
+  const dialog=()=>created.find(element=>element.tagName==='DIALOG');
+  const $=id=>dialog().querySelector('#'+id);
+  const field=(path,value)=>seam.handleInput({target:{dataset:{ewField:path},tagName:'INPUT',type:'text',value,hasAttribute:()=>false}});
+  async function previewAndReview(){
+    await seam.requestPreview();
+    if(!seam.state.preview)return false;
+    $('ewReviewed').checked=true;seam.updateActions();return true;
+  }
+  // A retry reuses whatever form the workspace still offers; it never starts a new one.
+  async function retryFlow(){if(await previewAndReview())await seam.confirm();}
+  return {seam,workspace,adapter,projects,log,hooks,$,field,previewAndReview,retryFlow,
+    switchProject(name){active=name;}};
+}
+
+test('P118 a native receipt after a failed refresh retires the submitted form so a retry cannot publish twice',async()=>{
+  const w=workflow();await w.seam.open({section:'materials'});
+  w.seam.newMaterial('panel');w.field('material.name','只提交一次的面材');
+  assert.equal(await w.previewAndReview(),true,'P118_SETUP_VALID_PREVIEW');
+  w.hooks.afterCommit=()=>{throw new Error('畫布更新失敗');};
+  await w.seam.confirm();
+  w.hooks.afterCommit=null;
+  assert.equal(w.log.publishes,1,'P118_SETUP_NATIVE_COMMITTED_ONCE');
+  // The user sees the result, returns later and presses preview/confirm again.
+  w.seam.close();await w.seam.open({section:'materials'});
+  await w.retryFlow();
+  assert.equal(w.log.publishes,1,'P118_ENGINEERING_CONFIRM_RECEIPT_PREVENTS_RETRY');
+  assert.equal(w.projects.A.native.materials.length,1);
+});
+
+test('P118 a native receipt after a failed refresh is reported as applied, not as an unapplied failure',async()=>{
+  const w=workflow();await w.seam.open({section:'materials'});
+  w.seam.newMaterial('panel');w.field('material.name','畫布刷新失敗');
+  assert.equal(await w.previewAndReview(),true);
+  w.hooks.afterCommit=()=>{throw new Error('畫布更新失敗');};
+  await w.seam.confirm();
+  assert.equal(w.log.publishes,1);
+  assert.equal(w.seam.state.material,null,'P118_CONFIRM_RECEIPT_RETIRES_SUBMITTED_DRAFT');
+  assert.match(w.$('ewStatus').textContent,/已套用/,'P118_CONFIRM_RECEIPT_REPORTED_AS_APPLIED');
+  assert.match(w.$('ewStatus').textContent,/畫布更新失敗/,'P118_CONFIRM_RECEIPT_KEEPS_REFRESH_ERROR');
+  assert.equal(w.$('ewStatus').dataset.kind,'error');
+});
+
+test('P118 a failed definition read after a non-grid confirmation is not overwritten by the success message',async()=>{
+  const w=workflow();await w.seam.open({section:'materials'});
+  w.seam.newMaterial('panel');w.field('material.name','讀回失敗');
+  assert.equal(await w.previewAndReview(),true);
+  w.hooks.read=()=>{throw new Error('讀回連線中斷');};
+  await w.seam.confirm();
+  assert.equal(w.log.publishes,1);
+  assert.equal(w.$('ewStatus').dataset.kind,'error','P118_NON_GRID_REFRESH_FAILURE_NOT_MASKED');
+  assert.doesNotMatch(w.$('ewStatus').textContent,/^已套用到目前工程。按/,'P118_NON_GRID_NO_UNQUALIFIED_SUCCESS');
+  assert.match(w.$('ewStatus').textContent,/已套用/,'P118_NON_GRID_STILL_SAYS_COMMITTED');
+  assert.equal(w.seam.state.material,null);
+});
+
+test('P118 while a new project read is pending the previous project form cannot cancel it or write its drafts',async()=>{
+  const w=workflow();await w.seam.open({section:'materials'});
+  w.seam.newMaterial('panel');w.field('material.name','A 專案面材');w.seam.close();
+  assert.equal(w.projects.A.drafts.some(record=>record.id==='engineering-workspace-material'),true);
+  w.switchProject('B');
+  let release;w.hooks.read=(name,value)=>new Promise(resolve=>{release=()=>resolve(value());});
+  const opening=w.seam.open();
+  await new Promise(resolve=>setImmediate(resolve));
+  const content=w.$('ewContent'),stale=!content.inert&&/data-ew-field="material\.name"/.test(content.innerHTML);
+  // A real user can type only into a visible, non-inert field.
+  if(stale)w.field('material.name','A 畫面上的輸入');
+  assert.deepEqual(w.projects.B.drafts,[],'P118_OLD_FORM_DOES_NOT_WRITE_NEW_CONTEXT_DRAFT');
+  assert.equal(stale,false,'P118_PENDING_READ_HIDES_PREVIOUS_PROJECT_FORM');
+  release();await opening;
+  assert.equal(w.seam.state.snapshot?.placements?.[0]?.id,2,'P118_ENGINEERING_LOADING_OLD_FORM_CANNOT_CANCEL_NEW_CONTEXT_READ');
+});
+
+test('P118 a preview token abandoned by post-processing or a late response is retired without an unhandled rejection',async()=>{
+  const w=workflow();await w.seam.open({section:'materials'});
+  w.seam.newMaterial('panel');w.field('material.name','候選清理');
+  w.hooks.preview=result=>({...result,after:{materials:[...result.after.materials,null]}});
+  assert.equal(await w.previewAndReview(),false);
+  assert.deepEqual(w.log.cancels,['1'],'P118_POSTPROCESS_FAILURE_RETIRES_TOKEN');
+  const unhandled=[],listener=reason=>unhandled.push(reason);process.on('unhandledRejection',listener);
+  try{
+    let respond;w.hooks.preview=result=>new Promise(resolve=>{respond=()=>resolve(result);});
+    w.hooks.cancel=()=>Promise.reject(new Error('取消連線中斷'));
+    const pending=w.seam.requestPreview();await new Promise(resolve=>setImmediate(resolve));
+    w.field('material.name','候選清理二');respond();await pending;
+    await new Promise(resolve=>setImmediate(resolve));await new Promise(resolve=>setImmediate(resolve));
+    assert.deepEqual(w.log.cancels,['1','2'],'P118_LATE_TOKEN_RETIRED');
+    assert.deepEqual(unhandled,[],'P118_LATE_CANCEL_FAILURE_IS_HANDLED');
+  }finally{process.off('unhandledRejection',listener);}
+});
