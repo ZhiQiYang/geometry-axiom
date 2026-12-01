@@ -218,7 +218,7 @@ async function phaseA() {
     ok('S4_SPACE_FACES_NOT_IN_SCENE_INFO', true, { sceneBoundaries: rec.sceneBoundaries, note: '空間模型存在模型庫，場景只有原面 1（資訊項，不判定）' });
   });
 
-  await step('S5_FINISH_AND_FILL', '（面 1＝天花 z=3000）屬性 → 面設定… →「完成面／骨架…」→ 面內工作「完成面與鋪排」→ 來源與本片能力 →「前往既有工程規格準備來源」→ 材料規格 → 新增面材 915×1830×6 → 預覽 → 核對 → 確認 → 返回 → 填完成面框架 → 勾「設定鋪排」→ 選面材、長邊沿 v、起點 320／320、直排 →「準備新的 8 mm 門檻欄位…」→ 參數卡預覽／確認／返回 → 縫 2 → 預覽 → 確認一次變更', async rec => {
+  await step('S5_FINISH_AND_FILL', '（面 1＝天花 z=3000）屬性 → 面設定… →「完成面／骨架…」→ 面內工作「完成面與鋪排」→ 來源與本片能力 →「前往既有工程規格準備來源」→ 材料規格 → 新增面材 915×1830×6 → 預覽 → 核對 → 確認 → 返回 → 填完成面框架 → 勾「設定鋪排」→ 選面材、長邊沿 v、起點 320／320、直排 → 建 8 mm 門檻欄位 → 縫 2 → 設定派生宿主 h=33 → 預覽與確認 → 明選「建立跟隨此鋪排的主格／沿 v」→ 預覽與確認', async rec => {
     await enterFace(1);
     await openProductWorkspace();
     rec.mode = await S.p.$eval('[data-face-product-mode]', s => s.value);
@@ -283,6 +283,10 @@ async function phaseA() {
     const th = await S.p.$$eval(F('threshold') + ' option', os => (os.find(o => o.value) || {}).value);
     if (th) await L.pick(S, F('threshold'), th);
     await L.fill(S, F('gap.value'), '2');
+
+    await L.check(S, F('host'), true);
+    await waitFor(S, "!!document.querySelector('[data-pf-field=\"h.value\"]')", 15000);
+    await L.fill(S, F('h.value'), '33');
     const c0 = await cp();
     await L.click(S, A('preview'), { wait: 500 });
     const conf = await pfStatus(S, 'confirmable', 30000);
@@ -295,6 +299,27 @@ async function phaseA() {
     rec.pf = await pfRead();
     await shot('5-finish-committed');
     ok('S5_FINISH_AND_FILL_FORMAL', c1.undo === c0.undo + 1 && rec.added.some(l => /^finish-surface /.test(l)) && rec.added.some(l => /^panel-fill /.test(l)), { added: rec.added, pf: rec.pf });
+
+    const hostLine = rec.added.find(l => /^derived-placement /.test(l));
+    ok('S5_NATIVE_DERIVED_HOST_CREATED_ONCE', !!hostLine && rec.pf.hosts === 1, {hostLine, pf:rec.pf});
+    if (!hostLine || rec.pf.hosts !== 1) throw new Error('S5_NATIVE_DERIVED_HOST_REQUIRED');
+    await waitFor(S, "!!document.querySelector('[data-pf-field=\"createGrid\"]:not(:disabled)')", 15000);
+    await L.check(S, F('createGrid'), true);
+    await L.pick(S, F('gridMainAlong'), 'v');
+    const beforeGrid = await cp();
+    await L.click(S, A('preview'), {wait: 500});
+    const gridReady = await pfStatus(S, 'confirmable', 30000);
+    ok('S5_FROM_FILL_GRID_PREVIEW_ZERO_WRITE', gridReady && L.same(beforeGrid, await cp()), {status:await T(S, '[data-pf-status]')});
+    if (!gridReady) throw new Error('S5_FROM_FILL_GRID_PREVIEW_REQUIRED');
+    await L.click(S, A('confirm'), {wait: 500});
+    if (!await pfStatus(S, 'committed', 30000)) throw new Error('S5_FROM_FILL_GRID_CONFIRM_REQUIRED');
+    const afterGrid = await cp(), verified = await pfRead(), prefixes = /^(finish-surface|panel-fill|derived-placement) /;
+    const gridLines = afterGrid.scene.split(/\r?\n/).filter(l=>/^grid /i.test(l));
+    ok('S5_EXISTING_CHAIN_WITH_EXACT_FROM_FILL_GRID', verified.hosts === 1 && verified.grids === 1 &&
+      gridLines.length === 1 && /\bfrom-fill 1\b/.test(gridLines[0]) && afterGrid.undo === beforeGrid.undo+1 &&
+      JSON.stringify(sceneLines(beforeGrid.scene, prefixes)) === JSON.stringify(sceneLines(afterGrid.scene, prefixes)),
+      { grid: gridLines, pf: verified, undo:[beforeGrid.undo, afterGrid.undo] });
+    await shot('5-source-grid-committed');
     await L.click(S, A('close'), { wait: 800 });
   });
 
