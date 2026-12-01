@@ -25,14 +25,15 @@ jobs:
           set -euo pipefail
           out="$RUNNER_TEMP/three-import"
           mkdir -p "$out/generated"
-          python3 -B tests/native_registry.py --import-suite node:derived_host_presentation --run-id 46700809345 --job-id 142833496436 --artifact-id 15516786371 --member report.json --planning-upper-ms 30000 | tee "$out/import.log"
+          python3 -B tests/native_registry.py --root . --out "$out/generated" --import-suite node:derived_host_presentation --run-id 46700809345 --job-id 142833496436 --artifact-id 15516786371 --member report.json --planning-upper-ms 30000 | tee "$out/import.log"
+          cp -a "$out/generated/tests/." tests/
           git add -- tests/native-costs.d/node__derived_host_presentation.json tests/registry-evidence/native
           git diff --cached --name-only > "$out/paths.txt"
           cat "$out/paths.txt"
           test "$(wc -l < "$out/paths.txt")" = 2
           grep -Fx tests/native-costs.d/node__derived_host_presentation.json "$out/paths.txt"
           grep -Ex 'tests/registry-evidence/native/[0-9a-f]{64}\.json' "$out/paths.txt"
-          while IFS= read -r f; do cp --parents "$f" "$out/generated"; done < "$out/paths.txt"
+          test "$(find "$out/generated" -type f | wc -l)" = 2
       - name: Run the unsupplemented native budget oracle
         env:
           GEOMETRY_PYTHON: python3
