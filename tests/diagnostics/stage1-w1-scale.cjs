@@ -297,6 +297,14 @@ async function observe(page, spec, label) {
           const label = kind+'-'+id+'-'+sample;
           check('W1_SCALE_ALL_NATIVE_MEMBERS_DRAWN_'+label, JSON.stringify(gotIds)===JSON.stringify(want), [gotIds.length,want.length]);
           await bringIntoView(page, card);
+          for (let wheel=0; wheel<16 && await page.evaluate(() => oc.zoom < 0.85); wheel++) {
+            const r=await page.locator(card).boundingBox();
+            if (!r) throw Error('W1_SCALE_CARD_REQUIRED '+card);
+            await page.mouse.move(r.x+r.width/2,r.y+r.height/2);
+            await page.mouse.wheel(0,-120);
+            await page.evaluate(() => new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+          }
+          await bringIntoView(page, card);
           const hit = await page.evaluate(sel => {
             const started = performance.now();
             for (const n of document.querySelectorAll(sel)) {
