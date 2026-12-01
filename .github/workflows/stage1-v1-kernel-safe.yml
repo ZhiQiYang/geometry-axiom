@@ -1,62 +1,56 @@
-name: Stage one V1 reviewed tree negative controls
+name: Stage one V1 adopt verified complete evidence
 on:
   push:
     branches: ['codex/stage1-v1-kernel-safe-20261201']
 permissions:
   contents: read
+  actions: read
 jobs:
-  compare:
+  adopt:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: 9e4623aa832355dead2acca972b01105f8eda4b9
-          fetch-depth: 0
+          fetch-depth: 2
           persist-credentials: false
-      - name: Run the original whole-tree judge against four independent changes
-        shell: bash
+      - name: Verify raw producer and materialize the two official stores
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PARENT: 9e4623aa832355dead2acca972b01105f8eda4b9
+          ME_RUN: '46585795691'
         run: |
           set -euo pipefail
-          ulimit -s 16384
-          out="$RUNNER_TEMP/i24-controls"
-          mkdir -p "$out"
-          file=geometry-core/kernel/guides.h
-          fresh=geometry-core/kernel/v1_exact_tree_control.c
-          test ! -e "$fresh"
-          cp --preserve=mode "$file" "$out/original"
-          probe() {
-            name="$1"; expected="$2"; rc=0
-            PYTHONPATH=tests python3 -B -m unittest -v test_geo314_commit_paths.Geo314CommitPaths.test_kernel_has_no_changes_against_the_fixed_integration_base > "$out/$name.log" 2>&1 || rc=$?
-            echo "$name $rc" | tee -a "$out/verdict.txt"
-            test "$rc" -eq "$expected"
-            if test "$rc" -ne 0; then
-              grep -F 'I24 submission policy must not change K files outside the exact reviewed generic K tree' "$out/$name.log"
-              grep -Fx 'FAILED (failures=1)' "$out/$name.log"
-            fi
-          }
-          probe baseline 0
-          printf '\n' >> "$file"
-          probe bytes 1
-          cp --preserve=mode "$out/original" "$file"
-          probe restore_bytes 0
-          printf '/* exact-tree probe */\n' > "$fresh"
-          probe add 1
-          mv "$fresh" "$out/added-control"
-          probe restore_add 0
-          mv "$file" "$out/removed-control"
-          probe delete 1
-          mv "$out/removed-control" "$file"
-          probe restore_delete 0
-          chmod +x "$file"
-          probe mode 1
-          chmod --reference="$out/original" "$file"
-          probe restore_mode 0
+          out="$RUNNER_TEMP/v1-adopt"
+          mkdir -p "$out" "$RUNNER_TEMP/source-evidence"
+          test "$(git rev-parse HEAD)" = "$PARENT"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$ME_RUN" > "$out/producer.json"
+          jq -e --arg sha "$PARENT" '.head_sha == $sha and .conclusion == "success" and .name == "Mutation evidence"' "$out/producer.json"
+          for name in mutation-complete-evidence architecture-repo-evidence pr357-architecture-refresh; do
+            gh run download "$ME_RUN" --repo "$GITHUB_REPOSITORY" --name "$name" --dir "$RUNNER_TEMP/source-evidence/$name"
+          done
+          p="$RUNNER_TEMP/source-evidence"
+          python3 -B .github/scripts/evidence_architecture.py check --root . --store "$p/architecture-repo-evidence" | tee "$out/arch-incoming.json"
+          python3 -B .github/scripts/evidence_architecture.py import --root . --artifact "$p/pr357-architecture-refresh" | tee "$out/arch-import.json"
+          python3 -B -c 'import pathlib,sys; a=pathlib.Path(sys.argv[1]); b=pathlib.Path(".github/evidence/architecture"); members=[p for p in a.rglob("*") if p.is_file()]; assert members; assert all((b/p.relative_to(a)).read_bytes()==p.read_bytes() for p in members); print(len(members))' "$p/architecture-repo-evidence" | tee "$out/arch-bytes.txt"
+          python3 -B .github/scripts/evidence_records.py adopt --root . --artifact "$p/mutation-complete-evidence" | tee "$out/mutation-adopt.json"
+          python3 -B .github/scripts/evidence_records.py check --root . | tee "$out/mutation-check.json"
+          python3 -B .github/scripts/evidence_architecture.py check --root . | tee "$out/arch-check.json"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git switch -c v1-current-evidence
+          git add -- .github/evidence
+          git diff --cached --name-only -z > "$out/changed-paths"
+          python3 -B -c 'from pathlib import Path; import sys; paths=Path(sys.argv[1]).read_bytes().split(b"\0")[:-1]; assert paths and all(p.startswith(b".github/evidence/") for p in paths); print(len(paths))' "$out/changed-paths"
           git diff --exit-code
-          test -z "$(git status --porcelain)"
+          git commit -m 'Adopt original V1 evidence for the reviewed guide-capacity kernel and reader'
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git bundle create "$out/result.bundle" "^$PARENT" refs/heads/v1-current-evidence
+          git bundle verify "$out/result.bundle"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: stage1-i24-four-controls
-          path: ${{ runner.temp }}/i24-controls/
+          name: stage1-v1-adopted-evidence
+          path: ${{ runner.temp }}/v1-adopt/
           if-no-files-found: error
