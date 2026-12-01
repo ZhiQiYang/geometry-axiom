@@ -263,7 +263,7 @@
     list.replaceChildren();
     for (const root of s.hidden) {
       const row = document.createElement('li'), label = document.createElement('span'), button = document.createElement('button');
-      label.textContent = `${({boundary:'面',placement:'自帶矩形面',guide:'參考線',timber:'角材',column:'柱',beam:'樑'})[root.kind]} ${root.id}`;
+      label.textContent = `${root.kind === 'placement' ? placementKindName(root.id) : ({boundary:'面',guide:'參考線',timber:'角材',column:'柱',beam:'樑'})[root.kind]} ${root.id}`;
       button.type = 'button'; button.className = 'btn'; button.textContent = '還原';
       button.dataset.restoreKind = root.kind; button.dataset.restoreId = root.id;
       const captured = pin(scope);

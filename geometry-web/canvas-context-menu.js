@@ -13,7 +13,7 @@
   document.body.append(menu);
   const KIND_NAMES = {boundary:'面', placement:'自帶矩形面', space:'空間', column:'柱', beam:'樑',
     'grid-system':'網格系統', 'grid-binding':'網格配置', parameter:'參數'};
-  const kindName = kind => KIND_NAMES[kind] || (String(kind).startsWith('assembly-') ? '組構' : String(kind));
+  const kindName = (kind,id) => kind === 'placement' ? placementKindName(id) : KIND_NAMES[kind] || (String(kind).startsWith('assembly-') ? '組構' : String(kind));
   const KIND_ICONS = {boundary:'face', placement:'face', space:'space', column:'column', beam:'beam',
     'grid-system':'grid', 'grid-binding':'grid', parameter:'parameter'};
   const deletable = kind => String(kind).startsWith('assembly-') ||
@@ -91,7 +91,7 @@
     const blocked = writable();
     if (target.multi) {
       const n = oc.selection.length;
-      return {title:`已選 ${n} 個物件`, meta:oc.selection.map(s => `${kindName(s.kind)} ${s.id}`).join('、'),
+      return {title:`已選 ${n} 個物件`, meta:oc.selection.map(s => `${kindName(s.kind,s.id)} ${s.id}`).join('、'),
         chip:'', typeIcon:'pointer',
         tiles:[view('clear','清除選取','pointer')],
         groups:[[item('open','開啟','edit','開啟要先單選一個物件'),
@@ -100,10 +100,10 @@
     }
     if (target.kind) {
       const o = ocFind(target.kind, target.id);
-      const name = o?.name ? `${kindName(target.kind)}「${o.name}」` : `${kindName(target.kind)} ${target.id}`;
-      const openReason = target.kind === 'placement' ? '自帶矩形面沒有邊界可編輯' : navigable();
+      const name = o?.name ? `${kindName(target.kind,target.id)}「${o.name}」` : `${kindName(target.kind,target.id)} ${target.id}`;
+      const openReason = target.kind === 'placement' ? `${kindName(target.kind,target.id)}沒有可直接編輯的邊界` : navigable();
       const deleteReason = deletable(target.kind) ? blocked : '這類卡片請在右欄處理';
-      return {title:name, meta:`${kindName(target.kind)} · 編號 ${target.id}`, chip:'',
+      return {title:name, meta:`${kindName(target.kind,target.id)} · 編號 ${target.id}`, chip:'',
         typeIcon:KIND_ICONS[target.kind] || 'inspect',
         tiles:[item('open','開啟','edit',openReason,{level:'nav'}), view('locate','定位','locate'),
                item('delete','刪除','trash',deleteReason,{danger:true})],
