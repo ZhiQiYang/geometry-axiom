@@ -1,0 +1,61 @@
+name: Verify the train historical registry fixture
+on:
+  push:
+    branches: ['codex/stage1-three-r205d-proof-20261202']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3a207f3da4779f15d93f9facf154f255af8bfccf
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check the named historical assertion on the combined product tree
+        shell: bash
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/train-native-history"
+          mkdir -p "$dir"
+          path=tests/test_derived_host_presentation.js
+          git log -1 --format='%H %T %P' | tee "$dir/tested.txt"
+          test "$(git rev-parse HEAD)" = "3a207f3da4779f15d93f9facf154f255af8bfccf"
+          run_phase() {
+            local phase="$1" expected="$2" code=0
+            node --test --test-reporter=tap --test-name-pattern '^R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS$' "$path" > "$dir/$phase.log" 2>&1 || code=$?
+            echo "$code" | tee "$dir/$phase.exit"
+            if [[ "$code" != "$expected" ]]; then tail -100 "$dir/$phase.log"; exit 1; fi
+            if [[ "$expected" == 1 ]]; then
+              grep -F 'R205D_HISTORY_EXACT_LEGACY_COUNTS' "$dir/$phase.log"
+              grep -Fx '# fail 1' "$dir/$phase.log"
+            else
+              grep -Fx '# pass 1' "$dir/$phase.log"
+              grep -Fx '# fail 0' "$dir/$phase.log"
+            fi
+          }
+          run_phase t 1
+          original="$(git hash-object "$path")"
+          git show "3723f33d582ee0887bc2778d2798bd838860398c:$path" > "$path"
+          clean="$(git hash-object "$path")"
+          test "$original" != "$clean"
+          test "$(git diff --name-only)" = "$path"
+          run_phase p 0
+          git restore -- "$path"
+          test "$(git hash-object "$path")" = "$original"
+          run_phase withdrawn 1
+          git show "3723f33d582ee0887bc2778d2798bd838860398c:$path" > "$path"
+          test "$(git hash-object "$path")" = "$clean"
+          run_phase restored 0
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-train-native-history-proof
+          path: ${{ runner.temp }}/train-native-history
+          if-no-files-found: error
