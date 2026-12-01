@@ -66,6 +66,11 @@
     });
     return {...snapshot,rows,supportSourceFingerprint:projection.sourceFingerprint};
   }
+  function deriveSource(references,surface,ids=null){
+    // Project each actual host with the same native support and owner checks as the direct schedule.
+    const snapshot=core.deriveSource(references,surface,ids,derive);
+    return references.timberSupports ? {...snapshot,supportSourceFingerprint:references.timberSupports.sourceFingerprint} : snapshot;
+  }
   function label(value){
     if(value?.status!=='exact')return '未知／原生支撐身分未提供';
     const r=value.relation,o=r.owner;
@@ -84,5 +89,5 @@
     });
     return [header+','+columns.map(core.csvCell).join(','),...lines].join('\r\n')+'\r\n';
   }
-  return {...core,derive,sourceText,csv};
+  return {...core,derive,deriveSource,sourceText,csv};
 });
