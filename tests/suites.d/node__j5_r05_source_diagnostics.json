@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_j5_r05_source_diagnostics.cjs"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_j5_r05_source_diagnostics.cjs",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_j5_r05_source_diagnostics.cjs"
+  ],
+  "name": "node:j5_r05_source_diagnostics",
+  "order": "new/node__j5_r05_source_diagnostics",
+  "schema": "geometry-native-suite/1"
+}

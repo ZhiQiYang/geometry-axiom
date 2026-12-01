@@ -93,3 +93,51 @@ typed root 保留 uint32（含 0），不以 live ID、label、尺寸、componen
 負例只延遲真正 native 回覆，保留來源／專案／紀錄替換移除／關閉重開／改選／連點的
 零 Blob 或單次 Blob 斷言；新專案視窗必須精確匹配既有確認訊息。P83 為 16 項，
 原 1839 個 Chromium 斷言不減少；正式全量須不設 scope 或 update-golden。
+
+## R05 F4b 前置片：逐列來源診斷
+
+`deriveModelSchedule` 追加唯讀 `sourceChecks`，不改既有料單列、CSV 或保存格式。
+每一明選原生列對應一個診斷列，包含 typed `timberRoot` 與 `placementRoot`，
+以及 `localIncarnationComparison`、`definition`、`effectiveValues`、
+`exactSupport`、`sourceContent`。零號根合法；相同尺寸的不同角材仍各自保留。
+
+`purpose` 固定為 `source-diagnostics`；`scopeProof` 與 `physicalSameness`
+固定為 `unverified`。這個唯讀 adapter 沒有完整專案 owner／讀取世代證明，
+不能因局部記號相等授權跨世界歸併。局部 incarnation 的 `same-mark` 只表示
+兩份已提供資料的記號相等，不等於 D62 的完整來源證明或使用者明示同件。
+只有目前資料是完整 live 讀取且身分帳啟用時才比較局部記號；不完整讀取維持
+`unknown`，不把未讀到的根說成已刪除。舊無 pins 模型仍可讀歷史料單。
+baseline 與 current 的實際節點須核對自身 key、kind 與字串 id；索引鍵存在
+不能代替 typed root。錯型別、錯 id、數字／字串混用或錯 key 只回 `unknown`。
+baseline 缺失同樣是缺證；完整 current 真正沒有該鍵且無矛盾節點時，仍依
+R57(3) 回 `absent`，保留既有完整讀取與局部缺讀的區別。整體延續摘要也會
+拒絕真 `source-inspector/1` graph 的錯型別根，不會逐列未知卻又聲稱已證明延續。
+
+兩個根的 definition 與 effective-value 指紋分開核對：同有效值改來源時，
+不得以數值相等掩蓋定義改變。根指紋相同也不能替代被引用來源閉包的核對，
+`sourceContent` 仍使用既有 `freshness`。支承另外比較原生 exact 資料與 owner；
+任一端非 exact、資料不完整或根缺失，不會因兩端未知值相等就回報支承一致。
+
+診斷不修改 World、歷史、模型紀錄、dirty 或既有 CSV；不新增 itemKey、
+同件附件、跨模型合計或裁切 `/2` 入口。正式 F4b 仍需要新條文全文經使用者核可並落入 SSOT、
+完整來源取得／owner 守門、明示同件及保存／過期契約，不能直接用診斷旗標取代。
+
+### J5 搶救範圍與正式採入
+
+本片僅承接 #472 的 S1 診斷及其既有十個回歸案例，依現行 D59／D62／D63／R57
+核對來源，不實作待核可的 R05 新條文。全文核可狀態以
+[issue #47 的查核](https://github.com/ZhiQiYang/geometry-axiom/issues/47#issuecomment-7243940997)
+為準；舊交付索引將方向核可擴稱為全文核可的說法不沿用。
+
+S2 研究候選、CT34／CT37 的重建閉包及原件保留於 #472 固定 head
+`7b9bfdf3d0b3c34f328c257002cee6cf97bf9f6b` 的 Git 歷史；不在此片註冊為正式產品。
+S3 的 itemKey／takeoff-set／同件附件、跨表示合計、正式裁切 `/2` 與 App 入口，
+均列在等使用者核可全文之後的獨立工作，不以本診斷輸出替它們提供授權。
+
+原 `tests/test_model_snapshot_schedule.js` 與 `node:tests-js` 計數不動。
+十個 S1 案例原樣移到 `tests/test_j5_r05_source_diagnostics.cjs`，加上三個 J5 回歸，
+以官方 initializer 產生 `node:j5_r05_source_diagnostics` 的 pending 宣告。
+套用端須在最終合流來源以原 Native suite measurement／import-suite 採正式
+census 與成本，並用原 Mutation／Architecture 工具重驗 freshness、需要時真重產。
+原生夾具仍是 79,573 bytes 的原件；同目錄 provenance 列出固定 pin 與重播命令。
+本片沒有宣稱新的 Chromium 實跑、完整 CI、L4 或完整 F4b。
