@@ -59,6 +59,26 @@ test('boundary and embedded placement edges keep different typed sources; hole z
     surface:0,stop:{axis:'v',at:2980,range:[0,4000],fixity:'fixed'}};
   const row=S.derive(r,0).rows[0];assert.match(S.sourceText(row),/邊界 1／h0e2/);assert.match(S.sourceText(row),/承載面 0／e1/);
   e.start.relation.source.id=0;assert.throws(()=>S.derive(r,0),/核對/);
+  // R41 preserves the ordered native source/segment/total triples, including overlaps.
+  const edgeKey=[['e2',1,3],['h0e3',0,1],['c17:u-',0,1],['b6:v+',2,4]];
+  const derived=refs(),relation=derived.timberSupports.entries[0].start.relation={
+    kind:'derived-edge',source:{kind:'placement',id:0},edgeKey,localFace:null,normalWorld:null,owner:null,
+    surface:0,stop:{axis:'v',at:20,range:[0,4000],fixity:'fixed'}};
+  assert.doesNotThrow(()=>S.derive(derived,0),'U1_R41_NATIVE_DERIVED_EDGE_KEY_ACCEPTED');
+  const schedule=S.derive(derived,0),generated=schedule.rows[0];
+  assert.deepEqual(generated.supports.start.relation,relation);
+  assert.match(S.sourceText(generated),/承載面 0／衍生邊/);
+  assert.ok(S.sourceText(generated).includes(JSON.stringify(edgeKey)),'U1_R41_DISPLAY_WHOLE_ORDERED_KEY');
+  assert.deepEqual(JSON.parse(parseCSV(S.csv(schedule))[1].at(-2)).relation.edgeKey,edgeKey);
+  for(const invalid of [null,[],[['e2',0]],[['e2',0,0]],[['e2',1,1]],[['e2',-1,2]],
+    [['ellipsis',0,1]],[['e02',0,1]],[['c1:z+',0,1]],[['h0e1',0.5,2]],[['e2',0,1],['e2',0,1]]]){
+    const bad=clone(derived);bad.timberSupports.entries[0].start.relation.edgeKey=invalid;
+    assert.throws(()=>S.derive(bad,0),/核對/,'U1_R41_INVALID_DERIVED_EDGE_KEY '+JSON.stringify(invalid));
+  }
+  for(const change of [r=>r.source.kind='boundary',r=>r.source.id=7,r=>r.owner={},r=>r.localFace='B0',r=>r.normalWorld=[0,1,0]]){
+    const bad=clone(derived);change(bad.timberSupports.entries[0].start.relation);
+    assert.throws(()=>S.derive(bad,0),/核對/,'U1_R41_DERIVED_EDGE_TYPED_SOURCE');
+  }
 });
 
 function owned(){
