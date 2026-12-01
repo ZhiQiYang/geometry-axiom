@@ -1,4 +1,4 @@
-name: Verify duplicate R41 source after exact CSV row selection
+name: Verify combined R41 assertions before product repair
 on:
   push:
     branches: ['codex/stage1-p5191-native-rows-20261201']
@@ -11,6 +11,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: f2a978cc7207e80983a583eb044821226edb6ca0
+          ref: f755a3e92a1bcc706ed14878e21bfbf806a7438f
           persist-credentials: false
       - run: node --test tests/test_timber_supports.js
