@@ -1,0 +1,45 @@
+name: Stage one U1 legacy K1 compatibility proof
+on:
+  push:
+    branches: ['codex/stage1-u1-k1-20261201']
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify named initial failure, native replies, withdrawal and restored bytes
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          mkdir "$RUNNER_TEMP/receipt"
+          out="$RUNNER_TEMP/receipt"
+          git switch --detach 2de482dc33b2de74828bbddb1d593b967596106a
+          python3 -B tests/binaries.py build bridge
+          export GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge
+          case_name=tests.test_engineering_terminal.EngineeringTerminal.test_readonly_and_external_baseline_replies
+          red() {
+            rc=0
+            python3 -B -m unittest "$case_name" > "$out/$1.log" 2>&1 || rc=$?
+            test "$rc" = 1
+            grep -F 'U1_K1_EXACT_REFERENCE_FIELD_ORDER' "$out/$1.log"
+            grep -Fx 'FAILED (failures=1)' "$out/$1.log"
+          }
+          red initial
+          git switch --detach 4862e33c58141a3351ff84726a3c655666e4eaad
+          python3 -B -m unittest tests.test_engineering_terminal |& tee "$out/pass.log"
+          git switch --detach 2de482dc33b2de74828bbddb1d593b967596106a
+          red withdrawal
+          git switch --detach 4862e33c58141a3351ff84726a3c655666e4eaad
+          python3 -B -m unittest tests.test_engineering_terminal |& tee "$out/restored.log"
+          git diff --exit-code f3dd95377a52855db263c27c116252010cc0bd44 -- tests/fixtures/k1_terminal_legacy_replies.json 公理層.md
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-u1-k1-receipts
+          path: ${{ runner.temp }}/receipt/
