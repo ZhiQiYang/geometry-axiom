@@ -1,0 +1,68 @@
+name: Stage one product train source-conflict proof
+on:
+  push:
+    branches: ['codex/stage1-train-proof-20261201']
+permissions:
+  contents: read
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2676756a2223923df033a6cb94c059e71ae6f114
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compose the five current heads in order without publishing
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage1-train"
+          mkdir -p "$out"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git config core.hooksPath /dev/null
+          git switch -c codex-stage1-train-result
+          commits=(cba404d27c200a33a14244350f058cc60c1178ae 828f55947c86ec5129191072e85062b26d8fb7ab 03867fa716c48df7e107463c6aaaf38bde049f10 d1385d12825dfc6459d0f3d864a97665e5363e14 6a7ffabc2257d34f26bfe3916f6c196eaf266d02)
+          prs=(504 512 501 521 526)
+          for i in 0 1 2 3 4; do
+            incoming="${commits[$i]}"
+            pr="${prs[$i]}"
+            stage="$out/part-$pr"
+            mkdir -p "$stage"
+            git log -1 --format='%H %T %P' > "$stage/before.txt"
+            git merge-base --is-ancestor 2676756a2223923df033a6cb94c059e71ae6f114 "$incoming"
+            status=0
+            git merge --no-edit --no-ff "$incoming" > "$stage/merge.log" 2>&1 || status=$?
+            cat "$stage/merge.log"
+            if test "$status" != 0; then
+              git diff --name-only --diff-filter=U > "$stage/conflict-paths.txt"
+              git diff --cc > "$stage/conflicts.patch"
+              git diff --name-only --diff-filter=U -z | while IFS= read -r -d '' path; do
+                for n in 0 1 2 3; do
+                  saved="$stage/stage-$n/$path"
+                  mkdir -p "$(dirname "$saved")"
+                  if test "$n" = 0; then
+                    test ! -f "$path" || cp "$path" "$saved"
+                  elif git cat-file -e ":$n:$path"; then
+                    git show ":$n:$path" > "$saved"
+                  fi
+                done
+              done
+              git merge --abort
+              break
+            fi
+            git log -1 --format='%H %T %P' > "$stage/result.txt"
+          done
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git diff --exit-code 2676756a2223923df033a6cb94c059e71ae6f114 -- '公理層.md'
+          git bundle create "$out/result.bundle" '^2676756a2223923df033a6cb94c059e71ae6f114' '^cba404d27c200a33a14244350f058cc60c1178ae' '^828f55947c86ec5129191072e85062b26d8fb7ab' '^03867fa716c48df7e107463c6aaaf38bde049f10' '^d1385d12825dfc6459d0f3d864a97665e5363e14' '^6a7ffabc2257d34f26bfe3916f6c196eaf266d02' refs/heads/codex-stage1-train-result
+          git bundle verify "$out/result.bundle"
+          exit "$status"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-train-source-conflict
+          path: ${{ runner.temp }}/stage1-train/
+          if-no-files-found: error
+
