@@ -1,0 +1,93 @@
+name: P73 native response scheduling proof
+on:
+  push:
+    branches: ['codex/stage1-three-browser-proof-20261202']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      GEOMETRY_UIUX_FIX_ONLY: '1'
+      GEOMETRY_CDP_PORT: '9353'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3723f33d582ee0887bc2778d2798bd838860398c
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: dc854d12745e2363b36c1e53d3502eb476a13300
+          path: proof-driver
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/p73-schedule.cjs
+            .github/scripts/p73-readback.py
+          sparse-checkout-cone-mode: false
+      - run: npm run build
+      - name: Install Chinese fonts
+        uses: ./.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Run four controlled browser sessions
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          mkdir -p /tmp/geometry-tests "$RUNNER_TEMP/p73"
+          out="$RUNNER_TEMP/p73"
+          git rev-parse HEAD HEAD^{tree} > "$out/product.txt"
+          sha256sum geometry-web/grid_workspace_draft_test.js geometry-web/grid-system-workspace.js > "$out/inputs.txt"
+          google-chrome --version > "$out/chromium.txt"
+          test "$(git rev-parse HEAD)" = 3723f33d582ee0887bc2778d2798bd838860398c
+          test "$(git rev-parse HEAD^)" = 3a207f3da4779f15d93f9facf154f255af8bfccf
+          test "$(git -C proof-driver rev-parse HEAD)" = dc854d12745e2363b36c1e53d3502eb476a13300
+          testfile=geometry-web/grid_workspace_draft_test.js
+          git show "3a207f3da4779f15d93f9facf154f255af8bfccf:$testfile" > "$out/parent-harness.js"
+          echo "7d7f831cbf1a9a3c6353cdf1028b7701c56628681b24eebe5f0ad1e36b733822  $out/parent-harness.js" | sha256sum -c --strict -
+          echo "2137dd718a12dbc619f838c371aea486831ed895728e526fd8d52039e3b34846  $testfile" | sha256sum -c --strict -
+          echo "e589ad51c1c141ba1e7bd5751255b19cbf54cc9ad3d926a49d8861302fc6532f  proof-driver/.github/scripts/p73-schedule.cjs" | sha256sum -c --strict -
+          echo "ddbbac40391dec022f7e58e7041ba4768012d010e4232a40298c53590558ad6b  proof-driver/.github/scripts/p73-readback.py" | sha256sum -c --strict -
+          cp "$testfile" "$out/candidate-harness.js"
+          cp "$out/parent-harness.js" "$testfile"
+          for P73_CASE in original fixed withdrawn restored; do
+            export P73_CASE
+            export GEOMETRY_FEEDBACK_DIR="/tmp/geometry-p73-$P73_CASE"
+            python3 -u geometry-web/start_local.py --port 18839 > "$out/$P73_CASE.server" 2>&1 &
+            srv=$!
+            trap 'kill "$srv" 2>/dev/null || true; wait "$srv" || true' EXIT
+            for attempt in $(seq 1 30); do
+              if ! kill -0 "$srv" 2>/dev/null; then cat "$out/$P73_CASE.server"; exit 2; fi
+              if python3 geometry-web/runtime_version.py --probe 18839 > "$out/$P73_CASE.probe" 2>&1; then break; fi
+              sleep 1
+            done
+            python3 geometry-web/runtime_version.py --probe 18839
+            rc=0
+            node --require "$PWD/proof-driver/.github/scripts/p73-schedule.cjs" geometry-web/cdp_test.js > "$out/$P73_CASE.log" 2>&1 || rc=$?
+            echo "$rc" > "$out/$P73_CASE.exit"
+            rg 'P73_DIAG|明示捨棄後新邊界|FATAL|CDP FLOOR' "$out/$P73_CASE.log" | tail -18 || true
+            kill "$srv" 2>/dev/null || true
+            wait "$srv" || true
+            trap - EXIT
+          done
+          cp "$out/candidate-harness.js" "$testfile"
+          git diff --exit-code -- "$testfile"
+          echo "2137dd718a12dbc619f838c371aea486831ed895728e526fd8d52039e3b34846  $testfile" | sha256sum -c --strict -
+          python3 -B proof-driver/.github/scripts/p73-readback.py "$out"
+          python3 -B -c 'import json,sys; from pathlib import Path; rows=json.loads(Path(sys.argv[1]).read_text()); assert [r["source"]["candidate"] for r in rows]==["7d7f831cbf1a9a3c6353cdf1028b7701c56628681b24eebe5f0ad1e36b733822","2137dd718a12dbc619f838c371aea486831ed895728e526fd8d52039e3b34846"]*2' "$out/verified.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p73-causal-observations
+          path: ${{ runner.temp }}/p73/
+          if-no-files-found: error
+          retention-days: 14

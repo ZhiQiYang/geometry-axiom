@@ -1,0 +1,67 @@
+name: Prove P37 original click guard and responsive dock handshake
+on:
+  push:
+    branches: ['codex/stage1-three-browser-proof-20261202']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3723f33d582ee0887bc2778d2798bd838860398c
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm run build
+      - uses: ./.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Photograph and observe the narrow-to-wide transition
+        env:
+          GEOMETRY_FEEDBACK_DIR: ${{ runner.temp }}/feedback
+          P37_OUT: ${{ runner.temp }}/p37-diagnosis
+        run: |
+          ulimit -s 16384
+          git show "$GITHUB_SHA:.github/scripts/stage1-p37-probe.mjs" > "$RUNNER_TEMP/probe.mjs"
+          python3 -u geometry-web/start_local.py --port 18839 > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if python3 geometry-web/runtime_version.py --probe 18839 >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          python3 geometry-web/runtime_version.py --probe 18839
+          git log -1 --format='%H %T'
+          for phase in t withdrawn; do
+            git show 3a207f3da4779f15d93f9facf154f255af8bfccf:geometry-web/cdp_test.js > "$RUNNER_TEMP/p37-src-$phase.js"
+          done
+          for phase in p restored obstructed; do
+            git show 3723f33d582ee0887bc2778d2798bd838860398c:geometry-web/cdp_test.js > "$RUNNER_TEMP/p37-src-$phase.js"
+          done
+          test "$(git rev-parse HEAD)" = 3723f33d582ee0887bc2778d2798bd838860398c
+          test "$(git rev-parse HEAD^)" = 3a207f3da4779f15d93f9facf154f255af8bfccf
+          echo "69109b864ff629f0d8054004d3d5849fdb93bf4724ae10ec3accfd138da7611d  $RUNNER_TEMP/probe.mjs" | sha256sum -c --strict -
+          for phase in t withdrawn; do
+            echo "476154a930cb840ce9930f6ba1fe970bfcb53e4a36d93de007f67ae9e345ac02  $RUNNER_TEMP/p37-src-$phase.js" | sha256sum -c --strict -
+          done
+          for phase in p restored obstructed; do
+            echo "0683a5a818a5aa0badca82d8624d9cec8fec5b17f433a5543cf01bfe8c701bca  $RUNNER_TEMP/p37-src-$phase.js" | sha256sum -c --strict -
+          done
+          echo "0683a5a818a5aa0badca82d8624d9cec8fec5b17f433a5543cf01bfe8c701bca  geometry-web/cdp_test.js" | sha256sum -c --strict -
+          mkdir -p "$P37_OUT"
+          git rev-parse HEAD HEAD^{tree} HEAD^ > "$P37_OUT/product.txt"
+          node "$RUNNER_TEMP/probe.mjs"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p37-reversion-proof
+          path: |
+            ${{ runner.temp }}/p37-diagnosis/*.json
+            ${{ runner.temp }}/p37-diagnosis/product.txt
+            ${{ runner.temp }}/p37-diagnosis/width600.png
+            ${{ runner.temp }}/p37-diagnosis/chrome.log
+            ${{ runner.temp }}/server.log
