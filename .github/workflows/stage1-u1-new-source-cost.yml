@@ -1,0 +1,47 @@
+name: Reimport verified U1 suite measurement
+on:
+  push:
+    branches: ['codex/stage1-u1-k1-p80-measure-import-20261201']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  original:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 4d764103ac3b2f155b7b1881c21e0fe129605b07
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify the run and import its exact source-bound cost
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          target=4d764103ac3b2f155b7b1881c21e0fe129605b07
+          base=2676756a2223923df033a6cb94c059e71ae6f114
+          run=46585731095
+          output="$RUNNER_TEMP/native-cost-delivery"
+          mkdir -p "$output"
+          test "$(git rev-parse HEAD)" = "$target"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > "$output/run.json"
+          jq -e --arg head "$target" '.conclusion=="success" and .head_sha==$head and (.path==".github/workflows/native-suite-measure.yml")' "$output/run.json"
+          job=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs" --jq '[.jobs[]|select(.conclusion=="success" and .name=="Measure one native suite")]|if length==1 then .[0].id else error("job") end')
+          artifact=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" --jq '[.artifacts[]|select(.expired==false and .name=="native-suite-measurement")]|if length==1 then .[0].id else error("artifact") end')
+          python3 -B tests/native_registry.py --import-suite node:source_timber_schedule --out "$output/patch" --run-id "$run" --job-id "$job" --artifact-id "$artifact" --member report.json --planning-upper-ms 10000 | tee "$output/import.json"
+          cp -a "$output/patch/." .
+          git add tests/native-costs.d/node__source_timber_schedule.json tests/registry-evidence/native
+          test "$(git diff --cached --name-only | wc -l)" = 2
+          python3 -B tests/registry_migrate.py check --trusted-base "$base" --self-test --report "$output/check.json"
+          git write-tree > "$output/tree.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: native-cost-delivery
+          path: ${{ runner.temp }}/native-cost-delivery/
+          if-no-files-found: error
