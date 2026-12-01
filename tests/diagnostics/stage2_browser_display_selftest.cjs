@@ -1,0 +1,163 @@
+'use strict';
+
+// 執行真 driver 的 SPACE callback／metadata 方法／採購指紋讀取式。
+// 受控 VM 僅替代瀏覽器與資料輸入；不以 selector 字串存在與否判通過。
+// 此檔是 Node 測具自測，不是 Chromium 操作或產品 acceptance。
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const {createRequire} = require('node:module');
+const {createHash,webcrypto} = require('node:crypto');
+const target = path.join(__dirname,'stage2_browser.cjs');
+const present = fs.existsSync(target);
+const code = present ? fs.readFileSync(target,'utf8') : '';
+const localRequire = createRequire(target);
+const plain = value => JSON.parse(JSON.stringify(value));
+const opt = {skip:!present && '真 UI driver 未交付，前一條具名紅'};
+test('H7_DISPLAY_DRIVER_PRESENT',()=>assert.ok(present,'H7_DISPLAY_DRIVER_PRESENT：尚未交付真 UI driver'));
+
+function driverScope(globals={},meshVerifier) {
+  const context=vm.createContext({module:{exports:{}},exports:{},__filename:target,__dirname,
+    Buffer,URL,console,process,setTimeout,clearTimeout,
+    require:name=>name==='./stage2_mesh_contract.cjs'&&meshVerifier?{verifyTimberMeshes:meshVerifier}:localRequire(name),...globals});
+  vm.runInContext(code,context,{filename:target});
+  return context;
+}
+function callbackBody(start,end) {
+  const a=code.indexOf(start),b=a<0?-1:code.indexOf(end,a+start.length);
+  assert.ok(a>=0&&b>a,'H7_DISPLAY_TEST_ENTRY：真 driver 的可執行片段已改動，需重核測具入口');
+  return code.slice(a+start.length,b);
+}
+const spaceBody=()=>callbackBody("for(const r of spec.rooms)await step('SPACE_'+r.key,async check=>{","\n  });\n  const scheduleUnion=[];");
+
+async function spaceRun({open=false,phase='preview',stopAtPreview=false,meshVerdict=true}={}) {
+  const trace=[],checks=[],member={id:17,surface:99,L:100,A:27,B:33},room={bid:7,chain:{hostId:99}};
+  const reference={id:17,geometry:{surface:99,origin:[0,0,0],axes:[[1,0,0],[0,1,0],[0,0,1]],length:100,A:27,B:33}};
+  // 這裡刻意不是八點箱；mesh 本體由另一套獨立裁判自測，這條只測真 flow 是否接到該裁判。
+  const objects=[{root:{kind:'timber',id:17},vertices_mm:[[0,0,0],[100,0,0],[0,27,0],[100,27,0],[0,0,33],[100,0,33],[0,27,33],[100,27,33],[50,0,0]]}];
+  const model={id:'model-1',input:{timbers:[{id:17}]},result:{timbers:{derived:{objects}}}};
+  const state={open,phase:'ready',metaReads:0},boundary={};
+  Object.defineProperty(boundary,'open',{get:()=>state.open,set:()=>{throw Error('H7_DISPLAY_TEST_DOM_WRITE：必須真點 summary');}});
+  const status={textContent:'原生拒絕：本次明選角材未完整產生。'};
+  const pageScope=vm.createContext({SpaceModelWorkspace:{snapshot:()=>({phase:state.phase,timberCandidates:[{id:17}]})},
+    document:{querySelector:s=>s==='#smBoundaryAdvanced'?boundary:s==='#smStatus'?status:null,
+      getElementById:id=>id==='smBoundaryAdvanced'?boundary:id==='smStatus'?status:null,
+      querySelectorAll:s=>s==='[data-sm-edge]'?[{getAttribute:()=> '0'},{getAttribute:()=> '1'}]:[]}});
+  const evaluate=async(fn,arg)=>{pageScope.argument=arg;return vm.runInContext('('+fn.toString()+')(argument)',pageScope);};
+  const stop=Object.assign(Error('H7_DISPLAY_TEST_STOP'),{stop:true});
+  const ui={page:{evaluate},metadata:async()=>({models:state.metaReads++?[model]:[]}),
+    face:async id=>trace.push(['face',id]),tab:async name=>trace.push(['tab',name]),pause:async()=>{},visible:async()=>false,
+    read:async(sel,key='textContent')=>evaluate(([s,k])=>document.querySelector(s)?.[k]??null,[sel,key]),
+    fill:async(sel,value)=>trace.push(['fill',sel,value]),
+    pick:async(sel,value)=>{trace.push(['pick',sel,value]);if(['#smFloor','#smCeiling'].includes(sel)&&!state.open)throw Error('H7_DISPLAY_TEST_COLLAPSED_CONTROL');},
+    check:async(sel,on=true)=>{trace.push(['check',sel,on]);if(sel.startsWith('[data-sm-edge=')&&!state.open)throw Error('H7_DISPLAY_TEST_COLLAPSED_EDGE');},
+    click:async sel=>{trace.push(['click',sel]);if(sel==='#smBoundaryAdvanced > summary'){state.open=!state.open;return;}
+      if(sel==='#smPreview'){if(stopAtPreview)throw stop;state.phase=phase;}
+      if(sel==='#smCreate')state.phase='created';},
+    wait:async(fn,arg)=>assert.equal(await evaluate(fn,arg),true,'H7_DISPLAY_TEST_WAIT'),
+    gap:detail=>{throw Object.assign(Error('H7_DISPLAY_TEST_PRODUCT_GAP'),{detail});}};
+  const verifierCalls=[];
+  const meshVerifier=(mesh,refs)=>{verifierCalls.push({mesh:plain(mesh),refs:plain(refs)});return {ok:meshVerdict,errors:meshVerdict?[]:['H7_DISPLAY_TEST_MESH_REJECT'],corners:[[0,0,0],[100,27,33]],meshes:[]};};
+  const scope=driverScope({ui,r:{key:'bedroom1',label:'房一',holes:[]},roomState:()=>room,nativeMembers:[member],
+    observations:{native:{references:{timbers:[reference]}}},spec:{roomBottomZMm:0,roomTopZMm:3000},artifacts:{json:async()=>{}}},meshVerifier);
+  const execute=vm.runInContext('(async check=>{'+spaceBody()+'\n})',scope);
+  let error=null;
+  try {await execute((name,passed,detail)=>{checks.push({name,passed,detail:plain(detail)});if(name==='NATIVE_GEOMETRY')throw stop;});}
+  catch(e){if(!e.stop)error=e;}
+  return {trace,checks,error,open:state.open,verifierCalls,objects,reference,message:status.textContent};
+}
+
+test('H7_BROWSER_SPACE_EXPANDS_BOUNDARY_WITH_REAL_SUMMARY_CLICK',opt,async()=>{
+  const closed=await spaceRun({stopAtPreview:true});
+  assert.equal(closed.error,null,'H7_BROWSER_SPACE_EXPANDS_BOUNDARY_WITH_REAL_SUMMARY_CLICK：收合控制不能誤紅');
+  const summary=closed.trace.findIndex(e=>e[0]==='click'&&e[1]==='#smBoundaryAdvanced > summary');
+  const floor=closed.trace.findIndex(e=>e[0]==='pick'&&e[1]==='#smFloor');
+  assert.ok(summary>=0&&summary<floor,'H7_BROWSER_SPACE_EXPANDS_BOUNDARY_WITH_REAL_SUMMARY_CLICK：先真點展開，再明選用途');
+  assert.equal(closed.open,true);
+  const opened=await spaceRun({open:true,stopAtPreview:true});
+  assert.equal(opened.error,null);
+  assert.equal(opened.trace.filter(e=>e[0]==='click'&&e[1]==='#smBoundaryAdvanced > summary').length,0,'已開啟時不可點成收合');
+});
+
+test('H7_BROWSER_SPACE_REJECTION_PRESERVES_ACTUAL_STATUS_TEXT',opt,async()=>{
+  const result=await spaceRun({open:true,phase:'error'});
+  assert.ok(result.error?.detail,'H7_BROWSER_SPACE_REJECTION_PRESERVES_ACTUAL_STATUS_TEXT：應保留產品拒絕');
+  assert.equal(result.error.detail.message,result.message,'H7_BROWSER_SPACE_REJECTION_PRESERVES_ACTUAL_STATUS_TEXT：讀實際狀態節點');
+});
+
+test('H7_BROWSER_PURCHASE_FINGERPRINT_USES_PRODUCT_GLOBAL',opt,async()=>{
+  const application=localRequire('../../geometry-app/application.js'),reads=[];
+  const settings={kerf:3,allowance:2,minRemnant:500,stockTypes:[{key:1,name:'試驗料',section:[27,33],material:null,length:6000,endTrim:10}],remnants:[],nextStockKey:2,nextRemnantKey:1};
+  const pageScope=vm.createContext({GeometryApplication:application,crypto:webcrypto,TextEncoder,
+    ReferenceWorkspace:{readFeatureAttachment:kind=>{reads.push(kind);return plain(settings);}}});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../../geometry-web/cutting-settings.js'),'utf8'),pageScope,{filename:'cutting-settings.js'});
+  const page={evaluate:async fn=>vm.runInContext('('+fn.toString()+')()',pageScope)};
+  const scope=driverScope({ui:{page}});
+  const line=code.split('\n').find(s=>s.trimStart().startsWith('const settingsFingerprint='));
+  assert.ok(line,'H7_DISPLAY_TEST_ENTRY：採購指紋讀取式不存在');
+  let value,error=null;
+  try{value=await vm.runInContext('(async()=>{'+line+'\nreturn settingsFingerprint;})()',scope);}catch(e){error=e;}
+  assert.equal(error,null,'H7_BROWSER_PURCHASE_FINGERPRINT_USES_PRODUCT_GLOBAL：必須呼叫產品實際公開模組');
+  const expected=createHash('sha256').update(vm.runInContext('CuttingSettings.canonical',pageScope)(settings)).digest('hex');
+  assert.equal(value,expected,'H7_BROWSER_PURCHASE_FINGERPRINT_USES_PRODUCT_GLOBAL');
+  assert.deepEqual(reads,['cutting-settings']);
+});
+
+function metadataFixture() {
+  const page={id:'page-1',sourceId:'pdf-1',page:1,imgW:600,imgH:800,crop:[0,0,600,800],mmPerPx:20,x:0,y:0,rot:0,opacity:.7,locked:false,
+    calibration:{points:[[30,30],[230,30]],distanceMm:4000},reviewRequired:false,records:[],src:'blob:old-runtime'};
+  const projection={placement_id:11,projection:{kind:'space-boundary-plan',view:'top',region:'interior',wallSide:'outside'}};
+  const context={sources:new Map([['pdf-1',{meta:{id:'pdf-1',name:'house.pdf'},bytes:new Uint8Array([1,2])}]]),
+    groups:new Map([['internal-key-1',{activePageId:page.id,pages:[page]}]]),faceProjections:new Map([['internal-key-1',[projection]],['internal-key-2',[{...plain(projection),placement_id:12}]]])};
+  const history={frame:{ids:new Map([[7,'internal-key-1'],[9,'internal-key-2']])}};
+  const workspace={context:()=>context,history,getProjectState:()=>({id:'project-1',dirty:true,contextToken:'runtime-token'}),
+    getFaceProjections:bid=>plain(context.faceProjections.get(history.frame.ids.get(bid))||[]),
+    readFeatureAttachment:()=>null,getSpaceModels:()=>[]};
+  return {page,projection,context,history,workspace};
+}
+async function metadata(workspace) {
+  const pageScope=vm.createContext({ReferenceWorkspace:workspace});
+  const page={evaluate:async fn=>vm.runInContext('('+fn.toString()+')()',pageScope)};
+  const scope=driverScope();
+  return plain(await vm.runInContext('UI.prototype.metadata',scope).call({page}));
+}
+
+test('H7_BROWSER_METADATA_PRESERVES_PAGE_CALIBRATION_AND_LIVE_PROJECTIONS',opt,async()=>{
+  const f=metadataFixture(),before=await metadata(f.workspace),page=plain(f.page);delete page.src;
+  assert.deepEqual(before.faces,[{bid:7,activePageId:'page-1',pages:[page]}],'H7_BROWSER_METADATA_PRESERVES_PAGE_CALIBRATION_AND_LIVE_PROJECTIONS：保存欄位須包含底圖與校準');
+  assert.deepEqual(before.faceProjections,[{bid:7,...plain(f.projection)},{bid:9,...plain(f.projection),placement_id:12}],'H7_BROWSER_METADATA_PRESERVES_PAGE_CALIBRATION_AND_LIVE_PROJECTIONS：含沒有底圖的面投影');
+  f.page.calibration.distanceMm=4001;
+  assert.notDeepEqual(await metadata(f.workspace),before,'校準差一毫米必須可見');
+  f.page.calibration.distanceMm=4000;f.page.mmPerPx=21;
+  assert.notDeepEqual(await metadata(f.workspace),before,'比例不同必須可見');
+  f.page.mmPerPx=20;f.projection.projection.view='bottom';
+  assert.notDeepEqual(await metadata(f.workspace),before,'live 投影用途不同必須可見');
+});
+
+test('H7_BROWSER_METADATA_IGNORES_REGENERATED_INTERNAL_KEYS_ONLY',opt,async()=>{
+  const f=metadataFixture(),before=await metadata(f.workspace);
+  f.context.groups=new Map([['new-key-1',f.context.groups.get('internal-key-1')]]);
+  f.context.faceProjections=new Map([['new-key-2',f.context.faceProjections.get('internal-key-2')],['new-key-1',f.context.faceProjections.get('internal-key-1')]]);
+  f.history.frame.ids=new Map([[9,'new-key-2'],[7,'new-key-1']]);f.page.src='blob:new-runtime';
+  f.workspace.getProjectState=()=>({id:'project-1',dirty:false,contextToken:'new-runtime-token'});
+  assert.deepEqual(await metadata(f.workspace),before,'H7_BROWSER_METADATA_IGNORES_REGENERATED_INTERNAL_KEYS_ONLY：冷開 key 與 blob 位址不是保存內容');
+});
+
+test('H7_BROWSER_SPACE_FLOW_CALLS_COMPLETE_MESH_VERIFIER',opt,async()=>{
+  const result=await spaceRun({open:true});
+  assert.equal(result.error,null);
+  assert.equal(result.verifierCalls.length,1,'H7_BROWSER_SPACE_FLOW_CALLS_COMPLETE_MESH_VERIFIER：必須由真 SPACE callback 呼叫新裁判');
+  assert.deepEqual(result.verifierCalls[0],{mesh:result.objects,refs:[result.reference]});
+  assert.equal(result.checks.find(c=>c.name==='NATIVE_GEOMETRY')?.passed,true,'H7_BROWSER_SPACE_FLOW_CALLS_COMPLETE_MESH_VERIFIER');
+});
+
+test('H7_BROWSER_SPACE_FLOW_KEEPS_MESH_REJECTION',opt,async()=>{
+  const result=await spaceRun({open:true,meshVerdict:false});
+  assert.equal(result.error,null);
+  assert.equal(result.verifierCalls.length,1,'H7_BROWSER_SPACE_FLOW_KEEPS_MESH_REJECTION：必須採用同一裁判');
+  const check=result.checks.find(c=>c.name==='NATIVE_GEOMETRY');
+  assert.equal(check?.passed,false,'H7_BROWSER_SPACE_FLOW_KEEPS_MESH_REJECTION：不能把裁判拒絕改為通過');
+  assert.deepEqual(check.detail.comparison.errors,['H7_DISPLAY_TEST_MESH_REJECT']);
+});
