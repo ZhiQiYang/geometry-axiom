@@ -1,0 +1,30 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "--test",
+        "--test-reporter=spec",
+        "tests/test_woodworking_frontend.js"
+      ],
+      "extra_env": {},
+      "kind": "node-test",
+      "label": "tests/test_woodworking_frontend.js",
+      "needs": [],
+      "needs_node": true,
+      "timeout": 300
+    },
+    "expected": {
+      "count": 23,
+      "mode": "count",
+      "unit": "node test"
+    },
+    "files": [
+      "tests/test_woodworking_frontend.js"
+    ],
+    "order": "legacy/000282"
+  },
+  "before_sha256": "87b6f3a11ad73c8b5766c17d1331bb294c459b5da5acfdafab25a925a3a8203c",
+  "name": "node:woodworking_frontend",
+  "reason": "#118 審查 7253016369：新增 5 個 P118 具名 node test（確認收據、讀回失敗、跨專案讀取、候選退休），實際計數 18→23",
+  "schema": "geometry-native-legacy-amendment/1"
+}
