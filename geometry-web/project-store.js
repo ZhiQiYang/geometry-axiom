@@ -109,7 +109,7 @@
   function sceneProjectionRefs(scene) {
     const boundaries = new Set(), placements = new Map();
     for (const raw of scene.replace(/\r\n/g, "\n").split("\n")) {
-      const line = raw.trim();
+      const line = raw.split("#")[0].trim();
       if (/^(reset|default)$/.test(line)) { boundaries.clear(); placements.clear(); continue; }
       const deletion = line.match(/^delete\s+(boundary|placement)\s+(\d+)(?:\s|$)/);
       if (deletion) { (deletion[1] === "boundary" ? boundaries : placements).delete(+deletion[2]); continue; }
@@ -138,6 +138,9 @@
           keys(p,["id","bid","horizontal"]) && uint(p.id) && uint(p.bid) && typeof p.horizontal === "boolean"))
       fail("服務未提供完整的原生候選物件清單，未變更目前專案。");
     const boundaries = new Set(objects.boundaries), placements = new Map(objects.placements.map(p => [p.id,p]));
+    // Native identities are unique; a colliding receipt must not resolve by row order.
+    if (boundaries.size !== objects.boundaries.length || placements.size !== objects.placements.length)
+      fail("服務未提供完整的原生候選物件清單，未變更目前專案。");
     for (const face of manifest.faces) if (!boundaries.has(face.bid)) fail("來源關聯的面不存在於原生候選場景。");
     for (const record of manifest.reconstructionReviews || []) if (!boundaries.has(record.bid)) fail("輪廓核對收據的面不存在於原生候選場景。");
     for (const record of manifest.faceProjections || []) {
@@ -1209,13 +1212,16 @@
     }
     changeModels(models) {
       if (this.group) fail("請先完成目前的操作再變更空間模型。");
+      // Admit the new value before touching history: a rejected write leaves none.
+      const next = copy(models);
       this.push(this.snapshot(), "local");
-      this.frame.context.models = copy(models);
+      this.frame.context.models = next;
     }
     changeFaceProjections(projections) {
       if (this.group) fail("請先完成目前的操作再變更平面投影定義。");
+      const next = new Map([...projections].map(([key, value]) => [key, copy(value)]));
       this.push(this.snapshot(), "local");
-      this.frame.context.faceProjections = new Map([...projections].map(([key, value]) => [key, copy(value)]));
+      this.frame.context.faceProjections = next;
     }
     pruneFaceProjections(keep) {
       const previous = this.frame.context.faceProjections;
@@ -1266,9 +1272,10 @@
       this.frame.context.featureAttachments = records.map(record => record === room ? Features.record(Features.ROOM_KIND, value) : record);
     }
     replace(context, ids, action = null) {
+      const next = { context, ids: new Map(ids || []) };
       this.boundaryPreview = null;
       this.push(this.snapshot(), "core", action); this.group = null;
-      this.frame = { context, ids: new Map(ids || []) };
+      this.frame = next;
     }
     observe(command, result, session = null) {
       // The bridge accepts blank/comment lines without a native history step.
@@ -1317,7 +1324,10 @@
           const assemblyDrafts = copy(this.frame.context.assemblyDrafts || []);
           const featureAttachments = copy(this.frame.context.featureAttachments || []);
           const room = featureAttachments.find(record => record.kind === Features.ROOM_KIND);
-          const sourceIds = Features.sourceIds({schema:Features.SCHEMA,records:featureAttachments});
+          // Scenario snapshots are complete saved projects: keep the catalog and its asset closure.
+          const scenarioCatalog = copy(this.frame.context.scenarioCatalog || null);
+          const sourceIds = [...new Set([...Features.sourceIds({schema:Features.SCHEMA,records:featureAttachments}),
+            ...(scenarioCatalog?.scenarios || []).flatMap(record => record.snapshot?.assetHashes || [])])];
           const attachmentSources = new Map(sourceIds.filter(id => this.frame.context.sources?.has(id))
             .map(id => [id, this.frame.context.sources.get(id)]));
           if (room) room.value = Features.unknownRoomHistory(room.value);
@@ -1329,6 +1339,7 @@
           this.frame.context.assemblyDrafts = assemblyDrafts;
           this.frame.context.featureAttachments = featureAttachments;
           this.frame.context.sources = attachmentSources;
+          if (scenarioCatalog) this.frame.context.scenarioCatalog = scenarioCatalog;
           if (models) this.frame.context.models = copy(models);
           if (engineeringDrafts) this.frame.context.engineeringDrafts = copy(engineeringDrafts);
           const to = op === "undo" ? this.redo : this.undo;
