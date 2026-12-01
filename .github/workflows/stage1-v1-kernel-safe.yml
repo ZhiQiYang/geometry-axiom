@@ -1,7 +1,7 @@
 name: Stage one V1 current-source X7 operation and Chromium budgets
 on:
   push:
-    branches: ['codex/stage1-v1-kernel-safe-20261201']
+    branches: ['codex/stage1-train-x7-21226c7960c4']
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 9e4623aa832355dead2acca972b01105f8eda4b9
+          ref: 21226c7960c48b6897ccb15be453888f58aff422
           fetch-depth: 1
           persist-credentials: false
       - name: Verify all 99 operation samples and unchanged capacity boundaries on the current source
@@ -19,7 +19,7 @@ jobs:
         run: |
           set -euo pipefail
           ulimit -s 16384
-          test "$(git rev-parse HEAD)" = 9e4623aa832355dead2acca972b01105f8eda4b9
+          test "$(git rev-parse HEAD)" = 21226c7960c48b6897ccb15be453888f58aff422
           out="$RUNNER_TEMP/v1-x7"
           mkdir -p "$out"
           git log -1 --format='%H %T %P' > "$out/source.txt"
@@ -40,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 9e4623aa832355dead2acca972b01105f8eda4b9
+          ref: 21226c7960c48b6897ccb15be453888f58aff422
           fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
