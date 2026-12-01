@@ -172,6 +172,13 @@ Z2_ADDED_COSTS = {
     'py:test_r03_composition': 120000,
 }
 
+U1_ADDED_ORDERS = {
+    'node:source_schedule_app': 'new/node__source_schedule_app',
+    'node:source_timber_schedule': 'new/node__source_timber_schedule',
+    'py:test_source_timber_schedule': 'new/py__test_source_timber_schedule',
+}
+U1_ADDED_SUITES = frozenset(U1_ADDED_ORDERS)
+
 W7_ADDED_SUITES = frozenset({
     'node:framing_beam_session',
     'py:test_r03_beam_native',
@@ -977,7 +984,16 @@ class NativeShardCoverage(unittest.TestCase):
         # Merely inventing a new/ row and an added-cost dictionary is not proof.
         verified = native_registry.timing_profile(run_all.ROOT)['added']
         fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES)
+                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES)
+        self.assertFalse(
+            (set(added) & U1_ADDED_SUITES) - fragment_additions,
+            'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        u1_rows = [row for row in native_registry.load_registry(run_all.ROOT) if row['name'] in U1_ADDED_SUITES]
+        self.assertEqual(len(U1_ADDED_SUITES), len(u1_rows), 'U1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(U1_ADDED_ORDERS, {row['name']: row['order'] for row in u1_rows},
+                         'U1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(U1_ADDED_SUITES, set(added) & U1_ADDED_SUITES,
+                         'U1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         historical_additions = set(added) - fragment_additions
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,
