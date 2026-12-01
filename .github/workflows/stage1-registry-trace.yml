@@ -1,0 +1,37 @@
+name: Stage one cold registry diagnostics
+on:
+  push:
+    branches: ['codex/stage1-a1-registry-investigation-20261201']
+permissions: {contents: read, actions: read}
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        ref: 1bdd97f423d04320dd524a0c59cf053d5062b086
+        persist-credentials: false
+        fetch-depth: 2
+        filter: blob:none
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /*
+          !/evidence/
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      with: {node-version: '24'}
+    - name: Trace original verification within its original timeout
+      env:
+        GH_TOKEN: ${{ github.token }}
+        EVENT_NAME: pull_request
+        PR_HEAD: b707c1e27423e8b150005d8b39e1f1c993ac868d
+      run: |
+        set -euo pipefail
+        export GITHUB_SHA="$(git rev-parse HEAD)"
+        test "$GITHUB_SHA" = 1bdd97f423d04320dd524a0c59cf053d5062b086
+        export GIT_TRACE2_EVENT="$RUNNER_TEMP/git-timing.jsonl"
+        python3 -B tests/registry_migrate.py check --self-test --report "$RUNNER_TEMP/registry.json"
+    - if: always()
+      name: Count Git command types and elapsed time
+      run: |
+        jq -rs 'map(select(.event=="cmd_name" or .event=="exit"))|group_by(.sid)|map({cmd:(map(select(.event=="cmd_name").name)|last),elapsed:(map(select(.event=="exit").t_abs)|last)})|group_by(.cmd)|map({cmd:.[0].cmd,n:length,unfinished:(map(select(.elapsed==null))|length),seconds:(map(.elapsed // 0)|add)})' "$RUNNER_TEMP/git-timing.jsonl"
