@@ -69,7 +69,10 @@ test('boundary and embedded placement edges keep different typed sources; hole z
   assert.deepEqual(generated.supports.start.relation,relation);
   assert.match(S.sourceText(generated),/承載面 0／衍生邊/);
   assert.ok(S.sourceText(generated).includes(JSON.stringify(edgeKey)),'U1_R41_DISPLAY_WHOLE_ORDERED_KEY');
-  assert.deepEqual(JSON.parse(parseCSV(S.csv(schedule))[1].at(-2)).relation.edgeKey,edgeKey);
+  const [headers,...lines]=parseCSV(S.csv(schedule));
+  const matching=lines.filter(line=>line[headers.indexOf('timber_id')]===String(generated.id));
+  assert.equal(matching.length,1,'U1_R41_ONE_EXPORTED_NATIVE_ID');
+  assert.deepEqual(JSON.parse(matching[0][headers.indexOf('start_support_provenance')]).relation.edgeKey,edgeKey);
   for(const invalid of [null,[],[['e2',0]],[['e2',0,0]],[['e2',1,1]],[['e2',-1,2]],
     [['ellipsis',0,1]],[['e02',0,1]],[['c1:z+',0,1]],[['h0e1',0.5,2]],[['e2',0,1],['e2',0,1]]]){
     const bad=clone(derived);bad.timberSupports.entries[0].start.relation.edgeKey=invalid;
