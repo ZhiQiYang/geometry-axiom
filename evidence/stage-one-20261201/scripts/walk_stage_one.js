@@ -447,9 +447,9 @@ async function phaseB() {
     if (!(await waitFor(S, '!oc.focus&&!oc.busy&&!ReferenceWorkspace.busy', 15000)))
       throw new Error('S7_ORDINARY_CANVAS_REQUIRED');
     if (await S.p.evaluate(() => innerWidth <= 680 && document.body.classList.contains('drawer-right-open')))
-      await L.click(S, '#toggleRight', { wait: 300 });
+      if (await L.visible(S, '#toggleRight')) await L.click(S, '#toggleRight', { wait: 300 });
     if (await S.p.evaluate(() => innerWidth <= 900 && document.body.classList.contains('drawer-left-open')))
-      await L.click(S, '#toggleLeft', { wait: 300 });
+      if (await L.visible(S, '#toggleLeft')) await L.click(S, '#toggleLeft', { wait: 300 });
     const card = '.ocard[data-kind="boundary"][data-id="1"]';
     const members = card + ' [data-skeleton-timber]';
     const drawn = await S.p.$$eval(members, rows => rows.map(node => Number(node.dataset.skeletonTimber)).sort((a,b) => a-b));
@@ -475,7 +475,7 @@ async function phaseB() {
     if (!point) throw new Error('S7_NATIVE_TIMBER_NO_TRUSTED_HIT_POINT');
     await L.clickAt(S, point.x, point.y);
     if (await S.p.evaluate(() => innerWidth <= 680 && !document.body.classList.contains('drawer-right-open')))
-      await L.click(S, '#toggleRight', { wait: 300 });
+      if (await L.visible(S, '#toggleRight')) await L.click(S, '#toggleRight', { wait: 300 });
     await waitFor(S, "!!document.querySelector('#inspectorContent [data-skeleton-inspector]')", 15000);
     rec.inspector = await S.p.evaluate(() => {
       const box = document.querySelector('#inspectorContent [data-skeleton-inspector]');
