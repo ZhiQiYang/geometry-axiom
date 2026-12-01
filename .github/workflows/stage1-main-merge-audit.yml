@@ -1,0 +1,40 @@
+name: Stage one prospective main integration
+on:
+  push:
+    branches: [codex/stage1-main-merge-audit-20261201]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pr: 501
+            head: 25f27145c56a8379e70e451db798c689d2bab0bc
+          - pr: 521
+            head: f3dd95377a52855db263c27c116252010cc0bd44
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.head }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check selector migration before prospective main merge
+        env:
+          MODE: audit
+          PR: ${{ matrix.pr }}
+          PR_HEAD: ${{ matrix.head }}
+        run: |
+          set -eu
+          git show "$GITHUB_SHA:.github/scripts/stage1-merge-prep.py" > "$RUNNER_TEMP/prepare.py"
+          python3 -B "$RUNNER_TEMP/prepare.py" "$PR" "$PR_HEAD" b707c1e27423e8b150005d8b39e1f1c993ac868d 2676756a2223923df033a6cb94c059e71ae6f114
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-main-merge-audit-${{ matrix.pr }}
+          path: ${{ runner.temp }}/merge-audit
+          if-no-files-found: error
+
