@@ -287,6 +287,9 @@ async function observe(page, spec, label) {
         const card = '.ocard[data-kind="' + kind + '"][data-id="' + id + '"]';
         const selector = card + ' [data-skeleton-timber]';
         for (let sample=1; sample<=3; sample++) {
+          // Each measured pointer event is one ordinary click, independent of
+          // the previous sample's double-click window.
+          await page.keyboard.press('Escape');
           const render = await page.evaluate(async () => {
             const from = performance.now();
             if (!await renderObjects()) throw Error('W1_SCALE_RENDER_REFUSED');
@@ -330,7 +333,12 @@ async function observe(page, spec, label) {
             },{capture:true,once:true});
           });
           await page.mouse.click(hit.x, hit.y);
-          await page.waitForFunction(([sel,id])=>Number(document.querySelector(sel)?.dataset.skeletonInspector)===id&&window.__w1Scale.trusted&&window.__w1Scale.id===id,[box,hit.id],{timeout:15000});
+          try {
+            await page.waitForFunction(([sel,id])=>Number(document.querySelector(sel)?.dataset.skeletonInspector)===id&&window.__w1Scale.trusted&&window.__w1Scale.id===id,[box,hit.id],{timeout:15000});
+          } catch (error) {
+            const result=await page.evaluate(sel=>({probe:window.__w1Scale,focus:oc.focus,pick:oc.skeletonPick,inspector:document.querySelector(sel)?.dataset.skeletonInspector}),box);
+            throw Error('W1_SCALE_PICK_REQUIRED '+JSON.stringify({label,hit,result}),{cause:error});
+          }
           const clickToInspector = await page.evaluate(()=>performance.now()-window.__w1Scale.start);
           const details = await inspectorRead(page), expected = rows.find(row=>row.id===hit.id);
           const source = ['timber:'+hit.id,'placement:'+host.id,'panel-fill:'+host.fillId,'finish-surface:'+host.finishId,'boundary:'+host.sourceBoundaryId].join('>');
