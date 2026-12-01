@@ -1,16 +1,12 @@
-name: Stage one registry transport measurement
+name: Stage one pinned archive projection
 on:
   push:
     branches: ['codex/stage1-a1-registry-investigation-20261201']
-permissions: {contents: read, actions: read}
+permissions: {contents: read}
 jobs:
-  trace:
+  projection:
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    strategy:
-      fail-fast: false
-      matrix:
-        prefetch: ['none', 'shallow']
     steps:
     - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       with:
@@ -22,39 +18,44 @@ jobs:
         sparse-checkout: |
           /*
           !/evidence/
-    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-      with: {node-version: '24'}
-    - name: Trace original verification within its original timeout
-      env:
-        GH_TOKEN: ${{ github.token }}
-        EVENT_NAME: pull_request
-        PR_HEAD: b707c1e27423e8b150005d8b39e1f1c993ac868d
+    - name: Compare both exact historical tar streams and cold transport
       run: |
-        set -euo pipefail
-        export GITHUB_SHA="$(git rev-parse HEAD)"
-        test "$GITHUB_SHA" = 1bdd97f423d04320dd524a0c59cf053d5062b086
-        export GIT_TRACE2_EVENT="$RUNNER_TEMP/git-timing.jsonl"
-        legacy="$(jq -r .base_sha tests/registry-evidence/native-legacy-execution.json)"
-        echo "legacy $legacy"
-        if [ "${{ matrix.prefetch }}" = shallow ]; then git fetch --no-tags --depth=1 --filter=blob:none origin "$legacy"; fi
-        python3 -B tests/registry_migrate.py check --self-test --report "$RUNNER_TEMP/registry.json"
-    - if: always()
-      name: Count Git command types and elapsed time
-      run: |
-        jq -rs 'map(select(.event=="cmd_name" or .event=="exit"))|group_by(.sid)|map({cmd:(map(select(.event=="cmd_name").name)|last),elapsed:(map(select(.event=="exit").t_abs)|last)})|group_by(.cmd)|map({cmd:.[0].cmd,n:length,unfinished:(map(select(.elapsed==null))|length),seconds:(map(.elapsed // 0)|add)})' "$RUNNER_TEMP/git-timing.jsonl"
         python3 - <<'PY'
-        import json, os
+        import subprocess, hashlib, json, tempfile, os, time
         from pathlib import Path
-        by_sid = {}
-        for line in (Path(os.environ["RUNNER_TEMP"]) / "git-timing.jsonl").read_text().splitlines():
-            x = json.loads(line)
-            entry = by_sid.setdefault(x["sid"], {})
-            if x["event"] == "start":
-                args = x.get("argv", [])
-                entry["args"] = [str(a)[:120] for a in args[:8] if "extraheader" not in str(a).lower() and not str(a).startswith(("http", "Authorization", "AUTHORIZATION"))]
-            if x["event"] == "cmd_name": entry["cmd"] = x.get("name")
-            if x["event"] == "exit": entry["elapsed"] = x.get("t_abs")
-        for entry in by_sid.values():
-            if entry.get("cmd") in ("fetch", "archive", "index-pack", "ls-tree"):
-                print(json.dumps(entry, ensure_ascii=True))
+        def git(*args, **kw):
+            return subprocess.check_output(["git", *args], **kw)
+        spec=json.loads(Path("tests/registry-evidence/native-legacy-execution.json").read_bytes())
+        s=spec["base_sha"]
+        names=set(git("ls-tree","-r","--name-only","-z",s).decode().split("\0"))-{""}
+        paths={n for n in names if n.startswith("tests/") and n.count("/")==1}
+        for decl in spec["suites"].values():
+            paths.update(decl["files"])
+            paths.update(v.removeprefix("{root}/") for v in (decl["execution"]["cmd"] or []))
+        paths=sorted(names&paths)
+        def archive(label, before, after):
+            start=time.monotonic()
+            env=dict(os.environ,GIT_TRACE2_EVENT=str(Path(os.environ["RUNNER_TEMP"])/(label+".jsonl")))
+            b=git(*before,"archive",*after,"--format=tar",s,"--",*paths,env=env,timeout=60)
+            print(label,"file_count",len(paths),"size",len(b),"sha256",hashlib.sha256(b).hexdigest(),"s",round(time.monotonic()-start,3),flush=True)
+            commands=[json.loads(line) for line in Path(env["GIT_TRACE2_EVENT"]).read_text().splitlines()]
+            print(label,"pack(s)",[next((v for v in e["argv"] if v.startswith("--pack_header=")),None) for e in commands if e.get("event")=="start" and "index-pack" in e["argv"]],flush=True)
+            return b
+        new=archive("attribute-source",["--attr-source="+s],["--worktree-attributes"])
+        original=archive("original",[],[])
+        assert new==original,"EXACT_LEGACY_ARCHIVE_BYTES_REQUIRED"
+        tmp=Path(tempfile.mkdtemp(dir=os.environ["RUNNER_TEMP"]))
+        def tgit(*args): return git("-C",str(tmp),*args)
+        tgit("init","-q");tgit("config","user.name","Fixture");tgit("config","user.email","fixture@example.invalid")
+        (tmp/".gitattributes").write_text("include-me export-subst\nignore-me export-ignore\n")
+        (tmp/"include-me").write_bytes(b"$Format:%H$")
+        (tmp/"ignore-me").write_bytes(b"intentionally not exported")
+        tgit("add",".");tgit("commit","-qm","historical attributes")
+        old=tgit("rev-parse","HEAD").decode().strip()
+        (tmp/".gitattributes").write_text("include-me export-ignore\n")
+        a=tgit("archive",old)
+        b=tgit("--attr-source="+old,"archive","--worktree-attributes",old)
+        c=tgit("archive","--worktree-attributes",old)
+        assert a==b and a!=c,"ARCHIVE_ATTRIBUTES_MUST_FOLLOW_TRUSTED_TREE"
+        print("ARCHIVE_ATTRIBUTES_MUST_FOLLOW_TRUSTED_TREE passed")
         PY
