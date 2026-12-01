@@ -33,7 +33,9 @@ GENERIC_SOURCE_INDEX_KERNEL_HEAD = "81b6c388f8b73e9aaf885b1d948e5f306b77bafd"
 # R381 on 11eddfdb4d7b1f76aedfe001e084a3840790bedc batches fitting ASCII
 # writes in codec.c only. Parsing, source requests and ordered graph evidence
 # remain unchanged; the full K tree still includes every file, byte and mode.
-REVIEWED_KERNEL_TREE = "f0ceb5f778e97c5af86e642a77bdbcf75af49fbb"
+# V1-G: apply only the reviewed #509 P guides.h hunk to the R381 tree.
+# See the I24 tree derivation in tests/diagnostics/V1-VERIFICATION.md.
+REVIEWED_KERNEL_TREE = "338958e3eb030c9fbd6fd0d29ab7ddd6d404cdf0"
 
 
 def _ensure_pinned_commits(*shas):
