@@ -2355,11 +2355,14 @@ function drawConfirmedSkeleton(f, th, k) {
   }
 }
 const SKELETON_ROLE_ZH = { boundary: "邊界材", primary: "主支", secondary: "副支" };
+/* D16 decision A (2026-11-29): the count and member list live inside the existing
+   #mainFaceTechnicalDetails 「詳細資料」; no separate resident block. Only a picked
+   member adds its temporary read-only detail block. */
 function confirmedSkeletonHTML(sel) {
   const rows = oc.skeleton?.cards.get(sel.kind + ":" + sel.id);
   if (!rows?.length) return "";
   const esc = ReferenceWorkspace.escape, pick = skeletonPickFor(sel.kind, sel.id);
-  const detail = pick ? `<div class="inspector-block" data-skeleton-inspector="${pick.id}">` +
+  return pick ? `<div class="inspector-block" data-skeleton-inspector="${pick.id}">` +
     `<div class="ib-title">角材 ${pick.id}<span class="tag">唯讀</span></div>` +
     `<div class="kv"><span>長度</span><b data-skeleton-length="${pick.length}">${pick.length} mm</b></div>` +
     `<div class="kv"><span>斷面 A × B</span><b data-skeleton-section="${pick.A}x${pick.B}">${pick.A} × ${pick.B} mm</b></div>` +
@@ -2367,9 +2370,19 @@ function confirmedSkeletonHTML(sel) {
     `<div class="kv"><span>來源</span><b data-skeleton-source="timber:${pick.id}>placement:${pick.host}>panel-fill:${pick.fillId}>finish-surface:${pick.finishId}>boundary:${pick.sourceBoundaryId}">` +
     `角材 ${pick.id} → 派生宿主 承載面 ${pick.host} → 鋪排 #${pick.fillId} → 完成面 #${pick.finishId} → 來源面 面 ${pick.sourceBoundaryId}</b></div>` +
     `<p class="ib-note">確認後骨架唯讀；尺寸取自原生角材資料。</p></div>` : "";
+}
+/* Rows inside 「詳細資料」: count plus one button per member. */
+function skeletonTechnicalHTML(sel) {
+  const rows = oc.skeleton?.cards.get(sel.kind + ":" + sel.id);
+  if (!rows?.length) return "";
+  const pick = skeletonPickFor(sel.kind, sel.id);
   const items = rows.map(r => { const t = oc.skeleton.timbers.get(r.id);
     return `<li><button type="button" class="btn" data-skeleton-member="${r.id}" aria-pressed="${pick?.id === r.id}">角材 ${r.id} · ${t.length} mm</button></li>`; }).join("");
-  return detail + `<div class="inspector-block" data-skeleton-list="${sel.kind}:${sel.id}"><details${oc.skeletonListOpen ? " open" : ""}><summary>確認後骨架 · ${rows.length} 支（唯讀）</summary><ul class="skeleton-members">${items}</ul></details></div>`;
+  return `<div data-skeleton-list="${sel.kind}:${sel.id}"><div class="kv"><span>確認後骨架</span><b data-skeleton-count="${rows.length}">${rows.length} 支（唯讀）</b></div><ul class="skeleton-members">${items}</ul></div>`;
+}
+/* 「詳細資料」 keeps its open state across inspector redraws only while it holds a skeleton list. */
+function skeletonTechnicalOpen(sel) {
+  return oc.skeletonListOpen && oc.skeleton?.cards.get(sel.kind + ":" + sel.id)?.length ? " open" : "";
 }
 /* Delete／Backspace on the object canvas. A picked confirmed-skeleton member is
    read-only: nothing (timber, host or card) is deleted. Returns true when handled. */
@@ -2404,7 +2417,7 @@ function pickConfirmedSkeleton(kind, id, timber) {
 }
 /* The list re-renders with the inspector; keep its open state (toggle does not bubble). */
 document.addEventListener("toggle", e => {
-  if (e.target?.matches?.("[data-skeleton-list] > details")) oc.skeletonListOpen = e.target.open;
+  if (e.target?.matches?.("#mainFaceTechnicalDetails") && e.target.querySelector("[data-skeleton-list]")) oc.skeletonListOpen = e.target.open;
 }, true);
 document.addEventListener("click", e => {
   const b = e.target.closest?.("#inspectorContent [data-skeleton-member]");
@@ -10156,7 +10169,8 @@ function renderInspectorBody(presentation = null) {
     (sel.kind === "boundary" ? `<div class="kv"><span>所屬空間</span><b>${ownedBy ? "空間 " + ownedBy.id : "尚未加入空間"}</b></div>` : "") +
     (sel.kind === "space"
       ? `<div class="kv"><span>成員</span><b>${o.members.length ? o.members.map(id => "面 " + id).join("、") : "（空）"}</b></div>` : "") +
-    `<details id="mainFaceTechnicalDetails" class="inspector-technical"><summary>詳細資料</summary><div class="kv"><span>物件編號（id）</span><b>${o.id}</b></div>` +
+    `<details id="mainFaceTechnicalDetails" class="inspector-technical"${readonly ? "" : skeletonTechnicalOpen(sel)}><summary>詳細資料</summary><div class="kv"><span>物件編號（id）</span><b>${o.id}</b></div>` +
+    (readonly ? "" : skeletonTechnicalHTML(sel)) +
     (placedSurf ? `<div class="kv"><span>承載面編號</span><b>${placedSurf.id}</b></div><div class="kv"><span>原點（x, y, z）</span><b>${placedSurf.origin.join(", ")} mm</b></div><div class="kv"><span>面內軸（u / v）</span><b>${AXIS_WORD[placedSurf.u.join()]} / ${AXIS_WORD[placedSurf.v.join()]}</b></div>` : "") +
     (bLoops && bLoops.length
       ? `<div class="kv"><span>外環</span><b>${bLoops[0].verts.length} 頂點</b></div>` +

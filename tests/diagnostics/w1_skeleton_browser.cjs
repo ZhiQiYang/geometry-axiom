@@ -218,15 +218,33 @@ async function observe(page, spec, label) {
     check(`${prefix}_${kind.toUpperCase()}_READONLY`, settled && await dump(page) === before && !!await page.$(card), {settled});
     if (!settled) throw Error('W1 app stayed busy after Delete on a read-only member');
     if (kind !== 'boundary') continue;
-    // Member list: opened through its real summary, picking a member keeps it open.
+    // D16 decision A: count and member list live inside the existing 「詳細資料」
+    // (#mainFaceTechnicalDetails); there is no separate resident skeleton block.
+    const placement = await page.evaluate(n => { const box = document.querySelector('#inspectorContent [data-skeleton-list]');
+      const tech = box?.closest('#mainFaceTechnicalDetails'), count = box?.querySelector('[data-skeleton-count]');
+      const resident = [...document.querySelectorAll('#inspectorContent .inspector-block')].filter(b => !b.matches('[data-skeleton-inspector]') &&
+        !b.querySelector('#mainFaceTechnicalDetails') && /確認後骨架/.test(b.textContent));
+      return {inTechnical: !!tech, count: count && +count.dataset.skeletonCount, expected: n, resident: resident.length}; }, native.timbers.length);
+    check(`${prefix}_LIST_IN_TECHNICAL_DETAILS`, placement.inTechnical && placement.count === placement.expected && placement.resident === 0, placement);
+    // Member list: opened through the real 「詳細資料」 summary, picking a member keeps it open.
     // The open state is kept across re-renders, so only a closed list needs its summary.
-    if (!await page.evaluate(() => document.querySelector('#inspectorContent [data-skeleton-list] > details')?.open))
-      await ctl(page, `#inspectorContent [data-skeleton-list] > details > summary`);
+    if (!await page.evaluate(() => document.querySelector('#inspectorContent #mainFaceTechnicalDetails')?.open))
+      await ctl(page, `#inspectorContent #mainFaceTechnicalDetails > summary`);
     const other = native.timbers.map(t => t.id).find(t => t !== clicked);
     await ctl(page, `#inspectorContent [data-skeleton-member="${other}"]`);
-    const list = await page.evaluate(() => ({open: !!document.querySelector('#inspectorContent [data-skeleton-list] > details')?.open,
+    const list = await page.evaluate(() => ({open: !!document.querySelector('#inspectorContent [data-skeleton-list]')?.closest('#mainFaceTechnicalDetails')?.open,
       picked: +document.querySelector('#inspectorContent [data-skeleton-inspector]')?.dataset.skeletonInspector}));
     check(`${prefix}_LIST_PICK_KEEPS_OPEN`, list.open && list.picked === other, list);
+    // Existing controls stay visible, scrollable-to and clickable (位置與朝向, 外環邊 · 尺寸確認).
+    const reach = [];
+    for (const sel of ['#inspectorContent details.ib-row > summary', '#inspectorContent .edge-list button, #inspectorContent .edge-list input']) {
+      const loc = page.locator(sel).first();
+      await loc.scrollIntoViewIfNeeded().catch(() => {});
+      reach.push(await page.evaluate(sel => { const e = document.querySelector(sel); if (!e) return {sel, found: false};
+        const r = e.getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
+        return {sel, found: true, visible: r.width > 0 && r.height > 0 && r.top >= 0 && r.bottom <= innerHeight, hit: !!hit && (hit === e || e.contains(hit))}; }, sel));
+    }
+    check(`${prefix}_EXISTING_CONTROLS_REACHABLE`, reach.every(r => r.found && r.visible && r.hit), reach);
     // Selecting another object and coming back must not resurrect the old pick.
     await ctl(page, `.object-row[data-kind="placement"][data-id="${native.host}"]`);
     await ctl(page, `.object-row[data-kind="boundary"][data-id="${spec.boundary}"]`);

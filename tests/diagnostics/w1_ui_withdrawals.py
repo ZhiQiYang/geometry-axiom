@@ -40,7 +40,15 @@ WITHDRAWALS = [
     ('W1_UI_DELETE_GUARD_REMOVED', 'node', 'W1_UI_DELETE_READONLY_GUARD', GUARD, ''),
     ('W1_UI_CLICK_DOES_NOT_PICK', 'node', 'W1_UI_CLICK_RECORDS_PICK', '  oc.skeletonPick = pick;\n  drawObjects(); renderInspector(); revealConfirmedSkeleton();',
      '  drawObjects(); renderInspector(); revealConfirmedSkeleton();'),
-    ('W1_UI_LIST_FORGETS_OPEN', 'node', 'W1_UI_LIST_KEEPS_OPEN', '<details${oc.skeletonListOpen ? " open" : ""}>', '<details>'),
+    ('W1_UI_LIST_FORGETS_OPEN', 'node', 'W1_UI_LIST_KEEPS_OPEN',
+     '  return oc.skeletonListOpen && oc.skeleton?.cards', '  return false && oc.skeleton?.cards'),
+    # D16 decision A: putting the list back as its own resident block, or composing it
+    # outside 「詳細資料」, must turn red on the named assertions.
+    ('W1_UI_LIST_BACK_AS_RESIDENT_BLOCK', 'node', 'W1_UI_NO_RESIDENT_SKELETON_BLOCK',
+     '尺寸取自原生角材資料。</p></div>` : "";\n}\n',
+     '尺寸取自原生角材資料。</p></div>` : `<div class="inspector-block" data-skeleton-list-resident>確認後骨架 · ${rows.length} 支</div>`;\n}\n'),
+    ('W1_UI_LIST_OUTSIDE_TECHNICAL_DETAILS', 'node', 'W1_UI_LIST_INSIDE_MAIN_TECHNICAL_DETAILS',
+     '    (readonly ? "" : skeletonTechnicalHTML(sel)) +\n', ''),
     ('W1_UI_SKIPS_SOURCE_CARD', 'native', 'W1_UI_NATIVE_SOURCE_CARD_MEMBERS',
      '    if (host.sourceVSign !== 1 && host.sourceVSign !== -1) continue;', '    continue;'),
     ('W1_UI_NATIVE_IGNORES_SIDE', 'native', 'W1_UI_NATIVE_SOURCE_R41_SIDE',

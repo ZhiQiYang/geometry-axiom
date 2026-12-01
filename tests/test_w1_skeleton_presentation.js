@@ -22,7 +22,7 @@ function load() {
     drawObjects: () => calls.push(['draw']), renderInspector: () => calls.push(['inspector']), $: () => null,
     // Stand-in for the shipping ocSetSelection effect: any selection change clears the pick.
     selectObject(kind, id) { calls.push(['select', kind, id]); context.oc.skeletonPick = null; context.oc.sel = {kind, id}; context.oc.selection = [context.oc.sel]; }});
-  vm.runInContext(source + '\nthis.api={buildConfirmedSkeleton,confirmedSkeletonHTML,skeletonPickFor,ocDeleteKey,ocCardClickSelect};', context);
+  vm.runInContext(source + '\nthis.api={buildConfirmedSkeleton,confirmedSkeletonHTML,skeletonPickFor,ocDeleteKey,ocCardClickSelect,...(typeof skeletonTechnicalHTML === "function" ? {skeletonTechnicalHTML, skeletonTechnicalOpen} : {})};', context);
   return context;
 }
 const plain = v => JSON.parse(JSON.stringify(v));
@@ -105,7 +105,32 @@ test('W1_UI_MEMBER_LIST_KEEPS_OPEN_STATE', () => {
   const context = load(), {api, oc} = context;
   oc.skeleton = api.buildConfirmedSkeleton([source, host(1)], [timber(7, 2, 500, 100, '+v', 1800)]);
   oc.sel = {kind: 'boundary', id: 1}; oc.selection = [oc.sel];
-  assert.match(api.confirmedSkeletonHTML(oc.sel), /<details><summary>確認後骨架/, 'W1_UI_LIST_DEFAULT_CLOSED');
+  assert.equal(typeof api.skeletonTechnicalOpen, 'function', 'W1_UI_LIST_KEEPS_OPEN');
+  assert.equal(api.skeletonTechnicalOpen(oc.sel), '', 'W1_UI_LIST_DEFAULT_CLOSED');
   oc.skeletonListOpen = true;
-  assert.match(api.confirmedSkeletonHTML(oc.sel), /<details open><summary>確認後骨架/, 'W1_UI_LIST_KEEPS_OPEN');
+  assert.equal(api.skeletonTechnicalOpen(oc.sel), ' open', 'W1_UI_LIST_KEEPS_OPEN');
+  // Only a card that holds a skeleton list keeps 「詳細資料」 open; other cards are unchanged.
+  assert.equal(api.skeletonTechnicalOpen({kind: 'boundary', id: 9}), '', 'W1_UI_OPEN_STATE_ONLY_WITH_SKELETON');
+});
+
+test('W1_UI_DECISION_A_COUNT_AND_LIST_INSIDE_TECHNICAL_DETAILS', () => {
+  // D16 decision A (#512 7254126737): no separate resident skeleton block; the count and
+  // member list are merged into the existing #mainFaceTechnicalDetails 「詳細資料」.
+  const context = load(), {api, oc} = context;
+  oc.skeleton = api.buildConfirmedSkeleton([source, host(1)], [timber(7, 2, 500, 100, '+v', 1800), timber(9, 2, 900, 100, '+v', 1800)]);
+  oc.sel = {kind: 'boundary', id: 1}; oc.selection = [oc.sel];
+  assert.equal(api.confirmedSkeletonHTML(oc.sel), '', 'W1_UI_NO_RESIDENT_SKELETON_BLOCK');
+  assert.equal(typeof api.skeletonTechnicalHTML, 'function', 'W1_UI_COUNT_AND_MEMBERS_IN_TECHNICAL');
+  const rows = api.skeletonTechnicalHTML(oc.sel);
+  assert.match(rows, /data-skeleton-count="2">2 支（唯讀）</, 'W1_UI_COUNT_AND_MEMBERS_IN_TECHNICAL');
+  assert.equal((rows.match(/data-skeleton-member="/g) || []).length, 2, 'W1_UI_COUNT_AND_MEMBERS_IN_TECHNICAL');
+  assert.doesNotMatch(rows, /inspector-block|<details/, 'W1_UI_NO_SECOND_DISCLOSURE');
+  // The shipping inspector composes those rows inside 「詳細資料」 and nowhere else.
+  const open = app.indexOf('<details id="mainFaceTechnicalDetails"'), close = app.indexOf('</details>', open);
+  const use = '"" : skeletonTechnicalHTML(sel)', call = app.indexOf(use);
+  assert.ok(open >= 0 && call > open && call < close && app.indexOf(use, call + 1) < 0,
+    'W1_UI_LIST_INSIDE_MAIN_TECHNICAL_DETAILS');
+  oc.skeletonPick = {kind: 'boundary', id: 1, timber: 9};
+  assert.match(api.confirmedSkeletonHTML(oc.sel), /data-skeleton-inspector="9"/, 'W1_UI_PICK_ADDS_TEMPORARY_DETAIL');
+  assert.match(api.skeletonTechnicalHTML(oc.sel), /data-skeleton-member="9" aria-pressed="true"/, 'W1_UI_PICK_MARKED_IN_LIST');
 });

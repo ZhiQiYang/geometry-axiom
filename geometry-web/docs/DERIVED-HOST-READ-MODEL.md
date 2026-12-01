@@ -99,3 +99,4 @@ A2 在 A1 套用與真跑結果回來後再交 T/P。新增可見入口若無法
 來源鏈是正式定義鏈 placement → panel fill → finish surface → boundary；`sourceVSign` 是完成面 structureSide（R41：板背 (u, s·v)）。
 逐支長度、A、B 仍只讀 `references.timbers[].geometry`，外框與畫面像素不充當尺寸。
 檢查器只顯示長度、A×B、角色與上述正式來源鏈，不另設任何生成或確認紀錄列。
+呈現依 D16 決定 A（2026-11-29 使用者拍板）：支數與構件清單併入既有「詳細資料」（`#mainFaceTechnicalDetails`），不新增常駐區塊；選中單支時才顯示該支的暫時唯讀資訊。
