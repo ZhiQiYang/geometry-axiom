@@ -14,12 +14,12 @@ jobs:
         width: [1400, 390]
     timeout-minutes: 35
     env:
-      PINNED_MAIN: '2676756a2223923df033a6cb94c059e71ae6f114'
+      PINNED_PRODUCT: '0ba6b83159fd6c087fd3b11d48f203aed4fcc5f6'
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 2676756a2223923df033a6cb94c059e71ae6f114
+          ref: 0ba6b83159fd6c087fd3b11d48f203aed4fcc5f6
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -37,7 +37,7 @@ jobs:
       - name: Prepare the existing Chromium walk
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = "$PINNED_MAIN"
+          test "$(git rev-parse HEAD)" = "$PINNED_PRODUCT"
           test "$(id -u)" -ne 0
           mkdir -p "$RUNNER_TEMP/stage1-node" "$RUNNER_TEMP/stage1-tmp" "$RUNNER_TEMP/stage1-walk"
           npm install --prefix "$RUNNER_TEMP/stage1-node" --ignore-scripts --no-audit --no-fund --save-exact playwright@1.57.0
