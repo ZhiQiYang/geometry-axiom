@@ -27,6 +27,7 @@ jobs:
           python3 -B "$RUNNER_TEMP/v1-patch.py" product
           cc -std=c11 -O2 -g geometry-web/web_bridge.c -o "$out/debug-bridge" -lm
           python3 -B -c 'import pathlib,sys; p=pathlib.Path(sys.argv[1]); (p/"capacity.scene").write_text("surface 101 origin 0 0 2500 u +x v +y outline 0,0 3740,0 3740,3301 0,3301\nspec retained 100\nspec replacement 200\n"+"".join(f"guide {n} 101 u spec:retained\n" for n in range(1,129))); (p/"input").write_text(f"reset\nloadfile {p / chr(99) / chr(97)}\n".replace(str(p / chr(99) / chr(97)),str(p/"capacity.scene"))+"references\n")' "$out"
+          if ! command -v gdb >/dev/null; then sudo apt-get -qq update && sudo apt-get -qq install -y --no-install-recommends gdb; fi
           gdb -batch -ex "set pagination off" -ex "run < $out/input" -ex "bt 20" -ex "frame 0" -ex "info locals" "$out/debug-bridge" |& tee "$out/gdb.log"
           rm "$out/debug-bridge"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
