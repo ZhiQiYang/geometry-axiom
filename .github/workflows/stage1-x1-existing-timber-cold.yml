@@ -1,0 +1,29 @@
+name: PR 501 cold native timber rejection
+on:
+  push:
+    branches: [codex/stage1-x1-existing-timber-cold-20261201]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 25f27145c56a8379e70e451db798c689d2bab0bc
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          path: scratch-tools
+          sparse-checkout: .github/scripts/stage1-x1-cold-host
+          persist-credentials: false
+      - name: Check the original typed cold-open placement and its exact source withdrawal
+        run: python3 -B scratch-tools/.github/scripts/stage1-x1-cold-host/x1_cold_host_driver.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: x1-cold-existing-timber-raw
+          path: ${{ runner.temp }}/x1-cold-host/
+          if-no-files-found: error
