@@ -179,6 +179,13 @@ U1_ADDED_ORDERS = {
 }
 U1_ADDED_SUITES = frozenset(U1_ADDED_ORDERS)
 
+V1_ADDED_ORDERS = {
+    'py:test_v1_guide_capacity': 'new/py__test_v1_guide_capacity',
+    'py:test_v1_guide_import': 'new/py__test_v1_guide_import',
+    'py:test_x7_performance': 'new/py__test_x7_performance',
+}
+V1_ADDED_SUITES = frozenset(V1_ADDED_ORDERS)
+
 W7_ADDED_SUITES = frozenset({
     'node:framing_beam_session',
     'py:test_r03_beam_native',
@@ -984,7 +991,7 @@ class NativeShardCoverage(unittest.TestCase):
         # Merely inventing a new/ row and an added-cost dictionary is not proof.
         verified = native_registry.timing_profile(run_all.ROOT)['added']
         fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES)
+                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES | V1_ADDED_SUITES)
         self.assertFalse(
             (set(added) & U1_ADDED_SUITES) - fragment_additions,
             'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
@@ -994,6 +1001,15 @@ class NativeShardCoverage(unittest.TestCase):
                          'U1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
         self.assertEqual(U1_ADDED_SUITES, set(added) & U1_ADDED_SUITES,
                          'U1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        self.assertFalse(
+            (set(added) & V1_ADDED_SUITES) - fragment_additions,
+            'V1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        v1_rows = [row for row in native_registry.load_registry(run_all.ROOT) if row['name'] in V1_ADDED_SUITES]
+        self.assertEqual(len(V1_ADDED_SUITES), len(v1_rows), 'V1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(V1_ADDED_ORDERS, {row['name']: row['order'] for row in v1_rows},
+                         'V1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(V1_ADDED_SUITES, set(added) & V1_ADDED_SUITES,
+                         'V1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         historical_additions = set(added) - fragment_additions
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,

@@ -437,15 +437,20 @@ class ReferenceContract(unittest.TestCase):
         self.ok('reset')
         self.ok('surface 1 origin 0 0 0 u +x v +y rect 0 0 4000 3000')
         self.ok('spec offset 100')
-        for guide_id in range(1, 17):
+        # #509 raises the explicit guide contract; every former full-store
+        # refusal/replacement assertion still runs at the new exact boundary.
+        guide_capacity = 128
+        for guide_id in range(1, guide_capacity + 1):
             self.ok(f'guide {guide_id} 1 v spec:offset')
+            if guide_id == 17:
+                self.assertEqual(17, len(self.refs()['guides']), 'V1_GUIDE_17_ACCEPTED')
         before = self.dump()
-        rejected = self.line('guide 17 1 v spec:offset')
+        rejected = self.line(f'guide {guide_capacity + 1} 1 v spec:offset')
         self.assertFalse(rejected['ok'], rejected)
         self.assertRegex(rejected['error'], r'guide.*capacity')
         self.assertEqual(before, self.dump(), 'Capacity rejection must leave World unchanged')
         self.ok('guide 1 1 v 2*spec:offset')
-        self.assertEqual(len(self.refs()['guides']), 16)
+        self.assertEqual(len(self.refs()['guides']), guide_capacity)
         self.assertEqual(next(g['off'] for g in self.refs()['guides'] if g['id'] == 1), 200)
 
     def test_spec_redeclare_requires_preview_then_moves_timber(self):

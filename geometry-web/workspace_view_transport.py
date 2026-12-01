@@ -7,7 +7,7 @@ import tempfile
 MAX_BYTES = 1024 * 1024
 # Same closed World capacity advertised by the native workspace_view capability:
 # placements + guides + timbers (R04) + columns/beams. Native tests pin this sum.
-MAX_HIDDEN_ROOTS = 16 + 16 + 512 + 2 * 32
+MAX_HIDDEN_ROOTS = 16 + 128 + 512 + 2 * 32
 MAX_COORD = 400000000
 ROOT_KINDS = {'boundary', 'placement', 'guide', 'timber', 'column', 'beam'}
 FRAMES = {'front', 'side', 'top', 'bottom'}
