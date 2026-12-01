@@ -18,6 +18,7 @@ from tests._bridge import BridgeSession, find_bridge
 
 POLICY = '21d364e9cbc1d98bf7d3663d0878829c00adc17f43957127d6cea748b3cebd83'
 POLICY_A = '3641dec4060cfcf062e2f1d55f341ecb5ae5023da4a4d8a3aba2c3c4110b6d58'
+POLICY_BEAM = '927938b689f2422c2ad5ab2f30870b4fbd504fc81047c0b4874dfd8702ba4f15'
 EXISTING = dict(fillId=9, hostId=12, gridId=14)
 PARAMETERS = dict(panelWidth=915, panelLength=1830, gap=2, timberWidth=27,
                   timberDepth=33, maxSecondarySpacing=367)
@@ -160,6 +161,24 @@ class ExistingFillHandoff(unittest.TestCase):
         self.assertNotIn('grid 14 on 12 ', self.ok('dump')['text'], 'X1_CANCEL_ADDS_NO_HISTORY')
         self.ok('line redo')
         self.assertEqual(before[0], self.ok('dump')['text'])
+
+    def test_beam_template_never_offers_or_accepts_existing_chain(self):
+        # Merge with W7 (#511): X1 reuse is defined for flat-ceiling/1 and /2 only. The
+        # complete (id, version) dispatch must not route /7 through the reuse branch.
+        before = self.state()
+        template = dict(id='flat-ceiling', version=7, policyFingerprint=POLICY_BEAM)
+        request = self.request()
+        read = self.packet('framing-template-read', dict(schema='framing-template-read/7', boundaryId=1, template=template))
+        self.assertTrue(read.get('ok'), 'X1_BEAM_READ_AVAILABLE: ' + repr(read))
+        self.assertNotIn('existing', read['source'], 'X1_BEAM_READ_OFFERS_NO_EXISTING_CHAIN')
+        request.update(expectedRevision=read['revision'], contextKey=read['contextKey'],
+                       definitionFingerprint=read['definitionFingerprint'], template=template)
+        request['sources']['obstacles'] = []
+        result = self.packet('framing-template-preview', request)
+        self.assertFalse(result.get('ok'), 'X1_BEAM_TEMPLATE_REFUSES_EXISTING_BY_NAME: ' + repr(result))
+        self.assertEqual('UNSUPPORTED_SCOPE', result.get('code'), 'X1_BEAM_TEMPLATE_REFUSES_EXISTING_BY_NAME: ' + repr(result))
+        self.assertIn('flat-ceiling/7', result.get('error', ''), 'X1_BEAM_TEMPLATE_REFUSES_EXISTING_BY_NAME')
+        self.assertEqual(before, self.state(), 'X1_BEAM_EXISTING_ZERO_WRITE')
 
     def test_incompatible_existing_definitions_are_actionable_zero_write(self):
         cases = [('gap', lambda r: r['parameters'].update(gap=4)),

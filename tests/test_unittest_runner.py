@@ -169,6 +169,24 @@ W7_ADDED_COSTS = {
     'py:test_r03_beam_oracle': 120000,
 }
 
+# X1-S1 (#501): the two existing-fill suites, with their adopted formal census and costs.
+X1_ADDED_SUITES = frozenset({
+    'node:x1_existing_fill_session',
+    'py:test_x1_existing_fill',
+})
+X1_ADDED_ORDERS = {
+    'node:x1_existing_fill_session': 'new/node__x1_existing_fill_session',
+    'py:test_x1_existing_fill': 'new/py__test_x1_existing_fill',
+}
+X1_ADDED_COSTS = {
+    'node:x1_existing_fill_session': 120000,
+    'py:test_x1_existing_fill': 120000,
+}
+X1_ADDED_COUNTS = {
+    'node:x1_existing_fill_session': 5,
+    'py:test_x1_existing_fill': 14,
+}
+
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
 
@@ -935,7 +953,8 @@ class NativeShardCoverage(unittest.TestCase):
         # 318-suite history and the current 324-suite/six-shard plan.
         profiles = native_shards.measured_profiles()
         added = native_shards.added_suite_costs()
-        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES | W7_ADDED_SUITES
+        fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
+                              | W7_ADDED_SUITES | X1_ADDED_SUITES)
         historical_additions = set(added) - fragment_additions
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,
@@ -979,6 +998,18 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(W7_ADDED_COSTS,
                          {name: added.get(name) for name in W7_ADDED_SUITES},
                          'W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        x1_rows = [row for row in rows if row['name'] in X1_ADDED_SUITES]
+        self.assertEqual(len(X1_ADDED_SUITES), len(x1_rows),
+                         'X1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(X1_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in x1_rows},
+                         'X1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(X1_ADDED_COUNTS,
+                         {row['name']: row['expected'].get('count') for row in x1_rows},
+                         'X1_NEW_SUITES_EXACT_CENSUS')
+        self.assertEqual(X1_ADDED_COSTS,
+                         {name: added.get(name) for name in X1_ADDED_SUITES},
+                         'X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
         self.assertEqual(
             R396_ADDED_SUITES,
             historical_additions
