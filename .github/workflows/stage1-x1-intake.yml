@@ -1,0 +1,48 @@
+name: Stage one X1 native census adoption
+on:
+  push:
+    branches: ['codex/stage1-x1-intake-20261201']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 03867fa716c48df7e107463c6aaaf38bde049f10
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Adopt the original X1 census and run the exact accounting gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/x1-intake"
+          mkdir -p "$out"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git config core.hooksPath /dev/null
+          git switch -c codex-stage1-x1-intake-result
+          generated="$RUNNER_TEMP/x1-generated"
+          python3 -B tests/native_registry.py --import-suite py:test_x1_existing_fill --out "$generated" --run-id 46562732735 --job-id 142354043355 --artifact-id 15446352004 --member report.json --planning-upper-ms 120000 | tee "$out/native-import.json"
+          python3 -B tests/native_registry.py --import-suite node:x1_existing_fill_session --out "$generated" --run-id 46562732579 --job-id 142354033896 --artifact-id 15447605230 --member report.json --planning-upper-ms 120000 | tee "$out/node-import.json"
+          cp -a "$generated/tests/." tests/
+          git add tests/native-costs.d tests/suites.d tests/registry-evidence/native
+          git commit -m 'Adopt the two original official X1 native suite censuses'
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git bundle create "$out/x1-intake.bundle" '^03867fa716c48df7e107463c6aaaf38bde049f10' refs/heads/codex-stage1-x1-intake-result
+          git bundle verify "$out/x1-intake.bundle"
+          python3 -B tests/test_unittest_runner.py |& tee "$out/runner.log"
+          node --test --test-reporter=spec tests/test_canvas_shards.js tests/test_boundary_pair_browser_scope.js |& tee "$out/canvas.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-x1-original-intake
+          path: ${{ runner.temp }}/x1-intake/
+          if-no-files-found: error
