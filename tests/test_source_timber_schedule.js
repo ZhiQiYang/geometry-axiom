@@ -99,9 +99,9 @@ function dialogFixture(){
   vm.runInNewContext(fs.readFileSync(require.resolve('../geometry-web/cutting-workspace.js'),'utf8'),env);
   const state={contextToken:'one',revision:1},context={},locations=[],r=references();
   const workspace={getProjectState:()=>({...state}),context:()=>context,readFeatureAttachment:settings};
-  const open=()=>{
+  const open=(scopes=[{surface:2,ids:[11]}])=>{
     const session=env.CuttingWorkspace.open({workspace,references:async()=>r,
-      scope:{surface:2,ids:[11]},scopes:[{surface:2,ids:[11]}],locate:(piece,plan)=>locations.push({piece,plan})});
+      scope:{surface:2,ids:[11]},scopes,locate:(piece,plan)=>locations.push({piece,plan})});
     const dialog=document.getElementById('cuttingDialog');
     return {session,dialog};
   };
@@ -113,6 +113,34 @@ function dialogFixture(){
     return {...current,plan,row};
   }};
 }
+test('U1_CUTTING_REOPEN_KEEP_IDENTICAL_SCOPES_IDEMPOTENT',async()=>{
+  const h=dialogFixture(),scopes=[{surface:2,ids:[11]},{surface:3,ids:[12]}];
+  const first=h.open(scopes);
+  const before=await first.session.calculate();
+  assert.equal(before.status,'COMPLETE');
+  first.dialog.close();
+  await Promise.resolve();
+
+  for(let i=0;i<33;i++){
+    const current=h.open(scopes);
+    assert.deepEqual(JSON.parse(JSON.stringify(current.session.scopes)),scopes,
+      'U1_CUTTING_REOPEN_KEEP_IDENTICAL_SCOPES_IDEMPOTENT');
+    current.dialog.close();
+    await Promise.resolve();
+  }
+
+  const reopened=h.open(scopes);
+  const plan=await reopened.session.calculate();
+  assert.deepEqual(plan,before,'U1_CUTTING_REOPEN_PRESERVES_EXACT_PLAN');
+  reopened.dialog.close();
+  await Promise.resolve();
+
+  const added=h.open([{surface:4,ids:[13]},{surface:2,ids:null}]);
+  assert.deepEqual(JSON.parse(JSON.stringify(added.session.scopes)),
+    [...scopes,{surface:4,ids:[13]},{surface:2,ids:null}],
+    'U1_CUTTING_DISTINCT_SCOPE_STILL_ACCUMULATES');
+  assert.equal((await added.session.calculate()).status,'COMPLETE');
+});
 test('U1_CUTTING_DIALOG_CURRENT_ROW_LOCATES_THE_PLAN_MEMBER',async()=>{
   const h=dialogFixture(),{row,plan}=await h.planned();row.onclick();
   assert.equal(h.locations.length,1);assert.equal(h.locations[0].piece.timberId,11);
