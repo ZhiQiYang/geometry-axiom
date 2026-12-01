@@ -1,0 +1,77 @@
+name: X7 CSV fixed source and fixture crossover
+on:
+  push:
+    branches: [codex/stage1-x7-csv-cross-20261201]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 9e4623aa832355dead2acca972b01105f8eda4b9
+          path: old
+          sparse-checkout: |
+            tests/diagnostics/x7_schedule_benchmark.cjs
+            geometry-web/timber-schedule.js
+            geometry-web/assembly-provenance.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e79d6cb29e4d08741482f13c50c5049f4d4260c9
+          path: train
+          sparse-checkout: |
+            tests/diagnostics/x7_schedule_benchmark.cjs
+            geometry-web/timber-schedule.js
+            geometry-web/assembly-provenance.js
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: tools
+          sparse-checkout: .github/scripts/x7-csv-clock.cjs
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Read the existing two artifacts and complete 500-member inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/observations"
+          mkdir -p "$out"
+          node --version | tee "$out/node.txt"
+          test "$(node --version)" = v24.22.3
+          python3 - <<'PY'
+          import hashlib,json,zipfile,io,subprocess,os
+          from pathlib import Path
+          out=Path(os.environ['RUNNER_TEMP'])/'observations'
+          for case,artifact,sha in [('old',15456804852,'75879cfa871fef771ee0271c8f5aaf626255d1fafa5457b1a3761e2e2a859925'),('train',15490361390,'6d564fdebfeba9ef779523c07677dda4640b69bcaae4da8633565c31129a0dfd')]:
+              data=subprocess.check_output(['gh','api','repos/ZhiQiYang/geometry-axiom/actions/artifacts/'+str(artifact)+'/zip'])
+              assert hashlib.sha256(data).hexdigest()==sha
+              with zipfile.ZipFile(io.BytesIO(data)) as z:
+                  path='x7/operation-budget/house500'; raw=z.read(path+'-2.references.json'); rec=json.loads(z.read(path+'.schedule.json'))
+                  assert hashlib.sha256(raw).hexdigest()==rec['references_sha256']; (out/(case+'.json')).write_bytes(raw)
+          PY
+      - name: Run all four source and input pairs plain and then with thread observation
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/observations"
+          for measure in plain thread; do
+            for pair in old:old train:train train:old old:train; do
+              code=${pair%:*}; input=${pair#*:}; key="$measure-$code-$input"
+              args=()
+              if test "$measure" = thread; then args+=(--require "$PWD/tools/.github/scripts/x7-csv-clock.cjs"); fi
+              (cd "$code"; X7_SIDECAR="$out/$key.thread.json" node "${args[@]}" tests/diagnostics/x7_schedule_benchmark.cjs "$out/$input.json" 3 "$out/$key.schedule.json")
+              echo "a55a0cbc5cd7e835c96a60252bb532a478a34842a6efc5846143be2eb95d4cb3  $out/$key.schedule.json.csv-array.json" | sha256sum --check --strict
+            done
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: x7-csv-crossover
+          path: ${{ runner.temp }}/observations
+          if-no-files-found: error
