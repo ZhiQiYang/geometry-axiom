@@ -1,0 +1,48 @@
+name: Stage one official mutation and architecture adoption
+on:
+  push:
+    branches: ['codex/stage1-p37-arch-intake-20261201-8464e57c58']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  intake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 8464e57c58b0905837abb838ed3b4e89adec91cf
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify exact official artifacts and run the original adoption and strict checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/official-adoption"
+          mkdir -p "$out"
+          test "$(git rev-parse HEAD)" = 8464e57c58b0905837abb838ed3b4e89adec91cf
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git switch -c codex-stage1-official-adoption-result
+          git show "$GITHUB_SHA:.github/scripts/stage1-official-adoption.py" > "$RUNNER_TEMP/stage1-official-adoption.py"
+          python3 -B "$RUNNER_TEMP/stage1-official-adoption.py" arch 46665409524 8464e57c58b0905837abb838ed3b4e89adec91cf 46665409524 8464e57c58b0905837abb838ed3b4e89adec91cf architecture-repo-evidence |& tee "$out/intake.log"
+          if git diff --cached --quiet; then
+            git log -1 --format='%H %T %P' > "$out/unchanged.txt"
+            exit 0
+          fi
+          git commit -m 'Adopt original official architecture evidence for the integrated train'
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git bundle create "$out/result.bundle" '^8464e57c58b0905837abb838ed3b4e89adec91cf' refs/heads/codex-stage1-official-adoption-result
+          git bundle verify "$out/result.bundle"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-official-adoption
+          path: ${{ runner.temp }}/official-adoption/
+          if-no-files-found: error
