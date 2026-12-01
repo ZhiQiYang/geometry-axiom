@@ -1,0 +1,200 @@
+"""Issue #509 V1: actual whole-project guide capacity, never an emulated world.
+
+The regression uses the immutable flat-ceiling/2 recipe on three full-sized
+3740 x 3301 faces. Each complete candidate is independently checked against the
+existing framing oracle. No capacity is inferred from a successful small seed.
+"""
+from copy import deepcopy
+import hashlib
+import json
+import os
+from pathlib import Path
+import tempfile
+import unittest
+
+import test_framing_template as framing
+
+GUIDE_LIMIT = 128  # V1 planning model: 119 simultaneously authored lines, 9 spare.
+
+
+class WholeHouseGuides(framing.FramingTemplateHarness):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='v1-guides-')
+        self.addCleanup(self.temp.cleanup)
+        self.directory = Path(self.temp.name)
+        self.session = framing.Session(self.executable)
+        self.addCleanup(self.finish)
+        self.selected = 101
+        self.ok('reset')
+        for index in range(3):
+            self.ok(f'line surface {101 + index} origin {5000 * index} 0 2500 u +x v +y '
+                    'outline 0,0 3740,0 3740,3301 0,3301')
+        self.seed_sources()
+
+    def finish(self):
+        output = os.environ.get('GEOMETRY_V1_RECEIPTS')
+        if output:
+            target = Path(output)
+            target.mkdir(parents=True, exist_ok=True)
+            (target / (self._testMethodName + '.json')).write_text(json.dumps({
+                'case': self.id(),
+                'binary_sha256': hashlib.sha256(Path(self.executable).read_bytes()).hexdigest(),
+                'receipts': self.session.receipts}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        self.session.stop()
+
+    def read(self):
+        result = self.packet('framing-template-read', {
+            'schema': 'framing-template-read/2', 'boundaryId': self.selected,
+            'template': {'id': 'flat-ceiling', 'version': 2, 'policyFingerprint': framing.POLICY_A}})
+        self.assertTrue(result.get('ok'), 'V1_NATIVE_READ: ' + repr(result))
+        return result
+
+    def request(self, **kwargs):
+        request = super().request(**kwargs)
+        request.update(boundaryId=self.selected, on=self.selected,
+                       template={'id': 'flat-ceiling', 'version': 2, 'policyFingerprint': framing.POLICY_A})
+        return request
+
+    def assert_full_face(self, pending):
+        room = {'outer': [[0, 0], [3740, 0], [3740, 3301], [0, 3301]]}
+        parameters = {'P': 915, 'L': 1830, 'gap': 2, 'w': 27, 'M': 367, 'X': 8, 'min_piece': 27}
+        oracle = self.oracle.build(room, {'A': 'x', 'a_start': 'min', 'b_start': 'min'}, parameters)
+        self.assertEqual([], self.oracle.check(oracle, parameters), 'V1_ORACLE_INDEPENDENT_CHECK')
+        self.assertEqual([], oracle['conflicts'])
+        self.assertEqual([], oracle['core_limits'])
+        expected = []
+        for member in oracle['timbers']:
+            kind = member['kind'] + (':' + member['role'] if member['kind'] == 'secondary' else '')
+            rect = member['rect']
+            expected.append((kind, tuple(rect), max(rect[2] - rect[0], rect[3] - rect[1])))
+        self.assertEqual(sorted(expected), self.members(pending['preview']['members']), 'V1_EVERY_NATIVE_MEMBER')
+        self.assertEqual(53, len(pending['preview']['members']), 'V1_FULL_SIZE_NOT_SMALL_SEED')
+        self.assertEqual([363, 730, 1097, 1464, 2198, 2565, 2932, 3117],
+                         pending['preview']['marks'], 'V1_EIGHT_GUIDES_PER_FACE')
+        origin_x = (self.selected - 101) * 5000
+        for member in pending['preview']['members']:
+            geometry = member['geometry']
+            vertices = [[geometry['origin'][axis] + end * geometry['length'] * geometry['axes'][0][axis]
+                         + width * 27 * geometry['axes'][1][axis] + depth * 33 * geometry['axes'][2][axis]
+                         for axis in range(3)] for end in (0, 1) for width in (0, 1) for depth in (0, 1)]
+            actual = [min(vertex[axis] for vertex in vertices) for axis in range(3)]
+            actual += [max(vertex[axis] for vertex in vertices) for axis in range(3)]
+            rect = member['rect']
+            self.assertEqual([origin_x + rect[0], rect[1], 2506, origin_x + rect[2], rect[3], 2539],
+                             actual, 'V1_NATIVE_WORLD_SOLID_NOT_ONLY_PREVIEW_RECT')
+
+    def test_V1_three_faces_cancel_commit_history_and_cold_open(self):
+        previous_guides = []
+        for index in range(3):
+            self.selected = 101 + index
+            before = self.snapshot()
+            pending = self.accepted(marker=f'V1_FULL_FACE_{index + 1}_ACCEPTED')
+            self.assert_full_face(pending)
+            self.assertEqual(before, self.snapshot(), 'V1_PREVIEW_ZERO_WRITE')
+            cancelled = self.terminal(pending, cancel=True)
+            self.assertTrue(cancelled.get('ok') and cancelled.get('cancelled'), cancelled)
+            self.assertEqual(before, self.snapshot(), 'V1_CANCEL_ZERO_WRITE')
+            pending = self.accepted(marker=f'V1_FULL_FACE_{index + 1}_REPREVIEW')
+            committed = self.terminal(pending)
+            self.assertTrue(committed.get('ok') and committed.get('history_changed'), committed)
+            after = self.ok('dump')['text']
+            references = self.ok('references')
+            self.assertEqual(8 * (index + 1), len(references['guides']), 'V1_ALL_FORMAL_GUIDES_RETAINED')
+            self.assertEqual(53 * (index + 1), len(references['timbers']), 'V1_ALL_FORMAL_TIMBERS_RETAINED')
+            self.assertEqual(previous_guides, references['guides'][:len(previous_guides)], 'V1_EARLIER_FACES_UNCHANGED')
+            previous_guides = deepcopy(references['guides'])
+            self.assertEqual(len(previous_guides), len({guide['id'] for guide in previous_guides}), 'V1_NO_GUIDE_ID_REUSE')
+            self.ok('line undo')
+            self.assertEqual(before[0], self.ok('dump')['text'], 'V1_ONE_CONFIRM_ONE_HISTORY')
+            self.ok('line redo')
+            self.assertEqual(after, self.ok('dump')['text'], 'V1_REDO_ALL_GUIDES')
+        saved = self.directory / 'three-full-faces.scene'
+        saved.write_text(after, encoding='utf-8')
+        cold = framing.Session(self.executable)
+        try:
+            result = cold.command('loadfile ' + str(saved))
+            self.assertTrue(result.get('ok'), 'V1_COLD_LOAD_24_GUIDES: ' + repr(result))
+            self.assertEqual(after, cold.command('dump')['text'], 'V1_COLD_LOAD_EXACT_DEFINITIONS')
+            current = cold.command('references')
+            self.assertEqual(previous_guides, current['guides'], 'V1_COLD_LOAD_EXACT_GUIDES')
+            self.assertEqual(159, len(current['timbers']), 'V1_COLD_LOAD_ALL_MEMBERS')
+            read = self.packet('framing-template-read', {
+                'schema': 'framing-template-read/2', 'boundaryId': 103,
+                'template': {'id': 'flat-ceiling', 'version': 2, 'policyFingerprint': framing.POLICY_A}}, cold)
+            self.assertTrue(read.get('ok'), read)
+            self.assertEqual(0, read['generatorInvocations'], 'V1_COLD_LOAD_NEVER_REGENERATES')
+        finally:
+            cold.stop()
+
+    def test_V1_old_sixteen_guide_scene_is_not_rewritten(self):
+        self.ok('reset')
+        self.ok('line surface 1 origin 0 0 0 u +x v +y outline 0,0 3740,0 3740,3301 0,3301')
+        self.ok('line spec retained 100')
+        for identifier in range(1, 17):
+            self.ok(f'line guide {identifier} 1 u spec:retained')
+        before = self.ok('dump')['text']
+        self.assertEqual(16, len(self.ok('references')['guides']))
+        path = self.directory / 'old-sixteen.scene'
+        path.write_text(before, encoding='utf-8')
+        self.ok('loadfile ' + str(path))
+        self.assertEqual(before, self.ok('dump')['text'], 'V1_OLD_PROJECT_BYTES_UNCHANGED')
+
+    def full_guides(self):
+        text = ('surface 101 origin 0 0 2500 u +x v +y outline 0,0 3740,0 3740,3301 0,3301\n'
+                'spec retained 100\nspec replacement 200\n')
+        text += ''.join(f'guide {identifier} 101 u spec:retained\n' for identifier in range(1, GUIDE_LIMIT + 1))
+        path = self.directory / 'capacity.scene'
+        path.write_text(text, encoding='utf-8')
+        response = self.cmd('loadfile ' + str(path))
+        self.assertTrue(response.get('ok'), 'V1_FULL_GUIDE_CAPACITY_LOAD: ' + repr(response))
+        rows = self.ok('references')['guides']
+        self.assertEqual(list(range(1, GUIDE_LIMIT + 1)), [row['id'] for row in rows], 'V1_CAPACITY_ALL_IDS')
+        self.assertEqual([100] * GUIDE_LIMIT, [row['off'] for row in rows], 'V1_CAPACITY_ALL_EXACT_VALUES')
+        self.assertEqual(['spec:retained'] * GUIDE_LIMIT, [row['expression'] for row in rows], 'V1_CAPACITY_ALL_DEFINITIONS')
+
+    def assert_capacity_message(self, response):
+        encoded = json.dumps(response, ensure_ascii=False)
+        for token in ('CAPACITY', '輔助線', f'目前 {GUIDE_LIMIT}', f'上限 {GUIDE_LIMIT}'):
+            self.assertIn(token, encoded, 'V1_CAPACITY_ACTIONABLE_DIAGNOSTIC')
+        self.assertTrue('刪除' in encoded or '移除' in encoded, 'V1_CAPACITY_NEXT_ACTION')
+
+    def test_V1_limit_plus_one_refuses_atomically_and_slot_remains_editable(self):
+        self.full_guides()
+        before = self.snapshot()
+        rejected = self.cmd(f'line guide {GUIDE_LIMIT + 1} 101 u spec:retained')
+        self.assertFalse(rejected.get('ok'), 'V1_CAP_PLUS_ONE_NOT_TRUNCATED')
+        self.assert_capacity_message(rejected)
+        self.assertEqual(before, self.snapshot(), 'V1_CAP_PLUS_ONE_ZERO_WRITE')
+        self.ok(f'line guide {GUIDE_LIMIT} 101 u spec:replacement')
+        rows = self.ok('references')['guides']
+        self.assertEqual(GUIDE_LIMIT, len(rows), 'V1_REPLACE_AT_CAPACITY_NOT_APPEND')
+        self.assertEqual((GUIDE_LIMIT, 200, 'spec:replacement'),
+                         (rows[-1]['id'], rows[-1]['off'], rows[-1]['expression']))
+        self.ok('line undo')
+        self.assertEqual(before[0], self.ok('dump')['text'], 'V1_REPLACE_HISTORY')
+        self.ok('line redo')
+        after = self.ok('dump')['text']
+        path = self.directory / 'capacity-cold.scene'
+        path.write_text(after, encoding='utf-8')
+        cold = framing.Session(self.executable)
+        try:
+            response = cold.command('loadfile ' + str(path))
+            self.assertTrue(response.get('ok'), response)
+            self.assertEqual(after, cold.command('dump')['text'], 'V1_FULL_CAPACITY_COLD_EXACT')
+        finally:
+            cold.stop()
+
+    def test_V1_full_guides_reports_capacity_before_framing_and_keeps_world(self):
+        self.full_guides()
+        self.seed_sources()
+        before = self.snapshot()
+        rejected = self.preview()
+        self.assertFalse(rejected.get('ok'), 'V1_FRAMING_CAPACITY_REFUSED')
+        self.assertEqual('CAPACITY', rejected.get('code'), 'V1_CAPACITY_IS_NOT_GEOMETRY_INVALID')
+        self.assertEqual('UNSUPPORTED', rejected.get('status'), 'V1_CAPACITY_IS_NOT_GEOMETRY_INVALID')
+        self.assert_capacity_message(rejected)
+        self.assertEqual(before, self.snapshot(), 'V1_FRAMING_CAPACITY_ZERO_WRITE')
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

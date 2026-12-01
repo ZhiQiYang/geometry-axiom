@@ -868,9 +868,10 @@ static bool reference_rebuild(World *w)
     if(!persistent)reference_sources_dispose(ctx);return ok;
 }
 
-/* GEO-300: only the scene-file replay frame sets this, for one buffered
- * timber/place line at a time; the run is validated as a whole before any
- * other line, any reported failure and the end of the file. */
+/* Scoped H staging only: the scene-file replay frame buffers timber/place
+ * lines; the framing-template adapter batches its fresh spec/guide marks.
+ * Both validate the complete run and replay its original per-line path on
+ * failure. The caller restores this flag before leaving its staging scope. */
 static bool g_reference_validation_deferred;
 static bool reference_checked(const char *p,int n,World *w)
 {
@@ -915,6 +916,9 @@ static bool apply_reference_guide(const char *p,int n,char **tokens,int count,Wo
     }else{
         if(!lookup_keyword(tokens[3],GUIDE_DIRECTION_WORDS,&dir)||!reference_expression(tokens,4,count,expression))return false;
         g.direction=(GuideDirection)dir;
+    }
+    if(!geo_guides_find(&w->geo.guide_lines,g.id)&&geo_guides_count(&w->geo.guide_lines)>=WORLD_MAX_GUIDES){
+        scene_guide_capacity_error(p,n,geo_guides_count(&w->geo.guide_lines),WORLD_MAX_GUIDES);return false;
     }
     if(!app_guide_put(w,&g,expression)){scene_error(p,n,"D6: guide capacity exceeded");return false;}
     return reference_checked(p,n,w);

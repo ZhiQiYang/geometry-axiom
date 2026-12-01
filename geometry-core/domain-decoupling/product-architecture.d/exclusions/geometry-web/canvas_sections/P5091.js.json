@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/canvas_sections/P5091.js",
+    "reason": "V1 P5091 受限 canvas 測試模組：真輸入連續對三個面下角材（輔助線容量），僅由 canvas_registry.js 的測試 dispatcher 載入，不是產品執行或伺服應用相依。",
+    "sha256": "60a80a2959d172676b4d9064b645bee8cbf74ee95df0a2f7ae3d8ad064aea86d"
+  },
+  "schema": "geometry-architecture-entry/1"
+}
