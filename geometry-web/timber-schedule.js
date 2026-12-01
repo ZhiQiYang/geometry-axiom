@@ -58,6 +58,42 @@
       sourceFingerprint:references.sourceFingerprint};
   }
   function sorted(rows,order='id'){return [...rows].sort(order==='length'?(a,b)=>a.L-b.L||a.id-b.id:(a,b)=>a.id-b.id);}
+  /* U1: native declares the boundary -> finish -> fill -> host relationship.
+     This is a view of that explicit union, never a change of timber ownership.
+     Keep derive() host-exact: cutting-plan/1 and saved-model callers rely on it. */
+  function deriveSource(references,surface,ids=null,deriveHost=derive){
+    const index=references?.scheduleScopes;
+    const unavailable=()=>{throw failure('SOURCE_SCOPE_UNVERIFIED','無法核對此面的派生宿主來源，料單尚未就緒。');};
+    if(!timberId(surface)||index?.schema!=='native-timber-scopes/1'||index.ok!==true||!Array.isArray(index.scopes))unavailable();
+    const declared=new Set();
+    for(const s of index.scopes){if(!timberId(s?.surface)||declared.has(s.surface))unavailable();declared.add(s.surface);}
+    const scope=index.scopes.find(s=>s.surface===surface),hosts=new Set();
+    if(!scope||!(scope.boundaryId===null||timberId(scope.boundaryId))||!Array.isArray(scope.hosts)||!scope.hosts.length)unavailable();
+    for(const h of scope.hosts){
+      if(!timberId(h?.surface)||hosts.has(h.surface)||!declared.has(h.surface)||
+        (h.surface!==surface&&(!timberId(h.fillId)||!timberId(h.finishId)||scope.boundaryId===null)))unavailable();
+      hosts.add(h.surface);
+    }
+    if(!hosts.has(surface))unavailable();
+    if(ids!==null&&(!Array.isArray(ids)||ids.some(id=>!timberId(id))))throw failure('SCOPE_ID_INVALID','料單範圍身分不合法。');
+    const selected=ids===null?null:new Set(ids),rows=[];
+    for(const host of hosts)for(const row of deriveHost(references,host).rows)if(!selected||selected.has(row.id))rows.push(row);
+    rows.sort((a,b)=>a.id-b.id);
+    if(selected&&rows.length!==selected.size)throw failure('SELECTION_STALE','所選角材已移除或不在此來源範圍，請重新選定範圍。');
+    return {schema:'native-timber-schedule/1',surface,boundaryId:scope.boundaryId,scope:ids===null?'source':'selection',
+      hosts:scope.hosts.map(h=>({...h})),ids:rows.map(r=>r.id),rows,sourceFingerprint:references.sourceFingerprint};
+  }
+  function cuttingScopes(snapshot){
+    if(!snapshot?.rows?.length)throw failure('SCOPE_EMPTY','此料單沒有正式角材，無法建立裁切需求。');
+    const groups=new Map(),seen=new Set();
+    for(const row of snapshot.rows){
+      if(row.kind!=='timber'||!timberId(row.id)||!timberId(row.surface)||seen.has(row.id)||
+        !/^[a-f0-9]{64}$/.test(snapshot.sourceFingerprint||'')||row.sourceFingerprint!==snapshot.sourceFingerprint)
+        throw failure('SOURCE_SCOPE_UNVERIFIED','無法核對料單的構件與實際宿主。');
+      seen.add(row.id);if(!groups.has(row.surface))groups.set(row.surface,[]);groups.get(row.surface).push(row.id);
+    }
+    return [...groups].sort(([a],[b])=>a-b).map(([surface,ids])=>({surface,ids:ids.sort((a,b)=>a-b)}));
+  }
   function dimension(mm,unit='mm'){return unit==='cm'?String(mm/10):String(mm);}
   function sourceText(row){const a=row.assembly,prefix=a?`組構實例 ${a.instanceId}／${provenance.identityLabel(provenance.ownerIdentity(a))}；配置 ${a.bindingId}；規則 ${a.ruleId} 第 ${a.ruleVersion} 版；`:'';return prefix+(row.sources.length?row.sources.map(s=>`${s.target.field}: ${s.path || JSON.stringify(s.source)}${s.override?'（物件覆寫）':''}`).join('；'):'直接尺寸；材料未設定');}
   function csvCell(value){let s=String(value??'');if(/^[\s\u0000-\u001f]*[=+\-@]/u.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
@@ -71,5 +107,5 @@
       r.assembly?.instanceId,r.assembly?.memberId,r.assembly?.bindingId,r.assembly?.ruleId,r.assembly?.ruleVersion,r.assembly?.ruleFingerprint,r.assembly?.bindingFingerprint,...(repeated?[r.assembly?.identity?JSON.stringify(r.assembly.identity):'']:[])])]
       .map(line=>line.map(csvCell).join(',')).join('\r\n')+'\r\n';
   }
-  return {derive,sorted,dimension,sourceText,csvCell,csv};
+  return {derive,deriveSource,cuttingScopes,sorted,dimension,sourceText,csvCell,csv};
 });
