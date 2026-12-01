@@ -30,7 +30,9 @@ static void json_parameter_uses(const World *w)
             for(size_t k=0;k<ref_count;++k)if(refs[k].parameter_id==source->id){hit=true;break;}
             if(!hit)continue;
             printf("%s{\"parameterId\":%u,\"kind\":\"parameter\",\"id\":%u,\"ownerFieldId\":%u,\"slot\":\"expression\",\"label\":",first?"":",",source->id,f->parameter_id,f->id);first=false;
-            const ParameterSet *owner=parameter_find(w,f->parameter_id);char label[2*PARAM_NAME_MAX+2];snprintf(label,sizeof label,"%s.%s",owner?owner->name:"",f->name);js_string(label);
+            /* Typed identity only: owner/field display names are composed by the
+             * UI, so renaming a card never changes this read-model row. */
+            char label[64];snprintf(label,sizeof label,"參數 %u · 欄位 %u",f->parameter_id,f->id);js_string(label);
             fputs(",\"paths\":[",stdout);bool path_first=true;
             for(size_t k=0;k<ref_count;++k)if(refs[k].parameter_id==source->id){
                 printf("%s{\"fieldId\":%u}",path_first?"":",",refs[k].field_id);path_first=false;}
@@ -85,7 +87,8 @@ static void json_parameter_uses(const World *w)
     for(size_t i=0;i<geo_grid_systems_count(&w->geo.grid_store);++i){const GridSystem *s=geo_grid_systems_at(&w->geo.grid_store,i);
         for(int axis=0;axis<2;++axis)for(int k=0;k<6;++k){const ParameterRef *r=&s->axis[axis].parameters[k];if(!r->set)continue;
             printf("%s{\"parameterId\":%u,\"fieldId\":%u,\"kind\":\"grid-system\",\"id\":%u,\"axis\":\"%c\",\"slot\":\"%s\",\"label\":",first?"":",",r->parameter_id,r->field_id,s->id,axis?'v':'u',axis_fields[k]);first=false;
-            char label[160];snprintf(label,sizeof label,"%s · %c %s",s->name,axis?'v':'u',axis_fields[k]);js_string(label);
+            /* Typed identity only (see the parameter-expression row above). */
+            char label[64];snprintf(label,sizeof label,"網格系統 %u · %c %s",s->id,axis?'v':'u',axis_fields[k]);js_string(label);
             printf(",\"navigationTarget\":{\"kind\":\"grid-system\",\"id\":%u},\"canvasTargets\":[{\"kind\":\"grid-system\",\"id\":%u}]}",s->id,s->id);
         }
     }

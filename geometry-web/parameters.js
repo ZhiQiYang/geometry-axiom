@@ -55,6 +55,13 @@ window.ParameterUI = (() => {
     // grid axes and D64's one card relationship with two field paths.
     return (oc.parameterUses||[]).filter(use=>use.parameterId===id);
   }
+  // Native rows carry typed identity only, so a rename never changes the read
+  // model; the visible label is composed here from the owner's current name.
+  function useLabel(use) {
+    if(use.kind==='grid-system'&&use.axis&&use.slot){const g=(oc.gridSystems||[]).find(g=>g.id===use.id);if(g)return `${g.name} · ${use.axis} ${use.slot}`;}
+    if(use.kind==='parameter'&&use.ownerFieldId!=null){const c=cards().find(c=>c?.id===use.id),f=c?.fields?.find(f=>f.id===use.ownerFieldId);if(f)return `${c.name}.${f.name}`;}
+    return use.label;
+  }
   function svgCard(o) {
     const short=(text,n)=>{const chars=Array.from(text);return chars.length>n?chars.slice(0,n-1).join('')+'…':text;};
     const label=(attrs,text,n)=>{const node=el('text',attrs,g);node.textContent=short(text,n);el('title',{},node).textContent=text;};
@@ -510,12 +517,12 @@ window.ParameterUI = (() => {
   function idleImpactHtml(s) {
     if (s.fresh) return IMPACT_TITLE + '<p class="param-note">新卡片還沒有被引用。套用後，網格和角材的來源選單就能選用它。</p>';
     const uses = usage(s.card.id);
-    return IMPACT_TITLE + `<p class="param-note">${uses.length ? '直接使用處：' + esc(uses.map(u => u.label).join('、')) : '目前沒有物件引用這張卡。'}</p>`;
+    return IMPACT_TITLE + `<p class="param-note">${uses.length ? '直接使用處：' + esc(uses.map(useLabel).join('、')) : '目前沒有物件引用這張卡。'}</p>`;
   }
   function failureHtml(s, p) {
     const failure = s.previewKind === 'put' && s.failure ? s.failure : explainFailure(p.diagnostics, {id: null, fields: []});
     const uses = [failure.raw, ...failure.rest.map(item => item.raw)].some(stillReferenced) ? usage(s.card.id) : [];
-    return failureMarkup(failure) + (uses.length ? `<p class="param-note" data-param-still-used>直接使用處：${esc(uses.map(u => u.label).join('、'))}</p>` : '');
+    return failureMarkup(failure) + (uses.length ? `<p class="param-note" data-param-still-used>直接使用處：${esc(uses.map(useLabel).join('、'))}</p>` : '');
   }
   function impactHtml(s, p) {
     if (!p.valid) return IMPACT_TITLE + failureHtml(s, p);
@@ -530,7 +537,7 @@ window.ParameterUI = (() => {
     if (put) {
       const uses = usage(s.card.id);
       if (s.fresh) html += '<p class="param-note">新卡片還沒有被引用。套用後，網格和角材的來源選單就能選用它。</p>';
-      else html += `<p class="param-note">${uses.length ? '直接使用處：' + esc(uses.map(u => u.label).join('、')) : '目前沒有物件引用這張卡。'}</p>`;
+      else html += `<p class="param-note">${uses.length ? '直接使用處：' + esc(uses.map(useLabel).join('、')) : '目前沒有物件引用這張卡。'}</p>`;
     }
     return html;
   }
@@ -694,7 +701,7 @@ window.ParameterUI = (() => {
     const usageBox = !s.fresh ? `<details id="paramUsage" class="param-details"><summary>使用關係與交換</summary>
         <ul>${usage(c.id).map(u => {
           const target = u.navigationTarget || u;
-          return `<li><button type="button" class="btn" data-param-use="${target.kind}:${target.id}">${esc(u.label)}</button></li>`;
+          return `<li><button type="button" class="btn" data-param-use="${target.kind}:${target.id}">${esc(useLabel(u))}</button></li>`;
         }).join('') || '<li>尚未被其他物件引用</li>'}</ul>
         <div data-parameter-evidence-host></div>
         <div class="param-detail-actions"><button type="button" class="btn" id="paramExport">匯出參數包</button><button type="button" class="btn danger" id="paramDelete">預覽刪除卡片</button></div>
@@ -1009,7 +1016,7 @@ window.ParameterUI = (() => {
     if (only?.length === 1 && only[0].kind === "parameter" && only[0].id === state.card?.id) return true;
     return mayLeave();
   });
-  return {value,formatDefinition:expression,errorText,errorCodes:ERROR_TEXT,explainFailure,failureMarkup,drawDraft,sourceLabel,options,sourceControl,sourceRef,bindSource,card:svgCard,render,create,openLegacy,jump,usage,relations,mayLeave,discard,exportPackage,panelTemplate,quickSample,prefillEvidenceAdoption,get previewing(){return state?.previewRequest != null;},get pending(){return !!state&&(state.changed||state.busy||state.previewRequest != null);},get editingId(){return state?.card.id;}};
+  return {value,formatDefinition:expression,errorText,errorCodes:ERROR_TEXT,explainFailure,failureMarkup,drawDraft,sourceLabel,options,sourceControl,sourceRef,bindSource,card:svgCard,render,create,openLegacy,jump,usage,useLabel,relations,mayLeave,discard,exportPackage,panelTemplate,quickSample,prefillEvidenceAdoption,get previewing(){return state?.previewRequest != null;},get pending(){return !!state&&(state.changed||state.busy||state.previewRequest != null);},get editingId(){return state?.card.id;}};
 })();
 
 /* GEO-227：每張圖向 FeatureLessons 登記。檢查比對圖與功能當時的事實，失敗時帶教學 id。 */

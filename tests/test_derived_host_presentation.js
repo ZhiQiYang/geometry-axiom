@@ -135,9 +135,26 @@ test('R205D_RELATIONS_DEDUP_TARGETS_WITHOUT_DEDUP_SLOTS',()=>{
 test('R205D_USAGE_BUTTONS_USE_TYPED_NAVIGATION_TARGETS',()=>{
   const {env}=parameterEnvironment();env.oc.parameterUses=slotUses();
   // Execute the original HTML builder with the same read-only usage inventory.
-  Object.assign(env,{usage:env.window.ParameterUI.usage,esc,sourcePreparation:null});vm.runInContext(between(parameters,'function editorHtml(s)','/* 游標處插入'),env);
+  Object.assign(env,{usage:env.window.ParameterUI.usage,useLabel:env.window.ParameterUI.useLabel,esc,sourcePreparation:null});vm.runInContext(between(parameters,'function editorHtml(s)','/* 游標處插入'),env);
   const html=env.editorHtml({card:{id:90,name:'來源'},fresh:false});
   assert.equal((html.match(/data-param-use="boundary:3"/g)||[]).length,2,'R205D_FILL_BUTTON_TARGET');assert.equal((html.match(/data-param-use="placement:10"/g)||[]).length,1,'R205D_HEIGHT_BUTTON_TARGET');
+});
+test('R205D_USE_LABEL_FOLLOWS_CURRENT_OWNER_NAME',()=>{
+  // Native rows carry typed identity only; renaming a grid system or a card must
+  // not change the read model, so the visible label is composed from current names.
+  const {env,P}=parameterEnvironment();
+  env.oc.parameters=[{id:91,card:{id:91,name:'改名後卡',fields:[{id:2,name:'寬',expression:{op:'ref',parameterId:90,fieldId:1}}]}}];
+  env.oc.gridSystems=[{id:7,name:'改名後網格'}];
+  env.oc.parameterUses=[
+    {parameterId:90,kind:'parameter',id:91,ownerFieldId:2,slot:'expression',label:'參數 91 · 欄位 2',paths:[{fieldId:1}],navigationTarget:{kind:'parameter',id:91},canvasTargets:[{kind:'parameter',id:91}]},
+    {parameterId:90,fieldId:2,kind:'grid-system',id:7,axis:'u',slot:'stagger',label:'網格系統 7 · u stagger',navigationTarget:{kind:'grid-system',id:7},canvasTargets:[{kind:'grid-system',id:7}]},
+    ...slotUses()];
+  assert.deepEqual(P.usage(90).map(P.useLabel),['改名後卡.寬','改名後網格 · u stagger','鋪排 6 · 承接門檻 X','鋪排 6 · 縫寬','派生宿主 10 · 角材截面高 h'],'R205D_USE_LABEL_FOLLOWS_CURRENT_OWNER_NAME');
+  Object.assign(env,{usage:P.usage,useLabel:P.useLabel,esc,sourcePreparation:null});vm.runInContext(between(parameters,'function editorHtml(s)','/* 游標處插入'),env);
+  const html=env.editorHtml({card:{id:90,name:'來源'},fresh:false});
+  assert.ok(html.includes('>改名後網格 · u stagger</button>')&&html.includes('>改名後卡.寬</button>'),'R205D_USE_BUTTON_LABEL_FOLLOWS_CURRENT_OWNER_NAME');
+  env.oc.gridSystems=[];env.oc.parameters=[];
+  assert.equal(P.useLabel(env.oc.parameterUses[1]),'網格系統 7 · u stagger','R205D_USE_LABEL_FALLS_BACK_TO_NATIVE_IDENTITY');
 });
 for(const kind of ['boundary','placement'])test('R205D_USAGE_NAVIGATION_'+kind.toUpperCase()+'_IS_INSPECTOR_ONLY',async()=>{
   const {P,env,calls}=parameterEnvironment();env.oc.focus={t:'face',id:3};env.view3=true;await P.jump(kind,kind==='boundary'?3:10);
@@ -281,7 +298,9 @@ test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   const extra=structuredClone(current.extensions[0]);extra.id='P9998';extra.assertions=2;current.extensions.push(extra);current.golden.sections.P9998=2;current.golden.total+=2;
   current.plan.shards[1].sections.splice(-1,0,'P9998');
   const before=JSON.stringify(current),expected=structuredClone(current.golden);
-  for(const id of ['P2055','P20551','P9998','P1231']){expected.total-=expected.sections[id];delete expected.sections[id];}
+  // P2057 (W7 beam, main 2676756a) is a later registered module that the original
+  // registeredBeforeTouch projects away like every non-retained extension.
+  for(const id of ['P2055','P20551','P9998','P1231','P2057']){expected.total-=expected.sections[id];delete expected.sections[id];}
   for(const file of ['tests/test_canvas_shards.js','tests/test_boundary_pair_browser_scope.js']){
     const text=fs.readFileSync(path.join(root,file),'utf8'),line=text.split('\n').find(row=>/^\s*const touchInput\s*=/.test(row));
     assert.ok(line,'R205D_HISTORY_ORIGINAL_CALL_SITE');
