@@ -110,10 +110,25 @@ legacy canvas 的既有 null cost 不當成新段待量測。未知 schema 列 u
 對應仍是 Native suite measurement、Canvas section measurement、Mutation evidence、Architecture evidence；
 不拼不同 run／attempt 的部分結果、不產手寫收據。
 
-## L4 之前的人工聯集通則
+## L4 交付後的接續與人工聯集通則
 
-本片交付時 L4 只有 [設計留言](https://github.com/ZhiQiYang/geometry-axiom/issues/536#issuecomment-7321058567)，
-尚無已套用實作。不能先宣稱歷史計數／扣除清單不再衝突。
+本輪開工只讀到 L4 設計；交付前於 2026-12-01 19:55 UTC 再查，L4 已在
+[完整索引 7322665951](https://github.com/ZhiQiYang/geometry-axiom/issues/536#issuecomment-7322665951)
+交 T／P。已解碼並核對其 P 原件（60,996 bytes，SHA-256
+`2f8a1762c1a67e50d9308ca53d41cb5791e2784bb115f44724baf0c6b8be2ca9`），
+以下是對該 diff 的靜態核對；L4 與本片的整合套用、測試及正式收據仍未驗。
+
+L4 合流並保留各片自己的正向 accounting 後，native 七批歷史身分由固定 catalog 推導，
+workspace 歷史新增側先過原 timing_profile 再由 current registry 減歷史集合取得；
+不再因新 suite 而逐次追加共同排除聯集。R205D expected 取固定封存值及原兩段契約，
+framing 的 synthetic 取 strict loader 驗過的 legacyView；不再逐次追加後加段扣除清單。
+mutation 歷史範圍取固定 seed，再對完整 current 定義跑原守門。
+#526／#533／#512 等原本只為共同排除清單增加的接線，可在接上 L4 時移除；
+各片自己的新 suite 身分、count／cost／order 斷言與正式 receipt gate 必須保留。
+
+這只消除上述「新增項目就要手抄共同清單」的耦合；舊分支首次接上 L4 的真 Git 衝突
+仍須人工保留兩側，不能宣稱所有衝突已消失。L5 不替換這些夾具；尚未接上 L4 的分支
+或其他受支援字面集合仍可用以下人工聯集通則。工具只提案，不自動套用。
 
 對 `*_ADDED_SUITES`、歷史排除／保留 ID 清單及 `R205D_HISTORY_EXACT_LEGACY_COUNTS`，
 先把 base 歷史部分與兩側新增部分分開：base 每一項、原值、原順序和其斷言原樣保留；
@@ -161,6 +176,15 @@ python3 -B .github/scripts/l5_object_withdrawal.py --output /tmp/l5-object-withd
 environment required reviewers、正式產品 CI／mutation／architecture 重產都未驗。
 本機小型 Git、MockGitHub 與 workflow 字串接線測試不代替這些實機結果。
 
+## 與 L1 進件格式的界線
+
+交付前確認 L1 [7323372684](https://github.com/ZhiQiYang/geometry-axiom/issues/536#issuecomment-7323372684)
+已定稿 Schema；流水線 T／P 尚未交付。它的 Python／Node 白名單只接受 tests/ 下入口，
+且受保護路徑必須拒絕；本片的基建測試與產品位於 .github/scripts／workflows，
+不符合該自動進件範圍。本片由雲端 Claude 按完整 SHA 與原件順序套用，附自己的
+機器可讀驗證清單；不偽造 L1 相容清單、不擴張 L1 白名單或保護路徑例外。
+此為格式與路徑的靜態核對，L1 執行器實跑未驗。
+
 ## 來源、必修與關閉對照
 
 | 來源 | 納入／保留 | 沒有做的替換 |
@@ -168,7 +192,7 @@ environment required reviewers、正式產品 CI／mutation／architecture 重�
 | #505／固定 main evidence_train | 擴充 inspect、strict mode、原始 parents、逐站追溯／重跑清單 | 原 integrity／裁判／候選聯集不另造 |
 | #532／#533、#508 7317738153／7319340766 | 作先遷移、分站驗證、手動衝突與收據接續案例 | 不搬任何產品提交，不以本工具取代產品列車 |
 | #386 7239418736 | 疊片／順序問題納入圖上檢查 | 不把文字建議當固定 head 的合流證據 |
-| L4 7321058567 | 介面保持只提案，將來可退掉臨時手工清單規則 | 不宣稱 L4 已交付或已免手解 |
+| L4 7322665951（P 原件已解碼靜態核對） | 接上 L4 後移除其已取代的共同排除清單接線；保留各片正向 accounting | 未套用 L4，不宣稱兩包整合已驗；舊分支真衝突仍人工解 |
 
 | 本片需求／自查必修 | 解法 |
 |---|---|
