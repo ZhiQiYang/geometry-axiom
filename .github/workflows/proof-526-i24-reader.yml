@@ -4,6 +4,7 @@ on:
     branches: [codex/proof-526-i24-reader-45793cf0]
 permissions:
   contents: read
+  actions: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -11,10 +12,21 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
+          ref: 45793cf009fc2465a182b98198150702ff83b038
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24'
+      - name: Check out the exact World-bank candidate from the successful proof
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 46583456233 --repo ZhiQiYang/geometry-axiom -n stage1-v1-reviewed-kernel-proof -D "$RUNNER_TEMP/banks"
+          git -c fetch.fsckObjects=true fetch "$RUNNER_TEMP/banks/result.bundle" refs/heads/codex-stage1-v1-kernel-safe-result
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = 0f51fab5a3130642d9ae66e712e2703e8490baec
+          test "$(git rev-parse HEAD:geometry-core/kernel)" = f0ceb5f778e97c5af86e642a77bdbcf75af49fbb
       - name: Verify all I24 commit routes and the reviewed K tree
         run: python3 -B tests/test_geo314_commit_paths.py
       - name: Synchronize the canonical reader and verify all original assertions
@@ -33,3 +45,8 @@ jobs:
           name: canonical-reader-diff
           path: ${{ runner.temp }}/reader-patch/
           if-no-files-found: error
+      - name: Check standalone guide contract with original judges
+        run: |
+          set -euo pipefail
+          python3 -B tests/test_geo261_guides_product.py
+          python3 -B tests/test_geo261_native_guides.py

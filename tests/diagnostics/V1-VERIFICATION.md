@@ -150,19 +150,3 @@ Canvas診斷在main正常assertion紅：213合法可定位目標，212個位置�
 - 衍生資料：新fragments經官方初始化；正式計數、成本、golden與CI收據未手寫。本次author review及診斷報告不是正式CI衍生證據。
 
 待套用端：先驗T/P hash及apply-check，再依原規則CI census、canvas measurement與全量gate；處理X7預算紅並與#496／#471合流；Windows另驗。後片等第一片套用結果，再修canvas遺失、spec與宿主容量。現階段沒有需使用者拍板的技術選擇。
-
-## 2026-12-01　#526 的 I24 完整 K 樹審查
-
-審查對象為 main `2676756a2223923df033a6cb94c059e71ae6f114` 與 #526 的 `45793cf009fc2465a182b98198150702ff83b038`。#509 的原始 P 明列通用 guide store 容量從 16 條增至 128 條，獨立補核重新套用原件並量測容量、歷史記憶體與舊檔相容性。八面規劃共需 119 條。K 的容量適用於所有 LOCAL／DATUM 輔助線，房間、工法及 I24 提交政策皆未進入 K。[原始 P 與 K 容量驗證](https://github.com/ZhiQiYang/geometry-axiom/issues/509#issuecomment-7244811678) · [獨立補核](https://github.com/ZhiQiYang/geometry-axiom/issues/509#issuecomment-7248375472)
-
-從留言解碼 P 得 9,588 bytes，SHA-256 為 `a8b6c3420ee431cbc9e1c127495ac79e4450990d94175f96b2d51e4fea5538f6`。取其唯一 K 差分，把舊釘樹 `f0ceb5f778e97c5af86e642a77bdbcf75af49fbb` 的 `guides.h` 中 `#define GEO_GUIDE_CAPACITY 16` 換成 `128`，重算 Git blob 與 tree 得下表。用 `git diff-tree -r --raw --no-abbrev` 對照兩樹，61 個檔案中僅這個 blob 改變，模式仍為 100644。這也是原始 P 提交 `5ed576ce87fc5369c4939ba9cfaa2c9354823ff8` 對其 parent 的完整 K 差分。
-
-| 項目 | Git 物件 |
-|---|---|
-| 原 guides.h | `5d3215367f532412447dfa7f6d9e7a14d661a295` |
-| 套用 P 的 guides.h | `2efc3fe58a3a580d95435f9500116da80e055323` |
-| 推導出的完整 K tree，與 #526 相同 | `338958e3eb030c9fbd6fd0d29ab7ddd6d404cdf0` |
-
-`GeoGuideStore.values` 的陣列長度與 `geo_guides_put` 的寫入界限都取自同一常數。滿額仍可依 ID 取代原槽，第 129 條新增在寫入前被拒絕。World 的上限、文字欄位與引用求值快取也沿用該常數。原始 T 的 K harness 直接在獨立 store 驗證 128 條、滿額取代、刪除與排序。#526 在更正釘值前的正式 native 已通過三面容量 4/4、匯入 2/2 與引用契約 51/51。[容量與匯入](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46575037307/job/142396166645) · [引用契約](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46575037307/job/142396166688)
-
-I24 仍以原整合基底核對最初實作的 K 差異為空，再對工作樹中的完整 K tree 做相等斷言。這次只遷移後者的預期樹，任何後續檔案內容、模式或增刪仍會觸發守門。
