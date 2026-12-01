@@ -1,0 +1,9821 @@
+{
+  "cases": [
+    {
+      "beam": null,
+      "codes": [],
+      "components": [
+        [
+          0,
+          0,
+          3740,
+          3301
+        ]
+      ],
+      "id": "no-beam",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [
+        {
+          "anchor": 1831,
+          "at": 363,
+          "delta": -1468
+        },
+        {
+          "anchor": 1831,
+          "at": 730,
+          "delta": -1101
+        },
+        {
+          "anchor": 1831,
+          "at": 1097,
+          "delta": -734
+        },
+        {
+          "anchor": 1831,
+          "at": 1464,
+          "delta": -367
+        },
+        {
+          "anchor": 1831,
+          "at": 2198,
+          "delta": 367
+        },
+        {
+          "anchor": 1831,
+          "at": 2565,
+          "delta": 734
+        },
+        {
+          "anchor": 1831,
+          "at": 2932,
+          "delta": 1101
+        },
+        {
+          "anchor": 1831,
+          "at": 3117,
+          "delta": 1286
+        }
+      ],
+      "marks": [
+        363,
+        730,
+        1097,
+        1464,
+        2198,
+        2565,
+        2932,
+        3117
+      ],
+      "members": [
+        {
+          "axis": "x",
+          "center": 0,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            0,
+            3740,
+            27
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3301,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            3274,
+            3740,
+            3301
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 916,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            903,
+            27,
+            930,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1833,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            1820,
+            27,
+            1847,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2750,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            2737,
+            27,
+            2764,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3667,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            3654,
+            27,
+            3681,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 0,
+          "kind": "rc_parallel",
+          "length": 3247,
+          "rect": [
+            0,
+            27,
+            27,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3740,
+          "kind": "rc_parallel",
+          "length": 3247,
+          "rect": [
+            3713,
+            27,
+            3740,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            350,
+            903,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            717,
+            903,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1084,
+            903,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1451,
+            903,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2185,
+            903,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2552,
+            903,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2919,
+            903,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            3104,
+            903,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            350,
+            1820,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            717,
+            1820,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1084,
+            1820,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1451,
+            1820,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2185,
+            1820,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2552,
+            1820,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2919,
+            1820,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            3104,
+            1820,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            350,
+            2737,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            717,
+            2737,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1084,
+            2737,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1451,
+            2737,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2185,
+            2737,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2552,
+            2737,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2919,
+            2737,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            3104,
+            2737,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            350,
+            3654,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            717,
+            3654,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1084,
+            3654,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1451,
+            3654,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2185,
+            3654,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2552,
+            3654,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2919,
+            3654,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            3104,
+            3654,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            350,
+            3713,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            717,
+            3713,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1084,
+            3713,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1451,
+            3713,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2185,
+            3713,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2552,
+            3713,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2919,
+            3713,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            3104,
+            3713,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 876,
+          "rect": [
+            27,
+            1818,
+            903,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            930,
+            1818,
+            1820,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            1847,
+            1818,
+            2737,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            2764,
+            1818,
+            3654,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 32,
+          "rect": [
+            3681,
+            1818,
+            3713,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        }
+      ],
+      "seams": {
+        "u": [
+          916,
+          1833,
+          2750,
+          3667
+        ],
+        "v": [
+          1831
+        ]
+      },
+      "status": "geometry_ok"
+    },
+    {
+      "beam": {
+        "boardIntersects": true,
+        "components": [
+          [
+            0,
+            0,
+            3740,
+            1600
+          ],
+          [
+            0,
+            1700,
+            3740,
+            3301
+          ]
+        ],
+        "id": "b20",
+        "mode": "split",
+        "projectedRect": [
+          0,
+          1600,
+          3740,
+          1700
+        ],
+        "timberIntersects": true
+      },
+      "codes": [],
+      "components": [
+        [
+          0,
+          0,
+          3740,
+          1600
+        ],
+        [
+          0,
+          1700,
+          3740,
+          3301
+        ]
+      ],
+      "id": "split-x",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [
+        {
+          "anchor": 1831,
+          "at": 363,
+          "delta": -1468
+        },
+        {
+          "anchor": 1831,
+          "at": 730,
+          "delta": -1101
+        },
+        {
+          "anchor": 1831,
+          "at": 1097,
+          "delta": -734
+        },
+        {
+          "anchor": 1831,
+          "at": 1464,
+          "delta": -367
+        },
+        {
+          "anchor": 1831,
+          "at": 2198,
+          "delta": 367
+        },
+        {
+          "anchor": 1831,
+          "at": 2565,
+          "delta": 734
+        },
+        {
+          "anchor": 1831,
+          "at": 2932,
+          "delta": 1101
+        },
+        {
+          "anchor": 1831,
+          "at": 3117,
+          "delta": 1286
+        }
+      ],
+      "marks": [
+        363,
+        730,
+        1097,
+        1464,
+        2198,
+        2565,
+        2932,
+        3117
+      ],
+      "members": [
+        {
+          "axis": "x",
+          "center": 0,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            0,
+            3740,
+            27
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1600,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            1573,
+            3740,
+            1600
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1700,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            1700,
+            3740,
+            1727
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3301,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            3274,
+            3740,
+            3301
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 916,
+          "kind": "main",
+          "length": 1546,
+          "rect": [
+            903,
+            27,
+            930,
+            1573
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 916,
+          "kind": "main",
+          "length": 1547,
+          "rect": [
+            903,
+            1727,
+            930,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1833,
+          "kind": "main",
+          "length": 1546,
+          "rect": [
+            1820,
+            27,
+            1847,
+            1573
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1833,
+          "kind": "main",
+          "length": 1547,
+          "rect": [
+            1820,
+            1727,
+            1847,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2750,
+          "kind": "main",
+          "length": 1546,
+          "rect": [
+            2737,
+            27,
+            2764,
+            1573
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2750,
+          "kind": "main",
+          "length": 1547,
+          "rect": [
+            2737,
+            1727,
+            2764,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3667,
+          "kind": "main",
+          "length": 1546,
+          "rect": [
+            3654,
+            27,
+            3681,
+            1573
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3667,
+          "kind": "main",
+          "length": 1547,
+          "rect": [
+            3654,
+            1727,
+            3681,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 0,
+          "kind": "rc_parallel",
+          "length": 1546,
+          "rect": [
+            0,
+            27,
+            27,
+            1573
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 0,
+          "kind": "rc_parallel",
+          "length": 1547,
+          "rect": [
+            0,
+            1727,
+            27,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3740,
+          "kind": "rc_parallel",
+          "length": 1546,
+          "rect": [
+            3713,
+            27,
+            3740,
+            1573
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3740,
+          "kind": "rc_parallel",
+          "length": 1547,
+          "rect": [
+            3713,
+            1727,
+            3740,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            350,
+            903,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            717,
+            903,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1084,
+            903,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1451,
+            903,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2185,
+            903,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2552,
+            903,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2919,
+            903,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            3104,
+            903,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            350,
+            1820,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            717,
+            1820,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1084,
+            1820,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1451,
+            1820,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2185,
+            1820,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2552,
+            1820,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2919,
+            1820,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            3104,
+            1820,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            350,
+            2737,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            717,
+            2737,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1084,
+            2737,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1451,
+            2737,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2185,
+            2737,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2552,
+            2737,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2919,
+            2737,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            3104,
+            2737,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            350,
+            3654,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            717,
+            3654,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1084,
+            3654,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1451,
+            3654,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2185,
+            3654,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2552,
+            3654,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2919,
+            3654,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            3104,
+            3654,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            350,
+            3713,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            717,
+            3713,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1084,
+            3713,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1451,
+            3713,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2185,
+            3713,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2552,
+            3713,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2919,
+            3713,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            3104,
+            3713,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 876,
+          "rect": [
+            27,
+            1818,
+            903,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            930,
+            1818,
+            1820,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            1847,
+            1818,
+            2737,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            2764,
+            1818,
+            3654,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 32,
+          "rect": [
+            3681,
+            1818,
+            3713,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        }
+      ],
+      "seams": {
+        "u": [
+          916,
+          1833,
+          2750,
+          3667
+        ],
+        "v": [
+          1831
+        ]
+      },
+      "status": "geometry_ok"
+    },
+    {
+      "beam": {
+        "boardIntersects": true,
+        "components": [
+          [
+            0,
+            0,
+            1600,
+            3740
+          ],
+          [
+            1700,
+            0,
+            3301,
+            3740
+          ]
+        ],
+        "id": "b20",
+        "mode": "split",
+        "projectedRect": [
+          1600,
+          0,
+          1700,
+          3740
+        ],
+        "timberIntersects": true
+      },
+      "codes": [],
+      "components": [
+        [
+          0,
+          0,
+          1600,
+          3740
+        ],
+        [
+          1700,
+          0,
+          3301,
+          3740
+        ]
+      ],
+      "id": "split-y",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "u"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              1600,
+              0,
+              1700,
+              3740
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              3740
+            ],
+            [
+              3301,
+              3740
+            ],
+            [
+              3301,
+              0
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [
+        {
+          "anchor": 1831,
+          "at": 363,
+          "delta": -1468
+        },
+        {
+          "anchor": 1831,
+          "at": 730,
+          "delta": -1101
+        },
+        {
+          "anchor": 1831,
+          "at": 1097,
+          "delta": -734
+        },
+        {
+          "anchor": 1831,
+          "at": 1464,
+          "delta": -367
+        },
+        {
+          "anchor": 1831,
+          "at": 2198,
+          "delta": 367
+        },
+        {
+          "anchor": 1831,
+          "at": 2565,
+          "delta": 734
+        },
+        {
+          "anchor": 1831,
+          "at": 2932,
+          "delta": 1101
+        },
+        {
+          "anchor": 1831,
+          "at": 3117,
+          "delta": 1286
+        }
+      ],
+      "marks": [
+        363,
+        730,
+        1097,
+        1464,
+        2198,
+        2565,
+        2932,
+        3117
+      ],
+      "members": [
+        {
+          "axis": "y",
+          "center": 0,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            0,
+            27,
+            3740
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1600,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            1573,
+            0,
+            1600,
+            3740
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1700,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            1700,
+            0,
+            1727,
+            3740
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3301,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            3274,
+            0,
+            3301,
+            3740
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 916,
+          "kind": "main",
+          "length": 1546,
+          "rect": [
+            27,
+            903,
+            1573,
+            930
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1833,
+          "kind": "main",
+          "length": 1546,
+          "rect": [
+            27,
+            1820,
+            1573,
+            1847
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2750,
+          "kind": "main",
+          "length": 1546,
+          "rect": [
+            27,
+            2737,
+            1573,
+            2764
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3667,
+          "kind": "main",
+          "length": 1546,
+          "rect": [
+            27,
+            3654,
+            1573,
+            3681
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 916,
+          "kind": "main",
+          "length": 1547,
+          "rect": [
+            1727,
+            903,
+            3274,
+            930
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1833,
+          "kind": "main",
+          "length": 1547,
+          "rect": [
+            1727,
+            1820,
+            3274,
+            1847
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2750,
+          "kind": "main",
+          "length": 1547,
+          "rect": [
+            1727,
+            2737,
+            3274,
+            2764
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3667,
+          "kind": "main",
+          "length": 1547,
+          "rect": [
+            1727,
+            3654,
+            3274,
+            3681
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 0,
+          "kind": "rc_parallel",
+          "length": 1546,
+          "rect": [
+            27,
+            0,
+            1573,
+            27
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3740,
+          "kind": "rc_parallel",
+          "length": 1546,
+          "rect": [
+            27,
+            3713,
+            1573,
+            3740
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 0,
+          "kind": "rc_parallel",
+          "length": 1547,
+          "rect": [
+            1727,
+            0,
+            3274,
+            27
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3740,
+          "kind": "rc_parallel",
+          "length": 1547,
+          "rect": [
+            1727,
+            3713,
+            3274,
+            3740
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            350,
+            27,
+            377,
+            903
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            350,
+            930,
+            377,
+            1820
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            350,
+            1847,
+            377,
+            2737
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            350,
+            2764,
+            377,
+            3654
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            350,
+            3681,
+            377,
+            3713
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            717,
+            27,
+            744,
+            903
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            717,
+            930,
+            744,
+            1820
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            717,
+            1847,
+            744,
+            2737
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            717,
+            2764,
+            744,
+            3654
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            717,
+            3681,
+            744,
+            3713
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            1084,
+            27,
+            1111,
+            903
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1084,
+            930,
+            1111,
+            1820
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1084,
+            1847,
+            1111,
+            2737
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1084,
+            2764,
+            1111,
+            3654
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            1084,
+            3681,
+            1111,
+            3713
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            1451,
+            27,
+            1478,
+            903
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1451,
+            930,
+            1478,
+            1820
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1451,
+            1847,
+            1478,
+            2737
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1451,
+            2764,
+            1478,
+            3654
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            1451,
+            3681,
+            1478,
+            3713
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            2185,
+            27,
+            2212,
+            903
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2185,
+            930,
+            2212,
+            1820
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2185,
+            1847,
+            2212,
+            2737
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2185,
+            2764,
+            2212,
+            3654
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            2185,
+            3681,
+            2212,
+            3713
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            2552,
+            27,
+            2579,
+            903
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2552,
+            930,
+            2579,
+            1820
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2552,
+            1847,
+            2579,
+            2737
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2552,
+            2764,
+            2579,
+            3654
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            2552,
+            3681,
+            2579,
+            3713
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            2919,
+            27,
+            2946,
+            903
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2919,
+            930,
+            2946,
+            1820
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2919,
+            1847,
+            2946,
+            2737
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2919,
+            2764,
+            2946,
+            3654
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            2919,
+            3681,
+            2946,
+            3713
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            3104,
+            27,
+            3131,
+            903
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            3104,
+            930,
+            3131,
+            1820
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            3104,
+            1847,
+            3131,
+            2737
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            3104,
+            2764,
+            3131,
+            3654
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3104,
+            3681,
+            3131,
+            3713
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 876,
+          "rect": [
+            1818,
+            27,
+            1845,
+            903
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            1818,
+            930,
+            1845,
+            1820
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            1818,
+            1847,
+            1845,
+            2737
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            1818,
+            2764,
+            1845,
+            3654
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 32,
+          "rect": [
+            1818,
+            3681,
+            1845,
+            3713
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        }
+      ],
+      "seams": {
+        "u": [
+          1831
+        ],
+        "v": [
+          916,
+          1833,
+          2750,
+          3667
+        ]
+      },
+      "status": "geometry_ok"
+    },
+    {
+      "beam": {
+        "boardIntersects": false,
+        "components": [
+          [
+            0,
+            0,
+            3740,
+            3301
+          ]
+        ],
+        "id": "b20",
+        "mode": "clear",
+        "projectedRect": [
+          0,
+          1600,
+          3740,
+          1700
+        ],
+        "timberIntersects": false
+      },
+      "codes": [],
+      "components": [
+        [
+          0,
+          0,
+          3740,
+          3301
+        ]
+      ],
+      "id": "above-touch",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2539,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2800,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [
+        {
+          "anchor": 1831,
+          "at": 363,
+          "delta": -1468
+        },
+        {
+          "anchor": 1831,
+          "at": 730,
+          "delta": -1101
+        },
+        {
+          "anchor": 1831,
+          "at": 1097,
+          "delta": -734
+        },
+        {
+          "anchor": 1831,
+          "at": 1464,
+          "delta": -367
+        },
+        {
+          "anchor": 1831,
+          "at": 2198,
+          "delta": 367
+        },
+        {
+          "anchor": 1831,
+          "at": 2565,
+          "delta": 734
+        },
+        {
+          "anchor": 1831,
+          "at": 2932,
+          "delta": 1101
+        },
+        {
+          "anchor": 1831,
+          "at": 3117,
+          "delta": 1286
+        }
+      ],
+      "marks": [
+        363,
+        730,
+        1097,
+        1464,
+        2198,
+        2565,
+        2932,
+        3117
+      ],
+      "members": [
+        {
+          "axis": "x",
+          "center": 0,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            0,
+            3740,
+            27
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3301,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            3274,
+            3740,
+            3301
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 916,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            903,
+            27,
+            930,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1833,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            1820,
+            27,
+            1847,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2750,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            2737,
+            27,
+            2764,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3667,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            3654,
+            27,
+            3681,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 0,
+          "kind": "rc_parallel",
+          "length": 3247,
+          "rect": [
+            0,
+            27,
+            27,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3740,
+          "kind": "rc_parallel",
+          "length": 3247,
+          "rect": [
+            3713,
+            27,
+            3740,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            350,
+            903,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            717,
+            903,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1084,
+            903,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1451,
+            903,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2185,
+            903,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2552,
+            903,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2919,
+            903,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            3104,
+            903,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            350,
+            1820,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            717,
+            1820,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1084,
+            1820,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1451,
+            1820,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2185,
+            1820,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2552,
+            1820,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2919,
+            1820,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            3104,
+            1820,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            350,
+            2737,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            717,
+            2737,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1084,
+            2737,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1451,
+            2737,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2185,
+            2737,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2552,
+            2737,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2919,
+            2737,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            3104,
+            2737,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            350,
+            3654,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            717,
+            3654,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1084,
+            3654,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1451,
+            3654,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2185,
+            3654,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2552,
+            3654,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2919,
+            3654,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            3104,
+            3654,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            350,
+            3713,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            717,
+            3713,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1084,
+            3713,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1451,
+            3713,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2185,
+            3713,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2552,
+            3713,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2919,
+            3713,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            3104,
+            3713,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 876,
+          "rect": [
+            27,
+            1818,
+            903,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            930,
+            1818,
+            1820,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            1847,
+            1818,
+            2737,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            2764,
+            1818,
+            3654,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 32,
+          "rect": [
+            3681,
+            1818,
+            3713,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        }
+      ],
+      "seams": {
+        "u": [
+          916,
+          1833,
+          2750,
+          3667
+        ],
+        "v": [
+          1831
+        ]
+      },
+      "status": "geometry_ok"
+    },
+    {
+      "beam": {
+        "boardIntersects": false,
+        "components": [
+          [
+            0,
+            0,
+            3740,
+            3301
+          ]
+        ],
+        "id": "b20",
+        "mode": "clear",
+        "projectedRect": [
+          0,
+          1600,
+          3740,
+          1700
+        ],
+        "timberIntersects": false
+      },
+      "codes": [],
+      "components": [
+        [
+          0,
+          0,
+          3740,
+          3301
+        ]
+      ],
+      "id": "below-touch",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2300,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2500,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [
+        {
+          "anchor": 1831,
+          "at": 363,
+          "delta": -1468
+        },
+        {
+          "anchor": 1831,
+          "at": 730,
+          "delta": -1101
+        },
+        {
+          "anchor": 1831,
+          "at": 1097,
+          "delta": -734
+        },
+        {
+          "anchor": 1831,
+          "at": 1464,
+          "delta": -367
+        },
+        {
+          "anchor": 1831,
+          "at": 2198,
+          "delta": 367
+        },
+        {
+          "anchor": 1831,
+          "at": 2565,
+          "delta": 734
+        },
+        {
+          "anchor": 1831,
+          "at": 2932,
+          "delta": 1101
+        },
+        {
+          "anchor": 1831,
+          "at": 3117,
+          "delta": 1286
+        }
+      ],
+      "marks": [
+        363,
+        730,
+        1097,
+        1464,
+        2198,
+        2565,
+        2932,
+        3117
+      ],
+      "members": [
+        {
+          "axis": "x",
+          "center": 0,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            0,
+            3740,
+            27
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3301,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            3274,
+            3740,
+            3301
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 916,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            903,
+            27,
+            930,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1833,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            1820,
+            27,
+            1847,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2750,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            2737,
+            27,
+            2764,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3667,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            3654,
+            27,
+            3681,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 0,
+          "kind": "rc_parallel",
+          "length": 3247,
+          "rect": [
+            0,
+            27,
+            27,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3740,
+          "kind": "rc_parallel",
+          "length": 3247,
+          "rect": [
+            3713,
+            27,
+            3740,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            350,
+            903,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            717,
+            903,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1084,
+            903,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1451,
+            903,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2185,
+            903,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2552,
+            903,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2919,
+            903,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            3104,
+            903,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            350,
+            1820,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            717,
+            1820,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1084,
+            1820,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1451,
+            1820,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2185,
+            1820,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2552,
+            1820,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2919,
+            1820,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            3104,
+            1820,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            350,
+            2737,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            717,
+            2737,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1084,
+            2737,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1451,
+            2737,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2185,
+            2737,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2552,
+            2737,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2919,
+            2737,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            3104,
+            2737,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            350,
+            3654,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            717,
+            3654,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1084,
+            3654,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1451,
+            3654,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2185,
+            3654,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2552,
+            3654,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2919,
+            3654,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            3104,
+            3654,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            350,
+            3713,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            717,
+            3713,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1084,
+            3713,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1451,
+            3713,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2185,
+            3713,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2552,
+            3713,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2919,
+            3713,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            3104,
+            3713,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 876,
+          "rect": [
+            27,
+            1818,
+            903,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            930,
+            1818,
+            1820,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            1847,
+            1818,
+            2737,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            2764,
+            1818,
+            3654,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 32,
+          "rect": [
+            3681,
+            1818,
+            3713,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        }
+      ],
+      "seams": {
+        "u": [
+          916,
+          1833,
+          2750,
+          3667
+        ],
+        "v": [
+          1831
+        ]
+      },
+      "status": "geometry_ok"
+    },
+    {
+      "beam": null,
+      "codes": [
+        "BEAM_LAYER_MISMATCH"
+      ],
+      "components": [],
+      "id": "wood-only-1mm",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2538,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2800,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [],
+      "marks": [],
+      "members": [],
+      "seams": {
+        "u": [],
+        "v": []
+      },
+      "status": "rejected"
+    },
+    {
+      "beam": null,
+      "codes": [
+        "BEAM_LAYER_MISMATCH"
+      ],
+      "components": [],
+      "id": "board-only",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2499,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2506,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [],
+      "marks": [],
+      "members": [],
+      "seams": {
+        "u": [],
+        "v": []
+      },
+      "status": "rejected"
+    },
+    {
+      "beam": {
+        "boardIntersects": true,
+        "components": [
+          [
+            0,
+            0,
+            3740,
+            1464
+          ],
+          [
+            0,
+            1564,
+            3740,
+            3301
+          ]
+        ],
+        "id": "b20",
+        "mode": "split",
+        "projectedRect": [
+          0,
+          1464,
+          3740,
+          1564
+        ],
+        "timberIntersects": true
+      },
+      "codes": [],
+      "components": [
+        [
+          0,
+          0,
+          3740,
+          1464
+        ],
+        [
+          0,
+          1564,
+          3740,
+          3301
+        ]
+      ],
+      "id": "mark-edge-exact",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1464,
+              3740,
+              1564
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [
+        {
+          "anchor": 1831,
+          "at": 363,
+          "delta": -1468
+        },
+        {
+          "anchor": 1831,
+          "at": 730,
+          "delta": -1101
+        },
+        {
+          "anchor": 1831,
+          "at": 1097,
+          "delta": -734
+        },
+        {
+          "anchor": 1831,
+          "at": 2198,
+          "delta": 367
+        },
+        {
+          "anchor": 1831,
+          "at": 2565,
+          "delta": 734
+        },
+        {
+          "anchor": 1831,
+          "at": 2932,
+          "delta": 1101
+        },
+        {
+          "anchor": 1831,
+          "at": 3117,
+          "delta": 1286
+        }
+      ],
+      "marks": [
+        363,
+        730,
+        1097,
+        2198,
+        2565,
+        2932,
+        3117
+      ],
+      "members": [
+        {
+          "axis": "x",
+          "center": 0,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            0,
+            3740,
+            27
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            1437,
+            3740,
+            1464
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1564,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            1564,
+            3740,
+            1591
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3301,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            3274,
+            3740,
+            3301
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 916,
+          "kind": "main",
+          "length": 1410,
+          "rect": [
+            903,
+            27,
+            930,
+            1437
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 916,
+          "kind": "main",
+          "length": 1683,
+          "rect": [
+            903,
+            1591,
+            930,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1833,
+          "kind": "main",
+          "length": 1410,
+          "rect": [
+            1820,
+            27,
+            1847,
+            1437
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1833,
+          "kind": "main",
+          "length": 1683,
+          "rect": [
+            1820,
+            1591,
+            1847,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2750,
+          "kind": "main",
+          "length": 1410,
+          "rect": [
+            2737,
+            27,
+            2764,
+            1437
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2750,
+          "kind": "main",
+          "length": 1683,
+          "rect": [
+            2737,
+            1591,
+            2764,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3667,
+          "kind": "main",
+          "length": 1410,
+          "rect": [
+            3654,
+            27,
+            3681,
+            1437
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3667,
+          "kind": "main",
+          "length": 1683,
+          "rect": [
+            3654,
+            1591,
+            3681,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 0,
+          "kind": "rc_parallel",
+          "length": 1410,
+          "rect": [
+            0,
+            27,
+            27,
+            1437
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 0,
+          "kind": "rc_parallel",
+          "length": 1683,
+          "rect": [
+            0,
+            1591,
+            27,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3740,
+          "kind": "rc_parallel",
+          "length": 1410,
+          "rect": [
+            3713,
+            27,
+            3740,
+            1437
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3740,
+          "kind": "rc_parallel",
+          "length": 1683,
+          "rect": [
+            3713,
+            1591,
+            3740,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            350,
+            903,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            717,
+            903,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1084,
+            903,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2185,
+            903,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2552,
+            903,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2919,
+            903,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            3104,
+            903,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            350,
+            1820,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            717,
+            1820,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1084,
+            1820,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2185,
+            1820,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2552,
+            1820,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2919,
+            1820,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            3104,
+            1820,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            350,
+            2737,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            717,
+            2737,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1084,
+            2737,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2185,
+            2737,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2552,
+            2737,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2919,
+            2737,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            3104,
+            2737,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            350,
+            3654,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            717,
+            3654,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1084,
+            3654,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2185,
+            3654,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2552,
+            3654,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2919,
+            3654,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            3104,
+            3654,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            350,
+            3713,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            717,
+            3713,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1084,
+            3713,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2185,
+            3713,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2552,
+            3713,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2919,
+            3713,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            3104,
+            3713,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 876,
+          "rect": [
+            27,
+            1818,
+            903,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            930,
+            1818,
+            1820,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            1847,
+            1818,
+            2737,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            2764,
+            1818,
+            3654,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 32,
+          "rect": [
+            3681,
+            1818,
+            3713,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        }
+      ],
+      "seams": {
+        "u": [
+          916,
+          1833,
+          2750,
+          3667
+        ],
+        "v": [
+          1831
+        ]
+      },
+      "status": "geometry_ok"
+    },
+    {
+      "beam": {
+        "boardIntersects": true,
+        "components": [
+          [
+            0,
+            0,
+            3740,
+            1465
+          ],
+          [
+            0,
+            1565,
+            3740,
+            3301
+          ]
+        ],
+        "id": "b20",
+        "mode": "split",
+        "projectedRect": [
+          0,
+          1465,
+          3740,
+          1565
+        ],
+        "timberIntersects": true
+      },
+      "codes": [
+        "BEAM_RULE_CONFLICT"
+      ],
+      "components": [
+        [
+          0,
+          0,
+          3740,
+          1465
+        ],
+        [
+          0,
+          1565,
+          3740,
+          3301
+        ]
+      ],
+      "id": "mark-edge-plus-1",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1465,
+              3740,
+              1565
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [],
+      "marks": [],
+      "members": [],
+      "seams": {
+        "u": [
+          916,
+          1833,
+          2750,
+          3667
+        ],
+        "v": [
+          1831
+        ]
+      },
+      "status": "rejected"
+    },
+    {
+      "beam": {
+        "boardIntersects": true,
+        "components": [
+          [
+            0,
+            0,
+            3740,
+            1831
+          ],
+          [
+            0,
+            1931,
+            3740,
+            3301
+          ]
+        ],
+        "id": "b20",
+        "mode": "split",
+        "projectedRect": [
+          0,
+          1831,
+          3740,
+          1931
+        ],
+        "timberIntersects": true
+      },
+      "codes": [],
+      "components": [
+        [
+          0,
+          0,
+          3740,
+          1831
+        ],
+        [
+          0,
+          1931,
+          3740,
+          3301
+        ]
+      ],
+      "id": "seam-edge-exact",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1831,
+              3740,
+              1931
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [
+        {
+          "anchor": 1831,
+          "at": 363,
+          "delta": -1468
+        },
+        {
+          "anchor": 1831,
+          "at": 730,
+          "delta": -1101
+        },
+        {
+          "anchor": 1831,
+          "at": 1097,
+          "delta": -734
+        },
+        {
+          "anchor": 1831,
+          "at": 1464,
+          "delta": -367
+        },
+        {
+          "anchor": 1831,
+          "at": 2198,
+          "delta": 367
+        },
+        {
+          "anchor": 1831,
+          "at": 2565,
+          "delta": 734
+        },
+        {
+          "anchor": 1831,
+          "at": 2932,
+          "delta": 1101
+        },
+        {
+          "anchor": 1831,
+          "at": 3117,
+          "delta": 1286
+        }
+      ],
+      "marks": [
+        363,
+        730,
+        1097,
+        1464,
+        2198,
+        2565,
+        2932,
+        3117
+      ],
+      "members": [
+        {
+          "axis": "x",
+          "center": 0,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            0,
+            3740,
+            27
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            1804,
+            3740,
+            1831
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1931,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            1931,
+            3740,
+            1958
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3301,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            3274,
+            3740,
+            3301
+          ],
+          "role": "boundary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 916,
+          "kind": "main",
+          "length": 1777,
+          "rect": [
+            903,
+            27,
+            930,
+            1804
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 916,
+          "kind": "main",
+          "length": 1316,
+          "rect": [
+            903,
+            1958,
+            930,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1833,
+          "kind": "main",
+          "length": 1777,
+          "rect": [
+            1820,
+            27,
+            1847,
+            1804
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1833,
+          "kind": "main",
+          "length": 1316,
+          "rect": [
+            1820,
+            1958,
+            1847,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2750,
+          "kind": "main",
+          "length": 1777,
+          "rect": [
+            2737,
+            27,
+            2764,
+            1804
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2750,
+          "kind": "main",
+          "length": 1316,
+          "rect": [
+            2737,
+            1958,
+            2764,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3667,
+          "kind": "main",
+          "length": 1777,
+          "rect": [
+            3654,
+            27,
+            3681,
+            1804
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3667,
+          "kind": "main",
+          "length": 1316,
+          "rect": [
+            3654,
+            1958,
+            3681,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 0,
+          "kind": "rc_parallel",
+          "length": 1777,
+          "rect": [
+            0,
+            27,
+            27,
+            1804
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 0,
+          "kind": "rc_parallel",
+          "length": 1316,
+          "rect": [
+            0,
+            1958,
+            27,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3740,
+          "kind": "rc_parallel",
+          "length": 1777,
+          "rect": [
+            3713,
+            27,
+            3740,
+            1804
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3740,
+          "kind": "rc_parallel",
+          "length": 1316,
+          "rect": [
+            3713,
+            1958,
+            3740,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            350,
+            903,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            717,
+            903,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1084,
+            903,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1451,
+            903,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2185,
+            903,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2552,
+            903,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2919,
+            903,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            3104,
+            903,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            350,
+            1820,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            717,
+            1820,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1084,
+            1820,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1451,
+            1820,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2185,
+            1820,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2552,
+            1820,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2919,
+            1820,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            3104,
+            1820,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            350,
+            2737,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            717,
+            2737,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1084,
+            2737,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1451,
+            2737,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2185,
+            2737,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2552,
+            2737,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2919,
+            2737,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            3104,
+            2737,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            350,
+            3654,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            717,
+            3654,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1084,
+            3654,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1451,
+            3654,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2185,
+            3654,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2552,
+            3654,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2919,
+            3654,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            3104,
+            3654,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            350,
+            3713,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            717,
+            3713,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1084,
+            3713,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1451,
+            3713,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2185,
+            3713,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2552,
+            3713,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2919,
+            3713,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            3104,
+            3713,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2506,
+            2539
+          ]
+        }
+      ],
+      "seams": {
+        "u": [
+          916,
+          1833,
+          2750,
+          3667
+        ],
+        "v": [
+          1831
+        ]
+      },
+      "status": "geometry_ok"
+    },
+    {
+      "beam": {
+        "boardIntersects": true,
+        "components": [
+          [
+            0,
+            0,
+            3740,
+            1832
+          ],
+          [
+            0,
+            1932,
+            3740,
+            3301
+          ]
+        ],
+        "id": "b20",
+        "mode": "split",
+        "projectedRect": [
+          0,
+          1832,
+          3740,
+          1932
+        ],
+        "timberIntersects": true
+      },
+      "codes": [
+        "BEAM_RULE_CONFLICT"
+      ],
+      "components": [
+        [
+          0,
+          0,
+          3740,
+          1832
+        ],
+        [
+          0,
+          1932,
+          3740,
+          3301
+        ]
+      ],
+      "id": "seam-edge-plus-1",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1832,
+              3740,
+              1932
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [],
+      "marks": [],
+      "members": [],
+      "seams": {
+        "u": [
+          916,
+          1833,
+          2750,
+          3667
+        ],
+        "v": [
+          1831
+        ]
+      },
+      "status": "rejected"
+    },
+    {
+      "beam": null,
+      "codes": [
+        "BEAM_SCOPE"
+      ],
+      "components": [],
+      "id": "not-through",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              1,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [],
+      "marks": [],
+      "members": [],
+      "seams": {
+        "u": [],
+        "v": []
+      },
+      "status": "rejected"
+    },
+    {
+      "beam": null,
+      "codes": [
+        "BEAM_MULTIPLE"
+      ],
+      "components": [],
+      "id": "two-beams",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          },
+          {
+            "bottom_z": 2400,
+            "id": "b21",
+            "rect": [
+              0,
+              800,
+              3740,
+              900
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [],
+      "marks": [],
+      "members": [],
+      "seams": {
+        "u": [],
+        "v": []
+      },
+      "status": "rejected"
+    },
+    {
+      "beam": null,
+      "codes": [
+        "BEAM_MULTIPLE"
+      ],
+      "components": [],
+      "id": "cross-beams",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          },
+          {
+            "bottom_z": 2400,
+            "id": "b21",
+            "rect": [
+              1600,
+              0,
+              1700,
+              3301
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [],
+      "marks": [],
+      "members": [],
+      "seams": {
+        "u": [],
+        "v": []
+      },
+      "status": "rejected"
+    },
+    {
+      "beam": null,
+      "codes": [
+        "BEAM_COMBINATION"
+      ],
+      "components": [],
+      "id": "beam-column",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          },
+          {
+            "bottom_z": 0,
+            "id": "c21",
+            "rect": [
+              100,
+              100,
+              200,
+              200
+            ],
+            "top_z": 3000,
+            "type": "column"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [],
+      "marks": [],
+      "members": [],
+      "seams": {
+        "u": [],
+        "v": []
+      },
+      "status": "rejected"
+    },
+    {
+      "beam": null,
+      "codes": [
+        "BEAM_COMBINATION"
+      ],
+      "components": [],
+      "id": "beam-hole",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          },
+          {
+            "classification_source": "explicit test opening",
+            "id": "h0",
+            "rect": [
+              100,
+              100,
+              200,
+              200
+            ],
+            "subtype": "large_opening",
+            "type": "hole"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [],
+      "marks": [],
+      "members": [],
+      "seams": {
+        "u": [],
+        "v": []
+      },
+      "status": "rejected"
+    },
+    {
+      "beam": {
+        "boardIntersects": false,
+        "components": [
+          [
+            0,
+            0,
+            3740,
+            3301
+          ]
+        ],
+        "id": "b20",
+        "mode": "clear",
+        "projectedRect": [
+          0,
+          1600,
+          3740,
+          1700
+        ],
+        "timberIntersects": false
+      },
+      "codes": [],
+      "components": [
+        [
+          0,
+          0,
+          3740,
+          3301
+        ]
+      ],
+      "id": "explicit-low-finish",
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2361,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "mark_sources": [
+        {
+          "anchor": 1831,
+          "at": 363,
+          "delta": -1468
+        },
+        {
+          "anchor": 1831,
+          "at": 730,
+          "delta": -1101
+        },
+        {
+          "anchor": 1831,
+          "at": 1097,
+          "delta": -734
+        },
+        {
+          "anchor": 1831,
+          "at": 1464,
+          "delta": -367
+        },
+        {
+          "anchor": 1831,
+          "at": 2198,
+          "delta": 367
+        },
+        {
+          "anchor": 1831,
+          "at": 2565,
+          "delta": 734
+        },
+        {
+          "anchor": 1831,
+          "at": 2932,
+          "delta": 1101
+        },
+        {
+          "anchor": 1831,
+          "at": 3117,
+          "delta": 1286
+        }
+      ],
+      "marks": [
+        363,
+        730,
+        1097,
+        1464,
+        2198,
+        2565,
+        2932,
+        3117
+      ],
+      "members": [
+        {
+          "axis": "x",
+          "center": 0,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            0,
+            3740,
+            27
+          ],
+          "role": "boundary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3301,
+          "kind": "boundary",
+          "length": 3740,
+          "rect": [
+            0,
+            3274,
+            3740,
+            3301
+          ],
+          "role": "boundary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 916,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            903,
+            27,
+            930,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 1833,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            1820,
+            27,
+            1847,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 2750,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            2737,
+            27,
+            2764,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3667,
+          "kind": "main",
+          "length": 3247,
+          "rect": [
+            3654,
+            27,
+            3681,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 0,
+          "kind": "rc_parallel",
+          "length": 3247,
+          "rect": [
+            0,
+            27,
+            27,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "y",
+          "center": 3740,
+          "kind": "rc_parallel",
+          "length": 3247,
+          "rect": [
+            3713,
+            27,
+            3740,
+            3274
+          ],
+          "role": "primary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            350,
+            903,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            717,
+            903,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1084,
+            903,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            1451,
+            903,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2185,
+            903,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2552,
+            903,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            2919,
+            903,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 876,
+          "rect": [
+            27,
+            3104,
+            903,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            350,
+            1820,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            717,
+            1820,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1084,
+            1820,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            1451,
+            1820,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2185,
+            1820,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2552,
+            1820,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            2919,
+            1820,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            930,
+            3104,
+            1820,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            350,
+            2737,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            717,
+            2737,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1084,
+            2737,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            1451,
+            2737,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2185,
+            2737,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2552,
+            2737,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            2919,
+            2737,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            1847,
+            3104,
+            2737,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            350,
+            3654,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            717,
+            3654,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1084,
+            3654,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            1451,
+            3654,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2185,
+            3654,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2552,
+            3654,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            2919,
+            3654,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 890,
+          "rect": [
+            2764,
+            3104,
+            3654,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 363,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            350,
+            3713,
+            377
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 730,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            717,
+            3713,
+            744
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1097,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1084,
+            3713,
+            1111
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1464,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            1451,
+            3713,
+            1478
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2198,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2185,
+            3713,
+            2212
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2565,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2552,
+            3713,
+            2579
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 2932,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            2919,
+            3713,
+            2946
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 3117,
+          "kind": "secondary:mark",
+          "length": 32,
+          "rect": [
+            3681,
+            3104,
+            3713,
+            3131
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 876,
+          "rect": [
+            27,
+            1818,
+            903,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            930,
+            1818,
+            1820,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            1847,
+            1818,
+            2737,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 890,
+          "rect": [
+            2764,
+            1818,
+            3654,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        },
+        {
+          "axis": "x",
+          "center": 1831,
+          "kind": "secondary:seam",
+          "length": 32,
+          "rect": [
+            3681,
+            1818,
+            3713,
+            1845
+          ],
+          "role": "secondary",
+          "z": [
+            2367,
+            2400
+          ]
+        }
+      ],
+      "seams": {
+        "u": [
+          916,
+          1833,
+          2750,
+          3667
+        ],
+        "v": [
+          1831
+        ]
+      },
+      "status": "geometry_ok"
+    }
+  ],
+  "policyFingerprint": "927938b689f2422c2ad5ab2f30870b4fbd504fc81047c0b4874dfd8702ba4f15",
+  "producer": "tests/diagnostics/r03_beam_evidence.py --golden",
+  "schema": "w7-beam-golden/1"
+}
