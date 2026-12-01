@@ -1,5 +1,16 @@
 # DOM 合約(測試依賴清單)
 
+## 2026-11-27 派生宿主 A1 v3（候選，P2055）
+
+資料契約及 A2 界線見 [DERIVED-HOST-READ-MODEL.md](DERIVED-HOST-READ-MODEL.md)。
+`.ocard[data-kind="placement"][data-id]`、`.object-row[data-kind="placement"][data-id]` 與原選取身分維持。
+派生態副標辨識來源鋪排；卡片頁尾以真外框尺寸取代假「4 頂點」，空態不畫外框並明示空有效範圍。
+`#inspectorContent .kv` 的「外框尺寸」使用同一原生範圍；選單、三視圖及工作區位置摘要不得將派生態誤稱為自帶矩形。
+`#paramUsage [data-param-use]` 指向明確 navigationTarget；鋪排槽位選來源邊界卡，h 選宿主 placement 卡，
+兩者都沿原檢查器，不藉此開啟尚未提供的派生面內編輯。直接使用清單、卡片與左列計數、關係線共用 objects.parameterUses。
+讀取零寫入以 renderObjects 已處理既有 canvas-pos 後為基線；復原、重做及真冷開另核完整 World。
+P2055 以既有中鍵平移將選中的 X 卡移入畫布中央，再用原文字／可見性／elementFromPoint 命中裁判核對；不改畫布物件位置或 DOM 樣式。v2 的實際遮擋原因未確認。v3 的真命中、卡片可見性、UI 歷史及新服務／新 Chrome 冷開待雲端實跑；Node／native 綠不等於 L4。
+
 ## R17 host／App 第一片：兩支互頂（P335）
 
 - 沿面內「角材 T／新增角材」入口，`#tbPlacementMode` 在 `single` 與 `boundary-pair` 間切換；`#tbSinglePlacement` 與 `#tbBoundaryPair` 互斥顯示。沒有新增常駐工具列鈕、候選工作區或保存列。pair 模式合併原單支的位置／截面／角色說明，只有一段固定說明；GEO-219 減項見 BACKLOG。

@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/generate_derived_host_golden.js",
+    "reason": "R205D P2053 explicit test-registry staging and official artifact-import wrapper; checks legacy bytes, counts and order without creating measurement evidence; not served or loaded by product runtime.",
+    "sha256": "00615750637385869c0eab321885edd0a00941712e0800223f92d77b3585c1fd"
+  },
+  "schema": "geometry-architecture-entry/1"
+}

@@ -1,0 +1,28 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_derived_host_read_model.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_derived_host_read_model.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 15,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_derived_host_read_model.py"
+  ],
+  "name": "py:test_derived_host_read_model",
+  "order": "new/py__test_derived_host_read_model",
+  "schema": "geometry-native-suite/1"
+}
