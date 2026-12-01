@@ -1,0 +1,71 @@
+name: W1 offscreen source-card user navigation withdrawal
+on:
+  push:
+    branches: ['codex/w1-viewport-withdrawal-20261201']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      GEOMETRY_CANVAS_MODULE_ONLY: '1'
+      GEOMETRY_CANVAS_MODULE: P5121
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm run build
+      - uses: ./.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Displace the real camera through trusted gestures and replay red, green, withdrawn and restored
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          dir="$RUNNER_TEMP/w1-viewport"
+          mkdir -p "$dir"
+          export GEOMETRY_FEEDBACK_DIR="$RUNNER_TEMP/w1-feedback"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git config core.hooksPath /dev/null
+          for phase in red green withdrawn restored; do
+            ref=4355595eb31385cc42f2cc401a8f6a78ae5b16a2
+            if [[ "$phase" == red || "$phase" == withdrawn ]]; then ref=da988abdf42045c264cdb44622300fe288baa229; fi
+            python3 -B .github/scripts/stage1-w1-offscreen.py "$ref"
+            git add geometry-web/canvas_sections/P5121.js
+            git commit -m "Diagnostic fixture: $phase"
+            python3 -u geometry-web/start_local.py --port 18839 > "$dir/$phase-server.log" 2>&1 &
+            server=$!
+            trap 'kill "$server" 2>/dev/null || true' EXIT
+            for attempt in $(seq 1 30); do
+              if python3 geometry-web/runtime_version.py --probe 18839 > "$dir/$phase-runtime.json" 2>/dev/null; then break; fi
+              sleep 1
+            done
+            rc=0
+            node geometry-web/cdp_test.js > "$dir/$phase.log" 2>&1 || rc=$?
+            echo "$rc" > "$dir/$phase.exit"
+            grep -F 'W1_PRECONDITION_OFFSCREEN' "$dir/$phase.log"
+            if [[ "$phase" == red || "$phase" == withdrawn ]]; then
+              test "$rc" = 1
+              grep -F 'FATAL: P5121 assertion failed: W1_SOURCE_CARD_IN_VISIBLE_CANVAS 1400' "$dir/$phase.log"
+            else
+              test "$rc" = 0
+              grep -F 'W1_SOURCE_CARD_IN_VISIBLE_CANVAS 1400' "$dir/$phase.log"
+              grep -F 'W1_SOURCE_CARD_IN_VISIBLE_CANVAS 390' "$dir/$phase.log"
+            fi
+            kill "$server"
+            wait "$server" || true
+            trap - EXIT
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: w1-offscreen-withdrawal
+          path: ${{ runner.temp }}/w1-viewport/
