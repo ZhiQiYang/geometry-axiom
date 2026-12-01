@@ -63,7 +63,7 @@ jobs:
           git add geometry-web/framing_template_bridge.inc
           git commit --no-edit
           git merge-base --is-ancestor "$PINNED_MAIN" HEAD
-          git diff --exit-code "$PINNED_MAIN" -- w|d.md'
+          git diff --exit-code "$PINNED_MAIN" -- '公理層.md'
           git log -1 --format='%H %T %P' > "$out/merge.txt"
           git bundle create "$out/merge.bundle" "^$PINNED_HEAD" "^$PINNED_MAIN" refs/heads/codex-stage1-v1-result
           git bundle verify "$out/merge.bundle"
@@ -95,7 +95,7 @@ jobs:
           git add geometry-web/framing_template_bridge.inc
           original_author="$(git show -s --format='%an <%ae>' '539133eb2845034f3e16d629e5c165eeccdfabe4')"
           git commit --author="$original_author" -m 'Compose X7 bounded mark validation with V1 non-beam capacity'
-          git diff --exit-code "$PINNED_MAIN" -- '|^d.md'
+          git diff --exit-code "$PINNED_MAIN" -- '公理層.md'
           git log -1 --format='%H %T %P' > "$out/x7-patch-commit.txt"
           git bundle create "$out/x7.bundle" "^$PINNED_HEAD" "^$PINNED_MAIN" refs/heads/codex-stage1-v1-result
           git bundle verify "$out/x7.bundle"
