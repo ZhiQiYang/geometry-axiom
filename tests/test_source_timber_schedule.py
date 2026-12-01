@@ -42,7 +42,8 @@ int main(int argc,char **argv) {
 
 NODE_CUTTING = r'''
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const root=process.argv[1],S=require(root+'/geometry-web/timber-schedule.js');
+const root=process.argv[1],core=require(root+'/geometry-web/timber-schedule.js');
+const S=require(root+'/geometry-web/timber-supports.js')(core);
 const Plan=require(root+'/geometry-web/cutting-plan.js');
 const refs=JSON.parse(fs.readFileSync(0,'utf8')),before=JSON.stringify(refs);
 (async()=>{
@@ -221,6 +222,22 @@ class SourceTimberScheduleNative(FramingTemplateHarness):
         value = json.loads(result.stdout)
         native = {t['id']: t['geometry'] for t in references['timbers']}
         rows = value['snapshot']['rows']
+
+        support_entries = {e['id']: e for e in references['timberSupports']['entries']}
+        host_edges = {p['id']: [e['key'] for component in p['derived']['components'] for e in component['edges']]
+                      for p in self.ok('panel-fill-read')['state']['derivedPlacements']}
+        derived_endpoints = 0
+        for row in rows:
+            for end in ('start', 'finish'):
+                endpoint = support_entries[row['id']][end]
+                relation = endpoint.get('relation') or {}
+                if relation.get('kind') == 'derived-edge':
+                    self.assertEqual(endpoint, row['supports'][end], 'U1_R41_NATIVE_RETAINED_SUPPORT')
+                    self.assertEqual({'kind': 'placement', 'id': row['surface']}, relation['source'])
+                    self.assertEqual(1, host_edges[row['surface']].count(relation['edgeKey']),
+                                     'U1_R41_EXACTLY_ONE_NATIVE_HOST_EDGE')
+                    derived_endpoints += 1
+        self.assertGreater(derived_endpoints, 0, 'U1_R03_REQUIRES_REAL_DERIVED_EDGES')
         self.assertEqual(set(native), {r['id'] for r in rows})
         for row in rows:
             expected = native[row['id']]
