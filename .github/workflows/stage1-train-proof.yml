@@ -23,6 +23,7 @@ jobs:
           git config user.email codex@users.noreply.github.com
           git config core.hooksPath /dev/null
           git switch -c codex-stage1-train-result
+          git show "$GITHUB_SHA:.github/scripts/stage1-train-resolve.py" > "$RUNNER_TEMP/stage1-train-resolve.py"
           commits=(cba404d27c200a33a14244350f058cc60c1178ae 828f55947c86ec5129191072e85062b26d8fb7ab 03867fa716c48df7e107463c6aaaf38bde049f10 d1385d12825dfc6459d0f3d864a97665e5363e14 6a7ffabc2257d34f26bfe3916f6c196eaf266d02)
           prs=(504 512 501 521 526)
           for i in 0 1 2 3 4; do
@@ -35,6 +36,14 @@ jobs:
             status=0
             git merge --no-edit --no-ff "$incoming" > "$stage/merge.log" 2>&1 || status=$?
             cat "$stage/merge.log"
+            if test "$status" != 0 && test "$pr" = 501; then
+              git diff --cc > "$stage/source-context.patch"
+              test "$(git diff --name-only --diff-filter=U | paste -sd ,)" = BACKLOG.md,tests/test_unittest_runner.py
+              python3 -B "$RUNNER_TEMP/stage1-train-resolve.py" "$pr"
+              git add BACKLOG.md tests/test_unittest_runner.py
+              git commit --no-edit
+              status=0
+            fi
             if test "$status" != 0; then
               git diff --name-only --diff-filter=U > "$stage/conflict-paths.txt"
               git diff --cc > "$stage/conflicts.patch"
