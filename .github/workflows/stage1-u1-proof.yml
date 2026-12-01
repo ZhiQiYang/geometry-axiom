@@ -1,0 +1,198 @@
+name: Stage one U1 Chromium withdrawal
+on:
+  push:
+    branches: ['codex/stage1-u1-proof-20261201']
+permissions:
+  contents: read
+jobs:
+  t-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      PYTHONDONTWRITEBYTECODE: '1'
+      GEOMETRY_CANVAS_MODULE_ONLY: '1'
+      GEOMETRY_CANVAS_MODULE: P5191
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 596dfbc2193b8314f7ba93849d8f8ee4964bfc23
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Build the pinned native source
+        run: npm run build
+      - name: Install Chinese fonts
+        timeout-minutes: 8
+        uses: ./.github/actions/install-cjk-fonts
+      - name: Run the existing Chromium module
+        env:
+          EXPECTED: red
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/u1-result"
+          mkdir -p "$out"
+          git log -1 --format='%H %T %P' > "$out/source.txt"
+          "$GEOMETRY_CHROME" --version > "$out/chromium.txt"
+          export GEOMETRY_FEEDBACK_DIR="$RUNNER_TEMP/u1-feedback"
+          python3 -u geometry-web/start_local.py --port 18839 > "$out/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 30); do
+            kill -0 "$server" || break
+            if python3 geometry-web/runtime_version.py --probe 18839 > "$out/runtime.json"; then ready=true; break; fi
+            sleep 1
+          done
+          test "$ready" = true
+          rc=0
+          node geometry-web/cdp_test.js > "$out/P5191.log" 2>&1 || rc=$?
+          cat "$out/P5191.log"
+          printf '%s\n' "$rc" > "$out/exit.txt"
+          if [ "$EXPECTED" = green ]; then
+            test "$rc" = 0
+            grep -F 'P5191_RESULT {"status":"passed"' "$out/P5191.log"
+          else
+            test "$rc" = 1
+            grep -E 'U1_NARROW_INSPECTOR_CLOSE_HIT 390.*(fbButton|hit)' "$out/P5191.log"
+            ! grep -F 'P5191_RESULT {"status":"passed"' "$out/P5191.log"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-u1-red
+          path: ${{ runner.temp }}/u1-result/
+          if-no-files-found: error
+  patched:
+    needs: t-only
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      PYTHONDONTWRITEBYTECODE: '1'
+      GEOMETRY_CANVAS_MODULE_ONLY: '1'
+      GEOMETRY_CANVAS_MODULE: P5191
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 754a71f921f188604b2b15b193db0ff89a4aecb1
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Build the pinned native source
+        run: npm run build
+      - name: Install Chinese fonts
+        timeout-minutes: 8
+        uses: ./.github/actions/install-cjk-fonts
+      - name: Run the existing Chromium module
+        env:
+          EXPECTED: green
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/u1-result"
+          mkdir -p "$out"
+          git log -1 --format='%H %T %P' > "$out/source.txt"
+          "$GEOMETRY_CHROME" --version > "$out/chromium.txt"
+          export GEOMETRY_FEEDBACK_DIR="$RUNNER_TEMP/u1-feedback"
+          python3 -u geometry-web/start_local.py --port 18839 > "$out/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 30); do
+            kill -0 "$server" || break
+            if python3 geometry-web/runtime_version.py --probe 18839 > "$out/runtime.json"; then ready=true; break; fi
+            sleep 1
+          done
+          test "$ready" = true
+          rc=0
+          node geometry-web/cdp_test.js > "$out/P5191.log" 2>&1 || rc=$?
+          cat "$out/P5191.log"
+          printf '%s\n' "$rc" > "$out/exit.txt"
+          if [ "$EXPECTED" = green ]; then
+            test "$rc" = 0
+            grep -F 'P5191_RESULT {"status":"passed"' "$out/P5191.log"
+          else
+            test "$rc" = 1
+            grep -E 'U1_NARROW_INSPECTOR_CLOSE_HIT 390.*(fbButton|hit)' "$out/P5191.log"
+            ! grep -F 'P5191_RESULT {"status":"passed"' "$out/P5191.log"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-u1-green
+          path: ${{ runner.temp }}/u1-result/
+          if-no-files-found: error
+  withdrawal:
+    needs: patched
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      PYTHONDONTWRITEBYTECODE: '1'
+      GEOMETRY_CANVAS_MODULE_ONLY: '1'
+      GEOMETRY_CANVAS_MODULE: P5191
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 754a71f921f188604b2b15b193db0ff89a4aecb1
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Build the pinned native source
+        run: npm run build
+      - name: Install Chinese fonts
+        timeout-minutes: 8
+        uses: ./.github/actions/install-cjk-fonts
+      - name: Run the existing Chromium module
+        env:
+          EXPECTED: withdrawal
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/u1-result"
+          mkdir -p "$out"
+          git log -1 --format='%H %T %P' > "$out/source.txt"
+          "$GEOMETRY_CHROME" --version > "$out/chromium.txt"
+          git restore --source=596dfbc2193b8314f7ba93849d8f8ee4964bfc23 -- geometry-web/workspace-height.css
+          git diff --exit-code 596dfbc2193b8314f7ba93849d8f8ee4964bfc23 -- geometry-web/
+          sha256sum geometry-web/workspace-height.css > "$out/restored-css.sha256"
+          export GEOMETRY_FEEDBACK_DIR="$RUNNER_TEMP/u1-feedback"
+          python3 -u geometry-web/start_local.py --port 18839 > "$out/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 30); do
+            kill -0 "$server" || break
+            if python3 geometry-web/runtime_version.py --probe 18839 > "$out/runtime.json"; then ready=true; break; fi
+            sleep 1
+          done
+          test "$ready" = true
+          rc=0
+          node geometry-web/cdp_test.js > "$out/P5191.log" 2>&1 || rc=$?
+          cat "$out/P5191.log"
+          printf '%s\n' "$rc" > "$out/exit.txt"
+          if [ "$EXPECTED" = green ]; then
+            test "$rc" = 0
+            grep -F 'P5191_RESULT {"status":"passed"' "$out/P5191.log"
+          else
+            test "$rc" = 1
+            grep -E 'U1_NARROW_INSPECTOR_CLOSE_HIT 390.*(fbButton|hit)' "$out/P5191.log"
+            ! grep -F 'P5191_RESULT {"status":"passed"' "$out/P5191.log"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-u1-withdrawal
+          path: ${{ runner.temp }}/u1-result/
+          if-no-files-found: error
