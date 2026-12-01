@@ -1,0 +1,27 @@
+name: Phase one integration train builder
+on:
+  push:
+    branches: [codex/stage1-train-builder-20261201]
+permissions:
+  contents: write
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 43d7e01f98515d894cbd3a539391efcb0cc51e7c
+          fetch-depth: 1
+      - name: Retrieve the four pinned histories and previous diagnostic product
+        run: |
+          git fetch --no-tags --unshallow --filter=blob:none origin "$GITHUB_SHA" 13d52ac73dbcdd65e1212443c9434c12d7ad4daf 25f27145c56a8379e70e451db798c689d2bab0bc 262d6663d15678ff523372d765362a0ebd79edce c00a01b6a92791a34bc5041422cab05f9d84af17 d90e40a81138600c92881d6b9a8a909633302084
+          git show "$GITHUB_SHA:.github/scripts/stage1-train-builder.py" > "$RUNNER_TEMP/train-builder.py"
+      - name: Verify evidence migration, preserve all four merge parents and push only the train
+        run: python3 -B "$RUNNER_TEMP/train-builder.py"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-train-builder-proof
+          path: ${{ runner.temp }}/train-proof
+          if-no-files-found: error
