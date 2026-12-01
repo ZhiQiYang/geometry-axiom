@@ -1,0 +1,58 @@
+name: Stage one registry candidate evidence preflight
+on:
+  push:
+    branches: ['codex/stage1-registry-evidence-preflight-20261201-c8c5036e']
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: c8c5036ed98342d0a863c368f8633e4f52974bd3
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Diagnose original head with the repository evidence tools
+        shell: python
+        run: |
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          target = 'c8c5036ed98342d0a863c368f8633e4f52974bd3'
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip() == target
+          out = Path(os.environ['RUNNER_TEMP']) / 'registry-evidence-preflight'
+          out.mkdir()
+          def run(name, cmd):
+              p = subprocess.run(cmd, capture_output=True)
+              (out/(name+'.stdout')).write_bytes(p.stdout)
+              (out/(name+'.stderr')).write_bytes(p.stderr)
+              return p
+          plan = run('plan',['python3','-B','.github/scripts/evidence_records.py','plan','--root','.'])
+          assert plan.returncode == 0, plan.stderr
+          p = json.loads(plan.stdout)
+          assert p['head'] == target and p['integrity_ok'] and not p['blocking_ids'], p
+          groups={}
+          for rid in p['rerun_ids']:
+              cause=p['records'][rid]['stale_why']
+              groups.setdefault(cause if isinstance(cause,str) else json.dumps(cause,sort_keys=True),[]).append(rid)
+          records = run('check',['python3','-B','.github/scripts/evidence_records.py','check','--root','.'])
+          arch = run('architecture',['python3','-B','.github/scripts/evidence_architecture.py','check','--root','.'])
+          assert records.returncode == p['strict_exit'] and records.returncode in (0,1), records.stderr
+          archresult=json.loads(arch.stdout if arch.returncode==0 else arch.stderr)
+          assert (arch.returncode == 0 and archresult['ok']) or (arch.returncode == 1 and archresult['error']=='STALE'), (arch.returncode, archresult)
+          summary={'head':target,'counts':p['counts'],'strict_exit':records.returncode,'stale_by_reason':groups,'architecture_exit':arch.returncode,'architecture':archresult,'plan_sha256':hashlib.sha256(plan.stdout).hexdigest()}
+          print(json.dumps(summary,ensure_ascii=False))
+          (out/'summary.json').write_text(json.dumps(summary,ensure_ascii=False))
+          subprocess.run(['git','diff','--exit-code','HEAD'],check=True)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: registry-candidate-evidence-preflight
+          path: ${{ runner.temp }}/registry-evidence-preflight/
+          if-no-files-found: error
