@@ -188,12 +188,22 @@ static bool app_batch_candidate_apply(void *after,GeoEvalContext *sources,void *
     for(size_t i=0;i<candidate->wood.timber_count&&ok;++i)if(!candidate->wood.timbers[i].placed){ok=eng_fail("I9: candidate still contains an unplaced timber");}
     return ok;
 }
+/* I8a/R17: every host preview entry that reaches reference_stage() asks the
+ * same question first, so a reserved candidate is never restaged from outside
+ * and its owner never finds its token silently ended. A family whose
+ * candidates carry no owner key (timber edit) may restage its own. */
+static bool reference_host_preview_reserved(bool own_timber)
+{
+    if(own_timber&&g_preview.ready&&g_preview.timber_batch)return false;
+    return reference_preview_reserved();
+}
 /* Shared candidate flow. Each caller keeps its schema, operation, preview JSON, and token kind. */
 static void batch_preview(const char *path,const char *schema_name,const char *schema_error,const char *stale_message,const char *memory_message,const char *label,int kind,bool (*operation)(World *,GeoJson *,int),void (*write_preview)(void))
 {
     g_asm_diagnostic=(AsmDiagnostic){0};
     identity_drop_serials();
     if(g_history.grouping){eng_bridge_error("HISTORY_GROUP","Finish or cancel the current history group first");return;}
+    if(reference_host_preview_reserved(false)){eng_bridge_error("PENDING","Another operation holds a pending candidate; confirm or cancel it there first");return;}
     size_t size;char *text=eng_read_file(path,&size);if(!text){eng_bridge_error("INPUT",g_engineering_error);return;}
     GeoJson j;if(!app_json_parse_n(&j,text,size)){eng_bridge_error("JSON",j.error);geo_json_free(&j);free(text);return;}
     char schema[40];int64_t revision;int operations=geo_json_member(&j,0,"operations");
