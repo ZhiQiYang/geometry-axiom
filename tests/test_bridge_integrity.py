@@ -592,6 +592,70 @@ apply-proj 5 c1
         self.assertIn("UTF-8", decoded[2].get("error", ""), decoded[2])
         self.assertEqual(decoded[1]["text"], decoded[3]["text"], "loadfile 失敗卻動了世界")
 
+    def test_scene_load_rejects_incomplete_byte_stream_without_world_or_history_write(self):
+        """#118 審查第 1 項:讀取錯誤或內嵌 NUL 不得被當成正常讀完(R4、I8)。
+        目錄當場景檔:Linux 上 fopen 成功、第一次讀取 EISDIR;內嵌 NUL:strlen 會把其後內容藏起來。
+        三種都要整份拒絕、講理由、World 與歷史不動;完整雙行檔為陽性對照。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / "a-directory").mkdir()
+            (root / "leading-nul.scene").write_bytes(b"\x00space 17\nspace 18\n")
+            (root / "trailing-nul.scene").write_bytes(b"space 1\x00unknown")
+            (root / "complete.scene").write_bytes(b"space 17\nspace 18\n")
+            for name in ("a-directory", "leading-nul.scene", "trailing-nul.scene"):
+                with self.subTest(case=name):
+                    rows = self.bridge(["reset", "line space 99", "dump",
+                                        "loadfile " + str(root / name), "dump", "line undo", "dump"])
+                    self.assertFalse(rows[3]["ok"], "incomplete scene byte stream must be rejected: %r" % rows[3])
+                    self.assertTrue(rows[3].get("error"), rows[3])
+                    self.assertEqual(rows[2]["text"], rows[4]["text"], "rejected load changed the World")
+                    self.assertTrue(rows[5]["ok"], rows[5])
+                    self.assertNotIn("space 99", rows[6]["text"], "rejected load must not be recorded in history")
+            rows = self.bridge(["reset", "loadfile " + str(root / "complete.scene"), "dump"])
+            self.assertTrue(rows[1]["ok"], rows[1])
+            self.assertEqual("space 17\nspace 18\n", rows[2]["text"])
+
+    def test_scene_load_line_endings_and_line_length_boundaries_are_unchanged(self):
+        """#528:讀行改寫後,正常位元組流的行為不得改變。每個 subTest 是一條具名的正/負控制;
+        期待值都是改寫前(基底)實測的行為,包含空檔被當成零行場景接受。"""
+        cap = 16384  # SCENE_MAX_LINE:一行連同換行最多 cap-1 個位元組
+        def padded(total, ending):
+            head = b"space 17 #"
+            return head + b"x" * (total - len(head) - len(ending)) + ending
+        two = "space 17\nspace 18\n"
+        accepted = (
+            ("lf", b"space 17\nspace 18\n", two),
+            ("crlf", b"space 17\r\nspace 18\r\n", two),
+            ("last-line-without-newline", b"space 17\nspace 18", two),
+            ("crlf-last-line-without-newline", b"space 17\r\nspace 18", two),
+            ("empty-file", b"", ""),
+            ("line-fills-buffer-lf", padded(cap - 1, b"\n"), "space 17\n"),
+            ("line-fills-buffer-crlf", padded(cap - 1, b"\r\n"), "space 17\n"),
+            ("last-line-one-byte-short-without-newline", padded(cap - 2, b""), "space 17\n"),
+            ("full-line-then-next-line", padded(cap - 1, b"\n") + b"space 18\n", two),
+        )
+        rejected = (
+            ("line-one-byte-over-lf", padded(cap, b"\n")),
+            ("line-one-byte-over-crlf", padded(cap, b"\r\n")),
+            ("last-line-fills-buffer-without-newline", padded(cap - 1, b"")),
+            ("over-long-line-then-next-line", padded(cap + 11, b"\n") + b"space 18\n"),
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            for name, data, expected in accepted:
+                with self.subTest(accepted=name):
+                    (root / name).write_bytes(data)
+                    rows = self.bridge(["reset", "line space 99", "loadfile " + str(root / name), "dump"])
+                    self.assertTrue(rows[2]["ok"], rows[2])
+                    self.assertEqual(expected, rows[3]["text"])
+            for name, data in rejected:
+                with self.subTest(rejected=name):
+                    (root / name).write_bytes(data)
+                    rows = self.bridge(["reset", "line space 99", "dump", "loadfile " + str(root / name), "dump"])
+                    self.assertFalse(rows[3]["ok"], rows[3])
+                    self.assertEqual("line 1: 這一行太長", rows[3].get("error"))
+                    self.assertEqual(rows[2]["text"], rows[4]["text"], "rejected load changed the World")
+
     def test_all_accepted_scenes_keep_geometry_and_canonical_dump(self):
         # Use the repository's accepted fixtures, including role/grid/projection combinations.
         from run_tests import TESTS
