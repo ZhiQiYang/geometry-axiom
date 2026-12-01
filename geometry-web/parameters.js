@@ -991,7 +991,7 @@ window.ParameterUI = (() => {
   function exportPackage(selected) {
     const found=new Map(),all=new Map(cards().map(c=>[c.id,c]));
     function visit(id){if(found.has(id))return;const c=all.get(id);if(!c)throw Error('缺少引用卡片，無法匯出。');found.set(id,definition(c));for(const f of c.fields)for(const r of refs(f.expression))visit(r.parameterId);}
-    try{selected.forEach(visit);const blob=new Blob([JSON.stringify({schema:'geometry-parameters/1',cards:[...found.values()]},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='參數包.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){toast(e.message,'error');}
+    let url;try{selected.forEach(visit);const blob=new Blob([JSON.stringify({schema:'geometry-parameters/1',cards:[...found.values()]},null,2)],{type:'application/json'});url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='參數包.json';a.click();}catch(e){toast('參數包匯出失敗：'+e.message,'error');}finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),30000);}
   }
   function relations(group,visibleKeys) {
     const drawn=new Set();

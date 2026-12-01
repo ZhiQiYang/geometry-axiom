@@ -104,8 +104,8 @@ def file_request(body, ask_bridge, *, pick=False):
     path = None
     try:
         with tempfile.NamedTemporaryFile('wb', suffix='.json', delete=False) as stream:
-            stream.write(body)
             path = Path(stream.name)
+            stream.write(body)
         return ask_bridge(f'{"view-pick" if pick else "view-read"} {path}')
     finally:
         if path is not None:

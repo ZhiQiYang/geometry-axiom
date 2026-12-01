@@ -21,8 +21,10 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 
 import space_modeling
+import model_carrier_store
 from model_update import _source_identity as validate_model_source_identity
 from geometry_app import model_native, source_closure
 from modeling import ModelError, canonical_bytes, verify_package
@@ -47,6 +49,7 @@ NATIVE_CAPABILITIES = frozenset(("engineering-spec/1", "parameters/1",
 # definition-import/1 is an executor operation capability the bridge advertises;
 # it is never a scene or project requirement, so it is bridge-only.
 BRIDGE_CAPABILITIES = NATIVE_CAPABILITIES | {"grid-subdivision-rules/1", "grid-subdivision-rules/2", "assembly-bay-repeat/1", "definition-import/1", "identity-ledger/1"}
+MODEL_PROJECT_CAPABILITIES = frozenset(model_carrier_store.CAPABILITIES)
 OBJECT_KINDS = frozenset(("boundary", "placement", "space", "column", "beam", "spec", "parameter",
                           "datum", "guide", "grid-system", "grid-binding", "grid", "material", "method",
                           "application", "timber", "assembly-rule", "assembly-binding", "assembly-instance",
@@ -178,6 +181,8 @@ def _program(value, *, base=False):
 def _validator_pins():
     paths = {Path(__file__).resolve(), ROOT / "geometry-web" / "space_modeling.py",
              ROOT / "geometry-web" / "model_update.py", ROOT / "tests" / "binaries.py"}
+    paths.update(ROOT / "geometry-web" / name for name in
+                 ("model_carrier_store.py", "model_carrier_edit.py", "source_reassociation.py"))
     paths.update(path for _, path in source_closure.source_paths(ROOT))
     try:
         if not source_closure.current_identity()["fresh"]:
@@ -197,12 +202,48 @@ def _source_receipt(path, *, base=False):
     return info.fingerprint
 
 
-def _stop_owned_process(process, owns_process_group=True):
+def _linux_process_identity(pid):
+    """Read identity, including names containing spaces or closing parentheses."""
+    try:
+        raw = (Path("/proc") / str(pid) / "stat").read_text(encoding="utf-8", errors="replace")
+    except (FileNotFoundError, ProcessLookupError):
+        return None
+    try:
+        fields = raw.rsplit(") ", 1)[1].split()
+        if int(raw.split(" ", 1)[0]) != pid:
+            raise ValueError("process namespace mismatch")
+        return {"pid": pid, "state": fields[0], "group": int(fields[2]),
+                "session": int(fields[3]), "start": int(fields[19])}
+    except (IndexError, ValueError) as error:
+        raise OSError("Cannot identify the owned native process.") from error
+
+
+def _live_owned_group(process, owner):
+    """Observe only this call's Linux session/group; never signal scanned PIDs."""
+    leader = _linux_process_identity(process.pid)
+    if leader is not None and leader["start"] != owner["start"]:
+        raise OSError("Owned native process-group identity was reused.")
+    members = []
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        row = _linux_process_identity(int(entry.name))
+        if (row is not None and row["group"] == owner["group"]
+                and row["session"] == owner["session"] and row["state"] not in ("Z", "X", "x")):
+            members.append(row)
+    return members
+
+
+def _stop_owned_process(process, owns_process_group=True, *, owner=None, timeout=5):
     """Stop only this verifier's child group, including model adapter children."""
     if not owns_process_group:
         if process.poll() is None:
             process.kill()
     elif os.name == "posix":
+        if owner is not None:
+            leader = _linux_process_identity(process.pid)
+            if leader is not None and leader["start"] != owner["start"]:
+                raise OSError("Owned native process-group identity was reused; refusing to signal it.")
         try:
             os.killpg(process.pid, signal.SIGKILL)
         except ProcessLookupError:
@@ -211,7 +252,7 @@ def _stop_owned_process(process, owns_process_group=True):
         # Child trees belong to this call; never address an existing live bridge.
         try:
             subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5, check=False)
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout, check=False)
         except (OSError, subprocess.TimeoutExpired):
             process.kill()
 
@@ -230,6 +271,43 @@ def _run_bounded(command, payload, *, cwd, timeout, output_limit=None, allowed_e
     except OSError:
         _fail("SCENARIO_NATIVE_EXECUTABLE", "Cannot launch isolated verification.", status="UNSUPPORTED")
 
+    linux_group = owns_process_group and sys.platform.startswith("linux")
+    owner = None
+    cleanup_failed = threading.Event()
+    if linux_group:
+        try:
+            current = _linux_process_identity(os.getpid())
+            owner = _linux_process_identity(process.pid)
+            if (current is None or current["group"] != os.getpgrp() or current["session"] != os.getsid(0)
+                    or owner is None or owner["group"] != process.pid or owner["session"] != process.pid):
+                raise OSError("Cannot observe the owned native process namespace.")
+        except OSError:
+            cleanup_failed.set()
+    cleanup_deadline = None
+    stop_sent = False
+    cleanup_lock = threading.RLock()
+
+    def remaining():
+        nonlocal cleanup_deadline
+        with cleanup_lock:
+            if cleanup_deadline is None:
+                cleanup_deadline = time.monotonic() + 5
+            return max(0, cleanup_deadline - time.monotonic())
+
+    def stop():
+        nonlocal stop_sent
+        with cleanup_lock:
+            budget = remaining()
+            if stop_sent:
+                return
+            # SIGKILL needs no retransmission. In particular, never signal a
+            # numeric group again after its members have been reaped.
+            stop_sent = True
+            try:
+                _stop_owned_process(process, owns_process_group, owner=owner, timeout=budget)
+            except OSError:
+                cleanup_failed.set()
+
     def read(pipe, target, limit):
         try:
             while True:
@@ -238,7 +316,7 @@ def _run_bounded(command, payload, *, cwd, timeout, output_limit=None, allowed_e
                     break
                 if len(target) + len(chunk) > limit:
                     overflow.set()
-                    _stop_owned_process(process, owns_process_group)
+                    stop()
                     break
                 target.extend(chunk)
         finally:
@@ -263,19 +341,41 @@ def _run_bounded(command, payload, *, cwd, timeout, output_limit=None, allowed_e
         process.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         timed_out = True
-        _stop_owned_process(process, owns_process_group)
-        process.wait(timeout=5)
+        stop()
     finally:
         if owns_process_group and os.name == "posix":
             # The model adapter inherits the disposable worker's group. Even
             # an adapter that outlives its parent cannot survive this call.
-            _stop_owned_process(process)
+            stop()
+        elif process.poll() is None:
+            stop()
+        try:
+            process.wait(timeout=remaining())
+        except subprocess.TimeoutExpired:
+            cleanup_failed.set()
         for thread in [*readers, writer]:
-            thread.join(timeout=1)
+            thread.join(timeout=min(1, remaining()))
         if any(thread.is_alive() for thread in readers):
-            _stop_owned_process(process, owns_process_group)
+            stop()
             for thread in readers:
-                thread.join(timeout=1)
+                thread.join(timeout=min(1, remaining()))
+        if linux_group and owner is not None:
+            # wait() reaps only the immediate worker. Its native descendant can
+            # still be running after SIGKILL and after all pipes reached EOF.
+            # Linux provides a read-only completion barrier for our own SID/PGID.
+            # Other POSIX systems retain the existing signal/wait behavior.
+            pause = threading.Event()
+            try:
+                while _live_owned_group(process, owner):
+                    budget = remaining()
+                    if budget <= 0:
+                        cleanup_failed.set()
+                        break
+                    pause.wait(min(0.01, budget))
+            except OSError:
+                cleanup_failed.set()
+    if cleanup_failed.is_set() or process.poll() is None or any(thread.is_alive() for thread in [*readers, writer]):
+        _fail("SCENARIO_NATIVE_EXIT", "Isolated verifier cleanup did not complete within its existing budget.", status="UNSUPPORTED")
     if overflow.is_set():
         _fail("SCENARIO_NATIVE_CAPACITY", "Isolated verifier exceeded output capacity.", status="UNSUPPORTED")
     if timed_out:
@@ -397,8 +497,14 @@ def _inventory(graph, final):
                      "omittedObjectKinds": sorted(omitted), "sourceFingerprint": graph["sourceFingerprint"]}
 
 
-def _model(record, base, index):
+def _model(record, base, index, *, bridge=None, project_id=None):
     path = ("manifest", "models", index)
+    if type(record) is dict and "schema" in record:
+        if not isinstance(project_id, str) or not project_id:
+            _fail("SCENARIO_MODEL_PROJECT", "Formal carrier models require explicit project membership.", path=path)
+        model_carrier_store.verify_record(record, project_id=project_id,
+            base_executable=base, bridge_executable=bridge)
+        record = model_carrier_store.geometry_record(record)
     _keys(record, ("id", "name", "created_at", "source", "input", "result"), ("sourceIdentity",), path=path)
     if (type(record["id"]) is not str or not IDENTIFIER.fullmatch(record["id"]) or
             type(record["name"]) is not str or not record["name"].strip() or len(record["name"]) > 200):
@@ -495,10 +601,10 @@ def _model(record, base, index):
     return required
 
 
-def _models(records, base):
+def _models(records, base, *, bridge=None, project_id=None):
     required, identifiers = set(), set()
     for index, record in enumerate(records):
-        required.update(_model(record, base, index))
+        required.update(_model(record, base, index, bridge=bridge, project_id=project_id))
         if record["id"] in identifiers:
             _fail("SCENARIO_MODEL", "Saved model identity is duplicated.", path=("manifest", "models", index))
         identifiers.add(record["id"])
@@ -525,8 +631,8 @@ class _BoundedModelAdapter:
 def verify_project(data, *, bridge_executable=None, base_executable=None):
     """Return evidence only, without installing the candidate or moving undo.
 
-    requiredCapabilities contains native requirements. Frontend feature caps
-    must first be validated by their registered JS adapter, outside this API.
+    The two S2 model metadata capabilities are verified here but never
+    advertised as bridge capabilities. Other editor caps remain JS-owned.
     """
     _json_bytes(data)
     _keys(data, ("manifest", "scene"))
@@ -537,7 +643,7 @@ def verify_project(data, *, bridge_executable=None, base_executable=None):
     scene_hash = hashlib.sha256(encoded).hexdigest()
     if "sceneHash" in manifest and manifest["sceneHash"] != scene_hash:
         _fail("SCENARIO_SCENE_HASH", "Manifest scene hash differs from the original scene bytes.")
-    required = _capabilities(manifest.get("requiredCapabilities", []), ("manifest", "requiredCapabilities"), supported=BRIDGE_CAPABILITIES)
+    required = _capabilities(manifest.get("requiredCapabilities", []), ("manifest", "requiredCapabilities"), supported=BRIDGE_CAPABILITIES | MODEL_PROJECT_CAPABILITIES)
     scene_required = scene_required_capabilities(data["scene"])
     if scene_required - BRIDGE_CAPABILITIES or ("requiredCapabilities" in manifest and scene_required - required):
         _fail("SCENARIO_CAPABILITY", "Scene requires an unsupported or omitted native capability.", status="UNSUPPORTED")
@@ -545,6 +651,9 @@ def verify_project(data, *, bridge_executable=None, base_executable=None):
     records = manifest.get("models", [])
     if type(records) is not list or len(records) > MAX_MODELS:
         _fail("SCENARIO_CAPACITY", "Saved model list exceeds capacity.", status="UNSUPPORTED")
+    formal_models = any(type(record) is dict and "schema" in record for record in records)
+    if formal_models and MODEL_PROJECT_CAPABILITIES - required:
+        _fail("SCENARIO_MODEL_CAPABILITY", "Formal carrier records omit their model metadata capabilities.", status="UNSUPPORTED")
     bridge, bridge_hash = _program(bridge_executable)
     base, base_hash = _program(base_executable, base=True) if records else (None, None)
     pins = _validator_pins()
@@ -569,7 +678,7 @@ def verify_project(data, *, bridge_executable=None, base_executable=None):
         # Native receipts report capabilities used by actual objects; an empty
         # scene may still explicitly require a supported capability. Preserve
         # that requirement from the original bytes without inventing objects.
-        if required - available or native_required - scene_required:
+        if required - MODEL_PROJECT_CAPABILITIES - available or native_required - scene_required:
             _fail("SCENARIO_CAPABILITY", "Native receipt does not support the original source requirements.", status="UNSUPPORTED")
         final = _final_objects(receipt.get("final_objects"))
         final_scene = receipt.get("final_scene")
@@ -578,8 +687,8 @@ def verify_project(data, *, bridge_executable=None, base_executable=None):
         _object_refs(manifest, final)
         objects, inventory = _inventory(graph, final)
         if records:
-            raw = _run_bounded([sys.executable, str(Path(__file__).resolve()), "--model-worker", "--base", base],
-                               _json_bytes({"models": records}), cwd=directory, timeout=MODEL_TIMEOUT,
+            raw = _run_bounded([sys.executable, str(Path(__file__).resolve()), "--model-worker", "--base", base, "--bridge", bridge],
+                               _json_bytes({"models": records, "projectId": manifest.get("projectId")}), cwd=directory, timeout=MODEL_TIMEOUT,
                                allowed_exit_codes=(0, 2))
             worker = _parse_json(raw)
             if type(worker) is not dict or type(worker.get("ok")) is not bool:
@@ -627,13 +736,14 @@ def main(argv=None):
             _fail("SCENARIO_CAPACITY", "Verification stdin exceeds capacity.", status="UNSUPPORTED")
         data = _parse_json(raw)
         if args.model_worker:
-            _keys(data, ("models",))
+            _keys(data, ("models",), ("projectId",))
             base, _ = _program(args.base, base=True)
             # Bound the H transport owner; the historical facade only re-exports it.
             previous = model_native.subprocess
             try:
                 model_native.subprocess = _BoundedModelAdapter
-                result = {"ok": True, "requiredCapabilities": _models(data["models"], base)}
+                result = {"ok": True, "requiredCapabilities": _models(data["models"], base,
+                    bridge=args.bridge, project_id=data.get("projectId"))}
             finally:
                 model_native.subprocess = previous
         else:
