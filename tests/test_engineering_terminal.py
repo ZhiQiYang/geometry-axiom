@@ -299,6 +299,11 @@ class EngineeringTerminal(unittest.TestCase):
             projected = project_identity_capability(self, without_terminal(projected))
             projected = project_r14_native_capability(self, projected)
             projected = project_r17_boundary_pair_native(self, projected)
+            self.assertEqual(list(original["references"]), list(projected["references"]),
+                             "U1_K1_EXACT_REFERENCE_FIELD_ORDER")
+            self.assertEqual(json.dumps(original["references"]["scheduleScopes"]),
+                             json.dumps(value["references"]["scheduleScopes"]),
+                             "U1_K1_EXACT_NATIVE_SCOPES")
             self.assertEqual(expected_json,
                              json.dumps(projected, ensure_ascii=False, separators=(",", ":")),
                              "K1-a: non-terminal fields/order changed relative to the independently built baseline")
@@ -307,6 +312,22 @@ class EngineeringTerminal(unittest.TestCase):
         compare(replies)
         self.assertEqual(unchanged, json.dumps(replies, ensure_ascii=False, separators=(",", ":")),
                          "K1_R09A_PROJECTION_IS_READONLY")
+        # Compare the original wire bytes' field order and typed values, including
+        # extension fields before terminal projection strips legacy metadata.
+        for fault in ("different-host", "unknown-terminal", "missing-scope", "wrong-type"):
+            with self.subTest(schedule_scope_negative=fault):
+                probe = json.loads(unchanged)
+                index = probe["references"]["scheduleScopes"]
+                if fault == "different-host":
+                    index["scopes"][0]["hosts"][0]["surface"] = 2
+                elif fault == "unknown-terminal":
+                    index["scopes"][0]["terminal"] = {}
+                elif fault == "missing-scope":
+                    index["scopes"].clear()
+                else:
+                    index["ok"] = 1
+                with self.assertRaisesRegex(AssertionError, "U1_K1_EXACT_NATIVE_SCOPES"):
+                    compare(probe)
         # The extension must not hide a missing, extra, moved capability, an
         # unrelated field change, or the original baseline's JSON key order.
         for fault in ("missing", "duplicate", "moved", "unknown", "legacy-order", "material", "reply-order"):
