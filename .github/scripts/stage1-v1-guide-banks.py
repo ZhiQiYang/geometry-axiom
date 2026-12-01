@@ -74,7 +74,8 @@ assert not git('diff','--name-only',main,'--','geometry-core/kernel')
 
 reference = Path('geometry-app/native/reference_sources.inc')
 data = reference.read_bytes()
-needle = b'static '
+needle = b'static bool reference_source_id('
+assert data.count(needle)==1
 where = data.index(needle)
 # Keep APP_SOURCE_LINEAR_DEFINITION and the original token family declared before the adapter.
 assert data[:where].count(b'APP_SOURCE_LINEAR_DEFINITION')==1, data[:where]
