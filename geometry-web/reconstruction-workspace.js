@@ -152,6 +152,7 @@
     q('rdPlanStatus').textContent=planStatus;
     q('rdAdopt').disabled=blocked||binding.composing||!ready||!!state().draft;
     q('rdAdopt').hidden=record.kind!=='room-height';
+    q('rdAdopt').textContent=feSurf(binding.bid)?'明選這筆資料與目前面，帶入 3D':'先設定此面位置與朝向';
     q('rdDelete').disabled=blocked||binding.composing;
   }
   function requireCommittedText(){if(binding.composing)throw Error('文字仍在組字，請先完成輸入再確認或帶入 3D。');flush();}
@@ -171,7 +172,19 @@
       requireCommittedText();const record=selected();if(!record)throw Error('請先明選一筆房間高度資料。');
       if(id==='rdAdopt'){
         R.plan(data(),record.id);const surface=feSurf(binding.bid);
-        if(!surface)throw Error('此面尚未放置，請先完成放置；原始補資料仍可保存。');
+        if(!surface){
+          const pane=document.getElementById('faceInspectorContent'),submit=pane?.querySelector('#placeSubmit'),input=pane?.querySelector('#placeOX');
+          if(!pane||Number(pane.dataset.bid)!==binding.bid||Number(submit?.dataset.bid)!==binding.bid||!input)
+            throw Error('目前放置表單已切到其他面，請重新進入這個房間的底圖頁；補資料仍保留。');
+          // R58b: reveal the existing explicit placement operation. Do not
+          // derive a World frame from the PDF, canvas, or confirmed height.
+          message('請明確設定此面的世界位置與朝向並確認放置，再回到底圖帶入這筆高度；資料與確認均保留。');
+          fiShowTab('prop');
+          const details=pane.querySelector('#placeDetails');if(details)details.open=true;
+          if(window.innerWidth<=680)openPanel('right',document.getElementById('workspaceToggleRight'));
+          const currentInput=pane.querySelector('#placeOX');
+          currentInput?.scrollIntoView({block:'center'});currentInput?.focus();return;
+        }
         await window.SpaceModelWorkspace.openReconstruction(record.id,surface.id);return;
       }
       let action=null;
