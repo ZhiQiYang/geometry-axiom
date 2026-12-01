@@ -246,17 +246,20 @@ async function measure(client,bundle,options,record){
   }
   async function save(context,expected){
     const seq=await read('ReferenceWorkspace.saveOutcome.seq');await ctl('#fileMenuBtn');
-    const existing=new Set(fs.readdirSync(options.downloads));
+    // Native Chromium may replace an existing same-name file. Preserve
+    // each operation's original bytes in its own previously empty directory.
+    const downloadPath=fs.mkdtempSync(path.join(options.downloads,'sample-'));
+    await client.send('Browser.setDownloadBehavior',{behavior:'allow',downloadPath,eventsEnabled:true});
     const measured=await clickMeasure(context,'#btnSaveProject',`row=>row.pathname==='/api'&&row.command==='dump'`,
       `()=>ReferenceWorkspace.saveOutcome.seq>${seq}&&ReferenceWorkspace.saveOutcome.ok===true&&!ReferenceWorkspace.busy&&!oc.busy`);
     // Follow the repository's archive harness: a new completed .gcanvas file
     // proves browser bytes even when page-target CDP omits Browser events.
     const filename=await until(()=>{
-      const fresh=fs.readdirSync(options.downloads).filter(name=>!existing.has(name));
+      const fresh=fs.readdirSync(downloadPath);
       const completed=fresh.filter(name=>name.endsWith('.gcanvas'));
       demand(completed.length<=1,'X7_SINGLE_DOWNLOAD',fresh);
       if(completed.length!==1||fresh.some(name=>name.endsWith('.crdownload')))return null;
-      const full=path.join(options.downloads,completed[0]);return fs.statSync(full).size>0?full:null;
+      const full=path.join(downloadPath,completed[0]);return fs.statSync(full).size>0?full:null;
     },OPERATION_LIMIT_MS,'X7_DOWNLOAD_FINISHED');
     const bytes=fs.readFileSync(filename),members=zip.unzipSync(bytes),scene=members['world.scene'];
     demand(scene&&Buffer.from(scene).toString('utf8')===expected,'X7_DOWNLOAD_WORLD_EXACT');
