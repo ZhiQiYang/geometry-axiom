@@ -1,0 +1,66 @@
+name: Stage one W1 500-member ordinary-canvas measurement
+on:
+  push:
+    branches: ['codex/stage1-w1-scale-20261201']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  scale:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [390, 1400]
+    timeout-minutes: 30
+    env:
+      GEOMETRY_BRIDGE: /tmp/geometry-tests/bridge
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      WALK_WIDTH: ${{ matrix.width }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Build original W1 runtime and verify archived fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/w1-scale"
+          mkdir -p "$out"
+          git log -1 --format='%H %T %P' > "$out/source.txt"
+          npm run build > "$out/build.log" 2>&1
+          python3 -B tests/binaries.py build bridge > "$out/bridge.log" 2>&1
+          npm install --prefix "$RUNNER_TEMP/w1-node" --ignore-scripts --no-audit --no-fund --save-exact playwright@1.57.0
+          google-chrome --version > "$out/chromium.txt"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/15447421760/zip" > "$RUNNER_TEMP/x7-fixture-source.zip"
+          echo '37001f8fefc3cf24ece17f33670e1f105e5dd0f77ae8fb6e10fe81c937dc58e1  '"$RUNNER_TEMP/x7-fixture-source.zip" | sha256sum -c
+          python3 -B -c "import hashlib,sys,zipfile; from pathlib import Path; z=zipfile.ZipFile(sys.argv[1]); members=[n for n in z.namelist() if n.startswith('raw/downloads/sample-0Jlkij/') and n.endswith('.gcanvas')]; assert len(members)==1; b=z.read(members[0]); assert hashlib.sha256(b).hexdigest()=='daf42ccaef39eb1495eaab5813d3cc2c808aa27c18e4a3f8f7a769b4473bbfc3'; Path(sys.argv[2]).write_bytes(b)" "$RUNNER_TEMP/x7-fixture-source.zip" "$out/house500.gcanvas"
+      - name: Install Chinese fonts
+        timeout-minutes: 8
+        uses: ./.github/actions/install-cjk-fonts
+      - name: Measure real native-backed projection render, hit test, and inspector
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/w1-scale"
+          export NODE_PATH="$RUNNER_TEMP/w1-node/node_modules"
+          export TMPDIR="$RUNNER_TEMP/w1-tmp"
+          mkdir -p "$TMPDIR"
+          if test "$WALK_WIDTH" = 390; then height=844; else height=900; fi
+          rc=0
+          node tests/diagnostics/stage1-w1-scale.cjs --width "$WALK_WIDTH" --height "$height" --fixture "$out/house500.gcanvas" --out "$out/raw" > "$out/scale.log" 2>&1 || rc=$?
+          printf '%s\n' "$rc" > "$out/exit.txt"
+          tail -30 "$out/scale.log"
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-w1-scale-${{ matrix.width }}
+          path: ${{ runner.temp }}/w1-scale/
+          if-no-files-found: error
