@@ -209,7 +209,11 @@ static void cmd_boundary_pair_token(const char *arg,bool cancel)
     snprintf(line,sizeof line,cancel?"boundary-pair cancel":"boundary-pair confirm %u",token);
     bool saved=g_pair_host_settling;g_pair_host_settling=true;
     bool ok=feed_line("boundary-pair-host",++g_input_line_no,line,&g_world);
-    g_pair_host_settling=saved;g_pair_host_owned_token=0;
+    g_pair_host_settling=saved;
+    /* Every reply to the owner retires this token. A confirm refused before the
+     * route reached the candidate leaves it staged: end it with its owner marks. */
+    if(g_preview.ready&&g_preview.pair_batch&&g_preview.token==token)boundary_pair_discard_preview();
+    g_pair_host_owned_token=0;
     memset(&g_boundary_pair_host_pending,0,sizeof g_boundary_pair_host_pending);
     printf("{\"ok\":%s,\"history_changed\":%s,\"revision\":\"%llu\",\"before_revision\":\"%llu\",\"transaction_id\":%u",ok?"true":"false",ok&&before!=g_definition_revision?"true":"false",(unsigned long long)g_definition_revision,(unsigned long long)before,token);
     if(cancel)printf(",\"cancelled\":%s",ok?"true":"false");
