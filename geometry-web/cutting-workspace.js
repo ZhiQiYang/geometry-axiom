@@ -21,7 +21,16 @@
   function guard(before){if(JSON.stringify(capture())!==JSON.stringify(before))throw Error('裁切來源、設定或範圍已變更，請重新求方案。');}
   const session={host,get scopes(){current();return copy(scopes);},get plan(){current();return plan;},
    invalidate(){plan=receipt=null;generation++;},
-   addScope(scope){current();scopes.push(copy(scope));this.invalidate();},removeScope(index){current();scopes.splice(index,1);this.invalidate();},
+   addScope(scope){
+    current();
+    const duplicate=scopes.some(saved=>saved.surface===scope.surface&&(
+      saved.ids===null&&scope.ids===null||
+      Array.isArray(saved.ids)&&Array.isArray(scope.ids)&&saved.ids.length===scope.ids.length&&
+        saved.ids.every((id,index)=>id===scope.ids[index])));
+    if(!duplicate)scopes.push(copy(scope));
+    this.invalidate();
+   },
+   removeScope(index){current();scopes.splice(index,1);this.invalidate();},
    async calculate(){const before=capture(),request={world:{kind:'live'},scopes:copy(scopes)},settings=copy(host.settings()||Settings.empty());
     const references=await host.references();guard(before);const candidate=await Plan.evaluate(references,settings,request);guard(before);plan=candidate;receipt=before;return candidate;},
    async exportCSV(){if(exporting)return false;exporting=true;try{
