@@ -5,9 +5,6 @@ import re
 import tempfile
 
 MAX_BYTES = 1024 * 1024
-# Same closed World capacity advertised by the native workspace_view capability:
-# placements + guides + timbers (R04) + columns/beams. Native tests pin this sum.
-MAX_HIDDEN_ROOTS = 16 + 128 + 512 + 2 * 32
 MAX_COORD = 400000000
 ROOT_KINDS = {'boundary', 'placement', 'guide', 'timber', 'column', 'beam'}
 FRAMES = {'front', 'side', 'top', 'bottom'}
@@ -54,6 +51,21 @@ def _uint32(value):
     return type(value) is int and 0 <= value <= 4294967295
 
 
+def _native_hidden_limit(ask_bridge):
+    """Read the running engine's existing declaration; never guess or cache it."""
+    try:
+        declaration = json.loads(ask_bridge('view-capabilities'), object_pairs_hook=_pairs,
+                                 parse_constant=_constant)
+        maximum = declaration['workspace_view']['maxHiddenRoots']
+        if (declaration['ok'] is not True or declaration['schema'] != 'workspace-view-capabilities/1' or
+                declaration['workspace_view']['schema'] != 'workspace-view/1' or
+                type(maximum) is not int or not 0 < maximum <= 4294967295):
+            raise ValueError('Invalid native capacity declaration')
+        return maximum
+    except (KeyError, TypeError, ValueError, UnicodeError, RecursionError) as error:
+        raise ValueError('無法取得原生視圖容量，請重新啟動服務後重試') from error
+
+
 def _validate(data, pick):
     keys = 'schema,expectedRevision,viewKey,viewId,point,radius' if pick else 'schema,expectedRevision,scope,presentation,layers,hidden'
     if not _object(data, keys) or data['schema'] != ('workspace-view-pick/1' if pick else 'workspace-view/1'):
@@ -83,8 +95,8 @@ def _validate(data, pick):
             not all(type(item) is str and item in {'face', 'guide', 'timber', 'rc'} for item in layers)):
         raise ValueError('視圖圖層不在支援集合內')
     hidden = data['hidden']
-    if type(hidden) is not list or len(hidden) > MAX_HIDDEN_ROOTS:
-        raise ValueError('隱藏根超過服務宣告的容量')
+    if type(hidden) is not list:
+        raise ValueError('隱藏根需要完整清單')
     for root in hidden:
         if (not _object(root, 'kind,id') or type(root['kind']) is not str or
                 root['kind'] not in ROOT_KINDS or not _uint32(root['id'])):
@@ -99,6 +111,8 @@ def file_request(body, ask_bridge, *, pick=False):
         data = json.loads(body.decode('utf-8'), object_pairs_hook=_pairs, parse_constant=_constant)
         _strings(data)
         _validate(data, pick)
+        if not pick and len(data['hidden']) > _native_hidden_limit(ask_bridge):
+            raise ValueError('隱藏根超過服務宣告的容量')
     except (ValueError, UnicodeError, RecursionError) as error:
         return _error(str(error), pick)
     path = None

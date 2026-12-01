@@ -34,8 +34,8 @@ def main():
         raise SystemExit('output directory must be empty; preserve previous evidence')
     relative=Path('geometry-web/workspace_view_transport.py')
     original=(ROOT/relative).read_bytes()
-    old=b'MAX_HIDDEN_ROOTS = 16 + 128 + 512 + 2 * 32'
-    new=b'MAX_HIDDEN_ROOTS = 16 + 16 + 512 + 2 * 32'
+    old=b"        maximum = declaration['workspace_view']['maxHiddenRoots']"
+    new=b'        maximum = 608'
     if original.count(old)!=1:
         raise SystemExit('withdrawal target must occur exactly once')
     report={'name':'V1_W07_PYTHON_HIDDEN_LIMIT','acceptance':False,'phases':[]}
