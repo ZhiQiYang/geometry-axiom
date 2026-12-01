@@ -1,0 +1,79 @@
+name: Stage one V1 capacity outside the reviewed kernel
+on:
+  push:
+    branches: ['codex/stage1-v1-kernel-safe-20261201']
+permissions:
+  contents: read
+jobs:
+  prove:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 71051e8950497914410bcc95706815fb1ca278ef
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Establish the named reviewed-kernel red, repair in World, and withdraw
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/v1-kernel-safe"
+          mkdir -p "$out"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git config core.hooksPath /dev/null
+          git switch -c codex-stage1-v1-kernel-safe-result
+          git show "$GITHUB_SHA:.github/scripts/stage1-v1-guide-banks.py" > "$RUNNER_TEMP/v1-patch.py"
+          python3 -B "$RUNNER_TEMP/v1-patch.py" test
+          git add tests/test_v1_guide_capacity.py
+          git commit -m 'Test V1 application capacity against the reviewed kernel and ordered guide reuse'
+          t="$(git rev-parse HEAD)"
+          echo "$t" > "$out/t-source.txt"
+          probe() {
+            GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge PYTHONPATH=tests \
+              python3 -B -m unittest test_v1_guide_capacity.WholeHouseGuides.test_V1_product_capacity_keeps_reviewed_kernel_bytes
+          }
+          red() {
+            phase="$1"
+            rc=0
+            probe > "$out/$phase.log" 2>&1 || rc=$?
+            printf '%s\n' "$rc" > "$out/$phase.exit"
+            test "$rc" = 1
+            grep -F 'V1_REVIEWED_KERNEL_TREE' "$out/$phase.log"
+            grep -Fx 'FAILED (failures=1)' "$out/$phase.log"
+          }
+          python3 -B tests/binaries.py build bridge |& tee "$out/t-build.log"
+          red t
+          python3 -B "$RUNNER_TEMP/v1-patch.py" product
+          git add --update
+          git diff --cached --check
+          git diff --cached --name-status | tee "$out/product-files.txt"
+          git commit -m 'Keep 128 World guides in ordered banks of the unchanged kernel guide store'
+          h="$(git rev-parse HEAD)"
+          test "$(git rev-parse HEAD:geometry-core/kernel)" = f0ceb5f778e97c5af86e642a77bdbcf75af49fbb
+          git diff --exit-code 2676756a2223923df033a6cb94c059e71ae6f114 -- '公理層.md' geometry-core/kernel
+          python3 -B tests/binaries.py build bridge |& tee "$out/p-build.log"
+          probe |& tee "$out/p.log"
+          python3 -B tests/test_geo314_commit_paths.py |& tee "$out/i24.log"
+          GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge \
+            python3 -B tests/test_v1_guide_capacity.py |& tee "$out/v1-exact.log"
+          git switch --detach "$t"
+          python3 -B tests/binaries.py build bridge |& tee "$out/withdrawal-build.log"
+          red withdrawal
+          git switch codex-stage1-v1-kernel-safe-result
+          test "$(git rev-parse HEAD)" = "$h"
+          python3 -B tests/binaries.py build bridge |& tee "$out/restored-build.log"
+          probe |& tee "$out/restored.log"
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git bundle create "$out/result.bundle" '^71051e8950497914410bcc95706815fb1ca278ef' refs/heads/codex-stage1-v1-kernel-safe-result
+          git bundle verify "$out/result.bundle"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-v1-reviewed-kernel-proof
+          path: ${{ runner.temp }}/v1-kernel-safe/
+          if-no-files-found: error
