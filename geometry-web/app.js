@@ -1995,12 +1995,7 @@ window.addEventListener("keydown", async e => {
     if (k === "/") { e.preventDefault(); if (innerWidth <= 900) openPanel("left", $("toggleLeft")); $("searchInput").focus(); return; }
     /* Delete/Backspace 刪除選取的卡片:與右欄「刪除」鈕同一個 deleteObject(可 Ctrl+Z 復原、
        被引用時核心拒絕);矩形工具進行中不作用,輸入框已在上方放行給原生編輯。 */
-    if ((k === "Delete" || k === "Backspace") && oc.sel && !oc.drawTool && !oc.rect) {
-      e.preventDefault();
-      if (oc.busy) { toast("操作進行中,請稍候"); return; }
-      await deleteObject(oc.sel.kind, oc.sel.id);
-      return;
-    }
+    if ((k === "Delete" || k === "Backspace") && await ocDeleteKey(e)) return;
     /* GEO-186(b):P 不再是畫布上的持續工具,改為一次性動作——建面卡→進面內畫外環 */
     if (k.toLowerCase() === "p") { objNewPolyFace(); return; }
     const km = { v: "select", h: "pan", r: "rect" };
@@ -2224,6 +2219,9 @@ const oc = {
   tool: "select",         /* select | pan */
   sel: null,              /* 選取 {kind,id} */
   selection: [],          /* GEO-209:展示選取；多選時 sel=null，不把單物件編輯套給其中一張 */
+  skeleton: null,         /* W1/A2：確認後骨架的唯讀投影（每次 renderObjects 由原生 references 重建） */
+  skeletonPick: null,     /* W1/A2：所選的一支確認後角材 {kind,id,timber}；獨立於面內角材選取；任何選取變更即清除 */
+  skeletonListOpen: false, /* W1/A2：「確認後骨架」清單的展開狀態，檢查器重繪後保留 */
   navigationSequence: 0,  /* 暫時導航意圖；不屬於專案或 native identity */
   groupOn: { sources: true, bindings: true, structures: true },
   search: "",             /* 搜尋過濾字串 */
@@ -2310,6 +2308,122 @@ function loopsBBox(loops) {
 }
 
 /* ---- 卡片 ---- */
+/* W1/A2 confirmed skeleton: every derived-host timber footprint from native
+   references (length/A/B/u/v/dir/side), on the host card in host UV and on the
+   source boundary card through world coordinates (R41 board-back keeps U and
+   maps v by the structure side, so the frames, not a +1 guess, decide). */
+function emptyConfirmedSkeleton() { return { timbers: new Map(), cards: new Map() }; }
+function buildConfirmedSkeleton(surfs, timbers) {
+  const out = emptyConfirmedSkeleton(), hosts = new Map(surfs.filter(s => s.derived).map(s => [s.id, s]));
+  const push = (key, row) => { if (!out.cards.has(key)) out.cards.set(key, []); out.cards.get(key).push(row); };
+  for (const t of timbers) {
+    const g = t.geometry, host = g && hosts.get(g.surface);
+    if (!host) continue;
+    const rect = feTimberRect({ ...g, L: g.length });
+    out.timbers.set(t.id, { id: t.id, role: t.role, host: host.id, fillId: host.fillId, finishId: host.finishId,
+      sourceBoundaryId: host.sourceBoundaryId, length: g.length, A: g.A, B: g.B, dir: g.dir, side: g.side, rect });
+    push("placement:" + host.id, { id: t.id, rect });
+    /* Formal chain only: placement -> fill -> FinishSurface -> boundary. The finish face's
+       own coordinates are the source boundary's, and R41 maps board-back (u, v) to (u, s*v).
+       An ordinary placement that merely references the same boundary is not in that chain. */
+    if (host.sourceVSign !== 1 && host.sourceVSign !== -1) continue;
+    const local = ([u, v]) => [u, host.sourceVSign * v];
+    const a = local([rect[0], rect[1]]), b = local([rect[2], rect[3]]);
+    push("boundary:" + host.sourceBoundaryId, { id: t.id,
+      rect: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])] });
+  }
+  return out;
+}
+function skeletonPickFor(kind, id) {
+  const pick = oc.skeletonPick, sel = oc.sel;
+  return pick && pick.kind === kind && pick.id === id && sel && sel.kind === kind && sel.id === id && oc.selection.length <= 1
+    ? oc.skeleton?.timbers.get(pick.timber) || null : null;
+}
+function drawConfirmedSkeleton(f, th, k) {
+  const rows = oc.skeleton?.cards.get(f.kind + ":" + f.id);
+  if (!rows?.length) return;
+  const picked = skeletonPickFor(f.kind, f.id)?.id;
+  const sg = el("g", { class: "oc-skeleton", "data-skeleton-card": f.kind + ":" + f.id }, th);
+  for (const r of rows) {
+    const w = Math.max(r.rect[2] - r.rect[0], 1), h = Math.max(r.rect[3] - r.rect[1], 1), on = r.id === picked;
+    el("rect", { class: "oc-skeleton-timber", "data-skeleton-visual": r.id, x: r.rect[0], y: r.rect[1], width: w, height: h,
+      fill: on ? "rgba(214,110,30,.85)" : "rgba(176,120,52,.55)", stroke: on ? "#a3460f" : "#7a4f18",
+      "stroke-width": (on ? 1.6 : 0.6) / k, "pointer-events": "none" }, sg);
+    /* Hit target: same footprint plus a few screen px, so a 30 mm member stays clickable. */
+    el("rect", { class: "oc-skeleton-hit", "data-skeleton-timber": r.id, x: r.rect[0], y: r.rect[1], width: w, height: h,
+      fill: "transparent", stroke: "transparent", "stroke-width": 7 / k, "pointer-events": "all" }, sg);
+  }
+}
+const SKELETON_ROLE_ZH = { boundary: "邊界材", primary: "主支", secondary: "副支" };
+/* D16 decision A (2026-11-29): the count and member list live inside the existing
+   #mainFaceTechnicalDetails 「詳細資料」; no separate resident block. Only a picked
+   member adds its temporary read-only detail block. */
+function confirmedSkeletonHTML(sel) {
+  const rows = oc.skeleton?.cards.get(sel.kind + ":" + sel.id);
+  if (!rows?.length) return "";
+  const esc = ReferenceWorkspace.escape, pick = skeletonPickFor(sel.kind, sel.id);
+  return pick ? `<div class="inspector-block" data-skeleton-inspector="${pick.id}">` +
+    `<div class="ib-title">角材 ${pick.id}<span class="tag">唯讀</span></div>` +
+    `<div class="kv"><span>長度</span><b data-skeleton-length="${pick.length}">${pick.length} mm</b></div>` +
+    `<div class="kv"><span>斷面 A × B</span><b data-skeleton-section="${pick.A}x${pick.B}">${pick.A} × ${pick.B} mm</b></div>` +
+    `<div class="kv"><span>角色</span><b>${esc(SKELETON_ROLE_ZH[pick.role] || pick.role)}</b></div>` +
+    `<div class="kv"><span>來源</span><b data-skeleton-source="timber:${pick.id}>placement:${pick.host}>panel-fill:${pick.fillId}>finish-surface:${pick.finishId}>boundary:${pick.sourceBoundaryId}">` +
+    `角材 ${pick.id} → 派生宿主 承載面 ${pick.host} → 鋪排 #${pick.fillId} → 完成面 #${pick.finishId} → 來源面 面 ${pick.sourceBoundaryId}</b></div>` +
+    `<p class="ib-note">確認後骨架唯讀；尺寸取自原生角材資料。</p></div>` : "";
+}
+/* Rows inside 「詳細資料」: count plus one button per member. */
+function skeletonTechnicalHTML(sel) {
+  const rows = oc.skeleton?.cards.get(sel.kind + ":" + sel.id);
+  if (!rows?.length) return "";
+  const pick = skeletonPickFor(sel.kind, sel.id);
+  const items = rows.map(r => { const t = oc.skeleton.timbers.get(r.id);
+    return `<li><button type="button" class="btn" data-skeleton-member="${r.id}" aria-pressed="${pick?.id === r.id}">角材 ${r.id} · ${t.length} mm</button></li>`; }).join("");
+  return `<div data-skeleton-list="${sel.kind}:${sel.id}"><div class="kv"><span>確認後骨架</span><b data-skeleton-count="${rows.length}">${rows.length} 支（唯讀）</b></div><ul class="skeleton-members">${items}</ul></div>`;
+}
+/* 「詳細資料」 keeps its open state across inspector redraws only while it holds a skeleton list. */
+function skeletonTechnicalOpen(sel) {
+  return oc.skeletonListOpen && oc.skeleton?.cards.get(sel.kind + ":" + sel.id)?.length ? " open" : "";
+}
+/* Delete／Backspace on the object canvas. A picked confirmed-skeleton member is
+   read-only: nothing (timber, host or card) is deleted. Returns true when handled. */
+async function ocDeleteKey(e) {
+  if (!oc.sel) return false;
+  if (skeletonPickFor(oc.sel.kind, oc.sel.id)) {
+    e.preventDefault(); toast("確認後骨架為唯讀；不刪除角材或宿主"); return true;
+  }
+  if (oc.drawTool || oc.rect) return false;
+  e.preventDefault();
+  if (oc.busy) { toast("操作進行中,請稍候"); return true; }
+  /* Same deleteObject as the inspector button (undoable; core rejects referenced objects). */
+  await deleteObject(oc.sel.kind, oc.sel.id);
+  return true;
+}
+/* Single click on a card: select it; a hit on a confirmed-skeleton member also picks
+   that member (after the selection, which clears any earlier pick). */
+function ocCardClickSelect(c) {
+  selectObject(c.kind === "space" ? "space" : c.kind, c.id, c.additive);
+  const pick = !c.additive && c.skeleton != null && oc.selection.length === 1 && oc.sel?.kind === c.kind && oc.sel.id === c.id
+    ? { kind: c.kind, id: c.id, timber: +c.skeleton } : null;
+  if (!pick) return;
+  oc.skeletonPick = pick;
+  drawObjects(); renderInspector(); revealConfirmedSkeleton();
+}
+function revealConfirmedSkeleton() {
+  $("inspectorContent")?.querySelector("[data-skeleton-inspector]")?.scrollIntoView({ block: "nearest" });
+}
+function pickConfirmedSkeleton(kind, id, timber) {
+  oc.skeletonPick = timber == null ? null : { kind, id, timber: +timber };
+  drawObjects(); renderInspector(); revealConfirmedSkeleton();
+}
+/* The list re-renders with the inspector; keep its open state (toggle does not bubble). */
+document.addEventListener("toggle", e => {
+  if (e.target?.matches?.("#mainFaceTechnicalDetails") && e.target.querySelector("[data-skeleton-list]")) oc.skeletonListOpen = e.target.open;
+}, true);
+document.addEventListener("click", e => {
+  const b = e.target.closest?.("#inspectorContent [data-skeleton-member]");
+  if (!b || !oc.sel) return;
+  pickConfirmedSkeleton(oc.sel.kind, oc.sel.id, b.dataset.skeletonMember);
+});
 function faceCard(f) {
   const g = el("g", { class: "ocard", "data-kind": f.kind, "data-id": f.id,
                       transform: `translate(${f.cx},${f.cy})`, cursor: "pointer" });
@@ -2379,6 +2493,7 @@ function faceCard(f) {
       ...(f.derived ? { "stroke-dasharray": `${4 / k} ${3 / k}` } : {}),
       "stroke-width": 1.4 / k, "stroke-linejoin": "round" }, th);
   }
+  if (oc.skeleton) drawConfirmedSkeleton(f, th, k);
   /* footer:範圍 + 頂點數 */
   el("line", { x1: 0, y1: OC_H - 30, x2: OC_W, y2: OC_H - 30,
                stroke: "#e8ebf0", "stroke-width": 1 }, body);
@@ -2540,6 +2655,15 @@ async function renderObjects({ persistPositions = true, current = () => true } =
     boundaries[f.id] = b.loops;
   }
   if (seq !== ocSeq || !current() || connection.phase === "error") return false;
+  /* W1/A2: confirmed framing on derived hosts is drawn read-only from native
+     references; nothing is generated or written by this read. */
+  let skeleton = null;
+  if (sf.surfaces.some(s => s.derived)) {
+    const refs = await api("references");
+    if (seq !== ocSeq || !current()) return false;
+    /* Unreadable references only omit the read-only skeleton; the canvas still renders. */
+    if (refs.ok && Array.isArray(refs.timbers)) skeleton = buildConfirmedSkeleton(sf.surfaces, refs.timbers);
+  }
   oc.faces = r.faces; oc.spaces = r.spaces;
   oc.columns = r.columns || []; oc.beams = r.beams || [];
   oc.gridSystems = r.gridSystems || [];
@@ -2547,7 +2671,8 @@ async function renderObjects({ persistPositions = true, current = () => true } =
   oc.parameterUses = r.parameterUses || [];
   oc.assemblyRules = r.assemblyRules || []; oc.assemblyBindings = r.assemblyBindings || [];
   oc.gridBindings = r.gridBindings || [];
-  oc.surfs = sf.surfaces; oc.bmap = boundaries;
+  oc.surfs = sf.surfaces; oc.bmap = boundaries; oc.skeleton = skeleton;
+  if (oc.skeletonPick && !skeleton?.timbers.has(oc.skeletonPick.timber)) oc.skeletonPick = null;
 
   /* 沒有畫布座標的物件：自動排格並立刻持久化。
      跳過已佔用的格位——否則新卡會疊在既有卡片上。 */
@@ -9598,6 +9723,7 @@ function feTimberSelected(id) {
 function ocSetSelection(items, {clearGridCreation = false} = {}) {
   if (!window.DraftGate.ask({ selection: items })) return false;
   ++oc.navigationSequence;
+  oc.skeletonPick = null;
   if(items.length)oc.parameterCreating=false;
   if(items.length || clearGridCreation)oc.gridSystemCreating=false;
   const seen = new Set();
@@ -9606,11 +9732,16 @@ function ocSetSelection(items, {clearGridCreation = false} = {}) {
     if (seen.has(key) || !ocFind(s.kind, s.id)) return false;
     seen.add(key); return true;
   }).map(s => ({kind:s.kind,id:s.id}));
+  const previousKey = oc.sel ? `${oc.sel.kind}:${oc.sel.id}` : "";
   oc.sel = oc.selection.length === 1 ? {...oc.selection[0]} : null;
   for (const c of oroot.querySelectorAll(".ocard")) c.classList.toggle("selected", ocSelected(c.dataset.kind, +c.dataset.id));
   updateEdgeLabels();
   renderObjectList();
   renderInspector();
+  /* Narrow composition: the inspector is a dock below the canvas that keeps its scroll.
+     A different object starts at its own summary instead of the previous object's offset. */
+  const dock = document.getElementById?.("inspectorContent")?.closest?.(".sidebar-right");
+  if (dock && typeof innerWidth === "number" && innerWidth <= 900 && oc.sel && `${oc.sel.kind}:${oc.sel.id}` !== previousKey && oc.inspScroll !== "place") dock.scrollTop = 0;
   drawMinimap(); renderSelectionSummary();
   return true;
 }
@@ -10038,7 +10169,8 @@ function renderInspectorBody(presentation = null) {
     (sel.kind === "boundary" ? `<div class="kv"><span>所屬空間</span><b>${ownedBy ? "空間 " + ownedBy.id : "尚未加入空間"}</b></div>` : "") +
     (sel.kind === "space"
       ? `<div class="kv"><span>成員</span><b>${o.members.length ? o.members.map(id => "面 " + id).join("、") : "（空）"}</b></div>` : "") +
-    `<details id="mainFaceTechnicalDetails" class="inspector-technical"><summary>詳細資料</summary><div class="kv"><span>物件編號（id）</span><b>${o.id}</b></div>` +
+    `<details id="mainFaceTechnicalDetails" class="inspector-technical"${readonly ? "" : skeletonTechnicalOpen(sel)}><summary>詳細資料</summary><div class="kv"><span>物件編號（id）</span><b>${o.id}</b></div>` +
+    (readonly ? "" : skeletonTechnicalHTML(sel)) +
     (placedSurf ? `<div class="kv"><span>承載面編號</span><b>${placedSurf.id}</b></div><div class="kv"><span>原點（x, y, z）</span><b>${placedSurf.origin.join(", ")} mm</b></div><div class="kv"><span>面內軸（u / v）</span><b>${AXIS_WORD[placedSurf.u.join()]} / ${AXIS_WORD[placedSurf.v.join()]}</b></div>` : "") +
     (bLoops && bLoops.length
       ? `<div class="kv"><span>外環</span><b>${bLoops[0].verts.length} 頂點</b></div>` +
@@ -10048,6 +10180,7 @@ function renderInspectorBody(presentation = null) {
   /* Three-view properties share this summary without creating inputs, listeners,
      selection changes or implicit navigation. Editing needs its explicit door. */
   if (readonly) { hydrateIcons(pane); return; }
+  pane.innerHTML += confirmedSkeletonHTML(sel);
   pane.innerHTML +=
     (sel.kind === "boundary" ? (o.placed
       ? `<div class="inspector-block"><details class="ib-row"><summary>位置與朝向 · ${placedSurf ? surfNormalLabel(placedSurf) : "已放置"} · 修改…</summary>${placeFormHTML(sel.id)}</details></div>`
@@ -10317,6 +10450,7 @@ function ocPointerDown(e, {capturePointer = true, touch = false, cardTarget = nu
                 click:canvasCardClickEligible(e, touch) ? {x:e.clientX,y:e.clientY,time,
                   context:ReferenceWorkspace.context().id,pointerType:e.pointerType,viewport:ocv.getBoundingClientRect()} : null,
                 additive:e.shiftKey, blocked: e.shiftKey || oc.selection.length > 1,
+                skeleton: e.target?.closest?.("[data-skeleton-timber]")?.dataset.skeletonTimber ?? null,
                 scrollPlace: touch ? scrollPlace : !!e.target.closest('[data-insp-scroll="place"]') };
   } else if (oc.tool === "pan" || oc.spacePan) {
     oc.pan = { sx: e.clientX, sy: e.clientY, px: oc.panX, py: oc.panY };
@@ -10381,7 +10515,7 @@ async function ocPointerUp(e, {touch = false} = {}) {
       /* 單擊 = 選取(檢視器);雙擊 = 進入工作區(§5.4);
          游離徽章 → 順帶捲檢視器到放置區 */
       if (c.scrollPlace) oc.inspScroll = "place";
-      selectObject(c.kind === "space" ? "space" : c.kind, c.id, c.additive);
+      ocCardClickSelect(c);
       if (c.click && canvasCardClickEligible(e, touch) && oc.selection.length === 1 && oc.sel?.kind === c.kind && oc.sel.id === c.id)
         ocCardClick = {...c.click,kind:c.kind,id:c.id};
     }

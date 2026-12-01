@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_w1_skeleton_presentation.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_w1_skeleton_presentation.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_w1_skeleton_presentation.js"
+  ],
+  "name": "node:w1_skeleton_presentation",
+  "order": "new/node__w1_skeleton_presentation",
+  "schema": "geometry-native-suite/1"
+}
