@@ -38,7 +38,7 @@ jobs:
           mkdir -p "$out"
           git log -1 --format='%H %T %P' > "$out/source.txt"
           "$GEOMETRY_CHROME" --version > "$out/chromium.txt"
-          export GEOMETRY_FEEDBACK_DIR="$RUNNER_TEMP/u1-feedback"
+          export GEOMETRY_FEEDBACK_DIR="$(mktemp -d /tmp/geometry-stage1-u1.XXXXXX)"
           python3 -u geometry-web/start_local.py --port 18839 > "$out/server.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
@@ -101,7 +101,7 @@ jobs:
           mkdir -p "$out"
           git log -1 --format='%H %T %P' > "$out/source.txt"
           "$GEOMETRY_CHROME" --version > "$out/chromium.txt"
-          export GEOMETRY_FEEDBACK_DIR="$RUNNER_TEMP/u1-feedback"
+          export GEOMETRY_FEEDBACK_DIR="$(mktemp -d /tmp/geometry-stage1-u1.XXXXXX)"
           python3 -u geometry-web/start_local.py --port 18839 > "$out/server.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
@@ -167,7 +167,7 @@ jobs:
           git restore --source=596dfbc2193b8314f7ba93849d8f8ee4964bfc23 -- geometry-web/workspace-height.css
           git diff --exit-code 596dfbc2193b8314f7ba93849d8f8ee4964bfc23 -- geometry-web/
           sha256sum geometry-web/workspace-height.css > "$out/restored-css.sha256"
-          export GEOMETRY_FEEDBACK_DIR="$RUNNER_TEMP/u1-feedback"
+          export GEOMETRY_FEEDBACK_DIR="$(mktemp -d /tmp/geometry-stage1-u1.XXXXXX)"
           python3 -u geometry-web/start_local.py --port 18839 > "$out/server.log" 2>&1 &
           server=$!
           trap 'kill "$server" 2>/dev/null || true' EXIT
