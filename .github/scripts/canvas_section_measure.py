@@ -106,7 +106,7 @@ def run(section, output):
     evidence.require(re.fullmatch(r"P[0-9]+[A-Z]?", section) is not None, "R386_CANVAS_SECTION_ID")
     identity, run_identity = evidence.source_identity(), evidence.run_id()
     query = ("const R=require('./geometry-web/canvas_registry.js');"
-             "const r=R.load(process.cwd(),{allowCandidates:true});"
+             "const r=R.loadForMeasurement(process.cwd(),[process.argv[1]]);"
              "const row=r.extensions.find(x=>x.id===process.argv[1])||r.drivers.find(x=>x.id===process.argv[1]);"
              "R.requireThat(row,'R386_CANVAS_MODULE_UNKNOWN');"
              "process.stdout.write(JSON.stringify(row));")
@@ -124,9 +124,9 @@ def run(section, output):
     for key in tuple(env):
         if re.fullmatch(r"GEOMETRY_.*_(?:ONLY|CASE|CASES)", key) or key in (
                 "GEOMETRY_CDP_SHARD", "GEOMETRY_CDP_FROM_P31", "GEOMETRY_CDP_UPDATE_GOLDEN",
-                "GEOMETRY_CANVAS_PLACEMENT_CANDIDATE"):
+                "GEOMETRY_CANVAS_PLACEMENT_CANDIDATE", "GEOMETRY_CANVAS_MEASURE_SECTION"):
             env.pop(key)
-    env.update(GEOMETRY_CANVAS_MODULE_ONLY="1", GEOMETRY_CANVAS_MODULE=section,
+    env.update(GEOMETRY_CANVAS_MODULE_ONLY="1", GEOMETRY_CANVAS_MODULE=section, GEOMETRY_CANVAS_MEASURE_SECTION=section,
                PYTHONDONTWRITEBYTECODE="1")
     port = evidence.runtime_endpoint(env["GEOMETRY_TEST_URL"])
     runtime_command = [sys.executable, "-B", "geometry-web/runtime_version.py", "--probe", str(port)]
@@ -171,7 +171,8 @@ def clean_env():
     for key in tuple(env):
         if re.fullmatch(r"GEOMETRY_.*_(?:ONLY|CASE|CASES)", key) or key in (
                 "GEOMETRY_CDP_SHARD", "GEOMETRY_CDP_FROM_P31", "GEOMETRY_CDP_UPDATE_GOLDEN",
-                "GEOMETRY_CANVAS_PLACEMENT_CANDIDATE", "GEOMETRY_CANVAS_MODULE", "GEOMETRY_FRAMING_JIG_ARTIFACT_DIR"):
+                "GEOMETRY_CANVAS_PLACEMENT_CANDIDATE", "GEOMETRY_CANVAS_MODULE", "GEOMETRY_CANVAS_MEASURE_SECTION",
+                "GEOMETRY_FRAMING_JIG_ARTIFACT_DIR"):
             env.pop(key)
     return env
 

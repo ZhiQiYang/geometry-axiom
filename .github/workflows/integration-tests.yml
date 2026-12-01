@@ -2,19 +2,73 @@ name: Geometry integration
 
 on:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 本 repo 的 open PR 號；固定驗它的真實合流樹
+        required: true
+        type: string
+      expected_head:
+        description: 完整 PR head SHA；有變動就拒絕
+        required: true
+        type: string
+      parent_run_id:
+        description: L2 採入 run（bot 必填，擁有者手動觸發可留空）
+        required: false
+        type: string
+      parent_run_attempt:
+        description: L2 採入 attempt（bot 必填）
+        required: false
+        type: string
   push:
     branches: [main]
 
 permissions:
   contents: read
-  actions: write
+  actions: read
 
 concurrency:
-  group: geometry-integration-${{ github.workflow }}-${{ github.ref }}
+  group: geometry-integration-${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && format('l2-pr-{0}', inputs.pr_number) || github.ref }}
   cancel-in-progress: true
 
 jobs:
+  integration-context:
+    name: Resolve actual integration tree
+    # Dispatch never reads an executable from the submitted PR. Original PR
+    # and main-push event identities are passed through without reinterpretation.
+    if: >-
+      github.event_name != 'workflow_dispatch' ||
+      (github.repository == 'ZhiQiYang/geometry-axiom' &&
+       github.ref == 'refs/heads/main' &&
+       github.workflow_ref == 'ZhiQiYang/geometry-axiom/.github/workflows/integration-tests.yml@refs/heads/main' &&
+       ((github.actor == 'ZhiQiYang' && github.triggering_actor == 'ZhiQiYang') ||
+        (github.actor == 'github-actions[bot]' &&
+         (github.triggering_actor == 'github-actions[bot]' || github.triggering_actor == 'ZhiQiYang'))))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      execution_sha: ${{ steps.context.outputs.execution_sha }}
+      pr_head: ${{ steps.context.outputs.pr_head }}
+      base_sha: ${{ steps.context.outputs.base_sha }}
+      event_name: ${{ steps.context.outputs.event_name }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Authenticate dispatch and resolve both merge parents
+        id: context
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/scripts/l2_integration_context.py
+
   evidence-store:
+    needs: integration-context
     name: repo evidence freshness
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -22,6 +76,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
           fetch-depth: 2
       - name: Prove evidence storage, source selection and CI entry points
         run: |
@@ -31,11 +86,25 @@ jobs:
           python3 -B .github/scripts/test_evidence_candidate_monotonic.py
           python3 -B .github/scripts/test_evidence_architecture.py
           python3 -B .github/scripts/test_evidence_workflow.py
+          python3 -B .github/scripts/test_evidence_adopt.py
+          python3 -B .github/scripts/test_evidence_adopt_actions.py
+          python3 -B .github/scripts/test_evidence_adopt_payload.py
+          python3 -B .github/scripts/test_evidence_adopt_stage.py
+          python3 -B .github/scripts/test_evidence_adopt_native_payload.py
+          python3 -B .github/scripts/test_evidence_adopt_canvas_payload.py
+          python3 -B .github/scripts/test_evidence_adopt_pipeline.py
+          node .github/scripts/test_l2_canvas_import.cjs
+          python3 -B .github/scripts/test_l2_integration_context.py
       - name: Require immutable base candidates to remain in the head tree
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          BASE_SHA: ${{ github.event_name == 'workflow_dispatch' && needs.integration-context.outputs.base_sha || github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.sha }}
+          EXECUTION_SHA: ${{ needs.integration-context.outputs.execution_sha }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then HEAD_SHA="$EXECUTION_SHA"; fi
+          test "$HEAD_SHA" = "$EXECUTION_SHA"
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           case "$BASE_SHA" in
             ''|0000000000000000000000000000000000000000) exit 0 ;;
           esac
@@ -50,6 +119,7 @@ jobs:
           python3 -B .github/scripts/evidence_architecture.py check --root .
 
   native:
+    needs: integration-context
     name: native (${{ matrix.shard }}/6)
     runs-on: ubuntu-latest
     # R378: retain all measured runs; six native shards, still 35 minutes each.
@@ -63,6 +133,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
@@ -90,6 +161,7 @@ jobs:
           retention-days: 14
 
   registry-contract:
+    needs: integration-context
     name: registry contract
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -97,6 +169,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
           fetch-depth: 2
           filter: blob:none
           sparse-checkout-cone-mode: false
@@ -106,11 +179,21 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
+      # P536L2_CI_REGISTRY_CONTEXT: registry derives dispatch trust by re-reading
+      # the API and actual merge parents; GITHUB_SHA stays the real trigger SHA.
+      - name: Obtain the dispatch verifier from the triggering main commit
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TRUSTED_SHA: ${{ github.sha }}
+        run: |
+          git fetch --no-tags --depth=1 --filter=blob:none origin "$TRUSTED_SHA"
+          git show "$TRUSTED_SHA:.github/scripts/l2_integration_context.py" > "$RUNNER_TEMP/l2-integration-context.py"
       - name: Verify fragmented registries and their named withdrawals
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EVENT_NAME: ${{ github.event_name }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          L2_TRUSTED_CONTEXT: ${{ runner.temp }}/l2-integration-context.py
+          EVENT_NAME: ${{ needs.integration-context.outputs.event_name }}
+          PR_HEAD: ${{ needs.integration-context.outputs.pr_head }}
         run: python3 -B tests/registry_migrate.py check --self-test --report '${{ runner.temp }}/registry-contract.json'
       - name: Preserve registry contract proof
         if: always()
@@ -124,8 +207,8 @@ jobs:
   native-complete:
     name: native complete coverage
     runs-on: ubuntu-latest
-    needs: [native, registry-contract]
-    if: always()
+    needs: [integration-context, native, registry-contract]
+    if: always() && needs.integration-context.result == 'success'
     timeout-minutes: 5
     steps:
       - name: Require registry contract success
@@ -135,6 +218,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
           fetch-depth: 2
           filter: blob:none
           sparse-checkout-cone-mode: false
@@ -169,6 +253,7 @@ jobs:
   # 例外（公理層.md、白話、正典閱讀器、App 直接提供的文件、瀏覽器 job 參照的
   # tests/ 檔）見 .github/scripts/ci_path_scope.py。push 到 main 與任何判不準一律全跑。
   path-scope:
+    needs: integration-context
     name: path scope (文件／測試類 PR 只跑 native)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -178,6 +263,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
           fetch-depth: 2
           filter: blob:none
           sparse-checkout-cone-mode: false
@@ -197,14 +283,14 @@ jobs:
       - name: Classify this change
         id: scope
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          EVENT_NAME: ${{ needs.integration-context.outputs.event_name }}
+          PR_HEAD: ${{ needs.integration-context.outputs.pr_head }}
         run: python3 -B .github/scripts/ci_path_scope.py --event "$EVENT_NAME" --pr-head "$PR_HEAD" --github-output "$GITHUB_OUTPUT"
 
   browser:
     name: browser (${{ matrix.suite }}${{ matrix.shard && format(' {0}/2', matrix.shard) || '' }})
     runs-on: ubuntu-latest
-    needs: path-scope
+    needs: [integration-context, path-scope]
     if: needs.path-scope.outputs.browser != 'false'
     timeout-minutes: ${{ matrix.timeout }}
     strategy:
@@ -248,11 +334,13 @@ jobs:
         if: matrix.suite != 'documents'
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
       - name: Checkout document job primary sources
         if: matrix.suite == 'documents'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -326,7 +414,7 @@ jobs:
               receipt="$RUNNER_TEMP/canvas-shard-$GEOMETRY_CANVAS_SHARD"
               # Every fresh shard prepares the screenshot parent before its harness starts.
               node -e 'require("node:fs").mkdirSync(require("node:path").join(require("node:os").tmpdir(),"geometry-tests"),{recursive:true})' &&
-                EXPECTED_EXECUTION_SHA='${{ github.sha }}' PR_HEAD_SHA='${{ github.event.pull_request.head.sha || github.sha }}' python3 -B .github/scripts/canvas_evidence.py run --shard "$GEOMETRY_CANVAS_SHARD/2" --out "$receipt"
+                EXPECTED_EXECUTION_SHA='${{ needs.integration-context.outputs.execution_sha }}' PR_HEAD_SHA='${{ needs.integration-context.outputs.pr_head || needs.integration-context.outputs.execution_sha }}' python3 -B .github/scripts/canvas_evidence.py run --shard "$GEOMETRY_CANVAS_SHARD/2" --out "$receipt"
               ;;
             space) GEOMETRY_CDP_PORT=9347 node geometry-web/space_model_test.js ;;
             timber) GEOMETRY_CDP_PORT=9348 GEOMETRY_TIMBER_ONLY=1 node geometry-web/space_model_test.js ;;
@@ -397,8 +485,8 @@ jobs:
   browser-canvas-complete:
     name: browser (canvas) complete coverage
     runs-on: ubuntu-latest
-    needs: browser
-    if: always()
+    needs: [integration-context, browser]
+    if: always() && needs.integration-context.result == 'success'
     timeout-minutes: 5
     env:
       PYTHONDONTWRITEBYTECODE: '1'
@@ -406,6 +494,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
           fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
@@ -413,8 +502,8 @@ jobs:
       - name: Recompute path scope with the same classifier as the browser gate
         id: scope
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          EVENT_NAME: ${{ needs.integration-context.outputs.event_name }}
+          PR_HEAD: ${{ needs.integration-context.outputs.pr_head }}
         run: python3 -B .github/scripts/ci_path_scope.py --event "$EVENT_NAME" --pr-head "$PR_HEAD" --github-output "$GITHUB_OUTPUT"
       - name: Prove the verifier rejects missing, extra, duplicated, incomplete and drifted shards
         run: node --test --test-reporter=spec tests/test_canvas_shards.js
@@ -436,8 +525,8 @@ jobs:
       - name: Verify source-bound raw journals and complete disjoint canvas sections against golden
         if: steps.scope.outputs.browser != 'false'
         env:
-          EXPECTED_EXECUTION_SHA: ${{ github.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          EXPECTED_EXECUTION_SHA: ${{ needs.integration-context.outputs.execution_sha }}
+          PR_HEAD_SHA: ${{ needs.integration-context.outputs.pr_head || needs.integration-context.outputs.execution_sha }}
         run: python3 -B .github/scripts/canvas_evidence.py verify --artifacts "$RUNNER_TEMP/canvas-shards" --out "$RUNNER_TEMP/canvas-complete"
       - name: Preserve canvas coverage summary
         if: always() && steps.scope.outputs.browser != 'false'
