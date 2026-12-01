@@ -1,4 +1,4 @@
-name: Stage one cold registry diagnostics
+name: Stage one registry transport measurement
 on:
   push:
     branches: ['codex/stage1-a1-registry-investigation-20261201']
@@ -7,6 +7,10 @@ jobs:
   trace:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        prefetch: ['none', 'shallow']
     steps:
     - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       with:
@@ -30,8 +34,27 @@ jobs:
         export GITHUB_SHA="$(git rev-parse HEAD)"
         test "$GITHUB_SHA" = 1bdd97f423d04320dd524a0c59cf053d5062b086
         export GIT_TRACE2_EVENT="$RUNNER_TEMP/git-timing.jsonl"
+        legacy="$(jq -r .base_sha tests/registry-evidence/native-legacy-execution.json)"
+        echo "legacy $legacy"
+        if [ "${{ matrix.prefetch }}" = shallow ]; then git fetch --no-tags --depth=1 --filter=blob:none origin "$legacy"; fi
         python3 -B tests/registry_migrate.py check --self-test --report "$RUNNER_TEMP/registry.json"
     - if: always()
       name: Count Git command types and elapsed time
       run: |
         jq -rs 'map(select(.event=="cmd_name" or .event=="exit"))|group_by(.sid)|map({cmd:(map(select(.event=="cmd_name").name)|last),elapsed:(map(select(.event=="exit").t_abs)|last)})|group_by(.cmd)|map({cmd:.[0].cmd,n:length,unfinished:(map(select(.elapsed==null))|length),seconds:(map(.elapsed // 0)|add)})' "$RUNNER_TEMP/git-timing.jsonl"
+        python3 - <<'PY'
+        import json, os
+        from pathlib import Path
+        by_sid = {}
+        for line in (Path(os.environ["RUNNER_TEMP"]) / "git-timing.jsonl").read_text().splitlines():
+            x = json.loads(line)
+            entry = by_sid.setdefault(x["sid"], {})
+            if x["event"] == "start":
+                args = x.get("argv", [])
+                entry["args"] = [str(a)[:120] for a in args[:8] if "extraheader" not in str(a).lower() and not str(a).startswith(("http", "Authorization", "AUTHORIZATION"))]
+            if x["event"] == "cmd_name": entry["cmd"] = x.get("name")
+            if x["event"] == "exit": entry["elapsed"] = x.get("t_abs")
+        for entry in by_sid.values():
+            if entry.get("cmd") in ("fetch", "archive", "index-pack", "ls-tree"):
+                print(json.dumps(entry, ensure_ascii=True))
+        PY
