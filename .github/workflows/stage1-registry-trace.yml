@@ -1,10 +1,10 @@
-name: Stage one pinned archive projection
+name: Stage one historical registry withdrawal
 on:
   push:
     branches: ['codex/stage1-a1-registry-investigation-20261201']
-permissions: {contents: read}
+permissions: {contents: read, actions: read}
 jobs:
-  projection:
+  test:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -18,44 +18,52 @@ jobs:
         sparse-checkout: |
           /*
           !/evidence/
-    - name: Compare both exact historical tar streams and cold transport
+    - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      with:
+        ref: ${{ github.sha }}
+        path: probe-tools
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /scratch_registry_fixture.py
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      with: {node-version: '24'}
+    - name: Reproduce over-fetch, verify original rule and withdraw it
+      env:
+        GH_TOKEN: ${{ github.token }}
+        EVENT_NAME: pull_request
+        PR_HEAD: b707c1e27423e8b150005d8b39e1f1c993ac868d
       run: |
-        python3 - <<'PY'
-        import subprocess, hashlib, json, tempfile, os, time
+        set -euo pipefail
+        export GITHUB_SHA="$(git rev-parse HEAD)"
+        export PYTHONDONTWRITEBYTECODE=1
+        cp probe-tools/scratch_registry_fixture.py tests/diagnostics/stage1_probe.py
+        check_red() {
+          set +e
+          python3 -B tests/diagnostics/stage1_probe.py > "$RUNNER_TEMP/red.log" 2>&1
+          code=$?
+          set -e
+          cat "$RUNNER_TEMP/red.log"
+          test "$code" -eq 1
+          grep -Fx 'AssertionError: R386_HISTORICAL_ARCHIVE_FETCHED_UNRELATED_BLOB' "$RUNNER_TEMP/red.log"
+        }
+        change() {
+          python3 - <<'PY'
         from pathlib import Path
-        def git(*args, **kw):
-            return subprocess.check_output(["git", *args], **kw)
-        spec=json.loads(Path("tests/registry-evidence/native-legacy-execution.json").read_bytes())
-        s=spec["base_sha"]
-        names=set(git("ls-tree","-r","--name-only","-z",s).decode().split("\0"))-{""}
-        paths={n for n in names if n.startswith("tests/") and n.count("/")==1}
-        for decl in spec["suites"].values():
-            paths.update(decl["files"])
-            paths.update(v.removeprefix("{root}/") for v in (decl["execution"]["cmd"] or []))
-        paths=sorted(names&paths)
-        def archive(label, before, after):
-            start=time.monotonic()
-            env=dict(os.environ,GIT_TRACE2_EVENT=str(Path(os.environ["RUNNER_TEMP"])/(label+".jsonl")))
-            b=git(*before,"archive",*after,"--format=tar",s,"--",*paths,env=env,timeout=60)
-            print(label,"file_count",len(paths),"size",len(b),"sha256",hashlib.sha256(b).hexdigest(),"s",round(time.monotonic()-start,3),flush=True)
-            commands=[json.loads(line) for line in Path(env["GIT_TRACE2_EVENT"]).read_text().splitlines()]
-            print(label,"pack(s)",[next((v for v in e["argv"] if v.startswith("--pack_header=")),None) for e in commands if e.get("event")=="start" and "index-pack" in e["argv"]],flush=True)
-            return b
-        new=archive("attribute-source",["--attr-source="+s],["--worktree-attributes"])
-        original=archive("original",[],[])
-        assert new==original,"EXACT_LEGACY_ARCHIVE_BYTES_REQUIRED"
-        tmp=Path(tempfile.mkdtemp(dir=os.environ["RUNNER_TEMP"]))
-        def tgit(*args): return git("-C",str(tmp),*args)
-        tgit("init","-q");tgit("config","user.name","Fixture");tgit("config","user.email","fixture@example.invalid")
-        (tmp/".gitattributes").write_text("include-me export-subst\nignore-me export-ignore\n")
-        (tmp/"include-me").write_bytes(b"$Format:%H$")
-        (tmp/"ignore-me").write_bytes(b"intentionally not exported")
-        tgit("add",".");tgit("commit","-qm","historical attributes")
-        old=tgit("rev-parse","HEAD").decode().strip()
-        (tmp/".gitattributes").write_text("include-me export-ignore\n")
-        a=tgit("archive",old)
-        b=tgit("--attr-source="+old,"archive","--worktree-attributes",old)
-        c=tgit("archive","--worktree-attributes",old)
-        assert a==b and a!=c,"ARCHIVE_ATTRIBUTES_MUST_FOLLOW_TRUSTED_TREE"
-        print("ARCHIVE_ATTRIBUTES_MUST_FOLLOW_TRUSTED_TREE passed")
+        p = Path("tests/native_registry.py")
+        raw = p.read_bytes()
+        a = b"'archive', '--format=tar', sha"
+        b = b"'--attr-source=' + sha, 'archive', '--worktree-attributes', '--format=tar', sha"
+        assert raw.count(a) == 1
+        p.write_bytes(raw.replace(a,b))
         PY
+        }
+        check_red
+        change
+        python3 -B tests/diagnostics/stage1_probe.py
+        git restore tests/native_registry.py
+        check_red
+        change
+        python3 -B tests/diagnostics/stage1_probe.py
+        rm tests/diagnostics/stage1_probe.py
+        python3 -B tests/registry_migrate.py check --self-test --report "$RUNNER_TEMP/registry.json"
