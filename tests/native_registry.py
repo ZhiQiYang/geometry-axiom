@@ -834,7 +834,7 @@ def legacy_execution_from_git(root, sha, hint=None):
     with tempfile.TemporaryDirectory(prefix='r386-legacy-execution-') as temporary:
         base = Path(temporary) / 'base'
         base.mkdir()
-        archive = subprocess.run(['git', '-C', str(root), '--attr-source=' + sha, 'archive', '--worktree-attributes', '--format=tar', sha, '--', *sorted(wanted)],
+        archive = subprocess.run(['git', '-C', str(root), 'archive', '--format=tar', sha, '--', *sorted(wanted)],
                                  capture_output=True, timeout=120, check=False)
         if archive.returncode:
             raise ValueError('R386_NATIVE_LEGACY_BASE_ARCHIVE: ' + archive.stderr.decode('utf-8', 'replace')[-500:])
