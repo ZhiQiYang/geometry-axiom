@@ -1,0 +1,86 @@
+name: Stage one V1 official registry intake
+on:
+  push:
+    branches: ['codex/stage1-v1-registry-20261201']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2931e3c7b64294a58e56a11f331c79d487d26511
+          path: source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: proof
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts/stage1-v1-registry.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Import immutable originals with the native and canvas importers
+        working-directory: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git config core.hooksPath /dev/null
+          out="$RUNNER_TEMP/v1-registry"
+          mkdir -p "$out"
+          git switch -c codex-stage1-v1-registry-result
+          python3 -B tests/native_registry.py --import-suite py:test_v1_guide_capacity --out . --run-id 46558739586 --job-id 142340399545 --artifact-id 15444422219 --member report.json --planning-upper-ms 20000 | tee "$out/v1-capacity-import.json"
+          python3 -B tests/native_registry.py --import-suite py:test_v1_guide_import --out . --run-id 46558739682 --job-id 142340398631 --artifact-id 15445100682 --member report.json --planning-upper-ms 10000 | tee "$out/v1-import-import.json"
+          python3 -B tests/native_registry.py --import-suite py:test_x7_performance --out . --run-id 46558739681 --job-id 142340398747 --artifact-id 15444517151 --member report.json --planning-upper-ms 160000 | tee "$out/x7-import.json"
+          gh api repos/ZhiQiYang/geometry-axiom/actions/artifacts/15445315730/zip > "$out/P5091.zip"
+          echo '21360a0fa24076184994f7351dfee26dcfa5f343eb795219b42c1e300352a3ff  P5091.zip' | (cd "$out" && sha256sum --check)
+          node geometry-web/canvas_registry.js import-cost --id P5091 --artifact "$out/P5091.zip" --artifact-id 15445315730 | tee "$out/P5091-import.json"
+          git add tests/native-costs.d tests/suites.d tests/registry-evidence/native geometry-web/cdp_sections.d geometry-web/canvas-registry
+          git commit -m 'Import V1 and X7 original official native and canvas measurements'
+      - name: Prove exact new-suite accounting red green and restored red
+        working-directory: source
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v1-registry"
+          cmd=(python3 -B tests/test_unittest_runner.py NativeShardCoverage.test_workspace_historical_budget)
+          red() {
+            local rc=0
+            "${cmd[@]}" > "$out/$1.log" 2>&1 || rc=$?
+            echo "$rc" > "$out/$1.exit"
+            cat "$out/$1.log"
+            test "$rc" = 1
+            grep -F 'V1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING' "$out/$1.log"
+            grep -F 'FAILED (failures=1)' "$out/$1.log"
+          }
+          python3 -B ../proof/.github/scripts/stage1-v1-registry.py test
+          git add tests/test_unittest_runner.py
+          git commit -m 'Cover explicit V1 and X7 native suite accounting'
+          test_head="$(git rev-parse HEAD)"
+          red test-only
+          python3 -B ../proof/.github/scripts/stage1-v1-registry.py patch
+          git add tests/test_unittest_runner.py
+          git commit -m 'Keep only the three exact V1 and X7 suites outside the historical census'
+          "${cmd[@]}" |& tee "$out/patched.log"
+          echo 0 > "$out/patched.exit"
+          git restore --source="$test_head" -- tests/test_unittest_runner.py
+          red withdrawal
+          git restore --source=HEAD -- tests/test_unittest_runner.py
+          git diff --exit-code
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git bundle create "$out/registry.bundle" '^2931e3c7b64294a58e56a11f331c79d487d26511' refs/heads/codex-stage1-v1-registry-result
+          git bundle verify "$out/registry.bundle"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-v1-official-registry-adoption
+          path: ${{ runner.temp }}/v1-registry/
+          if-no-files-found: error
