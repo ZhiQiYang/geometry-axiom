@@ -1,0 +1,93 @@
+name: P73B original UI and inventory on the stage one train
+on:
+  push:
+    branches: [codex/stage1-train-p73-builder-20261201]
+permissions:
+  contents: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_FEEDBACK_DIR: /tmp/geometry-integration-feedback
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      GEOMETRY_UIUX_FIX_ONLY: '1'
+      GEOMETRY_CDP_PORT: '9353'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3edb97aaf3490e3788d27cac078b45753a65a727
+      - name: Apply the reviewed patch and emit the original manifest fragment
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/p73"
+          mkdir -p "$out"
+          git fetch --no-tags --depth 1 origin "$GITHUB_SHA"
+          git show "$GITHUB_SHA:.github/scripts/p73-802-coordinate.patch" > "$out/source.patch"
+          echo "e98125ea2ab34bac5e84ee5f287ad17c98cfa41bf66f681c8b28b2e608f9a609  $out/source.patch" | sha256sum --check --strict
+          source=geometry-web/grid_workspace_draft_test.js
+          sha256sum "$source" > "$out/before-input.txt"
+          echo "7d7f831cbf1a9a3c6353cdf1028b7701c56628681b24eebe5f0ad1e36b733822  $source" | sha256sum --check --strict
+          git apply --check "$out/source.patch"
+          git apply "$out/source.patch"
+          echo "2137dd718a12dbc619f838c371aea486831ed895728e526fd8d52039e3b34846  $source" | sha256sum --check --strict
+          python3 -B - <<'PY'
+          import hashlib,sys
+          from pathlib import Path
+          sys.path.insert(0,'tests')
+          import architecture_contract as a
+          root=Path('geometry-core/domain-decoupling'); src='geometry-web/grid_workspace_draft_test.js'
+          m=a.load_manifest(root/'product-architecture.json'); before=a.fragment_manifest_files(m)
+          row,=[r for r in m['exclusions'] if r['path']==src]
+          assert row['hashMode']=='lf' and row['sha256']=='7d7f831cbf1a9a3c6353cdf1028b7701c56628681b24eebe5f0ad1e36b733822'
+          row['sha256']=hashlib.sha256(Path(src).read_bytes().replace(b'\r\n',b'\n')).hexdigest()
+          assert row['sha256']=='2137dd718a12dbc619f838c371aea486831ed895728e526fd8d52039e3b34846'
+          after=a.fragment_manifest_files(m); f='product-architecture.d/exclusions/'+src+'.json'
+          assert before.keys()==after.keys() and [key for key in before if before[key]!=after[key]]==[f]
+          assert (root/f).read_bytes()==before[f]
+          (root/f).write_bytes(after[f]); print(f,row['sha256'])
+          PY
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git add -- "$source" geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/grid_workspace_draft_test.js.json
+          git diff --cached --check
+          git diff --cached --binary > "$out/applied.patch"
+          git commit -m 'Wait for the replacement boundary vertex before checking discarded drafts'
+          git show -s --format='%H %T %P' HEAD > "$out/product.txt"
+          git push origin HEAD:refs/heads/codex/stage1-train-p73-product-20261201
+      - name: Run the original complete architecture scanner
+        run: python3 -B tests/architecture_contract.py --root . --manifest geometry-core/domain-decoupling/product-architecture.json > "$RUNNER_TEMP/p73/scan.json"
+      - run: npm run build
+      - name: Install Chinese fonts
+        timeout-minutes: 8
+        uses: ./.github/actions/install-cjk-fonts
+      - name: Run the unmodified P73 UI group in Chromium
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/p73"
+          ulimit -s 16384
+          mkdir -p /tmp/geometry-tests
+          python3 -u geometry-web/start_local.py --port 18839 > "$out/server.log" 2>&1 &
+          srv=$!
+          trap 'kill "$srv" 2>/dev/null || true; wait "$srv" || true' EXIT
+          for attempt in $(seq 1 30); do
+            if ! kill -0 "$srv" 2>/dev/null; then cat "$out/server.log"; exit 2; fi
+            if python3 geometry-web/runtime_version.py --probe 18839 > "$out/probe" 2>&1; then break; fi
+            sleep 1
+          done
+          python3 geometry-web/runtime_version.py --probe 18839
+          rc=0
+          node geometry-web/cdp_test.js > "$out/original.log" 2>&1 || rc=$?
+          echo "$rc" > "$out/browser.exit"
+          rg 'P73|明示捨棄後新邊界|FATAL|CDP FLOOR' "$out/original.log" || true
+          test "$rc" = 0
+          rg '明示捨棄後新邊界不沿用舊頂點或擴大量且原始配置可保存' "$out/original.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p73-integrated-original
+          path: ${{ runner.temp }}/p73
+          if-no-files-found: error
