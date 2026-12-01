@@ -1,0 +1,35 @@
+name: Verify PR 526 reviewed kernel and canonical reader
+on:
+  push:
+    branches: [codex/proof-526-i24-reader-45793cf0]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify all I24 commit routes and the reviewed K tree
+        run: python3 -B tests/test_geo314_commit_paths.py
+      - name: Synchronize the canonical reader and verify all original assertions
+        run: |
+          set -euo pipefail
+          python3 -B geometry-guide/sync_axiom_reader.py
+          python3 -B geometry-guide/sync_axiom_reader.py --check
+          python3 -B tests/test_axiom_reader.py
+          test "$(git diff --name-only | wc -l)" -eq 1
+          mkdir "$RUNNER_TEMP/reader-patch"
+          git diff --no-color --full-index --binary -- geometry-guide/公理層-閱讀器.html > "$RUNNER_TEMP/reader-patch/reader.patch"
+          test -s "$RUNNER_TEMP/reader-patch/reader.patch"
+          git hash-object geometry-guide/公理層-閱讀器.html > "$RUNNER_TEMP/reader-patch/blob"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: canonical-reader-diff
+          path: ${{ runner.temp }}/reader-patch/
+          if-no-files-found: error
