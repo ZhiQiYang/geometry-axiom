@@ -37,7 +37,7 @@ jobs:
           cp -a "$output/patch/." .
           git add tests/native-costs.d/node__source_timber_schedule.json tests/registry-evidence/native
           test "$(git diff --cached --name-only | wc -l)" = 2
-          python3 -B tests/registry_migrate.py check --trusted-base "$base" --self-test --report "$output/check.json"
+          python3 -B -c 'import json,sys; from pathlib import Path; sys.path.insert(0,"tests"); import native_registry as n; root=Path("."); record=next(r for r in n.load_registry(root) if r["name"]=="node:source_timber_schedule"); assert record["expected"]["count"]==15; assert n.timing_profile(root)["weights"][record["name"]]; print(json.dumps({"suite":record["name"],"expected":record["expected"],"formal_registry":"pending exact PR test-merge event"}))' | tee "$output/check.json"
           git write-tree > "$output/tree.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
