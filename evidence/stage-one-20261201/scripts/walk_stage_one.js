@@ -14,6 +14,23 @@ const observe = (code, pass, evidence) => R.observations.push({ code, pass: !!pa
 const F = n => `[data-pf-field="${n}"]`, A = n => `[data-pf-action="${n}"]`;
 const TF = n => `[data-ft-field="${n}"]`, TA = n => `[data-ft-action="${n}"]`;
 const waitFor = async (S, expr, ms = 30000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await S.p.evaluate(expr).catch(() => false)) return true; await L.sleep(200); } return false; };
+
+async function openScheduleCutting() {
+  const order = '#timberScheduleOrder';
+  const index = await S.p.$eval(order, select => [...select.options].findIndex(option => option.value === 'cutting'));
+  if (index < 0) throw new Error('S8_CUTTING_ORDER_ACTION_REQUIRED');
+  const key = async (name, code, vk) => {
+    for (const type of ['keyDown','keyUp'])
+      await S.cdp.send('Input.dispatchKeyEvent', {type,key:name,code,windowsVirtualKeyCode:vk});
+  };
+  await L.click(S, order, {wait:100});
+  await key('Home','Home',36);
+  for (let i=0;i<index;i++) await key('ArrowDown','ArrowDown',40);
+  await key('Enter','Enter',13);
+  const opened=await waitFor(S, "document.querySelector('#cuttingDialog')?.open === true", 15000);
+  return opened && await L.visible(S, '#cuttingDialog');
+}
+
 const pfStatus = (S, st, ms) => waitFor(S, `!!document.querySelector('[data-pf-status="${st}"]')`, ms);
 const ftPhase = S => S.p.$eval('[data-ft-status]', e => e.dataset.ftStatus).catch(() => null);
 const ftWait = (S, st, ms) => waitFor(S, `document.querySelector('[data-ft-status]')?.dataset.ftStatus==='${st}'`, ms);
@@ -525,19 +542,7 @@ async function phaseB() {
     ok('S8_CUTTING_ENTRY_REACHABLE', rec.entry.orderVisible, rec.entry);
     if (!rec.entry.orderVisible) throw new Error('S8_CUTTING_ENTRY_REACHABLE');
     rec.orderOptions = await S.p.$$eval('#timberScheduleOrder option', os => os.map(o => o.value + '=' + o.textContent.trim()));
-    const order = '#timberScheduleOrder';
-    await L.click(S, order, {wait: 100}); await L.key(S, 'Escape');
-    const action = await S.p.$eval(order, select => ({
-      count: select.options.length,
-      index: [...select.options].findIndex(option => option.value === 'cutting')
-    }));
-    if (action.index === -1) throw new Error('S8_CUTTING_ORDER_ACTION_REQUIRED');
-    for (let i = 0; i < action.count && !await L.visible(S, '#cuttingDialog'); i++) {
-      const selected = await S.p.$eval(order, select => select.selectedIndex);
-      await L.key(S, selected < action.index ? 'ArrowDown' : selected > action.index ? 'ArrowUp' : 'Enter');
-    }
-    const dialogReady = await waitFor(S, "document.querySelector('#cuttingDialog')?.open === true", 15000);
-    rec.dialogOpen = dialogReady && await L.visible(S, '#cuttingDialog');
+    rec.dialogOpen = await openScheduleCutting();
     ok('S8_CUTTING_ACTION_OPENS_REACHABLE_DIALOG', rec.dialogOpen, {options:rec.orderOptions});
     if (!rec.dialogOpen) throw new Error('S8_CUTTING_ACTION_OPENS_REACHABLE_DIALOG');
     rec.scopes = await S.p.$$eval('#cuttingScopes li', ls => ls.map(l => l.textContent.trim().replace(/\s+/g, ' ')));
@@ -645,7 +650,7 @@ async function phaseC() {
     ok('C0_COLD_TIMBERS_KEPT', sceneLines(c.scene, /^timber /).length === prev.timbers && prev.timbers > 0, { timbers: prev.timbers });
     ok('C0_COLD_CUTTING_REACHED', !!prev.cutting && await L.visible(S, '#timberScheduleOrder'), { afterSave: prev.cutting });
     if (prev.cutting && await L.visible(S, '#timberScheduleOrder')) {
-      await L.pick(S, '#timberScheduleOrder', 'cutting'); await L.sleep(1500);
+      if (!await openScheduleCutting()) throw new Error('C0_COLD_CUTTING_DIALOG_REQUIRED');
       rec.stocks = await S.p.$$eval('#cuttingStocks fieldset', fs => fs.map(f => [...f.querySelectorAll('input')].map(i => i.value).join('|')));
       rec.globals = await S.p.$$eval('#cuttingGlobals [data-setting]', is => is.map(i => i.dataset.setting + '=' + i.value));
       await shot('C0-cutting-cold');
