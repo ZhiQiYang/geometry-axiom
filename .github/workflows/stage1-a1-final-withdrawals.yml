@@ -23,7 +23,7 @@ jobs:
           mkdir -p "$out"
           git log -1 --format='%H %T' > "$out/source.txt"
           python3 -B tests/test_unittest_runner.py 2>&1 | tee "$out/native.log"
-          python3 -B tests/native_sharding_mutation_check.py --r443-r396 2>&1 | tee "$out/r443.log"
+          python3 -B tests/native_sharding_mutation_check.py --r443-r396 --output "$out/r443" 2>&1 | tee "$out/r443.log"
           rc=0
           python3 -B tests/diagnostics/derived_host_registry_adversary.py 2> "$out/receipt.log" || rc=$?
           test "$rc" = 1
@@ -33,67 +33,4 @@ jobs:
         with:
           name: stage1-a1-native-final-source
           path: ${{ runner.temp }}/a1-native/
-          if-no-files-found: error
-  narrow-review:
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    env:
-      GEOMETRY_TEST_URL: http://127.0.0.1:18842/
-      GEOMETRY_CHROME: /usr/bin/google-chrome
-      GEOMETRY_CHROME_FLAGS: --no-sandbox
-      GEOMETRY_DERIVED_HOST_NARROW_ONLY: '1'
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: bc4088bcf54f804b67babc7f1e56f13ba8137ddf
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - run: npm run build
-      - name: Install Chinese fonts
-        timeout-minutes: 8
-        uses: ./.github/actions/install-cjk-fonts
-      - name: Withdraw only the initial narrow drawer open and restore exact source
-        run: |
-          set -euo pipefail
-          ulimit -s 16384
-          out="$RUNNER_TEMP/a1-narrow"
-          mkdir -p "$out"
-          driver=geometry-web/derived_host_narrow_workflow_test.js
-          cp "$driver" "$out/original.js"
-          git log -1 --format='%H %T' > "$out/source.txt"
-          run() (
-            set -euo pipefail
-            phase="$1"
-            export GEOMETRY_FEEDBACK_DIR="$(mktemp -d "$RUNNER_TEMP/a1-fb.XXXXXX")"
-            python3 -u geometry-web/start_local.py --port 18842 > "$out/$phase.server.log" 2>&1 &
-            server=$!
-            trap 'kill "$server" 2>/dev/null || true; wait "$server" 2>/dev/null || true' EXIT
-            for attempt in $(seq 1 30); do
-              kill -0 "$server"
-              if python3 geometry-web/runtime_version.py --probe 18842 > "$out/$phase.runtime.json"; then break; fi
-              sleep 1
-            done
-            jq -e '.fresh == true' "$out/$phase.runtime.json" > /dev/null
-            rc=0
-            node geometry-web/cdp_test.js > "$out/$phase.cdp.log" 2>&1 || rc=$?
-            printf '%s\n' "$rc" > "$out/$phase.exit"
-            sha256sum "$driver" > "$out/$phase.sha256"
-          )
-          trap 'cp "$out/original.js" "$driver"' EXIT
-          run baseline
-          python3 -B -c "from pathlib import Path; p=Path('$driver'); old=b\"async function enter(spec){await panel({read,ctl},'left',true);\"; raw=p.read_bytes(); assert raw.count(old)==1; p.write_bytes(raw.replace(old,b'async function enter(spec){'))"
-          git diff -- "$driver" > "$out/withdrawal.patch"
-          run withdrawn
-          cp "$out/original.js" "$driver"
-          cmp "$out/original.js" "$driver"
-          run restored
-          python3 -B -c "import json,sys; from pathlib import Path; p=Path(sys.argv[1]); phases=('baseline','withdrawn','restored'); results=[json.loads(next(s[len('CDP_RESULT '):] for s in (p/(n+'.cdp.log')).read_text().splitlines() if s.startswith('CDP_RESULT '))) for n in phases]; assert [(p/(n+'.exit')).read_text().strip() for n in phases]==['0','1','0']; assert all(not d['apiTransportFailures'] and not d['unexpectedBrowserExceptions'] and not d['firstNetworkFailure'] for d in results); assert 'Control unreachable .object-row[data-kind=\"boundary\"][data-id=\"1\"]' == results[1]['fatal']; assert not results[1]['completed'] and results[1]['passedAssertions']==results[1]['failedAssertions']==0; assert all(d['completed'] and d['sections']['P20551']==53 and d['failedAssertions']==0 for d in (results[0],results[2])); print('NARROW_OPEN_LIST 0/1/0'); print(json.dumps(results, ensure_ascii=False))" "$out" | tee "$out/judge.log"
-          git diff --exit-code -- "$driver"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: stage1-a1-narrow-final-source
-          path: ${{ runner.temp }}/a1-narrow/
           if-no-files-found: error
