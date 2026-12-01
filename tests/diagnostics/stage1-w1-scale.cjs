@@ -270,6 +270,8 @@ async function observe(page, spec, label) {
     const before = await dump(page);
     check('W1_SCALE_EXACTLY_500_NATIVE_TIMBERS', before.split(/\r?\n/).filter(line => /^timber /.test(line)).length === 500);
     await closeLeft(page);
+    await page.keyboard.press('f');
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
     const hosts = await page.evaluate(async () => {
       const [s, r] = await Promise.all([apiRequest('surfaces'), apiRequest('references')]);
       if (!s.ok || !r.ok) throw Error('W1_SCALE_NATIVE_READ');
@@ -307,7 +309,11 @@ async function observe(page, spec, label) {
             }
             return null;
           },selector);
-          check('W1_SCALE_TRUSTED_HIT_POINT_'+label, !!hit);
+          const placement = await page.evaluate(sel => {
+            const node=document.querySelector(sel), canvas=document.querySelector('#ocv');
+            return {card:node?.getBoundingClientRect()?.toJSON(),canvas:canvas?.getBoundingClientRect()?.toJSON(),zoom:oc.zoom};
+          },card);
+          check('W1_SCALE_TRUSTED_HIT_POINT_'+label, !!hit,{placement,render});
           if (!hit) throw Error('W1_SCALE_NO_REACHABLE_TIMBER '+label);
           await page.evaluate(() => {
             window.__w1Scale = {};
