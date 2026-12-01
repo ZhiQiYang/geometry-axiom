@@ -1,0 +1,68 @@
+name: Verify the complete train native budgets and named reversions
+on:
+  push:
+    branches: ['codex/stage1-train-budget-proof-20261201']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: d0c47ecc558caeea032e55386433cbb4afad9a74
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exercise the original 1200-second budget and original native contract
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export GEOMETRY_PYTHON=python3
+          out="$RUNNER_TEMP/train-budget"
+          mkdir -p "$out"
+          git log -1 --format='%H %T %P' > "$out/tested.txt"
+          path=tests/native_shards.py
+          original="$(git rev-parse 5cb228fbf2a8038b0b0d1fe39b723baf159c51e8:$path)"
+          fixed="$(git rev-parse d0c47ecc558caeea032e55386433cbb4afad9a74:$path)"
+          test "$original" != "$fixed"
+          test "$(git diff --name-only 5cb228fbf2a8038b0b0d1fe39b723baf159c51e8 d0c47ecc558caeea032e55386433cbb4afad9a74)" = "$path"
+          run_budget() {
+            local phase="$1" expected="$2" rc=0
+            python3 -B tests/test_unittest_runner.py NativeShardCoverage.test_profile_balances_measured_work > "$out/$phase.log" 2>&1 || rc=$?
+            echo "$rc" > "$out/$phase.exit"
+            test "$rc" = "$expected" || { tail -60 "$out/$phase.log"; exit 1; }
+            if [[ "$rc" = 1 ]]; then
+              grep -F '1226341 not less than 1200000 : R378_MEASURED_RECEIPT_BUDGET: per-suite maximum across all runs' "$out/$phase.log"
+              grep -F 'FAILED (failures=1)' "$out/$phase.log"
+            else
+              grep -Fx OK "$out/$phase.log"
+            fi
+          }
+          git show 5cb228fbf2a8038b0b0d1fe39b723baf159c51e8:$path > "$path"
+          test "$(git hash-object "$path")" = "$original"
+          run_budget t 1
+          git restore -- "$path"
+          run_budget p 0
+          git show 5cb228fbf2a8038b0b0d1fe39b723baf159c51e8:$path > "$path"
+          run_budget withdrawn 1
+          git restore -- "$path"
+          test "$(git hash-object "$path")" = "$fixed"
+          run_budget restored 0
+          git diff --exit-code
+          python3 -B tests/test_unittest_runner.py > "$out/complete-suite.log" 2>&1 || { tail -120 "$out/complete-suite.log"; exit 1; }
+          python3 -B tests/native_sharding_mutation_check.py --output "$out/original-withdrawals" > "$out/withdrawals-summary.log" 2>&1 || { tail -120 "$out/withdrawals-summary.log"; exit 1; }
+          git show "$GITHUB_SHA:.github/scripts/stage1-envelope-plan-proof.py" > "$RUNNER_TEMP/envelope-plan-proof.py"
+          python3 -B "$RUNNER_TEMP/envelope-plan-proof.py" | tee "$out/partition.json"
+          python3 -B tests/registry_migrate.py check --self-test --trusted-base 43d7e01f98515d894cbd3a539391efcb0cc51e7c --report "$out/registry-contract.json" > "$out/registry.log" 2>&1 || { tail -100 "$out/registry.log"; exit 1; }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: train-native-six-shard-proof
+          path: ${{ runner.temp }}/train-budget
+          if-no-files-found: error
