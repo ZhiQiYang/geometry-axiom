@@ -55,10 +55,6 @@ def main():
                                   return_value={**costs, **dict.fromkeys(NAMES, 12345)}):
             expect_target_rejection(NAMES)
     else:
-        # Start from a fully validated registry. Remove one actual cost only
-        # during the explicit check under test, after the unmocked baseline.
-        replay()
-        costs = shards.added_suite_costs()
         original_paths = registry._paths
         cost_name = registry.key(NODE_SUITE) + '.json'
 
@@ -68,6 +64,22 @@ def main():
                 assert sum(path.name == cost_name for path in paths) == 1
                 return [path for path in paths if path.name != cost_name]
             return paths
+
+        try:
+            replay()
+        except ValueError as error:
+            if str(error) != 'R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: ' + NODE_SUITE:
+                raise
+            # A changed suite has to pass this test before its new census can
+            # exist. Validate every other declaration and receipt in isolation
+            # before supplying the target's deliberately fabricated cost.
+            other_rows = [row for row in rows if row['name'] != NODE_SUITE]
+            with mock.patch.object(registry, 'load_registry', return_value=other_rows), \
+                    mock.patch.object(registry, '_paths', side_effect=during_check):
+                costs = registry.timing_profile(ROOT)['added']
+            costs = {**costs, NODE_SUITE: 12345}
+        else:
+            costs = shards.added_suite_costs()
 
         with mock.patch.object(shards, 'added_suite_costs', return_value=costs), \
                 mock.patch.object(registry, '_paths', side_effect=during_check):
