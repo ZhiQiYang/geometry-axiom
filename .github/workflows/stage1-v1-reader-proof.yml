@@ -1,0 +1,95 @@
+name: 階段一 V1 正典閱讀器重建證明
+on:
+  push:
+    branches: ['codex/stage1-v1-reader-20261201']
+permissions:
+  contents: read
+jobs:
+  reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 45793cf009fc2465a182b98198150702ff83b038
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 檢查原稿、重建、撤回及恢復
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONUTF8=1
+          out="$RUNNER_TEMP/v1-reader-proof"
+          mkdir -p "$out"
+          orig=45793cf009fc2465a182b98198150702ff83b038
+          reader='geometry-guide/公理層-閱讀器.html'
+          test "$(git rev-parse HEAD)" = "$orig"
+          git config core.quotepath false
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git switch -c stage1-v1-reader-result
+
+          run_cmd() {
+            local stage=$1
+            shift
+            local code=0
+            "$@" >"$out/$stage.log" 2>&1 || code=$?
+            printf '%s\n' "$code" >"$out/$stage.exit"
+            tail -n 6 "$out/$stage.log"
+            return "$code"
+          }
+
+          red() {
+            local stage=$1
+            if run_cmd "$stage" python3 -B tests/test_axiom_reader.py; then return 1; fi
+            test "$(cat "$out/$stage.exit")" = 1
+            grep -E '^FAIL: test_source_line_shift_keeps_reader_bytes\b' "$out/$stage.log"
+            grep -E '^FAIL: test_every_patch_actually_lands\b' "$out/$stage.log"
+            grep -E '^FAIL: test_rebuild_is_byte_idempotent_and_keeps_reviews\b' "$out/$stage.log"
+            grep -F 'R374_TEMPLATE_IDEMPOTENT' "$out/$stage.log" >/dev/null
+            grep -Fx 'FAILED (failures=9)' "$out/$stage.log"
+          }
+
+          green() {
+            local stage=$1
+            run_cmd "$stage" python3 -B tests/test_axiom_reader.py
+            grep -E '^Ran 53 tests in ' "$out/$stage.log"
+            grep -Fx 'OK' "$out/$stage.log"
+          }
+
+          red baseline
+          run_cmd generate python3 -B geometry-guide/sync_axiom_reader.py
+          run_cmd check python3 -B geometry-guide/sync_axiom_reader.py --check
+          green regenerated
+          test "$(git diff --name-only)" = "$reader"
+          git add -- "$reader"
+          git commit -m 'Regenerate the canonical axiom reader for V1 source bindings'
+          result=$(git rev-parse HEAD)
+          test "$(git rev-parse HEAD^)" = "$orig"
+          test "$(git diff-tree --no-commit-id --name-only -r HEAD)" = "$reader"
+
+          git restore --source="$orig" --worktree -- "$reader"
+          red withdrawal
+          git restore --source="$result" --worktree -- "$reader"
+          run_cmd restored-check python3 -B geometry-guide/sync_axiom_reader.py --check
+          green restored
+          git diff --exit-code
+          git diff --cached --exit-code
+
+          git bundle create "$out/reader.bundle" "^$orig" refs/heads/stage1-v1-reader-result
+          git bundle verify "$out/reader.bundle" >"$out/bundle-verify.log" 2>&1
+          {
+            printf 'base %s\nresult %s\n' "$orig" "$result"
+            git diff --numstat "$orig" "$result"
+            for rev in "$orig" "$result"; do
+              printf '%s blob %s SHA256 ' "$rev" "$(git rev-parse "$rev:$reader")"
+              git show "$rev:$reader" | sha256sum
+            done
+            sha256sum "$out/reader.bundle"
+          } | tee "$out/result.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-v1-reader-proof
+          path: ${{ runner.temp }}/v1-reader-proof/
+          if-no-files-found: error
