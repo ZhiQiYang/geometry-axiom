@@ -10,6 +10,10 @@ import sys
 MAIN = '43d7e01f98515d894cbd3a539391efcb0cc51e7c'
 SOURCES = {512:'13d52ac73dbcdd65e1212443c9434c12d7ad4daf', 501:'25f27145c56a8379e70e451db798c689d2bab0bc', 521:'262d6663d15678ff523372d765362a0ebd79edce', 526:'c00a01b6a92791a34bc5041422cab05f9d84af17'}
 DIAG = 'd90e40a81138600c92881d6b9a8a909633302084'
+MEASURED_CANVAS_PATHS = {'geometry-web/canvas_sections/P5121.js','geometry-web/cdp_sections.d/P5121.json','geometry-web/cdp_sections.d/P5191.json','geometry-web/cutting_plan_test.js'} | {
+    f'geometry-web/canvas-registry/costs/{section}/{artifact}/{filename}'
+    for section,artifact in [('P5121','15448293690'),('P5121','15455702042'),('P5191','15446138127')]
+    for filename in ('artifact.zip','receipt.json')}
 BRANCH = 'codex/stage1-train-20261201'
 CANDIDATES = '.github/evidence/mutations/candidates/'
 OUT = Path(os.environ['RUNNER_TEMP']) / 'train-proof'
@@ -148,9 +152,12 @@ def main():
     result=rows[-1]['sha']
     paths=show('diff','--name-only',DIAG,result).splitlines()
     (OUT/'diagnostic-differences.txt').write_text('\n'.join(paths)+'\n')
-    differences=[p for p in paths if (p.startswith('geometry-web/') or p.startswith('geometry-core/') or p=='current_geometry.c') and not (p.startswith('geometry-core/domain-decoupling/') or p.startswith('geometry-web/canvas_sections/') or p.endswith('_test.js'))]
+    differences=[p for p in paths if (p.startswith('geometry-web/') or p.startswith('geometry-core/') or p=='current_geometry.c') and not (p.startswith('geometry-core/domain-decoupling/') or p in MEASURED_CANVAS_PATHS)]
     print('DIAGNOSTIC_APP_DIFFERENCES',differences,flush=True)
     assert not differences,('INSPECT_DIAGNOSTIC_APP_DIFFERENCES',differences)
+    for p in set(paths)&MEASURED_CANVAS_PATHS:
+        author=SOURCES[512] if '5121' in p else SOURCES[521]
+        assert git('ls-tree',result,'--',p)==git('ls-tree',author,'--',p),('TRAIN_IMPORTED_CANVAS_RECEIPT_BYTES',p)
     assert show('rev-parse',result+':geometry-core/kernel')=='338958e3eb030c9fbd6fd0d29ab7ddd6d404cdf0'
     assert show('rev-parse',result+':'+bridge_file)=='a257f7a6ba6ece8af7dfb0629bf4c697fd925c1c'
     assert show('rev-parse',DIAG+':'+bridge_file)==show('rev-parse',result+':'+bridge_file)
