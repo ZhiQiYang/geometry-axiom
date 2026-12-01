@@ -820,23 +820,26 @@ def restore_pre_r09b_source(current_bytes, queue_bytes, delta_bytes=None):
     return previous
 
 
-# J8 (#508 items 2, 5, 6, 8 and 26) is the next separately approved overlay:
-# the user chose option A ("核可…全文") for each item on 2026-12-02 (#508 comment
-# 7324188112). Its exact bytes are reversed before the R09b gate. The frozen delta
+# J8 (#508 items 1, 2, 5, 6, 8 and 26) is the next separately approved overlay:
+# the user chose option A ("核可…全文") for items 2, 5, 6, 8 and 26 on 2026-12-02
+# (#508 comment 7324188112) and approved the full 1A text of item 1 by "核可 1A"
+# (#508 comment 7324577660). Its exact bytes are reversed before the R09b gate. The frozen delta
 # is derived mechanically from comments 7322825419 / 7322817439 by
 # tests/make_j8_approved_delta.py; the approval is bound to the record comment's
 # body hash until the J8 decision record (PR #538) reaches 決策佇列.md.
-J8_APPROVED_SHA256 = "febfcbc25e1fa26645b8d67d637371b54ba1f70d15553ef4e14bd5a19ef81ece"
-J8_APPROVED_BLOB = "bd9a14da888ce2d24665c6932002d7e10e49cf96"
-J8_DELTA_SHA256 = "a229166678d2017fa65474ead30c667d28047aacc90f40fa26fc294c6bbee142"
+J8_APPROVED_SHA256 = "1ad22e43f20db11e1305c95f376151129e6323ba859320ebb3602b49884b1594"
+J8_APPROVED_BLOB = "e3000bca4906b535c2a08dbc26333adc68ab8aac"
+J8_DELTA_SHA256 = "b11030f0f34aef3c5be2874a8b63cc3ce16dd5fd8edd1b8fb8e5553b73b9a4ae"
 J8_SOURCE_BODY_SHA256 = ["3da317554221644767ee05f332055ffc9cf999a4aa4c353179abd96abf5041d8",
                          "a111782f02ba9bcf3afd94221aa69f936944a8805239deef5c57a01e53431df1"]
-J8_APPROVAL_BODY_SHA256 = "f164921edae113e1fa8dd2bc6e910d55130e49704f6323950ff6a4b6596e2945"
+J8_APPROVAL_BODY_SHA256 = ["f164921edae113e1fa8dd2bc6e910d55130e49704f6323950ff6a4b6596e2945",
+                           "90f725e2c98b8370d75b0247e13c138fe91000ab47d09890f943e537d1460f57"]
 J8_A_LABELS = [f"A{i:02d}" for i in range(1, 60)]
+J8_ITEM1_LABELS = sorted(["P1 D9 附加段", "P1 D41a", "P1 D63 附加段", "P1 I52a", "P1 R41a"])
 
 
 def restore_pre_j8_source(current_bytes, delta_bytes=None):
-    """Reverse only the approved J8 text (A01-A59, appendix 2 ten places, R⟨FT2⟩, 包樑, FTG1)."""
+    """Reverse only the approved J8 text (1A, A01-A59, appendix 2 ten places, R⟨FT2⟩, 包樑, FTG1)."""
     current = normalized(current_bytes).encode("utf-8")
     require(hashlib.sha256(current).hexdigest() == J8_APPROVED_SHA256
             and hashlib.sha1(b"blob " + str(len(current)).encode() + bytes([0]) + current).hexdigest() == J8_APPROVED_BLOB,
@@ -852,10 +855,11 @@ def restore_pre_j8_source(current_bytes, delta_bytes=None):
             and delta["beforeBlob"] == R09B_APPROVED_BLOB and delta["approvedBlob"] == J8_APPROVED_BLOB
             and delta["sourceCommentBodySha256"] == J8_SOURCE_BODY_SHA256
             and delta["approvalCommentBodySha256"] == J8_APPROVAL_BODY_SHA256
-            and delta["approvedItems"] == [2, 5, 6, 8, 26]
+            and delta["approvedItems"] == [1, 2, 5, 6, 8, 26]
             and sorted(label for label in labels if label.startswith("A")) == J8_A_LABELS
-            and "A60" not in labels and len(labels) == 70,
-            "J8_DELTA_SCOPE", "J8 scope is exactly items 2, 5, 6, 8 (A01-A59) and 26")
+            and "A60" not in labels and len(labels) == 75
+            and sorted(label for label in labels if label.startswith("P1 ")) == J8_ITEM1_LABELS,
+            "J8_DELTA_SCOPE", "J8 scope is exactly items 1 (1A), 2, 5, 6, 8 (A01-A59) and 26")
     text = current.decode("utf-8")
     for block in reversed(delta["blocks"]):
         require(text.count(block["new"]) == 1, "J8_REVERSE_ANCHOR", block["label"])

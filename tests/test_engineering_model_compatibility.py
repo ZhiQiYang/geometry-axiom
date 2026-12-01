@@ -42,7 +42,7 @@ R03_ADOPTION_VERSION = ("73f31618a84d4feb6fdb526a9f419c24270a0d90", "323de5e3ffd
 R13_ADOPTION_VERSION = ("fd52705bbcbc387679b02b8bef0bb80db174a6e9", "3628b16ba37fc84e193a57fb8523a6290882c8e4a005382beb74faba392645a0")
 # R09b (#44, Q1-A + Q2-A) adopts the approved text only; the executor retains its current capabilities.
 R09B_ADOPTION_VERSION = ("4423f5b76ed37db71edf28f7d22c97358711efe4", "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd")
-J8_ADOPTION_VERSION = ("f9c9e049c2f4f00fe39bc77abe77d9e3913c0005", "febfcbc25e1fa26645b8d67d637371b54ba1f70d15553ef4e14bd5a19ef81ece")
+J8_ADOPTION_VERSION = ("3255c089bbefbe92dc1545eca24e9ca4f5558967", "1ad22e43f20db11e1305c95f376151129e6323ba859320ebb3602b49884b1594")
 # The #309 commit's executor pair (#260 A/B text). #309 reaches main only as the second parent
 # of a merge commit, so no first-parent state of main ever declared it (P-181): like the
 # interim digests listed in modeling/__init__.py it is deliberately NOT an accepted version.
@@ -78,7 +78,7 @@ CARD_CLAUSE_SHA256 = {
     'fd52705bbcbc387679b02b8bef0bb80db174a6e9': _CARD_CLAUSES,
     '4423f5b76ed37db71edf28f7d22c97358711efe4': _CARD_CLAUSES,
     # J8 (#508, A43 / A29) changes the D64 text itself; recorded as actually committed.
-    'f9c9e049c2f4f00fe39bc77abe77d9e3913c0005': {
+    '3255c089bbefbe92dc1545eca24e9ca4f5558967': {
         'D64': 'aa15eddcf4e6e78b8f9aa26bb3b58526b024cb14215f72d52975a6ff4edde3f0',
         'I74': '9925536849dd62c9f52a7d2e02c49c88c820b29be4404ca39d952b404adba551',
         'R60': '8c1513dfa65831b34a54a53ad3d6000b3234d4d09945a43071fe5992e70d50e7',

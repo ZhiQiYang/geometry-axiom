@@ -16,8 +16,8 @@ from .common import (ModelError, canonical_bytes, digest, strict_json_loads,
 
 # The source commit contains the adopted axiom bytes identified by this digest.
 # Update only after committing the corresponding SSOT change (MODELING-CONTRACT).
-AXIOM_REVISION = "f9c9e049c2f4f00fe39bc77abe77d9e3913c0005"
-AXIOM_SHA256 = "febfcbc25e1fa26645b8d67d637371b54ba1f70d15553ef4e14bd5a19ef81ece"
+AXIOM_REVISION = "3255c089bbefbe92dc1545eca24e9ca4f5558967"
+AXIOM_SHA256 = "1ad22e43f20db11e1305c95f376151129e6323ba859320ebb3602b49884b1594"
 # GEO-261 separates general geometry from the default woodworking template;
 # it does not change these saved packages' geometry, formats or capabilities.
 # Preserve the exact released pre-adoption pair, including every source-era gate.
@@ -76,9 +76,10 @@ PRE_RECONSTRUCTION_AXIOM_VERSIONS = frozenset({
 PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS = frozenset({
     ("fd52705bbcbc387679b02b8bef0bb80db174a6e9", "3628b16ba37fc84e193a57fb8523a6290882c8e4a005382beb74faba392645a0"),
 })
-# J8 (#508 items 2, 5, 6, 8 and 26, approved 2026-12-02) adopts cutting-plan/2
-# and timber-takeoff-sets/1 wording, R⟨FT2⟩, the beam-wrap text, FTG1 and the
-# A01-A59 audit revisions as text only. This executor implements none of them.
+# J8 (#508 items 1, 2, 5, 6, 8 and 26, approved 2026-12-02) adopts cutting-plan/2
+# and timber-takeoff-sets/1 wording, R⟨FT2⟩, the beam-wrap text, FTG1, the
+# A01-A59 audit revisions and the 1A one-time copy (D41a/I52a/R41a, D9/D63
+# add-ons; saved-space-finish-copy/1) as text only. This executor implements none of them.
 # Preserve the exact previous released R09b pair, its geometry and every source-era gate.
 PRE_J8_AXIOM_VERSIONS = frozenset({
     ("4423f5b76ed37db71edf28f7d22c97358711efe4", "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd"),
