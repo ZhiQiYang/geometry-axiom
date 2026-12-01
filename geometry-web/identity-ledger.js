@@ -115,7 +115,17 @@
       const savedId = root.id;
       const node = liveOf(current, root);
       const currentIncarnation = validMark(node?.incarnation) ? node.incarnation : null;
-      if (!active || !rootValid(root) || root.incarnation == null || root.uncovered) {
+      // Native source-inspector nodes must name the same typed key as the index.
+      // A malformed response cannot certify continuity. A complete read with a
+      // genuinely missing key still reaches R57's absent branch below.
+      // Pure Map adapters retain their existing, already-validated contract.
+      const incompleteNativeRead = graph?.data?.schema === 'source-inspector/1' &&
+        (graph.data.complete !== true || graph.data.live !== true);
+      const malformedNativeRoot = graph?.data?.schema === 'source-inspector/1' &&
+        (node ? node.key !== liveKey(root) || node.kind !== root.kind || node.id !== String(root.id) :
+          entries.some(([, value]) => value?.kind === root.kind &&
+            (value.id === String(root.id) || value.id === root.id)));
+      if (!active || !rootValid(root) || root.incarnation == null || root.uncovered || malformedNativeRoot || incompleteNativeRead) {
         return {...copy(root), id: savedId, currentIncarnation, status: "unknown", confirmed: false};
       }
       let status = "absent";

@@ -41,6 +41,9 @@ class BinaryFreshnessTests(unittest.TestCase):
 
     def fake_compile(self, binary, source):
         binary.path.write_bytes(b'public fixture\r\nnever execute')
+        # 成功的模擬連結每次都給產物新的時間戳，兩次快寫也可在粗粒度檔案系統上區分。
+        stamp = 1_700_000_000 + 2 * self.compile.call_count
+        os.utime(binary.path, (stamp, stamp))
         return 0, '', False
 
     def build(self):
