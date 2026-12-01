@@ -922,12 +922,14 @@ window.EngineeringWorkspace = (() => {
     return [...value.materials.map(record=>({op:'publish-material',value:record.value,fingerprint:record.fingerprint})),...value.methods.map(record=>({op:'publish-method',value:record.value,fingerprint:record.fingerprint})),...['material','method'].flatMap(kind=>value[kind==='material'?'materials':'methods'].map(record=>({op:'archive',kind,...ref(record.value),value:record.archived})))];
   }
   async function exportPackage() {
+    let url;
     try {
       const value={schema:'engineering-package/1',materials:packageRecords(state.snapshot.materials),methods:packageRecords(state.snapshot.methods)};
       validatePackage(value);
-      const url=URL.createObjectURL(new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'})),link=document.createElement('a');
-      link.href=url;link.download='工程規格-做法包.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('做法包下載已開始，請確認檔案已存到電腦。');
-    }catch(error){message(error.message,'error');}
+      url=URL.createObjectURL(new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'}));const link=document.createElement('a');
+      link.href=url;link.download='工程規格-做法包.json';link.click();message('做法包下載已開始，請確認檔案已存到電腦。');
+    }catch(error){message('做法包匯出失敗：'+error.message,'error');}
+    finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),1000);}
   }
   return {configure,open,close,refresh:()=>load(false),get isOpen(){return !!dialog?.open;}};
 })();

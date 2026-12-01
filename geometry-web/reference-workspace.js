@@ -229,9 +229,11 @@ const ReferenceWorkspace = (() => {
   function recoveryMessage(state,message) { recovery={state,message};schedulePresentation(); }
   function recoveryStore(mode,operation) {
     return new Promise((resolve,reject)=>{
-      const transaction=recoveryDB.transaction("projects",mode),request=operation(transaction.objectStore("projects"));
+      const transaction=recoveryDB.transaction("projects",mode);let request;
       transaction.oncomplete=()=>resolve(request?.result);transaction.onerror=()=>reject(transaction.error || new Error("本機恢復資料寫入失敗。"));
       transaction.onabort=()=>reject(transaction.error || new Error("本機恢復資料交易已中止。"));
+      try { request=operation(transaction.objectStore("projects")); }
+      catch(error) { try { transaction.abort(); } catch(_) {} reject(error); }
     });
   }
   const sceneFingerprint = text => P.sha(new TextEncoder().encode(text.replace(/\r\n/g,"\n")));
@@ -1899,8 +1901,9 @@ const ReferenceWorkspace = (() => {
     }finally{await releaseDetachedPDFContext(preparedContext);if(pendingLoad?.transaction!==owner)finishSceneTransaction(owner);busy=false;busyLabel='';present();scheduleRecovery();}
   }
   function download(bytes,name) {
-    const url=URL.createObjectURL(new Blob([bytes],{type:"application/zip"})),a=document.createElement("a");
-    a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    const url=URL.createObjectURL(new Blob([bytes],{type:"application/zip"}));
+    try { const a=document.createElement("a");a.href=url;a.download=name;a.click(); }
+    finally { setTimeout(()=>URL.revokeObjectURL(url),30000); }
   }
   // #400: last project-save outcome. A rejection must stay visible to later
   // asynchronous status writers (room confirmation finishing after the click),
@@ -1910,7 +1913,7 @@ const ReferenceWorkspace = (() => {
   async function save() {
     let written;
     try { written=await saveProjectFile(); }
-    catch (error) { noteSaveOutcome(false,error?.message||"保存失敗"); throw error; }
+    catch (error) { const message=error?.message||"保存失敗";noteSaveOutcome(false,message);setStatus("✗ 專案未保存："+message);throw error; }
     if (written) noteSaveOutcome(true,"");
     return written;
   }
@@ -1934,7 +1937,7 @@ const ReferenceWorkspace = (() => {
       try { handle=handlePromise && await handlePromise; } catch(e) { if(e.name==="AbortError")return;throw e; }
       assertContext(c);
       const {bytes,stamp}=await exportSnapshot(c);
-      if(handle){const writable=await handle.createWritable();try{await writable.write(bytes);await writable.close();}catch(e){await writable.abort().catch(()=>{});throw e;}
+      if(handle){const writable=await handle.createWritable();try{await writable.write(bytes);await writable.close();}catch(e){try{await writable.abort();}catch(_){}throw e;}
         c.provenance.lastSavedAt=new Date().toISOString();
         if (unchanged(stamp)) {
           // A valid file was saved, but failed candidate synchronization leaves input unsaved.
