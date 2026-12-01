@@ -1,0 +1,56 @@
+name: Import and verify the official A1 train measurement
+on:
+  push:
+    branches: ['codex/stage1-train-native-intake-20261201']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1a7d0816b72a59794a7f1113fe35163952f142bb
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Apply the original importer and verify the native judges
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/verified-history"
+          mkdir "$out"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          test "$(git rev-parse HEAD)" = 1a7d0816b72a59794a7f1113fe35163952f142bb
+          git switch -c codex/stage1-train-history-verified-20261201
+          python3 -B tests/native_registry.py --import-suite node:derived_host_presentation \
+            --run-id 46648415662 --job-id 142645752843 --artifact-id 15489211369 \
+            --member report.json --planning-upper-ms 30000 --out "$RUNNER_TEMP/intake" | tee "$out/import.json"
+          cp -a "$RUNNER_TEMP/intake"/. .
+          git diff --exit-code -- tests/suites.d/node__derived_host_presentation.json
+          node --test --test-reporter=tap tests/test_derived_host_presentation.js tests/diagnostics/derived_host_canvas_contract.cjs > "$out/a1.log" || { tail -120 "$out/a1.log"; exit 1; }
+          grep -Fx '# pass 31' "$out/a1.log"
+          grep -Fx '# fail 0' "$out/a1.log"
+          rc=0
+          python3 -B tests/diagnostics/derived_host_registry_adversary.py > "$out/fake-cost.log" 2>&1 || rc=$?
+          test "$rc" = 1
+          grep -Fx "R205D_TARGET_NATIVE_RECEIPT: R386_NATIVE_EXACT_COST_COVERAGE: missing=['node:derived_host_presentation'] extra=[]" "$out/fake-cost.log"
+          GEOMETRY_PYTHON=python3 python3 -B tests/test_unittest_runner.py > "$out/native-runner.log" 2>&1 || { tail -120 "$out/native-runner.log"; exit 1; }
+          git add tests/native-costs.d/node__derived_host_presentation.json tests/registry-evidence/native/
+          git diff --cached --check
+          git commit -m 'Adopt the measured native suite receipt for the phase-one train'
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git diff-tree -r --name-status HEAD^ HEAD | tee "$out/changed.tsv"
+          test "$(wc -l < "$out/changed.tsv")" = 2
+          git push origin HEAD:refs/heads/codex/stage1-train-history-verified-20261201
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-train-native-history-intake
+          path: ${{ runner.temp }}/verified-history
+          if-no-files-found: error
