@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-core/framing-template/oracle/u4_stagger_oracle.py",
+    "reason": "U4 已確認交丁鋪排的研究幾何參考；僅由獨立測試及研究統一 oracle 載入，產生完整候選後再交由獨立檢查器驗收。不是產品 W 層產生器，不被產品入口或受管產品模組載入。",
+    "sha256": "db64e0181e4b884c1fc47c3af91adccbe14fd43429b9fe1573412d9dce94983f"
+  },
+  "schema": "geometry-architecture-entry/1"
+}

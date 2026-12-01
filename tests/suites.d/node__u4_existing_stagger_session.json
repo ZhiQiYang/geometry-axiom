@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_u4_existing_stagger_session.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_u4_existing_stagger_session.js",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_u4_existing_stagger_session.js"
+  ],
+  "name": "node:u4_existing_stagger_session",
+  "order": "new/node__u4_existing_stagger_session",
+  "schema": "geometry-native-suite/1"
+}
