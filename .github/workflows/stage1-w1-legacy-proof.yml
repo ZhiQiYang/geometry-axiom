@@ -1,0 +1,78 @@
+name: Stage one W1 native receipt intake and exact history proof
+on:
+  push:
+    branches: ['codex/stage1-w1-legacy-proof-20261201']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: f1bdbc1500b205a1447c631ae720c643e061ecf8
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Import the original receipt and verify full native and named red-green withdrawal
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/w1-legacy-proof"
+          mkdir -p "$out"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git config core.hooksPath /dev/null
+          git switch -c codex-stage1-w1-legacy-proof-result
+          old=65397284be671f6b065d631550a5a930053217d2
+          path=tests/test_derived_host_presentation.js
+          original="$(git hash-object "$path")"
+          pattern='^R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS$'
+          red() {
+            local phase="$1" rc=0
+            node --test --test-name-pattern "$pattern" "$path" > "$out/$phase.log" 2>&1 || rc=$?
+            printf '%s\n' "$rc" > "$out/$phase.exit"
+            test "$rc" = 1
+            grep -F 'R205D_HISTORY_EXACT_LEGACY_COUNTS' "$out/$phase.log"
+            grep -Ex '# fail 1' "$out/$phase.log"
+          }
+          git show "$old:$path" > "$path"
+          red t
+          git restore "$path"
+          test "$(git hash-object "$path")" = "$original"
+          python3 -B tests/native_registry.py --import-suite node:derived_host_presentation \
+              --run-id 46574346150 --job-id 142392994122 --artifact-id 15451963280 \
+              --member report.json --planning-upper-ms 30000 --out "$RUNNER_TEMP/w1-intake" | tee "$out/import.json"
+          cp -a "$RUNNER_TEMP/w1-intake"/. .
+          git diff --exit-code "$old" -- tests/suites.d/node__derived_host_presentation.json
+          node --test "$path" tests/diagnostics/derived_host_canvas_contract.cjs |& tee "$out/p.log"
+          printf '0\n' > "$out/p.exit"
+          GEOMETRY_PYTHON=python3 python3 -B tests/test_unittest_runner.py |& tee "$out/native-runner.log"
+          git show "$old:$path" > "$path"
+          red withdrawal
+          git restore "$path"
+          test "$(git hash-object "$path")" = "$original"
+          node --test "$path" tests/diagnostics/derived_host_canvas_contract.cjs |& tee "$out/restored.log"
+          printf '0\n' > "$out/restored.exit"
+          git add tests/native-costs.d/node__derived_host_presentation.json tests/suites.d/node__derived_host_presentation.json tests/registry-evidence/native/
+          git diff --cached --check
+          git commit -m 'Adopt the official W1-compatible A1 native suite measurement'
+          git log -1 --format='%H %T %P' > "$out/native-result.txt"
+          git bundle create "$out/native-result.bundle" "^$old" refs/heads/codex-stage1-w1-legacy-proof-result
+          git show "$GITHUB_SHA:.github/scripts/stage1-official-adoption.py" > "$RUNNER_TEMP/stage1-official-adoption.py"
+          python3 -B "$RUNNER_TEMP/stage1-official-adoption.py" both 46566943925 2b927cbc14584fcea0ac7842cd5f80413aa3f5e1 46566943925 2b927cbc14584fcea0ac7842cd5f80413aa3f5e1 architecture-repo-evidence |& tee "$out/intake.log"
+          git commit -m 'Adopt original W1 mutation and architecture evidence'
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git bundle create "$out/result.bundle" "^$old" refs/heads/codex-stage1-w1-legacy-proof-result
+          git bundle verify "$out/result.bundle"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-w1-legacy-proof
+          path: ${{ runner.temp }}/w1-legacy-proof/
+          if-no-files-found: error
