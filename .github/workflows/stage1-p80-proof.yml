@@ -1,0 +1,40 @@
+name: Store P80 original and reopened rows
+on:
+  push:
+    branches: ['codex/stage1-p80-exact-reopen-20261201']
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_FEEDBACK_DIR: /tmp/p80-feedback
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      GEOMETRY_TIMBER_SCHEDULE_ONLY: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm run build
+      - uses: ./.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - run: |
+          set -euo pipefail
+          ulimit -s 16384
+          python3 -u geometry-web/start_local.py --port 18839 > "$RUNNER_TEMP/service.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            python3 geometry-web/runtime_version.py --probe 18839 >/dev/null 2>&1 && break
+            sleep 1
+          done
+          python3 geometry-web/runtime_version.py --probe 18839
+          node geometry-web/cdp_test.js |& tee "$RUNNER_TEMP/p80.log"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p80-reopen
+          path: ${{ runner.temp }}/p80.log

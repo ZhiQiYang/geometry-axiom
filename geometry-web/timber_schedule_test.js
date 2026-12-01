@@ -51,7 +51,7 @@ module.exports=async function({send,eval_,sleep,click,waitForUI,exceptionCount})
   {observe:`({exports:window.__s47Exports,hasReferenceData:!!fe.timberReferenceData,referenceFingerprint:fe.timberReferenceData?.sourceFingerprint?.slice(0,12)??null,exportedFingerprint:${JSON.stringify(exportedFingerprint?.slice(0,12)??null)},guidesLoadSeq:fe.guidesLoadSeq,toasts:[...document.querySelectorAll('#toastRegion .toast')].map(t=>t.textContent)})`});
  check('來源改動先更新且拒絕匯出過期料單',await eval_(`(async()=>__s47Exports===1&&fe.timberReferenceData.sourceFingerprint===(await apiRequest('references')).sourceFingerprint&&feTimberScheduleSnapshot().sourceFingerprint!==${JSON.stringify(exportedFingerprint)})()`));
  await eval_(`(async()=>{URL.createObjectURL=__s47URL;window.__s47Saved=await ReferenceWorkspace.exportBytes();window.__s47Rows=JSON.stringify(feTimberScheduleSnapshot().rows);await ReferenceWorkspace.importBytes(__s47Saved,'schedule.gcanvas');await renderObjects();await enterFocus('face',1);})()`);await timberPane();
- check('正式保存重開後可重新導出相同逐件料單',await eval_(`JSON.stringify(feTimberScheduleSnapshot().rows)===__s47Rows`));
+ check('正式保存重開後可重新導出相同逐件料單',await eval_(`JSON.stringify(feTimberScheduleSnapshot().rows)===__s47Rows`),await eval_(`({before:JSON.parse(__s47Rows),after:feTimberScheduleSnapshot().rows,available:feTimberScheduleSnapshot().availableHosts,scope:fe.scheduleView.includeDerived,phase:connection.phase,dump:ReferenceWorkspace.getProjectState().revision})`));
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  await timberPane();await sleep(150);
  await ctl('[data-schedule-timber="3"]');
