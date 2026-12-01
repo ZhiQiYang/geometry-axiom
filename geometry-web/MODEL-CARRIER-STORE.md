@@ -32,7 +32,11 @@ metadata 的投影交既有 ProjectStore 幾何驗證。JS 不解析新 DSL，�
 共享 `geometry-canvas/20`，profile/carrier 各自守門；profile 仍需
 section-profile/1。carrier 需 model-carrier-edit/1、source-reassociation/1
 兩項專案能力，不能冒充 native 能力。格式及能力計算含 nested scenario。
-舊檔原樣保存不升版；明示 /20 卻缺能力時，正規化不能偷偷補回。
+與 R13 同存時採 /21（房間）或 /22（RC），仍須保留兩項 carrier 能力。
+舊檔原樣保存不升版；明示 /20、/21、/22 卻缺能力時，正規化不能偷偷補回。
+一般開檔與本機恢復在替換目前 World 或寫歷史前，都重播完整 carrier
+足跡。原幾何驗證入口只接去除 metadata 的投影；完整見證另交 Python。
+內嵌方案也沿同一條完整驗證路徑，不將兩項專案能力混入 native 廣告。
 
 範圍為普通 faces 1–16 列、無障礙物；owned、plan 與其他未支援來源仍拒絕。
 來源 1 MiB、完整模型 8 MiB、沿革 64 步，保留原時限；超限整筆拒絕。

@@ -1953,6 +1953,7 @@ const ReferenceWorkspace = (() => {
     return JSON.stringify(ordered(a)) === JSON.stringify(ordered(b));
   }
   async function verifyStoredModel(model) {
+    model=P.spaceModelGeometryRecord(model);
     // Optional materials are independent: /3 may contain both kinds. A schema
     // label must never suppress verification of an explicitly saved package.
     const materialKeys = ["timbers", "profile_runs"].filter(key => Object.hasOwn(model.input, key));
@@ -2103,7 +2104,7 @@ const ReferenceWorkspace = (() => {
       assertCurrent();
     }
     assertCurrent();
-    if(verifyOnly){
+    if(verifyOnly || m.models.some(model=>model.schema==="geometry-saved-space-model/1")){
       await ScenarioIntegration.verifyProject(loaded,assertCurrent);assertCurrent();
     }
     return {loaded,c,ids};
