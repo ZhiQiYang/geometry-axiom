@@ -7728,7 +7728,7 @@ async function feOpenScheduleCutting() {
       throw Error('料單來源或範圍已變更，請重新核對再開啟裁切。');
     const scopes=TimberSchedule.cuttingScopes(snapshot),context=ReferenceWorkspace.context(),
       contextToken=ReferenceWorkspace.getProjectState().contextToken,session=connection.session;
-    CuttingWorkspace.open({workspace:ReferenceWorkspace,references:()=>apiRequest('references'),scopes,
+    CuttingWorkspace.open({workspace:ReferenceWorkspace,references:()=>apiRequest('references'),scopes,sourceSurface:snapshot.surface,
       locate:(piece,plan)=>{
         if(ReferenceWorkspace.context()!==context||ReferenceWorkspace.getProjectState().contextToken!==contextToken||
           connection.session!==session||connection.phase!=='ready'){
