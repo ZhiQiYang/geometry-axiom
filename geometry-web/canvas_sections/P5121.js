@@ -99,6 +99,13 @@ module.exports=async ({send,eval_,click,dblclick,waitForUI,makeCheck,exceptionCo
         return {host,rows:r.timbers.filter(t=>t.geometry?.surface===host?.id).map(t=>({id:t.id,...t.geometry}))};
       }.toString()+')()');
       check('W1_NATIVE_EXACT_MEMBERS '+width,!!expected.host&&expected.rows.length===53,{native:expected.rows.length});
+      // A full shard may leave the new project's cards several screenfuls away.
+      // Use the ordinary list and inspector navigation before refining the hit
+      // position. Locate also recovers a card from the compact-zoom range.
+      await openDrawer('#toggleLeft','left');
+      await ctl('.object-row[data-kind="boundary"][data-id="1"]');
+      await openDrawer('#toggleRight','right');
+      await ctl('#inspLocate');
       if(await read('innerWidth<=900&&document.body.classList.contains("drawer-left-open")'))await ctl('#toggleLeft');
       if(await read('innerWidth<=680&&document.body.classList.contains("drawer-right-open")'))await ctl('#toggleRight');
       const card='.ocard[data-kind="boundary"][data-id="1"]',hitSelector=card+' [data-skeleton-timber]';
@@ -133,6 +140,14 @@ module.exports=async ({send,eval_,click,dblclick,waitForUI,makeCheck,exceptionCo
         finally{await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:move.x2,y:move.y2,button:'middle',buttons:0,clickCount:1});}
         await frame();
       }
+      const inView=await call(function cardInView(selector){
+        const card=document.querySelector(selector).getBoundingClientRect();
+        const view=document.querySelector('#ocv').getBoundingClientRect();
+        const x=card.left+card.width/2,y=card.top+card.height/2;
+        return {x,y,visible:x>=Math.max(0,view.left)&&x<Math.min(innerWidth,view.right)
+          &&y>=Math.max(0,view.top)&&y<Math.min(innerHeight,view.bottom)};
+      },card);
+      check('W1_SOURCE_CARD_IN_VISIBLE_CANVAS '+width,inView.visible,inView);
       const hit = await call(function hitPoint(selector){
         const samples=[];
         const compact=(el)=>el&&[el.tagName,el.id,el.getAttribute('class'),el.closest('.ocard')?.dataset.kind,el.closest('.ocard')?.dataset.id];
