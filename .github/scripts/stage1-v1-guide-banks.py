@@ -46,9 +46,9 @@ for raw_path in raw_paths:
     data = data.replace(b'.geo.guide_lines', b'.guide_lines').replace(b'->geo.guide_lines', b'->guide_lines')
     data = re.sub(rb'WORLD_NEXT_ID\(([^,\r\n]+),\s*geo_guides_values\((&[^)\r\n]+)\),\s*geo_guides_count\(\2\),\s*(false|true)\)',
                   rb'WORLD_NEXT_ID_AT(\1, app_guides_at(\2,i_), app_guides_count(\2), \3)', data)
-    data = re.sub(rb'&geo_guides_values\((&[^)\r\n]+)\)\[([^\]\r\n]+)\]', rb'app_guides_at(\1,\2)', data)
+    data = re.sub(rb'(?<!&)&geo_guides_values\((&[^)\r\n]+)\)\[([^\]\r\n]+)\]', rb'app_guides_at(\1,\2)', data)
     data = re.sub(rb'geo_guides_values\((&[^)\r\n]+)\)\[([^\]\r\n]+)\]\.', rb'app_guides_at(\1,\2)->', data)
-    data = re.sub(rb'&scene->guides\[([^\]\r\n]+)\]', rb'app_guides_at(scene->guides,\1)', data)
+    data = re.sub(rb'(?<!&)&scene->guides\[([^\]\r\n]+)\]', rb'app_guides_at(scene->guides,\1)', data)
     data = re.sub(rb'scene->guides\[([^\]\r\n]+)\]\.', rb'app_guides_at(scene->guides,\1)->', data)
     if path.as_posix() == 'current_geometry.c':
         assert b'\r\n' in data and b'\n' not in data.replace(b'\r\n', b'')
