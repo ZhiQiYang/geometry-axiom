@@ -170,6 +170,11 @@ V1_ADDED_ORDERS = {
 }
 V1_ADDED_SUITES = frozenset(V1_ADDED_ORDERS)
 
+H1_ADDED_ORDERS = {
+    'py:test_reference_dump_ready': 'new/py__test_reference_dump_ready',
+}
+H1_ADDED_SUITES = frozenset(H1_ADDED_ORDERS)
+
 W7_ADDED_SUITES = frozenset({
     'node:framing_beam_session',
     'py:test_r03_beam_native',
@@ -957,7 +962,8 @@ class NativeShardCoverage(unittest.TestCase):
         # Merely inventing a new/ row and an added-cost dictionary is not proof.
         verified = native_registry.timing_profile(run_all.ROOT)['added']
         fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | V1_ADDED_SUITES)
+                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | V1_ADDED_SUITES
+                              | H1_ADDED_SUITES)
         self.assertFalse(
             (set(added) & V1_ADDED_SUITES) - fragment_additions,
             'V1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
@@ -967,6 +973,15 @@ class NativeShardCoverage(unittest.TestCase):
                          'V1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
         self.assertEqual(V1_ADDED_SUITES, set(added) & V1_ADDED_SUITES,
                          'V1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        self.assertFalse(
+            (set(added) & H1_ADDED_SUITES) - fragment_additions,
+            'H1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        h1_rows = [row for row in native_registry.load_registry(run_all.ROOT) if row['name'] in H1_ADDED_SUITES]
+        self.assertEqual(len(H1_ADDED_SUITES), len(h1_rows), 'H1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(H1_ADDED_ORDERS, {row['name']: row['order'] for row in h1_rows},
+                         'H1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(H1_ADDED_SUITES, set(added) & H1_ADDED_SUITES,
+                         'H1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         historical_additions = set(added) - fragment_additions
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,
