@@ -101,7 +101,6 @@ module.exports=async ({send,eval_,click,dblclick,waitForUI,makeCheck,exceptionCo
       check('W1_NATIVE_EXACT_MEMBERS '+width,!!expected.host&&expected.rows.length===53,{native:expected.rows.length});
       if(await read('innerWidth<=900&&document.body.classList.contains("drawer-left-open")'))await ctl('#toggleLeft');
       if(await read('innerWidth<=680&&document.body.classList.contains("drawer-right-open")'))await ctl('#toggleRight');
-      await ctl('#btnZoom');
       const card='.ocard[data-kind="boundary"][data-id="1"]',hitSelector=card+' [data-skeleton-timber]';
       const exact=await read('[...document.querySelectorAll('+JSON.stringify(hitSelector)+')].map(node=>Number(node.dataset.skeletonTimber)).sort((a,b)=>a-b)');
       const ids=expected.rows.map(row=>row.id).sort((a,b)=>a-b);
@@ -134,19 +133,25 @@ module.exports=async ({send,eval_,click,dblclick,waitForUI,makeCheck,exceptionCo
         finally{await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:move.x2,y:move.y2,button:'middle',buttons:0,clickCount:1});}
         await frame();
       }
-      const hit=await call(function hitPoint(selector){
+      const hit = await call(function hitPoint(selector){
+        const samples=[];
+        const compact=(el)=>el&&[el.tagName,el.id,el.getAttribute('class'),el.closest('.ocard')?.dataset.kind,el.closest('.ocard')?.dataset.id];
+        const metrics=node=>{const r=node.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(Math.round);};
         for(const node of document.querySelectorAll(selector)){
           const r=node.getBoundingClientRect();
-          for(const f of [.5,.4,.6,.3,.7]){
+          for(const f of [.5,.42,.58,.35,.65,.28,.72]){
             const x=r.left+r.width*(r.width>=r.height?f:.5),y=r.top+r.height*(r.height>r.width?f:.5);
-            if(x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&document.elementFromPoint(x,y)===node)
-              return {x,y,id:Number(node.dataset.skeletonTimber)};
+            if (x<0||x>=innerWidth||y<0||y>=innerHeight) continue;
+            const target=document.elementFromPoint(x,y);
+            if(target===node)return {point:{x,y,id:Number(node.dataset.skeletonTimber)}};
+            if(f===.5&&samples.length<12)samples.push({id:node.dataset.skeletonTimber,rect:metrics(node),targets:document.elementsFromPoint(x,y).slice(0,7).map(compact)});
           }
         }
-        return null;
+        return {point:null,canvas:metrics(document.querySelector('#ocv')),cards:[...document.querySelectorAll('.ocard')].map(el=>[compact(el),metrics(el)]),samples};
       },hitSelector);
-      check('W1_TRUSTED_PAINT_HIT_POINT '+width,!!hit);
-      await click(hit.x,hit.y);
+      const spot=hit.point;
+      check('W1_TRUSTED_PAINT_HIT_POINT '+width,!!spot,hit);
+      await click(spot.x,spot.y);
       await openDrawer('#toggleRight','right');
       const inspector='#inspectorContent [data-skeleton-inspector]';
       await wait('!!document.querySelector('+JSON.stringify(inspector)+')');
@@ -159,7 +164,7 @@ module.exports=async ({send,eval_,click,dblclick,waitForUI,makeCheck,exceptionCo
           noBatch:!!box&&!/生成批次|配方版本/.test(box.textContent),
           visible:!!r&&r.width>0&&r.height>0&&length.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
       },inspector);
-      const got=await readInspector(),want=expected.rows.find(row=>row.id===hit.id),host=expected.host;
+      const got=await readInspector(),want=expected.rows.find(row=>row.id===spot.id),host=expected.host;
       check('W1_PICK_EXACT_LENGTH_FORMAL_SOURCE_READONLY '+width,got.id===want.id&&got.mm===want.length&&got.text===want.length+' mm'&&got.visible&&got.noBatch&&got.readonly&&
         got.source==='timber:'+want.id+'>placement:'+host.id+'>panel-fill:'+host.fillId+'>finish-surface:'+host.finishId+'>boundary:1',{got,want});
       const before=await dump();await key('Delete','Delete',46);await idle();
@@ -167,7 +172,7 @@ module.exports=async ({send,eval_,click,dblclick,waitForUI,makeCheck,exceptionCo
       const d='#mainFaceTechnicalDetails',list=d+' [data-skeleton-list]';
       check('W1_LIST_IN_EXISTING_DETAILS '+width,await read('!!document.querySelector('+JSON.stringify(list)+')'));
       if(!await read('document.querySelector('+JSON.stringify(d)+').open'))await ctl(d+' > summary');
-      const second=expected.rows.find(row=>row.id!==hit.id);
+      const second=expected.rows.find(row=>row.id!==spot.id);
       await ctl(list+' [data-skeleton-member="'+second.id+'"]');
       check('W1_LIST_STAYS_EXPANDED_AFTER_PICK '+width,await read('document.querySelector('+JSON.stringify(d)+').open')&&(await readInspector()).id===second.id);
       await call(deniedSkeletonRead);
