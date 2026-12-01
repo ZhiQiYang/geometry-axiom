@@ -1,0 +1,48 @@
+name: Diagnose P37 responsive transition
+on:
+  push:
+    branches: ['codex/stage1-p37-resize-diagnosis-20261201']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3e96c8a579b88fd47ece1bbf0e0e2b2c5b80a428
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: npm run build
+      - uses: ./.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Photograph and observe the narrow-to-wide transition
+        env:
+          GEOMETRY_FEEDBACK_DIR: ${{ runner.temp }}/feedback
+          P37_OUT: ${{ runner.temp }}/p37-diagnosis
+        run: |
+          ulimit -s 16384
+          git show "$GITHUB_SHA:.github/scripts/stage1-p37-probe.mjs" > "$RUNNER_TEMP/probe.mjs"
+          python3 -u geometry-web/start_local.py --port 18839 > "$RUNNER_TEMP/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if python3 geometry-web/runtime_version.py --probe 18839 >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          python3 geometry-web/runtime_version.py --probe 18839
+          git log -1 --format='%H %T'
+          node "$RUNNER_TEMP/probe.mjs"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p37-responsive-trace
+          path: |
+            ${{ runner.temp }}/p37-diagnosis/*.json
+            ${{ runner.temp }}/p37-diagnosis/width600.png
+            ${{ runner.temp }}/p37-diagnosis/chrome.log
+            ${{ runner.temp }}/server.log
