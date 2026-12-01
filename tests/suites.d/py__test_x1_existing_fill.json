@@ -15,7 +15,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 14,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_x1_existing_fill.py"
