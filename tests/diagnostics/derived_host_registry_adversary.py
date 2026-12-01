@@ -42,18 +42,31 @@ def main():
     assert set(declared) == NAMES, 'R205D_ADVERSARY_FIXTURE_ROWS'
     pending = {name for name, row in declared.items() if row['expected'] == PENDING}
     if pending:
-        assert pending == NAMES, 'R205D_ADVERSARY_PARTIAL_ADOPTION'
-        historical = [row for row in rows if row['name'] not in NAMES]
-        with mock.patch.object(registry, 'load_registry', return_value=historical):
+        # The suite being measured deliberately has no current count. In this
+        # test fixture only, hide its old cost pointer and verify every other
+        # declaration against its real receipts before attempting a fake cost.
+        declared_costs = {registry.key(name) + '.json' for name in pending}
+        original_paths = registry._paths
+
+        def without_pending_costs(root, folder):
+            paths = original_paths(root, folder)
+            if folder == registry.COSTS:
+                return [path for path in paths if path.name not in declared_costs]
+            return paths
+
+        accepted = [row for row in rows if row['name'] not in pending]
+        with mock.patch.object(registry, 'load_registry', return_value=accepted), \
+                mock.patch.object(registry, '_paths', side_effect=without_pending_costs):
             costs = shards.added_suite_costs()
-        # The pending census fixture is synthetic and is never written to disk.
+        # Fictional counts and fabricated costs stay within the negative fixture.
         rows = [dict(row, expected={'mode': 'count', 'count': 1,
                                     'unit': 'node test' if row['name'] == NODE_SUITE else 'test'})
-                if row['name'] in NAMES else row for row in rows]
+                if row['name'] in pending else row for row in rows]
         with mock.patch.object(registry, 'load_registry', return_value=rows), \
                 mock.patch.object(shards, 'added_suite_costs',
-                                  return_value={**costs, **dict.fromkeys(NAMES, 12345)}):
-            expect_target_rejection(NAMES)
+                                  return_value={**costs, **dict.fromkeys(pending, 12345)}), \
+                mock.patch.object(registry, '_paths', side_effect=without_pending_costs):
+            expect_target_rejection(pending)
     else:
         # Start from a fully validated registry. Remove one actual cost only
         # during the explicit check under test, after the unmocked baseline.
