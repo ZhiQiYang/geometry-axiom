@@ -1,0 +1,50 @@
+name: Stage one X7 browser and named withdrawals
+on:
+  push:
+    branches: ['codex/stage1-x7-object-entry-20261201']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 71051e8950497914410bcc95706815fb1ca278ef
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Build fresh bridge and unmodified X7 fixtures
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          python3 -B tests/binaries.py build bridge
+          python3 -B tests/diagnostics/x7_scenarios.py --bridge /tmp/geometry-tests/bridge --out "$RUNNER_TEMP/x7-fixtures"
+      - name: Install Chinese fonts
+        timeout-minutes: 8
+        uses: ./.github/actions/install-cjk-fonts
+      - name: Run the three original X7 scenarios in real Chromium
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/x7-browser-artifact"
+          mkdir -p "$out"
+          git log -1 --format='%H %T %P' > "$out/source.txt"
+          command -v google-chrome
+          google-chrome --version > "$out/chromium.txt"
+          printf '%s\n' '#!/bin/sh' 'exec /usr/bin/google-chrome --no-sandbox "$@"' > "$RUNNER_TEMP/cloud-chrome"
+          chmod +x "$RUNNER_TEMP/cloud-chrome"
+          rc=0
+          node tests/diagnostics/x7_browser_measure.cjs --bundle "$RUNNER_TEMP/x7-fixtures/browser-bundle.json" --bridge /tmp/geometry-tests/bridge --chrome "$RUNNER_TEMP/cloud-chrome" --out "$out/raw" --samples 3 > "$out/browser.log" 2>&1 || rc=$?
+          printf '%s\n' "$rc" > "$out/exit.txt"
+          tail -10 "$out/browser.log"
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-x7-browser-runtime
+          path: ${{ runner.temp }}/x7-browser-artifact/
+          if-no-files-found: error
