@@ -1,4 +1,4 @@
-name: Require one R41 source per derived edge
+name: Verify duplicate R41 source after exact CSV row selection
 on:
   push:
     branches: ['codex/stage1-p5191-native-rows-20261201']
@@ -11,6 +11,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: d3a1fa96a0e8d51ab8ced32449c8b0ebb7046a01
+          ref: f2a978cc7207e80983a583eb044821226edb6ca0
           persist-credentials: false
       - run: node --test tests/test_timber_supports.js
