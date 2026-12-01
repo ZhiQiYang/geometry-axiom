@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: 3edb97aaf3490e3788d27cac078b45753a65a727
-          fetch-depth: 1
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -40,6 +40,18 @@ jobs:
             fi
           }
           run_phase t 1
+          original="$(git hash-object "$path")"
+          git show "1a7d0816b72a59794a7f1113fe35163952f142bb:$path" > "$path"
+          clean="$(git hash-object "$path")"
+          test "$original" != "$clean"
+          test "$(git diff --name-only)" = "$path"
+          run_phase p 0
+          git restore -- "$path"
+          test "$(git hash-object "$path")" = "$original"
+          run_phase withdrawn 1
+          git show "1a7d0816b72a59794a7f1113fe35163952f142bb:$path" > "$path"
+          test "$(git hash-object "$path")" = "$clean"
+          run_phase restored 0
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
