@@ -1,81 +1,50 @@
-name: Stage one V1 capacity outside the reviewed kernel
+name: Stage one independent V1 kernel contract
 on:
   push:
     branches: ['codex/stage1-v1-kernel-safe-20261201']
 permissions:
   contents: read
 jobs:
-  prove:
+  compare:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 45793cf009fc2465a182b98198150702ff83b038
+          ref: 9e4623aa832355dead2acca972b01105f8eda4b9
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Establish the named reviewed-kernel red, repair in World, and withdraw
+      - name: Compare the original standalone K harness on both trees
+        shell: bash
         run: |
           set -euo pipefail
           ulimit -s 16384
-          out="$RUNNER_TEMP/v1-kernel-safe"
+          out="$RUNNER_TEMP/independent-v1"
           mkdir -p "$out"
-          git config user.name Codex
-          git config user.email codex@users.noreply.github.com
-          git config core.hooksPath /dev/null
-          git switch -c codex-stage1-v1-kernel-safe-result
-          git show "$GITHUB_SHA:.github/scripts/stage1-v1-guide-banks.py" > "$RUNNER_TEMP/v1-patch.py"
-          python3 -B "$RUNNER_TEMP/v1-patch.py" test
-          git add tests/test_v1_guide_capacity.py
-          git commit -m 'Test V1 application capacity against the reviewed kernel and ordered guide reuse'
-          t="$(git rev-parse HEAD)"
-          echo "$t" > "$out/t-source.txt"
-          probe() {
-            GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge PYTHONPATH=tests \
-              python3 -B -m unittest test_v1_guide_capacity.WholeHouseGuides.test_V1_product_capacity_keeps_reviewed_kernel_bytes
+          test "$(git rev-parse HEAD:geometry-core/kernel)" = 338958e3eb030c9fbd6fd0d29ab7ddd6d404cdf0
+          for file in tests/geo261_guides_harness.c tests/test_geo261_native_guides.py; do
+            git diff --exit-code b050a955470e14424195466942507c9bf5969d3b -- "$file"
+          done
+          judge() {
+            PYTHONPATH=tests python3 -B -m unittest -v test_geo261_native_guides.NativeGuides.test_capacity_replacement_order_deletion_and_uint32_identity
           }
-          red() {
-            phase="$1"
-            rc=0
-            probe > "$out/$phase.log" 2>&1 || rc=$?
-            printf '%s\n' "$rc" > "$out/$phase.exit"
-            test "$rc" = 1
-            grep -F 'V1_REVIEWED_KERNEL_TREE' "$out/$phase.log"
-            grep -Fx 'FAILED (failures=1)' "$out/$phase.log"
-          }
-          python3 -B tests/binaries.py build bridge |& tee "$out/t-build.log"
-          red t
-          python3 -B "$RUNNER_TEMP/v1-patch.py" product
-          git add --update
-          git diff --cached --check
-          git diff --cached --name-status | tee "$out/product-files.txt"
-          git commit -m 'Keep 128 World guides in ordered banks of the unchanged kernel guide store'
-          h="$(git rev-parse HEAD)"
-          test "$(git rev-parse HEAD:geometry-core/kernel)" = f0ceb5f778e97c5af86e642a77bdbcf75af49fbb
-          git diff --exit-code 2676756a2223923df033a6cb94c059e71ae6f114 -- '公理層.md' geometry-core/kernel
-          python3 -B tests/binaries.py build bridge |& tee "$out/p-build.log"
-          probe |& tee "$out/p.log"
+          judge |& tee "$out/b.log"
+          git show 2676756a2223923df033a6cb94c059e71ae6f114:geometry-core/kernel/guides.h > geometry-core/kernel/guides.h
+          git diff --exit-code 2676756a2223923df033a6cb94c059e71ae6f114 -- geometry-core/kernel
+          rc=0; judge > "$out/a.log" 2>&1 || rc=$?
+          cat "$out/a.log"; test "$rc" = 1
+          grep -F 'test_capacity_replacement_order_deletion_and_uint32_identity' "$out/a.log"
+          grep -Fx 'FAILED (failures=1)' "$out/a.log"
+          git show HEAD:geometry-core/kernel/guides.h > geometry-core/kernel/guides.h
+          judge |& tee "$out/restored.log"
           python3 -B tests/test_geo314_commit_paths.py |& tee "$out/i24.log"
-          GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge \
-            python3 -B tests/test_v1_guide_capacity.py |& tee "$out/v1-exact.log"
-          GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge python3 -B tests/test_v1_guide_import.py |& tee "$out/v1-import.log"
-          PYTHONPATH=tests python3 -B -m unittest -v test_geo261_linear_definition_graph_product test_geo261_host_authority |& tee "$out/independent-kernel.log"
-          git switch --detach "$t"
-          python3 -B tests/binaries.py build bridge |& tee "$out/withdrawal-build.log"
-          red withdrawal
-          git switch codex-stage1-v1-kernel-safe-result
-          test "$(git rev-parse HEAD)" = "$h"
-          python3 -B tests/binaries.py build bridge |& tee "$out/restored-build.log"
-          probe |& tee "$out/restored.log"
-          git log -1 --format='%H %T %P' > "$out/result.txt"
-          git bundle create "$out/result.bundle" '^45793cf009fc2465a182b98198150702ff83b038' refs/heads/codex-stage1-v1-kernel-safe-result
-          git bundle verify "$out/result.bundle"
+          git diff --exit-code
+          git diff-tree -r --no-abbrev --raw f0ceb5f778e97c5af86e642a77bdbcf75af49fbb 338958e3eb030c9fbd6fd0d29ab7ddd6d404cdf0 | tee "$out/kernel.diff"
+          test "$(wc -l < "$out/kernel.diff")" -eq 1
+          printf 'B=0\nA=%d\nB_restored=0\n' "$rc" > "$out/exit.txt"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: stage1-v1-reviewed-kernel-proof
-          path: ${{ runner.temp }}/v1-kernel-safe/
+          name: stage1-independent-v1-kernel-contract
+          path: ${{ runner.temp }}/independent-v1/
           if-no-files-found: error
