@@ -1,0 +1,117 @@
+name: Stage one merge preparation and Chromium baseline
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare-v1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PINNED_MAIN: '2676756a2223923df033a6cb94c059e71ae6f114'
+      PINNED_HEAD: '3bd7ef1c1153b50e3ed2039c9bb61032c09df4fc'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3bd7ef1c1153b50e3ed2039c9bb61032c09df4fc
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Migrate legacy receipts and attempt ordinary merge
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v1-prepare"
+          mkdir -p "$out"
+          exec > >(tee "$out/prepare.log") 2>&1
+          test "$(git rev-parse HEAD)" = "$PINNED_HEAD"
+          git cat-file -e "$PINNED_MAIN^{commit}"
+          git config user.name 'Codex'
+          git config user.email 'codex@users.noreply.github.com'
+          git config core.hooksPath /dev/null
+          git switch -c codex-stage1-merge-result
+          git show "$PINNED_MAIN:.github/scripts/evidence_records.py" > "$RUNNER_TEMP/evidence_records.py"
+          git diff --name-status "$(git merge-base "$PINNED_MAIN" "$PINNED_HEAD")" "$PINNED_HEAD" -- .github/evidence/mutations/refs/ > "$out/legacy-ref-changes.txt"
+          python3 -B "$RUNNER_TEMP/evidence_records.py" migrate --root .
+          git add .github/evidence/mutations/
+          if ! git diff --cached --quiet; then
+            git diff --cached --stat > "$out/migration-stat.txt"
+            git commit -qm 'Migrate V1 legacy receipt refs with the main tool'
+          fi
+          git rev-parse HEAD > "$out/migrated-head.txt"
+          rc=0
+          git merge --no-edit "$PINNED_MAIN" || rc=$?
+          echo "$rc" > "$out/merge-exit.txt"
+          if [ "$rc" -ne 0 ]; then
+            git diff --name-only --diff-filter=U > "$out/conflict-paths.txt"
+            git diff --cc > "$out/conflicts.patch"
+            git merge --abort
+          else
+            git merge-base --is-ancestor "$PINNED_MAIN" HEAD
+          fi
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git bundle create "$out/result.bundle" "^$PINNED_HEAD" "^$PINNED_MAIN" refs/heads/codex-stage1-merge-result
+          git bundle verify "$out/result.bundle"
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-v1-merge-preparation
+          path: ${{ runner.temp }}/v1-prepare/
+          if-no-files-found: error
+  chromium-baseline:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1400, 390]
+    timeout-minutes: 35
+    env:
+      PINNED_MAIN: '2676756a2223923df033a6cb94c059e71ae6f114'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2676756a2223923df033a6cb94c059e71ae6f114
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Install Chinese fonts
+        timeout-minutes: 8
+        uses: ./.github/actions/install-cjk-fonts
+      - name: Prepare the existing Chromium walk
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PINNED_MAIN"
+          test "$(id -u)" -ne 0
+          mkdir -p "$RUNNER_TEMP/stage1-node" "$RUNNER_TEMP/stage1-tmp" "$RUNNER_TEMP/stage1-walk"
+          npm install --prefix "$RUNNER_TEMP/stage1-node" --ignore-scripts --no-audit --no-fund --save-exact playwright@1.57.0
+          if [ ! -e /opt/node24/bin/node ]; then
+            sudo install -d /opt/node24/bin
+            sudo ln -s "$(command -v node)" /opt/node24/bin/node
+          fi
+          /opt/node24/bin/node -v
+          google-chrome --version | tee "$RUNNER_TEMP/stage1-walk/chromium.txt"
+      - name: Walk the original UI and verify its receipts
+        env:
+          WALK_WIDTH: ${{ matrix.width }}
+        run: |
+          set -euo pipefail
+          export CHROME="$(command -v google-chrome)"
+          export NODE_PATH="$RUNNER_TEMP/stage1-node/node_modules"
+          export TMPDIR="$RUNNER_TEMP/stage1-tmp"
+          export FLOW_SCREENSHOTS=1
+          out="$RUNNER_TEMP/stage1-walk"
+          git log -1 --format='%H %T %P' > "$out/source.txt"
+          trap 'cp "$TMPDIR"/fb-*.log "$out/" 2>/dev/null || true' EXIT
+          walk_rc=0
+          verify_rc=0
+          bash evidence/e2e-flow-20261128/scripts/run_flow.sh "$GITHUB_WORKSPACE" 18891 "$out" "$WALK_WIDTH" || walk_rc=$?
+          python3 -I evidence/e2e-flow-20261128/scripts/verify_evidence.py "$out" | tee "$out/verify.log" || verify_rc=$?
+          printf 'walk_exit=%s\nverify_exit=%s\n' "$walk_rc" "$verify_rc" | tee "$out/exit.txt"
+          test "$walk_rc" -eq 0 && test "$verify_rc" -eq 0
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-main-chromium-${{ matrix.width }}
+          path: ${{ runner.temp }}/stage1-walk/
+          if-no-files-found: error
