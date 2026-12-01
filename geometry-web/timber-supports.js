@@ -25,6 +25,21 @@
     }
     return facts;
   }
+  function validDerivedEdgeKey(key){
+    if(!Array.isArray(key)||!key.length)return false;
+    const seen=new Set();
+    for(const part of key){
+      if(!Array.isArray(part)||part.length!==3)return false;
+      const [source,segment,total]=part;
+      const match=typeof source==='string'&&/^(?:e(\d+)|h(\d+)e(\d+)|[cb](\d+):[uv][+-])$/.exec(source);
+      if(!match||match[0]!==source||match.slice(1).some(n=>n!==undefined&&(!id(Number(n))||String(Number(n))!==n))||
+        !id(segment)||!id(total)||segment>=total)return false;
+      const identity=JSON.stringify(part);
+      if(seen.has(identity))return false;
+      seen.add(identity);
+    }
+    return true;
+  }
   function endpoint(value,row,end,facts){
     if(!value || value.status==='unknown')return unknown();
     const r=value.relation,s=r?.source,axis=['+v','-v'].includes(row.dir)?'v':'u';
@@ -37,6 +52,10 @@
       if(s.kind!=='timber'||s.id===row.id||!['A0','A1','B0','B1','START','END'].includes(r.localFace)||
         !Array.isArray(r.normalWorld)||r.normalWorld.length!==3||!r.normalWorld.every(n=>[-1,0,1].includes(n))||
         r.normalWorld.reduce((v,n)=>v+n*n,0)!==1||!support||support.surface!==row.surface||!sameOwner(r.owner,support.owner))throw Error(`角材 ${row.id} 的支撐局部面與所有權來源無法核對。`);
+    }else if(r.kind==='derived-edge'){
+      if(s.kind!=='placement'||s.id!==row.surface||!validDerivedEdgeKey(r.edgeKey)||
+        r.localFace!==null||r.normalWorld!==null||r.owner!==null)
+        throw Error(`角材 ${row.id} 的支撐衍生邊身分無法核對。`);
     }else if(['outline-edge','hole-edge'].includes(r.kind)){
       if(!['boundary','placement'].includes(s.kind)||s.kind==='boundary'&&s.id===0||
         s.kind==='placement'&&s.id!==row.surface||!id(r.edgeIndex)||
@@ -74,6 +93,7 @@
   function label(value){
     if(value?.status!=='exact')return '未知／原生支撐身分未提供';
     const r=value.relation,o=r.owner;
+    if(r.kind==='derived-edge')return `承載面 ${r.surface}／衍生邊 ${JSON.stringify(r.edgeKey)}`;
     return r.kind==='timber-face'?`角材 ${r.source.id}／${r.localFace}${o?`（組構實例 ${o.instanceId}／${provenance.identityLabel(provenance.ownerIdentity(o))}）`:''}`:
       `${r.source.kind==='boundary'?'邊界':'承載面'} ${r.source.id}／${r.kind==='hole-edge'?`h${r.holeIndex}`:''}e${r.edgeIndex}`;
   }
