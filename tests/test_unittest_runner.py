@@ -144,6 +144,15 @@ R443_ADDED_COSTS = {
     'node:face_length_overlay': 120000,
 }
 
+W1_ADDED_SUITES = frozenset({
+    'node:w1_skeleton_presentation', 'py:test_w1_derived_host_projection',
+})
+W1_ADDED_ORDERS = {
+    'node:w1_skeleton_presentation': 'new/node__w1_skeleton_presentation',
+    'py:test_w1_derived_host_projection': 'new/py__test_w1_derived_host_projection',
+}
+
+
 A1V4_ADDED_ORDERS = {
     'node:derived_host_presentation': 'new/node__derived_host_presentation',
     'py:test_derived_host_read_model': 'new/py__test_derived_host_read_model',
@@ -950,7 +959,7 @@ class NativeShardCoverage(unittest.TestCase):
         # Merely inventing a new/ row and an added-cost dictionary is not proof.
         verified = native_registry.timing_profile(run_all.ROOT)['added']
         fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES)
+                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES)
         historical_additions = set(added) - fragment_additions
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,
@@ -976,6 +985,13 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_COSTS,
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        w1_rows = [row for row in rows if row['name'] in W1_ADDED_SUITES]
+        self.assertEqual(len(W1_ADDED_SUITES), len(w1_rows),
+                         'W1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(W1_ADDED_ORDERS, {row['name']: row['order'] for row in w1_rows},
+                         'W1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(W1_ADDED_SUITES, set(added) & W1_ADDED_SUITES,
+                         'W1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         a1_rows = [row for row in rows if row['name'] in A1V4_ADDED_SUITES]
         self.assertEqual(len(A1V4_ADDED_SUITES), len(a1_rows),
                          'A1V4_NEW_SUITES_REGISTERED_ONCE')
