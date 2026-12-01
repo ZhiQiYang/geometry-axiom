@@ -1,5 +1,7 @@
 name: Stage one merge preparation and Chromium baseline
 on:
+  push:
+    branches: ['codex/stage1-cloud-proof-20261201']
   workflow_dispatch:
 permissions:
   contents: read
