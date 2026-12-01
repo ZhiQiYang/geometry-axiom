@@ -566,7 +566,22 @@ async function main() {
   const runCanvasContextMenu=()=>require('./canvas_context_menu_test.js')({send,eval_,sleep,click,drag,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN});
   const runWorkspaceContextMenu=()=>require('./workspace_context_menu_test.js')({send,eval_,sleep,click,drag,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN});
   if(process.env.GEOMETRY_CANVAS_MODULE_ONLY){
-    await canvasRegistry.dispatch(path.resolve(__dirname,'..'),scope,{send,eval_,sleep,click,dblclick,drag,dragMod,pressDownMod,moveMod,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN,makeCheck:bodyCheck},{allowCandidates:true});
+    const observeRows=async code=>{
+      const value=await eval_(code);
+      if(code.includes("document.querySelectorAll('.timber-schedule-row')")&&value.length===0){
+        const snapshot=await eval_(`(async()=>{
+          const data=await apiRequest('references');
+          const capture=fn=>{try {const s=fn();return {ids:s.ids,hosts:s.hosts};}catch(e){return {error:e.message,code:e.code};}};
+          return {focus:oc.focus?.id,activeDialogs:[...document.querySelectorAll('dialog[open]')].map(e=>e.id),status:document.getElementById('faceTimberSchedule')?.innerText,
+            feTimbers:fe.timberReferenceData?.timbers?.map(t=>t.id),feScope:feSid(oc.edit?.bid),viewScope:fe.scheduleView?.includeDerived,
+            snapshot:capture(()=>feTimberScheduleSnapshot()),hosts:data.scheduleScopes?.scopes.map(s=>({surface:s.surface,check:capture(()=>TimberSchedule.derive(data,s.surface))})),
+            refs:data};
+        })()`);
+        console.log('P5191_DIAGNOSTIC '+JSON.stringify(snapshot));
+      }
+      return value;
+    };
+    await canvasRegistry.dispatch(path.resolve(__dirname,'..'),scope,{send,eval_:observeRows,sleep,click,dblclick,drag,dragMod,pressDownMod,moveMod,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN,makeCheck:bodyCheck},{allowCandidates:true});
   } else if(process.env.GEOMETRY_BOUNDARY_PAIR_ONLY){
     await runBoundaryPair();
   } else if(process.env.GEOMETRY_TIMBER_REUSE_ONLY){
