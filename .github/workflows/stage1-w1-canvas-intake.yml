@@ -1,0 +1,47 @@
+name: Stage one W1 official canvas adoption
+on:
+  push:
+    branches: ['codex/stage1-w1-canvas-intake-20261201']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2b927cbc14584fcea0ac7842cd5f80413aa3f5e1
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Import the official exact assertions and cost with the original tool
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/w1-canvas-intake"
+          mkdir -p "$out"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git config core.hooksPath /dev/null
+          git switch -c codex-stage1-w1-canvas-intake-result
+          gh api repos/ZhiQiYang/geometry-axiom/actions/artifacts/15448293690/zip > "$out/P5121.zip"
+          echo '519942c440f9312d5bade72f413d24af2cfbe361f029268a47a9d7ca56453ac1  P5121.zip' | (cd "$out" && sha256sum --check)
+          node geometry-web/canvas_registry.js import-cost --id P5121 --artifact "$out/P5121.zip" --artifact-id 15448293690 | tee "$out/P5121-import.json"
+          git add geometry-web/cdp_sections.d geometry-web/canvas-registry
+          git commit -m 'Adopt the original P5121 official canvas assertion census and cost'
+          node --test --test-reporter=spec tests/test_canvas_shards.js tests/test_boundary_pair_browser_scope.js tests/test_framing_template_browser_scope.js |& tee "$out/canvas.log"
+          python3 -B tests/test_unittest_runner.py |& tee "$out/native.log"
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git bundle create "$out/result.bundle" '^2b927cbc14584fcea0ac7842cd5f80413aa3f5e1' refs/heads/codex-stage1-w1-canvas-intake-result
+          git bundle verify "$out/result.bundle"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-w1-canvas-intake
+          path: ${{ runner.temp }}/w1-canvas-intake/
+          if-no-files-found: error
