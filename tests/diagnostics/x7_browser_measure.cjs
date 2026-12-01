@@ -38,7 +38,7 @@ function installPageProbe(){
   };
   window.fetch=wrap;
   const mutation=new MutationObserver(records=>{
-    if(!active||active.start===null)return;
+    if(!active||active.done||active.start===null)return;
     if(records.some(record=>{
       const e=record.target.nodeType===1?record.target:record.target.parentElement;
       return e?.closest?.('#ocv,#world,#overlay,#faceEditorRoot,#faceInspectorContent,#v3PickInfo,#statusSummary,#status');
@@ -64,9 +64,10 @@ function installPageProbe(){
       let ready=false;try{ready=active.ready()===true;}catch(error){active.failure=String(error);}
       const requestReady=!active.needsRequest||matches.some(row=>row.end!==null&&row.status>=200&&row.status<300);
       if(requestReady&&pending.length===0&&ready){
-        active.stableFrames++;
-        // Two NEW paint opportunities after this operation's own completion.
+        // Count two complete paint opportunities. A mutation after either
+        // callback but before the next frame still resets the settled window.
         if(active.stableFrames===2){active.end=now();active.done=true;return;}
+        active.stableFrames++;
       }else active.stableFrames=0;
     }
     raf=requestAnimationFrame(tick);
