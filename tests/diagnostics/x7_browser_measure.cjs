@@ -195,7 +195,7 @@ async function measure(client,bundle,options,record){
     await read(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'center',inline:'nearest'});void 0`);await frames();
     return until(()=>read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),r=e?.getBoundingClientRect();if(!e||e.disabled||e.closest('fieldset[disabled]')||!r?.width||!r.height)return null;const x=r.left+r.width/2,y=r.top+r.height/2,h=document.elementFromPoint(x,y);return x>=0&&x<innerWidth&&y>=0&&y<innerHeight&&e.contains(h)?{x,y}:null;})()`),OPERATION_LIMIT_MS,'X7_CONTROL_REACHABLE '+selector);
   }
-  async function clickPoint(p){for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,...p,button:'left',clickCount:1});}
+  async function clickPoint(p,clickCount=1){for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,...p,button:'left',clickCount});}
   const ctl=async selector=>clickPoint(await point(selector));
   async function choose(selector,value){
     const index=await read(`[...document.querySelector(${JSON.stringify(selector)}).options].findIndex(o=>o.value===${JSON.stringify(String(value))})`);demand(index>=0,'X7_OPTION_EXISTS',{selector,value});
@@ -231,8 +231,12 @@ async function measure(client,bundle,options,record){
   }
   async function enterFraming(entry){
     if(await read('view3===true'))await ctl('#btnCanvasView');
-    await ctl('#btnZoom');const selector='.ocard[data-kind="boundary"][data-id="'+entry.currentBoundary+'"] .card-enter';
-    await ctl(selector);await wait(`oc.focus?.t==='face'&&oc.focus.id===${entry.currentBoundary}`);
+    // Open this specific room from the existing object list. On a five-room
+    // canvas, Fit does not guarantee that a card's enter control is topmost.
+    if(await read(`innerWidth<=900&&!document.body.classList.contains('drawer-left-open')`))await ctl('#toggleLeft');
+    const selector='.object-row[data-kind="boundary"][data-id="'+entry.currentBoundary+'"]', target=await point(selector);
+    await clickPoint(target);await clickPoint(target,2);
+    await wait(`oc.focus?.t==='face'&&oc.focus.id===${entry.currentBoundary}`);
     if(await read(`innerWidth<=900&&$('workspaceToggleRight').getAttribute('aria-expanded')==='false'`))await ctl('#workspaceToggleRight');
     await ctl('[data-fi-tab="prop"]');await ctl('[data-face-settings="'+entry.currentBoundary+'"]');await ctl('[data-panel-fill-open="'+entry.currentBoundary+'"]');
     await choose('[data-face-product-mode]','framing-fixed');await wait(`!!document.querySelector('[data-ft-status="ready"]')`);
