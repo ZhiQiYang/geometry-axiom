@@ -1,0 +1,48 @@
+name: Stage one A1 original native census adoption
+on:
+  push:
+    branches: ['codex/stage1-a1-intake-20261201']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: cba404d27c200a33a14244350f058cc60c1178ae
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Adopt the original measured census and verify the strict receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/a1-intake"
+          mkdir -p "$out"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git config core.hooksPath /dev/null
+          git switch -c codex-stage1-a1-intake-result
+          generated="$RUNNER_TEMP/a1-generated"
+          python3 -B tests/native_registry.py --import-suite node:derived_host_presentation --out "$generated" --run-id 46561383712 --job-id 142349455249 --artifact-id 15446980171 --member report.json --planning-upper-ms 30000 | tee "$out/import.json"
+          cp -a "$generated/tests/." tests/
+          git add tests/native-costs.d tests/suites.d tests/registry-evidence/native
+          git commit -m 'Adopt the original official A1 native suite census'
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git bundle create "$out/a1-intake.bundle" '^cba404d27c200a33a14244350f058cc60c1178ae' refs/heads/codex-stage1-a1-intake-result
+          git bundle verify "$out/a1-intake.bundle"
+          PYTHONPATH=tests python3 -B -c 'from native_registry import timing_profile; print(timing_profile(".")["added"]["node:derived_host_presentation"])' | tee "$out/strict-receipt.log"
+          python3 -B tests/test_unittest_runner.py NativeShardCoverage.test_workspace_historical_budget |& tee "$out/historical.log"
+          node --test --test-reporter=spec tests/test_derived_host_presentation.js tests/diagnostics/derived_host_canvas_contract.cjs |& tee "$out/suite.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-a1-original-intake
+          path: ${{ runner.temp }}/a1-intake/
+          if-no-files-found: error
