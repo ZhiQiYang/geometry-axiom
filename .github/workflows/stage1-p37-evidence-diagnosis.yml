@@ -1,0 +1,35 @@
+name: Check evidence freshness of the P37 test correction
+on:
+  push:
+    branches: ['codex/stage1-p37-evidence-diagnosis-20261201']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 8464e57c58b0905837abb838ed3b4e89adec91cf
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Record original record, architecture and canvas checks independently
+        run: |
+          set -eu
+          out="$RUNNER_TEMP/receipts"; mkdir -p "$out"
+          git log -1 --format='%H %T' > "$out/source.txt"
+          for type in records architecture; do
+            rc=0; python3 -B ".github/scripts/evidence_$type.py" check --root . > "$out/$type.log" 2>&1 || rc=$?
+            echo "$rc" > "$out/$type.exit"; tail -4 "$out/$type.log"
+          done
+          for dir in geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web geometry-web; do test -d "$dir"; done
+          python3 -c 'import hashlib,json,pathlib; p=pathlib.Path("geometry-web/cdp_test.js"); m=json.loads(pathlib.Path("geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json").read_bytes()); d=hashlib.sha256(p.read_bytes().replace(b"\r\n",b"\n")).hexdigest(); assert m["entry"]["sha256"]==d; print(d)' > "$out/lf-digest.txt"
+          node -e 'const p=require("./geometry-web/canvas_shards.js").loadPlan(); console.log(JSON.stringify({boundaries:p.boundaries?.length,root:Object.keys(p)}))' > "$out/canvas-plan.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p37-original-evidence-results
+          path: ${{ runner.temp }}/receipts
