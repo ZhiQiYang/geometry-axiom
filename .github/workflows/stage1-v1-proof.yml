@@ -1,0 +1,114 @@
+name: Stage one V1 composition and X7 proof
+on:
+  push:
+    branches: ['codex/stage1-v1-proof-20261201']
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      actions: read
+    env:
+      PINNED_MAIN: '2676756a2223923df033a6cb94c059e71ae6f114'
+      PINNED_HEAD: '3bd7ef1c1153b50e3ed2039c9bb61032c09df4fc'
+      MIGRATED: '32a5fd376643b07cce8caf579581f9909e0d7218'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: source
+          ref: 3bd7ef1c1153b50e3ed2039c9bb61032c09df4fc
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: proof
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts/stage1-v1-compose.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify the migrated receipt bundle from the first run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/v1-proof" "$RUNNER_TEMP/v1-input"
+          gh api repos/ZhiQiYang/geometry-axiom/actions/artifacts/15443437460/zip > "$RUNNER_TEMP/v1-input/source.zip"
+          echo '0854563c4884016c51ffea2ce788c352151baad164dc0ccd7681ccfd6790b6b9  source.zip' | (cd "$RUNNER_TEMP/v1-input" && sha256sum --check)
+          unzip -p "$RUNNER_TEMP/v1-input/source.zip" result.bundle > "$RUNNER_TEMP/v1-input/migration.bundle"
+      - name: Compose the two verified conflict regions
+        working-directory: source
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v1-proof"
+          git config user.name 'Codex'
+          git config user.email 'codex@users.noreply.github.com'
+          git config core.hooksPath /dev/null
+          git bundle verify "$RUNNER_TEMP/v1-input/migration.bundle"
+          git fetch "$RUNNER_TEMP/v1-input/migration.bundle" refs/heads/codex-stage1-merge-result:refs/heads/codex-stage1-v1-result
+          git switch codex-stage1-v1-result
+          test "$(git rev-parse HEAD)" = "$MIGRATED"
+          test "$(git rev-parse HEAD^)" = "$PINNED_HEAD"
+          status=0
+          git merge --no-edit "$PINNED_MAIN" > "$out/merge.log" 2>&1 || status=$?
+          cat "$out/merge.log"
+          test "$status" = 1
+          test "$(git diff --name-only --diff-filter=U)" = geometry-web/framing_template_bridge.inc
+          git diff --cc > "$out/conflicts.patch"
+          python3 -B ../proof/.github/scripts/stage1-v1-compose.py merge "$PWD"
+          git add geometry-web/framing_template_bridge.inc
+          git commit --no-edit
+          git merge-base --is-ancestor "$PINNED_MAIN" HEAD
+          git diff --exit-code "$PINNED_MAIN" -- w|d.md'
+          git log -1 --format='%H %T %P' > "$out/merge.txt"
+          git bundle create "$out/merge.bundle" "^$PINNED_HEAD" "^$PINNED_MAIN" refs/heads/codex-stage1-v1-result
+          git bundle verify "$out/merge.bundle"
+      - name: Apply the X7 witness and reproduce the existing full-validation count
+        working-directory: source
+        run: |
+          set -eo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/v1-proof"
+          git cat-file -e 'b6be86027952c4c652fde46dae0225fa0b16d302^{commit}'
+          git cherry-pick 'b6be86027952c4c652fde46dae0225fa0b16d302'
+          git log -1 --format='%H %T %P' > "$out/x7-test-commit.txt"
+          python3 -B tests/binaries.py build bridge
+          rc=0
+          GEOMETRY_X7_ARTIFACTS="$out/x7-test-only" python3 -B tests/test_x7_performance.py X7NativePerformance.test_02_house500_work_and_exact_bytes > "$out/x7-test-only.log" 2>&1 || rc=$?
+          printf '%s\n' "$rc" > "$out/x7-test-only.exit"
+          cat "$out/x7-test-only.log"
+          test "$rc" = 1
+          grep -F 'AssertionError: X7_PREVIEW_FULL_VALIDATIONS_BOUNDED' "$out/x7-test-only.log"
+          grep -F 'FAILED (failures=1)' "$out/x7-test-only.log"
+      - name: Compose X7 marks optimization and verify original X7 budget
+        working-directory: source
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/v1-proof"
+          git diff '539133eb2845034f3e16d629e5c165eeccdfabe4^' '539133eb2845034f3e16d629e5c165eeccdfabe4' -- geometry-core/references.inc tests/test_geo314_commit_paths.py docs/X7-performance.md | git apply --3way --index
+          python3 -B ../proof/.github/scripts/stage1-v1-compose.py perf "$PWD"
+          git add geometry-web/framing_template_bridge.inc
+          original_author="$(git show -s --format='%an <%ae>' '539133eb2845034f3e16d629e5c165eeccdfabe4')"
+          git commit --author="$original_author" -m 'Compose X7 bounded mark validation with V1 non-beam capacity'
+          git diff --exit-code "$PINNED_MAIN" -- '|^d.md'
+          git log -1 --format='%H %T %P' > "$out/x7-patch-commit.txt"
+          git bundle create "$out/x7.bundle" "^$PINNED_HEAD" "^$PINNED_MAIN" refs/heads/codex-stage1-v1-result
+          git bundle verify "$out/x7.bundle"
+          python3 -B tests/binaries.py build bridge
+          rc=0
+          GEOMETRY_X7_ARTIFACTS="$out/x7-patched" python3 -B tests/test_x7_performance.py > "$out/x7-patched.log" 2>&1 || rc=$?
+          printf '%s\n' "$rc" > "$out/x7-patched.exit"
+          cat "$out/x7-patched.log"
+          test "$rc" = 0
+          ! grep -E 'skip|errors?=' "$out/x7-patched.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-v1-composed-source-and-x7
+          path: ${{ runner.temp }}/v1-proof/
+          if-no-files-found: error
