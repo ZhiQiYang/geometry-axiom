@@ -1,7 +1,7 @@
 name: Stage one PDF to purchase end-to-end
 on:
   push:
-    branches: ['codex/stage1-e2e-20261201']
+    branches: ['codex/stage1-three-e2e-1f0716dfaa74ca86ad607e08e6e6a1016c7284cf']
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,19 +14,21 @@ jobs:
         width: [1400, 390]
     timeout-minutes: 35
     env:
-      PINNED_PRODUCT: '0ba6b83159fd6c087fd3b11d48f203aed4fcc5f6'
+      PINNED_PRODUCT: '1f0716dfaa74ca86ad607e08e6e6a1016c7284cf'
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 0ba6b83159fd6c087fd3b11d48f203aed4fcc5f6
+          ref: 1f0716dfaa74ca86ad607e08e6e6a1016c7284cf
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
           path: runner-harness
           persist-credentials: false
-          sparse-checkout: evidence/stage-one-20261201/scripts/walk_stage_one.js
+          sparse-checkout: |
+            evidence/stage-one-20261201/scripts/walk_stage_one.js
+            evidence/e2e-flow-20261128/scripts/*
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -60,8 +62,8 @@ jobs:
           git log -1 --format='%H %T %P' > "$out/source.txt"
           layout="$RUNNER_TEMP/stage1-scripts/evidence"
           mkdir -p "$layout/e2e-flow-20261128/scripts" "$layout/stage-one-20261201/scripts"
-          cp evidence/e2e-flow-20261128/scripts/lib.js "$layout/e2e-flow-20261128/scripts/"
-          cp evidence/e2e-flow-20261128/scripts/{run_flow.sh,run_one.sh,serve-wt.sh} "$layout/stage-one-20261201/scripts/"
+          cp runner-harness/evidence/e2e-flow-20261128/scripts/lib.js "$layout/e2e-flow-20261128/scripts/"
+          cp runner-harness/evidence/e2e-flow-20261128/scripts/{run_flow.sh,run_one.sh,serve-wt.sh} "$layout/stage-one-20261201/scripts/"
           cp runner-harness/evidence/stage-one-20261201/scripts/walk_stage_one.js "$layout/stage-one-20261201/scripts/walk_flow.js"
           sha256sum "$layout/stage-one-20261201/scripts/walk_flow.js" > "$out/harness.sha256"
           node --check "$layout/stage-one-20261201/scripts/walk_flow.js"
@@ -69,7 +71,7 @@ jobs:
           walk_rc=0
           verify_rc=0
           bash "$layout/stage-one-20261201/scripts/run_flow.sh" "$GITHUB_WORKSPACE" 18891 "$out" "$WALK_WIDTH" || walk_rc=$?
-          python3 -I evidence/e2e-flow-20261128/scripts/verify_evidence.py "$out" "$WALK_WIDTH" | tee "$out/verify.log" || verify_rc=$?
+          python3 -I runner-harness/evidence/e2e-flow-20261128/scripts/verify_evidence.py "$out" "$WALK_WIDTH" | tee "$out/verify.log" || verify_rc=$?
           printf 'walk_exit=%s\nverify_exit=%s\n' "$walk_rc" "$verify_rc" | tee "$out/exit.txt"
           test "$walk_rc" -eq 0 && test "$verify_rc" -eq 0
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
