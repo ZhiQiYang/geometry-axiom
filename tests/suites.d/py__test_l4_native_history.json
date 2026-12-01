@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_l4_native_history.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_l4_native_history.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_l4_native_history.py"
+  ],
+  "name": "py:test_l4_native_history",
+  "order": "new/py__test_l4_native_history",
+  "schema": "geometry-native-suite/1"
+}
