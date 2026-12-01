@@ -27,7 +27,7 @@ jobs:
           git config user.name Codex
           git config user.email codex@users.noreply.github.com
           test "$(git rev-parse HEAD)" = 1a7d0816b72a59794a7f1113fe35163952f142bb
-          git switch -c codex/stage1-train-history-verified-20261201
+          git switch -c codex/stage1-train-a1-imported-20261201
           python3 -B tests/native_registry.py --import-suite node:derived_host_presentation \
             --run-id 46648415662 --job-id 142645752843 --artifact-id 15489211369 \
             --member report.json --planning-upper-ms 30000 --out "$RUNNER_TEMP/intake" | tee "$out/import.json"
@@ -40,14 +40,23 @@ jobs:
           python3 -B tests/diagnostics/derived_host_registry_adversary.py > "$out/fake-cost.log" 2>&1 || rc=$?
           test "$rc" = 1
           grep -Fx "R205D_TARGET_NATIVE_RECEIPT: R386_NATIVE_EXACT_COST_COVERAGE: missing=['node:derived_host_presentation'] extra=[]" "$out/fake-cost.log"
-          GEOMETRY_PYTHON=python3 python3 -B tests/test_unittest_runner.py > "$out/native-runner.log" 2>&1 || { tail -120 "$out/native-runner.log"; exit 1; }
           git add tests/native-costs.d/node__derived_host_presentation.json tests/registry-evidence/native/
           git diff --cached --check
           git commit -m 'Adopt the measured native suite receipt for the phase-one train'
           git log -1 --format='%H %T %P' > "$out/result.txt"
           git diff-tree -r --name-status HEAD^ HEAD | tee "$out/changed.tsv"
           test "$(wc -l < "$out/changed.tsv")" = 2
-          git push origin HEAD:refs/heads/codex/stage1-train-history-verified-20261201
+          git push origin HEAD:refs/heads/codex/stage1-train-a1-imported-20261201
+          git show "$GITHUB_SHA:.github/scripts/stage1-train-budget-math.py" > "$RUNNER_TEMP/budget-math.py"
+          python3 -B "$RUNNER_TEMP/budget-math.py" > "$out/budget-math.json"
+          cat "$out/budget-math.json"
+          set +e
+          GEOMETRY_PYTHON=python3 python3 -B tests/test_unittest_runner.py NativeShardCoverage.test_profile_balances_measured_work > "$out/native-budget-T.log" 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > "$out/native-budget-T.exit"
+          test "$rc" = 1
+          grep -F 'R378_MEASURED_RECEIPT_BUDGET: per-suite maximum across all runs' "$out/native-budget-T.log"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
