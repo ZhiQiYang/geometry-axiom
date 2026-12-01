@@ -1,16 +1,98 @@
-name: Reject current P5191 R41 projection
+name: Verify derived-edge support and full P5191 sequence
 on:
   push:
     branches: ['codex/stage1-p5191-native-rows-20261201']
 permissions:
   contents: read
 jobs:
-  regression:
+  browser:
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [P5191, full-shard-2]
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 35
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_FEEDBACK_DIR: /tmp/p5191-feedback
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: fe8539c90e8ae2657089793847c34a075e68601d
+          ref: 58ff1487df2fb37465e2f83faa74ba3114b6f508
           persist-credentials: false
-      - run: node --test tests/test_timber_supports.js
+      - run: npm run build
+      - uses: ./.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - run: |
+          set -euo pipefail
+          ulimit -s 16384
+          python3 -u geometry-web/start_local.py --port 18839 > "$RUNNER_TEMP/service.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            python3 geometry-web/runtime_version.py --probe 18839 >/dev/null 2>&1 && break
+            sleep 1
+          done
+          python3 geometry-web/runtime_version.py --probe 18839
+          mkdir -p /tmp/geometry-tests
+          if [ "${{ matrix.scope }}" = P5191 ]; then
+            export GEOMETRY_CANVAS_MODULE_ONLY=1 GEOMETRY_CANVAS_MODULE=P5191
+          else
+            export GEOMETRY_CDP_SHARD=2/2
+          fi
+          node geometry-web/cdp_test.js |& tee "$RUNNER_TEMP/p5191.log"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p5191-${{ matrix.scope }}
+          path: ${{ runner.temp }}/p5191.log
+
+
+  withdrawal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 58ff1487df2fb37465e2f83faa74ba3114b6f508
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Real native framing fixture and host edge identities
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          npm run build | tee "$RUNNER_TEMP/runtime.log"
+          export GEOMETRY_TEST_BRIDGE
+          GEOMETRY_TEST_BRIDGE=$(sed -n 's/^LOCAL_RUNTIME //p' "$RUNNER_TEMP/runtime.log" | jq -er '.executables.bridge')
+          test -x "$GEOMETRY_TEST_BRIDGE"
+          python3 -B tests/test_source_timber_schedule.py -v |& tee "$RUNNER_TEMP/native.log"
+          grep -F 'test_U1_07_real_native_rows_reach_cutting_procurement_csv' "$RUNNER_TEMP/native.log" | grep -E 'ok$'
+      - name: Restore original bytes and confirm the named test fails
+        if: always()
+        run: |
+          set -euo pipefail
+          target=tests/test_timber_supports.js
+          f=geometry-web/timber-supports.js
+          node --test "$target" |& tee "$RUNNER_TEMP/repaired.log"
+          git restore --source=fe8539c90e8ae2657089793847c34a075e68601d -- "$f"
+          set +e
+          node --test "$target" > "$RUNNER_TEMP/withdrawn.log" 2>&1
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/withdrawn.log"
+          test "$status" -eq 1
+          grep -F 'U1_R41_NATIVE_DERIVED_EDGE_KEY_ACCEPTED' "$RUNNER_TEMP/withdrawn.log"
+          git restore --source=58ff1487df2fb37465e2f83faa74ba3114b6f508 -- "$f"
+          git diff --exit-code HEAD --
+          node --test "$target" |& tee "$RUNNER_TEMP/restored.log"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: derived-edge-withdrawal
+          path: |
+            ${{ runner.temp }}/native.log
+            ${{ runner.temp }}/repaired.log
+            ${{ runner.temp }}/withdrawn.log
+            ${{ runner.temp }}/restored.log
