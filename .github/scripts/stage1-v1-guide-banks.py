@@ -1,4 +1,4 @@
-DEFINITION_SOURCE='/* Bind the unchanged definition provider to an application collection. The\n * private kernel provider implementation is available in this unity build\n * (like GeoDocument\'s value layout above). The adapter only chooses a store;\n * identity, wire encoding, dependencies and result ownership stay in K. */\nstatic const GeoGuideStore *app_definition_guide_bank(const ReferenceEval *ctx, const GeoSourceRef *ref)\n{\n    GeoLinearDefinitionKind kind;\n    uint32_t id;\n    if (!geo_linear_definition_source_decode(ref, &kind, &id) || kind != GEO_LINEAR_DEFINITION_GUIDE)\n        return NULL;\n    size_t index = app_guides_index(ctx->world, id);\n    return index < app_guides_count(ctx->world) ? app_guides_bank(ctx->world, index / GEO_GUIDE_CAPACITY) : NULL;\n}\n\nstatic bool app_definition_describe(void *opaque, const GeoSourceRef *ref, GeoSourceDescriptor *out)\n{\n    ReferenceEval *ctx = opaque;\n    GeoLinearDefinitionSources *core = ctx->linear_definition_sources;\n    const GeoGuideStore *saved = core->guides;\n    core->guides = app_definition_guide_bank(ctx, ref);\n    bool ok = geo_ld_describe(core, ref, out);\n    core->guides = saved;\n    return ok;\n}\n\nstatic bool app_definition_evaluate(void *opaque, GeoEvalContext *graph, const GeoSourceRef *ref, GeoSourceValue *out)\n{\n    ReferenceEval *ctx = opaque;\n    GeoLinearDefinitionSources *core = ctx->linear_definition_sources;\n    const GeoGuideStore *saved = core->guides;\n    core->guides = app_definition_guide_bank(ctx, ref);\n    bool ok = geo_ld_evaluate(core, graph, ref, out);\n    core->guides = saved;\n    return ok;\n}\n\nstatic GeoLinearDefinitionSources *app_definition_register(ReferenceEval *ctx)\n{\n    GeoLinearDefinitionSources *core = calloc(1, sizeof *core);\n    if (!core) return NULL;\n    core->graph = ctx->sources;\n    core->datums = &ctx->world->geo.datum_planes;\n    core->guides = &ctx->world->geo.guide_lines;\n    core->token = APP_SOURCE_LINEAR_DEFINITION;\n    GeoSourceProvider provider = {\n        core->token, "core.linear-definition", "geometry.linear-definition/1",\n        ctx, app_definition_describe, app_definition_evaluate\n    };\n    if (!geo_eval_register(ctx->sources, &provider)) {\n        geo_linear_definition_sources_destroy(core);\n        return NULL;\n    }\n    return core;\n}\n\nstatic bool app_definition_complete(ReferenceEval *ctx)\n{\n    GeoLinearDefinitionSources *core = ctx->linear_definition_sources;\n    if (!geo_linear_definition_sources_complete(core)) return false; /* K visits all datum definitions. */\n    size_t count = app_guides_count(ctx->world);\n    for (size_t i = GEO_GUIDE_CAPACITY; i < count; ++i) {\n        GeoSourceValue value;\n        GeoLinearDefinitionKey key;\n        GeoSourceRef ref = geo_linear_definition_source_ref(\n            core->token, GEO_LINEAR_DEFINITION_GUIDE, app_guides_at(ctx->world, i)->id, &key);\n        if (geo_eval_source(ctx->sources, ref, GEO_DEPENDENCY_DEFINITION_REQUIRED, &value) != GEO_SOURCE_OK)\n            return false;\n    }\n    return true;\n}\n\n'
+WINDOW_SOURCE='/* A linear-definition provider borrows a single K store. Small worlds use\n * their primary store directly. Larger worlds project one immutable bank at\n * a time into a candidate-owned store before asking K for the typed value.\n * Source identity, dependencies, encoding and graph ownership stay with K. */\nstatic bool reference_select_guide_bank(ReferenceEval *ctx, size_t bank)\n{\n    if (!ctx->guide_definition_window) return bank == 0;\n    if (bank >= WORLD_GUIDE_BANK_COUNT) return false;\n    if (ctx->guide_definition_bank != bank) {\n        *ctx->guide_definition_window = *app_guides_bank(ctx->world, bank);\n        ctx->guide_definition_bank = bank;\n    }\n    return true;\n}\n\n'
 TEST_SOURCE="    def test_V1_product_capacity_keeps_reviewed_kernel_bytes(self):\n        import subprocess\n        from test_geo314_commit_paths import REVIEWED_KERNEL_TREE\n\n        root = Path(__file__).resolve().parents[1]\n        actual = subprocess.check_output(\n            ['git', 'rev-parse', 'HEAD:geometry-core/kernel'], cwd=root, text=True\n        ).strip()\n        self.assertEqual(REVIEWED_KERNEL_TREE, actual, 'V1_REVIEWED_KERNEL_TREE')\n        self.full_guides()\n        before = self.ok('references')['guides']\n        # Delete an early guide and reuse its physical bank slot. The new\n        # guide appears last in authored order, never in the vacant old slot.\n        self.ok('line delete guide 4')\n        self.ok('line guide 129 101 u spec:replacement')\n        after = self.ok('references')['guides']\n        self.assertEqual([row for row in before if row['id'] != 4], after[:-1],\n                         'V1_BANK_FREE_SLOT_PRESERVES_AUTHORED_ORDER')\n        self.assertEqual((129, 200, 'spec:replacement'),\n                         (after[-1]['id'], after[-1]['off'], after[-1]['expression']),\n                         'V1_BANK_REFILL_HAS_NATIVE_CACHE')\n        self.ok('line undo')\n        self.ok('line undo')\n        self.assertEqual(before, self.ok('references')['guides'], 'V1_BANK_UNDO_EXACT')\n        self.ok('line redo')\n        self.ok('line redo')\n        self.assertEqual(after, self.ok('references')['guides'], 'V1_BANK_REDO_EXACT')\n\n\n"
 PRODUCT_SOURCE='/* Keep the original kernel guide store as the first bank. World extends its\n * capacity with additional, identically typed stores. Every bank except the\n * final occupied bank stays full, so authored order is also physical order. */\nstatic const GeoGuideStore *app_guides_bank(const World *w, size_t bank)\n{\n    return bank == 0 ? &w->geo.guide_lines : &w->extra_guide_banks[bank - 1];\n}\n\nstatic GeoGuideStore *app_guides_mutable_bank(World *w, size_t bank)\n{\n    return bank == 0 ? &w->geo.guide_lines : &w->extra_guide_banks[bank - 1];\n}\n\nstatic size_t app_guides_count(const World *w)\n{\n    if (!w) return 0;\n    size_t count = 0;\n    for (size_t bank = 0; bank < WORLD_GUIDE_BANK_COUNT; ++bank) {\n        size_t used = geo_guides_count(app_guides_bank(w, bank));\n        count += used;\n        if (used < GEO_GUIDE_CAPACITY) break;\n    }\n    return count;\n}\n\nstatic const GuideLine *app_guides_at(const World *w, size_t i)\n{\n    if (!w || i >= WORLD_MAX_GUIDES) return NULL;\n    return geo_guides_at(app_guides_bank(w, i / GEO_GUIDE_CAPACITY), i % GEO_GUIDE_CAPACITY);\n}\n\nstatic size_t app_guides_index(const World *w, uint32_t id)\n{\n    size_t n = app_guides_count(w);\n    for (size_t i = 0; i < n; ++i)\n        if (app_guides_at(w, i)->id == id) return i;\n    return n;\n}\n\nstatic const GuideLine *app_guides_find(const World *w, uint32_t id)\n{\n    return app_guides_at(w, app_guides_index(w, id));\n}\n\nstatic bool app_guides_put(World *w, const GeoGuide *g)\n{\n    if (!w || !g) return false;\n    size_t i = app_guides_index(w, g->id);\n    return i < WORLD_MAX_GUIDES && geo_guides_put(app_guides_mutable_bank(w, i / GEO_GUIDE_CAPACITY), g);\n}\n\nstatic bool app_guides_remove(World *w, uint32_t id)\n{\n    size_t n = app_guides_count(w);\n    size_t i = app_guides_index(w, id);\n    if (i == n) return false;\n    size_t bank = i / GEO_GUIDE_CAPACITY;\n    GeoGuideStore *dst = app_guides_mutable_bank(w, bank);\n    if (!geo_guides_remove(dst, id)) return false;\n    /* Shift the first definition of each following bank over one position.\n     * K copies the complete typed definition and its evaluation cache. */\n    while (++bank * GEO_GUIDE_CAPACITY < n) {\n        GeoGuideStore *src = app_guides_mutable_bank(w, bank);\n        const GeoGuide *first = geo_guides_at(src, 0);\n        uint32_t moved = first->id;\n        if (!geo_guides_put(dst, first) || !geo_guides_remove(src, moved)) return false;\n        dst = src;\n    }\n    return true;\n}\n\nstatic void app_guides_reset_resolved(World *w)\n{\n    if (!w) return;\n    for (size_t bank = 0; bank < WORLD_GUIDE_BANK_COUNT; ++bank)\n        geo_guides_reset_resolved(app_guides_mutable_bank(w, bank));\n}\n\nstatic GeoGuideResult app_guides_evaluate_definition(World *w, size_t i,\n    const GeoGuide *g, const GeoFrame *frame, const GeoDatum *datum,\n    GeoLinearResolver resolve, void *state)\n{\n    GeoGuideStore *bank = w && i < WORLD_MAX_GUIDES\n        ? app_guides_mutable_bank(w, i / GEO_GUIDE_CAPACITY) : NULL;\n    return geo_guides_evaluate_definition(bank, i % GEO_GUIDE_CAPACITY, g, frame, datum, resolve, state);\n}\n\n'
 from pathlib import Path
@@ -73,21 +73,56 @@ for raw_path in raw_paths:
     write(path,data)
 assert not git('diff','--name-only',main,'--','geometry-core/kernel')
 
-reference = Path('geometry-app/native/reference_sources.inc')
-data = reference.read_bytes()
-needle = b'static bool reference_source_id('
-assert data.count(needle)==1
-where = data.index(needle)
-# Keep APP_SOURCE_LINEAR_DEFINITION and the original token family declared before the adapter.
-assert data[:where].count(b'APP_SOURCE_LINEAR_DEFINITION')==1, data[:where]
-data=data[:where]+DEFINITION_SOURCE.encode()+data[where:]
-data=unique(data,b'geo_linear_definition_sources_register(ctx->sources,&ctx->world->geo.datum_planes,ctx->world,APP_SOURCE_LINEAR_DEFINITION)',
-                 b'app_definition_register(ctx)')
+reference=Path('geometry-app/native/reference_sources.inc')
+data=reference.read_bytes()
+old=b'    ctx->linear_definition_sources=geo_linear_definition_sources_register(ctx->sources,&ctx->world->geo.datum_planes,ctx->world,APP_SOURCE_LINEAR_DEFINITION);'
+new=b"""    const GeoGuideStore *primary = app_guides_bank(ctx->world, 0);
+    if (app_guides_count(ctx->world) > GEO_GUIDE_CAPACITY) {
+        ctx->guide_definition_window = geo_guides_clone(primary);
+        if (!ctx->guide_definition_window) { reference_sources_dispose(ctx); return false; }
+        ctx->guide_definition_bank = 0;
+        primary = ctx->guide_definition_window;
+    }
+    ctx->linear_definition_sources=geo_linear_definition_sources_register(ctx->sources,&ctx->world->geo.datum_planes,primary,APP_SOURCE_LINEAR_DEFINITION);"""
+data=unique(data,old,new)
+old=b'        if(ctx->use_current_values)value=*stored;else if(!geo_linear_definition_sources_guide(ctx->linear_definition_sources,node.id,&value))return false;'
+data=unique(data,old,b'        if(!ctx->use_current_values && !reference_select_guide_bank(ctx, app_guides_index(world,node.id) / GEO_GUIDE_CAPACITY))return false;\n'+old)
 write(reference,data)
-model = Path('geometry-app/native/model_sources.inc')
-data = model.read_bytes()
-write(model,unique(data,b'geo_linear_definition_sources_complete(state->reference.linear_definition_sources)',
-                        b'app_definition_complete(&state->reference)'))
+model=Path('geometry-app/native/model_sources.inc')
+data=model.read_bytes()
+old=b'static bool model_sources_'
+# Complete all authored definitions on the same K source graph and token.
+old_expr=b'!geo_linear_definition_sources_complete(state->reference.linear_definition_sources)'
+assert data.count(old_expr)==1
+data=data.replace(old_expr,b'!model_sources_complete_linear_definitions(&state->reference)')
+target=next(line for line in data.splitlines(keepends=True) if b'static ' in line and b'model_sources_' in line and not line.startswith((b' ',b'\t')) and line.endswith(b'\n'))
+source=b"""static bool model_sources_complete_linear_definitions(ReferenceEval *reference)
+{
+    size_t count = app_guides_count(reference->world);
+    for (size_t bank = 0;; ++bank) {
+        if (!reference_select_guide_bank(reference, bank) ||
+            !geo_linear_definition_sources_complete(reference->linear_definition_sources))
+            return false;
+        if ((bank + 1) * GEO_GUIDE_CAPACITY >= count) return true;
+    }
+}
+
+"""
+data=unique(data,target,source+target)
+write(model,data)
+reference_state=Path('geometry-core/references.inc')
+data=reference_state.read_bytes()
+anchor=b'    GeoLinearDefinitionSources *linear_definition_sources;\n'
+data=unique(data,anchor,anchor+b'    GeoGuideStore *guide_definition_window;\n    size_t guide_definition_bank;\n')
+anchor=b'} ReferenceEval;\n'
+data=unique(data,anchor,anchor+b'\n'+WINDOW_SOURCE.encode())
+anchor=b'    geo_linear_definition_sources_destroy(ctx->linear_definition_sources);ctx->linear_definition_sources=NULL;'
+data=unique(data,anchor,anchor+b'\n    geo_guides_destroy(ctx->guide_definition_window);ctx->guide_definition_window=NULL;')
+anchor=b'            if(!ctx->use_current_values){if(!geo_linear_definition_sources_guide(ctx->linear_definition_sources,id,&definition))return false;q=&definition;}'
+data=unique(data,anchor,b'            if(!ctx->use_current_values && !reference_select_guide_bank(ctx, i / GEO_GUIDE_CAPACITY))return false;\n'+anchor)
+anchor=b'    GeoGuide definition;if(!geo_linear_definition_sources_guide(ctx->linear_definition_sources,g->id,&definition))return false;g=&definition;'
+data=unique(data,anchor,b'    if(!reference_select_guide_bank(ctx, i / GEO_GUIDE_CAPACITY))return false;\n'+anchor)
+write(reference_state,data)
 
 document=Path('geometry-app/native/document.h')
 data=document.read_bytes()

@@ -61,6 +61,8 @@ jobs:
           python3 -B tests/test_geo314_commit_paths.py |& tee "$out/i24.log"
           GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge \
             python3 -B tests/test_v1_guide_capacity.py |& tee "$out/v1-exact.log"
+          GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge python3 -B tests/test_v1_guide_import.py |& tee "$out/v1-import.log"
+          PYTHONPATH=tests python3 -B -m unittest -v test_geo261_linear_definition_graph_product test_geo261_host_authority |& tee "$out/independent-kernel.log"
           git switch --detach "$t"
           python3 -B tests/binaries.py build bridge |& tee "$out/withdrawal-build.log"
           red withdrawal
