@@ -1,0 +1,72 @@
+name: Stage one W1 formal canvas preparation
+on:
+  push:
+    branches: ['codex/stage1-w1-canvas-pan-20261201']
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      GEOMETRY_CANVAS_MODULE_ONLY: '1'
+      GEOMETRY_CANVAS_MODULE: P5121
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Generate the canvas fragment with the original producer
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/w1-canvas"
+          mkdir -p "$out"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git switch -c codex-stage1-w1-candidate HEAD^
+          node geometry-web/canvas_registry.js stage-module --id P5121 | tee "$out/fragment.json"
+          git add geometry-web/cdp_sections.d/P5121.json
+          git commit -m 'Stage the formal W1 canvas module with the registry tool'
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git bundle create "$out/result.bundle" '^828f55947c86ec5129191072e85062b26d8fb7ab' refs/heads/codex-stage1-w1-candidate
+          git bundle verify "$out/result.bundle"
+          node --check geometry-web/canvas_sections/P5121.js
+      - name: Build the original runtime
+        run: npm run build
+      - name: Install Chinese fonts
+        timeout-minutes: 8
+        uses: ./.github/actions/install-cjk-fonts
+      - name: Run the new module in real Chromium
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/w1-canvas"
+          export GEOMETRY_FEEDBACK_DIR="$(mktemp -d /tmp/geometry-stage1-w1.XXXXXX)"
+          python3 -u geometry-web/start_local.py --port 18839 > "$out/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=false
+          for attempt in $(seq 1 30); do
+            kill -0 "$server" || break
+            if python3 geometry-web/runtime_version.py --probe 18839 > "$out/runtime.json"; then ready=true; break; fi
+            sleep 1
+          done
+          test "$ready" = true
+          rc=0
+          node geometry-web/cdp_test.js > "$out/P5121.log" 2>&1 || rc=$?
+          printf '%s\n' "$rc" > "$out/exit.txt"
+          cat "$out/P5121.log"
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-w1-formal-canvas
+          path: ${{ runner.temp }}/w1-canvas/
+          if-no-files-found: error
