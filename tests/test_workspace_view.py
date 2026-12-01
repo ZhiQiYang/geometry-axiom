@@ -181,7 +181,7 @@ class WorkspaceViewNative(unittest.TestCase):
         self.assertIn('workspace-view/1', state['capabilities'], 'KILLER[view_capability]')
         cap = state['workspace_view']
         self.assertEqual(cap, {'schema': 'workspace-view/1', 'frames': ['front', 'side', 'top', 'bottom'],
-                              'maxHiddenRoots': 608, 'maxOps': 131072, 'maxRequestBytes': 1048576},
+                              'maxHiddenRoots': 720, 'maxOps': 131072, 'maxRequestBytes': 1048576},
                          'KILLER[view_capacity_matches_root_limits]')
         self.assertTrue(self.command('line placement 0 origin 9000 200 300 u +x v +y rect 0 0 300 500')['ok'])
         self.revision = str(self.command('engineering-read')['revision'])
@@ -196,7 +196,8 @@ class WorkspaceViewNative(unittest.TestCase):
         alias = self.request(hidden=({'kind': 'placement', 'id': 19},))
         self.assertEqual(self.packet('view-read', alias)['status'], 'INVALID', 'KILLER[no_root_alias]')
         self.read(focus='top', hidden=({'kind': 'column', 'id': 71},) * 608)
-        too_many = self.request(hidden=({'kind': 'column', 'id': 71},) * 609)
+        self.read(focus='top', hidden=({'kind': 'column', 'id': 71},) * 720)
+        too_many = self.request(hidden=({'kind': 'column', 'id': 71},) * 721)
         self.assertEqual(self.packet('view-read', too_many)['status'], 'INVALID', 'KILLER[hidden_capacity]')
         self.assertTrue(self.command('line confirm ' + str(pending['token']))['ok'], 'KILLER[view_keeps_candidate]')
         self.assertTrue(self.command('line undo')['ok'])
@@ -248,7 +249,7 @@ class WorkspaceViewTransport(unittest.TestCase):
     def test_declared_root_capacity_supports_512_timber_world(self):
         module = self.module()
         paths = []
-        for count in (161, 608):
+        for count in (161, 608, 720):
             request = {'schema': 'workspace-view/1', 'expectedRevision': '0', 'scope': {'kind': 'project'},
                        'presentation': {'mode': 'three', 'focus': None}, 'layers': ['timber'],
                        'hidden': [{'kind': 'timber', 'id': 71}] * count}
@@ -262,7 +263,7 @@ class WorkspaceViewTransport(unittest.TestCase):
             self.assertEqual(module.file_request(body, bridge), b'{"ok":true}',
                              'KILLER[transport_root_capacity]')
             self.assertFalse(paths[-1].exists())
-        request['hidden'] = [{'kind': 'timber', 'id': 71}] * 609
+        request['hidden'] = [{'kind': 'timber', 'id': 71}] * 721
         result = json.loads(module.file_request(json.dumps(request).encode(),
                             lambda _: self.fail('KILLER[transport_over_capacity]')))
         self.assertEqual(result['status'], 'INVALID')

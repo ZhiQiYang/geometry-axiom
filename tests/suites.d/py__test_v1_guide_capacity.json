@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_v1_guide_capacity.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_v1_guide_capacity.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_v1_guide_capacity.py"
+  ],
+  "name": "py:test_v1_guide_capacity",
+  "order": "new/py__test_v1_guide_capacity",
+  "schema": "geometry-native-suite/1"
+}
