@@ -995,6 +995,11 @@ function screenToView(px, py) {
   return null;
 }
 
+function placementKindName(id) {
+  const host = oc.faces?.find(f => f.kind === 'placement' && f.id === id);
+  return host?.derived ? '派生宿主' : host ? '自帶矩形面' : '承載面';
+}
+
 /* ---- ops 重放：DrawTarget 呼叫流 → SVG 元素 ---- */
 function el(name, attrs, parent) {
   const e = document.createElementNS(SVGNS, name);
@@ -1012,7 +1017,7 @@ function replay(ops, root) {
     const key = currentViewId + ':' + WorkspaceView.rootKey(o.owner);
     if (o.op !== 'text' && !focusableRoots.has(key) && root !== overlay) {
       focusableRoots.add(key); attrs.tabindex = 0; attrs['aria-label'] =
-        `${({boundary:'面',placement:'自帶矩形面',guide:'參考線',timber:'角材',column:'柱',beam:'樑'})[o.owner.kind]} ${o.owner.id}`;
+        `${o.owner.kind === 'placement' ? placementKindName(o.owner.id) : ({boundary:'面',guide:'參考線',timber:'角材',column:'柱',beam:'樑'})[o.owner.kind]} ${o.owner.id}`;
     }
     return attrs;
   };
@@ -1102,7 +1107,7 @@ async function pickAt(sv) {
     if (!r.ok) return {ok:false,none:true,hover:[]};
     const target = r.target;
     const typed = {ok:true,none:r.status === 'NONE',target,guide:-1,timber:-1,
-      desc:target ? `${({boundary:'面',placement:'自帶矩形面',guide:'參考線',timber:'角材',column:'柱',beam:'樑'})[target.root.kind]} ${target.root.id}` : '',hover:r.hoverOps};
+      desc:target ? `${target.root.kind === 'placement' ? placementKindName(target.root.id) : ({boundary:'面',guide:'參考線',timber:'角材',column:'柱',beam:'樑'})[target.root.kind]} ${target.root.id}` : '',hover:r.hoverOps};
     /* Existing guide drag commands address scene indices. Keep that legacy
        operation only after matching its id to the separately returned native
        typed root. An index is never promoted to object identity. */
@@ -2319,7 +2324,8 @@ function faceCard(f) {
   const sub = el("text", { x: 31, y: 42, "font-size": 12, fill: "#6b7485" }, g);
   const fs = f.kind === "boundary" && f.placed ? feSurf(f.id) : null;
   const projection = fs && FaceProjection.get(f.id, fs.id);
-  sub.textContent = f.kind === "placement" ? "自帶矩形 · 無邊界"
+  sub.textContent = f.derived ? `派生宿主 · 鋪排 #${f.fillId}`
+    : f.kind === "placement" ? "自帶矩形 · 無邊界"
     : projection ? `${FaceProjection.summary(f.id, fs.id, true)} · #${fs.id}`
     : (f.placed ? "一般面 · 用途未指定" : "未放置 · 用途未指定");
   if (f.kind === "boundary") el("title", {}, g).textContent = projection
@@ -2339,7 +2345,7 @@ function faceCard(f) {
                  fill: "#eef1f6", stroke: "#dde2ea" }, g);
     const tag = el("text", { x: OC_W - 30, y: 18, "font-size": 10.5, fill: "#6b7484",
                              "text-anchor": "middle", "font-weight": 650 }, g);
-    tag.textContent = "無邊界";
+    tag.textContent = f.derived ? "派生" : "無邊界";
   }
   el("line", { x1: 0, y1: 50, x2: OC_W, y2: 50, stroke: "#e8ebf0", "stroke-width": 1 }, g);
 
@@ -2349,7 +2355,8 @@ function faceCard(f) {
   const pvX = 14, pvY = 58, pvW = OC_W - 28, pvH = OC_H - 99;
   el("rect", { x: pvX, y: pvY, width: pvW, height: pvH, rx: 6,
                fill: "#f7f9fb", stroke: "#edf0f5" }, body);
-  const bw = Math.max(1, f.bbox[2] - f.bbox[0]), bh = Math.max(1, f.bbox[3] - f.bbox[1]);
+  const width = f.bbox[2] - f.bbox[0], height = f.bbox[3] - f.bbox[1];
+  const bw = Math.max(1, width), bh = Math.max(1, height);
   const k = Math.min((pvW - 14) / bw, (pvH - 14) / bh);
   const ox = pvX + (pvW - bw * k) / 2 - f.bbox[0] * k;
   const oy = pvY + (pvH - bh * k) / 2 - f.bbox[1] * k;
@@ -2366,9 +2373,10 @@ function faceCard(f) {
     for (const p of loops[0].verts)
       el("circle", { cx: p[0], cy: p[1], r: 2.5 / k, fill: "#fff",
                      stroke: "#2f8f7b", "stroke-width": 1 / k }, th);
-  } else {
+  } else if (!f.empty) {
     el("rect", { x: f.bbox[0], y: f.bbox[1], width: bw, height: bh,
-      fill: "url(#faceGrad)", stroke: "#2f8f7b",
+      fill: f.derived ? "none" : "url(#faceGrad)", stroke: "#2f8f7b",
+      ...(f.derived ? { "stroke-dasharray": `${4 / k} ${3 / k}` } : {}),
       "stroke-width": 1.4 / k, "stroke-linejoin": "round" }, th);
   }
   /* footer:範圍 + 頂點數 */
@@ -2376,7 +2384,9 @@ function faceCard(f) {
                stroke: "#e8ebf0", "stroke-width": 1 }, body);
   const ft = el("text", { x: 14, y: OC_H - 12, "font-size": 12.5, fill: "#687487" }, body);
   const nv = (f.kind === "boundary" && oc.bmap[f.id]) ? oc.bmap[f.id][0].verts.length : 4;
-  ft.textContent = `${bw}×${bh} mm · ${nv} 頂點`;
+  ft.textContent = f.empty ? "空有效範圍" : f.derived
+    ? `${width}×${height} mm · 外框`
+    : `${width}×${height} mm · ${nv} 頂點`;
   return g;
 }
 
@@ -2938,7 +2948,7 @@ async function enterFocus(t, id, options = {}) {
     if (!b.ok) {
       /* 自帶矩形面沒有邊界可編輯——退回上一層 */
       oc.focus = oc.stack.pop() || null;
-      setStatus("這片是自帶矩形面，沒有邊界可編輯");
+      setStatus("這個承載面沒有可直接編輯的邊界");
       drawObjects();
       return;
     }
@@ -9818,7 +9828,7 @@ function renderObjectList() {
     if (!kindGroupOn(f.kind) || !ocMatchSearch(f)) continue;
     const name = `${KIND_ZH[f.kind] || "面"} ${f.id}`;
     rows.push({ kind: f.kind, id: f.id, name, placed: !!f.placed,
-      sub: f.kind === "placement" ? "自帶矩形"
+      sub: f.derived ? `派生宿主 · 鋪排 #${f.fillId}` : f.kind === "placement" ? "自帶矩形"
         : `${FaceProjection.summary(f.id,feSurf(f.id)?.id)}${feSurf(f.id) ? ` · 放置 #${feSurf(f.id).id}` : " · 尚未放置"}${oc.spaces.some(s => s.members.includes(f.id)) ? " · 空間 " + oc.spaces.find(s => s.members.includes(f.id)).id : ""}` });
   }
   for (const s of oc.spaces) {
@@ -9884,7 +9894,7 @@ function renderObjectList() {
         box.x * oc.zoom + oc.panX > vp.width || box.y * oc.zoom + oc.panY > vp.height)) centerOnNode(r.kind, r.id);
     });
     row.addEventListener("dblclick", () => {
-      if (r.kind === "placement") setStatus("自帶矩形面沒有邊界可編輯");
+      if (r.kind === "placement") setStatus("這個承載面沒有可直接編輯的邊界");
       else if (r.kind.startsWith("assembly-")) window.AssemblyWorkspace.open(r.kind,r.id);
       else if (r.kind === "grid-binding") window.InfiniteGridWorkspace.openBinding(r.id);
       else if (r.kind === "grid-system" && ocFind(r.kind,r.id)?.mode === "infinite") window.InfiniteGridWorkspace.openSystem(r.id);
@@ -10007,6 +10017,7 @@ function renderInspectorBody(presentation = null) {
     : `${KIND_ZH[sel.kind] || "面"} ${o.id}`;
   const state = sel.kind === "space"
     ? (o.closed ? "封閉" : `開放 · ${o.members.length} 面`)
+    : o.derived ? (o.empty ? "派生 · 空有效範圍" : `派生 · ${o.componentCount} 個分量`)
     : (o.placed ? "已放置" : "未放置");
   const ownedBy = sel.kind !== "space"
     ? (presentation?.spaces || oc.spaces).find(s => s.members.includes(o.id)) : null;
@@ -10022,7 +10033,7 @@ function renderInspectorBody(presentation = null) {
     `<span class="tag">${KIND_ZH[sel.kind]}</span></div>` +
     (sel.kind === "boundary" ? `<div class="kv"><span>用途</span><b>${placedSurf ? FaceProjection.summary(sel.id, placedSurf.id, true) : "用途未指定"}</b></div>` : "") +
     `<div class="kv"><span>狀態</span><b>${state}</b></div>` +
-    (o.bbox ? `<div class="kv"><span>外框尺寸</span><b>${o.bbox[2] - o.bbox[0]} × ${o.bbox[3] - o.bbox[1]} mm</b></div>` : "") +
+    (o.bbox ? `<div class="kv"><span>外框尺寸</span><b>${o.empty ? "空有效範圍" : `${o.bbox[2] - o.bbox[0]} × ${o.bbox[3] - o.bbox[1]} mm`}</b></div>` : "") +
     (bLoops ? `<div class="kv"><span>面積(扣孔)</span><b>${(bArea / 1e6).toFixed(2)} m²</b></div><div class="kv"><span>位置</span><b>${placedSurf ? `${surfNormalLabel(placedSurf)} · 放置標高 ${placedSurf.origin[2]} mm` : "尚未放置"}</b></div>` : "") +
     (sel.kind === "boundary" ? `<div class="kv"><span>所屬空間</span><b>${ownedBy ? "空間 " + ownedBy.id : "尚未加入空間"}</b></div>` : "") +
     (sel.kind === "space"
@@ -10240,7 +10251,7 @@ async function openCanvasObject(kind, id) {
   if (ocObjectOpening || !ocFind(kind,id)) return;
   ocObjectOpening = true;
   try {
-    if (kind === "placement") { setStatus("自帶矩形面沒有邊界可編輯"); return; }
+    if (kind === "placement") { setStatus("這個承載面沒有可直接編輯的邊界"); return; }
     if (kind === "grid-binding") { await window.InfiniteGridWorkspace.openBinding(id); return; }
     if (kind === "grid-system" && ocFind(kind,id)?.mode === "infinite") { await window.InfiniteGridWorkspace.openSystem(id); return; }
     /* Q10: RC and legacy grid cards open their inspector only. */

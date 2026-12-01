@@ -8,6 +8,15 @@
 - 上一行是 ChatGPT 交付當時的狀態。套用後的現況：**L2**，在 PR #511（draft，base 是 #497 的分支），未進 main；`需求帳.md` R03 已分列「樑第一片 L2」，R03 其餘仍是 L1。局部真 Chromium 兩寬與交易驗收、oracle／native 比對及具名撤回詳見 PR 與交付原件；最終 head 的正式量測（`node:framing_beam_session`、`py:test_r03_beam_native`）、Mutation evidence、Architecture evidence 與全量 CI 尚未完成，完成前不得升 L3。
 - 側封的轉角政策：使用者已於 2026-11-29 決定方向（每個轉角由使用者明選；「水平板通長、側封退讓」放成第一個快速選項，仍須確認），紀錄在 `決策佇列.md`。**條文全文尚未寫入 `公理層.md`**，寫入前仍須逐條給使用者看過並取得明示同意；側封與樑下面尚未實作，與本片的水平子域分開。
 
+## 2026-11-27 issue #461 R1：派生宿主 A1 v3 與 A2 交接
+
+- v3 固定基底 `48d5f3887e8cb8d222307db62dbdea287fda8442`；承接 #455 預審 7171255436、#459 原始診斷及 worker 7175883900。A1 候選補所有分量外框、空區域、派生名稱與真參數使用處，並修補既有 I38 的 h 刪除／重建引用保護；契約見 [DERIVED-HOST-READ-MODEL.md](geometry-web/docs/DERIVED-HOST-READ-MODEL.md)。不改公理、生成政策、recipe 或存檔格式。
+- **A1 拿掉／合併（GEO-219）**：既有使用關係列表、關係線與計數改共用同一份原生清單；替換錯誤的自帶矩形名稱與重複掃描。沿既有卡片／檢查器及斷面工作區導覽，不新增控制、工作區或常駐說明。
+- **A2 計畫的替換／合併（尚未實作）**：派生態沿原「進入面內工作區」按鈕／雙擊改為唯讀檢視，不增第二入口或全域 PF 按鈕；原來源面角材／主格清單的空提示改由帶 typed 宿主的相關結果列表承接，停用理由與重複空清單說明併到同一狀態區。共用原面內畫布及屬性區，不新建獨立 PF 工作區。A2 實作須以實際 DOM 證明替換與合併；做不到即先按 GEO-219 登記決策，不由本計畫豁免。
+- PF-5 的派生宿主呈現／typed 面內路由由工作包 A2 承接；PF-5 空間完成面、高度／方向／結構側／樑分層仍屬後片。工作包 C 承接 PF-6 建議與外層候選，不重做 A2 路由；工作包 B 保有 R03 生成規則／oracle。一般面與派生面的角材縮圖及選取尺寸摘要同屬 A2，不把它們誤列為 bbox 修復的自動效果。
+- **`#paramUsage` 使用處清單（PR #504，2026-11-28）**：來源檢查器重用 `#paramUsage` 時不再移除 `<ul>`；使用處按鈕 `[data-param-use]` 保留在同一個共用「來源／影響與參數交換」disclosure 內，來源本體接在清單之後。沒有新增入口、工作區或常駐說明，GEO-238 的合併仍成立（仍是同一個 disclosure），只是不再把清單內容拿掉。紅測 `R205D_PARAM_USAGE_SURVIVES_SOURCE_INSPECTOR_MOUNT`。
+- A1 v3 為待套用補丁；v2 的 X 卡有正確文字但未過可見／命中裁判，v3 以既有中鍵平移導覽後沿原裁判核對，實際遮擋成因尚未確認。獨立 A-table 已成 PR #470，另交基於該 PR head 的增量；不得把兩套補丁重複套用。本登記不升 R02／R03 層級。Chrome、正式量測／ME／架構收據及 App L4 待最終來源實跑；A2 等 A1 套用結果後再交。A-table 只以長度欄語意標記覆蓋 R03 局部折行，不改共用 PF 表格規則。
+
 ## 2026-11-15 R12／Q38j(a/b/c) App 接線（ChatGPT 實作候選）
 
 - 固定基底 `11eddfdb4d7b1f76aedfe001e084a3840790bedc`。承接 issue #43 的既定 Q38j 契約，補齊 plan 明選同源已定位拉伸件、獨立 `/3` 材料包、一般 App 預覽／取消／確認、完整 `/20` 保存重開及 F1b 整筆採用現行來源；沿既有 native 斷面指令與 R39，不新增幾何求解器。逐檔／函式、DOM、資料與操作路徑見 [Q38J-APP.md](geometry-web/docs/Q38J-APP.md)。
@@ -4835,6 +4844,7 @@ Refs GitHub #19–#24。第一階段整合原生固定版本規則、局部型�
 
 - 自有 source-inspector native／JS／transport／adapter modules，由 World 型別建立可丟棄索引；不改公理或保存格式，不做 F1b、不隱含重建。原基線 main d40dee0，現整合 PR56/main 693a1c8，保留 PR63 format9，不重做 #54。
 - 減項（GEO-219）：既有參數 `paramUsage` 的局部使用清單合併到共用「來源／影響與參數交換」，匯出／刪除控制保留；其餘入口都是既有檢查器／模型庫的按需 disclosure，無新工作區或常駐教學。
+  - 2026-11-28 補記（PR #504）：清單仍在同一個共用 disclosure 內，但使用處 `<ul>` 不再被來源檢查器移除；使用處按鈕與來源本體並存。見本檔開頭「派生宿主 A1」段。
 - 比對 native 逐來源指紋與 typed closure；來源缺失／變更／不完整明示。原格式缺 durable incarnation，內容一致仍註明延續性未知，不以整場景 hash 或名稱推斷現況。I9 candidate 不當成求值支撐；#47 原生 exact support 在同一 live／candidate World 原子適配，核對 typed placed/surface/lengthAxis 與八欄 owner，端點／來源改變即使幾何同值也列 source-definition。
 - 整合 main9e（已合併65／66），保留唯一 runtime 靜態 capture。暫存 snapshot partial-write／bridge-error cleanup 用真實 tempfiles 修正並有 assertion-red baseline；過期路徑展開先驗 context／stamp。沒有新 UI 入口、永久來源保存或間接支撐求值推定。
 - single owner 接線 adapter 不競寫 app.js、reference-workspace.js、project-store.js 或 native common。介面見 `geometry-web/docs/SOURCE-INSPECTOR-CONTRACT.md`；product head e30d4a2 同版完整非瀏覽器 1412/0/1 具名 GDI、無 filter CDP 1809/0/0 skip 且 76 段 golden matched、space 183/0、真 F1a browser 18/0、native 10/10、JS 9/9；native AST edge 遺漏 mutant 正確被抓（1 fail、編譯正常、無 skip）。完整命令、scope、版本、前次失敗及 PNG 見 `geometry-web/docs/SOURCE-INSPECTOR-VALIDATION.md`。未測實體手機；F1b、新公理／durable incarnation 與 #47 支撐 record 另案。

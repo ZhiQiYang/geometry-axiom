@@ -37,7 +37,7 @@
   function model(t) {
     const root = t.hit?.root, openReason = t.hit?.boundaryId === null ? '此物件沒有可開啟的面內工作區' : navReason();
     const align = item('align','對齊視角','fit',{sub:true});
-    if (root) return {title:`${NAMES[root.kind]} ${root.id}`,meta:t.hit.memberFace ? `角材面 ${t.hit.memberFace}` : '三視圖',
+    if (root) return {title:`${root.kind === 'placement' ? placementKindName(root.id) : NAMES[root.kind]} ${root.id}`,meta:t.hit.memberFace ? `角材面 ${t.hit.memberFace}` : '三視圖',
       chip:'',typeIcon:ICONS[root.kind] || 'inspect',
       tiles:[item('open','在面內工作區開啟','edit',{level:'nav',reason:openReason}),align],
       groups:[[item('hide','在三視圖隱藏','eye'),item('props','屬性','inspect')]],submenus:{align:alignment()}};
