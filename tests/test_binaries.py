@@ -135,20 +135,34 @@ class BinaryFreshnessTests(unittest.TestCase):
         self.assertEqual(binaries.inspect_one(self.b).state, 'stale')
 
     def test_host_and_template_source_bytes_invalidate_native_freshness(self):
+        write_bytes = Path.write_bytes
+        def same_tick_binary_write(path, data):
+            result = write_bytes(path, data)
+            if path == self.b.path:
+                os.utime(path, (1_700_001_000, 1_700_001_000))
+            return result
+
         for directory in ('geometry-app/native', 'geometry-templates/woodworking/native'):
             for suffix in ('.c', '.h', '.inc'):
                 with self.subTest(directory=directory, suffix=suffix):
-                    source = self.root / directory / ('policy' + suffix)
-                    source.parent.mkdir(parents=True, exist_ok=True)
-                    source.write_bytes(b'original policy\n')
-                    self.build()
-                    self.assertEqual('fresh', binaries.inspect_one(self.b).state)
-                    self.assertIn(source.relative_to(self.root).as_posix(), binaries.compute_fingerprint(self.b)[1])
-                    source.write_bytes(b'changed policy!\n')
-                    self.assertEqual('stale', binaries.inspect_one(self.b).state)
-                    self.build()
-                    source.unlink()
-                    self.assertEqual('stale', binaries.inspect_one(self.b).state)
+                    # Model the reported coarse-clock .h case without changing
+                    # the real build guard or relying on this host's clock tick.
+                    same_tick = (directory, suffix) == ('geometry-templates/woodworking/native', '.h')
+                    clock = (patch.object(Path, 'write_bytes', same_tick_binary_write)
+                             if same_tick else contextlib.nullcontext())
+                    with clock:
+                        source = self.root / directory / ('policy' + suffix)
+                        source.parent.mkdir(parents=True, exist_ok=True)
+                        source.write_bytes(b'original policy\n')
+                        self.build()
+                        self.assertEqual('fresh', binaries.inspect_one(self.b).state)
+                        self.assertIn(source.relative_to(self.root).as_posix(), binaries.compute_fingerprint(self.b)[1])
+                        source.write_bytes(b'changed policy!\n')
+                        self.assertEqual('stale', binaries.inspect_one(self.b).state)
+                        result = binaries.build_one(self.b, log=lambda *_: None)
+                        self.assertTrue(result.ok, 'J5_B457_COARSE_CLOCK_REBUILD: ' + result.detail)
+                        source.unlink()
+                        self.assertEqual('stale', binaries.inspect_one(self.b).state)
 
     def test_blocked_pending_retries_without_recompile_and_then_publishes(self):
         self.smoke.return_value = 'winerror=4551'
@@ -208,8 +222,16 @@ class BinaryFreshnessTests(unittest.TestCase):
 
     def test_compile_and_launch_failure_leave_no_fresh_credentials(self):
         self.build()
-        self.compile.return_value = (1, 'controlled failure', False)
         self.compile.side_effect = None
+        self.compile.return_value = (0, '', False)
+        unchanged = binaries.build_one(self.b, force=True)
+        self.assertEqual(unchanged.status, 'compile-failed', 'J5_B457_UNCHANGED_BINARY_REFUSED')
+        self.assertIn('exe 的 mtime 沒有更新', unchanged.detail)
+        self.assertEqual(self.smoke.call_count, 1)
+        self.assertFalse(self.b.sidecar.exists())
+        self.assertFalse(binaries._pending_path(self.b).exists())
+
+        self.compile.return_value = (1, 'controlled failure', False)
         self.assertEqual(binaries.build_one(self.b, force=True).status, 'compile-failed')
         self.assertFalse(self.b.sidecar.exists())
         self.compile.side_effect = self.fake_compile
