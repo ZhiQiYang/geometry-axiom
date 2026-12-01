@@ -18,6 +18,9 @@ jobs:
             tests/diagnostics/x7_schedule_benchmark.cjs
             geometry-web/timber-schedule.js
             geometry-web/assembly-provenance.js
+            geometry-app/application.js
+            geometry-templates/woodworking/
+            geometry-core/interval-allocation.js
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -28,6 +31,9 @@ jobs:
             tests/diagnostics/x7_schedule_benchmark.cjs
             geometry-web/timber-schedule.js
             geometry-web/assembly-provenance.js
+            geometry-app/application.js
+            geometry-templates/woodworking/
+            geometry-core/interval-allocation.js
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
