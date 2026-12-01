@@ -1,79 +1,62 @@
-name: Stage one V1 current-source X7 operation and Chromium budgets
+name: Stage one V1 reviewed tree negative controls
 on:
   push:
     branches: ['codex/stage1-v1-kernel-safe-20261201']
 permissions:
   contents: read
 jobs:
-  native:
+  compare:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: 9e4623aa832355dead2acca972b01105f8eda4b9
-          fetch-depth: 1
+          fetch-depth: 0
           persist-credentials: false
-      - name: Verify all 99 operation samples and unchanged capacity boundaries on the current source
+      - name: Run the original whole-tree judge against four independent changes
         shell: bash
         run: |
           set -euo pipefail
           ulimit -s 16384
-          test "$(git rev-parse HEAD)" = 9e4623aa832355dead2acca972b01105f8eda4b9
-          out="$RUNNER_TEMP/v1-x7"
+          out="$RUNNER_TEMP/i24-controls"
           mkdir -p "$out"
-          git log -1 --format='%H %T %P' > "$out/source.txt"
-          python3 -B tests/binaries.py build bridge |& tee "$out/build.log"
-          export GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge
-          GEOMETRY_X7_ARTIFACTS="$out/x7" python3 -B tests/test_x7_performance.py |& tee "$out/x7.log"
-          PYTHONPATH=tests python3 -B -m unittest -v test_v1_guide_capacity test_v1_guide_import |& tee "$out/capacity.log"
+          file=geometry-core/kernel/guides.h
+          fresh=geometry-core/kernel/v1_exact_tree_control.c
+          test ! -e "$fresh"
+          cp --preserve=mode "$file" "$out/original"
+          probe() {
+            name="$1"; expected="$2"; rc=0
+            PYTHONPATH=tests python3 -B -m unittest -v test_geo314_commit_paths.Geo314CommitPaths.test_kernel_has_no_changes_against_the_fixed_integration_base > "$out/$name.log" 2>&1 || rc=$?
+            echo "$name $rc" | tee -a "$out/verdict.txt"
+            test "$rc" -eq "$expected"
+            if test "$rc" -ne 0; then
+              grep -F 'I24 submission policy must not change K files outside the exact reviewed generic K tree' "$out/$name.log"
+              grep -Fx 'FAILED (failures=1)' "$out/$name.log"
+            fi
+          }
+          probe baseline 0
+          printf '\n' >> "$file"
+          probe bytes 1
+          cp --preserve=mode "$out/original" "$file"
+          probe restore_bytes 0
+          printf '/* exact-tree probe */\n' > "$fresh"
+          probe add 1
+          mv "$fresh" "$out/added-control"
+          probe restore_add 0
+          mv "$file" "$out/removed-control"
+          probe delete 1
+          mv "$out/removed-control" "$file"
+          probe restore_delete 0
+          chmod +x "$file"
+          probe mode 1
+          chmod --reference="$out/original" "$file"
+          probe restore_mode 0
           git diff --exit-code
+          test -z "$(git status --porcelain)"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: stage1-v1-current-x7-operation
-          path: ${{ runner.temp }}/v1-x7/
-          if-no-files-found: error
-  browser:
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: 9e4623aa832355dead2acca972b01105f8eda4b9
-          fetch-depth: 2
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: Build fresh bridge and unmodified X7 fixtures
-        run: |
-          set -euo pipefail
-          ulimit -s 16384
-          python3 -B tests/binaries.py build bridge
-          python3 -B tests/diagnostics/x7_scenarios.py --bridge /tmp/geometry-tests/bridge --out "$RUNNER_TEMP/x7-fixtures"
-      - name: Install Chinese fonts
-        timeout-minutes: 8
-        uses: ./.github/actions/install-cjk-fonts
-      - name: Run the three original X7 scenarios in real Chromium
-        run: |
-          set -euo pipefail
-          ulimit -s 16384
-          out="$RUNNER_TEMP/x7-browser-artifact"
-          mkdir -p "$out"
-          git log -1 --format='%H %T %P' > "$out/source.txt"
-          command -v google-chrome
-          google-chrome --version > "$out/chromium.txt"
-          printf '%s\n' '#!/bin/sh' 'exec /usr/bin/google-chrome --no-sandbox "$@"' > "$RUNNER_TEMP/cloud-chrome"
-          chmod +x "$RUNNER_TEMP/cloud-chrome"
-          rc=0
-          node tests/diagnostics/x7_browser_measure.cjs --bundle "$RUNNER_TEMP/x7-fixtures/browser-bundle.json" --bridge /tmp/geometry-tests/bridge --chrome "$RUNNER_TEMP/cloud-chrome" --out "$out/raw" --samples 3 > "$out/browser.log" 2>&1 || rc=$?
-          printf '%s\n' "$rc" > "$out/exit.txt"
-          tail -10 "$out/browser.log"
-          exit "$rc"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: stage1-x7-browser-runtime
-          path: ${{ runner.temp }}/x7-browser-artifact/
+          name: stage1-i24-four-controls
+          path: ${{ runner.temp }}/i24-controls/
           if-no-files-found: error
