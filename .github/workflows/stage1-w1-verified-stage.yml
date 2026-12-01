@@ -1,0 +1,40 @@
+name: Stage verified W1 receipts on the latest evidence head
+on:
+  push:
+    branches: ['codex/w1-stage-verified-20261201']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: claude/w1-a2-apply-20261129
+          fetch-depth: 0
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base=65397284be671f6b065d631550a5a930053217d2
+          incoming=9c433ee454e62329427531b47c9ae605e38d1b5e
+          existing=$(git rev-parse HEAD)
+          test "$existing" = 8e5841e466029436656b04ea8ef582d8e7ce5305
+          gh api repos/"$GITHUB_REPOSITORY"/actions/artifacts/15456226956/zip > "$RUNNER_TEMP/w1-proof.zip"
+          echo "510b0c3e2f02476c91f96df0d002098e95b2d0333a6e8099b7807f2dc2bd912a  $RUNNER_TEMP/w1-proof.zip" | sha256sum --check
+          unzip -p "$RUNNER_TEMP/w1-proof.zip" result.bundle > "$RUNNER_TEMP/w1.bundle"
+          git fetch --no-tags "$RUNNER_TEMP/w1.bundle" refs/heads/codex-stage1-w1-legacy-proof-result
+          test "$(git rev-parse FETCH_HEAD)" = "$incoming"
+          git merge-base --is-ancestor "$base" "$incoming"
+          test "$(git merge-base "$existing" "$incoming")" = "$base"
+          test -z "$(git diff --name-only "$base..$existing" | grep -v '^.github/evidence/' || true)"
+          test -z "$(git diff --name-only "$base..$incoming" -- .github/evidence 公理層.md)"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git merge --no-ff "$incoming" -m "Merge verified W1 viewport navigation and original suite receipts"
+          git diff --exit-code "$existing..HEAD" -- .github/evidence 公理層.md
+          git diff --exit-code "$incoming..HEAD" -- . ':(exclude).github/evidence'
+          git log -1 --format='%H %P %T'
+          git push origin HEAD:refs/heads/codex/w1-verified-intake-20261201
