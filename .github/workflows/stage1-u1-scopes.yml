@@ -1,0 +1,51 @@
+name: Stage one U1 cutting dialog regressions
+on:
+  push:
+    branches: ['codex/stage1-u1-scopes-20261201']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6ffe17dc314755f19b57a58796bceb8b9c35ab26
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Run test-only, patched, and exact product withdrawal
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/u1-scopes"
+          mkdir -p "$out"
+          red() {
+            local rc=0
+            node --test --test-reporter=spec tests/test_source_timber_schedule.js > "$out/$1.log" 2>&1 || rc=$?
+            echo "$rc" > "$out/$1.exit"
+            cat "$out/$1.log"
+            test "$rc" = 1
+            grep -F 'AssertionError [ERR_ASSERTION]: U1_CUTTING_REOPEN_KEEP_IDENTICAL_SCOPES_IDEMPOTENT' "$out/$1.log"
+            grep -Fx 'ℹ fail 1' "$out/$1.log"
+          }
+          git switch --detach a5c65bbcd3dfa40ea7897b680347ac4152bfb028
+          git log -1 --format='%H %T %P' > "$out/test-source.txt"
+          red test-only
+          git switch --detach 6ffe17dc314755f19b57a58796bceb8b9c35ab26
+          git log -1 --format='%H %T %P' > "$out/patch-source.txt"
+          node --test --test-reporter=spec tests/test_source_timber_schedule.js tests/test_cutting_session.js tests/test_cutting_plan.js | tee "$out/patched.log"
+          echo 0 > "$out/patched.exit"
+          git restore --source=a5c65bbcd3dfa40ea7897b680347ac4152bfb028 -- geometry-web/cutting-workspace.js
+          git diff --exit-code a5c65bbcd3dfa40ea7897b680347ac4152bfb028 -- geometry-web/cutting-workspace.js
+          red withdrawal
+          git restore --source=6ffe17dc314755f19b57a58796bceb8b9c35ab26 -- geometry-web/cutting-workspace.js
+          git diff --exit-code
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-u1-scopes
+          path: ${{ runner.temp }}/u1-scopes/
+          if-no-files-found: error
