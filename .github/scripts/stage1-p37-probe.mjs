@@ -25,12 +25,12 @@ try{
   };
   window.addEventListener('resize',()=>{if(window.p37armed&&innerWidth===600)window.early.push(snapshot('resize-capture'));},{capture:true});
  }.toString()+')()'});
- await metrics(320);await send('Page.navigate',{url:'http://127.0.0.1:18839/'});
- await until(()=>evaluate("document.readyState==='complete' && document.querySelector('#fbButton') && window.WorkspaceHeight && innerWidth===320"));
+ await metrics(1400);await send('Page.navigate',{url:'http://127.0.0.1:18839/'});
+ await until(()=>evaluate("document.readyState==='complete' && document.querySelector('#fbButton') && window.WorkspaceHeight && typeof oc==='object' && typeof connection==='object' && connection.phase==='ready'"));
  const frames=()=>evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))");
- await frames();await frames();
+ await evaluate("(async()=>{await setView3(false);resetSceneFocus();await renderObjects();closePanels();closeMenus();return true;})()");await metrics(320);await frames();await frames();
  const click=async p=>{for(const type of ['mousePressed','mouseReleased'])await send('Input.dispatchMouseEvent',{type,x:p.x,y:p.y,button:'left',clickCount:1});};
- let base=await evaluate("snapshot('phone-stable')");assert(base.hit,'P37_MOBILE_TOGGLE_BASE');await click(base);
+ let base=await evaluate("snapshot('phone-stable')");fs.writeFileSync(out+'/base.json',JSON.stringify(base,null,2));console.log('P37_BASE',JSON.stringify(base));if(!base.hit){const shot=await send('Page.captureScreenshot',{format:'png'});fs.writeFileSync(out+'/width600.png',Buffer.from(shot.data,'base64'));}assert(base.hit,'P37_MOBILE_TOGGLE_BASE');await click(base);
  await until(()=>evaluate("document.body.classList.contains('drawer-left-open')"));
  const search=await evaluate("(()=>{const r=document.querySelector('#searchInput').getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");await click(search);
  for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:'Escape',code:'Escape',windowsVirtualKeyCode:27,nativeVirtualKeyCode:27});
