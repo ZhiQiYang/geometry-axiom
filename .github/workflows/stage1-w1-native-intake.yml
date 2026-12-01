@@ -1,0 +1,69 @@
+name: Stage one W1 native receipt adoption
+on:
+  push:
+    branches: ['codex/stage1-w1-native-intake-20261201']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 828f55947c86ec5129191072e85062b26d8fb7ab
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Adopt both official native receipts and prove named accounting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/w1-native-intake"
+          mkdir -p "$out"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git config core.hooksPath /dev/null
+          git switch -c codex-stage1-w1-native-result
+          git show "$GITHUB_SHA:.github/scripts/stage1-w1-native-reconcile.py" > "$RUNNER_TEMP/w1-native-reconcile.py"
+          git merge --no-ff --no-edit bc4088bcf54f804b67babc7f1e56f13ba8137ddf | tee "$out/merge.log"
+          generated="$RUNNER_TEMP/w1-generated"
+          python3 -B tests/native_registry.py --import-suite py:test_w1_derived_host_projection --out "$generated" --run-id 46561383668 --job-id 142349455315 --artifact-id 15445138345 --member report.json --planning-upper-ms 30000 | tee "$out/native-import.json"
+          python3 -B tests/native_registry.py --import-suite node:w1_skeleton_presentation --out "$generated" --run-id 46561383774 --job-id 142349455926 --artifact-id 15445413382 --member report.json --planning-upper-ms 10000 | tee "$out/node-import.json"
+          cp -a "$generated/tests/." tests/
+          git add tests/native-costs.d tests/suites.d tests/registry-evidence/native
+          git commit -m 'Adopt both original W1 native CI measurements'
+          git rev-parse HEAD > "$out/t-source.txt"
+          probe() { PYTHONPATH=tests python3 -B -m unittest test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget; }
+          check_red() {
+            phase="$1"
+            code=0
+            probe > "$out/$phase.log" 2>&1 || code=$?
+            printf '%s\n' "$code" > "$out/$phase.exit"
+            test "$code" = 1
+            grep -F 'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS' "$out/$phase.log"
+            grep -Fx 'FAILED (failures=1)' "$out/$phase.log"
+          }
+          check_red t
+          python3 -B "$RUNNER_TEMP/w1-native-reconcile.py"
+          probe |& tee "$out/p.log"
+          git add tests/test_unittest_runner.py
+          git commit -m 'Reconcile exactly the two W1 suites with the historical native budget'
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          git bundle create "$out/w1-native-intake.bundle" '^828f55947c86ec5129191072e85062b26d8fb7ab' '^bc4088bcf54f804b67babc7f1e56f13ba8137ddf' refs/heads/codex-stage1-w1-native-result
+          git bundle verify "$out/w1-native-intake.bundle"
+          python3 -B -c "from pathlib import Path; p=Path('tests/test_unittest_runner.py'); b=p.read_bytes(); d=b'| A1V4_ADDED_SUITES | W1_ADDED_SUITES)'; assert b.count(d)==1; p.write_bytes(b.replace(d,b'| A1V4_ADDED_SUITES)'))"
+          check_red withdrawal
+          git restore -- tests/test_unittest_runner.py
+          probe |& tee "$out/restored.log"
+          python3 -B tests/test_unittest_runner.py |& tee "$out/runner.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-w1-official-native-intake
+          path: ${{ runner.temp }}/w1-native-intake/
+          if-no-files-found: error
