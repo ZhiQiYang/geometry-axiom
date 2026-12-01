@@ -69,7 +69,11 @@ function csvFacts(text,native){
     Number(r.get('cut_length_mm'))===t.geometry.length&&r.get('section_mm')===t.geometry.A+'x'+t.geometry.B&&
     r.get('plan_status')==='COMPLETE'&&Number(r.get('allowance_mm'))===0;});
   const stockKeys=new Set(pieces.map(r=>r.get('stock_type_key')+':'+r.get('stock_label')));
-  const newStocks=ends.filter(r=>/^N\d+$/.test(r.get('stock_label'))).length;
+  const endKeys=ends.map(r=>r.get('stock_type_key')+':'+r.get('stock_label'));
+  const newStocks=ends.filter(row=>{
+    const label=/^S([1-9]\d*)-N[1-9]\d*$/.exec(row.get('stock_label'));
+    return label?.[1]===row.get('stock_type_key');
+  }).length;
   const conservation=ends.every(end=>{
     const key=end.get('stock_type_key')+':'+end.get('stock_label');
     const cuts=pieces.filter(r=>r.get('stock_type_key')+':'+r.get('stock_label')===key)
@@ -82,7 +86,7 @@ function csvFacts(text,native){
     });
     return cuts.length>0&&intervals&&cursor+Number(end.get('tail_consumed_mm'))+Number(end.get('leftover_mm'))===Number(end.get('stock_length_mm'));
   });
-  return {ids,exact,conservation,newStocks,oneEndPerStock:ends.length===stockKeys.size&&newStocks===stockKeys.size,
+  return {ids,exact,conservation,newStocks,oneEndPerStock:ends.length===stockKeys.size&&new Set(endKeys).size===stockKeys.size&&endKeys.every(key=>stockKeys.has(key))&&newStocks===stockKeys.size,
     bytes:Buffer.byteLength(text,'utf8'),sha256:createHash('sha256').update(text).digest('hex')};
 }
 
@@ -128,6 +132,12 @@ module.exports=async helpers=>{
   const read=async code=>{const value=await eval_(code);if(value?.__err)throw Error(value.__err);return value;};
   const call=(fn,...args)=>read('('+fn.toString()+')('+args.map(a=>JSON.stringify(a)).join(',')+')');
   const wait=code=>waitForUI(code,15000);
+  const hitTarget=selector=>read(`(()=>{
+    const node=document.querySelector(${JSON.stringify(selector)}),r=node?.getBoundingClientRect();
+    if(!r||!r.width||!r.height)return {hit:false};
+    const top=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return {hit:node.contains(top),top:top?.id||top?.tagName,width:r.width,height:r.height};
+  })()`);
   const frame=()=>read('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
   const visible=selector=>read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),r=e?.getBoundingClientRect();return !!r&&r.width>0&&r.height>0&&r.right>0&&r.bottom>0&&r.left<innerWidth&&r.top<innerHeight&&!e.hidden&&getComputedStyle(e).visibility==='visible';})()`);
   async function point(selector){
@@ -154,7 +164,10 @@ module.exports=async helpers=>{
     if(!await read(`document.querySelector(${JSON.stringify(selector)}).value===${JSON.stringify(String(value))}`))throw Error('P5191 trusted select did not choose '+selector);
   }
   async function rightPanel(){
-    if(await visible('#workspaceToggleRight')&&await read(`document.getElementById('workspaceToggleRight').getAttribute('aria-expanded')==='false'`))await ctl('#workspaceToggleRight');
+    await wait("!document.getElementById('objectWorkspace').hidden&&!document.getElementById('faceWorkspaceLayout').hidden");
+    if(await visible('#workspaceToggleRight')&&!await read("document.body.classList.contains('drawer-right-open')"))
+      await ctl('#workspaceToggleRight');
+    await wait("document.querySelector('#faceInspectorTabs').getBoundingClientRect().width>0");
   }
   async function sourceFace(){
     if(await read('view3'))await ctl('#btnCanvasView');
@@ -270,7 +283,12 @@ module.exports=async helpers=>{
           const reopenedProperties=await call(observeLocatedProperties);
           check('U1_LOCATED_PROPERTIES_ENTRY '+width+' '+timber.id,
             propertiesMatch(reopenedProperties)&&reopenedProperties.visible&&same(await state(),locateBefore),reopenedProperties);
-          await ctl('.sidebar-right [data-close-panel="right"]');await frame();
+          const closeSelector='.sidebar-right [data-close-panel="right"]';
+          const close=await hitTarget(closeSelector),feedback=await hitTarget('#fbButton');
+          check('U1_NARROW_INSPECTOR_CLOSE_HIT '+width+' '+timber.id,
+            close.hit&&feedback.hit&&feedback.width>=44&&feedback.height>=44,{close,feedback});
+          await ctl(closeSelector);
+          await wait("!document.body.classList.contains('drawer-right-open')");await frame();
           const uncovered=await call(observeLocatedMember,timber.id);
           check('U1_LOCATED_MEMBER_AFTER_PROPERTIES '+width+' '+timber.id,
             uncovered.nativeOwner&&uncovered.visible&&same(await state(),locateBefore),uncovered);
