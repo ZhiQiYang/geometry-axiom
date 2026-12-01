@@ -1,5 +1,13 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
+
+- issue #507 W7，交付到 #205。開工 main `f9c911cb17028e1fac633f15a0823f839de00ede`；T／P 疊在 Z2 #497 `39a7217d76c6003460fe31f77d857eb6b4ac2b6d`。產品新增 `flat-ceiling/7`，限定明設水平完成面、單一直通樑、無孔矩形與原第二片固定治具偏好；分開判板層／木層，低面逐支維持 /2，高面取原生 R41 兩分量生成，先沿 RC 貼料再承接跨內通長主支。規則、PF-5／R13 介面與未採納的後續轉角政策見 [R03-BEAM-W7.md](geometry-web/docs/R03-BEAM-W7.md)。
+- **拿掉／合併（GEO-219）**：新樑模式併入既有「面內工作」選單、同一配方／來源／預覽／確認區。此模式將舊模板的兩段範圍說明合成一段，樑來源併入既有「本次明選來源」fieldset，結果併入既有候選圖表；不另建常駐工具列、第二候選面板或操作列。其他模式原有說明維持不動。
+- 正式來源僅採 World 的明選 bN；無障礙也須明選。樑深不補預設，R13 研究候選不冒充正式 RC 身分，PF-5 唯讀包絡不冒充高低面／側封建構器。既有 /1、/2 policy、舊專案與 SSOT 不變。
+- 上一行是 ChatGPT 交付當時的狀態。套用後的現況：**L2**，在 PR #511（draft，base 是 #497 的分支），未進 main；`需求帳.md` R03 已分列「樑第一片 L2」，R03 其餘仍是 L1。局部真 Chromium 兩寬與交易驗收、oracle／native 比對及具名撤回詳見 PR 與交付原件；最終 head 的正式量測（`node:framing_beam_session`、`py:test_r03_beam_native`）、Mutation evidence、Architecture evidence 與全量 CI 尚未完成，完成前不得升 L3。
+- 側封的轉角政策：使用者已於 2026-11-29 決定方向（每個轉角由使用者明選；「水平板通長、側封退讓」放成第一個快速選項，仍須確認），紀錄在 `決策佇列.md`。**條文全文尚未寫入 `公理層.md`**，寫入前仍須逐條給使用者看過並取得明示同意；側封與樑下面尚未實作，與本片的水平子域分開。
+
 ## 2026-11-28 Z7／X1-S1：R02 正式鋪排接 R03（ChatGPT 實作候選）
 
 - 固定基底 `f9c911cb17028e1fac633f15a0823f839de00ede`，交付 issue #386。R03 本次來源增加明選既有 `fillId/hostId/gridId`，只接受與原矩形 v1/v2 模板精確相容的單一來源鏈，保留原完成面、鋪排、衍生宿主與 from-fill 主格，只新增本次 guide／timber／place；仍以完整原生候選及逐側承接驗證，沒有改模板政策或公理層。
@@ -7,6 +15,7 @@
 - 新來源三件組只在本次請求，不進配方／專案保存格式。preview／取消不寫入，confirm 一筆歷史，undo 保留前一步已確認 R02 鏈，cold native scene replay 不重跑模板。來源類型、版本、框架、起點、主軸或高度不相容時明拒；不自動刪除、搬移或重排。
 - 全流程診斷及第一片 canvas `P4921` 見 `tests/diagnostics/X1-WORKFLOW.md`。R13、D07 快照頂面轉 live、派生宿主面內呈現與料單入口、保存模型裁切均為剩餘接縫；局部 bridge 走通到採購不等於 App 全鏈完成。
 - 本條為可套用 T／P 候選；沒有推送、PR 或合併，不調高需求帳層級。Chromium、`.gcanvas` fresh browser cold open、正式 native census／canvas 成本／完整 CI 與突變及架構證據仍待套用端依原流程取得，未手填任何正式收據或 golden。
+- **與 W7 合流（2026-12-01，#508 S1）**：沿用既有鏈只開放 `flat-ceiling/1`、`/2`；`flat-ceiling/7`（單一直樑）的 read 不提供 `existing`，generate 帶 `existing` 以 `UNSUPPORTED_SCOPE` 具名拒絕（前端 PROFILES 的 `reuse` 欄位同步以完整 (id, version) 判斷）。
 
 ## 2026-11-15 R12／Q38j(a/b/c) App 接線（ChatGPT 實作候選）
 

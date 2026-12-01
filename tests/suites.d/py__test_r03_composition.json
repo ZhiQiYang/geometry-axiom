@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_r03_composition.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_r03_composition.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 22,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_r03_composition.py"
+  ],
+  "name": "py:test_r03_composition",
+  "order": "new/py__test_r03_composition",
+  "schema": "geometry-native-suite/1"
+}
