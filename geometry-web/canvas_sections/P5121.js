@@ -99,6 +99,13 @@ module.exports=async ({send,eval_,click,dblclick,waitForUI,makeCheck,exceptionCo
         return {host,rows:r.timbers.filter(t=>t.geometry?.surface===host?.id).map(t=>({id:t.id,...t.geometry}))};
       }.toString()+')()');
       check('W1_NATIVE_EXACT_MEMBERS '+width,!!expected.host&&expected.rows.length===53,{native:expected.rows.length});
+      // A full shard may leave the new project's cards several screenfuls away.
+      // Use the ordinary list and inspector navigation before refining the hit
+      // position. Locate also recovers a card from the compact-zoom range.
+      await openDrawer('#toggleLeft','left');
+      await ctl('.object-row[data-kind="boundary"][data-id="1"]');
+      await openDrawer('#toggleRight','right');
+      await ctl('#inspLocate');
       if(await read('innerWidth<=900&&document.body.classList.contains("drawer-left-open")'))await ctl('#toggleLeft');
       if(await read('innerWidth<=680&&document.body.classList.contains("drawer-right-open")'))await ctl('#toggleRight');
       const card='.ocard[data-kind="boundary"][data-id="1"]',hitSelector=card+' [data-skeleton-timber]';
