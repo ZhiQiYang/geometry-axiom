@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_x1_existing_fill.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_x1_existing_fill.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_x1_existing_fill.py"
+  ],
+  "name": "py:test_x1_existing_fill",
+  "order": "new/py__test_x1_existing_fill",
+  "schema": "geometry-native-suite/1"
+}

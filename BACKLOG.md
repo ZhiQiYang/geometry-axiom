@@ -18,6 +18,15 @@
 - **W1／A2 確認後骨架呈現（PR #512）拿掉／合併（GEO-219）**：依使用者 2026-11-29 D16 決定 A，骨架支數與構件清單併入既有「詳細資料」`#mainFaceTechnicalDetails`，原先獨立的「確認後骨架 · n 支」常駐區塊拿掉；只有選中單支角材時才出現暫時唯讀資訊（L、A×B、角色、來源鏈）。不新增入口或常駐說明。
 - A1 v3 為待套用補丁；v2 的 X 卡有正確文字但未過可見／命中裁判，v3 以既有中鍵平移導覽後沿原裁判核對，實際遮擋成因尚未確認。獨立 A-table 已成 PR #470，另交基於該 PR head 的增量；不得把兩套補丁重複套用。本登記不升 R02／R03 層級。Chrome、正式量測／ME／架構收據及 App L4 待最終來源實跑；A2 等 A1 套用結果後再交。A-table 只以長度欄語意標記覆蓋 R03 局部折行，不改共用 PF 表格規則。
 
+## 2026-11-28 Z7／X1-S1：R02 正式鋪排接 R03（ChatGPT 實作候選）
+
+- 固定基底 `f9c911cb17028e1fac633f15a0823f839de00ede`，交付 issue #386。R03 本次來源增加明選既有 `fillId/hostId/gridId`，只接受與原矩形 v1/v2 模板精確相容的單一來源鏈，保留原完成面、鋪排、衍生宿主與 from-fill 主格，只新增本次 guide／timber／place；仍以完整原生候選及逐側承接驗證，沒有改模板政策或公理層。
+- **拿掉／合併（GEO-219）**：沿用原「放置框架」選單，把框架、固定板材與門檻三次獨立選擇合併為一次完整既有鏈明選；此模式的材料與門檻改為唯讀顯示，不能另行改綁。既有鏈說明取代原來源說明，不新增常駐操作說明區、永久按鈕或平行工作區。工作畫面保留範圍、配方與來源三塊說明。
+- 新來源三件組只在本次請求，不進配方／專案保存格式。preview／取消不寫入，confirm 一筆歷史，undo 保留前一步已確認 R02 鏈，cold native scene replay 不重跑模板。來源類型、版本、框架、起點、主軸或高度不相容時明拒；不自動刪除、搬移或重排。
+- 全流程診斷及第一片 canvas `P4921` 見 `tests/diagnostics/X1-WORKFLOW.md`。R13、D07 快照頂面轉 live、派生宿主面內呈現與料單入口、保存模型裁切均為剩餘接縫；局部 bridge 走通到採購不等於 App 全鏈完成。
+- 本條為可套用 T／P 候選；沒有推送、PR 或合併，不調高需求帳層級。Chromium、`.gcanvas` fresh browser cold open、正式 native census／canvas 成本／完整 CI 與突變及架構證據仍待套用端依原流程取得，未手填任何正式收據或 golden。
+- **與 W7 合流（2026-12-01，#508 S1）**：沿用既有鏈只開放 `flat-ceiling/1`、`/2`；`flat-ceiling/7`（單一直樑）的 read 不提供 `existing`，generate 帶 `existing` 以 `UNSUPPORTED_SCOPE` 具名拒絕（前端 PROFILES 的 `reuse` 欄位同步以完整 (id, version) 判斷）。
+
 ## 2026-11-15 R12／Q38j(a/b/c) App 接線（ChatGPT 實作候選）
 
 - 固定基底 `11eddfdb4d7b1f76aedfe001e084a3840790bedc`。承接 issue #43 的既定 Q38j 契約，補齊 plan 明選同源已定位拉伸件、獨立 `/3` 材料包、一般 App 預覽／取消／確認、完整 `/20` 保存重開及 F1b 整筆採用現行來源；沿既有 native 斷面指令與 R39，不新增幾何求解器。逐檔／函式、DOM、資料與操作路徑見 [Q38J-APP.md](geometry-web/docs/Q38J-APP.md)。
