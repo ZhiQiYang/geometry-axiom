@@ -58,8 +58,35 @@ for f in conf:
 print(json.dumps(info,ensure_ascii=False))
 if conf:
     if any(f.startswith('.github/evidence/') for f in conf): sys.exit('evidence conflict: inspect migration; never use ours/theirs')
-    sys.exit(0) if os.environ['MODE']=='audit' else sys.exit('exact conflict resolution needed')
-if merge.returncode: sys.exit(merge.returncode)
+    if os.environ['MODE']=='audit': sys.exit(0)
+    import runpy
+    runpy.run_path(str(Path(os.environ['RUNNER_TEMP']) / 'resolve.py'))['resolve'](pr, conf)
+    assert sh('diff','--name-only','--diff-filter=U') == ''
+    guard = Path('tests/test_unittest_runner.py')
+    source = guard.read_bytes()
+    suite = b'X1_ADDED_SUITES' if pr == '501' else b'U1_ADDED_SUITES'
+    pattern = b' | ' + suite + b')'
+    assert source.count(pattern) == 1
+    command = [sys.executable,'-B',str(guard),'NativeShardCoverage.test_workspace_historical_budget']
+    exits = []
+    try:
+        for step, data in [('normal',source),('withdrawal',source.replace(pattern,b')')),('restore',source)]:
+            guard.write_bytes(data)
+            test = subprocess.run(command,capture_output=True)
+            log = test.stdout + test.stderr
+            (out / ('r396-' + step + '.log')).write_bytes(log)
+            exits.append(test.returncode)
+            if step == 'withdrawal':
+                assert b'AssertionError' in log and (b'R396_NEW_SUITES_HAVE_IND' in log or b'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING' in log or b'X1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING' in log), log[-2400:]
+            else:
+                assert test.returncode == 0, log[-2400:]
+    finally:
+        guard.write_bytes(source)
+    assert exits == [0,1,0], exits
+    assert not sh('diff','--name-only')
+    info['r396_exits'] = exits
+    (out/'summary.json').write_text(json.dumps(info,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+if merge.returncode and not conf: sys.exit(merge.returncode)
 if sh('rev-parse','HEAD') == target or git('merge-base','--is-ancestor',target,'HEAD',check=False).returncode==0:
     sys.exit(0)
 git('commit','-m','Merge current main into phase-one PR ' + pr)
