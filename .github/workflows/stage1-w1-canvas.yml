@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 4
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -30,7 +30,7 @@ jobs:
           mkdir -p "$out"
           git config user.name Codex
           git config user.email codex@users.noreply.github.com
-          git switch -c codex-stage1-w1-candidate HEAD^
+          git switch -c codex-stage1-w1-candidate 8291ebdf9d719f3afae0ad891b99e38fc942f07c
           node geometry-web/canvas_registry.js stage-module --id P5121 | tee "$out/fragment.json"
           git add geometry-web/cdp_sections.d/P5121.json
           git commit -m 'Stage the formal W1 canvas module with the registry tool'
