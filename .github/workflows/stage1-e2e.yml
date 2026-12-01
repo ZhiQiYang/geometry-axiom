@@ -1,7 +1,7 @@
 name: Stage one PDF to purchase end-to-end
 on:
   push:
-    branches: ['codex/stage1-e2e-20261201']
+    branches: ['codex/stage1-521-e2e-20261201']
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,12 +14,13 @@ jobs:
         width: [1400, 390]
     timeout-minutes: 35
     env:
-      PINNED_PRODUCT: '0ba6b83159fd6c087fd3b11d48f203aed4fcc5f6'
+      PINNED_PRODUCT: 'd90e40a81138600c92881d6b9a8a909633302084'
       PYTHONDONTWRITEBYTECODE: '1'
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 0ba6b83159fd6c087fd3b11d48f203aed4fcc5f6
+          ref: d90e40a81138600c92881d6b9a8a909633302084
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -34,6 +35,24 @@ jobs:
       - name: Install Chinese fonts
         timeout-minutes: 8
         uses: ./.github/actions/install-cjk-fonts
+      - name: Verify that only the two reviewed product patches extend the previous train
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export GIT_INDEX_FILE="$RUNNER_TEMP/stage1-proof.index"
+          git read-tree 0ba6b83159fd6c087fd3b11d48f203aed4fcc5f6
+          for row in a9e40b90ea837692806159f7fe13242d48f5ee08:40e6c99631c514f3e8fde2bb492487f8973399fbfa43b580cdbbe396e3f36850 0e032b54bce60c9f2629fbceeb82c783e61ad781:dc66fcb64e211730f0c58d1668f3cc43dac150e540582d325556b3a990c07a3c; do
+            commit="${row%%:*}"
+            sha="${row#*:}"
+            patch="$RUNNER_TEMP/$commit.patch"
+            gh api "repos/$GITHUB_REPOSITORY/commits/$commit" -H 'Accept: application/vnd.github.patch' > "$patch"
+            echo "$sha  $patch" | sha256sum --check --strict
+            git apply --cached --check "$patch"
+            git apply --cached "$patch"
+          done
+          test "$(git write-tree)" = "$(git rev-parse HEAD^{tree})"
+          git diff-tree --no-commit-id --name-status -r 0ba6b83159fd6c087fd3b11d48f203aed4fcc5f6 HEAD
       - name: Prepare the existing Chromium walk
         run: |
           set -euo pipefail
