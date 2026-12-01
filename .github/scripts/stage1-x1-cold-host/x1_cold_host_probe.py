@@ -36,7 +36,16 @@ try:
     warm_refs=case.ok('references')
     record('initial-place-refs',warm_refs)
     if not (place.get('ok') and host_timbers(warm_refs)==[(90,12)] and warm_refs['guides']==[]):
-        # 舊式 e0 字面引用若不適用，向同源正式 native 生成器取得一組已驗的無 guide 邊界支持。
+        verify(place.get('ok') is False and 'V_DERIVED_TIMBER' in place.get('error','')
+               and 'B=20 host h=33 requires B=h and +n' in place['error'], 'X1_ORIGINAL_FIXTURE_I53')
+        # I53 要求 B=h。本 seed 的實際配方截面為 27×33，保留同一 id/宿主和 +n 方向。
+        case.seed()
+        verify(line('timber 90 27 33 role boundary').get('ok'),'X1_LEGAL_SECTION_REQUIRED')
+        legal_place=line('place 90 on 12 at-face e0 +u +n')
+    else:
+        legal_place=place
+    if not legal_place.get('ok'):
+        # 若 e0 缺少正式端點，向相同原生生成器讀取已驗的無 guide 邊界支持。
         case.seed()
         example=case.accepted()
         case.terminal(example,'confirm')
@@ -47,7 +56,7 @@ try:
                     if m[1] in boundary_ids and 'guide' not in m[2] and 'spec:' not in m[2]),None)
         verify(legal is not None,'X1_NATIVE_BOUNDARY_REFERENCE_REQUIRED')
         case.seed()
-        verify(line('timber 90 20 20 role boundary').get('ok'),'X1_FALLBACK_MEMBER_REQUIRED')
+        verify(line('timber 90 27 33 role boundary').get('ok'),'X1_FALLBACK_MEMBER_REQUIRED')
         verify(line('place 90 on 12 '+legal[2]).get('ok'),'X1_FALLBACK_PLACEMENT_REQUIRED')
     warm_refs=case.ok('references')
     record('warm-references',warm_refs)
