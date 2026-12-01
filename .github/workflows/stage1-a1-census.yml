@@ -1,0 +1,55 @@
+name: Stage one A1 census bootstrapping evidence
+on:
+  push:
+    branches: ['codex/stage1-a1-census-20261201']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3f0f0d04cff9f99142582df6cc8ca60ec452f0fc
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Use the exact registered suite for red green and withdrawal
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/a1-census"
+          mkdir -p "$out"
+          cmd=(node --test --test-reporter=spec tests/test_derived_host_presentation.js tests/diagnostics/derived_host_canvas_contract.cjs)
+          red() {
+            local rc=0
+            "${cmd[@]}" > "$out/$1.log" 2>&1 || rc=$?
+            echo "$rc" > "$out/$1.exit"
+            cat "$out/$1.log"
+            test "$rc" = 1
+            grep -F 'R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION' "$out/$1.log"
+            grep -F 'R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:derived_host_presentation' "$out/$1.log"
+            grep -Fx 'ℹ fail 1' "$out/$1.log"
+          }
+          git switch --detach f06bd70000555c4524a17d827c5a86ca396ae851
+          red baseline
+          git switch --detach 3f0f0d04cff9f99142582df6cc8ca60ec452f0fc
+          git log -1 --format='%H %T %P' > "$out/patch-source.txt"
+          "${cmd[@]}" |& tee "$out/patched.log"
+          printf '0\n' > "$out/patched.exit"
+          rc=0
+          python3 -B -c 'from tests.native_registry import timing_profile; timing_profile(".")' > "$out/unmocked.log" 2>&1 || rc=$?
+          test "$rc" = 1
+          grep -F 'R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:derived_host_presentation' "$out/unmocked.log"
+          git restore --source=f06bd70000555c4524a17d827c5a86ca396ae851 -- tests/diagnostics/derived_host_registry_adversary.py
+          red withdrawal
+          git restore --source=HEAD -- tests/diagnostics/derived_host_registry_adversary.py
+          git diff --exit-code
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-a1-census-proof
+          path: ${{ runner.temp }}/a1-census/
+          if-no-files-found: error
