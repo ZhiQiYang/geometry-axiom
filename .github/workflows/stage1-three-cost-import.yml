@@ -1,0 +1,53 @@
+name: Import the three-member native receipt and test the original shard budget
+on:
+  push:
+    branches: ['codex/stage1-three-cost-proof-20261202']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3723f33d582ee0887bc2778d2798bd838860398c
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Import source-bound measurement with original registry
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/three-import"
+          mkdir -p "$out/generated"
+          python3 -B tests/native_registry.py --import-suite node:derived_host_presentation --run-id 46700809345 --job-id 142833496436 --artifact-id 15516786371 --member report.json --planning-upper-ms 30000 | tee "$out/import.log"
+          git add -- tests/native-costs.d/node__derived_host_presentation.json tests/registry-evidence/native
+          git diff --cached --name-only > "$out/paths.txt"
+          cat "$out/paths.txt"
+          test "$(wc -l < "$out/paths.txt")" = 2
+          grep -Fx tests/native-costs.d/node__derived_host_presentation.json "$out/paths.txt"
+          grep -Ex 'tests/registry-evidence/native/[0-9a-f]{64}\.json' "$out/paths.txt"
+          while IFS= read -r f; do cp --parents "$f" "$out/generated"; done < "$out/paths.txt"
+      - name: Run the unsupplemented native budget oracle
+        env:
+          GEOMETRY_PYTHON: python3
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/three-import"
+          rc=0; python3 -B tests/test_unittest_runner.py NativeShardCoverage.test_profile_balances_measured_work > "$out/budget.log" 2>&1 || rc=$?
+          echo "$rc" > "$out/budget.exit"
+          cat "$out/budget.log"
+          if test "$rc" != 0; then exit "$rc"; fi
+          python3 -B tests/test_unittest_runner.py > "$out/complete.log" 2>&1 || { tail -100 "$out/complete.log"; exit 1; }
+          python3 -B tests/native_sharding_mutation_check.py --output "$out/original-withdrawals" > "$out/withdrawals.log" 2>&1 || { tail -100 "$out/withdrawals.log"; exit 1; }
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: three-native-cost-import-and-oracle
+          path: ${{ runner.temp }}/three-import
+          if-no-files-found: error
