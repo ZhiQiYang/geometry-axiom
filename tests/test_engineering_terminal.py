@@ -51,6 +51,12 @@ def with_later_capabilities(original):
                 value.append(R06_CAPABILITY)
                 expanded["limits"] = dict(R06_LIMITS)
         parent[key] = expanded
+    # This seed has one authored placement (surface 1 on boundary 1) and
+    # no derived fill hosts. U1 appends its observation index after assembly.
+    expected["references"]["scheduleScopes"] = {
+        "schema": "native-timber-scopes/1", "ok": True,
+        "scopes": [{"surface": 1, "boundaryId": 1, "hosts": [{"surface": 1}]}],
+    }
     return expected
 
 
