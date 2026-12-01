@@ -106,6 +106,34 @@ module.exports=async ({send,eval_,click,dblclick,waitForUI,makeCheck,exceptionCo
       const exact=await read('[...document.querySelectorAll('+JSON.stringify(hitSelector)+')].map(node=>Number(node.dataset.skeletonTimber)).sort((a,b)=>a-b)');
       const ids=expected.rows.map(row=>row.id).sort((a,b)=>a-b);
       check('W1_SOURCE_CARD_DRAWS_ALL '+width,JSON.stringify(exact)===JSON.stringify(ids),{drawn:exact,native:ids});
+      // Use the same interaction as the shipping canvas. Fitting includes every
+      // card, so it can leave this particular wire drawing outside the hit area.
+      for(let i=0;i<10;i++){
+        const move=await call(function panToCard(selector){
+          const viewport=document.querySelector('#ocv'),node=document.querySelector(selector);
+          const view=viewport.getBoundingClientRect(),card=node?.getBoundingClientRect();
+          if(!card)return null;
+          const top=Math.max(view.top,0),bottom=Math.min(view.bottom,innerHeight);
+          const minX=Math.max(view.left,0),maxX=Math.min(view.right,innerWidth);
+          const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+          const dx=clamp((minX+maxX)/2-(card.left+card.width/2),-view.width*.35,view.width*.35);
+          const dy=clamp(top+(bottom-top)*(innerWidth<=900?.32:.5)-(card.top+card.height/2),-(bottom-top)*.25,(bottom-top)*.25);
+          if(Math.abs(dx)<2&&Math.abs(dy)<2)return {centered:true};
+          for(const fy of [.5,.35,.65,.2,.8])for(const fx of [.5,.3,.7,.15,.85]){
+            const x=minX+(maxX-minX)*fx,y=top+(bottom-top)*fy;
+            const x2=clamp(x+dx,minX+2,maxX-2),y2=clamp(y+dy,top+2,bottom-2);
+            if(viewport.contains(document.elementFromPoint(x,y))&&viewport.contains(document.elementFromPoint(x2,y2)))return {x,y,x2,y2};
+          }
+          return {blocked:true,bounds:[card.left,card.top,card.width,card.height]};
+        },card);
+        if(move?.centered)break;
+        if(!move||move.blocked)throw Error('W1_P5121_CANVAS_PAN_HIT '+JSON.stringify(move));
+        await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:move.x,y:move.y,button:'none',buttons:0});
+        await send('Input.dispatchMouseEvent',{type:'mousePressed',x:move.x,y:move.y,button:'middle',buttons:4,clickCount:1});
+        try{await send('Input.dispatchMouseEvent',{type:'mouseMoved',x:move.x2,y:move.y2,button:'middle',buttons:4});}
+        finally{await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:move.x2,y:move.y2,button:'middle',buttons:0,clickCount:1});}
+        await frame();
+      }
       const hit=await call(function hitPoint(selector){
         for(const node of document.querySelectorAll(selector)){
           const r=node.getBoundingClientRect();
