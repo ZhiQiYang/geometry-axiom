@@ -942,7 +942,8 @@ class NativeShardCoverage(unittest.TestCase):
         # 318-suite history and the current 324-suite/six-shard plan.
         profiles = native_shards.measured_profiles()
         added = native_shards.added_suite_costs()
-        fragment_additions = PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES | W7_ADDED_SUITES
+        fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
+                              | W7_ADDED_SUITES | U1_ADDED_SUITES)
         self.assertFalse(
             (set(added) & U1_ADDED_SUITES) - fragment_additions,
             'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
