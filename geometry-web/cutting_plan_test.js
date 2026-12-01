@@ -4,6 +4,11 @@ module.exports=async function({send,eval_,sleep,click,waitForUI,exceptionCount})
  console.log('=== P89. 裁切、宣告餘料與採購 ===');const check=cdp.makeCheck({prefix:'P89 '}),errors=exceptionCount();
  const ctl=async selector=>{const p=await eval_(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});if(!e)throw Error('missing control');e.scrollIntoView({block:'nearest'});const r=e.getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2;return{x,y,hit:e.contains(document.elementFromPoint(x,y))};})()`);if(!p.hit)throw Error('Cutting control covered: '+selector);await click(p.x,p.y);await sleep(100);};
  const choose=async(id,value)=>eval_(`(()=>{const e=document.getElementById(${JSON.stringify(id)});e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+ const openCutting=async()=>{
+  await choose('timberScheduleOrder','cutting');
+  // Opening the dialog awaits the native references check in feOpenScheduleCutting.
+  await waitForUI(`!!document.querySelector('#cuttingDialog[open] #cuttingCalculate:enabled')`);
+ };
  const fill=async(selector,text)=>{await ctl(selector);await send('Input.dispatchKeyEvent',{type:'keyDown',key:'a',code:'KeyA',modifiers:2,windowsVirtualKeyCode:65});await send('Input.dispatchKeyEvent',{type:'keyUp',key:'a',code:'KeyA',modifiers:2,windowsVirtualKeyCode:65});await send('Input.insertText',{text});};
  const stockForm=async()=>{for(const [label,text]of [['名稱','木材'],['截面 A mm','27'],['截面 B mm','33'],['新料長度 mm','6000'],['原廠端修整 mm','0']])await fill(`#cuttingStocks fieldset:first-child input[aria-label="${label}"]`,text);await eval_(`(()=>{const m=document.querySelector('#cuttingStocks fieldset select');m.value='unset';m.dispatchEvent(new Event('change',{bubbles:true}));})()`);for(const [field,text]of [['kerf','3'],['allowance','0'],['minRemnant','300']])await fill(`#cuttingGlobals [data-setting="${field}"]`,text);};
  const screens=process.env.GEOMETRY_SCHEDULE_SCREENSHOT_DIR||path.join(os.tmpdir(),'geometry-k1-screens');fs.mkdirSync(screens,{recursive:true});
@@ -12,7 +17,7 @@ module.exports=async function({send,eval_,sleep,click,waitForUI,exceptionCount})
  await eval_(`(async()=>{resetSceneFocus();await api('default');await renderObjects();await enterFocus('face',1);})()`);
  await ctl('[data-fi-tab="components"]');await ctl('[data-component-tab="timber"]');await waitForUI(`!!$('timberScheduleOrder')`);
  check('GEO-219 排序與裁切入口合併為既有料單檢視選單',await eval_(`$('timberScheduleOrder').parentElement.textContent.includes('料單檢視')&&[...$('timberScheduleOrder').options].map(o=>o.value).join(',')==='id,length,cutting'`));
- await choose('timberScheduleOrder','cutting');await waitForUI(`!!$('cuttingDialog')`);
+ await openCutting();
  check('未設定保持空白，沒有鋸縫或修整預設值',await eval_(`[...document.querySelectorAll('#cuttingGlobals input')].every(i=>i.value==='')&&$('cuttingStocks').children.length===0`));
  await ctl('#cuttingAddStock');
  await stockForm();
@@ -33,7 +38,7 @@ module.exports=async function({send,eval_,sleep,click,waitForUI,exceptionCount})
  await ctl('#cuttingDialog [aria-label="關閉裁切與採購"]');
  for(const mode of ['world','settings','scope','context','late','repeat']){
   await eval_(`(async()=>{resetSceneFocus();await api('default');await renderObjects();await enterFocus('face',1);const old=ReferenceWorkspace.readFeatureAttachment('cutting-settings'),s=old||{kerf:3,allowance:0,minRemnant:300,stockTypes:[{key:1,name:'木材',section:[27,33],material:null,length:6000,endTrim:0}],remnants:[],nextStockKey:2,nextRemnantKey:1};ReferenceWorkspace.setFeatureAttachment('cutting-settings',s,ReferenceWorkspace.getProjectState().contextToken);})()`);
-  await ctl('[data-fi-tab="components"]');await ctl('[data-component-tab="timber"]');await choose('timberScheduleScope','surface');await choose('timberScheduleOrder','cutting');await ctl('#cuttingCalculate');await waitForUI(`$('cuttingStatus').textContent.startsWith('COMPLETE')`);
+  await ctl('[data-fi-tab="components"]');await ctl('[data-component-tab="timber"]');await choose('timberScheduleScope','surface');await openCutting();await ctl('#cuttingCalculate');await waitForUI(`$('cuttingStatus').textContent.startsWith('COMPLETE')`);
   await eval_(`(()=>{const g=window.__k1Guard={held:false,blobs:0,pending:[]},originalFetch=window.fetch,originalURL=URL.createObjectURL,gate=new Promise(resolve=>g.release=resolve);g.restore=()=>{window.fetch=originalFetch;URL.createObjectURL=originalURL;};window.fetch=async(...args)=>{const body=String(args[0])==='/api'?JSON.parse(args[1]?.body||'{}'):{};const response=await originalFetch(...args);if(body.cmd==='references'&&!g.held){g.held=true;await gate;}return response;};URL.createObjectURL=b=>{g.blobs++;return originalURL.call(URL,b);};const b=$('cuttingExport'),handler=b.onclick;b.onclick=()=>g.pending.push(handler());})()`);
   try{
    await ctl('#cuttingExport');await waitForUI(`__k1Guard.held`);
@@ -53,7 +58,7 @@ module.exports=async function({send,eval_,sleep,click,waitForUI,exceptionCount})
  await eval_(`(async()=>{resetSceneFocus();await api('default');await renderObjects();await enterFocus('face',1);})()`);await ctl('[data-fi-tab="components"]');await ctl('[data-component-tab="timber"]');
  await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true});
  if(await eval_(`!document.body.classList.contains('drawer-right-open')`))await ctl('#workspaceToggleRight');
- await choose('timberScheduleOrder','cutting');await waitForUI(`!!$('cuttingDialog')`);
+ await openCutting();
  check('手機對話框在可視區，表單與關閉入口可操作',await eval_(`(()=>{const d=$('cuttingDialog'),r=d.getBoundingClientRect();return r.x>=0&&r.right<=innerWidth&&r.y>=0&&r.bottom<=innerHeight&&!!d.querySelector('[aria-label="關閉裁切與採購"]');})()`));
  await ctl('#cuttingAddStock');await stockForm();await ctl('#cuttingSave');const mobileBefore=await snapshot();await ctl('#cuttingCalculate');await waitForUI(`$('cuttingStatus').textContent.startsWith('COMPLETE')`);
  await eval_(`window.__k1MobileURL=URL.createObjectURL;window.__k1MobileBlob=null;URL.createObjectURL=b=>{window.__k1MobileBlob=b;return __k1MobileURL.call(URL,b);};`);
