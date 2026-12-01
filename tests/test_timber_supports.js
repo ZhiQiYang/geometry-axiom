@@ -75,6 +75,9 @@ test('boundary and embedded placement edges keep different typed sources; hole z
     const bad=clone(derived);bad.timberSupports.entries[0].start.relation.edgeKey=invalid;
     assert.throws(()=>S.derive(bad,0),/核對/,'U1_R41_INVALID_DERIVED_EDGE_KEY '+JSON.stringify(invalid));
   }
+  const repeated=clone(derived);
+  repeated.timberSupports.entries[0].start.relation.edgeKey=[['e2',0,2],['e2',1,2]];
+  assert.throws(()=>S.derive(repeated,0),/核對/,'U1_R41_ONE_SEGMENT_PER_SOURCE_ON_AN_EDGE');
   for(const change of [r=>r.source.kind='boundary',r=>r.source.id=7,r=>r.owner={},r=>r.localFace='B0',r=>r.normalWorld=[0,1,0]]){
     const bad=clone(derived);change(bad.timberSupports.entries[0].start.relation);
     assert.throws(()=>S.derive(bad,0),/核對/,'U1_R41_DERIVED_EDGE_TYPED_SOURCE');
