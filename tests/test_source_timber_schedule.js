@@ -35,6 +35,27 @@ test('U1_SOURCE_UNION_IS_EXPLICIT_AND_PRESERVES_SINGLE_HOST_API',()=>{
   assert.deepEqual(s.hosts.map(h=>h.surface),[1,2,3]);assert.equal(s.boundaryId,9);
   assert.deepEqual(source(r,2).ids,[11]);assert.deepEqual(source(r,4).ids,[13]);
   assert.deepEqual(source(r,1,[12,10]).ids,[10,12]);assert.throws(()=>source(r,1,[13]),{code:'SELECTION_STALE'});
+  // The browser installs the support reader on top of the host-exact schedule.
+  const browserSchedule=require('../geometry-web/timber-supports.js')(Schedule);
+  const endpoint=(row,at,edgeIndex)=>({status:'exact',at,crossRange:[0,27],relation:{
+    kind:'outline-edge',source:{kind:'placement',id:row.surface},edgeIndex,holeIndex:null,
+    surface:row.surface,localFace:null,normalWorld:null,owner:null,
+    stop:{axis:'v',at,range:[0,27],fixity:'fixed'}}});
+  r.timberSupports={schema:'native-timber-supports/1',sourceFingerprint:r.sourceFingerprint,
+    entries:r.timbers.map(t=>({id:t.id,surface:t.geometry.surface,owner:null,
+      start:endpoint(t.geometry,0,0),finish:endpoint(t.geometry,t.geometry.length,2)}))};
+  for(const [surface,ids] of [[1,null],[1,[12,10]],[2,null]]){
+    const aggregate=browserSchedule.deriveSource(r,surface,ids);
+    const hostRows=aggregate.ids.map(id=>{
+      const actual=r.timbers.find(t=>t.id===id).geometry.surface;
+      return browserSchedule.derive(r,actual,[id]).rows[0];
+    });
+    assert.deepEqual(aggregate.rows,hostRows,'U1_SOURCE_UNION_PRESERVES_NATIVE_SUPPORT_ROWS');
+    assert.equal(aggregate.supportSourceFingerprint,r.sourceFingerprint,'U1_SOURCE_UNION_SUPPORT_RECEIPT');
+  }
+  r.timberSupports.sourceFingerprint='b'.repeat(64);
+  assert.throws(()=>browserSchedule.deriveSource(r,1),/支撐來源版本不一致/,
+    'U1_SOURCE_UNION_REJECTS_STALE_NATIVE_SUPPORTS');
 });
 test('U1_SOURCE_CAPABILITY_FAILS_CLOSED_WITHOUT_ORPHAN_FALLBACK',()=>{
   for(const change of [r=>delete r.scheduleScopes,r=>r.scheduleScopes.ok=false,
