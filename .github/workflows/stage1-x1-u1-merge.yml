@@ -1,0 +1,125 @@
+name: Stage one source merge preparation
+on:
+  push:
+    branches: ['codex/stage1-x1-u1-merge-20261201']
+permissions:
+  contents: read
+jobs:
+  x1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PINNED_MAIN: 2676756a2223923df033a6cb94c059e71ae6f114
+      PINNED_HEAD: c8b10e3377f73a614ac6827819febe75bd14b928
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: c8b10e3377f73a614ac6827819febe75bd14b928
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare the ordinary source merge
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage1-merge"
+          mkdir -p "$out"
+          exec > >(tee "$out/merge.log") 2>&1
+          test "$(git rev-parse HEAD)" = "$PINNED_HEAD"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git config core.hooksPath /dev/null
+          git switch -c codex-stage1-x1-candidate
+          git diff --name-status "$(git merge-base "$PINNED_HEAD" "$PINNED_MAIN")" "$PINNED_HEAD" -- .github/evidence/mutations/refs/ > "$out/ref-changes.txt"
+          if test -s "$out/ref-changes.txt"; then
+            git show "$PINNED_MAIN:.github/scripts/evidence_records.py" > "$RUNNER_TEMP/evidence_records.py"
+            python3 -B "$RUNNER_TEMP/evidence_records.py" migrate --root .
+            git add .github/evidence/mutations
+            if ! git diff --cached --quiet; then git commit -m 'Migrate legacy receipt refs with the main tool'; fi
+          fi
+          status=0
+          git merge --no-edit "$PINNED_MAIN" || status=$?
+          printf '%s\n' "$status" > "$out/merge.exit"
+          if test "$status" != 0; then
+            git diff --name-only --diff-filter=U > "$out/conflict-paths.txt"
+            git diff --cc > "$out/conflicts.patch"
+            git diff --name-only --diff-filter=U -z | while IFS= read -r -d '' path; do
+              for stage in 1 2 3; do
+                saved="$out/stage-$stage/$path"
+                mkdir -p "$(dirname "$saved")"
+                if git cat-file -e ":$stage:$path"; then git show ":$stage:$path" > "$saved"; fi
+              done
+            done
+            git merge --abort
+          else
+            git merge-base --is-ancestor "$PINNED_MAIN" HEAD
+          fi
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          if test "$(git rev-parse HEAD)" != "$PINNED_HEAD"; then
+            git bundle create "$out/result.bundle" "^$PINNED_HEAD" "^$PINNED_MAIN" refs/heads/codex-stage1-x1-candidate
+            git bundle verify "$out/result.bundle"
+          fi
+          exit "$status"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-x1-merge-preparation
+          path: ${{ runner.temp }}/stage1-merge/
+          if-no-files-found: error
+  u1:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PINNED_MAIN: 2676756a2223923df033a6cb94c059e71ae6f114
+      PINNED_HEAD: 6ffe17dc314755f19b57a58796bceb8b9c35ab26
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6ffe17dc314755f19b57a58796bceb8b9c35ab26
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare the ordinary source merge
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/stage1-merge"
+          mkdir -p "$out"
+          exec > >(tee "$out/merge.log") 2>&1
+          test "$(git rev-parse HEAD)" = "$PINNED_HEAD"
+          git config user.name Codex
+          git config user.email codex@users.noreply.github.com
+          git config core.hooksPath /dev/null
+          git switch -c codex-stage1-u1-candidate
+          git diff --name-status "$(git merge-base "$PINNED_HEAD" "$PINNED_MAIN")" "$PINNED_HEAD" -- .github/evidence/mutations/refs/ > "$out/ref-changes.txt"
+          if test -s "$out/ref-changes.txt"; then
+            git show "$PINNED_MAIN:.github/scripts/evidence_records.py" > "$RUNNER_TEMP/evidence_records.py"
+            python3 -B "$RUNNER_TEMP/evidence_records.py" migrate --root .
+            git add .github/evidence/mutations
+            if ! git diff --cached --quiet; then git commit -m 'Migrate legacy receipt refs with the main tool'; fi
+          fi
+          status=0
+          git merge --no-edit "$PINNED_MAIN" || status=$?
+          printf '%s\n' "$status" > "$out/merge.exit"
+          if test "$status" != 0; then
+            git diff --name-only --diff-filter=U > "$out/conflict-paths.txt"
+            git diff --cc > "$out/conflicts.patch"
+            git diff --name-only --diff-filter=U -z | while IFS= read -r -d '' path; do
+              for stage in 1 2 3; do
+                saved="$out/stage-$stage/$path"
+                mkdir -p "$(dirname "$saved")"
+                if git cat-file -e ":$stage:$path"; then git show ":$stage:$path" > "$saved"; fi
+              done
+            done
+            git merge --abort
+          else
+            git merge-base --is-ancestor "$PINNED_MAIN" HEAD
+          fi
+          git log -1 --format='%H %T %P' > "$out/result.txt"
+          if test "$(git rev-parse HEAD)" != "$PINNED_HEAD"; then
+            git bundle create "$out/result.bundle" "^$PINNED_HEAD" "^$PINNED_MAIN" refs/heads/codex-stage1-u1-candidate
+            git bundle verify "$out/result.bundle"
+          fi
+          exit "$status"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-u1-merge-preparation
+          path: ${{ runner.temp }}/stage1-merge/
+          if-no-files-found: error
