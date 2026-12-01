@@ -61,7 +61,7 @@
   /* U1: native declares the boundary -> finish -> fill -> host relationship.
      This is a view of that explicit union, never a change of timber ownership.
      Keep derive() host-exact: cutting-plan/1 and saved-model callers rely on it. */
-  function deriveSource(references,surface,ids=null){
+  function deriveSource(references,surface,ids=null,deriveHost=derive){
     const index=references?.scheduleScopes;
     const unavailable=()=>{throw failure('SOURCE_SCOPE_UNVERIFIED','無法核對此面的派生宿主來源，料單尚未就緒。');};
     if(!timberId(surface)||index?.schema!=='native-timber-scopes/1'||index.ok!==true||!Array.isArray(index.scopes))unavailable();
@@ -77,7 +77,7 @@
     if(!hosts.has(surface))unavailable();
     if(ids!==null&&(!Array.isArray(ids)||ids.some(id=>!timberId(id))))throw failure('SCOPE_ID_INVALID','料單範圍身分不合法。');
     const selected=ids===null?null:new Set(ids),rows=[];
-    for(const host of hosts)for(const row of derive(references,host).rows)if(!selected||selected.has(row.id))rows.push(row);
+    for(const host of hosts)for(const row of deriveHost(references,host).rows)if(!selected||selected.has(row.id))rows.push(row);
     rows.sort((a,b)=>a.id-b.id);
     if(selected&&rows.length!==selected.size)throw failure('SELECTION_STALE','所選角材已移除或不在此來源範圍，請重新選定範圍。');
     return {schema:'native-timber-schedule/1',surface,boundaryId:scope.boundaryId,scope:ids===null?'source':'selection',
