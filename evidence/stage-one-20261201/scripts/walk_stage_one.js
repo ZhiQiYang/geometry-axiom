@@ -525,8 +525,21 @@ async function phaseB() {
     ok('S8_CUTTING_ENTRY_REACHABLE', rec.entry.orderVisible, rec.entry);
     if (!rec.entry.orderVisible) throw new Error('S8_CUTTING_ENTRY_REACHABLE');
     rec.orderOptions = await S.p.$$eval('#timberScheduleOrder option', os => os.map(o => o.value + '=' + o.textContent.trim()));
-    await L.pick(S, '#timberScheduleOrder', 'cutting'); await L.sleep(1500);
-    rec.dialogOpen = await L.visible(S, '#cuttingDialog');
+    const order = '#timberScheduleOrder';
+    await L.click(S, order, {wait: 100}); await L.key(S, 'Escape');
+    const action = await S.p.$eval(order, select => ({
+      count: select.options.length,
+      index: [...select.options].findIndex(option => option.value === 'cutting')
+    }));
+    if (action.index === -1) throw new Error('S8_CUTTING_ORDER_ACTION_REQUIRED');
+    for (let i = 0; i < action.count && !await L.visible(S, '#cuttingDialog'); i++) {
+      const selected = await S.p.$eval(order, select => select.selectedIndex);
+      await L.key(S, selected < action.index ? 'ArrowDown' : selected > action.index ? 'ArrowUp' : 'Enter');
+    }
+    const dialogReady = await waitFor(S, "document.querySelector('#cuttingDialog')?.open === true", 15000);
+    rec.dialogOpen = dialogReady && await L.visible(S, '#cuttingDialog');
+    ok('S8_CUTTING_ACTION_OPENS_REACHABLE_DIALOG', rec.dialogOpen, {options:rec.orderOptions});
+    if (!rec.dialogOpen) throw new Error('S8_CUTTING_ACTION_OPENS_REACHABLE_DIALOG');
     rec.scopes = await S.p.$$eval('#cuttingScopes li', ls => ls.map(l => l.textContent.trim().replace(/\s+/g, ' ')));
     await shot('8-cutting-open');
     await L.click(S, '#cuttingAddStock', { wait: 300 });
