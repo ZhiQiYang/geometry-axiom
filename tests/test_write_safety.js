@@ -127,3 +127,22 @@ for(const spec of exportsUnderTest)for(const stage of ['element','click'])test('
  else {await assert.doesNotReject(async()=>d.env.invoke(),'H6_EXPORT_FAILURE_REPORTED');assert.ok(d.messages.length,'H6_EXPORT_VISIBLE_FAILURE');}
  d.release();assert.equal(d.revoked.length,d.urls,'H6_EXPORT_OWNED_URL_RELEASED');assert.equal(d.clicks,0);
 });
+
+for(const stage of ['get','set','collect',''])test('H6_FEEDBACK_QUEUE_'+(stage||'SUCCESS').toUpperCase(),async()=>{
+ const text=source('feedback.js'),original='[{"kind":"bug","note":"原件"}]';let stored=original,writes=0;
+ const button={disabled:false},note={value:'保留這份尚未送出的回報'},msg={textContent:''};
+ const env={busy:false,root:{querySelector:()=>button},note,msg,kind:'bug',
+  collect:async()=>{if(stage==='collect')throw Error('controlled collect failure');return {kind:'bug',note:note.value,events:[]};},
+  post:async()=>{throw Error('controlled server failure');},closePanel:()=>assert.fail('H6_FEEDBACK_FAILED_SEND_STAYS_OPEN'),
+  notify:()=>assert.fail('H6_FEEDBACK_NO_SUCCESS_TOAST'),flushQueue:()=>assert.fail('H6_FEEDBACK_NO_FALSE_FLUSH'),
+  localStorage:{getItem:()=>{if(stage==='get')throw Error('controlled storage denied');return stored;},
+   setItem:(_key,value)=>{if(stage==='set')throw Error('controlled storage quota');stored=value;writes++;}}};
+ const queue=between(text,'  const PENDING = "geometry-feedback-pending";','  async function flushQueue()');
+ const send=between(text,'  async function send() {','  async function quickMark()');
+ vm.runInNewContext(queue+send+'\nglobalThis.invoke=send;',env);await env.invoke();
+ assert.equal(button.disabled,false);assert.equal(env.busy,false);assert.equal(note.value,'保留這份尚未送出的回報');
+ assert.match(msg.textContent,/寫入失敗/,'H6_FEEDBACK_ERROR_VISIBLE');
+ if(stage){assert.equal(stored,original,'H6_FEEDBACK_PREVIOUS_QUEUE_BYTES');assert.equal(writes,0);
+  assert.doesNotMatch(msg.textContent,/已暫存/,'H6_FEEDBACK_NO_FALSE_STORAGE_ACK');assert.match(msg.textContent,/未能暫存/,'H6_FEEDBACK_STORAGE_FAILURE_VISIBLE');}
+ else {assert.equal(writes,1);assert.match(msg.textContent,/已暫存/,'H6_FEEDBACK_STORAGE_ACK_AFTER_SET');assert.equal(JSON.parse(stored).length,2);}
+});
