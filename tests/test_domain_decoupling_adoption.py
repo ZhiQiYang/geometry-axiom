@@ -820,12 +820,63 @@ def restore_pre_r09b_source(current_bytes, queue_bytes, delta_bytes=None):
     return previous
 
 
+# J8 (#508 items 2, 5, 6, 8 and 26) is the next separately approved overlay:
+# the user chose option A ("核可…全文") for each item on 2026-12-02 (#508 comment
+# 7324188112). Its exact bytes are reversed before the R09b gate. The frozen delta
+# is derived mechanically from comments 7322825419 / 7322817439 by
+# tests/make_j8_approved_delta.py; the approval is bound to the record comment's
+# body hash until the J8 decision record (PR #538) reaches 決策佇列.md.
+J8_APPROVED_SHA256 = "febfcbc25e1fa26645b8d67d637371b54ba1f70d15553ef4e14bd5a19ef81ece"
+J8_APPROVED_BLOB = "bd9a14da888ce2d24665c6932002d7e10e49cf96"
+J8_DELTA_SHA256 = "a229166678d2017fa65474ead30c667d28047aacc90f40fa26fc294c6bbee142"
+J8_SOURCE_BODY_SHA256 = ["3da317554221644767ee05f332055ffc9cf999a4aa4c353179abd96abf5041d8",
+                         "a111782f02ba9bcf3afd94221aa69f936944a8805239deef5c57a01e53431df1"]
+J8_APPROVAL_BODY_SHA256 = "f164921edae113e1fa8dd2bc6e910d55130e49704f6323950ff6a4b6596e2945"
+J8_A_LABELS = [f"A{i:02d}" for i in range(1, 60)]
+
+
+def restore_pre_j8_source(current_bytes, delta_bytes=None):
+    """Reverse only the approved J8 text (A01-A59, appendix 2 ten places, R⟨FT2⟩, 包樑, FTG1)."""
+    current = normalized(current_bytes).encode("utf-8")
+    require(hashlib.sha256(current).hexdigest() == J8_APPROVED_SHA256
+            and hashlib.sha1(b"blob " + str(len(current)).encode() + bytes([0]) + current).hexdigest() == J8_APPROVED_BLOB,
+            "J8_APPROVED_SOURCE", "J8 requires the exact user-approved text")
+    if delta_bytes is None:
+        delta_bytes = (ROOT / "tests/fixtures/j8-approved-delta.json").read_bytes()
+    delta_bytes = delta_bytes.replace(b"\r\n", b"\n")
+    require(hashlib.sha256(delta_bytes).hexdigest() == J8_DELTA_SHA256,
+            "J8_FROZEN_DELTA", "J8 uses the delta derived from the approved comment bodies")
+    delta = json.loads(delta_bytes)
+    labels = [block["label"] for block in delta["blocks"]]
+    require(delta["schema"] == "j8-approved-delta/1"
+            and delta["beforeBlob"] == R09B_APPROVED_BLOB and delta["approvedBlob"] == J8_APPROVED_BLOB
+            and delta["sourceCommentBodySha256"] == J8_SOURCE_BODY_SHA256
+            and delta["approvalCommentBodySha256"] == J8_APPROVAL_BODY_SHA256
+            and delta["approvedItems"] == [2, 5, 6, 8, 26]
+            and sorted(label for label in labels if label.startswith("A")) == J8_A_LABELS
+            and "A60" not in labels and len(labels) == 70,
+            "J8_DELTA_SCOPE", "J8 scope is exactly items 2, 5, 6, 8 (A01-A59) and 26")
+    text = current.decode("utf-8")
+    for block in reversed(delta["blocks"]):
+        require(text.count(block["new"]) == 1, "J8_REVERSE_ANCHOR", block["label"])
+        text = text.replace(block["new"], block["old"], 1)
+    previous = text.encode("utf-8")
+    require(hashlib.sha256(previous).hexdigest() == R09B_APPROVED_SHA256
+            and hashlib.sha1(b"blob " + str(len(previous)).encode() + bytes([0]) + previous).hexdigest() == R09B_APPROVED_BLOB,
+            "J8_PREVIOUS_SOURCE", "J8 reversal must restore the unchanged released R09b bytes")
+    return previous
+
+
+def previous_j8_source():
+    return restore_pre_j8_source((ROOT / "公理層.md").read_bytes())
+
+
 def previous_r03_queue():
     return verify_r03_approval((ROOT / "決策佇列.md").read_bytes())
 
 
 def previous_r09b_source():
-    return restore_pre_r09b_source((ROOT / "公理層.md").read_bytes(),
+    return restore_pre_r09b_source(previous_j8_source(),
                                    (ROOT / "決策佇列.md").read_bytes())
 
 
@@ -987,9 +1038,30 @@ class AdoptionIntegrity(unittest.TestCase):
                     queue.replace(section, b"<!DOCTYPE\n" + section + b"## faux boundary\n>\n", 1))
         self.assertEqual(restore_pre_r03_source(actual, b"<!DOCTYPE html>\n\n" + queue), previous)
 
+    def check_j8_exact_adoption(self):
+        """Additional J8 obligations; the R09b bytes and every older gate stay unchanged."""
+        actual = (ROOT / "公理層.md").read_bytes().replace(b"\r\n", b"\n")
+        delta_bytes = (ROOT / "tests/fixtures/j8-approved-delta.json").read_bytes()
+        delta = json.loads(delta_bytes)
+        previous = restore_pre_j8_source(actual)
+        self.assertEqual(hashlib.sha256(previous).hexdigest(), R09B_APPROVED_SHA256, "J8_OLD_SOURCE_UNCHANGED")
+        self.assertEqual(restore_pre_j8_source(actual.replace(b"\n", b"\r\n")), previous)
+        unapproved = "\n\nR⟨FT3⟩ 未核可的追加條文：\n    本段不在 J8 核可範圍內。".encode()
+        for changed in (actual + b"\n", actual.replace(b"\n", b"\r\r\n"), previous,
+                        actual.replace("R⟨FT2⟩ 獨立 RC 柱邊料：".encode(), "R⟨FT2⟩ 獨立RC柱邊料：".encode(), 1),
+                        actual.replace("且不改 D11／R43 的同宿主限制。」".encode(),
+                                       "且不改 D11／R43 的同宿主限制。」".encode() + unapproved, 1),
+                        actual.replace("**D⟨T1⟩ 計量集合".encode(), "D⟨T1⟩ 計量集合".encode(), 1),
+                        *(actual.replace(block["new"].encode(), block["old"].encode(), 1) for block in delta["blocks"])):
+            with self.subTest(j8_source=hashlib.sha256(changed).hexdigest()):
+                self.assertNotEqual(changed, actual)
+                self.reject("J8_APPROVED_SOURCE", restore_pre_j8_source, changed)
+        for changed in (delta_bytes + b"\n", delta_bytes.replace(b'"item": 8,', b'"item": 7,', 1)):
+            self.reject("J8_FROZEN_DELTA", restore_pre_j8_source, actual, changed)
+
     def check_r09b_exact_adoption(self):
         """Additional R09b obligations; the R13 bytes and every older gate stay unchanged."""
-        actual = (ROOT / "公理層.md").read_bytes().replace(b"\r\n", b"\n")
+        actual = previous_j8_source()
         queue = (ROOT / "決策佇列.md").read_bytes().replace(b"\r\n", b"\n")
         delta_bytes = (ROOT / "tests/fixtures/r09b-approved-delta.json").read_bytes()
         delta = json.loads(delta_bytes)
@@ -1047,6 +1119,7 @@ class AdoptionIntegrity(unittest.TestCase):
             self.reject("R13_APPROVAL", restore_pre_r13_source, actual, altered)
 
     def test_actual_ssot_is_the_full_approved_upstream_preserving_adoption(self):
+        self.check_j8_exact_adoption()
         self.check_r09b_exact_adoption()
         self.check_r13_exact_adoption()
         self.check_r03_exact_adoption()

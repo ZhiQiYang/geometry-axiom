@@ -39,8 +39,9 @@ BASE = "83d4ca22e3129d64bbb3b8dd024e950250992eee"
 # R03 #384 adds the separately approved §十 overlay to the released
 # R14/R17 source; R13 C/D (#43, PR #439) adds its approved overlay on top,
 # and R09b (#44, comments 7064656541 / 7073161164) adds its approved overlay on that.
+# J8 (#508 items 2, 5, 6, 8 and 26; approval record 7324188112) adds its approved overlay on top.
 # The R14 clauses and native capability remain unchanged.
-AXIOM_BLOB = "3d30411cc29bd7d0b86a82bcb62d3639388f89bc"
+AXIOM_BLOB = "bd9a14da888ce2d24665c6932002d7e10e49cf96"
 PREFIX = "tests.test_r14_repeat_panel.R14RepeatPanelNative."
 METHODS = [
     "test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines",
