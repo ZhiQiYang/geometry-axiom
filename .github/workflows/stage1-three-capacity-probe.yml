@@ -1,0 +1,105 @@
+name: 階段一三面容量隔離診斷
+on:
+  push:
+    branches: ['codex/stage1-capacity-v2-preview-3a207f3da4779f15d93f9facf154f255af8bfccf']
+permissions:
+  contents: read
+jobs:
+  capacity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      PRODUCT: '3a207f3da4779f15d93f9facf154f255af8bfccf'
+      KIT: 'c00a01b6a92791a34bc5041422cab05f9d84af17'
+      MODE: 'preview'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '3a207f3da4779f15d93f9facf154f255af8bfccf'
+          path: product
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'c00a01b6a92791a34bc5041422cab05f9d84af17'
+          path: kit
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tests/diagnostics/v1_browser_flow.cjs
+            /geometry-web/canvas_sections/P5091.js
+            /geometry-web/vendor/fflate/umd/index.js
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: 安裝原走查使用的字型
+        uses: ./product/.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: 建置指定產品及核對三份原始測試檔
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/capacity" "$RUNNER_TEMP/stage1-node"
+          test "$(git -C product rev-parse HEAD)" = "$PRODUCT"
+          test "$(git -C kit rev-parse HEAD)" = "$KIT"
+          test ! -e product/geometry-web/canvas_sections/P5091.js
+          if [ "$MODE" = main ]; then
+            test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$PRODUCT"
+          fi
+          git -C kit ls-files -t | sed -n 's/^H //p' > "$RUNNER_TEMP/capacity/kit-files.txt"
+          test "$(wc -l < "$RUNNER_TEMP/capacity/kit-files.txt")" = 3
+          npm install --prefix "$RUNNER_TEMP/stage1-node" --ignore-scripts --no-audit --no-fund --save-exact playwright@1.57.0
+          ulimit -s 16384
+          (cd product && python3 -B tests/binaries.py build bridge model-base) | tee "$RUNNER_TEMP/capacity/build.log"
+          test -x /tmp/geometry-tests/bridge && test -x /tmp/geometry-tests/model-base
+          python3 - <<'PY'
+          import hashlib,json,os,re,subprocess
+          from pathlib import Path
+          def git(root,*args):
+              return subprocess.check_output(['git','-C',root,*args],text=True).strip()
+          def sha(path):
+              return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+          blobs={'tests/diagnostics/v1_browser_flow.cjs': 'c5877df19e37717bf2d8d8f28fa51b709c1486f3', 'geometry-web/canvas_sections/P5091.js': 'e3711e3ea0d085f797163ab0316699b8174d1851', 'geometry-web/vendor/fflate/umd/index.js': 'df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8'}
+          for path,blob in blobs.items():
+              assert git('kit','hash-object',path)==blob
+          line,=re.findall(r'^[ \t]*#define[ \t]+GEO_GUIDE_CAPACITY[ \t]+\d+[ \t]*$',Path('product/geometry-core/kernel/guides.h').read_text(),re.M)
+          assert not git('product','status','--porcelain','--untracked-files=no')
+          out=Path(os.environ['RUNNER_TEMP'],'capacity','source.json')
+          out.write_text(json.dumps(dict(product=git('product','rev-parse','HEAD'),tree=git('product','rev-parse','HEAD^{tree}'),mode=os.environ['MODE'],run=int(os.environ['GITHUB_RUN_ID']),attempt=int(os.environ['GITHUB_RUN_ATTEMPT']),kit=git('kit','rev-parse','HEAD'),kit_blobs=blobs,product_root=str(Path('product').resolve()),kit_root=str(Path('kit').resolve()),bridge='/tmp/geometry-tests/bridge',bridge_sha256=sha('/tmp/geometry-tests/bridge'),model_base_sha256=sha('/tmp/geometry-tests/model-base'),app_sha256=sha('product/geometry-web/app.js'),guide_capacity_line=line),indent=2)+'\n')
+          PY
+      - name: 真 Chromium 在指定產品連續確認三個面
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          export V1_ROOT="$GITHUB_WORKSPACE/kit"
+          export V1_SERVER_ROOT="$GITHUB_WORKSPACE/product"
+          export V1_URL=http://127.0.0.1:18839/
+          export V1_OUT="$RUNNER_TEMP/capacity"
+          export V1_BRIDGE=/tmp/geometry-tests/bridge
+          export GEOMETRY_MODEL_BASE=/tmp/geometry-tests/model-base
+          export V1_CHROMIUM="$(command -v google-chrome)"
+          export V1_PLAYWRIGHT_MODULE="$RUNNER_TEMP/stage1-node/node_modules/playwright"
+          "$V1_CHROMIUM" --version > "$V1_OUT/chromium-version.txt"
+          set +e
+          node "$V1_ROOT/tests/diagnostics/v1_browser_flow.cjs" >"$V1_OUT/browser.log" 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > "$V1_OUT/browser-exit.txt"
+          git -C product status --porcelain --untracked-files=no > "$V1_OUT/product-clean-after.txt"
+          test ! -s "$V1_OUT/product-clean-after.txt"
+          exit "$rc"
+      - name: 確認 main 在診斷期間固定
+        if: always() && env.MODE == 'main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)" = "$PRODUCT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: stage1-three-capacity
+          path: ${{ runner.temp }}/capacity
+          if-no-files-found: error
+          retention-days: 30
