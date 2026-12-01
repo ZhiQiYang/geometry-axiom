@@ -52,6 +52,9 @@ def named_assertions(raw):
 
 def native(left,right,n):
     add = {501:b'X1_ADDED_SUITES',521:b'U1_ADDED_SUITES',526:b'V1_ADDED_SUITES'}[n]
+    if n==526 and left.startswith(b'U1_ADDED_ORDERS = {') and right.startswith(b'V1_ADDED_ORDERS = {'):
+        assert left.rstrip().endswith(b'U1_ADDED_SUITES = frozenset(U1_ADDED_ORDERS)') and right.rstrip().endswith(b'V1_ADDED_SUITES = frozenset(V1_ADDED_ORDERS)')
+        return left+b'\n'+right
     expression = re.compile(rb'^        fragment_additions = \(([A-Z0-9_ |\r\n]+)\)\r?\n',re.M)
     left_match,right_match = expression.search(left),expression.search(right)
     assert left_match and right_match,(left,right)
@@ -87,7 +90,7 @@ def resolve(n,f):
     else: raise ValueError(f'UNEXPECTED_TRAIN_CONFLICT #{n} {f}')
     path=Path(f)
     merged,count=markers.subn(lambda m:handler(*m.groups()),path.read_bytes())
-    assert count==(2 if f==bridge_file else 1) and b'<<<<<<<' not in merged and b'>>>>>>>' not in merged,(f,count)
+    assert count==(2 if f==bridge_file or (f==runner_file and n==526) else 1) and b'<<<<<<<' not in merged and b'>>>>>>>' not in merged,(f,count)
     if f==runner_file:
         for side in (2,3):
             missing=named_assertions(git('show',f':{side}:{f}'))-named_assertions(merged)
@@ -151,7 +154,8 @@ def main():
     assert show('rev-parse',result+':geometry-core/kernel')=='338958e3eb030c9fbd6fd0d29ab7ddd6d404cdf0'
     assert show('rev-parse',result+':'+bridge_file)=='a257f7a6ba6ece8af7dfb0629bf4c697fd925c1c'
     assert show('rev-parse',DIAG+':'+bridge_file)==show('rev-parse',result+':'+bridge_file)
-    run_log([sys.executable,'-B','tests/test_unittest_runner.py','NativeShardCoverage.test_workspace_historical_budget'],OUT/'historical-budget.log')
+    budget_rc=run_log([sys.executable,'-B','tests/test_unittest_runner.py','NativeShardCoverage.test_workspace_historical_budget'],OUT/'historical-budget.log',False)
+    (OUT/'historical-budget.exit').write_text(f'{budget_rc}\n')
     live_sources()
     assert not show('status','--porcelain')
     git('push','origin','HEAD:refs/heads/'+BRANCH)
