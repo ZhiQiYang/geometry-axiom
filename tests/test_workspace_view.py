@@ -239,6 +239,11 @@ class WorkspaceViewNative(unittest.TestCase):
 
 
 class WorkspaceViewTransport(unittest.TestCase):
+    def capabilities(self):
+        return json.dumps({'ok': True, 'schema': 'workspace-view-capabilities/1',
+                           'workspace_view': {'schema': 'workspace-view/1',
+                                              'maxHiddenRoots': 720}}).encode()
+
     def module(self):
         path = ROOT / 'geometry-web/workspace_view_transport.py'
         self.assertTrue(path.is_file(), 'KILLER[view_transport_entry]')
@@ -255,6 +260,8 @@ class WorkspaceViewTransport(unittest.TestCase):
                        'hidden': [{'kind': 'timber', 'id': 71}] * count}
             body = json.dumps(request).encode()
             def bridge(command):
+                if command == 'view-capabilities':
+                    return self.capabilities()
                 name, path = command.split(' ', 1)
                 self.assertEqual(name, 'view-read')
                 paths.append(Path(path))
@@ -265,7 +272,8 @@ class WorkspaceViewTransport(unittest.TestCase):
             self.assertFalse(paths[-1].exists())
         request['hidden'] = [{'kind': 'timber', 'id': 71}] * 721
         result = json.loads(module.file_request(json.dumps(request).encode(),
-                            lambda _: self.fail('KILLER[transport_over_capacity]')))
+                            lambda command: self.capabilities() if command == 'view-capabilities'
+                            else self.fail('KILLER[transport_over_capacity]')))
         self.assertEqual(result['status'], 'INVALID')
 
     def test_bounded_closed_server_generated_path_and_cleanup(self):
@@ -274,6 +282,8 @@ class WorkspaceViewTransport(unittest.TestCase):
                    'presentation': {'mode': 'three', 'focus': None}, 'layers': ['face'], 'hidden': []}
         body = json.dumps(request).encode(); paths = []
         def bridge(command):
+            if command == 'view-capabilities':
+                return self.capabilities()
             name, path = command.split(' ', 1)
             self.assertEqual(name, 'view-read')
             paths.append(Path(path)); self.assertEqual(paths[-1].read_bytes(), body)

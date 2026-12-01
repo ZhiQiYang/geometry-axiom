@@ -172,6 +172,7 @@ V1_ADDED_SUITES = frozenset(V1_ADDED_ORDERS)
 
 H1_ADDED_ORDERS = {
     'py:test_reference_dump_ready': 'new/py__test_reference_dump_ready',
+    'py:test_h1_capacity_contract': 'new/py__test_h1_capacity_contract',
 }
 H1_ADDED_SUITES = frozenset(H1_ADDED_ORDERS)
 
