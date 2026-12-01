@@ -2626,6 +2626,9 @@ static const DrawTarget SVG_TARGET = {
     .text = svg_text
 };
 
+#include "geometry-app/native/atomic_output.inc"
+static bool emit_scene_file(const char *path, const struct World *world);
+
 /* 輸出三視圖 SVG 檔。 */
 static bool emit_svg_three_views(const char *path, const Scene *scene, const SceneLayout *layout)
 {
@@ -2634,11 +2637,9 @@ static bool emit_svg_three_views(const char *path, const Scene *scene, const Sce
     }
 
     /* 二進位模式：換行固定輸出 LF，不讓 Windows 的文字模式改成 CRLF。 */
-    FILE *out = fopen(path, "wb");
-
-    if (out == NULL) {
-        return false;
-    }
+    AtomicOutput output;
+    if (!atomic_output_begin(&output, path)) return false;
+    FILE *out = output.stream;
 
     fprintf(out, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
     fprintf(out,
@@ -2685,21 +2686,7 @@ static bool emit_svg_three_views(const char *path, const Scene *scene, const Sce
 
     fprintf(out, "</svg>\n");
 
-    /* A previous buffered write can fail even when fclose itself succeeds. */
-    bool failed = ferror(out) != 0;
-    if (fclose(out) != 0) failed = true;
-    if (failed) {
-        /* Remove an incomplete regular output only; never unlink a device such as /dev/full. */
-        struct stat output_stat;
-        if (stat(path, &output_stat) == 0) {
-#if defined(_WIN32) || defined(_MSC_VER)
-            if ((output_stat.st_mode & _S_IFMT) == _S_IFREG) remove(path);
-#else
-            if (S_ISREG(output_stat.st_mode)) remove(path);
-#endif
-        }
-    }
-    return !failed;
+    return atomic_output_finish(&output);
 }
 
 /*
@@ -4748,16 +4735,10 @@ static LRESULT CALLBACK gdi_window_proc(HWND window, UINT message, WPARAM wparam
                 if (GetSaveFileNameW(&ofn) &&
                     WideCharToMultiByte(CP_UTF8, 0, wpath, -1,
                                         path, sizeof path, NULL, NULL) > 1) {
-                    FILE *f = fopen(path, "wb");
-                    if (f != NULL) {
-                        bool saved_marks = g_identity_include_marks;
-                        g_identity_include_marks = false;
-                        world_dump_dsl(app->world, f);
-                        g_identity_include_marks = saved_marks;
-                        fclose(f);
+                    if (emit_scene_file(path, app->world)) {
                         gdi_set_status(app, "✓ 已匯出 .scene");
                     } else {
-                        gdi_set_status(app, "✗ 無法寫入檔案");
+                        gdi_set_status(app, "✗ 匯出失敗，原檔未變更；請檢查空間與寫入權限後重試");
                     }
                 }
                 return 0;
@@ -10910,4 +10891,16 @@ int main(int argc, char **argv)
 #endif
 
     return 0;
+}
+
+/* The GDI export and native write-failure witness share this exact boundary. */
+static bool emit_scene_file(const char *path, const World *world)
+{
+    AtomicOutput output;
+    if (!world || !atomic_output_begin(&output, path)) return false;
+    bool saved_marks = g_identity_include_marks;
+    g_identity_include_marks = false;
+    world_dump_dsl(world, output.stream);
+    g_identity_include_marks = saved_marks;
+    return atomic_output_finish(&output);
 }

@@ -1075,7 +1075,10 @@ static void emit_dump_text(bool deidentified)
             }
         }
     }
-    fclose(tmp);
+    if (fclose(tmp) != 0) {
+        free(text);
+        text = NULL;
+    }
     if (text == NULL) {
         fputs("{\"ok\":false,\"code\":\"IO\",\"error\":\"場景文字寫出失敗，未存檔\"}\n", stdout);
         return;
@@ -1182,6 +1185,15 @@ static bool view_coord_in_range(Coord value)
     return value >= -4 * COORD_LIMIT && value <= 4 * COORD_LIMIT;
 }
 
+static bool flush_response(void)
+{
+    if (fflush(stdout) != 0 || ferror(stdout)) {
+        fputs("橋接回覆寫出失敗，已停止處理後續指令。\n", stderr);
+        return false;
+    }
+    return true;
+}
+
 #ifndef GEOMETRY_BRIDGE_ENTRYPOINT
 #define GEOMETRY_BRIDGE_ENTRYPOINT main
 #endif
@@ -1204,13 +1216,13 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
             int ch;
             while ((ch = getchar()) != '\n' && ch != EOF) { }
             fputs("{\"ok\":false,\"error\":\"指令超過單行上限\"}\n", stdout);
-            fflush(stdout);
+            if (!flush_response()) return 1;
             continue;
         }
         while (n > 0 && (line[n - 1] == '\n' || line[n - 1] == '\r')) line[--n] = '\0';
         if (n == 0 || strspn(line, " \t") == n) {
             fputs("{\"ok\":false,\"error\":\"橋接指令不得為空\"}\n", stdout);
-            fflush(stdout);
+            if (!flush_response()) return 1;
             continue;
         }
 
@@ -1403,7 +1415,7 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
         } else {
             fputs("{\"ok\":false,\"error\":\"不認得的橋接指令\"}\n", stdout);
         }
-        fflush(stdout);
+        if (!flush_response()) return 1;
     }
     return 0;
 }
