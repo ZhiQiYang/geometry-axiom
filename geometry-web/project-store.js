@@ -14,6 +14,7 @@
   const PROFILE_RUN_FORMAT = "geometry-canvas/20";
   const RECONSTRUCTION_FORMAT = "geometry-canvas/21", RECONSTRUCTION_CAPABILITY = Features.Reconstruction.CAPABILITY;
   const RC_DATA_FORMAT = "geometry-canvas/22", RC_DATA_CAPABILITY = Features.Reconstruction.RC_CAPABILITY;
+  const MODEL_CARRIER_CAPABILITIES = ["model-carrier-edit/1", "source-reassociation/1"];
   // Shared /19 envelope; each owner still validates its own data and capability.
   const BAY_REPEAT_FORMAT = ROOM_CANDIDATE_FORMAT, BAY_REPEAT_CAPABILITY = "assembly-bay-repeat/1";
   const PANEL_FILL_FORMAT = ROOM_CANDIDATE_FORMAT, PANEL_FILL_CAPABILITY = "panel-fill/1";
@@ -318,13 +319,24 @@
   // computation asks again for every catalog scenario in six separate tests; each answer re-validates every
   // feature attachment. One outermost synchronous call therefore keeps what it has already computed, keyed by
   // manifest object and scene text. Nothing is kept once that call returns or throws.
+  const hasCarrierModels = manifest => !!manifest.models?.some(record => record.schema === "geometry-saved-space-model/1") ||
+    !!manifest.scenarioCatalog?.scenarios.some(scenario => hasCarrierModels(scenario.snapshot.projectManifest));
+  function modelCarriers() {
+    if (typeof GeometryModelCarrierStore !== "undefined") return GeometryModelCarrierStore;
+    if (typeof module === "object" && module.exports) return require("./model-carrier-store.js");
+    fail("永久載體保存能力尚未載入。");
+  }
+  function carrierReaderCapabilities() {
+    return typeof GeometryModelCarrierStore !== "undefined" || typeof module === "object" && module.exports
+      ? [...modelCarriers().CAPABILITIES] : [];
+  }
   let capabilityScope = null;
   function scopedCapabilities(compute) { capabilityScope = new Map(); try { return compute(); } finally { capabilityScope = null; } }
   function projectFormat(manifest, scene = "") {
     if (!capabilityScope) return scopedCapabilities(() => projectFormat(manifest, scene));
     if (hasRcData(manifest)) return RC_DATA_FORMAT;
     if (hasReconstructionData(manifest)) return RECONSTRUCTION_FORMAT;
-    if (hasProfileRunModels(manifest)) return PROFILE_RUN_FORMAT;
+    if (hasProfileRunModels(manifest) || hasCarrierModels(manifest)) return PROFILE_RUN_FORMAT;
     if(projectCapabilities(manifest,scene).includes(Features.Framing.CAPABILITY)) return ROOM_CANDIDATE_FORMAT;
     if(projectCapabilities(manifest,scene).includes(BOUNDARY_PAIR_CAPABILITY)) return BOUNDARY_PAIR_FORMAT;
     if(projectCapabilities(manifest,scene).includes(BAY_REPEAT_CAPABILITY)) return BAY_REPEAT_FORMAT;
@@ -468,7 +480,7 @@
   }
   // Editor capabilities are checked by this reader, never advertised as native
   // scene or model-producer capabilities.
-  const manifestCapabilities = [...new Set([...SCENE_CAPABILITIES, Features.Framing.CAPABILITY, Features.GRID_SCHEMA, Features.GRID_RULE_SCHEMA, Features.GRID_CARD_CAPABILITY, ...format17Capabilities, Features.ROOM_CAPABILITY, Features.ROOM_HISTORY_CAPABILITY, Features.ROOM_DISPLAY_CAPABILITY, Features.ROOM_CANDIDATE_CAPABILITY, EVIDENCE_CAPABILITY, EVIDENCE_V2_CAPABILITY, SCENARIO_CAPABILITY, CASE_CAPABILITY, RECONSTRUCTION_CAPABILITY, RC_DATA_CAPABILITY])];
+  const manifestCapabilities = [...new Set([...SCENE_CAPABILITIES, ...MODEL_CARRIER_CAPABILITIES, Features.Framing.CAPABILITY, Features.GRID_SCHEMA, Features.GRID_RULE_SCHEMA, Features.GRID_CARD_CAPABILITY, ...format17Capabilities, Features.ROOM_CAPABILITY, Features.ROOM_HISTORY_CAPABILITY, Features.ROOM_DISPLAY_CAPABILITY, Features.ROOM_CANDIDATE_CAPABILITY, EVIDENCE_CAPABILITY, EVIDENCE_V2_CAPABILITY, SCENARIO_CAPABILITY, CASE_CAPABILITY, RECONSTRUCTION_CAPABILITY, RC_DATA_CAPABILITY])];
   function validateManifestCapabilities(capabilities) {
     // /1 and /2 share one active grid-draft kind; capacity follows the finite registry.
     if (!Array.isArray(capabilities) || capabilities.length > manifestCapabilities.length || new Set(capabilities).size !== capabilities.length ||
@@ -528,7 +540,7 @@
        ['finish-surface','panel-fill','derived-placement'].every(record=>recordProfile.supportedRecords.includes(record))&&
        [ENGINEERING_CAPABILITY,PARAMETER_CAPABILITY].every(c=>supported.includes(c))&&!supported.includes(PANEL_FILL_CAPABILITY))
       supported.push(PANEL_FILL_CAPABILITY);
-    return [...supported, Features.Framing.CAPABILITY, Features.GRID_SCHEMA, Features.GRID_RULE_SCHEMA, Features.GRID_CARD_CAPABILITY, ...shared, Features.ROOM_CAPABILITY, Features.ROOM_HISTORY_CAPABILITY, Features.ROOM_DISPLAY_CAPABILITY, Features.ROOM_CANDIDATE_CAPABILITY, EVIDENCE_CAPABILITY, EVIDENCE_V2_CAPABILITY, SCENARIO_CAPABILITY, CASE_CAPABILITY, RECONSTRUCTION_CAPABILITY, RC_DATA_CAPABILITY];
+    return [...supported, ...carrierReaderCapabilities(), Features.Framing.CAPABILITY, Features.GRID_SCHEMA, Features.GRID_RULE_SCHEMA, Features.GRID_CARD_CAPABILITY, ...shared, Features.ROOM_CAPABILITY, Features.ROOM_HISTORY_CAPABILITY, Features.ROOM_DISPLAY_CAPABILITY, Features.ROOM_CANDIDATE_CAPABILITY, EVIDENCE_CAPABILITY, EVIDENCE_V2_CAPABILITY, SCENARIO_CAPABILITY, CASE_CAPABILITY, RECONSTRUCTION_CAPABILITY, RC_DATA_CAPABILITY];
   }
   function projectCapabilities(manifest, scene) {
     if (!capabilityScope) return scopedCapabilities(() => projectCapabilities(manifest, scene));
@@ -539,6 +551,7 @@
   function requiredCapabilities(manifest, scene) {
     const required = new Set([...(manifest.requiredCapabilities || []), ...sceneCapabilities(scene)]);
     if (hasProfileRunModels(manifest)) required.add(SECTION_CAPABILITY);
+    if (hasCarrierModels(manifest)) for (const capability of MODEL_CARRIER_CAPABILITIES) required.add(capability);
     if (manifest.scenarioCatalog) required.add(SCENARIO_CAPABILITY);
     if (hasReconstructionData(manifest)) required.add(RECONSTRUCTION_CAPABILITY);
     if (hasRcData(manifest)) required.add(RC_DATA_CAPABILITY);
@@ -572,9 +585,12 @@
         reconstruction && manifest.format !== (rcData ? RC_DATA_FORMAT : RECONSTRUCTION_FORMAT) ||
         [RECONSTRUCTION_FORMAT,RC_DATA_FORMAT].includes(manifest.format) && !reconstruction)
       fail("房間補資料使用第 21 版；含 RC 的主案或方案使用第 22 版並保留兩項補資料能力。");
-    const profileModels = hasProfileRunModels(manifest);
+    const profileModels = hasProfileRunModels(manifest), carrierModels = hasCarrierModels(manifest);
+    if (carrierModels && manifest.format !== PROFILE_RUN_FORMAT ||
+        MODEL_CARRIER_CAPABILITIES.some(capability => !!manifest.requiredCapabilities?.includes(capability) !== carrierModels))
+      fail("永久載體資料須使用第 20 版格式並保留兩項專案能力。");
     if (profileModels && (![PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT, RC_DATA_FORMAT].includes(manifest.format) || !manifest.requiredCapabilities?.includes(SECTION_CAPABILITY)) ||
-        manifest.format === PROFILE_RUN_FORMAT && !profileModels)
+        manifest.format === PROFILE_RUN_FORMAT && !profileModels && !carrierModels)
       fail("含拉伸件的空間模型須使用第 20 版格式並保留 section-profile/1 能力。");
     if ((hasCaseData(manifest) || manifest.requiredCapabilities?.includes(CASE_CAPABILITY)) && (![CASE_FORMAT,SECTION_FORMAT, GRID_DRAFTS_FORMAT, CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT, RECONSTRUCTION_FORMAT, RC_DATA_FORMAT].includes(manifest.format) || !hasCaseData(manifest) || !manifest.requiredCapabilities?.includes(CASE_CAPABILITY)) || manifest.format===CASE_FORMAT && !hasCaseData(manifest))
       fail("規則案例須使用第 15 版格式並保留對應附件與能力。");
@@ -836,6 +852,7 @@
   }
   function validateSpaceModel(record) {
     jsonData(record);
+    if (Object.hasOwn(record, "schema")) return modelCarriers().validate(record, validateSpaceModel);
     if (!keys(record, ["id", "name", "created_at", "source", "input", "result"], ["sourceIdentity"]) || !id(record.id) || !str(record.name, 200) || !record.name.trim() ||
         !str(record.created_at, 100) || !Number.isFinite(Date.parse(record.created_at))) fail("空間模型紀錄不合法。");
     const s = record.source, i = record.input, r = record.result;
@@ -896,6 +913,9 @@
     return Array.from(new Uint8Array(await globalThis.crypto.subtle.digest("SHA-256", bytes)), b => b.toString(16).padStart(2, "0")).join("");
   }
   function normalizedManifest(manifest, scene = "", sceneHash = "0".repeat(64), reserveNative = false) {
+    if (Object.hasOwn(manifest, "format") && manifest.format === PROFILE_RUN_FORMAT && hasCarrierModels(manifest) &&
+        MODEL_CARRIER_CAPABILITIES.some(capability => !manifest.requiredCapabilities?.includes(capability)))
+      fail("明示永久載體格式缺少必要能力，不可正規化補回。");
     const grid=manifest.featureAttachments?.records.find(r=>r.kind===Features.GRID_KIND&&r.schema===Features.GRID_DRAFTS_SCHEMA);
     if(grid){
       const value=Features.gridDraftValue(grid.value.drafts,grid.value.orphans,true,true);
@@ -970,6 +990,8 @@
     const modelIds = new Set();
     for (const model of m.models || []) {
       validateSpaceModel(model);
+      if (model.schema === "geometry-saved-space-model/1" && model.sourceIdentity.projectId !== m.projectId)
+        fail("正式載體模型不能跨專案移入。");
       if (modelIds.has(model.id)) fail("空間模型 ID 重複。");
       modelIds.add(model.id);
     }
@@ -1039,6 +1061,8 @@
     for(const scenario of manifest.scenarioCatalog?.scenarios||[])await validateCaseHashes(scenario.snapshot.projectManifest);
   }
   async function validateProfileRunHashes(manifest) {
+    for (const record of manifest.models || []) if (record.schema === "geometry-saved-space-model/1")
+      await modelCarriers().verifyHashes(record, sha);
     for (const record of manifest.models || []) if (modelHasProfileRuns(record)) {
       const pkg=record.result.profile_runs, encode=value=>new TextEncoder().encode(ScenarioCatalog.canonical(value));
       const snapshot=record.result.source_snapshot;
@@ -1089,6 +1113,10 @@
     }
     assertManifestCapacity(manifest,"",true);
     return manifest;
+  }
+  function spaceModelGeometryRecord(record) {
+    validateSpaceModel(record);
+    return record.schema === "geometry-saved-space-model/1" ? modelCarriers().geometryRecord(record) : copy(record);
   }
   function reviewBasis(p) {
     return JSON.stringify([p.sourceId,p.id,p.page,p.imgW,p.imgH,p.crop,p.mmPerPx,p.x,p.y,p.rot,p.calibration]);
@@ -1463,7 +1491,7 @@
     }
   }
   return { Features, RC_DATA_FORMAT, RC_DATA_CAPABILITY, RECONSTRUCTION_FORMAT, RECONSTRUCTION_CAPABILITY, validateReconstructionModelReviews, PROFILE_RUN_FORMAT, validateProfileRunModel, BOUNDARY_PAIR_FORMAT, BOUNDARY_PAIR_CAPABILITY, assertBoundaryPairDefinitions, readerCapabilitiesWithBoundaryPair, PANEL_FILL_FORMAT, PANEL_FILL_CAPABILITY, assertPanelFillDefinitions, CUTTING_FORMAT, CUTTING_CAPABILITY, CARD_FORMAT, CARD_CAPABILITY, ROOM_CANDIDATE_FORMAT, BAY_REPEAT_FORMAT, BAY_REPEAT_CAPABILITY, validateBayRepeatDraftData, GRID_DRAFTS_FORMAT, ScenarioCatalog, SECTION_FORMAT, SECTION_CAPABILITY, CASE_FORMAT, CASE_CAPABILITY, validateCaseHashes, SCENARIO_FORMAT, SCENARIO_CAPABILITY, formatPolicy, GRID_RULE_FORMAT, EVIDENCE_FORMAT, EVIDENCE_CAPABILITY, SUBDIVISION_FORMAT, SUBDIVISION_CAPABILITY, SUBDIVISION_V2_CAPABILITY, FEATURE_FORMAT, readerCapabilities, validateManifestCapabilities, OUTLINE_FORMAT, reviewBasis, outlineFingerprint, validateReconstructionReviews, GENERATION_FORMAT, GENERATION_CAPABILITY, ASSEMBLY_FORMAT, ASSEMBLY_CAPABILITY, ASSEMBLY_DRAFT_SCHEMA, validateAssemblyDraft, validateAssemblyDrafts, PARAMETER_FORMAT, PARAMETER_CAPABILITY, FORMAT, MODEL_FORMAT, PROJECTION_FORMAT, TIMBER_FORMAT, ENGINEERING_FORMAT, ENGINEERING_CAPABILITY, DRAFT_SCHEMA, MAX_ENGINEERING_DRAFTS,
-    MAX_SOURCE, MAX_PACKAGE, MAX_MODELS, TYPES, sha, validate, validateSpaceModel, validateSpaceModelHashes, validateModelPackage, assertManifestCapacity,
+    MAX_SOURCE, MAX_PACKAGE, MAX_MODELS, TYPES, sha, validate, validateSpaceModel, validateSpaceModelHashes, spaceModelGeometryRecord, validateModelPackage, assertManifestCapacity,
     validateEngineeringDraft, validateEngineeringDrafts, validateProjectCapabilities, nativeReaderCapabilities, assertProjectCapabilities, sceneCapabilities, stripIdentityLedger, restoreAfterProbe,
     validateFaceProjection, validateFaceProjectionRefs, validateProjectObjectRefs, validateEvidenceTargets, supportedFormats, projectFormat, reference, pack, unpack, readForImport, ContextHistory };
 });
