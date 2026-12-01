@@ -245,7 +245,7 @@ typedef struct { uint32_t id, parameter_id, fields[2]; Coord values[2]; unsigned
 enum { PARAM_OWNER_CARD, PARAM_OWNER_ENG_GRID, PARAM_OWNER_ENG_TIMBER,
        PARAM_OWNER_ASSEMBLY, PARAM_OWNER_MEMBER, PARAM_OWNER_RUN,
        PARAM_OWNER_GUIDE, PARAM_OWNER_DATUM, PARAM_OWNER_GRID_SYSTEM, PARAM_OWNER_GRID,
-       PARAM_OWNER_PANEL_FILL, PARAM_OWNER_GRID_CARD };
+       PARAM_OWNER_PANEL_FILL, PARAM_OWNER_GRID_CARD, PARAM_OWNER_DERIVED_HOST };
 /* P-062/P-065/P-121: H-owned scratch for exactly one tracked candidate
  * evaluation (the bridge batch transaction or one interactive archive record).
  * It is allocated beside the candidate, never inside World, a K store, a seal,
@@ -555,6 +555,14 @@ static size_t parameter_uses(const World *w,uint32_t id,uint32_t field,Parameter
             if(r->set&&r->parameter_id==id&&r->field_id==field&&parameter_reference_unhandled(w,id,field,PARAM_OWNER_PANEL_FILL,fill->id,k))
                 parameter_native_use(u,"panel-fill %u %s",fill->id,names[k]);}
     }
+    /* D4/I38: h is a real definition reference. A successful host put after
+     * the last field retirement is the only same-candidate acknowledgement. */
+    for(size_t i=0;i<w->wood.finish_surfaces.host_count;++i){const DerivedPlacement *host=&w->wood.finish_surfaces.hosts[i];
+        const EngDimensionSource *h=&host->h;
+        if(h->kind==ENG_PARAMETER&&h->parameter.parameter_id==id&&h->parameter.field_id==field&&
+           parameter_reference_unhandled(w,id,field,PARAM_OWNER_DERIVED_HOST,host->id,0))
+            parameter_use(u,"derived-placement %u h",host->id);
+    }
     for(size_t i=0;i<w->wood.section_profiles.member_count;++i){const ProfileMember *m=&w->wood.section_profiles.members[i];
         if(m->a_source.kind==ENG_PARAMETER&&m->a_source.parameter.parameter_id==id&&m->a_source.parameter.field_id==field&&parameter_reference_unhandled(w,id,field,PARAM_OWNER_MEMBER,m->id,0))parameter_use(u,"section-profile member %u A",m->id);
         if(m->b_source.kind==ENG_PARAMETER&&m->b_source.parameter.parameter_id==id&&m->b_source.parameter.field_id==field&&parameter_reference_unhandled(w,id,field,PARAM_OWNER_MEMBER,m->id,0))parameter_use(u,"section-profile member %u B",m->id);
@@ -610,10 +618,13 @@ static bool parameter_declared_owner_present(const World *w,const ParameterDecla
     }else if(d->kind==PARAM_OWNER_ASSEMBLY){for(size_t i=0;i<w->wood.assembly.binding_count;++i)if(w->wood.assembly.bindings[i].id==d->id)return true;}
     else if(d->kind==PARAM_OWNER_MEMBER){for(size_t i=0;i<w->wood.section_profiles.member_count;++i)if(w->wood.section_profiles.members[i].id==d->id)return true;}
     else if(d->kind==PARAM_OWNER_RUN){for(size_t i=0;i<w->wood.section_profiles.run_count;++i)if(w->wood.section_profiles.runs[i].id==d->id)return true;}
+    else if(d->kind==PARAM_OWNER_DERIVED_HOST){for(size_t i=0;i<w->wood.finish_surfaces.host_count;++i)if(w->wood.finish_surfaces.hosts[i].id==d->id)return true;}
     return false;
 }
 static bool parameter_declared_owner_uses(const World *w,const ParameterDeclaration *d,uint32_t id,uint32_t field)
 {
+    if(d->kind==PARAM_OWNER_DERIVED_HOST){for(size_t i=0;i<w->wood.finish_surfaces.host_count;++i){const DerivedPlacement *h=&w->wood.finish_surfaces.hosts[i];
+        if(h->id==d->id&&h->h.kind==ENG_PARAMETER&&h->h.parameter.parameter_id==id&&h->h.parameter.field_id==field)return true;}return false;}
     const GridSystem *gs=(d->kind==PARAM_OWNER_GRID_CARD||d->kind==PARAM_OWNER_GRID_SYSTEM)?world_find_grid_system(w,d->id):NULL;
     if(gs&&d->kind==PARAM_OWNER_GRID_CARD)return gs->card_reference.set&&gs->card_reference.parameter_id==id&&(gs->card_reference.fields[0]==field||gs->card_reference.fields[1]==field);
     if(gs&&d->kind==PARAM_OWNER_GRID_SYSTEM){for(int a=0;a<2;++a)for(int k=0;k<6;++k){if(d->slot&&d->slot!=a*6+k+1)continue;ParameterRef r=gs->axis[a].parameters[k];if(r.set&&r.parameter_id==id&&r.field_id==field)return true;}return false;}

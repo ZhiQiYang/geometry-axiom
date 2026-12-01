@@ -15,7 +15,7 @@ const {createTransportFailureTrace,installClientTransportTrace} = require('./tra
 let transportFailureTrace;
 const SCOPE_FLAGS = ['GEOMETRY_TIMBER_REUSE_ONLY','GEOMETRY_CANVAS_CONTEXT_MENU_ONLY','GEOMETRY_ROOM_OUTLINE_ONLY','GEOMETRY_ROOM_CANDIDATE_ONLY','GEOMETRY_TIMBER_SCHEDULE_ONLY','GEOMETRY_ASSEMBLY_ONLY','GEOMETRY_PARAMETERS_ONLY','GEOMETRY_SELECTION_CURSOR_ONLY','GEOMETRY_UX_REFINEMENT_ONLY','GEOMETRY_UIUX_FIX_ONLY','GEOMETRY_MARQUEE_ONLY','GEOMETRY_PROJECT_AUDIT_ONLY','GEOMETRY_ENGINEERING_WORKFLOW_ONLY','GEOMETRY_GRID_SYSTEM_ONLY','GEOMETRY_INFINITE_FACE_ONLY','GEOMETRY_COMPOSITION_ONLY','GEOMETRY_UI_REVIEW_ONLY','GEOMETRY_REPAIR_ONLY','GEOMETRY_FLOW_REPAIR_ONLY','GEOMETRY_REFERENCE_ONLY','GEOMETRY_DEFINITION_IMPORT_ONLY','GEOMETRY_CDP_FROM_P31','GEOMETRY_IDENTITY_LEDGER_ONLY'];
 const ENGINEERING_MODIFIERS=['GEOMETRY_ENGINEERING_EXAMPLE_ONLY','GEOMETRY_ENGINEERING_NAVIGATION_ONLY','GEOMETRY_ENGINEERING_SUBGRID_ONLY'];
-SCOPE_FLAGS.push('GEOMETRY_GRID_CARD_ENTRY_ONLY','GEOMETRY_PANEL_FILL_ONLY','GEOMETRY_R14_PANEL_ONLY','GEOMETRY_WORKSPACE_CONTEXT_MENU_ONLY','GEOMETRY_BOUNDARY_PAIR_ONLY','GEOMETRY_FRAMING_TEMPLATE_ONLY','GEOMETRY_CANVAS_MODULE_ONLY','GEOMETRY_FRAMING_JIG_ONLY');
+SCOPE_FLAGS.push('GEOMETRY_GRID_CARD_ENTRY_ONLY','GEOMETRY_PANEL_FILL_ONLY','GEOMETRY_R14_PANEL_ONLY','GEOMETRY_WORKSPACE_CONTEXT_MENU_ONLY','GEOMETRY_BOUNDARY_PAIR_ONLY','GEOMETRY_FRAMING_TEMPLATE_ONLY','GEOMETRY_CANVAS_MODULE_ONLY','GEOMETRY_FRAMING_JIG_ONLY','GEOMETRY_DERIVED_HOST_ONLY','GEOMETRY_DERIVED_HOST_NARROW_ONLY');
 /* main() 以 inSequence(n)/notOtherShard(n) 把完整序列切成這麼多個連續區段;canvas_shards.json 的片數必須相同。 */
 const CANVAS_SHARDS=2;
 const isCanvasShard=value=>value.mode==='shard'||value.mode==='capture-shard';
@@ -578,8 +578,10 @@ async function main() {
   } else if(process.env.GEOMETRY_WORKSPACE_CONTEXT_MENU_ONLY){
     await runWorkspaceContextMenu();
   } else {
+  if (!process.env.GEOMETRY_DERIVED_HOST_ONLY) {
   if (!process.env.GEOMETRY_FRAMING_JIG_ONLY) {
   if (!process.env.GEOMETRY_FRAMING_TEMPLATE_ONLY) {
+  if (!process.env.GEOMETRY_DERIVED_HOST_NARROW_ONLY) {
   if (!process.env.GEOMETRY_PANEL_FILL_ONLY) {
   if (!process.env.GEOMETRY_GRID_CARD_ENTRY_ONLY) {
   if (!process.env.GEOMETRY_ROOM_OUTLINE_ONLY && !process.env.GEOMETRY_ROOM_CANDIDATE_ONLY && !process.env.GEOMETRY_IDENTITY_LEDGER_ONLY) {
@@ -7407,6 +7409,10 @@ async function main() {
     await require('./panel_fill_workflow_test.js')({send,eval_,sleep,click,dblclick,waitForUI,expectNativeDialog,exceptionCount:()=>excN});
   if(inSequence(2)||process.env.GEOMETRY_PANEL_FILL_ONLY)
     await require('./panel_fill_grid_workflow_test.js')({send,eval_,sleep,click,dblclick,waitForUI,expectNativeDialog,exceptionCount:()=>excN});
+  } // DERIVED_HOST_NARROW_ONLY owns only P20551 in an isolated context.
+  if(inSequence(2)||process.env.GEOMETRY_DERIVED_HOST_NARROW_ONLY)
+    await require('./derived_host_narrow_workflow_test.js')({send,eval_,sleep,click,dblclick,waitForUI,expectNativeDialog,exceptionCount:()=>excN});
+  if(inSequence(2)||process.env.GEOMETRY_DERIVED_HOST_NARROW_ONLY)await send('Emulation.setDeviceMetricsOverride',{width:1400,height:1000,deviceScaleFactor:1,mobile:false});
   } // FRAMING_TEMPLATE_ONLY owns only the complete P205 path.
   if(inSequence(2)||process.env.GEOMETRY_FRAMING_TEMPLATE_ONLY)
     await require('./framing_template_workflow_test.js')({send,eval_,sleep,click,dblclick,waitForUI,exceptionCount:()=>excN});
@@ -7415,6 +7421,9 @@ async function main() {
     await require('./framing_template_jig_workflow_test.js')({send,eval_,sleep,click,dblclick,waitForUI,exceptionCount:()=>excN});
   if(inSequence(2)||process.env.GEOMETRY_GRID_CARD_ENTRY_ONLY)
     await require('./grid_card_entry_test.js')({send,eval_,sleep,click,waitForUI,expectNativeDialog,exceptionCount:()=>excN});
+  } // DERIVED_HOST_ONLY owns only P2055; existing sections are unchanged.
+  if(inSequence(2)||process.env.GEOMETRY_DERIVED_HOST_ONLY)
+    await require('./derived_host_workflow_test.js')({send,eval_,sleep,click,dblclick,waitForUI,expectNativeDialog,exceptionCount:()=>excN});
   if(inSequence(2))await runWorkspaceContextMenu();
   /* R386: independently owned modules have one explicit, deterministic slot.
      P359 remains last; legacy sections, their assertions and waits are intact. */

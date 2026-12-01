@@ -151,6 +151,115 @@ const DRIVER_SECTIONS=Object.freeze({
       fixed:Object.freeze(['unknown-v2-generator.gcanvas','wrong-v2-policy.gcanvas'])}),
     artifactEnv:'GEOMETRY_FRAMING_JIG_ARTIFACT_DIR',
   }),
+  P2055:Object.freeze({
+    driver:'geometry-web/derived_host_workflow_test.js',
+    flag:'GEOMETRY_DERIVED_HOST_ONLY',unit:2,after:'P420',before:'P1161',
+    assertions:Object.freeze([
+  'V1_ENTRY','V1_CONFIRM_ONCE','V1_CONFIRM_NATIVE_BOUNDS','V1_CONFIRM_CARD_DIMENSIONS','V1_CONFIRM_INSPECTOR_DIMENSIONS','V1_CONFIRM_X_USAGE','V1_CONFIRM_USE_NAVIGATION','V1_CONFIRM_READONLY',
+  'V1_UNDO_EXACT','V1_UNDO_HOST_ABSENT','V1_UNDO_X_USAGE','V1_REDO_EXACT','V1_REDO_NATIVE_BOUNDS','V1_REDO_CARD_DIMENSIONS','V1_REDO_INSPECTOR_DIMENSIONS','V1_REDO_X_USAGE','V1_REDO_USE_NAVIGATION','V1_REDO_READONLY',
+  'V2_ENTRY','V2_CONFIRM_ONCE','V2_CONFIRM_NATIVE_BOUNDS','V2_CONFIRM_CARD_DIMENSIONS','V2_CONFIRM_INSPECTOR_DIMENSIONS','V2_CONFIRM_X_USAGE','V2_CONFIRM_USE_NAVIGATION','V2_CONFIRM_READONLY',
+  'V2_UNDO_EXACT','V2_UNDO_HOST_ABSENT','V2_UNDO_X_USAGE','V2_REDO_EXACT','V2_REDO_NATIVE_BOUNDS','V2_REDO_CARD_DIMENSIONS','V2_REDO_INSPECTOR_DIMENSIONS','V2_REDO_X_USAGE','V2_REDO_USE_NAVIGATION','V2_REDO_READONLY',
+  'SAVE_FILE','FRESH_CONTEXT','COLD_EXACT','COLD_NO_SEARCH',
+  'V1_COLD_NATIVE_BOUNDS','V1_COLD_CARD_DIMENSIONS','V1_COLD_INSPECTOR_DIMENSIONS','V1_COLD_X_USAGE','V1_COLD_USE_NAVIGATION','V1_COLD_READONLY',
+  'V2_COLD_NATIVE_BOUNDS','V2_COLD_CARD_DIMENSIONS','V2_COLD_INSPECTOR_DIMENSIONS','V2_COLD_X_USAGE','V2_COLD_USE_NAVIGATION','V2_COLD_READONLY','NO_EXCEPTIONS',
+]),
+    /* P2055 sits after the existing P353/P420 driver. Its isolated flag skips
+       every earlier legacy section; P2052's original neighbours remain exact. */
+    dispatch:["  if(inSequence(2)||process.env.GEOMETRY_GRID_CARD_ENTRY_ONLY)",
+      "    await require('./grid_card_entry_test.js')({send,eval_,sleep,click,waitForUI,expectNativeDialog,exceptionCount:()=>excN});",
+      "  } // DERIVED_HOST_ONLY owns only P2055; existing sections are unchanged.",
+      "  if(inSequence(2)||process.env.GEOMETRY_DERIVED_HOST_ONLY)",
+      "    await require('./derived_host_workflow_test.js')({send,eval_,sleep,click,dblclick,waitForUI,expectNativeDialog,exceptionCount:()=>excN});",
+      ""].join('\n'),
+    following:"  if(inSequence(2))await runWorkspaceContextMenu();\n",
+    guard:'  if (!process.env.GEOMETRY_DERIVED_HOST_ONLY) {\n',
+    closure:Object.freeze(['geometry-web/cdp_bay_repeat_io.js','geometry-web/cdp_helpers.js',
+      'geometry-web/derived_host_workflow_test.js']),
+    builtins:Object.freeze(['child_process','crypto','fs','net','os','path','util']),
+    vendor:Object.freeze({}),
+    processProperties:Object.freeze(['env','kill','platform']),
+    /* R445 (7072803590 item 1): like strict modules, a computed member must be
+       a literal; the only exceptions are these reviewed sites, each pinned by
+       its exact text and the SHA-256 of its innermost enclosing function. */
+    computed:Object.freeze({
+      "geometry-web/cdp_helpers.js":Object.freeze([
+        "retained[i]@9699819b9ad0ef0dd41f5630505bea7aa235e974bddf47600e731c633d7781c5",
+        "process.env[n]@c85612ec549d9df59f1161a106bf90b3cc56002fc28e9843d4f2ae95e5f6f092",
+        "CARD_NATIVE_LIST[kind]@806397ce2276cea0751b89b7a463c451174b99f17fc6e5c987cdf01e405884e7"]),
+      "geometry-web/cdp_bay_repeat_io.js":Object.freeze([
+        "attributes[at+1]@fb01ddd3ea80128fae5ddc66ca697b44deb3b5ca10c8b2a69a97f52bc9b56f9b"])}),
+    /* R445: child_process is reachable only through this one reviewed import;
+       every call of spawn/spawnSync/ownedSpawn must be one of these exact sites
+       (text + innermost enclosing function SHA-256). The scripts those sites
+       execute are hashed into the driver identity (see driverIdentity). */
+    subprocess:Object.freeze({file:'geometry-web/cdp_bay_repeat_io.js',
+      import:"const {spawn,spawnSync}=require('node:child_process');",
+      callees:Object.freeze(['ownedSpawn','spawn','spawnSync']),wrapper:'ownedSpawn',
+      sites:Object.freeze([
+        "spawnSync('taskkill',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore'})@da8e245b68c6266c3f99b88a61b2f5fef46171ea1913c1e944ccd019179718d8",
+        "spawn(executable,args,{cwd:ROOT,detached:process.platform!=='win32',stdio:['ignore','pipe','pipe'],...options})@5034bbb8d37169547239c393e3251bc624332fc89a1478312ae50151a027fae4",
+        "spawnSync(python,['-B','-c',script,ROOT,configured],{cwd:ROOT,encoding:'utf8',timeout:30000})@7475d4b5be865c4750c6a64489782ffc6d3589dd4e0a0ae193b6980572feb8c6",
+        "ownedSpawn(python,['-B',path.join(__dirname,'serve.py'),String(port)],{env:{...process.env,\n    GEOMETRY_BRIDGE_EXECUTABLE:record.path,GEOMETRY_FEEDBACK_DIR:feedback,GEOMETRY_ISOLATED_SERVICE:'1'}})@b4df205f98c5a3185a8ab313ceac2c40fa0d910f1a03e84d3133129ddb69a367",
+        "ownedSpawn(process.env.GEOMETRY_CHROME||'C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe',[\n     '--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--window-size=1280,900',\n     '--user-data-dir='+profile,...(process.env.GEOMETRY_CHROME_FLAGS||'').split(' ').filter(Boolean),'about:blank'])@b4df205f98c5a3185a8ab313ceac2c40fa0d910f1a03e84d3133129ddb69a367"]),
+      scripts:Object.freeze(['geometry-web/serve.py','geometry-web/start_local.py','tests/binaries.py'])}),
+    outputs:Object.freeze({saved:/^saved-[0-9]+\.gcanvas$/,cold:/^cold-[0-9]+\.json$/,coldFinal:/^cold-final-[0-9]+\.json$/,
+      fixed:Object.freeze([])}),
+    artifactEnv:'GEOMETRY_FRAMING_JIG_ARTIFACT_DIR',
+  }),
+  P20551:Object.freeze({
+    driver:'geometry-web/derived_host_narrow_workflow_test.js',
+    flag:'GEOMETRY_DERIVED_HOST_NARROW_ONLY',unit:2,after:'P1284',before:'P205',
+    assertions:Object.freeze([
+  'V1_ENTRY','V1_CONFIRM_ONCE','V1_CONFIRM_NATIVE_BOUNDS','V1_CONFIRM_CARD_DIMENSIONS','V1_CONFIRM_INSPECTOR_DIMENSIONS','V1_CONFIRM_X_USAGE','V1_CONFIRM_USE_NAVIGATION','V1_CONFIRM_READONLY',
+  'V1_UNDO_EXACT','V1_UNDO_HOST_ABSENT','V1_UNDO_X_USAGE','V1_REDO_EXACT','V1_REDO_NATIVE_BOUNDS','V1_REDO_CARD_DIMENSIONS','V1_REDO_INSPECTOR_DIMENSIONS','V1_REDO_X_USAGE','V1_REDO_USE_NAVIGATION','V1_REDO_READONLY',
+  'V2_ENTRY','V2_CONFIRM_ONCE','V2_CONFIRM_NATIVE_BOUNDS','V2_CONFIRM_CARD_DIMENSIONS','V2_CONFIRM_INSPECTOR_DIMENSIONS','V2_CONFIRM_X_USAGE','V2_CONFIRM_USE_NAVIGATION','V2_CONFIRM_READONLY',
+  'V2_UNDO_EXACT','V2_UNDO_HOST_ABSENT','V2_UNDO_X_USAGE','V2_REDO_EXACT','V2_REDO_NATIVE_BOUNDS','V2_REDO_CARD_DIMENSIONS','V2_REDO_INSPECTOR_DIMENSIONS','V2_REDO_X_USAGE','V2_REDO_USE_NAVIGATION','V2_REDO_READONLY',
+  'SAVE_FILE','FRESH_CONTEXT','COLD_EXACT','COLD_NO_SEARCH',
+  'V1_COLD_NATIVE_BOUNDS','V1_COLD_CARD_DIMENSIONS','V1_COLD_INSPECTOR_DIMENSIONS','V1_COLD_X_USAGE','V1_COLD_USE_NAVIGATION','V1_COLD_READONLY',
+  'V2_COLD_NATIVE_BOUNDS','V2_COLD_CARD_DIMENSIONS','V2_COLD_INSPECTOR_DIMENSIONS','V2_COLD_X_USAGE','V2_COLD_USE_NAVIGATION','V2_COLD_READONLY','NO_EXCEPTIONS',
+]),
+    // Exact isolated narrow driver; existing driver dispatches stay unchanged.
+    dispatch:["  if(inSequence(2)||process.env.GEOMETRY_PANEL_FILL_ONLY)",
+      "    await require('./panel_fill_grid_workflow_test.js')({send,eval_,sleep,click,dblclick,waitForUI,expectNativeDialog,exceptionCount:()=>excN});",
+      "  } // DERIVED_HOST_NARROW_ONLY owns only P20551 in an isolated context.",
+      "  if(inSequence(2)||process.env.GEOMETRY_DERIVED_HOST_NARROW_ONLY)",
+      "    await require('./derived_host_narrow_workflow_test.js')({send,eval_,sleep,click,dblclick,waitForUI,expectNativeDialog,exceptionCount:()=>excN});",
+      ""].join('\n'),
+    following:"  if(inSequence(2)||process.env.GEOMETRY_DERIVED_HOST_NARROW_ONLY)await send('Emulation.setDeviceMetricsOverride',{width:1400,height:1000,deviceScaleFactor:1,mobile:false});\n",
+    guard:'  if (!process.env.GEOMETRY_DERIVED_HOST_NARROW_ONLY) {\n',
+    closure:Object.freeze(['geometry-web/cdp_bay_repeat_io.js','geometry-web/cdp_helpers.js',
+      'geometry-web/derived_host_narrow_workflow_test.js']),
+    builtins:Object.freeze(['child_process','crypto','fs','net','os','path','util']),
+    vendor:Object.freeze({}),
+    processProperties:Object.freeze(['env','kill','platform']),
+    /* R445 (7072803590 item 1): like strict modules, a computed member must be
+       a literal; the only exceptions are these reviewed sites, each pinned by
+       its exact text and the SHA-256 of its innermost enclosing function. */
+    computed:Object.freeze({
+      "geometry-web/cdp_helpers.js":Object.freeze([
+        "retained[i]@9699819b9ad0ef0dd41f5630505bea7aa235e974bddf47600e731c633d7781c5",
+        "process.env[n]@c85612ec549d9df59f1161a106bf90b3cc56002fc28e9843d4f2ae95e5f6f092",
+        "CARD_NATIVE_LIST[kind]@806397ce2276cea0751b89b7a463c451174b99f17fc6e5c987cdf01e405884e7"]),
+      "geometry-web/cdp_bay_repeat_io.js":Object.freeze([
+        "attributes[at+1]@fb01ddd3ea80128fae5ddc66ca697b44deb3b5ca10c8b2a69a97f52bc9b56f9b"])}),
+    /* R445: child_process is reachable only through this one reviewed import;
+       every call of spawn/spawnSync/ownedSpawn must be one of these exact sites
+       (text + innermost enclosing function SHA-256). The scripts those sites
+       execute are hashed into the driver identity (see driverIdentity). */
+    subprocess:Object.freeze({file:'geometry-web/cdp_bay_repeat_io.js',
+      import:"const {spawn,spawnSync}=require('node:child_process');",
+      callees:Object.freeze(['ownedSpawn','spawn','spawnSync']),wrapper:'ownedSpawn',
+      sites:Object.freeze([
+        "spawnSync('taskkill',['/PID',String(child.pid),'/T','/F'],{stdio:'ignore'})@da8e245b68c6266c3f99b88a61b2f5fef46171ea1913c1e944ccd019179718d8",
+        "spawn(executable,args,{cwd:ROOT,detached:process.platform!=='win32',stdio:['ignore','pipe','pipe'],...options})@5034bbb8d37169547239c393e3251bc624332fc89a1478312ae50151a027fae4",
+        "spawnSync(python,['-B','-c',script,ROOT,configured],{cwd:ROOT,encoding:'utf8',timeout:30000})@7475d4b5be865c4750c6a64489782ffc6d3589dd4e0a0ae193b6980572feb8c6",
+        "ownedSpawn(python,['-B',path.join(__dirname,'serve.py'),String(port)],{env:{...process.env,\n    GEOMETRY_BRIDGE_EXECUTABLE:record.path,GEOMETRY_FEEDBACK_DIR:feedback,GEOMETRY_ISOLATED_SERVICE:'1'}})@b4df205f98c5a3185a8ab313ceac2c40fa0d910f1a03e84d3133129ddb69a367",
+        "ownedSpawn(process.env.GEOMETRY_CHROME||'C:\\\\Program Files\\\\Google\\\\Chrome\\\\Application\\\\chrome.exe',[\n     '--headless=new','--disable-gpu','--no-first-run','--remote-debugging-port=0','--window-size=1280,900',\n     '--user-data-dir='+profile,...(process.env.GEOMETRY_CHROME_FLAGS||'').split(' ').filter(Boolean),'about:blank'])@b4df205f98c5a3185a8ab313ceac2c40fa0d910f1a03e84d3133129ddb69a367"]),
+      scripts:Object.freeze(['geometry-web/serve.py','geometry-web/start_local.py','tests/binaries.py'])}),
+    outputs:Object.freeze({saved:/^saved-[0-9]+\.gcanvas$/,cold:/^cold-[0-9]+\.json$/,coldFinal:/^cold-final-[0-9]+\.json$/,
+      fixed:Object.freeze([])}),
+    artifactEnv:'GEOMETRY_FRAMING_JIG_ARTIFACT_DIR',
+  }),
 });
 const DRIVER_MEASUREMENT_SCHEMA='geometry-canvas-driver-measurement/2',DRIVER_OUTPUTS='driver-outputs';
 const DRIVER_RECEIPT_FILES=Object.freeze(['process-ledger.json','runtime.stderr','runtime.stdout','stderr.log','stdout.log']);

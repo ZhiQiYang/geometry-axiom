@@ -844,7 +844,7 @@ static void cmd_objects(void)
         putchar('}');
     }
 
-    /* 自帶矩形（無邊界面）的承載面也是一張面卡。 */
+    /* D4: standalone and derived hosts share the placement identity, not rect storage. */
     for (size_t i = 0; i < world_placement_count(&g_world); ++i) {
         const PlacementSurface *p = world_placement_at(&g_world,i);
 
@@ -854,11 +854,20 @@ static void cmd_objects(void)
 
         if (!first) putchar(',');
         first = false;
+        SurfaceRegion2 bounds = p->rect;
+        bool has_bounds = true;
+        if (p->derived_fill_id) {
+            bounds = (SurfaceRegion2){0};
+            has_bounds = placement_local_bounds(p, NULL, &bounds);
+        }
         printf("{\"kind\":\"placement\",\"id\":%u,\"placed\":true,"
                "\"bbox\":[%lld,%lld,%lld,%lld],",
                (unsigned)p->id,
-               (long long)p->rect.min_u, (long long)p->rect.min_v,
-               (long long)p->rect.max_u, (long long)p->rect.max_v);
+               (long long)bounds.min_u, (long long)bounds.min_v,
+               (long long)bounds.max_u, (long long)bounds.max_v);
+        if (p->derived_fill_id)
+            printf("\"derived\":true,\"fillId\":%u,\"componentCount\":%zu,\"empty\":%s,",
+                   p->derived_fill_id, p->component_count, has_bounds ? "false" : "true");
         cpos_json(CANVAS_POS_PLACEMENT, p->id);
         putchar('}');
     }
