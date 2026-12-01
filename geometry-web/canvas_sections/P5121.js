@@ -133,6 +133,14 @@ module.exports=async ({send,eval_,click,dblclick,waitForUI,makeCheck,exceptionCo
         finally{await send('Input.dispatchMouseEvent',{type:'mouseReleased',x:move.x2,y:move.y2,button:'middle',buttons:0,clickCount:1});}
         await frame();
       }
+      const inView=await call(function cardInView(selector){
+        const card=document.querySelector(selector).getBoundingClientRect();
+        const view=document.querySelector('#ocv').getBoundingClientRect();
+        const x=card.left+card.width/2,y=card.top+card.height/2;
+        return {x,y,visible:x>=Math.max(0,view.left)&&x<Math.min(innerWidth,view.right)
+          &&y>=Math.max(0,view.top)&&y<Math.min(innerHeight,view.bottom)};
+      },card);
+      check('W1_SOURCE_CARD_IN_VISIBLE_CANVAS '+width,inView.visible,inView);
       const hit = await call(function hitPoint(selector){
         const samples=[];
         const compact=(el)=>el&&[el.tagName,el.id,el.getAttribute('class'),el.closest('.ocard')?.dataset.kind,el.closest('.ocard')?.dataset.id];
