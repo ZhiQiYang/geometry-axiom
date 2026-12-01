@@ -1,0 +1,77 @@
+name: P73 native response scheduling proof
+on:
+  push:
+    branches: ['codex/stage1-p73-causal-20261201']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      GEOMETRY_UIUX_FIX_ONLY: '1'
+      GEOMETRY_CDP_PORT: '9353'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 43d7e01f98515d894cbd3a539391efcb0cc51e7c
+          persist-credentials: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: proof-driver
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts/p73-schedule.cjs
+            .github/scripts/p73-readback.py
+          sparse-checkout-cone-mode: false
+      - run: npm run build
+      - name: Install Chinese fonts
+        uses: ./.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Run four controlled browser sessions
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          mkdir -p /tmp/geometry-tests "$RUNNER_TEMP/p73"
+          out="$RUNNER_TEMP/p73"
+          git rev-parse HEAD HEAD^{tree} > "$out/product.txt"
+          sha256sum geometry-web/grid_workspace_draft_test.js geometry-web/grid-system-workspace.js > "$out/inputs.txt"
+          google-chrome --version > "$out/chromium.txt"
+          for P73_CASE in original fixed withdrawn restored; do
+            export P73_CASE
+            export GEOMETRY_FEEDBACK_DIR="/tmp/geometry-p73-$P73_CASE"
+            python3 -u geometry-web/start_local.py --port 18839 > "$out/$P73_CASE.server" 2>&1 &
+            srv=$!
+            trap 'kill "$srv" 2>/dev/null || true; wait "$srv" || true' EXIT
+            for attempt in $(seq 1 30); do
+              if ! kill -0 "$srv" 2>/dev/null; then cat "$out/$P73_CASE.server"; exit 2; fi
+              if python3 geometry-web/runtime_version.py --probe 18839 > "$out/$P73_CASE.probe" 2>&1; then break; fi
+              sleep 1
+            done
+            python3 geometry-web/runtime_version.py --probe 18839
+            rc=0
+            node --require "$PWD/proof-driver/.github/scripts/p73-schedule.cjs" geometry-web/cdp_test.js > "$out/$P73_CASE.log" 2>&1 || rc=$?
+            echo "$rc" > "$out/$P73_CASE.exit"
+            rg 'P73_DIAG|明示捨棄後新邊界|FATAL|CDP FLOOR' "$out/$P73_CASE.log" | tail -18 || true
+            kill "$srv" 2>/dev/null || true
+            wait "$srv" || true
+            trap - EXIT
+          done
+          python3 -B proof-driver/.github/scripts/p73-readback.py "$out"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p73-causal-observations
+          path: ${{ runner.temp }}/p73/
+          if-no-files-found: error
+          retention-days: 14
+
