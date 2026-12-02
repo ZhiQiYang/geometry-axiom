@@ -7,17 +7,22 @@
 做法（只讀）：
   - 每個場景各起一支新的 bridge 子行程（私有記憶體世界），`loadfile` 載入，接著只送唯讀查詢
     `dump`、`objects`、`surfaces`、`references`、`panel-fill-read`，最後再 `dump`；前後 dump 必須逐字相同。
-    不寫任何檔案，不送 `line …`、`undo`、`redo` 或任何變更命令。
+    不改原始輸入；每次載入只寫一份私有暫存快照，bridge 結束後刪除。
+    不送 `line …`、`undo`、`redo` 或任何變更命令。
   - 前端取值用與 app.js／parameters.js 相同的運算式在 Python 重算（每項列出來源行，行號由下方程式片段在
     目前 repo 原始碼裡搜尋得出；找不到就標 MISSING，不猜）。
-  - 有 --ui-result 時，把重算值與真 Chromium 走查（walk_repro.js）讀到的畫面值逐項比對。
-結束碼：0＝所有場景載入成功、只讀、片段都找到，指定 --t6-cases 時三組原生數據吻合，且（若有）與 UI 值一致；1＝否則。
+  - 有 --ui-result 時，先核新版收據格式、案例、路徑及實際載入 bytes，再比已宣告的 UI 子項。
+    舊 T6 收據缺少新版身分欄位，不會事後補認證；UI 網格仍明列未確認。
+結束碼：0＝原生診斷及已宣告 UI 子項通過（不是完整 UI 核對）；1＝否則。
 """
 import argparse
+import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
+import tempfile
 
 # 片段：(代號, 相對路徑, 原文片段)。行號在執行時搜尋。
 SNIPPETS = [
@@ -100,23 +105,34 @@ def bbox_of(points):
 
 
 def diagnose(exe, scene):
-    b = Bridge(exe)
-    try:
-        loaded = b.send('loadfile ' + os.path.abspath(scene))
-        if not loaded.get('ok'):
-            return {'scene': scene, 'loaded': loaded}
-        d0 = b.send('dump')['text']
-        objects = b.send('objects')
-        surfaces = b.send('surfaces')
-        refs = b.send('references')
-        pf = b.send('panel-fill-read')
-        d1 = b.send('dump')['text']
-    finally:
-        b.close()
+    # Capture once. Hashing the caller path and later loading it would leave a
+    # race in which bridge consumes different bytes with the same UI summary.
+    with open(scene, 'rb') as f:
+        scene_bytes = f.read()
+    input_record = {'file': os.path.realpath(scene), 'bytes': len(scene_bytes),
+                    'sha256': hashlib.sha256(scene_bytes).hexdigest()}
+    with tempfile.TemporaryDirectory(prefix='geometry-t6-input-') as private:
+        snapshot = os.path.join(private, 'input.scene')
+        with open(snapshot, 'wb') as f:
+            f.write(scene_bytes)
+        b = Bridge(exe)
+        try:
+            loaded = b.send('loadfile ' + snapshot)
+            if not loaded.get('ok'):
+                return {'scene': scene, 'input': input_record, 'loaded': loaded}
+            d0 = b.send('dump')['text']
+            objects = b.send('objects')
+            surfaces = b.send('surfaces')
+            refs = b.send('references')
+            pf = b.send('panel-fill-read')
+            d1 = b.send('dump')['text']
+        finally:
+            b.close()
     state = pf.get('state') or {}
     hosts = {h['id']: h for h in state.get('derivedPlacements') or []}
     fills = state.get('panelFills') or []
-    rep = {'scene': scene, 'loaded': True, 'readOnly': d0 == d1, 'dumpLines': len([l for l in d0.split('\n') if l])}
+    rep = {'scene': scene, 'input': input_record, 'loaded': True, 'readOnly': d0 == d1,
+           'dumpLines': len([l for l in d0.split('\n') if l])}
 
     # 原生事實（取值來源）
     rep['native'] = {
@@ -234,6 +250,68 @@ def t6_cases_match(reports):
     return True
 
 
+def full_ui_case_matches(rep):
+    """The walk's full fixture is not the one-member minimal or control case."""
+    native = rep.get('native', {})
+    surfaces = {(s['id'], s['boundary']) for s in native.get('surfaces', [])}
+    hosts = [s['id'] for s in native.get('panel-fill-read.derivedPlacements', [])]
+    return (surfaces == {(1, 1), (2, 0)} and hosts == [2]
+            and native.get('references.timbersBySurface') == {2: 53}
+            and native.get('objects.timbersBySurface') == {2: 53}
+            and native.get('references.gridsBySurface') == {2: 1})
+
+
+def validate_ui_receipt(ui, receipt_path, selected_scene, scenes):
+    """Fail closed on identity or required observation fields; never infer them."""
+    errors = []
+    def reject(code, detail):
+        errors.append({'code': code, 'detail': detail})
+    if not isinstance(ui, dict):
+        reject('T6_UI_RECEIPT_SCHEMA', 'receipt must be an object')
+        return errors
+    if ui.get('schema') != 'geometry-derived-host-ui/1':
+        reject('T6_UI_RECEIPT_SCHEMA', 'requires geometry-derived-host-ui/1; legacy receipts are not recertified')
+    if ui.get('case') != 'r03-fixed-full':
+        reject('T6_UI_RECEIPT_CASE', 'requires the full r03-fixed case, not the minimal or control case')
+    if ui.get('exportSceneFile') != 'r03-fixed.export.scene':
+        reject('T6_UI_RECEIPT_PATH', 'requires the walk export filename relative to this receipt')
+    else:
+        expected = os.path.realpath(os.path.join(os.path.dirname(receipt_path), ui['exportSceneFile']))
+        if os.path.realpath(selected_scene) != expected:
+            reject('T6_UI_SCENE_PATH', 'selected scene is not the export next to this receipt')
+    selected = [s for s in scenes if os.path.realpath(s) == os.path.realpath(selected_scene)]
+    if len(selected) != 1:
+        reject('T6_UI_SCENE_UNIQUE', 'the selected export must occur exactly once in the diagnostic inputs')
+    digest = ui.get('exportSceneSha256')
+    size = ui.get('exportSceneBytes')
+    if not isinstance(digest, str) or re.fullmatch(r'[0-9a-f]{64}', digest) is None \
+            or type(size) is not int or size < 0:
+        reject('T6_UI_RECEIPT_DIGEST', 'requires a lowercase SHA-256 and a nonnegative integer byte count')
+    view = ui.get('view')
+    view_ok = isinstance(view, dict)
+    if view_ok:
+        for key, kind in (('cards', 'placement'), ('rows', 'parameter')):
+            records = view.get(key)
+            valid = isinstance(records, list) and all(
+                isinstance(r, dict) and isinstance(r.get('kind'), str) and isinstance(r.get('text'), str)
+                for r in records)
+            view_ok = view_ok and valid and sum(r['kind'] == kind for r in records) == 1
+        for key in ('hostInspector', 'face1Layers', 'threeViewPickInfo'):
+            view_ok = view_ok and isinstance(view.get(key), str)
+        for key in ('face1Sid', 'face1FeTimbers', 'objectCanvasTimberElements'):
+            value = view.get(key)
+            view_ok = view_ok and type(value) is int and value >= (1 if key == 'face1Sid' else 0)
+        view_ok = view_ok and isinstance(view.get('hostEnter'), dict) \
+            and type(view['hostEnter'].get('disabled')) is bool
+    if not view_ok:
+        reject('T6_UI_VIEW_SCHEMA', 'required declared UI observations are missing, ambiguous or mistyped')
+    sources = ui.get('sources')
+    frontend = sources.get('frontend') if isinstance(sources, dict) else None
+    if not isinstance(frontend, dict) or not isinstance(frontend.get('parameterUsage1'), list):
+        reject('T6_UI_SOURCES_SCHEMA', 'requires the observed frontend parameterUsage1 list')
+    return errors
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--bridge', required=True)
@@ -243,8 +321,28 @@ def main():
     ap.add_argument('--ui-scene', help='與 --ui-result 同一次走查匯出的場景（只比對這一份）')
     ap.add_argument('scenes', nargs='+')
     a = ap.parse_args()
+    ui_requested = bool(a.ui_result or a.ui_scene)
+    out = {'sourceLocations': {}, 'canvasFunctions': {}, 'scenes': [], 'errors': [],
+           'okScope': 'native-diagnostics-and-declared-ui-subchecks' if ui_requested else 'native-diagnostics'}
+    if ui_requested:
+        out.update({'uiComparison': {}, 'uiComplete': False, 'uiUnverified': [{
+            'code': 'T6_UI_GRID_NOT_OBSERVED', 'state': 'unverified',
+            'detail': 'S3 UI grid count is not an observed field in this comparison; native grid counts do not certify it.'}]})
+        if not a.ui_result or not a.ui_scene:
+            out['errors'].append({'code': 'T6_UI_ARGUMENT_PAIR', 'detail': '--ui-result and --ui-scene must be supplied together'})
+        else:
+            try:
+                with open(a.ui_result, encoding='utf-8') as f:
+                    ui = json.load(f)
+                out['errors'].extend(validate_ui_receipt(ui, a.ui_result, a.ui_scene, a.scenes))
+            except (OSError, ValueError) as exc:
+                out['errors'].append({'code': 'T6_UI_RECEIPT_READ', 'detail': str(exc)})
+        if out['errors']:
+            out['ok'] = False
+            print(json.dumps(out, ensure_ascii=False, indent=1))
+            return 1
     where, canvas = locate(a.repo)
-    out = {'sourceLocations': where, 'canvasFunctions': canvas, 'scenes': []}
+    out.update({'sourceLocations': where, 'canvasFunctions': canvas})
     ok = all(not v.startswith(('MISSING', 'AMBIGUOUS')) for v in where.values()) and \
         all(isinstance(c, dict) and not c['mentionsTimber'] for c in canvas.values())
     for scene in a.scenes:
@@ -255,15 +353,21 @@ def main():
         out['t6CasesMatch'] = t6_cases_match(out['scenes'])
         ok = ok and out['t6CasesMatch']
     if a.ui_result:
-        with open(a.ui_result, encoding='utf-8') as f:
-            ui = json.load(f)
-        out['uiComparison'] = {}
-        ok = ok and any(rep['scene'] == a.ui_scene for rep in out['scenes'])
-        for rep in out['scenes']:
-            if rep['scene'] == a.ui_scene:
-                cmp_ = compare_ui(rep, ui)
-                out['uiComparison'][rep['scene']] = cmp_
-                ok = ok and all(v[0] for v in cmp_.values())
+        rep = next(r for r in out['scenes'] if os.path.realpath(r['scene']) == os.path.realpath(a.ui_scene))
+        actual = rep['input']
+        if actual['bytes'] != ui['exportSceneBytes']:
+            out['errors'].append({'code': 'T6_UI_SCENE_BYTES', 'detail': 'loaded snapshot byte count differs from the UI export'})
+        if actual['sha256'] != ui['exportSceneSha256']:
+            out['errors'].append({'code': 'T6_UI_SCENE_SHA256', 'detail': 'loaded snapshot SHA-256 differs from the UI export'})
+        if not full_ui_case_matches(rep):
+            out['errors'].append({'code': 'T6_UI_CASE_INPUT', 'detail': 'native input is not the declared full 53-member fixture'})
+        if rep.get('loaded') is True and not out['errors']:
+            cmp_ = compare_ui(rep, ui)
+            out['uiComparison'][rep['scene']] = cmp_
+            ok = ok and all(v[0] for v in cmp_.values())
+        else:
+            ok = False
+        ok = ok and not out['errors']
     out['ok'] = ok
     print(json.dumps(out, ensure_ascii=False, indent=1))
     return 0 if ok else 1

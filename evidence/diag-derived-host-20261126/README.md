@@ -1,6 +1,6 @@
 # 根因診斷：R03 確認骨架後，角材在物件畫布與面內看不到（2026-11-26）
 
-任務：issue #455 留言 7169923545（T6）。範圍是診斷，**不修產品、不改測試**。
+任務：issue #455 留言 7169923545（T6）。T6 初版範圍是診斷，**不修產品、不改產品測試**；後續診斷工具的隔離測試與修正另列於本文件。
 基底：main `b3c4b981bb96b118c1c05b7a1bd98062d710c8b2`（乾淨工作樹 `git worktree add --detach`，跑完 `git status --short` 0 行）。
 
 **T19 證據界線**（#455 留言 7175170874）：腳本修正後未重跑，既有收據由修正前的腳本產生。本次只測啟停邏輯、以既有檔案核對數據，沒有重走 T6 的 bridge／瀏覽器診斷。下文的 PID、截圖、`PASS` 和結束碼都是 T6 紀錄，不是 T19 的執行結果。
@@ -89,7 +89,7 @@ UI 上讀到的錯誤值（`ui-run/walk_repro.result.json` 的 `view`，截圖�
 - `minimal-derived-host.scene`（19 行、1792 B、SHA-256 `c1bcbbc2031ea7e7af2641e47f667aa8aecff1bbf4a79e0848d5459aac6b69e2`）：由 `scripts/make_minimal.py` 從 UI 匯出的場景**只刪行**得到（刪角材 2–53 與其 place、R18 註解、記號用 spec／guide），不新增也不改寫任何一行。保留角材 1（邊界材，`place 1 on 2 at-face key-hex… between …`）。
 - `scripts/diag_derived_host.py`：每個場景各起一支新的 bridge 子行程，`loadfile` 後只送 `dump`、`objects`、`surfaces`、`references`、`panel-fill-read`、`dump`，並要求前後 dump 逐字相同；用與 app.js／parameters.js 相同的運算式重算 UI 值；程式位置以原文片段搜尋得出（找不到就標 MISSING）；`--ui-result` 時與真 Chromium 讀到的值逐項比對。
 
-複查命令（在 repo 根目錄執行，`BRIDGE` 指向 `start_local.py --build-only` 建出的 bridge，`WT` 指向對應原始碼的工作樹）。輸出放到新目錄，避免覆寫 T6 收據。T19 新增 `--t6-cases`；舊收據的 `ok` 沒有這項檢查。
+以下是 T19 的歷史複查命令（在 repo 根目錄執行，`BRIDGE` 指向 `start_local.py --build-only` 建出的 bridge，`WT` 指向對應原始碼的工作樹）。輸出放到新目錄，避免覆寫 T6 收據。T19 新增 `--t6-cases`；舊收據的 `ok` 沒有這項檢查。18-9 新版不接受缺少格式、案例與路徑欄位的舊 UI 收據；新版用法見末節，不能用此命令事後認證 T6 原件。
 
 ```sh
 out=$(mktemp -d)
@@ -188,7 +188,7 @@ demo-two-timbers.scene（對照）  readOnly true
 
 ## 未驗項
 
-- **第二輪審查其餘界線**：T31 當時未修改 PR #459 的線上說明（2026-11-29 本機 Claude 已更新，見末節）。`--stop` 成功只驗到已核對的服務 PID 退出，未驗其 bridge 與暫存檔是否全數清理。三場景診斷的 `--ui-scene` 仍按路徑選擇、未用 `exportSceneSha256` 守住收據與輸入的配對；本次未測錯配。兩項都不表示 T6 實際有殘留或配錯。
+- **第二輪審查其餘界線**：T31 當時未修改 PR #459 的線上說明（2026-11-29 本機 Claude 已更新，見末節）。`--stop` 成功只驗到已核對的服務 PID 退出，未驗其 bridge 與暫存檔是否全數清理。當時三場景診斷的 `--ui-scene` 只按路徑選擇、未用 `exportSceneSha256` 綁定輸入，T31 未測錯配；18-9 的修正與隔離反例另列末節，不回填 T6 的歷史證據。兩項都不表示 T6 實際有殘留或配錯。
 - **T19 啟停／走查**：啟停的隔離測試用暫存子行程模擬 `exec`，未啟動真實 T6 服務。未以新版腳本重建 bridge、重走三個場景或 Chrome UI，也未驗目前 main 或 CI。瀏覽器預設開／存檔路徑與末筆歷史改變的原因未驗。
 - **三組場景的守門**：舊 `diag-output.json` 的總 `ok` 包含載入與前後 dump 相等，但 UI 比對只針對完整匯出場景。舊 `ok` 本身不保證最小場景仍有 1 支或對照組仍有 5 支。新版上述命令以 `--t6-cases` 要求完整／最小的派生宿主都是 2，各承載 53／1 支角材與 1 個網格；一般宿主是 1，承載 5 支、0 個網格、沒有派生宿主。任一不符則 `t6CasesMatch` 和總 `ok` 都為 false。本次僅拿舊數據核對這項判定，不是新的 bridge 查詢。
 - **產物來源（審查 F，無法判定）**：T19 重算了庫內 `.gcanvas` 整包及場景 bytes；整包吻合走查收據，內含 `world.scene` 也與 `manifest.json` 的 `sceneHash` 相符。內容相符不證明歷史產物未被手改。9 張 JPEG 和封裝都在庫內，但沒有當次逐圖雜湊或另一份獨立原件；本次未解碼逐圖核畫面、未在 App 冷開封裝，也沒有第二份 bridge／UI 動態輸出佐證來源。
@@ -221,7 +221,7 @@ demo-two-timbers.scene（對照）  readOnly true
 - T6 之後改過的只有本 README 與 `scripts/` 下的檔：改 `diag_derived_host.py`、`lib.js`、`serve-wt.sh`、`walk_control.js`、`walk_repro.js`，新增 `owned_server.py`、`test_serve_wt.py`、`test_walk_identity.js`。因此庫內輸出是 **T6 版腳本**的輸出，不是現版腳本的輸出（同本檔第 6、8 行）。
 - worker 執行期間（模型自己的那一步）有沒有手改輸出，repo 內沒有獨立紀錄（逐輸出雜湊沒有另存，run 的 artifact 已依流程刪除）；要排除只能由固定步驟重跑並由 workflow 記錄雜湊。
 
-**D：本 PR 有哪些執行宣稱、各有沒有庫內原件**
+**D：截至 2026-11-29 的執行宣稱、各有沒有庫內原件（18-9 新修正另列末節）**
 
 - 沒有先紅後綠、殺突變或具名撤回的宣稱。
 - T6 的重現與對照：原件在 `ui-run/`、`ui-control/`、`diag-output.json`（上述 T6 推送的位元組）。
@@ -231,7 +231,37 @@ demo-two-timbers.scene（對照）  readOnly true
 
 - 本 PR 不改 `需求帳.md`，不宣稱任何需求的層級變動；層級定義見 main 的 `需求帳.md`「層級定義」段（第 40–51 行；L4＝使用者在 App 裡用得到，須有經實際操作核對的 App 路徑）與 `AGENTS.md`。PF-4A 先前的 L4 走查與本診斷無關。
 
-**現版診斷腳本的已知限制（「其他發現」1–2，不影響 T6 收據的數值）**
+**2026-11-29 受審腳本的限制（「其他發現」1–2，18-9 修正見下一節）**
 
-- `scripts/diag_derived_host.py` 的 `main()` 只以 `rep['scene'] == --ui-scene` 的路徑挑報告做 UI 比對，沒有用走查收據裡的匯出場景 SHA-256 核對實際載入的檔；路徑對但內容不同的場景也能通過。
-- 同檔 `compare_ui()` 的 S3 只比 `feSid`、面內角材數與「尚無角材」文字，沒有比網格數；`t6_cases_match()` 有核網格數（派生宿主 `{2: 1}`），但那是原生查詢，不是畫面值。T6 畫面上「尚無網格」的觀察見 `ui-run/walk_repro.result.json`，沒有納入 UI 比對的成功條件。
+- 該版 `scripts/diag_derived_host.py` 的 `main()` 只以 `rep['scene'] == --ui-scene` 的路徑挑報告做 UI 比對，沒有用走查收據裡的匯出場景 SHA-256 核對實際載入的檔；路徑對但內容不同的場景也能通過。
+- 同版 `compare_ui()` 的 S3 只比 `feSid`、面內角材數與「尚無角材」文字，沒有比網格數；`t6_cases_match()` 有核網格數（派生宿主 `{2: 1}`），但那是原生查詢，不是畫面值。T6 畫面上「尚無網格」的文字見 `ui-run/walk_repro.result.json`，不作獨立網格數的 UI 核對。
+
+## 18-9：診斷輸入綁定與有限 UI 結論（2026-12-02）
+
+承接 PR #459 `5c6c5672b1af40caee8a3d7a63b44242985989c0`；修正 [7323897847](https://github.com/ZhiQiYang/geometry-axiom/pull/459#issuecomment-7323897847) 的兩項漏驗。只修改本目錄的診斷／走查腳本、說明並新增隔離測試；T6 的 `ui-run/`、`ui-control/`、`diag-output.json`、最小場景原件不動。
+
+### 新的輸入與結論契約
+
+`walk_repro.js` 的新輸出宣告 `schema: geometry-derived-host-ui/1`、`case: r03-fixed-full`、`exportSceneFile: r03-fixed.export.scene`。檔名以該收據所在目錄為準；診斷要求 `--ui-scene` 正是這個檔案，且只出現在輸入清單一次。必須有合法的 SHA-256、整數 bytes 及全部既有 UI 子項的觀察欄位；缺欄、錯型別、未知格式、錯案例或錯路徑都以具名錯誤結束，不能把缺值當成 0 或成功。
+
+診斷單次讀取場景 bytes，計算 hash／長度，寫入新建私有暫存目錄的 `input.scene`。bridge 只載這份快照；前後 dump 仍須相等，bridge 結束後刪除快照。輸出的 `scenes[].input` 記原來源路徑及實際載入內容的 bytes／SHA-256；收據不符即不做 UI 比較。即使原路徑在 bridge 啟動前被改寫，也不會改變已捕捉的載入內容。完整 UI 案例還須符合原生的 53 支、派生宿主 2 與主格；不能誤配最小或一般宿主案例。
+
+UI 比對仍只核原有九個子項。輸出明寫 `okScope: native-diagnostics-and-declared-ui-subchecks`、`uiComplete: false`，並以 `uiUnverified` 的 `T6_UI_GRID_NOT_OBSERVED` 標明 S3 網格數未確認。`ok: true` 或 exit 0 只代表上述有限子項通過，沒有宣稱完整 S3、全部 UI、產品修復或 L4。未知的 `face1FeGrids` 額外欄位不會被當成新增核對通過。
+
+T6 歷史收據沒有這三個新版身分欄位。新版會以 `T6_UI_RECEIPT_SCHEMA` 等錯誤拒絕，不替舊原件補造欄位、不把今日測試改稱 T6 重新實跑。要做新的完整配對，須以新版 `walk_repro.js` 在獨立輸出目錄重跑，保留原始輸出，再把該目錄的新版收據與匯出場景交給診斷。對應的 `$WT`、`$BRIDGE` 仍須是要重現歷史診斷的產品版本，不能拿現 main 的已修行為套成 T6 症狀；原生片段搜尋與三案例守門未放寬。
+
+```sh
+# 先依上面的歸屬核對流程啟動私人服務；NEW_OUT 必須是新目錄。
+OUT="$NEW_OUT" node evidence/diag-derived-host-20261126/scripts/walk_repro.js
+python3 -I evidence/diag-derived-host-20261126/scripts/diag_derived_host.py \
+  --bridge "$BRIDGE" --repo "$WT" \
+  --ui-result "$NEW_OUT/walk_repro.result.json" \
+  --ui-scene "$NEW_OUT/r03-fixed.export.scene" \
+  "$NEW_OUT/r03-fixed.export.scene" > "$NEW_OUT/diag-bound.json"
+```
+
+### 驗證範圍
+
+`python3 -B evidence/diag-derived-host-20261126/scripts/test_diag_input_binding.py` 是隔離診斷測試。bridge 替身實際讀取 `diagnose()` 送出的 loadfile 路徑，但對變更前後檔案故意回同一份查詢摘要，因此可檢查摘要相同時 bytes 綁定仍有效。案例涵蓋正常配對、同長換 bytes、長度錯、不同目錄同名檔、錯案例／格式／路徑、重複／遺漏輸入、欄位缺失／錯型別、載入快照、案例原生計數及 UI 結論界線；既有 UI 不符與三案例不足仍失敗。
+
+先紅後綠與具名撤回的完整 stdout、stderr、結束碼及補丁 hash 隨 18-9 交付附上；不在此手填衍生收據。這些測試沒有編譯或執行真 bridge，沒有重跑 Chromium、原始三案例、服務啟停、圖片目視、Windows 或 L5，也不證明歷史產物在首次推送前未被手改。新版走查的三個身分欄位只做語法核對，**未在 Chromium 實跑**。

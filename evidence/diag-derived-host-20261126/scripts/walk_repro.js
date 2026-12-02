@@ -8,7 +8,8 @@ const L = require('./lib.js'), U = require('./ui.js');
 const fs = require('fs'), path = require('path');
 const O = process.env.OUT;
 fs.mkdirSync(path.join(O, 'screens'), { recursive: true });
-const R = { steps: [], checks: {} };
+const R = { schema: 'geometry-derived-host-ui/1', case: 'r03-fixed-full',
+  exportSceneFile: 'r03-fixed.export.scene', steps: [], checks: {} };
 const step = (name, data) => { R.steps.push({ name, ...data }); console.log('STEP', name, JSON.stringify(data).slice(0, 400)); };
 const check = (name, ok, detail) => { R.checks[name] = { ok: !!ok, detail }; console.log(ok ? 'PASS' : 'FAIL', name, ok ? '' : JSON.stringify(detail).slice(0, 600)); };
 const F = n => `[data-ft-field="${n}"]`, A = n => `[data-ft-action="${n}"]`;
