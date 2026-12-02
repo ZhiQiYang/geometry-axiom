@@ -1,0 +1,118 @@
+name: Confirm l1-manual-green
+on:
+  push:
+    branches: [codex/550-proof-l1-manual-green]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  manual-receipts:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        case: [owner, body, protected, files, fields, filetype, receipt]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 8141fe7b716d853abad54841fcde2986340ef330
+          persist-credentials: false
+      - name: Check baseline, named withdrawal and restored bytes
+        env:
+          CASE: ${{ matrix.case }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          
+          suite = "tests/test_patch_intake.py"
+          controller = Path(".github/scripts/patch_intake.py")
+          proof = Path(os.environ["RUNNER_TEMP"]) / "proof"
+          proof.mkdir()
+          head = subprocess.check_output(["git", "rev-parse", "HEAD"]).decode().strip()
+          assert head == "8141fe7b716d853abad54841fcde2986340ef330"
+          case = os.environ["CASE"]
+          (proof/"head").write_text(head+"\n")
+          original = controller.read_bytes()
+          
+          def record(phase, expected):
+              base = proof/phase
+              base.mkdir()
+              command = ["python3", "-B", "tests/_unittest_runner.py", suite,
+                         "--json-out", str(base/"report.json"), "--log", str(base/"raw.log")]
+              result = subprocess.run(command, capture_output=True)
+              (base/"stdout").write_bytes(result.stdout)
+              (base/"stderr").write_bytes(result.stderr)
+              (base/"argv.json").write_text(json.dumps(command))
+              (base/"exit").write_text(str(result.returncode)+"\n")
+              (base/"product.sha256").write_text(hashlib.sha256(controller.read_bytes()).hexdigest()+"\n")
+              report = json.loads((base/"report.json").read_bytes())
+              print(phase, result.returncode, report["total"], report["passed"], report["failures"])
+              if result.returncode or report["total"] != 44:
+                  print((base/"raw.log").read_text())
+              assert result.returncode == int(bool(expected))
+              assert report["total"] == report["run"] == 44 and report["skipped"] == 0
+              assert report["import_error"] is None and report["blocked_by_error"] == 0
+              failures = {}
+              for row in report["failures"]:
+                  assert row["kind"] == "failure", row
+                  method = row["test"].split(" (",1)[0].rsplit(".",1)[-1]
+                  failures.setdefault(method, []).append(row["message"])
+              assert set(failures) == set(expected), failures
+              for method, messages in failures.items():
+                  assert all(expected[method] in msg for msg in messages), (method,messages)
+              assert report["failed"] == len(expected) and report["passed"] == 44-len(expected)
+          
+          # For refused inputs, withdraw structured failure reporting while still terminating
+          # the read-only operation before accepting the input. The suite uses synthetic Git trees.
+          cases = {
+              "owner": (
+                  "    owner(index_comment)\n",
+                  "    try:\n        owner(index_comment)\n    except IntakeError:\n        return None\n",
+                  {"test_extract_rejects_non_owner":"L1_OWNER_LOGIN_ID_TYPE"}),
+              "body": (
+                  "        require(type(body) is str and sha256(body.encode('utf-8')) == item['body_sha256'], 'L1_HASH_COMMENT', cid)\n",
+                  "        if type(body) is not str or sha256(body.encode('utf-8')) != item['body_sha256']:\n            return None\n",
+                  {"test_decode_identifies_changed_comment":"L1_COMMENT_DIGEST_REQUIRED"}),
+              "protected": (
+                  "            require(not is_protected(path), 'L1_PROTECTED', path)\n            require(self.state(path, before)",
+                  "            if is_protected(path):\n                return None\n            require(self.state(path, before)",
+                  {"test_git_tree_rejects_protected_path_every_step":"L1_PROTECTED_INTERMEDIATE_TREE"}),
+              "files": (
+                  "        require(changed == sorted(f['path'] for f in artifact['files']), 'L1_FILES_DECLARATION', artifact['id'])\n",
+                  "        if changed != sorted(f['path'] for f in artifact['files']):\n            return None\n",
+                  {"test_git_tree_rejects_unlisted_change":"L1_NO_UNLISTED_PATH",
+                   "test_git_tree_rejects_invented_change":"L1_NO_INVENTED_PATH"}),
+              "fields": (
+                  "    return validate_manifest(strict_json(text))\n",
+                  "    data = strict_json(text)\n    for step in data['steps']:\n        if any(set(check['command']) - {'profile', 'target'} for check in step['checks']):\n            return None\n    return validate_manifest(data)\n",
+                  {"test_manifest_rejects_shell":"L1_NO_MANIFEST_SHELL",
+                   "test_manifest_rejects_environment_injection":"L1_NO_MANIFEST_ENV"}),
+              "filetype": (
+                  "                path = candidate_file(root,name)\n",
+                  "                try:\n                    path = candidate_file(root,name)\n                except IntakeError as exc:\n                    if exc.code == 'L1_FILES_WORKSPACE_MODE':\n                        return False\n                    raise\n",
+                  {"test_workspace_rejects_linked_parent_with_identical_leaf_bytes":"L1_WORKSPACE_NO_PARENT_LINK",
+                   "test_workspace_rejects_hardlinked_leaf_with_identical_bytes":"L1_WORKSPACE_NO_HARDLINK"}),
+              "receipt": (
+                  "            'test_status': 'unrun',",
+                  "            'test_status': 'unknown',",
+                  {"test_manual_receipt_exports_checked_bytes_and_leaves_source_unchanged":"L1_MANUAL_PRESERVES_TEST_BOUNDARY"}),
+          }
+          before, after, expected = cases[case]
+          assert original.count(before.encode()) == 1
+          record("baseline", {})
+          try:
+              controller.write_bytes(original.replace(before.encode(), after.encode()))
+              record("withdrawn", expected)
+          finally:
+              controller.write_bytes(original)
+          assert controller.read_bytes() == original
+          record("restored", {})
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: L1-manual-${{ matrix.case }}
+          path: ${{ runner.temp }}/proof/
+          if-no-files-found: error
