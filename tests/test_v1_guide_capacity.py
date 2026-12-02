@@ -195,6 +195,133 @@ class WholeHouseGuides(framing.FramingTemplateHarness):
         self.assert_capacity_message(rejected)
         self.assertEqual(before, self.snapshot(), 'V1_FRAMING_CAPACITY_ZERO_WRITE')
 
+    def reconnect_existing_chains(self, spare_guides=0):
+        """Three independently authored R02 chains, selected explicitly for R03."""
+        self.reconnect_chains = {}
+        for index in range(3):
+            face = 101 + index
+            finish, fill, host, grid = 701 + index, 801 + index, 901 + index, 1001 + index
+            operations = [
+                {'op': 'put-finish-surface', 'value': {
+                    'id': finish, 'name': f'已鋪排的面 {face}', 'boundaryId': face,
+                    'frame': {'origin': [5000 * index, 0, 2500], 'U': '+X', 'V': '+Y', 'N': '+Z'},
+                    'structureSide': 1, 'obstacles': []}},
+                {'op': 'put-panel-fill', 'value': {
+                    'id': fill, 'finishSurfaceId': finish,
+                    'panel': {'id': 'r03-board', 'version': 1}, 'lengthAlong': 'v',
+                    'origin': [0, 0], 'gap': 2, 'pattern': 'straight',
+                    'threshold': {'parameterId': 90, 'fieldId': 1}}},
+                {'op': 'put-derived-placement', 'value': {'id': host, 'fillId': fill, 'h': 33}},
+            ]
+            pending = self.packet('panel-fill-preview', {
+                'schema': 'panel-fill-transaction/1',
+                'expectedRevision': self.ok('engineering-read')['revision'], 'operations': operations})
+            self.assertTrue(pending.get('ok') and pending.get('preview', {}).get('valid'),
+                            'H1_RECONNECT_R02_FIXTURE: ' + repr(pending))
+            self.ok('panel-fill-confirm ' + str(pending['preview']['token']))
+            self.ok(f'line grid {grid} on {host} from-fill {fill} main-along v')
+            self.reconnect_chains[face] = {'fillId': fill, 'hostId': host, 'gridId': grid}
+        if spare_guides:
+            scene = self.ok('dump')['text'] + '\nspec reconnect_spare 100\n'
+            scene += ''.join(f'guide {identifier} 101 u spec:reconnect_spare\n'
+                             for identifier in range(1, spare_guides + 1))
+            path = self.directory / 'existing-chains-with-spare-guides.scene'
+            path.write_text(scene, encoding='utf-8')
+            self.ok('loadfile ' + str(path))
+
+    @staticmethod
+    def reconnect_chain_definitions(scene):
+        return '\n'.join(line for line in scene.splitlines() if line.startswith(
+            ('finish-surface ', 'panel-fill ', 'derived-placement ', 'grid ')))
+
+    def reconnect_preview(self):
+        request = self.request()
+        request['existing'] = deepcopy(self.reconnect_chains[self.selected])
+        return self.packet('framing-template-preview', request)
+
+    def reconnect_accepted(self):
+        pending = self.reconnect_preview()
+        self.assertTrue(pending.get('ok') and pending.get('preview', {}).get('valid'),
+                        f'H1_RECONNECT_EXISTING_FACE_{self.selected}_ACCEPTED: {pending!r}')
+        self.assertEqual(self.reconnect_chains[self.selected], pending['preview'].get('existing'),
+                         'H1_RECONNECT_EXPLICIT_CHAIN_RETAINED')
+        self.assert_full_face(pending)
+        self.assertTrue(all(member['geometry']['surface'] == self.reconnect_chains[self.selected]['hostId']
+                            for member in pending['preview']['members']),
+                        'H1_RECONNECT_EVERY_MEMBER_ON_AUTHORED_HOST')
+        return pending
+
+    def test_H1_reconnected_three_existing_fills_keep_ids_oracle_and_history(self):
+        self.reconnect_existing_chains()
+        chains = self.reconnect_chain_definitions(self.ok('dump')['text'])
+        for index in range(3):
+            self.selected = 101 + index
+            before = self.snapshot()
+            pending = self.reconnect_accepted()
+            self.assertEqual(before, self.snapshot(), 'H1_RECONNECT_EXISTING_PREVIEW_ZERO_WRITE')
+            self.assertTrue(self.terminal(pending, cancel=True).get('cancelled'))
+            self.assertEqual(before, self.snapshot(), 'H1_RECONNECT_EXISTING_CANCEL_ZERO_WRITE')
+            retry = self.reconnect_accepted()
+            self.assertEqual(pending['preview']['members'], retry['preview']['members'],
+                             'H1_RECONNECT_EXISTING_RETRY_SAME_IDS')
+            self.assertTrue(self.terminal(retry).get('history_changed'))
+            after = self.ok('dump')['text']
+            self.assertEqual(chains, self.reconnect_chain_definitions(after),
+                             'H1_RECONNECT_R02_DEFINITIONS_BYTE_EQUAL')
+            references = self.ok('references')
+            self.assertEqual(8 * (index + 1), len(references['guides']),
+                             'H1_RECONNECT_ALL_EXISTING_FACE_GUIDES')
+            self.assertEqual(53 * (index + 1), len(references['timbers']),
+                             'H1_RECONNECT_ALL_EXISTING_FACE_MEMBERS')
+            self.ok('line undo')
+            self.assertEqual(before[0], self.ok('dump')['text'], 'H1_RECONNECT_EXISTING_ONE_HISTORY')
+            self.ok('line redo')
+            self.assertEqual(after, self.ok('dump')['text'], 'H1_RECONNECT_EXISTING_REDO')
+        path = self.directory / 'three-existing-fills.scene'
+        path.write_text(after, encoding='utf-8')
+        cold = framing.Session(self.executable)
+        try:
+            self.assertTrue(cold.command('loadfile ' + str(path)).get('ok'))
+            self.assertEqual(after, cold.command('dump')['text'], 'H1_RECONNECT_EXISTING_COLD_BYTES')
+            self.assertEqual(24, len(cold.command('references')['guides']))
+            self.assertEqual(159, len(cold.command('references')['timbers']))
+        finally:
+            cold.stop()
+
+    def test_H1_third_existing_face_capacity_refusal_names_face_and_recovers(self):
+        self.reconnect_existing_chains(spare_guides=112)
+        chains = self.reconnect_chain_definitions(self.ok('dump')['text'])
+        for face in (101, 102):
+            self.selected = face
+            pending = self.reconnect_accepted()
+            self.assertTrue(self.terminal(pending).get('history_changed'))
+        self.selected = 103
+        before = self.snapshot()
+        self.assertEqual(128, len(self.ok('references')['guides']))
+        rejected = self.reconnect_preview()
+        self.assertFalse(rejected.get('ok'), 'H1_RECONNECT_THIRD_FACE_REFUSED')
+        self.assertEqual('CAPACITY', rejected.get('code'), 'H1_RECONNECT_THIRD_FACE_CAPACITY_CODE')
+        self.assertEqual('UNSUPPORTED', rejected.get('status'), 'H1_RECONNECT_CAPACITY_NOT_INVALID_GEOMETRY')
+        message = rejected.get('error', '')
+        for fragment in ('面 #103', '輔助線', '目前 128', '本次新增 8', '上限 128', '刪除', '拆分專案'):
+            self.assertIn(fragment, message, 'H1_RECONNECT_THIRD_FACE_NAMED_CHINESE_DIAGNOSTIC')
+        self.assertEqual(before, self.snapshot(), 'H1_RECONNECT_THIRD_FACE_CAPACITY_ZERO_WRITE')
+        self.assertNotIn('preview', rejected, 'H1_RECONNECT_REFUSAL_HAS_NO_CONFIRMABLE_CANDIDATE')
+        self.ok('line undo')
+        self.assertEqual(53, len(self.ok('references')['timbers']), 'H1_RECONNECT_REJECTION_NO_HISTORY')
+        self.ok('line redo')
+        self.assertEqual(before[0], self.ok('dump')['text'], 'H1_RECONNECT_REJECTION_REDO_BYTES')
+        for identifier in range(1, 9):
+            self.ok(f'line delete guide {identifier}')
+        retry = self.reconnect_accepted()
+        self.assertTrue(self.terminal(retry).get('history_changed'), 'H1_RECONNECT_AFTER_CAPACITY_RECOVERS')
+        references = self.ok('references')
+        self.assertEqual(128, len(references['guides']), 'H1_RECONNECT_RETRY_FULL_CAPACITY')
+        self.assertEqual(159, len(references['timbers']), 'H1_RECONNECT_RETRY_THREE_COMPLETE_FACES')
+        self.assertEqual(chains, self.reconnect_chain_definitions(self.ok('dump')['text']),
+                         'H1_RECONNECT_CAPACITY_RETRY_RETAINS_R02')
+
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
