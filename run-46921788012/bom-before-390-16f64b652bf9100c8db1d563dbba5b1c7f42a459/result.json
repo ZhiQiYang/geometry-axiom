@@ -1,0 +1,122 @@
+{
+  "sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "group": "bom",
+  "mode": "before",
+  "width": 390,
+  "checks": [
+    {
+      "name": "V533_07_VISIBLE_PURCHASE_ACTION",
+      "pass": true,
+      "observation": {
+        "entry": false
+      }
+    },
+    {
+      "name": "V533_09_FIRST_ROW_HIT",
+      "pass": true,
+      "observation": {
+        "text": "角材 1 · 承載面 2"
+      }
+    },
+    {
+      "name": "V533_09_DERIVED_TIMBER_SOURCE",
+      "pass": true,
+      "observation": {
+        "rows": [
+          "角材 1 · 承載面 2",
+          "角材 2 · 承載面 2",
+          "角材 3 · 承載面 2",
+          "角材 4 · 承載面 2",
+          "角材 5 · 承載面 2",
+          "角材 6 · 承載面 2",
+          "角材 7 · 承載面 2",
+          "角材 8 · 承載面 2",
+          "角材 9 · 承載面 2",
+          "角材 10 · 承載面 2",
+          "角材 11 · 承載面 2",
+          "角材 12 · 承載面 2",
+          "角材 13 · 承載面 2",
+          "角材 14 · 承載面 2",
+          "角材 15 · 承載面 2"
+        ],
+        "layers": "邊界外環4 頂點 · 4/4 邊 F參考線尚無參考線 · 開啟建立表單角材此承載面沒有直屬角材 · 設定並放置網格尚無網格 · 開啟建立表單柱樑投影尚無投影 · 加入有柱樑的空間後顯示"
+      }
+    },
+    {
+      "name": "V533_08_DISTINCT_EXPORTS",
+      "pass": true,
+      "observation": {
+        "label": "匯出精確 mm CSV",
+        "purchaseLabel": "匯出精確 mm CSV"
+      }
+    },
+    {
+      "name": "V533_10_RESULT_IN_VIEW",
+      "pass": true,
+      "observation": {
+        "width": 390,
+        "resultVisible": false,
+        "heading": "E2E 松木 27×33 · 新料需購入 6 支"
+      }
+    },
+    {
+      "name": "V533_07_10_SCENE_UNCHANGED",
+      "pass": true,
+      "observation": {
+        "sceneSha": "74e208251321f92df9ff2860c6a2b52ed181ef36ed42ba68c1dd2c613ef72d92"
+      }
+    },
+    {
+      "name": "V533_08_PURCHASE_EXPORT_IN_VIEW",
+      "pass": true,
+      "observation": {
+        "purchaseLabel": "匯出精確 mm CSV"
+      }
+    },
+    {
+      "name": "V533_08_TIMBER_EXPORT_IN_VIEW",
+      "pass": true,
+      "observation": {
+        "label": "匯出精確 mm CSV"
+      }
+    },
+    {
+      "name": "V533_09_LEFT_MESSAGE_HIT",
+      "pass": true,
+      "observation": {
+        "target": "此承載面沒有直屬角材 · 設定並放置"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "screens/07-timber-entry.png",
+      "sha256": "e05ec6c54d5f054fc43720c29e9739a765c457759993839634a111d2d83ac7a5"
+    },
+    {
+      "file": "screens/08-09-schedule.png",
+      "sha256": "4ccfbdb1780f715868c64bae4d8fdfa850671a2d831da49a97363c6063408858"
+    },
+    {
+      "file": "screens/10-calculated-result.png",
+      "sha256": "f321692f288b52ebcab3c10860f73a572e2cf24d8e104cf8c7cea9de4e3a8081"
+    },
+    {
+      "file": "screens/08-purchase-export.png",
+      "sha256": "a6fa99559d80dd1b33fe7f4ab00b5f0fc3b7d08258dde0943b8a5fdfd046fd94"
+    },
+    {
+      "file": "screens/08-timber-export.png",
+      "sha256": "cd4a1ef266baf9eff3da55463427e2ad33634b795c5457b0bb2be6a90bc5a43e"
+    },
+    {
+      "file": "screens/09-source-face-layer.png",
+      "sha256": "8d24c2223263af4a77ca857cdab30f7065c6f99aee63b4e80ec4489555d99dba"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.36",
+  "console": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}
