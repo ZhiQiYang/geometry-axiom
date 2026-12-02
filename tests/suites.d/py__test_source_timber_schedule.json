@@ -1,0 +1,28 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_source_timber_schedule.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_source_timber_schedule.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": true,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 7,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_source_timber_schedule.py"
+  ],
+  "name": "py:test_source_timber_schedule",
+  "order": "new/py__test_source_timber_schedule",
+  "schema": "geometry-native-suite/1"
+}

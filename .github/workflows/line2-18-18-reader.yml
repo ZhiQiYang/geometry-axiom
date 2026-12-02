@@ -10,12 +10,12 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 5c496646653538c3f116e7bd07548e3edb33ca6d
+          ref: c826e16b0767b036f4ca2d4f3427dfc81ea11c43
           persist-credentials: false
       - name: Build and validate the canonical reader
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD)" = 5c496646653538c3f116e7bd07548e3edb33ca6d
+          test "$(git rev-parse HEAD)" = c826e16b0767b036f4ca2d4f3427dfc81ea11c43
           mkdir -p "$RUNNER_TEMP/reader"
           python3 -B geometry-guide/sync_axiom_reader.py | tee "$RUNNER_TEMP/reader/rebuild.log"
           python3 -B geometry-guide/sync_axiom_reader.py --check | tee "$RUNNER_TEMP/reader/check.log"

@@ -2,6 +2,7 @@
 from copy import deepcopy
 import base64
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -47,8 +48,8 @@ J8_ADOPTION_VERSION = ("3255c089bbefbe92dc1545eca24e9ca4f5558967", "1ad22e43f20d
 # of a merge commit, so no first-parent state of main ever declared it (P-181): like the
 # interim digests listed in modeling/__init__.py it is deliberately NOT an accepted version.
 NEVER_DECLARED_309_AB_VERSION = ("0d9015bc5a83fbb0b39e52555ce2da78f1c668ea", "f10ef7ca8a4c1e5154fc705116f30be31e7d9374dd963b9f99d9c2268d34981c")
-# Every accepted pair whose axiom text already contains D64/I74/R60 byte for byte as the
-# current revision does. Spelled out here (not read back from modeling) so that dropping a
+# Every accepted pair whose axiom text already contains the adopted D64/I74/R60
+# contract. Spelled out here (not read back from modeling) so that dropping a
 # pair from CARD_REFERENCE_AXIOM_VERSIONS cannot also shrink the list that checks it.
 POST_D64_MAIN_VERSIONS = (D64_ADOPTION_MAIN_VERSION, PRE_ONE_AXIS_STAGGER_MAIN_VERSION,
                           PRE_READING_A_MAIN_VERSION, PRE_R14_MAIN_VERSION, PRE_BOUNDARY_PAIR_MAIN_VERSION,
@@ -77,7 +78,8 @@ CARD_CLAUSE_SHA256 = {
     '73f31618a84d4feb6fdb526a9f419c24270a0d90': _CARD_CLAUSES,
     'fd52705bbcbc387679b02b8bef0bb80db174a6e9': _CARD_CLAUSES,
     '4423f5b76ed37db71edf28f7d22c97358711efe4': _CARD_CLAUSES,
-    # J8 (#508, A43 / A29) changes the D64 text itself; recorded as actually committed.
+    # Keep the exact broad-block pin. The legacy extractor also collects D64
+    # references inside I38 and R33; J8 A43/A29 change those neighbouring clauses.
     '3255c089bbefbe92dc1545eca24e9ca4f5558967': {
         'D64': 'aa15eddcf4e6e78b8f9aa26bb3b58526b024cb14215f72d52975a6ff4edde3f0',
         'I74': '9925536849dd62c9f52a7d2e02c49c88c820b29be4404ca39d952b404adba551',
@@ -457,9 +459,60 @@ class EngineeringModelCompatibility(unittest.TestCase):
         self.assertEqual(listed, set(CARD_CLAUSE_SHA256),
                          'CARD_CLAUSE_TEXT: every pair that may carry card references needs recorded clause hashes '
                          '(and only those): listed %s, recorded %s' % (sorted(listed), sorted(CARD_CLAUSE_SHA256)))
+        proof_path = ROOT / 'geometry-core/card-reference/axiom_compatibility.py'
+        self.assertTrue(proof_path.is_file(),
+                        'CARD_COMPAT_PROOF: J8 A29/A43 require a closed, reproducible compatibility proof')
+        spec = importlib.util.spec_from_file_location('card_axiom_compatibility', proof_path)
+        proof_module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(proof_module)
+        delta = json.loads((ROOT / 'tests/fixtures/j8-approved-delta.json').read_bytes())
+        proof = proof_module.prove_compatibility(ssot, delta)
+        self.assertEqual(proof['change_ids'], ['A29', 'A43'], 'CARD_COMPAT_EXACT_APPROVALS')
+        self.assertEqual(proof['affected_clauses'], ['R33', 'I38'], 'CARD_COMPAT_REAL_OWNERS')
+        self.assertEqual(proof['current_hashes'], card_clause_sha256(ssot), 'CARD_COMPAT_CURRENT_BYTES')
+        self.assertEqual(proof['formal_hashes'], {
+            'D64': 'fa425a344f04245d5e5894f0d2fef8e8d1edbf903ef3794dbe5efd16b93098b1',
+            'I74': '3f9095d5c5fc6071d43c57bf2bdd30b69e4cef36b776256da72f0c9282463fd9',
+            'R60': '1b1a6848b73d39e02baa720388e36a2fd9bb8eb188a20821af3e3358c0b4cf10',
+        }, 'CARD_COMPAT_FORMAL_CLAUSES_UNCHANGED')
         for revision, hashes in CARD_CLAUSE_SHA256.items():
-            self.assertEqual(CARD_CLAUSE_SHA256[current], hashes,
-                             'CARD_CLAUSE_TEXT: %s does not carry the current D64/I74/R60 text' % (revision,))
+            proved = proof['current_hashes'] if revision == current else proof['legacy_hashes']
+            self.assertEqual(proved, hashes,
+                             'CARD_CLAUSE_TEXT: %s has no exact approved D64/I74/R60 compatibility proof' % revision)
+        self.assertEqual(proof_module.prove_compatibility(ssot.replace('\n', '\r\n'), delta), proof,
+                         'CARD_COMPAT_LINE_ENDINGS_ARE_NOT_SEMANTICS')
+
+        changes = {row['label']: row for row in delta['blocks'] if row['label'] in {'A29', 'A43'}}
+        # No deletion of an old pin, broad whitespace normalization, omitted
+        # paragraph, duplicate approval, or arbitrary source edit can pass.
+        bad_sources = {
+            'missing-high-water': ssot.replace(changes['A43']['new'], changes['A43']['old']),
+            'missing-release': ssot.replace(changes['A29']['new'], changes['A29']['old']),
+            'duplicate-release': ssot.replace(changes['A29']['new'], changes['A29']['new'] + '\n' + changes['A29']['new']),
+            'formal-contract': ssot.replace('兩欄必須屬於該卡且身分不同。', '兩欄可以屬於不同卡。'),
+            'extra-space': ssot.replace(changes['A43']['new'], changes['A43']['new'] + ' '),
+            'unreviewed-source': ssot + '\n未核可的新條文\n',
+        }
+        for label, changed in bad_sources.items():
+            self.assertNotEqual(ssot, changed, 'CARD_COMPAT_NEGATIVE_FIXTURE: ' + label)
+            with self.subTest(card_source=label), self.assertRaises(ValueError,
+                    msg='CARD_COMPAT_REJECT_UNREVIEWED_SOURCE: ' + label):
+                proof_module.prove_compatibility(changed, delta)
+        for label in ('A29', 'A43'):
+            for mutation in ('old', 'new', 'op', 'item', 'duplicate', 'missing'):
+                changed = deepcopy(delta)
+                row = next(value for value in changed['blocks'] if value['label'] == label)
+                if mutation == 'duplicate':
+                    changed['blocks'].append(deepcopy(row))
+                elif mutation == 'missing':
+                    changed['blocks'].remove(row)
+                elif mutation == 'item':
+                    row[mutation] = 1
+                else:
+                    row[mutation] += ' 未核可'
+                with self.subTest(card_approval=(label, mutation)), self.assertRaises(ValueError,
+                        msg='CARD_COMPAT_REJECT_UNREVIEWED_DELTA: ' + label + '/' + mutation):
+                    proof_module.prove_compatibility(ssot, changed)
 
     def test_pre_card_axioms_ignore_card_words_in_source_comments(self):
         package = self.build()

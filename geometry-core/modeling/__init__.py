@@ -92,11 +92,15 @@ PRE_J8_AXIOM_VERSIONS = frozenset({
 # refused with AXIOM_VERSION.
 # grid-card-reference/1 needs D64/I74/R60, adopted at b3c79615 (#256) and kept by
 # GEO-261. Besides the current revision, only these accepted pairs contain that
-# text; every other accepted pair predates it. A later adoption that retires the
+# contract; every other accepted pair predates it. A later adoption that retires the
 # current pair must add it here, otherwise its card packages fail closed. The
 # #260 adoption retired e744f531 (the GEO-261 release); its D64/I74/R60 text is
-# byte-identical to the current revision's (pinned by the clause hashes in
-# tests/test_engineering_model_compatibility.py), so it stays.
+# byte-identical to the current revision's. The historical test extractor also
+# pins neighbouring I38/R33 paragraphs beginning with a D64 reference. J8 A43
+# and A29 change those neighbours, not D64/I74/R60 themselves; the closed proof
+# in card-reference/axiom_compatibility.py retains every old broad-block pin and
+# checks only those exact approved replacements. Package replay is unchanged:
+# no stamp rewriting, field-id reconstruction, flattening or migration.
 CARD_REFERENCE_AXIOM_VERSIONS = (PRE_DECOUPLING_AXIOM_VERSIONS | PRE_ONE_AXIS_STAGGER_AXIOM_VERSIONS |
                                  PRE_READING_A_AXIOM_VERSIONS | PRE_R14_AXIOM_VERSIONS | PRE_BOUNDARY_PAIR_AXIOM_VERSIONS | PRE_FLAT_TIMBER_AXIOM_VERSIONS | PRE_RECONSTRUCTION_AXIOM_VERSIONS | PRE_SOURCE_REASSOCIATION_AXIOM_VERSIONS | PRE_J8_AXIOM_VERSIONS)
 # The P-046 amendment (2026-10-11: I68 flag sentence aligned with R54's in-window undo)

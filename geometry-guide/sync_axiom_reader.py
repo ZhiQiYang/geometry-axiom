@@ -1661,6 +1661,8 @@ def reader_counts(template: str, clauses: list[dict], state: dict) -> dict:
         "examples": template.count('<details class="examples'),
         "witness": template.count('<section class="witness-section">'),
         "textRevision": state["textRevision"],
+        "groups": {group: sum(c["id"].startswith(group) for c in clauses)
+                   for group in GROUPS},
     }
 
 
@@ -1705,6 +1707,12 @@ def apply_counts(template: str, counts: dict) -> str:
     ]
     for pattern, value in subs:
         head = re.sub(pattern, value, head)
+    for group, amount in counts["groups"].items():
+        marker = f'data-reader-count-group="{group}"'
+        head, changed = re.subn(r'(' + re.escape(marker) + r'>)[^<]*(</span>)',
+                               lambda m: m[1] + str(amount) + m[2], head)
+        if changed != 1:
+            raise ValueError("GEO-140 toc-" + group + " count source must be unique")
     return head + tail
 
 
@@ -1734,6 +1742,15 @@ def stale_counts(template: str, counts: dict) -> list[str]:
         m = re.search(pattern, script_text(template, script))
         if not m or m[1] != expect:
             bad.append("%s=%r 應為 %r" % (label, m[1] if m else None, expect))
+    for group, amount in counts.get("groups", {}).items():
+        section = re.search(r'<section class="toc-group" id="toc-' + re.escape(group)
+                            + r'">(.*?)</section>', template, re.S)
+        heading = re.search(r'<h2>(.*?)</h2>', section[1], re.S) if section else None
+        labels = re.findall(r'<span data-reader-count-group="([^"]*)">([^<]*)</span>',
+                            heading[1]) if heading else []
+        members = re.findall(r'<a class="toc-item"', section[1]) if section else []
+        if labels != [(group, str(amount))] or len(members) != amount:
+            bad.append(f"toc-{group}={labels!r}, members={len(members)} 應為 {amount}")
     return bad
 
 
@@ -1884,7 +1901,10 @@ def rebuild(template: str, axiom: str, plain: str, review=None) -> str:
         raise ValueError("Canonical document container missing")
     for group, label in GROUPS.items():
         items = [c for c in clauses if c["id"].startswith(group)]
-        toc = f'<section class="toc-group" id="toc-{group}"><h2>{group} · {label} / {len(items)} 條</h2>'
+        marker = f'data-reader-count-group="{group}"'
+        toc = (f'<section class="toc-group" id="toc-{group}"><h2>{group} · {label} / '
+               f'<span {marker}></span> 條</h2>')
+        PATCHES.expect_present("GEO-140 toc count " + group, marker)
         # GEO-139(4)+GEO-149:左邊 4px 追溯燈號;右邊標出這一條有幾個範例、有沒有見證圖。
         # data-* 全部由資料算,不得出現硬編碼條號白名單。
         def toc_item(c):
