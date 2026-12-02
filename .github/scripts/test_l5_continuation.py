@@ -161,12 +161,19 @@ class ContinuationTests(unittest.TestCase):
 
     def test_resume_api_explicitly_disables_force(self):
         tool = self.require_tool("L5_NO_FORCE_UPDATE")
-        package = {"mode": "resume", "target": "fixture/pr-1", "new": "c" * 40}
-        with mock.patch.object(tool, "api", return_value={"object": {"sha": package["new"]}}) as remote:
+        package = {"mode": "resume", "target": "fixture/pr-1", "old": "b" * 40, "new": "c" * 40}
+        def answer(path, token, method, body):
+            value = body.get("variables", {}).get("input", {})
+            return {"data": {"updateRefs": {"clientMutationId": value.get("clientMutationId")}}}
+        with mock.patch.object(tool, "api", side_effect=answer) as remote:
             result = tool.publish_ref(package, "synthetic-token")
         self.assertTrue(result["published"], "L5_NO_FORCE_UPDATE")
-        self.assertEqual(remote.call_args.args[2], "PATCH", "L5_NO_FORCE_UPDATE")
-        self.assertIs(remote.call_args.args[3]["force"], False, "L5_NO_FORCE_UPDATE")
+        self.assertEqual(remote.call_args.args[0], "/graphql", "L5_NO_FORCE_UPDATE")
+        self.assertEqual(remote.call_args.args[2], "POST", "L5_NO_FORCE_UPDATE")
+        updates = remote.call_args.args[3]["variables"]["input"]["refUpdates"]
+        self.assertEqual(len(updates), 1, "L5_NO_FORCE_UPDATE")
+        self.assertIs(updates[0]["force"], False, "L5_NO_FORCE_UPDATE")
+        self.assertEqual(updates[0]["beforeOid"], package["old"], "L5_NO_FORCE_UPDATE")
 
     def test_train_uses_create_only_and_existing_ref_rejects(self):
         tool = self.require_tool("L5_CREATE_ONLY")
@@ -182,7 +189,7 @@ class ContinuationTests(unittest.TestCase):
 
     def test_publication_network_loss_is_unknown(self):
         tool = self.require_tool("L5_UNKNOWN_PUBLICATION")
-        package = {"mode": "resume", "target": "fixture/pr-1", "new": "c" * 40}
+        package = {"mode": "resume", "target": "fixture/pr-1", "old": "b" * 40, "new": "c" * 40}
         for error in (OSError("synthetic connection lost"),
                       urllib.error.HTTPError("https://example.invalid", 500, "server error", {}, None)):
             with self.subTest(error=type(error).__name__), mock.patch.object(tool, "api", side_effect=error):
@@ -308,7 +315,9 @@ class ContinuationTests(unittest.TestCase):
 
     def test_malformed_publication_response_has_unknown_outcome(self):
         tool = self.require_tool("L5_MALFORMED_PUBLICATION_UNKNOWN")
-        package = {"mode": "resume", "target": "fixture/pr-1", "new": "c" * 40}
+        # REST create-ref shape remains covered; atomic resume has a separate
+        # no-errors/request-binding contract in the hardening suite.
+        package = {"mode": "train", "target": "fixture/pr-1", "new": "c" * 40}
         for value in (None, [], "not an object", True):
             result, unexpected = None, None
             with mock.patch.object(tool, "api", return_value={"object": value}):
@@ -336,8 +345,11 @@ class ContinuationTests(unittest.TestCase):
             outside.write_text("synthetic private data\n")
             (incoming / "report.md").symlink_to(outside)
             output = folder / "output"
-            with self.assertRaisesRegex(ValueError, "SYMLINK", msg="L5_COLLECT_REGULAR_ONLY"):
-                tool.collect(incoming, output, snapshot, "1", "resume", "12-1")
+            with mock.patch.object(tool.shutil, "copyfile", side_effect=AssertionError(
+                    "L5_COLLECT_REGULAR_ONLY: collection reached copying before validating all paths")) as copying:
+                with self.assertRaisesRegex(ValueError, "SYMLINK", msg="L5_COLLECT_REGULAR_ONLY"):
+                    tool.collect(incoming, output, snapshot, "1", "resume", "12-1")
+            copying.assert_not_called()
             self.assertFalse(output.exists(), "L5_COLLECT_ZERO_PUBLICATION")
 
     def test_without_credentials_restores_parent_only_after_exit(self):
