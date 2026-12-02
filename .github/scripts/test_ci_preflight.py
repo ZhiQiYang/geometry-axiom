@@ -96,7 +96,8 @@ class ReadinessTests(unittest.TestCase):
         self.assertNotIn("<script>", report)
 
     def test_06_parallel_shared_deadline_and_raw_retention(self):
-        commands = {"native": [sys.executable, "-c", "import time; print('started',flush=True); time.sleep(3)"],
+        commands = {"native": [sys.executable, "-c",
+                               "import sys,time; sys.stdout.buffer.write(b'started\\n'); sys.stdout.buffer.flush(); time.sleep(3)"],
                     "canvas": [sys.executable, "-c", "print(" + repr(json.dumps(self.p.row("canvas", "ready"))) + ")"]}
         start = time.monotonic()
         result = {value["name"]: value for value in self.p.run_checks(self.root, self.root / "raw", commands, budget=.3)}
