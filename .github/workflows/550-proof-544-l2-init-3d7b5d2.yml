@@ -1,0 +1,75 @@
+name: Confirm 544-l2-init-3d7b5d2
+on:
+  push:
+    branches: [codex/550-proof-544-l2-init-3d7b5d2]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  isolated-receipt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 3d7b5d2b13989b0ab9a98065485d2c2777977a3b
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .github/workflows
+      - name: Verify original pinned launcher with an inert read-only input
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 3d7b5d2b13989b0ab9a98065485d2c2777977a3b
+          base="$RUNNER_TEMP/l2-docker-smoke"
+          mkdir -p "$base/home" "$base/work" "$base/input" "$base/state" "$base/tmp" "$base/raw"
+          printf '%s\n' 'ordinary fixture' > "$base/input/plain.txt"
+          env -i PATH=/usr/local/bin:/usr/bin:/bin HOME="$base/home" BASE="$base" python3 -B - <<'PY'
+          from pathlib import Path
+          import json, os, sys
+          sys.path.insert(0, str(Path('.github/scripts').resolve()))
+          import l2_execution as guard
+          base=Path(os.environ['BASE'])
+          state=base/'state'
+          guard.prepare_writable(base/'work',state,base/'tmp')
+          test_code="""
+          import json, os
+          from pathlib import Path
+          assert os.getuid() == 65534
+          assert Path('/proc/1/comm').read_text().strip() in ('docker-init','tini')
+          assert Path('/trusted/plain.txt').read_text() == 'ordinary fixture\\n'
+          status=dict(row.split(':',1) for row in Path('/proc/self/status').read_text().splitlines() if ':' in row)
+          assert int(status['CapEff'].strip(),16) == 0
+          assert int(status['NoNewPrivs'].strip()) == 1
+          assert set(os.listdir('/sys/class/net')) == {'lo'}
+          mounts={row.split()[1]: row.split()[3].split(',') for row in Path('/proc/mounts').read_text().splitlines()}
+          assert 'ro' in mounts['/trusted'] and 'ro' in mounts['/']
+          Path('/state/result.json').write_text(json.dumps({'uid':os.getuid(),'pid_namespace':os.readlink('/proc/self/ns/pid'),'effective_caps':0,'no_new_privileges':1,'interfaces':['lo'],'trusted_readonly':True})+'\\n')
+          """
+          import textwrap
+          command=guard.docker_command('l2-synthetic-smoke',base/'work',base/'input',state,base/'tmp','/work','/trusted','/state',{},['python3','-I','-B','-c',textwrap.dedent(test_code)])
+          result=guard.launch(command,'l2-synthetic-smoke',base/'raw')
+          assert result == 0, result
+          receipt=(state/'result.json').read_bytes()
+          assert json.loads(receipt)['uid']==65534
+          assert json.loads(receipt)['pid_namespace'] != os.readlink('/proc/self/ns/pid')
+          (base/'raw/proof.json').write_bytes(receipt)
+          PY
+      - name: Verify all isolation assertions and 21 named command controls
+        run: |
+          set -euo pipefail
+          base="$RUNNER_TEMP/l2-docker-smoke"
+          test "$(git rev-parse HEAD)" = 3d7b5d2b13989b0ab9a98065485d2c2777977a3b
+          env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 HOME="$base/home" python3 -B .github/scripts/test_l2_execution_isolation.py > "$base/raw/isolation.stdout" 2> "$base/raw/isolation.stderr"
+          env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 HOME="$base/home" python3 -B .github/scripts/l2_execution_withdrawal.py --out "$base/raw/withdrawals"
+          python3 -B - "$base/raw/withdrawals/summary.json" <<'PY'
+          import json,sys
+          rows=json.load(open(sys.argv[1]))
+          assert len(rows)==21 and all(row['exit_codes']==[0,1,0] and row['assertion_failure'] for row in rows)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: l2-544-real-docker
+          path: ${{ runner.temp }}/l2-docker-smoke/raw/
+          if-no-files-found: error
