@@ -1,0 +1,132 @@
+name: H1 同源 K 樹、X7 原生與 Chromium 原始量測
+on:
+  push:
+    branches: ['codex/line1-h543-k-x7-20261202']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: 以已驗證的 Git bundle 簽出本輪精確產品提交
+        run: |
+          set -euo pipefail
+          cp .github/scripts/h543-source.bundle "$RUNNER_TEMP/h543.bundle"
+          echo "a10fc404c7506817530692bcc14763dc82b53185a51569bdacd6d7676a51bbd3  $RUNNER_TEMP/h543.bundle" | sha256sum --check
+          git fetch --no-tags --depth=1 origin 16f64b652bf9100c8db1d563dbba5b1c7f42a459:refs/heads/h1-audit-base b749e9ad8b1f7773008f772ed2319c3a2db1a1ed:refs/heads/h1-audit-prior
+          git bundle verify "$RUNNER_TEMP/h543.bundle"
+          git fetch --no-tags "$RUNNER_TEMP/h543.bundle" refs/heads/h543-g2
+          git checkout --detach 5dd82613235f51a2526dba166f4876e3ad4bfdc0
+          test "$(git rev-parse HEAD)" = 5dd82613235f51a2526dba166f4876e3ad4bfdc0
+          test "$(git rev-parse HEAD^{tree})" = 2c68e927348afeefe9c82f3d1e7b49483289535a
+          test -z "$(git status --porcelain)"
+      - name: Verify all 99 operation samples and unchanged capacity boundaries on the current source
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          test "$(git rev-parse HEAD)" = 5dd82613235f51a2526dba166f4876e3ad4bfdc0
+          out="$RUNNER_TEMP/v1-x7"
+          mkdir -p "$out"
+          git log -1 --format='%H %T %P' > "$out/source.txt"
+          git fetch --no-tags --depth=1 origin 16f64b652bf9100c8db1d563dbba5b1c7f42a459
+          test "$(git rev-parse 16f64b652bf9100c8db1d563dbba5b1c7f42a459:geometry-core/kernel)" = f0ceb5f778e97c5af86e642a77bdbcf75af49fbb
+          test "$(git rev-parse HEAD:geometry-core/kernel)" = 338958e3eb030c9fbd6fd0d29ab7ddd6d404cdf0
+          git ls-tree -r 16f64b652bf9100c8db1d563dbba5b1c7f42a459:geometry-core/kernel > "$out/kernel-main.txt"
+          git ls-tree -r HEAD:geometry-core/kernel > "$out/kernel-head.txt"
+          git diff 16f64b652bf9100c8db1d563dbba5b1c7f42a459 HEAD -- geometry-core/kernel tests/test_geo314_commit_paths.py > "$out/kernel-and-guard.diff"
+          test "$(git diff --name-only 16f64b652bf9100c8db1d563dbba5b1c7f42a459 HEAD -- geometry-core/kernel)" = geometry-core/kernel/guides.h
+          test "$(wc -l < "$out/kernel-head.txt")" -eq 61
+          test "$(wc -l < "$out/kernel-main.txt")" -eq 61
+          git show 16f64b652bf9100c8db1d563dbba5b1c7f42a459:tests/test_geo314_commit_paths.py > "$out/commit-paths-before.py"
+          cp tests/test_geo314_commit_paths.py "$out/commit-paths-after.py"
+          python3 -B - "$out" <<'PY'
+          import ast, json, sys
+          from pathlib import Path
+          def constants(path):
+              tree = ast.parse(path.read_bytes())
+              names = ('REVALIDATE_SITES','REVIEWED_KERNEL_TREE')
+              return {node.targets[0].id: ast.literal_eval(node.value) for node in tree.body
+                      if isinstance(node, ast.Assign) and isinstance(node.targets[0],ast.Name)
+                      and node.targets[0].id in names}
+          p=Path(sys.argv[1])
+          old,new=[constants(p/('commit-paths-'+x+'.py')) for x in ('before','after')]
+          start,end=[x['REVALIDATE_SITES'] for x in (old,new)]
+          site=('geometry-web/framing_template_bridge.inc','framing_template_marks',1)
+          assert site not in start and end.count(site)==1 and tuple(s for s in end if s!=site)==start
+          assert old['REVIEWED_KERNEL_TREE']=='f0ceb5f778e97c5af86e642a77bdbcf75af49fbb'
+          assert new['REVIEWED_KERNEL_TREE']=='338958e3eb030c9fbd6fd0d29ab7ddd6d404cdf0'
+          result=dict(old_sites=len(start), new_sites=len(end), old_calls=sum(s[2] for s in start),
+                      new_calls=sum(s[2] for s in end), added=site)
+          print(result)
+          (p/'kernel-gate.json').write_text(json.dumps(result,indent=2))
+          PY
+          python3 -B tests/binaries.py build bridge |& tee "$out/build.log"
+          export GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge
+          GEOMETRY_X7_ARTIFACTS="$out/x7" python3 -B tests/test_x7_performance.py |& tee "$out/x7.log"
+          git diff --exit-code
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: h543-k-x7-native-raw
+          path: ${{ runner.temp }}/v1-x7/
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: 以已驗證的 Git bundle 簽出本輪精確產品提交
+        run: |
+          set -euo pipefail
+          cp .github/scripts/h543-source.bundle "$RUNNER_TEMP/h543.bundle"
+          echo "a10fc404c7506817530692bcc14763dc82b53185a51569bdacd6d7676a51bbd3  $RUNNER_TEMP/h543.bundle" | sha256sum --check
+          git fetch --no-tags --depth=1 origin 16f64b652bf9100c8db1d563dbba5b1c7f42a459:refs/heads/h1-audit-base b749e9ad8b1f7773008f772ed2319c3a2db1a1ed:refs/heads/h1-audit-prior
+          git bundle verify "$RUNNER_TEMP/h543.bundle"
+          git fetch --no-tags "$RUNNER_TEMP/h543.bundle" refs/heads/h543-g2
+          git checkout --detach 5dd82613235f51a2526dba166f4876e3ad4bfdc0
+          test "$(git rev-parse HEAD)" = 5dd82613235f51a2526dba166f4876e3ad4bfdc0
+          test "$(git rev-parse HEAD^{tree})" = 2c68e927348afeefe9c82f3d1e7b49483289535a
+          test -z "$(git status --porcelain)"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Build fresh bridge and unmodified X7 fixtures
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          python3 -B tests/binaries.py build bridge
+          python3 -B tests/diagnostics/x7_scenarios.py --bridge /tmp/geometry-tests/bridge --out "$RUNNER_TEMP/x7-fixtures"
+      - name: Install Chinese fonts
+        timeout-minutes: 8
+        uses: ./.github/actions/install-cjk-fonts
+      - name: Run the three original X7 scenarios in real Chromium
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/x7-browser-artifact"
+          mkdir -p "$out"
+          git log -1 --format='%H %T %P' > "$out/source.txt"
+          command -v google-chrome
+          google-chrome --version > "$out/chromium.txt"
+          printf '%s\n' '#!/bin/sh' 'exec /usr/bin/google-chrome --no-sandbox "$@"' > "$RUNNER_TEMP/cloud-chrome"
+          chmod +x "$RUNNER_TEMP/cloud-chrome"
+          rc=0
+          node tests/diagnostics/x7_browser_measure.cjs --bundle "$RUNNER_TEMP/x7-fixtures/browser-bundle.json" --bridge /tmp/geometry-tests/bridge --chrome "$RUNNER_TEMP/cloud-chrome" --out "$out/raw" --samples 3 > "$out/browser.log" 2>&1 || rc=$?
+          printf '%s\n' "$rc" > "$out/exit.txt"
+          tail -10 "$out/browser.log"
+          exit "$rc"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: h543-x7-browser-raw
+          path: ${{ runner.temp }}/x7-browser-artifact/
+          if-no-files-found: error
