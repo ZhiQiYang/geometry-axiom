@@ -1,0 +1,100 @@
+{
+  "sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "group": "bom",
+  "mode": "before",
+  "width": 1400,
+  "checks": [
+    {
+      "name": "V533_07_VISIBLE_PURCHASE_ACTION",
+      "pass": true,
+      "observation": {
+        "entry": false
+      }
+    },
+    {
+      "name": "V533_09_FIRST_ROW_HIT",
+      "pass": true,
+      "observation": {
+        "text": "角材 1 · 承載面 2"
+      }
+    },
+    {
+      "name": "V533_09_DERIVED_TIMBER_SOURCE",
+      "pass": true,
+      "observation": {
+        "rows": [
+          "角材 1 · 承載面 2",
+          "角材 2 · 承載面 2",
+          "角材 3 · 承載面 2",
+          "角材 4 · 承載面 2",
+          "角材 5 · 承載面 2",
+          "角材 6 · 承載面 2",
+          "角材 7 · 承載面 2",
+          "角材 8 · 承載面 2",
+          "角材 9 · 承載面 2",
+          "角材 10 · 承載面 2",
+          "角材 11 · 承載面 2",
+          "角材 12 · 承載面 2",
+          "角材 13 · 承載面 2",
+          "角材 14 · 承載面 2",
+          "角材 15 · 承載面 2"
+        ],
+        "layers": "邊界外環4 頂點 · 4/4 邊 F參考線尚無參考線 · 開啟建立表單角材此承載面沒有直屬角材 · 設定並放置網格尚無網格 · 開啟建立表單柱樑投影尚無投影 · 加入有柱樑的空間後顯示"
+      }
+    },
+    {
+      "name": "V533_08_DISTINCT_EXPORTS",
+      "pass": true,
+      "observation": {
+        "label": "匯出精確 mm CSV",
+        "purchaseLabel": "匯出精確 mm CSV"
+      }
+    },
+    {
+      "name": "V533_10_RESULT_IN_VIEW",
+      "pass": true,
+      "observation": {
+        "width": 1400,
+        "resultVisible": true,
+        "heading": "E2E 松木 27×33 · 新料需購入 6 支"
+      }
+    },
+    {
+      "name": "V533_07_10_SCENE_UNCHANGED",
+      "pass": true,
+      "observation": {
+        "sceneSha": "69c8fb11d83254ca15d5042dc88be861422d0e3a8db9c2900c1734bf1a194148"
+      }
+    },
+    {
+      "name": "V533_09_LEFT_MESSAGE_HIT",
+      "pass": true,
+      "observation": {
+        "target": "此承載面沒有直屬角材 · 設定並放置"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "screens/07-timber-entry.png",
+      "sha256": "5d0d69448fbde29e1ddc75f9bb008d43cf0a217a929a69b6ad80977aa4a60763"
+    },
+    {
+      "file": "screens/08-09-schedule.png",
+      "sha256": "a10f0944dbb2d4eb7eeabde8aa85775384839bde1ede8148a83523527b5dafce"
+    },
+    {
+      "file": "screens/10-calculated-result.png",
+      "sha256": "ddc188a72a277a9f568f470c8d56b2e4393de8f727885ffafe47425994626cf0"
+    },
+    {
+      "file": "screens/09-source-face-layer.png",
+      "sha256": "c056f0c4c15781455916f8928b3c0eb6cdef98b194d30285371350ded73f06bb"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.36",
+  "console": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}
