@@ -47,7 +47,7 @@ async function D04(p){
   await click(p,'#fileMenuBtn');const chooser=p.waitForEvent('filechooser');await click(p,'#btnOpen');
   const scene=['surface 1 origin 0 0 0 u +x v +y outline 0,0 4000,0 4000,3000 0,3000','timber 10 27 33 role boundary','place 10 on 1 at-face e0 +u +n',''].join('\n');
   await (await chooser).setFiles({name:'single-timber.scene',mimeType:'text/plain',buffer:Buffer.from(scene)});
-  await p.waitForFunction(async()=>!oc.busy && !ReferenceWorkspace.busy && (await apiRequest('dump')).text.includes('timber 10 27 33'));
+  await p.waitForFunction(async()=>curScene?.name==='single-timber.scene' && document.getElementById('file').value==='' && !oc.busy && !ReferenceWorkspace.busy && (await apiRequest('dump')).text.includes('timber 10 27 33'));
   const enter=p.locator('.ocard[data-kind="boundary"][data-id="1"] .card-enter').first();
   await enter.waitFor({state:'visible'});await enter.press('Enter');
   await p.waitForFunction(()=>oc.focus?.t==='face' && oc.focus.id===1 && !oc.busy);
