@@ -1,0 +1,8 @@
+{
+  "candidate": "e483124876048b44b05071a7c4b9f7404edb1aec",
+  "withdrawn": "39a7a981f5bae3b5137c79932d99f74e47302aa8",
+  "tree": "0c5e25c0e90725442a30bca912604844fb11cf68",
+  "file": "geometry-web/space-workspace.js",
+  "original_line": "    $(\"smGeneratedFaces\").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||\"放置面 #\"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?\"−1\":\"+1\"} · ${f.purpose===\"calculation-cap\"?\"僅作體積計算封口\":\"實際邊界\"}</span></li>`).join(\"\");",
+  "product_line": "    $(\"smGeneratedFaces\").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||\"放置面 #\"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?\"−1\":\"+1\"} · ${f.purpose===\"calculation-cap\"?\"僅作體積計算封口\":\"實際邊界\"}</span>${state.input?.mode==='plan'&&f.purpose==='boundary'?`<button type=\"button\" class=\"sm-button\" data-sm-finish-face=\"${f.placement_id}\"${!state.createdId||state.editing?' disabled':''}>完成面與鋪排…</button>`:''}</li>`).join(\"\"); // PF5_SPACE_CEILING_ENTRY"
+}
