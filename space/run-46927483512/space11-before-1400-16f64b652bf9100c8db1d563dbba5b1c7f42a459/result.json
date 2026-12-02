@@ -1,0 +1,33 @@
+{
+  "sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "group": "space11",
+  "mode": "before",
+  "width": 1400,
+  "checks": [
+    {
+      "name": "V533_11_SAVED_CEILING_ROW_IN_VIEW",
+      "pass": true,
+      "observation": {
+        "visibleRow": "頂面#7 · +1 · 實際邊界"
+      }
+    },
+    {
+      "name": "V533_11_SAVED_CEILING_ENTRY",
+      "pass": true,
+      "observation": {
+        "row": "頂面#7 · +1 · 實際邊界"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "screens/11-saved-ceiling-list.png",
+      "sha256": "88b84f9a88fd68f877fdcc1f024d2de384905b50c891f90f20b2cd55f8983a3a"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.36",
+  "console": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}
