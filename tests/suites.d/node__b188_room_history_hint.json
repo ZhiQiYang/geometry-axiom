@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_b188_room_history_hint.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_b188_room_history_hint.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_b188_room_history_hint.js"
+  ],
+  "name": "node:b188_room_history_hint",
+  "order": "new/node__b188_room_history_hint",
+  "schema": "geometry-native-suite/1"
+}
