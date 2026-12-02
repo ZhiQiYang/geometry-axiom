@@ -216,6 +216,24 @@ def verify_original(repo, export, source, base, directory):
     """Replay the raw offline evidence emitted by the original provisioned L1-02-P supervisor."""
     directory = Path(directory)
     receipt = core.strict_json(read_plain(directory / 'receipt.json', 32 * 1024 * 1024))
+    manifest, audit = read_export(Path(export), source, base)
+    bundle = core.strict_json(read_plain(directory / 'bundle.json', 2 * core.MAX_DELIVERY))
+    index = bundle['index']
+    digest = core.sha256(core.canonical({k: v for k, v in bundle.items() if k != 'binding'}))
+    core.require(bundle.get('schema') == 'geometry-patch-intake-bundle/1' and bundle.get('binding') == digest
+                 and receipt.get('binding') == digest and receipt.get('context') == bundle.get('context')
+                 and bundle.get('base_sha') == base and bundle.get('branch') == audit['branch']
+                 and index.get('id') == audit['index'] and core.issue_number(index) == bundle.get('issue')
+                 and core.sha256(index['body'].encode()) == audit['index_body_sha256']
+                 and core.canonical(core.extract_manifest(index)) == core.canonical(manifest)
+                 and core.canonical(bundle['manifest']) == core.canonical(manifest)
+                 and bundle.get('manifest_sha256') == core.sha256(core.canonical(manifest)), 'L1_MANUAL_ORIGINAL_BINDING')
+    parts = bundle['comments']
+    comments = {part['id']: part for part in parts}
+    wanted = {part['id'] for artifact in manifest['artifacts'] for part in artifact['comments']}
+    core.require(len(comments) == len(parts) and wanted == set(comments), 'L1_BUNDLE_COMMENTS')
+    for artifact in manifest['artifacts']:
+        core.decode_artifact(artifact, comments, manifest['source_issue'])
     core.require(receipt.get('schema') == 'geometry-patch-intake-receipt/1' and
                  receipt.get('status') == 'verified' and receipt.get('mode') == 'isolated-root-supervisor'
                  and receipt.get('base_sha') == base and type(receipt.get('checks')) is list,

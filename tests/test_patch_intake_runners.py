@@ -539,14 +539,26 @@ class ManualReceiptTests(unittest.TestCase):
         self.assertEqual([v['verdict']['failed'] for v in receipt['checks']], [1,0,0,1,0], 'L1_MANUAL_NAMED_RED_GREEN')
         self.assertEqual(m.verify_receipt(*params, logs), receipt)
         original = copy.deepcopy(receipt)
+        context = {'run_id': '123', 'attempt': '1'}
+        bundle = {'schema':'geometry-patch-intake-bundle/1', 'context':context, 'index':case.comment(100, body),
+                  'issue':536, 'branch':'intake/100', 'manifest':case.manifest,
+                  'manifest_sha256':m.core.sha256(m.core.canonical(case.manifest)),
+                  'comments':[case.comments[101], case.comments[102]], 'base_sha':case.base,
+                  'base_witness':{'branch':'main','head':case.base}}
+        bundle['binding'] = m.core.sha256(m.core.canonical(bundle))
+        (logs / 'bundle.json').write_bytes(m.core.canonical(bundle))
         original.update(schema='geometry-patch-intake-receipt/1', mode='isolated-root-supervisor',
-                        status='verified', branch='intake/100')
+                        status='verified', branch='intake/100', context=context, binding=bundle['binding'])
         for item in original['checks']:
             item['matched'] = True
         for item in original['withdrawals']:
             item['restored'] = True
         (logs / 'receipt.json').write_bytes(m.core.canonical(original))
         self.assertEqual(m.verify_original(*params, logs)['final_tree'], receipt['final_tree'])
+        changed = dict(original, binding='0'*64)
+        (logs / 'receipt.json').write_bytes(m.core.canonical(changed))
+        with self.assertRaisesRegex(ValueError, 'L1_MANUAL_ORIGINAL_BINDING'):
+            m.verify_original(*params, logs)
         def disallow(change, message):
             with self.subTest(message=message):
                 modified = copy.deepcopy(receipt)
