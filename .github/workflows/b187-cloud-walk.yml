@@ -1,0 +1,50 @@
+name: B187 real browser before and after
+on:
+  push:
+    branches: [codex/verify-b187-1658df2d396a]
+permissions:
+  contents: read
+jobs:
+  browser:
+    name: ${{ matrix.stage }} at ${{ matrix.width }} px
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        stage: [T, P]
+        width: [1400, 390]
+        include:
+          - stage: T
+            source: ca6a6c6337219fda116a3b8ca83b295241b574fc
+          - stage: P
+            source: 1658df2d396a7e55179b5267b4c3bcc0b6e9a3a7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.source }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: ./.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Build the same native binaries that the owned server will use
+        run: python3 geometry-web/start_local.py --build-only --binary-dir /tmp/b187-runtime
+      - name: Install browser controller in runner temp
+        run: npm install --prefix "$RUNNER_TEMP/controller" --ignore-scripts --no-audit --no-fund playwright@1.56.1
+      - name: Run the original stage-one walk against the shipping App
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          ulimit -s 16384
+          export NODE_PATH="$RUNNER_TEMP/controller/node_modules"
+          export CHROME="$(command -v google-chrome)"
+          "$CHROME" --version
+          python3 tests/diagnostics/b187/helpers/run_local.py --width "$WIDTH" --out "$RUNNER_TEMP/proof"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: b187-${{ matrix.stage }}-${{ matrix.width }}-${{ matrix.source }}
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: error
