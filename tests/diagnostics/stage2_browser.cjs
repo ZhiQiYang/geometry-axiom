@@ -193,9 +193,14 @@ class UI {
   async tab(name){await this.right();await this.click(`[data-fi-tab="${name}"]`);}
   async fitReference(){
     await this.tab('underlay');
+    // 共享房間在候選模式才顯示取景控制；切換選項只重畫面板，按「分析」才會產生候選。
+    const manualRoom=await this.read('#roomNewMethod','value')==='manual' &&
+      await this.read('#refOutlineDetails','open')===null;
+    if(manualRoom)await this.pick('#roomNewMethod','candidates');
     // 未校準的圖頁把取景按鈕放在收合區內；每次重畫檢查器後重新讀取狀態。
     if(await this.read('#refOutlineDetails','open')===false)await this.click('#refOutlineDetails > summary');
     await this.click('#refFit');
+    if(manualRoom)await this.pick('#roomNewMethod','manual');
   }
   async general(){
     for(let n=0;n<64;n++){
