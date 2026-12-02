@@ -1,0 +1,23 @@
+diff --git a/geometry-web/framing_template_bridge.inc b/geometry-web/framing_template_bridge.inc
+index a257f7a6ba6ece8af7dfb0629bf4c697fd925c1c..fc85b1ba829a00880feb8f9d3a23dcb33b9f9fc4 100644
+--- a/geometry-web/framing_template_bridge.inc
++++ b/geometry-web/framing_template_bridge.inc
+@@ -538,14 +538,14 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
+     if(!c->profile->beam){
+         if(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS){
+             c->failure_code="CAPACITY";
+-            snprintf(text,sizeof text,"位置：下角材。原因：目前 %zu 支，本次新增 %zu 支，上限 %u 支。修改：請刪除未引用的角材，或拆分專案。",
+-                w->wood.timber_count,c->plan.count,(unsigned)WORLD_MAX_TIMBERS);
++            snprintf(text,sizeof text,"位置：面 #%u 的下角材。原因：目前 %zu 支，本次新增 %zu 支，上限 %u 支。修改：請刪除未引用的角材，或拆分專案。",
++                (unsigned)c->boundary,w->wood.timber_count,c->plan.count,(unsigned)WORLD_MAX_TIMBERS);
+             ok=eng_fail(text);goto done;
+         }
+         if(geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count>WORLD_MAX_GUIDES){
+             c->failure_code="CAPACITY";
+-            snprintf(text,sizeof text,"位置：下角材的輔助線。原因：目前 %zu 條，本次新增 %zu 條，上限 %u 條。修改：請刪除未引用的輔助線，或拆分專案。",
+-                geo_guides_count(&w->geo.guide_lines),c->plan.mark_count,(unsigned)WORLD_MAX_GUIDES);
++            snprintf(text,sizeof text,"位置：面 #%u 的下角材輔助線。原因：目前 %zu 條，本次新增 %zu 條，上限 %u 條。修改：請刪除未引用的輔助線，或拆分專案。",
++                (unsigned)c->boundary,geo_guides_count(&w->geo.guide_lines),c->plan.mark_count,(unsigned)WORLD_MAX_GUIDES);
+             ok=eng_fail(text);goto done;
+         }
+     }

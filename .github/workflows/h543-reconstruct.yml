@@ -1,0 +1,31 @@
+name: Reconstruct H1 and G2-6 from the original patches
+on:
+  push:
+    branches: ['codex/line1-h543-source-20261202']
+permissions:
+  contents: read
+jobs:
+  reconstruct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: driver
+          sparse-checkout: .github/h543-originals
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b749e9ad8b1f7773008f772ed2319c3a2db1a1ed
+          path: repo
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Validate, migrate and reconstruct delivered trees
+        working-directory: repo
+        run: bash "$GITHUB_WORKSPACE/driver/.github/h543-originals/reconstruct.sh"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h543-reconnected-product-and-provenance
+          path: ${{ runner.temp }}/provenance
+          if-no-files-found: error
