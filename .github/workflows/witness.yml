@@ -13,8 +13,7 @@ jobs:
       matrix:
         width: [1400,390]
         target:
-          - {group: rehearse-h3, mode: after, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
-          - {group: rehearse-h4, mode: after, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
+          - {group: space11, mode: before, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

@@ -33,9 +33,12 @@ module.exports = async function ({L,S,mode,group,check,snap,enterSourceFace}) {
   const row=await top.textContent();
   const control=top.locator('[data-sm-finish-face]');
   const hasControl=await control.count()===1;
-  const target=await L.byText(S,'#smGeneratedFaces li',/頂面/);
-  const hit=await L.reveal(S,target.sel,target.nth);
-  const visibleRow=hit && await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest('#smGeneratedFaces li')?.textContent,[hit.x,hit.y]);
+  const label=top.locator('strong');
+  await label.hover({timeout:10000});
+  const visibleRow=await label.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('#smGeneratedFaces li')?.textContent;
+  });
   check('V533_11_SAVED_CEILING_ROW_IN_VIEW',typeof visibleRow==='string' && visibleRow.includes('頂面'),{visibleRow});
   await snap('11-saved-ceiling-list');
   check('V533_11_SAVED_CEILING_ENTRY',mode==='before' ? !hasControl : hasControl,{row});

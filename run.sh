@@ -10,11 +10,16 @@ test "$(id -u)" != 0
 runner_sha="$(git -C witness rev-parse HEAD)"
 printf '%s\n' "product=$TESTED_SHA" "runner=$runner_sha" "mode=$MODE" "width=$WIDTH" "group=$GROUP" > "$OUT/source.txt"
 case "$GROUP" in
-  rehearse-h3|rehearse-h4)
-    python3 witness/candidate.py "${GROUP#rehearse-}" | tee "$OUT/candidate.log"
+  rehearse-h3|rehearse-h4|withdraw-h3|withdraw-h4)
+    pkg="${GROUP##*-}"
+    python3 witness/candidate.py "$pkg" | tee "$OUT/candidate.log"
+    if [[ "$GROUP" == withdraw-* ]]; then
+      python3 witness/negative.py "$pkg"
+      export WITHDRAWN_PACKAGE="$pkg"
+    fi
     export TESTED_SHA="$(git -C "$TESTED_ROOT" rev-parse HEAD)"
     printf '%s\n' "private_candidate=$TESTED_SHA" >> "$OUT/source.txt"
-    if [[ "$GROUP" == rehearse-h3 ]]; then export GROUP=space12; else export GROUP=space11; fi ;;
+    if [[ "$pkg" == h3 ]]; then export GROUP=space12; else export GROUP=space11; fi ;;
 esac
 fixture_commit=4041ccc0acd9faa7098c3592dea526204c8edc15
 raw=https://raw.githubusercontent.com/ZhiQiYang/geometry-axiom
@@ -50,7 +55,14 @@ for attempt in {1..120}; do
 done
 (cd "$TESTED_ROOT" && python3 -B geometry-web/runtime_version.py --probe 18881) > "$OUT/probe.txt"
 case "$GROUP" in
-  bom|space|space11|space12) node witness/run.cjs | tee "$OUT/browser.log" ;;
+  bom|space|space11|space12)
+    if [[ -z "${WITHDRAWN_PACKAGE:-}" ]]; then node witness/run.cjs | tee "$OUT/browser.log"
+    else
+      rc=0
+      node witness/run.cjs > "$OUT/browser.log" 2>&1 || rc=$?
+      test "$rc" -eq 1
+      python3 -c 'import json,os; from pathlib import Path; r=json.loads((Path(os.environ["OUT"])/"result.json").read_bytes()); failed=[c["name"] for c in r["checks"] if not c["pass"]]; expected="V533_12_DERIVED_TIMBER_CANDIDATES" if os.environ["WITHDRAWN_PACKAGE"]=="h3" else "V533_11_SAVED_CEILING_ENTRY"; assert not r["errors"] and failed==[expected],(r["errors"],failed); print("已確認單一具名失敗",expected)'
+    fi ;;
   issues) bash witness/issues.sh | tee "$OUT/browser.log" ;;
   issue-d04) ISSUES_ONLY=D04 bash witness/issues.sh | tee "$OUT/browser.log" ;;
   issue-existing) bash witness/18-8-existing.sh | tee "$OUT/browser.log" ;;
