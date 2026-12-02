@@ -10192,9 +10192,16 @@ function keepObjectVisible(o) {
   const width=box.w*oc.zoom,height=(oc.zoom < OC_COMPACT_ZOOM ? 40 : box.h)*oc.zoom;
   const controls=document.querySelector('.canvas-controls[aria-label="縮放控制"]');
   const controlInset=controls ? rect.bottom-controls.getBoundingClientRect().top+8 : 72;
+  /* 手機普通檢查器是浮在畫布上的底部面板。它的可見上緣與縮放列
+     同樣是取景下界；只調相機，不改卡片 canvas-pos、幾何或歷史。 */
+  const inspector=document.querySelector('body.canvas-composition.canvas-has-inspector .sidebar-right');
+  const sheet=inspector?.getBoundingClientRect();
+  const sheetInset=innerWidth<=680 && sheet?.width>0 && sheet?.height>0 &&
+    sheet.top>rect.top && sheet.top<rect.bottom && sheet.right>rect.left && sheet.left<rect.right
+    ? rect.bottom-sheet.top+8 : 0;
   // Retain the established selected-card/zoom-row separation after docking.
   // Camera panning is presentation only; card coordinates and history stay put.
-  const bottomMargin=Math.min(Math.max(margin,rect.height-height-margin),Math.max(margin,controlInset));
+  const bottomMargin=Math.min(Math.max(margin,rect.height-height-margin),Math.max(margin,controlInset,sheetInset));
   const topMargin=rect.height >= height+80+bottomMargin ? 80 : margin;
   if (left < margin) oc.panX += margin-left;
   else if(left+width > rect.width-margin) oc.panX -= Math.min(left-margin,left+width-rect.width+margin);
@@ -10209,6 +10216,9 @@ function renderInspector() {
   syncParameterEditingLayout();
   /* 右側欄使畫布變窄：剛進入參數編輯時，選中的卡不能被欄蓋住。 */
   if (!wasEditing && document.body.classList.contains("parameter-editing")) keepSelectedCardVisible();
+  /* 普通選取也會顯示手機底部面板；版面定案後讓卡片的進入鈕可見。
+     拖卡、平移與框選仍持有相機，不在手勢途中自動取景。 */
+  else if (innerWidth<=680 && !oc.card && !oc.pan && !canvasMarquee) keepSelectedCardVisible();
 }
 /* GEO-224: parameter editing (create or edit a card) puts the inspector in a right-hand column on wide screens. */
 function syncParameterEditingLayout() {

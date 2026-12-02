@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_b183_source_return.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_b183_source_return.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_b183_source_return.js"
+  ],
+  "name": "node:b183_source_return",
+  "order": "new/node__b183_source_return",
+  "schema": "geometry-native-suite/1"
+}

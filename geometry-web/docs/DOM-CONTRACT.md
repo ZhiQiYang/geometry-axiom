@@ -111,6 +111,14 @@ S2 接續：`#igBoundarySection/#igBoundaryView` 是右側 `#igBindingForm` 第 
 
 新增實際掛點是 `#faceComponentSwitch`、`[data-component-tab]`、`#faceTimberSchedule`、`#spacePlanMetrics`、`[data-plan-grid]`、`data-plan-grid-step`、`.v3-annotation-layer` 及 `#smOtherExamples`；採納規格中的 `spacePlanReadout` 等提議名稱不冒充現行 DOM。既有 DOM ID、幾何來源、預覽／確認／取消、保存與 Undo/Redo 契約不變。正式整合閘門及本輪實跑結果另記，局部 source／probe 不代替完整 CDP／Space。
 
+### 18-3 手機操作控制的遮擋補正（來源契約；真 Chromium 待驗）
+
+面內寬度 ≤560px 時，原 `#workspaceProjectActions` 排到同一 `.object-workspace-actions` 橫向捲動列前端；檔案、保存、歷史、面板與回報仍使用原節點及事件。沒有另加檔案入口或常駐說明，也不縮小既有控制。
+
+主畫布寬度 ≤680px 的普通選取顯示底部檢查器後，`renderInspector()` 在版面更新完成後呼叫既有取景路徑；`keepObjectVisible()` 以相交且有尺寸的檢查器上緣及原縮放列共同限制卡片下緣。可容納的卡片含原 `.card-enter`「進入」留在可視區。只平移相機，不改縮放、canvas-pos、幾何或歷史；拖卡、平移及框選途中不搶相機。寬版普通選取沿原行為。這不改下節正常態畫布高度；真實指標命中仍須另驗。
+
+`tests/test_b183_phone_layout.js` 在 Node 執行出貨取景函式與 CSS 來源契約，不代表瀏覽器排版或點擊已通過。
+
 ### R16 U123-H:A 正常態畫布高度（2026-11-21，來源契約；實測另記）
 
 承接 [U123-H:A 決策](https://github.com/ZhiQiYang/geometry-axiom/issues/123#issuecomment-6436164902)，
@@ -1269,7 +1277,7 @@ centerline, length, u, v, dir, side, A, B, origin, axes}}`(`json_reference_geome
 - **一致性**：常駐操作說明維持 3 塊（`.param-help`、`#paramResult`、`#paramStatus`）；`#paramQuickHint` 是輸入時才出現的即時預告，不計入。所有可點控制（含晶片、上移、移除、範本鈕、種類下拉、`summary`）最小 44px，390px 無水平溢出。樣式只用 `app.css :root` 既有 token，不載入外部字型。
 - **畫布草稿卡**（GEO-224 最後一步）：建立新卡期間畫布顯示 `.parameter-card.is-draft`（虛線外框、右上角「草稿」標），內容跟著草稿欄位與試算結果更新；位置取 `nextCardPosition`（在右側欄版面定案之後才排，並平移視圖使草稿完整落在未被欄遮住的畫布內），確認時以同一組座標寫入真卡的 canvas-pos，所以真卡落在草稿卡的位置；不寫 canvas-pos、不進 `oc.parameters`、不影響保存內容與歷史，不可選取、不畫關係線；捨棄或確認後消失。
 - **測試**：`parameter_workflow_test.js`（P76）新增斷言（第二輪追加：多層循環與草稿 token 建邊、草稿位置＝真卡位置、選中卡不被右欄遮住、離開路徑清 class、特殊字元、過期回應、可及名稱、多筆違規與訊息解析、窄畫面面板高度、輸入法 Enter）：範本鈕與 `aria-pressed`、快速輸入預告與 Enter、每欄核心值、`=1/0` 只標該欄且不可套用、循環來源不出現於晶片、點晶片後試算成功、1280px 右側固定欄與頁尾可見（含離開後其他檢視器仍在下方）、390px 控制項 ≥44px 且無水平溢出、草稿卡出現／消失且不進保存內容。
-- GEO-227：參數編輯時同一張 `#paramGridLesson` 放在 `#canvasViewport`（不進 `#parameterEditor`，避免把 `#paramFields` 擠出窄畫面可視區），並避開上方繪圖工具。寬度 ≤900px 且展開時改為貼在視窗下方。知道了之後只留 `#paramGridLessonOpen`，窄螢幕時這顆鈕留在畫布內。圖解不是第四塊常駐說明。圖上的欄名、預設值、第二張的寬（預設寬 × 4/3）與來源控制的無障礙名稱，畫的時候向 `ParameterUI.panelTemplate`、`sourceControl` 標記與 `InfiniteGridWorkspace.lessonSurface` 讀；卡片標題向 `#btnNewParameter strong` 讀。`FeatureLessons.check()` 對不上時以教學 id `param-grid` 失敗。
+- GEO-227：參數編輯時同一張 `#paramGridLesson` 放在 `#canvasViewport`（不進 `#parameterEditor`，避免把 `#paramFields` 擠出窄畫面可視區），並避開上方繪圖工具。寬度 ≤900px 且展開時，以剩餘畫布為定位及高度上限，內容沿原圖解卡捲動；不得再固定到視窗底部，蓋住下方表單的重新試算、確認或返回。知道了之後只留 `#paramGridLessonOpen`，窄螢幕時這顆鈕留在畫布內。圖解不是第四塊常駐說明。圖上的欄名、預設值、第二張的寬（預設寬 × 4/3）與來源控制的無障礙名稱，畫的時候向 `ParameterUI.panelTemplate`、`sourceControl` 標記與 `InfiniteGridWorkspace.lessonSurface` 讀；卡片標題向 `#btnNewParameter strong` 讀。`FeatureLessons.check()` 對不上時以教學 id `param-grid` 失敗。
 
 ## GEO-214 舊有限網格相容介面
 
@@ -1351,3 +1359,12 @@ DSL、工程規格、參數卡及斷面工作區沿同一 `appendSectionProfileI
 - `panel_fill_grid_workflow_test.js` 為 `cdp_test.js` 的 **P1284** 外掛，緊接既有 **P128**、先於 P353／P359；P359 仍是最後一段。新段需由原 full CDP 實跑產生 golden，再連同 `geometry-web/canvas_shards.json` 的唯一歸屬核對。既有 P128=381 及其餘每段計數不得更改；未取得新段完整收據前，不得宣告 canvas 通過。
 
 本片沒有 PF-4 的 D29 獨立值快照、PF-6 R45 建議集合／外層可組合 builder、PF-5 空間整合。全域 `complete:false` 保留；段計數、原生／Node 測試均不是 L4 實機核對的替代品。
+
+## #386 18-3：完成面預填與來源往返
+
+- 新完成面只在來源面有唯一普通放置，或面內焦點明指該普通放置時，將 `surfaces` 的原生 `origin`／`u`／`v`／`normal` 複製成 `origin.0`～`origin.2`／`U`／`V`／`N` 的表單草稿；不推導法線，不追隨放置後續變動。結構側 `side` 仍為空，使用者須明選；無放置、歧義放置、派生宿主或舊 bridge 缺 `normal` 時全部留空。既有完成面沿用自己的正式框架。讀取與預填不送寫入、預覽或確認命令；只有原有預覽／確認入口能提交。
+- `[data-pf-action="sources"]` 使用既有工程規格 modal，`#ewClose` 改用本次來源回程文字，關閉與 Escape 共用一次性的 context 所有者回呼。返回時保留完整原始輸入，重讀材料／參數／具名尺寸／物件／放置與原生契約；同一面內焦點不重複疊入導航。新建正式來源仍獨立保存，取消鋪排不撤銷它；不自動改選新面材。
+- `[data-pf-action="propose-threshold"]` 仍沿原獨立 D31 參數流程；確認或捨棄後回程保留名稱、框架、面材及其餘草稿。只有本次已確認且重讀後完全相同的尺寸欄位更新 `threshold`；其餘欄位不重設。來源操作若耗用了新定義 id，尚未建立的完成面／鋪排／宿主改用重讀的原生 `newid`；既有定義若在外部變更，保留舊草稿供核對並禁止確認。
+- 所有回程都丟棄舊候選，須重新預覽。reset／load／來源面刪除重建／連線 session 替換或較新的表單與導航，不得被晚到回呼拉回。來源開啟在原所有者及導航未變時遭拒絕或失敗，恢復原表單；重讀失敗則保留輸入、禁止確認，沿既有「預覽」按鈕改為「重新讀取來源」。缺失的選項仍以原值及「目前無此選項」顯示，不把原引用悄悄換成第一項。
+- 回程票據同時綁定 `navigationSequence`、焦點物件與其 type／id／placementId；進入與等候原生讀取前後都須仍屬本次導航。工程規格排入微任務的回呼，在真正執行時重驗開啟世代及專案 context。來源重讀重試沿同一延續處理，再驗本次已確認門檻的 owner／card／field；使用者取消失敗的重讀表單即退役票據，只有同一票據的內部重讀能保留它。
+- UI 減重：未新增入口、按鈕或常駐說明區。更新原框架 legend、原門檻說明段與來源回程按鈕文字；錯誤重讀沿同一預覽按鈕，缺失來源沿同一 select 的條件選項。真 Chromium 的指標、焦點、modal 與完整走查仍須另行實跑；Node 的 HTML 與 transport 替身不是實機核對。
