@@ -74,7 +74,14 @@ publisher 不讀 candidate.bundle 的 objects，也不執行 artifact 指定的�
    不呼叫候選 prefix judge；artifact 的 head/tree/parents/target/migration 必須全部一致。
    只有重算物件可傳送 GitHub；API 回傳 blob/tree/commit SHA 不同即停。
 9. 發布前後置檢查分開：上傳 objects 不等於更新 refs。更新 ref 前再次比對全部 census/head/main。
-   舊 ref PATCH 明示 `force:false`；新列車 POST create，已有名稱不覆寫。
+   舊 ref 使用 GraphQL `updateRefs`，固定 repository ID、`beforeOid`、`afterOid` 與 `force:false`，
+   由伺服器原子比對原 head。即使競態後仍可 fast-forward，舊 head 不符也不能沿用原決定；
+   不重抓舊值重試、不降級成 REST PATCH。新列車 POST create，已有名稱不覆寫。
+   回覆有 errors、缺失或不能綁定本次 clientMutationId 時記發布未確認。
+
+本次權限補強另固定準備映像 digest、APT 快照及三份 InRelease 雜湊；prepare/publish 各 job 的 `if`
+都驗 repository、owner ID、actor、triggering_actor、main ref、event_name、完整 workflow_ref。
+版本來源與尚待正式建置的驗收見 [L5-DEPENDENCIES.md](L5-DEPENDENCIES.md)。
 
 原 `assemble()` 未提供 `original_heads` 的呼叫仍維持既有證據聯集契約；
 原有 24 條 train 測試保持原斷言。本片只讓新控制器選用更嚴格的模式，不把舊模式描述成 L5 自動合流。
@@ -160,6 +167,7 @@ T 與 P 依索引套用；新增 `.github/scripts` 基建測試，不登錄成�
 ```sh
 python3 -B .github/scripts/test_evidence_train_l5.py
 python3 -B .github/scripts/test_l5_continuation.py
+python3 -B .github/scripts/test_l5_permissions_hardening.py
 python3 -B .github/scripts/test_l5_union_suggestion.py
 python3 -B .github/scripts/test_l5_object_replay.py
 python3 -B .github/scripts/test_evidence_train.py
@@ -168,6 +176,7 @@ python3 -B .github/scripts/l5_continuation_withdrawal.py --output /tmp/l5-contin
 python3 -B .github/scripts/l5_report_withdrawal.py --output /tmp/l5-report-withdrawals
 python3 -B .github/scripts/l5_union_withdrawal.py --output /tmp/l5-union-withdrawals
 python3 -B .github/scripts/l5_object_withdrawal.py --output /tmp/l5-object-withdrawals
+python3 -B .github/scripts/l5_permissions_withdrawal.py --output /tmp/l5-permissions-withdrawals
 ```
 
 每個撤回目錄必須新建；driver 保存實際 command、exit、stdout/stderr 與 SHA。

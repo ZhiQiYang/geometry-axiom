@@ -1,49 +1,53 @@
-# L5 權限與攻擊面
+# L5 權限說明：把 PR 接上新版 main，或把幾張 PR 組成列車
 
-基底：`43d7e01f98515d894cbd3a539391efcb0cc51e7c`。本頁供合併前核可權限設計；沒有在正式 GitHub runner 執行或推送。issue #536 共同規則要求會寫 repo 的 workflow 在合併前取得使用者核可，交付補丁不代表核可或已啟用。
+**待使用者核可權限設計，不得合併。** 本次補丁基底是 PR #541
+`9e3f16c1c08e007a344577054d8700c5c6682283`；對照 main
+`16f64b652bf9100c8db1d563dbba5b1c7f42a459`。補丁與測試不代表已啟用自動寫入。
 
-## 觸發者與授權範圍
+## 誰能啟動，會得到什麼
 
-只開 `workflow_dispatch`，必須是本 repo 的 main 版 workflow，`github.actor` 與 `github.triggering_actor` 都是 ZhiQiYang。控制器另外核對固定 repo、owner ID `59477728`、事件、workflow_ref 及觸發 main SHA。其他人重新執行也拒絕。本片沒有 main push、issue_comment、pull_request_target 或 schedule 入口。
+只有擁有者 **ZhiQiYang 本人**能在 GitHub Actions 手動啟動或重新執行。
+必須從本專案 main 的指定流程檔啟動；別人推程式、留言或從另一份流程啟動都不符合入口。
+預設只產生報告（`mode=report`、`publish=false`），可以先看哪些分支能接、哪些有衝突。
 
-只接受仍 open、head.repo.full_name 等於 `ZhiQiYang/geometry-axiom` 的 PR；拒絕 fork、main 目標、不安全分支名稱與未固定的完整 SHA。輸入是 PR 正整數和順序，不能給 shell 命令、遠端 URL 或 merge strategy。`publish` 預設 false。
+核可並明確選 `publish=true` 後，才會啟動另一台負責發布的機器：它能把通過檢查的合流提交
+加入本專案既有 PR 分支，或建立一條新的列車分支。正常流程不改 main、不合併 PR、不強推，
+不改公理、工作流程、actions、prompts 或控制腳本；真衝突留給人工處理，不能偷偷選一邊。
+每個新 head 仍需要正式 CI 與獨立終審。
 
-## 權限與程式碼執行
+## 每道防線，以及它在保護什麼
 
-| 階段 | 權限與執行內容 | 防線 |
-|---|---|---|
-| prepare 控制 | contents/read、pull-requests/read；固定 main 的控制器與回歸測試 | 公開 clone 不保存 credentials；snapshot 固定 main 與每個 PR head。 |
-| report／build 容器 | 無 GitHub/Actions 權杖、無 API 金鑰；固定 main evidence_train/adapters，但會間接載入候選 judge | network none、cap-drop ALL、no-new-privileges、非 root、唯讀 rootfs/trusted/inputs/snapshot，只有 output 與 scratch 可寫；程序、記憶體與 CPU 有上限。 |
-| 收集 | 控制器只讀指定、有限大小的正常檔 | 容器退出後才收集；拒絕 symlink；不依報告內容執行命令。 |
-| publish | 獨立 runner，contents/write、pull-requests/read；只執行固定 main 的控制器 | 先重取原始 heads，使用固定 main root 的 judge 重做遷移，再以純 Git 重新計算來源 merge、證據聯集與每站 commit。完全不使用候選 bundle 執行或上傳任意 objects。只在最後的 publish step 注入短效 GITHUB_TOKEN。 |
+| 防線 | 白話說明 |
+|---|---|
+| 1. 兩個工作都先驗身分 | prepare 與 publish 各自核對專案、擁有者 ID、原啟動者、重跑者、main、手動事件與完整流程檔位置；進入第一步及控制程式後再驗。發布不能只靠前一個工作替它檢查。 |
+| 2. 工具材料固定內容 | 容器底圖固定完整 digest；套件只從 `20261120T000000Z` 的 Ubuntu 快照取得，三份簽章索引另有已提交的精確 SHA-256。即使拿到另一份合法簽署的索引也不接受；直接與間接相依套件都鎖在這些索引。缺版本、簽章／雜湊錯誤、安裝失敗都停止，沒有改抓最新版的備案。 |
+| 3. PR 程式與寫入票分開 | 可能載入 PR 程式的準備工作在無網路、無權杖、非 root 容器內執行；來源與控制工具唯讀，只有暫存及輸出能寫，另限制程序數、記憶體及 CPU。發布工作在獨立機器，只執行固定 main 的控制程式。 |
+| 4. 固定來源，再獨立重算 | 先固定 main 與每張 PR 的完整版本；發布時重新從原始版本計算遷移、合流、父提交及檔案內容，不直接相信準備容器交來的 bundle。PR 關閉、換來源、版本移動或資料不完整都拒絕。 |
+| 5. 寫入範圍有限 | 拒絕 fork、main 目標、危險路徑、符號連結與受保護檔案；只接受正常 Git 能乾淨完成的合流及原工具認可的證據聯集，不手填數量、成本或收據。 |
+| 6. 更新當下仍要是同一舊版本 | GitHub 在同一次原子操作中核對 `beforeOid` 與 `force:false`。即使分支移動後仍可順著歷史前進，只要和原先記住的版本不同，就不能採用原決定。新列車使用只能新建的操作，已有同名分支就拒絕。 |
+| 7. 不拿模糊結果當成功 | 網路中斷、API 錯誤、回覆無法綁定本次請求，都記「發布結果未確認」，不重新讀一個新舊值硬試、不改走較弱的更新方式。多張 PR 是逐張發布，前面成功、後面停止時會列部分成功。 |
+| 8. 保留人工核可與驗收 | 發布綁 `l5-publication` environment；但名稱不等於已設好審批人，必須另查 GitHub 實際設定。自動化不代替使用者權限核可、正式檢查或合併判斷。 |
 
-信任邊界不能只看 adapter 路徑：原 `evidence_records.py` 會從 `--root/tests/mutate.py` 載入 judge，`evidence_architecture.py` 也載入候選 scanner，因此候選準備必須在隔離容器內。publisher 的重播則將 root 固定在 main，且不呼叫 prefix judge。`without_credentials()` 對重播子程序移除 GitHub、Actions、API 金鑰與外部 Python path，再復原父程序環境；權杖不進重播的 Git／Python 子程序。
+## 實際拿到的權限與最壞情況
 
-## 更新 ref 前的拒絕
+準備工作只有讀取程式與 PR 的權限。發布工作拿 GitHub 每次工作自動核發的短效
+`contents:write` 與 `pull-requests:read`，寫入票只交給最後的發布步驟；不使用 PAT、模型金鑰或新的 App 私鑰。
+PR 程式在隔離正常運作時可以破壞自己的暫存輸出、讓這次準備失敗或耗到資源上限。
+容器仍依賴宿主的隔離能力，不能把本機測試說成已證明正式 runner 絕不會失守。
 
-重新讀 main 與全部 open PR 的 repo/ref/head/census；任何移動、關閉或資料不完整都拒絕。上傳重算 objects 之後、更新 ref 之前還會再讀一次。artifact 裡的 tree、head、parents、migration、target 或核准旗標與獨立重播不符也拒絕。
+寫入票本身是整個 repository 的權限，**不是 GitHub 逐路徑限制的票**。
+若可信 main 的發布程式或發布機器本身遭破壞，最壞可能在票有效期間改動其他分支；
+「不能改 main／保護路徑」由上述程式防線約束，不能宣稱權杖本身沒有該能力。
+另外，發布已送出但回覆遺失時，分支可能已更新；此時必須先核對結果，不能當作零寫入重跑。
 
-既有 PR 用 GitHub ref API `force:false`，只允許 fast-forward；沒有 `--force`、`--force-with-lease` 或 `+refspec`。新列車使用 create-ref POST，分支存在時伺服器拒絕，不做可覆寫的 PATCH。不得推 main。請注意：更新 ref API 沒有原子 expected-old SHA 欄位；最後一次快照與 PATCH 之間的競態仍由伺服器的 fast-forward 規則防止丟提交，不能宣稱有完整跨 API 交易。網路遺失或伺服器結果不明回報 `published:null/outcome:unknown`，不說零寫入。
+## 這次核可前還要知道
 
-`公理層.md`（任何層級同名檔）以及 `.github/workflows`、`.github/actions`、`.github/prompts`、`.github/scripts` 的 mode/type/blob 都受保護。接續結果相對原 PR head 帶入這些路徑的 main 變化也只報告；共同規則沒有授權例外。train 的 protected baseline 是固定 main。
+已驗的是合成 Git repository、假 API／APT 及具名撤回；正式 GitHub dispatch、實際 Docker 建置與隔離、
+真 GitHub 原子更新、environment 審批人設定及新 head 正式 CI 均**未驗**。
+既有 PR 盤點仍是舊快照，本補丁不宣稱已重新盤點所有 PR，也不保證 token 推送後 CI 必然自動跑完。
+選項 A 是核可上述限定的自動發布；選項 B 是保持只交付設計、不啟用寫入流程並繼續人工處理。
+建議先完成正式 runner 驗收，再依這份具體範圍決定；核可前維持 draft 與不得合併。
 
-所有真正 Git 衝突都停下；不使用 ours/theirs、merge=union 或 refs 選邊。遷移及不可變證據聯集仍走原工具，不寫 count/cost/receipt。Python 清單工具只給 `auto_apply:false` 建議，不接自動解衝突；JS 清單僅有人工同原則，尚未實作或實跑 JS 合流器。
-
-本機只報告會借用來源 object bytes；實測 Git 會 freshen 部分既有 loose object 的 mtime。來源 paths／bytes／inode、HEAD／refs／index／config 不變，但不能把這說成 metadata 完全不動。workflow 已把輸入掛載 readonly；同樣要求 metadata 隔離的本機使用者應用相同容器入口。正式 runner 上唯讀掛載的執行效果仍未驗。
-
-## 核可、最大權限與剩餘邊界
-
-workflow 宣告 `l5-publication` environment，但名稱本身不證明 repo 已設定 required reviewers；這個設定目前未驗。合併前須依 issue #536 取得使用者對本頁與最終 workflow 的核可；若將 environment 作第二道核准門，還要確認 GitHub 中的實際 reviewer 與 bypass 設定。
-
-短效 GITHUB_TOKEN 的 `contents:write` 是 repository 層級權限，並非逐路徑 ACL。若可信 publisher 或 runner 遭取代，權杖有效期間可能寫其他 refs。因此固定 main 工具、job 隔離、重播比對、範圍拒絕與最末步 token 都不能省略。隔離 build 的候選程式碼最多影響自己的可寫目錄及受限資源；沒有 repo 寫權杖或模型 API 金鑰。
-
-正式 CI、量測、證據 freshness 與終審都不被本工具取代，`merge_ready` 永遠 false。GitHub 現行官方文件說明：GITHUB_TOKEN 引發的 PR opened/synchronize/reopened 會建立待核准 workflow runs；一般 push 不直接引發新 workflow。main 的 integration-tests.yml 沒有 workflow_dispatch。不能保證自動推送後 CI 無人介入完成；報告須標示待核准／未驗，不額外引入 PAT、App 私鑰或 API 金鑰。
-
-## 來源與驗證範圍
-
-- `.github/workflows/openai-worker.yml` 同基底的 prepare/work/push/report 分權、固定檢查與 token 最末步做法。
-- `.github/scripts/evidence_records.py` 的 OriginalJudge，以及 `.github/scripts/evidence_architecture.py` 載入 scanner 的路徑。
-- `.github/scripts/EVIDENCE-CANDIDATES.md` §2、§3、§6 的先 migrate 再 merge、原 judge 與證據聯集契約。
-- https://docs.github.com/en/actions/concepts/security/github_token （2026-12-02 查讀）。
-
-已執行的合成測試與具名撤回，以 issue #536 交付索引及其原始輸出封包為準。正式 runner 的容器隔離、GitHub ref API、競態與 CI 待核准路徑仍未驗；合成 MockGitHub 測試不能替代它們。
+技術來源及重播方式：[依賴鎖定](L5-DEPENDENCIES.md)、[接續工具](L5-CONTINUATION.md)、
+[GitHub 原子更新規格](https://docs.github.com/en/graphql/reference/git#updaterefs)、
+[Ubuntu 快照服務](https://snapshot.ubuntu.com/)。
