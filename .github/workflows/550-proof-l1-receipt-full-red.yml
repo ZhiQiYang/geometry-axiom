@@ -1,0 +1,42 @@
+name: Confirm l1-receipt-full-red
+on:
+  push:
+    branches: [codex/550-proof-l1-receipt-full-red]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5a35f12bd2b86c1e46e7814acdec3f51f7cf6197
+          persist-credentials: false
+          sparse-checkout: |
+            tests
+            .github/scripts
+      - shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 5a35f12bd2b86c1e46e7814acdec3f51f7cf6197
+          mkdir "$RUNNER_TEMP/proof"
+          python3 - <<'PY'
+          import json,subprocess,os
+          from pathlib import Path
+          out=Path(os.environ['RUNNER_TEMP'])/'proof'
+          cmd=['python3','-B','tests/_unittest_runner.py','tests/test_patch_intake_runners.py','--json-out',str(out/'receipt.json'),'--log',str(out/'raw.log')]
+          p=subprocess.run(cmd,capture_output=True)
+          (out/'stdout').write_bytes(p.stdout); (out/'stderr').write_bytes(p.stderr)
+          report=json.loads((out/'receipt.json').read_bytes()); print(report['total'],report['failed'],p.returncode)
+          assert p.returncode==1 and report['total']==report['run']==report['failed']==49
+          assert all(row['kind']=='failure' and ('L1_RUNNER_IMPLEMENTATION_PRESENT' in row['message'] or 'L1_MANUAL_RECEIPT_ENTRYPOINT' in row['message']) for row in report['failures'])
+          assert report['skipped']==report['blocked_by_error']==report['extra_errors']==0 and not report['import_error']
+          assert len({row['test'].split(' (')[0] for row in report['failures']})==49
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: manual-verification
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: error
