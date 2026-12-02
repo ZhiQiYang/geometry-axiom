@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_b188_datum_attach.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_b188_datum_attach.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_b188_datum_attach.js"
+  ],
+  "name": "node:b188_datum_attach",
+  "order": "new/node__b188_datum_attach",
+  "schema": "geometry-native-suite/1"
+}
