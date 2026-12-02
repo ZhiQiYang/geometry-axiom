@@ -65,6 +65,7 @@ case "$GROUP" in
     fi ;;
   issues) bash witness/issues.sh | tee "$OUT/browser.log" ;;
   issue-d04) ISSUES_ONLY=D04 bash witness/issues.sh | tee "$OUT/browser.log" ;;
+  issue-d04-d12) ISSUES_ONLY=D04,D12 bash witness/issues.sh | tee "$OUT/browser.log" ;;
   issue-existing|r22-only)
     oracle_path=evidence/r22-history-hint-20261121/history-oracle.cjs
     export R22_ORACLE="$TMPDIR/history-oracle.cjs"

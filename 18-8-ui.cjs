@@ -17,6 +17,15 @@ async function sample(p){
   await p.locator('.ocard[data-kind="boundary"][data-id="1"]').first().waitFor({state:'visible'});
 }
 function screenshot(p,id){return p.screenshot({path:path.join(OUT,id+'-'+width+'-'+MODE+'.png')});}
+async function getGuides(p,n){
+  const until=Date.now()+10000;let guides=[];
+  while(Date.now()<until){
+    guides=await p.evaluate(async()=>{const r=await apiRequest('references');if(!r.ok)throw Error(r.error);return r.guides.filter(g=>g.source==='datum' && g.surface===1 && g.datum===0).map(g=>g.id);});
+    if(guides.length===n)return guides;
+    await p.waitForTimeout(80);
+  }
+  assert.equal(guides.length,n,'D12 指定面上引用此 datum 的原生參考線筆數');
+}
 async function D12(p){
   await sample(p); await click(p,'#fileMenuBtn'); await click(p,'#btnDatums');
   await p.locator('#datum-spec-name').fill('RefHeight'); await p.locator('#datum-spec-value').fill('1000'); await click(p,'#datum-spec-form button');
@@ -24,13 +33,14 @@ async function D12(p){
   await p.locator('#datum-expression').fill('spec:RefHeight'); await click(p,'#datum-form button');
   await p.locator('#datum-select').selectOption('0');await p.locator('#datum-surface').selectOption('1');
   await click(p,'#datum-attach-form button');
-  await p.waitForFunction(async()=>(await apiRequest('references')).guides.filter(g=>g.source==='datum' && g.surface===1 && g.datum===0).length===1);
+  const first=await getGuides(p,1);
   await click(p,'#datum-attach-form button');
   if(fixed) await p.waitForFunction(()=>/已引用基準 0/.test(document.querySelector('#datum-feedback')?.textContent));
-  else await p.waitForFunction(async()=>(await apiRequest('references')).guides.filter(g=>g.source==='datum' && g.surface===1 && g.datum===0).length===2);
+  const next=await getGuides(p,fixed?1:2);
   const feedback=await p.locator('#datum-feedback').innerText();
   await screenshot(p,'D12'); assert.equal(/已引用基準 0/.test(feedback),fixed,'D12 重複引用回饋');
-  return {feedback};
+  if(fixed)assert.deepEqual(next,first);
+  return {feedback,first,next};
 }
 async function D14(p){
   const open=async()=>{
@@ -50,23 +60,19 @@ async function D04(p){
   await p.exposeFunction('recordFaceView',state=>trace.push(state));
   await p.evaluate(()=>{let last='';setInterval(()=>{const value={focus:oc.focus?.t,edit:oc.edit?.bid,context:ReferenceWorkspace.context().id,visible:!document.getElementById('objectWorkspace').hidden,status:document.getElementById('status').innerText};if(JSON.stringify(value)!==last){last=JSON.stringify(value);window.recordFaceView(value);}},80);});
   try {
+  const oldContext=await p.evaluate(()=>ReferenceWorkspace.context().id);
   await click(p,'#fileMenuBtn');const chooser=p.waitForEvent('filechooser');await click(p,'#btnOpen');
   const scene=['surface 1 origin 0 0 0 u +x v +y outline 0,0 4000,0 4000,3000 0,3000','timber 10 27 33 role boundary','place 10 on 1 at-face e0 +u +n',''].join('\n');
   await (await chooser).setFiles({name:'single-timber.scene',mimeType:'text/plain',buffer:Buffer.from(scene)});
-  await p.waitForFunction(async()=>curScene?.name==='single-timber.scene' && document.getElementById('file').value==='' && !oc.busy && !ReferenceWorkspace.busy && (await apiRequest('dump')).text.includes('timber 10 27 33'));
+  await p.waitForFunction(previous=>ReferenceWorkspace.context().id!==previous && curScene?.name==='single-timber.scene' && document.getElementById('status').textContent.includes('已載入 single-timber.scene') && document.getElementById('file').value==='' && !oc.busy && !ReferenceWorkspace.busy,oldContext);
+  const before=await p.evaluate(async()=>(await apiRequest('dump')).text);
+  assert.match(before,/^timber 10 27 33 role boundary$/m);
   const enter=p.locator('.ocard[data-kind="boundary"][data-id="1"] .card-enter').first();
   const ready=()=>oc.focus?.t==='face' && oc.edit?.bid===1 && !oc.busy && !ReferenceWorkspace.busy && fe.timbers.some(t=>t.id===10) && !document.getElementById('objectWorkspace').hidden;
   let attempts=0;
   while(attempts<2){
     attempts++;
-    if(attempts===1){await enter.waitFor({state:'visible'});await enter.press('Enter');}
-    else{
-      const object=p.locator('.object-row[data-kind="boundary"][data-id="1"]').first();
-      if(width===390 && !await p.locator('body.drawer-left-open').count())await click(p,'#toggleLeft');
-      await object.click();
-      if(width===390 && !await p.locator('body.drawer-right-open').count())await click(p,'#toggleRight');
-      await click(p,'#inspEnter');
-    }
+    await enter.waitFor({state:'visible'});await enter.press('Enter');
     try{await p.waitForFunction(ready,null,{timeout:4500});await p.waitForTimeout(500);if(await p.evaluate(ready))break;}catch(e){if(attempts===2)throw e;}
   }
   await p.waitForFunction(ready);
@@ -85,7 +91,9 @@ async function D04(p){
   else {await p.waitForTimeout(1000); assert.equal(await modal.count(),0);}
   await screenshot(p,'D04');
   if(fixed){await click(p,'#impact-confirm');await p.locator('[data-face-hit="'+id+'"]').waitFor({state:'detached'});}
-  return {selected:id,shown:fixed,attempts};
+  const after=await p.evaluate(async()=>(await apiRequest('dump')).text);
+  assert.equal(/^timber 10 27 33 role boundary$/m.test(after),!fixed);
+  return {selected:id,shown:fixed,attempts,before,after};
   } finally {fs.writeFileSync(path.join(OUT,'D04-'+width+'-'+MODE+'-trace.json'),JSON.stringify(trace,null,2));}
 }
 async function D07(p){

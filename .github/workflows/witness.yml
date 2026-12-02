@@ -13,14 +13,8 @@ jobs:
       matrix:
         width: [1400,390]
         target:
-          - {group: rehearse-h3, mode: after, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
-          - {group: rehearse-h4, mode: after, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
-          - {group: r22-only, mode: after, sha: f239746c22f8adefb103b1efddb245c5630e6e53}
-        include:
-          - width: 1400
-            target: {group: issue-d04, mode: before, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
-          - width: 1400
-            target: {group: issue-d04, mode: after, sha: 835cb33dcf0e0a1f3c25809cd4b17f87de4a4443}
+          - {group: issue-d04-d12, mode: before, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
+          - {group: issue-d04-d12, mode: after, sha: f3133d8494d9241532557c803cb3e14b44455c9e}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
