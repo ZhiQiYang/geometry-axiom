@@ -630,6 +630,62 @@ static void json_reference_timber_definition(const Timber *t,const TimberAnchor 
 #include "timber_support_projection.inc"
 /* Both readers serialize one authoritative World and its already checked hash.
  * No newline here: saved-source indexing embeds this same read-only payload. */
+/* U1: these are observation scopes, not new owners. D41 names a boundary,
+ * not a particular placement of it. Keep each timber's actual D4 host and
+ * include only hosts whose typed fill -> finish -> boundary chain matches.
+ * No names, proximity, cached rects, or canvas positions establish a link. */
+static bool reference_schedule_chains_valid(const World *w)
+{
+    for(size_t i=0;i<world_placement_count(w);++i){
+        const PlacementSurface *host=world_placement_at(w,i);
+        if(!host->derived_fill_id){
+            if(host->boundary_id&&!world_find_boundary(w,host->boundary_id))return false;
+            continue;
+        }
+        const PanelFill *fill=pf_find(w,host->derived_fill_id);
+        const FinishSurface *finish=fill?fs_find(w,fill->finish_id):NULL;
+        if(!finish||!world_find_boundary(w,finish->boundary_id))return false;
+    }
+    return true;
+}
+static bool reference_schedule_next_host(const World *w,bool has_after,uint32_t after,PlacementSurface *out)
+{
+    bool found=false;
+    for(size_t i=0;i<world_placement_count(w);++i){
+        const PlacementSurface *p=world_placement_at(w,i);
+        /* world_placement_at is an H value adapter with temporary storage. */
+        if((!has_after||p->id>after)&&(!found||p->id<out->id)){*out=*p;found=true;}
+    }
+    return found;
+}
+static void json_reference_schedule_scopes(const World *w)
+{
+    fputs("{\"schema\":\"native-timber-scopes/1\",\"ok\":",stdout);
+    if(!reference_schedule_chains_valid(w)){
+        fputs("false,\"code\":\"SOURCE_CHAIN_INVALID\",\"scopes\":[]}",stdout);return;
+    }
+    fputs("true,\"scopes\":[",stdout);bool first=true;
+    PlacementSurface source={0};
+    while(reference_schedule_next_host(w,!first,source.id,&source)){
+        printf("%s{\"surface\":%u,\"boundaryId\":",first?"":",",source.id);first=false;
+        if(source.derived_fill_id||!source.boundary_id)fputs("null",stdout);
+        else printf("%u",source.boundary_id);
+        printf(",\"hosts\":[{\"surface\":%u}",source.id);
+        if(!source.derived_fill_id&&source.boundary_id){
+            PlacementSurface host={0};bool has_host=false;
+            while(reference_schedule_next_host(w,has_host,host.id,&host)){
+                has_host=true;
+                if(!host.derived_fill_id)continue;
+                const PanelFill *fill=pf_find(w,host.derived_fill_id);
+                const FinishSurface *finish=fs_find(w,fill->finish_id);
+                if(finish->boundary_id!=source.boundary_id)continue;
+                printf(",{\"surface\":%u,\"fillId\":%u,\"finishId\":%u}",host.id,fill->id,finish->id);
+            }
+        }
+        fputs("]}",stdout);
+    }
+    fputs("]}",stdout);
+}
 static void json_references_world(const World *w,const char *fingerprint)
 {
     printf("{\"ok\":true,\"sourceFingerprint\":\"%s\",\"guides\":[",fingerprint);
@@ -670,7 +726,8 @@ static void json_references_world(const World *w,const char *fingerprint)
     fputs("],\"engineeringSources\":",stdout);json_engineering_sources(w);
     /* Reuse the authoritative typed read: owned timbers inherit binding
        sources and must not be described as independent literal dimensions. */
-    fputs(",\"assembly\":",stdout);json_assembly_state(w,false);putchar('}');
+    fputs(",\"assembly\":",stdout);json_assembly_state(w,false);
+    fputs(",\"scheduleScopes\":",stdout);json_reference_schedule_scopes(w);putchar('}');
 }
 static void cmd_references(void)
 {

@@ -267,6 +267,15 @@ body #fbRoot > #fbButton:not([hidden]) {
   height: 44px; min-height: 44px; margin: 0;
   border-radius: 8px; opacity: 1;
 }
+@media (max-width: 680px) {
+  /* The right drawer leaves a 48px lane. Keep its close control and the
+     feedback control independently reachable inside their respective lanes. */
+  body.v3-mode.drawer-right-open #fbRoot > #fbButton:not([hidden]) {
+    --r123h-feedback-left: 4px;
+    --r123h-feedback-width: 44px;
+    padding-inline: 0;
+  }
+}
 /* R123H_FEEDBACK_DOCK_END */
 
 /* R123H_NARROW_WORKSPACE_STRIP_BEGIN:

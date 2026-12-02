@@ -4530,6 +4530,16 @@ async function main() {
     }
   }
   await send('Emulation.setDeviceMetricsOverride',{width:600,height:804,deviceScaleFactor:1,mobile:false});
+  // CDP may return before the resize observer has published the wide dock.
+  // Wait for the three coordinates WorkspaceHeight.sync derives from the live
+  // dock. The real click below still rejects a control covered by any element.
+  await waitForUI(`(() => {
+    const dock = document.getElementById('mainCanvasDock').getBoundingClientRect();
+    const published = document.documentElement.style;
+    const px = key => parseFloat(published.getPropertyValue('--r123h-feedback-' + key));
+    return innerWidth === 600 && dock.width > 0 && dock.height > 0 &&
+      px('left') === dock.left + 8 && px('top') === dock.top + 8 && px('width') === dock.width - 16;
+  })()`);
   for (const [button,dialog,field,cancel] of [
     ['#btnBox6','#box6Dialog','#box6W','#box6Cancel'],
     ['#btnNewColumn','#rcDialog','#rcW','#rcCancel']
