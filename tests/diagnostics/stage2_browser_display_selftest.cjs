@@ -173,6 +173,38 @@ test('H7_BROWSER_RECHECKS_A_VISIBLE_LESSON_AFTER_A_BODY_HIT',opt,async()=>{
   assert.ok(reads>1&&reads<=60,'教學一直被擋仍應在原嘗試次數內具名失敗');
 });
 
+test('H7_BROWSER_COMPARES_NATIVE_JSON_FIELDS_INDEPENDENTLY_OF_KEY_ORDER',opt,()=>{
+  const equal=vm.runInContext('equal',driverScope());
+  const expected={parameterId:1,fieldId:2};
+  assert.equal(equal({fieldId:2,parameterId:1},expected),true,
+    'H7_BROWSER_COMPARES_NATIVE_JSON_FIELDS_INDEPENDENTLY_OF_KEY_ORDER');
+  for(const wrong of [{fieldId:1,parameterId:2},{fieldId:2,parameterId:'1'},{parameterId:1},{...expected,extra:0}]){
+    assert.equal(equal(wrong,expected),false);
+  }
+  assert.equal(equal([1,2],[2,1]),false,'陣列順序仍屬內容');
+});
+
+test('H7_BROWSER_SCROLLS_A_CLIPPED_FACE_TOOLBAR_WITH_A_REAL_HORIZONTAL_WHEEL',opt,async()=>{
+  let offset=0;
+  const toolbar={scrollWidth:550,clientWidth:230,scrollHeight:44,clientHeight:44,
+    getBoundingClientRect:()=>({left:8,right:238,top:48,bottom:92,width:230,height:44})};
+  const button={parentElement:toolbar,contains:()=>false,
+    getBoundingClientRect:()=>({left:300-offset,right:365-offset,top:48,bottom:92,width:65,height:44})};
+  const overlay={id:'faceGridToggle'};
+  const doc={querySelectorAll:()=>[button],elementFromPoint:x=>x<238?button:overlay};
+  const browser=vm.createContext({document:doc,innerWidth:390,innerHeight:844,
+    getComputedStyle:e=>({overflowX:e===toolbar?'auto':'visible',overflowY:'visible',visibility:'visible'})});
+  const target=vm.runInContext('UI.prototype.target',driverScope());
+  const ui={page:{evaluate:async(fn,arg)=>{browser.arg=arg;return vm.runInContext('('+fn.toString()+')(arg)',browser);}},
+    mouse:async(type,x,y,delta)=>{
+      assert.equal(type,'mouseWheel');assert.ok(x>=8&&x<238&&y>=48&&y<92);
+      assert.ok(delta.deltaX>0);assert.equal(delta.deltaY,0);offset+=delta.deltaX;
+    },pause:async()=>{},gap:detail=>{throw Error(detail.reason);}};
+  await assert.doesNotReject(async()=>assert.equal((await target.call(ui,'[data-face-tool="hole"]')).hit,true),
+    'H7_BROWSER_SCROLLS_A_CLIPPED_FACE_TOOLBAR_WITH_A_REAL_HORIZONTAL_WHEEL');
+  assert.ok(offset>0);
+});
+
 async function spaceRun({open=false,phase='preview',stopAtPreview=false,meshVerdict=true}={}) {
   const trace=[],checks=[],member={id:17,surface:99,L:100,A:27,B:33},room={bid:7,chain:{hostId:99}};
   const reference={id:17,geometry:{surface:99,origin:[0,0,0],axes:[[1,0,0],[0,1,0],[0,0,1]],length:100,A:27,B:33}};
