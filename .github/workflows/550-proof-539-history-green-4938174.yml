@@ -1,0 +1,57 @@
+name: Confirm 539-history-green-4938174
+on:
+  push:
+    branches: [codex/550-proof-539-history-green-4938174]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  reconnected-native:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 493817496d99e37218b36823122ba317629dbb6d
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Run the same native entry point with P
+        run: |
+          mkdir -p "$RUNNER_TEMP/proof"
+          export PROOF_DIR="$RUNNER_TEMP/proof"
+          git rev-parse HEAD > "$PROOF_DIR/head"
+          test "$(cat "$PROOF_DIR/head")" = 493817496d99e37218b36823122ba317629dbb6d
+          python3 - <<'PY'
+          import os, re, subprocess as sp
+          from pathlib import Path
+          out=Path(os.environ["PROOF_DIR"])
+          p=sp.run(["python3","-B","tests/test_l4_native_history.py"],capture_output=True)
+          (out/"stdout").write_bytes(p.stdout)
+          (out/"stderr").write_bytes(p.stderr)
+          (out/"exit.txt").write_text(str(p.returncode)+"\n")
+          text=p.stderr.decode("utf-8")
+          print(text)
+          assert p.returncode==0 and re.search(r"^Ran 15 tests in ",text,re.M) and re.search(r"^OK$",text,re.M)
+          PY
+      - name: Run the reconnected canvas history suite
+        run: |
+          export PROOF_DIR="$RUNNER_TEMP/proof"
+          python3 - <<'PY'
+          import os, re, subprocess as sp
+          from pathlib import Path
+          out=Path(os.environ["PROOF_DIR"])
+          p=sp.run(["node","--test","--test-reporter=spec","tests/test_l4_canvas_history.js"],capture_output=True)
+          (out/"canvas-stdout").write_bytes(p.stdout)
+          (out/"canvas-stderr").write_bytes(p.stderr)
+          (out/"canvas-exit.txt").write_text(str(p.returncode)+"\n")
+          output=(p.stdout+p.stderr).decode("utf-8")
+          print(output)
+          assert p.returncode==0 and re.search(r"\btests 15\b",output) and re.search(r"\bpass 15\b",output)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pr539-P-green
+          path: ${{ runner.temp }}/proof/
+          if-no-files-found: error
