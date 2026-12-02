@@ -1,0 +1,63 @@
+{
+  "mutation": {
+    "id": 46917271750,
+    "head_sha": "e436a42f5afc0aeef86dac6238b5b58742d14a5a",
+    "head_branch": "claude/h1-capacity128-20261202",
+    "run_attempt": 1,
+    "html_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46917271750"
+  },
+  "architecture": {
+    "id": 46930550350,
+    "head_sha": "916b78858379f9cea809f1cfecb1de86b4bebe41",
+    "head_branch": "codex/h543-updated-suite-source-20261203",
+    "run_attempt": 1,
+    "html_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46930550350"
+  },
+  "artifacts": [
+    {
+      "name": "mutation-complete-evidence",
+      "id": 15632879256,
+      "digest": "sha256:ebe65793f92475c76ce138e984f69ba89c453bb0d00f3f63ce721d43ca43fa95",
+      "bytes": 2626703,
+      "members": {
+        "mutants_results.json": "d263e943e55fb6bb79ff51d0c032de5df890ed297ffda31d292af46a1fdcc29f",
+        "summary.json": "eb38951d866cb30a641abfd1333d3835edff1c9922a8e7dee0cfd3855db43ca3"
+      }
+    },
+    {
+      "name": "architecture-original-evidence",
+      "id": 15634504396,
+      "digest": "sha256:20e98c44ad3063370dc98f66b765dd092c5d560d58c0d3c802dea5643a87bbd6",
+      "bytes": 59272,
+      "members": {
+        "PRODUCT-ARCHITECTURE.md": "a4e08a5ad3366171da316b6dfea0320c57ac54790e3f0378dfbf5c4048a2cd72",
+        "architecture-cli.stdout": "73d6f8c53753ab35e780d46d037442d87f666017d72c0b06853e701dc3398b66",
+        "architecture-cli.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "architecture-product.stderr": "c79843e5b047e223e475c0bfebe272b686c5e89565d70238d772d5c9f254a14f",
+        "architecture-product.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "architecture-unit.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "architecture-unit.stderr": "2a3d32257fd7f36be36b0553246f6f512b4a016b6463afb499e548115ca5ffba",
+        "product-architecture-receipt.json": "0506e6656a218f30a4b9cc877fe8f93c8ad0fde62a25361b98692928039c170c",
+        "product-architecture-scan.json": "73d6f8c53753ab35e780d46d037442d87f666017d72c0b06853e701dc3398b66"
+      }
+    },
+    {
+      "name": "architecture-repo-evidence",
+      "id": 15633489479,
+      "digest": "sha256:7a410689af696e4901397dd9a28ef347d3df226ca8a1ed535600af54fa870265",
+      "bytes": 95777,
+      "members": {
+        "6a75727cafd237bef73ad628259788698006fef0f2844f3cdd330b393e2cd798/0506e6656a218f30a4b9cc877fe8f93c8ad0fde62a25361b98692928039c170c/architecture-cli.stdout": "73d6f8c53753ab35e780d46d037442d87f666017d72c0b06853e701dc3398b66",
+        "6a75727cafd237bef73ad628259788698006fef0f2844f3cdd330b393e2cd798/0506e6656a218f30a4b9cc877fe8f93c8ad0fde62a25361b98692928039c170c/architecture-cli.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "6a75727cafd237bef73ad628259788698006fef0f2844f3cdd330b393e2cd798/0506e6656a218f30a4b9cc877fe8f93c8ad0fde62a25361b98692928039c170c/PRODUCT-ARCHITECTURE.md": "a4e08a5ad3366171da316b6dfea0320c57ac54790e3f0378dfbf5c4048a2cd72",
+        "6a75727cafd237bef73ad628259788698006fef0f2844f3cdd330b393e2cd798/0506e6656a218f30a4b9cc877fe8f93c8ad0fde62a25361b98692928039c170c/architecture-product.stderr": "c79843e5b047e223e475c0bfebe272b686c5e89565d70238d772d5c9f254a14f",
+        "6a75727cafd237bef73ad628259788698006fef0f2844f3cdd330b393e2cd798/0506e6656a218f30a4b9cc877fe8f93c8ad0fde62a25361b98692928039c170c/architecture-product.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "6a75727cafd237bef73ad628259788698006fef0f2844f3cdd330b393e2cd798/0506e6656a218f30a4b9cc877fe8f93c8ad0fde62a25361b98692928039c170c/architecture-unit.stderr": "2a3d32257fd7f36be36b0553246f6f512b4a016b6463afb499e548115ca5ffba",
+        "6a75727cafd237bef73ad628259788698006fef0f2844f3cdd330b393e2cd798/0506e6656a218f30a4b9cc877fe8f93c8ad0fde62a25361b98692928039c170c/architecture-unit.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "6a75727cafd237bef73ad628259788698006fef0f2844f3cdd330b393e2cd798/0506e6656a218f30a4b9cc877fe8f93c8ad0fde62a25361b98692928039c170c/bundle.json": "8f63763d337e17abdfb79150983d66d3f80ab2fc0814268b9a4e56ca987a4554",
+        "6a75727cafd237bef73ad628259788698006fef0f2844f3cdd330b393e2cd798/0506e6656a218f30a4b9cc877fe8f93c8ad0fde62a25361b98692928039c170c/product-architecture-receipt.json": "0506e6656a218f30a4b9cc877fe8f93c8ad0fde62a25361b98692928039c170c",
+        "6a75727cafd237bef73ad628259788698006fef0f2844f3cdd330b393e2cd798/0506e6656a218f30a4b9cc877fe8f93c8ad0fde62a25361b98692928039c170c/product-architecture-scan.json": "73d6f8c53753ab35e780d46d037442d87f666017d72c0b06853e701dc3398b66"
+      }
+    }
+  ]
+}
