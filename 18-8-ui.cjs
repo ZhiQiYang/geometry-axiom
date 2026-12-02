@@ -1,0 +1,97 @@
+'use strict';
+const {chromium}=require('playwright');
+const fs=require('node:fs'), path=require('node:path'), assert=require('node:assert/strict');
+const {APP_URL,TESTED_ROOT,OUT,MODE,CHROME}=process.env, width=Number(process.env.WIDTH);
+assert([390,1400].includes(width)); assert(['before','after'].includes(MODE));
+const fixed=MODE==='after', rows=[];
+async function click(p,id){
+  const el=p.locator(id).first();
+  if(!await el.isVisible() && await el.count()){
+    const side=await el.evaluate(n=>n.closest('.sidebar-left')?'#toggleLeft':n.closest('.sidebar-right')?'#toggleRight':null);
+    if(side && await p.locator(side).isVisible())await p.locator(side).click();
+  }
+  await el.click({timeout:10000});
+}
+async function sample(p){
+  await click(p,'#fileMenuBtn'); await click(p,'#exampleMenuBtn'); await click(p,'#btnEx');
+  await p.locator('.ocard[data-kind="boundary"][data-id="1"]').first().waitFor({state:'visible'});
+}
+function screenshot(p,id){return p.screenshot({path:path.join(OUT,id+'-'+width+'-'+MODE+'.png')});}
+async function D12(p){
+  await sample(p); await click(p,'#fileMenuBtn'); await click(p,'#btnDatums');
+  await p.locator('#datum-spec-name').fill('RefHeight'); await p.locator('#datum-spec-value').fill('1000'); await click(p,'#datum-spec-form button');
+  await p.locator('#datum-id').fill('0'); await p.locator('#datum-axis').selectOption('X');
+  await p.locator('#datum-expression').fill('spec:RefHeight'); await click(p,'#datum-form button');
+  await p.locator('#datum-select').selectOption('0');await p.locator('#datum-surface').selectOption('1');
+  await click(p,'#datum-attach-form button');
+  await p.waitForFunction(async()=>(await apiRequest('references')).guides.filter(g=>g.source==='datum' && g.surface===1 && g.datum===0).length===1);
+  await click(p,'#datum-attach-form button');
+  if(fixed) await p.waitForFunction(()=>/已引用基準 0/.test(document.querySelector('#datum-feedback')?.textContent));
+  else await p.waitForFunction(async()=>(await apiRequest('references')).guides.filter(g=>g.source==='datum' && g.surface===1 && g.datum===0).length===2);
+  const feedback=await p.locator('#datum-feedback').innerText();
+  await screenshot(p,'D12'); assert.equal(/已引用基準 0/.test(feedback),fixed,'D12 重複引用回饋');
+  return {feedback};
+}
+async function D14(p){
+  const open=async()=>{
+    if(await p.locator('#btnNewGridSystem').isVisible())await click(p,'#btnNewGridSystem');
+    else {await click(p,'[aria-controls="createObjectPop"]'); await click(p,'#btnQuickGrid');}
+  };
+  await open();await p.locator('#infiniteGridWorkspace[open]').waitFor(); await click(p,'#igClose');
+  await p.locator('#infiniteGridWorkspace[open]').waitFor({state:'hidden'}); await open();
+  await p.locator(fixed?'#infiniteGridWorkspace[open]':'#gridDraftChooser[open]').waitFor();
+  await screenshot(p,'D14');
+  return {draftChooser:await p.locator('#gridDraftChooser[open]').count()};
+}
+async function D04(p){
+  await sample(p);await p.locator('.ocard[data-kind="boundary"][data-id="1"]').first().dblclick();
+  await p.locator('[data-face-tool="select"]').waitFor({state:'visible'});
+  for(const [toggle,cls] of [['#workspaceToggleLeft','drawer-left-open'],['#workspaceToggleRight','drawer-right-open']]){
+    if(width===390&&await p.locator('body.'+cls).count())await click(p,toggle);
+  }
+  await click(p,'[data-face-tool="select"]');
+  const timber=p.locator('.face-timber[data-face-hit^="t:"]').first();
+  const id=await timber.getAttribute('data-face-hit');await timber.click();await p.keyboard.press('Delete');
+  const modal=p.locator('dialog.reference-impact[open]');
+  if(fixed)await modal.waitFor();
+  else {await p.waitForTimeout(1000); assert.equal(await modal.count(),0);}
+  await screenshot(p,'D04');
+  if(fixed){await click(p,'#impact-confirm');await p.locator('[data-face-hit="'+id+'"]').waitFor({state:'detached'});}
+  return {selected:id,shown:fixed};
+}
+async function D07(p){
+  await click(p,'#fileMenuBtn');
+  const selected=p.waitForEvent('filechooser'); await click(p,'#btnOpenProject');
+  await (await selected).setFiles(path.join(TESTED_ROOT,'tests/fixtures/q38-legacy-space-model.gcanvas'));
+  await p.waitForFunction(()=>document.querySelector('#spaceModelCount')?.textContent.trim()==='1');
+  // Observe real first-paint feedback throughout a cold reload; no state writes or network stubs.
+  await p.addInitScript(()=>{
+    window.b188Visible=[];let last='';
+    new MutationObserver(()=>{
+      const el=document.querySelector('#connectionTitle'),badge=document.querySelector('#spaceModelCount');
+      const cur=[el?.textContent.trim(),badge?.textContent.trim()].join('|');
+      if(cur!==last){window.b188Visible.push(cur);last=cur;}
+    }).observe(document,{subtree:true,childList:true,characterData:true,attributes:true});
+  });
+  await p.reload({waitUntil:'domcontentloaded'});
+  if(fixed){await p.waitForFunction(()=>window.b188Visible.some(s=>/正在載入 3D 模型|載入中/.test(s)));}
+  await p.waitForFunction(()=>document.querySelector('#spaceModelCount')?.textContent.trim()==='1');
+  const states=await p.evaluate(()=>window.b188Visible); await click(p,'#btnSpaceModels');
+  const models=p.locator('[data-sm-open-model]');await models.first().waitFor({state:'visible'});assert.equal(await models.count(),1);
+  await screenshot(p,'D07');assert.equal(states.some(s=>/正在載入 3D 模型|載入中/.test(s)),fixed);
+  return {states};
+}
+(async()=>{
+  const browser=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});
+  try{
+    for(const scenario of [D12,D14,D04,D07]){
+      const context=await browser.newContext({viewport:{width,height:width===390?844:1000}});
+      const page=await context.newPage(); page.setDefaultTimeout(10000);
+      page.on('dialog',dialog=>dialog.accept());
+      try{await page.goto(APP_URL);await page.waitForFunction(()=>typeof connection!=='undefined' && connection.phase==='ready');const result=await scenario(page);rows.push({scenario:scenario.name,result,ok:true});}
+      catch(error){rows.push({scenario:scenario.name,error:error.stack,ok:false});if(!page.isClosed())await screenshot(page,scenario.name+'-error');}
+      finally{await context.close();}
+    }
+  }finally{await browser.close();fs.writeFileSync(path.join(OUT,'18-8-'+width+'-'+MODE+'.json'),JSON.stringify({width,mode:MODE,rows},null,2));}
+  assert(rows.every(r=>r.ok),'18-8 全部具名情境應符合此版本判準');
+})().catch(e=>{console.error(e);process.exitCode=1});

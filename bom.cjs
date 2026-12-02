@@ -20,8 +20,8 @@ module.exports = async function ({ L, S, width, mode, check, snap, enterSourceFa
   const label = await L.text(S, '#timberScheduleCSV');
   const rows = await page.locator('#faceTimberSchedule .timber-schedule-pick strong').allTextContents();
   const layers = await L.text(S, '#faceLayerList');
-  const sourceMessage = (layers || '').includes('面 1 的鋪排骨架有 15 支');
-  const lineage = rows.length === 15 && rows.every(row => row.includes('面 1 的鋪排骨架（承載面 2）'));
+  const sourceMessage = (layers || '').includes('面 1 的鋪排承載面上有 15 支角材');
+  const lineage = rows.length === 15 && rows.every(row => row.includes('面 1 的鋪排（承載面 2）'));
   await L.reveal(S, '#timberScheduleCSV');
   await snap('08-09-schedule');
   check('V533_09_DERIVED_TIMBER_SOURCE', rows.length === 15 && (mode === 'before'
