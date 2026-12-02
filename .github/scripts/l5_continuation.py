@@ -17,6 +17,7 @@ import urllib.request
 import evidence_train as train
 
 REPOSITORY = "ZhiQiYang/geometry-axiom"
+REPOSITORY_NODE_ID = "R_kgDOUfdcjA"  # GitHub repository 1375165580; not an input.
 OWNER = "ZhiQiYang"
 REMOTE = "https://github.com/" + REPOSITORY + ".git"
 SCHEMA = "geometry-l5-snapshot/1"
@@ -87,7 +88,8 @@ def selected(value, snapshot, mode="resume"):
 
 def api(path, token=None, method="GET", body=None):
     require(isinstance(path, str) and path.startswith("/") and ".." not in path, "L5_API", "invalid API path")
-    request = urllib.request.Request("https://api.github.com/repos/" + REPOSITORY + path,
+    endpoint = "https://api.github.com/graphql" if path == "/graphql" else "https://api.github.com/repos/" + REPOSITORY + path
+    request = urllib.request.Request(endpoint,
         data=None if body is None else train.encoded(body), method=method,
         headers={"Accept": "application/vnd.github+json", "Content-Type": "application/json",
                  "User-Agent": "geometry-l5", "X-GitHub-Api-Version": "2026-03-10"})
@@ -512,18 +514,37 @@ def upload_objects(work, head, inputs, token):
 def publish_ref(package, token):
     target = branch(package["target"])
     require(package["mode"] in ("train", "resume"), "L5_MODE", "invalid publication mode")
+    require(isinstance(package.get("new"), str) and train.SHA40.fullmatch(package["new"])
+            and package["new"] != "0" * 40, "L5_NEW_HEAD", "nonzero full new commit required")
+    if package["mode"] == "resume":
+        require(isinstance(package.get("old"), str) and train.SHA40.fullmatch(package["old"])
+                and package["old"] != "0" * 40, "L5_EXPECTED_OLD", "nonzero full expected old commit required")
+        mutation_id = "l5:" + target + ":" + package["old"] + ":" + package["new"]
+        values = {"repositoryId": REPOSITORY_NODE_ID, "clientMutationId": mutation_id,
+            "refUpdates": [{"name": "refs/heads/" + target,
+            "beforeOid": package["old"], "afterOid": package["new"], "force": False}]}
     try:
         if package["mode"] == "train":
             result = api("/git/refs", token, "POST", {"ref": "refs/heads/" + target, "sha": package["new"]})
         else:
-            result = api("/git/refs/heads/" + urllib.parse.quote(target, safe="/"), token,
-                         "PATCH", {"sha": package["new"], "force": False})
+            # GitHub checks beforeOid and fast-forward in one atomic update.
+            # Never downgrade to REST PATCH or retry with a freshly read old.
+            result = api("/graphql", token, "POST", {
+                "query": "mutation L5Update($input: UpdateRefsInput!) { updateRefs(input: $input) { clientMutationId } }",
+                "variables": {"input": values}})
     except urllib.error.HTTPError as error:
         rejected = error.code in (400, 401, 403, 404, 409, 422)
         return {"target": target, "head": package["new"], "published": False if rejected else None,
                 "outcome": "rejected" if rejected else "unknown", "error": "HTTP " + str(error.code)}
     except (OSError, ValueError) as error:
         return {"target": target, "head": package["new"], "published": None, "outcome": "unknown", "error": str(error)}
+    if package["mode"] == "resume":
+        data = result.get("data") if isinstance(result, dict) else None
+        updated = data.get("updateRefs") if isinstance(data, dict) else None
+        confirmed = (isinstance(result, dict) and not result.get("errors")
+                     and isinstance(updated, dict) and updated.get("clientMutationId") == mutation_id)
+        return {"target": target, "head": package["new"], "published": True if confirmed else None,
+                "outcome": "accepted" if confirmed else "unknown"}
     returned_object = result.get("object") if isinstance(result, dict) else None
     confirmed = isinstance(returned_object, dict) and returned_object.get("sha") == package["new"]
     return {"target": target, "head": package["new"], "published": True if confirmed else None,

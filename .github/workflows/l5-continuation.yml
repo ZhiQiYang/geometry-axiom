@@ -28,7 +28,9 @@ jobs:
       github.repository == 'ZhiQiYang/geometry-axiom' &&
       github.repository_owner_id == '59477728' &&
       github.actor == 'ZhiQiYang' && github.triggering_actor == 'ZhiQiYang' &&
-      github.ref == 'refs/heads/main'
+      github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.workflow_ref == 'ZhiQiYang/geometry-axiom/.github/workflows/l5-continuation.yml@refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -41,6 +43,13 @@ jobs:
       - name: Fetch immutable main control code
         run: |
           set -euo pipefail
+          test "$GITHUB_REPOSITORY" = ZhiQiYang/geometry-axiom
+          test "$GITHUB_REPOSITORY_OWNER_ID" = 59477728
+          test "$GITHUB_ACTOR" = ZhiQiYang
+          test "$GITHUB_TRIGGERING_ACTOR" = ZhiQiYang
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_WORKFLOW_REF" = ZhiQiYang/geometry-axiom/.github/workflows/l5-continuation.yml@refs/heads/main
           [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
           git init -q trusted
           git -C trusted -c core.hooksPath=/dev/null fetch --no-tags --depth=1 \
@@ -52,6 +61,7 @@ jobs:
           set -euo pipefail
           python3 -B trusted/.github/scripts/test_evidence_train_l5.py
           python3 -B trusted/.github/scripts/test_l5_continuation.py
+          python3 -B trusted/.github/scripts/test_l5_permissions_hardening.py
           python3 -B trusted/.github/scripts/test_l5_object_replay.py
           python3 -B trusted/.github/scripts/test_l5_union_suggestion.py
           python3 -B trusted/.github/scripts/test_evidence_train.py
@@ -114,7 +124,14 @@ jobs:
           retention-days: 14
   publish:
     needs: prepare
-    if: inputs.publish && inputs.mode != 'report'
+    if: >-
+      inputs.publish && inputs.mode != 'report' &&
+      github.repository == 'ZhiQiYang/geometry-axiom' &&
+      github.repository_owner_id == '59477728' &&
+      github.actor == 'ZhiQiYang' && github.triggering_actor == 'ZhiQiYang' &&
+      github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' &&
+      github.workflow_ref == 'ZhiQiYang/geometry-axiom/.github/workflows/l5-continuation.yml@refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment: l5-publication
@@ -129,9 +146,12 @@ jobs:
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = ZhiQiYang/geometry-axiom
+          test "$GITHUB_REPOSITORY_OWNER_ID" = 59477728
           test "$GITHUB_ACTOR" = ZhiQiYang
           test "$GITHUB_TRIGGERING_ACTOR" = ZhiQiYang
           test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_WORKFLOW_REF" = ZhiQiYang/geometry-axiom/.github/workflows/l5-continuation.yml@refs/heads/main
           [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
           git init -q trusted
           git -C trusted -c core.hooksPath=/dev/null fetch --no-tags --depth=1 \
