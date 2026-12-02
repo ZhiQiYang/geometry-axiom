@@ -1,0 +1,147 @@
+name: Confirm l1-m14-offline
+on:
+  push:
+    branches: [codex/550-proof-l1-m14-offline]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  offline-binding:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2839ed0db6eb4eb1976205053b38f136455edac9
+          persist-credentials: false
+          sparse-checkout: |
+            tests
+            .github/scripts
+      - shell: bash
+        name: Verify M14 before, after one coherent field change, and after exact restoration
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 2839ed0db6eb4eb1976205053b38f136455edac9
+          python3 -I - <<'PY'
+          import copy
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import runpy
+          import shutil
+          import subprocess
+          import sys
+          import tempfile
+
+          root = Path.cwd()
+          out = Path(os.environ['RUNNER_TEMP']) / 'm14'
+          out.mkdir()
+          capture = out / 'capture'
+          capture.mkdir()
+          previous_cleanup = tempfile.TemporaryDirectory.cleanup
+
+          def preserve(self):
+              area = Path(self.name)
+              if area.name.startswith('l1-core-contract-') and (area/'manual/receipt.json').is_file():
+                  for name in ('repo', 'audited', 'manual'):
+                      shutil.copytree(area/name, capture/name)
+                  shutil.copyfile(area/'index-body', capture/'index-body')
+              return previous_cleanup(self)
+
+          tempfile.TemporaryDirectory.cleanup = preserve
+          sys.argv = ['tests/test_patch_intake_runners.py','ManualReceiptTests.test_rebuild_capture_and_replay_independent_sources']
+          try:
+              try:
+                  runpy.run_path(sys.argv[0], run_name='__main__')
+              except SystemExit as exc:
+                  if exc.code not in (0, None, False):
+                      raise
+          finally:
+              tempfile.TemporaryDirectory.cleanup = previous_cleanup
+
+          def canonical(value):
+              return (json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':'))+'\n').encode()
+          def digest(d):
+              return hashlib.sha256(d).hexdigest()
+          def save(path, value):
+              path.write_bytes(canonical(value))
+
+          folder = capture/'manual'
+          receipt_file = folder/'receipt.json'
+          native = json.loads(receipt_file.read_bytes())
+          bundle = json.loads((folder/'bundle.json').read_bytes())
+          audit = json.loads((capture/'audited/receipt.json').read_bytes())
+          original = dict(copy.deepcopy(native), schema='geometry-patch-intake-receipt/1', mode='isolated-root-supervisor',
+                          status='verified', branch=audit['branch'], context=bundle['context'], binding=bundle['binding'])
+          for row in original['checks']:
+              row['matched'] = True
+          for row in original['withdrawals']:
+              row['restored'] = True
+
+          summary = []
+          for mode, seed in [('verify',native),('verify-original',original)]:
+              for field, code in [('needs','L1_RUNNER_DRIVER_IDENTITY'),('timeout','L1_INVOCATION_TIMEOUT')]:
+                  dest = out / (mode+'-'+field)
+                  dest.mkdir()
+                  base = canonical(seed)
+                  receipt_file.write_bytes(base)
+                  ordinal = 1
+                  row = seed['checks'][ordinal]
+                  assert row['label']=='step:P'
+                  raw_path = folder / row['stdout']['path']
+                  raw_before = raw_path.read_bytes()
+                  def replay(phase, expected):
+                      res = subprocess.run([sys.executable,'-I','.github/scripts/intake_manual_tests.py',mode,
+                               '--repo',str(capture/'repo'),'--export',str(capture/'audited'),'--index-body',str(capture/'index-body'),
+                               '--index-id',str(audit['index']),'--base-sha',audit['base_sha'],'--results',str(folder)],capture_output=True)
+                      (dest/(phase+'.stdout')).write_bytes(res.stdout)
+                      (dest/(phase+'.stderr')).write_bytes(res.stderr)
+                      with (dest/(phase+'.json')).open('xb') as stream:
+                          stream.write(canonical(dict(exit=res.returncode,argv=res.args,receipt_sha256=digest(receipt_file.read_bytes()),
+                                                      raw_sha256=digest(raw_path.read_bytes()))))
+                      assert res.returncode==expected and (code in res.stderr.decode() if expected else not res.stderr), (res.returncode,res.stdout,res.stderr)
+                      return res.returncode
+                  baseline = replay('before',0)
+                  altered = copy.deepcopy(seed)
+                  saved = altered['checks'][ordinal]
+                  prefix = b'INTAKE_TEST_DRIVER_RESULT '
+                  assert raw_before.startswith(prefix)
+                  frame = json.loads(raw_before[len(prefix):])
+                  if field == 'needs':
+                      assert saved['needs']==[] and frame['needs']==[]
+                      value=['bridge']
+                      saved['command'][7]=json.dumps(value)
+                  else:
+                      assert type(saved['timeout']) is int and 1 < saved['timeout'] <= 1200
+                      value=saved['timeout']-1
+                      saved['command'][8]=str(value)
+                  # Edit the same logical value in all copies, including the raw driver and its hash.
+                  saved[field]=frame[field]=saved['invocation'][field]=value
+                  changed=prefix+canonical(frame)
+                  saved['stdout']['bytes']=len(changed)
+                  saved['stdout']['sha256']=digest(changed)
+                  try:
+                      raw_path.write_bytes(changed)
+                      save(receipt_file,altered)
+                      (dest/'changed.stdout.raw').write_bytes(changed)
+                      save(dest/'changed-receipt.json',altered)
+                      denied = replay('changed',2)
+                  finally:
+                      raw_path.write_bytes(raw_before)
+                      receipt_file.write_bytes(base)
+                  restored=replay('restored',0)
+                  assert raw_path.read_bytes()==raw_before and receipt_file.read_bytes()==base
+                  summary.append(dict(mode=mode,field=field,original=row[field],changed=value,exit=[baseline,denied,restored],guard=code))
+          receipt_file.write_bytes(canonical(native))
+          save(out/'summary.json',summary)
+          print(json.dumps(summary,ensure_ascii=False,indent=2))
+          subprocess.run(['git','-C',str(capture/'repo'),'bundle','create',str(capture/'fixture.bundle'),'--all'],check=True)
+          # Only the synthetic repo's bundle is needed in the artifact.
+          shutil.rmtree(capture/'repo')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: m14-offline
+          path: ${{ runner.temp }}/m14
+          if-no-files-found: error
