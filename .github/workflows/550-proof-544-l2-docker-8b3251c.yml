@@ -1,0 +1,59 @@
+name: Confirm 544-l2-docker-8b3251c
+on:
+  push:
+    branches: [codex/550-proof-544-l2-docker-8b3251c]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  isolated-receipt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 8b3251c7574abd3a6cf504fa530097caa589ea37
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Verify original pinned launcher with an inert read-only input
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 8b3251c7574abd3a6cf504fa530097caa589ea37
+          base="$RUNNER_TEMP/l2-docker-smoke"
+          mkdir -p "$base/home" "$base/work" "$base/input" "$base/state" "$base/tmp" "$base/raw"
+          printf '%s\n' 'ordinary fixture' > "$base/input/plain.txt"
+          env -i PATH=/usr/local/bin:/usr/bin:/bin HOME="$base/home" BASE="$base" python3 -B - <<'PY'
+          from pathlib import Path
+          import json, os, sys
+          sys.path.insert(0, str(Path('.github/scripts').resolve()))
+          import l2_execution as guard
+          base=Path(os.environ['BASE'])
+          state=base/'state'
+          guard.prepare_writable(base/'work',state,base/'tmp')
+          test_code="""
+          import json, os
+          from pathlib import Path
+          assert os.getuid() == 65534
+          assert Path('/trusted/plain.txt').read_text() == 'ordinary fixture\\n'
+          status=dict(row.split(':',1) for row in Path('/proc/self/status').read_text().splitlines() if ':' in row)
+          assert int(status['CapEff'].strip(),16) == 0
+          assert int(status['NoNewPrivs'].strip()) == 1
+          assert set(os.listdir('/sys/class/net')) == {'lo'}
+          mounts={row.split()[1]: row.split()[3].split(',') for row in Path('/proc/mounts').read_text().splitlines()}
+          assert 'ro' in mounts['/trusted'] and 'ro' in mounts['/']
+          Path('/state/result.json').write_text(json.dumps({'uid':os.getuid(),'effective_caps':0,'no_new_privileges':1,'interfaces':['lo'],'trusted_readonly':True})+'\\n')
+          """
+          import textwrap
+          command=guard.docker_command('l2-synthetic-smoke',base/'work',base/'input',state,base/'tmp','/work','/trusted','/state',{},['python3','-I','-B','-c',textwrap.dedent(test_code)])
+          result=guard.launch(command,'l2-synthetic-smoke',base/'raw')
+          assert result == 0, result
+          receipt=(state/'result.json').read_bytes()
+          assert json.loads(receipt)['uid']==65534
+          (base/'raw/proof.json').write_bytes(receipt)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: l2-544-real-docker
+          path: ${{ runner.temp }}/l2-docker-smoke/raw/
+          if-no-files-found: error
