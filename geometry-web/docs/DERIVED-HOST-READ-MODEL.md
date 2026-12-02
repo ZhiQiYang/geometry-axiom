@@ -91,3 +91,12 @@ A2 承接 PF-5 中的「派生宿主呈現與 typed 導覽」；PF-5 的空間�
 - 沿用原「進入面內工作區」按鈕／雙擊與既有面內屬性區，派生態改為檢視；合併原停用理由和重複空清單提示於同一狀態區，不另設全域 PF 按鈕、頂層分頁或獨立 PF 工作區。這是 GEO-219 的具體替換與合併計畫；A2 實作時須對實際 DOM 驗證，不能用本計畫冒充已刪除控制。
 
 A2 在 A1 套用與真跑結果回來後再交 T/P。新增可見入口若無法按上述方式替換／合併，須先依 GEO-219 登記決策，不得自行多加。
+
+## W1／A2：`surfaces` 的派生宿主投影欄位（2026-11-29，候選）
+
+派生承載面在 `surfaces` 另帶 `derived: true`、`fillId`、`finishId`、`sourceBoundaryId`、`sourceVSign`、
+`components: [{outline, holes}]`。全部直接序列化既有求值結果，不重跑生成、不寫 World、revision 不變；普通承載面欄位不變。
+來源鏈是正式定義鏈 placement → panel fill → finish surface → boundary；`sourceVSign` 是完成面 structureSide（R41：板背 (u, s·v)）。
+逐支長度、A、B 仍只讀 `references.timbers[].geometry`，外框與畫面像素不充當尺寸。
+檢查器只顯示長度、A×B、角色與上述正式來源鏈，不另設任何生成或確認紀錄列。
+呈現依 D16 決定 A（2026-11-29 使用者拍板）：支數與構件清單併入既有「詳細資料」（`#mainFaceTechnicalDetails`），不新增常駐區塊；選中單支時才顯示該支的暫時唯讀資訊。
