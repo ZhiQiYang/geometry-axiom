@@ -58,7 +58,13 @@ module.exports = async function ({ L, S, width, mode, check, snap, enterSourceFa
   check('V533_10_RESULT_IN_VIEW', width > 680 || (mode === 'before' ? !resultVisible : resultVisible),
     { width, resultVisible, heading: await L.text(S, '#cuttingPlan h3') });
   check('V533_07_10_SCENE_UNCHANGED', L.same(scene, await L.checkpoint(S)), { sceneSha: scene.sceneSha });
+  await L.reveal(S, '#cuttingExport');
+  check('V533_08_PURCHASE_EXPORT_IN_VIEW', await hit('#cuttingExport'), { purchaseLabel });
+  await snap('08-purchase-export');
   await L.click(S, '#cuttingDialog .cutting-heading button');
+  await L.reveal(S, '#timberScheduleCSV');
+  check('V533_08_TIMBER_EXPORT_IN_VIEW', await hit('#timberScheduleCSV'), { label });
+  await snap('08-timber-export');
   if (width===390 && await page.locator('#workspaceToggleLeft').getAttribute('aria-expanded')!=='true')
     await L.click(S,'#workspaceToggleLeft');
   const empty=await L.byText(S,'#faceLayerList .fl-empty',mode==='before' ? /沒有直屬角材/ : /面 1 的鋪排承載面上有 15 支角材/);
