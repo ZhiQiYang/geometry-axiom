@@ -2401,7 +2401,7 @@ async function ocDeleteKey(e) {
 /* Single click on a card: select it; a hit on a confirmed-skeleton member also picks
    that member (after the selection, which clears any earlier pick). */
 function ocCardClickSelect(c) {
-  selectObject(c.kind === "space" ? "space" : c.kind, c.id, c.additive);
+  if (selectObject(c.kind === "space" ? "space" : c.kind, c.id, c.additive) === false) return;
   const pick = !c.additive && c.skeleton != null && oc.selection.length === 1 && oc.sel?.kind === c.kind && oc.sel.id === c.id
     ? { kind: c.kind, id: c.id, timber: +c.skeleton } : null;
   if (!pick) return;
