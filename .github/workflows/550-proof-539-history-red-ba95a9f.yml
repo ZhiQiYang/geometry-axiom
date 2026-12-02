@@ -1,0 +1,45 @@
+name: Confirm 539-history-red-ba95a9f
+on:
+  push:
+    branches: [codex/550-proof-539-history-red-ba95a9f]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  named-red:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ba95a9fd5b568b8702b3f9048c355193cf953dea
+          persist-credentials: false
+      - name: Verify original suite with the implementation absent
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/proof"
+          export PROOF_DIR="$RUNNER_TEMP/proof"
+          git rev-parse HEAD > "$PROOF_DIR/head"
+          test "$(cat "$PROOF_DIR/head")" = ba95a9fd5b568b8702b3f9048c355193cf953dea
+          python3 - <<'PY'
+          import os, re, subprocess as sp
+          from pathlib import Path
+          out = Path(os.environ["PROOF_DIR"])
+          p = sp.run(["python3","-B","tests/test_l4_native_history.py"],capture_output=True)
+          (out/"stdout").write_bytes(p.stdout)
+          (out/"stderr").write_bytes(p.stderr)
+          (out/"exit.txt").write_text(str(p.returncode)+"\n")
+          trace = p.stderr.decode("utf-8")
+          print(trace)
+          assert p.returncode == 1
+          assert re.search(r"^Ran 15 tests? in ",trace,re.M)
+          assert re.search(r"^FAILED \(failures=9\)$",trace,re.M)
+          assert len(re.findall(r"^FAIL: ",trace,re.M)) == 9
+          for label in ("L4_MAIN_RECONNECT_NEW_COHORTS","L4_MAIN_U1_ACCOUNTING_RETAINED_FIXTURE","L4_MAIN_W1_ACCOUNTING_RETAINED_FIXTURE","L4_MAIN_X1_ACCOUNTING_RETAINED_FIXTURE"):
+              assert any(line.startswith("AssertionError") and label in line for line in trace.splitlines()), label
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pr539-T-only
+          path: ${{ runner.temp }}/proof/
+          if-no-files-found: error
