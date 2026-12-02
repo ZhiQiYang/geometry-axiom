@@ -378,6 +378,17 @@ def _scenario_owners(suites, count, profiles):
     costs = {s.name: [p[s.name] for p in profiles] for s in suites}
     parts, loads = _greedy_scenarios(costs, count)
     _improve_scenarios(parts, loads, costs)
+    if count == 6:
+        # Six-shard CI allows 20 minutes, including 120 s overhead and 30 s margin.
+        # Keep the measured plan when it also fits the per-suite worst-case gate.
+        usable_ms = (20 * 60 - 120 - 30) * 1000
+        envelope = {name: max(observations) for name, observations in costs.items()}
+        if any(sum(envelope[name] for name in part) >= usable_ms for part in parts):
+            # Every measured scenario is bounded by this sum. Accept a new
+            # partition only when it satisfies the same strict envelope gate.
+            candidate, peaks = _greedy_scenarios({name: [ms] for name, ms in envelope.items()}, count)
+            if all(peak[0] < usable_ms for peak in peaks):
+                parts = candidate
     return {name: i for i, part in enumerate(parts) for name in part}
 
 

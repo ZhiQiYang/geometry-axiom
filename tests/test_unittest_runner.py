@@ -144,6 +144,15 @@ R443_ADDED_COSTS = {
     'node:face_length_overlay': 120000,
 }
 
+W1_ADDED_SUITES = frozenset({
+    'node:w1_skeleton_presentation', 'py:test_w1_derived_host_projection',
+})
+W1_ADDED_ORDERS = {
+    'node:w1_skeleton_presentation': 'new/node__w1_skeleton_presentation',
+    'py:test_w1_derived_host_projection': 'new/py__test_w1_derived_host_projection',
+}
+
+
 A1V4_ADDED_ORDERS = {
     'node:derived_host_presentation': 'new/node__derived_host_presentation',
     'py:test_derived_host_read_model': 'new/py__test_derived_host_read_model',
@@ -176,6 +185,13 @@ H1_ADDED_ORDERS = {
 }
 H1_ADDED_SUITES = frozenset(H1_ADDED_ORDERS)
 
+U1_ADDED_ORDERS = {
+    'node:source_schedule_app': 'new/node__source_schedule_app',
+    'node:source_timber_schedule': 'new/node__source_timber_schedule',
+    'py:test_source_timber_schedule': 'new/py__test_source_timber_schedule',
+}
+U1_ADDED_SUITES = frozenset(U1_ADDED_ORDERS)
+
 W7_ADDED_SUITES = frozenset({
     'node:framing_beam_session',
     'py:test_r03_beam_native',
@@ -190,6 +206,24 @@ W7_ADDED_COSTS = {
     'node:framing_beam_session': 120000,
     'py:test_r03_beam_native': 120000,
     'py:test_r03_beam_oracle': 120000,
+}
+
+# X1-S1 (#501): the two existing-fill suites, with their adopted formal census and costs.
+X1_ADDED_SUITES = frozenset({
+    'node:x1_existing_fill_session',
+    'py:test_x1_existing_fill',
+})
+X1_ADDED_ORDERS = {
+    'node:x1_existing_fill_session': 'new/node__x1_existing_fill_session',
+    'py:test_x1_existing_fill': 'new/py__test_x1_existing_fill',
+}
+X1_ADDED_COSTS = {
+    'node:x1_existing_fill_session': 120000,
+    'py:test_x1_existing_fill': 120000,
+}
+X1_ADDED_COUNTS = {
+    'node:x1_existing_fill_session': 5,
+    'py:test_x1_existing_fill': 14,
 }
 
 class BrowserPathScopeWiring(unittest.TestCase):
@@ -963,7 +997,8 @@ class NativeShardCoverage(unittest.TestCase):
         # Merely inventing a new/ row and an added-cost dictionary is not proof.
         verified = native_registry.timing_profile(run_all.ROOT)['added']
         fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | V1_ADDED_SUITES
+                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES
+                              | X1_ADDED_SUITES | U1_ADDED_SUITES | V1_ADDED_SUITES
                               | H1_ADDED_SUITES)
         self.assertFalse(
             (set(added) & V1_ADDED_SUITES) - fragment_additions,
@@ -983,6 +1018,15 @@ class NativeShardCoverage(unittest.TestCase):
                          'H1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
         self.assertEqual(H1_ADDED_SUITES, set(added) & H1_ADDED_SUITES,
                          'H1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        self.assertFalse(
+            (set(added) & U1_ADDED_SUITES) - fragment_additions,
+            'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        u1_rows = [row for row in native_registry.load_registry(run_all.ROOT) if row['name'] in U1_ADDED_SUITES]
+        self.assertEqual(len(U1_ADDED_SUITES), len(u1_rows), 'U1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(U1_ADDED_ORDERS, {row['name']: row['order'] for row in u1_rows},
+                         'U1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(U1_ADDED_SUITES, set(added) & U1_ADDED_SUITES,
+                         'U1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         historical_additions = set(added) - fragment_additions
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,
@@ -1008,6 +1052,13 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_COSTS,
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        w1_rows = [row for row in rows if row['name'] in W1_ADDED_SUITES]
+        self.assertEqual(len(W1_ADDED_SUITES), len(w1_rows),
+                         'W1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(W1_ADDED_ORDERS, {row['name']: row['order'] for row in w1_rows},
+                         'W1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(W1_ADDED_SUITES, set(added) & W1_ADDED_SUITES,
+                         'W1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         a1_rows = [row for row in rows if row['name'] in A1V4_ADDED_SUITES]
         self.assertEqual(len(A1V4_ADDED_SUITES), len(a1_rows),
                          'A1V4_NEW_SUITES_REGISTERED_ONCE')
@@ -1035,6 +1086,18 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(W7_ADDED_COSTS,
                          {name: added.get(name) for name in W7_ADDED_SUITES},
                          'W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        x1_rows = [row for row in rows if row['name'] in X1_ADDED_SUITES]
+        self.assertEqual(len(X1_ADDED_SUITES), len(x1_rows),
+                         'X1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(X1_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in x1_rows},
+                         'X1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(X1_ADDED_COUNTS,
+                         {row['name']: row['expected'].get('count') for row in x1_rows},
+                         'X1_NEW_SUITES_EXACT_CENSUS')
+        self.assertEqual(X1_ADDED_COSTS,
+                         {name: added.get(name) for name in X1_ADDED_SUITES},
+                         'X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
         self.assertEqual(
             R396_ADDED_SUITES,
             historical_additions

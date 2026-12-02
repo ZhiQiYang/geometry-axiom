@@ -661,6 +661,40 @@ static void cmd_newid(size_t surface_count)
     fputs("]}\n", stdout);
 }
 
+/* W1/A2: derived-host projection fields. Serialises the evaluated R41 cache only;
+ * never rebuilds, generates or writes. Chain: placement -> fill -> finish -> boundary. */
+static void surface_json_loop(const PolygonLoop2 *loop)
+{
+    putchar('[');
+    for (size_t i = 0; i < loop->count; ++i)
+        printf("%s[%lld,%lld]", i ? "," : "", (long long)loop->v[i].u, (long long)loop->v[i].v);
+    putchar(']');
+}
+static void surface_json_derived(const PlacementSurface *p)
+{
+    const PanelFill *fill = pf_find(&g_world, p->derived_fill_id);
+    const FinishSurface *finish = fill ? fs_find(&g_world, fill->finish_id) : NULL;
+    printf(",\"derived\":true,\"fillId\":%u,", (unsigned)p->derived_fill_id);
+    if (finish)
+        printf("\"finishId\":%u,\"sourceBoundaryId\":%u,\"sourceVSign\":%d,",
+               (unsigned)finish->id, (unsigned)finish->boundary_id, finish->side < 0 ? -1 : 1);
+    else
+        fputs("\"finishId\":null,\"sourceBoundaryId\":null,\"sourceVSign\":null,", stdout);
+    fputs("\"components\":[", stdout);
+    for (size_t c = 0; c < p->component_count; ++c) {
+        const SpaceBoundarySurface *component = &p->components[c];
+        printf("%s{\"outline\":", c ? "," : "");
+        surface_json_loop(&component->outline);
+        fputs(",\"holes\":[", stdout);
+        for (size_t h = 0; h < component->hole_count; ++h) {
+            if (h) putchar(',');
+            surface_json_loop(&component->holes[h]);
+        }
+        fputs("]}", stdout);
+    }
+    putchar(']');
+}
+
 /* surfaces：列出承載面（畫布的「工作面」選擇器）。 */
 static void cmd_surfaces(void)
 {
@@ -686,7 +720,9 @@ static void cmd_surfaces(void)
                 for(size_t edge=0;edge<loop->count;++edge){SurfaceSegment2 segment;char key[512];
                     if(!loop_get_edge_segment(loop,edge,&segment)||!wood_dp_edge_key(&context,&value,c,-1,edge,key,sizeof key))continue;
                     printf("%s{\"edgeKey\":%s,\"axis\":\"%s\"}",comma?",":"",key,segment.start.u==segment.end.u?"v":"u");comma=true;}}}
-        fputs("]}",stdout);
+        putchar(']');
+        if (p->derived_fill_id) surface_json_derived(p);
+        putchar('}');
     }
     fputs("]}\n", stdout);
 }
