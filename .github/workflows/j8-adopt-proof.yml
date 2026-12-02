@@ -1,0 +1,29 @@
+name: J8 原始證據採入
+on:
+  push:
+    branches: [codex/line2-j8-evidence-20261202]
+permissions:
+  contents: read
+jobs:
+  adopt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Adopt immutable evidence on its exact, clean execution head
+        run: |
+          cp .github/j8-incoming.tar.gz .github/j8-adopt.py "$RUNNER_TEMP/"
+          git checkout --detach 357cad325dc2c2bc9157fcf0a0096466d79cfc48
+          ulimit -s 16384
+          python3 -B "$RUNNER_TEMP/j8-adopt.py"
+      - name: Preserve verified source patch and raw reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: j8-official-adoption
+          path: ${{ runner.temp }}/j8-adoption/
+          if-no-files-found: error
+          retention-days: 14
