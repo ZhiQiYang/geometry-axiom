@@ -1,0 +1,27 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_y6_workflow_refusals.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_y6_workflow_refusals.js",
+    "needs": [
+      "bridge",
+      "model-base"
+    ],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_y6_workflow_refusals.js"
+  ],
+  "name": "node:y6_workflow_refusals",
+  "order": "new/node__y6_workflow_refusals",
+  "schema": "geometry-native-suite/1"
+}

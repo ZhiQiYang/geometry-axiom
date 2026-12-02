@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_r03_candidate_gate.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_r03_candidate_gate.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_r03_candidate_gate.js"
+  ],
+  "name": "node:r03_candidate_gate",
+  "order": "new/node__r03_candidate_gate",
+  "schema": "geometry-native-suite/1"
+}

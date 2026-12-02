@@ -130,8 +130,17 @@ async function confirmReferenceImpact(preview, adapter = null) {
   for (const issue of preview.violations || []) {
     const p = document.createElement('p'); p.className = 'impact-violation';
     const source=[issue.timber?'角材 '+issue.timber:'',issue.instanceId?'實例 #'+issue.instanceId:'',issue.primaryKey?'主支 #'+issue.primaryKey:'',issue.lineKey?'副支線 #'+issue.lineKey:''].filter(Boolean).join(' · ')||'場景';
-    p.textContent = `${source} · ${issue.code?issue.code+' · ':''}${issue.clause || ''}\n預期：${referenceImpactExpected(issue)}\n實際：${issue.actual ?? issue.message ?? '無合法結果'}`;
+    const raw=issue.actual??issue.message,diagnostics=window.GeometryRefusalMessages;
+    const explanation=diagnostics?.explain(raw,{command:preview.command,issue});
+    p.textContent = explanation?diagnostics.primary(explanation):`${source} · ${issue.code?issue.code+' · ':''}${issue.clause || ''}\n預期：${referenceImpactExpected(issue)}\n實際：${issue.actual ?? issue.message ?? '無合法結果'}`;
+    if(explanation)p.dataset.refusalCode=explanation.code;
     dialog.append(p);
+    if(explanation){
+      const details=document.createElement('details');details.className='impact-diagnostic';
+      const summary=document.createElement('summary');summary.textContent=`診斷細節：${explanation.code} · ${explanation.clause}`;
+      const original=document.createElement('code');original.textContent=`${source} · ${issue.code?issue.code+' · ':''}${issue.clause||''}\n預期：${issue.expected??'候選符合全部來源與幾何限制'}\n實際：${raw}`;
+      details.append(summary,original);dialog.append(details);
+    }
   }
   if(!repeatComplete){const p=document.createElement('p');p.className='impact-violation';p.textContent='原生服務缺少逐線開間或角材增刪身分結果；請更新服務後重新預覽。';dialog.append(p);}
   if(!pairComplete){const p=document.createElement('p');p.className='impact-violation';p.textContent='互頂組的來源、區間或接觸資料不完整；未開放確認，請更新服務後重新預覽。';dialog.append(p);}

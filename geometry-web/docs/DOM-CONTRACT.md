@@ -333,6 +333,8 @@ P73 `uiux_review_test.js` 透過 `cdp_test.js` 驗證本節，也可用 `GEOMETR
 
 `grid-inspector.js` 擴充既有 `InfiniteGridWorkspace.renderInspector/disposeInspector`，不另存一份來源或配置。來源／邊界／專案已變更、選取被切換或較舊的讀取回應返回時，不能提交舊草稿。來源與配置卡片的畫布位置仍只是顯示資料；移動卡片不改幾何對齊。
 
+R16 v2 的 label／keyboard focus、實測捲軸頁尾與保留原密度契約見 [GRID-FORM-CONSISTENCY.md](GRID-FORM-CONSISTENCY.md)。新 P4541 核 390／680／1400 px，區分 navigation 五點可達與表單完整裁切；唯讀歷史零步，真編輯／捨棄草稿各一個 local step，World 不變。既有 P72／P1231、所有歷史段計數與 pin 不變；本輪 Chromium 待實跑。
+
 回歸入口為 `cdp_test.js` P72 的 `composition_canvas_test.js`，可用 `GEOMETRY_COMPOSITION_ONLY=1` 單跑，也納入完整 CDP。它以實際指標／鍵盤操作檢查入口、分組、連線、就地編輯與窄螢幕；此處列測試契約，通過狀態以實際執行紀錄為準。
 
 ## GEO-208 角材結構建模（目前合約）
@@ -846,6 +848,8 @@ Esc 關單，以及 sheet 的 `home`／`fit`／`snap`／`grid`／`locate`／`cle
 
 ## GEO-190 面內底圖臨摹(cdp_test §P42)
 
+外環吸附的來源／游標標籤契約及獨立 390／1400 px `P1236` 段見 [D06-SNAP-LABELS.md](D06-SNAP-LABELS.md)；舊段計數不改，新增段由真 CI 量測導入。
+
 > 原本僅限本次工作階段；2026-09-26 使用者核准 GEO-198：底圖、校準及來源紀錄可隨 `.gcanvas` 保存。
 > `oc.underlays[bid]` 是目前場景作用中圖頁的投影；不寫 `.scene`/`localStorage`，`api("dump")` 不含底圖資訊。
 
@@ -1211,6 +1215,7 @@ centerline, length, u, v, dir, side, A, B, origin, axes}}`(`json_reference_geome
 
 ## GEO-211 正式工程規格與缺口修补
 
+- D09 已套用覆寫摘要的首屏、來源計數與明示檢視契約見 [OVERRIDE-DISCOVERY.md](OVERRIDE-DISCOVERY.md)。`#ewOverrideOverview` 共用於套用及材料排格；原底部唯讀來源 disclosure 合併至頂部，未確認草稿不計為已套用。本輪真瀏覽器收據仍待執行，不以 DOM 有值宣稱首屏可見。
 - `#btnEngineeringSpecs` 與 `[data-engineering-open]` 開啟 `#ewWorkspace`；放置面／主格入口透過 `data-placement-id`／`data-grid-id` 對準本次物件。`#ewTitle` 與版號標示正式工作區身份。
 - `.ew-nav [data-ew-section]` 切換套用、材料、做法與工程包；`#ewPreview` 建立核心候選，`#ewReviewed` 核對完整影響，`#ewConfirm` 確認单次交易。`#ewCancelPreview` 保留表單但取消候選。
 - GEO-218 統一由 `#projectBar [data-project-action="save"]` 的原使用者手勢直接呼叫完整專案保存；未發布表單經 ReferenceWorkspace 草稿 API 保存，與原生 World 分開。單純表單輸入不造成核心 undo 步驟。

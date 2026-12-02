@@ -213,6 +213,7 @@
       if(!id(boundaryId)||boundaryId===0)throw new Error('請從既有物件面開啟面設定。');
       this.boundaryId=boundaryId;this.owner=owner(boundaryId);this.onChange=onChange;this.generation=0;
       this.phase='loading';this.candidate=null;this.retired=false;this.reason='正在讀取完成面來源。';
+      this.refusalDiagnostics=null;
       this.dirty=false;
     }
     current(generation=this.generation) {return !this.retired && generation===this.generation && isCurrent(this.owner);}
@@ -238,7 +239,7 @@
     }
     changed() {
       if(['confirming','unknown'].includes(this.phase))return false;
-      ++this.generation;this.dirty=true;this.discardCandidate();this.phase='editing';this.reason='輸入已變更；舊預覽不可確認。';return true;
+      ++this.generation;this.dirty=true;this.discardCandidate();this.refusalDiagnostics=null;this.phase='editing';this.reason='輸入已變更；舊預覽不可確認。';return true;
     }
     invalidate(reason='來源已變更，請重新開啟。') {
       ++this.generation;this.retired=true;
@@ -268,6 +269,12 @@
         this.phase=result.valid && c.completeForScope && !c.errors.length && required.every(a=>c.supportedActions.includes(a)) ? 'confirmable':'invalid';
         this.reason=this.phase==='confirmable'?'候選尚未套用；請核對原生結果後確認。':'候選不完整或違反條件，禁止確認；請依診斷修正。';this.emit();return this.candidate;
       } catch(error) {
+        // Keep rejected native diagnostics for display even when the strict UI
+        // contract rejects the candidate's incomplete source closure. This is
+        // text only: no token, candidate or confirmation capability is retained.
+        if(this.current(generation)&&result?.valid===false)this.refusalDiagnostics=clone({
+          violations:Array.isArray(result.violations)?result.violations:[],
+          errors:Array.isArray(result.uiContract?.errors)?result.uiContract.errors:[]});
         if(this.current(generation)){this.phase='invalid';this.reason=error.message;this.emit();}
         if(result?.token && !this.candidate)await apiRequest('panel-fill-cancel '+token(result.token)).catch(()=>{});
         throw error;
