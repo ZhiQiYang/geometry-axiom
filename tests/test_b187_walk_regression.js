@@ -9,6 +9,10 @@ const check = (record, code) => J.judge(record).find(row => row.code === code).p
 for (const width of [1400, 390]) test(`R187_JUDGE_POSITIVE_${width}_SYNTHETIC_NOT_BROWSER`, () => {
   const rows = J.judge(observation(width)); assert.equal(J.complete(rows), true, JSON.stringify(rows));
   assert.deepEqual(rows.map(row => row.code), J.MARKERS);
+  for (const change of [r => {delete r.beforeOpen;}, r => {r.beforeOpen.undo++;},
+    r => {r.cold.hist.undo--;}, r => {r.cold.hist.undo++;}, r => {r.cold.hist.redo++;}]) {
+    const record = observation(width); change(record); assert.equal(check(record, J.MARKERS[0]), false);
+  }
 });
 for (const [name, marker, mutate] of J.NEGATIVE_CONTROLS) test(`R187_NEGATIVE_${name}`, () => {
   const record = observation(); assert.equal(J.complete(J.judge(record)), true, 'control requires all-green baseline');

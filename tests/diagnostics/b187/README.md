@@ -32,7 +32,7 @@ Node 入口透過官方 initializer 登記為 `node:b187_walk_regression`、`pen
 
 | marker | 實際觀測 | 具名裁判負控制 |
 |---|---|---|
-| R187_COLD_FLOW_A | 原 ZIP bytes、冷開 dump 逐字、0 角材與空歷史 | cold-wrong-fixture |
+| R187_COLD_FLOW_A | 原 ZIP bytes、冷開 dump 逐字、0 角材；空白分頁開啟完整專案依 D51 增加一筆復原紀錄 | cold-wrong-fixture |
 | R187_A_PREVIEW_ZERO_WRITE | 15 支候選；dump、revision、歷史不變 | preview-writes-world |
 | R187_A_CONFIRM_15_ONE_HISTORY | 確認後 15 支且只加一筆歷史 | confirm-two-history-entries |
 | R187_A_UNDO_0_EXACT | 真復原後 0 支、基線 dump 逐字與歷史位置 | undo-retains-member |
