@@ -163,9 +163,15 @@ class WholeHouseGuides(framing.FramingTemplateHarness):
         before = self.snapshot()
         rejected = self.cmd(f'line guide {GUIDE_LIMIT + 1} 101 u spec:retained')
         self.assertFalse(rejected.get('ok'), 'V1_CAP_PLUS_ONE_NOT_TRUNCATED')
+        self.assertEqual('CAPACITY', rejected.get('code'), 'G2_LINE_GUIDE_CAPACITY_CODE')
         self.assert_capacity_message(rejected)
         self.assertEqual(before, self.snapshot(), 'V1_CAP_PLUS_ONE_ZERO_WRITE')
-        self.ok(f'line guide {GUIDE_LIMIT} 101 u spec:replacement')
+        malformed = self.cmd('line guide not-an-id 101 u spec:retained')
+        self.assertIs(malformed.get('ok'), False, 'G2_LINE_GUIDE_MALFORMED_REJECTED')
+        self.assertNotIn('code', malformed, 'G2_LINE_GUIDE_DIAGNOSTIC_DOES_NOT_LEAK')
+        self.assertEqual(before, self.snapshot(), 'G2_LINE_GUIDE_MALFORMED_ZERO_WRITE')
+        replaced = self.ok(f'line guide {GUIDE_LIMIT} 101 u spec:replacement')
+        self.assertNotIn('code', replaced, 'G2_LINE_GUIDE_SUCCESS_HAS_NO_ERROR_CODE')
         rows = self.ok('references')['guides']
         self.assertEqual(GUIDE_LIMIT, len(rows), 'V1_REPLACE_AT_CAPACITY_NOT_APPEND')
         self.assertEqual((GUIDE_LIMIT, 200, 'spec:replacement'),
