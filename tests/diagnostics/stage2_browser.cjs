@@ -154,6 +154,10 @@ class UI {
       if(!state)this.gap({reason:'控制不存在或不可見',selector:sel});
       if(state.disabled)this.gap({reason:'控制明確不可用',selector:sel,state});
       if(state.hit)return state;
+      // 換專案時教學按鈕可能先有尺寸、下一幀才可點；持續命中 BODY 仍報出遮擋。
+      if(!state.scroll&&sel==='.guidance-dismiss'&&state.hitElement==='BODY'&&attempt<59){
+        await this.pause(80);continue;
+      }
       if(!state.scroll)this.gap({reason:'控制被遮擋',selector:sel,state});
       await this.mouse('mouseWheel',state.scroll.x,state.scroll.y,{deltaX:0,deltaY:state.scroll.dy});await this.pause(80);
     }
@@ -218,7 +222,12 @@ class UI {
     await this.general();
     const row=`.object-row[data-kind="boundary"][data-id="${bid}"]`,card=`.ocard[data-kind="boundary"][data-id="${bid}"]`;
     if(await this.visible(row))await this.click(row,2);
-    else {await this.click(card);await this.right();if(await this.visible('#inspEnter'))await this.click('#inspEnter');else await this.click(card,2);}
+    else {
+      // 窄版物件清單收起時使用畫布；多房卡片可以落在畫面外。
+      await this.key('f'); // 產品「顯示全部」快捷鍵。
+      await this.click(card);await this.right();
+      if(await this.visible('#inspEnter'))await this.click('#inspEnter');else await this.click(card,2);
+    }
     await this.wait(id=>oc.focus?.t==='face'&&oc.focus.id===id,bid);await this.lessons();
   }
   async product(bid){await this.face(bid);await this.tab('prop');await this.click('[data-face-settings]');await this.click('[data-panel-fill-open]');await this.wait(()=>!!document.querySelector('[data-face-product-mode]:not(:disabled)'));await this.pick('[data-face-product-mode]','finish');}
