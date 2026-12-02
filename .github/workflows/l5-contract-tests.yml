@@ -1,0 +1,35 @@
+name: L5 contract tests
+
+on:
+  pull_request:
+    paths:
+      - '.github/scripts/l5*'
+      - '.github/scripts/test_l5*'
+      - '.github/scripts/evidence_train.py'
+      - '.github/scripts/test_evidence_train*.py'
+      - '.github/workflows/l5-*.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-contracts:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .github/workflows
+      - name: Test hardening and continuation contracts
+        run: |
+          mkdir -p "$RUNNER_TEMP/l5-test-home"
+          env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP/l5-test-home" \
+            python3 -B -m unittest discover -s .github/scripts -p 'test_l5*.py' -v
+      - name: Test evidence train contracts
+        run: |
+          env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP/l5-test-home" \
+            python3 -B -m unittest discover -s .github/scripts -p 'test_evidence_train*.py' -v
