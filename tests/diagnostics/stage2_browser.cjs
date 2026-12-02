@@ -191,6 +191,12 @@ class UI {
   async right(){if(await this.page.evaluate(()=>innerWidth<=900&&!document.body.classList.contains('drawer-right-open'))){const s=await this.visible('#workspaceToggleRight')?'#workspaceToggleRight':'#toggleRight';if(await this.visible(s))await this.click(s);}}
   async closeRight(){if(await this.page.evaluate(()=>innerWidth<=900&&document.body.classList.contains('drawer-right-open'))){const s=await this.visible('[data-close-panel="right"]')?'[data-close-panel="right"]':await this.visible('#workspaceToggleRight')?'#workspaceToggleRight':'#toggleRight';await this.click(s);}}
   async tab(name){await this.right();await this.click(`[data-fi-tab="${name}"]`);}
+  async fitReference(){
+    await this.tab('underlay');
+    // 未校準的圖頁把取景按鈕放在收合區內；每次重畫檢查器後重新讀取狀態。
+    if(await this.read('#refOutlineDetails','open')===false)await this.click('#refOutlineDetails > summary');
+    await this.click('#refFit');
+  }
   async general(){
     for(let n=0;n<64;n++){
       const before=await this.page.evaluate(()=>({focus:oc.focus,stack:oc.stack}));
@@ -296,7 +302,7 @@ async function runBrowserFlow(options) {
     observations.traceBoundary=focus.id;observations.pdf={file:path.basename(pdfPath),sha256:pdfHash};lineage=await readLineage();
   });
   await step('CALIBRATION',async check=>{
-    await ui.tab('underlay');await ui.click('#refFit');await ui.click('#ulCalibStart');
+    await ui.fitReference();await ui.click('#ulCalibStart');
     for(const p of spec.calibration.points)await ui.drawPoint(p);
     await ui.right();await ui.fill('#ulCalibDist',calibrationDistance(spec,negativeControl));await ui.pick('#ulCalibUnit','mm');await ui.click('#ulCalibApply');
     await ui.wait(()=>!!ReferenceWorkspace.active(oc.focus.id)?.calibration);
@@ -308,7 +314,7 @@ async function runBrowserFlow(options) {
   });
   for(const r of spec.rooms)await step('ROOM_'+r.key,async check=>{
     const bid=lineage.rooms.at(-1)?.bid??observations.traceBoundary;
-    await ui.face(bid);await ui.tab('underlay');await ui.click('#refFit');await ui.check('#faceSnapToggle',false);
+    await ui.face(bid);await ui.fitReference();await ui.check('#faceSnapToggle',false);
     const before=await ui.checkpoint(),old=await readLineage();
     await ui.pick('#roomNewMethod','manual');await ui.click('#roomNew');
     for(const p of r.polygonPlan)await ui.drawPoint(p);
@@ -325,7 +331,7 @@ async function runBrowserFlow(options) {
   });
   await step('FEATURES',async check=>{
     const r=spec.rooms.find(r=>r.holes.length),state=roomState(r),before=lineage;
-    await ui.face(state.bid);await ui.tab('underlay');await ui.click('#refFit');await ui.check('#faceSnapToggle',false);
+    await ui.face(state.bid);await ui.fitReference();await ui.check('#faceSnapToggle',false);
     await ui.click('[data-face-tool="hole"]');await ui.dragPdf(...planRect(r,r.holes[0].rectLocalMm));
     const boundary=await ui.query('boundary '+state.bid),box=worldRect(r,r.holes[0].rectLocalMm),expectedHole=[[box[0],box[1]],[box[2],box[1]],[box[2],box[3]],[box[0],box[3]]];
     check('HOLE',boundary.loops?.length===2&&sameRing(boundary.loops[0].verts,state.outline)&&sameRing(boundary.loops[1].verts,expectedHole),{boundary,expectedHole});

@@ -2,7 +2,11 @@
 
 這是 issue #535 工作包 H7 的診斷腳本，交付給可啟動真 Chromium 的套用端。它定義完整操作鏈與具名判定，所有報告保持 acceptance: false；即使一次診斷全過，也不取代正式 canvas acceptance、既有 CI、成本量測或合併審查。
 
-產品基底為 PR #533 的 1f0716dfaa74ca86ad607e08e6e6a1016c7284cf。各次執行會另記錄實際 checkout head、產品來源指紋與 driver 檔案雜湊，不能把基底名稱當成已核對的執行身分。
+階段一單房操作說明放在已放行的 [geometry-guide/stage-one-user-guide.md](../../geometry-guide/stage-one-user-guide.md)。該手冊沿用 H7 原件內容；版本與既有實跑結果的歸屬見手冊末節。
+
+CALIBRATION 開始的「顯示取景範圍」位於「房間輪廓候選與人工修正」的 details 內；未校準圖頁預設收合，driver 必須先讀取狀態並真點 summary 展開，再點取景按鈕。`UI.fitReference()` 每次重新讀取狀態，已展開時不再點成收合；Node 自測執行真 CALIBRATION callback，不能用這項自測宣稱兩寬完整走查或排除所有版面遮擋。
+
+原 H7 產品基底為 PR #533 的 1f0716dfaa74ca86ad607e08e6e6a1016c7284cf；本次重出以 PR #546 head beebcbf4e485388c193bb843304153faeb3867a1 為補丁基底，該 PR 已接到 main 16f64b652bf9100c8db1d563dbba5b1c7f42a459。各次執行會另記錄實際 checkout head、產品來源指紋與 driver 檔案雜湊，不能把基底名稱當成已核對的執行身分。
 
 ## 這一個案子
 
@@ -129,6 +133,8 @@ H3 面內骨架可參照 PR #527 已有的原生完整讀取模型與選取控�
 
 ## 自測與本次實跑界線
 
+原 head 的兩寬回報見 [issue #508 留言 7325612891](https://github.com/ZhiQiYang/geometry-axiom/issues/508#issuecomment-7325612891)。下表保留原 H7 各層證據的適用範圍；本次重跑八組 Node 自測，另增加校準驅動的先紅後綠與五條具名撤回。
+
 | 層級 | 本次已取得的原始結果 | 能支持的結論 |
 | --- | --- | --- |
 | PDF／輸入產生器的 Node 自測 | stage2_fixture_selftest.cjs：10／10；三條具名撤回各 0／1／0 | 產生器在宣告輸入上可重現，座標／PDF 損壞會被指定裁判拒絕 |
@@ -137,12 +143,12 @@ H3 面內骨架可參照 PR #527 已有的原生完整讀取模型與選取控�
 | 研究 oracle | 四種直排場景回 geometry_ok；交丁以具名未支援保留 | research_only，product_authorized: false；不替產品授權或把交丁換成直排 |
 | browser adapter 的純函式 Node 自測 | stage2_browser_selftest.cjs：8／8；五條具名撤回各 0／1／0 | 步驟宣告、來源鏈、資料保留、校準負控制輸入及逐身分角點核對成立；不證明任何 DOM 操作已跑通 |
 | UI 導航、來源與網路分類的 Node 自測 | stage2_browser_adapter_selftest.cjs：13／13；十條具名撤回各 0／1／0 | 受控 page 事件下逐層返回、raw 材料契約、先勾鋪排再提案與每步網路歸屬成立；真 UI 未驗 |
-| 3D 控制、採購模組與保存欄位的 Node 自測 | stage2_browser_display_selftest.cjs：8／8；五條具名撤回各 0／1／0 | 執行真 SPACE callback／metadata 與產品指紋模組；缺 driver 時紅在存在門，不能拿載入錯誤當具名紅 |
+| 校準／3D 控制、採購模組與保存欄位的 Node 自測 | stage2_browser_display_selftest.cjs：11／11；本次追加三條校準測試，另實跑五條具名撤回各 0／1／0 | 執行真 CALIBRATION／SPACE callback、metadata 與產品指紋模組；校準收合、已開啟、重畫後重開與 4001 mm 負控制成立；不等於真瀏覽器已通過 |
 | 完整角材網格的獨立 Node 裁判 | stage2_mesh_contract_selftest.cjs：33／33 | 接受合法面內細分；逐身分與宿主核對原生角點、六面覆蓋、無重疊、封閉拓樸及 BigInt 精確體積，拒絕缺面、錯位或互換身分 |
 | 隔離 runner 的 Node 自測 | stage2_runner_selftest.cjs：10／10；四條具名撤回各 0／1／0 | synthetic-unit 的啟停、身分、兩寬彙總與冷開控制成立；真服務與 Chromium 未驗 |
 | 資料鏈／採購裁判的 Node 自測 | stage2_flow_contract_selftest.cjs：44／44；另用產品真 CSV 產生器核對 12 組輸出 | 確認指定輸入上的身分、逐根範圍、單料守恆與 CSV 解析，不等於整屋 UI 已走到採購 |
-| 真 Chromium 一般走查 | 未在 Chromium 實跑 | 1400／390 均未驗 |
-| 真 Chromium 校準負控制 | 未在 Chromium 實跑 | 指定 marker 的實際紅燈未驗 |
+| 真 Chromium 一般走查 | Claude 在原 head 的兩寬均停於 H7_CALIBRATION_UI；本次修正後的環境缺 Chromium 執行檔，啟動失敗 | 修正後 1400／390 均未驗；不能據 Node 自測排除其他版面遮擋 |
+| 真 Chromium 校準負控制 | 原 head 同樣先停於 H7_CALIBRATION_UI；本次只有真 callback 的受控 Node 負控制 | 修正後指定 marker 的真瀏覽器紅燈未驗 |
 
 重跑測具自測可使用：
 
@@ -150,6 +156,6 @@ H3 面內骨架可參照 PR #527 已有的原生完整讀取模型與選取控�
 node --test tests/diagnostics/stage2_fixture_selftest.cjs tests/diagnostics/stage2_judge_selftest.cjs tests/diagnostics/stage2_flow_contract_selftest.cjs tests/diagnostics/stage2_mesh_contract_selftest.cjs tests/diagnostics/stage2_runner_selftest.cjs tests/diagnostics/stage2_browser_selftest.cjs tests/diagnostics/stage2_browser_adapter_selftest.cjs tests/diagnostics/stage2_browser_display_selftest.cjs
 ```
 
-上述八組合跑為 146／146、0 skip。八份 suite 宣告都由官方 initializer 產生，維持 pending-ci-census；本機測量不採入成本或計數，套用端仍須走正式 census 與證據流程。
+本次上述八組合跑為 149／149、0 skip；原 head 是 146 條，本次加三條。這是本機原始輸出的摘要，不是正式 census。八份 suite 宣告都由官方 initializer 產生，維持 pending-ci-census；本機測量不採入成本或計數，套用端仍須走正式 census 與證據流程。
 
 這些自測與診斷輸出都不是正式驗收收據；正式證據仍由 repo 原有流程產生。本交付不修改既有斷言、時限、golden、byte pin、產品檔、公理層或 .github/。
