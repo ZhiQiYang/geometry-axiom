@@ -1,0 +1,42 @@
+name: 驗證 G2 的 P5121 Delete 與 pointerdown 具名撤回
+on:
+  push:
+    branches: ['codex/g2-browser-withdraw-ab7bd28c-02']
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: supervisor
+          persist-credentials: false
+          sparse-checkout: line4-proof
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ab7bd28c8ef75522b7a2623b41af537805e491bf
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: 建置目前版本的核心
+        working-directory: product
+        run: npm run build
+      - name: 安裝中文字型
+        uses: ./product/.github/actions/install-cjk-fonts
+      - name: 逐項驗證原件、撤回及還原
+        env:
+          G2_PRODUCT_HEAD: ab7bd28c8ef75522b7a2623b41af537805e491bf
+        working-directory: product
+        run: |
+          ulimit -s 16384
+          python3 -Bu ../supervisor/line4-proof/withdraw.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: g2-p5121-withdrawals
+          path: ${{ runner.temp }}/g2-browser-withdrawals
+          if-no-files-found: error
