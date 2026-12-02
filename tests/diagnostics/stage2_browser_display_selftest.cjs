@@ -107,6 +107,32 @@ test('H7_BROWSER_REFERENCE_FIT_REOPENS_AFTER_INSPECTOR_REBUILD',opt,async()=>{
   assert.equal(result.trace.filter(e=>e[0]==='click'&&e[1]==='#refFit').length,2,marker);
 });
 
+test('H7_BROWSER_REFERENCE_FIT_ON_A_SHARED_ROOM',opt,async()=>{
+  const trace=[];
+  let method='manual',open=false;
+  const ui={
+    tab:async name=>trace.push(name),
+    read:async(selector,key)=>{
+      if(selector==='#roomNewMethod'&&key==='value')return method;
+      if(selector==='#refOutlineDetails'&&key==='open')return method==='candidates'?open:null;
+      throw Error('未識別的讀取 '+selector);
+    },
+    pick:async(selector,value)=>{
+      assert.equal(selector,'#roomNewMethod');
+      method=value;open=false;trace.push(value);
+    },
+    click:async selector=>{
+      if(selector==='#refOutlineDetails > summary'&&method==='candidates')open=!open;
+      else if(selector!=='#refFit'||method!=='candidates'||!open)throw Error('共享房間目前無法操作 '+selector);
+      trace.push(selector);
+    },
+  };
+  const fit=vm.runInContext('UI.prototype.fitReference',driverScope());
+  await assert.doesNotReject(()=>fit.call(ui),'H7_BROWSER_REFERENCE_FIT_ON_A_SHARED_ROOM：須經可見操作取景');
+  assert.deepEqual(trace,['underlay','candidates','#refOutlineDetails > summary','#refFit','manual'],
+    'H7_BROWSER_REFERENCE_FIT_ON_A_SHARED_ROOM：取景後保留人工描繪模式，不啟動候選分析');
+});
+
 async function spaceRun({open=false,phase='preview',stopAtPreview=false,meshVerdict=true}={}) {
   const trace=[],checks=[],member={id:17,surface:99,L:100,A:27,B:33},room={bid:7,chain:{hostId:99}};
   const reference={id:17,geometry:{surface:99,origin:[0,0,0],axes:[[1,0,0],[0,1,0],[0,0,1]],length:100,A:27,B:33}};
