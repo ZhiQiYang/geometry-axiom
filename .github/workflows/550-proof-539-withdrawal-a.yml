@@ -1,0 +1,47 @@
+name: Confirm 539-withdrawal-a
+on:
+  push:
+    branches: [codex/550-proof-539-withdrawal-a]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        group: [regression, withdraw-reconnect, withdraw-native, withdraw-canvas, withdraw-fixed]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b01d39a8d0820ee1df08462754a979106bc7a32a
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Exercise the original entries and store their stdout and stderr
+        env:
+          PROOF_GROUP: ${{ matrix.group }}
+        run: |
+          ulimit -s 16384
+          export REPLAY_PY="$RUNNER_TEMP/539-original-legacy.py"
+          python3 - <<'PY'
+          import os,base64,gzip,hashlib
+          from pathlib import Path
+          blob=gzip.decompress(base64.b64decode("H4sIAAAAAAAC/8VXW2/bNhR+968gvAdJmU3n4rhrAj2kid0aSJMg8LB1WUBQIm1zkUSNpOIYRf/7DilKdp0lLTYMM+CLDs/147m52+3e8jKjaySVWIiCZuh2OHwzgI+jCaILKgptkMjzytAk4ygHAhJFWRndQwV/5Apl4pEjmqa8NLRIOe52ux2Rl1IZRNWipErz5nlJ9TITSfNYfwEBV0ZkDfUPLYvmt9SduZI5Kqmxgl4C3cBjw6KX28K6SkolU651S1m3Pw3Py7nIeKfjvFIobj3EZ2pR5bwwN+4kZFynSpRGyCImhMmUkMhLYcoYoZ49DPp9xUsZ9JBZlzy2nvWQ4n9WQnEWz1TFX5STlQEcX5UEdg1eegXuy6rQYdSxVnuo1lEHorGlwYeW2SMPo15NrFk25I4n5A9MqBB0gjva2esh/iS0IfIhntBMg30AD1vsMaQBVybc7yFtVGjtoAEKDNdGB1G0ARiksyEpqIGkIEtQJtUaUY3m4slUind48QjOMpGaUGoMT0LJoofeT2fk6ppcnv32iUzGs/MPcXAAwNx8mn24vrq4vpr9cjudjd99mo3Pry/G9tACkErFLDx3951Oh/E5UlURKikNpCbNIZxU5jktWHTSQfACBKrMYrVJEmwlPBewr1hci6e0tO6SGqoGnOIxhnfklIUe+QEKrS30IwqwNgyogAdeKWE4SdYASFib9YevCnOlXhaGw1pYyRXE8DmwksGJjzQA3+HBXQ5EEFlKHRZQ2wADuF8DBK9VcQiySCXjPafZv4LaVaKX9PB4BOy+bHFN2AkIL/kTEwu4eci4XTXg9HeosaFtq/nir8vdL6ZlyQsGYa12wWtC1Nj2jKBBzvAnE1oKZlVeWgydoh70LQa5Hh9GFvDfQcDpK5UovuYHSz00zyq99GVo2ai2FfAcOhTHaL9OOMjClTDLts/gGbd1QdX6Amo6tbUQlopDLcRBNuzbXtrP+IKm634Q2SoxDX+TsK4zx67fhe1hZEOvzwLH54sLwzdnJKGaZ6LgxJPDmrWO4gd0y21Rcih1nvqmLoq5opA6VWr5kSyyNQa+lEMD7CeyKlhjAmlZKSgcr0txNw/a0eGeXOIiuBZEs2xz9kgzwSiY1t40R4VUOfCssVO35FnJlavnvd0OgxeZTMJgD5frAO7mpXPfdyDBFCN7Pivua4yk8s5DuI2tkzZfFc+crO0Ojgs3FGKksxa1vAbaKrd9xN/PoJXeYcF1c329024yzL7qaYZTWa5tBoW1Mz2vMGpDaf2FYO5a6QAvIP+qZLCS6mGeyZUeQG7zhaJ2kPUdWHidZ8GmUGsEB/5+9eBZ965R/B4Be/vkYDQfDZPRMZGwGwA6L4gzQReF1EakeqBg4SDlfOQtipRmJKmYA3D9uugzb4ktQKboCubXRvr+5H+5PJ+kjYGvb9HNKucD9OXVUma87+q3bguKL8CEggDQnR3Cm2oF7v67wH6mW9h0/QT2i1IPZE6fD++mXE49t8euMXba3ehTsVeFXfMJMBRZu0KclvGOKDYiF8WCwFytQ4+2ldUtNrgcksn01/EF+Xg2vSKTny8vyWz6cXr1ntzcXk+ml2Nydn4+vpmNL4JexouwvAtgZ+IsuI+i7v3fwOabp91Y+03bexGxf5GCoKAPkSVWedAa+pZHW6n4XznVmOinS54+6G+4dDT5Rz5td1V7x/a/gO0nxBltfQF3j/rq6O1oW8PWlmt3k83odu5Ac4bteHf+fg5sCcDC0Mw1my5IzO0CQQ1o8XSwak9gdHJYVp3NoGk/h8n87cH+fvoTSw7Y8eiIJQk9Tg7SN/PhIR0ev7Uub/6zgC238NaOt2sFkG0a+v0h+rKzFfwFd4teMzwNAAA=",validate=True))
+          assert hashlib.sha256(blob).hexdigest()=="efff0504107a04e71788effab4d7737102c253f52bf4ae6bf2a0a73f890b4909"
+          (Path(os.environ["RUNNER_TEMP"])/"539-original-legacy.py").write_bytes(blob)
+          blob=gzip.decompress(base64.b64decode("H4sIAAAAAAAC/4VW227jNhB911eoQAFKsKw4m0s3BoRiiwYo0N1tEGwfFqor0BIlcSORBEn5giD/3hlSduy1N/WDTVHDc87MHI1ca9mHitq248uQ90pqGz7AZTCuW2rwVvLNSJFIk2iWmGGptCyZMSE1oVGJ2Zqg0XJQGaxSqptVfrkI5GAzRIqkSZlYcS1FTh7//vz5/rH4cv/pgSziC3JzdTcFMFkbcuEg8FjaP1VcR4pqJqzJvuiBJWzDjS3kk7uKA7XNcqK2tpXiiiRk+htZBEJWDHbxB7emlhm7X0w1w3yYzoxiJUbTnlXZc0A0azTkwqUg8zyI1HaSEzxhLvC76K4LQS1fsaIFBVJvU7Uli+TyJk6CCLlOwksqVtTsw7+ZffgZ7Jpv7KBZwcUKkt3D3/0gvB8siJHiOzHvzoupmAbhVdFKuFCQJVC44ygqGSMrThsBAbyE9eGBMY9SCqtpadPSZXJ1eZ6r1rTnoiks61VHLSuWWq4N04UppWK+Cu/PZdUw+e728jWznjfaizwo9MGhQ70nzSnW3LaVpmvaGTyP7e9YQ8vtdEkN67hgKGQWL5KA7GLBG5CkYKUFB7xB1VMuin3sOSowL0mM1REsLsgrbHxC6WW/zff/qQGNOqIcYU/5fDPf5js27gHf+fRGyFMu8DSrdlRHT//9w8cPX4uHr9ACgMNH0uPhnEjLdRXF8dm0POIpU+dr+EN/6OvrXwpV34458ZJ2xXKoGmZ3Kb0WqGXlk/fGsd/GLpiW6goNvjeqO7HDAaarqb66uz3fF7xdjwkEL0HLaAWDKHUQhY+OctJwHFiaraYw+wxOsT/uP/wOgzKtwEoVi+IUELmK4qAcNE7HLF8EtdQhT6KyrxIRh1yETAw9g2eIRW7I5W6wLuJ5EMJHIa8ehIsvqXLTxysYZytGIeYT2ybLTi4RMo+IsZXrv0r9Kk7cHtN63INVvPAk+HGJ1+SZv0yfAeoltRt4ENK15jgctlDcCNE9n2Ubm0U76Mkeb5c4GWw9fe+KA9OlBIe7Y7wORUhFFUIy+WyRZX76v4oo5QBFol0XaZYaRnXZRpr8sySTtdTVBJZmQibYJqjZkul44u4mqCd2VcC4xN8cC+FsQaDWUABFzW5ZU94RdA+U5YkrBYbFbnuhMHlA6ve6llIeC/v3kYpw1INSQsf1KxJ7TfD+TT/FLuWjc3/9+fNhwI7UsPlIha11m6NxUgoKRRU9E/QimeN3QqCMZI7GIPC+hWkITmFgEIE9gLtMmMHASxhiEDQZPYHPxrubWwDxfxZSf71vZ5y2bFPxBnKJ4mQ0zZuHXOsPDr34hJTmwjrjHgnzYupuMO2BhaHgh1Eh9FJI68sxH6GwYvn0ejabzcdGjaNN9j3U2KT4t2dvWoyOcCethl6ZaCxlwkWFjyK8hBlSwZDIRr/GAf4jwlpGSEfFNtrkvraLn7LZThPsvdZ24Wy3wZ6PBDH0M/gP8AWEGqkJAAA=",validate=True))
+          assert hashlib.sha256(blob).hexdigest()=="7a95383ee42a2f6017378668d85ef2cfc9cb49c561b33a9314b96023a41fae66"
+          (Path(os.environ["RUNNER_TEMP"])/"539-driver.py").write_bytes(blob)
+          PY
+          test "$(git rev-parse HEAD)" = b01d39a8d0820ee1df08462754a979106bc7a32a
+          python3 -B "$RUNNER_TEMP/539-driver.py" "$PROOF_GROUP"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: 539-presubmit-${{ matrix.group }}
+          path: ${{ runner.temp }}/539-proofs/
+          if-no-files-found: error
