@@ -64,7 +64,7 @@ python -B docs/r15-review/inventory.py --axiom 公理層.md --format json
 python -B tests/test_b1812_r15_inventory.py
 ```
 
-正式交付的取證與重判沿原版 intake runner；上述直接入口僅供本地重跑。新 suite 宣告仍為官方 initializer 產生的 pending，沒有手填正式 census 或成本。
+正式交付的取證與重判沿原版 intake runner；上述直接入口僅供本地重跑。最初宣告由官方 initializer 產生，計數當時待量測。正式量測通過 30/30，登錄的計數與成本由官方匯入器從該次原始收據產生。[GitHub Actions 原始量測](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46915537302/job/143582402934)
 
 ## 結果與退出碼
 
