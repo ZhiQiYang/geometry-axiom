@@ -1,0 +1,54 @@
+name: Confirm 558-native-51515275306c
+on:
+  push:
+    branches: [codex/550-proof-558-native-51515275306c]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  adopt-official-measurements:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 51515275306c25b90c8c87a41237160e322c7dde
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Stage the exact official measurement archives with the registry importer
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 51515275306c25b90c8c87a41237160e322c7dde
+          mkdir "$RUNNER_TEMP/import-stage"
+          mkdir "$RUNNER_TEMP/import-46923379213"
+          python3 -B tests/native_registry.py --import-suite py:test_patch_intake --run-id 46923379213 --job-id 143611134124 --artifact-id 15629477767 --member report.json --planning-upper-ms 3000 --out "$RUNNER_TEMP/import-46923379213"
+          cp -a "$RUNNER_TEMP/import-46923379213/." "$RUNNER_TEMP/import-stage/"
+          mkdir "$RUNNER_TEMP/import-46926336142"
+          python3 -B tests/native_registry.py --import-suite py:test_patch_intake_runners --run-id 46926336142 --job-id 143622131338 --artifact-id 15632986798 --member report.json --planning-upper-ms 5000 --out "$RUNNER_TEMP/import-46926336142"
+          cp -a "$RUNNER_TEMP/import-46926336142/." "$RUNNER_TEMP/import-stage/"
+
+      - name: Package the exact staged files
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain=v1 --untracked-files=no)"
+          test -n "$(find "$RUNNER_TEMP/import-stage" -type f -print -quit)"
+          cp -a "$RUNNER_TEMP/import-stage/." .
+          git add -- tests/suites.d tests/native-costs.d tests/registry-evidence/native
+          git diff --cached --quiet && exit 1
+          mkdir "$RUNNER_TEMP/receipts"
+          git write-tree > "$RUNNER_TEMP/receipts/tree.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/receipts/base.txt"
+          git diff --cached --name-status > "$RUNNER_TEMP/receipts/files.txt"
+          cat "$RUNNER_TEMP/receipts/files.txt"
+          git -c user.name=Codex -c user.email=codex@users.noreply.github.com commit -m '以官方 suite 量測採入計數與成本'
+          git rev-parse HEAD > "$RUNNER_TEMP/receipts/head.txt"
+          git update-ref refs/heads/line3-official-result HEAD
+          git bundle create "$RUNNER_TEMP/receipts/official.bundle" refs/heads/line3-official-result ^51515275306c25b90c8c87a41237160e322c7dde
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: official-native-import
+          path: ${{ runner.temp }}/receipts/
+          if-no-files-found: error
