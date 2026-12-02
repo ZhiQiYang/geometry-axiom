@@ -1,0 +1,44 @@
+name: Verify the original G2 measurement receipts
+on:
+  push:
+    branches: ['codex/g2-cost-adoption-6a0a90e1-03']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: line4-proof
+          persist-credentials: false
+          path: supervisor
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6a0a90e10b176a97ffec7817437cc3f639304c1f
+          fetch-depth: 8
+          persist-credentials: false
+          path: product
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Run the pinned source importers against the official measurements
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eo pipefail
+          python3 -Bu ../supervisor/line4-proof/adopt-g2.py 2>&1 | tee "$RUNNER_TEMP/g2-import.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: g2-import-log
+          path: ${{ runner.temp }}/g2-import.log
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: g2-official-measurements
+          path: ${{ runner.temp }}/g2-adopted
+          if-no-files-found: error
