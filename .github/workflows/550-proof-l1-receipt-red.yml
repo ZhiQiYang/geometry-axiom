@@ -1,0 +1,38 @@
+name: Confirm l1-receipt-red
+on:
+  push:
+    branches: [codex/550-proof-l1-receipt-red]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5a35f12bd2b86c1e46e7814acdec3f51f7cf6197
+          persist-credentials: false
+          sparse-checkout: |
+            tests
+            .github/scripts
+      - shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 5a35f12bd2b86c1e46e7814acdec3f51f7cf6197
+          mkdir "$RUNNER_TEMP/proof"
+          set +e
+          python3 -I tests/test_patch_intake_runners.py IntakeRunnerTests.test_python_true_green ManualReceiptTests.test_manual_receipt_entrypoint > "$RUNNER_TEMP/proof/tests" 2>&1
+          status=$?
+          set -e
+          cat "$RUNNER_TEMP/proof/tests"
+          test "$status" = 1
+          grep -F 'L1_RUNNER_IMPLEMENTATION_PRESENT' "$RUNNER_TEMP/proof/tests"
+          grep -F 'L1_MANUAL_RECEIPT_ENTRYPOINT' "$RUNNER_TEMP/proof/tests"
+          grep -F 'FAILED (failures=2)' "$RUNNER_TEMP/proof/tests"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: manual-verification
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: error
