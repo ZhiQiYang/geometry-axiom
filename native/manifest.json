@@ -1,0 +1,283 @@
+{
+  "schema": "geometry-patch-intake/1",
+  "repository": "ZhiQiYang/geometry-axiom",
+  "source_issue": 386,
+  "base": null,
+  "branch_hint": "intake/b188-r18-stagger-refusal-20261202",
+  "title": "B188 R18: explain exact native stagger refusals through shared presentation",
+  "artifacts": [
+    {
+      "id": "B188_R18_T",
+      "role": "test",
+      "name": "R18-T.patch",
+      "compression": "xz",
+      "comments": [
+        {
+          "id": 7335563911,
+          "body_sha256": "a91fbd2e05a677c36eaa00bc67eb506b578794aac3dff4223e1bbadd15c35231"
+        }
+      ],
+      "transport_bytes": 8332,
+      "transport_sha256": "bfaec10df6dd284fee7df26a92a406860d1971754f8d57207ad5c018cbe11de3",
+      "decoded_bytes": 25892,
+      "decoded_sha256": "889826cf51208284934d52a1464d05a326f4532983e452c57facb44b94363047",
+      "files": [
+        {
+          "path": "tests/diagnostics/b188/stagger-refusal-browser.cjs",
+          "operation": "add",
+          "before": null,
+          "after": {
+            "sha256": "000110324ad5ff5c66ace5874498f89b70391f76a596ee44a3f8c6de30ca7e08",
+            "bytes": 11262,
+            "mode": "100644"
+          }
+        },
+        {
+          "path": "tests/suites.d/node__b188-stagger-refusal.json",
+          "operation": "add",
+          "before": null,
+          "after": {
+            "sha256": "cbb3ccc31ef7710543c32889e0e1266d65feadd5d24c241cd82b4c323bf38141",
+            "bytes": 526,
+            "mode": "100644"
+          }
+        },
+        {
+          "path": "tests/suites.d/py__test_b188_stagger_native.json",
+          "operation": "add",
+          "before": null,
+          "after": {
+            "sha256": "420a310d467c64ff8522f3b52ecb73b044afaaa7e46be02762682d799fecad8a",
+            "bytes": 569,
+            "mode": "100644"
+          }
+        },
+        {
+          "path": "tests/test_b188_stagger_native.py",
+          "operation": "add",
+          "before": null,
+          "after": {
+            "sha256": "d7ec712a3e10b605d9313474d7ddace65e10c63540c4e3ef4a275740b15cfe62",
+            "bytes": 5874,
+            "mode": "100644"
+          }
+        },
+        {
+          "path": "tests/test_b188_stagger_refusal.js",
+          "operation": "add",
+          "before": null,
+          "after": {
+            "sha256": "d37162041b97d61c0f3f958444bf45e993ba7e90ebecc836d41f52b7f17bbc31",
+            "bytes": 5867,
+            "mode": "100644"
+          }
+        }
+      ]
+    },
+    {
+      "id": "B188_R18_P",
+      "role": "product",
+      "name": "R18-P.patch",
+      "compression": "xz",
+      "comments": [
+        {
+          "id": 7335564479,
+          "body_sha256": "d20df2784efd47ababcf696905197352402b454c46d65cc9b8563ab1f9c3a4fd"
+        }
+      ],
+      "transport_bytes": 1056,
+      "transport_sha256": "2fdbcd7a6ab516b2c5f8375c7bcefa62218ae664121796eb9fc03e190af48f7f",
+      "decoded_bytes": 2146,
+      "decoded_sha256": "a239c603b950f877dac0ed6feeae6db597144eb0846d48b88d6dc744ab9b6afd",
+      "files": [
+        {
+          "path": "geometry-web/refusal-messages.js",
+          "operation": "modify",
+          "before": {
+            "sha256": "3c4322b975ce8ec970f67801522868031b6dbaabc42c5adcbb434618d5aa2dd2",
+            "bytes": 7085,
+            "mode": "100644"
+          },
+          "after": {
+            "sha256": "a67ee937ed2fdfbd729bc5b621220312eeadc645b74dd2fa239a50e118d9b5b8",
+            "bytes": 8194,
+            "mode": "100644"
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "artifact_id": "B188_R18_T",
+      "checks": [
+        {
+          "command": {
+            "profile": "node-test",
+            "target": "tests/test_b188_stagger_refusal.js"
+          },
+          "expected": {
+            "outcome": "assertion-failure",
+            "total": 8,
+            "failures": [
+              {
+                "test": "B188_R18_NEW: new double-axis refusal has exact source, reason and repair",
+                "marker": "B188_R18_NEW"
+              },
+              {
+                "test": "B188_R18_LEGACY: editing legacy values explains the same-edit recovery without banning replay",
+                "marker": "B188_R18_LEGACY"
+              },
+              {
+                "test": "B188_R18_WRAPPER: exactly one native line wrapper retains byte-exact diagnostic",
+                "marker": "B188_R18_WRAPPER"
+              },
+              {
+                "test": "B188_R18_INTEGER: signed native offsets are never rounded through JavaScript Number",
+                "marker": "B188_R18_INTEGER"
+              },
+              {
+                "test": "B188_R18_NEW_UI: invalid preview offers a return path, then accepts corrected owner",
+                "marker": "B188_R18_NEW_UI_HUMAN_PRIMARY"
+              },
+              {
+                "test": "B188_R18_LEGACY_UI: invalid preview offers a return path, then accepts corrected owner",
+                "marker": "B188_R18_LEGACY_UI_HUMAN_PRIMARY"
+              }
+            ]
+          }
+        },
+        {
+          "command": {
+            "profile": "python-unittest",
+            "target": "tests/test_b188_stagger_native.py"
+          },
+          "expected": {
+            "outcome": "assertion-failure",
+            "total": 2,
+            "failures": [
+              {
+                "test": "test_b188_stagger_native.StaggerRefusalPresentation.test_B188_R18_NATIVE_LEGACY",
+                "marker": "B188_R18_NATIVE_LEGACY_HUMAN_MESSAGE"
+              },
+              {
+                "test": "test_b188_stagger_native.StaggerRefusalPresentation.test_B188_R18_NATIVE_NEW",
+                "marker": "B188_R18_NATIVE_NEW_HUMAN_MESSAGE"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "artifact_id": "B188_R18_P",
+      "checks": [
+        {
+          "command": {
+            "profile": "node-test",
+            "target": "tests/test_b188_stagger_refusal.js"
+          },
+          "expected": {
+            "outcome": "pass",
+            "total": 8
+          }
+        },
+        {
+          "command": {
+            "profile": "python-unittest",
+            "target": "tests/test_b188_stagger_native.py"
+          },
+          "expected": {
+            "outcome": "pass",
+            "total": 2
+          }
+        }
+      ]
+    }
+  ],
+  "withdrawals": [
+    {
+      "id": "B188_R18_RESTORE_RAW_I24",
+      "path": "geometry-web/refusal-messages.js",
+      "source_sha256": "a67ee937ed2fdfbd729bc5b621220312eeadc645b74dd2fa239a50e118d9b5b8",
+      "before": "    let match=full(/^I24: 網格系統 (0|[1-9]\\d*) 的 u、v 兩軸都設了相位差。同一份網格只能有一軸錯開（D10b）；請只保留一軸的 stagger$/,native);\n    if(match)return make('STAGGER_TWO_AXES','I24',`網格系統 ${match[1]}／u、v 軸相位差`,\n      '這次編輯讓 u、v 兩軸同時設了相位差；新提交只能有一軸錯開。',\n      '返回網格設定，只保留一軸的相位差，移除另一軸的相位差後再重新預覽。');\n    match=full(/^I24: 網格系統 (0|[1-9]\\d*) 提交前後都是兩軸錯開，但 ([uv]) 軸相位差由 (0|-?[1-9]\\d*) 改成 (0|-?[1-9]\\d*)。要改請先在同一筆編輯裡移除一軸，再改剩下那軸（D10b）$/,native);\n    if(match)return make('STAGGER_LEGACY_EDIT','I24',`網格系統 ${match[1]}／${match[2]} 軸相位差`,\n      `這份舊資料原有兩軸相位差；這次將 ${match[2]} 軸由 ${match[3]} 改成 ${match[4]}，同時保留了另一軸的相位差。`,\n      '返回網格設定，在同一筆編輯裡先移除另一軸的相位差，再改要保留的那一軸，最後重新預覽。');\n    match=full(/^I25a: (DIVISION_NOT_EXACT|DIVISION_RANGE|SOURCE_KIND|RULE_REFERENCED|RULE_MISSING|INDEX_RANGE|SELECTOR_MISS) source (0|[1-9]\\d*) rule (0|[1-9]\\d*)$/,native);\n",
+      "after": "    let match=full(/^I25a: (DIVISION_NOT_EXACT|DIVISION_RANGE|SOURCE_KIND|RULE_REFERENCED|RULE_MISSING|INDEX_RANGE|SELECTOR_MISS) source (0|[1-9]\\d*) rule (0|[1-9]\\d*)$/,native);\n",
+      "checks": [
+        {
+          "command": {
+            "profile": "node-test",
+            "target": "tests/test_b188_stagger_refusal.js"
+          },
+          "expected": {
+            "outcome": "assertion-failure",
+            "total": 8,
+            "failures": [
+              {
+                "test": "B188_R18_NEW: new double-axis refusal has exact source, reason and repair",
+                "marker": "B188_R18_NEW"
+              },
+              {
+                "test": "B188_R18_LEGACY: editing legacy values explains the same-edit recovery without banning replay",
+                "marker": "B188_R18_LEGACY"
+              },
+              {
+                "test": "B188_R18_WRAPPER: exactly one native line wrapper retains byte-exact diagnostic",
+                "marker": "B188_R18_WRAPPER"
+              },
+              {
+                "test": "B188_R18_INTEGER: signed native offsets are never rounded through JavaScript Number",
+                "marker": "B188_R18_INTEGER"
+              },
+              {
+                "test": "B188_R18_NEW_UI: invalid preview offers a return path, then accepts corrected owner",
+                "marker": "B188_R18_NEW_UI_HUMAN_PRIMARY"
+              },
+              {
+                "test": "B188_R18_LEGACY_UI: invalid preview offers a return path, then accepts corrected owner",
+                "marker": "B188_R18_LEGACY_UI_HUMAN_PRIMARY"
+              }
+            ]
+          }
+        },
+        {
+          "command": {
+            "profile": "python-unittest",
+            "target": "tests/test_b188_stagger_native.py"
+          },
+          "expected": {
+            "outcome": "assertion-failure",
+            "total": 2,
+            "failures": [
+              {
+                "test": "test_b188_stagger_native.StaggerRefusalPresentation.test_B188_R18_NATIVE_LEGACY",
+                "marker": "B188_R18_NATIVE_LEGACY_HUMAN_MESSAGE"
+              },
+              {
+                "test": "test_b188_stagger_native.StaggerRefusalPresentation.test_B188_R18_NATIVE_NEW",
+                "marker": "B188_R18_NATIVE_NEW_HUMAN_MESSAGE"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "declarations": {
+    "native_suites": [
+      {
+        "id": "node:b188-stagger-refusal",
+        "path": "tests/suites.d/node__b188-stagger-refusal.json"
+      },
+      {
+        "id": "py:test_b188_stagger_native",
+        "path": "tests/suites.d/py__test_b188_stagger_native.json"
+      }
+    ],
+    "canvas_sections": []
+  },
+  "unrun": [
+    "Remote H5 base and witness unresolved; do not dispatch this template.",
+    "Chromium 1400x900 and 390x844 scripts written but not run.",
+    "New native suites remain pending-ci-census; no formal cost/count adopted."
+  ]
+}

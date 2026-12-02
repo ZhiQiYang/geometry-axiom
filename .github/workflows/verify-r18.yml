@@ -1,0 +1,44 @@
+name: Verify R18 named failures and restored native behavior
+on:
+  push:
+    branches: ['codex/line4-r18-native-witness-20261203']
+permissions:
+  contents: read
+jobs:
+  exact:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {phase: t, sha: 8e82961a48d29661aa2ef04740b31485358070c6}
+          - {phase: p, sha: 34e29a55270f7805814b29c421d80fe5570d3ee4}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: carrier
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.sha }}
+          path: product
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+            !/.github/evidence/
+      - name: Verify the exact named R18 assertions and native bridge integrity
+        working-directory: product
+        env:
+          OUT: ${{ runner.temp }}/r18
+          PHASE: ${{ matrix.phase }}
+          TESTED_SHA: ${{ matrix.sha }}
+        run: python3 -B ../carrier/native/verify.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: r18-named-${{ matrix.phase }}-${{ matrix.sha }}
+          if-no-files-found: error
+          path: ${{ runner.temp }}/r18
