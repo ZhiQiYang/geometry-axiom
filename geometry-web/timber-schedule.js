@@ -105,7 +105,9 @@
     // 每次匯出重新讀取各列，共用本次已跳脫的相同文字。
     const encoded=new Map();
     function encode(value){
-      const text=String(value??'');
+      if(value==null||value==='') return '""';
+      if(typeof value==='number'&&value>=0) return '"'+value+'"';
+      const text=String(value);
       let cell=encoded.get(text);
       if(cell===undefined){
         cell=csvCell(text);
@@ -113,12 +115,27 @@
       }
       return cell;
     }
+    const unknown=encode('未知／未設定');
+    const emptyAssembly=Array(7).fill('""').join(',');
     const lines=[header.map(encode).join(',')];
     for(const r of sorted(snapshot.rows,order)){
-      const fields=[r.kind,r.id,r.surface,r.role,r.A,r.B,r.L,r.dir,r.side,sourceText(r),
-      r.anchor,r.selector,JSON.stringify(r.origin),JSON.stringify(r.finish),r.sourceFingerprint,'未知／未設定','未知／未設定',JSON.stringify(r.sources,(key,value)=>key==='terminal'?undefined:value),
-      r.assembly?.instanceId,r.assembly?.memberId,r.assembly?.bindingId,r.assembly?.ruleId,r.assembly?.ruleVersion,r.assembly?.ruleFingerprint,r.assembly?.bindingFingerprint,...(repeated?[r.assembly?.identity?JSON.stringify(r.assembly.identity):'']:[])];
-      lines.push(fields.map(encode).join(','));
+      const a=r.assembly;
+      const definitions=JSON.stringify(r.sources,(key,value)=>key==='terminal'?undefined:value);
+      const fields=[
+        encode(r.kind),encode(r.id),encode(r.surface),encode(r.role),encode(r.A),encode(r.B),encode(r.L),
+        encode(r.dir),encode(r.side),encode(sourceText(r)),encode(r.anchor),encode(r.selector),
+        encode(JSON.stringify(r.origin)),encode(JSON.stringify(r.finish)),encode(r.sourceFingerprint),
+        unknown,unknown,encode(definitions)
+      ];
+      if(a){
+        fields.push(encode(a.instanceId),encode(a.memberId),encode(a.bindingId),encode(a.ruleId),
+          encode(a.ruleVersion),encode(a.ruleFingerprint),encode(a.bindingFingerprint));
+      }else{
+        // 未配置組構的角材仍完整輸出七個帶引號的空欄。
+        fields.push(emptyAssembly);
+      }
+      if(repeated) fields.push(encode(a?.identity?JSON.stringify(a.identity):''));
+      lines.push(fields.join(','));
     }
     return '\ufeff'+lines.join('\r\n')+'\r\n';
   }
