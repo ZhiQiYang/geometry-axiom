@@ -52,6 +52,12 @@ def request(body, ask_bridge, *, mode):
         keys = ({'schema', 'boundaryId', 'template'} if versioned else {'schema', 'boundaryId'}) if mode == 'read' else {
             'schema', 'boundaryId', 'on', 'contextKey', 'definitionFingerprint',
             'expectedRevision', 'template', 'parameters', 'layout', 'material', 'sources'}
+        if mode == 'preview' and type(value) is dict and 'existing' in value:
+            keys.add('existing')
+            existing = value['existing']
+            if (type(existing) is not dict or set(existing) != {'fillId', 'hostId', 'gridId'}
+                    or not all(_u32(item) for item in existing.values())):
+                raise ValueError('沿用鋪排須明選完整的 uint32 fillId、hostId、gridId')
         if type(value) is not dict or set(value) != keys or not _u32(value['boundaryId']):
             raise ValueError('需完整明示欄位與 uint32 邊界識別')
         schema = (value['schema'] if versioned else 'framing-template-read/1') if mode == 'read' else 'framing-template-generate/1'
