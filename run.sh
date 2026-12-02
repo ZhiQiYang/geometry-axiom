@@ -68,6 +68,7 @@ case "$GROUP" in
       python3 -c 'import json,os; from pathlib import Path; r=json.loads((Path(os.environ["OUT"])/"result.json").read_bytes()); failed=[c["name"] for c in r["checks"] if not c["pass"]]; expected="V533_12_DERIVED_TIMBER_CANDIDATES" if os.environ["WITHDRAWN_PACKAGE"]=="h3" else "V533_11_SAVED_CEILING_ENTRY"; assert not r["errors"] and failed==[expected],(r["errors"],failed); print("已確認單一具名失敗",expected)'
     fi ;;
   issues) bash witness/issues.sh | tee "$OUT/browser.log" ;;
+  r18) bash witness/r18.sh | tee "$OUT/browser.log" ;;
   issue-d04) ISSUES_ONLY=D04 bash witness/issues.sh | tee "$OUT/browser.log" ;;
   issue-d04-d12) ISSUES_ONLY=D04,D12 bash witness/issues.sh | tee "$OUT/browser.log" ;;
   issue-existing|r22-only)

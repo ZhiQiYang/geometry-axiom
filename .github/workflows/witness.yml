@@ -11,10 +11,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [1400,390]
+        width: [1400]
         target:
-          - {group: form-main, mode: after, sha: 50df9af684a620ff54631c5536d03bfc213508e5}
-          - {group: bom, mode: after, sha: 50df9af684a620ff54631c5536d03bfc213508e5}
+          - {group: r18, mode: before, sha: 8e82961a48d29661aa2ef04740b31485358070c6}
+          - {group: r18, mode: after, sha: 34e29a55270f7805814b29c421d80fe5570d3ee4}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
