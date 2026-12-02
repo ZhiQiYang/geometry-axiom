@@ -1,0 +1,150 @@
+name: Confirm l6-raw-20261203
+on:
+  push:
+    branches: [codex/550-proof-l6-raw-20261203]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  l6-proof:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: dbe8d11d23ead0b0ff36c8f228f12d5ea541dd68
+          path: P
+          fetch-depth: 3
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+            !/.github/evidence/
+            !/tests/evidence/
+            !/tests/release-evidence/
+            !/geometry-core/domain-decoupling/evidence/
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6e869d775b72380176ee743a1fa7d6ad6ec48f58
+          path: T
+          fetch-depth: 1
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+            !/.github/evidence/
+            !/tests/evidence/
+            !/tests/release-evidence/
+            !/geometry-core/domain-decoupling/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Prove T and P and named withdrawals with real Linux symlinks
+        working-directory: P
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONUTF8: '1'
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          """Temporary, read-only Ubuntu proof for L6's exact original checkout."""
+          import hashlib, json, os, pathlib, re, subprocess, sys, time
+
+          T = '6e869d775b72380176ee743a1fa7d6ad6ec48f58'
+          P = 'dbe8d11d23ead0b0ff36c8f228f12d5ea541dd68'
+          BASE = '16f64b652bf9100c8db1d563dbba5b1c7f42a459'
+          OUT = pathlib.Path(os.environ['RUNNER_TEMP']) / 'l6-proof'
+          OUT.mkdir()
+          def git(*args): return subprocess.check_output(['git', *args])
+          def head(): return git('rev-parse','HEAD').decode().strip()
+          assert head() == P
+          assert git('rev-parse',P+'^').decode().strip() == T
+          assert git('rev-parse',T+'^').decode().strip() == BASE
+          metadata = {'source': P,'T': T,'base':BASE,'run':os.environ['GITHUB_RUN_ID'],'attempt':os.environ['GITHUB_RUN_ATTEMPT'],'workflow_sha':os.environ['GITHUB_SHA']}
+          (OUT/'identity.json').write_text(json.dumps(metadata,indent=2))
+          entries = {
+              'readiness': ('py','.github/scripts/test_ci_preflight.py',15,['L6_PREFLIGHT_INSTALLED']),
+              'producer': ('py','tests/diagnostics/l6_producer_walk_check.py',8,['L6_PRODUCER_SKIP_VENDOR_TRAVERSAL']),
+              'reader': ('py','tests/diagnostics/l6_reader_trace_speed_check.py',11,['R536_READER_NO_IRRELEVANT_LEXING','R536_READER_PLAIN_LINE_NO_CHARACTER_WALK']),
+              'history': ('py','tests/diagnostics/ci_history_check.py',11,['L6_HISTORY_COLLECTOR_REQUIRED']),
+              'chrome': ('node','tests/diagnostics/l6_chrome_startup_check.cjs',12,['not ok 1 - L6_CHROME_']),
+              'entry': ('node','tests/diagnostics/infra_cdp_entrypoint_check.cjs',2,['INFRA_CDP_STARTUP_GUARD_ENTRY']),
+              'canvas': ('node','tests/test_canvas_shards.js',1,['L6_CANVAS_COMPLETE_DEPENDENCIES']),
+          }
+          def args_for(key):
+              lang,path,_,_=entries[key]
+              if lang=='py':return [sys.executable,'-B',path]
+              return ['node','--test','--test-reporter=tap',*(['--test-name-pattern=^workflow：canvas'] if key=='canvas' else []),path]
+          def inp(s):return hashlib.sha256(s).hexdigest()
+          records=[]
+          def run(label,args,code,markers=(),count=None):
+              start=time.monotonic()
+              result=subprocess.run(args,capture_output=True)
+              for suffix,raw in [('stdout',result.stdout),('stderr',result.stderr)]: (OUT/(label+'.'+suffix)).write_bytes(raw)
+              txt=(result.stdout+result.stderr).decode(errors='replace')
+              count_ok=(count is None or re.search(r'(?m)^(?:Ran '+str(count)+r' tests? in |# tests '+str(count)+r'$)',txt) is not None)
+              setup=bool(re.search(r'(?m)^ERROR: |ModuleNotFoundError:|ImportError:|MODULE_NOT_FOUND|SyntaxError:',txt))
+              good=(result.returncode==code and all(m in txt for m in markers) and count_ok and not setup)
+              row={'stage':label,'argv':args,'expected':code,'actual':result.returncode,'markers':list(markers),
+                    'count':count,'count_ok':count_ok,'setup_error':setup,'valid':good,'elapsed_seconds':time.monotonic()-start,
+                    'stdout_sha256':inp(result.stdout),'stderr_sha256':inp(result.stderr)}
+              records.append(row)
+              (OUT/'results.json').write_text(json.dumps(records,indent=2))
+              print(label,result.returncode,good,flush=True)
+              if not good: print(txt[-3500:],flush=True)
+          def cycle(label,key,marker,path=None,old=None,new=None,args=None,mut_args=None):
+              args=args if args is not None else args_for(key)
+              run(label+'.before',args,0)
+              if path:
+                  path=pathlib.Path(path);raw=path.read_bytes()
+                  old=old.encode();new=new.encode()
+                  assert old in raw, (label,old)
+                  try:
+                      path.write_bytes(raw.replace(old,new,1))
+                      run(label+'.withdraw',mut_args or args,1,[marker])
+                  finally:path.write_bytes(raw)
+                  assert path.read_bytes()==raw
+              else:run(label+'.withdraw',mut_args,1,[marker])
+              run(label+'.restored',args,0)
+          for stage,sha,expected in [('T',T,1),('P',P,0)]:
+              os.chdir(pathlib.Path(os.environ['GITHUB_WORKSPACE'])/stage)
+              assert head()==sha
+              for key,(_,path,count,markers) in entries.items():
+                  run(stage+'.'+key,args_for(key),expected,markers if expected else [],count)
+          assert head()==P
+          run('source-review-exact',[sys.executable,'-B','tests/diagnostics/l6_browser_source_review.py'],0,
+              ['L6_SOURCE_REVIEW_EXACT: tests/registry-source-reviews/geometry-web/cdp_test.js.json',
+               'L6_SOURCE_REVIEW_EXACT: geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json'])
+
+          mutations={'readiness': [['strict-exit', 'preflight', 'if result["strict_exit"] == 0 and not result["rerun_ids"] and not result["blocking_ids"]:', 'if True:', 'test_10_plan_strict_exit_not_process_exit', 'L6_PLAN_STRICT_EXIT_NOT_PROCESS_EXIT'], ['wrapped-io', 'preflight', '"unknown" if unconfirmed_cause(error) else "invalid"', '"invalid"', 'test_13_wrapped_io_and_git_error_are_unknown', 'L6_WRAPPED_IO_NOT_INVALID'], ['declaration-supervisor', 'preflight', 'for name in WORKERS}', 'for name in NAMES}', 'test_12_declarations_are_supervised_workers', 'L6_DECLARATIONS_USE_SUPERVISED_WORKER'], ['canvas-prefix', 'preflight', "name:'canvas',state:'unknown',", "name:'canvas',state:'invalid',", 'test_14_canvas_prefix_does_not_prove_bad_evidence', 'L6_CANVAS_PREFIX_IS_NOT_EVIDENCE'], ['matrix-dependency', 'workflow', '    needs: readiness\n    # R378:', '    # R378:', 'test_09_actual_workflow_blocks_fanout_keeps_original_commands', 'L6_NO_PENDING_JOB_FANOUT'], ['join-result', 'workflow', '          test "$READINESS_RESULT" = success\n', '', 'test_15_actual_join_shell_rejects_upstream_nonsuccess', 'L6_JOIN_UPSTREAM_RESULT_MUST_SUCCEED']], 'chrome': [['disable-retry', 'attempt < MAX_ATTEMPTS', 'attempt < 1', 'L6_CHROME_BOUNDED_RETRY_KEEPS_ORIGINAL_POLLS'], ['remove-section-seal', 'endpoint || sectionStarted || websocketStarted', 'endpoint || websocketStarted', 'L6_CHROME_FIRST_SECTION_FAILURE_CANNOT_RETRY_GREEN'], ['reset-polls', 'stopping=false;attempt++;', 'stopping=false;attempt++;polls=0;', 'L6_CHROME_BOUNDED_RETRY_KEEPS_ORIGINAL_POLLS'], ['skip-pipe-close', 'if(!state.closed)return child;', '/* withdrawn: close boundary */', 'L6_CHROME_RAW_PIPES_CLOSE_BEFORE_NEXT_PROCESS']], 'history': [['withdraw-p90', 'math.ceil(len(values) * .9)', 'math.floor(len(values) * .9)', 'L6_HISTORY_P90_NEAREST_RANK'], ['withdraw-presection', 'result.get("sections") == {}', 'True', 'L6_HISTORY_PRODUCT_FAILURE_NOT_ENVIRONMENT: sections']]}
+          for label,source,old,new,method,marker in mutations['readiness']:
+              path={'preflight':'.github/scripts/ci_preflight.py','workflow':'.github/workflows/integration-tests.yml'}[source]
+              cycle(label,'readiness',marker,path,old,new,args=args_for('readiness')+['ReadinessTests.'+method])
+          for label,old,new,marker in mutations['chrome']:
+              cmd=args_for('chrome')
+              cycle(label,'chrome','not ok 1 - '+marker,'tests/diagnostics/l6_chrome_startup.cjs',old,new,
+                    args=cmd[:-1]+['--test-name-pattern=^'+marker+'$',cmd[-1]])
+          for label,old,new,marker in mutations['history']:
+              cycle(label,'history',marker,'tests/diagnostics/ci_history.py',old,new)
+          for label,key,mode,marker in [
+              ('vendor','producer','vendor-traversal','L6_PRODUCER_SKIP_VENDOR_TRAVERSAL'),
+              ('irrelevant','reader','irrelevant-lexing','R536_READER_NO_IRRELEVANT_LEXING'),
+              ('plain','reader','plain-line','R536_READER_PLAIN_LINE_NO_CHARACTER_WALK')]:
+              cycle(label,key,marker,mut_args=args_for(key)+['--withdraw',mode])
+          cycle('canvas-join','canvas','L6_CANVAS_COMPLETE_DEPENDENCIES','.github/workflows/integration-tests.yml','needs: [browser, readiness, evidence-store]','needs: browser')
+          cycle('entry-guard','entry','INFRA_CDP_STARTUP_GUARD_ENTRY','geometry-web/cdp_test.js','chrome=startupGuard.start();','chrome=startBrowser();')
+          assert not git('diff','--name-only','HEAD')
+          (OUT/'restored-head.txt').write_text(head()+'\n')
+          assert len([r for r in records if r['stage'].endswith('.withdraw')])==17
+          assert all(r['valid'] for r in records),[r['stage'] for r in records if not r['valid']]
+
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: l6-550-proof-T-P-withdraw
+          path: ${{ runner.temp }}/l6-proof/
+          if-no-files-found: error
