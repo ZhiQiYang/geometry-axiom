@@ -76,6 +76,9 @@ def parse_clauses(text):
 # ------------------------------------------------------------------
 def _strip_code(line, in_block, keep_literals=False):
     """去掉註解與字串;讀 include 指令時保留字串,不把註解當指令。"""
+    # 沒有跨行註解狀態或起始符號時，原迴圈只會逐字複製。
+    if not in_block and '/' not in line and '"' not in line and "'" not in line:
+        return line, False
     out = []
     j = 0
     while j < len(line):
@@ -120,6 +123,15 @@ def code_sites(src_text, clause_ids):
     所以這種位置要往後找、不是往前找——往前找會把「擋面(StopFace)」
     的橫幅歸給上一個毫不相干的函式。
     """
+    hits = {c: [] for c in clause_ids}
+    if not hits:
+        return hits
+    pattern = re.compile(r"\b(?:" + "|".join(re.escape(c) for c in hits) + r")\b")
+    # 條號完全不在文字中時，函式歸屬分析不會產生任何位置。
+    # source_texts 仍完整讀取 include；此處不保存跨次快取。
+    if not pattern.search(src_text):
+        return hits
+
     lines = src_text.split("\n")
     depth = 0
     in_block = False
@@ -151,11 +163,6 @@ def code_sites(src_text, clause_ids):
             if di >= i:
                 return name
         return "(檔案層)"
-
-    hits = {c: [] for c in clause_ids}
-    if not hits:
-        return hits
-    pattern = re.compile(r"\b(?:" + "|".join(re.escape(c) for c in hits) + r")\b")
 
     for i, ln in enumerate(lines):
         seen = set()

@@ -6,6 +6,7 @@ const floor = require('./cdp_floor.js');
 const shards = require('./canvas_shards.js');
 const canvasRegistry = require('./canvas_registry.js');
 const canvasEvidence = require('../tests/helpers/canvas_shards.js');
+const {createStartupGuard} = require('../tests/diagnostics/l6_chrome_startup.cjs');
 const canvasCapture = require('./canvas_capture.js');
 let shardJournal=null,captureEvidencePlan=null;
 const cdp = require('./cdp_helpers.js');
@@ -127,7 +128,7 @@ function serverFixturePath(localPath) {
   throw Error('Unsupported test server path style or fixture path: '+style+' '+localPath);
 }
 
-let chrome, browserEndpoint=null, browserStartupOutput='';
+let chrome, browserEndpoint=null, browserStartupOutput='', startupGuard;
 async function assertPortAvailable(port,network=net) {
   await new Promise((resolve,reject)=>{
     const probe=network.createServer();
@@ -141,19 +142,25 @@ function verifyBrowserOwnership(version,endpoint,port) {
     const error=Error('CDP browser ownership mismatch: endpoint does not belong to the Chrome process started by this test');error.code='BROWSER_OWNERSHIP';throw error;
   }
 }
-function startBrowser() {
+function startBrowser(attempt=1) {
+  browserEndpoint=null;browserStartupOutput='';
   const profile=PROFILE || fs.mkdtempSync(path.join(os.tmpdir(),'geometry-cdp-'));
   scope.browserProfile=path.resolve(profile);scope.cdpPort=PORT;
   const child=spawn(CHROME, [
   "--headless=new", "--disable-gpu", "--no-first-run", `--remote-debugging-port=${PORT}`,
   "--window-size=1400,900", `--user-data-dir=${profile}`, ...EXTRA_FLAGS, "about:blank"
   ]);
+  const startupRow=chunk=>({utc:new Date().toISOString(),monotonicNs:process.hrtime.bigint().toString(),attempt,pid:child.pid,rawBase64:chunk.toString('base64'),text:chunk.toString()});
+  child.stdout.on('data',chunk=>_log('CHROME_STARTUP_STDOUT '+JSON.stringify(startupRow(chunk))));
   child.stderr.on('data',chunk=>{
-    _log('CHROME_STARTUP_STDERR '+JSON.stringify({utc:new Date().toISOString(),monotonicNs:process.hrtime.bigint().toString(),pid:child.pid,text:chunk.toString()}));
+    _log('CHROME_STARTUP_STDERR '+JSON.stringify(startupRow(chunk)));
+    if(child!==chrome)return;
     browserStartupOutput=(browserStartupOutput+chunk.toString()).slice(-8192);
     const match=browserStartupOutput.match(/DevTools listening on (ws:\/\/\S+)/);
     if(match)browserEndpoint=match[1];
   });
+  child.once('close',(code,signal)=>_log('CHROME_STARTUP_CLOSE '+JSON.stringify({attempt,pid:child.pid,code,signal})));
+  child.once('error',fatal);
   scope.browserPid=child.pid;
   return child;
 }
@@ -233,7 +240,8 @@ function recordLog(...args) {
 async function connect() {
   // A fresh isolated Chrome profile can need longer than ten seconds on Windows.
   for (let i = 0; i < 120; ++i) {
-    if(chrome.exitCode!==null)throw Error('Test Chrome exited before CDP ownership was established: '+browserStartupOutput);
+    chrome=await startupGuard.poll({endpoint:browserEndpoint,sectionStarted:sectionOrder.length>0||passN+failN>0,websocketStarted:Boolean(ws)});
+    if(startupGuard.waiting()){await delay(250);continue;}
     if(!browserEndpoint){await delay(250);continue;}
     try {
       const version=await fetch(`http://127.0.0.1:${PORT}/json/version`,{signal:AbortSignal.timeout(3000)}).then(r=>r.json());
@@ -7490,7 +7498,7 @@ if(require.main===module){
       shardJournal.begin(id);
     }
     console.log=recordLog;
-    (async()=>{await assertPortAvailable(PORT);chrome=startBrowser();chrome.on('error',fatal);_log('CDP_SCOPE '+JSON.stringify(scope));await main();})().catch(fatal);
+    (async()=>{await assertPortAvailable(PORT);startupGuard=createStartupGuard({launch:startBrowser,beforeRestart:()=>assertPortAvailable(PORT),report:row=>_log('CHROME_STARTUP_ATTEMPT '+JSON.stringify(row))});chrome=startupGuard.start();_log('CDP_SCOPE '+JSON.stringify(scope));await main();})().catch(fatal);
   }
   catch(error){_log('CDP preflight failed:',error.message);process.exitCode=1;}
 } else module.exports={runConfiguration,isCanvasShard,assertionVerdicts,evaluationValue,explicitVerdict,assertPortAvailable,verifyBrowserOwnership};

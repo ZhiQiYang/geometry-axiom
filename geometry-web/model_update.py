@@ -234,7 +234,18 @@ def _producer_hash():
     paths = {Path(__file__).resolve(), ROOT / "geometry-web" / "space_modeling.py", ROOT / "current_geometry.c"}
     paths.update(path for _, path in source_closure.source_paths(ROOT))
     for directory in (ROOT / "geometry-core", ROOT / "geometry-web"):
-        paths.update(path for path in directory.rglob("*") if path.suffix in (".c", ".h", ".inc") and "vendor" not in path.parts)
+        # Enumerate the same candidates, but never descend an excluded vendor
+        # subtree. Read and hash all selected bytes on every call: no stat or
+        # fingerprint cache. Directory entries with native suffixes are kept,
+        # so read_bytes still refuses them, as did the original rglob reader.
+        if "vendor" in directory.parts:
+            continue
+        for parent, directories, filenames in os.walk(directory, followlinks=False):
+            directories[:] = [name for name in directories if name != "vendor"]
+            for name in (*directories, *filenames):
+                path = Path(parent) / name
+                if path.suffix in (".c", ".h", ".inc"):
+                    paths.add(path)
     paths.update(ROOT.glob("*.h"))
     paths.update(ROOT.glob("*.inc"))
     try:
