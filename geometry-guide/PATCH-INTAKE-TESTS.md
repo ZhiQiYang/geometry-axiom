@@ -10,7 +10,7 @@ python3 -I .github/scripts/intake_manual_tests.py verify \
   --index-id "$INDEX_ID" --base-sha "$BASE_SHA" --results "$RESULTS"
 ```
 
-`verify` 逐筆重播既有人工收據。若持有原 L1-02-P 的 `geometry-patch-intake-receipt/1` 與 `raw/` 原件，同一組參數可用 `verify-original` 直接重播。兩個入口可離線使用，僅需 Python、Git、可信 controller 及這些檔案。核對通過表示登記的輸出與重新判讀結果一致。執行者身分、hosted job 與發行權限要由其獨立來源認證。
+`verify` 逐筆重播既有人工收據。若持有原 L1-02-P 的 `geometry-patch-intake-receipt/1`、`bundle.json` 與 `raw/` 原件，同一組參數可用 `verify-original` 直接重播。兩個入口可離線使用，僅需 Python、Git、可信 controller 及這些檔案。核對通過表示登記的輸出與重新判讀結果一致。執行者身分、hosted job 與發行權限要由其獨立來源認證。
 
 ### 人工執行
 
