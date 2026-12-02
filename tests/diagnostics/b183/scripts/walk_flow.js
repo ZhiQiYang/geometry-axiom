@@ -66,7 +66,26 @@ const finding = f => { R.findings.push(f); console.log('FINDING', f.id, f.title)
 const rightOpen = () => S.p.evaluate(() => innerWidth > 680 || document.body.classList.contains('drawer-right-open'));
 const ensureRight = async sel => {
   if (await L.visible(S, sel)) return;
-  if (!(await rightOpen()) && await L.visible(S, '#workspaceToggleRight')) await L.click(S, '#workspaceToggleRight', { wait: 900 });
+  if (!(await rightOpen()) && await L.visible(S, '#workspaceToggleRight')) {
+    // The phone toolbar scrolls horizontally. Move it with the same wheel input
+    // a user can use before clicking the existing inspector button.
+    const move = await S.p.evaluate(() => {
+      const button = document.querySelector('#workspaceToggleRight');
+      const strip = button?.closest('.object-workspace-actions');
+      if (!strip || strip.scrollWidth <= strip.clientWidth) return null;
+      const viewport = strip.getBoundingClientRect(), target = button.getBoundingClientRect();
+      const dx = target.right > viewport.right ? Math.ceil(target.right - viewport.right) + 4 :
+        target.left < viewport.left ? Math.floor(target.left - viewport.left) - 4 : 0;
+      return dx ? {x:viewport.left + 12, y:viewport.top + viewport.height / 2, deltaX:dx} : null;
+    });
+    if (move) {
+      await S.cdp.send('Input.dispatchMouseEvent', {type:'mouseWheel', ...move, deltaY:0});
+      await L.sleep(400);
+    }
+    const click = await Pointer.clickWithProof(S, '#workspaceToggleRight');
+    if (!click.pass) throw new Error('未能點到面內操作列的檢查器按鈕：' + JSON.stringify(click));
+    await L.sleep(900);
+  }
   if (!(await L.visible(S, sel))) {
     const tab = await S.p.evaluate(s => { const n = document.querySelector(s); const pane = n && n.closest('[data-fi-pane]'); return pane ? pane.dataset.fiPane : null; }, sel);
     if (tab && await L.visible(S, `[data-fi-tab="${tab}"]`)) await L.click(S, `[data-fi-tab="${tab}"]`, { wait: 700 });
