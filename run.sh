@@ -9,6 +9,13 @@ test "$(git -C "$TESTED_ROOT" rev-parse HEAD)" = "$TESTED_SHA"
 test "$(id -u)" != 0
 runner_sha="$(git -C witness rev-parse HEAD)"
 printf '%s\n' "product=$TESTED_SHA" "runner=$runner_sha" "mode=$MODE" "width=$WIDTH" "group=$GROUP" > "$OUT/source.txt"
+case "$GROUP" in
+  rehearse-h3|rehearse-h4)
+    python3 witness/candidate.py "${GROUP#rehearse-}" | tee "$OUT/candidate.log"
+    export TESTED_SHA="$(git -C "$TESTED_ROOT" rev-parse HEAD)"
+    printf '%s\n' "private_candidate=$TESTED_SHA" >> "$OUT/source.txt"
+    if [[ "$GROUP" == rehearse-h3 ]]; then export GROUP=space12; else export GROUP=space11; fi ;;
+esac
 fixture_commit=4041ccc0acd9faa7098c3592dea526204c8edc15
 raw=https://raw.githubusercontent.com/ZhiQiYang/geometry-axiom
 export FIXTURE="$TMPDIR/flow-B-$WIDTH.gcanvas"

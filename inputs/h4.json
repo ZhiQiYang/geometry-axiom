@@ -1,0 +1,1944 @@
+[
+ {
+  "index": 7325164452,
+  "role": "T",
+  "path": "h4-7325164452-T.patch.xz",
+  "bytes": 631984,
+  "sha256": "eca421df37d47850bd8366b7acfb42e31d95f2585b5923fd4d0226c356443566",
+  "files": []
+ },
+ {
+  "index": 7325164452,
+  "role": "P",
+  "path": "h4-7325164452-P.patch.xz",
+  "bytes": 85854,
+  "sha256": "8b34f5ef82d35c90e919c246b04a121589c5a59a8945c45d6a8174dc3560ab74",
+  "files": []
+ },
+ {
+  "index": 7333364722,
+  "role": "T",
+  "path": "h4-7333364722-T.patch.xz",
+  "bytes": 369956,
+  "sha256": "aff7f9c7eac68ea6ed4f1dd02f9c55a136f20cb2754df437a54890241c9ff35b",
+  "files": [
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P1286.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "5951e3438f9de55df021dbffd42acd47730ea609bc18075e598d0712216e9e78",
+     "bytes": 447,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/panel_fill_grid_workflow_test.js.json",
+    "operation": "modify",
+    "before": {
+     "sha256": "f9da76e8de6320956882d905d1dcac2823038bbc08f9b99f35b3011624a21cdf",
+     "bytes": 406,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "1714a1ce650d1e357f3cb13b495392cd33502334f9d9c1610e358972e497f026",
+     "bytes": 406,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/panel_fill_workflow_test.js.json",
+    "operation": "modify",
+    "before": {
+     "sha256": "f20f040a265a0b2f31d8647d259c0723149cbabad4fde0a229c75cf87d43a16e",
+     "bytes": 374,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "00c421d87357fab7cf998f9709d022ad0a370d3e797c63302228057d89b3fe67",
+     "bytes": 374,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/canvas_sections/P1286.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "1d4e166d47ec9766dc4f1b7170c7a75a646a13049e8d7af9c12b7974605806e7",
+     "bytes": 25513,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/cdp_sections.d/P1286.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "7c786ee4a18d0b11b66ce4df1c126fa7412d235bd6d7e92ae95f611837493a99",
+     "bytes": 350,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/panel_fill_grid_workflow_test.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "aa248dfc8aee5f962d87acf2f99234ad352ef3dccc39f56ac0c13eb9b48fe8cb",
+     "bytes": 25191,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "e33d54946d18ab42dc69435df2a6baee9e8d0ea592dd279c24337dcf364bbba8",
+     "bytes": 28111,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/panel_fill_workflow_test.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "db33ed38673fc783bdf8d2acf6fa47f3a873b742793e277cf9da3280f7c37d36",
+     "bytes": 61559,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "8093ece2c8f8948444b74e4acbcb4ef2b473f5f625653ece8108397abffc8b5c",
+     "bytes": 61950,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/h4_pf6_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "efa311ace015449c40cca5067de1dc331418bafa2eb6d36614f4ff12fa6fb226",
+     "bytes": 7029,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/pf4_scope_pf6_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "845570af5084986bc744b69b21bf1a16bb6e5d630d364a5c15eb9f0b1fe5e17e",
+     "bytes": 7504,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/pf6_app_browser_plan.md",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "d8fa22c15e9c027da33b7fb663bf4adcec95fd5dc1fd4a8983cdf571af47387e",
+     "bytes": 11189,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/pf6_app_host_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "1d5f9535f01a0f9a25c70a58ac90d16f563fb4de7cd93fee09117e14bd3e3ddc",
+     "bytes": 11499,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/pf6_app_session_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "2c353a258d3c4982a087d5675e65d3633bd907db324e06e7b2f98569b4f1e77b",
+     "bytes": 11717,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/pf6_app_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "dce0dbc2afd96ef6c2698b184d8bc6e6f04e1207efe97e3d81787a7630ba1255",
+     "bytes": 15136,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/pf6_r2_transport_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "fc9ed56b09756a4342e2229f8b91dbdca8550c464115d9c4db36c5fbd6db2b3d",
+     "bytes": 7225,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/pf6_review_browser.cjs",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "3fb522b05e03c1d667099dc742c38d96efab3e2854bea35719fd04f1dbac6f36",
+     "bytes": 11759,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/pf6_review_service_test.cjs",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "c4b7e9f7a5d21dfccfb9f881fab359e2f669ff720e803d3d71ed2fb0f2b4d4e5",
+     "bytes": 1458,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/stage_h4_pf6.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "3d1bad2987cd37199ed3a8297de3bb27995034bd08d26b13ca8c81d0c2dc8300",
+     "bytes": 5086,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/fixtures/h4_pf6_handoff_vm.cjs",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "4ebc831de77638caee11d688a2df956d1b38f33eae4e2090dce1c8141146159d",
+     "bytes": 7463,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/fixtures/h4_pf6_interleave_native.cjs",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "ce6f659ba9853575cd98d20bc8f8a138e4b0b034698b832755562fc78efcf560",
+     "bytes": 8634,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/fixtures/h4_pf6_native.cjs",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "0c2367f24a6a87410903f565f01dc8bac7ad981b26906748f54ea800f5b8885e",
+     "bytes": 5620,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/fixtures/h4_pf6_replies.cjs",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "79c3b763e56a513efcb6cd5ed58d0133003d54c56fdbba175eb5ecd0b20d0e5b",
+     "bytes": 3449,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/fixtures/h4_pf6_vm.cjs",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "0fb3fe5c253ac2237b0348a63d9284acdd1f7fbcafebb082fec0a1c130f54c7f",
+     "bytes": 2433,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/fixtures/h4_r14_provider_76d5f43f.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "a420f4744ead8124cb653a60b1d4529e1ceb8640042e48724d28d633be7ec2cb",
+     "bytes": 3773,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/panel_fill_ui_mutations.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "c2cfa48fa99f535d7d6da5d11b557bb6d913274a3c0cc690ab3e5a8fb526da9d",
+     "bytes": 9884,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "cb91129d12f6fe41580f457c93648c8a3618e814925c82af14ca1633ac93885c",
+     "bytes": 10080,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/pf6_app_contract.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "291220846534a7cf4e7baeb43ebfba8033b6beb781cb0aab0864558a8315e560",
+     "bytes": 663,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/pf6_app_oracle.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "08cba0fc4bf777159577b6d68b6505a08aa519b57cc0b20a2156261a23ba8253",
+     "bytes": 4054,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/pf6_app_view_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "c9dd88a444c1655b03b98a9b4d154860787f61326be39be91a910a4101d7d8a1",
+     "bytes": 6243,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__h4_pf6_handoff.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "819326a0ca6a03c24700c5893a072ed132b55903891f654f594eef6b0b097f15",
+     "bytes": 496,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__h4_pf6_native.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "88525e21820691525639bb9c9f9f862d70c40934aac153833ac0b2c11848f96a",
+     "bytes": 511,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__panel_fill_builder_host.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "390d787470a86ef56c04a0b9c58e6c00c2922429374970f280183bb553b114c4",
+     "bytes": 541,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__panel_fill_builder_session.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "bbb382c0499d5a1c554be8dc1f8148df0c0641c2743212b76429c64f9e164f6d",
+     "bytes": 556,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__panel_fill_builder_ui.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "1774be8103443373f923e6e32eef380c837bad8af89c1d1b9401d0d2a226cabb",
+     "bytes": 531,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_panel_fill_builder_app_view.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "d9aab3b592bd98cd621d2abc6b73ed982764def65ff412d95e550df4c7632400",
+     "bytes": 609,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_panel_fill_builder_transport.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "d9e2ef071ba1347601d7ea429f7e9a1b1a2c95c39332706b3574d02e345ecaa7",
+     "bytes": 614,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_h4_pf6_handoff.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "7880e01617b479a3402a7db42926809e15b01e0198930083afc405ec51a512b7",
+     "bytes": 19002,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_h4_pf6_native.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "122683544ff509e268b0eda1a1dfa1da5fe6421c734c7a24a43cd1fb33055076",
+     "bytes": 16603,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_builder_app_view.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "b7668147aa27a4a874864a1858d839c51b1f8f65ae111cb08bc21ac285c3d880",
+     "bytes": 25961,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_builder_host.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "80380b5b5f62e9a1d2ddca8926b58d2a2ad0027762eb6eaedb4524039a2c7cf9",
+     "bytes": 18684,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_builder_session.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "16d016cac003e3756d3a418afb416486c5a517f7c059674fd8ad4d7f06921c41",
+     "bytes": 32727,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_builder_transport.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "28edfa477d4551595992b7ced42ef038cacf3866a0246a00636eddbb5b2d90bf",
+     "bytes": 38525,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_builder_ui.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "1d06f7d4c59b561700f63cd1ae89cd27dcac9f012483e40caeaa3b0a1bdc956b",
+     "bytes": 24059,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_grid_transaction.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "5d42e9311922ce6809559c7cd48c2fa6666e9ebea15cc46cac2fbee16d9b9481",
+     "bytes": 14433,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "386e59eb70072528e271c8a43795d68033c31715dd9355d9c372ac2158abf4d6",
+     "bytes": 14429,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_ui_contract.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "92c99238e6d413fe85b10a90f2bd608aacac432604e0dc796691c909f1683b44",
+     "bytes": 14925,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "7e5d66e8493b7128b7ee74fb98197a9eae02f9bdf46ea320ae46d6e66b1b4fbe",
+     "bytes": 14930,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_ui_contract.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "0ab9b9361700d0fffc8beab576386879881f39df68e8c94ef6118e3052623168",
+     "bytes": 15222,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "ba4aec4fb86c6176f94152c1eb04e79abc5350375d82a8de821eddde6064a38e",
+     "bytes": 15111,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_unittest_runner.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "3fff2d41f761200ae0ece3fc4d111b1447eb3905b6af137a72e70dbdf3105bb3",
+     "bytes": 105846,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "82d670c0ed125e7fb0e414d9405379e2becfef0324e694214599e69420e2360a",
+     "bytes": 106351,
+     "mode": "100644"
+    }
+   }
+  ]
+ },
+ {
+  "index": 7333364722,
+  "role": "P",
+  "path": "h4-7333364722-P.patch.xz",
+  "bytes": 160441,
+  "sha256": "d62624d21df7bb57966af5f1d9b15d549ad77d4a109a79066e370c2f30618027",
+  "files": [
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/htmlEmbedRoutes/6bbfa20cf83da82d0d08fa4622ffd85653822c7ff44f4a3ed8b7a98894b92766.json",
+    "operation": "modify",
+    "before": {
+     "sha256": "08727240818fc817b58a203d4f4bd48b24231ed5db8c0987eef0e3d3ebeae285",
+     "bytes": 833,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "5971939fbe8ebe32fb77820c69bf5315ea088c7cf1d7a6e38b30de41bc0967f0",
+     "bytes": 833,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/sources/geometry-web/panel-fill-builder-session.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "fe1f62b0b422ceea6d218021f923bacd87b0104b78029ad129b63b95167bf08f",
+     "bytes": 315,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/sources/geometry-web/panel-fill-builder-workspace.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "825fcdd7fd66d358eb0275b2163371633963b5a50713cb0faa49afe897aea41d",
+     "bytes": 303,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/sources/geometry-web/panel_fill_builder_transport.py.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "da33584415decd8d5bc169ac9c71ccd07a73a7daed6a29157deaba6dc9bd6130",
+     "bytes": 279,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/app.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "21d2c2f4019c379a316504e9869da83b85b8b822a6709194ac3c69ae2bc3fc23",
+     "bytes": 692908,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "777cf91b5bb5b708de8658b6d51cfa4f9d6c7e066d6809f55b76c0a1a3c19c13",
+     "bytes": 699428,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/docs/PF6-APP.md",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "4d674fc2cb7710c7be5d286b01c59294c3a346a505ded1e8f019a4f0e87a1163",
+     "bytes": 13055,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/index.html",
+    "operation": "modify",
+    "before": {
+     "sha256": "b99349df2e421b3b0c1de5a2aced13cd603c516f5966ab1f3f313b480ac79644",
+     "bytes": 55293,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "292baa82d0afccb124895f83f69b99d398614e2fa5ebcee3fa3caf79d6cc7df0",
+     "bytes": 55467,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-adapter.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "84d45245afbe5f457c5a9bce53bac91a03e6ef3a29b25d9561466db821d8db04",
+     "bytes": 28762,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "289e9a5d83f240e53135cc2c0279e38d82513dfeeefb8153d8dc653ad0d26ddb",
+     "bytes": 28923,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-builder-session.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "53caf6f0ca7d571164412aec48cab608097cc2e132440ce725392bdd3d7aa43d",
+     "bytes": 27718,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-builder-workspace.css",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "a23f7c69553badf858395ad5791ad2fd54dc576721471b5021e88c11be4759c1",
+     "bytes": 1679,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-builder-workspace.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "95f6b03a56c61a260d49e530c632f10f31fc2df1264a187efa3089adbf0cec49",
+     "bytes": 25840,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-workspace.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "8d5efd7bf40108dc6feb8f79d8befa8a643ece10b083d35c115d8d19d6d8002f",
+     "bytes": 45301,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "b99c9719724686299a53b56fe7fbdf53a8ed6fa96613ad077da5e89a52a05753",
+     "bytes": 48539,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/panel_fill_bridge.inc",
+    "operation": "modify",
+    "before": {
+     "sha256": "fcafe913f05cadf72199398a4570694ec07f1ce5684be48be75cabd6f19fb351",
+     "bytes": 19238,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "85fd39ca9a551d3f5769a3ca23e258594ee09a876c2079e1b70294ea0f5d1bfd",
+     "bytes": 19307,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/panel_fill_builder_bridge.inc",
+    "operation": "modify",
+    "before": {
+     "sha256": "797466f28d4faf03202084c3aeb377414969d3cc4516a5b53b559f8b6b8220d6",
+     "bytes": 32301,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "a7014f6b1b67945d8df201e5ac1323198c9bfb67cd6c543d719ed8e7e38f1393",
+     "bytes": 40979,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/panel_fill_builder_transport.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "bfb15d871fff69b0ef58f9bad8725d386c14b70f027b16378641a3248bd226da",
+     "bytes": 6212,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/project-store.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "c0981913d15b8586848f039031e215afda615f1169db44e84896d0ff37b15840",
+     "bytes": 121171,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "eea680b52e7e33833883bca831698ac718c9e27ff7120e939e359bb38960beea",
+     "bytes": 121175,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/reference-workspace.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "2f326643a7fe8fdf8e3e4bb73f62a164b7d3f3f38ba2a3e0bd0d16968358f4ab",
+     "bytes": 182389,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "0e752cc3d5c2d369f452ef1501eb8cc0b8eaedce0883a9a7880e00455da7128a",
+     "bytes": 185920,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/serve.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+     "bytes": 47402,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "05d9bb2b7292605f70e540cbd48039315ce811c9b8f1dbaecea16620f6d422dc",
+     "bytes": 49029,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "需求帳.md",
+    "operation": "modify",
+    "before": {
+     "sha256": "fa4c8f8f48d62c9a0a99b14e398c9bc2e58a20c3b872dcac1cf479346dacd9b8",
+     "bytes": 116326,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "d471bda6bbdcb7a911805193538100b71112d2ace2b754642b898374a8632b20",
+     "bytes": 116746,
+     "mode": "100644"
+    }
+   }
+  ]
+ },
+ {
+  "index": 7333427730,
+  "role": "T",
+  "path": "h4-7333427730-T.patch.xz",
+  "bytes": 28696,
+  "sha256": "9f7af01880f95ab67269463c77399bd7eeb4276059491ae40d9631cab169423c",
+  "files": [
+   {
+    "path": "tests/diagnostics/pf4b_delivery_scope.sh",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "8ae0d5341c6f6dba263cbed7a860df5a6c1ccbc281228a27c831062761520169",
+     "bytes": 750,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_panel_fill_snapshot.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "87cde4d809b765bd84ef92596d641da60ef69133350f8cc97105d380be49b5d5",
+     "bytes": 569,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_panel_fill_snapshot_intake.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "9a6aabc62ff4cb2bb2ebaacb965770d7095ebc3faaa71c49a2e015f1167c9d1b",
+     "bytes": 604,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_snapshot.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "5365572e89b6d277d0332ba62e6b71c8b880a56e8892f0a1d4e0f5a13bab8138",
+     "bytes": 17642,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_snapshot_intake.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "3719c86423e61e3e4d3e8dddabc2f8bdfae7fc29de200accfe16febd270ec604",
+     "bytes": 6474,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_unittest_runner.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "82d670c0ed125e7fb0e414d9405379e2becfef0324e694214599e69420e2360a",
+     "bytes": 106351,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "e7c93434ce342e372185649471a4bad93caa582880fa8215e475609bd260e23f",
+     "bytes": 106507,
+     "mode": "100644"
+    }
+   }
+  ]
+ },
+ {
+  "index": 7333427730,
+  "role": "P",
+  "path": "h4-7333427730-P.patch.xz",
+  "bytes": 19814,
+  "sha256": "d16e7673a0d93c5a0b8175c087fcd43d8e725ad1a447a08a2f0c59a56aceab9c",
+  "files": [
+   {
+    "path": "geometry-app/native/panel_fill_snapshot.inc",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "388c4460cdde1eaf526aa42741bf7c0f4493677bcb36a42aa8bd6dabdeb12875",
+     "bytes": 3469,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/sources/geometry-app/native/panel_fill_snapshot.inc.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "bd0333d4a067085df2b21711eb1ef6721b81ec781b67e2d6fba1ba213e732d77",
+     "bytes": 379,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/engineering_commands.inc",
+    "operation": "modify",
+    "before": {
+     "sha256": "2e1152e4a4c6535145f40892cc3e7b63b2220f5efaf8fa4fe168fd4aaaba3b54",
+     "bytes": 8901,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "17c41d46caed2b8bc9ac426e236080f95e7faf03c6884995e6ea36c894fb5f92",
+     "bytes": 9047,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/panel-fill/PF4B-SNAPSHOT.md",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "0bcf5f5b33e12e31f896aae5eb92a067ddf124f3f351c744156f896ace00de85",
+     "bytes": 8265,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/panel_fill_layout.inc",
+    "operation": "modify",
+    "before": {
+     "sha256": "26bb73851f74700133eb0884c05fff269afb53e178a717a18bd9fc1a1eba9a61",
+     "bytes": 2933,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "41249fc2bbde61979e6aa9bf5cc010f42bb2d149c6b560e3725cf34d4fa3bbff",
+     "bytes": 2992,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-templates/woodworking/native/finish.c",
+    "operation": "modify",
+    "before": {
+     "sha256": "a7b59b32550ae57f034bb97383bee5d5f0df55e6b7c7f4b57f152e169f06f76c",
+     "bytes": 28866,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "41f8a38c293ae94e7f94e22253f1aca10ea0547d515c39767ddfcb877d8097f9",
+     "bytes": 30342,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-templates/woodworking/native/finish.h",
+    "operation": "modify",
+    "before": {
+     "sha256": "8352adbb98e93e291bc2bd694dabeab5835d679ee26c070156709bb3bb8f548e",
+     "bytes": 6537,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "9330303a820735835e4f028075023b8e2d3887736e88795e5e97768eb40e2170",
+     "bytes": 6820,
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "需求帳.md",
+    "operation": "modify",
+    "before": {
+     "sha256": "d471bda6bbdcb7a911805193538100b71112d2ace2b754642b898374a8632b20",
+     "bytes": 116746,
+     "mode": "100644"
+    },
+    "after": {
+     "sha256": "14d30b31b59a37efae3d0da663d6ad629f92e7d58de0d961ac3323d4f6e2cc49",
+     "bytes": 117032,
+     "mode": "100644"
+    }
+   }
+  ]
+ },
+ {
+  "index": 7333542196,
+  "role": "T",
+  "path": "h4-7333542196-T.patch.xz",
+  "bytes": 150293,
+  "sha256": "aa397c9500344e2db4a79beb357fbb88e892a676f1930aa63a51b2b97de1602b",
+  "files": [
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5073.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 380,
+     "sha256": "0d0a2a42cad1a9938417f5ecd7d74b26704c2b1bafda959ae891e7a32432a071"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/pf4b_app_cold_diagnostic.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 383,
+     "sha256": "3fbc890d655e250cac01ec7078af6215f3888ae365323ca8292c1daee81f8d20"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/pf4b_app_diagnostic.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 351,
+     "sha256": "4282316e05c5175f139f7e13d9ad5fde11015bf1c53ac511186c2540461b38e7"
+    }
+   },
+   {
+    "path": "geometry-web/canvas_sections/P5073.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 23384,
+     "sha256": "7f185664ab141232a609543ea08d406f23af32abdba393e0d3afd7bdf526ea23"
+    }
+   },
+   {
+    "path": "geometry-web/cdp_sections.d/P5073.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 350,
+     "sha256": "f85a859e28fdd43f693e4187eec9dea77a98cefbfc886fb2ff6bf7549cca78a8"
+    }
+   },
+   {
+    "path": "geometry-web/pf4b_app_cold_diagnostic.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 10276,
+     "sha256": "a69cb42eed352d47f7bfffee500af9ccd9f25610990c2fb9a04faa2b5e70f88d"
+    }
+   },
+   {
+    "path": "geometry-web/pf4b_app_diagnostic.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 12535,
+     "sha256": "6ee2a2b6e512f7c9354f02f238dc4b52b7438c27bec0487d112a60aa51842378"
+    }
+   },
+   {
+    "path": "tests/diagnostics/pf4b_browser_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 6928,
+     "sha256": "2f62cf4fdd3dac9c18d57719464a346cffa47fd538b129e9466a853f2d46697f"
+    }
+   },
+   {
+    "path": "tests/diagnostics/pf4b_live_fixture.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 2145,
+     "sha256": "58ae655238e5ceb12aacf670365a701c1eb8939c1a3924fee691f9ce09664c09"
+    }
+   },
+   {
+    "path": "tests/diagnostics/pf4b_transaction_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 9497,
+     "sha256": "eac8591cb7aa29984676743e3b5ff6e01bb6cfed6c044dc387c1530d275645e5"
+    }
+   },
+   {
+    "path": "tests/diagnostics/pf6_review_browser.cjs",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 11759,
+     "sha256": "3fb522b05e03c1d667099dc742c38d96efab3e2854bea35719fd04f1dbac6f36"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 11996,
+     "sha256": "cd203ce4f4d15682ba7d3f6cbd316ef3562276b213f0f02f4ec3c35894fec73d"
+    }
+   },
+   {
+    "path": "tests/diagnostics/stage_h4_pf4b.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 5037,
+     "sha256": "18f5c830a7e77e28792ac5873db43a4a83d2a3a1b9fc1e8762ff5aadd3c80f3e"
+    }
+   },
+   {
+    "path": "tests/panel_fill_ui_mutations.py",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 10080,
+     "sha256": "cb91129d12f6fe41580f457c93648c8a3618e814925c82af14ca1633ac93885c"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 10338,
+     "sha256": "3adacb474190e22f3cdbee5af0ba0712d7e30ca52ab7072d24a789591a8db75d"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__h4_pf4b_bridge.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 516,
+     "sha256": "2d08c05a068b1105af0d491498a3440ef2a2f0b508de55db906072ac4ffa9d28"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__panel_fill_snapshot_host.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 546,
+     "sha256": "1de506024021fa1955bd7a2de4250ef6b8d84b957eb8301f7567bb483b9d25b0"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__panel_fill_snapshot_session.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 561,
+     "sha256": "9658d8082ddfa9b7ab58396bd53dc84d722121eccf1f4b0a4f823305ccf9e437"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__panel_fill_snapshot_workspace.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 571,
+     "sha256": "c975c94201ee15a9de4c16db70d17a3ac3f62105dfa68ef3cd3ae94d0a5b17f6"
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_panel_fill_snapshot_owner.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 599,
+     "sha256": "d86b11e7ca825c9d85c658e62e4517e3e157d7a4446a8293a4b2b6fb0b2be18c"
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_panel_fill_snapshot_transport.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 599,
+     "sha256": "7c9c02463484bc17937dbe4a5c5e0789aa471341c4b2fa3fa947f7c4b4b8c83c"
+    }
+   },
+   {
+    "path": "tests/test_h4_pf4b_bridge.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 11437,
+     "sha256": "3d60dfaa6838f93dc37a1cd912cad78e915a873ccf752e94178c8ec75648c053"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_snapshot.py",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 17642,
+     "sha256": "5365572e89b6d277d0332ba62e6b71c8b880a56e8892f0a1d4e0f5a13bab8138"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 17989,
+     "sha256": "dac296516f46a85551cdcbb4ba4a0c6b66de3b795dae31513e69ac7af8aba732"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_snapshot_host.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 14706,
+     "sha256": "552496c433c03a5066a5026df8b82fd4a4e2702258d8c65bc2750f5d793fe038"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_snapshot_owner.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 10924,
+     "sha256": "7964558bdc4a316fafeb2032bbc0202a409e9306a7bb06c7600ef1439168857c"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_snapshot_session.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 14955,
+     "sha256": "bbae036386a94be211edb6cd4f1c21957bcab0315b874218f6d4812dd7d68b22"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_snapshot_transport.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 4778,
+     "sha256": "7b5c17c15b8cc46c5473c39cc424b31a6d1be5be77f4d1c5883b97e776934d2d"
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_snapshot_workspace.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 4018,
+     "sha256": "e6b23a803491c2b835c269235549efb0a446d9dd6de89e2389c147f04d518873"
+    }
+   },
+   {
+    "path": "tests/test_unittest_runner.py",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 106507,
+     "sha256": "e7c93434ce342e372185649471a4bad93caa582880fa8215e475609bd260e23f"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 106977,
+     "sha256": "e783e32e15eeec56cef8ce32cbac375a98ce0e4255b883e44e80ba9203b020f8"
+    }
+   }
+  ]
+ },
+ {
+  "index": 7333542196,
+  "role": "P",
+  "path": "h4-7333542196-P.patch.xz",
+  "bytes": 99307,
+  "sha256": "8a09461d46bc72c6375dcf31b8c675dabe2f40138e0ad8399de0fa19fa74933c",
+  "files": [
+   {
+    "path": "BACKLOG.md",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 611588,
+     "sha256": "4b480dac6373d285675ad9cde618f51b2b8212da8c41badf7156c9d5d6bbf4bd"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 613250,
+     "sha256": "620ed2fba890da7a43df2c8c0af953a787090e8fab1437aa68507169ea5c6488"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/htmlEmbedRoutes/6bbfa20cf83da82d0d08fa4622ffd85653822c7ff44f4a3ed8b7a98894b92766.json",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 833,
+     "sha256": "5971939fbe8ebe32fb77820c69bf5315ea088c7cf1d7a6e38b30de41bc0967f0"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 833,
+     "sha256": "255c8cbfad6a4442110c8751b8ba1f819b9f8120c4199e20f7869459ae64f3f8"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/sources/geometry-web/panel-fill-snapshot-session.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 334,
+     "sha256": "021824cf65ec77f3d7bc47a8527223ddd9804ec780866494539369df26650476"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/sources/geometry-web/panel-fill-snapshot-workspace.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 309,
+     "sha256": "208242204b4d347f7ae8e788934d39ae92a9c23cb5e8affeb7b672719e33847e"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/sources/geometry-web/panel_fill_snapshot_transport.py.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 292,
+     "sha256": "96380c26110930c640759a9915bf2794f0e80a7a15e55d675571f25bf86a094b"
+    }
+   },
+   {
+    "path": "geometry-core/transactions.inc",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 79564,
+     "sha256": "58f814426a05f7dbfb2a6c5d987984396974282da949dbcd9e14c837d36c4191"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 79936,
+     "sha256": "6ccd5ad432b2d5782daf0aebf08788f0397c9ba0e4ddb8407c343bd0179bb3d6"
+    }
+   },
+   {
+    "path": "geometry-web/app.js",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 699428,
+     "sha256": "777cf91b5bb5b708de8658b6d51cfa4f9d6c7e066d6809f55b76c0a1a3c19c13"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 705464,
+     "sha256": "fac51f7843266a8a5ed7a2d4831a3869bd7bd912a9a1f2c06e30af559d6d9ead"
+    }
+   },
+   {
+    "path": "geometry-web/docs/PF4B-APP.md",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 10514,
+     "sha256": "5d1367c95da8a4c2ad6d95a2c34c84415d998f029c2cf3c65762b9fe66f2b517"
+    }
+   },
+   {
+    "path": "geometry-web/engineering_bridge.inc",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 25589,
+     "sha256": "bb15725cfeecfda51e9d442291d52f94dcfcba38e544d0f3fe3c8a25d0857b3f"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 26257,
+     "sha256": "531eb4a2d97af8075ac10f7b43c26421c3fff6de6e72e9921ad94d0da7c1dc55"
+    }
+   },
+   {
+    "path": "geometry-web/index.html",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 55467,
+     "sha256": "292baa82d0afccb124895f83f69b99d398614e2fa5ebcee3fa3caf79d6cc7df0"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 55579,
+     "sha256": "24faf6319fb98e0136db4b65803f21e22ca70ce28c2a11da1faa330994c14ae7"
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-snapshot-session.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 15255,
+     "sha256": "bb1cfd8087f15a47b83e3c260515b99fd4e5e2a1fa05cdc3cc4be59b53faae3d"
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-snapshot-workspace.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 11924,
+     "sha256": "1a94b64b50e05217bcbf6af3f449e79aa1490fa83416dbd573c9bdf295dac6a5"
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-workspace.css",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 3873,
+     "sha256": "0887de37d0cda28fffeab380a39c5af47d2ff72464d7b95d0b5cc9ac3fe4dc27"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 4474,
+     "sha256": "209191d09e4600520d6c8c00bd1bf60af54b395ca46355cc5478fbc3e9db949a"
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-workspace.js",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 48539,
+     "sha256": "b99c9719724686299a53b56fe7fbdf53a8ed6fa96613ad077da5e89a52a05753"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 50267,
+     "sha256": "dcb9ef115373a1e859290c51f87336865fc11f9468063d2059b53d4e75473440"
+    }
+   },
+   {
+    "path": "geometry-web/panel_fill_snapshot_transport.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "mode": "100644",
+     "bytes": 3215,
+     "sha256": "2c6bae0d9f8f8e66eeb6f3ce07458e2d08a8a2607f23923b9401180813edfd02"
+    }
+   },
+   {
+    "path": "geometry-web/reference-workspace.js",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 185920,
+     "sha256": "0e752cc3d5c2d369f452ef1501eb8cc0b8eaedce0883a9a7880e00455da7128a"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 187274,
+     "sha256": "3c590f6e32e2181efd144e488e331bba170377ef7afb75b2d3d5e321b246f3b0"
+    }
+   },
+   {
+    "path": "geometry-web/serve.py",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 49029,
+     "sha256": "05d9bb2b7292605f70e540cbd48039315ce811c9b8f1dbaecea16620f6d422dc"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 49867,
+     "sha256": "a06360190cb29bf5779c0e0bf04f4d142e116352b306530c6a8b922e7adaccc2"
+    }
+   },
+   {
+    "path": "geometry-web/web_bridge.c",
+    "operation": "modify",
+    "before": {
+     "mode": "100644",
+     "bytes": 65793,
+     "sha256": "6be9481e01aa8dfc694ce3cb44c258d2279f0afacd986fb653fc3ef2932ec23e"
+    },
+    "after": {
+     "mode": "100644",
+     "bytes": 66074,
+     "sha256": "56b1b3de195325ec32d3759ad19030add457e31ad8f7c962dee039aa5cd9b0ef"
+    }
+   }
+  ]
+ },
+ {
+  "index": 7333828506,
+  "role": "T",
+  "path": "h4-7333828506-T.patch.xz",
+  "bytes": 312214,
+  "sha256": "b9e9a8cfc40cbc5d8cc5abdb6a22a6bf5788892d10aebe7d6746549d59d9e28e",
+  "files": [
+   {
+    "path": "evidence/stage1-main-20261202/scripts/walk_flow.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "605e5a7303a1a8f21588b1322954408e8e3e7fba6504d0f0db42d7bc02738335",
+     "mode": "100644",
+     "bytes": 59731
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P1285.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "0236621faf36649a3e54fa47b02056d3ae356398ee6d708995b26ec278aa4b64",
+     "mode": "100644",
+     "bytes": 383
+    }
+   },
+   {
+    "path": "geometry-web/canvas_sections/P1285.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "d5ab50c50871e5000e8118ac8cca0ed5c8d004b1a79530a637107bac406ed6b4",
+     "mode": "100644",
+     "bytes": 24095
+    }
+   },
+   {
+    "path": "geometry-web/cdp_sections.d/P1285.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "7ab37f7304946c00c95df689215d2b06bdc98f15e172f62eaede1f76a7b0cff6",
+     "mode": "100644",
+     "bytes": 350
+    }
+   },
+   {
+    "path": "tests/pf5_geometry_check.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "83858e7f46804201a2cb86da6b6acf575790054298cece3b9a197349c2f86a94",
+     "mode": "100644",
+     "bytes": 25355
+    }
+   },
+   {
+    "path": "tests/pf5_geometry_mutations.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "5ed9ced457cba4e5317f32280bd969ae4c9c57153c04313e4b47478e1c8bcc48",
+     "mode": "100644",
+     "bytes": 15311
+    }
+   },
+   {
+    "path": "tests/pf5_geometry_oracle.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "e5843c8eeba38006ef5c7f78dc594f234c35dfd279da5d7b976ea62b48f7f4c3",
+     "mode": "100644",
+     "bytes": 19507
+    }
+   },
+   {
+    "path": "tests/pf5_space_face_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "bd3e2edb596c29c47e4a3c2443ca3d18606dc89393a194eb39bbe3a5a253d309",
+     "mode": "100644",
+     "bytes": 8102
+    }
+   },
+   {
+    "path": "tests/pf5_spatial_mutations.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "6e96a7a82014dc01e846d2967568ff30c75ca6b4f5f4b7c552baa2483164fff3",
+     "mode": "100644",
+     "bytes": 13785
+    }
+   },
+   {
+    "path": "tests/pf5_spatial_ui_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "65747d7e12214895471da667a8604646d79fa774cd78c79c50c8098c1f94522b",
+     "mode": "100644",
+     "bytes": 19000
+    }
+   },
+   {
+    "path": "tests/suites.d/node__panel_fill_spatial_ui.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "1e6e370586c3b5d3ceece9cfd22c33d1f8fff4824795a6655b08bdaf768d11a5",
+     "mode": "100644",
+     "bytes": 531
+    }
+   },
+   {
+    "path": "tests/suites.d/node__pf5_space_face.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "a14a6928103b3a06101896807fcea5ddb76dd0919a67248e8d4ac14d04f9d646",
+     "mode": "100644",
+     "bytes": 496
+    }
+   },
+   {
+    "path": "tests/suites.d/node__pf5_space_face_intake.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "1d44709cbfaf7cc73ae5c95b1d9ec7d9480742c8346116d8ce127f388d3c0ed1",
+     "mode": "100644",
+     "bytes": 531
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_pf5_geometry_oracle.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "e1aa57f7063aca427de469533dbee86a4e8f810bc6501f34fb50b88415cd84c0",
+     "mode": "100644",
+     "bytes": 549
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_pf5_mutation_evidence.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "97f6f76dc8f2f90028cabdf1e90ae3182ee1af73c475727731b557cab567ba0b",
+     "mode": "100644",
+     "bytes": 559
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_pf5_space_face_native.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "7fa47d9f0da90791c765949993ac08cc39445e183c59e79a342f60014df7462d",
+     "mode": "100644",
+     "bytes": 598
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_pf5_spatial_native.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "32539ccd08fe52ebe2a804bf8cb2fd36df0c2c3627331a01df1112f0c89863f0",
+     "mode": "100644",
+     "bytes": 564
+    }
+   },
+   {
+    "path": "tests/test_panel_fill_spatial_ui.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "5ed9a48de9f89fe1e3eb05ff5833333ac7803d6af38ca26ebedc7f86d7b88601",
+     "mode": "100644",
+     "bytes": 14680
+    }
+   },
+   {
+    "path": "tests/test_pf5_geometry_oracle.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "33d4bcb99273dda1a8fb51f3128c825d240da55044ed827b543d6d2edcf9af22",
+     "mode": "100644",
+     "bytes": 22345
+    }
+   },
+   {
+    "path": "tests/test_pf5_mutation_evidence.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "18c9ce0d7d712ce41f5849a1325b70deac51f00a15673397ab02c3a68bd4abc7",
+     "mode": "100644",
+     "bytes": 5607
+    }
+   },
+   {
+    "path": "tests/test_pf5_space_face.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "62211a1784fd13be39c3254e0331e341c62c84dbb4ee8b1a13054c12df362afa",
+     "mode": "100644",
+     "bytes": 12912
+    }
+   },
+   {
+    "path": "tests/test_pf5_space_face_intake.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "c8ed3d793680f8f91b634cf69f92767d3338d6076a2e98422494c1390eb10474",
+     "mode": "100644",
+     "bytes": 7787
+    }
+   },
+   {
+    "path": "tests/test_pf5_space_face_native.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "b8cb83d5d276ef3ef036de98e491c1b4e678fcc6f96f3d180a805aa797979522",
+     "mode": "100644",
+     "bytes": 8982
+    }
+   },
+   {
+    "path": "tests/test_pf5_spatial_native.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "6afa7a9f45a7d9b40fe9f1958269e44dcc166853feabf31f40b83fe7e3cd3568",
+     "mode": "100644",
+     "bytes": 37721
+    }
+   },
+   {
+    "path": "tests/test_unittest_runner.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "e783e32e15eeec56cef8ce32cbac375a98ce0e4255b883e44e80ba9203b020f8",
+     "mode": "100644",
+     "bytes": 106977
+    },
+    "after": {
+     "sha256": "0ef23a3f1682b73867021ac98ba5bd43bc3ad68e3b425dab4983cd19ee3b88a5",
+     "mode": "100644",
+     "bytes": 107460
+    }
+   }
+  ]
+ },
+ {
+  "index": 7333828506,
+  "role": "P",
+  "path": "h4-7333828506-P.patch.xz",
+  "bytes": 142943,
+  "sha256": "dbe4c6411ea9da1f7258ef937abb5ad5659022b51db1db5f3835d937cb053611",
+  "files": [
+   {
+    "path": "BACKLOG.md",
+    "operation": "modify",
+    "before": {
+     "sha256": "620ed2fba890da7a43df2c8c0af953a787090e8fab1437aa68507169ea5c6488",
+     "mode": "100644",
+     "bytes": 613250
+    },
+    "after": {
+     "sha256": "aca54879dbc73e58f949cf7886681407893f82273acc1920281189a909b6c383",
+     "mode": "100644",
+     "bytes": 615157
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/sources/geometry-web/panel-fill-space-face.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "0cdb0175f8fedde1ce94fe620e41c588065defee24f22d1ea1281f377ecebd79",
+     "mode": "100644",
+     "bytes": 318
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/sources/geometry-web/panel-fill-spatial.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "e558c520af616be208e7505ff7f0069d95c7d2b4dfdc67129e6483da8cb9c52c",
+     "mode": "100644",
+     "bytes": 302
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/sources/geometry-web/panel_fill_spatial_bridge.inc.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "c7dd85a38c098568e1d56303df5a10114221d5a73949e4e94154a5d5a9e78ffb",
+     "mode": "100644",
+     "bytes": 305
+    }
+   },
+   {
+    "path": "geometry-web/docs/DOM-CONTRACT.md",
+    "operation": "modify",
+    "before": {
+     "sha256": "f5fe9ce08f2f7edb20a3ab327bc738c8f9dbb69a61eb0edccd1b5f8bfd64d788",
+     "mode": "100644",
+     "bytes": 195192
+    },
+    "after": {
+     "sha256": "8b56fd70ad9b2133374ae40746371b99a03e7fe3e3cde3862caad2a372730969",
+     "mode": "100644",
+     "bytes": 198655
+    }
+   },
+   {
+    "path": "geometry-web/docs/PF5-GEOMETRY-DESIGN.md",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "6dd3f473de1b965587ae785fb605b3f4a734258711f863f389f388dc322b5389",
+     "mode": "100644",
+     "bytes": 18406
+    }
+   },
+   {
+    "path": "geometry-web/docs/PF5-SPATIAL.md",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "33df8f13bc6015a4db32d7d8dfc023b4ffdf1ad08f611ceb60b21e18b2936bf4",
+     "mode": "100644",
+     "bytes": 16413
+    }
+   },
+   {
+    "path": "geometry-web/index.html",
+    "operation": "modify",
+    "before": {
+     "sha256": "24faf6319fb98e0136db4b65803f21e22ca70ce28c2a11da1faa330994c14ae7",
+     "mode": "100644",
+     "bytes": 55579
+    },
+    "after": {
+     "sha256": "9fba1bb734b24b3afadfad23ebbeb811ca78d9eb57b23611a440136433bf0908",
+     "mode": "100644",
+     "bytes": 55674
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-adapter.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "289e9a5d83f240e53135cc2c0279e38d82513dfeeefb8153d8dc653ad0d26ddb",
+     "mode": "100644",
+     "bytes": 28923
+    },
+    "after": {
+     "sha256": "fd1cd875c0d8387ef8cae3fbd73bb9cbf3f24df92bc27038bdb6d84357809df6",
+     "mode": "100644",
+     "bytes": 30087
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-space-face.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "e3c1fff19a78e7d651e89f010e65310614f504a721fde7c5c31c53587550a3a8",
+     "mode": "100644",
+     "bytes": 7939
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-spatial.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "a79fb0ca35ffb5b5ed2b72dd70512f5cb039b39f7f821d5f3eb9fc2deda13268",
+     "mode": "100644",
+     "bytes": 15776
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-workspace.css",
+    "operation": "modify",
+    "before": {
+     "sha256": "209191d09e4600520d6c8c00bd1bf60af54b395ca46355cc5478fbc3e9db949a",
+     "mode": "100644",
+     "bytes": 4474
+    },
+    "after": {
+     "sha256": "5c5f0d8c302be55026377a422a0fe964ec1a8a9b6d1bdb1918549332ae44cf63",
+     "mode": "100644",
+     "bytes": 6061
+    }
+   },
+   {
+    "path": "geometry-web/panel-fill-workspace.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "dcb9ef115373a1e859290c51f87336865fc11f9468063d2059b53d4e75473440",
+     "mode": "100644",
+     "bytes": 50267
+    },
+    "after": {
+     "sha256": "96e57fbc994976fa5516d087c2cc01a1e86f3d7cdb0ce8d057c425bddf63144d",
+     "mode": "100644",
+     "bytes": 52215
+    }
+   },
+   {
+    "path": "geometry-web/panel_fill_bridge.inc",
+    "operation": "modify",
+    "before": {
+     "sha256": "85fd39ca9a551d3f5769a3ca23e258594ee09a876c2079e1b70294ea0f5d1bfd",
+     "mode": "100644",
+     "bytes": 19307
+    },
+    "after": {
+     "sha256": "78c304f4f1a39a7903ec4e5e28857f2adf56cdff093240a68a197bff5f642c2b",
+     "mode": "100644",
+     "bytes": 19656
+    }
+   },
+   {
+    "path": "geometry-web/panel_fill_spatial_bridge.inc",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "sha256": "882df58c081f155371e436489b47a74320223fd6f36221783cb36aeb4a60fc79",
+     "mode": "100644",
+     "bytes": 32329
+    }
+   },
+   {
+    "path": "geometry-web/space-workspace.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "b959ec2366a3f60e8431eabcec888c36337b94fe86f843bff28bb39abc8505ab",
+     "mode": "100644",
+     "bytes": 114889
+    },
+    "after": {
+     "sha256": "9ff94c89558a8984471cd2633c808c86f39e191d299baa88f48895d817499c19",
+     "mode": "100644",
+     "bytes": 120409
+    }
+   },
+   {
+    "path": "需求帳.md",
+    "operation": "modify",
+    "before": {
+     "sha256": "14d30b31b59a37efae3d0da663d6ad629f92e7d58de0d961ac3323d4f6e2cc49",
+     "mode": "100644",
+     "bytes": 117032
+    },
+    "after": {
+     "sha256": "5fdd67ddb3784044ec73a1b3c822a7fdc33aba713eaf009cedbc5454d9cf44ba",
+     "mode": "100644",
+     "bytes": 118103
+    }
+   }
+  ]
+ }
+]

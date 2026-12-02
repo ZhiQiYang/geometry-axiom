@@ -1,0 +1,1042 @@
+[
+ {
+  "index": 7333574868,
+  "role": "T",
+  "path": "h3-7333574868-T.patch.xz",
+  "bytes": 397263,
+  "sha256": "d5e77b2f8be6915af28fb53ef42f31fbd56c9374a332bf203b1cdd07b6fd7604",
+  "files": [
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5193.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 397,
+     "sha256": "43abb90ee7a3e26aaee464801bf7fe4f9ed6dd939f6007890f6cd2fe60e3e18e",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5344.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 433,
+     "sha256": "46b16fd6e43d5b02c6cc7112368721d469d27d4301942b909d2c12263ac1dc44",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5353.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 377,
+     "sha256": "5af8d6f8fa4d826b52a7402c57cddeaf704bb061a583c5b281a45d581a2e47fc",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/h3_space_flow_test.js.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 374,
+     "sha256": "b5247e5e099cc7817feb1f27602655457a858974e8d37f9b75fae9ec31ac53ed",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/canvas_sections/P5121.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "bfe1066b8abbd2731e4eb666ca77321914697a296c490dadf2fd3604f711b5e1",
+     "mode": "100644",
+     "bytes": 15945
+    },
+    "after": {
+     "bytes": 16498,
+     "sha256": "bd9f5ab19f2f6b301e10627af421864f9c99a0891b9825d8e557e5bf5addc958",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/canvas_sections/P5193.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 19197,
+     "sha256": "5faa48c261a2e7b8d1ca3c3c10bcf38fb9638e5c59734c9430aee2534464e134",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/canvas_sections/P5344.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 8290,
+     "sha256": "4f6d293c50e3d16cc0a19b187bcfa6f752adc268740b240bdaec7700cc3ab512",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/canvas_sections/P5353.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 14971,
+     "sha256": "88d9931e33637a48915e2a9d042ad711fd60c1119bafde56a1d73c866de72b2c",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/cdp_sections.d/P5193.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 350,
+     "sha256": "857b3305e1692a7bfe742d7c0e733c0f0cf1350515aa5c348ef7f114d381e10d",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/cdp_sections.d/P5344.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 350,
+     "sha256": "2851b0e88fd4dd7a7feb0320eb9837e3a6597eadc77718c95b65aced46202aca",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/cdp_sections.d/P5353.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 350,
+     "sha256": "b796cf88f63d12c1c0d19a6c5b2b6f290ac3e3f18107fa0f38d9f40ab8dee3ec",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/h3_space_flow_test.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 10159,
+     "sha256": "c8b40af30cca7763560f9307c6688a295121979f9385a8ee732cabbfa2ff8ce2",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/H3-WALK.md",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 5219,
+     "sha256": "031d601ba27d6599a39946e4f457f45d3e08c63280a3ba6e6b701d89a1b18110",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/g2_w1_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 4413,
+     "sha256": "1312b8fcc28fda3a7d5ca65f63fa5e55a167e8252790256d74849096e7d03385",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/h3_face_guard_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 4079,
+     "sha256": "4f169b9cbddafac2eef50a1241934b62945d81a19193bb4a9c34b4f36babd0d1",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/h3_model_operation.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 734,
+     "sha256": "65696a8551cc8038312bbbdf92010363f318fae9eb21e7a56358aa42e59640d2",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/h3_reflection_fixture.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 1265,
+     "sha256": "9ddd5cdb07d0074cf74e0e7f399e25768df2c5a52c865d59ee0685ae91584756",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/h3_reflection_viewer_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 7902,
+     "sha256": "1477a5dcbd68dba9389c3531d46d49419aacb84578339ace7795ad613fc1faa6",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/h3_skeleton_viewer_input.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 1023,
+     "sha256": "807bfd619f5be4e5cb5b88016de6e1763effbb310d1f3b82d957a426ac4dc933",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/h3_snapshot_input.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 1932,
+     "sha256": "4fe4fd42e40d4f9f9292384e669d977854d282dc68e544f4e38cad5578794685",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/h3_space_source_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 7532,
+     "sha256": "9c88c17de304c8f56a433811334f73b243f4c4384abe1ead1018e7373977e6c8",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/h3_walk_flow.cjs",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 8133,
+     "sha256": "e59f8933f1338b02800d8fc9386f869858eb3a845fd456efbfb6b47c6e98876e",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/u3_face_skeleton_browser.cjs",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 11268,
+     "sha256": "c19341c1045660b8cdf6def60cb01bef1ecabb121ae1827c1cd59ce1fc54b3c6",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/u3_face_skeleton_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 5285,
+     "sha256": "177799d75d17356e1aa90ec6c7263022ef4380e3eaa02c75689782fa82e66994",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/u3_native_projection_withdrawals.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 8093,
+     "sha256": "f59df9829ac1851409ced70cbcf784cb65ff809cf28ac6577a598cc5e979d7c4",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/u3_read_model_faults.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 4895,
+     "sha256": "c425da4bb02f1e4242d02786460711447aa23a739527e58eb292eb44d3389149",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/diagnostics/w1_ui_withdrawals.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "6f7bf3c7c54f428fa81f1907c0f786e65665294daa357d4f9594848a55a04686",
+     "mode": "100644",
+     "bytes": 6897
+    },
+    "after": {
+     "bytes": 6916,
+     "sha256": "25a1a330906f35363c607f519d1116c531c220e93ab20733a3dcd67e82bbc5ad",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/fixtures/h3_stage1_walk_flow.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 53883,
+     "sha256": "947b7334a193ca7b5c656eae0d8009101aee8195f1dff2fc97978d615504fec8",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__g2_w1_followup.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 496,
+     "sha256": "51681c3569066ac3c7fade663afefc72a1acd9ac79ee734a01003226988f773b",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__h3_skeleton_ui.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 496,
+     "sha256": "c4b43194a57cf2588f56a9f6962afff1a558043a39da3b6c798f4164c71124f1",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__h3_skeleton_viewer.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 556,
+     "sha256": "b3a426060f5865bbaf747ae34618a529d8f59e711cae080144f35d1dcdf7e8ab",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__h3_space_lifecycle.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 556,
+     "sha256": "5b70c7143ea4249bd2489f2e5bdad05f81d21fbc7cd31c8d7995e1ee47fa7429",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__h3_space_snapshot.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 551,
+     "sha256": "5e7660ba4aff7839f107322a0477a22bf2850b019b327c201802a46cc6ae4d01",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__h3_space_sources.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 506,
+     "sha256": "65f7c665e130c16fa6658122c4f9dfde93131374d1ff94f9babbcb505ab6ebfb",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__h3_walk_flow.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 486,
+     "sha256": "a937fa422ac1fe8409d2565697ac35d06fb9974e4d61c605847ad8e8d1d9c7bb",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__u3_face_lifecycle.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 511,
+     "sha256": "dd2c280ae984aef547d27eddc8e13d5945b7d767f0dc16ad15207b4d6762177d",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__u3_face_skeleton.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 506,
+     "sha256": "a514a5e90017415884c4a3233c8b38dc76d7a0a0fc2aa6d523e3784347016b7e",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__u3_readonly_guards.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 516,
+     "sha256": "7e4e346d4f5bf52615b84bd74a5a7833f3be907ce2d3cf659aa50b8d9d01ff9e",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/node__u3_reference_navigation.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 541,
+     "sha256": "8b8357265776c5fe9b940f324b2b6b4b6b81deddd6dd7d77b04f83d43cc594e0",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_g2_existing_host_timber.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 589,
+     "sha256": "ec1d01ec1d8cda2a65bdbea770637e39c753106f01398aadffa62fc84e3e2e22",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_h3_reflection.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 559,
+     "sha256": "75774d403d26a5f720f961b027648390da4afd5a29b4c78b356cea90abcb14c7",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_h3_space_skeleton.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 579,
+     "sha256": "bd64331bffa62eba7c401300218de9add0a1024d8d694880587587f1a105f2b0",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/suites.d/py__test_u3_face_projection.json",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 564,
+     "sha256": "ef30c85b93ef96562182d4757d1fe3ee601ae54b32d39d30baa72d744b6c3dd4",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_derived_host_presentation.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "6665a61c0e9ba6e0a244def8efc74fdac6d36a3105a42587e54df1c5aa897a43",
+     "mode": "100644",
+     "bytes": 34255
+    },
+    "after": {
+     "bytes": 36385,
+     "sha256": "e2922a685bfe94605f2a49254cfb9540b3c03329de558cd8a8a14aed21e8b07f",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_g2_existing_host_timber.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 3421,
+     "sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_g2_w1_followup.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 8661,
+     "sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_h3_reflection.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 24592,
+     "sha256": "d6dd5cb25042e1e436b1e8575a11a0857765c41704276d673965070687fde72a",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_h3_skeleton_ui.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 9780,
+     "sha256": "addc67486d1cca82e364f9b3fba8bd6bb6552a9f52da16c26e1a4b928e8b698a",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_h3_skeleton_viewer.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 7944,
+     "sha256": "1cee37cce93ca0c078682b5ac6abe6ba3f6ede937f5cfd7e8a22c63375ede1f4",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_h3_space_lifecycle.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 9278,
+     "sha256": "1f50f9488d420afda5f2229cf806404925102f483ce1731714aaa65408a57f6c",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_h3_space_skeleton.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 21414,
+     "sha256": "ce0c35f1b59e5d8ae7d0bde996a3bc38f7256aacd5410986606bf4262acf01e1",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_h3_space_snapshot.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 4420,
+     "sha256": "11d6e9c8a6382c23d311cebbc10e84cb4540ccada8085f4cf329c443c946818b",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_h3_space_sources.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 11274,
+     "sha256": "8ab8fc33ec4dbc7cd4186e62c49a1e025b5fc2075a86cae472560eb09589ad87",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_h3_walk_flow.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 17649,
+     "sha256": "8cdc7fff42596252a2ddc90fcc7d2732091961d85a12eac8c6a3b6d84e31fc52",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_hover_pick_scheduler.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "f29014d1efe42e768b064d3afbb40731ad0679f1fe499e96f3644ff58a02f789",
+     "mode": "100644",
+     "bytes": 14637
+    },
+    "after": {
+     "bytes": 14664,
+     "sha256": "85217b023cd874ace32244cea799bf6d86785310f9726dc22e50a112a3ff10c4",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_source_inspector.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "bbee1fb4206d3ec93871838e7aa155dc92df66378cfba89565ef3d1d983b9bb5",
+     "mode": "100644",
+     "bytes": 51470
+    },
+    "after": {
+     "bytes": 51491,
+     "sha256": "e91f9007b956ea09967b237e07396f14067d7eb39a90a3bcdf4874b684dd7dbb",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_source_schedule_app.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d",
+     "mode": "100644",
+     "bytes": 20035
+    },
+    "after": {
+     "bytes": 20078,
+     "sha256": "2ce263be38ec958a044d3b4ca9eb3850513e13e09fd6d2b6f14295ecee514771",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_u3_face_lifecycle.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 11110,
+     "sha256": "f7d46c627597663b751813b57e00f48537433be7cec9794c8b26d87d3c3e37c1",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_u3_face_projection.py",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 11377,
+     "sha256": "9813f38ad3480f8a2030e85a1abc8c72f8daa7be668d7424985ce939ee4dfae2",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_u3_face_skeleton.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 8529,
+     "sha256": "c61033c136eaf8b767f0253d1c52906d40de5f4a18fcef9544d5d7c68db14418",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_u3_readonly_guards.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 10679,
+     "sha256": "dc6d0ac8cdc500a183e7fe034cd1444252b311888651a229ec15a22e4ee4ac78",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_u3_reference_navigation.js",
+    "operation": "add",
+    "before": null,
+    "after": {
+     "bytes": 8310,
+     "sha256": "c53f0305c0ce9219cc0f5679652c24c0e30836c06cac3df06653c521a6048aa3",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "tests/test_w1_skeleton_presentation.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "de1e92e3cf2703d526d04e68610945739148e6558607d1337c7652aac3bccf52",
+     "mode": "100644",
+     "bytes": 9631
+    },
+    "after": {
+     "bytes": 10323,
+     "sha256": "d9f554a87554727e87c52bbdfa149f0aadb0357955d34356235185c157089035",
+     "mode": "100644"
+    }
+   }
+  ]
+ },
+ {
+  "index": 7333574868,
+  "role": "P",
+  "path": "h3-7333574868-P.patch.xz",
+  "bytes": 183499,
+  "sha256": "5dc59a0e565a54d44fbe55d080aace77453411fa64648c0d05e6de577b69bc96",
+  "files": [
+   {
+    "path": "BACKLOG.md",
+    "operation": "modify",
+    "before": {
+     "sha256": "4b480dac6373d285675ad9cde618f51b2b8212da8c41badf7156c9d5d6bbf4bd",
+     "mode": "100644",
+     "bytes": 611588
+    },
+    "after": {
+     "bytes": 612831,
+     "sha256": "c25fe57d46924828a4853aa136651962926160c7338e136c9fefe9c3d00a09fa",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-app/geometry_app/model_native.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "0c1c94006fa33719c64820a477f219a5ac05f3fd4c372fe473e2b5deda63a0c6",
+     "mode": "100644",
+     "bytes": 14187
+    },
+    "after": {
+     "bytes": 14527,
+     "sha256": "c2ad02db78eabdde8947c98ad59025b54a440cc68c152708e5e1519868bb5085",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-app/geometry_app/model_runtime.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "e073428e78422bbc6b26ab70bd456b9456c45fc4560480d213784637df7f0685",
+     "mode": "100644",
+     "bytes": 20698
+    },
+    "after": {
+     "bytes": 21046,
+     "sha256": "7d5eaed0d7bb8bfcd566d434ed5fec05fbf6bf0976b7117f2e8e5d3c0633a260",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-app/geometry_app/model_sources.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "e5577ac9b11fb410b18da8a40a722e30e3195b745754b3927360f8fa972237ea",
+     "mode": "100644",
+     "bytes": 26570
+    },
+    "after": {
+     "bytes": 27797,
+     "sha256": "8b1a9cb79aee17c128a6054e2d8ff999100f1d8cf64543c2ca05b7bdc1892ffb",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-app/native/model_sources.inc",
+    "operation": "modify",
+    "before": {
+     "sha256": "c464ae8f9f23599e35d60f7b2a60fcf24ad21fc1be6899610d6e7d0bf51d39c5",
+     "mode": "100644",
+     "bytes": 30960
+    },
+    "after": {
+     "bytes": 31345,
+     "sha256": "f107c9e76aa039b188a403ea2cc61850021245075c47b1d98af26e83ec6b235a",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/geometry_kernel/evaluate.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "72424c367cd2b29ed64390c42b9d459af8b65e80010a86d374d7825fe069c7ac",
+     "mode": "100644",
+     "bytes": 14970
+    },
+    "after": {
+     "bytes": 15635,
+     "sha256": "1dd2d06b6d5057dc49a45f3a867862bbaa5aed5df65bc454420af02b56fc9564",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/model_base.c",
+    "operation": "modify",
+    "before": {
+     "sha256": "ffa570dae26fbfe8bab2d24a9e0663d4b6943983567097fb96553ebab5e42be6",
+     "mode": "100644",
+     "bytes": 28393
+    },
+    "after": {
+     "bytes": 29284,
+     "sha256": "796bbeaaec99f3740db273880c24c47dccd3c0cb54d2c91bed89e73df7325afa",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/modeling/__init__.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "a3145556fdc6dd105bd0967883a7e0cf78b6711ce3a8c6ac6c53d1cd4a7149f7",
+     "mode": "100644",
+     "bytes": 32822
+    },
+    "after": {
+     "bytes": 33947,
+     "sha256": "b37ef1feaade025b544d066ec111fc61d8b03cd7c693ad051f5b7c1be89cbfc4",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/modeling/base.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "f8599b7dfbd239fb20385ed7c48995bcdd2e76c46bdfc92fb38c2df98f8952dd",
+     "mode": "100644",
+     "bytes": 837
+    },
+    "after": {
+     "bytes": 3087,
+     "sha256": "c05630866c398ab21076fc1412e2128b552e1f7b74a6e4e6eb18b778d6d286f0",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-core/modeling/engine.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "b371e4045dbbb4e8a1d2fa4e1294ac42d0d2177b461dd169928a05c255eb69e0",
+     "mode": "100644",
+     "bytes": 832
+    },
+    "after": {
+     "bytes": 1191,
+     "sha256": "d544e78177581141c29385607626475daab6b6651f945fc79cffc2bf2ea47843",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-templates/woodworking/geometry_woodworking/model_policy.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "d9aeabdeaad0d435038e513583d199358d9dc765ee77d1208ba652c8a24a6b64",
+     "mode": "100644",
+     "bytes": 2969
+    },
+    "after": {
+     "bytes": 3510,
+     "sha256": "0cb05fbcbc366ac3d64dbe694aeb1bd31b2a3d514e064b57c45f402cb1ac0512",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/app.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "1d46d6eacc8d1cfec6ef69d1a0bcb739b089b1a0f7f83d469a71e9283a6a23cd",
+     "mode": "100644",
+     "bytes": 691967
+    },
+    "after": {
+     "bytes": 711682,
+     "sha256": "bdc379322a61d39faeb66fe0744a93df20c5c53c7a1faa983650a82b7456e110",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/canvas-context-menu.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "e31815d0052736ccf3226bad4c49129e875ae77224f961f96b1bbe6a18f5a3c9",
+     "mode": "100644",
+     "bytes": 14636
+    },
+    "after": {
+     "bytes": 14763,
+     "sha256": "c45bbcd93df5199721cef0c845a347eafd864a2e90c5ae3fc7c8c4e42330a4c9",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/docs/DOM-CONTRACT.md",
+    "operation": "modify",
+    "before": {
+     "sha256": "f5fe9ce08f2f7edb20a3ab327bc738c8f9dbb69a61eb0edccd1b5f8bfd64d788",
+     "mode": "100644",
+     "bytes": 195192
+    },
+    "after": {
+     "bytes": 199440,
+     "sha256": "65202ba28a7c7593c784f4b007b537d3749064fcaaee7ee7da8c76c6bbc7c0bd",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/face-context-menu.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "4c373d9af21806f223425a3127c2e4eb4e1cb9e44edb8dbe13e3962a1105021f",
+     "mode": "100644",
+     "bytes": 15026
+    },
+    "after": {
+     "bytes": 16065,
+     "sha256": "1a2b96215e062599ff6769be804571b6d2808539ec050031b3ef4f2d1e946c97",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/model-update-app.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "6cd06a8caecb379807a106a06099c41dbc06c42562800235fac1213948bb6b84",
+     "mode": "100644",
+     "bytes": 52632
+    },
+    "after": {
+     "bytes": 52940,
+     "sha256": "a90bf4570e03c2fa004b0cf3f488ddd687d7b2a0761f7ed87261a971ce02a326",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/model_update.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "2a9ef42fbe27d5298e89fb3d9153901b7dd877fd47e64f69a307a122ddad1647",
+     "mode": "100644",
+     "bytes": 33718
+    },
+    "after": {
+     "bytes": 36475,
+     "sha256": "2576063d7058738d46f27608a7f92c6a8f7a1f6e58075ca048096c72daf34678",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/project-store.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "c0981913d15b8586848f039031e215afda615f1169db44e84896d0ff37b15840",
+     "mode": "100644",
+     "bytes": 121171
+    },
+    "after": {
+     "bytes": 124995,
+     "sha256": "a1c6f66818aca0154c11b44dbbb1540022b4ba264828d31de193604164bcc29f",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/reference-workspace.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "2dca190f1a6afdc2e380ab658e336124dd0eaef5f6aab616591ee28b588172bf",
+     "mode": "100644",
+     "bytes": 178602
+    },
+    "after": {
+     "bytes": 179167,
+     "sha256": "5a7838379cdfb604f98337b91100eeb2e4447b3bf50b19ddb293ffd07263372c",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/reference_bridge.inc",
+    "operation": "modify",
+    "before": {
+     "sha256": "bdc8720c2958c3ea675416f68cf5185ca4ac33a227d85b3078251c21709d31c2",
+     "mode": "100644",
+     "bytes": 48028
+    },
+    "after": {
+     "bytes": 49795,
+     "sha256": "bc7b5f8d739fe8dd20f41a1e9455dde98f91d162ca604ffdb9338779967c0ad9",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/source-inspector-bridge.inc",
+    "operation": "modify",
+    "before": {
+     "sha256": "169ec5cc7f8b63a533c67d40245b017d975759d26dfedbbfff656975ab3a1511",
+     "mode": "100644",
+     "bytes": 36779
+    },
+    "after": {
+     "bytes": 37115,
+     "sha256": "ed3c4a6d51f0130586d8b55266e840d0ddd2998dcb38841d849de9748859e6a9",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/source-inspector.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "71914cd96592791068048c04432cb1454583d7f7325d1d8c0dae14f5a06b237c",
+     "mode": "100644",
+     "bytes": 39010
+    },
+    "after": {
+     "bytes": 43145,
+     "sha256": "b7678e5468d79f6e1c6755a6131ef9eaf14c9460340caa956026b7b5ff11d993",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/space-workspace.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "b959ec2366a3f60e8431eabcec888c36337b94fe86f843bff28bb39abc8505ab",
+     "mode": "100644",
+     "bytes": 114889
+    },
+    "after": {
+     "bytes": 114852,
+     "sha256": "2ed796748aaef3cc5b3a301c816ae6c5ae7073ddf50ea688cced0aaa90b511ca",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/space_modeling.py",
+    "operation": "modify",
+    "before": {
+     "sha256": "6a851292e2f25ca382555d1cf1c95eb4a89c22a0b8c95e16cb732625f1c4d874",
+     "mode": "100644",
+     "bytes": 37323
+    },
+    "after": {
+     "bytes": 37955,
+     "sha256": "a0f95a057e8660a0e78625282c4986d443fbe0fd2bd27f9f6079e85d970bc738",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/timber-edit.js",
+    "operation": "modify",
+    "before": {
+     "sha256": "f0d22876a89efeb6723d7a359f50c4099d7d310fc6f4f5625e789075f53de9dd",
+     "mode": "100644",
+     "bytes": 41913
+    },
+    "after": {
+     "bytes": 42972,
+     "sha256": "c0cf122863173ef93243f0d4c52e735f932dd70ad224599cc2863b497e31ca93",
+     "mode": "100644"
+    }
+   },
+   {
+    "path": "geometry-web/web_bridge.c",
+    "operation": "modify",
+    "before": {
+     "sha256": "9b56693e3063ef0c2a9556acadf79d2fdbd27fe46c4ae0312c43c14cb58cbb55",
+     "mode": "100644",
+     "bytes": 62782
+    },
+    "after": {
+     "bytes": 67861,
+     "sha256": "5534966b452d841027b1c3ab8a3bda57376313bfec4a70dea37c06f90284dbe1",
+     "mode": "100644"
+    }
+   }
+  ]
+ }
+]
