@@ -166,17 +166,39 @@ async function confirm() {
 async function closeFraming() {await click(action('close')); await ordinary();}
 async function uiCommand(command) {
   await ordinary();
-  if (!(await L.visible(S, '#cmd'))) await L.click(S, '#cmdToggle');
-  // Shipping advanced command UI, typed and submitted through CDP Input.
-  await L.fill(S, '#cmd', command); await L.click(S, '#cmd'); await L.key(S, 'Enter');
+  if (width === 390) {
+    // The canvas sheet can cover the command field. The shipping ":" shortcut
+    // opens it and focuses the actual input without tapping through the sheet.
+    const colon = {key: ':', code: 'Semicolon', modifiers: 8, windowsVirtualKeyCode: 186};
+    await S.cdp.send('Input.dispatchKeyEvent', {type: 'keyDown', ...colon, text: ':'});
+    await S.cdp.send('Input.dispatchKeyEvent', {type: 'keyUp', ...colon});
+    await wait('document.activeElement === document.getElementById("cmd")');
+    await L.ctrl(S, 'a'); await L.key(S, 'Backspace'); await L.typeText(S, command);
+  } else {
+    if (!(await L.visible(S, '#cmd'))) await L.click(S, '#cmdToggle');
+    await L.fill(S, '#cmd', command); await L.click(S, '#cmd');
+  }
+  const ready = await read(command => document.activeElement === document.getElementById('cmd') &&
+    document.activeElement.value === command && !oc.busy, command);
+  if (!ready) throw Error('R187_ADVANCED_COMMAND_INPUT ' + command);
+  const [response] = await Promise.all([
+    S.p.waitForResponse(r => new URL(r.url()).pathname === '/api' && r.request().method() === 'POST' &&
+      r.request().postDataJSON()?.cmd === 'line ' + command),
+    L.key(S, 'Enter')
+  ]);
+  const result = await response.json();
+  if (!result.ok) throw Error('R187_ADVANCED_COMMAND_REJECTED ' + command + ' ' + JSON.stringify(result));
   await wait('document.getElementById("cmd").value === "" && !oc.busy');
   await L.key(S, 'Escape'); await L.sleep(1200);
   R.steps.push({action: 'advanced-command-trusted-keyboard', command});
 }
-async function section(name, fn) {
+async function section(name, fn, continueAfterFailure = false) {
   const step = {section: name, completed: false}; R.steps.push(step);
   try {await fn(); step.completed = true;}
-  catch (error) {step.error = String(error.stack || error); R.errors.push({section: name, error: step.error}); throw error;}
+  catch (error) {
+    step.error = String(error.stack || error); R.errors.push({section: name, error: step.error});
+    if (!continueAfterFailure) throw error;
+  }
   finally {step.screen = await L.shot(S, name);}
 }
 async function run() {
@@ -261,7 +283,7 @@ async function run() {
         after: await snapshot(), confirmDisabled: await S.p.$eval(action('confirm'), e => e.disabled)});
     }
     await closeFraming();
-  });
+  }, true); // Keep the capacity failure in the result and still exercise the independent draft refusal.
   await section('d', async () => {
     R.d = {};
     await enterFace(1); await ensureFaceRight('[data-fi-tab="components"]');
