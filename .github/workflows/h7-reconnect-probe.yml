@@ -1,0 +1,180 @@
+name: H7 calibration and stage-two browser observations
+on:
+  push:
+    branches: [codex/line4-h7-probe-373b00de5655]
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, calibration]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 373b00de5655fa48ca06ca7e78bff75b393b287e
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: ./.github/actions/install-cjk-fonts
+      - name: Prepare the diagnostic environment
+        env:
+          GEOMETRY_CHROME: /usr/bin/google-chrome
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 373b00de5655fa48ca06ca7e78bff75b393b287e
+          test -x "$GEOMETRY_CHROME"
+          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/h7-pw" playwright@1.56.1
+          python3 geometry-web/start_local.py --build-only
+      - name: Run the actual two-width walkthrough and preserve its exit
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/h7-pw/node_modules"
+          args=()
+          if [[ "$MODE" == calibration ]]; then args=(--negative-control calibration); fi
+          set +e
+          node tests/diagnostics/stage2_runner.cjs --chrome /usr/bin/google-chrome --out "$RUNNER_TEMP/result" "${args[@]}"
+          status=$?
+          mkdir -p "$RUNNER_TEMP/result"
+          printf '%s\n' "$status" > "$RUNNER_TEMP/result/raw-exit.txt"
+          exit "$status"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h7-373b00de5655fa48ca06ca7e78bff75b393b287e-${{ matrix.mode }}
+          path: ${{ runner.temp }}/result
+          if-no-files-found: error
+          retention-days: 14
+  withdrawals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 373b00de5655fa48ca06ca7e78bff75b393b287e
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Run five named withdrawals and verify byte restoration
+        shell: python
+        run: |
+          import os, sys
+          sys.argv[:] = ['withdrawals.py', os.getcwd(), os.path.join(os.environ['RUNNER_TEMP'], 'withdrawals')]
+          #!/usr/bin/env python3
+          """H7 重接：只在指定的獨立工作樹撤回 driver，原 bytes 必定還原。"""
+          import hashlib
+          import json
+          from pathlib import Path
+          import subprocess
+          import sys
+          
+          ROOT = Path(sys.argv[1]).resolve()
+          OUT = Path(sys.argv[2]).resolve()
+          TARGET = ROOT / 'tests/diagnostics/stage2_browser.cjs'
+          ORIGINAL = TARGET.read_bytes()
+          GOOD = ORIGINAL.decode('utf-8')
+          OPEN = "    if(await this.read('#refOutlineDetails','open')===false)await this.click('#refOutlineDetails > summary');"
+          MARKER = 'H7_BROWSER_CALIBRATION_EXPANDS_OUTLINE_WITH_REAL_SUMMARY_CLICK'
+          COMMAND = ['node', '--test', '--test-reporter=spec', 'tests/diagnostics/stage2_browser_display_selftest.cjs']
+          MUTANTS = [
+              ('H7R_W01_OMIT_DISCLOSURE', OPEN, '    // withdrawn: disclosure omitted', MARKER),
+              ('H7R_W02_ALWAYS_TOGGLE', OPEN, "    await this.click('#refOutlineDetails > summary');", MARKER),
+              ('H7R_W03_DOM_WRITE_INSTEAD_OF_CLICK', OPEN,
+               "    await this.page.evaluate(()=>{document.querySelector('#refOutlineDetails').open=true;});", MARKER),
+              ('H7R_W04_DISCONNECT_CALIBRATION',
+               "    await ui.fitReference();await ui.click('#ulCalibStart');",
+               "    await ui.tab('underlay');await ui.click('#refFit');await ui.click('#ulCalibStart');", MARKER),
+              ('H7R_W05_CACHE_DISCLOSURE_ACROSS_REDRAW', OPEN,
+               "    if(!this.h7ReferenceFitted&&await this.read('#refOutlineDetails','open')===false)await this.click('#refOutlineDetails > summary');this.h7ReferenceFitted=true;",
+               'H7_BROWSER_REFERENCE_FIT_REOPENS_AFTER_INSPECTOR_REBUILD'),
+          ]
+          
+          def run(name, phase):
+              result = subprocess.run(COMMAND, cwd=ROOT, capture_output=True)
+              prefix = OUT / f'{name}-{phase}'
+              prefix.with_suffix('.stdout').write_bytes(result.stdout)
+              prefix.with_suffix('.stderr').write_bytes(result.stderr)
+              prefix.with_suffix('.json').write_text(json.dumps({'command': COMMAND, 'exit': result.returncode}, indent=2)+'\n')
+              return result
+          
+          OUT.mkdir(parents=True, exist_ok=True)
+          rows = []
+          try:
+              for name, before, after, marker in MUTANTS:
+                  assert GOOD.count(before) == 1, (name, 'mutation target is not unique')
+                  TARGET.write_bytes(ORIGINAL)
+                  baseline = run(name, 'baseline')
+                  assert baseline.returncode == 0, name+' baseline'
+                  changed = GOOD.replace(before, after, 1).encode('utf-8')
+                  TARGET.write_bytes(changed)
+                  withdrawn = run(name, 'withdrawn')
+                  assert withdrawn.returncode == 1, name+' did not turn red'
+                  output = (withdrawn.stdout+withdrawn.stderr).decode('utf-8')
+                  assert 'AssertionError [ERR_ASSERTION]' in output and marker in output, name+' did not hit its named assertion'
+                  TARGET.write_bytes(ORIGINAL)
+                  restored = run(name, 'restored')
+                  assert restored.returncode == 0, name+' did not restore'
+                  row = {'name': name, 'assertion': marker, 'exit': [baseline.returncode, withdrawn.returncode, restored.returncode],
+                         'mutant_sha256': hashlib.sha256(changed).hexdigest()}
+                  rows.append(row)
+                  print(json.dumps(row, ensure_ascii=False))
+          finally:
+              TARGET.write_bytes(ORIGINAL)
+          assert TARGET.read_bytes() == ORIGINAL
+          (OUT/'withdrawals.json').write_text(json.dumps({'source_sha256':hashlib.sha256(ORIGINAL).hexdigest(),'results':rows},ensure_ascii=False,indent=2)+'\n')
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h7-withdrawals-373b00de5655fa48ca06ca7e78bff75b393b287e
+          path: ${{ runner.temp }}/withdrawals
+          if-no-files-found: error
+          retention-days: 14
+  registries:
+    name: Verify original seven GitHub measurements with the repository importer
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: probe
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /.github/probe-data/h7-originals.tar.gz
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: beebcbf4e485388c193bb843304153faeb3867a1
+          path: h7
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: Import original bytes with the measured checkout
+        run: |
+          mkdir cache
+          tar xzf probe/.github/probe-data/h7-originals.tar.gz -C cache
+          mv cache/raw cache/h7-intake
+          python3 -B cache/h7-import.py adapter=46751231123 browser=46751237060 fixture=46751251403 flow=46751256930 judge=46751263076 mesh=46751269293 runner=46751275810
+          mkdir -p "$RUNNER_TEMP/adopt"
+          for d in cache/h7-intake/*/tests; do cp -R "$d" "$RUNNER_TEMP/adopt/"; done
+          test "$(find "$RUNNER_TEMP/adopt" -type f | wc -l)" -eq 21
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h7-seven-native-stages
+          path: ${{ runner.temp }}/adopt
+          if-no-files-found: error
+          retention-days: 14
