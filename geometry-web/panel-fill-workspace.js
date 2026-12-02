@@ -454,6 +454,13 @@ window.PanelFillWorkspace = (() => {
         };
         await startSource(bookmark,()=>window.ParameterUI.create({proposal:'panel-fill-threshold',isCurrent:()=>sourceReturn===bookmark&&bookmark.sameSource(),
           onConfirmed:card=>{confirmed=clone(card);confirmedOwner=A.owner(s.boundaryId);},
+          onConfirmedSelection:(id,previousSequence)=>{
+            const pin=bookmark.navigation;
+            if(sourceReturn===bookmark&&confirmed?.id===id&&previousSequence===pin.sequence&&
+                oc.sel?.kind==='parameter'&&oc.sel.id===id&&sameNavigation({...pin,sequence:previousSequence+1})){
+              bookmark.navigation=navigationOwner();
+            }
+          },
           onReturn:()=>resumeFromSource(bookmark)}));return;
       }
       if(action==='restore-edit'){s.changed();s.draft.remove=null;display();return;}

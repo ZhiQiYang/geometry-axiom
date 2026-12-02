@@ -653,7 +653,7 @@ window.ParameterUI = (() => {
       oc.parameterCreating = false;
       clearTimeout(timer);
       if (ocFind('parameter', id)) {
-        selectObject('parameter', id);
+        if (selectObject('parameter', id)) preparation?.onConfirmedSelection?.(id, navigation);
         centerOnNode('parameter', id);
       } else renderInspector();
       toast('參數與引用物件已整筆更新，可復原。', 'success');
