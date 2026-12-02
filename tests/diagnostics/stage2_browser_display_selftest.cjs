@@ -32,6 +32,81 @@ function callbackBody(start,end) {
 }
 const spaceBody=()=>callbackBody("for(const r of spec.rooms)await step('SPACE_'+r.key,async check=>{","\n  });\n  const scheduleUnion=[];");
 
+// 執行真 CALIBRATION callback；收合內容不能靠點擊座標或直接改 open 放行。
+async function calibrationRun({open=false,negativeControl=null}={}) {
+  const trace=[],checks=[],state={open,distance:null,unit:null,points:[]};
+  const spec={page:{mmPerUnit:20},calibration:{points:[[30,30],[230,30]],distanceMm:4000}};
+  const source={sourceId:'same-pdf',page:1,x:0,y:0,rot:0,mmPerPx:1,calibration:null};
+  const outline={};
+  Object.defineProperty(outline,'open',{get:()=>state.open,set:()=>{throw Error('H7_CALIBRATION_TEST_DOM_WRITE：須真點 summary，不能直接改 open');}});
+  const pageScope=vm.createContext({oc:{focus:{id:7}},ReferenceWorkspace:{active:()=>source},
+    document:{querySelector:s=>s==='#refOutlineDetails'?outline:null}});
+  const evaluate=async(fn,arg)=>{pageScope.argument=arg;return vm.runInContext('('+fn.toString()+')(argument)',pageScope);};
+  const ui={page:{evaluate},
+    tab:async name=>trace.push(['tab',name]),right:async()=>trace.push(['right']),
+    drawPoint:async p=>{trace.push(['point',plain(p)]);state.points.push(plain(p));},
+    fill:async(sel,value)=>{trace.push(['fill',sel,value]);assert.equal(sel,'#ulCalibDist');state.distance=value;},
+    pick:async(sel,value)=>{trace.push(['pick',sel,value]);assert.equal(sel,'#ulCalibUnit');state.unit=value;},
+    click:async sel=>{
+      trace.push(['click',sel]);
+      if(sel==='#refOutlineDetails > summary'){state.open=!state.open;return;}
+      if(sel==='#refFit'&&!state.open)throw Error('H7_CALIBRATION_TEST_COLLAPSED_CONTROL');
+      if(sel==='#ulCalibApply'){
+        assert.equal(state.unit,'mm');assert.deepEqual(state.points,spec.calibration.points);
+        source.mmPerPx=state.distance/200;
+        source.calibration={distanceMm:state.distance,points:plain(state.points)};
+      }
+    },
+    wait:async(fn,arg)=>assert.equal(await evaluate(fn,arg),true,'H7_CALIBRATION_TEST_WAIT')};
+  const scope=driverScope({ui,spec,negativeControl,sourcePage:null,pdfHash:source.sourceId,observations:{}});
+  const prototype=vm.runInContext('UI.prototype',scope);
+  ui.read=prototype.read.bind(ui);
+  if(typeof prototype.fitReference==='function')ui.fitReference=prototype.fitReference.bind(ui);
+  const body=callbackBody("await step('CALIBRATION',async check=>{","\n  });\n  for(const r of spec.rooms)await step('ROOM_'");
+  const execute=vm.runInContext('(async check=>{'+body+'\n})',scope);
+  let error=null;
+  try {await execute((name,passed,detail)=>{
+    checks.push({name,passed,detail:plain(detail)});
+    if(!passed)throw Object.assign(Error('H7_CALIBRATION_'+name),{marker:'H7_CALIBRATION_'+name});
+  });} catch(e){error=e;}
+  return {trace,checks,error,state,source,ui};
+}
+
+test('H7_BROWSER_CALIBRATION_EXPANDS_OUTLINE_WITH_REAL_SUMMARY_CLICK',opt,async()=>{
+  const marker='H7_BROWSER_CALIBRATION_EXPANDS_OUTLINE_WITH_REAL_SUMMARY_CLICK';
+  for(const open of [false,true]){
+    const result=await calibrationRun({open});
+    assert.equal(result.error,null,marker+'：收合祖先不能誤報成產品遮擋');
+    const summary=result.trace.findIndex(e=>e[0]==='click'&&e[1]==='#refOutlineDetails > summary');
+    const fit=result.trace.findIndex(e=>e[0]==='click'&&e[1]==='#refFit');
+    assert.ok(fit>=0,marker+'：保留真實取景操作');
+    assert.equal(result.trace.filter(e=>e[0]==='click'&&e[1]==='#refOutlineDetails > summary').length,open?0:1,
+      marker+'：收合才點開，已開啟不能點成收合');
+    if(!open)assert.ok(summary>=0&&summary<fit,marker+'：先真點 summary，再點內部按鈕');
+    assert.equal(result.state.open,true,marker);
+    assert.deepEqual(result.checks.map(c=>[c.name,c.passed]),[['20MM_PER_UNIT',true],['SAME_SOURCE',true]],marker);
+  }
+});
+
+test('H7_BROWSER_CALIBRATION_NEGATIVE_REACHES_RATIO_ASSERTION',opt,async()=>{
+  const marker='H7_BROWSER_CALIBRATION_NEGATIVE_REACHES_RATIO_ASSERTION';
+  const result=await calibrationRun({negativeControl:'calibration'});
+  assert.equal(result.error?.marker,'H7_CALIBRATION_20MM_PER_UNIT',marker+'：不能先死在收合控制');
+  assert.equal(result.source.calibration?.distanceMm,4001,marker+'：只改實際操作的輸入');
+  assert.deepEqual(result.checks.map(c=>[c.name,c.passed]),[['20MM_PER_UNIT',false]],marker+'：期待仍是 4000 mm／20 mm 每圖面單位');
+});
+
+test('H7_BROWSER_REFERENCE_FIT_REOPENS_AFTER_INSPECTOR_REBUILD',opt,async()=>{
+  const marker='H7_BROWSER_REFERENCE_FIT_REOPENS_AFTER_INSPECTOR_REBUILD';
+  const result=await calibrationRun();
+  assert.equal(result.error,null,marker);
+  assert.equal(typeof result.ui.fitReference,'function',marker+'：缺少可重入的實際取景操作');
+  result.state.open=false; // 受控新 DOM；不改產品頁的 details。
+  await assert.doesNotReject(()=>result.ui.fitReference(),marker+'：重新繪製的檢查器須重新讀取 disclosure 狀態');
+  assert.equal(result.trace.filter(e=>e[0]==='click'&&e[1]==='#refOutlineDetails > summary').length,2,marker);
+  assert.equal(result.trace.filter(e=>e[0]==='click'&&e[1]==='#refFit').length,2,marker);
+});
+
 async function spaceRun({open=false,phase='preview',stopAtPreview=false,meshVerdict=true}={}) {
   const trace=[],checks=[],member={id:17,surface:99,L:100,A:27,B:33},room={bid:7,chain:{hostId:99}};
   const reference={id:17,geometry:{surface:99,origin:[0,0,0],axes:[[1,0,0],[0,1,0],[0,0,1]],length:100,A:27,B:33}};
