@@ -1,0 +1,52 @@
+name: Inspect the original phone cold-open
+on:
+  push:
+    branches: ['codex/b183-inspect-card-*']
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: line4-proof
+          persist-credentials: false
+          path: supervisor
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b0f52151667e805b5d278f3ac9c76aa1b91b92a5
+          persist-credentials: false
+          path: product
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: ./product/.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Prepare the published Linux harness
+        run: |
+          sudo mkdir -p /opt/node24/bin
+          sudo ln -sf "$(command -v node)" /opt/node24/bin/node
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          test -x /usr/bin/google-chrome
+      - working-directory: product
+        run: |
+          test "$(git rev-parse HEAD)" = "b0f52151667e805b5d278f3ac9c76aa1b91b92a5"
+          export TMPDIR="$RUNNER_TEMP/card" NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          mkdir -p "$TMPDIR/results/screens"
+          cp ../supervisor/line4-proof/inputs/* "$TMPDIR/results/"
+          cp ../supervisor/line4-proof/observed-walk.js tests/diagnostics/b183/scripts/observe_b183.js
+          here=tests/diagnostics/b183/scripts
+          bash "$here/serve-wt.sh" "$PWD" 18883 "$TMPDIR/fb" | tail -1 > "$TMPDIR/results/runtime-probe.B-390.json"
+          grep -q '"fresh": true' "$TMPDIR/results/runtime-probe.B-390.json"
+          PHASE=B VW=390 VH=844 bash "$here/run_one.sh" observe_b183.js 18883 "$TMPDIR/results" > "$TMPDIR/results/observe.log" || true
+          grep 'VISIBLE_STATE selected' "$TMPDIR/results/observe.log"
+          grep 'SCROLLED_TOGGLE' "$TMPDIR/results/observe.log"
+          grep 'VISIBLE_STATE after-open-inspector' "$TMPDIR/results/observe.log"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: b183-card-observations
+          path: ${{ runner.temp }}/card/results
+          if-no-files-found: error
