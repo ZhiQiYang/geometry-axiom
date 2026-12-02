@@ -74,13 +74,13 @@ async function main(){
       await select(page);await impact(page,'Delete','confirm');
       await page.waitForFunction(()=>!fe.timbers.some(t=>t.id===10)&&fe.sel===null);
       const deleted=await dump(page);assert.notEqual(deleted,before,'B188_BROWSER_DELETE_WORLD_CHANGED');
-      await page.locator('#btnUndo').click();await page.waitForFunction(()=>fe.timbers.some(t=>t.id===10));
+      await page.locator('#faceUndoButton').click();await page.waitForFunction(()=>fe.timbers.some(t=>t.id===10));
       assert.equal(await dump(page),before,'B188_BROWSER_UNDO_EXACT_WORLD');
       await select(page);await impact(page,'Backspace','confirm');
       await page.waitForFunction(()=>!fe.timbers.some(t=>t.id===10));
       assert.equal(await dump(page),deleted,'B188_BROWSER_BACKSPACE_SAME_WORLD');
-      await page.locator('#btnUndo').click();await page.waitForFunction(()=>fe.timbers.some(t=>t.id===10));
-      await page.locator('#btnRedo').click();await page.waitForFunction(()=>!fe.timbers.some(t=>t.id===10));
+      await page.locator('#faceUndoButton').click();await page.waitForFunction(()=>fe.timbers.some(t=>t.id===10));
+      await page.locator('#faceRedoButton').click();await page.waitForFunction(()=>!fe.timbers.some(t=>t.id===10));
       assert.equal(await dump(page),deleted,'B188_BROWSER_REDO_EXACT_WORLD');
       assert.deepEqual(errors,[],'B188_BROWSER_NO_PAGE_ERROR');
       await page.screenshot({path:path.join(dir,'delete-redone.png')});
