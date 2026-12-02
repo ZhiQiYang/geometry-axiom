@@ -1,0 +1,48 @@
+name: 第四線兩寬走查
+on:
+  push:
+    branches: [codex/line4-v533-witness-20261202]
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1400,390]
+        target:
+          - {group: bom, mode: before, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
+          - {group: space, mode: before, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: ${{ matrix.target.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: 啟動私人服務並執行走查
+        env:
+          WIDTH: ${{ matrix.width }}
+          MODE: ${{ matrix.target.mode }}
+          GROUP: ${{ matrix.target.group }}
+          TESTED_SHA: ${{ matrix.target.sha }}
+        run: bash witness/run.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ${{ matrix.target.group }}-${{ matrix.target.mode }}-${{ matrix.width }}-${{ matrix.target.sha }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 30

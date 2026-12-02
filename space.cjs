@@ -1,0 +1,51 @@
+'use strict';
+module.exports = async function ({L,S,mode,check,snap,enterSourceFace}) {
+  await enterSourceFace();
+  const page=S.p;
+  if (!await L.visible(S,'[data-fi-tab="prop"]')) await L.click(S,'#workspaceToggleRight');
+  await L.click(S,'[data-fi-tab="prop"]');
+  await L.click(S,'[data-fp-build]');
+  await page.waitForFunction(()=>document.querySelector('#smLibrary')?.closest('dialog')?.open);
+  if (await L.visible(S,'#smConfirmProjection') && await page.locator('#smConfirmProjection').isEnabled())
+    await L.click(S,'#smConfirmProjection');
+  if (await L.visible(S,'#smTabSetup')) await L.click(S,'#smTabSetup');
+  if (!await page.$eval('#smTimberSettings',el=>el.open)) await L.click(S,'#smTimberSettings > summary');
+  await L.reveal(S,'#smTimberCount');
+  await snap('12-space-source-timbers');
+  const candidates=await page.evaluate(()=>({
+    count: Number(document.querySelector('#smTimberCount').textContent),
+    disabled: document.querySelector('#smIncludeTimbers').disabled,
+    empty: !document.querySelector('#smTimberEmpty').hidden,
+    rows: [...document.querySelectorAll('#smTimberCandidates [data-sm-timber]')].map(el=>[el.dataset.smTimber,el.textContent])
+  }));
+  check('V533_12_DERIVED_TIMBER_CANDIDATES',mode==='before'
+    ? candidates.count===0 && candidates.disabled && candidates.empty
+    : candidates.count===15 && new Set(candidates.rows.map(x=>x[0])).size===15 && candidates.rows.every(x=>x[1].includes('放置面 #2')) && !candidates.disabled && !candidates.empty,candidates);
+  await L.click(S,'#smLibrary');
+  await L.click(S,'#smLibraryList [data-sm-open-model]');
+  if (await L.visible(S,'#smTabSetup')) await L.click(S,'#smTabSetup');
+  if (!await page.$eval('#smReviewFaces',el=>el.open)) await L.click(S,'#smReviewFaces > summary');
+  const top=page.locator('#smGeneratedFaces li').filter({hasText:'頂面'});
+  if (await top.count()!==1) throw Error('保存模型的頂面無法唯一定位');
+  const row=await top.textContent();
+  const control=top.locator('[data-sm-finish-face]');
+  const hasControl=await control.count()===1;
+  await L.reveal(S,'#smReviewFaces > summary');
+  await snap('11-saved-ceiling-list');
+  check('V533_11_SAVED_CEILING_ENTRY',mode==='before' ? !hasControl : hasControl,{row});
+  if (mode==='before' || !hasControl) return;
+  const before=await L.checkpoint(S);
+  const record=await page.evaluate(()=>JSON.stringify(ReferenceWorkspace.getSpaceModels()));
+  const id=await control.getAttribute('data-sm-finish-face');
+  await L.click(S,'#smGeneratedFaces [data-sm-finish-face="'+id+'"]');
+  const copy='[data-sm-finish-copy]:not(:disabled)';
+  await page.waitForSelector(copy);
+  check('V533_11_SELECT_ZERO_WRITE',L.same(before,await L.checkpoint(S)),{id});
+  await L.click(S,copy);
+  await page.waitForSelector('[data-pf-status="editing"]');
+  const after=await L.checkpoint(S);
+  const state=await page.evaluate(()=>({id:oc.focus?.id,kind:oc.focus?.t,model:JSON.stringify(ReferenceWorkspace.getSpaceModels())}));
+  check('V533_11_COPY_ENTERS_FINISH',state.kind==='face' && Number.isInteger(state.id) && state.id!==1 && state.id!==2 &&
+    state.model===record && after.undo===before.undo+1 && after.sceneSha!==before.sceneSha,{id:state.id,undo:[before.undo,after.undo]});
+  await snap('11-finish-on-independent-copy');
+};
