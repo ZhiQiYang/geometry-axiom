@@ -1,0 +1,67 @@
+name: H1 P5091 historical census fixture proof
+on:
+  push:
+    branches: [codex/line1-h543-r205d-20261202]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: driver
+          sparse-checkout: .github/h543-native-probe
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: repo
+          ref: b749e9ad8b1f7773008f772ed2319c3a2db1a1ed
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - working-directory: repo
+        name: Run the exact historical census before and after the fixture correction
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/receipt"
+          mkdir "$out"
+          git fetch "$GITHUB_WORKSPACE/driver/.github/h543-native-probe/543-candidate.bundle" 'refs/heads/h543-*:refs/h543/*'
+          git checkout --detach refs/h543/g2
+          test "$(git rev-parse HEAD)" = 5dd82613235f51a2526dba166f4876e3ad4bfdc0
+          file=tests/test_derived_host_presentation.js
+          for stage in original repaired withdrawn restored; do
+            case "$stage" in
+              repaired|restored)
+                python3 -c "from pathlib import Path; p=Path('$file'); b=p.read_bytes(); a=b\"'P5121','P4921','P5191']\"; assert b.count(a)==1; p.write_bytes(b.replace(a,b\"'P5121','P4921','P5191','P5091']\"))"
+                want=0;;
+              *) git restore "$file"; want=1;;
+            esac
+            set +e
+            node --test --test-reporter=tap --test-name-pattern='^R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS$' "$file" > "$out/$stage.log" 2>&1
+            rc=$?
+            set -e
+            echo "$rc" > "$out/$stage.exit"
+            cat "$out/$stage.log"
+            test "$rc" = "$want"
+            if [[ "$want" = 1 ]]; then
+              grep -F R205D_HISTORY_EXACT_LEGACY_COUNTS "$out/$stage.log"
+              grep -E '^# fail 1$' "$out/$stage.log"
+            else
+              grep -E '^# pass 1$' "$out/$stage.log"
+              grep -E '^# fail 0$' "$out/$stage.log"
+            fi
+          done
+          git diff --check
+          git diff --full-index --binary -- "$file" > "$out/fix.patch"
+          printf '%s\n' "$(git rev-parse HEAD)" > "$out/head"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: h543-r205d-original-fix-withdraw-restore
+          path: ${{ runner.temp }}/receipt
+          if-no-files-found: warn
