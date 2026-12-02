@@ -1,0 +1,8 @@
+{
+  "candidate": "f9132bad4c9a7568c83b0be81e217244574b62ce",
+  "withdrawn": "03850763ad10ca869ceb0082d0e8ecb57da87930",
+  "tree": "2d522462df91758b213490c67fd0af0f23214b67",
+  "file": "geometry-web/space-workspace.js",
+  "original_line": "    return references.timbers.filter(t=>t.geometry?.surface===placementId).map(t=>{",
+  "product_line": "    return SourceInspector.timbersForPlacement(references,placementId,{worldBounds:true}).map(t=>{"
+}
