@@ -31,7 +31,7 @@ GEOMETRY_TEST_BRIDGE=/tmp/your-registry/bridge python3 tests/_unittest_runner.py
 
 如要保存完整原生指令、請求與回覆，設 `GEOMETRY_STAGE1_NATIVE_RECEIPTS` 為獨立輸出目錄；
 檔案使用無損 xz 壓縮，含 fixture 與 binary 身分，不由摘要反造回覆。
-新 suite 由原 initializer 產生，仍為 `pending-ci-census`；本機的 4 項結果不代填 CI 成本或正式採入。
+新 suite 由原 initializer 產生。正式 CI 量得 4 個父測例，宣告、成本及原件已由官方 importer 採入。[量測原件](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46917977062)
 
 ## 產品負控制
 

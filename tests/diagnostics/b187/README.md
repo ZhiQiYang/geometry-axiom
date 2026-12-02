@@ -25,8 +25,8 @@ node --test --test-reporter=spec tests/test_b187_walk_regression.js
 
 每次用新 `OUT`。腳本拒絕覆蓋歷史 result，也拒絕將新結果放進既有 evidence 路徑。
 `FLOW_A` override 仍必須等於該寬度的固定來源 SHA。
-Node 入口透過官方 initializer 登記為 `node:b187_walk_regression`、`pending-ci-census`；
-不手填正式 CI count 或 cost。
+Node 入口 `node:b187_walk_regression` 的正式測例數與成本已從 CI 量測採入；
+官方收據所列的 22 個 Node 測例均驗證裁判。[量測原件](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46924678303)
 
 ## 九條裁判
 
