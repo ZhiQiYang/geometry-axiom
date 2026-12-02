@@ -1,0 +1,143 @@
+name: X7 三版本 CSV 冷程序、位元組、撤回與原預算
+on:
+  push:
+    branches: [codex/h543-csv-row-control-20261203]
+permissions:
+  contents: read
+jobs:
+  control:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: diag
+          sparse-checkout: .github/h543-csv
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 526a24a43fa27a9266adac1008c7992aaff497d6
+          path: t
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /geometry-web/*.js
+            /tests/*.js
+            /tests/diagnostics/*.cjs
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 35c30b2c634f3dc667a191b6548ded78f3c61584
+          path: p
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /geometry-web/*.js
+            /tests/*.js
+            /tests/diagnostics/*.cjs
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6ec30239dd83c83877d91a052b399ee26ab47250
+          path: q
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /geometry-web/*.js
+            /tests/diagnostics/*.cjs
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: 具名紅綠與撤回再紅，另驗還原
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/csv"
+          mkdir -p "$out"
+          named() {
+            local label=$1 dir=$2 expected=$3 rc=0
+            (cd "$dir"; node --test --test-reporter=spec --test-name-pattern=X7_CSV_REPEAT_ESCAPE_WORK tests/test_source_timber_schedule.js) > "$out/$label.log" 2>&1 || rc=$?
+            echo "$rc" > "$out/$label.exit"
+            test "$rc" = "$expected"
+            if test "$rc" = 1; then grep 'X7_CSV_REPEAT_ESCAPE_WORK: 3 scans' "$out/$label.log"; fi
+          }
+          named T t 1
+          named P p 0
+          cp p/geometry-web/timber-schedule.js "$out/P.js"
+          cp t/geometry-web/timber-schedule.js p/geometry-web/
+          named withdraw p 1
+          cp "$out/P.js" p/geometry-web/timber-schedule.js
+          named restore p 0
+          git -C p diff --exit-code
+          git -C t diff --exit-code
+          (cd p; node --test --test-reporter=spec tests/test_source_timber_schedule.js tests/test_timber_schedule.js) | tee "$out/all_csv.log"
+      - name: 同 runner、同 500 支實際 references、冷程序交叉測原計時與輸出
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/csv"
+          base64 -d diag/.github/h543-csv/house500.gz.b64 | gzip -dc > "$out/input.json"
+          echo "6b4bfaae458cff5c24465b4ed3a99664a10a710a54ba7db8df9602c291b628a3  $out/input.json" | sha256sum --check
+          node --version | tee "$out/node.txt"
+          tools="$PWD/diag/.github/h543-csv"
+          orders=('t q p' 'p q t' 'q t p' 'p t q' 't p q' 'q p t')
+          for pair in $(seq 1 24); do
+            order=${orders[$(((pair-1)%6))]}
+            for dir in $order; do
+              name="$dir-$pair"
+              (cd "$dir"; node tests/diagnostics/x7_schedule_benchmark.cjs "$out/input.json" 3 "$out/$name.json") > "$out/$name.stdout"
+              echo "a55a0cbc5cd7e835c96a60252bb532a478a34842a6efc5846143be2eb95d4cb3  $out/$name.json.csv-array.json" | sha256sum --check
+            done
+          done
+          for dir in p t t p; do
+            name="$dir-observation-$RANDOM"
+            (cd "$dir"; X7_SIDECAR="$out/$name-cpu.json" node --require "$tools/cpu.cjs" tests/diagnostics/x7_schedule_benchmark.cjs "$out/input.json" 3 "$out/$name.json") > "$out/$name.stdout"
+          done
+          # The profiler runs in separate processes after all raw cold samples.
+          for dir in t p; do
+            (cd "$dir"; node --cpu-prof --cpu-prof-interval=100 --cpu-prof-dir="$out" --cpu-prof-name="$dir.cpuprofile" tests/diagnostics/x7_schedule_benchmark.cjs "$out/input.json" 15 "$out/$dir-profile.json") > "$out/$dir-profile.stdout"
+          done
+          python3 -B - "$out" <<'PY'
+          import json, pathlib, sys, statistics
+          p=pathlib.Path(sys.argv[1])
+          result={}
+          for label in 'tqp':
+              reports=[json.loads((p/f'{label}-{n}.json').read_bytes()) for n in range(1,25)]
+              first=[r['rows'][0]['csv_ms'] for r in reports]
+              all_rows=[s['csv_ms'] for r in reports for s in r['rows']]
+              result[label]=dict(first_ms=first, first_median=statistics.median(first),first_max=max(first),
+                                 all_max=max(all_rows),above_25=[v for v in all_rows if v>25])
+          print(json.dumps(result))
+          (p/'control-summary.json').write_text(json.dumps(result,indent=2))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: named-counterfactual-and-cross-raw
+          path: ${{ runner.temp }}/csv/
+          if-no-files-found: error
+  original:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 35c30b2c634f3dc667a191b6548ded78f3c61584
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.22.3'
+      - name: 原 X7 真實三種場景與逐筆預算
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/x7"
+          mkdir -p "$out"
+          git log -1 --format='%H %T %P' > "$out/source.txt"
+          ulimit -s 16384
+          python3 -B tests/binaries.py build bridge |& tee "$out/build.log"
+          GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge GEOMETRY_X7_ARTIFACTS="$out/x7" python3 -B tests/test_x7_performance.py |& tee "$out/full.log"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: original-99-x7-raw
+          path: ${{ runner.temp }}/x7/
+          if-no-files-found: error
