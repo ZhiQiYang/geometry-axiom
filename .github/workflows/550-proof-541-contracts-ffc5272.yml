@@ -1,0 +1,35 @@
+name: Confirm 541-contracts-ffc5272
+on:
+  push:
+    branches: [codex/550-proof-541-contracts-ffc5272]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  contract-withdrawals:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ffc52728cf0d6bec6458870a5b845f4535455367
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .github/workflows
+      - name: Check the committed synthetic contracts in a network-isolated process
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = ffc52728cf0d6bec6458870a5b845f4535455367
+          output="$RUNNER_TEMP/contract-results"
+          mkdir -p "$output" "$RUNNER_TEMP/fixture-home"
+          git rev-parse HEAD > "$output/source-head"
+          for family in train continuation report union object permissions; do
+            sudo unshare --net --setgid="$(id -g)" --setuid="$(id -u)" -- env -i PATH=/usr/bin:/bin HOME="$RUNNER_TEMP/fixture-home" python3 -B ".github/scripts/l5_${family}_withdrawal.py" --output "$output/$family" > "$output/$family.stdout" 2> "$output/$family.stderr" || { cat "$output/$family.stderr"; exit 1; }
+          done
+          test -z "$(git status --porcelain=v1 --untracked-files=no)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: l5-contract-withdrawals
+          path: ${{ runner.temp }}/contract-results/
+          if-no-files-found: error
