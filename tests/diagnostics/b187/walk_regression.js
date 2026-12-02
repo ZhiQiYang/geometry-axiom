@@ -53,7 +53,14 @@ async function snapshot() {
 }
 async function side(which, open, workspace = false) {
   const currently = await read(which => document.body.classList.contains('drawer-' + which + '-open'), which);
-  if (width > 900 || currently === open) return;
+  if (width > 900) return;
+  // Narrow composition uses the selected object's bottom sheet. Its right
+  // drawer toggle is hidden; some selection modes still open a dismissible drawer.
+  if (!workspace && which === 'right' && await read(() => document.body.classList.contains('canvas-composition'))) {
+    if (!open && currently) await L.key(S, 'Escape');
+    return;
+  }
+  if (currently === open) return;
   await L.click(S, '#' + (workspace ? 'workspaceToggle' : 'toggle') + (which === 'right' ? 'Right' : 'Left'), {wait: 700});
 }
 async function ordinary() {
@@ -68,6 +75,31 @@ async function selectRow(kind, id) {
 }
 async function panCard(selector) {
   await panCardIntoView({send: (method, params) => S.cdp.send(method, params), read: expression => read(expression), ctl: selector => L.click(S, selector)}, selector);
+  if (width !== 390) return;
+  // The desktop pan centers the card in the whole SVG. On a phone the sheet
+  // covers its lower half, so finish with a real pan in the exposed area.
+  const drag = await read(selector => {
+    const sheet = document.querySelector('.canvas-has-inspector .sidebar-right');
+    if (!sheet) return null;
+    const svg = document.querySelector('#ocv'), view = svg.getBoundingClientRect();
+    const card = document.querySelector(selector).getBoundingClientRect();
+    const top = Math.max(0, view.top) + 12, bottom = Math.min(innerHeight, sheet.getBoundingClientRect().top) - 12;
+    const dy = (top + bottom - card.top - card.bottom) / 2;
+    if (Math.abs(dy) < 1) return null;
+    const y = (Math.max(top, top - dy) + Math.min(bottom, bottom - dy)) / 2;
+    for (const fraction of [.15, .85, .5, .3, .7]) {
+      const x = view.left + view.width * fraction, hit = document.elementFromPoint(x, y);
+      if (y >= top && y <= bottom && y + dy >= top && y + dy <= bottom &&
+          hit && svg.contains(hit) && !hit.closest('button, input, .card-enter, [role="button"]')) return {x, y, dy};
+    }
+    throw Error('R187_MOBILE_CANVAS_PAN_UNREACHABLE');
+  }, selector);
+  if (drag) {
+    await L.mouse(S, 'mousePressed', drag.x, drag.y, {button: 'middle', buttons: 4, clickCount: 1});
+    try {await L.mouse(S, 'mouseMoved', drag.x, drag.y + drag.dy, {button: 'middle', buttons: 4});}
+    finally {await L.mouse(S, 'mouseReleased', drag.x, drag.y + drag.dy, {button: 'middle', clickCount: 1});}
+    await read(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  }
 }
 async function enterFace(id) {
   if (await read(id => oc.focus?.t === 'face' && oc.focus.id === id, id)) return;
