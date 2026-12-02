@@ -35,7 +35,8 @@ jobs:
           assert re.search(r"^FAILED \(failures=9\)$",trace,re.M)
           assert len(re.findall(r"^FAIL: ",trace,re.M)) == 9
           for label in ("L4_MAIN_RECONNECT_NEW_COHORTS","L4_MAIN_U1_ACCOUNTING_RETAINED_FIXTURE","L4_MAIN_W1_ACCOUNTING_RETAINED_FIXTURE","L4_MAIN_X1_ACCOUNTING_RETAINED_FIXTURE"):
-              assert any(line.startswith("AssertionError") and label in line for line in trace.splitlines()), label
+              messages = re.findall(r"^AssertionError:(.*?)(?=\n\n|\Z)",trace,re.M | re.S)
+              assert any(label in message for message in messages), label
           PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
