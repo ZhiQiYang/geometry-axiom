@@ -1,0 +1,161 @@
+{
+  "schema": "geometry-patch-intake/1",
+  "repository": "ZhiQiYang/geometry-axiom",
+  "source_issue": 1,
+  "base": {
+    "kind": "commit",
+    "value": "0b2b0c3fd098b8f45ee09ffd099975f7add6f447",
+    "witness_branch": "main"
+  },
+  "branch_hint": "intake/1",
+  "title": "合成範例：固定值的先紅後綠",
+  "artifacts": [
+    {
+      "id": "T",
+      "role": "test",
+      "name": "example-T.patch",
+      "compression": "none",
+      "comments": [
+        {
+          "id": 1,
+          "body_sha256": "897bb24f53249cc82283f5d7f7d6a58c9a1c9f317a90dfcce01b2e7fd32e3013"
+        }
+      ],
+      "transport_bytes": 1285,
+      "transport_sha256": "e17b05bec20d30cf1e089ce4dc1977bac5b044f2d895b0a3e8ed56816fb412c3",
+      "decoded_bytes": 1285,
+      "decoded_sha256": "e17b05bec20d30cf1e089ce4dc1977bac5b044f2d895b0a3e8ed56816fb412c3",
+      "files": [
+        {
+          "path": "tests/suites.d/py__test_intake_example.json",
+          "operation": "add",
+          "before": null,
+          "after": {
+            "sha256": "b51533613774a9b7e2ff6fff1f372f8bfc6a5aa245514e7186857b549c86b9a8",
+            "mode": "100644",
+            "bytes": 524
+          }
+        },
+        {
+          "path": "tests/test_intake_example.py",
+          "operation": "add",
+          "before": null,
+          "after": {
+            "sha256": "585e1b59f967fd8592fd6a5944b0e6e9459cf326ba51d7132bc2521529a20d4f",
+            "mode": "100644",
+            "bytes": 316
+          }
+        }
+      ]
+    },
+    {
+      "id": "P",
+      "role": "product",
+      "name": "example-P.patch",
+      "compression": "none",
+      "comments": [
+        {
+          "id": 2,
+          "body_sha256": "3a39f2bb50211f50a82e5897bb64a642c61e89bae1580a7aeceef9ea07a9ecd9"
+        }
+      ],
+      "transport_bytes": 207,
+      "transport_sha256": "f32adaa0495dbf06eb14b99ca39a2438a99468243cb138c69752a174e3c25bc4",
+      "decoded_bytes": 207,
+      "decoded_sha256": "f32adaa0495dbf06eb14b99ca39a2438a99468243cb138c69752a174e3c25bc4",
+      "files": [
+        {
+          "path": "geometry-core/intake-example.txt",
+          "operation": "modify",
+          "before": {
+            "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+            "mode": "100644",
+            "bytes": 2
+          },
+          "after": {
+            "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+            "mode": "100644",
+            "bytes": 2
+          }
+        }
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "artifact_id": "T",
+      "checks": [
+        {
+          "command": {
+            "profile": "python-unittest",
+            "target": "tests/test_intake_example.py"
+          },
+          "expected": {
+            "outcome": "assertion-failure",
+            "total": 1,
+            "failures": [
+              {
+                "test": "test_intake_example.IntakeExample.test_value",
+                "marker": "L1_EXAMPLE_VALUE"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "artifact_id": "P",
+      "checks": [
+        {
+          "command": {
+            "profile": "python-unittest",
+            "target": "tests/test_intake_example.py"
+          },
+          "expected": {
+            "outcome": "pass",
+            "total": 1
+          }
+        }
+      ]
+    }
+  ],
+  "withdrawals": [
+    {
+      "id": "L1_EXAMPLE_VALUE",
+      "path": "geometry-core/intake-example.txt",
+      "source_sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865",
+      "before": "1\n",
+      "after": "0\n",
+      "checks": [
+        {
+          "command": {
+            "profile": "python-unittest",
+            "target": "tests/test_intake_example.py"
+          },
+          "expected": {
+            "outcome": "assertion-failure",
+            "total": 1,
+            "failures": [
+              {
+                "test": "test_intake_example.IntakeExample.test_value",
+                "marker": "L1_EXAMPLE_VALUE"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "declarations": {
+    "native_suites": [
+      {
+        "id": "py:test_intake_example",
+        "path": "tests/suites.d/py__test_intake_example.json"
+      }
+    ],
+    "canvas_sections": []
+  },
+  "unrun": [
+    "合成範例：不是可直接對 GitHub 派發的真實進件；真實範例在第四片 Y6。"
+  ]
+}
