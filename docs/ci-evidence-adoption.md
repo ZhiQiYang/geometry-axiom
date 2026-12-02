@@ -1,5 +1,11 @@
 # 登錄與證據採入程序、權限與拒絕邊界
 
+2026-12-02 權限補強：基底 PR #544 `d38eaa901748b81ba47ed849d533cb46356d9693`。
+白話核可頁見 [L2-PERMISSIONS.md](../.github/scripts/L2-PERMISSIONS.md)。本次修訂程序隔離、
+量測控制來源與一般手動 registry 相容規則；其餘行號及舊測試數屬原交付版本索引，
+不能冒充本次實跑。最終檔案、命令與原始輸出以本次 T／P／D 交付 manifest 為準。
+**待使用者核可權限設計，不得合併。**
+
 對應 issue #536 工作包 L2。程序盤點基底：43d7e01f98515d894cbd3a539391efcb0cc51e7c。
 本文件的既有行號均指此基底；實作接線與具名裁判另見交付索引。
 本工具不決定 PR 可合併，不取代原 native、browser、canvas complete coverage、成本／slot、獨立終審。
@@ -253,16 +259,22 @@ GitHub concurrency 預設仍只保留一筆 pending，新請求可能取代原 p
 | job | 權限 | 執行與最壞情況 |
 |---|---|---|
 | prepare | contents:read、actions:read、pull-requests:read | API 核入口與 PR，凍結 context；不執行 PR 程式。 |
-| plan | contents:read、actions:read、pull-requests:read | 原規劃工具可能 import PR 程式；PR 可讓唯讀 job 失敗、耗用時間或讀到本 job 的唯讀 token。 |
-| dispatch | contents:read、actions:write、pull-requests:read | main helper 驗原 workflow bytes，呼叫四種原量測 workflow，等待並驗證原 run/artifact；不執行 PR 程式。 |
-| stage | contents:read、actions:read、pull-requests:read | 固定 PR checkout，執行原 importer／原裁判；可能執行 PR 依賴，但沒有 repo 寫入權限。 |
+| plan | contents:read、actions:read、pull-requests:read | 可信主機程式先驗來源；整段規劃進無憑證、無外網、非 root 容器，PR 只能影響私有副本及受限資源。 |
+| dispatch | contents:read、actions:write、pull-requests:read | main helper 驗 YAML、實際量測控制腳本及受信依賴，再呼叫四種原量測流程；不執行 PR 程式。 |
+| stage | contents:read、actions:read、pull-requests:read | 整段原 importer／裁判在隔離容器內執行；取得唯讀 API 快照與原始 artifact，未取得 job token 或宿主控制檔。 |
 | publish（Publish adopted evidence） | contents:write、actions:read、pull-requests:read | main helper 僅把 candidate 當資料；重核原件與精確允許路徑，以 beforeOid、force:false 原子更新一個直接子提交。 |
 | dispatch-ci | contents:read、actions:write、pull-requests:read | main helper 重新核已採入 head，僅 dispatch 原 integration workflow 的 main 入口。 |
 | report | contents:read、actions:read、issues:write | main helper 以 issue comments API 在指定 PR 回報；不執行 PR 程式。 |
 
 四個既有量測 workflow 維持原 contents:read 與原時限，沒有取得總控的 actions:write／contents:write／issues:write。
 它們本來就會執行 PR 測試與 build；這不是無 token 沙箱，不能隱瞞唯讀 GITHUB_TOKEN 與 artifact runtime 能力。
-integration 頂層 actions 權限由 write 收緊為 read；其 API context job 另外明列 pull-requests:read，所有 PR 執行 job 仍無寫權限。
+integration 頂層為 contents／actions／pull-requests:read；main dispatch 執行候選程式的每個 run step 都經固定 main 的隔離 shell。
+每步由宿主重驗身分與實際合流 parents；PR 僅看到私有工作樹、Git metadata、暫存與 readonly API inputs。
+字型由宿主的固定 main 安裝區塊準備，dispatch 不執行 PR 的本地 action；原 8 分鐘安裝時限不變。
+Evidence adoption 與 Geometry integration 均設 `cache-mode: none`，子程式環境採允許清單，不繼承 GitHub／Actions 憑證。
+容器固定映像 digest、非 root、no-new-privileges、cap-drop ALL、network none、readonly 根目錄及資源上限；
+不掛宿主 home、行程或 Docker socket。候選 stdout/stderr 保存成資料，不能直接成為 Actions 指令。
+scope 只接受精確 `browser=true`；artifact 僅收原允許路徑的有限大小普通檔，且容器確認移除後才收集。
 
 禁止發布改動 .github/workflows、.github/actions、.github/prompts、.github/scripts、任何 公理層.md。
 .github/evidence/ 可有經原工具產生的 evidence，不能因此放行整個 .github/。
@@ -270,15 +282,19 @@ native/canvas 的允許範圍同樣必須由本次 suite／section 計畫推導�
 全程不帶 OpenAI 等外部 API key、不新增 PAT 或另建 GitHub App 私鑰；使用 GitHub 每個 job 自動核發的短效 GITHUB_TOKEN。
 
 原 evidence_records.py 會 import 目標 checkout 的 tests/mutate.py 等（284–324），evidence_architecture.py 會 import 目標 scanner（154–169）；因此「入口取自 main」不足以讓 adapter 在 writer job 安全。
-需要原工具作實質驗證時，一律在無寫憑證 job 完成；writer 使用可信的資料式輸入驗證，拒絕 symlink/gitlink／路徑穿越／大小寫撞名／受保護路徑與不符原 head 的內容。
+需要原工具作實質驗證時，一律連同間接載入的 PR 程式放入上述隔離環境；唯讀 job 本身不足以隔離 token、sudo 與 main cache。
+writer 使用可信的資料式輸入驗證，拒絕 symlink/gitlink／路徑穿越／大小寫撞名／受保護路徑與不符原 head 的內容。
 沿用 openai-worker 的可信入口、執行與寫入分離、固定範圍及發布前再驗，但 L2 不含模型、不帶模型金鑰，且不建立新產品分支／PR。
 
 下列 5.3–5.6 說明 artifact 來源、CI 的實際歸屬、取消後的不確定狀態與待核可選項。
 
 ### 5.3 每次 dispatch 與 artifact 的來源驗證
 
-dispatch 前先把四個 producer workflow YAML 與 `.github/actions/install-cjk-fonts/action.yml` 的 Git blob SHA，逐一與固定 trusted_sha 比較。
-PR 改過其中任何一檔即拒絕；不可讓 PR 自訂 workflow 擴大權限後仍被總控當正式量測。
+規劃前、每次 dispatch 前及接收原件時，除比較四個 YAML 與字型 action，也比較實際量測控制腳本及其受信 Python／JavaScript 依賴閉包。
+Git tree 的 mode／type／blob 必須吻合固定 trusted_sha；新增能遮蔽原 import 的模組、套件、bytecode、native extension 或啟動鉤子也拒絕。
+`.github/scripts` 與 actions 目錄受完整樹比對；可信 blob 本身重算 Git SHA，不把 API 欄位當成 bytes 已核過。
+只快取當次 API 物件中相同 immutable SHA pair 的成功結果；現行 PR／ref 身分每次重讀，Recorder 必須另存足夠快照供原裁判重驗。
+受測產品與個別測試仍可改動，這不是「每份測試內容都誠實」的證明；量測控制工具若要改動，先走獨立審查並進可信 main。
 全部 tasks 先通過同一份 plan contract，再逐筆觸發；不會先啟動前幾筆才發現後面有重複、未知種類或非法名稱。
 
 **尚未消除的權限競態：** 原 producer 接收的是 PR branch ref，並非不可移動的執行 ref。
@@ -319,6 +335,8 @@ workflow_dispatch 是可直接建立 run 的例外。因此本片在非空採入
 integration context 用 API 重讀現行 PR，核 expected_head，取得 merge_commit_sha，再讀 commit 的完整 parents，要求精確順序為 `[當前 base SHA, 當前 PR head SHA]`。
 八個原 checkout 都指向這個真實合流 commit；沒有 merge SHA、父節點不符、head 漂移就拒絕，不能回退到 main 或只測 PR head。
 registry migration 另以可信 helper 重讀 API 並核實際工作樹 HEAD/parents，保留原事件名稱與 GITHUB_SHA，不偽裝成 pull_request。
+隔離端由同一原驗證器讀唯讀 API 快照，未知請求與缺資料直接拒絕，沒有網路 fallback。
+一般 workflow_dispatch 擷取恢復原本「沒有隱含信任錨」的語意；L2 請求少 helper、事件名稱不一致或實際 merge 不符仍拒絕，不能降級成一般手動模式。
 原 pull_request／main push 路徑不改語意；dispatch 採完整 scope，原 native/browser 矩陣、coverage、monotonic、成本與時限不放寬。
 
 **GitHub 的 workflow/check suite 仍屬於 dispatch 的 main SHA。** 本片改的是實際受驗 checkout，沒有把 main 的成功搬貼成 PR head 的 required check。
@@ -358,6 +376,17 @@ report 為 always() 的獨立 main job；它的四次可選 artifact 下載允�
 原工具的來源與拒絕語意已逐類列在第 2–4 節；下表對到本片實際呼叫、額外信任邊界與測試，不以設計文字代替實作。
 
 ### L2 實作拒絕對照
+
+本次權限補強另加下列具名控制；原表各判定仍須保留：
+
+| 缺口或負控制 | 修正位置 | 新測試入口／具名案例 |
+|---|---|---|
+| 子程式繼承憑證、只有局部命令隔離 | `evidence_adopt.command`、`l2_execution.run_action` | `Isolation.test_original_command_does_not_inherit_runner_credentials`、`test_plan_and_stage_use_whole_process_boundary` |
+| main 整合執行 PR 程式、快取與字型 action | `l2_job_shell.Job`、兩份 workflow | `JobShellTests.test_every_candidate_step_uses_controller_and_main_bootstrap`；`Isolation.test_workflows_disable_cache_and_wrap_dispatch_programs` |
+| 私有輸出被當宿主命令、符號或硬連結逸出 | `l2_execution.collect`、`l2_job_shell.Job.collect` | `test_collector_checks_parent_links_hardlinks_and_size_before_export`、`test_process_output_is_captured_without_workflow_command_forwarding` |
+| YAML 不變但量測程式、轉遞依賴或 import 選擇被換掉 | `verify_producer_sources`；plan／dispatch／checked_original 三處接線 | `ProducerSourceHardening.test_each_measurement_controller_is_pinned_without_workflow_changes`、Python／JavaScript 轉遞、shadow、mode、symlink 與快照案例 |
+| 一般手動 registry 被誤當 L2、L2 缺 helper 反而降級 | `registry_migrate.trusted_base` | `RegistryHardening.test_ordinary_actual_dispatch_keeps_no_trust_anchor`、`test_l2_workflow_without_helper_does_not_downgrade`、事件不一致與真 merge 案例 |
+
 
 以下 `source path:line` 是本片交付檔案的實際行號，與第 2 節基底行號分開。
 測試檔均位於 `.github/scripts/`；`檔案::類別.方法` 指可單獨執行的真測試方法，JS 則列 node:test 的原 test 名。
@@ -492,3 +521,23 @@ python3 -B .github/scripts/test_evidence_workflow.py
 
 **未驗：** GitHub 真 runner 對產品 PR 的原 native／canvas／mutation／architecture 量測、真 artifact 傳輸與伺服器端發布、發布後正式 CI run 的結果、PR required checks 是否已就緒，以及本權限設計的使用者核可。
 合成 pipeline 的 API、producer 與完整原 gate 替身不列入這些正式結果；主張減少人工步驟也不等於已達成產品 L4 或可以合併。
+
+### 9.5 2026-12-02 權限補強的重播入口
+
+~~~sh
+python3 -B .github/scripts/test_l2_execution_isolation.py
+python3 -B .github/scripts/test_l2_job_shell.py
+python3 -B .github/scripts/test_evidence_adopt_sources_hardening.py
+python3 -B .github/scripts/test_evidence_adopt_registry_hardening.py
+python3 -B .github/scripts/l2_execution_withdrawal.py --out /tmp/l2-execution-withdrawals
+python3 -B .github/scripts/l2_job_shell_withdrawal.py --output /tmp/l2-job-withdrawals
+python3 -B .github/scripts/evidence_adopt_sources_withdrawals.py > /tmp/l2-source-withdrawals.json
+python3 -B .github/scripts/test_evidence_adopt_registry_hardening.py --withdrawals /tmp/l2-registry-withdrawals
+~~~
+
+撤回請在拋棄式工作副本循序執行，輸出使用新的 repo 外目錄；部分 driver 會暫改受驗檔再還原，不能與編輯或其他測試並行。
+registry 相容回歸另附合成 Git 與具名撤回原件。
+本機沒有 Docker；命令參數、憑證清單、原驗證器快照、真合成 Git、假 Docker 的停止後收集及來源負控制已測，
+不能說成真容器核心隔離已驗。正式 pull／run、sudo 準備與清理、原產品量測、完整 Geometry integration、
+mutation／architecture freshness 以及 GitHub cache／發布／required checks 行為仍須正式環境驗收。
+既有證據若因控制檔變更而 stale，應真跑原流程取得新原件，不改 hash 續綠。
