@@ -1,0 +1,157 @@
+TAP version 13
+# Subtest: B188_D14_OPEN_ZERO_WRITE: capturing a new untouched form does not create a draft
+not ok 1 - B188_D14_OPEN_ZERO_WRITE: capturing a new untouched form does not create a draft
+  ---
+  duration_ms: 14.7836
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_b188_grid_pristine.js:35:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    B188_D14_OPEN_ZERO_WRITE
+    
+    2 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 2
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_b188_grid_pristine.js:37:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.start (node:internal/test_runner/test:1096:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17)
+  ...
+# Subtest: B188_D14_RETURN_ZERO_WRITE: twenty untouched open-return cycles leave no draft or history write
+not ok 2 - B188_D14_RETURN_ZERO_WRITE: twenty untouched open-return cycles leave no draft or history write
+  ---
+  duration_ms: 12.3724
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_b188_grid_pristine.js:39:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    B188_D14_RETURN_ZERO_WRITE
+    
+    16 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 16
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_b188_grid_pristine.js:41:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# Subtest: B188_D14_CANCEL_ZERO_WRITE: native dialog cancel uses the same empty-form policy
+not ok 3 - B188_D14_CANCEL_ZERO_WRITE: native dialog cancel uses the same empty-form policy
+  ---
+  duration_ms: 3.5945
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_b188_grid_pristine.js:43:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    B188_D14_CANCEL_ZERO_WRITE
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_b188_grid_pristine.js:44:102)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: B188_D14_FIRST_INPUT: the first incomplete raw edit is kept unchanged on return
+ok 4 - B188_D14_FIRST_INPUT: the first incomplete raw edit is kept unchanged on return
+  ---
+  duration_ms: 3.6243
+  type: 'test'
+  ...
+# Subtest: B188_D14_OWNED_RETAINS: a previously saved draft is retained even if its form equals the initial form
+ok 5 - B188_D14_OWNED_RETAINS: a previously saved draft is retained even if its form equals the initial form
+  ---
+  duration_ms: 3.0893
+  type: 'test'
+  ...
+# Subtest: B188_D14_EXISTING_PRISTINE: untouched editing of an existing source still does not create a draft
+ok 6 - B188_D14_EXISTING_PRISTINE: untouched editing of an existing source still does not create a draft
+  ---
+  duration_ms: 1.9847
+  type: 'test'
+  ...
+# Subtest: B188_D14_FULL_EMPTY: an untouched new form at the sixteen-draft limit neither writes nor reports overflow
+not ok 7 - B188_D14_FULL_EMPTY: an untouched new form at the sixteen-draft limit neither writes nor reports overflow
+  ---
+  duration_ms: 4.5394
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_b188_grid_pristine.js:58:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Got unwanted exception: B188_D14_FULL_EMPTY
+    Actual message: "未完成的網格草稿已有 16 份（上限），這份輸入沒有保存。請先完成或捨棄其中一份。"
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  actual:
+  error: '未完成的網格草稿已有 16 份（上限），這份輸入沒有保存。請先完成或捨棄其中一份。'
+  stack: |-
+    Object.flush (grid-system-workspace.production.js:128:127)
+    D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_b188_grid_pristine.js:59:126
+    getActual (node:assert:611:5)
+    strict.doesNotThrow (node:assert:779:32)
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_b188_grid_pristine.js:59:104)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+  operator: 'doesNotThrow'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_b188_grid_pristine.js:59:104)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: B188_D14_FULL_EDIT: actual new input still obeys the existing sixteen-draft limit
+ok 8 - B188_D14_FULL_EDIT: actual new input still obeys the existing sixteen-draft limit
+  ---
+  duration_ms: 8.3373
+  type: 'test'
+  ...
+# Subtest: B188_D14_OWNER: an old editor cannot capture into a replacement project
+ok 9 - B188_D14_OWNER: an old editor cannot capture into a replacement project
+  ---
+  duration_ms: 2.5137
+  type: 'test'
+  ...
+# Subtest: B188_D14_RULE_INPUT: an explicitly started rule draft is not mistaken for an untouched form
+ok 10 - B188_D14_RULE_INPUT: an explicitly started rule draft is not mistaken for an untouched form
+  ---
+  duration_ms: 3.1456
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 6
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 285.536

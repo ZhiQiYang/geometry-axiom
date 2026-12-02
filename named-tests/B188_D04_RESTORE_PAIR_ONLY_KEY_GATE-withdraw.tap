@@ -1,0 +1,202 @@
+TAP version 13
+# Subtest: B188_D04_DELETE_SINGLE: ordinary selection uses the shared native command
+not ok 1 - B188_D04_DELETE_SINGLE: ordinary selection uses the shared native command
+  ---
+  duration_ms: 14.4915
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_b188_face_delete_key.js:49:41'
+  failureType: 'testCodeFailure'
+  error: |-
+    B188_D04_DELETE_SINGLE
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'request',
+    -     'line delete timber 7'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'request'
+      1: 'line delete timber 7'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_b188_face_delete_key.js:51:10)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# Subtest: B188_D04_BACKSPACE_SINGLE: ordinary selection uses the shared native command
+not ok 2 - B188_D04_BACKSPACE_SINGLE: ordinary selection uses the shared native command
+  ---
+  duration_ms: 6.0398
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_b188_face_delete_key.js:49:41'
+  failureType: 'testCodeFailure'
+  error: |-
+    B188_D04_BACKSPACE_SINGLE
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'request',
+    -     'line delete timber 7'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'request'
+      1: 'line delete timber 7'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_b188_face_delete_key.js:51:10)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: B188_D04_NO_PAIR_MODULE: ordinary delete does not depend on the pair extension
+not ok 3 - B188_D04_NO_PAIR_MODULE: ordinary delete does not depend on the pair extension
+  ---
+  duration_ms: 2.8491
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_b188_face_delete_key.js:56:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    B188_D04_NO_PAIR_MODULE
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'request',
+    -     'line delete timber 7'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'request'
+      1: 'line delete timber 7'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_b188_face_delete_key.js:58:10)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: B188_D04_PREVIEW_CANCEL: cancellation keeps the same selection and sends no direct confirm
+not ok 4 - B188_D04_PREVIEW_CANCEL: cancellation keeps the same selection and sends no direct confirm
+  ---
+  duration_ms: 3.3073
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_b188_face_delete_key.js:60:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    B188_D04_PREVIEW_SAME_GATE
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_b188_face_delete_key.js:62:10)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: B188_D04_CORE_REJECTION: rejected transaction retains selection and diagnostic
+not ok 5 - B188_D04_CORE_REJECTION: rejected transaction retains selection and diagnostic
+  ---
+  duration_ms: 2.8886
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_b188_face_delete_key.js:68:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    B188_D04_CORE_REJECTION_REACHED
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'request',
+    -     'line delete timber 7'
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'request'
+      1: 'line delete timber 7'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_b188_face_delete_key.js:70:10)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: B188_D04_BUSY: shared deletion preserves the current owner
+ok 6 - B188_D04_BUSY: shared deletion preserves the current owner
+  ---
+  duration_ms: 3.0087
+  type: 'test'
+  ...
+# Subtest: B188_D04_PAIR: a grouped timber still opens the complete group transaction
+ok 7 - B188_D04_PAIR: a grouped timber still opens the complete group transaction
+  ---
+  duration_ms: 4.7193
+  type: 'test'
+  ...
+# Subtest: B188_D04_PAIR_REJECTION: group failures cannot fall through to single deletion
+ok 8 - B188_D04_PAIR_REJECTION: group failures cannot fall through to single deletion
+  ---
+  duration_ms: 2.5716
+  type: 'test'
+  ...
+# Subtest: B188_D04_MULTI: multiple selections remain an explicit refusal
+ok 9 - B188_D04_MULTI: multiple selections remain an explicit refusal
+  ---
+  duration_ms: 5.2218
+  type: 'test'
+  ...
+# Subtest: B188_D04_EDITORS: text fields and editable descendants own Delete and Backspace
+ok 10 - B188_D04_EDITORS: text fields and editable descendants own Delete and Backspace
+  ---
+  duration_ms: 5.0049
+  type: 'test'
+  ...
+# Subtest: B188_D04_MODAL: native and legacy dialogs retain their own keyboard input
+ok 11 - B188_D04_MODAL: native and legacy dialogs retain their own keyboard input
+  ---
+  duration_ms: 6.115
+  type: 'test'
+  ...
+# Subtest: B188_D04_SCOPE: other tools, unfinished operations, calibration and non-timber selection do not delete
+ok 12 - B188_D04_SCOPE: other tools, unfinished operations, calibration and non-timber selection do not delete
+  ---
+  duration_ms: 8.4743
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 7
+# fail 5
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 222.6574

@@ -1,0 +1,37 @@
+{
+  "width": 1400,
+  "mode": "after",
+  "rows": [
+    {
+      "scenario": "D12",
+      "result": {
+        "feedback": "此面已引用基準 0（參考線 2），不重複加入。"
+      },
+      "ok": true
+    },
+    {
+      "scenario": "D14",
+      "result": {
+        "draftChooser": 0
+      },
+      "ok": true
+    },
+    {
+      "scenario": "D04",
+      "error": "locator.click: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator('[data-face-tool=\"select\"]').first()\n    - locator resolved to <button type=\"button\" title=\"選取/拖曳 (v)\" class=\"workspace-tool\" data-face-tool=\"select\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    19 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n\n    at click (/home/runner/work/geometry-axiom/geometry-axiom/witness/18-8-ui.cjs:13:12)\n    at async D04 (/home/runner/work/geometry-axiom/geometry-axiom/witness/18-8-ui.cjs:59:3)\n    at async /home/runner/work/geometry-axiom/geometry-axiom/witness/18-8-ui.cjs:104:143",
+      "ok": false
+    },
+    {
+      "scenario": "D07",
+      "result": {
+        "states": [
+          "正在讀取場景|載入中",
+          "正在載入 3D 模型…|載入中",
+          "正在載入 3D 模型…|1",
+          "正在讀取場景|1"
+        ]
+      },
+      "ok": true
+    }
+  ]
+}

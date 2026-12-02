@@ -1,0 +1,35 @@
+{
+  "width": 390,
+  "mode": "before",
+  "rows": [
+    {
+      "scenario": "D12",
+      "result": {
+        "feedback": "已儲存。所有引用已重新驗證。"
+      },
+      "ok": true
+    },
+    {
+      "scenario": "D14",
+      "result": {
+        "draftChooser": 1
+      },
+      "ok": true
+    },
+    {
+      "scenario": "D04",
+      "error": "locator.waitFor: Timeout 10000ms exceeded.\nCall log:\n  - waiting for locator('[data-face-tool=\"select\"]') to be visible\n    25 × locator resolved to hidden <button type=\"button\" title=\"選取/拖曳 (v)\" class=\"workspace-tool\" data-face-tool=\"select\">…</button>\n\n    at D04 (/home/runner/work/geometry-axiom/geometry-axiom/witness/18-8-ui.cjs:52:48)\n    at async /home/runner/work/geometry-axiom/geometry-axiom/witness/18-8-ui.cjs:96:143",
+      "ok": false
+    },
+    {
+      "scenario": "D07",
+      "result": {
+        "states": [
+          "正在讀取場景|0",
+          "正在讀取場景|1"
+        ]
+      },
+      "ok": true
+    }
+  ]
+}

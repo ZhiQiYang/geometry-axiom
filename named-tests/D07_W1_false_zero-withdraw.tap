@@ -1,0 +1,264 @@
+TAP version 13
+# Subtest: D07_INITIAL_UNKNOWN: cold startup does not announce a zero model project
+not ok 1 - D07_INITIAL_UNKNOWN: cold startup does not announce a zero model project
+  ---
+  duration_ms: 24.1326
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_space_model_loading.js:129:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D07_INITIAL_UNKNOWN BADGE
+    
+    '0' !== '載入中'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '載入中'
+  actual: '0'
+  operator: 'strictEqual'
+  stack: |-
+    loading (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:121:10)
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:131:3)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# Subtest: D07_RECOVERY_DELAY: saved models remain loading through real package verification and adopt atomically
+not ok 2 - D07_RECOVERY_DELAY: saved models remain loading through real package verification and adopt atomically
+  ---
+  duration_ms: 55.9385
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_space_model_loading.js:138:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D07_RECOVERY_DELAY BADGE
+    
+    '0' !== '載入中'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '載入中'
+  actual: '0'
+  operator: 'strictEqual'
+  stack: |-
+    loading (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:121:10)
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:142:3)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: D07_RECOVERY_FAILURE: unreadable saved models are unavailable, never an empty project
+not ok 3 - D07_RECOVERY_FAILURE: unreadable saved models are unavailable, never an empty project
+  ---
+  duration_ms: 10.9473
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_space_model_loading.js:158:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D07_RECOVERY_FAILURE_BADGE
+    
+    '0' !== '未載回'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '未載回'
+  actual: '0'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:161:10)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: D07_VISIBLE_STATUS: cold recovery names model loading in the existing connection notice, preserving connection errors
+ok 4 - D07_VISIBLE_STATUS: cold recovery names model loading in the existing connection notice, preserving connection errors
+  ---
+  duration_ms: 41.6597
+  type: 'test'
+  ...
+# Subtest: D07_RECOVERY_EMPTY: a completed empty recovery can show the existing empty-project action
+not ok 5 - D07_RECOVERY_EMPTY: a completed empty recovery can show the existing empty-project action
+  ---
+  duration_ms: 2.7263
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_space_model_loading.js:181:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D07_EMPTY_PENDING BADGE
+    
+    '0' !== '載入中'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '載入中'
+  actual: '0'
+  operator: 'strictEqual'
+  stack: |-
+    loading (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:121:10)
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:183:3)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: D07_OPEN_DELAY: open waits for all verified models and rejects a concurrent open
+not ok 6 - D07_OPEN_DELAY: open waits for all verified models and rejects a concurrent open
+  ---
+  duration_ms: 15.7543
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_space_model_loading.js:189:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D07_OPEN_DELAY BADGE
+    
+    '1' !== '載入中'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '載入中'
+  actual: '1'
+  operator: 'strictEqual'
+  stack: |-
+    loading (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:121:10)
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:192:39)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: D07_OPEN_FAILURE: a rejected read preserves existing models and clears only its loading presentation
+not ok 7 - D07_OPEN_FAILURE: a rejected read preserves existing models and clears only its loading presentation
+  ---
+  duration_ms: 4.0823
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_space_model_loading.js:201:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D07_OPEN_FAILURE_PENDING BADGE
+    
+    '1' !== '載入中'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '載入中'
+  actual: '1'
+  operator: 'strictEqual'
+  stack: |-
+    loading (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:121:10)
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:205:3)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: D07_STALE_CONTEXT: late verification cannot present or adopt data over a new project
+not ok 8 - D07_STALE_CONTEXT: late verification cannot present or adopt data over a new project
+  ---
+  duration_ms: 11.4209
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_space_model_loading.js:212:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D07_STALE_CONTEXT_PENDING BADGE
+    
+    '1' !== '載入中'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '載入中'
+  actual: '1'
+  operator: 'strictEqual'
+  stack: |-
+    loading (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:121:10)
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:215:39)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: D07_STALE_FRAME: undo-style frame replacement invalidates a read without changing project identity
+not ok 9 - D07_STALE_FRAME: undo-style frame replacement invalidates a read without changing project identity
+  ---
+  duration_ms: 3.4417
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_space_model_loading.js:224:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D07_STALE_FRAME_PENDING BADGE
+    
+    '1' !== '載入中'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '載入中'
+  actual: '1'
+  operator: 'strictEqual'
+  stack: |-
+    loading (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:121:10)
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:227:3)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1201:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:831:18)
+    Test.postRun (node:internal/test_runner/test:1330:19)
+    Test.run (node:internal/test_runner/test:1258:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: D07_OWNER_CLEANUP: an older open finally cannot clear the newer recovery loading token
+not ok 10 - D07_OWNER_CLEANUP: an older open finally cannot clear the newer recovery loading token
+  ---
+  duration_ms: 12.1549
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_space_model_loading.js:235:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D07_OWNER_CLEANUP BADGE
+    
+    '0' !== '載入中'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '載入中'
+  actual: '0'
+  operator: 'strictEqual'
+  stack: |-
+    loading (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:121:10)
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:241:3)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: D07_SAVE_BUSY: saving an already known project does not pretend its models are loading
+ok 11 - D07_SAVE_BUSY: saving an already known project does not pretend its models are loading
+  ---
+  duration_ms: 4.2861
+  type: 'test'
+  ...
+# Subtest: D07_READONLY: unavailable browser recovery is explained and does not overwrite saved-model cards
+not ok 12 - D07_READONLY: unavailable browser recovery is explained and does not overwrite saved-model cards
+  ---
+  duration_ms: 1.4867
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\18-8-thin\\tests\\test_space_model_loading.js:257:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    D07_READONLY_UNKNOWN_COUNT
+    
+    '0' !== '未載回'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '未載回'
+  actual: '0'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\18-8-thin\tests\test_space_model_loading.js:259:10)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: D07_PERSIST_FAILURE: a failed checkpoint does not relabel already confirmed model availability
+ok 13 - D07_PERSIST_FAILURE: a failed checkpoint does not relabel already confirmed model availability
+  ---
+  duration_ms: 16.5222
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 3
+# fail 10
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3683.6263

@@ -1,0 +1,3110 @@
+{
+  "scope": "png",
+  "checkout": "f239746c22f8adefb103b1efddb245c5630e6e53",
+  "app": "http://127.0.0.1:18881/",
+  "probe": {
+    "schema": "geometry-runtime/1",
+    "version": "3ef0cb4e41540ba69e2670eda0ae3799140d3c9bd1fc2facb1e2f3ce6b16f778",
+    "fresh": true,
+    "root": "/home/runner/work/geometry-axiom/geometry-axiom/product",
+    "pid": 3106,
+    "session": "c5023cf4dbfc47aa909e90432a7deba2"
+  },
+  "sourceSha256": {
+    "geometry-web/room-outline-workspace.js": "589a969a4618c690a2443b06a052ccf15c53e2a192a26cf4286314a42293c7c1",
+    "geometry-web/reference-workspace.js": "9f90b47c7391685674057485ce078ed795eed01d638099a4932c686005f59b72",
+    "geometry-web/app.js": "06cabe3ac81f54521884f6f86fcfe1774549afb89a010e25b03a649adc82f36d"
+  },
+  "driverSha256": "d423ff0e3ac641166b3d9f73b13af1ad1a519ece641e7b9cf594d61d7b397c6c",
+  "oracleSha256": "978ae1ee93c67f5a1daecdca7c878016f662176041261bd1f0a6cb1e7011b4fa",
+  "node": "v24.22.3",
+  "started": "2026-12-02T17:31:10.833Z",
+  "input": {
+    "name": "connected.png",
+    "sha256": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c"
+  },
+  "steps": [
+    {
+      "action": "#fileMenuBtn",
+      "file": "01-file.jpg",
+      "sha256": "5ba92c87e135cb943cf89f69c1d8c4b26effb9a4e5c8a9ef68879125d66455ba",
+      "state": {
+        "dump": "boundary 1 outline 320,320 2320,320 2320,1480 440,1480 440,1300 390,1300 390,1480 320,1480\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\n",
+        "faceId": 1,
+        "outline": [
+          [
+            320,
+            320
+          ],
+          [
+            2320,
+            320
+          ],
+          [
+            2320,
+            1480
+          ],
+          [
+            440,
+            1480
+          ],
+          [
+            440,
+            1300
+          ],
+          [
+            390,
+            1300
+          ],
+          [
+            390,
+            1480
+          ],
+          [
+            320,
+            1480
+          ]
+        ],
+        "svgOutline": null,
+        "source": null,
+        "candidate": null,
+        "reviewState": null,
+        "statusVisible": false,
+        "reviewVisible": false,
+        "sourceCardVisible": false,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "#exampleMenuBtn",
+      "file": "02-examples.jpg",
+      "sha256": "2c8f7d4ff5b31c9f92731336e490b6affa16687d4eb2a9757b85c757d2d14b79",
+      "state": {
+        "dump": "boundary 1 outline 320,320 2320,320 2320,1480 440,1480 440,1300 390,1300 390,1480 320,1480\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\n",
+        "faceId": 1,
+        "outline": [
+          [
+            320,
+            320
+          ],
+          [
+            2320,
+            320
+          ],
+          [
+            2320,
+            1480
+          ],
+          [
+            440,
+            1480
+          ],
+          [
+            440,
+            1300
+          ],
+          [
+            390,
+            1300
+          ],
+          [
+            390,
+            1480
+          ],
+          [
+            320,
+            1480
+          ]
+        ],
+        "svgOutline": null,
+        "source": null,
+        "candidate": null,
+        "reviewState": null,
+        "statusVisible": false,
+        "reviewVisible": false,
+        "sourceCardVisible": false,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "#btnEx",
+      "file": "03-load-example.jpg",
+      "sha256": "c35ef695fd50523916aadebcf7e5fb3f5b19e79700182a2c1e72baa4cf462bee",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\n",
+        "faceId": 1,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": null,
+        "source": null,
+        "candidate": null,
+        "reviewState": null,
+        "statusVisible": false,
+        "reviewVisible": false,
+        "sourceCardVisible": false,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "[data-fi-tab=\"underlay\"]",
+      "file": "04-underlay.jpg",
+      "sha256": "b20d57ad30e7e89ca6bf51f6269a7e08a1fe1d9cc42e0164f3f6a52de83d60ab",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\n",
+        "faceId": 1,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": null,
+        "candidate": null,
+        "reviewState": null,
+        "statusVisible": false,
+        "reviewVisible": false,
+        "sourceCardVisible": false,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "按「匯入 PDF／圖片」，於檔案選擇器以鍵盤選取磁碟原件",
+      "file": "05-import.jpg",
+      "sha256": "16b50c54479704e6f4dc8d324a36e66258cf476820f66353151959977198dde3",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\n",
+        "faceId": 1,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": null,
+        "candidate": null,
+        "reviewState": null,
+        "statusVisible": false,
+        "reviewVisible": false,
+        "sourceCardVisible": false,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "目標選「建立描繪用面」",
+      "file": "06-new-tracing-face.jpg",
+      "sha256": "69390b1403b582141bd83088eb788b8877ff17cbe88efed8197c8c912bae315e",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\n",
+        "faceId": 1,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": null,
+        "candidate": null,
+        "reviewState": null,
+        "statusVisible": false,
+        "reviewVisible": false,
+        "sourceCardVisible": false,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "#refApply",
+      "file": "07-attach.jpg",
+      "sha256": "6e9b6f9f214e207257a8009653bc3d199fc175bbbc4d9c58ae062c448457b923",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 1,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": null,
+        "candidate": null,
+        "reviewState": null,
+        "statusVisible": false,
+        "reviewVisible": false,
+        "sourceCardVisible": false,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "核對參考頁與目前面",
+      "file": "08-attached.jpg",
+      "sha256": "f9186d206ccc46540189e559c675f248f378c1740a52d74a7b9bbe7df09f0e5e",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 14.285714285714286,
+          "calibration": null
+        },
+        "candidate": null,
+        "status": "",
+        "reviewState": "unreviewed",
+        "statusVisible": false,
+        "domState": "unreviewed",
+        "reviewLabel": "",
+        "reviewVisible": false,
+        "sourceCard": "未校準",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "#ulCalibStart",
+      "file": "09-calibrate-start.jpg",
+      "sha256": "b158696eb883fd8a8b3b8ec6b26c5259f730663cb0b40b88489f38e5f0c26325",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 14.285714285714286,
+          "calibration": null
+        },
+        "candidate": null,
+        "status": "",
+        "reviewState": "unreviewed",
+        "statusVisible": false,
+        "domState": "unreviewed",
+        "reviewLabel": "",
+        "reviewVisible": false,
+        "sourceCard": "未校準",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "校準點 A (30,30)",
+      "file": "10-calibrate-a.jpg",
+      "sha256": "820f3ed80daa289beab74e28db997a19040f3c16e2145796f353e4f57f3a1afc",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 14.285714285714286,
+          "calibration": null
+        },
+        "candidate": null,
+        "status": "",
+        "reviewState": "unreviewed",
+        "statusVisible": false,
+        "domState": "unreviewed",
+        "reviewLabel": "",
+        "reviewVisible": false,
+        "sourceCard": "未校準",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "校準點 B (230,30)",
+      "file": "11-calibrate-b.jpg",
+      "sha256": "2783a1f27aa09fd059c99ea38bdf6593d49e958d5133f12ef37db4459674534e",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 14.285714285714286,
+          "calibration": null
+        },
+        "candidate": null,
+        "status": "",
+        "reviewState": "unreviewed",
+        "statusVisible": false,
+        "domState": "unreviewed",
+        "reviewLabel": "",
+        "reviewVisible": false,
+        "sourceCard": "未校準",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "輸入已知距離 2000 mm",
+      "file": "12-calibrate-length.jpg",
+      "sha256": "e58b94c3c0e4511ef007504633d77d054320329eede9f67b9472480a797e9d40",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 14.285714285714286,
+          "calibration": null
+        },
+        "candidate": null,
+        "status": "",
+        "reviewState": "unreviewed",
+        "statusVisible": false,
+        "domState": "unreviewed",
+        "reviewLabel": "",
+        "reviewVisible": false,
+        "sourceCard": "未校準",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "#ulCalibApply",
+      "file": "13-calibrate-apply.jpg",
+      "sha256": "454c49f96764fe781c8fd317d38c3f45cefda289f55a33e5a3555a63724e9b22",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "尚未核對來源輪廓。搜尋來源取景範圍，不受既有外環裁切。選房間取得候選，核對後替換目前面的外環；也可選人工描繪。",
+        "reviewState": "unreviewed",
+        "statusVisible": true,
+        "domState": "unreviewed",
+        "reviewLabel": "尚未依此來源核對輪廓（原有矩形不代表重建完成）",
+        "reviewVisible": true,
+        "sourceCard": "已校準 · 幾何待核對",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": true
+      }
+    },
+    {
+      "action": "#refFit",
+      "file": "14-fit.jpg",
+      "sha256": "80cd03f93932bf3b61dee7635eef856f4074487e96a3f359fd978d8e9441ed84",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "尚未核對來源輪廓。搜尋來源取景範圍，不受既有外環裁切。選房間取得候選，核對後替換目前面的外環；也可選人工描繪。",
+        "reviewState": "unreviewed",
+        "statusVisible": true,
+        "domState": "unreviewed",
+        "reviewLabel": "尚未依此來源核對輪廓（原有矩形不代表重建完成）",
+        "reviewVisible": true,
+        "sourceCard": "已校準 · 幾何待核對",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": true
+      }
+    },
+    {
+      "action": "#refRoomPick",
+      "file": "15-choose-room.jpg",
+      "sha256": "6fac6d84d543c1222e55a1a1ccdde751f34385ebf6d498dc95419ef53600e294",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": null,
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "點房間內空白處，或拖框限縮來源取景內的搜尋範圍；不受既有外環裁切，框選不會建立矩形。",
+        "reviewState": "unreviewed",
+        "statusVisible": true,
+        "domState": "unreviewed",
+        "reviewLabel": "尚未依此來源核對輪廓（原有矩形不代表重建完成）",
+        "reviewVisible": true,
+        "sourceCard": "已校準 · 幾何待核對",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": true
+      }
+    },
+    {
+      "action": "點房間內 (70,70)",
+      "file": "16-pick-candidate.jpg",
+      "sha256": "600546d6e98138666f84abd487dc6a67b5f9a0de5346ebdd8f05be141084f551",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": null,
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": {
+          "method": "image-lines",
+          "sourcePoints": [
+            [
+              228,
+              90
+            ],
+            [
+              232,
+              90
+            ],
+            [
+              232,
+              72
+            ],
+            [
+              268,
+              72
+            ],
+            [
+              268,
+              148
+            ],
+            [
+              232,
+              148
+            ],
+            [
+              232,
+              110
+            ],
+            [
+              228,
+              110
+            ],
+            [
+              228,
+              148
+            ],
+            [
+              32,
+              148
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              228,
+              32
+            ]
+          ],
+          "points": [
+            [
+              2280,
+              900
+            ],
+            [
+              2320,
+              900
+            ],
+            [
+              2320,
+              720
+            ],
+            [
+              2680,
+              720
+            ],
+            [
+              2680,
+              1480
+            ],
+            [
+              2320,
+              1480
+            ],
+            [
+              2320,
+              1100
+            ],
+            [
+              2280,
+              1100
+            ],
+            [
+              2280,
+              1480
+            ],
+            [
+              320,
+              1480
+            ],
+            [
+              320,
+              320
+            ],
+            [
+              2280,
+              320
+            ]
+          ],
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "warnings": [
+            "影像暗線不是精確量測；薄線、文字與弧線可能被排除，需逐邊核對室內淨範圍。",
+            "此區域可能包含連通的相鄰房間；請逐邊核對門洞、凹口及牆內緣。"
+          ],
+          "dimensions": [],
+          "reviewed": false
+        },
+        "status": "候選尚未提交；請疊圖核對、修正頂點與尺寸，再確認。",
+        "reviewState": "candidate",
+        "statusVisible": true,
+        "domState": "candidate",
+        "reviewLabel": "輪廓候選 · 尚未確認",
+        "reviewVisible": true,
+        "sourceCard": "已校準 · 幾何待核對",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": true,
+        "reviewCheckboxChecked": false,
+        "manualRecordButtonVisible": false,
+        "visibleCandidate": "待核對候選 · 影像暗線內緣推估\n\n確認將替換目前面 #2 的外環；取消保留原面，確認後可復原。轉成整數 mm 最大座標偏差 0.0003 mm。圖上標註尺寸不會自動入值。\n\n影像暗線不是精確量測；薄線、文字與弧線可能被排除，需逐邊核對室內淨範圍。\n此區域可能包含連通的相鄰房間；請逐邊核對門洞、凹口及牆內緣。\n邊 1：擬提交 40 mm\n邊 2：擬提交 180 mm\n邊 3：擬提交 360 mm\n邊 4：擬提交 760 mm\n邊 5：擬提交 360 mm\n邊 6：擬提交 380 mm\n邊 7：擬提交 40 mm\n邊 8：擬提交 380 mm\n邊 9：擬提交 1960 mm\n邊 10：擬提交 1160 mm\n邊 11：擬提交 1960 mm\n邊 12：擬提交 580 mm\n進階：指定單邊尺寸\n局部補點／凹口與頂點修正\n 已逐邊核對室內淨範圍、連通關係、尺寸及上述修整／警告\n確認替換外環，交核心驗證\n取消候選",
+        "confirmDisabled": true
+      }
+    },
+    {
+      "action": "#refRoomVertical",
+      "file": "17-vertical.jpg",
+      "sha256": "604343c026ea01f0c8e2517736e30691b9c14bdd4114757ab35b100eaf2a30ea",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": null,
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "依兩端明確畫出垂直分隔；不會寫入正式面。",
+        "reviewState": "unreviewed",
+        "statusVisible": true,
+        "domState": "unreviewed",
+        "reviewLabel": "尚未依此來源核對輪廓（原有矩形不代表重建完成）",
+        "reviewVisible": true,
+        "sourceCard": "已校準 · 幾何待核對",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": true
+      }
+    },
+    {
+      "action": "從 (230,70) 拖至 (230,150)，畫出門洞分隔",
+      "file": "18-barrier.jpg",
+      "sha256": "4b93a303a84eb2190e2e7add389c5715eb28cbaf62c19def3088d5dd64300cbe",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": null,
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "已加入人工分隔（僅供候選搜尋）；再點目標房間重取候選。",
+        "reviewState": "unreviewed",
+        "statusVisible": true,
+        "domState": "unreviewed",
+        "reviewLabel": "尚未依此來源核對輪廓（原有矩形不代表重建完成）",
+        "reviewVisible": true,
+        "sourceCard": "已校準 · 幾何待核對",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": true
+      }
+    },
+    {
+      "action": "#refRoomPick",
+      "file": "19-choose-room.jpg",
+      "sha256": "dd1392236560a36022cebce09f91ad260d7142d54d083e5689129358706a4172",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": null,
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "點房間內空白處，或拖框限縮來源取景內的搜尋範圍；不受既有外環裁切，框選不會建立矩形。",
+        "reviewState": "unreviewed",
+        "statusVisible": true,
+        "domState": "unreviewed",
+        "reviewLabel": "尚未依此來源核對輪廓（原有矩形不代表重建完成）",
+        "reviewVisible": true,
+        "sourceCard": "已校準 · 幾何待核對",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": true
+      }
+    },
+    {
+      "action": "點房間內 (70,70)",
+      "file": "20-pick-candidate.jpg",
+      "sha256": "10ea6c849086c5b747d4b8fdbff3a9ce796c7fee5dbd0c46e8d454ff261dad5a",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": null,
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": {
+          "method": "image-lines",
+          "sourcePoints": [
+            [
+              228,
+              90
+            ],
+            [
+              229.99898488293343,
+              90
+            ],
+            [
+              229.99898488293343,
+              110
+            ],
+            [
+              228,
+              110
+            ],
+            [
+              228,
+              148
+            ],
+            [
+              32,
+              148
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              228,
+              32
+            ]
+          ],
+          "points": [
+            [
+              2280,
+              900
+            ],
+            [
+              2300,
+              900
+            ],
+            [
+              2300,
+              1100
+            ],
+            [
+              2280,
+              1100
+            ],
+            [
+              2280,
+              1480
+            ],
+            [
+              320,
+              1480
+            ],
+            [
+              320,
+              320
+            ],
+            [
+              2280,
+              320
+            ]
+          ],
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "warnings": [
+            "影像暗線不是精確量測；薄線、文字與弧線可能被排除，需逐邊核對室內淨範圍。",
+            "使用人工分隔，請核對門洞與相鄰房間的連通關係；分隔不代表實際牆體。",
+            "此區域可能包含連通的相鄰房間；請逐邊核對門洞、凹口及牆內緣。"
+          ],
+          "dimensions": [],
+          "reviewed": false
+        },
+        "status": "候選尚未提交；請疊圖核對、修正頂點與尺寸，再確認。",
+        "reviewState": "candidate",
+        "statusVisible": true,
+        "domState": "candidate",
+        "reviewLabel": "輪廓候選 · 尚未確認",
+        "reviewVisible": true,
+        "sourceCard": "已校準 · 幾何待核對",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": true,
+        "reviewCheckboxChecked": false,
+        "manualRecordButtonVisible": false,
+        "visibleCandidate": "待核對候選 · 影像暗線內緣推估\n\n確認將替換目前面 #2 的外環；取消保留原面，確認後可復原。轉成整數 mm 最大座標偏差 0.0099 mm。圖上標註尺寸不會自動入值。\n\n影像暗線不是精確量測；薄線、文字與弧線可能被排除，需逐邊核對室內淨範圍。\n使用人工分隔，請核對門洞與相鄰房間的連通關係；分隔不代表實際牆體。\n此區域可能包含連通的相鄰房間；請逐邊核對門洞、凹口及牆內緣。\n邊 1：擬提交 20 mm\n邊 2：擬提交 200 mm\n邊 3：擬提交 20 mm\n邊 4：擬提交 380 mm\n邊 5：擬提交 1960 mm\n邊 6：擬提交 1160 mm\n邊 7：擬提交 1960 mm\n邊 8：擬提交 580 mm\n進階：指定單邊尺寸\n局部補點／凹口與頂點修正\n 已逐邊核對室內淨範圍、連通關係、尺寸及上述修整／警告\n確認替換外環，交核心驗證\n取消候選",
+        "confirmDisabled": true
+      }
+    },
+    {
+      "action": "#refRoomReviewed",
+      "file": "21-review.jpg",
+      "sha256": "587c7a3bba7736756ff19a191ddd33781b7f8306c1a9be3408b5445ea612a047",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": null,
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": {
+          "method": "image-lines",
+          "sourcePoints": [
+            [
+              228,
+              90
+            ],
+            [
+              229.99898488293343,
+              90
+            ],
+            [
+              229.99898488293343,
+              110
+            ],
+            [
+              228,
+              110
+            ],
+            [
+              228,
+              148
+            ],
+            [
+              32,
+              148
+            ],
+            [
+              32,
+              32
+            ],
+            [
+              228,
+              32
+            ]
+          ],
+          "points": [
+            [
+              2280,
+              900
+            ],
+            [
+              2300,
+              900
+            ],
+            [
+              2300,
+              1100
+            ],
+            [
+              2280,
+              1100
+            ],
+            [
+              2280,
+              1480
+            ],
+            [
+              320,
+              1480
+            ],
+            [
+              320,
+              320
+            ],
+            [
+              2280,
+              320
+            ]
+          ],
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "warnings": [
+            "影像暗線不是精確量測；薄線、文字與弧線可能被排除，需逐邊核對室內淨範圍。",
+            "使用人工分隔，請核對門洞與相鄰房間的連通關係；分隔不代表實際牆體。",
+            "此區域可能包含連通的相鄰房間；請逐邊核對門洞、凹口及牆內緣。"
+          ],
+          "dimensions": [],
+          "reviewed": true
+        },
+        "status": "候選尚未提交；請疊圖核對、修正頂點與尺寸，再確認。",
+        "reviewState": "candidate",
+        "statusVisible": false,
+        "domState": "candidate",
+        "reviewLabel": "輪廓候選 · 尚未確認",
+        "reviewVisible": false,
+        "sourceCard": "已校準 · 幾何待核對",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": true,
+        "reviewCheckboxChecked": true,
+        "manualRecordButtonVisible": false,
+        "visibleCandidate": "待核對候選 · 影像暗線內緣推估\n\n確認將替換目前面 #2 的外環；取消保留原面，確認後可復原。轉成整數 mm 最大座標偏差 0.0099 mm。圖上標註尺寸不會自動入值。\n\n影像暗線不是精確量測；薄線、文字與弧線可能被排除，需逐邊核對室內淨範圍。\n使用人工分隔，請核對門洞與相鄰房間的連通關係；分隔不代表實際牆體。\n此區域可能包含連通的相鄰房間；請逐邊核對門洞、凹口及牆內緣。\n邊 1：擬提交 20 mm\n邊 2：擬提交 200 mm\n邊 3：擬提交 20 mm\n邊 4：擬提交 380 mm\n邊 5：擬提交 1960 mm\n邊 6：擬提交 1160 mm\n邊 7：擬提交 1960 mm\n邊 8：擬提交 580 mm\n進階：指定單邊尺寸\n局部補點／凹口與頂點修正\n 已逐邊核對室內淨範圍、連通關係、尺寸及上述修整／警告\n確認替換外環，交核心驗證\n取消候選",
+        "confirmDisabled": false
+      }
+    },
+    {
+      "action": "#refRoomConfirm",
+      "file": "22-confirm.jpg",
+      "sha256": "b9bdc652afeb604e136b199ad19bf4a7bef5cceeafb75fe457e5d4ad223e170e",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 2280,900 2300,900 2300,1100 2280,1100 2280,1480 320,1480 320,320 2280,320\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "svgOutline": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "已確認來源輪廓。",
+        "reviewState": "confirmed",
+        "statusVisible": true,
+        "domState": "confirmed",
+        "reviewLabel": "已依此來源核對輪廓",
+        "reviewVisible": true,
+        "sourceCard": "已校準",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "確認正式外環與畫面提示",
+      "file": "23-confirm-result.jpg",
+      "sha256": "54c7033a37a51c42eb0b9a00b1a7587ecef8acc30537b2e753870b214a59f08c",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 2280,900 2300,900 2300,1100 2280,1100 2280,1480 320,1480 320,320 2280,320\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "svgOutline": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "已確認來源輪廓。",
+        "reviewState": "confirmed",
+        "statusVisible": true,
+        "domState": "confirmed",
+        "reviewLabel": "已依此來源核對輪廓",
+        "reviewVisible": true,
+        "sourceCard": "已校準",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "#faceUndoButton",
+      "file": "24-undo.jpg",
+      "sha256": "929908b32c753e887aaa29ea6f13f2fe36adcbe60a5a156cf9363c3b6d7d62c1",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "尚未核對來源輪廓。搜尋來源取景範圍，不受既有外環裁切。選房間取得候選，核對後替換目前面的外環；也可選人工描繪。",
+        "reviewState": "unreviewed",
+        "statusVisible": true,
+        "domState": "unreviewed",
+        "reviewLabel": "尚未依此來源核對輪廓（原有矩形不代表重建完成）",
+        "reviewVisible": true,
+        "sourceCard": "已校準 · 幾何待核對",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": true
+      }
+    },
+    {
+      "action": "復原後核對原外環與畫面提示",
+      "file": "25-undo-result.jpg",
+      "sha256": "0aa6406b86f2326a1b3b4395af5be9feb79598a907df6a010cead81eece4a0ab",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "尚未核對來源輪廓。搜尋來源取景範圍，不受既有外環裁切。選房間取得候選，核對後替換目前面的外環；也可選人工描繪。",
+        "reviewState": "unreviewed",
+        "statusVisible": true,
+        "domState": "unreviewed",
+        "reviewLabel": "尚未依此來源核對輪廓（原有矩形不代表重建完成）",
+        "reviewVisible": true,
+        "sourceCard": "已校準 · 幾何待核對",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": true
+      }
+    },
+    {
+      "action": "#faceRedoButton",
+      "file": "26-redo.jpg",
+      "sha256": "ac436bdc3bccc8c1a3af01c35419e695658ce5aa5201cd3060e1665ccc7712e6",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 2280,900 2300,900 2300,1100 2280,1100 2280,1480 320,1480 320,320 2280,320\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "svgOutline": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "已確認來源輪廓。",
+        "reviewState": "confirmed",
+        "statusVisible": true,
+        "domState": "confirmed",
+        "reviewLabel": "已依此來源核對輪廓",
+        "reviewVisible": true,
+        "sourceCard": "已校準",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "action": "重做後核對正式外環與畫面提示",
+      "file": "27-redo-result.jpg",
+      "sha256": "65714924f86f718a2c91029e8715a59de408b96c8acb5036c90e91276ad4f72c",
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 2280,900 2300,900 2300,1100 2280,1100 2280,1480 320,1480 320,320 2280,320\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "svgOutline": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "已確認來源輪廓。",
+        "reviewState": "confirmed",
+        "statusVisible": true,
+        "domState": "confirmed",
+        "reviewLabel": "已依此來源核對輪廓",
+        "reviewVisible": true,
+        "sourceCard": "已校準",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    }
+  ],
+  "assertions": [
+    {
+      "label": "獨立頁籤以範例原外環起步，無先前底圖或候選",
+      "pass": true,
+      "actual": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\n",
+        "faceId": 1,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": null,
+        "source": null,
+        "candidate": null,
+        "reviewState": null,
+        "statusVisible": false,
+        "reviewVisible": false,
+        "sourceCardVisible": false,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "label": "PNG 選取獨立新描繪面",
+      "pass": true,
+      "actual": "new"
+    },
+    {
+      "label": "校準前不能選房間",
+      "pass": true,
+      "actual": {
+        "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+        "page": 1,
+        "crop": [
+          0,
+          0,
+          280,
+          190
+        ],
+        "mmPerPx": 14.285714285714286,
+        "calibration": null
+      }
+    },
+    {
+      "label": "200 頁面單位約為 2000 mm",
+      "pass": true,
+      "actual": 10.000000944816751
+    },
+    {
+      "label": "PNG 暗線初取包含相鄰兩房",
+      "pass": true,
+      "actual": {
+        "method": "image-lines",
+        "sourcePoints": [
+          [
+            228,
+            90
+          ],
+          [
+            232,
+            90
+          ],
+          [
+            232,
+            72
+          ],
+          [
+            268,
+            72
+          ],
+          [
+            268,
+            148
+          ],
+          [
+            232,
+            148
+          ],
+          [
+            232,
+            110
+          ],
+          [
+            228,
+            110
+          ],
+          [
+            228,
+            148
+          ],
+          [
+            32,
+            148
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            228,
+            32
+          ]
+        ],
+        "points": [
+          [
+            2280,
+            900
+          ],
+          [
+            2320,
+            900
+          ],
+          [
+            2320,
+            720
+          ],
+          [
+            2680,
+            720
+          ],
+          [
+            2680,
+            1480
+          ],
+          [
+            2320,
+            1480
+          ],
+          [
+            2320,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "crop": [
+          0,
+          0,
+          280,
+          190
+        ],
+        "warnings": [
+          "影像暗線不是精確量測；薄線、文字與弧線可能被排除，需逐邊核對室內淨範圍。",
+          "此區域可能包含連通的相鄰房間；請逐邊核對門洞、凹口及牆內緣。"
+        ],
+        "dimensions": [],
+        "reviewed": false
+      }
+    },
+    {
+      "label": "分隔只影響搜尋",
+      "pass": true,
+      "actual": "已加入人工分隔（僅供候選搜尋）；再點目標房間重取候選。"
+    },
+    {
+      "label": "分隔後只取主房且提醒人工核對",
+      "pass": true,
+      "actual": {
+        "method": "image-lines",
+        "sourcePoints": [
+          [
+            228,
+            90
+          ],
+          [
+            229.99898488293343,
+            90
+          ],
+          [
+            229.99898488293343,
+            110
+          ],
+          [
+            228,
+            110
+          ],
+          [
+            228,
+            148
+          ],
+          [
+            32,
+            148
+          ],
+          [
+            32,
+            32
+          ],
+          [
+            228,
+            32
+          ]
+        ],
+        "points": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "crop": [
+          0,
+          0,
+          280,
+          190
+        ],
+        "warnings": [
+          "影像暗線不是精確量測；薄線、文字與弧線可能被排除，需逐邊核對室內淨範圍。",
+          "使用人工分隔，請核對門洞與相鄰房間的連通關係；分隔不代表實際牆體。",
+          "此區域可能包含連通的相鄰房間；請逐邊核對門洞、凹口及牆內緣。"
+        ],
+        "dimensions": [],
+        "reviewed": false
+      }
+    },
+    {
+      "label": "候選尚未寫入幾何",
+      "pass": true
+    },
+    {
+      "label": "核對候選前：勾選框尚未勾選，正式替換按鈕停用",
+      "pass": true
+    },
+    {
+      "label": "使用候選勾選框後：可確認替換",
+      "pass": true
+    },
+    {
+      "label": "png-separation confirm 右側提示符合核對狀態",
+      "pass": true
+    },
+    {
+      "label": "png-separation confirm 來源核對狀態",
+      "pass": true
+    },
+    {
+      "label": "png-separation confirm 正式外環逐點逐位符合固定座標",
+      "pass": true
+    },
+    {
+      "label": "png-separation confirm 畫布 SVG 正式外環逐頂點符合固定座標",
+      "pass": true
+    },
+    {
+      "label": "png-separation confirm 右側提示在可見範圍",
+      "pass": true
+    },
+    {
+      "label": "png-separation confirm 核對段可見，標籤與文字一致",
+      "pass": true
+    },
+    {
+      "label": "png-separation confirm 來源卡可見且幾何核對標示正確",
+      "pass": true
+    },
+    {
+      "label": "png-separation confirm 確認後無候選勾選框，人工註記按鈕依核對狀態顯示",
+      "pass": true
+    },
+    {
+      "label": "正式外環逐頂點等於候選",
+      "pass": true,
+      "actual": [
+        [
+          2280,
+          900
+        ],
+        [
+          2300,
+          900
+        ],
+        [
+          2300,
+          1100
+        ],
+        [
+          2280,
+          1100
+        ],
+        [
+          2280,
+          1480
+        ],
+        [
+          320,
+          1480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          2280,
+          320
+        ]
+      ]
+    },
+    {
+      "label": "png-separation undo 右側提示符合核對狀態",
+      "pass": true
+    },
+    {
+      "label": "png-separation undo 來源核對狀態",
+      "pass": true
+    },
+    {
+      "label": "png-separation undo 正式外環逐點逐位符合固定座標",
+      "pass": true
+    },
+    {
+      "label": "png-separation undo 畫布 SVG 正式外環逐頂點符合固定座標",
+      "pass": true
+    },
+    {
+      "label": "png-separation undo 右側提示在可見範圍",
+      "pass": true
+    },
+    {
+      "label": "png-separation undo 核對段可見，標籤與文字一致",
+      "pass": true
+    },
+    {
+      "label": "png-separation undo 來源卡可見且幾何核對標示正確",
+      "pass": true
+    },
+    {
+      "label": "png-separation undo 確認後無候選勾選框，人工註記按鈕依核對狀態顯示",
+      "pass": true
+    },
+    {
+      "label": "復原還原完整 dump",
+      "pass": true
+    },
+    {
+      "label": "復原還原原外環",
+      "pass": true,
+      "actual": [
+        [
+          0,
+          0
+        ],
+        [
+          4000,
+          0
+        ],
+        [
+          4000,
+          3000
+        ],
+        [
+          0,
+          3000
+        ]
+      ]
+    },
+    {
+      "label": "png-separation redo 右側提示符合核對狀態",
+      "pass": true
+    },
+    {
+      "label": "png-separation redo 來源核對狀態",
+      "pass": true
+    },
+    {
+      "label": "png-separation redo 正式外環逐點逐位符合固定座標",
+      "pass": true
+    },
+    {
+      "label": "png-separation redo 畫布 SVG 正式外環逐頂點符合固定座標",
+      "pass": true
+    },
+    {
+      "label": "png-separation redo 右側提示在可見範圍",
+      "pass": true
+    },
+    {
+      "label": "png-separation redo 核對段可見，標籤與文字一致",
+      "pass": true
+    },
+    {
+      "label": "png-separation redo 來源卡可見且幾何核對標示正確",
+      "pass": true
+    },
+    {
+      "label": "png-separation redo 確認後無候選勾選框，人工註記按鈕依核對狀態顯示",
+      "pass": true
+    },
+    {
+      "label": "重做還原完整 dump",
+      "pass": true
+    },
+    {
+      "label": "重做恢復候選",
+      "pass": true,
+      "actual": [
+        [
+          2280,
+          900
+        ],
+        [
+          2300,
+          900
+        ],
+        [
+          2300,
+          1100
+        ],
+        [
+          2280,
+          1100
+        ],
+        [
+          2280,
+          1480
+        ],
+        [
+          320,
+          1480
+        ],
+        [
+          320,
+          320
+        ],
+        [
+          2280,
+          320
+        ]
+      ]
+    }
+  ],
+  "history": [
+    {
+      "route": "png-separation",
+      "phase": "confirm",
+      "file": "23-confirm-result.jpg",
+      "assertions": {
+        "右側提示符合核對狀態": true,
+        "來源核對狀態": true,
+        "正式外環逐點逐位符合固定座標": true,
+        "畫布 SVG 正式外環逐頂點符合固定座標": true,
+        "右側提示在可見範圍": true,
+        "核對段可見，標籤與文字一致": true,
+        "來源卡可見且幾何核對標示正確": true,
+        "確認後無候選勾選框，人工註記按鈕依核對狀態顯示": true
+      },
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 2280,900 2300,900 2300,1100 2280,1100 2280,1480 320,1480 320,320 2280,320\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "svgOutline": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "已確認來源輪廓。",
+        "reviewState": "confirmed",
+        "statusVisible": true,
+        "domState": "confirmed",
+        "reviewLabel": "已依此來源核對輪廓",
+        "reviewVisible": true,
+        "sourceCard": "已校準",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    },
+    {
+      "route": "png-separation",
+      "phase": "undo",
+      "file": "25-undo-result.jpg",
+      "assertions": {
+        "右側提示符合核對狀態": true,
+        "來源核對狀態": true,
+        "正式外環逐點逐位符合固定座標": true,
+        "畫布 SVG 正式外環逐頂點符合固定座標": true,
+        "右側提示在可見範圍": true,
+        "核對段可見，標籤與文字一致": true,
+        "來源卡可見且幾何核對標示正確": true,
+        "確認後無候選勾選框，人工註記按鈕依核對狀態顯示": true
+      },
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "svgOutline": [
+          [
+            0,
+            0
+          ],
+          [
+            4000,
+            0
+          ],
+          [
+            4000,
+            3000
+          ],
+          [
+            0,
+            3000
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "尚未核對來源輪廓。搜尋來源取景範圍，不受既有外環裁切。選房間取得候選，核對後替換目前面的外環；也可選人工描繪。",
+        "reviewState": "unreviewed",
+        "statusVisible": true,
+        "domState": "unreviewed",
+        "reviewLabel": "尚未依此來源核對輪廓（原有矩形不代表重建完成）",
+        "reviewVisible": true,
+        "sourceCard": "已校準 · 幾何待核對",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": true
+      }
+    },
+    {
+      "route": "png-separation",
+      "phase": "redo",
+      "file": "27-redo-result.jpg",
+      "assertions": {
+        "右側提示符合核對狀態": true,
+        "來源核對狀態": true,
+        "正式外環逐點逐位符合固定座標": true,
+        "畫布 SVG 正式外環逐頂點符合固定座標": true,
+        "右側提示在可見範圍": true,
+        "核對段可見，標籤與文字一致": true,
+        "來源卡可見且幾何核對標示正確": true,
+        "確認後無候選勾選框，人工註記按鈕依核對狀態顯示": true
+      },
+      "state": {
+        "dump": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 2280,900 2300,900 2300,1100 2280,1100 2280,1480 320,1480 320,320 2280,320\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 280 346\n",
+        "faceId": 2,
+        "outline": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "svgOutline": [
+          [
+            2280,
+            900
+          ],
+          [
+            2300,
+            900
+          ],
+          [
+            2300,
+            1100
+          ],
+          [
+            2280,
+            1100
+          ],
+          [
+            2280,
+            1480
+          ],
+          [
+            320,
+            1480
+          ],
+          [
+            320,
+            320
+          ],
+          [
+            2280,
+            320
+          ]
+        ],
+        "source": {
+          "sourceId": "988671ddea0850235ccacb779a4dc7e4e6b0a90b71b9f3a8dc3143419aa6c45c",
+          "page": 1,
+          "crop": [
+            0,
+            0,
+            280,
+            190
+          ],
+          "mmPerPx": 10.000000944816751,
+          "calibration": {
+            "points": [
+              [
+                30.000003779266642,
+                29.99999622073335
+              ],
+              [
+                229.9999848829334,
+                29.99999622073335
+              ]
+            ],
+            "distanceMm": 2000,
+            "inputValue": 2000,
+            "inputUnit": "mm"
+          }
+        },
+        "candidate": null,
+        "status": "已確認來源輪廓。",
+        "reviewState": "confirmed",
+        "statusVisible": true,
+        "domState": "confirmed",
+        "reviewLabel": "已依此來源核對輪廓",
+        "reviewVisible": true,
+        "sourceCard": "已校準",
+        "sourceCardVisible": true,
+        "reviewCheckboxPresent": false,
+        "reviewCheckboxChecked": null,
+        "manualRecordButtonVisible": false
+      }
+    }
+  ],
+  "chromium": "158.0.8127.88",
+  "result": "pass",
+  "finished": "2026-12-02T17:31:21.490Z"
+}

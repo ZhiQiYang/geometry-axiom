@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: B188_D12_EXISTING_ZERO_WRITE: repeating the same face and datum keeps the existing guide
+ok 1 - B188_D12_EXISTING_ZERO_WRITE: repeating the same face and datum keeps the existing guide
+  ---
+  duration_ms: 14.0477
+  type: 'test'
+  ...
+# Subtest: B188_D12_DOUBLE_SUBMIT: concurrent clicks and a later click create exactly one guide
+ok 2 - B188_D12_DOUBLE_SUBMIT: concurrent clicks and a later click create exactly one guide
+  ---
+  duration_ms: 3.8882
+  type: 'test'
+  ...
+# Subtest: B188_D12_LIVE_READ: a guide added after opening is found before any write
+ok 3 - B188_D12_LIVE_READ: a guide added after opening is found before any write
+  ---
+  duration_ms: 2.5653
+  type: 'test'
+  ...
+# Subtest: B188_D12_TYPED_PAIR: another face, another datum and a local line remain independent
+ok 4 - B188_D12_TYPED_PAIR: another face, another datum and a local line remain independent
+  ---
+  duration_ms: 4.0292
+  type: 'test'
+  ...
+# Subtest: B188_D12_READ_FAILURE: failed current references must never fall through to a write
+ok 5 - B188_D12_READ_FAILURE: failed current references must never fall through to a write
+  ---
+  duration_ms: 3.6908
+  type: 'test'
+  ...
+# Subtest: B188_D12_FROZEN_SELECTION: changing selectors during a read cannot retarget the original click
+ok 6 - B188_D12_FROZEN_SELECTION: changing selectors during a read cannot retarget the original click
+  ---
+  duration_ms: 2.8778
+  type: 'test'
+  ...
+# Subtest: B188_D12_PROJECT_OWNER: a delayed attachment cannot write into a replacement project
+ok 7 - B188_D12_PROJECT_OWNER: a delayed attachment cannot write into a replacement project
+  ---
+  duration_ms: 5.2991
+  type: 'test'
+  ...
+# Subtest: B188_D12_ID_FAILURE: unavailable native allocation leaves the guide set unchanged
+ok 8 - B188_D12_ID_FAILURE: unavailable native allocation leaves the guide set unchanged
+  ---
+  duration_ms: 2.2838
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 199.6519

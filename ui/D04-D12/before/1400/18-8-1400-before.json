@@ -1,0 +1,31 @@
+{
+  "width": 1400,
+  "mode": "before",
+  "rows": [
+    {
+      "scenario": "D04",
+      "result": {
+        "selected": "t:10",
+        "shown": false,
+        "attempts": 1,
+        "before": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 0 u +x v +y\ntimber 10 27 33 role boundary\nplace 10 on 1 at-face e0 +u +n\n# R18 角材 10: onBoundary=true coversEdge=true boundaryEdge=0\n",
+        "after": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 0 u +x v +y\ntimber 10 27 33 role boundary\nplace 10 on 1 at-face e0 +u +n\n# R18 角材 10: onBoundary=true coversEdge=true boundaryEdge=0\ncanvas-pos boundary 1 60 60\n"
+      },
+      "ok": true
+    },
+    {
+      "scenario": "D12",
+      "result": {
+        "feedback": "已儲存。所有引用已重新驗證。",
+        "first": [
+          2
+        ],
+        "next": [
+          2,
+          3
+        ]
+      },
+      "ok": true
+    }
+  ]
+}

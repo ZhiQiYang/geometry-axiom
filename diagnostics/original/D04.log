@@ -1,0 +1,19 @@
+locator.click: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('#btnUndo')
+    - locator resolved to <button id="btnUndo" type="button" aria-label="復原" class="icon-button" title="復原 (Ctrl+Z)">…</button>
+  - attempting click action
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+    - waiting 20ms
+    2 × waiting for element to be visible, enabled and stable
+      - element is not visible
+    - retrying click action
+      - waiting 100ms
+    58 × waiting for element to be visible, enabled and stable
+       - element is not visible
+     - retrying click action
+       - waiting 500ms
+
+    at main (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/diagnostics/b188_face_delete_key_browser.cjs:77:38)

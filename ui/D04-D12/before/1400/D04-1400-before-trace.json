@@ -1,0 +1,90 @@
+[
+  {
+    "context": "31dd20ed-69e4-4112-acba-12fb7bb53305",
+    "visible": false,
+    "status": "物件畫布：空白拖曳框選 · Shift 加選 · 單張卡片可拖移 · 空白鍵/中鍵拖曳平移"
+  },
+  {
+    "request": "engineering-read",
+    "status": 200,
+    "reply": "{\"ok\":true,\"revision\":10,\"definition_sha256\":\"7bac37329c29ad5d74f05ba941abac43f8aca618a9c150d6b4094a4f7a7b2385\",\"state\":{\"boundary_pair_native\":{\"schema\":\"boundary-pair-native/1\",\"capability\":\"boundary-pair/1\",\"complete\":false,\"supported\":[\"scene-package\",\"joint-evaluation\",\"preview-confirm-cancel\",\"group-delete\",\"dump-load-undo"
+  },
+  {
+    "request": "dump",
+    "status": 200,
+    "reply": "{\"ok\":true,\"text\":\"boundary 1 outline 0,0 4000,0 4000,3000 0,3000\\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\\nspec 主支中線 500\\ntimber 1 27 33 role boundary\\ntimber 2 27 33 role boundary\\ntimber 3 27 33 role primary\\nguide 1 1 v spec:主支中線\\nplace 1 on 1 at-face e0 +u +n\\n# R18 角材 1: onBoundary=true coversEdge=true boundary"
+  },
+  {
+    "request": "objects",
+    "status": 200,
+    "reply": "{\"ok\":true,\"faces\":[{\"kind\":\"boundary\",\"boundaryKind\":\"unspecified\",\"id\":1,\"placed\":true,\"bbox\":[0,0,4000,3000],\"cx\":0,\"cy\":0,\"hasPos\":false}],\"spaces\":[],\"columns\":[],\"beams\":[],\"gridSystems\":[],\"parameters\":[],\"assemblyRules\":[],\"assemblyBindings\":[],\"parameterUses\":[],\"gridBindings\":[],\"timbers\":[{\"id\":10,\"surface\":1,\"role\":\""
+  },
+  {
+    "request": "surfaces",
+    "status": 200,
+    "reply": "{\"ok\":true,\"surfaces\":[{\"id\":1,\"boundary\":1,\"origin\":[0,0,0],\"u\":[1,0,0],\"v\":[0,1,0],\"outerEdges\":[{\"edge\":0,\"axis\":\"u\"},{\"edge\":1,\"axis\":\"v\"},{\"edge\":2,\"axis\":\"u\"},{\"edge\":3,\"axis\":\"v\"}]}]}\n"
+  },
+  {
+    "request": "boundary 1",
+    "status": 200,
+    "reply": "{\"ok\":true,\"id\":1,\"geometryFingerprint\":\"d8c0cf502d85aa9f4705b301c32fbf749d9326c23d151da64786d36814f23f04\",\"kind\":\"unspecified\",\"keysPersisted\":false,\"loops\":[{\"loop\":-1,\"verts\":[[0,0],[4000,0],[4000,3000],[0,3000]],\"fixity\":[1,1,1,1],\"vertices\":[{\"index\":0,\"key\":null,\"uv\":[0,0]},{\"index\":1,\"key\":null,\"uv\":[4000,0]},{\"index\":2,\""
+  },
+  {
+    "request": "dump",
+    "status": 200,
+    "reply": "{\"ok\":true,\"text\":\"boundary 1 outline 0,0 4000,0 4000,3000 0,3000\\nplacement 1 on boundary 1 origin 0 0 0 u +x v +y\\ntimber 10 27 33 role boundary\\nplace 10 on 1 at-face e0 +u +n\\n# R18 角材 10: onBoundary=true coversEdge=true boundaryEdge=0\\n\",\"boundary_pair_native\":{\"schema\":\"boundary-pair-native/1\",\"capability\":\"boundary-pair/1"
+  },
+  {
+    "focus": "face",
+    "context": "bf6cd021-25eb-4363-a122-6f29b9cc2b68",
+    "visible": false,
+    "status": "✓ 已載入 single-timber.scene"
+  },
+  {
+    "request": "boundary 1",
+    "status": 200,
+    "reply": "{\"ok\":true,\"id\":1,\"geometryFingerprint\":\"d8c0cf502d85aa9f4705b301c32fbf749d9326c23d151da64786d36814f23f04\",\"kind\":\"unspecified\",\"keysPersisted\":false,\"loops\":[{\"loop\":-1,\"verts\":[[0,0],[4000,0],[4000,3000],[0,3000]],\"fixity\":[1,1,1,1],\"vertices\":[{\"index\":0,\"key\":null,\"uv\":[0,0]},{\"index\":1,\"key\":null,\"uv\":[4000,0]},{\"index\":2,\""
+  },
+  {
+    "request": "line canvas-pos boundary 1 60 60",
+    "status": 200,
+    "reply": "{\"ok\":true,\"history_changed\":false,\"revision\":11,\"before_revision\":11,\"deletedObjects\":[]}\n"
+  },
+  {
+    "request": "obstacles 1",
+    "status": 200,
+    "reply": "{\"ok\":true,\"face\":1,\"kind\":\"plan\",\"items\":[]}\n"
+  },
+  {
+    "request": "references",
+    "status": 200,
+    "reply": "{\"ok\":true,\"sourceFingerprint\":\"9ebd27b8ded15dfacd9beba57666722400f702491cebe65d06ad0022cb8b321a\",\"guides\":[],\"grids\":[],\"timbers\":[{\"id\":10,\"role\":\"boundary\",\"geometry\":{\"surface\":1,\"centerline\":13,\"length\":4000,\"u\":0,\"v\":0,\"dir\":\"+u\",\"side\":\"+n\",\"A\":27,\"B\":33,\"origin\":[0,0,0],\"axes\":[[1,0,0],[0,1,0],[0,0,1]]},\"definition\":{\"an"
+  },
+  {
+    "request": "dump",
+    "status": 200,
+    "reply": "{\"ok\":true,\"text\":\"boundary 1 outline 0,0 4000,0 4000,3000 0,3000\\nplacement 1 on boundary 1 origin 0 0 0 u +x v +y\\ntimber 10 27 33 role boundary\\nplace 10 on 1 at-face e0 +u +n\\n# R18 角材 10: onBoundary=true coversEdge=true boundaryEdge=0\\ncanvas-pos boundary 1 60 60\\n\",\"boundary_pair_native\":{\"schema\":\"boundary-pair-native/1\","
+  },
+  {
+    "request": "source-inspect",
+    "status": 200,
+    "reply": "{\"ok\":true,\"schema\":\"source-inspector/1\",\"revision\":11,\"live\":true,\"complete\":true,\"limits\":{\"nodes\":2048,\"edges\":8192},\"identityLedger\":{\"schema\":\"identity-ledger/1\",\"active\":false},\"identityContinuity\":\"unknown\",\"supportStatus\":\"unknown\",\"nodes\":[{\"key\":\"boundary:1\",\"kind\":\"boundary\",\"id\":\"1\",\"label\":\"邊界\",\"version\":0,\"fieldId\""
+  },
+  {
+    "focus": "face",
+    "edit": 1,
+    "context": "bf6cd021-25eb-4363-a122-6f29b9cc2b68",
+    "visible": true,
+    "status": ""
+  },
+  {
+    "request": "http://127.0.0.1:18881/boundary-pair/read",
+    "status": 200,
+    "reply": "{\"ok\":true,\"schema\":\"boundary-pair-read-result/1\",\"boundaryId\":1,\"revision\":\"11\",\"contextKey\":\"f50f44655656597502f14471ff0e217e5ab48c613afda5bd8b120f0a47a9083e\",\"complete\":false,\"memberDimensionSources\":[\"literal\"],\"groups\":[]}\n"
+  },
+  {
+    "request": "dump",
+    "status": 200,
+    "reply": "{\"ok\":true,\"text\":\"boundary 1 outline 0,0 4000,0 4000,3000 0,3000\\nplacement 1 on boundary 1 origin 0 0 0 u +x v +y\\ntimber 10 27 33 role boundary\\nplace 10 on 1 at-face e0 +u +n\\n# R18 角材 10: onBoundary=true coversEdge=true boundaryEdge=0\\ncanvas-pos boundary 1 60 60\\n\",\"boundary_pair_native\":{\"schema\":\"boundary-pair-native/1\","
+  }
+]

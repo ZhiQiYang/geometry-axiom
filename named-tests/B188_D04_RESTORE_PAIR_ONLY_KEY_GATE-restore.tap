@@ -1,0 +1,82 @@
+TAP version 13
+# Subtest: B188_D04_DELETE_SINGLE: ordinary selection uses the shared native command
+ok 1 - B188_D04_DELETE_SINGLE: ordinary selection uses the shared native command
+  ---
+  duration_ms: 17.7051
+  type: 'test'
+  ...
+# Subtest: B188_D04_BACKSPACE_SINGLE: ordinary selection uses the shared native command
+ok 2 - B188_D04_BACKSPACE_SINGLE: ordinary selection uses the shared native command
+  ---
+  duration_ms: 2.3892
+  type: 'test'
+  ...
+# Subtest: B188_D04_NO_PAIR_MODULE: ordinary delete does not depend on the pair extension
+ok 3 - B188_D04_NO_PAIR_MODULE: ordinary delete does not depend on the pair extension
+  ---
+  duration_ms: 2.0272
+  type: 'test'
+  ...
+# Subtest: B188_D04_PREVIEW_CANCEL: cancellation keeps the same selection and sends no direct confirm
+ok 4 - B188_D04_PREVIEW_CANCEL: cancellation keeps the same selection and sends no direct confirm
+  ---
+  duration_ms: 3.0596
+  type: 'test'
+  ...
+# Subtest: B188_D04_CORE_REJECTION: rejected transaction retains selection and diagnostic
+ok 5 - B188_D04_CORE_REJECTION: rejected transaction retains selection and diagnostic
+  ---
+  duration_ms: 2.6146
+  type: 'test'
+  ...
+# Subtest: B188_D04_BUSY: shared deletion preserves the current owner
+ok 6 - B188_D04_BUSY: shared deletion preserves the current owner
+  ---
+  duration_ms: 1.9636
+  type: 'test'
+  ...
+# Subtest: B188_D04_PAIR: a grouped timber still opens the complete group transaction
+ok 7 - B188_D04_PAIR: a grouped timber still opens the complete group transaction
+  ---
+  duration_ms: 2.3151
+  type: 'test'
+  ...
+# Subtest: B188_D04_PAIR_REJECTION: group failures cannot fall through to single deletion
+ok 8 - B188_D04_PAIR_REJECTION: group failures cannot fall through to single deletion
+  ---
+  duration_ms: 1.8443
+  type: 'test'
+  ...
+# Subtest: B188_D04_MULTI: multiple selections remain an explicit refusal
+ok 9 - B188_D04_MULTI: multiple selections remain an explicit refusal
+  ---
+  duration_ms: 1.7996
+  type: 'test'
+  ...
+# Subtest: B188_D04_EDITORS: text fields and editable descendants own Delete and Backspace
+ok 10 - B188_D04_EDITORS: text fields and editable descendants own Delete and Backspace
+  ---
+  duration_ms: 6.575
+  type: 'test'
+  ...
+# Subtest: B188_D04_MODAL: native and legacy dialogs retain their own keyboard input
+ok 11 - B188_D04_MODAL: native and legacy dialogs retain their own keyboard input
+  ---
+  duration_ms: 5.084
+  type: 'test'
+  ...
+# Subtest: B188_D04_SCOPE: other tools, unfinished operations, calibration and non-timber selection do not delete
+ok 12 - B188_D04_SCOPE: other tools, unfinished operations, calibration and non-timber selection do not delete
+  ---
+  duration_ms: 7.4727
+  type: 'test'
+  ...
+1..12
+# tests 12
+# suites 0
+# pass 12
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 223.8172
