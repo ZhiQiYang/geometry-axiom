@@ -9980,8 +9980,7 @@ window.addEventListener("keydown", event => {
     event.preventDefault(); event.stopImmediatePropagation(); toast(face ? "本版不提供批次刪除；請單選要刪除的角材。" : "多選僅供選取；請先單選一個物件，再編輯或刪除");
     return;
   }
-  if ((event.key === 'Delete' || event.key === 'Backspace') && face && fe.sel?.kind === 'timber' &&
-      window.BoundaryPairWorkspace?.groupFor(fe.sel.id)) {
+  if ((event.key === 'Delete' || event.key === 'Backspace') && face && fe.sel?.kind === 'timber') {
     event.preventDefault();event.stopImmediatePropagation();feDeleteTimber(fe.sel.id);
   }
 }, true);
