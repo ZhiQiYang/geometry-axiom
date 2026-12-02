@@ -44,14 +44,33 @@ async function D14(p){
   return {draftChooser:await p.locator('#gridDraftChooser[open]').count()};
 }
 async function D04(p){
+  const trace=[];
+  p.on('response',async r=>{const req=r.request();if(req.method()==='POST'&&r.url().startsWith(APP_URL)){try{const data=req.postDataJSON();trace.push({request:data?.cmd||data?.command||req.url(),status:r.status(),reply:(await r.text()).slice(0,330)});}catch{}}});
+  p.on('pageerror',e=>trace.push({error:e.message}));
+  await p.exposeFunction('recordFaceView',state=>trace.push(state));
+  await p.evaluate(()=>{let last='';setInterval(()=>{const value={focus:oc.focus?.t,edit:oc.edit?.bid,context:ReferenceWorkspace.context().id,visible:!document.getElementById('objectWorkspace').hidden,status:document.getElementById('status').innerText};if(JSON.stringify(value)!==last){last=JSON.stringify(value);window.recordFaceView(value);}},80);});
+  try {
   await click(p,'#fileMenuBtn');const chooser=p.waitForEvent('filechooser');await click(p,'#btnOpen');
   const scene=['surface 1 origin 0 0 0 u +x v +y outline 0,0 4000,0 4000,3000 0,3000','timber 10 27 33 role boundary','place 10 on 1 at-face e0 +u +n',''].join('\n');
   await (await chooser).setFiles({name:'single-timber.scene',mimeType:'text/plain',buffer:Buffer.from(scene)});
   await p.waitForFunction(async()=>curScene?.name==='single-timber.scene' && document.getElementById('file').value==='' && !oc.busy && !ReferenceWorkspace.busy && (await apiRequest('dump')).text.includes('timber 10 27 33'));
   const enter=p.locator('.ocard[data-kind="boundary"][data-id="1"] .card-enter').first();
-  await enter.waitFor({state:'visible'});await enter.press('Enter');
-  await p.waitForFunction(()=>oc.focus?.t==='face' && oc.focus.id===1 && !oc.busy);
-  const lesson=p.locator('#lessonDismiss, #lessonClose, [data-lesson-close]').filter({visible:true}).first();
+  const ready=()=>oc.focus?.t==='face' && oc.edit?.bid===1 && !oc.busy && !ReferenceWorkspace.busy && fe.timbers.some(t=>t.id===10) && !document.getElementById('objectWorkspace').hidden;
+  let attempts=0;
+  while(attempts<2){
+    attempts++;
+    if(attempts===1){await enter.waitFor({state:'visible'});await enter.press('Enter');}
+    else{
+      const object=p.locator('.object-row[data-kind="boundary"][data-id="1"]').first();
+      if(width===390 && !await p.locator('body.drawer-left-open').count())await click(p,'#toggleLeft');
+      await object.click();
+      if(width===390 && !await p.locator('body.drawer-right-open').count())await click(p,'#toggleRight');
+      await click(p,'#inspEnter');
+    }
+    try{await p.waitForFunction(ready,null,{timeout:4500});await p.waitForTimeout(500);if(await p.evaluate(ready))break;}catch(e){if(attempts===2)throw e;}
+  }
+  await p.waitForFunction(ready);
+  const lesson=p.getByRole('button',{name:'知道了',exact:true}).filter({visible:true}).first();
   if(await lesson.count())await lesson.click();
   for(const [toggle,cls] of [['#workspaceToggleLeft','drawer-left-open'],['#workspaceToggleRight','drawer-right-open']]){
     if(width===390&&await p.locator('body.'+cls).count())await click(p,toggle);
@@ -66,7 +85,8 @@ async function D04(p){
   else {await p.waitForTimeout(1000); assert.equal(await modal.count(),0);}
   await screenshot(p,'D04');
   if(fixed){await click(p,'#impact-confirm');await p.locator('[data-face-hit="'+id+'"]').waitFor({state:'detached'});}
-  return {selected:id,shown:fixed};
+  return {selected:id,shown:fixed,attempts};
+  } finally {fs.writeFileSync(path.join(OUT,'D04-'+width+'-'+MODE+'-trace.json'),JSON.stringify(trace,null,2));}
 }
 async function D07(p){
   await click(p,'#fileMenuBtn');

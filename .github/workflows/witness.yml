@@ -11,9 +11,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [1400,390]
+        width: [390]
         target:
-          - {group: space11, mode: before, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
+          - {group: issue-d04, mode: before, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
+          - {group: issue-d04, mode: after, sha: 835cb33dcf0e0a1f3c25809cd4b17f87de4a4443}
+        include:
+          - width: 1400
+            target: {group: author-d04, mode: after, sha: 3532e324faa6771c7ab492e76f6e8f76d51f6af4}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
