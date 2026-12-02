@@ -72,8 +72,10 @@ async function panCard(selector) {
 async function enterFace(id) {
   if (await read(id => oc.focus?.t === 'face' && oc.focus.id === id, id)) return;
   await ordinary(); await selectRow('boundary', id);
-  const card = `.ocard[data-kind="boundary"][data-id="${id}"]`;
-  await panCard(card); await click(card + ' .card-enter', {wait: 1500});
+  // The selected boundary also offers a visible enter button in its inspector.
+  // A card's hover-only action can be covered by another card or drawer.
+  await side('right', true);
+  await click('#inspEnter', {wait: 1500});
   await wait(`oc.focus?.t === 'face' && oc.focus.id === ${id}`); await L.lesson(S);
 }
 async function ensureFaceRight(selector) {if (!(await L.visible(S, selector))) await side('right', true, true);}
@@ -143,6 +145,7 @@ async function section(name, fn) {
   const step = {section: name, completed: false}; R.steps.push(step);
   try {await fn(); step.completed = true;}
   catch (error) {step.error = String(error.stack || error); R.errors.push({section: name, error: step.error}); throw error;}
+  finally {step.screen = await L.shot(S, name);}
 }
 async function run() {
   const endpoint = new URL(R.appURL);
@@ -153,6 +156,7 @@ async function run() {
   S = await L.start({viewport: {width, height: width === 390 ? 844 : 900}, touch: width === 390});
   R.browser = {executed: true, version: S.version};
   await section('cold', async () => {
+    R.beforeOpen = await L.hist(S);
     await L.noPickers(S); S.p._accept = true;
     await L.openProject(S, fixture); S.p._accept = false;
     await wait('!oc.busy && !ReferenceWorkspace.busy'); R.cold = await snapshot();
@@ -262,6 +266,7 @@ async function run() {
       .map(e => ({id: e.dataset.skeletonTimber, length: Math.max(e.getBoundingClientRect().width, e.getBoundingClientRect().height)}))
       .sort((a, b) => b.length - a.length)[0]?.id, card);
     if (!timber) throw Error('R187_D_NO_VISIBLE_SKELETON');
+    R.d.beforeScreen = await L.shot(S, 'd-before-click');
     R.d.click = await click(`${card} [data-skeleton-timber="${timber}"]`, {noReveal: true, exact: true, canvas: true, wait: 150,
       beforePress: async () => {R.d.before = await state(true);}});
     R.d.rejectionText = await text('#toastRegion'); R.d.after = await state();

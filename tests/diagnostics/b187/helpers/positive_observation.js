@@ -15,7 +15,7 @@ function canvasPointer() {
   return proof;
 }
 function observation(width = 1400) {
-  const before = snap('SOURCE\nRECIPE\n', 1, 0, 0), confirmed = snap('SOURCE\nRECIPE\n15 MEMBERS\n', 2, 0, 15);
+  const before = snap('SOURCE\nRECIPE\n', 2, 0, 0), confirmed = snap('SOURCE\nRECIPE\n15 MEMBERS\n', 3, 0, 15);
   const world = structuredClone(confirmed), use = {kind: 'panel-fill', id: 1, slot: 'threshold', parameterId: 1, fieldId: 1,
     label: '鋪排 1 · 承接門檻 X', navigationTarget: {kind: 'boundary', id: 1},
     canvasTargets: [{kind: 'boundary', id: 1}, {kind: 'placement', id: 2}]};
@@ -23,9 +23,10 @@ function observation(width = 1400) {
     pending: true, focus: null, on: true, tool: 'select', drawTool: null, busy: false, toastTexts: [], form: [{id: 'tbPair1A', value: '28'}], world};
   return {
     schema: 'b187-browser-regression/1', base: J.BASE, width,
-    fixture: {...J.FIXTURES[width], source: J.SOURCE, scene: 'SOURCE\n'}, cold: snap('SOURCE\n', 0, 0, 0),
+    fixture: {...J.FIXTURES[width], source: J.SOURCE, scene: 'SOURCE\n'},
+    beforeOpen: {undo: 0, redo: 0}, cold: snap('SOURCE\n', 1, 0, 0),
     a: {before, preview: structuredClone(before), previewPhase: 'confirmable', previewRows: 15, previewClick: pointer(),
-      confirmed, confirmClick: pointer(), undone: snap(before.scene, 1, 1, 0), undoClick: pointer(),
+      confirmed, confirmClick: pointer(), undone: snap(before.scene, 2, 1, 0), undoClick: pointer(),
       redone: structuredClone(confirmed), redoClick: pointer()},
     b: {host: {id: 2, kind: 'placement', derived: true, fillId: 1, bbox: [320, 320, 2280, 1480]},
       nativeDerivedPlacement: {definition: {id: 2, fillId: 1}, derived: {components: [{outline: [[320, 320], [2280, 320], [2280, 1480], [320, 1480]]}]}},
