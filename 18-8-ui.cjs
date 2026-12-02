@@ -44,7 +44,11 @@ async function D14(p){
   return {draftChooser:await p.locator('#gridDraftChooser[open]').count()};
 }
 async function D04(p){
-  await sample(p);await p.locator('.ocard[data-kind="boundary"][data-id="1"]').first().dblclick();
+  await sample(p);const card=p.locator('.ocard[data-kind="boundary"][data-id="1"]').first();
+  await card.click({position:{x:32,y:20}});
+  const enter=card.locator('.card-enter');
+  const reachable=await enter.evaluate(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit && (hit===n || n.contains(hit));});
+  if(reachable)await enter.click();else await click(p,'#inspEnter');
   await p.locator('[data-face-tool="select"]').waitFor({state:'visible'});
   for(const [toggle,cls] of [['#workspaceToggleLeft','drawer-left-open'],['#workspaceToggleRight','drawer-right-open']]){
     if(width===390&&await p.locator('body.'+cls).count())await click(p,toggle);
@@ -64,6 +68,7 @@ async function D07(p){
   const selected=p.waitForEvent('filechooser'); await click(p,'#btnOpenProject');
   await (await selected).setFiles(path.join(TESTED_ROOT,'tests/fixtures/q38-legacy-space-model.gcanvas'));
   await p.waitForFunction(()=>document.querySelector('#spaceModelCount')?.textContent.trim()==='1');
+  await p.waitForFunction(()=>ReferenceWorkspace.getProjectInfo().recovery.state==='ready' && !ReferenceWorkspace.busy);
   // Observe real first-paint feedback throughout a cold reload; no state writes or network stubs.
   await p.addInitScript(()=>{
     window.b188Visible=[];let last='';
