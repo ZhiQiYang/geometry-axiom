@@ -1,0 +1,225 @@
+name: Confirm 544-l2-platform-67249c9
+on:
+  push:
+    branches: [codex/550-proof-544-l2-platform-67249c9]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        group: [changed]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 67249c965f623d4d36dd9fa3373df2c4c4e42a5b
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Run original judges in a disconnected process with private home
+        shell: bash
+        env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/l2-proof"
+          mkdir -p "$dir/home" "$dir/raw"
+          git rev-parse HEAD > "$dir/raw/head"
+          test "$(cat "$dir/raw/head")" = 67249c965f623d4d36dd9fa3373df2c4c4e42a5b
+          sudo unshare --net -- setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups --no-new-privs env -i PATH="$(dirname "$(command -v node)"):/usr/bin:/bin" LANG=C.UTF-8 HOME="$dir/home" OUT="$dir/raw" GROUP="$GROUP" python3 -B - <<'PY'
+          from pathlib import Path
+          import os, re, subprocess, sys
+          scripts='.github/scripts/'
+          out=Path(os.environ['OUT'])
+          group=os.environ['GROUP']
+          p=[sys.executable,'-B']
+          selected=[
+              (p+['-m','unittest','discover','-s',scripts,'-p','test_evidence_adopt*.py'],130),
+              (p+[scripts+'test_l2_execution_isolation.py'],22),
+              (p+[scripts+'test_l2_job_shell.py'],17),
+              (p+[scripts+'test_l2_integration_context.py'],14),
+              (p+[scripts+'test_evidence_workflow.py'],5),
+              (['node',scripts+'test_l2_canvas_import.cjs'],11),
+              (p+[scripts+'test_l2_legacy_workflow_compatibility.py'],2),
+              (p+['tests/diagnostics/registry_migration_contract_check.py','MigrationContract.test_manual_capture_has_no_implicit_trust_anchor'],1),
+          ]
+          wiring=[
+              (p+['tests/diagnostics/registry_migration_contract_check.py'],None),
+              (p+['tests/test_unittest_runner.py','BrowserPathScopeWiring.test_browser_jobs_skip_only_on_explicit_path_scope_false',
+               'NativeShardCoverage.test_partition_covers_actual_suite_registry_once','NativeShardCoverage.test_profile_balances_measured_work'],3),
+              (['node','--test','tests/test_canvas_shards.js'],None),
+          ]
+          dest=str(out/'withdrawals')
+          withdrawals={
+              'isolation':['l2_execution_withdrawal.py','--out',dest],
+              'wrapper':['l2_job_shell_withdrawal.py','--output',dest],
+              'sources':['evidence_adopt_sources_withdrawals.py'],
+              'registry':['test_evidence_adopt_registry_hardening.py','--withdrawals',dest],
+              'original-core':['evidence_adopt_core_withdrawals.py','--out',dest],
+              'original-native':['evidence_adopt_native_payload_withdrawals.py','--out',dest],
+              'original-payload':['evidence_adopt_payload_withdrawals.py','--out',dest],
+              'original-registry':['evidence_adopt_registry_withdrawals.py','--out',dest],
+              'original-actions':['test_evidence_adopt_actions.py','--withdrawals',dest],
+              'original-context':['test_l2_integration_context.py','--withdrawals',dest],
+          }
+          if group=='changed':
+              commands=selected+wiring
+              for key in ['isolation','wrapper']:
+                  file,*args=withdrawals[key]
+                  commands.append((p+[scripts+file,*[a.replace(dest,dest+'-'+key) for a in args]],None))
+          elif group=='selected':
+              commands=selected
+          elif group=='wiring':
+              commands=wiring
+          else:
+              filename,*args=withdrawals[group]
+              commands=[(p+[scripts+filename,*args],None)]
+          failed=[]
+          for i,(cmd,expected) in enumerate(commands,1):
+              outcome=subprocess.run(cmd,capture_output=True)
+              (out/f'{i}.stdout').write_bytes(outcome.stdout)
+              (out/f'{i}.stderr').write_bytes(outcome.stderr)
+              (out/f'{i}.exit').write_text(str(outcome.returncode)+'\n')
+              log=(outcome.stdout+outcome.stderr).decode('utf-8','replace')
+              valid=outcome.returncode==0
+              if expected is not None and cmd[0]=='node':
+                  valid=valid and re.search(r'(?m)^(?:# |ℹ )tests '+str(expected)+r'\s*$',log)
+              elif expected is not None:
+                  valid=valid and re.search(r'(?m)^Ran '+str(expected)+r' tests? in ',log) and not re.search(r'(?m)^OK \(skipped=',log)
+              print(group,i,cmd,expected,outcome.returncode,bool(valid),flush=True)
+              if not valid:
+                  print(log[-1500:].replace('::',': :'),flush=True)
+                  failed.append(i)
+          assert not failed,failed
+          PY
+          git diff --exit-code
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: l2-544-${{ matrix.group }}
+          path: ${{ runner.temp }}/l2-proof/raw/
+          if-no-files-found: error
+  isolated-receipt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 67249c965f623d4d36dd9fa3373df2c4c4e42a5b
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Verify original pinned launcher with an inert read-only input
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 67249c965f623d4d36dd9fa3373df2c4c4e42a5b
+          base="$RUNNER_TEMP/l2-docker-smoke"
+          mkdir -p "$base/home" "$base/work" "$base/input" "$base/state" "$base/tmp" "$base/raw"
+          printf '%s\n' 'ordinary fixture' > "$base/input/plain.txt"
+          env -i PATH=/usr/local/bin:/usr/bin:/bin HOME="$base/home" BASE="$base" python3 -B - <<'PY'
+          from pathlib import Path
+          import json, os, sys
+          sys.path.insert(0, str(Path('.github/scripts').resolve()))
+          import l2_execution as guard
+          base=Path(os.environ['BASE'])
+          state=base/'state'
+          guard.prepare_writable(base/'work',state,base/'tmp')
+          test_code="""
+          import json, os
+          from pathlib import Path
+          assert os.getuid() == 65534
+          assert Path('/trusted/plain.txt').read_text() == 'ordinary fixture\\n'
+          status=dict(row.split(':',1) for row in Path('/proc/self/status').read_text().splitlines() if ':' in row)
+          assert int(status['CapEff'].strip(),16) == 0
+          assert int(status['NoNewPrivs'].strip()) == 1
+          assert set(os.listdir('/sys/class/net')) == {'lo'}
+          mounts={row.split()[1]: row.split()[3].split(',') for row in Path('/proc/mounts').read_text().splitlines()}
+          assert 'ro' in mounts['/trusted'] and 'ro' in mounts['/']
+          Path('/state/result.json').write_text(json.dumps({'uid':os.getuid(),'pid_namespace':os.readlink('/proc/self/ns/pid'),'effective_caps':0,'no_new_privileges':1,'interfaces':['lo'],'trusted_readonly':True})+'\\n')
+          """
+          import textwrap
+          command=guard.docker_command('l2-synthetic-smoke',base/'work',base/'input',state,base/'tmp','/work','/trusted','/state',{},['python3','-I','-B','-c',textwrap.dedent(test_code)])
+          result=guard.launch(command,'l2-synthetic-smoke',base/'raw')
+          assert result == 0, result
+          receipt=(state/'result.json').read_bytes()
+          assert json.loads(receipt)['uid']==65534
+          assert json.loads(receipt)['pid_namespace'] != os.readlink('/proc/self/ns/pid')
+          (base/'raw/proof.json').write_bytes(receipt)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: l2-544-real-docker
+          path: ${{ runner.temp }}/l2-docker-smoke/raw/
+          if-no-files-found: error
+  regression-withdrawals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 67249c965f623d4d36dd9fa3373df2c4c4e42a5b
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Confirm exact workflow binding failures and restored bytes
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/l2-bindings"
+          mkdir -p "$dest/home" "$dest/raw"
+          test "$(git rev-parse HEAD)" = 67249c965f623d4d36dd9fa3373df2c4c4e42a5b
+          env -i PATH="$(dirname "$(command -v node)"):/usr/bin:/bin" LANG=C.UTF-8 HOME="$dest/home" OUT="$dest/raw" python3 -B - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, sys
+          d=pathlib.Path(os.environ['OUT'])
+          ci=pathlib.Path('.github/workflows/integration-tests.yml')
+          adopt=ci.with_name('evidence-adopt.yml')
+          context=pathlib.Path('.github/scripts/l2_integration_context.py')
+          select=['node','--test','--test-reporter=tap','--test-name-pattern=^workflow：canvas','tests/test_canvas_shards.js']
+          binding=[sys.executable,'-B','.github/scripts/test_l2_integration_context.py','IntegrationContextTests.test_original_pr_and_push_contexts_are_unchanged']
+          run_scope=[sys.executable,'-B','.github/scripts/test_evidence_adopt_actions.py','ActionTests.test_runner_temp_is_scoped_to_each_adoption_command']
+          cases=[
+             ('canvas-needs',ci,'    needs: [integration-context, browser]\n','    needs: [integration-context]\n',select,'R367_CANVAS_VERIFIED_CONTEXT_AND_BROWSER'),
+             ('canvas-execution',ci,'EXPECTED_EXECUTION_SHA: @{{ needs.integration-context.outputs.execution_sha }}','EXPECTED_EXECUTION_SHA: @{{ needs.integration-context.outputs.pr_head }}',select,'R367_CANVAS_EXECUTION_SHA'),
+             ('canvas-pr-or-push',ci,'PR_HEAD_SHA: @{{ needs.integration-context.outputs.pr_head || needs.integration-context.outputs.execution_sha }}','PR_HEAD_SHA: @{{ needs.integration-context.outputs.pr_head }}',select,'R367_CANVAS_PR_OR_PUSH_SHA'),
+             ('pr-receipt',context,'"pr_head": (pr.get("head") or {}).get("sha", ""),','"pr_head": "",',binding,'R367_CANVAS_PR_HEAD_BINDING'),
+             ('step-state',adopt,'\njobs:\n','\nenv:\n  L2_STATE_DIR: @{{ runner.temp }}/l2\n\njobs:\n',run_scope,'L2_STATE_RUNNER_CONTEXT'),
+          ]
+          sha=lambda b:hashlib.sha256(b).hexdigest()
+          summary=[]
+          for name,path,old,new,cmd,marker in cases:
+              original=path.read_bytes()
+              old, new=old.replace('@{{',chr(36)+'{{').encode(),new.replace('@{{',chr(36)+'{{').encode()
+              assert original.count(old)==1, name
+              results=[]
+              try:
+                  for phase,raw,expected in [('before',original,0),('withdrawn',original.replace(old,new),1),('restored',original,0)]:
+                      path.write_bytes(raw)
+                      proc=subprocess.run(cmd,capture_output=True)
+                      combined=proc.stdout+proc.stderr
+                      (d/(name+'-'+phase+'.log')).write_bytes(combined)
+                      assert proc.returncode==expected,(name,phase,proc.returncode)
+                      if expected:
+                          assert marker.encode() in combined and b'ERROR:' not in combined,(name,marker)
+                      if cmd==select:
+                          assert re.search(rb'(?m)^# tests 1$',combined),(name,phase,'test selection')
+                      else:
+                          assert b'Ran 1 test in' in combined,(name,phase,'test selection')
+                      results.append([phase,sha(raw),proc.returncode,sha(combined)])
+              finally:
+                  path.write_bytes(original)
+              assert path.read_bytes()==original
+              summary.append([name,marker,results])
+              (d/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+          PY
+          git diff --exit-code
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: l2-544-bindings
+          path: ${{ runner.temp }}/l2-bindings/raw/
+          if-no-files-found: error
