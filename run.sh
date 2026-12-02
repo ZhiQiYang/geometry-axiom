@@ -46,6 +46,11 @@ case "$GROUP" in
   bom|space) node witness/run.cjs | tee "$OUT/browser.log" ;;
   issues) bash witness/issues.sh | tee "$OUT/browser.log" ;;
   issue-d04) ISSUES_ONLY=D04 bash witness/issues.sh | tee "$OUT/browser.log" ;;
+  author)
+    bin_dir="$(cd "$TESTED_ROOT/geometry-web" && python3 -B -c 'import start_local; print(start_local.binary_directory())')"
+    export GEOMETRY_BRIDGE="$bin_dir/bridge" GEOMETRY_MODEL_BASE="$bin_dir/model-base"
+    test -x "$GEOMETRY_BRIDGE" && test -x "$GEOMETRY_MODEL_BASE"
+    bash witness/18-8-diagnostics.sh | tee "$OUT/browser.log" ;;
   full-main) bash witness/final-flow.sh | tee "$OUT/browser.log" ;;
   *) exit 2 ;;
 esac

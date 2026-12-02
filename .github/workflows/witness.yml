@@ -11,10 +11,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [1400,390]
+        width: [1400]
         target:
-          - {group: issue-d04, mode: before, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
-          - {group: issues, mode: after, sha: 835cb33dcf0e0a1f3c25809cd4b17f87de4a4443}
+          - {group: author, mode: after, sha: 835cb33dcf0e0a1f3c25809cd4b17f87de4a4443}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
