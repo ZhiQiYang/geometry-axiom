@@ -1,0 +1,489 @@
+requires parameters/1
+parameters begin
+parameters card eyJpZCI6OTAsIm5hbWUiOiLmib/mjqUiLCJuZXh0RmllbGRJZCI6Mn0=
+parameters field eyJwYXJhbWV0ZXJJZCI6OTAsImlkIjoxLCJuYW1lIjoiWCIsInR5cGUiOjAsImV4cHJlc3Npb24iOnsiZGVuIjoiMSIsIm51bSI6IjgiLCJvcCI6ImxpdGVyYWwiLCJ1bml0IjoibW0ifX0=
+parameters end
+requires engineering-spec/1
+engineering material eyJmaW5nZXJwcmludCI6IjJiMDY4ZGI1YjFhZDliZjA3Y2YyM2IyYzAwNzMwNDQ0N2ZhNDZiMDNiZmUxYTg0ZjA4YjA1MGVlMTk5ZDMyNWIiLCJ2YWx1ZSI6eyJpZCI6InIwMy1ib2FyZCIsImtpbmQiOiJwYW5lbCIsImxlbmd0aCI6MTgzMCwibmFtZSI6IuaYjumBuOippumpl+adv+adkCIsInRoaWNrbmVzcyI6IjYiLCJ2ZXJzaW9uIjoxLCJ3aWR0aCI6OTE1fX0=
+boundary 101 outline 0,0 3740,0 3740,3301 0,3301
+boundary 102 outline 0,0 3740,0 3740,3301 0,3301
+boundary 103 outline 0,0 3740,0 3740,3301 0,3301
+placement 101 on boundary 101 origin 0 0 2500 u +x v +y
+placement 102 on boundary 102 origin 5000 0 2500 u +x v +y
+placement 103 on boundary 103 origin 10000 0 2500 u +x v +y
+spec reconnect_spare 100
+spec r03_mark_113_0 -1468
+spec r03_mark_114_0 -1101
+spec r03_mark_115_0 -734
+spec r03_mark_116_0 -367
+spec r03_mark_117_0 367
+spec r03_mark_118_0 734
+spec r03_mark_119_0 1101
+spec r03_mark_120_0 1286
+spec r03_mark_121_0 -1468
+spec r03_mark_122_0 -1101
+spec r03_mark_123_0 -734
+spec r03_mark_124_0 -367
+spec r03_mark_125_0 367
+spec r03_mark_126_0 734
+spec r03_mark_127_0 1101
+spec r03_mark_128_0 1286
+requires panel-fill/1
+finish-surface 701 on boundary 101 origin 0 0 2500 u +x v +y n +z side +n name-hex e5b7b2e98baae68e92e79a84e99da220313031
+finish-surface 702 on boundary 102 origin 5000 0 2500 u +x v +y n +z side +n name-hex e5b7b2e98baae68e92e79a84e99da220313032
+finish-surface 703 on boundary 103 origin 10000 0 2500 u +x v +y n +z side +n name-hex e5b7b2e98baae68e92e79a84e99da220313033
+panel-fill 801 definition-hex 7b2266696e697368537572666163654964223a3730312c22676170223a322c226964223a3830312c226c656e677468416c6f6e67223a2276222c226f726967696e223a5b302c305d2c2270616e656c223a7b226964223a227230332d626f617264222c2276657273696f6e223a317d2c227061747465726e223a227374726169676874222c227468726573686f6c64223a7b226669656c644964223a312c22706172616d657465724964223a39307d7d
+panel-fill 802 definition-hex 7b2266696e697368537572666163654964223a3730322c22676170223a322c226964223a3830322c226c656e677468416c6f6e67223a2276222c226f726967696e223a5b302c305d2c2270616e656c223a7b226964223a227230332d626f617264222c2276657273696f6e223a317d2c227061747465726e223a227374726169676874222c227468726573686f6c64223a7b226669656c644964223a312c22706172616d657465724964223a39307d7d
+panel-fill 803 definition-hex 7b2266696e697368537572666163654964223a3730332c22676170223a322c226964223a3830332c226c656e677468416c6f6e67223a2276222c226f726967696e223a5b302c305d2c2270616e656c223a7b226964223a227230332d626f617264222c2276657273696f6e223a317d2c227061747465726e223a227374726169676874222c227468726573686f6c64223a7b226669656c644964223a312c22706172616d657465724964223a39307d7d
+derived-placement 901 definition-hex 7b2266696c6c4964223a3830312c2268223a33332c226964223a3930317d
+derived-placement 902 definition-hex 7b2266696c6c4964223a3830322c2268223a33332c226964223a3930327d
+derived-placement 903 definition-hex 7b2266696c6c4964223a3830332c2268223a33332c226964223a3930337d
+grid 1001 on 901 from-fill 801 main-along v
+grid 1002 on 902 from-fill 802 main-along v
+grid 1003 on 903 from-fill 803 main-along v
+timber 1 27 33 role boundary
+timber 2 27 33 role boundary
+timber 3 27 33 role primary
+timber 4 27 33 role primary
+timber 5 27 33 role primary
+timber 6 27 33 role primary
+timber 7 27 33 role primary
+timber 8 27 33 role primary
+timber 9 27 33 role secondary
+timber 10 27 33 role secondary
+timber 11 27 33 role secondary
+timber 12 27 33 role secondary
+timber 13 27 33 role secondary
+timber 14 27 33 role secondary
+timber 15 27 33 role secondary
+timber 16 27 33 role secondary
+timber 17 27 33 role secondary
+timber 18 27 33 role secondary
+timber 19 27 33 role secondary
+timber 20 27 33 role secondary
+timber 21 27 33 role secondary
+timber 22 27 33 role secondary
+timber 23 27 33 role secondary
+timber 24 27 33 role secondary
+timber 25 27 33 role secondary
+timber 26 27 33 role secondary
+timber 27 27 33 role secondary
+timber 28 27 33 role secondary
+timber 29 27 33 role secondary
+timber 30 27 33 role secondary
+timber 31 27 33 role secondary
+timber 32 27 33 role secondary
+timber 33 27 33 role secondary
+timber 34 27 33 role secondary
+timber 35 27 33 role secondary
+timber 36 27 33 role secondary
+timber 37 27 33 role secondary
+timber 38 27 33 role secondary
+timber 39 27 33 role secondary
+timber 40 27 33 role secondary
+timber 41 27 33 role secondary
+timber 42 27 33 role secondary
+timber 43 27 33 role secondary
+timber 44 27 33 role secondary
+timber 45 27 33 role secondary
+timber 46 27 33 role secondary
+timber 47 27 33 role secondary
+timber 48 27 33 role secondary
+timber 49 27 33 role secondary
+timber 50 27 33 role secondary
+timber 51 27 33 role secondary
+timber 52 27 33 role secondary
+timber 53 27 33 role secondary
+timber 54 27 33 role boundary
+timber 55 27 33 role boundary
+timber 56 27 33 role primary
+timber 57 27 33 role primary
+timber 58 27 33 role primary
+timber 59 27 33 role primary
+timber 60 27 33 role primary
+timber 61 27 33 role primary
+timber 62 27 33 role secondary
+timber 63 27 33 role secondary
+timber 64 27 33 role secondary
+timber 65 27 33 role secondary
+timber 66 27 33 role secondary
+timber 67 27 33 role secondary
+timber 68 27 33 role secondary
+timber 69 27 33 role secondary
+timber 70 27 33 role secondary
+timber 71 27 33 role secondary
+timber 72 27 33 role secondary
+timber 73 27 33 role secondary
+timber 74 27 33 role secondary
+timber 75 27 33 role secondary
+timber 76 27 33 role secondary
+timber 77 27 33 role secondary
+timber 78 27 33 role secondary
+timber 79 27 33 role secondary
+timber 80 27 33 role secondary
+timber 81 27 33 role secondary
+timber 82 27 33 role secondary
+timber 83 27 33 role secondary
+timber 84 27 33 role secondary
+timber 85 27 33 role secondary
+timber 86 27 33 role secondary
+timber 87 27 33 role secondary
+timber 88 27 33 role secondary
+timber 89 27 33 role secondary
+timber 90 27 33 role secondary
+timber 91 27 33 role secondary
+timber 92 27 33 role secondary
+timber 93 27 33 role secondary
+timber 94 27 33 role secondary
+timber 95 27 33 role secondary
+timber 96 27 33 role secondary
+timber 97 27 33 role secondary
+timber 98 27 33 role secondary
+timber 99 27 33 role secondary
+timber 100 27 33 role secondary
+timber 101 27 33 role secondary
+timber 102 27 33 role secondary
+timber 103 27 33 role secondary
+timber 104 27 33 role secondary
+timber 105 27 33 role secondary
+timber 106 27 33 role secondary
+guide 1 101 u spec:reconnect_spare
+guide 2 101 u spec:reconnect_spare
+guide 3 101 u spec:reconnect_spare
+guide 4 101 u spec:reconnect_spare
+guide 5 101 u spec:reconnect_spare
+guide 6 101 u spec:reconnect_spare
+guide 7 101 u spec:reconnect_spare
+guide 8 101 u spec:reconnect_spare
+guide 9 101 u spec:reconnect_spare
+guide 10 101 u spec:reconnect_spare
+guide 11 101 u spec:reconnect_spare
+guide 12 101 u spec:reconnect_spare
+guide 13 101 u spec:reconnect_spare
+guide 14 101 u spec:reconnect_spare
+guide 15 101 u spec:reconnect_spare
+guide 16 101 u spec:reconnect_spare
+guide 17 101 u spec:reconnect_spare
+guide 18 101 u spec:reconnect_spare
+guide 19 101 u spec:reconnect_spare
+guide 20 101 u spec:reconnect_spare
+guide 21 101 u spec:reconnect_spare
+guide 22 101 u spec:reconnect_spare
+guide 23 101 u spec:reconnect_spare
+guide 24 101 u spec:reconnect_spare
+guide 25 101 u spec:reconnect_spare
+guide 26 101 u spec:reconnect_spare
+guide 27 101 u spec:reconnect_spare
+guide 28 101 u spec:reconnect_spare
+guide 29 101 u spec:reconnect_spare
+guide 30 101 u spec:reconnect_spare
+guide 31 101 u spec:reconnect_spare
+guide 32 101 u spec:reconnect_spare
+guide 33 101 u spec:reconnect_spare
+guide 34 101 u spec:reconnect_spare
+guide 35 101 u spec:reconnect_spare
+guide 36 101 u spec:reconnect_spare
+guide 37 101 u spec:reconnect_spare
+guide 38 101 u spec:reconnect_spare
+guide 39 101 u spec:reconnect_spare
+guide 40 101 u spec:reconnect_spare
+guide 41 101 u spec:reconnect_spare
+guide 42 101 u spec:reconnect_spare
+guide 43 101 u spec:reconnect_spare
+guide 44 101 u spec:reconnect_spare
+guide 45 101 u spec:reconnect_spare
+guide 46 101 u spec:reconnect_spare
+guide 47 101 u spec:reconnect_spare
+guide 48 101 u spec:reconnect_spare
+guide 49 101 u spec:reconnect_spare
+guide 50 101 u spec:reconnect_spare
+guide 51 101 u spec:reconnect_spare
+guide 52 101 u spec:reconnect_spare
+guide 53 101 u spec:reconnect_spare
+guide 54 101 u spec:reconnect_spare
+guide 55 101 u spec:reconnect_spare
+guide 56 101 u spec:reconnect_spare
+guide 57 101 u spec:reconnect_spare
+guide 58 101 u spec:reconnect_spare
+guide 59 101 u spec:reconnect_spare
+guide 60 101 u spec:reconnect_spare
+guide 61 101 u spec:reconnect_spare
+guide 62 101 u spec:reconnect_spare
+guide 63 101 u spec:reconnect_spare
+guide 64 101 u spec:reconnect_spare
+guide 65 101 u spec:reconnect_spare
+guide 66 101 u spec:reconnect_spare
+guide 67 101 u spec:reconnect_spare
+guide 68 101 u spec:reconnect_spare
+guide 69 101 u spec:reconnect_spare
+guide 70 101 u spec:reconnect_spare
+guide 71 101 u spec:reconnect_spare
+guide 72 101 u spec:reconnect_spare
+guide 73 101 u spec:reconnect_spare
+guide 74 101 u spec:reconnect_spare
+guide 75 101 u spec:reconnect_spare
+guide 76 101 u spec:reconnect_spare
+guide 77 101 u spec:reconnect_spare
+guide 78 101 u spec:reconnect_spare
+guide 79 101 u spec:reconnect_spare
+guide 80 101 u spec:reconnect_spare
+guide 81 101 u spec:reconnect_spare
+guide 82 101 u spec:reconnect_spare
+guide 83 101 u spec:reconnect_spare
+guide 84 101 u spec:reconnect_spare
+guide 85 101 u spec:reconnect_spare
+guide 86 101 u spec:reconnect_spare
+guide 87 101 u spec:reconnect_spare
+guide 88 101 u spec:reconnect_spare
+guide 89 101 u spec:reconnect_spare
+guide 90 101 u spec:reconnect_spare
+guide 91 101 u spec:reconnect_spare
+guide 92 101 u spec:reconnect_spare
+guide 93 101 u spec:reconnect_spare
+guide 94 101 u spec:reconnect_spare
+guide 95 101 u spec:reconnect_spare
+guide 96 101 u spec:reconnect_spare
+guide 97 101 u spec:reconnect_spare
+guide 98 101 u spec:reconnect_spare
+guide 99 101 u spec:reconnect_spare
+guide 100 101 u spec:reconnect_spare
+guide 101 101 u spec:reconnect_spare
+guide 102 101 u spec:reconnect_spare
+guide 103 101 u spec:reconnect_spare
+guide 104 101 u spec:reconnect_spare
+guide 105 101 u spec:reconnect_spare
+guide 106 101 u spec:reconnect_spare
+guide 107 101 u spec:reconnect_spare
+guide 108 101 u spec:reconnect_spare
+guide 109 101 u spec:reconnect_spare
+guide 110 101 u spec:reconnect_spare
+guide 111 101 u spec:reconnect_spare
+guide 112 101 u spec:reconnect_spare
+guide 113 901 u grid:1001:v:0+spec:r03_mark_113_0
+guide 114 901 u grid:1001:v:0+spec:r03_mark_114_0
+guide 115 901 u grid:1001:v:0+spec:r03_mark_115_0
+guide 116 901 u grid:1001:v:0+spec:r03_mark_116_0
+guide 117 901 u grid:1001:v:0+spec:r03_mark_117_0
+guide 118 901 u grid:1001:v:0+spec:r03_mark_118_0
+guide 119 901 u grid:1001:v:0+spec:r03_mark_119_0
+guide 120 901 u grid:1001:v:0+spec:r03_mark_120_0
+guide 121 902 u grid:1002:v:0+spec:r03_mark_121_0
+guide 122 902 u grid:1002:v:0+spec:r03_mark_122_0
+guide 123 902 u grid:1002:v:0+spec:r03_mark_123_0
+guide 124 902 u grid:1002:v:0+spec:r03_mark_124_0
+guide 125 902 u grid:1002:v:0+spec:r03_mark_125_0
+guide 126 902 u grid:1002:v:0+spec:r03_mark_126_0
+guide 127 902 u grid:1002:v:0+spec:r03_mark_127_0
+guide 128 902 u grid:1002:v:0+spec:r03_mark_128_0
+place 1 on 901 at-face key-hex:5b5b226530222c302c315d5d between key-hex:5b5b226533222c302c315d5d key-hex:5b5b226531222c302c315d5d +u +n
+# R18 角材 1: onBoundary=true coversEdge=true boundaryEdge=[["e0",0,1]]
+place 2 on 901 at-face key-hex:5b5b226532222c302c315d5d between key-hex:5b5b226533222c302c315d5d key-hex:5b5b226531222c302c315d5d -u +n
+# R18 角材 2: onBoundary=true coversEdge=true boundaryEdge=[["e2",0,1]]
+place 3 on 901 at-line grid 1001 u 0 between t1 t2 +v +n
+# R18 角材 3: onBoundary=false coversEdge=false boundaryEdge=null
+place 4 on 901 at-line grid 1001 u 1 between t1 t2 +v +n
+# R18 角材 4: onBoundary=false coversEdge=false boundaryEdge=null
+place 5 on 901 at-line grid 1001 u 2 between t1 t2 +v +n
+# R18 角材 5: onBoundary=false coversEdge=false boundaryEdge=null
+place 6 on 901 at-line grid 1001 u 3 between t1 t2 +v +n
+# R18 角材 6: onBoundary=false coversEdge=false boundaryEdge=null
+place 7 on 901 at-face key-hex:5b5b226533222c302c315d5d between t1 t2 -v +n
+# R18 角材 7: onBoundary=true coversEdge=false boundaryEdge=[["e3",0,1]]
+place 8 on 901 at-face key-hex:5b5b226531222c302c315d5d between t1 t2 +v +n
+# R18 角材 8: onBoundary=true coversEdge=false boundaryEdge=[["e1",0,1]]
+place 9 on 901 at-line guide 113 between t7 t3 +u +n
+# R18 角材 9: onBoundary=false coversEdge=false boundaryEdge=null
+place 10 on 901 at-line guide 114 between t7 t3 +u +n
+# R18 角材 10: onBoundary=false coversEdge=false boundaryEdge=null
+place 11 on 901 at-line guide 115 between t7 t3 +u +n
+# R18 角材 11: onBoundary=false coversEdge=false boundaryEdge=null
+place 12 on 901 at-line guide 116 between t7 t3 +u +n
+# R18 角材 12: onBoundary=false coversEdge=false boundaryEdge=null
+place 13 on 901 at-line guide 117 between t7 t3 +u +n
+# R18 角材 13: onBoundary=false coversEdge=false boundaryEdge=null
+place 14 on 901 at-line guide 118 between t7 t3 +u +n
+# R18 角材 14: onBoundary=false coversEdge=false boundaryEdge=null
+place 15 on 901 at-line guide 119 between t7 t3 +u +n
+# R18 角材 15: onBoundary=false coversEdge=false boundaryEdge=null
+place 16 on 901 at-line guide 120 between t7 t3 +u +n
+# R18 角材 16: onBoundary=false coversEdge=false boundaryEdge=null
+place 17 on 901 at-line guide 113 between t3 t4 +u +n
+# R18 角材 17: onBoundary=false coversEdge=false boundaryEdge=null
+place 18 on 901 at-line guide 114 between t3 t4 +u +n
+# R18 角材 18: onBoundary=false coversEdge=false boundaryEdge=null
+place 19 on 901 at-line guide 115 between t3 t4 +u +n
+# R18 角材 19: onBoundary=false coversEdge=false boundaryEdge=null
+place 20 on 901 at-line guide 116 between t3 t4 +u +n
+# R18 角材 20: onBoundary=false coversEdge=false boundaryEdge=null
+place 21 on 901 at-line guide 117 between t3 t4 +u +n
+# R18 角材 21: onBoundary=false coversEdge=false boundaryEdge=null
+place 22 on 901 at-line guide 118 between t3 t4 +u +n
+# R18 角材 22: onBoundary=false coversEdge=false boundaryEdge=null
+place 23 on 901 at-line guide 119 between t3 t4 +u +n
+# R18 角材 23: onBoundary=false coversEdge=false boundaryEdge=null
+place 24 on 901 at-line guide 120 between t3 t4 +u +n
+# R18 角材 24: onBoundary=false coversEdge=false boundaryEdge=null
+place 25 on 901 at-line guide 113 between t4 t5 +u +n
+# R18 角材 25: onBoundary=false coversEdge=false boundaryEdge=null
+place 26 on 901 at-line guide 114 between t4 t5 +u +n
+# R18 角材 26: onBoundary=false coversEdge=false boundaryEdge=null
+place 27 on 901 at-line guide 115 between t4 t5 +u +n
+# R18 角材 27: onBoundary=false coversEdge=false boundaryEdge=null
+place 28 on 901 at-line guide 116 between t4 t5 +u +n
+# R18 角材 28: onBoundary=false coversEdge=false boundaryEdge=null
+place 29 on 901 at-line guide 117 between t4 t5 +u +n
+# R18 角材 29: onBoundary=false coversEdge=false boundaryEdge=null
+place 30 on 901 at-line guide 118 between t4 t5 +u +n
+# R18 角材 30: onBoundary=false coversEdge=false boundaryEdge=null
+place 31 on 901 at-line guide 119 between t4 t5 +u +n
+# R18 角材 31: onBoundary=false coversEdge=false boundaryEdge=null
+place 32 on 901 at-line guide 120 between t4 t5 +u +n
+# R18 角材 32: onBoundary=false coversEdge=false boundaryEdge=null
+place 33 on 901 at-line guide 113 between t5 t6 +u +n
+# R18 角材 33: onBoundary=false coversEdge=false boundaryEdge=null
+place 34 on 901 at-line guide 114 between t5 t6 +u +n
+# R18 角材 34: onBoundary=false coversEdge=false boundaryEdge=null
+place 35 on 901 at-line guide 115 between t5 t6 +u +n
+# R18 角材 35: onBoundary=false coversEdge=false boundaryEdge=null
+place 36 on 901 at-line guide 116 between t5 t6 +u +n
+# R18 角材 36: onBoundary=false coversEdge=false boundaryEdge=null
+place 37 on 901 at-line guide 117 between t5 t6 +u +n
+# R18 角材 37: onBoundary=false coversEdge=false boundaryEdge=null
+place 38 on 901 at-line guide 118 between t5 t6 +u +n
+# R18 角材 38: onBoundary=false coversEdge=false boundaryEdge=null
+place 39 on 901 at-line guide 119 between t5 t6 +u +n
+# R18 角材 39: onBoundary=false coversEdge=false boundaryEdge=null
+place 40 on 901 at-line guide 120 between t5 t6 +u +n
+# R18 角材 40: onBoundary=false coversEdge=false boundaryEdge=null
+place 41 on 901 at-line guide 113 between t6 t8 +u +n
+# R18 角材 41: onBoundary=false coversEdge=false boundaryEdge=null
+place 42 on 901 at-line guide 114 between t6 t8 +u +n
+# R18 角材 42: onBoundary=false coversEdge=false boundaryEdge=null
+place 43 on 901 at-line guide 115 between t6 t8 +u +n
+# R18 角材 43: onBoundary=false coversEdge=false boundaryEdge=null
+place 44 on 901 at-line guide 116 between t6 t8 +u +n
+# R18 角材 44: onBoundary=false coversEdge=false boundaryEdge=null
+place 45 on 901 at-line guide 117 between t6 t8 +u +n
+# R18 角材 45: onBoundary=false coversEdge=false boundaryEdge=null
+place 46 on 901 at-line guide 118 between t6 t8 +u +n
+# R18 角材 46: onBoundary=false coversEdge=false boundaryEdge=null
+place 47 on 901 at-line guide 119 between t6 t8 +u +n
+# R18 角材 47: onBoundary=false coversEdge=false boundaryEdge=null
+place 48 on 901 at-line guide 120 between t6 t8 +u +n
+# R18 角材 48: onBoundary=false coversEdge=false boundaryEdge=null
+place 49 on 901 at-line grid 1001 v 0 between t7 t3 +u +n
+# R18 角材 49: onBoundary=false coversEdge=false boundaryEdge=null
+place 50 on 901 at-line grid 1001 v 0 between t3 t4 +u +n
+# R18 角材 50: onBoundary=false coversEdge=false boundaryEdge=null
+place 51 on 901 at-line grid 1001 v 0 between t4 t5 +u +n
+# R18 角材 51: onBoundary=false coversEdge=false boundaryEdge=null
+place 52 on 901 at-line grid 1001 v 0 between t5 t6 +u +n
+# R18 角材 52: onBoundary=false coversEdge=false boundaryEdge=null
+place 53 on 901 at-line grid 1001 v 0 between t6 t8 +u +n
+# R18 角材 53: onBoundary=false coversEdge=false boundaryEdge=null
+place 54 on 902 at-face key-hex:5b5b226530222c302c315d5d between key-hex:5b5b226533222c302c315d5d key-hex:5b5b226531222c302c315d5d +u +n
+# R18 角材 54: onBoundary=true coversEdge=true boundaryEdge=[["e0",0,1]]
+place 55 on 902 at-face key-hex:5b5b226532222c302c315d5d between key-hex:5b5b226533222c302c315d5d key-hex:5b5b226531222c302c315d5d -u +n
+# R18 角材 55: onBoundary=true coversEdge=true boundaryEdge=[["e2",0,1]]
+place 56 on 902 at-line grid 1002 u 0 between t54 t55 +v +n
+# R18 角材 56: onBoundary=false coversEdge=false boundaryEdge=null
+place 57 on 902 at-line grid 1002 u 1 between t54 t55 +v +n
+# R18 角材 57: onBoundary=false coversEdge=false boundaryEdge=null
+place 58 on 902 at-line grid 1002 u 2 between t54 t55 +v +n
+# R18 角材 58: onBoundary=false coversEdge=false boundaryEdge=null
+place 59 on 902 at-line grid 1002 u 3 between t54 t55 +v +n
+# R18 角材 59: onBoundary=false coversEdge=false boundaryEdge=null
+place 60 on 902 at-face key-hex:5b5b226533222c302c315d5d between t54 t55 -v +n
+# R18 角材 60: onBoundary=true coversEdge=false boundaryEdge=[["e3",0,1]]
+place 61 on 902 at-face key-hex:5b5b226531222c302c315d5d between t54 t55 +v +n
+# R18 角材 61: onBoundary=true coversEdge=false boundaryEdge=[["e1",0,1]]
+place 62 on 902 at-line guide 121 between t60 t56 +u +n
+# R18 角材 62: onBoundary=false coversEdge=false boundaryEdge=null
+place 63 on 902 at-line guide 122 between t60 t56 +u +n
+# R18 角材 63: onBoundary=false coversEdge=false boundaryEdge=null
+place 64 on 902 at-line guide 123 between t60 t56 +u +n
+# R18 角材 64: onBoundary=false coversEdge=false boundaryEdge=null
+place 65 on 902 at-line guide 124 between t60 t56 +u +n
+# R18 角材 65: onBoundary=false coversEdge=false boundaryEdge=null
+place 66 on 902 at-line guide 125 between t60 t56 +u +n
+# R18 角材 66: onBoundary=false coversEdge=false boundaryEdge=null
+place 67 on 902 at-line guide 126 between t60 t56 +u +n
+# R18 角材 67: onBoundary=false coversEdge=false boundaryEdge=null
+place 68 on 902 at-line guide 127 between t60 t56 +u +n
+# R18 角材 68: onBoundary=false coversEdge=false boundaryEdge=null
+place 69 on 902 at-line guide 128 between t60 t56 +u +n
+# R18 角材 69: onBoundary=false coversEdge=false boundaryEdge=null
+place 70 on 902 at-line guide 121 between t56 t57 +u +n
+# R18 角材 70: onBoundary=false coversEdge=false boundaryEdge=null
+place 71 on 902 at-line guide 122 between t56 t57 +u +n
+# R18 角材 71: onBoundary=false coversEdge=false boundaryEdge=null
+place 72 on 902 at-line guide 123 between t56 t57 +u +n
+# R18 角材 72: onBoundary=false coversEdge=false boundaryEdge=null
+place 73 on 902 at-line guide 124 between t56 t57 +u +n
+# R18 角材 73: onBoundary=false coversEdge=false boundaryEdge=null
+place 74 on 902 at-line guide 125 between t56 t57 +u +n
+# R18 角材 74: onBoundary=false coversEdge=false boundaryEdge=null
+place 75 on 902 at-line guide 126 between t56 t57 +u +n
+# R18 角材 75: onBoundary=false coversEdge=false boundaryEdge=null
+place 76 on 902 at-line guide 127 between t56 t57 +u +n
+# R18 角材 76: onBoundary=false coversEdge=false boundaryEdge=null
+place 77 on 902 at-line guide 128 between t56 t57 +u +n
+# R18 角材 77: onBoundary=false coversEdge=false boundaryEdge=null
+place 78 on 902 at-line guide 121 between t57 t58 +u +n
+# R18 角材 78: onBoundary=false coversEdge=false boundaryEdge=null
+place 79 on 902 at-line guide 122 between t57 t58 +u +n
+# R18 角材 79: onBoundary=false coversEdge=false boundaryEdge=null
+place 80 on 902 at-line guide 123 between t57 t58 +u +n
+# R18 角材 80: onBoundary=false coversEdge=false boundaryEdge=null
+place 81 on 902 at-line guide 124 between t57 t58 +u +n
+# R18 角材 81: onBoundary=false coversEdge=false boundaryEdge=null
+place 82 on 902 at-line guide 125 between t57 t58 +u +n
+# R18 角材 82: onBoundary=false coversEdge=false boundaryEdge=null
+place 83 on 902 at-line guide 126 between t57 t58 +u +n
+# R18 角材 83: onBoundary=false coversEdge=false boundaryEdge=null
+place 84 on 902 at-line guide 127 between t57 t58 +u +n
+# R18 角材 84: onBoundary=false coversEdge=false boundaryEdge=null
+place 85 on 902 at-line guide 128 between t57 t58 +u +n
+# R18 角材 85: onBoundary=false coversEdge=false boundaryEdge=null
+place 86 on 902 at-line guide 121 between t58 t59 +u +n
+# R18 角材 86: onBoundary=false coversEdge=false boundaryEdge=null
+place 87 on 902 at-line guide 122 between t58 t59 +u +n
+# R18 角材 87: onBoundary=false coversEdge=false boundaryEdge=null
+place 88 on 902 at-line guide 123 between t58 t59 +u +n
+# R18 角材 88: onBoundary=false coversEdge=false boundaryEdge=null
+place 89 on 902 at-line guide 124 between t58 t59 +u +n
+# R18 角材 89: onBoundary=false coversEdge=false boundaryEdge=null
+place 90 on 902 at-line guide 125 between t58 t59 +u +n
+# R18 角材 90: onBoundary=false coversEdge=false boundaryEdge=null
+place 91 on 902 at-line guide 126 between t58 t59 +u +n
+# R18 角材 91: onBoundary=false coversEdge=false boundaryEdge=null
+place 92 on 902 at-line guide 127 between t58 t59 +u +n
+# R18 角材 92: onBoundary=false coversEdge=false boundaryEdge=null
+place 93 on 902 at-line guide 128 between t58 t59 +u +n
+# R18 角材 93: onBoundary=false coversEdge=false boundaryEdge=null
+place 94 on 902 at-line guide 121 between t59 t61 +u +n
+# R18 角材 94: onBoundary=false coversEdge=false boundaryEdge=null
+place 95 on 902 at-line guide 122 between t59 t61 +u +n
+# R18 角材 95: onBoundary=false coversEdge=false boundaryEdge=null
+place 96 on 902 at-line guide 123 between t59 t61 +u +n
+# R18 角材 96: onBoundary=false coversEdge=false boundaryEdge=null
+place 97 on 902 at-line guide 124 between t59 t61 +u +n
+# R18 角材 97: onBoundary=false coversEdge=false boundaryEdge=null
+place 98 on 902 at-line guide 125 between t59 t61 +u +n
+# R18 角材 98: onBoundary=false coversEdge=false boundaryEdge=null
+place 99 on 902 at-line guide 126 between t59 t61 +u +n
+# R18 角材 99: onBoundary=false coversEdge=false boundaryEdge=null
+place 100 on 902 at-line guide 127 between t59 t61 +u +n
+# R18 角材 100: onBoundary=false coversEdge=false boundaryEdge=null
+place 101 on 902 at-line guide 128 between t59 t61 +u +n
+# R18 角材 101: onBoundary=false coversEdge=false boundaryEdge=null
+place 102 on 902 at-line grid 1002 v 0 between t60 t56 +u +n
+# R18 角材 102: onBoundary=false coversEdge=false boundaryEdge=null
+place 103 on 902 at-line grid 1002 v 0 between t56 t57 +u +n
+# R18 角材 103: onBoundary=false coversEdge=false boundaryEdge=null
+place 104 on 902 at-line grid 1002 v 0 between t57 t58 +u +n
+# R18 角材 104: onBoundary=false coversEdge=false boundaryEdge=null
+place 105 on 902 at-line grid 1002 v 0 between t58 t59 +u +n
+# R18 角材 105: onBoundary=false coversEdge=false boundaryEdge=null
+place 106 on 902 at-line grid 1002 v 0 between t59 t61 +u +n
+# R18 角材 106: onBoundary=false coversEdge=false boundaryEdge=null

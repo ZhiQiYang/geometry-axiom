@@ -1,0 +1,52 @@
+name: H1 capacity UI
+on:
+  push:
+    branches: ['codex/h543-ui-candidate-5dd8261323-r2']
+permissions:
+  contents: read
+jobs:
+  chromium:
+    name: Chromium ${{ matrix.role }} ${{ matrix.width }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {role: original-P5091, width: 1400}
+          - {role: triplet, width: 1400}
+          - {role: triplet, width: 390}
+          - {role: rejection, width: 1400}
+          - {role: rejection, width: 390}
+    env:
+      ROLE: ${{ matrix.role }}
+      WIDTH: ${{ matrix.width }}
+      PRODUCT: '5dd82613235f51a2526dba166f4876e3ad4bfdc0'
+      MODE: 'candidate'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: diag
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: '5dd82613235f51a2526dba166f4876e3ad4bfdc0'
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: ./product/.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: 建置產品與核對來源
+        run: bash diag/prepare.sh
+      - name: 雲端 Chromium 以正式產品執行
+        run: bash diag/run.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: h1-${{ matrix.role }}-${{ matrix.width }}
+          path: ${{ runner.temp }}/observations
+          if-no-files-found: error
+          retention-days: 30
