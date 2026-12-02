@@ -1,0 +1,44 @@
+name: Import measured H1 costs into an isolated bundle
+on:
+  push:
+    branches: ['codex/h543-adopt-costs-7b9a1c0f0d-851c762f2']
+    paths:
+      - '.github/workflows/h543-cost-import.yml'
+      - '.github/h543-input/**'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  adopt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SOURCE: '7b9a1c0f0d7195c2a5ebd4e6331807cad77e9443'
+      BOOTSTRAP_EXISTING: 'no'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: driver
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/h543-input/
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: '7b9a1c0f0d7195c2a5ebd4e6331807cad77e9443'
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: 以正式採入器讀回原始計數、時間與執行身分
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B ../driver/.github/h543-input/adopt_counts.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h543-costs
+          path: ${{ runner.temp }}/h543-costs/
+          if-no-files-found: error
