@@ -321,8 +321,12 @@ def docker_command(name, source, trusted, state, temporary, source_inside,
     command += _mount(Path(trusted).absolute(), trusted_inside, True)
     command += _mount(Path(state).absolute(), state_inside)
     command += _mount(Path(temporary).absolute(), '/tmp')
-    command += _mount('/usr', '/usr', True)
-    for system in ('/etc/fonts', '/etc/ld.so.cache', '/opt/google/chrome'):
+    # A bind over all of /usr hides Docker's injected /sbin/docker-init on
+    # Ubuntu's merged /usr. Keep the image's /usr/sbin and mount tools read-only.
+    for system in ('/usr/bin', '/usr/lib', '/usr/share'):
+        command += _mount(system, system, True)
+    for system in ('/usr/include', '/usr/lib32', '/usr/lib64', '/usr/libexec', '/usr/local',
+                   '/etc/fonts', '/etc/ld.so.cache', '/opt/google/chrome'):
         if Path(system).exists():
             command += _mount(system, system, True)
     runtime = _node_runtime()

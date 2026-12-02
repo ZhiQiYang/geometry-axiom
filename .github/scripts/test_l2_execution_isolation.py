@@ -84,6 +84,14 @@ class Isolation(unittest.TestCase):
             self.assertRegex(rendered, r"ubuntu@sha256:[0-9a-f]{64}", "L2H_IMAGE_DIGEST")
             self.assertEqual([value for value in argv if value == "--pid" or value.startswith("--pid=")],
                              ["--pid="], "L2H_PRIVATE_PID_NAMESPACE")
+            self.assertIn("--init", argv, "L2H_DOCKER_INIT_REQUIRED")
+            mounts = [argv[i + 1] for i, arg in enumerate(argv[:-1]) if arg == "--mount"]
+            system_targets = {field.removeprefix("dst=") for mount in mounts
+                              for field in mount.split(",") if field.startswith("dst=")}
+            self.assertTrue({"/usr", "/usr/sbin", "/sbin"}.isdisjoint(system_targets),
+                            "L2H_DOCKER_INIT_VISIBLE")
+            for path in ("/usr/bin", "/usr/lib", "/usr/share"):
+                self.assertIn(f"type=bind,src={path},dst={path},readonly", mounts, "L2H_READONLY_SYSTEM_TOOLS")
             self.assertNotIn("/var/run/docker.sock", rendered, "L2H_NO_HOST_DOCKER_SOCKET")
             self.assertNotIn("src=/proc", rendered, "L2H_PRIVATE_PROCESS_VIEW")
             self.assertNotIn("src=/home", rendered, "L2H_NO_RUNNER_HOME")
