@@ -1,0 +1,40 @@
+{
+  "sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "group": "space",
+  "mode": "before",
+  "width": 390,
+  "checks": [
+    {
+      "name": "V533_12_DERIVED_TIMBER_CANDIDATES",
+      "pass": true,
+      "observation": {
+        "count": 0,
+        "disabled": true,
+        "empty": true,
+        "rows": []
+      }
+    },
+    {
+      "name": "V533_11_SAVED_CEILING_ENTRY",
+      "pass": true,
+      "observation": {
+        "row": "頂面#7 · +1 · 實際邊界"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "screens/12-space-source-timbers.png",
+      "sha256": "9d03f5befeeca000f9f8ad794192454372ceef8c9b741473631eff6fe7c59852"
+    },
+    {
+      "file": "screens/11-saved-ceiling-list.png",
+      "sha256": "72b2bd83d2f61fd5a971fe1c73d9419e648b7757f65082d3cf5fa8b49f361b6b"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.36",
+  "console": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}
