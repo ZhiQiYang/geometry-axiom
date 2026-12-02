@@ -1,0 +1,36 @@
+name: Rebuild J8 plain reader on an exact PR source commit
+on:
+  push:
+    branches: [codex/line2-18-18-proof-20261202]
+permissions:
+  contents: read
+jobs:
+  reader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5c496646653538c3f116e7bd07548e3edb33ca6d
+          persist-credentials: false
+      - name: Build and validate the canonical reader
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 5c496646653538c3f116e7bd07548e3edb33ca6d
+          mkdir -p "$RUNNER_TEMP/reader"
+          python3 -B geometry-guide/sync_axiom_reader.py | tee "$RUNNER_TEMP/reader/rebuild.log"
+          python3 -B geometry-guide/sync_axiom_reader.py --check | tee "$RUNNER_TEMP/reader/check.log"
+          test "$(git -c core.quotePath=false diff --name-only)" = 'geometry-guide/公理層-閱讀器.html'
+          git rev-parse HEAD > "$RUNNER_TEMP/reader/head.txt"
+          cp 'geometry-guide/公理層-閱讀器.html' "$RUNNER_TEMP/reader/"
+          sha256sum 'geometry-guide/公理層-閱讀器.html' | tee "$RUNNER_TEMP/reader/reader.sha256"
+      - name: Run the original reader suite
+        run: |
+          set -euo pipefail
+          python3 -B tests/test_axiom_reader.py > "$RUNNER_TEMP/reader/test.log" 2>&1
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: j8-18-18-reader
+          path: ${{ runner.temp }}/reader/
+          if-no-files-found: error
+          retention-days: 14
