@@ -21,6 +21,9 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /geometry-web/*.js
+            /geometry-app/
+            /geometry-templates/
+            /geometry-core/
             /tests/*.js
             /tests/diagnostics/*.cjs
           persist-credentials: false
@@ -31,6 +34,9 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /geometry-web/*.js
+            /geometry-app/
+            /geometry-templates/
+            /geometry-core/
             /tests/*.js
             /tests/diagnostics/*.cjs
           persist-credentials: false
@@ -41,6 +47,9 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /geometry-web/*.js
+            /geometry-app/
+            /geometry-templates/
+            /geometry-core/
             /tests/diagnostics/*.cjs
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -113,31 +122,4 @@ jobs:
         with:
           name: named-counterfactual-and-cross-raw
           path: ${{ runner.temp }}/csv/
-          if-no-files-found: error
-  original:
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: 35c30b2c634f3dc667a191b6548ded78f3c61584
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24.22.3'
-      - name: 原 X7 真實三種場景與逐筆預算
-        shell: bash
-        run: |
-          set -euo pipefail
-          out="$RUNNER_TEMP/x7"
-          mkdir -p "$out"
-          git log -1 --format='%H %T %P' > "$out/source.txt"
-          ulimit -s 16384
-          python3 -B tests/binaries.py build bridge |& tee "$out/build.log"
-          GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge GEOMETRY_X7_ARTIFACTS="$out/x7" python3 -B tests/test_x7_performance.py |& tee "$out/full.log"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: original-99-x7-raw
-          path: ${{ runner.temp }}/x7/
           if-no-files-found: error
