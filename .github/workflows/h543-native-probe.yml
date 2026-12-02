@@ -1,0 +1,86 @@
+name: H1 reconnect named red green and withdrawals
+on:
+  push:
+    branches: [codex/line1-h543-native-probe-20261202]
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        phase: [h1, g2]
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: diagnostic
+          sparse-checkout: .github/h543-native-probe
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 16f64b652bf9100c8db1d563dbba5b1c7f42a459
+      - name: Verify immutable product sources
+        shell: bash
+        working-directory: product
+        run: |
+          set -euo pipefail
+          export PROBE="$GITHUB_WORKSPACE/diagnostic/.github/h543-native-probe"
+          mkdir -p "$RUNNER_TEMP/h543-proof"
+          git fetch --depth=1 --no-tags origin b749e9ad8b1f7773008f772ed2319c3a2db1a1ed:refs/h543/original
+          echo "a10fc404c7506817530692bcc14763dc82b53185a51569bdacd6d7676a51bbd3  $PROBE/543-candidate.bundle" | sha256sum -c -
+          git bundle verify "$PROBE/543-candidate.bundle"
+          git fetch "$PROBE/543-candidate.bundle" 'refs/heads/h543-*:refs/h543/*'
+          test "$(git rev-parse refs/h543/t^{tree})" = ffb689fc8c1881eff64dc8d7c9442db2b6b8df00
+          test "$(git rev-parse refs/h543/p^{tree})" = d6ea8853a69f9a110234ed768fa4b5dc09ae74c8
+          test "$(git rev-parse refs/h543/g2^{tree})" = 2c68e927348afeefe9c82f3d1e7b49483289535a
+      - name: Exercise named assertions on real native builds
+        working-directory: product
+        shell: bash
+        env:
+          PROBE_PHASE: ${{ matrix.phase }}
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          export PYTHONDONTWRITEBYTECODE=1
+          export GEOMETRY_TEST_BRIDGE=/tmp/geometry-tests/bridge
+          export H1_RECONNECT_RECEIPTS="$RUNNER_TEMP/h543-proof"
+          export PROBE="$GITHUB_WORKSPACE/diagnostic/.github/h543-native-probe"
+          out="$RUNNER_TEMP/h543-proof"
+          if [[ "$PROBE_PHASE" = h1 ]]; then
+            for stage in t p; do
+              git checkout --detach "refs/h543/$stage"
+              git rev-parse HEAD > "$out/$stage.head"
+              python3 -B tests/binaries.py build --force bridge 2>&1 | tee "$out/$stage.build"
+              sha256sum "$GEOMETRY_TEST_BRIDGE" > "$out/$stage.bridge-sha256"
+              set +e
+              python3 -B tests/test_v1_guide_capacity.py -v WholeHouseGuides.test_H1_reconnected_three_existing_fills_keep_ids_oracle_and_history WholeHouseGuides.test_H1_third_existing_face_capacity_refusal_names_face_and_recovers > "$out/$stage.out" 2> "$out/$stage.err"
+              code=$?
+              set -e
+              echo "$code" > "$out/$stage.exit"
+              cat "$out/$stage.err"
+              if [[ "$stage" = t ]]; then
+                test "$code" = 1
+                grep -F 'Ran 2 tests' "$out/t.err"
+                grep -F 'FAILED (failures=1)' "$out/t.err"
+                grep -E '^AssertionError: .*H1_RECONNECT_THIRD_FACE_NAMED_CHINESE_DIAGNOSTIC' "$out/t.err"
+              else
+                test "$code" = 0
+                grep -F 'Ran 2 tests' "$out/p.err"
+                grep -Fx 'OK' "$out/p.err"
+              fi
+            done
+            python3 -B tests/diagnostics/h1_reconnect_withdrawals.py --baseline-bridge "$GEOMETRY_TEST_BRIDGE" --out "$out/withdrawals"
+          else
+            git checkout --detach refs/h543/g2
+            git rev-parse HEAD > "$out/g2.head"
+            python3 -B tests/binaries.py build --force bridge 2>&1 | tee "$out/g2.build"
+            python3 -B "$PROBE/verify_g2_reconnect.py" --root "$PWD" --baseline-bridge "$GEOMETRY_TEST_BRIDGE" --out "$out/g2"
+          fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: h543-native-${{ matrix.phase }}-proof
+          path: ${{ runner.temp }}/h543-proof
+          if-no-files-found: warn
