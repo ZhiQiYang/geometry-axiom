@@ -13,7 +13,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 30,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_b1812_r15_inventory.py"
