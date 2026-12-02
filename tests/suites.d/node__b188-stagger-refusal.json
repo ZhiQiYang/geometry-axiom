@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_b188_stagger_refusal.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_b188_stagger_refusal.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_b188_stagger_refusal.js"
+  ],
+  "name": "node:b188-stagger-refusal",
+  "order": "new/node__b188-stagger-refusal",
+  "schema": "geometry-native-suite/1"
+}
