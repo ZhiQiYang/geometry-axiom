@@ -42,7 +42,15 @@
     // preserves capability errors, future variants and unknown suffixes.
     const native=raw.replace(/^line [0-9]+: /,''),target=contextOf(context);
     const make=(code,clause,where,why,fix)=>({code,clause,where,why,fix,raw});
-    let match=full(/^I25a: (DIVISION_NOT_EXACT|DIVISION_RANGE|SOURCE_KIND|RULE_REFERENCED|RULE_MISSING|INDEX_RANGE|SELECTOR_MISS) source (0|[1-9]\d*) rule (0|[1-9]\d*)$/,native);
+    let match=full(/^I24: 網格系統 (0|[1-9]\d*) 的 u、v 兩軸都設了相位差。同一份網格只能有一軸錯開（D10b）；請只保留一軸的 stagger$/,native);
+    if(match)return make('STAGGER_TWO_AXES','I24',`網格系統 ${match[1]}／u、v 軸相位差`,
+      '這次編輯讓 u、v 兩軸同時設了相位差；新提交只能有一軸錯開。',
+      '返回網格設定，只保留一軸的相位差，移除另一軸的相位差後再重新預覽。');
+    match=full(/^I24: 網格系統 (0|[1-9]\d*) 提交前後都是兩軸錯開，但 ([uv]) 軸相位差由 (0|-?[1-9]\d*) 改成 (0|-?[1-9]\d*)。要改請先在同一筆編輯裡移除一軸，再改剩下那軸（D10b）$/,native);
+    if(match)return make('STAGGER_LEGACY_EDIT','I24',`網格系統 ${match[1]}／${match[2]} 軸相位差`,
+      `這份舊資料原有兩軸相位差；這次將 ${match[2]} 軸由 ${match[3]} 改成 ${match[4]}，同時保留了另一軸的相位差。`,
+      '返回網格設定，在同一筆編輯裡先移除另一軸的相位差，再改要保留的那一軸，最後重新預覽。');
+    match=full(/^I25a: (DIVISION_NOT_EXACT|DIVISION_RANGE|SOURCE_KIND|RULE_REFERENCED|RULE_MISSING|INDEX_RANGE|SELECTOR_MISS) source (0|[1-9]\d*) rule (0|[1-9]\d*)$/,native);
     if(match){
       const code=match[1],source=match[2],rule=positive(match[3]);
       // A context for a different source/rule must not misattribute a cell.
