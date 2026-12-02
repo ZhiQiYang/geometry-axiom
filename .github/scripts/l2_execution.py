@@ -315,7 +315,7 @@ def docker_command(name, source, trusted, state, temporary, source_inside,
     command = ['docker', 'run', '--name=' + name, '--platform=linux/amd64', '--network=none',
                '--cap-drop=ALL', '--security-opt=no-new-privileges', '--user=65534:65534',
                '--read-only', '--pids-limit=256', '--memory=4g', '--cpus=2',
-               '--ipc=private', '--pid=private', '--log-driver=none', '--init',
+               '--ipc=private', '--pid=', '--log-driver=none', '--init',
                '--workdir=' + str(source_inside)]
     command += _mount(Path(source).absolute(), source_inside)
     command += _mount(Path(trusted).absolute(), trusted_inside, True)

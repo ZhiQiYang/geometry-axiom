@@ -112,6 +112,7 @@ class IntegrationContextTests(unittest.TestCase):
         f.event = {"pull_request": f.pr}
         got = self.resolve(f)
         self.assertEqual(got["execution_sha"], MERGE, "P536L2_CI_ORIGINAL_PR")
+        self.assertEqual(got["pr_head"], HEAD, "R367_CANVAS_PR_HEAD_BINDING")
         self.assertEqual(got["event_name"], "pull_request", "P536L2_CI_ORIGINAL_PR")
         self.assertEqual(f.calls, [], "P536L2_CI_ORIGINAL_EVENT_NO_API")
         f.env.update(GITHUB_EVENT_NAME="push", GITHUB_SHA=MAIN); f.event = {"before": SOURCE}

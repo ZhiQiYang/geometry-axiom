@@ -16,6 +16,10 @@ SHELL = "        shell: ${{ github.event_name == 'workflow_dispatch' && 'python3
 CASES = [
     ('workflow-private-shell', WORKFLOW, SHELL, '        shell: bash',
      'test_every_candidate_step_uses_controller_and_main_bootstrap', 'L2H_ALL_DISPATCH_RUNS_ISOLATED'),
+    ('single-candidate-shell-override', WORKFLOW,
+     '      - name: Prove evidence storage, source selection and CI entry points\n',
+     '      - name: Prove evidence storage, source selection and CI entry points\n        shell: bash\n',
+     'test_every_candidate_step_uses_controller_and_main_bootstrap', 'L2H_ALL_DISPATCH_RUNS_ISOLATED'),
     ('bootstrap-main-archive', WORKFLOW, 'git archive "$TRUSTED_SHA" .github/scripts .github/actions/install-cjk-fonts',
      'git archive HEAD .github/scripts .github/actions/install-cjk-fonts',
      'test_every_candidate_step_uses_controller_and_main_bootstrap', 'L2H_ALL_DISPATCH_RUNS_ISOLATED'),

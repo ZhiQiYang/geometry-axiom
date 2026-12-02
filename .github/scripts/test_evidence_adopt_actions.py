@@ -231,6 +231,16 @@ class ActionTests(unittest.TestCase):
         self.assertIn('不回退', body, 'P536L2_ACTIONS_NO_ROLLBACK')
         self.assertNotIn('本 run 未更新 PR 分支', body, 'P536L2_ACTIONS_ADOPTION_NOT_DENIED')
 
+    def test_runner_temp_is_scoped_to_each_adoption_command(self):
+        workflow = (HERE.parent / 'workflows/evidence-adopt.yml').read_text()
+        state = 'L2_STATE_DIR: ${{ runner.temp }}/l2'
+        self.assertNotIn(state, workflow.partition('\njobs:\n')[0], 'L2_STATE_RUNNER_CONTEXT')
+        commands = [step for step in re.split(r'(?m)^      - ', workflow)
+                    if 'trusted/.github/scripts/evidence_adopt.py ' in step]
+        self.assertEqual(len(commands), 7, 'L2_STATE_COMMANDS')
+        for step in commands:
+            self.assertIn('\n          ' + state + '\n', step, 'L2_STATE_STEP_SCOPE')
+
     def test_workflow_separates_write_jobs_from_pr_execution(self):
         text = (HERE.parent / 'workflows/evidence-adopt.yml').read_text()
         self.assertIn('permissions: {}', text, 'P536L2_ACTIONS_NO_GLOBAL_WRITE')

@@ -473,12 +473,12 @@ test('workflow：canvas 兩片並行、每片仍 35 分鐘，彙總核對收據�
   assert.match(supervisor, /status = capture\(command, out \/ "stdout\.log", out \/ "stderr\.log", env\)/);
   const job = workflow.split('\n  browser-canvas-complete:\n')[1];
   assert.ok(job, 'aggregator job exists');
-  assert.match(job, /\n    needs: browser\n    if: always\(\)\n/);
+  assert.match(job, /\n    needs: \[integration-context, browser\]\n    if: always\(\) && needs\.integration-context\.result == 'success'\n/, 'R367_CANVAS_VERIFIED_CONTEXT_AND_BROWSER');
   assert.match(job, /node --test --test-reporter=spec tests\/test_canvas_shards\.js/);
   assert.match(job, /pattern: canvas-shard-\*/);
   assert.match(job, /python3 -B \.github\/scripts\/canvas_evidence\.py verify --artifacts "\$RUNNER_TEMP\/canvas-shards" --out "\$RUNNER_TEMP\/canvas-complete"/, 'R367_WORKFLOW_UNIFIED_COVERAGE');
-  assert.match(job, /EXPECTED_EXECUTION_SHA: \$\{\{ github\.sha \}\}/);
-  assert.match(job, /PR_HEAD_SHA: \$\{\{ github\.event\.pull_request\.head\.sha \|\| github\.sha \}\}/);
+  assert.match(job, /EXPECTED_EXECUTION_SHA: \$\{\{ needs\.integration-context\.outputs\.execution_sha \}\}/, 'R367_CANVAS_EXECUTION_SHA');
+  assert.match(job, /PR_HEAD_SHA: \$\{\{ needs\.integration-context\.outputs\.pr_head \|\| needs\.integration-context\.outputs\.execution_sha \}\}/, 'R367_CANVAS_PR_OR_PUSH_SHA');
   assert.ok(!/shard: (?:legacy|extensions)\b|canvas_shards\.js verify --input/.test(workflow), 'R367_SINGLE_SHARD_PATH');
   // Execute the real P353/P359 dispatch statements with inert suite callbacks.
   // This tests driver routing, not browser behavior or the suites' assertions.

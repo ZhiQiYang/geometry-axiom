@@ -145,16 +145,24 @@ class JobShellTests(unittest.TestCase):
         }
         for name, block in jobs.items():
             if name == 'integration-context': continue
+            expected = "    defaults:\n      run:\n        shell: " + (
+                "${{ github.event_name == 'workflow_dispatch' && "
+                "'python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py {0}' || "
+                "'bash --noprofile --norc -e -o pipefail {0}' }}\n")
+            preamble = block.partition("    steps:\n")[0]
+            self.assertEqual(preamble.count("    defaults:\n"), 1, marker)
+            self.assertIn(expected, preamble, marker)
             self.assertIn('git archive "$TRUSTED_SHA" .github/scripts .github/actions/install-cjk-fonts', block, marker)
             for step in re.split(r'^      - ', block, flags=re.M)[1:]:
                 if not re.search(r'^        run:', step, re.M): continue
                 pure = next((value for title, value in fixed.items() if step.startswith('name: ' + title + '\n')), None)
                 if pure is not None:
-                    self.assertEqual(step.rstrip(), pure, 'L2H_FIXED_HOST_RESULT_ONLY')
+                    self.assertEqual(step.rstrip(), pure + '\n        shell: bash', 'L2H_FIXED_HOST_RESULT_ONLY')
                     continue
-                if any(step.startswith('name: ' + value) for value in exceptions): continue
-                self.assertIn("github.event_name == 'workflow_dispatch'", step, marker)
-                self.assertIn('python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py {0}', step, marker)
+                if any(step.startswith('name: ' + value) for value in exceptions):
+                    self.assertIn('\n        shell: bash\n', step, marker)
+                    continue
+                self.assertNotRegex(step, r'(?m)^        shell:', marker)
 
     def test_workflow_keeps_timeout_matrix_checkout_and_font_boundary(self):
         text = WORKFLOW.read_text(); jobs = job_blocks(text); marker = 'L2H_WORKFLOW_NO_SHORTCUT'

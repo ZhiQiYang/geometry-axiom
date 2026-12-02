@@ -38,7 +38,7 @@ CASES = [
      'test_launch_has_all_isolation_controls_and_exact_mounts', 'L2H_CONTAINER_BOUNDARY'),
     ('readonly-root', EXECUTION, [("'--read-only',", '')],
      'test_launch_has_all_isolation_controls_and_exact_mounts', 'L2H_CONTAINER_BOUNDARY'),
-    ('private-pid', EXECUTION, [("'--pid=private',", '')],
+    ('private-pid', EXECUTION, [("'--pid=',", "'--pid=host',")],
      'test_launch_has_all_isolation_controls_and_exact_mounts', 'L2H_CONTAINER_BOUNDARY'),
     ('image-digest', EXECUTION,
      [('ubuntu@sha256:9a04f13b3f80ef056361e30868593b1cfd2279fe19e4081cb93a90bf56819d6a', 'ubuntu:24.04')],

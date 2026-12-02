@@ -18,9 +18,6 @@ concurrency:
   group: evidence-adopt-pr-${{ inputs.pr_number }}
   cancel-in-progress: false
 
-env:
-  L2_STATE_DIR: ${{ runner.temp }}/l2
-
 jobs:
   prepare:
     name: Validate owner and freeze PR head
@@ -58,6 +55,7 @@ jobs:
       - name: Prepare immutable run context
         id: context
         env:
+          L2_STATE_DIR: ${{ runner.temp }}/l2
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ inputs.pr_number }}
         run: python3 -B trusted/.github/scripts/evidence_adopt.py prepare --pr "$PR_NUMBER" --out "$L2_STATE_DIR/context/context.json"
@@ -120,6 +118,7 @@ jobs:
         run: git -C target fetch --no-tags --depth=2 origin "$BASE_SHA"
       - name: Discover with original registry and evidence gates
         env:
+          L2_STATE_DIR: ${{ runner.temp }}/l2
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 -B trusted/.github/scripts/evidence_adopt.py plan --context "$L2_STATE_DIR/context/context.json" --root target --trusted trusted --logs "$L2_STATE_DIR/plan/logs" --out "$L2_STATE_DIR/plan/plan.json"
@@ -174,6 +173,7 @@ jobs:
           path: ${{ runner.temp }}/l2/plan
       - name: Dispatch only the frozen plan and require complete original runs
         env:
+          L2_STATE_DIR: ${{ runner.temp }}/l2
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 -B trusted/.github/scripts/evidence_adopt.py dispatch --context "$L2_STATE_DIR/context/context.json" --plan "$L2_STATE_DIR/plan/plan.json" --out "$L2_STATE_DIR/runs/runs.json"
@@ -245,6 +245,7 @@ jobs:
         run: git -C target fetch --no-tags --depth=2 origin "$BASE_SHA"
       - name: All-or-nothing local adoption and original final gates
         env:
+          L2_STATE_DIR: ${{ runner.temp }}/l2
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 -B trusted/.github/scripts/evidence_adopt.py stage --context "$L2_STATE_DIR/context/context.json" --plan "$L2_STATE_DIR/plan/plan.json" --runs "$L2_STATE_DIR/runs/runs.json" --root target --trusted trusted --logs "$L2_STATE_DIR/candidate/logs" --out "$L2_STATE_DIR/candidate/candidate.json"
@@ -314,6 +315,7 @@ jobs:
       - name: Revalidate data and atomically append one evidence commit
         id: publish
         env:
+          L2_STATE_DIR: ${{ runner.temp }}/l2
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 -B trusted/.github/scripts/evidence_adopt.py publish --context "$L2_STATE_DIR/context/context.json" --plan "$L2_STATE_DIR/plan/plan.json" --runs "$L2_STATE_DIR/runs/runs.json" --candidate "$L2_STATE_DIR/candidate/candidate.json" --out "$L2_STATE_DIR/published/published.json"
@@ -369,6 +371,7 @@ jobs:
           path: ${{ runner.temp }}/l2/published
       - name: Dispatch main CI bound to the actual adopted PR head
         env:
+          L2_STATE_DIR: ${{ runner.temp }}/l2
           GH_TOKEN: ${{ github.token }}
         run: |
           python3 -B trusted/.github/scripts/evidence_adopt.py dispatch-ci --context "$L2_STATE_DIR/context/context.json" --publication "$L2_STATE_DIR/published/published.json" --out "$L2_STATE_DIR/ci/ci.json"
@@ -441,6 +444,7 @@ jobs:
       - name: Report success, failure, or unconfirmed publication honestly
         if: always()
         env:
+          L2_STATE_DIR: ${{ runner.temp }}/l2
           GH_TOKEN: ${{ github.token }}
           L2_REQUESTED_PR: ${{ inputs.pr_number }}
           JOB_RESULTS: ${{ toJSON(needs) }}

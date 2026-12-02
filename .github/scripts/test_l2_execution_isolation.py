@@ -79,9 +79,11 @@ class Isolation(unittest.TestCase):
             rendered = " ".join(argv)
             for value in ("--network=none", "--cap-drop=ALL", "--security-opt=no-new-privileges",
                           "--user=65534:65534", "--read-only", "--pids-limit=256",
-                          "--memory=4g", "--cpus=2", "--ipc=private", "--pid=private"):
+                          "--memory=4g", "--cpus=2", "--ipc=private", "--pid="):
                 self.assertIn(value, argv, "L2H_CONTAINER_BOUNDARY")
             self.assertRegex(rendered, r"ubuntu@sha256:[0-9a-f]{64}", "L2H_IMAGE_DIGEST")
+            self.assertEqual([value for value in argv if value == "--pid" or value.startswith("--pid=")],
+                             ["--pid="], "L2H_PRIVATE_PID_NAMESPACE")
             self.assertNotIn("/var/run/docker.sock", rendered, "L2H_NO_HOST_DOCKER_SOCKET")
             self.assertNotIn("src=/proc", rendered, "L2H_PRIVATE_PROCESS_VIEW")
             self.assertNotIn("src=/home", rendered, "L2H_NO_RUNNER_HOME")
