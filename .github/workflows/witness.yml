@@ -13,8 +13,8 @@ jobs:
       matrix:
         width: [1400,390]
         target:
-          - {group: issue-d04-d12, mode: before, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
-          - {group: issue-d04-d12, mode: after, sha: f3133d8494d9241532557c803cb3e14b44455c9e}
+          - {group: withdraw-h3, mode: after, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
+          - {group: withdraw-h4, mode: after, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
