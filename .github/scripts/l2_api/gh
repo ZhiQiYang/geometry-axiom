@@ -1,0 +1,28 @@
+#!/usr/bin/python3
+"""The only gh operation inside L2 is an exact, recorded repository GET."""
+import os
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from l2_execution import REPOSITORY, Replay, parse
+
+
+def main(args):
+    if len(args) != 2 or args[0] != 'api':
+        raise ValueError('L2H_REPLAY_REFUSED')
+    prefix = 'repos/' + REPOSITORY
+    value = args[1].removeprefix('/')
+    if not (value == prefix or value.startswith(prefix + '/')):
+        raise ValueError('L2H_REPLAY_REFUSED')
+    api = Replay(parse(Path(os.environ['L2_API_SNAPSHOT']).read_bytes()))
+    sys.stdout.buffer.write(api.bytes('GET', value[len(prefix):]))
+    return 0
+
+
+if __name__ == '__main__':
+    try:
+        raise SystemExit(main(sys.argv[1:]))
+    except (ValueError, KeyError, OSError):
+        print('L2H_REPLAY_REFUSED', file=sys.stderr)
+        raise SystemExit(1)

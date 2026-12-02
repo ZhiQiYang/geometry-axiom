@@ -6,6 +6,7 @@ GitHub still attaches a main dispatch's check suite to main; this is an actual
 rerun of the existing jobs, not a replacement for the PR's required checks.
 """
 import hashlib
+import base64
 import io
 import json
 import os
@@ -185,6 +186,21 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 class GitHub:
     def __init__(self, token):
+        self.snapshot = None
+        if os.environ.get("L2_ISOLATED") == "1":
+            require(not token, "L2H_NO_ISOLATED_CREDENTIAL")
+            state = Path(os.environ.get("L2_STATE_DIR", ""))
+            snapshot = Path(os.environ.get("L2_API_SNAPSHOT", ""))
+            require(state.is_absolute() and snapshot == state / "inputs/api.json"
+                    and snapshot.is_file() and not snapshot.is_symlink()
+                    and snapshot.stat().st_size <= 1024 * LIMIT, "L2H_REPLAY_REFUSED")
+            data = unique_json(snapshot.read_bytes())
+            require(type(data) is dict and data.get("schema") == "geometry-l2-api-snapshot/1"
+                    and type(data.get("responses")) is dict and len(data["responses"]) <= 4096,
+                    "L2H_REPLAY_REFUSED")
+            self.snapshot = data["responses"]
+            self.token = ""
+            return
         require(bool(token), "P536L2_CI_READ_TOKEN_REQUIRED")
         self.token = token
         self.opener = urllib.request.build_opener(NoRedirect())
@@ -197,14 +213,30 @@ class GitHub:
                                                "Accept": "application/vnd.github+json", "User-Agent": "geometry-l2-ci"})
 
     def __call__(self, path):
+        return unique_json(self.read_bytes(path))
+
+    def read_bytes(self, path):
+        if self.snapshot is not None:
+            return self.replay(path, 8 * LIMIT)
         with self.opener.open(self.request(path), timeout=30) as response:
             raw = response.read(8 * LIMIT + 1)
         require(len(raw) <= 8 * LIMIT, "P536L2_CI_API_SIZE")
-        return unique_json(raw)
+        return raw
+
+    def replay(self, path, limit):
+        require(path in self.snapshot and type(self.snapshot[path]) is str, "L2H_REPLAY_REFUSED")
+        try:
+            raw = base64.b64decode(self.snapshot[path], validate=True)
+        except (ValueError, TypeError) as error:
+            raise Refusal("L2H_REPLAY_REFUSED") from error
+        require(len(raw) <= limit, "L2H_REPLAY_REFUSED")
+        return raw
 
     def download(self, artifact):
         artifact_id = artifact.get("id")
         require(type(artifact_id) is int and artifact_id > 0, "P536L2_CI_ARTIFACT_REQUIRED")
+        if self.snapshot is not None:
+            return self.replay(f"/actions/artifacts/{artifact_id}/zip", LIMIT)
         try:
             response = self.opener.open(self.request(f"/actions/artifacts/{artifact_id}/zip"), timeout=30)
         except urllib.error.HTTPError as error:

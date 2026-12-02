@@ -1,7 +1,7 @@
 name: Evidence adoption
 
-# Owner-only main entry. PR programs execute only in read-only jobs; writing
-# jobs use this main checkout and consume candidate files solely as data.
+# Owner-only main entry. PR programs execute in private, credential-free
+# containers; writing jobs consume candidate files solely as data.
 # Permission design requires the owner's approval before merging this file.
 on:
   workflow_dispatch:
@@ -12,6 +12,7 @@ on:
         type: string
 
 permissions: {}
+cache-mode: none
 
 concurrency:
   group: evidence-adopt-pr-${{ inputs.pr_number }}
@@ -76,7 +77,7 @@ jobs:
       github.workflow_ref == 'ZhiQiYang/geometry-axiom/.github/workflows/evidence-adopt.yml@refs/heads/main' &&
       github.event_name == 'workflow_dispatch' &&
       github.actor == 'ZhiQiYang' && github.triggering_actor == 'ZhiQiYang'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       L2_PREPARED_PR: ${{ needs.prepare.outputs.pr_number }}
       L2_PREPARED_HEAD: ${{ needs.prepare.outputs.source_head }}
@@ -116,7 +117,7 @@ jobs:
       - name: Fetch the frozen base without changing the PR checkout
         env:
           BASE_SHA: ${{ needs.prepare.outputs.base_sha }}
-        run: git -C target fetch --no-tags --depth=2 --filter=blob:none origin "$BASE_SHA"
+        run: git -C target fetch --no-tags --depth=2 origin "$BASE_SHA"
       - name: Discover with original registry and evidence gates
         env:
           GH_TOKEN: ${{ github.token }}
@@ -193,7 +194,7 @@ jobs:
       github.workflow_ref == 'ZhiQiYang/geometry-axiom/.github/workflows/evidence-adopt.yml@refs/heads/main' &&
       github.event_name == 'workflow_dispatch' &&
       github.actor == 'ZhiQiYang' && github.triggering_actor == 'ZhiQiYang'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       L2_PREPARED_PR: ${{ needs.prepare.outputs.pr_number }}
       L2_PREPARED_HEAD: ${{ needs.prepare.outputs.source_head }}
@@ -241,7 +242,7 @@ jobs:
       - name: Fetch the frozen base without changing the PR checkout
         env:
           BASE_SHA: ${{ needs.prepare.outputs.base_sha }}
-        run: git -C target fetch --no-tags --depth=2 --filter=blob:none origin "$BASE_SHA"
+        run: git -C target fetch --no-tags --depth=2 origin "$BASE_SHA"
       - name: All-or-nothing local adoption and original final gates
         env:
           GH_TOKEN: ${{ github.token }}

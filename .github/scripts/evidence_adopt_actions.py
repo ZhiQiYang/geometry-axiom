@@ -1,14 +1,256 @@
 #!/usr/bin/env python3
 """Trusted-main Actions coordination; no PR program is executed here."""
 from __future__ import annotations
+import ast
+import base64
+import hashlib
+import importlib.util
+import json
 import os
+from pathlib import Path, PurePosixPath
+import posixpath
 import re
+import sys
 import time
 import urllib.parse
 
 RUNS_SCHEMA = 'geometry-evidence-adoption-runs/1'
 POLL_SECONDS = 10
 DEADLINE_SECONDS = 7200
+
+# These produce or interpret measurement evidence. Product implementations,
+# per-suite tests and new canvas modules remain variable measurement inputs.
+# A controller change needs its own review before this automated entry is used.
+PRODUCER_CONTROLS = (
+    'package.json',
+    '.github/scripts/mutation_evidence.py',
+    '.github/scripts/architecture_evidence.py',
+    '.github/scripts/evidence_records.py',
+    '.github/scripts/evidence_architecture.py',
+    '.github/scripts/canvas_section_measure.py',
+    '.github/scripts/canvas_evidence.py',
+    'tests/run_all.py', 'tests/_unittest_runner.py', 'tests/native_registry.py',
+    'tests/native_shards.py', 'tests/native_shard_workspace.py',
+    'tests/native_shard_receipts.py', 'tests/binaries.py', 'tests/mutate.py',
+    'tests/mutation_bridge.py', 'tests/run_tests.py',
+    'tests/architecture_contract.py', 'tests/test_architecture_contract.py',
+    'tests/test_product_architecture.py',
+    'geometry-web/canvas_registry.js', 'geometry-web/cdp_floor.js',
+    'geometry-web/canvas_shards.js', 'geometry-web/cdp_test.js',
+    'geometry-web/start_local.py', 'geometry-web/runtime_version.py',
+)
+PRODUCER_PYTHON_ROOTS = ('', 'tests', '.github/scripts', 'geometry-web')
+_JS_BUILTINS = frozenset(('assert', 'assert/strict', 'async_hooks', 'buffer', 'child_process',
+    'cluster', 'console', 'constants', 'crypto', 'dgram', 'diagnostics_channel', 'dns', 'dns/promises',
+    'domain', 'events', 'fs', 'fs/promises', 'http', 'http2', 'https', 'inspector', 'module', 'net',
+    'os', 'path', 'path/posix', 'path/win32', 'perf_hooks', 'process', 'punycode', 'querystring',
+    'readline', 'readline/promises', 'repl', 'stream', 'stream/consumers', 'stream/promises',
+    'stream/web', 'string_decoder', 'sys', 'timers', 'timers/promises', 'tls', 'trace_events',
+    'tty', 'url', 'util', 'util/types', 'v8', 'vm', 'wasi', 'worker_threads', 'zlib', 'test', 'test/reporters'))
+
+
+def _producer_closure(core, api, context):
+    """Inspect immutable Git data, never import or execute candidate code.
+
+    Compare presence as well as bytes: an added module can intercept an import
+    even when the previously selected file remains identical. The lexer itself
+    is our checked-out trusted controller, checked against trusted_sha first.
+    """
+    old_lookup = core.base_lookup(api, context['trusted_sha'])
+    new_lookup = core.base_lookup(api, context['source_head'])
+    compared, directories, pending, parsed, blobs = {}, set(), [], set(), {}
+    listings = {}
+
+    def entry(lookup, path):
+        try:
+            return lookup(path)
+        except core.Rejected as error:
+            raise core.Rejected('L2_PRODUCER_CONTROL_PARENT: ' + path) from error
+
+    def same(path, *, required=False, directory=False, seal=False):
+        core.require(isinstance(path, str) and path and not path.startswith('/')
+                     and '\\' not in path and posixpath.normpath(path) == path
+                     and '..' not in PurePosixPath(path).parts, 'PRODUCER_CONTROL_PATH', path)
+        key = (path, directory, seal)
+        if key in compared:
+            value = compared[key]
+            core.require(not required or value is not None, 'PRODUCER_CONTROL_MISSING', path)
+            return value
+        before, after = entry(old_lookup, path), entry(new_lookup, path)
+        if before is None:
+            core.require(after is None, 'PRODUCER_SHADOW_ADDED', path)
+            core.require(not required, 'PRODUCER_CONTROL_MISSING', path)
+            compared[key] = None
+            return None
+        if directory and before.get('type') == 'tree':
+            core.require(before.get('mode') == '040000' and after is not None
+                         and after.get('type') == 'tree' and after.get('mode') == '040000',
+                         'PRODUCER_CONTROL_DIRECTORY', path)
+            core.require(not seal or before.get('sha') == after.get('sha'), 'PRODUCER_CONTROL_DRIFT', path)
+            directories.add(path)
+        else:
+            core.require(before.get('type') == 'blob' and before.get('mode') in ('100644', '100755')
+                         and core.full_sha(before.get('sha')), 'PRODUCER_CONTROL_TYPE', path)
+            core.require(after is not None and all(after.get(k) == before.get(k) for k in ('type', 'mode', 'sha')),
+                         'PRODUCER_CONTROL_DRIFT', path)
+            if path.endswith(('.py', '.js', '.cjs', '.mjs')):
+                pending.append(path)
+        compared[key] = before
+        return before
+
+    def raw(path):
+        item = same(path, required=True)
+        if item['sha'] not in blobs:
+            value = api.json('GET', '/git/blobs/' + item['sha'])
+            core.require(value.get('encoding') == 'base64' and isinstance(value.get('content'), str),
+                         'PRODUCER_BLOB_ENCODING', path)
+            try:
+                content = base64.b64decode(''.join(value['content'].split()), validate=True)
+            except (ValueError, TypeError) as error:
+                raise core.Rejected('L2_PRODUCER_BLOB_ENCODING: ' + path) from error
+            digest = hashlib.sha1(b'blob ' + str(len(content)).encode() + b'\0' + content).hexdigest()
+            core.require(digest == item['sha'], 'PRODUCER_BLOB_IDENTITY', path)
+            blobs[item['sha']] = content
+        return blobs[item['sha']]
+
+    def python_module(name, owner, level=0):
+        if not name:
+            return
+        core.require(re.fullmatch(r'[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*', name) is not None,
+                     'PRODUCER_CONTROL_IMPORT', owner)
+        roots = {str(PurePosixPath(owner).parent), *PRODUCER_PYTHON_ROOTS}
+        if level:
+            parent = PurePosixPath(owner).parent
+            for _ in range(level - 1):
+                parent = parent.parent
+            roots = {str(parent)}
+        parts = name.split('.')
+        for root in roots:
+            prefix = '' if root in ('', '.') else root + '/'
+            same(prefix + '__pycache__', directory=True, seal=True)
+            for count in range(1, len(parts) + 1):
+                module = prefix + '/'.join(parts[:count])
+                same(module + '.py')
+                same(module + '.pyc')
+                # CPython extension suffixes include the platform and ABI;
+                # inspect names instead of assuming this verifier's ABI.
+                folder, stem = posixpath.split(module)
+                extensions = set()
+                for ref, lookup in ((context['trusted_sha'], old_lookup), (context['source_head'], new_lookup)):
+                    key = (ref, folder)
+                    if key not in listings:
+                        container = entry(lookup, folder) if folder else api.json('GET', '/git/commits/' + ref)['tree']
+                        if container is None:
+                            listings[key] = []
+                        else:
+                            tree = api.json('GET', '/git/trees/' + container['sha'])
+                            core.require(tree.get('truncated') is not True and isinstance(tree.get('tree'), list),
+                                         'PRODUCER_CONTROL_TREE', folder)
+                            listings[key] = [row['path'] for row in tree['tree']]
+                    extensions.update(value for value in listings[key] if value.startswith(stem + '.')
+                                      and value.endswith(('.so', '.pyd')))
+                for filename in extensions:
+                    same(posixpath.join(folder, filename))
+                same(module, directory=True)
+                same(module + '/__init__.py')
+                same(module + '/__init__.pyc')
+                same(module + '/__pycache__', directory=True, seal=True)
+
+    lexer = None
+
+    def javascript_imports(path, text):
+        nonlocal lexer
+        if lexer is None:
+            scanner = Path(__file__).resolve().parents[2] / 'tests/architecture_contract.py'
+            expected = raw('tests/architecture_contract.py')
+            core.require(scanner.is_file() and not scanner.is_symlink() and scanner.read_bytes() == expected,
+                         'PRODUCER_CONTROL_LEXER', str(scanner))
+            name = '_l2_trusted_producer_lexer'
+            spec = importlib.util.spec_from_file_location(name, scanner)
+            lexer = importlib.util.module_from_spec(spec)
+            sys.modules[name] = lexer
+            spec.loader.exec_module(lexer)
+        try:
+            _, _, tokens = lexer.lex_javascript(text, path)
+        except Exception as error:
+            raise core.Rejected('L2_PRODUCER_CONTROL_JAVASCRIPT: ' + path) from error
+        names = []
+        for index, token in enumerate(tokens):
+            if token.kind == 'identifier' and token.value in ('require', 'import'):
+                following = tokens[index + 1:index + 4]
+                if len(following) == 3 and following[0].value == '(' and following[1].kind == 'string' and following[2].value == ')':
+                    names.append(following[1].value)
+            if token.value in ('import', 'from') and index + 1 < len(tokens) and tokens[index + 1].kind == 'string':
+                names.append(tokens[index + 1].value)
+        return names
+
+    def javascript_module(name, owner):
+        if name.startswith('node:') or name in _JS_BUILTINS:
+            return
+        if not name.startswith('.'):
+            # There are no floating runtime packages in the reviewed controls.
+            # Preserve absence too; a new node_modules directory can shadow one.
+            parts = PurePosixPath(owner).parent.parts
+            for count in range(len(parts), -1, -1):
+                folder = '/'.join((*parts[:count], 'node_modules'))
+                same(folder, directory=True, seal=True)
+            return
+        base = posixpath.normpath(posixpath.join(posixpath.dirname(owner), name))
+        core.require(not base.startswith('../') and not base.startswith('/'), 'PRODUCER_CONTROL_IMPORT', owner)
+        # Explicit test drivers are variable payloads behind the fixed CDP
+        # controller. They do not choose the measuring/reporting implementation.
+        if base.startswith('geometry-web/') and base.endswith('_test.js') and base not in PRODUCER_CONTROLS:
+            return
+        exact = same(base, directory=True)
+        if exact is not None and exact.get('type') == 'blob':
+            return
+        for suffix in ('.js', '.json', '.node', '/index.js', '/index.json', '/index.node'):
+            same(base + suffix)
+        package = same(base + '/package.json')
+        if package is not None:
+            data = json.loads(raw(base + '/package.json'))
+            if data.get('main'):
+                core.require(isinstance(data['main'], str) and data['main'] not in ('.', './'),
+                             'PRODUCER_CONTROL_PACKAGE_MAIN', base)
+                javascript_module('./' + data['main'], base + '/package.json')
+
+    for directory in ('.github/scripts', '.github/actions'):
+        same(directory, required=True, directory=True, seal=True)
+    for path in PRODUCER_CONTROLS:
+        same(path, required=True)
+    for root in PRODUCER_PYTHON_ROOTS:
+        for name in ('sitecustomize.py', 'usercustomize.py', 'sitecustomize.pyc', 'usercustomize.pyc'):
+            same(posixpath.join(root, name))
+    for path in ('.npmrc', 'package-lock.json', 'npm-shrinkwrap.json', 'node_modules'):
+        same(path, directory=(path == 'node_modules'), seal=(path == 'node_modules'))
+    while pending:
+        path = pending.pop()
+        if path in parsed:
+            continue
+        parsed.add(path)
+        core.require(len(parsed) <= 512, 'PRODUCER_CONTROL_CLOSURE_LIMIT')
+        text = raw(path).decode('utf-8')
+        if path.endswith('.py'):
+            tree = ast.parse(text, filename=path)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Import):
+                    for alias in node.names:
+                        python_module(alias.name, path)
+                elif isinstance(node, ast.ImportFrom) and node.module != '__future__':
+                    python_module(node.module, path, node.level)
+                    for alias in node.names:
+                        if alias.name != '*':
+                            python_module(((node.module + '.') if node.module else '') + alias.name, path, node.level)
+                elif isinstance(node, ast.Call) and node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
+                    function = node.func
+                    if isinstance(function, ast.Name) and function.id == '__import__' or isinstance(function, ast.Attribute) and function.attr == 'import_module':
+                        python_module(node.args[0].value, path)
+        else:
+            for name in javascript_imports(path, text):
+                javascript_module(name, path)
+    return {'schema': 'geometry-producer-control-closure/1', 'trusted_sha': context['trusted_sha'],
+            'source_head': context['source_head'], 'files': sorted(parsed),
+            'checked_paths': len(compared)}
 
 
 def _url(run_id, attempt=1):
@@ -31,6 +273,12 @@ def _workflow(core, api, filename):
 
 
 def verify_producer_sources(core, api, context):
+    # Git object identities are immutable. Cache only a successful source pair
+    # inside this trusted API process; current PR/ref checks are never cached.
+    key = (context.get('repository_id'), context['trusted_sha'], context['source_head'])
+    cache = getattr(api, '_l2_verified_producer_sources', {})
+    if key in cache:
+        return dict(cache[key])
     paths = ['.github/workflows/' + x for x in core.PRODUCERS.values()]
     paths.append('.github/actions/install-cjk-fonts/action.yml')
     for path in paths:
@@ -41,6 +289,10 @@ def verify_producer_sources(core, api, context):
                          'PRODUCER_SOURCE_TYPE', path)
             values.append(item['sha'])
         core.require(values[0] == values[1], 'PRODUCER_SOURCE_DRIFT', path)
+    result = _producer_closure(core, api, context)
+    cache[key] = dict(result)
+    api._l2_verified_producer_sources = cache
+    return result
 
 
 def _runs(api, workflow_id, branch):
@@ -103,6 +355,7 @@ def dispatch_all(core, api, context, plan, out, *, sleep=time.sleep, clock=time.
         # same workflow. Measurements can then execute in parallel.
         for kind, name, inputs in tasks:
             _pr(core, api, context)
+            verify_producer_sources(core, api, context)
             workflow_id = _workflow(core, api, core.PRODUCERS[kind])
             before = {r['id'] for r in _runs(api, workflow_id, context['branch'])}
             current = {'kind': kind, 'name': name, 'workflow_id': workflow_id, 'stage': 'dispatch'}

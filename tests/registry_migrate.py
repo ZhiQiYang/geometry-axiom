@@ -115,11 +115,19 @@ def trusted_base(root, explicit=None):
         return {'sha': None, 'source': 'none; new receipts require online verification'}
     event = os.environ.get('EVENT_NAME') or os.environ.get('GITHUB_EVENT_NAME')
     actual = git_head(root)
-    if event == 'workflow_dispatch':
+    # A generic manual capture has no implicit trust anchor. An L2 request is
+    # identified independently of helper availability, so deleting the helper
+    # cannot silently turn the authenticated integration path into that mode.
+    workflow_path = os.environ.get('GITHUB_WORKFLOW_REF', '').partition('@')[0]
+    l2_requested = ('L2_TRUSTED_CONTEXT' in os.environ
+                    or workflow_path == 'ZhiQiYang/geometry-axiom/.github/workflows/integration-tests.yml')
+    dispatch = (event == 'workflow_dispatch'
+                or os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch')
+    if dispatch and l2_requested:
         # L2: a dispatch is hosted on main but executes the PR's real merge
         # commit. Authenticate it independently; never rewrite GITHUB_SHA or
         # pretend the dispatch was a pull_request event.
-        require(os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch',
+        require(event == 'workflow_dispatch' and os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch',
                 'P536L2_CI_REGISTRY_DISPATCH_ONLY')
         helper = Path(os.environ.get('L2_TRUSTED_CONTEXT', ''))
         temporary = Path(os.environ.get('RUNNER_TEMP', ''))

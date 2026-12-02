@@ -333,10 +333,11 @@ def stage_transaction(root, operations, checks, expected_head):
 
 
 def command(argv, root, logs, label, *, allow_failure=False, env=None):
+    import l2_execution as execution
     logs = Path(logs)
     logs.mkdir(parents=True, exist_ok=True)
     completed = subprocess.run([str(x) for x in argv], cwd=root, capture_output=True, timeout=1200,
-                               env=env)
+                               env=execution.clean_environment(os.environ if env is None else env))
     (logs / (label + '.stdout')).write_bytes(completed.stdout)
     (logs / (label + '.stderr')).write_bytes(completed.stderr)
     save(logs / (label + '.command.json'), {'argv': [str(x) for x in argv], 'cwd': str(root),
@@ -398,7 +399,16 @@ def validate_runs(runs, context, plan):
                     for k in ('run_id', 'run_attempt', 'job_id', 'artifact_id', 'workflow_id')), 'RUN_IDENTIFIERS')
 
 
+def verify_sources(api, context):
+    import evidence_adopt_actions as actions
+    from types import SimpleNamespace
+    controller = SimpleNamespace(PRODUCERS=PRODUCERS, require=require, full_sha=full_sha,
+                                 Rejected=Rejected, base_lookup=base_lookup)
+    return actions.verify_producer_sources(controller, api, context)
+
+
 def checked_original(api, context, item):
+    verify_sources(api, context)
     run = api.json('GET', '/actions/runs/%d/attempts/%d' % (item['run_id'], item['run_attempt']))
     require(run.get('workflow_id') == item['workflow_id'], 'WORKFLOW_IDENTITY')
     jobs = api.pages('/actions/runs/%d/attempts/%d/jobs' % (item['run_id'], item['run_attempt']), 'jobs')
@@ -665,10 +675,10 @@ def main(argv=None):
     if args.action != 'dispatch-ci':
         validate_pr(api.json('GET', '/pulls/' + str(context['pr_number'])), context)
     if args.action == 'plan':
-        import evidence_adopt_stage as stage
-        result = stage.plan(current, context, args.root, args.trusted, args.logs)
+        import l2_execution as execution
+        result = execution.run_action(current, api, 'plan', context, args.root, args.trusted,
+                                      args.logs, args.out)
         validate_plan(result, context)
-        save(args.out, result)
         return 0
     if args.action == 'dispatch-ci':
         import evidence_adopt_actions as actions
@@ -683,8 +693,9 @@ def main(argv=None):
     runs = read(args.runs)
     validate_runs(runs, context, plan)
     if args.action == 'stage':
-        import evidence_adopt_stage as stage
-        stage.stage(current, api, context, plan, runs, args.root, args.trusted, args.logs, args.out)
+        import l2_execution as execution
+        execution.run_action(current, api, 'stage', context, args.root, args.trusted,
+                             args.logs, args.out, plan=plan, runs=runs)
         return 0
     files = validate_candidate(api, context, plan, runs, read(args.candidate))
     result = publish_files(api, context, files, journal=lambda value: save(args.out, value))
