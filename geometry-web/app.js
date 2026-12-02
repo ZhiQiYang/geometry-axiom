@@ -2221,7 +2221,7 @@ const oc = {
   selection: [],          /* GEO-209:展示選取；多選時 sel=null，不把單物件編輯套給其中一張 */
   skeleton: null,         /* W1/A2：確認後骨架的唯讀投影（每次 renderObjects 由原生 references 重建） */
   skeletonPick: null,     /* W1/A2：所選的一支確認後角材 {kind,id,timber}；獨立於面內角材選取；任何選取變更即清除 */
-  skeletonListOpen: false, /* W1/A2：「確認後骨架」清單的展開狀態，檢查器重繪後保留 */
+  skeletonListOpen: new Map(), /* W1/A2：依專案與卡片記錄「確認後骨架」清單，檢查器重繪後保留 */
   navigationSequence: 0,  /* 暫時導航意圖；不屬於專案或 native identity */
   groupOn: { sources: true, bindings: true, structures: true },
   search: "",             /* 搜尋過濾字串 */
@@ -2310,8 +2310,8 @@ function loopsBBox(loops) {
 /* ---- 卡片 ---- */
 /* W1/A2 confirmed skeleton: every derived-host timber footprint from native
    references (length/A/B/u/v/dir/side), on the host card in host UV and on the
-   source boundary card through world coordinates (R41 board-back keeps U and
-   maps v by the structure side, so the frames, not a +1 guess, decide). */
+   source boundary card using the native sourceVSign (R41 board-back keeps U
+   and maps v by the structure side, not by an unrelated ordinary placement). */
 function emptyConfirmedSkeleton() { return { timbers: new Map(), cards: new Map() }; }
 function buildConfirmedSkeleton(surfs, timbers) {
   const out = emptyConfirmedSkeleton(), hosts = new Map(surfs.filter(s => s.derived).map(s => [s.id, s]));
@@ -2380,9 +2380,13 @@ function skeletonTechnicalHTML(sel) {
     return `<li><button type="button" class="btn" data-skeleton-member="${r.id}" aria-pressed="${pick?.id === r.id}">角材 ${r.id} · ${t.length} mm</button></li>`; }).join("");
   return `<div data-skeleton-list="${sel.kind}:${sel.id}"><div class="kv"><span>確認後骨架</span><b data-skeleton-count="${rows.length}">${rows.length} 支（唯讀）</b></div><ul class="skeleton-members">${items}</ul></div>`;
 }
-/* 「詳細資料」 keeps its open state across inspector redraws only while it holds a skeleton list. */
+/* Disclosure state is presentation-only. Typed card ids are project-local;
+   the same timber shown on its source and host cards does not share a toggle. */
+function skeletonTechnicalKey(cardKey) {
+  return JSON.stringify([ReferenceWorkspace.context().id, cardKey]);
+}
 function skeletonTechnicalOpen(sel) {
-  return oc.skeletonListOpen && oc.skeleton?.cards.get(sel.kind + ":" + sel.id)?.length ? " open" : "";
+  return oc.skeletonListOpen.get(skeletonTechnicalKey(sel.kind + ":" + sel.id)) === true && oc.skeleton?.cards.get(sel.kind + ":" + sel.id)?.length ? " open" : "";
 }
 /* Delete／Backspace on the object canvas. A picked confirmed-skeleton member is
    read-only: nothing (timber, host or card) is deleted. Returns true when handled. */
@@ -2417,7 +2421,8 @@ function pickConfirmedSkeleton(kind, id, timber) {
 }
 /* The list re-renders with the inspector; keep its open state (toggle does not bubble). */
 document.addEventListener("toggle", e => {
-  if (e.target?.matches?.("#mainFaceTechnicalDetails") && e.target.querySelector("[data-skeleton-list]")) oc.skeletonListOpen = e.target.open;
+  const list = e.target?.matches?.("#mainFaceTechnicalDetails") && e.target.querySelector("[data-skeleton-list]");
+  if (list) oc.skeletonListOpen.set(skeletonTechnicalKey(list.dataset.skeletonList), e.target.open);
 }, true);
 document.addEventListener("click", e => {
   const b = e.target.closest?.("#inspectorContent [data-skeleton-member]");
@@ -7728,7 +7733,7 @@ async function feOpenScheduleCutting() {
       throw Error('料單來源或範圍已變更，請重新核對再開啟裁切。');
     const scopes=TimberSchedule.cuttingScopes(snapshot),context=ReferenceWorkspace.context(),
       contextToken=ReferenceWorkspace.getProjectState().contextToken,session=connection.session;
-    CuttingWorkspace.open({workspace:ReferenceWorkspace,references:()=>apiRequest('references'),scopes,
+    CuttingWorkspace.open({workspace:ReferenceWorkspace,references:()=>apiRequest('references'),scopes,sourceSurface:snapshot.surface,
       locate:(piece,plan)=>{
         if(ReferenceWorkspace.context()!==context||ReferenceWorkspace.getProjectState().contextToken!==contextToken||
           connection.session!==session||connection.phase!=='ready'){
