@@ -133,6 +133,46 @@ test('H7_BROWSER_REFERENCE_FIT_ON_A_SHARED_ROOM',opt,async()=>{
     'H7_BROWSER_REFERENCE_FIT_ON_A_SHARED_ROOM：取景後保留人工描繪模式，不啟動候選分析');
 });
 
+test('H7_BROWSER_FITS_THE_OBJECT_CANVAS_BEFORE_SELECTING_A_ROOM_CARD',opt,async()=>{
+  const selectFace=vm.runInContext('UI.prototype.face',driverScope());
+  for(const listShown of [false,true]){
+    const trace=[];
+    let cardInView=false,focused=false;
+    const row='.object-row[data-kind="boundary"][data-id="4"]',card='.ocard[data-kind="boundary"][data-id="4"]';
+    const ui={
+      page:{evaluate:async()=>focused},general:async()=>{},lessons:async()=>{},
+      visible:async selector=>selector===row?listShown:selector==='#inspEnter',
+      key:async key=>{trace.push(key);assert.equal(key,'f');cardInView=true;},
+      click:async(selector,count=1)=>{
+        trace.push([selector,count]);
+        if(selector===card&&!cardInView)throw Error('面卡位於視窗以外');
+        if(selector===row||selector==='#inspEnter')focused=true;
+      },
+      right:async()=>{},wait:async()=>assert.equal(focused,true),
+    };
+    await assert.doesNotReject(()=>selectFace.call(ui,4),'H7_BROWSER_FITS_THE_OBJECT_CANVAS_BEFORE_SELECTING_A_ROOM_CARD');
+    assert.deepEqual(trace,listShown?[[row,2]]:['f',[card,1],['#inspEnter',1]]);
+  }
+});
+
+test('H7_BROWSER_RECHECKS_A_VISIBLE_LESSON_AFTER_A_BODY_HIT',opt,async()=>{
+  const target=vm.runInContext('UI.prototype.target',driverScope());
+  const obscured={hit:false,disabled:false,scroll:null,hitElement:'BODY'};
+  const ready={hit:true,disabled:false,x:337,y:358};
+  let reads=0;
+  const ui={page:{evaluate:async()=>++reads===1?obscured:ready},pause:async()=>{},
+    gap:detail=>{throw Object.assign(Error(detail.reason),{detail});}};
+  await assert.doesNotReject(async()=>assert.equal(await target.call(ui,'.guidance-dismiss'),ready),
+    'H7_BROWSER_RECHECKS_A_VISIBLE_LESSON_AFTER_A_BODY_HIT');
+  assert.equal(reads,2);
+  reads=0;
+  await assert.rejects(()=>target.call(ui,'#someOtherControl'),error=>error.detail?.state===obscured);
+  assert.equal(reads,1);
+  reads=0;ui.page.evaluate=async()=>{reads++;return obscured;};
+  await assert.rejects(()=>target.call(ui,'.guidance-dismiss'),error=>error.detail?.state===obscured);
+  assert.ok(reads>1&&reads<=60,'教學一直被擋仍應在原嘗試次數內具名失敗');
+});
+
 async function spaceRun({open=false,phase='preview',stopAtPreview=false,meshVerdict=true}={}) {
   const trace=[],checks=[],member={id:17,surface:99,L:100,A:27,B:33},room={bid:7,chain:{hostId:99}};
   const reference={id:17,geometry:{surface:99,origin:[0,0,0],axes:[[1,0,0],[0,1,0],[0,0,1]],length:100,A:27,B:33}};
