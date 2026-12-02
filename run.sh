@@ -56,7 +56,11 @@ done
 (cd "$TESTED_ROOT" && python3 -B geometry-web/runtime_version.py --probe 18881) > "$OUT/probe.txt"
 case "$GROUP" in
   bom|space|space11|space12)
-    if [[ -z "${WITHDRAWN_PACKAGE:-}" ]]; then node witness/run.cjs | tee "$OUT/browser.log"
+    if [[ -z "${WITHDRAWN_PACKAGE:-}" ]]; then
+      node witness/run.cjs | tee "$OUT/browser.log"
+      if [[ "$GROUP" == bom && "$MODE" == after ]]; then
+        python3 witness/compare-csv.py | tee "$OUT/csv-validation.json"
+      fi
     else
       rc=0
       node witness/run.cjs > "$OUT/browser.log" 2>&1 || rc=$?
@@ -81,5 +85,6 @@ case "$GROUP" in
     if [[ "$GROUP" == author-d04 ]]; then export AUTHOR_ONLY=D04; fi
     bash witness/18-8-diagnostics.sh | tee "$OUT/browser.log" ;;
   full-main) bash witness/final-flow.sh | tee "$OUT/browser.log" ;;
+  form-main) bash witness/form-main.sh | tee "$OUT/browser.log" ;;
   *) exit 2 ;;
 esac

@@ -6,6 +6,12 @@ module.exports = async function ({ L, S, width, mode, check, snap, enterSourceFa
   await L.click(S, components);
   await L.click(S, '[data-component-tab="timber"]');
   const page = S.p;
+  async function download(selector, name) {
+    const [file] = await Promise.all([page.waitForEvent('download'), L.click(S,selector)]);
+    const saved = require('node:path').join(process.env.OUT,name);
+    await file.saveAs(saved);
+    check('DOWNLOAD_' + name, !(await file.failure()), {name,suggested:file.suggestedFilename()});
+  }
   const scene = await L.checkpoint(S);
   const title = '#timberScheduleCutting';
   const hit = selector => page.evaluate(sel => {
@@ -61,10 +67,12 @@ module.exports = async function ({ L, S, width, mode, check, snap, enterSourceFa
   await L.reveal(S, '#cuttingExport');
   check('V533_08_PURCHASE_EXPORT_IN_VIEW', await hit('#cuttingExport'), { purchaseLabel });
   await snap('08-purchase-export');
+  if (mode === 'after') await download('#cuttingExport','purchase.csv');
   await L.click(S, '#cuttingDialog .cutting-heading button');
   await L.reveal(S, '#timberScheduleCSV');
   check('V533_08_TIMBER_EXPORT_IN_VIEW', await hit('#timberScheduleCSV'), { label });
   await snap('08-timber-export');
+  if (mode === 'after') await download('#timberScheduleCSV','timber.csv');
   if (width===390 && await page.locator('#workspaceToggleLeft').getAttribute('aria-expanded')!=='true')
     await L.click(S,'#workspaceToggleLeft');
   const empty=await L.byText(S,'#faceLayerList .fl-empty',mode==='before' ? /沒有直屬角材/ : /面 1 的鋪排承載面上有 15 支角材/);
