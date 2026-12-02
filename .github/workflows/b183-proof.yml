@@ -1,0 +1,78 @@
+name: 18-3 isolated evidence
+on:
+  push:
+    branches: ['codex/line4-proof-b183-*']
+permissions:
+  contents: read
+env:
+  PRODUCT: b0f52151667e805b5d278f3ac9c76aa1b91b92a5
+  STAGE: R
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: line4-proof
+          path: supervisor
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b0f52151667e805b5d278f3ac9c76aa1b91b92a5
+          persist-credentials: false
+          path: product
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - working-directory: product
+        run: |
+          ulimit -s 16384
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          python3 -B ../supervisor/line4-proof/replay.py ../supervisor/line4-proof/manifest.json "P" "$RUNNER_TEMP/raw"
+          node --test ../supervisor/line4-proof/selection.cjs | tee "$RUNNER_TEMP/raw/selection.log"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: b183-unit-R
+          path: ${{ runner.temp }}/raw
+          if-no-files-found: error
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1400, 390]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b0f52151667e805b5d278f3ac9c76aa1b91b92a5
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: ./.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Prepare the published Linux harness
+        run: |
+          sudo mkdir -p /opt/node24/bin
+          sudo ln -sf "$(command -v node)" /opt/node24/bin/node
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          test -x /usr/bin/google-chrome
+      - name: Walk the exact product at the assigned width
+        env:
+          WIDTH: ${{ matrix.width }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          export TMPDIR="$RUNNER_TEMP/b183" NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          mkdir -p "$TMPDIR"
+          bash tests/diagnostics/b183/scripts/run_flow.sh "$PWD" 18883 "$TMPDIR/results" "$WIDTH"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: b183-browser-R-${{ matrix.width }}
+          path: |
+            ${{ runner.temp }}/b183/results
+            ${{ runner.temp }}/b183/*.log
+          if-no-files-found: error
