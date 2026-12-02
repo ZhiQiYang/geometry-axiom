@@ -1,0 +1,58 @@
+name: Capture six finish form comparisons
+on:
+  push:
+    branches: ['codex/b183-comparison-*']
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - stage: T
+            sha: 5b9cd6021a94c8a2960df37cc009d7c105c4397a
+          - stage: V
+            sha: 2cbbb3d2221369173896e8ccfe7527e18f7225a7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: line4-proof
+          persist-credentials: false
+          path: supervisor
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          path: product
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: ./product/.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Prepare the published Linux harness
+        run: |
+          sudo mkdir -p /opt/node24/bin
+          sudo ln -sf "$(command -v node)" /opt/node24/bin/node
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          test -x /usr/bin/google-chrome
+      - working-directory: product
+        env:
+          STAGE: ${{ matrix.stage }}
+          PRODUCT: ${{ matrix.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          export TMPDIR="$RUNNER_TEMP/b183" NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          mkdir -p "$TMPDIR"
+          python3 -B ../supervisor/line4-proof/frames.py "$STAGE"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: b183-frames-${{ matrix.stage }}
+          path: |
+            ${{ runner.temp }}/frames
+            ${{ runner.temp }}/b183/results/*.log
+          if-no-files-found: error
