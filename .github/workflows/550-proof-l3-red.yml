@@ -1,0 +1,47 @@
+name: Confirm l3-red
+on:
+  push:
+    branches: [codex/550-proof-l3-red]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 33c81f25503b8bb785623275ce441bc4abc2d46e
+          persist-credentials: false
+          sparse-checkout: |
+            .github/scripts
+            .github/workflows
+      - name: Pin identity and save receipts
+        shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 33c81f25503b8bb785623275ce441bc4abc2d46e
+          mkdir -p "$RUNNER_TEMP/l3"
+          git rev-parse HEAD > "$RUNNER_TEMP/l3/target"
+      - name: Confirm all original named red assertions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re,subprocess,os
+          from pathlib import Path
+          out=Path(os.environ['RUNNER_TEMP'])/'l3'
+          for name,suffix,t,n,marker in [('checker','','',52,'L3_CHECKER_ENTRYPOINT'),('ci','_ci','ReadinessCITests.test_product_entrypoint_present',1,'L3CI_PRODUCT_ENTRYPOINT_PRESENT'),('probe','_probe','ProbeEntrypointTests.test_product_entrypoint_present',1,'MR_PROBE_PRODUCT_ENTRYPOINT_PRESENT')]:
+              p=subprocess.run(['python3','-I','.github/scripts/test_merge_readiness'+suffix+'.py']+([t] if t else []),capture_output=True)
+              (out/(name+'.stderr')).write_bytes(p.stderr);(out/(name+'.stdout')).write_bytes(p.stdout);(out/(name+'.exit')).write_text(str(p.returncode))
+              trace=p.stderr.decode(); failures=re.findall(r'^AssertionError: ([^\n]+)',trace,re.M)
+              print(name,p.returncode,len(failures),marker,trace.splitlines()[-1],flush=True)
+              headers=re.findall(r'^FAIL: ([^ ]+)',trace,re.M)
+              assert p.returncode==1 and len(set(headers))==n and len(failures)==(58 if n==52 else 1) and all(marker in f for f in failures)
+              assert not re.search(r'^ERROR:|^ImportError:|^ModuleNotFoundError:',trace,re.M)
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: l3-red
+          path: ${{ runner.temp }}/l3
+          if-no-files-found: error
