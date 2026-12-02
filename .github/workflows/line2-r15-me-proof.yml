@@ -1,5 +1,6 @@
 name: Verify R15 18-12 mutation adoption
 on:
+  workflow_dispatch:
   push:
     branches: ['codex/550-proof-553-me-e7ecdf8']
 permissions:
@@ -11,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Verify original archive and exact checkout
         shell: bash
