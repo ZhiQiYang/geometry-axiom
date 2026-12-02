@@ -22,8 +22,10 @@ module.exports = async function ({ L, S, width, mode, check, snap, enterSourceFa
   const layers = await L.text(S, '#faceLayerList');
   const sourceMessage = (layers || '').includes('面 1 的鋪排承載面上有 15 支角材');
   const lineage = rows.length === 15 && rows.every(row => row.includes('面 1 的鋪排（承載面 2）'));
-  await L.reveal(S, '#timberScheduleCSV');
+  const firstRow = '#faceTimberSchedule .timber-schedule-pick strong';
+  await L.reveal(S, firstRow);
   await snap('08-09-schedule');
+  check('V533_09_FIRST_ROW_HIT', await hit(firstRow), { text:rows[0] });
   check('V533_09_DERIVED_TIMBER_SOURCE', rows.length === 15 && (mode === 'before'
     ? !lineage && layers.includes('沒有直屬角材')
     : lineage && sourceMessage), { rows, layers });
@@ -56,4 +58,13 @@ module.exports = async function ({ L, S, width, mode, check, snap, enterSourceFa
   check('V533_10_RESULT_IN_VIEW', width > 680 || (mode === 'before' ? !resultVisible : resultVisible),
     { width, resultVisible, heading: await L.text(S, '#cuttingPlan h3') });
   check('V533_07_10_SCENE_UNCHANGED', L.same(scene, await L.checkpoint(S)), { sceneSha: scene.sceneSha });
+  await L.click(S, '#cuttingDialog .cutting-heading button');
+  if (width===390 && await page.locator('#workspaceToggleLeft').getAttribute('aria-expanded')!=='true')
+    await L.click(S,'#workspaceToggleLeft');
+  const empty=await L.byText(S,'#faceLayerList .fl-empty',mode==='before' ? /沒有直屬角材/ : /面 1 的鋪排承載面上有 15 支角材/);
+  if (!empty) throw Error('V533_09_EXPECT_SOURCE_MESSAGE');
+  const r=await L.reveal(S,empty.sel,empty.nth);
+  const target=r && await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest('.fl-empty')?.textContent,[r.x,r.y]);
+  check('V533_09_LEFT_MESSAGE_HIT',typeof target==='string' && (mode==='before' ? target.includes('沒有直屬角材') : target.includes('面 1 的鋪排承載面上有 15 支角材')), {target});
+  await snap('09-source-face-layer');
 };
