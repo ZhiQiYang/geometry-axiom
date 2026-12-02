@@ -490,7 +490,12 @@ class ManualReceiptTests(unittest.TestCase):
         spec = importlib.util.spec_from_file_location('intake_core_fixture', Path(__file__).with_name('test_patch_intake.py'))
         base = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(base)
-        case = base.IntakeCoreTests('test_manifest_accepts_real_synthetic_artifact')
+        class AuditableFixture(base.IntakeCoreTests):
+            def write(self, path, data):
+                if path == '公理層.md':
+                    super().write('tests/binaries.py', b'REGISTRY = []\n')
+                super().write(path, data)
+        case = AuditableFixture('test_manifest_accepts_real_synthetic_artifact')
         case.setUp()
         self.addCleanup(case.doCleanups)
         body = '~~~\n' + chr(96)*3 + 'json\n' + json.dumps(case.manifest) + '\n' + chr(96)*3 + '\n'
@@ -524,12 +529,24 @@ class ManualReceiptTests(unittest.TestCase):
             return subprocess.CompletedProcess(argv, proc.returncode,
                 ('INTAKE_TEST_DRIVER_RESULT ' + json.dumps(frame) + '\n').encode(), proc.stderr)
         params = (case.repo, export, source, case.base)
-        receipt = m.verify_pipeline(*params, logs, run_fixture, 'benign-test-fixture')
+        image_id = os.environ.get('GEOMETRY_INTAKE_FIXTURE_IMAGE_ID')
+        run = m.Capsule(image_id) if image_id else run_fixture
+        mode = 'rootless-podman:' + image_id if image_id else 'benign-test-fixture'
+        receipt = m.verify_pipeline(*params, logs, run, mode)
         self.assertEqual([v['label'] for v in receipt['checks']],
             ['step:T','step:P','withdrawal:M_VALUE:before','withdrawal:M_VALUE:red','withdrawal:M_VALUE:restored'],
             'L1_MANUAL_ORDERED_PHASES')
         self.assertEqual([v['verdict']['failed'] for v in receipt['checks']], [1,0,0,1,0], 'L1_MANUAL_NAMED_RED_GREEN')
         self.assertEqual(m.verify_receipt(*params, logs), receipt)
+        original = copy.deepcopy(receipt)
+        original.update(schema='geometry-patch-intake-receipt/1', mode='isolated-root-supervisor',
+                        status='verified', branch='intake/100')
+        for item in original['checks']:
+            item['matched'] = True
+        for item in original['withdrawals']:
+            item['restored'] = True
+        (logs / 'receipt.json').write_bytes(m.core.canonical(original))
+        self.assertEqual(m.verify_original(*params, logs)['final_tree'], receipt['final_tree'])
         def disallow(change, message):
             with self.subTest(message=message):
                 modified = copy.deepcopy(receipt)
