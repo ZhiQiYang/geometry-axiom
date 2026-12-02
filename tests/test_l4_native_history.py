@@ -231,6 +231,57 @@ class NativeHistoryContracts(unittest.TestCase):
                                         msg='L4_NATIVE_PROJECT_ONLY_AFTER_RECEIPT_VALIDATION'):
                 self.replay()
 
+    def test_reconnected_main_cohorts_have_original_positive_contracts(self):
+        expected = {
+            'node:w1_skeleton_presentation', 'py:test_w1_derived_host_projection',
+            'node:source_schedule_app', 'node:source_timber_schedule',
+            'py:test_source_timber_schedule', 'node:x1_existing_fill_session',
+            'py:test_x1_existing_fill',
+        }
+        rows = registry.load_registry(self.root)
+        self.assertEqual(expected, expected & {row['name'] for row in rows},
+                         'L4_MAIN_RECONNECT_NEW_COHORTS')
+        self.replay()
+
+    def _check_positive_main_contract(self, name, change, expected_marker, marker):
+        # First validate the full immutable main fixture using the real guards.
+        # Then alter only the runner's in-memory accounting input so this test
+        # precisely verifies preservation of #533's positive assertions.
+        rows = registry.load_registry(self.root)
+        costs = registry.timing_profile(self.root)['added']
+        profiles = registry.timing_profile(self.root)['profiles']
+        self.assertIn(name, {row['name'] for row in rows}, marker + '_FIXTURE')
+        changed = json.loads(json.dumps(rows))
+        if change == 'remove':
+            changed = [row for row in changed if row['name'] != name]
+        elif change == 'order':
+            next(row for row in changed if row['name'] == name)['order'] += '_changed'
+        elif change == 'count':
+            next(row for row in changed if row['name'] == name)['expected']['count'] += 1
+        else:
+            raise AssertionError('L4_MAIN_RECONNECT_UNKNOWN_NEGATIVE_CONTROL')
+        with mock.patch.object(registry, 'load_registry', return_value=changed), \
+                mock.patch.object(native_shards, 'added_suite_costs', return_value=costs), \
+                mock.patch.object(native_shards, 'measured_profiles', return_value=profiles):
+            with self.assertRaisesRegex(AssertionError, expected_marker, msg=marker):
+                self.replay()
+
+    def test_reconnected_w1_positive_count_still_guards(self):
+        self._check_positive_main_contract(
+            'node:w1_skeleton_presentation', 'remove',
+            'W1_NEW_SUITES_REGISTERED_ONCE', 'L4_MAIN_W1_ACCOUNTING_RETAINED')
+
+    def test_reconnected_u1_positive_order_still_guards(self):
+        self._check_positive_main_contract(
+            'node:source_schedule_app', 'order',
+            'U1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT', 'L4_MAIN_U1_ACCOUNTING_RETAINED')
+
+    def test_reconnected_x1_exact_census_still_guards(self):
+        self._check_positive_main_contract(
+            'node:x1_existing_fill_session', 'count',
+            'X1_NEW_SUITES_EXACT_CENSUS', 'L4_MAIN_X1_ACCOUNTING_RETAINED')
+
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
