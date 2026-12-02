@@ -120,12 +120,15 @@ CASES = [
 
 FILES = (
     '.github/scripts/evidence_adopt.py',
+    '.github/scripts/evidence_adopt_actions.py',
     '.github/scripts/evidence_adopt_stage.py',
     '.github/scripts/evidence_adopt_canvas_payload.py',
     '.github/scripts/test_evidence_adopt_stage.py',
+    '.github/scripts/test_evidence_adopt_sources_hardening.py',
     '.github/scripts/test_evidence_adopt_canvas_payload.py',
     '.github/scripts/test_l2_canvas_import.cjs',
     'geometry-web/canvas_registry.js', 'geometry-web/cdp_floor.js',
+    'tests/architecture_contract.py',
 )
 
 def main():

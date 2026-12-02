@@ -77,6 +77,8 @@ class StageTests(unittest.TestCase):
                       'head_sha': self.head, 'status': 'completed', 'conclusion': 'success'}]
         self.api = types.SimpleNamespace(json=lambda method, endpoint: self.responses[endpoint],
             pages=lambda endpoint, field: self.jobs, bytes=lambda method, endpoint: raw)
+        load(HERE / 'test_evidence_adopt_sources_hardening.py', 'stage_control_fixture').attach_synthetic_control_sources(
+            self.api, {self.head}, self.addCleanup, contents=True)
         self.logs = self.folder / 'logs'
         self.out = self.folder / 'candidate.json'
         self.calls = []

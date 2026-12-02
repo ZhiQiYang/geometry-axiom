@@ -207,6 +207,7 @@ class PipelineTests(unittest.TestCase):
         for path in ['.github/workflows/' + name for name in self.core.PRODUCERS.values()] + ['.github/actions/install-cjk-fonts/action.yml']:
             target = self.source / path; target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes((ROOT / path).read_bytes())
+        load(HERE / 'test_evidence_adopt_sources_hardening.py', 'l2_control_fixture').seed_control_fixture(self.source)
         (self.source / 'README').write_text('Synthetic pipeline. No official evidence.\n')
         self.work_git(self.source, 'init', '-q', '--initial-branch=main')
         self.work_git(self.source, 'add', '.')

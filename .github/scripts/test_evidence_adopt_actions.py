@@ -120,6 +120,8 @@ class ActionTests(unittest.TestCase):
         self.clock = Clock()
 
     def dispatch(self):
+        load('test_evidence_adopt_sources_hardening').attach_synthetic_control_sources(
+            self.api, {MAIN, HEAD}, self.addCleanup)
         return self.actions.dispatch_all(self.core, self.api, self.context, self.plan, self.out,
                                          sleep=self.clock.sleep, clock=self.clock)
 
