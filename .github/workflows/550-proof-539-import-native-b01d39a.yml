@@ -1,0 +1,63 @@
+name: Confirm 539-import-native-b01d39a
+on:
+  push:
+    branches: [codex/550-proof-539-import-native-b01d39a]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  adopt-official-measurements:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b01d39a8d0820ee1df08462754a979106bc7a32a
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Stage the exact official measurement archives with the registry importer
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = b01d39a8d0820ee1df08462754a979106bc7a32a
+          mkdir "$RUNNER_TEMP/import-stage"
+          mkdir "$RUNNER_TEMP/import-46917694277"
+          python3 -B tests/native_registry.py --import-suite node:derived_host_presentation --run-id 46917694277 --job-id 143590181076 --artifact-id 15626512233 --member report.json --planning-upper-ms 30000 --out "$RUNNER_TEMP/import-46917694277"
+          cp -a "$RUNNER_TEMP/import-46917694277/." "$RUNNER_TEMP/import-stage/"
+          mkdir "$RUNNER_TEMP/import-46917687244"
+          python3 -B tests/native_registry.py --import-suite py:test_l4_native_history --run-id 46917687244 --job-id 143590151659 --artifact-id 15627781220 --member report.json --planning-upper-ms 11000 --out "$RUNNER_TEMP/import-46917687244"
+          cp -a "$RUNNER_TEMP/import-46917687244/." "$RUNNER_TEMP/import-stage/"
+          mkdir "$RUNNER_TEMP/import-46917679312"
+          python3 -B tests/native_registry.py --import-suite py:test_l4_mutation_history --run-id 46917679312 --job-id 143590121273 --artifact-id 15626587205 --member report.json --planning-upper-ms 9000 --out "$RUNNER_TEMP/import-46917679312"
+          cp -a "$RUNNER_TEMP/import-46917679312/." "$RUNNER_TEMP/import-stage/"
+          mkdir "$RUNNER_TEMP/import-46917671139"
+          python3 -B tests/native_registry.py --import-suite py:test_l4_fixture_inventory --run-id 46917671139 --job-id 143590093387 --artifact-id 15626432376 --member report.json --planning-upper-ms 1000 --out "$RUNNER_TEMP/import-46917671139"
+          cp -a "$RUNNER_TEMP/import-46917671139/." "$RUNNER_TEMP/import-stage/"
+          mkdir "$RUNNER_TEMP/import-46917661965"
+          python3 -B tests/native_registry.py --import-suite node:l4_canvas_history --run-id 46917661965 --job-id 143590061658 --artifact-id 15626372347 --member report.json --planning-upper-ms 6000 --out "$RUNNER_TEMP/import-46917661965"
+          cp -a "$RUNNER_TEMP/import-46917661965/." "$RUNNER_TEMP/import-stage/"
+
+      - name: Package the exact staged files
+        run: |
+          set -euo pipefail
+          test -z "$(git status --porcelain=v1 --untracked-files=no)"
+          test -n "$(find "$RUNNER_TEMP/import-stage" -type f -print -quit)"
+          cp -a "$RUNNER_TEMP/import-stage/." .
+          git add -- tests/suites.d tests/native-costs.d tests/registry-evidence/native
+          git diff --cached --quiet && exit 1
+          mkdir "$RUNNER_TEMP/receipts"
+          git write-tree > "$RUNNER_TEMP/receipts/tree.txt"
+          git rev-parse HEAD > "$RUNNER_TEMP/receipts/base.txt"
+          git diff --cached --name-status > "$RUNNER_TEMP/receipts/files.txt"
+          cat "$RUNNER_TEMP/receipts/files.txt"
+          git -c user.name=Codex -c user.email=codex@users.noreply.github.com commit -m '以官方 suite 量測採入計數與成本'
+          git rev-parse HEAD > "$RUNNER_TEMP/receipts/head.txt"
+          git update-ref refs/heads/line3-official-result HEAD
+          git bundle create "$RUNNER_TEMP/receipts/official.bundle" refs/heads/line3-official-result ^b01d39a8d0820ee1df08462754a979106bc7a32a
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: official-native-import
+          path: ${{ runner.temp }}/receipts/
+          if-no-files-found: error
