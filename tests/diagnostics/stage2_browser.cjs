@@ -2,14 +2,16 @@
 
 // H7：場景寫入只由真正 DOM 控制及 CDP Input 進入；evaluate 只作唯讀觀測。
 // 唯一瀏覽器屬性修改是停用原生 picker，使用產品既有下載／input 路徑。
-// 未在 Chromium 實跑；Node 自測不能代替產品驗收。
+// Node 自測與 Chromium 走查有各自的報告。
 const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
+const {isDeepStrictEqual} = require('node:util');
 const {ProductGap, EnvironmentBlocked, HarnessFailure} = require('./stage2_judge.cjs');
 const sha = value => createHash('sha256').update(value).digest('hex');
 const copy = value => JSON.parse(JSON.stringify(value));
-const equal = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+// JSON 的物件鍵順序與頁面原型不在契約內；陣列順序、鍵集合、值與型別都要相等。
+const equal = (a,b) => isDeepStrictEqual(a,b,true);
 const idsEqual = (a,b) => equal([...a].sort((x,y)=>x-y),[...b].sort((x,y)=>x-y)) && new Set(a).size===a.length && new Set(b).size===b.length;
 const F = key => `[data-pf-field="${key}"]`;
 const A = key => `[data-pf-action="${key}"]`;
@@ -145,10 +147,20 @@ class UI {
         const e=[...document.querySelectorAll(s)].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden';});
         if(!e)return null;
         const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,hit=document.elementFromPoint(x,y);
-        let p=e.parentElement;while(p&&!(p.scrollHeight>p.clientHeight+2&&/(auto|scroll)/.test(getComputedStyle(p).overflowY)))p=p.parentElement;
-        const box=p?.getBoundingClientRect();
+        let scroll=null;
+        for(let p=e.parentElement;p;p=p.parentElement){
+          const style=getComputedStyle(p),box=p.getBoundingClientRect();
+          const clippedX=x<box.left||x>=box.right;
+          const horizontal=clippedX&&p.scrollWidth>p.clientWidth+2&&/(auto|scroll)/.test(style.overflowX);
+          const vertical=p.scrollHeight>p.clientHeight+2&&/(auto|scroll)/.test(style.overflowY);
+          if(!horizontal&&!vertical)continue;
+          scroll={x:Math.max(4,Math.min(innerWidth-4,box.left+Math.min(40,box.width/2))),
+            y:Math.max(4,Math.min(innerHeight-4,(box.top+box.bottom)/2)),
+            dx:horizontal?(x<box.left?-120:120):0,dy:horizontal?0:(y>(box.top+box.bottom)/2?120:-120)};
+          break;
+        }
         return {x,y,disabled:!!e.disabled,hit:!!hit&&(e===hit||e.contains(hit)||hit.tagName==='LABEL'&&hit.contains(e)),
-          scroll:box?{x:Math.max(4,Math.min(innerWidth-4,box.left+Math.min(40,box.width/2))),y:Math.max(4,Math.min(innerHeight-4,(box.top+box.bottom)/2)),dy:y>(box.top+box.bottom)/2?120:-120}:null,
+          scroll,
           bounds:[r.left,r.top,r.right,r.bottom],hitElement:hit?.id||hit?.tagName};
       },sel);
       if(!state)this.gap({reason:'控制不存在或不可見',selector:sel});
@@ -159,7 +171,7 @@ class UI {
         await this.pause(80);continue;
       }
       if(!state.scroll)this.gap({reason:'控制被遮擋',selector:sel,state});
-      await this.mouse('mouseWheel',state.scroll.x,state.scroll.y,{deltaX:0,deltaY:state.scroll.dy});await this.pause(80);
+      await this.mouse('mouseWheel',state.scroll.x,state.scroll.y,{deltaX:state.scroll.dx,deltaY:state.scroll.dy});await this.pause(80);
     }
     this.gap({reason:'真實滾輪操作後仍點不到控制',selector:sel});
   }
