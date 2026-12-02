@@ -1,0 +1,54 @@
+name: Confirm 544-l2-red-209fb21
+on:
+  push:
+    branches: [codex/550-proof-544-l2-red-209fb21]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  named-red:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 209fb217afe8553dca2133b86537fd670e06b407
+          persist-credentials: false
+      - name: Verify four named T-only failures with a clean child environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/l2-red/home" "$RUNNER_TEMP/l2-red/raw"
+          git rev-parse HEAD > "$RUNNER_TEMP/l2-red/raw/source"
+          test "$(cat "$RUNNER_TEMP/l2-red/raw/source")" = 209fb217afe8553dca2133b86537fd670e06b407
+          env -i PATH=/usr/bin:/bin LANG=C.UTF-8 HOME="$RUNNER_TEMP/l2-red/home" OUT="$RUNNER_TEMP/l2-red/raw" python3 -B - <<'PY'
+          import os, pathlib, re, subprocess, sys
+          root=pathlib.Path('.github/scripts')
+          dest=pathlib.Path(os.environ['OUT'])
+          failures=[]
+          suites=[
+              ('test_l2_execution_isolation',22,22,['L2H_CHILD_ENV_ALLOWLIST','L2H_WHOLE_ACTION_BOUNDARY']),
+              ('test_l2_job_shell',17,17,['L2H_ARTIFACT_ALLOWLIST','L2H_ALL_DISPATCH_RUNS_ISOLATED']),
+              ('test_evidence_adopt_sources_hardening',19,43,['L2B_FULL_COLD_SOURCE_CHECK','L2B_NEW_STDLIB_SHADOW']),
+              ('test_evidence_adopt_registry_hardening',12,4,['L2R_MANUAL_ACTUAL_NO_ANCHOR','L2R_EVENT_ALIAS_MISMATCH_REFUSED']),
+          ]
+          for name, tests, count, markers in suites:
+              p=subprocess.run([sys.executable,'-B',str(root/(name+'.py'))],capture_output=True)
+              (dest/(name+'.stdout')).write_bytes(p.stdout)
+              (dest/(name+'.stderr')).write_bytes(p.stderr)
+              (dest/(name+'.exit')).write_text(str(p.returncode)+'\n')
+              log=(p.stdout+p.stderr).decode()
+              ok=(p.returncode==1 and bool(re.search(r'(?m)^Ran '+str(tests)+r' tests? in ',log))
+                  and bool(re.search(r'(?m)^FAILED \(failures='+str(count)+r'\)$',log))
+                  and len(re.findall(r'(?m)^FAIL: ',log))==count and not re.search(r'(?m)^ERROR: ',log)
+                  and all(s in log for s in markers))
+              print(name,p.returncode,re.findall(r'(?m)^(?:Ran [^\n]+|FAILED [^\n]+)',log)[-2:],ok)
+              if not ok:
+                  failures.append(name)
+          assert not failures, failures
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: l2-544-T-only
+          path: ${{ runner.temp }}/l2-red/raw/
+          if-no-files-found: error
