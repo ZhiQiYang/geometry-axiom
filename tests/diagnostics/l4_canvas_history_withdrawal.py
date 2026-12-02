@@ -34,7 +34,14 @@ CURRENT_EXPECTED = """  const before=JSON.stringify(current),expected=structured
   }
 """
 OLD_EXPECTED = """  const before=JSON.stringify(current),expected=structuredClone(current.golden);
-  for(const id of ['P2055','P20551','P9998','P1231','P2057','P5121','P4921','P5191']){expected.total-=expected.sections[id];delete expected.sections[id];}
+  // Recreate the pre-L4 subtraction bug using the checkout's declared IDs.
+  // Newly injected in-memory IDs remain unaccounted, without a per-PR list.
+  const declaredIds=fs.readdirSync(path.join(root,registry.DIRECTORY)).map(file=>path.basename(file,'.json'));
+  for(const id of [...declaredIds,'P9998']){
+    if(!current.baseline.ids.includes(id)&&!['P2052','P1162'].includes(id)&&Object.hasOwn(expected.sections,id)){
+      expected.total-=expected.sections[id];delete expected.sections[id];
+    }
+  }
 """
 CURRENT_R03 = """function synthetic(){const current=require('../geometry-web/canvas_registry.js').legacyView(),old=extension.projectGolden(current.golden);return {old,golden:{...structuredClone(old),total:old.total+extension.COUNT,sections:{...old.sections,P205:extension.COUNT}},plan:current.plan};}
 """

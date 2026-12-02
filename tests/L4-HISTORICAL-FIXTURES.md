@@ -139,6 +139,11 @@ workflow／evidence 工具；沒有任何本片腳本可把 pending 或 stale �
 
 ## 接回 main 16f64b65（PR #539）
 
+J3 亦將 canvas 的「撤回到舊扣除式 expected」負控制改為從 checkout 真實宣告
+推導當時已知 ID；新增的記憶體夾具 ID 仍故意漏算。原要求失敗的測試清單、
+marker、AssertionError 及 0／1／0 均不變。這避免 #533 新段造成另一個先紅，
+遮住「歷史 count 被抄成 actual」的指定反證；不在撤回器追加 PR ID 清單。
+
 合流後仍使用固定歷史集合的正向投影；`P5121`、`P4921`、`P5191`
 由完整 current canvas registry 驗證，不再加入 R205D 扣除清單。
 `test_unittest_runner.py` 保留 #533 的 W1、U1、X1 具名 accounting，
