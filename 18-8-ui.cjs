@@ -44,18 +44,23 @@ async function D14(p){
   return {draftChooser:await p.locator('#gridDraftChooser[open]').count()};
 }
 async function D04(p){
-  await sample(p);const card=p.locator('.ocard[data-kind="boundary"][data-id="1"]').first();
-  await card.click({position:{x:32,y:20}});
-  const enter=card.locator('.card-enter');
-  const reachable=await enter.evaluate(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return hit && (hit===n || n.contains(hit));});
-  if(reachable)await enter.click();else await click(p,'#inspEnter');
-  await p.locator('[data-face-tool="select"]').waitFor({state:'visible'});
+  await click(p,'#fileMenuBtn');const chooser=p.waitForEvent('filechooser');await click(p,'#btnOpen');
+  const scene=['surface 1 origin 0 0 0 u +x v +y outline 0,0 4000,0 4000,3000 0,3000','timber 10 27 33 role boundary','place 10 on 1 at-face e0 +u +n',''].join('\n');
+  await (await chooser).setFiles({name:'single-timber.scene',mimeType:'text/plain',buffer:Buffer.from(scene)});
+  await p.waitForFunction(async()=>!oc.busy && !ReferenceWorkspace.busy && (await apiRequest('dump')).text.includes('timber 10 27 33'));
+  const enter=p.locator('.ocard[data-kind="boundary"][data-id="1"] .card-enter').first();
+  await enter.waitFor({state:'visible'});await enter.press('Enter');
+  await p.waitForFunction(()=>oc.focus?.t==='face' && oc.focus.id===1 && !oc.busy);
+  const lesson=p.locator('#lessonDismiss, #lessonClose, [data-lesson-close]').filter({visible:true}).first();
+  if(await lesson.count())await lesson.click();
   for(const [toggle,cls] of [['#workspaceToggleLeft','drawer-left-open'],['#workspaceToggleRight','drawer-right-open']]){
     if(width===390&&await p.locator('body.'+cls).count())await click(p,toggle);
   }
   await click(p,'[data-face-tool="select"]');
-  const timber=p.locator('.face-timber[data-face-hit^="t:"]').first();
-  const id=await timber.getAttribute('data-face-hit');await timber.click();await p.keyboard.press('Delete');
+  const timber=p.locator('.face-timber[data-face-hit="t:10"]');
+  const id=await timber.getAttribute('data-face-hit');await timber.click();
+  await p.waitForFunction(()=>fe.sel?.kind==='timber' && fe.sel.id===10 && fe.timberSelection.size===1);
+  await p.keyboard.press('Delete');
   const modal=p.locator('dialog.reference-impact[open]');
   if(fixed)await modal.waitFor();
   else {await p.waitForTimeout(1000); assert.equal(await modal.count(),0);}
@@ -89,7 +94,10 @@ async function D07(p){
 (async()=>{
   const browser=await chromium.launch({executablePath:CHROME,args:['--no-sandbox']});
   try{
-    for(const scenario of [D12,D14,D04,D07]){
+    const names=(process.env.ISSUES_ONLY||'D12,D14,D04,D07').split(',');
+    const all={D12,D14,D04,D07};
+    for(const name of names){
+      const scenario=all[name];assert(scenario,'未知的情境 '+name);
       const context=await browser.newContext({viewport:{width,height:width===390?844:1000}});
       const page=await context.newPage(); page.setDefaultTimeout(10000);
       page.on('dialog',dialog=>dialog.accept());

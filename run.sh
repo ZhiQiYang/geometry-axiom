@@ -45,5 +45,7 @@ done
 case "$GROUP" in
   bom|space) node witness/run.cjs | tee "$OUT/browser.log" ;;
   issues) bash witness/issues.sh | tee "$OUT/browser.log" ;;
+  issue-d04) ISSUES_ONLY=D04 bash witness/issues.sh | tee "$OUT/browser.log" ;;
+  full-main) bash witness/final-flow.sh | tee "$OUT/browser.log" ;;
   *) exit 2 ;;
 esac
