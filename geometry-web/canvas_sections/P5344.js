@@ -32,6 +32,8 @@ module.exports=async({send,eval_,click,waitForUI,makeCheck,exceptionCount,expect
   }
   async function select(kind,id){
     await drawer('left');await ctl('.object-row[data-kind="'+kind+'"][data-id="'+id+'"]');
+    // Narrow layouts keep the left list drawer over the inspector (same rule as P5121).
+    if(await read('innerWidth<=900&&document.body.classList.contains("drawer-left-open")'))await ctl('#toggleLeft');
     await drawer('right');
     await wait('oc.sel?.kind==='+JSON.stringify(kind)+'&&oc.sel.id==='+id);
   }
