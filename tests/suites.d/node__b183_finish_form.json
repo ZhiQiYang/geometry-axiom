@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_b183_finish_form.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_b183_finish_form.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_b183_finish_form.js"
+  ],
+  "name": "node:b183_finish_form",
+  "order": "new/node__b183_finish_form",
+  "schema": "geometry-native-suite/1"
+}
