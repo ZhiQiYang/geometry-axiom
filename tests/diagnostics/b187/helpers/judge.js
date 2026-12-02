@@ -43,7 +43,9 @@ function judge(record) {
   check(MARKERS[0], () => r.schema === 'b187-browser-regression/1' && [1400, 390].includes(r.width) &&
     r.base === BASE && r.fixture.source === SOURCE && r.fixture.sha256 === FIXTURES[r.width].sha256 &&
     r.fixture.bytes === FIXTURES[r.width].bytes && scene(r.cold) && r.cold.timbers === 0 &&
-    r.cold.scene === r.fixture.scene && r.cold.hist.undo === 0 && r.cold.hist.redo === 0);
+    r.cold.scene === r.fixture.scene && history(r.beforeOpen) &&
+    r.beforeOpen.undo === 0 && r.beforeOpen.redo === 0 &&
+    r.cold.hist.undo === r.beforeOpen.undo + 1 && r.cold.hist.redo === 0);
   check(MARKERS[1], () => a.previewPhase === 'confirmable' && a.previewRows === 15 &&
     pointer.passed(a.previewClick) && zeroWrite(a.before, a.preview));
   check(MARKERS[2], () => scene(a.before) && scene(a.confirmed) && a.before.timbers === 0 &&
