@@ -1,0 +1,42 @@
+name: Export self contained H1 candidate delta
+on:
+  push:
+    branches: [codex/line1-h543-transfer-20261202]
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: driver
+          sparse-checkout: .github/h543-native-probe
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: repo
+          ref: b749e9ad8b1f7773008f772ed2319c3a2db1a1ed
+          fetch-depth: 0
+          persist-credentials: false
+      - working-directory: repo
+        run: |
+          set -euo pipefail
+          bundle="$GITHUB_WORKSPACE/driver/.github/h543-native-probe/543-candidate.bundle"
+          echo "a10fc404c7506817530692bcc14763dc82b53185a51569bdacd6d7676a51bbd3  $bundle" | sha256sum -c -
+          git fetch "$bundle" 'refs/heads/h543-*:refs/h543/*'
+          dest="$RUNNER_TEMP/product-pack"
+          mkdir -p "$dest"
+          printf '%s\n' 5dd82613235f51a2526dba166f4876e3ad4bfdc0 ^b749e9ad8b1f7773008f772ed2319c3a2db1a1ed ^16f64b652bf9100c8db1d563dbba5b1c7f42a459 > "$dest/revs"
+          git pack-objects --revs --stdout --no-reuse-delta < "$dest/revs" > "$dest/h543.pack"
+          git init --bare "$RUNNER_TEMP/empty.git"
+          git -C "$RUNNER_TEMP/empty.git" index-pack --stdin < "$dest/h543.pack"
+          git -C "$RUNNER_TEMP/empty.git" cat-file -t 5dd82613235f51a2526dba166f4876e3ad4bfdc0
+          git rev-list --objects --stdin < "$dest/revs" > "$dest/objects"
+          (cd "$dest" && sha256sum h543.pack revs objects > sha256.txt)
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h543-verified-self-contained-pack
+          path: ${{ runner.temp }}/product-pack
+          if-no-files-found: error
