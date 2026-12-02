@@ -1,0 +1,720 @@
+diff --git a/evidence/l4-cloud-20261126/README.md b/evidence/l4-cloud-20261126/README.md
+index 04d54058e1306ec51ec60fa8a36b0ad4f17324fa..76cb566c10e4a6fe401573ed18cafba285326c96 100644
+--- a/evidence/l4-cloud-20261126/README.md
++++ b/evidence/l4-cloud-20261126/README.md
+@@ -1,5 +1,7 @@
+ # 雲端實機核對：R16 U123-H:A 畫布高度（PR #448）與 R03 第二片未核對項（main b3c4b981，2026-11-26）
+ 
++本頁走查數字及 `main-b3c4b981/` 是 2026-11-26 的歷史原件；2026-12-02 工作包 18-9 只修驗證器、服務生命期與方法說明，沒有重跑本頁的 Chromium／oracle。新版驗證範圍見文末，不把原件改成當下 main 的新實測。
++
+ API worker 依 issue #455 任務 T7（留言 7169924221）在 main `b3c4b981bb96b118c1c05b7a1bd98062d710c8b2` 用真 Chrome 走兩件事：
+ 
+ - **A. R16 U123-H:A**：[PR #448](https://github.com/ZhiQiYang/geometry-axiom/pull/448) 的合併提交就是 `b3c4b981`（`git log`：parents `c432983b…`、`a2620da6…`，提交時間 2026-11-26 00:48:22 +0800）。依 [#123 決策 6436164902](https://github.com/ZhiQiYang/geometry-axiom/issues/123#issuecomment-6436164902) 的正常態畫布高度，在 1400×900、390×844、320×844 各走一次六個工作區，量畫布高度與工具列控制的中心點命中。
+@@ -12,7 +14,7 @@ API worker 依 issue #455 任務 T7（留言 7169924221）在 main `b3c4b981bb96
+ | 項目 | 層級 | 核對 | 結果 |
+ |---|---|---:|---|
+ | A. R16 U123-H:A 正常態畫布高度 | **L4**（高度） | 三尺寸×七個繪圖節點全過 | 1400×900 每個節點可用高度 ≥812（主畫布、面內、空間平面圖、空間投影、三視圖都是 812，完整網格與 3D 是 844）；390×844、320×844 ≥716（前五個 716，完整網格與 3D 748）。都沒有非繪圖 UI 覆蓋、25 點取樣全中、沒有頁面橫向溢出；只有主畫布、面內、完整網格另量了教學卡開啟時的高度，與關閉後的正常態相同 |
+-| A. R16 工具列控制中心點命中 | 1400：**L4**；390／320：**未通過，維持 L3** | 30 組中有 26 組的受測控制中心點全數命中 | 1400 全部控制中心點命中。390、320 只有完整網格的 `#igName`（設定區的網格名稱欄）點不到：它在視窗下方（top 912 > 844），滾輪與觸控都捲不到（發現 26-1）。其餘控制都命中，部分要先捲動 dock 或工具列 |
++| A. R16 工具列控制中心點命中 | 1400：**L4**；390／320：**未通過，維持 L3** | 30 組中有 26 組的受測控制中心點全數命中 | 1400 全部控制中心點命中。390、320 只有完整網格的 `#igName`（設定區的網格名稱欄）點不到：它在視窗下方（top 912 > 844），正式原件記錄指定路徑的 CDP 滾輪捲不到（發現 26-1）；觸控只是未存原件的探索，實體觸控未確認。其餘控制都命中，部分要先捲動 dock 或工具列 |
+ | B. R03 其餘三個起鋪角（3740×3301，沿 v） | **L4** | 3×（18＋8） | 右上、左下、右下各 53 支，與 oracle 逐支相同；七步全走通，冷開 generatorInvocations 0 |
+ | B. R03 板長沿 u（1680×3880） | **L4** | 18＋8 | 28 支，與 oracle 及凍結 F4 走道 golden（平移後）逐支相同 |
+ | B. R03 2500×3000（沿 v） | **L4** | 18＋8 | 30 支，與 oracle 逐支相同 |
+@@ -157,9 +159,9 @@ B 合計 162/162（第一階段 114、第二階段 48）。A 的 170/174 是 R16
+ 
+ ## 發現（只記錄，不修產品）
+ 
+-**26-1　390／320 px 完整網格：設定區用滑鼠滾輪或觸控滑動都捲不到（R16 控制可達性）。**
++**26-1　390／320 px 完整網格：指定路徑的 CDP 滾輪捲不到設定區（R16 控制可達性）。**
+ 
+-- 重現：390×844（或 320×844）→ 新專案 → 左上物件庫 →「網格系統」→ 在畫面任一處用滾輪向下捲，或用手指上滑。
++- 正式重現路徑：390×844（或 320×844）→ 新專案 → 左上物件庫 →「網格系統」→ 按 `revealCtl` 的可見容器與落點選擇，送出 CDP 滾輪；不外推成任意落點或實體手機觸控的結果。
+ - 結果：設定區的網格名稱欄 `#igName` 一直停在 top 912（視窗高 844），中心點不在視窗內。
+   - 捲動容器是 `.ig-layout`（可見高 748、內容高約 2479），但它的可見區被兩樣東西蓋滿：網格畫布 `#igGridView`（`touch-action: none`，滾輪用來縮放）與右側 `#igHeightDock`（`overscroll-behavior: contain`）。
+   - CDP 滾輪 30 步都捲不動（結果檔 `wheelContainers: ["ig-layout"]`）。
+@@ -249,8 +251,30 @@ verify exit=2
+ 
+ - `main-b3c4b981/r16/walk_r16_height.result.json` 的 `sizes` 依序是 1400×900、390×844、320×844 三筆；`checks` 共 174 項，與 `verify.txt` 的 4 項 FAIL 合計 170/174 一致。probe 共 14 份：`r16/` 2 份、`r03/` 12 份；`r03/` 另有 12 份 `walk_r03b.*.result.json` 與 6 份 `.gcanvas`。
+ 
+-**腳本的已知限制（不影響本次收據，重跑時要注意）**
++**舊腳本的已知限制（保存截至 df9205b 的審查紀錄；18-9 修正見下一節）**
+ 
+ - `scripts/walk_r16_height.js:18` 的 `ONLY_WIDTH` 會只跑一個尺寸但寫同一個結果檔；`scripts/verify_evidence.py` 只從檔內現有 `checks` 重算 `passed`，不要求三個尺寸都在，也不比對預期的 14 份 probe 清單。所以單尺寸重跑的輸出 `verify` 仍可能回 0；那種輸出只能當診斷，不能當 R16 完整核對。
+ - `scripts/serve-wt.sh:10` 用 `pkill -u <uid> -f "start_local.py --port <port>"` 與 `serve.py <port>` 停服務，沒有核對行程屬於本次工作樹。只適合在獨立的雲端 runner 上跑；同一帳號另有服務用同一埠時會被停掉。沒有證據顯示本次誤停過。
+ - 需求帳 R16 列與 2026-11-26 小節原寫「滾輪與觸控都捲不到」「`page.evaluate` 只讀」，已改成與本檔第 35–36、160–166 行一致：正式原件只有 CDP 滾輪，觸控上滑只是探索觀察；`page.evaluate` 唯一改瀏覽器屬性的是 `noPickers()`。
++
++## 2026-12-02：18-9 驗證器與服務流程修正
++
++回應 [7242732176](https://github.com/ZhiQiYang/geometry-axiom/pull/464#issuecomment-7242732176) 與 [7244270054](https://github.com/ZhiQiYang/geometry-axiom/pull/464#issuecomment-7244270054)。歷史結果、截圖、專案、`verify.txt` 及 oracle 收據保持原 bytes。
++
++- 完整模式逐一要求 1400×900、390×844、320×844，七工作區各自的正常／教學態合計 30 列，以及原有 174 個具名 R16 checks；R03 六案兩階段的 checks 亦核完整集合，重複不能補缺漏。
++- R16 的通過旗標必須與觀測相符：依固定控制清單核 selector／數量，以 `exists`、`visible`、`centerHit` 及首個命中點重算失敗清單，要求 `bad` 與通過旗標完全一致；高度、viewport、遮擋／漏樣本與頁面溢位亦從保存的 row 重算並對照 check 明細。裁切矩形六欄必須為有限數值，寬高分別等於 `max(0, right−left)` 與 `max(0, bottom−top)`。只把四個失敗旗標改成 true、把 `bad` 清空，或只改矩形邊界但保留原寬高，都會回具名完整性失敗。另有一致的矮畫布反例，證明觀測失敗仍是產品失敗，不會一律被改列資料錯誤。
++- 舊原件沒有另存繪圖節點 `exists`／`visible` 與取樣數，因此只用其已存矩形、遮擋及漏樣本清單核可重算的部分，沒有補寫歷史欄位；新 `mode=complete` 產製明存這三欄，驗證器要求完整。這不替代實機重跑或推送前的獨立來源證明。
++- 明列 14 份 probe，核非空版本、新鮮度、結果與 probe 的程序身分；R16 前後是同次服務，R03 冷開是不同 pid／session。缺檔、額外 probe、錯尺寸、錯工作區／狀態都回完整性失敗。
++- oracle 六案各綁定固定案例檔名與實際輸入 bytes 的 SHA-256，並核各案支數、輪廓、配方偏好、layout、逐支相等、衝突與 F4 結果。新 oracle 產製同時記錄 bytes；舊收據沒有此欄時仍以完整原始 bytes 重算 hash，有 bytes 欄則必須相等。這是收據內部一致性檢查，未重跑 oracle，也不補足首次推送前的獨立產製證明。
++- `ONLY_WIDTH` 僅接受 1400／390／320，寫 `walk_r16_height.diagnostic-<寬>.result.json` 並標 `mode=diagnostic`，不覆蓋完整結果；正式驗證器拒絕診斷模式。沒有 mode 的舊原件仍須通過完整矩陣，不能靠缺欄略過覆蓋要求。
++- `serve-wt.sh` 以前置 [#459 的 owned_server.py](../diag-derived-host-20261126/scripts/owned_server.py) 核所有權，啟動前拒絕占用埠；不使用 `pkill`。`run_all.sh` 用全新私有回報目錄，每階段後及失敗退出時停止自己已記錄的服務，保留走查失敗結束碼。服務歸屬 helper 必須隨同 18-9 的 #459 前置採入。
++
++回歸入口（驗證器測試複製歷史原件後改動副本；服務測試使用受控替身及一個真占用 socket，Node 測試只驗產製輸出路由）：
++
++```sh
++python3 -I evidence/l4-cloud-20261126/scripts/test_verify_evidence.py
++python3 -I evidence/l4-cloud-20261126/scripts/test_service_lifecycle.py
++node --test evidence/l4-cloud-20261126/scripts/test_r16_output_mode.js
++```
++
++這些不是正式 native census、Chromium 新實跑或使用者 L5 驗收。原始 170/174 的四個失敗仍必須列為 `CHECK-FAIL`、完整歷史原件驗證仍回 exit 2；具名撤回與本次 raw 另附工作包交付索引。
+diff --git a/evidence/l4-cloud-20261126/scripts/oracle_compare_r03b.py b/evidence/l4-cloud-20261126/scripts/oracle_compare_r03b.py
+index f436ac9f57e91ef0313e971f7658e232ba075e16..dcd026938008d8a02e530b2b1ab536ee5f0986f9 100644
+--- a/evidence/l4-cloud-20261126/scripts/oracle_compare_r03b.py
++++ b/evidence/l4-cloud-20261126/scripts/oracle_compare_r03b.py
+@@ -30,7 +30,8 @@ def okind(t):
+ 
+ items, ok_all = {}, True
+ for f in sorted(out_dir.glob('walk_r03b.*.phase1.result.json')):
+-    R = json.loads(f.read_bytes())
++    input_bytes = f.read_bytes()
++    R = json.loads(input_bytes)
+     item = R['item']
+     rec = R['recipeUsed']
+     corner, along, d = rec['preference']['corner'], rec['preference']['lengthAlong'], rec['defaults']
+@@ -46,7 +47,7 @@ for f in sorted(out_dir.glob('walk_r03b.*.phase1.result.json')):
+     res = {'outline': R['outline'], 'preference': rec['preference'], 'layout': layout, 'appMembers': len(app), 'oracleMembers': len(exp),
+            'multisetEqual': app == exp, 'allAxB27x33': axb, 'oracleCheckFailures': chk, 'oracleConflicts': o['conflicts'], 'oracleCoreLimits': o['core_limits'],
+            'onlyInApp': [list(x) for x in sorted(set(app) - set(exp))][:10], 'onlyInOracle': [list(x) for x in sorted(set(exp) - set(app))][:10],
+-           'input': {'file': f.name, 'sha256': hashlib.sha256(f.read_bytes()).hexdigest()}}
++           'input': {'file': f.name, 'sha256': hashlib.sha256(input_bytes).hexdigest(), 'bytes': len(input_bytes)}}
+     if item == 'along-u':
+         room_g = golden['rooms']['F4走道']
+         fx = next((l for l in room_g['layouts'] if l['layout'] == layout), None)
+diff --git a/evidence/l4-cloud-20261126/scripts/run_all.sh b/evidence/l4-cloud-20261126/scripts/run_all.sh
+index 06a3127a7f32aee34f7be49e000d2f70c2e2b022..bba0bcc8d798cc345be742c4a92f705f717c4510 100755
+--- a/evidence/l4-cloud-20261126/scripts/run_all.sh
++++ b/evidence/l4-cloud-20261126/scripts/run_all.sh
+@@ -1,30 +1,47 @@
+ #!/bin/bash
+-# usage（非 root，TMPDIR 已設）: run_all.sh <main 工作樹 A（R16 用）> <main 工作樹 B（R03 用）> <輸出目錄>
+-# A. R16：重啟私人服務（port 18881）一次、存 probe，跑 walk_r16_height.js（三個尺寸各開新瀏覽器）。
+-# B. R03：每個項目、每個階段前都重啟私人服務（port 18871，新程序／新 session）並存 probe；
+-#    第一階段 6 項各開新瀏覽器另存 .gcanvas；第二階段 6 項各在新服務程序＋新瀏覽器冷開；最後跑 oracle 逐支對照。
+-# 任一 walk 或對照失敗記 rc=1，其餘照跑，最後以非 0 結束（set -eo pipefail；probe 不是 fresh:true 則立即停止）。
++# Complete R16 (three sizes) and R03 (six cases, two fresh-service phases).
++# Stop only the service started by this invocation; preserve walk failures.
+ set -eo pipefail
+ here=$(cd "$(dirname "$0")" && pwd)
+ wtA=$1; wtB=$2; out=$3
+ [ -n "$out" ] || { echo "usage: run_all.sh <wtA> <wtB> <out>"; exit 2; }
++run_fb=$(mktemp -d "${TMPDIR:?TMPDIR unset}/l4-cloud-20261126.XXXXXXXX")
++active_wt=""; active_port=""; active_fb=""
++stop_current() {
++  if [ -n "$active_wt" ]; then
++    if ! bash "$here/serve-wt.sh" --stop "$active_wt" "$active_port" "$active_fb"; then return 1; fi
++    active_wt=""; active_port=""; active_fb=""
++  fi
++}
++cleanup() {
++  status=$?
++  trap - EXIT
++  if ! stop_current; then status=1; fi
++  exit "$status"
++}
++trap cleanup EXIT
++trap 'exit 130' INT
++trap 'exit 143' TERM
+ mkdir -p "$out/r16/screens" "$out/r03/screens"
+-probe() { # <worktree> <port> <feedback dir> <probe file>
++probe() {
+   bash "$here/serve-wt.sh" "$1" "$2" "$3" | tail -1 > "$4"
++  active_wt=$1; active_port=$2; active_fb=$3
+   grep -q '"fresh": true' "$4" || { echo "probe not fresh: $4"; cat "$4"; exit 1; }
+ }
+ rc=0
+-probe "$wtA" 18881 "$TMPDIR/fb-r16" "$out/r16/runtime-probe.json"
++probe "$wtA" 18881 "$run_fb/r16" "$out/r16/runtime-probe.json"
+ WT="$wtA" bash "$here/run_one.sh" walk_r16_height.js 18881 "$out/r16" > /dev/null || { echo "walk_r16_height FAILED"; rc=1; }
+ (cd "$wtA" && python3 geometry-web/runtime_version.py --probe 18881) > "$out/r16/runtime-probe.after.json"
++stop_current
+ items="corner-max-min corner-min-max corner-max-max along-u size-2500x3000 recipes"
+ for ph in 1 2; do
+   for it in $items; do
+-    probe "$wtB" 18871 "$TMPDIR/fb-r03-$it-p$ph" "$out/r03/runtime-probe.$it.phase$ph.json"
++    probe "$wtB" 18871 "$run_fb/r03-$it-p$ph" "$out/r03/runtime-probe.$it.phase$ph.json"
+     PHASE=$ph ITEM=$it LOG_NAME="walk_r03b.$it.phase$ph.log" bash "$here/run_one.sh" walk_r03b.js 18871 "$out/r03" > /dev/null || { echo "walk_r03b $it phase$ph FAILED"; rc=1; }
++    stop_current
+   done
+ done
+ python3 -I "$here/oracle_compare_r03b.py" "$wtB" "$out/r03" > "$out/r03/oracle-compare.log" 2>&1 || { echo "oracle compare FAILED"; rc=1; }
+ for wt in "$wtA" "$wtB"; do (cd "$wt" && echo "$wt" && git rev-parse HEAD && git status --short | wc -l); done > "$out/worktree-state.txt"
+ echo "run_all rc=$rc"
+-exit $rc
++exit "$rc"
+diff --git a/evidence/l4-cloud-20261126/scripts/serve-wt.sh b/evidence/l4-cloud-20261126/scripts/serve-wt.sh
+index 0c8078bc0ae43e0e2d24aa0b149c39dab203d61e..1a3f5ed931ae96826ccb17aef406077500bcedd0 100755
+--- a/evidence/l4-cloud-20261126/scripts/serve-wt.sh
++++ b/evidence/l4-cloud-20261126/scripts/serve-wt.sh
+@@ -1,18 +1,17 @@
+ #!/bin/bash
+-# usage: serve-wt.sh <main worktree dir> <port> <feedback dir>   (private test server, not a user's service)
+-# 改自 evidence/l4-cloud-20261123/scripts/serve-wt.sh：要求非 root、回報目錄在 $TMPDIR 底下、Node 24。
+-# 唯一差異：本機沒有 /opt/node24，改用 PATH 上的 node（仍檢查 v24.）；加 pipefail。
++# usage: serve-wt.sh [--stop] <worktree> <port> <private feedback directory>
++# Reuse PR #459's pidfd/boot/start-time/worktree/session ownership checks.
+ set -eo pipefail
+-wt=$1; port=$2; fb=$3
+-[ "$(id -u)" != 0 ] || { echo "must run as non-root"; exit 1; }
+-case "$fb" in "${TMPDIR:?TMPDIR unset}"/*) ;; *) echo "feedback dir must be under TMPDIR=$TMPDIR"; exit 1;; esac
+-cd "$wt"
+-pkill -u "$(id -u)" -f "start_local.py --port $port" || true; pkill -u "$(id -u)" -f "serve.py $port" || true; sleep 2
++here=$(cd "$(dirname "$0")" && pwd)
++owner="$here/../../diag-derived-host-20261126/scripts/owned_server.py"
++[ -f "$owner" ] || { echo "PR #459 owned_server.py prerequisite missing"; exit 1; }
++if [ "${1:-}" = "--stop" ]; then
++  shift
++  exec python3 "$owner" --stop "$@"
++fi
++[ "$#" = 3 ] || { echo "usage: serve-wt.sh [--stop] <worktree> <port> <feedback>"; exit 2; }
+ ulimit -s 16384
+ export LANG=C.UTF-8 LC_ALL=C.UTF-8
+ node -v | grep -q '^v24\.' || { echo "node 24 required"; exit 1; }
+-python3 geometry-web/start_local.py --build-only > "$fb.build.log" 2>&1 || { echo build failed; tail -5 "$fb.build.log"; exit 1; }
+-mkdir -p "$fb"
+-GEOMETRY_FEEDBACK_DIR="$fb" nohup python3 -u geometry-web/start_local.py --port "$port" > "$fb.server.log" 2>&1 &
+-for i in $(seq 1 180); do python3 geometry-web/runtime_version.py --probe "$port" >/dev/null 2>&1 && break; sleep 1; done
+-python3 geometry-web/runtime_version.py --probe "$port"
++# The owner helper refuses an occupied port before building. It never pkills.
++exec python3 "$owner" "$@"
+diff --git a/evidence/l4-cloud-20261126/scripts/verify_evidence.py b/evidence/l4-cloud-20261126/scripts/verify_evidence.py
+index 181905a7ffc488c95346470df8864f0bfccd1488..42a96422a40b5c545032f02bd98db4fc355b95ef 100644
+--- a/evidence/l4-cloud-20261126/scripts/verify_evidence.py
++++ b/evidence/l4-cloud-20261126/scripts/verify_evidence.py
+@@ -1,92 +1,415 @@
+ #!/usr/bin/env python3
+-"""核對 evidence/l4-cloud-20261126 輸出目錄的原件完整性，並列出核對項結果。
+-
+-用法：python3 -I verify_evidence.py <輸出目錄（含 r16/、r03/）>
+-結束碼：0＝完整性全部相符且所有核對項 PASS；1＝完整性有任何不符（雜湊、檔案、計數、probe）；2＝完整性相符，但有核對項 FAIL（逐項列出）。
+-完整性規則（不靜默略過）：
+-1. 每個 result.json 中同時含 `file` 與 `sha256` 的物件：<結果檔所在目錄>/<file> 原始位元組 SHA-256 必須相符。
+-2. R03 第一階段 `saved`（sha256／bytes）必須等於 r03/<項目>.gcanvas；第二階段 `fileSha256AtOpen` 也必須等於它。
+-3. 每個 result.json 的 `passed` 必須等於 checks 的實際計數；不得有 fatal。
+-4. 所有 runtime-probe*.json 都是 fresh:true，且 version 全部相同。
+-5. 結果檔數：r16 1 份；r03 每個項目第一、二階段各 1 份（共 12 份）；oracle-compare.json 的 ok 為 true。
++"""Verify complete historical R16/R03 evidence without changing recorded UI results.
++
++Usage: python3 -I verify_evidence.py <directory containing r16/ and r03/>
++Exit 0 = complete and all checks pass; 1 = integrity/coverage failure;
++2 = complete evidence with recorded product failures. This does not rerun the
++browser/oracle or certify provenance before first push.
+ """
+-import hashlib, json, os, sys
++from collections import Counter
++import hashlib
++import json
++import math
++from pathlib import Path
++import re
++import sys
+ 
+ ITEMS = ['corner-max-min', 'corner-min-max', 'corner-max-max', 'along-u', 'size-2500x3000', 'recipes']
++SIZES = ((1400, 900), (390, 844), (320, 844))
++STATES = {'main': ('teaching-open', 'normal'), 'face': ('teaching-open', 'normal'),
++          'space-plan': ('normal',), 'space-projection': ('normal',), 'three-view': ('normal',),
++          'full-grid': ('teaching-open', 'normal'), '3d': ('normal',)}
++MEASURES = ('VIEWPORT', 'HEIGHT', 'UNOBSCURED', 'NO_PAGE_OVERFLOW', 'CONTROLS_CENTER')
++EXTRA_R16 = ('FIXTURE_ROOM_BOX', 'ZERO_WRITE_CANVAS_FACE_SPACE_VIEW', 'ZERO_WRITE_GRID_DISCARD',
++             'ZERO_WRITE_3D_PREVIEW', 'NO_PAGE_ERRORS')
++PHASE1_CHECKS = ('RECT_PLACED', 'SOURCES_READY_V2', 'PREVIEW_MEMBER_COUNT', 'PREVIEW_REQUEST_LAYOUT',
++                 'PREVIEW_TABLE_MATCHES_DIAGRAM', 'PREVIEW_ZERO_WRITE', 'CANCEL_ZERO_WRITE',
++                 'CANCEL_SENT_NO_CONFIRM', 'PREVIEW2_SAME_AND_ZERO_WRITE', 'CONFIRM_ONE_HISTORY',
++                 'CONFIRM_LIVE_DEFINITIONS', 'UNDO_ONE_STEP', 'UNDO_GENERAL_VIEW_EQUALS_BEFORE_PREVIEW',
++                 'UNDO_GENERAL_VIEW_ZERO_WRITE', 'REDO_SAME_COMMIT_NO_SEARCH',
++                 'REDO_THREE_VIEW_SHOWS_ALL', 'SAVE_IS_COMMITTED_STATE')
++CRUD_CHECKS = ('CRUD_SAVE_A_ONE_HISTORY', 'CRUD_NEW_DRAFT_ZERO_WRITE', 'CRUD_NEW_SAVED_SECOND_RECIPE',
++               'CRUD_COPY_DRAFT_ZERO_WRITE', 'CRUD_COPY_SAVED_NEW_ID', 'CRUD_DELETE_ONE_HISTORY',
++               'CRUD_PICK_COPY_FOR_GENERATION')
++PHASE2_CHECKS = ('FRESH_PROCESS_AND_PROFILE', 'COLD_FILE_IS_SAVED_FILE', 'COLD_SCENE_EXACT',
++                 'COLD_RECIPE_EXACT', 'COLD_NO_SEARCH', 'COLD_THREE_VIEW_SHOWS_ALL',
++                 'COLD_FORM_RECIPE_SOURCES_BLANK_ZERO_WRITE', 'COLD_FORM_NO_GENERATION')
++PARAMS = {'P': 915, 'L': 1830, 'gap': 2, 'w': 27, 'M': 367, 'X': 8, 'min_piece': 27}
++DEFAULTS = {'panelWidth': 915, 'panelLength': 1830, 'gap': 2, 'timberWidth': 27,
++            'timberDepth': 33, 'maxSecondarySpacing': 367}
++RUNTIME_KEYS = ('schema', 'version', 'fresh', 'root', 'pid', 'session')
++HEX64 = re.compile(r'[0-9a-f]{64}\Z')
++PROJECT_CONTROLS = ('#projectBar [data-project-action="save"]', '#projectInfoButton')
++COMMON_CONTROLS = PROJECT_CONTROLS + ('#fileMenuBtn',)
++HISTORY_CONTROLS = ('#faceUndoButton', '#faceRedoButton')
++# Fixed selector inventory from walk_r16_height.js / P1231, not from the receipt.
++CONTROLS = {
++    'main': COMMON_CONTROLS + ('#btnUndo', '#btnRedo', '#btnObj', '#btnCanvasView',
++        '#canvasDrawToolbar [data-tool="select"]', '#canvasDrawToolbar [data-tool="pan"]',
++        '#btnNewRect', '#btnNewPoly', '#zoomOutButton', '#zoomLevelButton', '#zoomInButton',
++        '#btnZoom', '#snapToggle', '#gridToggle', '#minimapToggle'),
++    'face': COMMON_CONTROLS + ('#workspaceBackButton',) + HISTORY_CONTROLS + ('#workspaceFitButton',
++        '#faceWorkspaceTools [data-face-tool="select"]', '#faceWorkspaceTools [data-face-tool="redraw"]',
++        '#shapeToolButton', '#faceWorkspaceTools [data-face-tool="guide"]', '#faceWorkspaceTools [data-face-tool="hole"]',
++        '#faceWorkspaceTools [data-face-tool="timber"]', '#faceWorkspaceTools [data-face-tool="grid"]',
++        '#faceWorkspaceTools [data-face-tool="pan"]', '#feSelectionSummaryHelp', '#feZoomOut',
++        '#feZoomLevel', '#feZoomIn', '#feZoomFit', '.mini-toggle:has(#faceSnapToggle)',
++        '.mini-toggle:has(#faceGridToggle)', '#faceGridSizeSelect'),
++    'space-plan': COMMON_CONTROLS + ('#workspaceBackButton',) + HISTORY_CONTROLS + (
++        '#spaceStageTabs [data-ss-tab="plan"]', '#spaceStageTabs [data-ss-tab="proj"]', '#spacePlaceColumn', '#spacePlaceBeam'),
++    'space-projection': COMMON_CONTROLS + ('#workspaceBackButton',) + HISTORY_CONTROLS + (
++        '#spaceStageTabs [data-ss-tab="plan"]', '#spaceStageTabs [data-ss-tab="proj"]'),
++    'three-view': COMMON_CONTROLS + ('#btnUndo', '#btnRedo', '#btnObj', '#btnCanvasView',
++        '#viewToolbar [data-v3-tool="view"]', '#viewToolbar [data-v3-tool="rect"]',
++        '#viewToolbar [data-v3-tool="hole"]', '#viewToolbar [data-v3-tool="edit"]',
++        '#v3ZoomOut', '#v3ZoomLevel', '#v3ZoomIn', '#v3ZoomFit'),
++    'full-grid': PROJECT_CONTROLS + ('#igClose', '#igZoomOut', '#igZoomIn', '#igFit', '#igSaveSource', '#igDiscardDraft', '#igName'),
++    '3d': PROJECT_CONTROLS + ('#smClose', '#smFit', '[data-sm-view="iso"]', '[data-sm-view="top"]',
++                            '[data-sm-view="bottom"]', '[data-sm-view="front"]'),
++}
+ 
+-def sha(p):
+-    with open(p, 'rb') as f:
+-        return hashlib.sha256(f.read()).hexdigest()
+-
+-def refs(o, out):
+-    if isinstance(o, dict):
+-        if 'file' in o and 'sha256' in o and isinstance(o['file'], str) and o['file'].startswith('screens/'):
+-            out.append(o)
+-        for v in o.values():
+-            refs(v, out)
+-    elif isinstance(o, list):
+-        for v in o:
+-            refs(v, out)
+-
+-def main(root):
+-    bad, ok, failed_checks = [], 0, []
+-    def load(p):
+-        return json.load(open(p, encoding='utf-8'))
+-    results = [os.path.join(root, 'r16', 'walk_r16_height.result.json')]
+-    results += [os.path.join(root, 'r03', f'walk_r03b.{i}.phase{ph}.result.json') for i in ITEMS for ph in (1, 2)]
+-    for p in results:
+-        if not os.path.isfile(p):
+-            bad.append(f'missing {p}'); continue
+-        r = load(p); d = os.path.dirname(p); name = os.path.relpath(p, root)
+-        rs = []; refs(r, rs)
+-        for ref in rs:
+-            f = os.path.join(d, ref['file'])
+-            if os.path.isfile(f) and sha(f) == ref['sha256']:
+-                ok += 1
+-            else:
+-                bad.append(f'{name}: {ref["file"]} mismatch')
+-        checks = r.get('checks', [])
+-        n = sum(1 for c in checks if c.get('pass'))
+-        if not checks or r.get('passed') != f'{n}/{len(checks)}' or r.get('fatal'):
+-            bad.append(f'{name}: passed={r.get("passed")} actual={n}/{len(checks)} fatal={bool(r.get("fatal"))}')
+-        else:
++
++def finite(value):
++    return type(value) in (int, float) and math.isfinite(value)
++
++
++def observations(row, workspace, requested, by_code, require, complete):
++    """Recompute measured predicates from saved observations, not pass flags."""
++    label, state = workspace['label'], row.get('state')
++    width, height = requested.get('width'), requested.get('height')
++    if (width, height) not in SIZES or state not in STATES[label]:
++        return  # Separate identity/coverage checks reject these records.
++    suffix = f'{label}_{state}_{width}'
++    claim = lambda kind: by_code.get(f'R16_{kind}_{suffix}', {})
++    bounds = row.get('bounds') if isinstance(row.get('bounds'), dict) else {}
++    clipped = row.get('clipped') if isinstance(row.get('clipped'), dict) else {}
++    viewport = row.get('viewport') if isinstance(row.get('viewport'), dict) else {}
++    # Archived rows omitted these three fields. Recompute all available geometry
++    # from their saved rectangles; new complete output must record the flags/count.
++    exists = row.get('exists', bool(bounds))
++    visible = row.get('visible', bool(bounds) and finite(bounds.get('width')) and bounds['width'] > 0
++                      and finite(bounds.get('height')) and bounds['height'] > 0)
++    samples = row.get('sampleCount', 25)
++    schema_ok = (type(exists) is bool and type(visible) is bool and type(samples) is int
++                 and samples == (25 if exists else 0)
++                 and (not complete or all(key in row for key in ('exists', 'visible', 'sampleCount'))))
++    if not require(schema_ok, 'L4_R16_OBSERVATION_SCHEMA', suffix):
++        return
++
++    control_rows = workspace.get('controlsTeaching' if state == 'teaching-open' else 'controls')
++    valid_controls = (isinstance(control_rows, list)
++                      and all(isinstance(c, dict) and isinstance(c.get('selector'), str) for c in control_rows))
++    bad_controls = []
++    if valid_controls:
++        valid_controls = Counter(c['selector'] for c in control_rows) == Counter(CONTROLS[label])
++        for control in control_rows:
++            points = control.get('points')
++            flags = all(type(control.get(key)) is bool for key in ('exists', 'visible', 'centerHit'))
++            points_ok = (isinstance(points, list) and all(isinstance(p, dict) and type(p.get('hit')) is bool for p in points))
++            center_hit = points[0]['hit'] if points_ok and points else False
++            valid_controls = valid_controls and flags and points_ok and control.get('centerHit') is center_hit
++            if not (control.get('exists') is True and control.get('visible') is True and control.get('centerHit') is True):
++                detail = {'s': control['selector'], 'exists': control.get('exists'), 'visible': control.get('visible'),
++                          'center': control.get('centerTarget'), 'rect': control.get('rect'),
++                          'wheel': control.get('wheelContainers')}
++                if 'tabObservation' in control:
++                    detail['tab'] = control['tabObservation']
++                bad_controls.append(detail)
++    control_claim = claim('CONTROLS_CENTER')
++    require(valid_controls and control_claim.get('n') == len(control_rows)
++            and control_claim.get('bad') == bad_controls
++            and control_claim.get('pass') is (not bad_controls),
++            'L4_R16_CONTROL_OBSERVATION', suffix)
++
++    rectangle_ok = ((exists is False and not clipped)
++                    or (exists is True and all(finite(clipped.get(key)) for key in
++                                               ('left', 'top', 'right', 'bottom', 'width', 'height'))
++                        and clipped['width'] == max(0, clipped['right'] - clipped['left'])
++                        and clipped['height'] == max(0, clipped['bottom'] - clipped['top'])))
++    require(rectangle_ok, 'L4_R16_RECTANGLE_OBSERVATION', suffix)
++
++    minimum = height - (128 if width <= 560 else 88)
++    usable, canvas_width = clipped.get('height'), clipped.get('width')
++    height_ok = (exists is True and visible is True and finite(usable) and finite(canvas_width)
++                 and usable >= minimum and canvas_width > 0)
++    height_claim = claim('HEIGHT')
++    require(row.get('minimum') == minimum and row.get('usableHeight') == usable
++            and height_claim.get('minimum') == minimum and height_claim.get('usable') == usable
++            and height_claim.get('width') == canvas_width and height_claim.get('pass') is height_ok,
++            'L4_R16_HEIGHT_OBSERVATION', suffix)
++
++    viewport_claim = claim('VIEWPORT')
++    viewport_ok = exists is True and viewport.get('innerWidth') == width and viewport.get('innerHeight') == height
++    require(viewport_claim.get('innerWidth') == viewport.get('innerWidth')
++            and viewport_claim.get('innerHeight') == viewport.get('innerHeight')
++            and viewport_claim.get('pass') is viewport_ok, 'L4_R16_VIEWPORT_OBSERVATION', suffix)
++
++    obstructions, misses = row.get('obstructions'), row.get('sampleMisses')
++    observed_lists = (isinstance(obstructions, list) and all(isinstance(o, dict) for o in obstructions)
++                      and isinstance(misses, list) and all(isinstance(m, dict) and m.get('hit') is False for m in misses))
++    obstruction_summary = ([{'id': o.get('id'), 'cls': str(o.get('className', ''))[:60], 'overlap': o.get('overlap')}
++                            for o in obstructions] if observed_lists else None)
++    unobscured_ok = exists is True and observed_lists and not obstructions and not misses
++    unobscured_claim = claim('UNOBSCURED')
++    require(observed_lists and len(misses) <= samples and unobscured_claim.get('obstructions') == obstruction_summary
++            and unobscured_claim.get('misses') == len(misses) and unobscured_claim.get('pass') is unobscured_ok,
++            'L4_R16_UNOBSCURED_OBSERVATION', suffix)
++
++    overflow = row.get('pageOverflow')
++    overflow_claim = claim('NO_PAGE_OVERFLOW')
++    require(type(overflow) is bool and overflow_claim.get('scroll') is overflow
++            and overflow_claim.get('pass') is (overflow is False), 'L4_R16_OVERFLOW_OBSERVATION', suffix)
++
++
++def sha(path):
++    return hashlib.sha256(path.read_bytes()).hexdigest()
++
++
++def unique_object(pairs):
++    result = {}
++    for key, value in pairs:
++        if key in result:
++            raise ValueError('duplicate JSON key: ' + key)
++        result[key] = value
++    return result
++
++
++def refs(value):
++    if isinstance(value, dict):
++        if isinstance(value.get('file'), str) and value['file'].startswith('screens/'):
++            yield value
++        for child in value.values():
++            yield from refs(child)
++    elif isinstance(value, list):
++        for child in value:
++            yield from refs(child)
++
++
++def expected_r16_checks():
++    codes = []
++    for width, _ in SIZES:
++        codes += [f'R16_{name}_{width}' for name in EXTRA_R16]
++        for label, states in STATES.items():
++            codes += [f'R16_{measure}_{label}_{state}_{width}' for state in states for measure in MEASURES]
++            if 'teaching-open' in states:
++                codes.append(f'R16_LESSON_DISMISSED_{label}_{width}')
++    return codes
++
++
++def main(directory):
++    root = Path(directory).resolve()
++    bad, failed_checks, versions = [], [], set()
++    ok = 0
++
++    def require(condition, marker, detail):
++        nonlocal ok
++        if condition:
+             ok += 1
+-        failed_checks += [f'{name}: {c["code"]}' for c in checks if not c.get('pass')]
+-        if r.get('phase') == '1':
+-            g = os.path.join(d, f'{r["item"]}.gcanvas')
+-            if os.path.isfile(g) and sha(g) == r['saved']['sha256'] and os.path.getsize(g) == r['saved']['bytes']:
+-                ok += 1
+-            else:
+-                bad.append(f'{name}: saved {r["item"]}.gcanvas mismatch')
+-        if r.get('phase') == '2':
+-            p1 = load(os.path.join(d, f'walk_r03b.{r["item"]}.phase1.result.json'))
+-            if r.get('fileSha256AtOpen') == p1['saved']['sha256']:
+-                ok += 1
+-            else:
+-                bad.append(f'{name}: cold-open file sha differs from saved')
+-    versions = set()
+-    for sub in ('r16', 'r03'):
+-        for f in sorted(os.listdir(os.path.join(root, sub))):
+-            if f.startswith('runtime-probe') and f.endswith('.json'):
+-                pr = load(os.path.join(root, sub, f))
+-                versions.add(pr.get('version'))
+-                if pr.get('fresh') is True:
+-                    ok += 1
+-                else:
+-                    bad.append(f'{sub}/{f}: not fresh')
+-    if len(versions) != 1:
+-        bad.append(f'runtime versions differ: {sorted(map(str, versions))}')
+-    oc = os.path.join(root, 'r03', 'oracle-compare.json')
+-    if os.path.isfile(oc) and load(oc).get('ok') is True and sorted(load(oc)['items']) == sorted(ITEMS):
+-        ok += 1
+-    else:
+-        bad.append('r03/oracle-compare.json not ok')
+-    for b in bad:
+-        print('FAIL', b)
+-    for c in failed_checks:
+-        print('CHECK-FAIL', c)
+-    print(json.dumps({'integrityOk': ok, 'integrityFail': len(bad), 'checkFail': len(failed_checks), 'runtimeVersion': sorted(map(str, versions))}))
++        else:
++            bad.append(f'{marker} {detail}')
++        return bool(condition)
++
++    def regular(relative):
++        path = root / relative
++        return path.is_file() and not path.is_symlink() and path.resolve().is_relative_to(root)
++
++    def load(relative):
++        try:
++            if not regular(relative):
++                raise ValueError('missing or non-regular evidence file')
++            result = json.loads((root / relative).read_bytes(), object_pairs_hook=unique_object)
++            if not isinstance(result, dict):
++                raise ValueError('JSON root must be an object')
++            return result
++        except (OSError, ValueError, UnicodeError) as error:
++            require(False, 'L4_JSON_READ', f'{relative}: {error}')
++            return None
++
++    def checks(result, expected, name):
++        entries = result.get('checks')
++        valid = (isinstance(entries, list) and bool(entries)
++                 and all(isinstance(c, dict) and isinstance(c.get('code'), str)
++                         and type(c.get('pass')) is bool for c in entries))
++        if not require(valid, 'L4_CHECK_SCHEMA', name):
++            return
++        require(Counter(c['code'] for c in entries) == Counter(expected), 'L4_CHECK_COVERAGE', name)
++        count = sum(c['pass'] for c in entries)
++        require(result.get('passed') == f'{count}/{len(entries)}' and not result.get('fatal'),
++                'L4_CHECK_COUNTS', name)
++        failed_checks.extend(f'{name}: {c["code"]}' for c in entries if not c['pass'])
++        for ref in refs(result):
++            relative = str(Path(name).parent / ref['file'])
++            require(regular(relative) and sha(root / relative) == ref.get('sha256'),
++                    'L4_SCREENSHOT_HASH', relative)
++
++    def signature(runtime):
++        return tuple(runtime.get(k) for k in RUNTIME_KEYS) if isinstance(runtime, dict) else None
++
++    results = {}
++    r16_name = 'r16/walk_r16_height.result.json'
++    r16 = results[r16_name] = load(r16_name)
++    if r16 is not None:
++        checks(r16, expected_r16_checks(), r16_name)
++        recorded_checks = r16.get('checks') if isinstance(r16.get('checks'), list) else []
++        by_code = {c.get('code'): c for c in recorded_checks if isinstance(c, dict) and isinstance(c.get('code'), str)}
++        require(r16.get('mode') in (None, 'complete'), 'L4_R16_MODE', r16_name)
++        sizes = r16.get('sizes')
++        if not isinstance(sizes, list):
++            sizes = []
++        dimensions = [(s.get('requested', {}).get('width'), s.get('requested', {}).get('height'))
++                      for s in sizes if isinstance(s, dict) and isinstance(s.get('requested'), dict)]
++        require(len(dimensions) == len(sizes) and Counter(dimensions) == Counter(SIZES), 'L4_R16_SIZES', r16_name)
++        for size in sizes:
++            if not isinstance(size, dict):
++                continue
++            requested = size.get('requested', {})
++            workspaces = size.get('workspaces', [])
++            if not isinstance(workspaces, list):
++                workspaces = []
++            labels = [w.get('label') for w in workspaces if isinstance(w, dict)]
++            require(len(labels) == len(workspaces) and Counter(labels) == Counter(STATES.keys()),
++                    'L4_R16_WORKSPACES', str(requested))
++            require(not size.get('fatal'), 'L4_R16_SIZE_FATAL', str(requested))
++            for workspace in workspaces:
++                if not isinstance(workspace, dict) or workspace.get('label') not in STATES:
++                    continue
++                label = workspace['label']
++                rows = workspace.get('rows', [])
++                if not isinstance(rows, list):
++                    rows = []
++                states = [row.get('state') for row in rows if isinstance(row, dict)]
++                require(len(states) == len(rows) and Counter(states) == Counter(STATES[label]),
++                        'L4_R16_STATES', f'{requested} {label}')
++                for row in rows:
++                    if not isinstance(row, dict):
++                        continue
++                    viewport = row.get('viewport', {})
++                    require(row.get('label') == label and row.get('requested') == requested
++                            and isinstance(viewport, dict)
++                            and viewport.get('innerWidth') == requested.get('width')
++                            and viewport.get('innerHeight') == requested.get('height'),
++                            'L4_R16_ROW_IDENTITY', f'{requested} {label} {row.get("state")}')
++                    observations(row, workspace, requested, by_code, require, r16.get('mode') == 'complete')
++
++    for item in ITEMS:
++        for phase in (1, 2):
++            name = f'r03/walk_r03b.{item}.phase{phase}.result.json'
++            result = results[name] = load(name)
++            if result is None:
++                continue
++            require(result.get('item') == item and result.get('phase') == str(phase),
++                    'L4_RESULT_IDENTITY', name)
++            expected = PHASE2_CHECKS if phase == 2 else PHASE1_CHECKS + (
++                CRUD_CHECKS if item == 'recipes' else ('SAVE_RECIPE_V2_ONE_HISTORY',))
++            checks(result, expected, name)
++        phase1 = results.get(f'r03/walk_r03b.{item}.phase1.result.json')
++        phase2 = results.get(f'r03/walk_r03b.{item}.phase2.result.json')
++        project = f'r03/{item}.gcanvas'
++        if phase1 is not None:
++            saved = phase1.get('saved', {})
++            require(isinstance(saved, dict) and regular(project)
++                    and sha(root / project) == saved.get('sha256')
++                    and (root / project).stat().st_size == saved.get('bytes'), 'L4_SAVED_BYTES', project)
++            if phase2 is not None:
++                require(isinstance(saved, dict) and phase2.get('fileSha256AtOpen') == saved.get('sha256'),
++                        'L4_COLD_OPEN_HASH', item)
++
++    probe_names = ['r16/runtime-probe.json', 'r16/runtime-probe.after.json'] + [
++        f'r03/runtime-probe.{item}.phase{phase}.json' for item in ITEMS for phase in (1, 2)]
++    actual_probes = [str(path.relative_to(root)) for sub in ('r16', 'r03')
++                     for path in (root / sub).glob('runtime-probe*.json')]
++    require(Counter(actual_probes) == Counter(probe_names), 'L4_PROBE_COVERAGE', 'expected exactly 14 named probes')
++    probes = {name: load(name) for name in probe_names}
++    for name, probe in probes.items():
++        if probe is None:
++            continue
++        version = probe.get('version')
++        valid = (probe.get('schema') == 'geometry-runtime/1' and probe.get('fresh') is True
++                 and isinstance(version, str) and HEX64.fullmatch(version) is not None
++                 and isinstance(probe.get('root'), str) and Path(probe['root']).is_absolute()
++                 and type(probe.get('pid')) is int and probe['pid'] > 1
++                 and isinstance(probe.get('session'), str) and bool(probe['session'].strip()))
++        require(valid, 'L4_RUNTIME_IDENTITY', name)
++        if isinstance(version, str):
++            versions.add(version)
++    require(len(versions) == 1 and all(HEX64.fullmatch(v) for v in versions),
++            'L4_RUNTIME_IDENTITY', 'all probes must name the same nonempty runtime version')
++    first_r16 = probes['r16/runtime-probe.json']
++    require(first_r16 is not None and signature(first_r16) == signature(probes['r16/runtime-probe.after.json']),
++            'L4_RUNTIME_BINDING', 'R16 before/after service identity')
++    if r16 is not None and isinstance(r16.get('sizes'), list):
++        for size in r16['sizes']:
++            require(isinstance(size, dict) and first_r16 is not None
++                    and signature(size.get('runtime')) == signature(first_r16),
++                    'L4_RUNTIME_BINDING', 'R16 result/probe identity')
++    for item in ITEMS:
++        signatures = []
++        for phase, field in ((1, 'runtimeAtStart'), (2, 'runtime')):
++            probe = probes[f'r03/runtime-probe.{item}.phase{phase}.json']
++            result = results.get(f'r03/walk_r03b.{item}.phase{phase}.result.json')
++            if result is not None:
++                require(probe is not None and signature(result.get(field)) == signature(probe),
++                        'L4_RUNTIME_BINDING', f'{item} phase{phase} result/probe identity')
++            signatures.append(signature(probe))
++        if all(s is not None for s in signatures):
++            require(signatures[0][4] != signatures[1][4] and signatures[0][5] != signatures[1][5],
++                    'L4_RUNTIME_BINDING', f'{item} cold open must have a different pid and session')
++
++    oracle = load('r03/oracle-compare.json')
++    if oracle is not None:
++        items = oracle.get('items')
++        require(isinstance(items, dict) and set(items) == set(ITEMS), 'L4_ORACLE_CASES', 'exactly six named cases')
++        require(oracle.get('schema') == 'r03b-l4-oracle-compare/1' and oracle.get('ok') is True
++                and oracle.get('params') == PARAMS, 'L4_ORACLE_RESULT', 'schema, fixed parameters and top-level result')
++        for item in ITEMS:
++            entry = items.get(item) if isinstance(items, dict) else None
++            result = results.get(f'r03/walk_r03b.{item}.phase1.result.json')
++            if not isinstance(entry, dict) or result is None:
++                require(False, 'L4_ORACLE_RESULT', item)
++                continue
++            inp = entry.get('input', {})
++            filename = f'walk_r03b.{item}.phase1.result.json'
++            file = root / 'r03' / filename
++            require(isinstance(inp, dict) and inp.get('file') == filename, 'L4_ORACLE_INPUT_PATH', item)
++            require(isinstance(inp, dict) and inp.get('sha256') == sha(file), 'L4_ORACLE_INPUT_HASH', item)
++            require(isinstance(inp, dict) and ('bytes' not in inp or inp['bytes'] == file.stat().st_size),
++                    'L4_ORACLE_INPUT_BYTES', item)
++            recipe = result.get('recipeUsed', {})
++            preference = recipe.get('preference', {}) if isinstance(recipe, dict) else {}
++            corner, along = preference.get('corner', ''), preference.get('lengthAlong')
++            starts = corner.split('-') if isinstance(corner, str) else []
++            valid_preference = len(starts) == 2 and all(s in ('min', 'max') for s in starts) and along in ('u', 'v')
++            layout = ({'A': 'x' if along == 'v' else 'y', 'a_start': starts[0 if along == 'v' else 1],
++                       'b_start': starts[1 if along == 'v' else 0]} if valid_preference else None)
++            preview, config = result.get('preview1'), result.get('config', {})
++            valid_preview = isinstance(preview, list) and bool(preview) and all(isinstance(m, dict) for m in preview)
++            claim = (valid_preview and isinstance(config, dict) and valid_preference
++                     and recipe.get('defaults') == DEFAULTS
++                     and entry.get('ok') is True and entry.get('multisetEqual') is True
++                     and entry.get('allAxB27x33') is True and all(m.get('AxB') == '27 × 33' for m in preview)
++                     and type(entry.get('appMembers')) is int and type(entry.get('oracleMembers')) is int
++                     and entry['appMembers'] == entry['oracleMembers'] == len(preview) == config.get('n')
++                     and entry.get('outline') == result.get('outline')
++                     and entry.get('preference') == preference and entry.get('layout') == layout
++                     and all(entry.get(key) == [] for key in ('oracleCheckFailures', 'oracleConflicts',
++                                                            'oracleCoreLimits', 'onlyInApp', 'onlyInOracle')))
++            if item == 'along-u':
++                frozen = entry.get('frozenGolden', {})
++                claim = (claim and isinstance(frozen, dict) and frozen.get('found') is True
++                         and frozen.get('equalAfterShift') is True and frozen.get('room') == 'F4走道'
++                         and frozen.get('members') == len(preview) and frozen.get('goldenDims') == [1680, 3880])
++            require(claim, 'L4_ORACLE_RESULT', item)
++
++    for failure in bad:
++        print('FAIL', failure)
++    for failure in failed_checks:
++        print('CHECK-FAIL', failure)
++    print(json.dumps({'integrityOk': ok, 'integrityFail': len(bad), 'checkFail': len(failed_checks),
++                      'runtimeVersion': sorted(versions)}))
+     return 1 if bad else (2 if failed_checks else 0)
+ 
++
+ if __name__ == '__main__':
++    if len(sys.argv) != 2:
++        sys.exit('usage: verify_evidence.py <output directory>')
+     sys.exit(main(sys.argv[1]))
+diff --git a/evidence/l4-cloud-20261126/scripts/walk_r16_height.js b/evidence/l4-cloud-20261126/scripts/walk_r16_height.js
+index 0ad292e319dfb3e2298a997fbe6708bedb0d3dc0..75e71e55fd9d9ad281e49ab3ed333e9a9166cec4 100644
+--- a/evidence/l4-cloud-20261126/scripts/walk_r16_height.js
++++ b/evidence/l4-cloud-20261126/scripts/walk_r16_height.js
+@@ -12,7 +12,10 @@ const fs = require('fs'), path = require('path');
+ const surfaceProbe = require('./r16_surface_probe.js');
+ const WT = process.env.WT; if (!WT) throw new Error('WT (main 工作樹) 未設定');
+ const { controlProbe } = require(path.join(WT, 'tests/diagnostics/r16_control_probe.cjs'));
+-const R = { case: 'R16 U123-H:A', checks: [], sizes: [], probeSources: {} };
++const ONLY_WIDTH = process.env.ONLY_WIDTH;
++if (ONLY_WIDTH && !['1400', '390', '320'].includes(ONLY_WIDTH)) throw new Error('ONLY_WIDTH must be 1400, 390 or 320');
++const OUTPUT = ONLY_WIDTH ? `walk_r16_height.diagnostic-${ONLY_WIDTH}.result.json` : 'walk_r16_height.result.json';
++const R = { case: 'R16 U123-H:A', mode: ONLY_WIDTH ? 'diagnostic' : 'complete', checks: [], sizes: [], probeSources: {} };
+ for (const f of ['geometry-web/canvas_sections/P1231.js', 'tests/diagnostics/r16_control_probe.cjs']) R.probeSources[f] = L.sha(fs.readFileSync(path.join(WT, f)));
+ const check = L.checker(R);
+ const SIZES = [{ width: 1400, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 844 }].filter(z => !process.env.ONLY_WIDTH || String(z.width) === process.env.ONLY_WIDTH);
+@@ -128,6 +131,7 @@ async function measure(S, label, state, size, shotName) {
+   const p = await S.p.evaluate(surfaceProbe, SURFACE[label]);
+   const minimum = size.height - (size.width <= 560 ? 128 : 88);
+   const row = { label, state, surface: SURFACE[label], requested: size, minimum,
++    exists: !!p.exists, visible: !!p.visible, sampleCount: (p.samples || []).length,
+     viewport: p.viewport, bounds: p.bounds, clipped: p.clipped, usableHeight: p.clipped ? p.clipped.height : null,
+     obstructions: p.obstructions, sampleMisses: (p.samples || []).filter(s => !s.hit), pageOverflow: p.pageOverflow, teaching: p.teaching,
+     ancestors: (p.ancestors || []).map(a => ({ id: a.id, tag: a.tag, clip: a.clip })), inputState: p.inputState };
+@@ -260,7 +264,7 @@ async function runSize(size) {
+   for (const size of SIZES) R.sizes.push(await runSize(size));
+   const n = R.checks.filter(c => c.pass).length;
+   R.passed = `${n}/${R.checks.length}`;
+-  L.write('walk_r16_height.result.json', R);
++  L.write(OUTPUT, R);
+   console.log('SUMMARY', R.passed);
+   process.exit(n === R.checks.length ? 0 : 1);
+-})().catch(e => { console.error('FATAL', e); R.fatal = String(e.stack || e); L.write('walk_r16_height.result.json', R); process.exit(1); });
++})().catch(e => { console.error('FATAL', e); R.fatal = String(e.stack || e); L.write(OUTPUT, R); process.exit(1); });

@@ -1,0 +1,443 @@
+{
+  "targets": {
+    "diag": "evidence/diag-derived-host-20261126/scripts/test_diag_input_binding.py",
+    "verifier": "evidence/l4-cloud-20261126/scripts/test_verify_evidence.py",
+    "service": "evidence/l4-cloud-20261126/scripts/test_service_lifecycle.py",
+    "node": "evidence/l4-cloud-20261126/scripts/test_r16_output_mode.js"
+  },
+  "named": {
+    "diag": [
+      "test_T6_BIND_CASE (__main__.DiagnosticBindingTests.test_T6_BIND_CASE)",
+      "test_T6_BIND_CHANGED_BYTES_SAME_SUMMARY (__main__.DiagnosticBindingTests.test_T6_BIND_CHANGED_BYTES_SAME_SUMMARY)",
+      "test_T6_BIND_DUPLICATE_SELECTED_SCENE (__main__.DiagnosticBindingTests.test_T6_BIND_DUPLICATE_SELECTED_SCENE)",
+      "test_T6_BIND_IMMUTABLE_LOAD_BYTES (__main__.DiagnosticBindingTests.test_T6_BIND_IMMUTABLE_LOAD_BYTES)",
+      "test_T6_BIND_LEGACY_NOT_RECERTIFIED (__main__.DiagnosticBindingTests.test_T6_BIND_LEGACY_NOT_RECERTIFIED)",
+      "test_T6_BIND_LENGTH (__main__.DiagnosticBindingTests.test_T6_BIND_LENGTH)",
+      "test_T6_BIND_MISSING_SELECTED_SCENE (__main__.DiagnosticBindingTests.test_T6_BIND_MISSING_SELECTED_SCENE)",
+      "test_T6_BIND_NATIVE_CASE_MUST_MATCH (__main__.DiagnosticBindingTests.test_T6_BIND_NATIVE_CASE_MUST_MATCH)",
+      "test_T6_BIND_OTHER_DIRECTORY_SAME_BASENAME (__main__.DiagnosticBindingTests.test_T6_BIND_OTHER_DIRECTORY_SAME_BASENAME)",
+      "test_T6_BIND_PATH (__main__.DiagnosticBindingTests.test_T6_BIND_PATH)",
+      "test_T6_BIND_RECEIPT_COUNT_AND_HASH_TYPES (__main__.DiagnosticBindingTests.test_T6_BIND_RECEIPT_COUNT_AND_HASH_TYPES) (field='exportSceneBytes', value=True)",
+      "test_T6_BIND_RECEIPT_COUNT_AND_HASH_TYPES (__main__.DiagnosticBindingTests.test_T6_BIND_RECEIPT_COUNT_AND_HASH_TYPES) (field='exportSceneBytes', value='29')",
+      "test_T6_BIND_RECEIPT_COUNT_AND_HASH_TYPES (__main__.DiagnosticBindingTests.test_T6_BIND_RECEIPT_COUNT_AND_HASH_TYPES) (field='exportSceneSha256', value=None)",
+      "test_T6_BIND_RECEIPT_COUNT_AND_HASH_TYPES (__main__.DiagnosticBindingTests.test_T6_BIND_RECEIPT_COUNT_AND_HASH_TYPES) (field='exportSceneSha256', value='not-a-sha')",
+      "test_T6_BIND_RECORD_LOADED_INPUT (__main__.DiagnosticBindingTests.test_T6_BIND_RECORD_LOADED_INPUT)",
+      "test_T6_BIND_REQUIRED_SOURCE_FIELD (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_SOURCE_FIELD)",
+      "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='cards')",
+      "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='rows')",
+      "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='hostInspector')",
+      "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='face1Sid')",
+      "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='face1FeTimbers')",
+      "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='face1Layers')",
+      "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='objectCanvasTimberElements')",
+      "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='hostEnter')",
+      "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='threeViewPickInfo')",
+      "test_T6_BIND_REQUIRE_RECEIPT_PAIR (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRE_RECEIPT_PAIR)",
+      "test_T6_BIND_UNKNOWN_SCHEMA (__main__.DiagnosticBindingTests.test_T6_BIND_UNKNOWN_SCHEMA)",
+      "test_T6_BIND_UNSAFE_RECEIPT_PATH (__main__.DiagnosticBindingTests.test_T6_BIND_UNSAFE_RECEIPT_PATH)",
+      "test_T6_BIND_WRONG_NUMERIC_TYPES (__main__.DiagnosticBindingTests.test_T6_BIND_WRONG_NUMERIC_TYPES) (field='face1Sid')",
+      "test_T6_BIND_WRONG_NUMERIC_TYPES (__main__.DiagnosticBindingTests.test_T6_BIND_WRONG_NUMERIC_TYPES) (field='face1FeTimbers')",
+      "test_T6_BIND_WRONG_NUMERIC_TYPES (__main__.DiagnosticBindingTests.test_T6_BIND_WRONG_NUMERIC_TYPES) (field='objectCanvasTimberElements')",
+      "test_T6_SCOPE_GRID_EXPLICITLY_UNVERIFIED (__main__.DiagnosticBindingTests.test_T6_SCOPE_GRID_EXPLICITLY_UNVERIFIED)",
+      "test_T6_SCOPE_UNKNOWN_GRID_FIELD_DOES_NOT_CERTIFY (__main__.DiagnosticBindingTests.test_T6_SCOPE_UNKNOWN_GRID_FIELD_DOES_NOT_CERTIFY)"
+    ],
+    "verifier": [
+      "test_changed_input_with_old_oracle_rejected (__main__.EvidenceVerifierTests.test_changed_input_with_old_oracle_rejected)",
+      "test_clearing_bad_summary_does_not_erase_observed_controls (__main__.EvidenceVerifierTests.test_clearing_bad_summary_does_not_erase_observed_controls)",
+      "test_clipped_bottom_must_match_recorded_height (__main__.EvidenceVerifierTests.test_clipped_bottom_must_match_recorded_height)",
+      "test_clipped_right_must_match_recorded_width (__main__.EvidenceVerifierTests.test_clipped_right_must_match_recorded_width)",
+      "test_control_center_flag_must_match_recorded_point (__main__.EvidenceVerifierTests.test_control_center_flag_must_match_recorded_point)",
+      "test_control_summary_count_must_match_recorded_controls (__main__.EvidenceVerifierTests.test_control_summary_count_must_match_recorded_controls)",
+      "test_diagnostic_result_cannot_claim_complete (__main__.EvidenceVerifierTests.test_diagnostic_result_cannot_claim_complete)",
+      "test_duplicate_check_cannot_replace_a_missing_check (__main__.EvidenceVerifierTests.test_duplicate_check_cannot_replace_a_missing_check)",
+      "test_duplicate_control_cannot_replace_a_missing_control (__main__.EvidenceVerifierTests.test_duplicate_control_cannot_replace_a_missing_control)",
+      "test_duplicate_json_key_rejected (__main__.EvidenceVerifierTests.test_duplicate_json_key_rejected)",
+      "test_duplicate_state_rejected (__main__.EvidenceVerifierTests.test_duplicate_state_rejected)",
+      "test_duplicate_width_cannot_replace_a_missing_width (__main__.EvidenceVerifierTests.test_duplicate_width_cannot_replace_a_missing_width)",
+      "test_empty_version_rejected (__main__.EvidenceVerifierTests.test_empty_version_rejected)",
+      "test_extra_probe_rejected (__main__.EvidenceVerifierTests.test_extra_probe_rejected)",
+      "test_false_control_flags_cannot_erase_four_observed_failures (__main__.EvidenceVerifierTests.test_false_control_flags_cannot_erase_four_observed_failures)",
+      "test_frozen_golden_result_required (__main__.EvidenceVerifierTests.test_frozen_golden_result_required)",
+      "test_height_aliases_must_agree (__main__.EvidenceVerifierTests.test_height_aliases_must_agree)",
+      "test_height_minimum_cannot_be_lowered_in_both_records (__main__.EvidenceVerifierTests.test_height_minimum_cannot_be_lowered_in_both_records)",
+      "test_height_pass_cannot_hide_short_recorded_canvas (__main__.EvidenceVerifierTests.test_height_pass_cannot_hide_short_recorded_canvas)",
+      "test_malformed_json_has_structured_failure (__main__.EvidenceVerifierTests.test_malformed_json_has_structured_failure)",
+      "test_missing_case_rejected (__main__.EvidenceVerifierTests.test_missing_case_rejected)",
+      "test_missing_check_rejected_even_with_updated_passed (__main__.EvidenceVerifierTests.test_missing_check_rejected_even_with_updated_passed)",
+      "test_missing_phase_one_does_not_crash_phase_two_check (__main__.EvidenceVerifierTests.test_missing_phase_one_does_not_crash_phase_two_check)",
+      "test_missing_probe_rejected (__main__.EvidenceVerifierTests.test_missing_probe_rejected)",
+      "test_missing_teaching_state_rejected (__main__.EvidenceVerifierTests.test_missing_teaching_state_rejected)",
+      "test_missing_workspace_rejected (__main__.EvidenceVerifierTests.test_missing_workspace_rejected)",
+      "test_new_complete_receipt_requires_node_and_sample_observations (__main__.EvidenceVerifierTests.test_new_complete_receipt_requires_node_and_sample_observations)",
+      "test_no_overflow_pass_cannot_hide_recorded_overflow (__main__.EvidenceVerifierTests.test_no_overflow_pass_cannot_hide_recorded_overflow)",
+      "test_oracle_conflict_cannot_be_hidden_by_ok (__main__.EvidenceVerifierTests.test_oracle_conflict_cannot_be_hidden_by_ok)",
+      "test_oracle_input_bytes_if_present_are_verified (__main__.EvidenceVerifierTests.test_oracle_input_bytes_if_present_are_verified)",
+      "test_oracle_input_cannot_point_to_another_case (__main__.EvidenceVerifierTests.test_oracle_input_cannot_point_to_another_case)",
+      "test_oracle_layout_bound_to_recipe (__main__.EvidenceVerifierTests.test_oracle_layout_bound_to_recipe)",
+      "test_oracle_member_count_rejected (__main__.EvidenceVerifierTests.test_oracle_member_count_rejected)",
+      "test_oracle_outline_bound_to_input (__main__.EvidenceVerifierTests.test_oracle_outline_bound_to_input)",
+      "test_oracle_per_case_ok_cannot_be_hidden_by_top_level_ok (__main__.EvidenceVerifierTests.test_oracle_per_case_ok_cannot_be_hidden_by_top_level_ok)",
+      "test_phase_identity_bound_to_expected_filename (__main__.EvidenceVerifierTests.test_phase_identity_bound_to_expected_filename)",
+      "test_r16_after_probe_same_session (__main__.EvidenceVerifierTests.test_r16_after_probe_same_session)",
+      "test_result_runtime_bound_to_probe (__main__.EvidenceVerifierTests.test_result_runtime_bound_to_probe)",
+      "test_saved_project_tamper_is_still_rejected (__main__.EvidenceVerifierTests.test_saved_project_tamper_is_still_rejected)",
+      "test_screenshot_tamper_is_still_rejected (__main__.EvidenceVerifierTests.test_screenshot_tamper_is_still_rejected)",
+      "test_single_width_cannot_claim_complete (__main__.EvidenceVerifierTests.test_single_width_cannot_claim_complete)",
+      "test_unobscured_pass_cannot_hide_recorded_obstruction (__main__.EvidenceVerifierTests.test_unobscured_pass_cannot_hide_recorded_obstruction)",
+      "test_unobscured_pass_cannot_hide_recorded_sample_miss (__main__.EvidenceVerifierTests.test_unobscured_pass_cannot_hide_recorded_sample_miss)",
+      "test_viewport_check_must_match_recorded_row (__main__.EvidenceVerifierTests.test_viewport_check_must_match_recorded_row)",
+      "test_wrong_height_rejected (__main__.EvidenceVerifierTests.test_wrong_height_rejected)",
+      "test_wrong_recorded_viewport_rejected (__main__.EvidenceVerifierTests.test_wrong_recorded_viewport_rejected)"
+    ],
+    "service": [
+      "test_bad_probe_stops_its_owned_service_on_exit (__main__.ServiceLifecycleTests.test_bad_probe_stops_its_owned_service_on_exit)",
+      "test_each_walk_service_is_stopped_before_next_start (__main__.ServiceLifecycleTests.test_each_walk_service_is_stopped_before_next_start)",
+      "test_failed_walk_keeps_failure_and_cleans_every_service (__main__.ServiceLifecycleTests.test_failed_walk_keeps_failure_and_cleans_every_service)",
+      "test_occupied_port_is_refused_without_pkill_or_build (__main__.ServiceLifecycleTests.test_occupied_port_is_refused_without_pkill_or_build)"
+    ],
+    "node": [
+      "single-width diagnostics never overwrite the complete result filename",
+      "complete mode keeps the established result filename",
+      "unsupported diagnostic widths fail before starting or writing"
+    ]
+  },
+  "withdrawals": [
+    {
+      "id": "W459_DIGEST",
+      "path": "evidence/diag-derived-host-20261126/scripts/diag_derived_host.py",
+      "before": "if actual['sha256'] != ui['exportSceneSha256']:",
+      "after": "if False and actual['sha256'] != ui['exportSceneSha256']:",
+      "sha": "3367b9295e6479ce20a4c6eaffda5d0b1bb501fbf68c4818d79c9b571d2726f5",
+      "suite": "diag",
+      "failures": [
+        "test_T6_BIND_CHANGED_BYTES_SAME_SUMMARY (__main__.DiagnosticBindingTests.test_T6_BIND_CHANGED_BYTES_SAME_SUMMARY)"
+      ]
+    },
+    {
+      "id": "W459_BYTES",
+      "path": "evidence/diag-derived-host-20261126/scripts/diag_derived_host.py",
+      "before": "if actual['bytes'] != ui['exportSceneBytes']:",
+      "after": "if False and actual['bytes'] != ui['exportSceneBytes']:",
+      "sha": "3367b9295e6479ce20a4c6eaffda5d0b1bb501fbf68c4818d79c9b571d2726f5",
+      "suite": "diag",
+      "failures": [
+        "test_T6_BIND_LENGTH (__main__.DiagnosticBindingTests.test_T6_BIND_LENGTH)"
+      ]
+    },
+    {
+      "id": "W459_SNAPSHOT",
+      "path": "evidence/diag-derived-host-20261126/scripts/diag_derived_host.py",
+      "before": "b.send('loadfile ' + snapshot)",
+      "after": "b.send('loadfile ' + os.path.abspath(scene))",
+      "sha": "3367b9295e6479ce20a4c6eaffda5d0b1bb501fbf68c4818d79c9b571d2726f5",
+      "suite": "diag",
+      "failures": [
+        "test_T6_BIND_IMMUTABLE_LOAD_BYTES (__main__.DiagnosticBindingTests.test_T6_BIND_IMMUTABLE_LOAD_BYTES)"
+      ]
+    },
+    {
+      "id": "W459_PATH",
+      "path": "evidence/diag-derived-host-20261126/scripts/diag_derived_host.py",
+      "before": "if os.path.realpath(selected_scene) != expected:",
+      "after": "if False and os.path.realpath(selected_scene) != expected:",
+      "sha": "3367b9295e6479ce20a4c6eaffda5d0b1bb501fbf68c4818d79c9b571d2726f5",
+      "suite": "diag",
+      "failures": [
+        "test_T6_BIND_OTHER_DIRECTORY_SAME_BASENAME (__main__.DiagnosticBindingTests.test_T6_BIND_OTHER_DIRECTORY_SAME_BASENAME)",
+        "test_T6_BIND_PATH (__main__.DiagnosticBindingTests.test_T6_BIND_PATH)"
+      ]
+    },
+    {
+      "id": "W459_CASE",
+      "path": "evidence/diag-derived-host-20261126/scripts/diag_derived_host.py",
+      "before": "if ui.get('case') != 'r03-fixed-full':",
+      "after": "if False and ui.get('case') != 'r03-fixed-full':",
+      "sha": "3367b9295e6479ce20a4c6eaffda5d0b1bb501fbf68c4818d79c9b571d2726f5",
+      "suite": "diag",
+      "failures": [
+        "test_T6_BIND_CASE (__main__.DiagnosticBindingTests.test_T6_BIND_CASE)"
+      ]
+    },
+    {
+      "id": "W459_NATIVE_CASE",
+      "path": "evidence/diag-derived-host-20261126/scripts/diag_derived_host.py",
+      "before": "if not full_ui_case_matches(rep):",
+      "after": "if False and not full_ui_case_matches(rep):",
+      "sha": "3367b9295e6479ce20a4c6eaffda5d0b1bb501fbf68c4818d79c9b571d2726f5",
+      "suite": "diag",
+      "failures": [
+        "test_T6_BIND_NATIVE_CASE_MUST_MATCH (__main__.DiagnosticBindingTests.test_T6_BIND_NATIVE_CASE_MUST_MATCH)"
+      ]
+    },
+    {
+      "id": "W459_SCHEMA",
+      "path": "evidence/diag-derived-host-20261126/scripts/diag_derived_host.py",
+      "before": "if ui.get('schema') != 'geometry-derived-host-ui/1':",
+      "after": "if False and ui.get('schema') != 'geometry-derived-host-ui/1':",
+      "sha": "3367b9295e6479ce20a4c6eaffda5d0b1bb501fbf68c4818d79c9b571d2726f5",
+      "suite": "diag",
+      "failures": [
+        "test_T6_BIND_LEGACY_NOT_RECERTIFIED (__main__.DiagnosticBindingTests.test_T6_BIND_LEGACY_NOT_RECERTIFIED)",
+        "test_T6_BIND_UNKNOWN_SCHEMA (__main__.DiagnosticBindingTests.test_T6_BIND_UNKNOWN_SCHEMA)"
+      ]
+    },
+    {
+      "id": "W459_VIEW_FIELDS",
+      "path": "evidence/diag-derived-host-20261126/scripts/diag_derived_host.py",
+      "before": "if not view_ok:",
+      "after": "if False and not view_ok:",
+      "sha": "3367b9295e6479ce20a4c6eaffda5d0b1bb501fbf68c4818d79c9b571d2726f5",
+      "suite": "diag",
+      "failures": [
+        "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='cards')",
+        "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='rows')",
+        "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='hostInspector')",
+        "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='face1Sid')",
+        "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='face1FeTimbers')",
+        "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='face1Layers')",
+        "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='objectCanvasTimberElements')",
+        "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='hostEnter')",
+        "test_T6_BIND_REQUIRED_VIEW_FIELDS (__main__.DiagnosticBindingTests.test_T6_BIND_REQUIRED_VIEW_FIELDS) (field='threeViewPickInfo')",
+        "test_T6_BIND_WRONG_NUMERIC_TYPES (__main__.DiagnosticBindingTests.test_T6_BIND_WRONG_NUMERIC_TYPES) (field='face1Sid')",
+        "test_T6_BIND_WRONG_NUMERIC_TYPES (__main__.DiagnosticBindingTests.test_T6_BIND_WRONG_NUMERIC_TYPES) (field='face1FeTimbers')",
+        "test_T6_BIND_WRONG_NUMERIC_TYPES (__main__.DiagnosticBindingTests.test_T6_BIND_WRONG_NUMERIC_TYPES) (field='objectCanvasTimberElements')"
+      ]
+    },
+    {
+      "id": "W459_UI_COMPLETE",
+      "path": "evidence/diag-derived-host-20261126/scripts/diag_derived_host.py",
+      "before": "'uiComplete': False",
+      "after": "'uiComplete': True",
+      "sha": "3367b9295e6479ce20a4c6eaffda5d0b1bb501fbf68c4818d79c9b571d2726f5",
+      "suite": "diag",
+      "failures": [
+        "test_T6_SCOPE_GRID_EXPLICITLY_UNVERIFIED (__main__.DiagnosticBindingTests.test_T6_SCOPE_GRID_EXPLICITLY_UNVERIFIED)",
+        "test_T6_SCOPE_UNKNOWN_GRID_FIELD_DOES_NOT_CERTIFY (__main__.DiagnosticBindingTests.test_T6_SCOPE_UNKNOWN_GRID_FIELD_DOES_NOT_CERTIFY)"
+      ]
+    },
+    {
+      "id": "W459_GRID_UNVERIFIED",
+      "path": "evidence/diag-derived-host-20261126/scripts/diag_derived_host.py",
+      "before": "'code': 'T6_UI_GRID_NOT_OBSERVED'",
+      "after": "'code': 'WITHDRAWN_GRID_UNVERIFIED'",
+      "sha": "3367b9295e6479ce20a4c6eaffda5d0b1bb501fbf68c4818d79c9b571d2726f5",
+      "suite": "diag",
+      "failures": [
+        "test_T6_SCOPE_GRID_EXPLICITLY_UNVERIFIED (__main__.DiagnosticBindingTests.test_T6_SCOPE_GRID_EXPLICITLY_UNVERIFIED)",
+        "test_T6_SCOPE_UNKNOWN_GRID_FIELD_DOES_NOT_CERTIFY (__main__.DiagnosticBindingTests.test_T6_SCOPE_UNKNOWN_GRID_FIELD_DOES_NOT_CERTIFY)"
+      ]
+    },
+    {
+      "id": "W_SIZES",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "len(dimensions) == len(sizes) and Counter(dimensions) == Counter(SIZES)",
+      "after": "True",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_duplicate_width_cannot_replace_a_missing_width (__main__.EvidenceVerifierTests.test_duplicate_width_cannot_replace_a_missing_width)",
+        "test_single_width_cannot_claim_complete (__main__.EvidenceVerifierTests.test_single_width_cannot_claim_complete)",
+        "test_wrong_height_rejected (__main__.EvidenceVerifierTests.test_wrong_height_rejected)"
+      ]
+    },
+    {
+      "id": "W_STATES",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "len(states) == len(rows) and Counter(states) == Counter(STATES[label])",
+      "after": "True",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_duplicate_state_rejected (__main__.EvidenceVerifierTests.test_duplicate_state_rejected)",
+        "test_missing_teaching_state_rejected (__main__.EvidenceVerifierTests.test_missing_teaching_state_rejected)"
+      ]
+    },
+    {
+      "id": "W_CHECKS",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "Counter(c['code'] for c in entries) == Counter(expected)",
+      "after": "True",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_duplicate_check_cannot_replace_a_missing_check (__main__.EvidenceVerifierTests.test_duplicate_check_cannot_replace_a_missing_check)",
+        "test_missing_check_rejected_even_with_updated_passed (__main__.EvidenceVerifierTests.test_missing_check_rejected_even_with_updated_passed)"
+      ]
+    },
+    {
+      "id": "W_PROBES",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "Counter(actual_probes) == Counter(probe_names)",
+      "after": "True",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_extra_probe_rejected (__main__.EvidenceVerifierTests.test_extra_probe_rejected)",
+        "test_missing_probe_rejected (__main__.EvidenceVerifierTests.test_missing_probe_rejected)"
+      ]
+    },
+    {
+      "id": "W_RUNTIME",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "probe is not None and signature(result.get(field)) == signature(probe)",
+      "after": "True",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_result_runtime_bound_to_probe (__main__.EvidenceVerifierTests.test_result_runtime_bound_to_probe)"
+      ]
+    },
+    {
+      "id": "W_ORACLE_HASH",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "isinstance(inp, dict) and inp.get('sha256') == sha(file)",
+      "after": "True",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_changed_input_with_old_oracle_rejected (__main__.EvidenceVerifierTests.test_changed_input_with_old_oracle_rejected)"
+      ]
+    },
+    {
+      "id": "W_ORACLE_RESULT",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "require(claim, 'L4_ORACLE_RESULT', item)",
+      "after": "require(True, 'L4_ORACLE_RESULT', item)",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_frozen_golden_result_required (__main__.EvidenceVerifierTests.test_frozen_golden_result_required)",
+        "test_oracle_conflict_cannot_be_hidden_by_ok (__main__.EvidenceVerifierTests.test_oracle_conflict_cannot_be_hidden_by_ok)",
+        "test_oracle_layout_bound_to_recipe (__main__.EvidenceVerifierTests.test_oracle_layout_bound_to_recipe)",
+        "test_oracle_member_count_rejected (__main__.EvidenceVerifierTests.test_oracle_member_count_rejected)",
+        "test_oracle_outline_bound_to_input (__main__.EvidenceVerifierTests.test_oracle_outline_bound_to_input)",
+        "test_oracle_per_case_ok_cannot_be_hidden_by_top_level_ok (__main__.EvidenceVerifierTests.test_oracle_per_case_ok_cannot_be_hidden_by_top_level_ok)"
+      ]
+    },
+    {
+      "id": "W_OWNED_START",
+      "path": "evidence/l4-cloud-20261126/scripts/serve-wt.sh",
+      "before": "exec python3 \"$owner\" \"$@\"",
+      "after": "exit 0",
+      "sha": "c48ed88353ef98ccf34c9bc84a6855a124b5ca12647c3282b2decac718c24f46",
+      "suite": "service",
+      "failures": [
+        "test_occupied_port_is_refused_without_pkill_or_build (__main__.ServiceLifecycleTests.test_occupied_port_is_refused_without_pkill_or_build)"
+      ]
+    },
+    {
+      "id": "W_OWNED_STOP",
+      "path": "evidence/l4-cloud-20261126/scripts/run_all.sh",
+      "before": "    stop_current\n  done",
+      "after": "    : # deliberate named withdrawal\n  done",
+      "sha": "59f913618293f33c8d51470e86c9390ae522c6c26e511cd7b1133f431649b677",
+      "suite": "service",
+      "failures": [
+        "test_each_walk_service_is_stopped_before_next_start (__main__.ServiceLifecycleTests.test_each_walk_service_is_stopped_before_next_start)",
+        "test_failed_walk_keeps_failure_and_cleans_every_service (__main__.ServiceLifecycleTests.test_failed_walk_keeps_failure_and_cleans_every_service)"
+      ]
+    },
+    {
+      "id": "W_DIAGNOSTIC_OUTPUT",
+      "path": "evidence/l4-cloud-20261126/scripts/walk_r16_height.js",
+      "before": "const OUTPUT = ONLY_WIDTH ? `walk_r16_height.diagnostic-${ONLY_WIDTH}.result.json` : 'walk_r16_height.result.json';",
+      "after": "const OUTPUT = 'walk_r16_height.result.json';",
+      "sha": "e2b01a1eb8c6978b3b1ef162e19e8009510b582a188a3be45f4ecdca57a45e32",
+      "suite": "node",
+      "failures": [
+        "single-width diagnostics never overwrite the complete result filename"
+      ]
+    },
+    {
+      "id": "W_CONTROL_OBSERVATION",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "and control_claim.get('pass') is (not bad_controls)",
+      "after": "and True",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_false_control_flags_cannot_erase_four_observed_failures (__main__.EvidenceVerifierTests.test_false_control_flags_cannot_erase_four_observed_failures)"
+      ]
+    },
+    {
+      "id": "W_HEIGHT_OBSERVATION",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "height_claim.get('pass') is height_ok",
+      "after": "True",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_height_pass_cannot_hide_short_recorded_canvas (__main__.EvidenceVerifierTests.test_height_pass_cannot_hide_short_recorded_canvas)"
+      ]
+    },
+    {
+      "id": "W_VIEWPORT_OBSERVATION",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "viewport_claim.get('innerWidth') == viewport.get('innerWidth')\n            and viewport_claim.get('innerHeight') == viewport.get('innerHeight')\n            and viewport_claim.get('pass') is viewport_ok",
+      "after": "True",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_viewport_check_must_match_recorded_row (__main__.EvidenceVerifierTests.test_viewport_check_must_match_recorded_row)"
+      ]
+    },
+    {
+      "id": "W_UNOBSCURED_OBSERVATION",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "observed_lists and len(misses) <= samples and unobscured_claim.get('obstructions') == obstruction_summary\n            and unobscured_claim.get('misses') == len(misses) and unobscured_claim.get('pass') is unobscured_ok",
+      "after": "True",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_unobscured_pass_cannot_hide_recorded_obstruction (__main__.EvidenceVerifierTests.test_unobscured_pass_cannot_hide_recorded_obstruction)",
+        "test_unobscured_pass_cannot_hide_recorded_sample_miss (__main__.EvidenceVerifierTests.test_unobscured_pass_cannot_hide_recorded_sample_miss)"
+      ]
+    },
+    {
+      "id": "W_OVERFLOW_OBSERVATION",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "type(overflow) is bool and overflow_claim.get('scroll') is overflow\n            and overflow_claim.get('pass') is (overflow is False)",
+      "after": "True",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_no_overflow_pass_cannot_hide_recorded_overflow (__main__.EvidenceVerifierTests.test_no_overflow_pass_cannot_hide_recorded_overflow)"
+      ]
+    },
+    {
+      "id": "W_OBSERVATION_SCHEMA",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "if not require(schema_ok, 'L4_R16_OBSERVATION_SCHEMA', suffix):",
+      "after": "if not require(True, 'L4_R16_OBSERVATION_SCHEMA', suffix):",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_new_complete_receipt_requires_node_and_sample_observations (__main__.EvidenceVerifierTests.test_new_complete_receipt_requires_node_and_sample_observations)"
+      ]
+    },
+    {
+      "id": "W_RECTANGLE_OBSERVATION",
+      "path": "evidence/l4-cloud-20261126/scripts/verify_evidence.py",
+      "before": "require(rectangle_ok, 'L4_R16_RECTANGLE_OBSERVATION', suffix)",
+      "after": "require(True, 'L4_R16_RECTANGLE_OBSERVATION', suffix)",
+      "sha": "984a676fa898276f351e66e70b16faeae345de15b7668c3bd6d14b6c8fbeae1b",
+      "suite": "verifier",
+      "failures": [
+        "test_clipped_bottom_must_match_recorded_height (__main__.EvidenceVerifierTests.test_clipped_bottom_must_match_recorded_height)",
+        "test_clipped_right_must_match_recorded_width (__main__.EvidenceVerifierTests.test_clipped_right_must_match_recorded_width)"
+      ]
+    }
+  ],
+  "counts": {
+    "diag": 23,
+    "verifier": 49,
+    "service": 4,
+    "node": 3
+  },
+  "sha": {
+    "01T": "ac297fd53075df6c5cb5774553f483b88b45770cb8d8503f7856300c59191901",
+    "01P": "db114a10d2b4099487e3f1cde6911f367af8ae528df1f3c497719977f1634b1b",
+    "02T": "f3fbe7985c060f2ca01acc8568a1579b9407f176b2c3d245865cde4f6c30e0ad",
+    "02P": "ab981f034d684df283083941a4388c757c4825c1bbe0adcace7b22c853fb36e3"
+  }
+}

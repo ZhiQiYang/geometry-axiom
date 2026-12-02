@@ -1,0 +1,27 @@
+name: Replay 18-9 named evidence contracts
+on:
+  push:
+    branches: [codex/line2-18-9-proof-20261202]
+permissions:
+  contents: read
+jobs:
+  named-evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            evidence/l4-cloud-20261126
+            evidence/diag-derived-host-20261126
+            evidence/line2-proof
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Replay unchanged tests, products, and original withdrawal anchors
+        run: python3 evidence/line2-proof/replay_cloud.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: 18-9-raw-contract-output
+          path: ${{ runner.temp }}/18-9-raw
