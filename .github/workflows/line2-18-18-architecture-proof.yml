@@ -1,0 +1,28 @@
+name: Verify the original architecture bundle for the J8 plain reader
+on:
+  push:
+    branches: [codex/line2-18-18-architecture-proof-20261203]
+permissions:
+  contents: read
+jobs:
+  architecture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Check the immutable bundle on the clean execution head and after adoption
+        run: |
+          set -euo pipefail
+          cp -r .github/plain-architecture "$RUNNER_TEMP/"
+          cp .github/plain-ae-index.json .github/plain-architecture-proof.py "$RUNNER_TEMP/"
+          git checkout --detach c5dad40b98b611246024f8606ad6f7a6ba2f4b7a
+          python3 -B "$RUNNER_TEMP/plain-architecture-proof.py"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: plain-architecture-proof
+          path: ${{ runner.temp }}/plain-architecture-proof/
+          if-no-files-found: error
+          retention-days: 14
