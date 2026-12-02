@@ -1,0 +1,55 @@
+{
+  "sha": "e483124876048b44b05071a7c4b9f7404edb1aec",
+  "group": "space11",
+  "mode": "after",
+  "width": 390,
+  "checks": [
+    {
+      "name": "V533_11_SAVED_CEILING_ROW_IN_VIEW",
+      "pass": true,
+      "observation": {
+        "visibleRow": "頂面#7 · +1 · 實際邊界完成面與鋪排…"
+      }
+    },
+    {
+      "name": "V533_11_SAVED_CEILING_ENTRY",
+      "pass": true,
+      "observation": {
+        "row": "頂面#7 · +1 · 實際邊界完成面與鋪排…"
+      }
+    },
+    {
+      "name": "V533_11_SELECT_ZERO_WRITE",
+      "pass": true,
+      "observation": {
+        "id": "7"
+      }
+    },
+    {
+      "name": "V533_11_COPY_ENTERS_FINISH",
+      "pass": true,
+      "observation": {
+        "id": 3,
+        "undo": [
+          3,
+          4
+        ]
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "screens/11-saved-ceiling-list.png",
+      "sha256": "2ad3017c05b75611f57d4bef24b38763885a3a84dfdf694e9427f2cab3d9be98"
+    },
+    {
+      "file": "screens/11-finish-on-independent-copy.png",
+      "sha256": "f2c854faa646d688ba27cbc98a7848862ca3672ec8a791bd6d438ea165aaf2e9"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.36",
+  "console": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}
