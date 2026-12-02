@@ -78,7 +78,7 @@ module.exports=async helpers=>{
     // existing R03 intentionally rejects an already occupied source face.
     await sourceFace();await ctl('[data-fi-tab="prop"]');await ctl('[data-face-settings="1"]');await ctl('[data-panel-fill-open="1"]');
     await wait("!!document.querySelector('[data-face-product-mode]:not(:disabled)')");
-    await choose('[data-face-product-mode]','framing');await wait(`!!document.querySelector('[data-ft-status="ready"]')`);
+    await choose('[data-face-product-mode]','framing-fixed');await wait(`!!document.querySelector('[data-ft-status="ready"]')`);
     await fill(field('name'),'G2 範圍刷新 '+width);await ctl(action('save'));
     await wait("ReferenceWorkspace.readFeatureAttachment('framing-template-recipes')?.recipes.length===1");
     await choose(field('on'),'1');await choose(field('panel'),'["g2-board",1]');await choose(field('threshold'),'90:1');await ctl(field('materials'));
