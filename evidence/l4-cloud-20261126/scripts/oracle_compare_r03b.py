@@ -30,7 +30,8 @@ def okind(t):
 
 items, ok_all = {}, True
 for f in sorted(out_dir.glob('walk_r03b.*.phase1.result.json')):
-    R = json.loads(f.read_bytes())
+    input_bytes = f.read_bytes()
+    R = json.loads(input_bytes)
     item = R['item']
     rec = R['recipeUsed']
     corner, along, d = rec['preference']['corner'], rec['preference']['lengthAlong'], rec['defaults']
@@ -46,7 +47,7 @@ for f in sorted(out_dir.glob('walk_r03b.*.phase1.result.json')):
     res = {'outline': R['outline'], 'preference': rec['preference'], 'layout': layout, 'appMembers': len(app), 'oracleMembers': len(exp),
            'multisetEqual': app == exp, 'allAxB27x33': axb, 'oracleCheckFailures': chk, 'oracleConflicts': o['conflicts'], 'oracleCoreLimits': o['core_limits'],
            'onlyInApp': [list(x) for x in sorted(set(app) - set(exp))][:10], 'onlyInOracle': [list(x) for x in sorted(set(exp) - set(app))][:10],
-           'input': {'file': f.name, 'sha256': hashlib.sha256(f.read_bytes()).hexdigest()}}
+           'input': {'file': f.name, 'sha256': hashlib.sha256(input_bytes).hexdigest(), 'bytes': len(input_bytes)}}
     if item == 'along-u':
         room_g = golden['rooms']['F4走道']
         fx = next((l for l in room_g['layouts'] if l['layout'] == layout), None)

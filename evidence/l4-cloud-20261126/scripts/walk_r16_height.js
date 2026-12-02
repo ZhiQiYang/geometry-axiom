@@ -12,7 +12,10 @@ const fs = require('fs'), path = require('path');
 const surfaceProbe = require('./r16_surface_probe.js');
 const WT = process.env.WT; if (!WT) throw new Error('WT (main 工作樹) 未設定');
 const { controlProbe } = require(path.join(WT, 'tests/diagnostics/r16_control_probe.cjs'));
-const R = { case: 'R16 U123-H:A', checks: [], sizes: [], probeSources: {} };
+const ONLY_WIDTH = process.env.ONLY_WIDTH;
+if (ONLY_WIDTH && !['1400', '390', '320'].includes(ONLY_WIDTH)) throw new Error('ONLY_WIDTH must be 1400, 390 or 320');
+const OUTPUT = ONLY_WIDTH ? `walk_r16_height.diagnostic-${ONLY_WIDTH}.result.json` : 'walk_r16_height.result.json';
+const R = { case: 'R16 U123-H:A', mode: ONLY_WIDTH ? 'diagnostic' : 'complete', checks: [], sizes: [], probeSources: {} };
 for (const f of ['geometry-web/canvas_sections/P1231.js', 'tests/diagnostics/r16_control_probe.cjs']) R.probeSources[f] = L.sha(fs.readFileSync(path.join(WT, f)));
 const check = L.checker(R);
 const SIZES = [{ width: 1400, height: 900 }, { width: 390, height: 844 }, { width: 320, height: 844 }].filter(z => !process.env.ONLY_WIDTH || String(z.width) === process.env.ONLY_WIDTH);
@@ -128,6 +131,7 @@ async function measure(S, label, state, size, shotName) {
   const p = await S.p.evaluate(surfaceProbe, SURFACE[label]);
   const minimum = size.height - (size.width <= 560 ? 128 : 88);
   const row = { label, state, surface: SURFACE[label], requested: size, minimum,
+    exists: !!p.exists, visible: !!p.visible, sampleCount: (p.samples || []).length,
     viewport: p.viewport, bounds: p.bounds, clipped: p.clipped, usableHeight: p.clipped ? p.clipped.height : null,
     obstructions: p.obstructions, sampleMisses: (p.samples || []).filter(s => !s.hit), pageOverflow: p.pageOverflow, teaching: p.teaching,
     ancestors: (p.ancestors || []).map(a => ({ id: a.id, tag: a.tag, clip: a.clip })), inputState: p.inputState };
@@ -260,7 +264,7 @@ async function runSize(size) {
   for (const size of SIZES) R.sizes.push(await runSize(size));
   const n = R.checks.filter(c => c.pass).length;
   R.passed = `${n}/${R.checks.length}`;
-  L.write('walk_r16_height.result.json', R);
+  L.write(OUTPUT, R);
   console.log('SUMMARY', R.passed);
   process.exit(n === R.checks.length ? 0 : 1);
-})().catch(e => { console.error('FATAL', e); R.fatal = String(e.stack || e); L.write('walk_r16_height.result.json', R); process.exit(1); });
+})().catch(e => { console.error('FATAL', e); R.fatal = String(e.stack || e); L.write(OUTPUT, R); process.exit(1); });
