@@ -1,0 +1,28 @@
+name: Import 18-3 official suite measurements
+on:
+  push:
+    branches: ['codex/b183-measure-adopt-*']
+permissions:
+  contents: read
+jobs:
+  adopt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: line4-proof
+          persist-credentials: false
+          path: supervisor
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2ac778338224485279b74c31a89681ccb04351a3
+          persist-credentials: false
+          path: product
+      - working-directory: product
+        run: python3 -B ../supervisor/line4-proof/adopt.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: b183-native-adopted
+          path: ${{ runner.temp }}/out
+          if-no-files-found: error
