@@ -1,0 +1,2451 @@
+{
+  "schema": "geometry-r15-semantic-review/1",
+  "status": "review-only-not-adopted",
+  "axiom_sha256_lf": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+  "clauses": [
+    {
+      "id": "D3",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 105,
+      "source_line_end": 114,
+      "source_sha256_lf": "32fc69dc8571ea47beb63c8043344a374ee87aede7463a4b90bc4935288a5bff",
+      "reason": "前段定義局部正交區域及來源邊；保留段才列 fixity、建築分類與投影用途。",
+      "risk": "把兩段解作可獨立適用會把全 FIXED 預設帶入任意核心區域，或反過來刪掉現行物件的分類與投影限制。",
+      "verbatim_anchor": "核心的包含、求交、面積或拓撲不得由屬性名稱改變",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D4",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 115,
+      "source_line_end": 133,
+      "source_sha256_lf": "52ceb577eba8656fff6ec7ebe8950e4f4bc92ab0e6ed00170403694b31659c02",
+      "reason": "前段是框架與來源區域求值；後段保留一般／衍生承載面的可保存欄位、唯一性與用途白名單。",
+      "risk": "共用 typed id 和相同幾何不授權變體互換；抽離後仍不得讓衍生承載面成為 D5／D21 成員或 D38 定位宿主。",
+      "verbatim_anchor": "同一 id 不可藉重宣告在一般與衍生兩種變體間轉換",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D5",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 134,
+      "source_line_end": 147,
+      "source_sha256_lf": "9861ea01b3158ef3813add007fe7634706820708aa599d052f12b02737e0d3ae",
+      "reason": "前段求集合範圍並區分封閉證明；後段限定 slot-space 成員與合法空容器。",
+      "risk": "獨立核心段不得被解作外接盒就是房間體積；保留段的槽位封閉也不能替代 I28 水密驗證，零成員合法性不可丟失。",
+      "verbatim_anchor": "成員槽位齊全不可替代該驗證",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D6",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 154,
+      "source_line_end": 167,
+      "source_sha256_lf": "b70f06647c4d6da3a167f3bfe1d146490ce007478131e81308d1a146eec8d586",
+      "reason": "前段將無限直線、typed 身分與可見交段分開；後段保留 LOCAL／DATUM 來源及放角材條件。",
+      "risk": "零可見段不得刪除引用；能沿線求值也不代表放材免驗 I5、I11、R6，更不恢復自由 offset。",
+      "verbatim_anchor": "沿線實例化物件需由呼叫方另給該物件契約",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D6a",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 168,
+      "source_line_end": 196,
+      "source_sha256_lf": "b2adcc2111717dfc128a4af2572a95e2c3e6a863c877ff221ccd81163fa43c6e",
+      "reason": "前段定義來源化精確線性位置式；後段列六類來源、同面同軸限制與各舊輸入的適用邊界。",
+      "risk": "無匿名長度常數的限制只管本 offset 式；拆成一般規範會誤禁其他直接幾何輸入，或把舊式整體取下界套到含參數的精確入值。",
+      "verbatim_anchor": "此限制只屬本位置式，不擴散成所有幾何欄位禁止直接輸入",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D6b",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 197,
+      "source_line_end": 213,
+      "source_sha256_lf": "54c9f1a6f4852ead8d425779e77d09b2fcdea275d1b4cf7404e84cf71453bf3d",
+      "reason": "前段保留具名整數來源的身分與全量候選重算；後段列公開 spec 語法及實際允許欄位。",
+      "risk": "後段雖標 W，公開 parser／保存語意仍由 H 承接；不得因名稱可顯示而任意改名、複製成參數卡或當不可變材料版本。",
+      "verbatim_anchor": "名稱是身分，不是可任意改動的顯示文字",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D7",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 227,
+      "source_line_end": 247,
+      "source_sha256_lf": "1379bbf3183f9b317ab96b344f8d8330593ccfcfc6ef141fd39f5870d95e07dd",
+      "reason": "前段是已解析矩形掃掠的數學求值；後段保留 timber 的來源放置、環境料長、角色與 D16a 有界成組例外。",
+      "risk": "抽出掃掠資料不得新增自由長度或凍結 uv 的 timber 宣告，也不能把 D36 的斷面矩形與 D7 輸入互換；D16a 例外仍限同候選完整求值。",
+      "verbatim_anchor": "不因此新增可直接宣告任意掃掠體的命令或已保存物件種類",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D8",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 248,
+      "source_line_end": 256,
+      "source_sha256_lf": "3174151408b98f94ee9d94cebefd15559e6b62fb7421ea8f6e93384697a59beb",
+      "reason": "前段是具身分環邊及側平面重求；後段保留輪廓索引與 fixity 屬性位置。",
+      "risk": "若把邊屬性當幾何本體，會讓 fixity 改變邊的存在／位置；若只搬索引而丟來源身分，重建時會錯綁引用。",
+      "verbatim_anchor": "邊屬性的存在與值不改變幾何邊本身",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D9",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 257,
+      "source_line_end": 292,
+      "source_sha256_lf": "1dd1e89a3519e9aafdb80bc944050813c11d694e130c00cc046bf4b391658d38",
+      "reason": "前段區分定義與衍生值；後段逐型別說明 World、專案附件、身分帳、來源覆寫與交換快照的保存邊界。",
+      "risk": "不能把『只存定義』獨立成所有資料都不保存的禁令；D42 明選覆寫、D16a 組關係、D64 整卡來源及不屬定義的身分帳各有不同邊界。H 保留段同時含木工型別表，不可整段改作核心白名單。",
+      "verbatim_anchor": "不能將「不屬幾何定義」一概解讀為不保存",
+      "reading_buckets": [
+        "K",
+        "H"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "H"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D10",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 293,
+      "source_line_end": 343,
+      "source_sha256_lf": "046b114bd6fcfb05594b2c14612b3c0bd0e063c7dda4b2bbbfb4f6f81777a368",
+      "reason": "前段求有來源身分的有限格網；後段區分三種有限來源、from-binding／from-fill、signed 索引及放材角色預設。",
+      "risk": "不得把角色預設混入座標算法，或把有限索引與無限／帶 band 的引用互換；板背反向軸的座標遞減不等於來源索引不合法，from-fill 的父格禁用仍保留。",
+      "verbatim_anchor": "方向角色或材料預設是附加使用設定，不參與坐標生成",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D10a",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 344,
+      "source_line_end": 372,
+      "source_sha256_lf": "41f84e03ac225235305410d7d869b103c25e7d278b1cafed3fa0b04de8dddb2f",
+      "reason": "前段抽出相同週期與奇數間隙中心公式；後段保留有限 k 範圍、完整縫停止條件及宣告時具體化起點。",
+      "risk": "共用公式不統一有限／無限範圍；不得把明定 floor 當一般近似許可，也不能把活來源重算誤套成起算點自動置中或重編索引。",
+      "verbatim_anchor": "無限來源的 signed 索引與裁片列舉復用同一公式，但保留各自範圍與索引契約",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D11",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 373,
+      "source_line_end": 390,
+      "source_sha256_lf": "e7e14628660b3024ddbb768ac181f09603e88e14795b8d056e765bc691b9bd1e",
+      "reason": "前段規定實際有限接觸面與全寬判式；後段列三類現行來源、側向／端向用途及 D16a 同候選成員接觸。",
+      "risk": "『不以部分覆蓋拼成完整端面』不是所有部分接觸一概拒絕；接受政策仍屬模板。相同幾何不擴大來源白名單，也不能把未完成的前向引用當已放物件。",
+      "verbatim_anchor": "這句只管被策略當成一個完整端面的候選",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D13",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 391,
+      "source_line_end": 401,
+      "source_sha256_lf": "6e175d792b38fe65511f466ab870256191710a5cdc04c2b51d2b4f106cf6ebc3",
+      "reason": "前段是三區間長方體求值；後段才指定 RC 柱、D5 歸屬及省略 z 的槽高來源。",
+      "risk": "不得把柱的同型／異型查詢擴成所有物件的碰撞禁令，也不能將 D5 的 space_id 或省略高度規則套到一般長方體。",
+      "verbatim_anchor": "不能將某個查詢擴為所有物件的全域排斥規則",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D14",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 402,
+      "source_line_end": 411,
+      "source_sha256_lf": "cb482ad245fe216676abc0d8d4ac72509436680e2ae1ca01932d870068a93e16",
+      "reason": "前段提供有軸長方體與奇數寬映射；後段限定 RC 樑的水平軸與頂高來源。",
+      "risk": "核心可求任意正交主軸不授權產品新增垂直 RC 樑；移走模板限制會改變可建立型別，且奇數多出 1 mm 的正側慣例不能重定。",
+      "verbatim_anchor": "核心不自行要求主軸水平、不猜端點或宿主",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D16",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 429,
+      "source_line_end": 440,
+      "source_sha256_lf": "a0dbe242d2ea5bac615d69e43bd9722958de4474ef7f4ef1aed494455d1e7026",
+      "reason": "前段只求 J∩E、J∖E 與包含關係；後段賦予 boundary 固定段及延伸段的木工角色。",
+      "risk": "區間相交不自帶優先級；不能把層級 1 的性質延伸到懸出段，也不得把兩段保存成兩個獨立幾何物件。",
+      "verbatim_anchor": "區間名稱不賦予優先級、接觸資格或例外",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D18",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 458,
+      "source_line_end": 469,
+      "source_sha256_lf": "15697e566f1ea5058cfe51921b687dcb0c5064bb38b0c70eea4ba2bfd1f7078d",
+      "reason": "前段保留 typed 引用與同座標多候選；後段列 e／h／t 的公開編碼與現行來源類別。",
+      "risk": "通用引用鍵不能擴大 D11 的三種來源；同 id／座標或遍歷次序不能取代 R21 的明選與唯一性，parser 編碼亦不能因此下移成核心型別表。",
+      "verbatim_anchor": "抽出引用機制不擴大它",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D19",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 470,
+      "source_line_end": 486,
+      "source_sha256_lf": "5cc7cd8869b5faebe819edb18d751815b59cbd1c1af9873b685a5dbb819ef8e9",
+      "reason": "前段是有限父矩形的精確等分；後段保留有限 cell 與無限 lattice-cell 的父格選取、引用和放材預設。",
+      "risk": "細分不能產生新的實體擋面；不能混用兩套父格索引，不能將 secondary 預設當已放角材，也不能把此手動子格的 C∩F 正面積限制擴到 D19a。",
+      "verbatim_anchor": "不將父格或子線的可視邊界當成實體接觸來源",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D19a",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 487,
+      "source_line_end": 502,
+      "source_sha256_lf": "5707ccf6bd843b712147316abf932803b8071f2d8bb5268904193e833a6049ed",
+      "reason": "前段處理來源規則的複合 typed tuple 與單一候選圖；H 段保留能力／2、配號水位、傳輸、復原及匯入。",
+      "risk": "雖在 #331 分析列為核心，後段仍有不可移入純幾何的宿主生命週期；不得把其他 id 的永久不重用語意套給 ruleKey，或把無可見線當規則不存在。",
+      "verbatim_anchor": "不能套用其他型別的配號策略",
+      "reading_buckets": [
+        "K",
+        "H"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "H"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D22",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 524,
+      "source_line_end": 538,
+      "source_sha256_lf": "c7e70efb14554431a64146974099d327a1d545541888e43d4345e6faec145e70",
+      "reason": "前段是明選障礙的正規化差集；後段保留開放部分空間、結果角色與不同 id／引用型別。",
+      "risk": "核心可算 V 不表示所有合法 D22 必須封閉；不可自動補障礙、以 bbox 補殼，或把 D22 id 寫進只指 D5 的 RC space_id。",
+      "verbatim_anchor": "沒有明選障礙不代表自動納入所有相交物件",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D26",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 587,
+      "source_line_end": 603,
+      "source_sha256_lf": "11d3db6de7a3a506e0fb223151f9f9a11c6614166dae03fe883692108e43840c",
+      "reason": "前段是不可變具型別版本來源；後段定義 panel／timber schema、厚度用途與發布內容指紋。",
+      "risk": "材料厚度可保存精確小數不表示可作小數幾何；核心版本抽象也不能擴大欄位白名單或讓前端可變參數改寫已發布版本。",
+      "verbatim_anchor": "小數的來源值合法與它能否作整數幾何入值是兩層判斷",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D28",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 611,
+      "source_line_end": 638,
+      "source_sha256_lf": "43dba2e34103de2b13a33000dec04efae8ecdb67bb36fa63b8d25062f26b775a",
+      "reason": "前段是帶完整覆寫路徑的來源解析；後段保留特定槽位、角色、更新明選與固定起點的模板契約。",
+      "risk": "若獨立搬走明選與白名單，會把其他材料當備援、把未選角材自動綁定或追改角色；套用的起點選項也不能成為第二份有效 anchor。",
+      "verbatim_anchor": "哪些來源可綁到哪些槽位、角色是否相符及版本種類限制由以下模板 schema 決定",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D29",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 639,
+      "source_line_end": 669,
+      "source_sha256_lf": "0f38a86e01059adfdf614c400c9306b90528d39ce3d1e627dac73d8c67271703",
+      "reason": "前段提供無限 signed 格網求值；後段保留來源 schema、D64 整組來源、單軸缺省、查詢容量與 legacy-finite 相容路徑。",
+      "risk": "無限求值不等於取消既有限制；不可補出缺軸 cell、允許旋轉鏡射或重開自動改索引，也不能把整卡兩槽拆成兩份獨立 ParameterRef。",
+      "verbatim_anchor": "無限索引求值不等於解除已有能力限制",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D10b",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 670,
+      "source_line_end": 695,
+      "source_sha256_lf": "1e836cdacf74a46787a20b11f298c1f2d0d7b640636aeba89fd0c4d6149f5809",
+      "reason": "前段是 signed 奇偶與精確位移；後段保留省略／零的差別、單軸新提交限制、兩軸舊資料相容及引用範圍。",
+      "risk": "拆句最容易把『同一系統至多一軸』誤施到重開／undo，破壞舊兩軸資料；亦不能把明示 0 當無錯縫、把 cell 邊界當擋面或增添多段相位表。",
+      "verbatim_anchor": "相容例外：相位差軸數的比較只在提交（R56）時做",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D31",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 717,
+      "source_line_end": 746,
+      "source_sha256_lf": "1678d3a46e9420ec0217aefc4b58070e3cbe07f180ed72bba574289abb1ffb75",
+      "reason": "前段定義具型別欄位、精確有理數與欄位依賴圖；後段保留公開欄位 schema、字串表示、D64 引用及快捷草稿流程。",
+      "risk": "卡片間雙向引用不能被誤判成欄位循環；快捷 W×H 不授權自動建立角材或取代舊來源。W 保留段的互動確認仍屬 H，不能整段當木工演算法。",
+      "verbatim_anchor": "互動編輯與確認草稿由宿主管理",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D32",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 747,
+      "source_line_end": 762,
+      "source_sha256_lf": "cd217f5f108289844b9f9f8ea5d09ee40ee7738d03813ad1915892bbfb9641c1",
+      "reason": "前段驗版本化正交關係圖；後段保留木工端接含義、可引用發布版本與能力邊界。",
+      "risk": "幾何鄰接可有環不表示來源依賴可循環；合法編輯接合也不授權任意規則生成、施工順序或力學判定。",
+      "verbatim_anchor": "可編輯某種關係不等於有任意規則的生成能力",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D33",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 763,
+      "source_line_end": 775,
+      "source_sha256_lf": "7aba9a26c39396649630269290975aa6b6338b32df2cfe2f4bd668e5fa49553a",
+      "reason": "前段處理固定版本、尺寸來源及軸／面對應；後段指定木工材料槽及未完成綁定的保存方式。",
+      "risk": "未選材料的合法未完成狀態不能與失效引用混同；綁定不是生成或 ownership，不能因版本發布自動改綁或擁有角材。",
+      "verbatim_anchor": "引用缺失、型別不符或軸／面映射矛盾不是「未完成」",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D36",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 791,
+      "source_line_end": 805,
+      "source_sha256_lf": "234e350801298ddf8738c72173076c96a6de82744b2bdc0ad6780b4f69fd4a0a",
+      "reason": "前段求來源化局部矩形及包含／相交；後段列斷面 timber／panel 的尺寸來源、直接座標與拉伸長度。",
+      "risk": "D36 的直接座標不得被 D6a／I12 的定位限制覆蓋；反過來也不得將 D36 可直接定位的矩形當成 D7 角材，取得角色、擋面或 R6 料長語意。",
+      "verbatim_anchor": "本幾何求值不附加其他型別的角色、引用定位或端部接觸義務",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D37",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 806,
+      "source_line_end": 817,
+      "source_sha256_lf": "61427a9d7a84a92b2c3e5dc24d4a931bebf04664520411899c022ecc686d348f",
+      "reason": "前段提供直線拉伸與包絡／成員分離；後段保留 ProfileRun 的來源、可省略定位及第一版範圍。",
+      "risk": "包絡不可計入材料量；不得把商品長度帶入幾何上限，或由超長拉伸自動生成接縫、補片與新鏡射參數。",
+      "verbatim_anchor": "未宣告的拼接、分段與補片不得由拉伸求值器自行生成",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D38",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 818,
+      "source_line_end": 836,
+      "source_sha256_lf": "ee244322350ebe0107ee2a8d05c58ad66c92130f5a9f5e11403339eaefb15fd2",
+      "reason": "前段區分精確框架映射、活宿主與一次取值；後段列兩種簡易宿主、顯示來源及無損／有條件轉換。",
+      "risk": "幾何宿主面不是 H 宿主責任層。相同現況座標不授權快照與活引用互換；轉進階會明示解除依賴，取值來源說明也不能冒充身分引用。",
+      "verbatim_anchor": "兩者不能因當前位置相同而互換",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D41",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 845,
+      "source_line_end": 858,
+      "source_sha256_lf": "e5ae7c64e4b9498040b1019663f38902fa743dc0ab760eada2c7bd341ceaeb47",
+      "reason": "前段以明選障礙的實際世界幾何求層交集；後段限定完成面 schema、RC 障礙及逐層預覽。",
+      "risk": "不能把附近或相交物件自動納入障礙，不能因完成面有框架就當 D4 或空間成員；未能算 t／h 的預覽缺項不等於既有完成面非法。",
+      "verbatim_anchor": "名稱、距離接近或畫面相交不自動建立障礙引用或集合歸屬",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D42",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 859,
+      "source_line_end": 881,
+      "source_sha256_lf": "3fcc2367e74f2af33274d62190093e295778dd43b5dcab7af94c9f464daa4898",
+      "reason": "前段包括週期求交及其後兩段有限中心覆寫機制；後段保留材料版本、length 身分、能力與同候選限制。",
+      "risk": "不得只抽第一個 K 段落而漏掉中心覆寫兩段；明示中心是受限定義而非幾何快取，不能自動刪等值覆寫、與交丁混用或將長邊按數值大小重排。",
+      "verbatim_anchor": "直排可另帶有限的具來源索引中心覆寫集合",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D43",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 882,
+      "source_line_end": 900,
+      "source_sha256_lf": "ccfe362caeab663e9b307f66738bfe5b8c50eec50fd968ae4d0cc6fc9917ae9d",
+      "reason": "前段區分裁片／接縫來源鍵與不同索引約定；後段完整保留有效中心、板列帶號及有效縫的判式。",
+      "risk": "板列 p 等於格網 cell+1，搬移公式後不能沿用相同奇偶；有效板縫與衍生面格線可見段亦非同一結果，不能以最近線重配。後段公式仍呼叫同一 K。",
+      "verbatim_anchor": "相互轉換須明列偏移，不能只改變字串中的名稱",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D44",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 901,
+      "source_line_end": 914,
+      "source_sha256_lf": "bd5dfc0301892f7262ee45ff9ac2ef132ba03240ddcf9cba13be1a7a28bfe58e",
+      "reason": "前段求兩側連續承接寬並以精確 X 比較；後段保留 ParameterRef、建立時 8 mm 提議與紅色結果可保存。",
+      "risk": "8 mm 只是新建提議，不能成為核心隱藏常數或第二道門檻；承接不足是結果而非非法候選，不能把理性比較取整或加總兩側放行。",
+      "verbatim_anchor": "是否警告、拒絕提交或仍可保存由使用契約決定",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I⟨FT1⟩",
+      "formal_scope": null,
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 1031,
+      "source_line_end": 1035,
+      "source_sha256_lf": "4e05980d543fad6d6788813740e835ac67f496a2b1468157f05f754d4706b37b",
+      "reason": "同條以完整句保留配方生命週期、候選 DAG 及不得放寬既有守門的一體限制；另一閱讀區保留本次材料等完整輸入前提與已定生成偏好。",
+      "risk": "本條尚無正式 K/W/H/M 指定，分析混合不能代為補分類；通用候選與 DAG 不授權放寬 D7／I19–22／R6，也不能把子候選通過當成功或來源重算時自動重跑生成偏好。",
+      "verbatim_anchor": "不得為求通過而放寬 D7、I19／I20／I22、R6 或 I9",
+      "reading_buckets": [
+        "共用機制",
+        "具體適用契約"
+      ],
+      "original_order": [
+        "shared",
+        "共用機制",
+        "具體適用契約",
+        "共用機制",
+        "具體適用契約",
+        "共用機制"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D52",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 1042,
+      "source_line_end": 1051,
+      "source_sha256_lf": "b8e608757370b7f8252b2edc73b6eb56a19a021e5e5656a6db7a0fcba324f4ee",
+      "reason": "同條分出附件與呈現資料的宿主機制，以及 SourcePlane、RoomCollection、RoomRecord 的完整欄位、唯一基準、修訂及具體更新句。",
+      "risk": "若把共享基準義務獨立推廣，會錯把舊式 D3 參考圖頁納入 SourcePlane 唯一性；basisRevision 只改核對狀態，不授權搬動 D3，附件 id 也不是原生沿革證據。",
+      "verbatim_anchor": "SourcePlane 的變更也不改它",
+      "reading_buckets": [
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "original_order": [
+        "shared",
+        "共用宿主機制",
+        "具體適用契約",
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D53",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 1052,
+      "source_line_end": 1060,
+      "source_sha256_lf": "0db915946d037b20ee1a2ed8a27bbee8e0e2d5edec32d0ca4ee46ec79d30d874",
+      "reason": "同條保留房間候選的有界結果、來源錨點與列資料，另辨識不得保存執行期狀態與預先配號的完整宿主句。",
+      "risk": "抽出通用草稿不能使此草稿接受編輯既有房間的意圖；列鍵、序號與草稿 id 不可升格正式物件身分，保存已接受列也不等於保存已核對或預覽租約。",
+      "verbatim_anchor": "列鍵、序號與草稿 id 都不是 D3 或房間記錄身分，不預先配號",
+      "reading_buckets": [
+        "具體適用契約",
+        "共用宿主機制"
+      ],
+      "original_order": [
+        "shared",
+        "具體適用契約",
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D54",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 1061,
+      "source_line_end": 1075,
+      "source_sha256_lf": "825c0046529fb25d7bd8b867ddcd5d26a881d4547722aad5eaddae18014a08fc",
+      "reason": "同條保留類別判別與命名空間隔離的完整機制句；六類名單、版本例外及未列身分禁入仍連同目前具體類別成員呈閱，不拆清單成員。",
+      "risk": "將類別原理獨立成普遍匯入規範會把未列 D41／D42／D47／D48 放進範圍；數值 id 相同不能跨 World／快照互指，D32 版本不是可重配子身分。",
+      "verbatim_anchor": "在補入列舉之前不得進入匯入範圍",
+      "reading_buckets": [
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "original_order": [
+        "shared",
+        "共用宿主機制",
+        "具體適用契約",
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D55",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 1076,
+      "source_line_end": 1083,
+      "source_sha256_lf": "19f82757c6a181d0defc14860b9c389c38e1b4cb37a6456dc63d421ab9be4572",
+      "reason": "同條分出唯讀來源、獨立副本與遞移閉包的匯入機制，以及 definition-import/1 首版根與閉包型別的封閉範圍。",
+      "risk": "閉包定義舉 D34 owned 角材不等於首版允許 D34；只有 D32／D33 根及明列閉包可進，未知型別必整包 UNSUPPORTED，不能因通用閉包機制而部分接受。",
+      "verbatim_anchor": "根或閉包含其他型別（含 D34 實例",
+      "reading_buckets": [
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "original_order": [
+        "shared",
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D56",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 1084,
+      "source_line_end": 1092,
+      "source_sha256_lf": "ab7b2a12e657187b55f60487876a216054edd5b9ac12f4120531d98cc6517c69",
+      "reason": "同條保留 World 外原字串草稿的通用生命週期與不可引用性，另列既有工程／組構／網格種類及各類容量、唯一性和同目標多份的完整適用句。",
+      "risk": "通用草稿不能被納入 World 不變量或阻擋正式物件刪改；各類容量與唯一性仍各自決定，組構可多份不能推廣為所有草稿皆可多份。",
+      "verbatim_anchor": "組構草稿可依其契約對同一目標保存多份",
+      "reading_buckets": [
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "original_order": [
+        "shared",
+        "共用宿主機制",
+        "具體適用契約",
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D59",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 1131,
+      "source_line_end": 1141,
+      "source_sha256_lf": "74ee25fa1fb4a927d17c0e63472466f52e05d96422c00262e0332d6f9c2fcb77",
+      "reason": "同條分出存在期記號與內容分離、唯一性及相等比較機制，以及第一版覆蓋身分鍵、組構所有角材排除與轉換規則。",
+      "risk": "型別覆蓋是現行 H 責任，不因提到角材就改為 W；不能把記號泛化到所有 World 型別，組構所有角材若套 timber id 存在期將與 instance/member 衝突。",
+      "verbatim_anchor": "其分件身分依 instance／member（D34），不依角材 id",
+      "reading_buckets": [
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "original_order": [
+        "shared",
+        "共用宿主機制",
+        "具體適用契約",
+        "共用宿主機制"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "D63",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 1183,
+      "source_line_end": 1200,
+      "source_sha256_lf": "ab6caa7ab484b8edbd0fc960ef6b505d21f64f21efdd7cf88d221cbfdc2d1d84",
+      "reason": "同條分出單一來源版本、快照隔離與整筆更新的宿主機制，以及建模輸入種類、補資料核對紀錄與 carrier-edit 的完整適用段。",
+      "risk": "模型共用快照機制不能自動跟隨 World；保留模型 id 不證明物件延續，載體列鍵也不是 World 身分；附加段不能擴 plan、組構所有模型或免除核對紀錄同歷史處理。",
+      "verbatim_anchor": "列鍵只標識模型中的使用關係，不是 World 物件的身分",
+      "reading_buckets": [
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "original_order": [
+        "shared",
+        "共用宿主機制",
+        "具體適用契約",
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I3",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1238,
+      "source_line_end": 1244,
+      "source_sha256_lf": "b70721dc1d274b8194e98ed0e576ea84573358fd8c064190aefc236310a2e338",
+      "reason": "前段驗來源環邊與屬性陣列對應；後段保留 fixity 的實際合法值與缺省。",
+      "risk": "標題及保留段的全 FIXED 不得擴成任意核心區域的預設；輪廓改變不能按外觀補配屬性。",
+      "verbatim_anchor": "核心不為任意區域默設特定屬性值",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I4",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1245,
+      "source_line_end": 1254,
+      "source_sha256_lf": "f70cf67a3cfde12130f3d09d1b20876a6306323d358b15a0af121aa77100a00c",
+      "reason": "前段給 typed 集合與候選驗證機制；後段保留 D5 的一對一承載及特定槽位條件。",
+      "risk": "不得把 D5 槽位排列套到一般殼，也不得因抽出非空求值而拒絕既有零成員空容器。",
+      "verbatim_anchor": "核心不將特定槽位的數量或排列套用到一般邊界殼",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I5",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1255,
+      "source_line_end": 1262,
+      "source_sha256_lf": "ee2953318849ac321fcbd09d1313986225bc7c3070bcb9c2b9c971db015fe99a",
+      "reason": "前段是完整閉矩形包含於有效區域的精確判式；後段指定 D7 的 A0 面、孔與另行接觸政策。",
+      "risk": "包含合法不代表端面或角色接觸合法；也不能把本條誤擴成全部 World 物件的碰撞域，或簡化為兩角／bbox 通過。",
+      "verbatim_anchor": "哪個物件的哪個面要通過此判式，由該型別契約指定",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I7",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1265,
+      "source_line_end": 1274,
+      "source_sha256_lf": "6e7e1542d18daff44cec5270ce45cfe7b0dec77b5948e9f604b2cf86103185e2",
+      "reason": "前段先驗來源與無環再求可見線段；後段保留 LOCAL 同面同軸與 DATUM 等既有接受條件。",
+      "risk": "可見為空不能當引用不存在；抽出共用直線機制不豁免物件可求值順序，也不放寬 LOCAL 來源範圍。",
+      "verbatim_anchor": "不能引用尚未完成狀態",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I8",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1279,
+      "source_line_end": 1294,
+      "source_sha256_lf": "5f6ff30ccf93b06e4a5970d259b2e29b34139788eb4c63666b894048425bcdeb",
+      "reason": "前段持有完整候選、來源閉包及注入驗證；後段列具體跨面依賴、整包交易及身分結算。",
+      "risk": "不能將 K 幾何成功與 W／H 驗證拆成先後兩次提交，也不能以 history 分組或事後 undo 代替原子性。H 保留段的木工成組說明不把領域 schema 變成 K 依賴。",
+      "verbatim_anchor": "核心幾何驗證、登記型別／領域驗證與宿主提交守門全數成功後",
+      "reading_buckets": [
+        "K",
+        "H"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "H"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I8a",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1295,
+      "source_line_end": 1336,
+      "source_sha256_lf": "2687a16b5e698adee024df68b6cd2f6111aa7ae81f8b359662c0e53872c24d74",
+      "reason": "前段給同候選預覽、完整影響集合及新鮮度守門；後段列操作適用域、輸出欄位、純展示例外與復原單位。",
+      "risk": "不能以幾何值未變略掉來源改綁、參數或 D64 整組預覽；身分帳啟用仍使候選過期，純 canvas-pos 則例外。把兩段拆成各自令牌或只在 UI 提示會另造確認權威。",
+      "verbatim_anchor": "是否需要預覽由登記操作契約決定，不能只看幾何數值是否改變",
+      "reading_buckets": [
+        "K",
+        "H"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "H"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I9",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1337,
+      "source_line_end": 1350,
+      "source_sha256_lf": "cea73173f1f92811e51ecd9bd1702a0431197fdf2d60ffc2101b7e473467e59d",
+      "reason": "前段區分逐項提交與明示原子宣告單位；後段列參數包、D16a 包及各型別的終態要求。",
+      "risk": "允許明示包先讀定義不能被泛化為任意前向引用或循環幾何求解；未放角材拒絕也不能施到允許未定位的其他型別。parser 仍由 H 轉接同一依賴機制。",
+      "verbatim_anchor": "兩種宣告單位不能混用",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I10",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1351,
+      "source_line_end": 1376,
+      "source_sha256_lf": "ac0d4c23ede6b1c1c033313345435ae55fc1bad2593de959ebc9e97f47dd1dfe",
+      "reason": "前段驗有限座標序列與容量；後段保留 ReferenceGrid／獨立來源、有限／無限以及主／子格的不同限制。",
+      "risk": "16 組、64 條與外接範圍等限制不能移植成無限 signed 索引的存在範圍；推導零條線不等於軸未宣告，顯示抽樣不能截短正式定義。",
+      "verbatim_anchor": "有限格網的座標數上限不得誤用為無限來源可查索引範圍",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I11",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1377,
+      "source_line_end": 1385,
+      "source_sha256_lf": "d245f4c46264ad63ae3c0b23f3b7381d160baa7a0e840f3b31b157eead52c49c",
+      "reason": "前段提供精確正面積交集；後段指定同一承載面已放角材的比較配對。",
+      "risk": "條名『實體不重疊』不能脫離後段而擴成全世界或跨型別互斥；world_revalidate 是共同驗證通路，不表示 K 自行選木工參與者。",
+      "verbatim_anchor": "不能由共用幾何型別推導全世界互斥",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I12",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1386,
+      "source_line_end": 1394,
+      "source_sha256_lf": "e147be3120bcf8b68fd7f5bb37d6dcdf46fe303d2eee50df009055621d0ccab5",
+      "reason": "前段是來源鍵定位求值；後段限定 D7 的 at-line／at-face 及已廢除公開語法。",
+      "risk": "抽離位置求值器不復活自由 uv／at-guides，也不將 D7 的禁令施到 D36 合法直接座標。",
+      "verbatim_anchor": "抽出位置求值器不能擴充既有公開輸入語法",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I13",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1395,
+      "source_line_end": 1414,
+      "source_sha256_lf": "2a4a94e03cc6819693d83035d4a8fd80e8b0a9305b364806934ce95ecdbe449e",
+      "reason": "前段處理有序截面映射與精確足跡；後段分別指定普通線、子格、來源規則線及帶 band 線的範圍與端部義務。",
+      "risk": "直接引用子線的完整 footprint 限制不能與 band 只限沿線方向混同；D6a 取座標也不繼承父格範圍。父格／band／裁切邊均不能冒充 D11 擋面。",
+      "verbatim_anchor": "依該引用種類明確驗足跡的受限方向",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I15",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1417,
+      "source_line_end": 1424,
+      "source_sha256_lf": "f8730b1a202c805ee1746102c636507e1e18c4dde66b9b054df7ca10366bf177",
+      "reason": "前段提供長方體及二維足跡判式；後段指定柱的空間包含與柱柱 x/y 比較域。",
+      "risk": "把二維足跡衝突改寫為三維體積相交，會因柱的高度錯開而誤放行；游離柱不檢空間範圍的例外也須原樣保留。",
+      "verbatim_anchor": "不能偷偷改成三維正體積相交",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I16",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1425,
+      "source_line_end": 1431,
+      "source_sha256_lf": "f0f4dc05f1e83b0799299405c0bcb2b627eac5177e0c3954f321c5be9f3f7956",
+      "reason": "前段驗長方體來源並要求比較域明示；後段保留樑足跡包含與柱樑／樑樑不檢範圍。",
+      "risk": "不能因共用 AABB 就新增柱樑／樑樑碰撞守門，亦不能將未檢查的配對宣稱已驗證無碰撞。",
+      "verbatim_anchor": "未被使用契約要求的物件配對不自動加入碰撞驗證",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I17",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1432,
+      "source_line_end": 1439,
+      "source_sha256_lf": "471cd5b6727d05f1be8143670317df79cb6505b2c16a4eb90bf64352b65f1919",
+      "reason": "前段提供依賴重驗與刪除策略接口；後段指定 D5 變更時重驗、刪除時 RC 轉游離。",
+      "risk": "圖遍歷不能自行把解除歸屬變成連坐刪物件，或把 D5 的特例套到全部引用來源；原 id、定義及可求值幾何須保持。",
+      "verbatim_anchor": "解除歸屬與刪物件不同",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I22",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1472,
+      "source_line_end": 1486,
+      "source_sha256_lf": "653d582c7ff713c0c74ed1c02aaacb4e4e15f66b80ba15bb9fc29609a21061b0",
+      "reason": "前段只算固定／延伸分量；後段指定 boundary 延伸段的有限角色例外與實際端部條件。",
+      "risk": "超出定位邊不自動豁免接觸驗證；不受 I19 仍須有唯一全寬擋面且在有效域內，側面優先級 2 及 custom 資格不可泛化。",
+      "verbatim_anchor": "不能從「區間伸出」這個幾何結果自行賦予豁免",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I23",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1487,
+      "source_line_end": 1513,
+      "source_sha256_lf": "ce75d0ee1576e0efd4fc109d42ca95a8516ca94b06265997b6bce1107325da58",
+      "reason": "前段定義追溯引用與不同使用中保護；後段保留手動子格可重算、來源規則鎖定及有限／無限索引差異。",
+      "risk": "不能恢復舊的同座標引用鎖，不能以最近線改綁；手動子格可改等分數的規則不能套到 D19a，被裁成空段亦不等於來源消失。",
+      "verbatim_anchor": "可重算與不可改動兩種來源契約須分別登記",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I24",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1514,
+      "source_line_end": 1528,
+      "source_sha256_lf": "6125daed4f7c52da2069c775ac3bdc21a7ac7d897b85bbd7a446514496c8f24d",
+      "reason": "前段給相位差及 band 的共用精確守門；後段保留當次提交比較、舊兩軸資料相容及引用更新原子性。",
+      "risk": "若把單軸比較搬成無條件不變量會拒絕合法重開／undo；既有『參數卡改值不算改相位差值』適用文字須整句保留，不能以抽象化改寫。缺／多 band 也不能自動修補。",
+      "verbatim_anchor": "整體取代、隔離重放及復原／重做不是提交，不做此比較",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I25a",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1536,
+      "source_line_end": 1547,
+      "source_sha256_lf": "0457bb9025519683b07f4a6856a1d050253f3358dada87c6c4ba4358c8f17faa",
+      "reason": "前段驗來源規則與全部配置；H 段列能力／2、完整 pitch、使用中保護及查詢／配號容量邊界。",
+      "risk": "不能只驗目前面，不能把規則展成每格正式子格；無面不可見仍驗來源，使用中規則即使索引還存在亦不得改 selector／等分數，不能沿手動子格語意放行。",
+      "verbatim_anchor": "不能只驗目前選定配置",
+      "reading_buckets": [
+        "K",
+        "H"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "H"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I29",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1562,
+      "source_line_end": 1571,
+      "source_sha256_lf": "2ad6076c5716cd2f3dc39fdfcebc297543977236b1306d1bd7345f3495bbc307",
+      "reason": "前段是布林來源驗證、所有分量與空集合判定；後段保留現行來源型別自身的不變量。",
+      "risk": "KEEP／UNION 不能豁免柱柱或同面角材限制；完全扣除是 EMPTY，不能因此補面，亦不得為輸出格式只留最大分量。",
+      "verbatim_anchor": "KEEP 或 UNION 不豁免來源契約",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I30",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1572,
+      "source_line_end": 1582,
+      "source_sha256_lf": "41378f4c471e9669fd5c73afa120ab23aad75a92f5b973b1cd1ea0cd05126939",
+      "reason": "前段將幾何擴充納入同一 typed 依賴圖；後段保留具體依賴鏈、顯式共同刪除與使用域。",
+      "risk": "新實體與既有擋面同形不授權新增接觸來源／碰撞域，也不能把仍被引用的來源自動快照化或級聯刪除。",
+      "verbatim_anchor": "不能因形狀等價而加入原先沒有的接觸來源或碰撞比較域",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I34",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1611,
+      "source_line_end": 1620,
+      "source_sha256_lf": "1f36ef50970d8890bee9046a79d82ff175845c014301f1cac566871c9f3b621e",
+      "reason": "K 保留固定版本身分與內容不變性；H 保留發布、封存、跨專案及明確升級操作。",
+      "risk": "把版本同身分規則搬成通用配號規則會錯拒或共用 World 局部身分；封存仍可解析也不能被刪除禁令吞掉。",
+      "verbatim_anchor": "World 局部配號身分的跨專案匯入依 I66 重配",
+      "reading_buckets": [
+        "K",
+        "H"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "H"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I35",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1621,
+      "source_line_end": 1629,
+      "source_sha256_lf": "2e524a2fca67818afda61436bce9c8c42a54a8049f770ec663e9f15bfea609ee",
+      "reason": "K 定義 typed 來源解析後仍需完整目標驗證；W 保留現有數值、子格、材料與容量適用條款。",
+      "risk": "來源解析成功不能變成提交授權；逐目標容量檢查會繞過 World 總量，材料來源也不解除碰撞或放置順序。",
+      "verbatim_anchor": "不能逐目標檢查後繞過總量",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I37",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1636,
+      "source_line_end": 1660,
+      "source_sha256_lf": "e42a73657a3d1d1498151d06a7f6dc5c63819d7f6286a24a82ae7f2bc6f8bebb",
+      "reason": "K 抽出無限來源、精確比例及有限查詢的分工；W 保留配置來源、型別、命令、引用與遷移條件。",
+      "risk": "64 條是單次 exact 查詢上限，不能改成無限來源合法性上限；來源式主格不得藉抽象化取得普通軸或參數覆蓋，整卡來源仍須 I74。",
+      "verbatim_anchor": "64條僅限制一次具體查詢的每軸回傳量",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I40",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1697,
+      "source_line_end": 1710,
+      "source_sha256_lf": "abdf21ce3471dae21b2c184df9596bf068886f82e7555ad0867cc886b7a03afb",
+      "reason": "K 處理 typed 關係與兩種圖的環；W 保留組構發布、綁定、接合及原有木工約束。",
+      "risk": "把幾何鄰接環和來源依賴環合成一條無環規範會拒絕合法框架；抽出能力登記也不能把未知接合降級成平接。",
+      "verbatim_anchor": "構件形成封閉框架所產生的幾何鄰接環不據此判為非法",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I42",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1721,
+      "source_line_end": 1734,
+      "source_sha256_lf": "f09cfa4d5296e4b740549d3dba3d990918930da960ff9dc0489c5c1e2301710b",
+      "reason": "K 保留生成 owner、完整候選與穩定身分；W 保留 member 覆蓋、支撐義務、能力及重複開間映射。",
+      "risk": "一般 owner 機制不給普通入口獨改 owned 角材的權限；能力不足也不能展平，重複開間的覆蓋意義不能被簡化為一 member 一實體。",
+      "verbatim_anchor": "不能展平為普通角材冒充保留組構来源",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I46",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1741,
+      "source_line_end": 1750,
+      "source_sha256_lf": "3146dd8ef0dbc080bdd407490b73f9d0e95e836f264ae5224805b961c0e074c3",
+      "reason": "K 定義正尺寸、有限方向集合及精確座標；W 指明角材與面材有效值及嚴格規格上限。",
+      "risk": "一般矩形合法不等於面材規格合法；寬度 w_max 的嚴格不等號、厚度規格來源與拒絕小數不能被一般正值規則取代。",
+      "verbatim_anchor": "面材厚度只能取自規格，不得逐構件改填",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I49",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1757,
+      "source_line_end": 1772,
+      "source_sha256_lf": "088729de1bfccc3ee32efa1d996639a3b246fa70ffb51579ae5907e2ff92be55",
+      "reason": "K 保留 typed 下游重驗與活引用／一次取值分工；W 保留輪廓、構件、定位及預覽診斷內容。",
+      "risk": "重新驗證不能成為自動搬移、裁切或保持貼邊的授權；已不貼邊但合法只是提醒，空間牆一次取值也不產生空間依賴。",
+      "verbatim_anchor": "作為提醒，不是違規",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I50",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1773,
+      "source_line_end": 1781,
+      "source_sha256_lf": "18c65828933b3de838353175ad5819649923cc893e41e2744ff516949f9419bc",
+      "reason": "K 明示共用幾何不合併各契約參與域；W 保留斷面與拉伸件的具體隔離清單。",
+      "risk": "抽出幾何後若自動啟用跨系統碰撞、擋面或錨點，會新增原文不存在的合法性限制；未檢查也不能顯示已通過。",
+      "verbatim_anchor": "畫面不得宣稱已檢查",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I52",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1784,
+      "source_line_end": 1798,
+      "source_sha256_lf": "b0477ef99f0189c625693f699e95d0ad1cb85b56a04062cd0acc84aa1cddba5d",
+      "reason": "K 定義裁片 typed 來源、整數厚度、完整列舉與精確裁切；W 保留材料使用處、相位、有限覆寫與同原板片上限。",
+      "risk": "型錄可保留非整數厚度不表示試排可用；障礙為空不能放寬，分片也不能逐片重設原板片尺寸上限，零縫寬仍合法。",
+      "verbatim_anchor": "不因分片而各自放寬同一原板片上限",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I53",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1799,
+      "source_line_end": 1811,
+      "source_sha256_lf": "e07c35f496b2faf03f9dbc675246c418c6df7a212829526814b6e023543833b0",
+      "reason": "K 保留明選法向層體與正體積交集；W 保留兩層木工構造、接觸政策及衍生面 h 與角材 B 的關係。",
+      "risk": "同一次總厚度裁切會錯扣未遇障礙的層；一般層體公式也不能取消 B 等於 h 且朝 +N 的具體限制，或改變接觸不算相交政策。",
+      "verbatim_anchor": "不因另一層遇障礙就兩層一起裁掉",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I55",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1815,
+      "source_line_end": 1828,
+      "source_sha256_lf": "7f362e504ba3da1ebd780168604f8d64f1cb299d40cdafffb9915500633e7073",
+      "reason": "K 保留來源圖、完整下游及比較參數的分工；W 保留完成面、試排、有限中心與正式 metadata/history 的交易邊界。",
+      "risk": "來源重算不能自行重生成偏好或改寫明示中心；只改門檻不應偽造幾何移動，但仍要更新比對，刪來源不得換快照。",
+      "verbatim_anchor": "不以模板重新生成代替原引用重算",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I57",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1840,
+      "source_line_end": 1852,
+      "source_sha256_lf": "20685779ec4c86424ed76ad4097927d1c1b0f41f3f45bdcb66d288aa9afaf1a4",
+      "reason": "K 定義同一精確週期機制與明確索引轉換；W 保留各種物件的索引、有限覆寫權限及共存。",
+      "risk": "共用函式不等於共用能力：D43 中心覆寫不能給有限 PANEL_LAYOUT 或 D29 新權限，也不能自動升級既有網格及角材。",
+      "verbatim_anchor": "它不使有限 PANEL_LAYOUT 或 D29 取得新覆寫能力",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I60",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1886,
+      "source_line_end": 1899,
+      "source_sha256_lf": "c4b76f8a6556962bca1e420ac92f5c45df3a79da97156d91ed601e0a31ccb5af",
+      "reason": "K 定義逐容器整數區間與需求身分守恆；W 保留加工耗損、切次及未用餘料政策。",
+      "risk": "總長相等不能代替逐支守恆；通用配置也不能預設耗損為零或反改需求，未使用餘料不可被計耗損或切次。",
+      "verbatim_anchor": "未被使用的宣告餘料不切，也不計耗損",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I63a",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 1929,
+      "source_line_end": 1938,
+      "source_sha256_lf": "9a867507b6664df8ddbf20504e835547546d6afa55cfd728ca89cfa9d6896019",
+      "reason": "K 保留 typed 精確相容、唯一結果及注入驗證；H 保留原始輸入確認、來源版本、撤回及可採用資格生命週期。",
+      "risk": "能保存原字串不等於可確認／採用；來源外變只標需複核不得製造輸入修訂，不能用今天數值補舊確認或以新舊來源自行排真值優先。",
+      "verbatim_anchor": "不因唯讀顯示失效狀態而製造輸入修訂",
+      "reading_buckets": [
+        "K",
+        "H"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "H"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I64",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 1965,
+      "source_line_end": 1973,
+      "source_sha256_lf": "aae32c01c0b84c058cab492de75a6a0142b49055ed00b16c4146797d3b0231b8",
+      "reason": "同條保留首房條件、待新增附件與 D3 的具體組合，另分出新鮮度、完整回滾、單步復原與回執恢復的完整段落。",
+      "risk": "首房交易的例外不能推廣為任何來源頁皆可建第二平面；通用原子性也不能預先建立空附件或修改宿主 D3，D12 純畫布例外須保持。",
+      "verbatim_anchor": "不改用該平面、不另建第二個平面",
+      "reading_buckets": [
+        "具體適用契約",
+        "共用宿主機制"
+      ],
+      "original_order": [
+        "shared",
+        "具體適用契約",
+        "共用宿主機制"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I65",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 1974,
+      "source_line_end": 1987,
+      "source_sha256_lf": "6dab2b006251a7c6bce75e374cf0fb0c893866725dc7e1b86ec29985862b98be",
+      "reason": "同條分出房間候選草稿的容量、寫入時機與逐邊再核對政策，以及草稿自身驗證、保存失敗處理與過期狀態的完整機制句。",
+      "risk": "通用草稿保存不能因來源不存在而拒絕，亦不能把確認有效性保存回來；暫停容量失敗須留編輯器，保存前同步失敗卻照常保存舊草稿，兩種失敗不能合併。",
+      "verbatim_anchor": "保存前同步不通過時保存照常進行、本次不寫草稿",
+      "reading_buckets": [
+        "具體適用契約",
+        "共用宿主機制"
+      ],
+      "original_order": [
+        "shared",
+        "具體適用契約",
+        "共用宿主機制",
+        "具體適用契約",
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "I73",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 2078,
+      "source_line_end": 2086,
+      "source_sha256_lf": "5e68ad5502fd6df25839a650d72ad87e80ed636a7d32a35205cf4e7616243dc5",
+      "reason": "同條分出明選且已定位拉伸件的納入與能力條件，另辨識模型完整求值、重開核對與整體拒絕的宿主機制。",
+      "risk": "section-profile/1 不等於空間模型已支援納入拉伸件；位置或名稱不能自動選入，任何一件失敗不可少件報成功，也不能降級成忽略拉伸件。",
+      "verbatim_anchor": "只宣告 section-profile/1 不足以通過",
+      "reading_buckets": [
+        "具體適用契約",
+        "共用宿主機制"
+      ],
+      "original_order": [
+        "shared",
+        "具體適用契約",
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R2",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2127,
+      "source_line_end": 2136,
+      "source_sha256_lf": "f767fe858b13c103551b3c2f185afbae514c499f11dcd4d74b7651fe206be424",
+      "reason": "K 保留活引用的遞移閉包及快照例外；W 指明角材中線、長度、共同 datum 與確認動作。",
+      "risk": "只重算當前面或可見物件會漏掉衍生面與跨面依賴；反過來也不能把原本一次取值的來源改成活引用。",
+      "verbatim_anchor": "原本明定為快照的來源仍按自己的契約處理",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R4",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 2139,
+      "source_line_end": 2174,
+      "source_sha256_lf": "a86c15143d16ad37292801b26071247dd402099ebaf1f44c9b4c5ac608d94efe",
+      "reason": "同條按完整原句區分單一 parser、候選提交及未確認狀態生命週期，以及各現行／歷史 DSL 與具體資料的序列化段；已作廢文字連其標記整段保留。",
+      "risk": "不能把保留的已作廢語法當有效規範；boundary-pair 場景 end 不可逐包提交或配號，互動 token 不可持久化；共用 parser 不給宿主繞過正式木工驗證的權限。",
+      "verbatim_anchor": "場景 end 僅完成整份載入候選中的定義單位，不能逐包提交或取號",
+      "reading_buckets": [
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "original_order": [
+        "shared",
+        "共用宿主機制",
+        "具體適用契約",
+        "共用宿主機制",
+        "具體適用契約",
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R6",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2179,
+      "source_line_end": 2215,
+      "source_sha256_lf": "a955bd1532e7d7978e1c6fe46c54c0b8a1147f1a27fa799f6097f3ca4bd5a40d",
+      "reason": "K 保留精確連續跨距與來源／策略分離；W 保留 at-line、between、端面例外及 D16a 對等候選完整路徑。",
+      "risk": "獨立化通用求長度不得新增全 World 同步來源；between 要先列真配對再驗父域，不能硬裁或先丟原長區間；D16a 求值只驗既定 J_i，不得回寫或反覆試長度。",
+      "verbatim_anchor": "此求值結果只用於驗證，不回寫 J_i，不硬裁、不換段、不反覆試長度",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R7",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2216,
+      "source_line_end": 2225,
+      "source_sha256_lf": "7317e914c7137766b495ad4e1ec9ed53406e8a241158538721be17231ac45346",
+      "reason": "K 給出精確接觸分類與來源；W 指定各分類產生的洞、凹口、拆片與 fixity。",
+      "risk": "分類函式不得自行改物件或套 FIXED；strip/split 的木工作用及角點退化拒絕不能由幾何類名推猜。",
+      "verbatim_anchor": "分類輸出不自行更改物件，也不自行賦予新邊屬性",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R8",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2226,
+      "source_line_end": 2234,
+      "source_sha256_lf": "cece2f987595338a3cfa02ab12e7c77dd89e052da22374d6889baa4407c6fa43",
+      "reason": "K 保留快照候選、整包引用歸屬與明確身分分配；W 保留 apply-proj 重套流程與最大面積片保留原 id。",
+      "risk": "快照不能在拆句後取得活布林依賴；拆片順序不得決定原 id，也不能把重套用改成自動更新。",
+      "verbatim_anchor": "拆分時原 id 給面積最大片",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R9",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2235,
+      "source_line_end": 2242,
+      "source_sha256_lf": "60c96b9e27da22cbc29305443340d4eeca0d5a83ef964203a8dacabeb80b16a0",
+      "reason": "K 保留已解析框架的投影前提與法向判斷；W 保留已放置承載面及 boundary kind 的驗證用途。",
+      "risk": "分類名稱或 metadata 不得反向建立世界框架；未放置面也不能由畫布位置猜投影，平面／立面仍按法向而非 kind 決定。",
+      "verbatim_anchor": "boundary 的 kind 只當驗證用",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R13",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2254,
+      "source_line_end": 2273,
+      "source_sha256_lf": "de1882a9bedc2a518855be0e5e28978b8f3813dce8dd203aa9ef1c8ea08539f2",
+      "reason": "K 保留各 typed 依賴的選片判式、共同歸屬及身分；W 保留 guide、角材、網格父子集合的各自判定。",
+      "risk": "標題的含錨點不能壓平為一個通用判式：guide 依可見段，網格依生成範圍，角材依求值 uv；原隱藏線合法不代表兩片都不可見時可擅定歸屬。",
+      "verbatim_anchor": "拒絕的是未定歸屬的拆分操作，\n    不表示原 World 中的隱藏線非法",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R14",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2274,
+      "source_line_end": 2283,
+      "source_sha256_lf": "fd37aee4730c9c38df1773dbcf03dc7deba230d76b2603a049381ff2b1ce3f58",
+      "reason": "K 保留候選分量逐一精確分類與唯一歸屬；W 指定 apply-proj 同交易原片與新片的實際範圍。",
+      "risk": "逐項選片不能只查原面或最近片；多片、零片接觸均拒絕，不能用已拆片清單順序消歧義。",
+      "verbatim_anchor": "不以最近分量或清單第一項猜選",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R16",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2287,
+      "source_line_end": 2296,
+      "source_sha256_lf": "00ba706a8d5a26f5bd4d8ae34241aed6e0e9feba982c548ee15994f981e13322",
+      "reason": "K 保留受支援矩形及半平面裁切條件；W 保留 top_drop 後滿室高與空間歸屬變化。",
+      "risk": "通用裁切不能被擴成任意凹輪廓；幾何回傳也不自行退出空間，退出條件來自 top_drop 木工操作。",
+      "verbatim_anchor": "降後不再滿室高 → 同 R11\n    退出空間成員變游離面",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R17",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2297,
+      "source_line_end": 2305,
+      "source_sha256_lf": "0a40e292fb009e86017158bf3c28138574b91438f843a87d7afdebb7bab9cbbf",
+      "reason": "K 保留顯式側別到實際座標平面；W 保留貼牆柱遠側、牆法向及材料同側的具體選擇。",
+      "risk": "同法向不能誤當同平面；若把建築名稱推側別搬入核心，會新增隱含推測，牆正負法向對 lo/hi 的既定反向關係也會被抹平。",
+      "verbatim_anchor": "不在牆平面上",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R18",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2306,
+      "source_line_end": 2317,
+      "source_sha256_lf": "8bc882c9176540bf4f1e9991482f2578f1ec4cf47cf57e5a7417e16a27cb97fa",
+      "reason": "K 保留純幾何共線、覆蓋與穩定鍵；W 保留只看外環及各角色允許的結果。",
+      "risk": "宣告角色和錨法不能反填幾何屬性；核心指定邊集合不授權模板把孔邊算外環，primary、secondary 與 boundary 限制仍需逐項驗證。",
+      "verbatim_anchor": "只看外輪廓，不看孔邊",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R20",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2329,
+      "source_line_end": 2336,
+      "source_sha256_lf": "e2482e05d307ba8ac8767a590ba65d9e919c04c67da86f1ff2bc624d1592f8d9",
+      "reason": "K 保留顯式依賴之外已登記的共享約束作用域；W 保留同面角材完整重驗條款。",
+      "risk": "只跑有向依賴會漏共同方向與端面支撐；反過來把共享作用域改成所有物件所有配對也會擴大碰撞及合法性域。",
+      "verbatim_anchor": "具體作用域與驗證器由型別／模板登記",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R21",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2337,
+      "source_line_end": 2358,
+      "source_sha256_lf": "b07a80dcd4e74f4e5ef17e1b135356f3ccc5ffca93db373b0dc9c8883ba9eabb",
+      "reason": "K 保留 typed 端面展開與合法唯一配對；W 保留 between/through 互斥、具名擋面唯一性例外與裁切優先序。",
+      "risk": "明寫來源只解除同座標自動唯一性，不解除全寬、FREE、碰撞或優先級；角材 t<id> 仍需枚舉兩側面配對，不能直接當唯一面。",
+      "verbatim_anchor": "消解歧義的選擇器，不是放寬條件",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R22",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2359,
+      "source_line_end": 2370,
+      "source_sha256_lf": "07dcb561deab5c85bab2e3aa24bd856b55c7c77f873d47ee72281851740cd115",
+      "reason": "K 保留單一 signed 奇偶函式與 exact/sample 分工；W 保留舊雙軸相容、無配置原點、DSL 與容量細節。",
+      "risk": "新提交單軸限制不能刪去舊雙軸求值語意；無配置預覽不得扣選中 cell shift，未設 stagger 不能新添 band，抽樣不能重編來源。",
+      "verbatim_anchor": "即使該軸自己也有相位差（只會出現在 D10b 相容例外的舊系統）",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R23",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2371,
+      "source_line_end": 2380,
+      "source_sha256_lf": "9d5dec7cd7f45af2e6cf7ee2180a6c8b84bc5f1a4a5950b00cb43136b3d07825",
+      "reason": "K 保留精確細分與座標引用／直接子線引用差異；W 保留角色預設、依賴順序、完整歷史及顯示控制。",
+      "risk": "生成子線不生成正式物件或擋面；隱藏不改合法性但須移除畫布命中範圍，顯示偏好仍沿宿主既有保存界線。",
+      "verbatim_anchor": "隱藏線不留下畫布可點選的命中範圍",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R26",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2387,
+      "source_line_end": 2395,
+      "source_sha256_lf": "180b0a1f3a2670f67ceb0eca73b9099eb37bd4ee529ebde478278d8e99adac01",
+      "reason": "K 保留有效殼、明選障礙與顯式 calculation-cap 來源面；W 保留複合空間、淨空及不得冒充 RC 牆的用途界線。",
+      "risk": "用途標記不是補幾何授權；未列障礙不能自動扣，開口也不能自動封，虛擬計算面不得成為材料實體。",
+      "verbatim_anchor": "用途標記不自動新增面",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R28",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2401,
+      "source_line_end": 2411,
+      "source_sha256_lf": "a6b9fba0d66528827af1dbfe9131099b98ec1cdbd2e01354379a7e334bebbb2e",
+      "reason": "K 保留根來源、完整有序集合、typed 特徵及唯一重算；H 保留具體布林、擠出及快照／live 來源相容語意。",
+      "risk": "位置相同不能選唯一擁有者，重新顯示排序不能作特徵身分；活來源與 apply-proj 快照不可因共用追溯機制互換。",
+      "verbatim_anchor": "同一位置多來源\n    記完整有序集合",
+      "reading_buckets": [
+        "K",
+        "H"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "H"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R31",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2432,
+      "source_line_end": 2442,
+      "source_sha256_lf": "442476a1a0c4fded3350337dbe85644e6ba4151aad2781a90200343d6bb3a3a6",
+      "reason": "K 保留精確來源解析固定順序與明選升級；W 保留做法／材料版本鏈及目標起算點與覆寫。",
+      "risk": "版本更新不能自動清覆寫或重置已具體化起算點；材料新版本仍須新做法版本與明選使用位置，未升級處保持原來源。",
+      "verbatim_anchor": "未升級位置保留舊來源",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R32",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2443,
+      "source_line_end": 2485,
+      "source_sha256_lf": "b53502561c56063958f10654734a221b4a957ea3fe624cd74ccdd54ae55829be",
+      "reason": "K 保留精確索引、裁切、tuple 與依賴保存；H 保留每種能力、語法、整卡來源、高水位及舊格式的相容守門。",
+      "risk": "共用求值不得把 /2 能力需求套到只有未用 REPEAT_PANEL 的來源，也不能因後續刪物件省去重放能力驗證；整卡受控欄位不能用等值 token 暗拆，穩定 key 高水位不得倒退。",
+      "verbatim_anchor": "僅有未使用的 REPEAT_PANEL 來源，或沒有有效規則而只保留既有高水位，不因此要求 /2",
+      "reading_buckets": [
+        "K",
+        "H"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "H"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R33",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2486,
+      "source_line_end": 2501,
+      "source_sha256_lf": "5e0fd58c2799d3469b2782cf2fde191b21329587a38c27184d1596c50a66736c",
+      "reason": "K 保留欄位依賴 DAG、精確有理數及使用處驗證；H 保留 UI 呈現、整卡使用關係、完整匯入及非幾何語意。",
+      "risk": "整卡使用關係不等於求值圖節點，否則合法跨卡欄位會誤判環；前端不能另算可提交尺寸，逐卡匯入不能冒充原子交易。",
+      "verbatim_anchor": "不因整卡關係把合法的跨卡欄位依賴誤判為循環",
+      "reading_buckets": [
+        "K",
+        "H"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "H"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R34",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2502,
+      "source_line_end": 2516,
+      "source_sha256_lf": "bbf2b51c6f36131df70563557f1ba325d3270e8b95d3e9655a5b73d2761b924d",
+      "reason": "K 保留草稿、發布、綁定及生成的不同生命週期；W 保留木工 authoring／求值能力、材料與正式幾何守門。",
+      "risk": "authoring 成功不能冒充施工角材生成；示意尺寸不能成正式來源，缺能力、缺輸入、規則矛盾也不能併成可自動補料或改角色的條件。",
+      "verbatim_anchor": "不提供可誤認為已生成施工角材的成功結果",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R36",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2524,
+      "source_line_end": 2534,
+      "source_sha256_lf": "a444228bda238d6ba054b48174175cb99d63089a836a830b4766a6f0d3bd3c43",
+      "reason": "K 保留矩形坐標、精確正面積交集與真輪廓包含；W 保留各種類方位到尺寸的映射。",
+      "risk": "共用矩形公式不能交換 A/B 或厚度身分；接觸取等號合法，不能用 epsilon 改政策，包含也不能以 bbox 代真凹輪廓。",
+      "verbatim_anchor": "任一向取等號即貼齊（面積 0，合法）",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R37",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2535,
+      "source_line_end": 2544,
+      "source_sha256_lf": "59a2e6c9327931d0448a9e58597068876473b9c139d2d9bb5aa96db650fb70fd",
+      "reason": "K 保留連續拉伸、世界映射與參考包絡；W 保留角材／面材量及拉伸與完成面排板的責任界線。",
+      "risk": "商品板長不能使拉伸幾何自動分段或產生接縫；參考包絡不計量，L 形不能改 bbox，板片數量須由完成面契約另行求值。",
+      "verbatim_anchor": "斷面拉伸不求板片數量與接縫位置",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R38",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2545,
+      "source_line_end": 2553,
+      "source_sha256_lf": "25d7c33710e113b0c8e0e1f92434fb5bbe00bb6a6404f0599811f880680d5cdd",
+      "reason": "K 保留明選方向的唯一框架公式及活引用／一次取值分工；W 指定承載面現況或空間牆保存值的來源。",
+      "risk": "同一定位公式不能另造可獨立編輯的 O/U/V/N；空間牆取值不能被升級成活引用，明選 up 與方向也不能靠名稱猜。",
+      "verbatim_anchor": "承載面引用的簡易定位不另存可獨立變動的 O/U/V/N",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R39",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2554,
+      "source_line_end": 2562,
+      "source_sha256_lf": "2913caec2ee9d4f8f6056e67c27e8d4b50c803259b3e1df51efbc997afd8497c",
+      "reason": "K 保留 typed 成員路徑、已求值尺寸及參考包絡；W 保留現有 D24 請求形式、種類尺寸與核對清單用途。",
+      "risk": "未定位的局部範圍不能冒充世界坐標；包絡不可重複計材，預覽核對清單也不授權當加工或採購料單。",
+      "verbatim_anchor": "這是核對清單，不是料單",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R40",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2563,
+      "source_line_end": 2572,
+      "source_sha256_lf": "3a304714ee4f45206c2858e86b710d6b845c4babd195b3f692948776a182e3ca",
+      "reason": "K 保留完整活依賴重算及固定局部原點；H 保留承載面宿主、空間牆取值與保存模型快照例外。",
+      "risk": "尺寸或輪廓變更不能搬移構件以保持合法；已保存模型和一次取值定位不參與活 World 重算，若獨立成一般重算義務會破壞快照。",
+      "verbatim_anchor": "已保存空間模型內的拉伸件是其來源快照的衍生結果，不屬於本條的重算對象",
+      "reading_buckets": [
+        "K",
+        "H"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "H"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R41",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2573,
+      "source_line_end": 2597,
+      "source_sha256_lf": "fad088c982980a82a1e06843fc0d8eb750ed0cd4c60597142fbceae66f7608f1",
+      "reason": "K 保留局部層體、正規差集、右手映射及精確來源鍵；W 保留兩層構造、來源全序、fixity 與既有放材入口。",
+      "risk": "垂直完成面不能偷換只比 z；空結果合法不代表角材可保留，點接觸不可合併；來源鍵必唯一完全相等，不得最近邊或頂點捷徑，仍用既有放置引擎。",
+      "verbatim_anchor": "不另存輪廓副本，也不另做一套放置／碰撞引擎",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R42",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2598,
+      "source_line_end": 2617,
+      "source_sha256_lf": "625716480f5aa298b01e8ec8bc64a6791a78ca51fbea719b4e95e0ded921da6b",
+      "reason": "K 保留共享週期、完整精確裁片與有效接縫；W 保留完成面框架、確定分片順序、原板片上限與有限來源停止條件。",
+      "risk": "奇數縫寬的 floor 必先在來源框架算，反向後另取下界會差 1 mm；覆寫影響的本體不能只限原可見陣列，分片不是新增物件，有限中心也不反改其他來源。",
+      "verbatim_anchor": "不得只移動原可見陣列",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R43",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2618,
+      "source_line_end": 2635,
+      "source_sha256_lf": "658d00a4f4aa0ed16aa3f79d13202b002f98ddef693e103ed4afad3b730079be",
+      "reason": "K 保留兩側連續覆蓋、極大開子段與精確門檻；W 保留承接角材來源域、板片依據與結果用途。",
+      "risk": "共面巧合不能加入承接集合；左右或不連續覆蓋不可相加，有限切點不額外判定；承接不足不自動成幾何拒絕，幾何比對也不證明固定強度。",
+      "verbatim_anchor": "這只是幾何承接比對，不證明釘距、載重、跨距或固定強度",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R44",
+      "formal_scope": "M",
+      "disposition": "existing-layer-text-only",
+      "source_line_start": 2636,
+      "source_line_end": 2651,
+      "source_sha256_lf": "bdf51b21fd319ec806adac5ea1dc1aacb991d4d85b65449c4201234fb69f5610",
+      "reason": "K 保留裁片格網活引用與明示值快照生命週期；W 保留 D29 可表示性、交丁索引轉換及導出限制。",
+      "risk": "有有效中心調整不能丟覆寫或用可見 EXPLICIT 假裝 signed 無限來源；等於週期值的明示覆寫仍可導出，交丁快照 anchor/相位要一起轉換，之後不再跟隨試排。",
+      "verbatim_anchor": "交丁時，被錯開軸改存 anchor=a_X+δ、相位差 −δ",
+      "reading_buckets": [
+        "K",
+        "W"
+      ],
+      "original_order": [
+        "shared",
+        "K",
+        "W"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R52",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 2717,
+      "source_line_end": 2723,
+      "source_sha256_lf": "eb2a4f45cde88ed5cb76f28ee5eaeced9fb8535769b68bc5c22655e1adb64451",
+      "reason": "為不拆掉前提與結果，完整箭頭交易鏈放在機制閱讀區；首房新增清單與精確回執延續條件留適用區，最後保留候選工作／持久草稿不同生命週期的完整句。",
+      "risk": "關歷史群組不替代候選原子性；候選工作只在指定新增與草稿值獲回執證明後延續，記憶中候選過期與 R51 持久草稿新鮮度不可合併。",
+      "verbatim_anchor": "它不是 R51 的草稿過期",
+      "reading_buckets": [
+        "共用宿主機制",
+        "具體適用契約"
+      ],
+      "original_order": [
+        "shared",
+        "共用宿主機制",
+        "具體適用契約",
+        "共用宿主機制"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    },
+    {
+      "id": "R59",
+      "formal_scope": "H",
+      "disposition": "same-clause-reading-proposal-not-adopted",
+      "source_line_start": 2835,
+      "source_line_end": 2847,
+      "source_sha256_lf": "d22c09820b920571acf59b5342512c27541e13ebc1067e38fcc4c9a89943ba1a",
+      "reason": "同條分出各請求共用單一來源快照及 World／保存模型分離的完整宿主句，另保留拉伸件定位、納入、材料量與不碰撞的具體政策。",
+      "risk": "納入拉伸件不得自動改成殼成員或障礙；牆高改動不搬動快照內拉伸件，材料量不能跨類相加，未做碰撞也不能宣稱已核對。",
+      "verbatim_anchor": "拉伸件材料量不與角材、材料牆、空間體積或淨空相加",
+      "reading_buckets": [
+        "具體適用契約",
+        "共用宿主機制"
+      ],
+      "original_order": [
+        "shared",
+        "具體適用契約",
+        "共用宿主機制",
+        "具體適用契約",
+        "共用宿主機制"
+      ],
+      "exact_round_trip": true,
+      "cross_segment_rule": "維持同條共同適用。它／本條／上述／以下等指稱依原條文與本表來源段號解析，不因閱讀區重新分組而另立權限或刪除前提。"
+    }
+  ]
+}
