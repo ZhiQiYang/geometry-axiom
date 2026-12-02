@@ -1,0 +1,113 @@
+name: Confirm l1-receipt-final-full
+on:
+  push:
+    branches: [codex/550-proof-l1-receipt-final-full]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2839ed0db6eb4eb1976205053b38f136455edac9
+          persist-credentials: false
+          sparse-checkout: |
+            tests
+            .github/scripts
+      - shell: bash
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = 2839ed0db6eb4eb1976205053b38f136455edac9
+          mkdir "$RUNNER_TEMP/proof"
+          set -o pipefail
+          python3 -I tests/test_patch_intake_runners.py 2>&1 | tee "$RUNNER_TEMP/proof/tests"
+          python3 -I .github/scripts/intake_manual_tests.py --help > "$RUNNER_TEMP/proof/help"
+          python3 - <<'PY'
+          import json,os,subprocess,hashlib
+          from pathlib import Path
+          out=Path(os.environ['RUNNER_TEMP'])/'proof'
+          runner=Path('.github/scripts/intake_runners.py')
+          manual=Path('.github/scripts/intake_manual_tests.py')
+          cases=[
+            ('M08', runner, "re.search(r'(?<![A-Za-z0-9_])' + re.escape(want[row['test']]) + r'(?![A-Za-z0-9_])', row['trace'])", "want[row['test']] in row['trace']", 'test_named_marker_cannot_match_another_marker_substring','L1_EXACT_NAMED_MARKER'),
+            ('M09', runner, "and driver['timeout'] == timeout", "and True", 'test_invocation_deadline_disagreement_rejected','L1_INVOCATION_DEADLINE_MUST_MATCH'),
+            ('M-index',manual,'core.require(core.canonical(index_manifest) == core.canonical(manifest),','core.require(True,','test_rebuild_capture_and_replay_independent_sources','L1_MANUAL_INDEX_MANIFEST')]
+          def record(root, marker, method):
+              root.mkdir()
+              cmd=['python3','-B','tests/_unittest_runner.py','tests/test_patch_intake_runners.py','--json-out',str(root/'receipt.json'),'--log',str(root/'raw.log')]
+              p=subprocess.run(cmd,capture_output=True)
+              for n in ('stdout','stderr'): (root/n).write_bytes(getattr(p,n))
+              (root/'command.json').write_text(json.dumps({'argv':cmd,'exit':p.returncode}))
+              report=json.loads((root/'receipt.json').read_bytes())
+              print(root.name,report['total'],report['passed'],report['failed'],flush=True)
+              assert report['total']==report['run']==49 and report['skipped']==report['blocked_by_error']==report['extra_errors']==0 and not report['import_error']
+              assert p.returncode==int(bool(marker)) and report['failed']==int(bool(marker)) and report['passed']==49-int(bool(marker))
+              for row in report['failures']:
+                  assert row['kind']=='failure' and row['test'].split(' (')[0].endswith(method) and marker in row['message'], row
+          for name,path,old,new,method,marker in cases:
+              before=path.read_bytes()
+              assert before.count(old.encode())==1
+              record(out/(name+'-before'),None,None)
+              try:
+                  path.write_bytes(before.replace(old.encode(),new.encode(),1))
+                  record(out/(name+'-withdrawn'),marker,method)
+              finally:
+                  path.write_bytes(before)
+              assert path.read_bytes()==before
+              record(out/(name+'-restored'),None,None)
+          PY
+      - name: Run a fixed benign T-P-withdrawal fixture in a rootless, local-only capsule
+        shell: bash
+        run: |
+          set -euo pipefail
+          podman --remote=false info --format '{{.Host.Security.Rootless}}'
+          python3 - <<'PY'
+          import os,sys,sysconfig,tarfile,subprocess,re
+          from pathlib import Path
+          from subprocess import check_output
+          stdlib=Path(subprocess.check_output(['/usr/bin/python3','-c','import sysconfig;print(sysconfig.get_path("stdlib"))'],text=True).strip())
+          inputs={Path('/usr/bin/env'),Path('/usr/bin/python3'),Path('/etc/os-release'),Path('/etc/debian_version')}
+          inputs.update(p for p in stdlib.rglob('*') if p.is_file() and '__pycache__' not in p.parts and 'site-packages' not in p.parts and 'dist-packages' not in p.parts)
+          for exe in [Path('/usr/bin/env'),Path('/usr/bin/python3'),*stdlib.glob('lib-dynload/*.so')]:
+              for line in check_output(['ldd',str(exe)],text=True).splitlines():
+                  inputs.update(Path(v) for v in re.findall(r'(/[^ ()]+)',line))
+          temp=Path(os.environ['RUNNER_TEMP'])/'rootfs.tar'
+          with tarfile.open(temp,'w',dereference=True) as tar:
+              for path in sorted(inputs):
+                  if path.is_file():
+                      tar.add(path,arcname=str(path).lstrip('/'), recursive=False)
+              for name in ['tmp','candidate','controller','dev','proc','sys']:
+                  info=tarfile.TarInfo(name)
+                  info.type=tarfile.DIRTYPE
+                  info.mode=0o1777 if name=='tmp' else 0o755
+                  tar.addfile(info)
+          PY
+          podman --remote=false import "$RUNNER_TEMP/rootfs.tar" localhost/intake-benign-proof > "$RUNNER_TEMP/proof/import"
+          image=$(podman --remote=false image inspect --format '{{.Id}}' localhost/intake-benign-proof)
+          id=sha256:${image#sha256:}
+          export GEOMETRY_INTAKE_FIXTURE_IMAGE_ID="$id"
+          python3 -I - <<'PY' 2>&1 | tee "$RUNNER_TEMP/proof/capsule"
+          import os,sys,runpy,tempfile,shutil,subprocess
+          from pathlib import Path
+          original_cleanup=tempfile.TemporaryDirectory.cleanup
+          out=Path(os.environ['RUNNER_TEMP'])/'proof'
+          def preserve_fixture(self):
+              root=Path(self.name)
+              if root.name.startswith('l1-core-contract-') and (root/'manual').is_dir():
+                  for name in ('manual','audited'):
+                      shutil.copytree(root/name,out/name,dirs_exist_ok=True)
+                  shutil.copyfile(root/'index-body',out/'index-body')
+                  subprocess.run(['git','-C',str(root/'repo'),'bundle','create',str(out/'benign-fixture.bundle'),'--all'],check=True)
+              return original_cleanup(self)
+          tempfile.TemporaryDirectory.cleanup=preserve_fixture
+          sys.argv=['tests/test_patch_intake_runners.py','ManualReceiptTests.test_rebuild_capture_and_replay_independent_sources']
+          runpy.run_path(sys.argv[0],run_name='__main__')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: manual-verification
+          path: ${{ runner.temp }}/proof
+          if-no-files-found: error
