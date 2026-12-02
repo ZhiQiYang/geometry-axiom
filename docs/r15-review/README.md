@@ -15,11 +15,18 @@
 
 ## 重跑
 
-從 repository 根目錄執行；兩個命令只差最後一個格式參數：
+要重現 #248 的 228 條呈閱稿，從 repository 根目錄用 Bash（含 Git Bash）取出交付時的條文。三份分析附件固定在這版條文。後續 main 採納的新文字另行盤點。
+
+```sh
+axiom_witness=$(mktemp)
+git show '16f64b652bf9100c8db1d563dbba5b1c7f42a459:公理層.md' > "$axiom_witness"
+```
+
+在同一個 shell 執行以下任一命令，產出 JSON 或 Markdown。
 
 ```sh
 python -B docs/r15-review/inventory.py \
-  --axiom 公理層.md \
+  --axiom "$axiom_witness" \
   --candidate geometry-core/domain-decoupling/clause-map.json \
   --analysis-draft docs/r15-review/analysis-history.md \
   --analysis-amendments docs/r15-review/current-analysis-amendments.json \
@@ -30,7 +37,7 @@ python -B docs/r15-review/inventory.py \
 
 ```sh
 python -B docs/r15-review/inventory.py \
-  --axiom 公理層.md \
+  --axiom "$axiom_witness" \
   --candidate geometry-core/domain-decoupling/clause-map.json \
   --analysis-draft docs/r15-review/analysis-history.md \
   --analysis-amendments docs/r15-review/current-analysis-amendments.json \
@@ -39,7 +46,17 @@ python -B docs/r15-review/inventory.py \
   --format markdown
 ```
 
+重現後可用 `rm -- "$axiom_witness"` 移除該次的暫存檔。
+
 使用者可由 shell 將 stdout 另存為報告；工具本身不建立輸出檔。若已有 Markdown 報告，在相同輸入命令加 `--check-markdown <報告路徑>`，可唯讀核對每個混合條文必有一整行反向引用，且集合必須精確相等。刪掉整行、少一個來源、重複或多出來源均拒絕。
+
+要盤點目前結帳版本的條文及正式作用域，直接讀工作樹的公理。
+
+```sh
+python -B docs/r15-review/inventory.py --axiom 公理層.md --format json
+```
+
+這個入口會列出目前條號與未分配的作用域。要替新條文製作混合條文呈閱稿，須重新逐條準備分析、選段與語意理由。若把本包歷史附件交給不同版本的公理，三道來源指紋檢查會將 `structural_ok` 設為 `false`，診斷指出需要重作的附件。
 
 固定 Python 套件入口：
 
