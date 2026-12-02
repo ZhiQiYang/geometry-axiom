@@ -1,0 +1,51 @@
+name: 18-3 Chromium withdrawals and restorations
+on:
+  push:
+    branches: ['codex/b183-browser-withdraw-*']
+permissions:
+  contents: read
+env:
+  PRODUCT: 2cbbb3d2221369173896e8ccfe7527e18f7225a7
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        case: ["W-frame-prefill", "W-material-return", "W-source-raw-draft", "B183_WITHDRAW_LESSON_CONTAINMENT", "B183_WITHDRAW_FILE_GROUP_ORDER", "B183_WITHDRAW_SHEET_CAMERA_BOUND"]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: line4-proof
+          persist-credentials: false
+          path: supervisor
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2cbbb3d2221369173896e8ccfe7527e18f7225a7
+          persist-credentials: false
+          path: product
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: ./product/.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - working-directory: product
+        env:
+          CASE: ${{ matrix.case }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          sudo mkdir -p /opt/node24/bin
+          sudo ln -sf "$(command -v node)" /opt/node24/bin/node
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          test -x /usr/bin/google-chrome
+          export TMPDIR="$RUNNER_TEMP/b183" NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          mkdir -p "$TMPDIR"
+          python3 -B ../supervisor/line4-proof/withdraw.py ../supervisor/line4-proof/cases.json "$CASE" "$TMPDIR/results"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: b183-${{ matrix.case }}
+          path: ${{ runner.temp }}/b183/results
+          if-no-files-found: error
