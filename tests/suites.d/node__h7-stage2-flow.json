@@ -13,7 +13,9 @@
     "timeout": 300
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 44,
+    "mode": "count",
+    "unit": "node test"
   },
   "files": [
     "tests/diagnostics/stage2_flow_contract_selftest.cjs"

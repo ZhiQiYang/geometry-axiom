@@ -13,7 +13,9 @@
     "timeout": 300
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 20,
+    "mode": "count",
+    "unit": "node test"
   },
   "files": [
     "tests/diagnostics/stage2_judge_selftest.cjs"
