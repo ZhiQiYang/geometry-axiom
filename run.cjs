@@ -41,7 +41,8 @@ async function run() {
       await S.p.waitForFunction(()=>oc.focus?.t === 'face' && oc.focus.id === 1);
       await L.lesson(S);
     };
-    await require('./'+group+'.cjs')({L,S,width,mode,out,check,snap,enterSourceFace});
+    const moduleName=['space11','space12'].includes(group) ? 'space' : group;
+    await require('./'+moduleName+'.cjs')({L,S,width,mode,group,out,check,snap,enterSourceFace});
   } catch (e) {
     errors.push(String(e.stack || e)); console.error(e);
     if (S) shots.push(await L.shot(S,'error').catch(()=>null));

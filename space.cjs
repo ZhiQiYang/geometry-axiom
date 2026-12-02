@@ -1,5 +1,5 @@
 'use strict';
-module.exports = async function ({L,S,mode,check,snap,enterSourceFace}) {
+module.exports = async function ({L,S,mode,group,check,snap,enterSourceFace}) {
   await enterSourceFace();
   const page=S.p;
   if (!await L.visible(S,'[data-fi-tab="prop"]')) await L.click(S,'#workspaceToggleRight');
@@ -9,18 +9,21 @@ module.exports = async function ({L,S,mode,check,snap,enterSourceFace}) {
   if (await L.visible(S,'#smConfirmProjection') && await page.locator('#smConfirmProjection').isEnabled())
     await L.click(S,'#smConfirmProjection');
   if (await L.visible(S,'#smTabSetup')) await L.click(S,'#smTabSetup');
-  if (!await page.$eval('#smTimberSettings',el=>el.open)) await L.click(S,'#smTimberSettings > summary');
-  await L.reveal(S,'#smTimberCount');
-  await snap('12-space-source-timbers');
-  const candidates=await page.evaluate(()=>({
-    count: Number(document.querySelector('#smTimberCount').textContent),
-    disabled: document.querySelector('#smIncludeTimbers').disabled,
-    empty: !document.querySelector('#smTimberEmpty').hidden,
-    rows: [...document.querySelectorAll('#smTimberCandidates [data-sm-timber]')].map(el=>[el.dataset.smTimber,el.textContent])
-  }));
-  check('V533_12_DERIVED_TIMBER_CANDIDATES',mode==='before'
-    ? candidates.count===0 && candidates.disabled && candidates.empty
-    : candidates.count===15 && new Set(candidates.rows.map(x=>x[0])).size===15 && candidates.rows.every(x=>x[1].includes('放置面 #2')) && !candidates.disabled && !candidates.empty,candidates);
+  if (group !== 'space11') {
+    if (!await page.$eval('#smTimberSettings',el=>el.open)) await L.click(S,'#smTimberSettings > summary');
+    await L.reveal(S,'#smTimberCount');
+    await snap('12-space-source-timbers');
+    const candidates=await page.evaluate(()=>({
+      count: Number(document.querySelector('#smTimberCount').textContent),
+      disabled: document.querySelector('#smIncludeTimbers').disabled,
+      empty: !document.querySelector('#smTimberEmpty').hidden,
+      rows: [...document.querySelectorAll('#smTimberCandidates [data-sm-timber]')].map(el=>[el.dataset.smTimber,el.textContent])
+    }));
+    check('V533_12_DERIVED_TIMBER_CANDIDATES',mode==='before'
+      ? candidates.count===0 && candidates.disabled && candidates.empty
+      : candidates.count===15 && new Set(candidates.rows.map(x=>x[0])).size===15 && candidates.rows.every(x=>x[1].includes('放置面 #2')) && !candidates.disabled && !candidates.empty,candidates);
+  }
+  if (group === 'space12') return;
   await L.click(S,'#smLibrary');
   await L.click(S,'#smLibraryList [data-sm-open-model]');
   if (await L.visible(S,'#smTabSetup')) await L.click(S,'#smTabSetup');
@@ -30,7 +33,10 @@ module.exports = async function ({L,S,mode,check,snap,enterSourceFace}) {
   const row=await top.textContent();
   const control=top.locator('[data-sm-finish-face]');
   const hasControl=await control.count()===1;
-  await L.reveal(S,'#smReviewFaces > summary');
+  const target=await L.byText(S,'#smGeneratedFaces li',/頂面/);
+  const hit=await L.reveal(S,target.sel,target.nth);
+  const visibleRow=hit && await page.evaluate(([x,y])=>document.elementFromPoint(x,y)?.closest('#smGeneratedFaces li')?.textContent,[hit.x,hit.y]);
+  check('V533_11_SAVED_CEILING_ROW_IN_VIEW',typeof visibleRow==='string' && visibleRow.includes('頂面'),{visibleRow});
   await snap('11-saved-ceiling-list');
   check('V533_11_SAVED_CEILING_ENTRY',mode==='before' ? !hasControl : hasControl,{row});
   if (mode==='before' || !hasControl) return;

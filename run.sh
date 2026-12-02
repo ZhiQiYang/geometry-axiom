@@ -43,7 +43,7 @@ for attempt in {1..120}; do
 done
 (cd "$TESTED_ROOT" && python3 -B geometry-web/runtime_version.py --probe 18881) > "$OUT/probe.txt"
 case "$GROUP" in
-  bom|space) node witness/run.cjs | tee "$OUT/browser.log" ;;
+  bom|space|space11|space12) node witness/run.cjs | tee "$OUT/browser.log" ;;
   issues) bash witness/issues.sh | tee "$OUT/browser.log" ;;
   issue-d04) ISSUES_ONLY=D04 bash witness/issues.sh | tee "$OUT/browser.log" ;;
   author)
