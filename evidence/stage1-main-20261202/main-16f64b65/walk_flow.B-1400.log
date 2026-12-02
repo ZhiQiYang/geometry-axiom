@@ -1,0 +1,31 @@
+PASS B0_NEW_SERVICE_PROCESS_FRESH {"A":{"pid":1120,"session":"f5e841c180864db99f508120d2cb7be6"},"B":{"pid":1657,"session":"9c94324a58f34b10a725e7924d204569","fresh":true}}
+STEP B0_COLD_OPEN
+PASS B0_COLD_SCENE_EQUAL {"cold":"87c0956be131e1722e16704f76fb42e55621888ae6516f67f9e65871b4e5d162","saved":"87c0956be131e1722e16704f76fb42e55621888ae6516f67f9e65871b4e5d162"}
+PASS B0_COLD_SPACE_MODEL_KEPT {"models":1}
+PASS B0_COLD_UNDERLAY_CALIBRATION_KEPT {"underlay":{"mmPerUnit":10.000000944816748},"status":"已校準 · 2000 mm"}
+PASS B0_COLD_FINISH_FILL_KEPT {"revision":12,"finishes":[{"id":1,"name":"E2E 天花完成面","frame":{"origin":["0","0","3000"],"U":"+X","V":"+Y","N":"+Z"}}],"fills":[{"finish":null}],"hosts":1,"grids":1,"keys":["finishSurfaces","panelFills","derivedPlacements","fillGrids"]}
+STEP S6_FRAMING
+PASS S6_FRAMING_SEES_PANEL_AND_X {"panelOptions":[["","請明選"],["[\"material-e993b04a-dc9c-43e3-a99d-8244e5f8fa7b\",1]","E2E 面材 915×1830 · v1 · 915 × 1830 × 6 mm"]],"thresholdOptions":[["","請明選"],["1:1","鋪排承接門檻／X · 8/1 mm"]]}
+PASS S6_FRAMING_REFERS_TO_EXISTING_FINISH_FILL {"prefilled":["","",""],"note":"骨架工作區是否提及／沿用上一步確認的完成面與鋪排"}
+PASS S6_REUSES_FIXED_MATERIAL_AND_THRESHOLD {"bound":[{"key":"panel","value":"[\"material-e993b04a-dc9c-43e3-a99d-8244e5f8fa7b\",1]","disabled":true},{"key":"threshold","value":"1:1","disabled":true}]}
+PASS S6_PREVIEW_ON_TRACED_ROOM {"phase":"confirmable","status":"整組候選已通過原生驗證；確認才寫入一筆歷史。","head":"候選 15 支 · 確認前未寫入","rows":15}
+PASS S6_PREVIEW_ZERO_WRITE {}
+PASS S6_EXACT_SAME_CONFIRMED_CHAIN_BYTES {}
+PASS S6_FRAMING_FINISH_EQUALS_STEP5_FINISH {"step5":["finish-surface 1 on boundary 1 origin 0 0 3000 u +x v +y n +z side +n name-hex 45324520e5a4a9e88ab1e5ae8ce68890e99da2"],"framing":["finish-surface 1 on boundary 1 origin 0 0 3000 u +x v +y n +z side +n name-hex 45324520e5a4a9e88ab1e5ae8ce68890e99da2"]}
+PASS S6_CONFIRM_ONE_HISTORY_TIMBERS {"kinds":{"spec":3,"timber":15,"guide":3,"place":15,"#":15},"undo":[3,4],"rows":15}
+PASS S6_FRAMING_FILL_EQUALS_STEP5_FILL {"step5":{"finishSurfaceId":1,"gap":2,"id":1,"lengthAlong":"v","origin":[320,320],"panel":{"id":"material-e993b04a-dc9c-43e3-a99d-8244e5f8fa7b","version":1},"pattern":"straight","threshold":{"fieldId":1,"parameterId":1}},"framing":{"finishSurfaceId":1,"gap":2,"id":1,"lengthAlong":"v","origin":[320,3
+STEP S7_ORDINARY_CANVAS_SKELETON
+PASS S7_REAL_MEMBERS_ON_REUSED_HOST {"host":2,"fill":1,"members":15}
+PASS S7_ALL_NATIVE_MEMBERS_DRAWN {"drawn":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15],"ids":[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]}
+PASS S7_TRUSTED_PICK_SHOWS_EXACT_NATIVE_LENGTH_AND_SOURCE {"point":{"id":1,"x":917,"y":418.24525451660156},"got":{"id":1,"mm":1960,"text":"1960 mm","readable":true,"section":"27 × 33 mm","source":"timber:1>placement:2>panel-fill:1>finish-surface:1>boundary:1","hasBatch":false},"timber":{"id":1,"surface":2,"centerline":333,"length":1960,"u":320,"v":320,"dir
+STEP S7_SCHEDULE
+PASS S7_SCHEDULE_ON_FACE1_LISTS_FRAMING {"rows":[{"id":1,"text":"角材 1 · 承載面 2\n完成 L 1960 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"},{"id":2,"text":"角材 2 · 承載面 2\n完成 L 1960 × A 27 × B 33 mm · -u+n\n尺寸來源與端面"},{"id":3,"text":"角材 3 · 承載面 2\n完成 L 1106 × A 27 × B 33 mm · +v+n\n尺寸來源與端面"},{"id":4,"text":"角材 4 · 承載面 2\n完成 L 1106 × A 27 × B 33 mm · +v+n\n尺
+STEP S8_CUTTING
+PASS S8_CUTTING_ENTRY_REACHABLE {"orderVisible":true,"focus":{"t":"face","id":1},"componentsText":"參考線 角材 網格 角材 角材放置 放置方式 單支角材 兩支互頂壁邊材 長度由支撐與有效範圍自動推導。 1 位置 沿著 外輪廓邊 0 外輪廓邊 1 外輪廓邊 2 外輪廓邊 3 也可直接點畫布上的邊、參考線或網格線 進階：限定其中一段 2 截面 寬 A（沿面） 厚 B（出面） 3 朝向與角色 厚度朝 朝上（+Z，+n） 朝下（−Z，−n） 延伸方向 自動 沿輪廓圖向右 沿輪廓圖向左 沿輪廓圖向下 沿輪廓圖向上 角色 自動 主支 邊框材 副支 自訂角色 選好定位引用
+PASS S8_CUTTING_ACTION_OPENS_REACHABLE_DIALOG {"options":["id=構件身分","length=完成長度","cutting=裁切與採購…"]}
+PASS S8_PLAN_COMPLETE_FROM_FRAMING {"status":"COMPLETE · 本次找到的方案","summaries":["件間及末刀耗損：45 mm；實際端修整耗損：0 mm；可留用剩料：4 段，實長 3945 mm，可用 3945 mm；廢料：2 段，實長 110 mm，可用 110 mm；已用宣告餘料：無"],"scopes":["承載面 2：構件 1、2、3、4、5、6、7、8、9、10、11、12、13、14、15移除此範圍"]}
+PASS S8_PURCHASE_SIX_AND_CSV_CONSERVES_EACH_STOCK {"purchaseText":"6","endKeys":["1:S1-N1","1:S1-N2","1:S1-N3","1:S1-N4","1:S1-N5","1:S1-N6"],"pieces":15,"exactPieces":true,"balanced":true,"file":"cutting-1400.csv","sha256":"34d226bedf6e6849af635d8d4e4df1ee1f708694d2ec69173c0618a2754fdb98","head":["﻿\"row_kind\",\"plan_status\",\"plan_label\",\"wor
+STEP S9_SPACE_SEES_FRAMING
+STEP SAVE_B
+PASS SAVE_B_WRITTEN {"suggested":"未命名專案.gcanvas","sha256":"07ff256d6cfd1f3b03bdd49346fd6b8c8c0e657be8886dc5605ab96117f40207","bytes":48585}
+RESULT B 1400 23/23
