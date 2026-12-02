@@ -1,0 +1,37 @@
+name: Confirm 558-reader-e9ee94a
+on:
+  push:
+    branches: [codex/550-proof-558-reader-e9ee94a]
+permissions:
+  actions: read
+  contents: read
+jobs:
+  canonical-reader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e9ee94a7141a32110ede5131ff9630741a80cd9d
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Run the original reader rebuild, check and tests
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/reader"
+          mkdir "$out"
+          git rev-parse HEAD > "$out/head"
+          git hash-object geometry-guide/公理層-閱讀器.html > "$out/before"
+          python3 -B geometry-guide/sync_axiom_reader.py > "$out/rebuild.log" 2>&1
+          git hash-object geometry-guide/公理層-閱讀器.html > "$out/after"
+          python3 -B geometry-guide/sync_axiom_reader.py --check > "$out/check.log" 2>&1
+          python3 -B tests/test_axiom_reader.py > "$out/tests.log" 2>&1
+          cmp "$out/before" "$out/after"
+          test -z "$(git status --porcelain=v1 --untracked-files=no)"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: canonical-reader-verification
+          path: ${{ runner.temp }}/reader/
+          if-no-files-found: error
