@@ -65,7 +65,14 @@ case "$GROUP" in
     fi ;;
   issues) bash witness/issues.sh | tee "$OUT/browser.log" ;;
   issue-d04) ISSUES_ONLY=D04 bash witness/issues.sh | tee "$OUT/browser.log" ;;
-  issue-existing) bash witness/18-8-existing.sh | tee "$OUT/browser.log" ;;
+  issue-existing|r22-only)
+    oracle_path=evidence/r22-history-hint-20261121/history-oracle.cjs
+    export R22_ORACLE="$TMPDIR/history-oracle.cjs"
+    curl --fail --location --retry 3 "$raw/$TESTED_SHA/$oracle_path" -o "$R22_ORACLE"
+    test "$(git hash-object "$R22_ORACLE")" = "$(git -C "$TESTED_ROOT" ls-tree "$TESTED_SHA" -- "$oracle_path" | awk '{print $3}')"
+    sha256sum "$R22_ORACLE" >> "$OUT/source.txt"
+    if [[ "$GROUP" == r22-only ]]; then export R22_ONLY=1; fi
+    bash witness/18-8-existing.sh | tee "$OUT/browser.log" ;;
   author|author-d04)
     bin_dir="$(cd "$TESTED_ROOT/geometry-web" && python3 -B -c 'import start_local; print(start_local.binary_directory())')"
     export GEOMETRY_BRIDGE="$bin_dir/bridge" GEOMETRY_MODEL_BASE="$bin_dir/model-base"

@@ -11,7 +11,7 @@ for route in pdf-box pdf-manual png-separation; do
     echo "$route 0" >>"$OUT/R22/exits.txt"
   else echo "$route $?" >>"$OUT/R22/exits.txt"; rc=1; fi
 done
-if [[ "$WIDTH" = 1400 ]]; then
+if [[ "$WIDTH" = 1400 && -z "${R22_ONLY:-}" ]]; then
   # The original module exercises 390, 560, 561, 768 and 1400 px internally.
   export GEOMETRY_TEST_URL="$APP_URL" GEOMETRY_CHROME="$CHROME" GEOMETRY_CHROME_FLAGS=--no-sandbox GEOMETRY_CDP_PORT=19555
   export GEOMETRY_CANVAS_MODULE_ONLY=1 GEOMETRY_CANVAS_MODULE=P1231

@@ -2,6 +2,7 @@
 module.exports = async function ({L,S,mode,group,check,snap,enterSourceFace}) {
   await enterSourceFace();
   const page=S.p;
+  const savedBefore=await page.evaluate(()=>JSON.stringify(ReferenceWorkspace.getSpaceModels()));
   if (!await L.visible(S,'[data-fi-tab="prop"]')) await L.click(S,'#workspaceToggleRight');
   await L.click(S,'[data-fi-tab="prop"]');
   await L.click(S,'[data-fp-build]');
@@ -22,6 +23,16 @@ module.exports = async function ({L,S,mode,group,check,snap,enterSourceFace}) {
     check('V533_12_DERIVED_TIMBER_CANDIDATES',mode==='before'
       ? candidates.count===0 && candidates.disabled && candidates.empty
       : candidates.count===15 && new Set(candidates.rows.map(x=>x[0])).size===15 && candidates.rows.every(x=>x[1].includes('放置面 #2')) && !candidates.disabled && !candidates.empty,candidates);
+    const savedAfter=await page.evaluate(()=>JSON.stringify(ReferenceWorkspace.getSpaceModels()));
+    const saved=JSON.parse(savedAfter);
+    check('V533_12_SAVED_MODEL_UNCHANGED',savedBefore===savedAfter && saved.length===1 && !(saved[0].input?.timbers?.length),{modelId:saved[0]?.id,savedTimbers:saved[0]?.input?.timbers?.length || 0});
+    if (candidates.count===15) {
+      const row=page.locator('#smTimberCandidates li').first().locator('span');
+      await row.hover({timeout:10000});
+      const hit=await row.evaluate(el=>{const r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('[data-sm-timber]')?.textContent;});
+      check('V533_12_REAL_HOST_ROW_IN_VIEW',typeof hit==='string' && hit.includes('放置面 #2'),{hit});
+      await snap('12-real-host-first-row');
+    }
   }
   if (group === 'space12') return;
   await L.click(S,'#smLibrary');

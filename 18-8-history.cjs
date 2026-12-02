@@ -8,7 +8,7 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright-core');
 const kind=process.argv[2];
 assert.ok(['pdf','png'].includes(kind),'node walk.cjs pdf|png');
-const oracle=path.join(process.env.TESTED_ROOT,'evidence/r22-history-hint-20261121/history-oracle.cjs');const {checks}=require(oracle);
+const oracle=process.env.R22_ORACLE || path.join(process.env.TESTED_ROOT,'evidence/r22-history-hint-20261121/history-oracle.cjs');const {checks}=require(oracle);
 const git=(...args)=>execFileSync('git',args,{encoding:'utf8'}).trim();
 const main=git('rev-parse','HEAD');
 const app=process.env.APP_URL;
@@ -103,19 +103,20 @@ async function srcDrag(a,b){
   await p.mouse.move(...from);await p.mouse.down();await p.mouse.move(...to,{steps:15});await p.mouse.up();
 }
 async function waitCandidate(){await p.locator('#refRoomCandidate').waitFor({timeout:12000});}
-async function waitSettled(state){await p.waitForFunction(s=>!oc.busy&&!ReferenceWorkspace.busy && !oc.historyGroup && oc.focus?.t==='face' && ReferenceWorkspace.reconstructionState(oc.focus.id)===s && document.querySelector('[data-reconstruction-state]')?.dataset.reconstructionState===s,state);}
+async function waitSettled(state){await p.waitForFunction(s=>!oc.busy&&!ReferenceWorkspace.busy && !ReferenceWorkspace.history.group && oc.focus?.t==='face' && ReferenceWorkspace.reconstructionState(oc.focus.id)===s && document.querySelector('[data-reconstruction-state]')?.dataset.reconstructionState===s,state);}
 async function recordHistory(route,phase,description){
   // The impact dialog can close before the App replaces its inspector DOM.
   // Reacquire visible locators after that redraw, then open the native disclosure.
   await p.locator('dialog.reference-impact[open]').waitFor({state:'hidden'});
   await openParents('#refRoomStatus');
   const state=await step(phase+'-result',description);
-  const views=[['statusVisible','#refRoomStatus','Right'],['reviewVisible','#refOutlineDetails [data-reconstruction-state] > p','Right'],['sourceCardVisible','.reference-source small','Right']];
+  const views=[['statusVisible','#refRoomStatus','Right'],['reviewVisible','#refOutlineDetails [data-reconstruction-state] > p','Right'],['sourceCardVisible','.reference-source small','Left']];
   for(const [key,sel,side] of views){
-    await drawer(side,true);const loc=p.locator(sel).first();
+    await drawer(side==='Right'?'Left':'Right',false);await drawer(side,true);const loc=p.locator(sel).first();
     await loc.scrollIntoViewIfNeeded();const sample=await snapshot();state[key]=sample[key];
     await p.screenshot({path:path.join(output,route+'-'+phase+'-'+key+'.png')});
   }
+  await drawer('Left',false);
   const assertions=checks(route,phase,state);
   r.history.push({route,phase,file:r.steps.at(-1).file,assertions,state});
   for(const [name,ok] of Object.entries(assertions))

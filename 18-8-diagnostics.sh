@@ -32,7 +32,7 @@ run_case D04 node tests/diagnostics/b188_face_delete_key_browser.cjs --out "$wor
 if [[ -z "${AUTHOR_ONLY:-}" ]]; then run_case D07 node tests/diagnostics/b188_d07_browser.cjs --out "$work/D07"; fi
 for name in D04 D07; do
   if [[ -d "$work/$name" ]]; then
-    (cd "$work" && find "$name" -type d \( -name 'profile*' -o -name 'feedback' \) -prune -o -type f \( -name '*.png' -o -name '*.json' -o -name '*.log' \) -exec cp --parents '{}' "$dest" \;)
+    (cd "$work" && find "$name" -type d \( -iname '*profile*' -o -name 'feedback' \) -prune -o -type f \( -name '*.png' -o -name '*.json' -o -name '*.log' \) -exec cp --parents '{}' "$dest" \;)
   fi
 done
 cat "$dest/exits.txt"
