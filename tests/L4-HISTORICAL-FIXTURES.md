@@ -136,3 +136,42 @@ workflow／evidence 工具；沒有任何本片腳本可把 pending 或 stale �
 正式完整 registry、native 六片、complete、必要 browser 與 mutation／architecture
 結果仍由原 CI 決定。本片不改 `.github/`、公理層、正典閱讀器、時限、預算、
 既有 golden 或既有 byte pin；不提供自動推送或合併入口。
+
+## 接回 main 16f64b65（PR #539）
+
+合流後仍使用固定歷史集合的正向投影；`P5121`、`P4921`、`P5191`
+由完整 current canvas registry 驗證，不再加入 R205D 扣除清單。
+`test_unittest_runner.py` 保留 #533 的 W1、U1、X1 具名 accounting，
+包括 X1 原 5／14 census 及兩項 120000 ms 成本。這些是正向精確契約，
+不參與 `fragment_additions` 的推導；新集合仍只由 `classify()` 回傳。
+
+原 `fixtures/l4_native_history.json` 與其 `25d6e1e2…` pin 保持原 bytes。
+其後只在暫存測試樹套入固定 main 的
+`fixtures/l4_native_main_16f64b65_overlay.json`，涵蓋 #533 的已採入
+宣告、原收據及受收據綁定的原來源。overlay 由兩個固定 Git tree 的
+snapshot 差異產生，`acceptance:false`，不產生或採入目前 PR 的量測證據。
+在目前合流樹的四個 L4 pending suite 仍須正式量測；derived host
+來源改動仍須重量，mutation freshness 仍交原裁判判定。
+
+重產 overlay（結果必須逐 byte 相同）：
+
+```sh
+python3 -B tests/diagnostics/l4_main_fixture_overlay_snapshot.py \
+  --root . --output /tmp/l4-main-overlay.json
+```
+
+原 snapshot builder 的預設 BASE 與輸出保持不變；新增 `ref` 參數只供
+上述固定 main snapshot 呼叫。新增四個 native 回歸驗新 main 的完整
+cohort，以及 W1 缺列、U1 順序被換、X1 census 被換時仍紅在原具名
+assertion。負控制先以原 registry 驗整份 fixture，再只改 runner
+收到的記憶體輸入，以便精確辨識原 assertion 是否被保留。
+
+```sh
+python3 -B tests/diagnostics/l4_main_reconnect_withdrawals.py \
+  --out /tmp/l4-main-reconnect-withdrawals
+```
+
+四條具名撤回分別撤掉 overlay、W1 count accounting、U1 order accounting、
+X1 exact census；每條要求原版 0、指定 assertion 紅 1、復原 0。
+原 native 撤回裡的手寫新增集合只用作故意退化的反例，已包含 #533 的
+W1／U1／X1，確保它紅在下一個無關新增 suite，而非漏列本次合流資料。

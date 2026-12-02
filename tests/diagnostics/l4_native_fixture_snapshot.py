@@ -20,16 +20,16 @@ ROOTS = ('tests/registry-layout.json', 'tests/suites.d', 'tests/native-costs.d',
          'tests/registry-evidence', 'tests/native_shard_evidence')
 
 
-def snapshot(root):
+def snapshot(root, ref=BASE):
     env = dict(os.environ, GIT_NO_LAZY_FETCH='1')
     result = subprocess.run(['git', '-C', str(root), 'ls-tree', '-r', '--name-only',
-                             BASE, '--', *ROOTS], capture_output=True, check=True,
+                             ref, '--', *ROOTS], capture_output=True, check=True,
                             text=True, timeout=30, env=env)
 
     def originals(paths):
         paths = sorted(set(paths))
         process = subprocess.run(['git', '-C', str(root), 'cat-file', '--batch'],
-                                 input=''.join(BASE + ':' + path + '\n' for path in paths).encode(),
+                                 input=''.join(ref + ':' + path + '\n' for path in paths).encode(),
                                  capture_output=True, check=True, timeout=30, env=env)
         data, offset, found = process.stdout, 0, {}
         for relative in paths:
@@ -74,7 +74,7 @@ def snapshot(root):
     compressed = stream.getvalue()
     return {
         'schema': SCHEMA,
-        'base_sha': BASE,
+        'base_sha': ref,
         'acceptance': False,
         'purpose': 'Offline temporary unit-test input; not a CI receipt or census.',
         'payload_sha256': hashlib.sha256(payload).hexdigest(),

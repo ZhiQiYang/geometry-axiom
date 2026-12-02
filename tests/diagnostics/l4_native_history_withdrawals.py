@@ -39,7 +39,8 @@ def withdraw(name):
             result = original(root, rows, added)
             result['new'] = (runner.PF6_ADDED_SUITES | runner.R443_ADDED_SUITES
                              | runner.Z2_ADDED_SUITES | runner.W7_ADDED_SUITES
-                             | runner.A1V4_ADDED_SUITES)
+                             | runner.A1V4_ADDED_SUITES | runner.W1_ADDED_SUITES
+                             | runner.U1_ADDED_SUITES | runner.X1_ADDED_SUITES)
             return result
         history.classify = manual
     elif name in ('L4_NATIVE_DROP_HISTORY_CATALOG_PIN', 'L4_NATIVE_DROP_EXECUTION_CATALOG_PIN'):

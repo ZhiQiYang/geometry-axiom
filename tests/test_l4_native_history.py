@@ -58,6 +58,10 @@ def fixed_baseline_fixture(destination):
         target.write_bytes(originals[relative].encode('utf-8') if relative in originals else
                            b'L4 synthetic existence-only placeholder; never executed.\n')
 
+    # Preserve the original fixture and pin; apply only the fixed #533 delta.
+    from l4_main_fixture_overlay import apply_main_overlay
+    apply_main_overlay(destination)
+
 
 def install_synthetic_suite(root, name, ordinal):
     """Use the real initializer/importer with explicitly synthetic API bytes."""

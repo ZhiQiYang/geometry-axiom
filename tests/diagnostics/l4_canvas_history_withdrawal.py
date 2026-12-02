@@ -34,7 +34,7 @@ CURRENT_EXPECTED = """  const before=JSON.stringify(current),expected=structured
   }
 """
 OLD_EXPECTED = """  const before=JSON.stringify(current),expected=structuredClone(current.golden);
-  for(const id of ['P2055','P20551','P9998','P1231','P2057']){expected.total-=expected.sections[id];delete expected.sections[id];}
+  for(const id of ['P2055','P20551','P9998','P1231','P2057','P5121','P4921','P5191']){expected.total-=expected.sections[id];delete expected.sections[id];}
 """
 CURRENT_R03 = """function synthetic(){const current=require('../geometry-web/canvas_registry.js').legacyView(),old=extension.projectGolden(current.golden);return {old,golden:{...structuredClone(old),total:old.total+extension.COUNT,sections:{...old.sections,P205:extension.COUNT}},plan:current.plan};}
 """
