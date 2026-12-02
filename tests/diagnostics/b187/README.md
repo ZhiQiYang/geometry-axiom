@@ -25,14 +25,14 @@ node --test --test-reporter=spec tests/test_b187_walk_regression.js
 
 每次用新 `OUT`。腳本拒絕覆蓋歷史 result，也拒絕將新結果放進既有 evidence 路徑。
 `FLOW_A` override 仍必須等於該寬度的固定來源 SHA。
-Node 入口透過官方 initializer 登記為 `node:b187_walk_regression`、`pending-ci-census`；
-不手填正式 CI count 或 cost。
+Node 入口 `node:b187_walk_regression` 的正式測例數與成本已從 CI 量測採入；
+官方收據所列的 22 個 Node 測例均驗證裁判。[量測原件](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46924678303)
 
 ## 九條裁判
 
 | marker | 實際觀測 | 具名裁判負控制 |
 |---|---|---|
-| R187_COLD_FLOW_A | 原 ZIP bytes、冷開 dump 逐字、0 角材與空歷史 | cold-wrong-fixture |
+| R187_COLD_FLOW_A | 原 ZIP bytes、冷開 dump 逐字、0 角材；空白分頁開啟完整專案依 D51 增加一筆復原紀錄 | cold-wrong-fixture |
 | R187_A_PREVIEW_ZERO_WRITE | 15 支候選；dump、revision、歷史不變 | preview-writes-world |
 | R187_A_CONFIRM_15_ONE_HISTORY | 確認後 15 支且只加一筆歷史 | confirm-two-history-entries |
 | R187_A_UNDO_0_EXACT | 真復原後 0 支、基線 dump 逐字與歷史位置 | undo-retains-member |
