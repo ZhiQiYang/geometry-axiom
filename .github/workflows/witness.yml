@@ -15,6 +15,7 @@ jobs:
         target:
           - {group: bom, mode: before, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
           - {group: bom, mode: after, sha: 7efb462b46ab053c6c8e3dbd228d037eeba6891f}
+          - {group: space, mode: before, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

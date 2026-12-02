@@ -18,6 +18,10 @@ async function run() {
     await L.lesson(S);
     await L.newProject(S);
     await L.openProject(S,process.env.FIXTURE);
+    await S.p.waitForFunction(() =>
+      ReferenceWorkspace.getSpaceModels().length === 1 &&
+      !!document.querySelector('.ocard[data-kind="boundary"][data-id="1"]'),
+      null,{timeout:30000,polling:250});
     await L.lesson(S);
     const ids = (await L.dump(S)).match(/^timber \d+ /gm) || [];
     if (ids.length !== 15) throw Error('flow-B 冷開場景不符，角材筆數 '+ids.length);
