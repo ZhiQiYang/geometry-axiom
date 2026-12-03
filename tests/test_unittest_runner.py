@@ -229,6 +229,13 @@ H4_ADDED_ORDERS = {
     'node:h4_preview_preflight': 'new/node__h4_preview_preflight',
     'node:h4_r03_preflight': 'new/node__h4_r03_preflight',
     'node:h4_timber_preflight': 'new/node__h4_timber_preflight',
+    'node:panel_fill_builder_host': 'new/node__panel_fill_builder_host',
+    'node:panel_fill_builder_session': 'new/node__panel_fill_builder_session',
+    'node:panel_fill_builder_ui': 'new/node__panel_fill_builder_ui',
+    'py:test_panel_fill_builder_app_view': 'new/py__test_panel_fill_builder_app_view',
+    'py:test_panel_fill_builder_transport': 'new/py__test_panel_fill_builder_transport',
+    'node:h4_pf6_handoff': 'new/node__h4_pf6_handoff',
+    'node:h4_pf6_native': 'new/node__h4_pf6_native',
 }
 H4_ADDED_SUITES = frozenset(H4_ADDED_ORDERS)
 
