@@ -1,0 +1,144 @@
+{
+  "width": 390,
+  "initial": {
+    "primary": "位置：網格系統 1／u、v 軸相位差\n原因：這次編輯讓 u、v 兩軸同時設了相位差；新提交只能有一軸錯開。\n修改：返回網格設定，只保留一軸的相位差，移除另一軸的相位差後再重新預覽。",
+    "raw": "場景 · I8\n預期：all world invariants pass\n實際：line 1: I24: 網格系統 1 的 u、v 兩軸都設了相位差。同一份網格只能有一軸錯開（D10b）；請只保留一軸的 stagger",
+    "details": false,
+    "disabled": true,
+    "cancel": "返回修改",
+    "text": "變更無法套用\n\n建立無限網格「R18 雙軸相位差 390」\n\n目前場景尚未改動。以下列出來源、邊界、網格配置及其依賴的連動結果；尺寸單位為 mm。確認後整筆套用，取消則保留原狀。\n\n進階：完整指令\n網格來源 · 1\n網格系統 1\n\n原：不存在\n\n新：「R18 雙軸相位差 390」；主支方向未設定；u 無限重複：間距 600 mm，第 0 線 0 mm，相鄰格子相位差 400 mm；v 無限重複：間距 600 mm，第 0 線 0 mm，相鄰格子相位差 300 mm\n\n候選來源 1：下一 ruleKey 1；0 項來源規則。\n\n位置：網格系統 1／u、v 軸相位差\n原因：這次編輯讓 u、v 兩軸同時設了相位差；新提交只能有一軸錯開。\n修改：返回網格設定，只保留一軸的相位差，移除另一軸的相位差後再重新預覽。\n\n診斷細節：STAGGER_TWO_AXES · I24\n返回修改\n確認套用"
+  },
+  "expanded": {
+    "primary": "位置：網格系統 1／u、v 軸相位差\n原因：這次編輯讓 u、v 兩軸同時設了相位差；新提交只能有一軸錯開。\n修改：返回網格設定，只保留一軸的相位差，移除另一軸的相位差後再重新預覽。",
+    "raw": "場景 · I8\n預期：all world invariants pass\n實際：line 1: I24: 網格系統 1 的 u、v 兩軸都設了相位差。同一份網格只能有一軸錯開（D10b）；請只保留一軸的 stagger",
+    "details": true,
+    "disabled": true,
+    "cancel": "返回修改",
+    "text": "變更無法套用\n\n建立無限網格「R18 雙軸相位差 390」\n\n目前場景尚未改動。以下列出來源、邊界、網格配置及其依賴的連動結果；尺寸單位為 mm。確認後整筆套用，取消則保留原狀。\n\n進階：完整指令\n網格來源 · 1\n網格系統 1\n\n原：不存在\n\n新：「R18 雙軸相位差 390」；主支方向未設定；u 無限重複：間距 600 mm，第 0 線 0 mm，相鄰格子相位差 400 mm；v 無限重複：間距 600 mm，第 0 線 0 mm，相鄰格子相位差 300 mm\n\n候選來源 1：下一 ruleKey 1；0 項來源規則。\n\n位置：網格系統 1／u、v 軸相位差\n原因：這次編輯讓 u、v 兩軸同時設了相位差；新提交只能有一軸錯開。\n修改：返回網格設定，只保留一軸的相位差，移除另一軸的相位差後再重新預覽。\n\n診斷細節：STAGGER_TWO_AXES · I24\n場景 · I8 預期：all world invariants pass 實際：line 1: I24: 網格系統 1 的 u、v 兩軸都設了相位差。同一份網格只能有一軸錯開（D10b）；請只保留一軸的 stagger\n返回修改\n確認套用"
+  },
+  "rawRows": [
+    {
+      "ok": true,
+      "history_changed": false,
+      "revision": 11,
+      "before_revision": 11,
+      "preview": {
+        "token": 1,
+        "valid": false,
+        "command": "grid-system 1 name-hex 52313820e99b99e8bbb8e79bb8e4bd8de5b7ae20333930 main-along none u repeat 0 600 stagger 400 v repeat 0 600 stagger 300",
+        "timbers": [],
+        "guides": [],
+        "grids": [],
+        "datums": [],
+        "gridSystems": [
+          {
+            "id": 1,
+            "before": null,
+            "after": {
+              "kind": "grid-system",
+              "id": 1,
+              "name": "R18 雙軸相位差 390",
+              "mode": "infinite",
+              "mainAlong": null,
+              "uDefinition": {
+                "source": "repeat",
+                "phase": 0,
+                "step": 600,
+                "stagger": 400
+              },
+              "vDefinition": {
+                "source": "repeat",
+                "phase": 0,
+                "step": 600,
+                "stagger": 300
+              },
+              "nextRuleKey": 1,
+              "rules": [],
+              "applications": [],
+              "bindings": [],
+              "cx": 0,
+              "cy": 0,
+              "hasPos": false
+            }
+          }
+        ],
+        "gridBindings": [],
+        "boundaries": [],
+        "boundaryPairs": [],
+        "assembly": {
+          "before": {
+            "capabilities": [
+              "assembly-rule-authoring/1",
+              "assembly-timber-generation/1",
+              "assembly-bay-repeat/1"
+            ],
+            "limits": {
+              "instances": 16,
+              "ownedTimbers": 512,
+              "worldTimbers": 512,
+              "instanceRecordBytes": 65535,
+              "bayPrimaries": 12,
+              "baySecondaryLines": 24,
+              "bayOmit": 24
+            },
+            "rules": [],
+            "bindings": [],
+            "instances": []
+          },
+          "after": {
+            "capabilities": [
+              "assembly-rule-authoring/1",
+              "assembly-timber-generation/1",
+              "assembly-bay-repeat/1"
+            ],
+            "limits": {
+              "instances": 16,
+              "ownedTimbers": 512,
+              "worldTimbers": 512,
+              "instanceRecordBytes": 65535,
+              "bayPrimaries": 12,
+              "baySecondaryLines": 24,
+              "bayOmit": 24
+            },
+            "rules": [],
+            "bindings": [],
+            "instances": []
+          }
+        },
+        "bayCells": [],
+        "sectionProfiles": {
+          "before": {
+            "profiles": [],
+            "members": [],
+            "runs": []
+          },
+          "after": {
+            "profiles": [],
+            "members": [],
+            "runs": []
+          },
+          "warnings": [],
+          "diagnosticsComplete": true,
+          "violations": [
+            {
+              "code": "SECTION_PROFILE_INVALID",
+              "clause": "I43-I49",
+              "message": "line 1: I24: 網格系統 1 的 u、v 兩軸都設了相位差。同一份網格只能有一軸錯開（D10b）；請只保留一軸的 stagger",
+              "expected": "valid atomic transaction",
+              "actual": "rejected input or upstream dependency"
+            }
+          ]
+        },
+        "violations": [
+          {
+            "timber": 0,
+            "clause": "I8",
+            "expected": "all world invariants pass",
+            "actual": "line 1: I24: 網格系統 1 的 u、v 兩軸都設了相位差。同一份網格只能有一軸錯開（D10b）；請只保留一軸的 stagger"
+          }
+        ]
+      },
+      "deletedObjects": []
+    }
+  ]
+}

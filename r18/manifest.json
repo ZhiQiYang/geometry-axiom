@@ -32,6 +32,22 @@
       "zipSha256": "sha256:7fcd1210bfebd572409217400879751bcf09cd6bfdec8609f230c8938bde83f8",
       "carrier": "13f12c706e3cf849132168bc69db17663292bd39",
       "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46940271653/artifacts/15642891287"
+    },
+    "15696034900": {
+      "run": 47061748843,
+      "name": "r18-narrow-before-390-8e82961a48d29661aa2ef04740b31485358070c6",
+      "zipBytes": 98493,
+      "zipSha256": "sha256:f8cbcdda096e5835410967e2731cb43c296b220afbb0ea6d51ad17e3de58d593",
+      "carrier": "f34a7ec6b73e8fc5fe76ff9e328c0ae70e88edc4",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47061748843/artifacts/15696034900"
+    },
+    "15697612917": {
+      "run": 47061748843,
+      "name": "r18-narrow-after-390-34e29a55270f7805814b29c421d80fe5570d3ee4",
+      "zipBytes": 213319,
+      "zipSha256": "sha256:74c5fc6c490e9a27d02ace2d5bcc8760c2345e686bb67da21efdbf4e8e2cf943",
+      "carrier": "f34a7ec6b73e8fc5fe76ff9e328c0ae70e88edc4",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47061748843/artifacts/15697612917"
     }
   },
   "files": {
@@ -268,6 +284,84 @@
       "original": "screens/r18-1400-raw.png",
       "bytes": 180072,
       "sha256": "da278f84f1539271c50c33fb48004130e37b12b0818916525ded67f9c7165457"
+    },
+    "browser/mobile/before/runtime.json": {
+      "source": "15696034900",
+      "original": "runtime.json",
+      "bytes": 253,
+      "sha256": "55b0d3ec0637c67bf95c37423da9c64ed2a2faab1878045564726ed49890eccd"
+    },
+    "browser/mobile/before/source.txt": {
+      "source": "15696034900",
+      "original": "source.txt",
+      "bytes": 393,
+      "sha256": "e77727bd53eb022c83874693ea75d1bb8e73c1ea8882de559601a7cfbaaa3273"
+    },
+    "browser/mobile/before/probe.txt": {
+      "source": "15696034900",
+      "original": "probe.txt",
+      "bytes": 254,
+      "sha256": "98c86e32582500ba65fdcbfcdb830bdce534fa4f8fd44b0225ec99933292543f"
+    },
+    "browser/mobile/before/browser.log": {
+      "source": "15696034900",
+      "original": "browser.log",
+      "bytes": 45,
+      "sha256": "b4e1c4d3a25ea98e068ae9600a766885499a66e0d2371663e0c6c470700af2a8"
+    },
+    "browser/mobile/before/r18-390.json": {
+      "source": "15696034900",
+      "original": "r18-390.json",
+      "bytes": 5718,
+      "sha256": "100e50fcf0dc408272f71d0df9594c533332da9a658dcb37a124060799394e25"
+    },
+    "browser/mobile/before/screens/r18-390-refusal.png": {
+      "source": "15696034900",
+      "original": "screens/r18-390-refusal.png",
+      "bytes": 95571,
+      "sha256": "943bdb41b0eba0f5f88248fd9bca6ee31e77b1412c0f366f1ccbe9cdcc8aed1b"
+    },
+    "browser/mobile/after/runtime.json": {
+      "source": "15697612917",
+      "original": "runtime.json",
+      "bytes": 253,
+      "sha256": "41b138cb28d61c64a1f9d9467eb965cdd27ab6d5916e87ccd967593e4f00145e"
+    },
+    "browser/mobile/after/source.txt": {
+      "source": "15697612917",
+      "original": "source.txt",
+      "bytes": 392,
+      "sha256": "646538b21dbc96ebf35a2120515c516582936c29cc1913a5935c8784402a299d"
+    },
+    "browser/mobile/after/probe.txt": {
+      "source": "15697612917",
+      "original": "probe.txt",
+      "bytes": 254,
+      "sha256": "d1134ce3fe04cd4eaf0ab420fd06a46511f0e3bf760f89d16279a5550ebf759e"
+    },
+    "browser/mobile/after/browser.log": {
+      "source": "15697612917",
+      "original": "browser.log",
+      "bytes": 44,
+      "sha256": "d33051e1ff4ef4d6849ec417ea5d0811430fed57be955321b5feb2eb805312a4"
+    },
+    "browser/mobile/after/r18-390.json": {
+      "source": "15697612917",
+      "original": "r18-390.json",
+      "bytes": 7001,
+      "sha256": "5947fd6bd1f5daf4c6fc05032b850e3d42803d5f7e9fa5304bbf4e2da058d2fd"
+    },
+    "browser/mobile/after/screens/r18-390-refusal.png": {
+      "source": "15697612917",
+      "original": "screens/r18-390-refusal.png",
+      "bytes": 102000,
+      "sha256": "ed26316dcd650aa54352a0b43342cefacf117f32f02582afa3380b47f4842d0e"
+    },
+    "browser/mobile/after/screens/r18-390-raw.png": {
+      "source": "15697612917",
+      "original": "screens/r18-390-raw.png",
+      "bytes": 109544,
+      "sha256": "6d9352e3a886e200aa6947146c7dff5c0108872d057f68a735bf84764f736a12"
     }
   }
 }

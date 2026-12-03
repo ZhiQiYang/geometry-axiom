@@ -25,7 +25,7 @@ R18 保留原生 I24 對新提交與舊資料的不同規則，在同一個 H5 �
 
 初次獨立手機截圖在 `#igUStagger` 隱藏時停在輸入前。[修前首錯](browser/first/before/r18-supplement.log) · [修後首錯](browser/first/after/r18-supplement.log)
 
-手機補走查待驗。
+補走 390 × 844 時，兩版的拒絕預覽都未改動 revision 或歷史。[修前畫面](browser/mobile/before/screens/r18-390-refusal.png) · [修後畫面](browser/mobile/after/screens/r18-390-refusal.png) · [診斷細節](browser/mobile/after/screens/r18-390-raw.png) · [原生回覆與畫面](browser/mobile/after/r18-390.json)
 
 ## #559 的正式突變收據
 
