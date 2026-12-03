@@ -1,0 +1,48 @@
+name: 第 11 項具名紅綠與原有撤回
+on:
+  push:
+    branches: [codex/line4-space11-seam-proof-20261203]
+    paths: ['.github/workflows/seam-units.yml', 'seam-units.sh']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {mode: before, sha: 8f2647662d158aae2693cae656acbe0160cf06c9}
+          - {mode: fixed, sha: 0a01fc5ff019729a2e6ea70a3f33c86f34740e87}
+          - {mode: withdrawn, sha: 2970a9dbb8b34fa3787b02ad3da0af6858458861}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: carrier
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /geometry-web/
+            /tests/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: 原具名來源裁判
+        working-directory: product
+        env:
+          CHECK_SHA: ${{ matrix.sha }}
+          SAMPLE: ${{ matrix.mode }}
+        run: bash ../carrier/seam-units.sh
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: join-${{ matrix.mode }}-${{ matrix.sha }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 30

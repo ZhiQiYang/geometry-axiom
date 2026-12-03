@@ -13,9 +13,7 @@ jobs:
       matrix:
         width: [1400,390]
         target:
-          - {group: space11-s4, mode: after, sha: 0a01fc5ff019729a2e6ea70a3f33c86f34740e87}
-          - {group: space11-seam, mode: after, sha: 0a01fc5ff019729a2e6ea70a3f33c86f34740e87}
-          - {group: form-main, mode: after, sha: 0a01fc5ff019729a2e6ea70a3f33c86f34740e87}
+          - {group: space11-seam, mode: before, sha: 2970a9dbb8b34fa3787b02ad3da0af6858458861}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
