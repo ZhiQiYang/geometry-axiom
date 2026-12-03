@@ -1,0 +1,44 @@
+name: Recheck the original H7 five-minute evidence job
+on:
+  push:
+    branches: [codex/h7-exact-freshness-3dd954294624-sparse-outputs]
+permissions:
+  contents: read
+jobs:
+  evidence-store:
+    name: repo evidence freshness
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+          ref: 9e4a5e2915097b2b5a1f3cf2f4f99ebbe67fce09
+      - name: Compare sparse outputs with full immutable PR outputs
+        shell: python
+        run: |
+          import hashlib,json,subprocess
+          from pathlib import Path
+          def run(*args):
+              return json.loads(subprocess.check_output(['python3','-B','.github/scripts/'+args[0],*args[1:]]))
+          report=run('evidence_records.py','materialize','--root','.','--destination','/tmp/h7-materialized.json')
+          raw=Path('/tmp/h7-materialized.json').read_bytes()
+          ids=sorted(json.loads(raw))
+          print('native full checkout ledger and sparse original output',report,flush=True)
+          assert report['sha256']==hashlib.sha256(raw).hexdigest()=='62d603bea2442399effabe53b3a70fb5d7e704753b2293f553186bd0a70ca4fa'
+          assert len(ids)==report['records']==152 and report['bytes']==len(raw)==14795490 and report['strict_exit']==0
+          print('all ids',ids)
+          data=run('evidence_architecture.py','check','--root','.')
+          result={'inputKey':data['inputKey'],'ownedCount':data['ownedCount'],'exclusionCount':data['exclusionCount'],'ok':data['ok'],'selected':Path(data['selected']).name,'origins':[{k:v for k,v in o.items() if k!='bundle'} for o in data['origins']]}
+          print('original architecture',result,flush=True)
+          assert result=={'inputKey': 'bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496', 'ownedCount': 374, 'exclusionCount': 312, 'ok': True, 'selected': '3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd', 'origins': [{'adoptedMain': '8f82b207e87c086705a1d8b7a00e2f215c07cbcf', 'receiptSha256': '3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd', 'runAttempt': '1', 'runId': '46705962368', 'sourceHead': '1f0716dfaa74ca86ad607e08e6e6a1016c7284cf'}, {'adoptedMain': '8f82b207e87c086705a1d8b7a00e2f215c07cbcf', 'receiptSha256': '411041fc65ad30f950419f0ff4ff228bb037f956046f17278eb71d0f81091ffd', 'runAttempt': '1', 'runId': '47073636070', 'sourceHead': '3d0bfd69c9d6925fd96d20c880d1636df0c048d3'}, {'adoptedMain': '8f82b207e87c086705a1d8b7a00e2f215c07cbcf', 'receiptSha256': 'f4b06a71db7e0f0fcf93c6bded02e4f8cabfd080f54c64d8f2942490c56c0f91', 'runAttempt': '1', 'runId': '47062006261', 'sourceHead': 'eebc555cc0768a63bf5b7e98878fa8cdeacdb7a0'}]}
+          monotonic=run('evidence_candidate_monotonic.py','--root','.','--base','16f64b652bf9100c8db1d563dbba5b1c7f42a459','--head','9e4a5e2915097b2b5a1f3cf2f4f99ebbe67fce09')
+          print('original monotonic',monotonic,flush=True)
+          assert (monotonic['base'],monotonic['head'],monotonic['base_candidates'],monotonic['head_candidates'],monotonic['added_candidates'],monotonic['base_is_subset'])==('16f64b652bf9100c8db1d563dbba5b1c7f42a459','9e4a5e2915097b2b5a1f3cf2f4f99ebbe67fce09',1497,1575,78,True)
+
