@@ -640,8 +640,12 @@ async function phaseB() {
     await shot('8-cutting-plan');
     ok('S8_PLAN_COMPLETE_FROM_FRAMING', rec.exportEnabled && /COMPLETE|完整|已求得/.test((rec.afterCalculate || '') + rec.planText), { status: rec.afterCalculate, summaries: rec.summaries, scopes: rec.scopes });
     if (rec.exportEnabled) {
-      const r = await L.rect(S, '#cuttingExport');
-      const [dl] = await Promise.all([S.p.waitForEvent('download', { timeout: 20000 }), L.clickAt(S, r.x, r.y)]);
+      await L.reveal(S, '#cuttingExport');
+      const clickExport = async () => {
+        rec.exportPointer = await Pointer.clickWithProof(S, '#cuttingExport');
+        if (!rec.exportPointer.pass) throw new Error('未能點到裁切 CSV 匯出鈕：' + JSON.stringify(rec.exportPointer));
+      };
+      const [dl] = await Promise.all([S.p.waitForEvent('download', { timeout: 20000 }), clickExport()]);
       const f = path.join(O, `cutting-${TAG}.csv`); await dl.saveAs(f);
       rec.csv = { file: path.basename(f), sha256: L.sha(fs.readFileSync(f)), head: fs.readFileSync(f, 'utf8').split(/\r?\n/).slice(0, 8) };
       const quoted = line => {
