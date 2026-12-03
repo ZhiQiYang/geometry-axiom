@@ -240,6 +240,19 @@ test('H7_BROWSER_REACHES_CONFIRM_BELOW_A_LONG_NATIVE_COMPARISON',opt,async()=>{
   assert.ok(actions>0&&actions<60);
 });
 
+test('H7_BROWSER_DISMISSES_THE_PARAMETER_GRID_LESSON_BEFORE_PREVIEW',opt,async()=>{
+  const lessons=vm.runInContext('UI.prototype.lessons',driverScope());
+  const close='#paramGridLessonClose',general='.guidance-dismiss';
+  const open=new Set([close,general]),clicks=[];
+  const ui={visible:async s=>open.has(s),click:async s=>{
+    assert.ok(open.has(s),'只准點頁面上尚未關閉的教學');clicks.push(s);open.delete(s);
+  }};
+  await lessons.call(ui);
+  assert.deepEqual(clicks,[close,general],'H7_BROWSER_DISMISSES_THE_PARAMETER_GRID_LESSON_BEFORE_PREVIEW');
+  await lessons.call(ui);
+  assert.equal(clicks.length,2,'已讀提示不再點');
+});
+
 async function spaceRun({open=false,phase='preview',stopAtPreview=false,meshVerdict=true}={}) {
   const trace=[],checks=[],member={id:17,surface:99,L:100,A:27,B:33},room={bid:7,chain:{hostId:99}};
   const reference={id:17,geometry:{surface:99,origin:[0,0,0],axes:[[1,0,0],[0,1,0],[0,0,1]],length:100,A:27,B:33}};
