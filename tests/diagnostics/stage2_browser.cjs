@@ -142,6 +142,7 @@ class UI {
     await this.pause();
   }
   async target(sel){
+    let lastState;
     for(let attempt=0;attempt<60;attempt++){
       const state=await this.page.evaluate(s=>{
         const e=[...document.querySelectorAll(s)].find(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden';});
@@ -154,15 +155,18 @@ class UI {
           const horizontal=clippedX&&p.scrollWidth>p.clientWidth+2&&/(auto|scroll)/.test(style.overflowX);
           const vertical=p.scrollHeight>p.clientHeight+2&&/(auto|scroll)/.test(style.overflowY);
           if(!horizontal&&!vertical)continue;
+          const midY=(Math.max(box.top,0)+Math.min(box.bottom,innerHeight))/2;
+          const distance=Math.round(y-midY);
           scroll={x:Math.max(4,Math.min(innerWidth-4,box.left+Math.min(40,box.width/2))),
-            y:Math.max(4,Math.min(innerHeight-4,(box.top+box.bottom)/2)),
-            dx:horizontal?(x<box.left?-120:120):0,dy:horizontal?0:(y>(box.top+box.bottom)/2?120:-120)};
+            y:Math.max(4,Math.min(innerHeight-4,midY)),
+            dx:horizontal?(x<box.left?-120:120):0,dy:horizontal?0:Math.sign(distance||-1)*Math.max(120,Math.abs(distance))};
           break;
         }
         return {x,y,disabled:!!e.disabled,hit:!!hit&&(e===hit||e.contains(hit)||hit.tagName==='LABEL'&&hit.contains(e)),
           scroll,
           bounds:[r.left,r.top,r.right,r.bottom],hitElement:hit?.id||hit?.tagName};
       },sel);
+      lastState=state;
       if(!state)this.gap({reason:'控制不存在或不可見',selector:sel});
       if(state.disabled)this.gap({reason:'控制明確不可用',selector:sel,state});
       if(state.hit)return state;
@@ -173,7 +177,7 @@ class UI {
       if(!state.scroll)this.gap({reason:'控制被遮擋',selector:sel,state});
       await this.mouse('mouseWheel',state.scroll.x,state.scroll.y,{deltaX:state.scroll.dx,deltaY:state.scroll.dy});await this.pause(80);
     }
-    this.gap({reason:'真實滾輪操作後仍點不到控制',selector:sel});
+    this.gap({reason:'真實滾輪操作後仍點不到控制',selector:sel,state:lastState});
   }
   async click(sel,count=1){const t=await this.target(sel);await this.clickAt(t.x,t.y,count);}
   async key(key,modifiers=0){
@@ -233,6 +237,10 @@ class UI {
     if(await this.page.evaluate(id=>oc.focus?.t==='face'&&oc.focus.id===id,bid))return;
     await this.general();
     const row=`.object-row[data-kind="boundary"][data-id="${bid}"]`,card=`.ocard[data-kind="boundary"][data-id="${bid}"]`;
+    if(!await this.visible(row)&&await this.visible('#toggleLeft')&&
+       await this.page.evaluate(()=>document.body.classList.contains('canvas-has-inspector'))){
+      await this.click('#toggleLeft');
+    }
     if(await this.visible(row))await this.click(row,2);
     else {
       // 窄版物件清單收起時使用畫布；多房卡片可以落在畫面外。
