@@ -1,0 +1,189 @@
+name: H7 calibration and stage-two browser observations
+on:
+  push:
+    branches: [codex/line4-h7-probe-f0402b5e00fa]
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, calibration]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: f0402b5e00fa53d81b3ea83ec46beadcbdbaaf6d
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: ./.github/actions/install-cjk-fonts
+      - name: Prepare the diagnostic environment
+        env:
+          GEOMETRY_CHROME: /usr/bin/google-chrome
+        run: |
+          set -eu
+          test "$(git rev-parse HEAD)" = f0402b5e00fa53d81b3ea83ec46beadcbdbaaf6d
+          test -x "$GEOMETRY_CHROME"
+          npm install --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/h7-pw" playwright@1.56.1
+          python3 geometry-web/start_local.py --build-only
+      - name: Run the actual two-width walkthrough and preserve its exit
+        env:
+          MODE: ${{ matrix.mode }}
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/h7-pw/node_modules"
+          args=()
+          if [[ "$MODE" == calibration ]]; then args=(--negative-control calibration); fi
+          set +e
+          node tests/diagnostics/stage2_runner.cjs --chrome /usr/bin/google-chrome --out "$RUNNER_TEMP/result" "${args[@]}"
+          status=$?
+          mkdir -p "$RUNNER_TEMP/result"
+          printf '%s\n' "$status" > "$RUNNER_TEMP/result/raw-exit.txt"
+          exit "$status"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h7-f0402b5e00fa53d81b3ea83ec46beadcbdbaaf6d-${{ matrix.mode }}
+          path: ${{ runner.temp }}/result
+          if-no-files-found: error
+          retention-days: 14
+  withdrawals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: f0402b5e00fa53d81b3ea83ec46beadcbdbaaf6d
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Run five named withdrawals and verify byte restoration
+        shell: python
+        run: |
+          import os, sys
+          sys.argv[:] = ['withdrawals.py', os.getcwd(), os.path.join(os.environ['RUNNER_TEMP'], 'withdrawals')]
+          #!/usr/bin/env python3
+          """H7 重接：只在指定的獨立工作樹撤回 driver，原 bytes 必定還原。"""
+          import hashlib
+          import json
+          from pathlib import Path
+          import subprocess
+          import sys
+          
+          ROOT = Path(sys.argv[1]).resolve()
+          OUT = Path(sys.argv[2]).resolve()
+          TARGET = ROOT / 'tests/diagnostics/stage2_browser.cjs'
+          ORIGINAL = TARGET.read_bytes()
+          GOOD = ORIGINAL.decode('utf-8')
+          OPEN = "    if(await this.read('#refOutlineDetails','open')===false)await this.click('#refOutlineDetails > summary');"
+          MARKER = 'H7_BROWSER_CALIBRATION_EXPANDS_OUTLINE_WITH_REAL_SUMMARY_CLICK'
+          COMMAND = ['node', '--test', '--test-reporter=spec', 'tests/diagnostics/stage2_browser_display_selftest.cjs']
+          MUTANTS = [
+              ('H7R_W01_OMIT_DISCLOSURE', OPEN, '    // withdrawn: disclosure omitted', MARKER),
+              ('H7R_W02_ALWAYS_TOGGLE', OPEN, "    await this.click('#refOutlineDetails > summary');", MARKER),
+              ('H7R_W03_DOM_WRITE_INSTEAD_OF_CLICK', OPEN,
+               "    await this.page.evaluate(()=>{document.querySelector('#refOutlineDetails').open=true;});", MARKER),
+              ('H7R_W04_DISCONNECT_CALIBRATION',
+               "    await ui.fitReference();await ui.click('#ulCalibStart');",
+               "    await ui.tab('underlay');await ui.click('#refFit');await ui.click('#ulCalibStart');", MARKER),
+              ('H7R_W05_CACHE_DISCLOSURE_ACROSS_REDRAW', OPEN,
+               "    if(!this.h7ReferenceFitted&&await this.read('#refOutlineDetails','open')===false)await this.click('#refOutlineDetails > summary');this.h7ReferenceFitted=true;",
+               'H7_BROWSER_REFERENCE_FIT_REOPENS_AFTER_INSPECTOR_REBUILD'),
+          ]
+          
+          MUTANTS.extend([
+              ('H7R_W06_OMIT_SHARED_ROOM_MODE',
+               "    if(manualRoom)await this.pick('#roomNewMethod','candidates');",
+               '    // withdrawn: skip visible candidate-mode selection',
+               'H7_BROWSER_REFERENCE_FIT_ON_A_SHARED_ROOM'),
+              ('H7R_W07_KEEP_CANDIDATES_MODE',
+               "    if(manualRoom)await this.pick('#roomNewMethod','manual');",
+               '    // withdrawn: leave the shared room in candidates mode',
+               'H7_BROWSER_REFERENCE_FIT_ON_A_SHARED_ROOM'),
+          ])
+          
+          MUTANTS.extend([
+              ('H7R_W08_OMIT_OBJECT_CANVAS_FIT',
+               "      await this.key('f'); // 產品「顯示全部」快捷鍵。",
+               '      // withdrawn: do not bring room cards into view',
+               'H7_BROWSER_FITS_THE_OBJECT_CANVAS_BEFORE_SELECTING_A_ROOM_CARD'),
+              ('H7R_W09_REPORT_THE_FIRST_TRANSIENT_BODY_HIT',
+               "if(!state.scroll&&sel==='.guidance-dismiss'&&state.hitElement==='BODY'&&attempt<59){",
+               "if(false){",
+               'H7_BROWSER_RECHECKS_A_VISIBLE_LESSON_AFTER_A_BODY_HIT'),
+          ])
+          
+          MUTANTS.extend([
+              ('H7R_W10_COMPARE_JSON_KEY_ORDER',
+               "const equal = (a,b) => isDeepStrictEqual(a,b,true);",
+               "const equal = (a,b) => JSON.stringify(a)===JSON.stringify(b);",
+               'H7_BROWSER_COMPARES_NATIVE_JSON_FIELDS_INDEPENDENTLY_OF_KEY_ORDER'),
+              ('H7R_W11_DISCONNECT_HORIZONTAL_WHEEL',
+               "deltaX:state.scroll.dx,deltaY:state.scroll.dy",
+               "deltaX:0,deltaY:state.scroll.dy",
+               'H7_BROWSER_SCROLLS_A_CLIPPED_FACE_TOOLBAR_WITH_A_REAL_HORIZONTAL_WHEEL'),
+          ])
+          
+          MUTANTS.extend([
+              ('H7R_W12_OMIT_MOBILE_OBJECT_LIST',
+               "      await this.click('#toggleLeft');",
+               "      // omit public object list",
+               'H7_BROWSER_USES_THE_OBJECT_LIST_WHEN_A_SELECTION_SHEET_COVERS_CARDS'),
+              ('H7R_W13_LIMIT_LONG_PANEL_TO_FIXED_WHEEL',
+               "Math.sign(distance||-1)*Math.max(120,Math.abs(distance))",
+               "Math.sign(distance||-1)*120",
+               'H7_BROWSER_REACHES_CONFIRM_BELOW_A_LONG_NATIVE_COMPARISON'),
+          ])
+          
+          def run(name, phase):
+              result = subprocess.run(COMMAND, cwd=ROOT, capture_output=True)
+              prefix = OUT / f'{name}-{phase}'
+              prefix.with_suffix('.stdout').write_bytes(result.stdout)
+              prefix.with_suffix('.stderr').write_bytes(result.stderr)
+              prefix.with_suffix('.json').write_text(json.dumps({'command': COMMAND, 'exit': result.returncode}, indent=2)+'\n')
+              return result
+          
+          OUT.mkdir(parents=True, exist_ok=True)
+          rows = []
+          try:
+              for name, before, after, marker in MUTANTS:
+                  assert GOOD.count(before) == 1, (name, 'mutation target is not unique')
+                  TARGET.write_bytes(ORIGINAL)
+                  baseline = run(name, 'baseline')
+                  assert baseline.returncode == 0, name+' baseline'
+                  changed = GOOD.replace(before, after, 1).encode('utf-8')
+                  TARGET.write_bytes(changed)
+                  withdrawn = run(name, 'withdrawn')
+                  assert withdrawn.returncode == 1, name+' did not turn red'
+                  output = (withdrawn.stdout+withdrawn.stderr).decode('utf-8')
+                  assert 'AssertionError [ERR_ASSERTION]' in output and marker in output, name+' did not hit its named assertion'
+                  TARGET.write_bytes(ORIGINAL)
+                  restored = run(name, 'restored')
+                  assert restored.returncode == 0, name+' did not restore'
+                  row = {'name': name, 'assertion': marker, 'exit': [baseline.returncode, withdrawn.returncode, restored.returncode],
+                         'mutant_sha256': hashlib.sha256(changed).hexdigest()}
+                  rows.append(row)
+                  print(json.dumps(row, ensure_ascii=False))
+          finally:
+              TARGET.write_bytes(ORIGINAL)
+          assert TARGET.read_bytes() == ORIGINAL
+          (OUT/'withdrawals.json').write_text(json.dumps({'source_sha256':hashlib.sha256(ORIGINAL).hexdigest(),'results':rows},ensure_ascii=False,indent=2)+'\n')
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h7-withdrawals-f0402b5e00fa53d81b3ea83ec46beadcbdbaaf6d
+          path: ${{ runner.temp }}/withdrawals
+          if-no-files-found: error
+          retention-days: 14
