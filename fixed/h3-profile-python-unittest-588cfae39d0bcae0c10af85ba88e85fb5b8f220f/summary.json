@@ -1,0 +1,86 @@
+[
+  {
+    "target": "tests/test_u3_face_projection.py",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "tests.test_u3_face_projection"
+    ],
+    "expected": 8,
+    "exit": 0,
+    "observed": [
+      8,
+      8,
+      0,
+      0,
+      0
+    ],
+    "passed": true
+  },
+  {
+    "target": "tests/test_g2_existing_host_timber.py",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "tests.test_g2_existing_host_timber"
+    ],
+    "expected": 1,
+    "exit": 0,
+    "observed": [
+      1,
+      1,
+      0,
+      0,
+      0
+    ],
+    "passed": true
+  },
+  {
+    "target": "tests/test_h3_space_skeleton.py",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "tests.test_h3_space_skeleton"
+    ],
+    "expected": 12,
+    "exit": 0,
+    "observed": [
+      12,
+      12,
+      0,
+      0,
+      0
+    ],
+    "passed": true
+  },
+  {
+    "target": "tests/test_h3_reflection.py",
+    "command": [
+      "python3",
+      "-B",
+      "-m",
+      "unittest",
+      "-v",
+      "tests.test_h3_reflection"
+    ],
+    "expected": 3,
+    "exit": 0,
+    "observed": [
+      3,
+      3,
+      0,
+      0,
+      0
+    ],
+    "passed": true
+  }
+]

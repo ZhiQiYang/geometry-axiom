@@ -1,0 +1,10 @@
+{"schema": "geometry-runtime/1", "version": "2dc9b36877542b0f83ca57cac4e7c4bd8677ec50cb2e5dbfb1cc3f75edbcf0b9", "fresh": true, "root": "/home/runner/work/geometry-axiom/geometry-axiom/product", "pid": 2444, "session": "f9245d03469b46f9b10727f2c6ea5db6"}
+CDP preflight failed: GEOMETRY_FEEDBACK_DIR must be a dedicated directory under TEMP
+Traceback (most recent call last):
+  File "/home/runner/work/geometry-axiom/geometry-axiom/product/.github/scripts/canvas_section_measure.py", line 240, in <module>
+    run(args.section, args.out.resolve())
+  File "/home/runner/work/geometry-axiom/geometry-axiom/product/.github/scripts/canvas_section_measure.py", line 147, in run
+    evidence.require(status == 0, "R386_CANVAS_MEASURE_PROCESS_FAILED")
+  File "/home/runner/work/geometry-axiom/geometry-axiom/product/.github/scripts/canvas_evidence.py", line 21, in require
+    raise ValueError(code)
+ValueError: R386_CANVAS_MEASURE_PROCESS_FAILED
