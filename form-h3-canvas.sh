@@ -3,7 +3,7 @@ set -euo pipefail
 ulimit -s 16384
 test "$(id -u)" != 0
 export GEOMETRY_TEST_URL=http://127.0.0.1:18839/
-export GEOMETRY_FEEDBACK_DIR="$RUNNER_TEMP/h3-feedback" GEOMETRY_CHROME=/usr/bin/google-chrome GEOMETRY_CHROME_FLAGS=--no-sandbox PYTHONDONTWRITEBYTECODE=1
+export GEOMETRY_FEEDBACK_DIR="/tmp/geometry-h3-canvas-feedback" GEOMETRY_CHROME=/usr/bin/google-chrome GEOMETRY_CHROME_FLAGS=--no-sandbox PYTHONDONTWRITEBYTECODE=1
 python3 -u geometry-web/start_local.py --port 18839 > "$OUT/server.log" 2>&1 &
 server=$!
 trap 'kill "$server" 2>/dev/null || true' EXIT

@@ -19,7 +19,7 @@ for item in json.loads((control/"original-h3-checks.json").read_bytes()):
     logs=(p.stdout+p.stderr).decode("utf-8")
     if profile=="node-test":
         def detail(key):
-            hit=re.search(r"^# "+key+r" (\d+)\s*$",logs,re.M)
+            hit=re.search(r"^(?:#|ℹ) "+key+r" (\d+)\s*$",logs,re.M)
             return int(hit[1]) if hit else None
         counts=[detail(k) for k in ("tests","pass","fail","skipped","cancelled")]
     else:

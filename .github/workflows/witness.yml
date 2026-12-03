@@ -1,87 +1,17 @@
-name: 第四線角材來源與已存空間雙寬走查
+name: 角材來源正式測試與 Chromium 分段
 on:
   push:
-    branches: [codex/line4-h3-walk-2642119c-p]
+    branches: [codex/line4-h3-native-profiles-2642119c]
 permissions:
   contents: read
 jobs:
-  witness:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        width: [1400,390]
-        target:
-          - {group: space12, mode: after, sha: 588cfae39d0bcae0c10af85ba88e85fb5b8f220f}
-          - {group: bom, mode: after, sha: 588cfae39d0bcae0c10af85ba88e85fb5b8f220f}
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          path: witness
-          persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          path: product
-          ref: ${{ matrix.target.sha }}
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/evidence/
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - name: 啟動私人服務並執行走查
-        env:
-          WIDTH: ${{ matrix.width }}
-          MODE: ${{ matrix.target.mode }}
-          GROUP: ${{ matrix.target.group }}
-          TESTED_SHA: ${{ matrix.target.sha }}
-        run: bash witness/run.sh
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: ${{ matrix.target.group }}-${{ matrix.target.mode }}-${{ matrix.width }}-${{ matrix.target.sha }}
-          path: out/
-          if-no-files-found: error
-          retention-days: 30
-
-  named:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          path: product
-          ref: 588cfae39d0bcae0c10af85ba88e85fb5b8f220f
-          persist-credentials: false
-          sparse-checkout-cone-mode: false
-          sparse-checkout: |
-            /*
-            !/evidence/
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24'
-      - working-directory: product
-        run: |
-          mkdir -p ../out
-          set -o pipefail
-          test "$(git rev-parse HEAD)" = 588cfae39d0bcae0c10af85ba88e85fb5b8f220f
-          node --test tests/test_source_schedule_app.js | tee ../out/source-schedule.tap
-      - if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: named-source-schedule-588cfae39d0bcae0c10af85ba88e85fb5b8f220f
-          path: out/
-          if-no-files-found: error
   h3-profiles:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        profile: [node-test, python-unittest, P5353, P5193, P5344, P5121]
+        profile: [node-test, P5353, P5193, P5344, P5121]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
