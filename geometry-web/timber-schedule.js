@@ -102,10 +102,25 @@
     const header=['kind','timber_id','surface_id','role','A_mm','B_mm','finished_length_mm','direction','depth_side','dimension_source',
       'anchor','span_selector','start_world_mm','finish_world_mm','source_fingerprint','material','machining','dimension_source_definitions',
       'assembly_instance_id','assembly_member_id','binding_id','rule_id','rule_version','rule_fingerprint','binding_fingerprint',...(repeated?['assembly_identity']:[])];
-    return '\ufeff'+[header,...sorted(snapshot.rows,order).map(r=>[r.kind,r.id,r.surface,r.role,r.A,r.B,r.L,r.dir,r.side,sourceText(r),
+    // 每次匯出重新讀取各列，共用本次已跳脫的相同文字。
+    const encoded=new Map();
+    function encode(value){
+      const text=String(value??'');
+      let cell=encoded.get(text);
+      if(cell===undefined){
+        cell=csvCell(text);
+        encoded.set(text,cell);
+      }
+      return cell;
+    }
+    const lines=[header.map(encode).join(',')];
+    for(const r of sorted(snapshot.rows,order)){
+      const fields=[r.kind,r.id,r.surface,r.role,r.A,r.B,r.L,r.dir,r.side,sourceText(r),
       r.anchor,r.selector,JSON.stringify(r.origin),JSON.stringify(r.finish),r.sourceFingerprint,'未知／未設定','未知／未設定',JSON.stringify(r.sources,(key,value)=>key==='terminal'?undefined:value),
-      r.assembly?.instanceId,r.assembly?.memberId,r.assembly?.bindingId,r.assembly?.ruleId,r.assembly?.ruleVersion,r.assembly?.ruleFingerprint,r.assembly?.bindingFingerprint,...(repeated?[r.assembly?.identity?JSON.stringify(r.assembly.identity):'']:[])])]
-      .map(line=>line.map(csvCell).join(',')).join('\r\n')+'\r\n';
+      r.assembly?.instanceId,r.assembly?.memberId,r.assembly?.bindingId,r.assembly?.ruleId,r.assembly?.ruleVersion,r.assembly?.ruleFingerprint,r.assembly?.bindingFingerprint,...(repeated?[r.assembly?.identity?JSON.stringify(r.assembly.identity):'']:[])];
+      lines.push(fields.map(encode).join(','));
+    }
+    return '\ufeff'+lines.join('\r\n')+'\r\n';
   }
   return {derive,deriveSource,cuttingScopes,sorted,dimension,sourceText,csvCell,csv};
 });

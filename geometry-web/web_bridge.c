@@ -381,6 +381,8 @@ static void json_deleted_objects(const World *before,bool all)
 
 static void cmd_line(const char *text)
 {
+    /* Each line owns its classification, including parser early returns. */
+    g_fs_diagnostic=FS_DIAGNOSTIC_INVALID;
     uint32_t token=g_preview.token;
     uint64_t before_revision=g_definition_revision;
     World *before=malloc(sizeof *before);
@@ -391,7 +393,10 @@ static void cmd_line(const char *text)
     printf(",\"history_changed\":%s,\"revision\":%llu,\"before_revision\":%llu",
         ok&&g_definition_revision!=before_revision?"true":"false",
         (unsigned long long)g_definition_revision,(unsigned long long)before_revision);
-    if(!ok){fputs(",\"error\":",stdout);js_string(scene_last_error());}
+    if(!ok){
+        fputs(",\"error\":",stdout);js_string(scene_last_error());
+        if(g_fs_diagnostic==FS_DIAGNOSTIC_CAPACITY)fputs(",\"code\":\"CAPACITY\"",stdout);
+    }
     if(g_preview.ready && g_preview.token!=token){fputs(",\"preview\":",stdout);json_reference_preview();}
     /* These are observed removals, not inferred identity from a fingerprint.
        Grouped delete/recreate emits the removal on the delete operation. */

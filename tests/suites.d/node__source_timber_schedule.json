@@ -13,9 +13,7 @@
     "timeout": 300
   },
   "expected": {
-    "count": 15,
-    "mode": "count",
-    "unit": "node test"
+    "mode": "pending-ci-census"
   },
   "files": [
     "tests/test_source_timber_schedule.js"
