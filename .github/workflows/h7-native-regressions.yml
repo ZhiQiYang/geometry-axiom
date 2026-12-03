@@ -1,0 +1,45 @@
+name: Verify H7 historical regressions and measured six-shard budget
+on:
+  push:
+    branches: [codex/h7-original-budget-ecb38b23632e]
+permissions:
+  contents: read
+jobs:
+  recheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ecb38b23632e227dfd56b00260f0ea3a033a4e29
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Replay every measured scenario across the actual six shards
+        shell: python
+        run: |
+          import json,sys,subprocess
+          assert subprocess.check_output(['git','rev-parse','HEAD']).decode().strip()=='ecb38b23632e227dfd56b00260f0ea3a033a4e29'
+          sys.path.insert(0,'tests')
+          import native_shards,run_all
+          suites=run_all.build_suites()
+          profiles=native_shards.measured_profiles()
+          parts=native_shards.partition_suites(suites,6)
+          upper={s.name:max(row[s.name] for row in profiles) for s in suites}
+          totals=[sum(upper[s.name] for s in part) for part in parts]
+          scenarios=[[sum(row[s.name] for s in part) for part in parts] for row in profiles]
+          result={'head':'ecb38b23632e227dfd56b00260f0ea3a033a4e29','suite_count':len(suites),'envelope_ms':totals,'scenarios_ms':scenarios,'maximum_with_overhead_and_margin_ms':max(totals)+150000,'limit_ms':1200000}
+          print(json.dumps(result,sort_keys=True),flush=True)
+          assert result['maximum_with_overhead_and_margin_ms'] < result['limit_ms']
+      - name: Run the original unittest registry suite
+        if: success() || failure()
+        run: python3 -B tests/test_unittest_runner.py
+      - name: Run the original derived host presentation suite and companion
+        if: success() || failure()
+        run: node --test --test-reporter=spec tests/test_derived_host_presentation.js tests/diagnostics/derived_host_canvas_contract.cjs
