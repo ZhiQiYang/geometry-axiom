@@ -1,0 +1,16 @@
+{
+ "phase": "C",
+ "viewport": {
+  "width": 390,
+  "height": 844
+ },
+ "steps": [],
+ "checks": [],
+ "findings": [],
+ "observations": [],
+ "shots": [],
+ "fatal": "Error: ENOENT: no such file or directory, open '/home/runner/work/geometry-axiom/geometry-axiom/out/flow-B-390.state.json'\n    at Object.readFileSync (node:fs:483:20)\n    at phaseC (/home/runner/work/_temp/line4/b183-witness/tests/diagnostics/b183/scripts/walk_flow.js:713:30)\n    at /home/runner/work/_temp/line4/b183-witness/tests/diagnostics/b183/scripts/walk_flow.js:741:89\n    at Object.<anonymous> (/home/runner/work/_temp/line4/b183-witness/tests/diagnostics/b183/scripts/walk_flow.js:742:3)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:",
+ "passed": "0/0",
+ "required": [],
+ "pass": false
+}

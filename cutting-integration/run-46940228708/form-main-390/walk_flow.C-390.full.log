@@ -1,0 +1,12 @@
+FATAL Error: ENOENT: no such file or directory, open '/home/runner/work/geometry-axiom/geometry-axiom/out/flow-B-390.state.json'
+    at Object.readFileSync (node:fs:483:20)
+    at phaseC (/home/runner/work/_temp/line4/b183-witness/tests/diagnostics/b183/scripts/walk_flow.js:713:30)
+    at /home/runner/work/_temp/line4/b183-witness/tests/diagnostics/b183/scripts/walk_flow.js:741:89
+    at Object.<anonymous> (/home/runner/work/_temp/line4/b183-witness/tests/diagnostics/b183/scripts/walk_flow.js:742:3)
+    at Module._compile (node:internal/modules/cjs/loader:1929:14)
+    at Object..js (node:internal/modules/cjs/loader:2060:10)
+    at Module.load (node:internal/modules/cjs/loader:1651:32)
+    at Module._load (node:internal/modules/cjs/loader:1443:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:
+RESULT C 390 0/0
