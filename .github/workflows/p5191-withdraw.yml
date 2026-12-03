@@ -1,0 +1,59 @@
+name: Verify the wheel withdrawal and restoration on the source face inspector
+on:
+  push:
+    branches: ['codex/line4-p5191-withdraw-e7203d06-02']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: P
+            head: e7203d0622b8b8c1b5cb1c20902b322e97f33718
+            section: P5191
+          - variant: P
+            head: e7203d0622b8b8c1b5cb1c20902b322e97f33718
+            section: P5341
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_FEEDBACK_DIR: /tmp/geometry-integration-feedback
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      GEOMETRY_CANVAS_MODULE_ONLY: 1
+      GEOMETRY_CANVAS_MODULE: ${{ matrix.section }}
+      OBS_KIND: ${{ matrix.variant }}
+      CASE_HEAD: ${{ matrix.head }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: supervisor
+          sparse-checkout: line4-proof
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.head }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: ./product/.github/actions/install-cjk-fonts
+      - working-directory: product
+        run: npm run build
+      - name: Run original real browser section with read-only diagnostics
+        working-directory: product
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          python3 -Bu ../supervisor/line4-proof/withdraw.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: inspector-${{ matrix.variant }}-${{ matrix.section }}
+          path: ${{ runner.temp }}/inspector
+          if-no-files-found: error
