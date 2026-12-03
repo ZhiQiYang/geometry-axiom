@@ -1,0 +1,116 @@
+{
+  "head": "9ccb02d94452f3e847078125e4a27e3c266dd27b",
+  "stage": "original",
+  "views": [
+    {
+      "width": 1400,
+      "height": 900,
+      "entry": "#btnNewGridSystem",
+      "open": {
+        "ready": "ready",
+        "width": 1400,
+        "height": 900,
+        "name": "無限網格",
+        "drafts": 0,
+        "names": [],
+        "faces": 0,
+        "bindings": 0,
+        "dump": "",
+        "preview": false,
+        "error": false,
+        "status": "來源／配置原始輸入會隨專案保存，未確認前不改場景。",
+        "clicks": [
+          {
+            "id": "btnNewGridSystem",
+            "trusted": true
+          }
+        ]
+      },
+      "waitError": "UI condition timed out at connecting to isolated test browser: !!document.querySelector('.reference-impact[open]')",
+      "rejected": {
+        "ready": "ready",
+        "width": 1400,
+        "height": 900,
+        "name": "無限網格",
+        "drafts": 0,
+        "names": [],
+        "faces": 0,
+        "bindings": 0,
+        "dump": "",
+        "preview": false,
+        "error": true,
+        "status": "目前網格草稿已變更，請重新開啟。",
+        "clicks": [
+          {
+            "id": "btnNewGridSystem",
+            "trusted": true
+          },
+          {
+            "id": "igSaveSource",
+            "trusted": true
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "entry": "#btnNewGridSystem",
+      "open": {
+        "ready": "ready",
+        "width": 390,
+        "height": 844,
+        "name": "無限網格",
+        "drafts": 0,
+        "names": [],
+        "faces": 0,
+        "bindings": 0,
+        "dump": "",
+        "preview": false,
+        "error": false,
+        "status": "來源／配置原始輸入會隨專案保存，未確認前不改場景。",
+        "clicks": [
+          {
+            "id": "toggleLeft",
+            "trusted": true
+          },
+          {
+            "id": "btnNewGridSystem",
+            "trusted": true
+          }
+        ]
+      },
+      "waitError": "UI condition timed out at connecting to isolated test browser: !!document.querySelector('.reference-impact[open]')",
+      "rejected": {
+        "ready": "ready",
+        "width": 390,
+        "height": 844,
+        "name": "無限網格",
+        "drafts": 0,
+        "names": [],
+        "faces": 0,
+        "bindings": 0,
+        "dump": "",
+        "preview": false,
+        "error": true,
+        "status": "目前網格草稿已變更，請重新開啟。",
+        "clicks": [
+          {
+            "id": "toggleLeft",
+            "trusted": true
+          },
+          {
+            "id": "btnNewGridSystem",
+            "trusted": true
+          },
+          {
+            "id": "igSaveSource",
+            "trusted": true
+          }
+        ]
+      },
+      "passed": true
+    }
+  ]
+}

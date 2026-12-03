@@ -1,0 +1,178 @@
+{
+  "head": "1c4eb2182f1cdb45c4858b01da3ea202507a8d53",
+  "stage": "fixed",
+  "views": [
+    {
+      "width": 1400,
+      "height": 900,
+      "entry": "#btnNewGridSystem",
+      "open": {
+        "ready": "ready",
+        "width": 1400,
+        "height": 900,
+        "name": "無限網格",
+        "drafts": 0,
+        "names": [],
+        "faces": 0,
+        "bindings": 0,
+        "dump": "",
+        "preview": false,
+        "error": false,
+        "status": "來源／配置原始輸入會隨專案保存，未確認前不改場景。",
+        "clicks": [
+          {
+            "id": "btnNewGridSystem",
+            "trusted": true
+          }
+        ]
+      },
+      "preview": {
+        "ready": "ready",
+        "width": 1400,
+        "height": 900,
+        "name": "無限網格",
+        "drafts": 0,
+        "names": [],
+        "faces": 0,
+        "bindings": 0,
+        "dump": "",
+        "preview": true,
+        "error": false,
+        "status": "正在檢查完整依賴，場景尚未改動…",
+        "clicks": [
+          {
+            "id": "btnNewGridSystem",
+            "trusted": true
+          },
+          {
+            "id": "igSaveSource",
+            "trusted": true
+          }
+        ]
+      },
+      "confirmed": {
+        "ready": "ready",
+        "width": 1400,
+        "height": 900,
+        "name": "無限網格",
+        "drafts": 0,
+        "names": [
+          "無限網格"
+        ],
+        "faces": 0,
+        "bindings": 0,
+        "dump": "grid-system 1 name-hex e784a1e99990e7b6b2e6a0bc main-along none u repeat 0 600 v repeat 0 400\ncanvas-pos grid-system 1 60 60\n",
+        "preview": false,
+        "error": false,
+        "status": "來源已套用目前場景；頂列保存完整專案。可選邊界建立配置。",
+        "clicks": [
+          {
+            "id": "btnNewGridSystem",
+            "trusted": true
+          },
+          {
+            "id": "igSaveSource",
+            "trusted": true
+          },
+          {
+            "id": "impact-confirm",
+            "trusted": true
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "entry": "#btnNewGridSystem",
+      "open": {
+        "ready": "ready",
+        "width": 390,
+        "height": 844,
+        "name": "無限網格",
+        "drafts": 0,
+        "names": [],
+        "faces": 0,
+        "bindings": 0,
+        "dump": "",
+        "preview": false,
+        "error": false,
+        "status": "來源／配置原始輸入會隨專案保存，未確認前不改場景。",
+        "clicks": [
+          {
+            "id": "toggleLeft",
+            "trusted": true
+          },
+          {
+            "id": "btnNewGridSystem",
+            "trusted": true
+          }
+        ]
+      },
+      "preview": {
+        "ready": "ready",
+        "width": 390,
+        "height": 844,
+        "name": "無限網格",
+        "drafts": 0,
+        "names": [],
+        "faces": 0,
+        "bindings": 0,
+        "dump": "",
+        "preview": true,
+        "error": false,
+        "status": "正在檢查完整依賴，場景尚未改動…",
+        "clicks": [
+          {
+            "id": "toggleLeft",
+            "trusted": true
+          },
+          {
+            "id": "btnNewGridSystem",
+            "trusted": true
+          },
+          {
+            "id": "igSaveSource",
+            "trusted": true
+          }
+        ]
+      },
+      "confirmed": {
+        "ready": "ready",
+        "width": 390,
+        "height": 844,
+        "name": "無限網格",
+        "drafts": 0,
+        "names": [
+          "無限網格"
+        ],
+        "faces": 0,
+        "bindings": 0,
+        "dump": "grid-system 1 name-hex e784a1e99990e7b6b2e6a0bc main-along none u repeat 0 600 v repeat 0 400\ncanvas-pos grid-system 1 14 4\n",
+        "preview": false,
+        "error": false,
+        "status": "來源已套用目前場景；頂列保存完整專案。可選邊界建立配置。",
+        "clicks": [
+          {
+            "id": "toggleLeft",
+            "trusted": true
+          },
+          {
+            "id": "btnNewGridSystem",
+            "trusted": true
+          },
+          {
+            "id": "igSaveSource",
+            "trusted": true
+          },
+          {
+            "id": "impact-confirm",
+            "trusted": true
+          }
+        ]
+      },
+      "passed": true
+    }
+  ]
+}
