@@ -1,0 +1,104 @@
+{
+  "officialChecks": {
+    "ok": true,
+    "problems": []
+  },
+  "widths": [
+    {
+      "width": 1400,
+      "officialPhaseCounts": [
+        18,
+        24,
+        5
+      ],
+      "directChecks": 11,
+      "nativeExportEvents": [
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "onTarget": true,
+          "x": 400.875,
+          "y": 718.5625,
+          "target": "cuttingExport"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "onTarget": true,
+          "x": 400.875,
+          "y": 718.5625,
+          "target": "cuttingExport"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "onTarget": true,
+          "x": 400,
+          "y": 718,
+          "target": "cuttingExport"
+        }
+      ],
+      "purchaseRowCount": 21,
+      "purchaseDifferingColumns": [
+        "world_fingerprint"
+      ],
+      "csv": {
+        "timbers": 15,
+        "purchased": 6,
+        "all_lengths_and_stock_balances": true,
+        "sha256": {
+          "timber.csv": "bdf32d505546371f703596b8582ccccec0eab9e80d08ccfc66b798597bfa5d28",
+          "purchase.csv": "34d226bedf6e6849af635d8d4e4df1ee1f708694d2ec69173c0618a2754fdb98"
+        }
+      }
+    },
+    {
+      "width": 390,
+      "officialPhaseCounts": [
+        18,
+        24,
+        5
+      ],
+      "directChecks": 11,
+      "nativeExportEvents": [
+        {
+          "type": "pointerdown",
+          "trusted": true,
+          "onTarget": true,
+          "x": 210.875,
+          "y": 189.03125,
+          "target": "cuttingExport"
+        },
+        {
+          "type": "pointerup",
+          "trusted": true,
+          "onTarget": true,
+          "x": 210.875,
+          "y": 189.03125,
+          "target": "cuttingExport"
+        },
+        {
+          "type": "click",
+          "trusted": true,
+          "onTarget": true,
+          "x": 210,
+          "y": 189,
+          "target": "cuttingExport"
+        }
+      ],
+      "purchaseRowCount": 21,
+      "purchaseDifferingColumns": [
+        "world_fingerprint"
+      ],
+      "csv": {
+        "timbers": 15,
+        "purchased": 6,
+        "all_lengths_and_stock_balances": true,
+        "sha256": {
+          "timber.csv": "e2a5e6e5756404b511ddbe995666e3c2647d13dffb5d8d3d8ba14e9363b22dc1",
+          "purchase.csv": "af7aebcc0e45bb690a8de3c62e374c02c6f38db9bf44772af94a3fb1a599babf"
+        }
+      }
+    }
+  ]
+}
