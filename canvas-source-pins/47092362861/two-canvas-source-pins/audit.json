@@ -1,0 +1,42 @@
+{
+  "reviewedProduct": "ffe532aae191b3f3b58fe55781927edb8deb3d08",
+  "fixed": "879e07b05c1f3e16145ae71ccada10a458584b40",
+  "baseline": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+  "sources": 374,
+  "entries": [
+    {
+      "section": "P5191",
+      "path": "geometry-web/canvas_sections/P5191.js",
+      "fragment": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5191.js.json",
+      "old": "9200fcd6fc1555527e6e33f3e05a5a3978ce28b2334828670821419efcdd2868",
+      "new": "380fa2f15e35026b703baa4d1987b6012e45ee6c0286722725ef601671c95e4b",
+      "reason": "U1 P5191 真瀏覽器驗收模組；沿既有 canvas dispatcher 執行獨立 fixture、真下載與原檔重開，不由產品頁面載入。",
+      "canonicalFormattingMatchesHistorical": false,
+      "canvasEntry": {
+        "kind": "module",
+        "module": "geometry-web/canvas_sections/P5191.js",
+        "export": "default"
+      },
+      "sourceBlob": "2a9347908f81b56546618b5263a2488d352e5d99"
+    },
+    {
+      "section": "P5341",
+      "path": "geometry-web/canvas_sections/P5341.js",
+      "fragment": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5341.js.json",
+      "old": "dcbc555269c209e06c7d5d4db43b6232a32ee08a5a011fe7464317176d2fa0cf",
+      "new": "698914402576f1970fbc2fa7264b56f1db50ce2c89b35f8c804cc603f167a44f",
+      "reason": "#534 G2 第 1 項的獨立 canvas 回歸：來源面料單刪除／新增後重開裁切；僅由測試派發器載入，不屬產品執行入口。",
+      "canonicalFormattingMatchesHistorical": true,
+      "canvasEntry": {
+        "kind": "module",
+        "module": "geometry-web/canvas_sections/P5341.js",
+        "export": "default"
+      },
+      "sourceBlob": "7d0cfd6f4df5e43f2338eb0f095e59c2f96782b1"
+    }
+  ],
+  "helperPath": "tests/diagnostics/source_face_inspector.cjs",
+  "helperSHA256": "053f1dd09250f3009aafff72f98c58527e435ae2f5dbd2e957508d033f1a8d53",
+  "productReferences": [],
+  "dispatcher": "geometry-web/cdp_test.js -> geometry-web/canvas_registry.js -> geometry-web/cdp_sections.d/{P5191,P5341}.json"
+}
