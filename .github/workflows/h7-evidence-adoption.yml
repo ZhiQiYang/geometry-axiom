@@ -1,0 +1,68 @@
+name: Apply H7 official evidence with the original gates
+on:
+  push:
+    branches: [codex/h7-evidence-adopt-47073636271]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: inputs
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/h7-*-evidence.zip
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: source
+          ref: 3d0bfd69c9d6925fd96d20c880d1636df0c048d3
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: Validate original bundles and stage the precise outputs
+        working-directory: source
+        shell: python
+        run: |
+          from pathlib import Path
+          import json,subprocess,shutil,zipfile
+          report=Path('../adopt'); report.mkdir()
+          def execute(*args):
+              return subprocess.check_output(args)
+          def extract(name,root):
+              with zipfile.ZipFile('../inputs/.github/h7-'+name+'.zip') as z:
+                  for info in z.infolist():
+                      out=root/info.filename
+                      assert out.resolve().is_relative_to(root.resolve()) and not out.is_symlink()
+                      if info.is_dir(): continue
+                      data=z.read(info);out.parent.mkdir(parents=True,exist_ok=True)
+                      if out.exists(): assert out.read_bytes()==data
+                      else: out.write_bytes(data)
+          extract('mutation-complete-evidence',Path('../mutation'))
+          extract('architecture-repo-evidence',Path('.github/evidence/architecture'))
+          for label,cmd in [
+              ('mutation-adopt',['evidence_records.py','adopt','--root','.','--artifact','../mutation']),
+              ('architecture-check',['evidence_architecture.py','check','--root','.']),
+              ('mutation-check',['evidence_records.py','check','--root','.'])]:
+              raw=execute('python3','-B','.github/scripts/'+cmd[0],*cmd[1:])
+              (report/(label+'.json')).write_bytes(raw)
+          changed=set(execute('git','diff','--name-only','--diff-filter=AM','--','.github/evidence').decode().splitlines())
+          changed.update(execute('git','ls-files','--others','--exclude-standard','--','.github/evidence').decode().splitlines())
+          assert not execute('git','diff','--name-only','--diff-filter=D','--','.github/evidence')
+          for name in sorted(changed):
+              assert name.startswith(('.github/evidence/architecture/','.github/evidence/mutations/'))
+              target=report/'files'/name;target.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(name,target)
+          (report/'paths.json').write_text(json.dumps({'head':'3d0bfd69c9d6925fd96d20c880d1636df0c048d3','paths':sorted(changed)},indent=2)+'\n')
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h7-verified-evidence-adoption
+          path: adopt/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
