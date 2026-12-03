@@ -213,6 +213,25 @@ X1_ADDED_COUNTS = {
     'py:test_x1_existing_fill': 14,
 }
 
+# H4 arbitration slice: declarations are initialized locally; formal census and
+# costs still come only from the registry's original CI receipt validators.
+H4_ADDED_ORDERS = {
+    'node:y3-pending-message': 'new/node__y3-pending-message',
+    'node:z3_frontend_lifecycle': 'new/node__z3_frontend_lifecycle',
+    'node:z3_native_session': 'new/node__z3_native_session',
+    'py:test_y3_candidate_arbitration': 'new/py__test_y3_candidate_arbitration',
+    'py:test_y3_shared_slot_model': 'new/py__test_y3_shared_slot_model',
+    'py:test_z3_transaction_model': 'new/py__test_z3_transaction_model',
+    'py:test_transaction_properties': 'new/py__test_transaction_properties',
+    'py:test_y7_transaction_contracts': 'new/py__test_y7_transaction_contracts',
+    'py:test_y7_runner_contracts': 'new/py__test_y7_runner_contracts',
+    'py:test_y7_leases': 'new/py__test_y7_leases',
+    'node:h4_preview_preflight': 'new/node__h4_preview_preflight',
+    'node:h4_r03_preflight': 'new/node__h4_r03_preflight',
+    'node:h4_timber_preflight': 'new/node__h4_timber_preflight',
+}
+H4_ADDED_SUITES = frozenset(H4_ADDED_ORDERS)
+
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
 
@@ -974,6 +993,17 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(hashlib.sha256(b'\0'.join(source_bytes)).hexdigest(),
                          digest, 'R379_PROFILE_DIGEST_BINDS_R14_SOURCE')
 
+    def test_h4_new_suite_declarations(self):
+        # Pending declarations are reviewable before official CI measurement.
+        # This does not relax timing_profile() or the historical budget gate.
+        rows = native_registry.load_registry(run_all.ROOT, allow_pending=True)
+        h4_rows = [row for row in rows if row['name'] in H4_ADDED_SUITES]
+        self.assertEqual(len(H4_ADDED_SUITES), len(h4_rows),
+                         'H4_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(H4_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in h4_rows},
+                         'H4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+
     def test_workspace_historical_budget(self):
         # Keep the PR's 321-suite/four-shard proof separate from R379's
         # 318-suite history and the current 324-suite/six-shard plan.
@@ -984,7 +1014,11 @@ class NativeShardCoverage(unittest.TestCase):
         # Merely inventing a new/ row and an added-cost dictionary is not proof.
         verified = native_registry.timing_profile(run_all.ROOT)['added']
         fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES)
+                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES
+                              | H4_ADDED_SUITES)
+        self.assertFalse(
+            (set(added) & H4_ADDED_SUITES) - fragment_additions,
+            'H4_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
         self.assertFalse(
             (set(added) & U1_ADDED_SUITES) - fragment_additions,
             'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
@@ -1002,6 +1036,14 @@ class NativeShardCoverage(unittest.TestCase):
         # A fabricated new/ row with a matching cost is never an exemption.
         rows = (native_registry.load_registry(run_all.ROOT)
                 if native_registry.active(run_all.ROOT) else [])
+        h4_rows = [row for row in rows if row['name'] in H4_ADDED_SUITES]
+        self.assertEqual(len(H4_ADDED_SUITES), len(h4_rows),
+                         'H4_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(H4_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in h4_rows},
+                         'H4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(H4_ADDED_SUITES, set(added) & H4_ADDED_SUITES,
+                         'H4_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]
         self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),
                          'PF6_NEW_SUITES_REGISTERED_ONCE')

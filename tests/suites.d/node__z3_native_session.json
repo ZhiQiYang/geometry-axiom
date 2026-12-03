@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_z3_native_session.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_z3_native_session.js",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_z3_native_session.js"
+  ],
+  "name": "node:z3_native_session",
+  "order": "new/node__z3_native_session",
+  "schema": "geometry-native-suite/1"
+}
