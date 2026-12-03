@@ -1,7 +1,7 @@
-name: 第四線兩寬走查
+name: 第四線角材來源與已存空間雙寬走查
 on:
   push:
-    branches: [codex/line4-v533-witness-20261202]
+    branches: [codex/line4-h3-walk-2642119c-p]
 permissions:
   contents: read
 jobs:
@@ -13,8 +13,8 @@ jobs:
       matrix:
         width: [1400,390]
         target:
-          - {group: form-main, mode: after, sha: 9f5409e7f4c2d59aa5d9dbf3c6fdfa31a44757a6}
-          - {group: bom, mode: after, sha: 9f5409e7f4c2d59aa5d9dbf3c6fdfa31a44757a6}
+          - {group: space12, mode: after, sha: 588cfae39d0bcae0c10af85ba88e85fb5b8f220f}
+          - {group: bom, mode: after, sha: 588cfae39d0bcae0c10af85ba88e85fb5b8f220f}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -46,3 +46,88 @@ jobs:
           path: out/
           if-no-files-found: error
           retention-days: 30
+
+  named:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - working-directory: product
+        run: |
+          mkdir -p ../out
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = 588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          node --test tests/test_source_schedule_app.js | tee ../out/source-schedule.tap
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: named-source-schedule-588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          path: out/
+          if-no-files-found: error
+  h3-profiles:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [node-test, python-unittest, P5353, P5193, P5344, P5121]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: 準備正式編譯器與測試程式
+        working-directory: product
+        run: |
+          mkdir -p ../out
+          test "$(git rev-parse HEAD)" = 588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          ulimit -s 16384
+          python3 -B tests/binaries.py build bridge model-base core 2>&1 | tee ../out/build.log
+          python3 -B tests/binaries.py status bridge model-base core
+      - if: startsWith(matrix.profile, 'P') && matrix.profile != 'python-unittest'
+        uses: ./product/.github/actions/install-cjk-fonts
+      - name: 執行原交付具名入口
+        working-directory: product
+        env:
+          PROFILE: ${{ matrix.profile }}
+          GEOMETRY_TEST_BRIDGE: /tmp/geometry-tests/bridge
+          GEOMETRY_MODEL_BASE: /tmp/geometry-tests/model-base
+          GEOMETRY_TEST_CORE: /tmp/geometry-tests/core
+        run: |
+          set -eo pipefail
+          ulimit -s 16384
+          export OUT="$GITHUB_WORKSPACE/out"
+          case "$PROFILE" in
+            node-test|python-unittest) python3 -Bu ../witness/form-h3-native.py "$PROFILE" ;;
+            P*) SECTION_ID="$PROFILE" bash ../witness/form-h3-canvas.sh ;;
+            *) exit 2 ;;
+          esac
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h3-profile-${{ matrix.profile }}-588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          path: out/
+          if-no-files-found: error

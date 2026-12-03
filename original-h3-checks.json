@@ -1,0 +1,222 @@
+[
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_g2_w1_followup.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 7
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_h3_skeleton_ui.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 6
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_hover_pick_scheduler.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 19
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_source_schedule_app.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 16
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_u3_face_lifecycle.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 10
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_u3_face_skeleton.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 8
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_u3_readonly_guards.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 8
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_u3_reference_navigation.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 8
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_w1_skeleton_presentation.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 7
+    }
+  },
+  {
+    "command": {
+      "profile": "python-unittest",
+      "target": "tests/test_u3_face_projection.py"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 8
+    }
+  },
+  {
+    "command": {
+      "profile": "python-unittest",
+      "target": "tests/test_g2_existing_host_timber.py"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 1
+    }
+  },
+  {
+    "command": {
+      "profile": "canvas-module",
+      "target": "P5193"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 59
+    }
+  },
+  {
+    "command": {
+      "profile": "canvas-module",
+      "target": "P5344"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 23
+    }
+  },
+  {
+    "command": {
+      "profile": "canvas-module",
+      "target": "P5121"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 23
+    }
+  },
+  {
+    "command": {
+      "profile": "python-unittest",
+      "target": "tests/test_h3_space_skeleton.py"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 12
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_h3_space_sources.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 9
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_h3_space_snapshot.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 9
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_h3_skeleton_viewer.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 3
+    }
+  },
+  {
+    "command": {
+      "profile": "python-unittest",
+      "target": "tests/test_h3_reflection.py"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 3
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_h3_space_lifecycle.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 2
+    }
+  },
+  {
+    "command": {
+      "profile": "node-test",
+      "target": "tests/test_h3_walk_flow.js"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 16
+    }
+  },
+  {
+    "command": {
+      "profile": "canvas-module",
+      "target": "P5353"
+    },
+    "expected": {
+      "outcome": "pass",
+      "total": 53
+    }
+  }
+]
