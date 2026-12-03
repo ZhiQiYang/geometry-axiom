@@ -9,6 +9,7 @@ from __future__ import annotations
 from copy import deepcopy
 from datetime import datetime
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -18,7 +19,7 @@ import tempfile
 import space_modeling
 from geometry_app import source_closure
 from modeling import ModelError, canonical_bytes
-from modeling.base import _build_adapter, load_base
+from modeling.base import _build_adapter, load_base, load_space_base
 from modeling.common import digest, scene_required_capabilities, strict_json_loads
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -335,6 +336,28 @@ def _graph(scene, program):
                         nodes[target].get("surface") != node.get("surface") or
                         relation.get("localFace") not in ("A0", "A1", "B0", "B1", "START", "END")):
                     _fail("UPDATE_GRAPH_UNCHECKED", "原生已確認角材端面來源無法核對。", status="UNSUPPORTED", clause="I32")
+            elif relation.get("kind") == "derived-edge":
+                parts = relation.get("edgeKey")
+                valid_parts = type(parts) is list and bool(parts)
+                names = set()
+                for part in parts if valid_parts else []:
+                    if (type(part) is not list or len(part) != 3 or type(part[0]) is not str or
+                            re.fullmatch(r'(?:e(?:0|[1-9][0-9]*)|h(?:0|[1-9][0-9]*)e(?:0|[1-9][0-9]*)|[cb](?:0|[1-9][0-9]*):[uv][+-])', part[0]) is None or
+                            type(part[1]) is not int or type(part[2]) is not int or
+                            not 0 <= part[1] < part[2] <= 0xFFFFFFFF or part[0] in names):
+                        valid_parts = False
+                        break
+                    names.add(part[0])
+                chain = target
+                for kind, field in (("panel-fill", "fill"), ("finish-surface", "finish"), ("boundary", "boundary")):
+                    links = [edge for edge in edges.get(chain, []) if edge['relation'] == 'position' and edge['field'] == field and edge['active']]
+                    if len(links) != 1 or nodes[links[0]['to']]['kind'] != kind:
+                        valid_parts = False
+                        break
+                    chain = links[0]['to']
+                if (source['kind'] != 'placement' or source['id'] != node.get('surface') or
+                        relation.get('localFace') is not None or not valid_parts):
+                    _fail("UPDATE_GRAPH_UNCHECKED", "派生宿主邊的原生鍵與來源鏈無法核對。", status="UNSUPPORTED", clause="I32")
             elif (relation.get("kind") not in ("outline-edge", "hole-edge") or
                   source["kind"] == "placement" and source["id"] != node.get("surface") or
                   source["kind"] == "boundary" and not any(edge["to"] == target and edge["relation"] == "position" and edge["field"] == "boundary"
@@ -343,7 +366,8 @@ def _graph(scene, program):
             # These are exact relations emitted by the existing native F1a
             # projection; no candidate contact or nearby-position inference.
             edges.setdefault(key, []).append({"from": key, "to": target, "relation": "confirmed-support",
-                                               "field": end + ":" + str(relation.get("localFace")), "active": True})
+                                               "field": end + ":" + (json.dumps(relation['edgeKey'], separators=(',', ':'))
+                                                   if relation.get('kind') == 'derived-edge' else str(relation.get("localFace"))), "active": True})
     return nodes, edges, support_known
 
 
@@ -467,7 +491,7 @@ def prepare_update(data, *, base_executable=None, bridge_executable=None, max_ce
         _fail('UPDATE_SCOPE', '更新不可改換模型模式。', status='UNSUPPORTED', clause='I32')
     if face_mode and len(selection['uses']) != len(record['input']['uses']):
         _fail('UPDATE_FACES', '多承載面更新必須保留原數量及順序。')
-    old_base = load_base(record["input"]["base_scene"], executable=base)
+    old_base = load_space_base(record["input"]["base_scene"], executable=base)
     if not face_mode:
         old_selected = _placement(old_base, record["source"]["placement_id"], record["source"]["boundary_id"],
                                   record["source"].get("projection"), ("record", "source"))
@@ -483,7 +507,7 @@ def prepare_update(data, *, base_executable=None, bridge_executable=None, max_ce
         _fail("UPDATE_OLD_REPLAY", "舊模型紀錄與原生歷史重播不一致。", path=("record", "result"))
     if canonical_bytes(replay) != canonical_bytes(record["result"]) or record["source"]["scene_hash"] != replay["source_sha256"]:
         _fail("UPDATE_OLD_REPLAY", "完整舊模型紀錄與原生重播不一致。", path=("record", "result"))
-    new_base = load_base(data["current_scene"], executable=base)
+    new_base = load_space_base(data["current_scene"], executable=base)
     if face_mode:
         inputs = {'mode':'faces', 'base_scene':new_base['base_scene'], 'obstacles':deepcopy(selection['obstacles']),
                   'uses':[{**deepcopy(old), 'placement_id':selected['placement_id']}
@@ -505,8 +529,22 @@ def prepare_update(data, *, base_executable=None, bridge_executable=None, max_ce
     new_graph = _graph(data["current_scene"], bridge)
     old_fixed, old_associations = _protected(old_graph, record["input"])
     new_fixed, new_associations = _protected(new_graph, inputs)
-    _fixed_versions(old_fixed, new_fixed)
-    _fixed_associations(old_associations, new_associations)
+    # Explicitly adding derived material can bring its own panel/h sources.
+    # Compare every retained old root against its complete new graph first:
+    # adding a root must never authorize a version/binding change on an old one.
+    prior_ids = {ref['id'] for ref in record['input'].get('timbers', [])}
+    added = {ref['id'] for ref in inputs.get('timbers', [])} - prior_ids
+    eligible = {solid['id'] for solid in new_base['solids'] if solid['kind'] == 'timber' and
+                inputs.get('placement_id') in solid.get('source_placement_ids', [])}
+    if added and added <= eligible:
+        retained = deepcopy(inputs)
+        retained['timbers'] = [ref for ref in inputs.get('timbers', []) if ref['id'] not in added]
+        retained_fixed, retained_associations = _protected(new_graph, retained)
+        _fixed_versions(old_fixed, retained_fixed)
+        _fixed_associations(old_associations, retained_associations)
+    else:
+        _fixed_versions(old_fixed, new_fixed)
+        _fixed_associations(old_associations, new_associations)
     result = space_modeling.preview(inputs, base_executable=base, max_cells=max_cells)
     source = {"kind": "scene", "placement_id": None if face_mode else selection["placement_id"], "boundary_id": None if face_mode else selection["boundary_id"],
               "scene_hash": result["source_sha256"]}

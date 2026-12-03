@@ -1,0 +1,27 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_h3_space_skeleton.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_h3_space_skeleton.py",
+    "needs": [
+      "bridge",
+      "model-base"
+    ],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_h3_space_skeleton.py"
+  ],
+  "name": "py:test_h3_space_skeleton",
+  "order": "new/py__test_h3_space_skeleton",
+  "schema": "geometry-native-suite/1"
+}

@@ -247,7 +247,7 @@ class _Decoder:
             _fail("Native feature segment requires two exact endpoints.")
         return (_bytes(value["keyBase64"]).hex(), vector(segment[0]), vector(segment[1]))
 
-    def descriptors(self, nodes, edges):
+    def descriptors(self, nodes, edges, *, indexed=False):
         dependencies = {}
         parsed = {}
         for node in _array(nodes):
@@ -270,15 +270,26 @@ class _Decoder:
                 _fail("Native source status and value availability disagree.")
             parsed[key] = (descriptor, node)
             dependencies[key] = []
+        keys = tuple(parsed)
+        relations = (DependencyKind.VALUE_REQUIRED, DependencyKind.DEFINITION_REQUIRED,
+                     DependencyKind.EVALUATE_BEFORE)
         for edge in _array(edges):
-            _shape(edge, ("consumer", "source", "kind"))
-            consumer, source = self.reference(edge["consumer"]), self.reference(edge["source"])
+            if indexed:
+                if (type(edge) is not list or len(edge) != 3 or
+                        any(type(value) is not int for value in edge) or
+                        not 0 <= edge[0] < len(keys) or not 0 <= edge[1] < len(keys) or
+                        not 0 <= edge[2] < len(relations)):
+                    _fail("Indexed native source edge is outside the complete node table or has an invalid kind.")
+                consumer, source, relation = keys[edge[0]], keys[edge[1]], relations[edge[2]]
+            else:
+                _shape(edge, ("consumer", "source", "kind"))
+                consumer, source = self.reference(edge["consumer"]), self.reference(edge["source"])
+                try:
+                    relation = DependencyKind(edge["kind"])
+                except (ValueError, TypeError) as error:
+                    raise ModelError("UNSUPPORTED", "BASE_SOURCE_PROTOCOL", "I32", "Native source edge kind is unknown.") from error
             if consumer not in parsed or source not in parsed:
                 _fail("Native source edge points outside the complete node table.")
-            try:
-                relation = DependencyKind(edge["kind"])
-            except (ValueError, TypeError) as error:
-                raise ModelError("UNSUPPORTED", "BASE_SOURCE_PROTOCOL", "I32", "Native source edge kind is unknown.") from error
             dependencies[consumer].append(DependencyEdge(source, relation))
         result = []
         for key, (descriptor, node) in parsed.items():
@@ -397,7 +408,8 @@ def decode_candidate(payload, *, source_bytes, execution_identity):
     return candidate
 
 
-def _decode_envelope(payload, *, source_bytes, execution_identity):
+def _decode_envelope(payload, *, source_bytes, execution_identity, compact_sources=False,
+                     decoded_envelope=None):
     """Run every check that predates the root catalog, in its original order.
 
     The catalog comparison reads snapshot fields that the native caller
@@ -407,9 +419,12 @@ def _decode_envelope(payload, *, source_bytes, execution_identity):
     try:
         if type(source_bytes) is not bytes or type(execution_identity) is not tuple:
             _fail("Native candidate decoding requires original bytes and an immutable execution identity.")
-        envelope = strict_json_loads(payload)
+        # The compact process owner has already run strict_json_loads once.
+        # Its complete envelope is consumed directly; no graph is truncated.
+        envelope = strict_json_loads(payload) if decoded_envelope is None else decoded_envelope
+        version = "2" if compact_sources else "1"
         _shape(envelope, ("ok", "schema", "candidate", "source", "legacySnapshot", "neutralSources"))
-        if envelope["ok"] is not True or envelope["schema"] != "geometry-neutral-source-envelope/1":
+        if envelope["ok"] is not True or envelope["schema"] != "geometry-neutral-source-envelope/" + version:
             _fail("Native source envelope schema is unsupported.")
         candidate = _shape(envelope["candidate"], ("id", "baseRevision"))
         identity = _hash(candidate["id"])
@@ -429,14 +444,14 @@ def _decode_envelope(payload, *, source_bytes, execution_identity):
             _fail("Native candidate identity disagrees with its full canonical definitions.")
         graph = _shape(envelope["neutralSources"], ("schema", "candidate", "coverage", "providers", "nodes", "edges", "roots"))
         graph_candidate = _shape(graph["candidate"], ("id", "baseRevision"))
-        if (graph["schema"] != "geometry-neutral-sources/1" or graph_candidate != candidate
+        if (graph["schema"] != "geometry-neutral-sources/" + version or graph_candidate != candidate
                 or type(graph_candidate["baseRevision"]) is not int):
             _fail("Native geometry and source graph belong to different candidates.")
         coverage = _shape(graph["coverage"], ("complete", "rootsComplete", "missingGroups"))
         if coverage["complete"] is not True or coverage["rootsComplete"] is not True or _array(coverage["missingGroups"]):
             _fail("Native source graph coverage is incomplete; snapshot-only evaluation is unavailable.", code="BASE_SOURCE_COVERAGE")
         decoder = _Decoder(graph["providers"])
-        descriptors = decoder.descriptors(graph["nodes"], graph["edges"])
+        descriptors = decoder.descriptors(graph["nodes"], graph["edges"], indexed=compact_sources)
         roots = decoder.roots(graph["roots"], descriptors)
         descriptors = decoder.face_values(descriptors, roots)
         result = NativeCandidate(canonical_bytes(snapshot), identity, revision, original,
@@ -447,7 +462,8 @@ def _decode_envelope(payload, *, source_bytes, execution_identity):
         raise ModelError("UNSUPPORTED", "BASE_SOURCE_PROTOCOL", "I32", "Invalid typed native source graph: " + error.code) from error
 
 
-def _decode_native_candidate(payload, *, source_bytes, execution_identity, snapshot_check):
+def _decode_native_candidate(payload, *, source_bytes, execution_identity, snapshot_check,
+                             compact_sources=False, decoded_envelope=None):
     """Enforce this H adapter's provider binding at the actual process boundary.
 
     Generic decoding retains opaque keys and typed INCOMPLETE values. A native
@@ -457,7 +473,8 @@ def _decode_native_candidate(payload, *, source_bytes, execution_identity, snaps
     the catalog and binding checks, which only add rejections.
     """
     candidate, snapshot = _decode_envelope(payload, source_bytes=source_bytes,
-                                           execution_identity=execution_identity)
+        execution_identity=execution_identity, compact_sources=compact_sources,
+        decoded_envelope=decoded_envelope)
     snapshot_check(candidate.legacy_snapshot)
     _require_catalog_roots(candidate.roots, snapshot)
     sources = {source.key: source for source in candidate.sources}
