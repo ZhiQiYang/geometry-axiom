@@ -1,0 +1,34 @@
+TAP version 13
+# Subtest: B187_D_DIRTY_PAIR_REJECTS_SKELETON_NO_PRIOR_PICK
+ok 1 - B187_D_DIRTY_PAIR_REJECTS_SKELETON_NO_PRIOR_PICK
+  ---
+  duration_ms: 38.6571
+  type: 'test'
+  ...
+# Subtest: B187_D_DIRTY_PAIR_REJECTS_SKELETON_EXISTING_PICK
+ok 2 - B187_D_DIRTY_PAIR_REJECTS_SKELETON_EXISTING_PICK
+  ---
+  duration_ms: 7.2376
+  type: 'test'
+  ...
+# Subtest: B187_D_CANCEL_REAL_DRAFT_REOPENS_GATE_AND_PLAIN_CLICK_CLEARS_PICK
+ok 3 - B187_D_CANCEL_REAL_DRAFT_REOPENS_GATE_AND_PLAIN_CLICK_CLEARS_PICK
+  ---
+  duration_ms: 6.6359
+  type: 'test'
+  ...
+# Subtest: B187_D_PRISTINE_PAIR_ALLOWS_ADDITIVE_SELECTION_WITHOUT_SKELETON_PICK
+ok 4 - B187_D_PRISTINE_PAIR_ALLOWS_ADDITIVE_SELECTION_WITHOUT_SKELETON_PICK
+  ---
+  duration_ms: 6.5476
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1013.5089

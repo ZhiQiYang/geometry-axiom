@@ -1,0 +1,142 @@
+TAP version 13
+# Subtest: R187_JUDGE_POSITIVE_1400_SYNTHETIC_NOT_BROWSER
+ok 1 - R187_JUDGE_POSITIVE_1400_SYNTHETIC_NOT_BROWSER
+  ---
+  duration_ms: 95.9222
+  type: 'test'
+  ...
+# Subtest: R187_JUDGE_POSITIVE_390_SYNTHETIC_NOT_BROWSER
+ok 2 - R187_JUDGE_POSITIVE_390_SYNTHETIC_NOT_BROWSER
+  ---
+  duration_ms: 2.2702
+  type: 'test'
+  ...
+# Subtest: R187_NEGATIVE_cold-wrong-fixture
+ok 3 - R187_NEGATIVE_cold-wrong-fixture
+  ---
+  duration_ms: 2.584
+  type: 'test'
+  ...
+# Subtest: R187_NEGATIVE_preview-writes-world
+ok 4 - R187_NEGATIVE_preview-writes-world
+  ---
+  duration_ms: 7.9583
+  type: 'test'
+  ...
+# Subtest: R187_NEGATIVE_confirm-two-history-entries
+ok 5 - R187_NEGATIVE_confirm-two-history-entries
+  ---
+  duration_ms: 1.6946
+  type: 'test'
+  ...
+# Subtest: R187_NEGATIVE_undo-retains-member
+ok 6 - R187_NEGATIVE_undo-retains-member
+  ---
+  duration_ms: 1.0132
+  type: 'test'
+  ...
+# Subtest: R187_NEGATIVE_redo-dump-byte-changed
+ok 7 - R187_NEGATIVE_redo-dump-byte-changed
+  ---
+  duration_ms: 0.7985
+  type: 'test'
+  ...
+# Subtest: R187_NEGATIVE_host-ui-one-by-one
+ok 8 - R187_NEGATIVE_host-ui-one-by-one
+  ---
+  duration_ms: 0.7926
+  type: 'test'
+  ...
+# Subtest: R187_NEGATIVE_X-framing-use-omitted
+ok 9 - R187_NEGATIVE_X-framing-use-omitted
+  ---
+  duration_ms: 0.9664
+  type: 'test'
+  ...
+# Subtest: R187_NEGATIVE_refusal-changes-skeleton-pick
+ok 10 - R187_NEGATIVE_refusal-changes-skeleton-pick
+  ---
+  duration_ms: 7.6135
+  type: 'test'
+  ...
+# Subtest: R187_NEGATIVE_capacity-partial-write
+ok 11 - R187_NEGATIVE_capacity-partial-write
+  ---
+  duration_ms: 1.3127
+  type: 'test'
+  ...
+# Subtest: R187_JUDGE_ABSENT_RECORD_NEVER_PASSES
+ok 12 - R187_JUDGE_ABSENT_RECORD_NEVER_PASSES
+  ---
+  duration_ms: 36.0347
+  type: 'test'
+  ...
+# Subtest: R187_JUDGE_COMPLETENESS_REJECTS_MISSING_DUPLICATE_OR_TRUTHY
+ok 13 - R187_JUDGE_COMPLETENESS_REJECTS_MISSING_DUPLICATE_OR_TRUTHY
+  ---
+  duration_ms: 0.9088
+  type: 'test'
+  ...
+# Subtest: R187_NEGATIVE_CONTROLS_REQUIRE_GREEN_BASELINE
+ok 14 - R187_NEGATIVE_CONTROLS_REQUIRE_GREEN_BASELINE
+  ---
+  duration_ms: 81.5443
+  type: 'test'
+  ...
+# Subtest: R187_UNDO_AND_REDO_REQUIRE_EXACT_BYTES_AND_HISTORY
+ok 15 - R187_UNDO_AND_REDO_REQUIRE_EXACT_BYTES_AND_HISTORY
+  ---
+  duration_ms: 2.2519
+  type: 'test'
+  ...
+# Subtest: R187_HOST_UI_MISSING_HIDDEN_OR_OTHER_SIZE_FAILS
+ok 16 - R187_HOST_UI_MISSING_HIDDEN_OR_OTHER_SIZE_FAILS
+  ---
+  duration_ms: 2.5103
+  type: 'test'
+  ...
+# Subtest: R187_X_REQUIRES_NATIVE_FILL_HOST_TIMBER_CHAIN_WITHOUT_DOUBLE_COUNT
+ok 17 - R187_X_REQUIRES_NATIVE_FILL_HOST_TIMBER_CHAIN_WITHOUT_DOUBLE_COUNT
+  ---
+  duration_ms: 3.1426
+  type: 'test'
+  ...
+# Subtest: R187_D_REQUIRES_REAL_DIRTY_SAME_HOST_AND_REJECTION
+ok 18 - R187_D_REQUIRES_REAL_DIRTY_SAME_HOST_AND_REJECTION
+  ---
+  duration_ms: 6.545
+  type: 'test'
+  ...
+# Subtest: R187_D_EVERY_PROTECTED_STATE_COMPONENT_IS_CHECKED
+ok 19 - R187_D_EVERY_PROTECTED_STATE_COMPONENT_IS_CHECKED
+  ---
+  duration_ms: 3.9921
+  type: 'test'
+  ...
+# Subtest: R187_POINTER_HTML_REQUIRES_VISIBLE_HIT_TRUSTED_ORDER_AND_COORDINATES
+ok 20 - R187_POINTER_HTML_REQUIRES_VISIBLE_HIT_TRUSTED_ORDER_AND_COORDINATES
+  ---
+  duration_ms: 0.7547
+  type: 'test'
+  ...
+# Subtest: R187_POINTER_CANVAS_REQUIRES_EXACT_CAPTURE_OWNER_AND_POINTER
+ok 21 - R187_POINTER_CANVAS_REQUIRES_EXACT_CAPTURE_OWNER_AND_POINTER
+  ---
+  duration_ms: 0.9423
+  type: 'test'
+  ...
+# Subtest: R187_SOURCE_ARCHIVES_MATCH_FIXED_547_BYTES
+ok 22 - R187_SOURCE_ARCHIVES_MATCH_FIXED_547_BYTES
+  ---
+  duration_ms: 1443.739
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5001.7389

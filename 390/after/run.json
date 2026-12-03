@@ -1,0 +1,46 @@
+{
+  "schema": "b187-local-run/1",
+  "sourceRoot": "/home/runner/work/geometry-axiom/geometry-axiom",
+  "serverCommand": [
+    "/usr/bin/python3",
+    "-u",
+    "/home/runner/work/geometry-axiom/geometry-axiom/geometry-web/start_local.py",
+    "--port",
+    "18887",
+    "--binary-dir",
+    "/tmp/b187-runtime"
+  ],
+  "probeCommand": [
+    "/usr/bin/python3",
+    "/home/runner/work/geometry-axiom/geometry-axiom/geometry-web/runtime_version.py",
+    "--probe",
+    "18887"
+  ],
+  "browserCommand": [
+    "node",
+    "tests/diagnostics/b187/walk_regression.js"
+  ],
+  "width": 390,
+  "appURL": "http://127.0.0.1:18887/",
+  "exit": 0,
+  "serverPid": 2781,
+  "runtimeBefore": {
+    "schema": "geometry-runtime/1",
+    "version": "4cf7f19195918c51b89fb995a06b20bf7aa9ce672a25ef5524b2a74be2f7e22e",
+    "fresh": true,
+    "root": "/home/runner/work/geometry-axiom/geometry-axiom",
+    "pid": 2781,
+    "session": "e69b7bc3e7684d4caea3cfca4f12585f"
+  },
+  "browserExit": 0,
+  "runtimeAfterExit": 0,
+  "runtimeAfter": {
+    "schema": "geometry-runtime/1",
+    "version": "4cf7f19195918c51b89fb995a06b20bf7aa9ce672a25ef5524b2a74be2f7e22e",
+    "fresh": true,
+    "root": "/home/runner/work/geometry-axiom/geometry-axiom",
+    "pid": 2781,
+    "session": "e69b7bc3e7684d4caea3cfca4f12585f"
+  },
+  "serverFinalExit": -2
+}

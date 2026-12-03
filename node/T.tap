@@ -1,0 +1,87 @@
+TAP version 13
+# Subtest: B187_D_DIRTY_PAIR_REJECTS_SKELETON_NO_PRIOR_PICK
+not ok 1 - B187_D_DIRTY_PAIR_REJECTS_SKELETON_NO_PRIOR_PICK
+  ---
+  duration_ms: 20.364
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\walk-replay\\tests\\test_b187_draft_gate.js:12:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    B187_D_REJECT_PRESERVES_PICK
+    + actual - expected
+    
+    + {
+    +   id: 1,
+    +   kind: 'boundary',
+    +   timber: 108
+    + }
+    - null
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ~
+  actual:
+    kind: 'boundary'
+    id: 1
+    timber: 108
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\walk-replay\tests\test_b187_draft_gate.js:18:12)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3)
+  ...
+# Subtest: B187_D_DIRTY_PAIR_REJECTS_SKELETON_EXISTING_PICK
+not ok 2 - B187_D_DIRTY_PAIR_REJECTS_SKELETON_EXISTING_PICK
+  ---
+  duration_ms: 6.9163
+  type: 'test'
+  location: 'D:\\geometry-axiom-work\\line4-20261202\\walk-replay\\tests\\test_b187_draft_gate.js:12:3'
+  failureType: 'testCodeFailure'
+  error: |-
+    B187_D_REJECT_PRESERVES_PICK
+    + actual - expected
+    
+      {
+        id: 1,
+        kind: 'boundary',
+    +   timber: 108
+    -   timber: 107
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    kind: 'boundary'
+    id: 1
+    timber: 107
+  actual:
+    kind: 'boundary'
+    id: 1
+    timber: 108
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (D:\geometry-axiom-work\line4-20261202\walk-replay\tests\test_b187_draft_gate.js:18:12)
+    async Test.run (node:internal/test_runner/test:1208:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:831:7)
+  ...
+# Subtest: B187_D_CANCEL_REAL_DRAFT_REOPENS_GATE_AND_PLAIN_CLICK_CLEARS_PICK
+ok 3 - B187_D_CANCEL_REAL_DRAFT_REOPENS_GATE_AND_PLAIN_CLICK_CLEARS_PICK
+  ---
+  duration_ms: 7.9485
+  type: 'test'
+  ...
+# Subtest: B187_D_PRISTINE_PAIR_ALLOWS_ADDITIVE_SELECTION_WITHOUT_SKELETON_PICK
+ok 4 - B187_D_PRISTINE_PAIR_ALLOWS_ADDITIVE_SELECTION_WITHOUT_SKELETON_PICK
+  ---
+  duration_ms: 3.6803
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 2
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 283.7779

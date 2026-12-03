@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: W1_UI_SKELETON_PROJECTS_TO_HOST_AND_SOURCE_CARDS
+ok 1 - W1_UI_SKELETON_PROJECTS_TO_HOST_AND_SOURCE_CARDS
+  ---
+  duration_ms: 308.3849
+  type: 'test'
+  ...
+# Subtest: W1_UI_SOURCE_CARD_IGNORES_UNRELATED_PLACEMENTS_ON_SAME_BOUNDARY
+ok 2 - W1_UI_SOURCE_CARD_IGNORES_UNRELATED_PLACEMENTS_ON_SAME_BOUNDARY
+  ---
+  duration_ms: 3.6397
+  type: 'test'
+  ...
+# Subtest: W1_UI_INSPECTOR_READS_NATIVE_LENGTH_SECTION_AND_CHAIN
+ok 3 - W1_UI_INSPECTOR_READS_NATIVE_LENGTH_SECTION_AND_CHAIN
+  ---
+  duration_ms: 2.126
+  type: 'test'
+  ...
+# Subtest: W1_UI_DELETE_ON_PICKED_MEMBER_DELETES_NOTHING
+ok 4 - W1_UI_DELETE_ON_PICKED_MEMBER_DELETES_NOTHING
+  ---
+  duration_ms: 1.779
+  type: 'test'
+  ...
+# Subtest: W1_UI_CARD_CLICK_ON_MEMBER_PICKS_IT_AND_PLAIN_CLICK_CLEARS
+ok 5 - W1_UI_CARD_CLICK_ON_MEMBER_PICKS_IT_AND_PLAIN_CLICK_CLEARS
+  ---
+  duration_ms: 1.6434
+  type: 'test'
+  ...
+# Subtest: W1_UI_MEMBER_LIST_KEEPS_OPEN_STATE
+ok 6 - W1_UI_MEMBER_LIST_KEEPS_OPEN_STATE
+  ---
+  duration_ms: 1.4043
+  type: 'test'
+  ...
+# Subtest: W1_UI_DECISION_A_COUNT_AND_LIST_INSIDE_TECHNICAL_DETAILS
+ok 7 - W1_UI_DECISION_A_COUNT_AND_LIST_INSIDE_TECHNICAL_DETAILS
+  ---
+  duration_ms: 2.1719
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4275.339
