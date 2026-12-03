@@ -1,0 +1,52 @@
+{
+  "pristine": "c275b90ded3a41b8f558457fb9ef5d66ca8eb135",
+  "product": "e098b17280f9b5755b8050904d6382730c6ffcf6",
+  "control": "5a5e29d730277cae04f8db81bf1a28aca0c7e1af",
+  "metadata": [
+    {
+      "path": "geometry-web/cdp_sections.d/P5121.json",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "018d1889717395e38146b7be1ded0229c3a09037"
+    },
+    {
+      "path": "geometry-web/canvas-registry/costs/P5121/15625036040/receipt.json",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "1ed947b0d28f9fe836e13a53b8d940b409bbe86b"
+    },
+    {
+      "path": "geometry-web/canvas-registry/costs/P5121/15625036040/artifact.zip",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "c200c284a0c04972f44aaad0610f94cd64530d6c"
+    }
+  ],
+  "fragment": {
+    "schema": "geometry-canvas-section/1",
+    "id": "P5121",
+    "assertions": 23,
+    "unit": 2,
+    "order": {
+      "after": [],
+      "before": []
+    },
+    "execution": {
+      "kind": "module",
+      "module": "geometry-web/canvas_sections/P5121.js",
+      "export": "default"
+    },
+    "provenance": {
+      "kind": "ci-capture",
+      "executionSha": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+      "headSha": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+      "runId": "46915155558",
+      "attempt": "1"
+    },
+    "cost": {
+      "receipt": "geometry-web/canvas-registry/costs/P5121/15625036040/receipt.json",
+      "sha256": "7f3cdc15253b5597b390461e9dd3712b3af33977957156f5913ba4eaf2338556"
+    },
+    "balance": null
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "composite": {
+    "passed": 9,
+    "failed": 3,
+    "fatal": "H3_SPACE_UPDATE_REQUIRED UI condition timed out at === P5353. H3 面內與 3D 同支骨架 ===: !!document.querySelector(\"[data-face-settings=\\\"1\\\"]\")",
+    "checks": [
+      "P5353 H3_SPACE_EXPLICIT_UPDATE_PATH_1400",
+      "P5353 S9_EXISTING_SPACE_HAS_FRAMING_1400",
+      "P5353 S9_REBUILD_CAN_INCLUDE_FRAMING_1400"
+    ],
+    "network": null,
+    "exceptions": 0
+  },
+  "pureProduct": {
+    "passed": 9,
+    "failed": 3,
+    "fatal": "H3_SPACE_UPDATE_REQUIRED UI condition timed out at === P5353. H3 面內與 3D 同支骨架 ===: !!document.querySelector(\"[data-face-settings=\\\"1\\\"]\")",
+    "checks": [
+      "P5353 H3_SPACE_EXPLICIT_UPDATE_PATH_1400",
+      "P5353 S9_EXISTING_SPACE_HAS_FRAMING_1400",
+      "P5353 S9_REBUILD_CAN_INCLUDE_FRAMING_1400"
+    ],
+    "network": null,
+    "exceptions": 0
+  }
+}
