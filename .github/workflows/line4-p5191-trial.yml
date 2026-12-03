@@ -1,0 +1,84 @@
+name: Verify the source face inspector using the original canvas sections
+on:
+  push:
+    branches: ['codex/line4-p5191-compare-2642119c']
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - variant: train
+            head: 2642119cae13c3ee5d7cbb33cac9d5b9054c41f9
+            section: P5191
+          - variant: train
+            head: 2642119cae13c3ee5d7cbb33cac9d5b9054c41f9
+            section: P5341
+          - variant: g2-member
+            head: a6a756a4acd1080452772220d64401f239f8d7d5
+            section: P5191
+          - variant: g2-member
+            head: a6a756a4acd1080452772220d64401f239f8d7d5
+            section: P5341
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_FEEDBACK_DIR: /tmp/geometry-integration-feedback
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      GEOMETRY_CANVAS_MODULE_ONLY: 1
+      GEOMETRY_CANVAS_MODULE: ${{ matrix.section }}
+      CASE_HEAD: ${{ matrix.head }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: supervisor
+          sparse-checkout: line4-proof
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.head }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: ./product/.github/actions/install-cjk-fonts
+      - working-directory: product
+        run: npm run build
+      - name: Run original real browser section with read-only diagnostics
+        working-directory: product
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          export OBS_OUTPUT="$RUNNER_TEMP/inspector"
+          mkdir -p "$OBS_OUTPUT" "$GEOMETRY_FEEDBACK_DIR"
+          test "$(git rev-parse HEAD)" = "$CASE_HEAD"
+          git rev-parse HEAD > "$OBS_OUTPUT/product.txt"
+          python3 -Bu geometry-web/start_local.py --port 18839 >"$OBS_OUTPUT/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if ! kill -0 "$server"; then cat "$OBS_OUTPUT/server.log"; exit 1; fi
+            if python3 -B geometry-web/runtime_version.py --probe 18839 >"$OBS_OUTPUT/runtime.json"; then break; fi
+            sleep 1
+          done
+          python3 -B geometry-web/runtime_version.py --probe 18839 >"$OBS_OUTPUT/runtime.json"
+          set +e
+          node --require "$GITHUB_WORKSPACE/supervisor/line4-proof/observe.cjs" geometry-web/cdp_test.js >"$OBS_OUTPUT/stdout.log" 2>"$OBS_OUTPUT/stderr.log"
+          code=$?
+          set -e
+          echo "$code" > "$OBS_OUTPUT/exit"
+          grep -E 'FATAL:|RESULT |✗|unreachable' "$OBS_OUTPUT/stdout.log" | tail -c 6500 || true
+          test -s "$OBS_OUTPUT/observations.json"
+          exit "$code"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: inspector-${{ matrix.variant }}-${{ matrix.section }}
+          path: ${{ runner.temp }}/inspector
+          if-no-files-found: error
