@@ -1,0 +1,29 @@
+name: Import the official mutation aggregate for PR 560
+on:
+  push:
+    branches: ['codex/line4-adopt-mutation-*']
+permissions:
+  contents: read
+jobs:
+  adopt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: line4-proof
+          persist-credentials: false
+          path: supervisor
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 313755fb5c323638ab7fa1993e1494860412d4ab
+          persist-credentials: false
+          path: product
+      - working-directory: product
+        run: python3 -B ../supervisor/line4-proof/adopt.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: line4-mutation-adopted
+          include-hidden-files: true
+          if-no-files-found: error
+          path: ${{ runner.temp }}/adopted
