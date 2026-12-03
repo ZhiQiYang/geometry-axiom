@@ -1,0 +1,134 @@
+{
+  "head": "e7203d0622b8b8c1b5cb1c20902b322e97f33718",
+  "trusted_base": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+  "records": [
+    {
+      "section": "P5191",
+      "run": 47092841451,
+      "job": 144206018848,
+      "artifact": 15712862014,
+      "sha256": "c0575b7db50c1487999ad72af11a994b51299fec730e432135c410212f2dd481",
+      "measured": {
+        "assertions": 37,
+        "milliseconds": 20785.621868,
+        "runId": "47092841451",
+        "attempt": "1",
+        "executionSha": "e7203d0622b8b8c1b5cb1c20902b322e97f33718",
+        "headSha": "e7203d0622b8b8c1b5cb1c20902b322e97f33718"
+      },
+      "paths": [
+        "geometry-web/cdp_sections.d/P5191.json",
+        "geometry-web/canvas-registry/costs/P5191/15712862014/receipt.json",
+        "geometry-web/canvas-registry/costs/P5191/15712862014/artifact.zip"
+      ]
+    },
+    {
+      "section": "P5341",
+      "run": 47092858002,
+      "job": 144206075209,
+      "artifact": 15712950871,
+      "sha256": "f1d4ac6d6fe7e34b79962523d605ef9d00230042910dba760393577d7a814578",
+      "measured": {
+        "assertions": 33,
+        "milliseconds": 19312.39858,
+        "runId": "47092858002",
+        "attempt": "1",
+        "executionSha": "e7203d0622b8b8c1b5cb1c20902b322e97f33718",
+        "headSha": "e7203d0622b8b8c1b5cb1c20902b322e97f33718"
+      },
+      "paths": [
+        "geometry-web/cdp_sections.d/P5341.json",
+        "geometry-web/canvas-registry/costs/P5341/15712950871/receipt.json",
+        "geometry-web/canvas-registry/costs/P5341/15712950871/artifact.zip"
+      ]
+    }
+  ],
+  "registry": {
+    "schema": "geometry-canvas-registry/1",
+    "sections": 111,
+    "assertions": 7403,
+    "units": [
+      {
+        "index": 1,
+        "sections": 70
+      },
+      {
+        "index": 2,
+        "sections": 41
+      }
+    ],
+    "planSha256": "787d8e298c66290177cb474b9df8cb81c5a1a6ef4af78b79358e89d592dc9ba4",
+    "goldenSha256": "aa4a1d8e4fa311f90b9b81ec0b459217d2a0b0f1859bbd565e77a427c5c43a52",
+    "declarations_complete": true,
+    "data_contract_verified": true,
+    "acceptance": false,
+    "planning": {
+      "mode": "fixed-proven-units",
+      "automaticBalanceAcceptance": false,
+      "reason": "No independent module has an adopted two-slot proof; the original two stateful units are not repartitioned."
+    },
+    "ciSources": {
+      "verified_online": [
+        {
+          "receipt": "geometry-web/canvas-registry/costs/P5191/15712862014/receipt.json",
+          "artifactId": 15712862014,
+          "sha256": "c0575b7db50c1487999ad72af11a994b51299fec730e432135c410212f2dd481"
+        },
+        {
+          "receipt": "geometry-web/canvas-registry/costs/P5341/15712950871/receipt.json",
+          "artifactId": 15712950871,
+          "sha256": "f1d4ac6d6fe7e34b79962523d605ef9d00230042910dba760393577d7a814578"
+        }
+      ],
+      "inherited_from_base": [
+        {
+          "receipt": "geometry-web/canvas-registry/costs/P2052/14737557625/receipt.json",
+          "artifactId": 14737557625,
+          "sha256": "53144873a22f38f817ce3b7dc37085396e3eee3b7e77a42dd4a6df2bdcd57666"
+        },
+        {
+          "receipt": "geometry-web/canvas-registry/costs/P2055/15318390986/receipt.json",
+          "artifactId": 15318390986,
+          "sha256": "bb81d72a027a870d740d27a88aeed738cb2d46ed6c00f0af7781110499eb5c66"
+        },
+        {
+          "receipt": "geometry-web/canvas-registry/costs/P20551/15318356938/receipt.json",
+          "artifactId": 15318356938,
+          "sha256": "89a10dbae2d26972ec18b440c5d00acb44743600e4a549669f4ad9a101dff207"
+        },
+        {
+          "receipt": "geometry-web/canvas-registry/costs/P1162/14986010926/receipt.json",
+          "artifactId": 14986010926,
+          "sha256": "0201caa56614eb8d03617926c6012aee35520ca18592a4095b3caf4ad7c88f5c"
+        },
+        {
+          "receipt": "geometry-web/canvas-registry/costs/P1231/14979994206/receipt.json",
+          "artifactId": 14979994206,
+          "sha256": "17f51659f706178e95ed51815c8e2f83b7d6a8a462870f377e567d1cf7375fd2"
+        },
+        {
+          "receipt": "geometry-web/canvas-registry/costs/P2057/15293439247/receipt.json",
+          "artifactId": 15293439247,
+          "sha256": "e6f8f8c2351af8204ddd92ee32a2873ed8c737016d6da7f5ab0d4308d1e3457d"
+        },
+        {
+          "receipt": "geometry-web/canvas-registry/costs/P4921/15286564180/receipt.json",
+          "artifactId": 15286564180,
+          "sha256": "8ab19d069a1e3edc6e617fb3ff8fd432de8dec2c9931fd0f5cf31d2a506a73a3"
+        },
+        {
+          "receipt": "geometry-web/canvas-registry/costs/P5121/15625036040/receipt.json",
+          "artifactId": 15625036040,
+          "sha256": "5bfc7ae490567f74f42bd5a13181ddce1fc26d8c6261099a7ff6562f2a08bc4e"
+        },
+        {
+          "receipt": "geometry-web/canvas-registry/costs/P5344/15630869064/receipt.json",
+          "artifactId": 15630869064,
+          "sha256": "602ca6f940264bc3b154eb399fdf96df785749ccb3da762d13903a2d29d3d828"
+        }
+      ],
+      "trusted_base": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+      "status": "verified"
+    }
+  }
+}

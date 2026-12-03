@@ -1,0 +1,13 @@
+diff --git a/tests/diagnostics/source_face_inspector.cjs b/tests/diagnostics/source_face_inspector.cjs
+index 75694c70..9dff4350 100644
+--- a/tests/diagnostics/source_face_inspector.cjs
++++ b/tests/diagnostics/source_face_inspector.cjs
+@@ -32,7 +32,7 @@ async function openSourceInspector({read, wait, send, click, sleep, frame}) {
+   const probe = '(' + inspectToggle.toString() + ')()';
+   const initial = await read(probe);
+   if (!initial) return;
+-  if (initial.deltaX) {
++  if (false && initial.deltaX) {
+     await send('Input.dispatchMouseEvent', {type:'mouseWheel', x:initial.wheelX,
+       y:initial.wheelY, deltaX:initial.deltaX, deltaY:0});
+   }

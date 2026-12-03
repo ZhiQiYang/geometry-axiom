@@ -18,4 +18,13 @@
 
 每份原 ZIP 及每一個內檔的 SHA-256 均在清單中，截圖與 JSON 各取自對應 ZIP。[原件索引](index.json)
 
+## 正式量測與撤回
+
+- P5191 的原步序與計數 37 保留，正式量測 20785.621868 ms。撤回工具列的真 wheel，命中中心守門轉紅；恢復後原段再次通過，退出碼依序 0、1、0。[正式量測](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47092841451) · [修後 390 px](replay/P5191/fixed/390.png) · [撤回 390 px](replay/P5191/withdraw-wheel/390.png) · [還原 390 px](replay/P5191/restore/390.png)
+- P5341 的原步序與計數 33 保留，正式量測 19312.39858 ms。撤回工具列的真 wheel，命中中心守門轉紅；恢復後原段再次通過，退出碼依序 0、1、0。[正式量測](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47092858002) · [修後 390 px](replay/P5341/fixed/390.png) · [撤回 390 px](replay/P5341/withdraw-wheel/390.png) · [還原 390 px](replay/P5341/restore/390.png)
+
+首次候選的事件陣列使用動態索引，原來源裁判拒絕兩段。修正提交 `e7203d0622b8b8c1b5cb1c20902b322e97f33718` 保留同一鈕的 pointerdown、pointerup、click 及各自 isTrusted 檢查，並以靜態序列比對。原 importer 對六份輸出重新採入，採入提交為 `48b9d1643ad59f71190046c9dc61cb3ef03db50b`。[兩段原 CLI 採入](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47094244787) · [真實閉包](source-closures.txt) · [原登錄核驗](official-import.json)
+
+前一次正式來源拒收只到閉包檢查。另一輪診斷已跑過修後兩段基線，隨後的報表讀取把成功時省略的 fatal 欄當成必要欄位。修正該診斷後在同一產品提交重跑，保留前次結果。[P5191 來源拒收](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47091766352) · [P5341 來源拒收](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47091777256) · [第一輪診斷輸出](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47092972888) · [完整 0/1/0 重播](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47094357815)
+
 以上為候選 Chromium 桌面與手機視窗。實體手機及合併後 main 須另行驗收。
