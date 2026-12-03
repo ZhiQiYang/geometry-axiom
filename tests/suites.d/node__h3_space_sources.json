@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_h3_space_sources.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_h3_space_sources.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_h3_space_sources.js"
+  ],
+  "name": "node:h3_space_sources",
+  "order": "new/node__h3_space_sources",
+  "schema": "geometry-native-suite/1"
+}
