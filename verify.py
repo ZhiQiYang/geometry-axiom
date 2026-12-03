@@ -81,7 +81,9 @@ save("audit.json",{"reviewedProduct":parent,"fixed":fixed,"baseline":stage,"sour
 green=original("green",[])
 try:
     for f in frags:f.write_bytes(old_bytes[f])
-    original("unchanged-original-pins",[p.as_posix() for p in paths])
+    # The scanner exits at the first invalid manifest exclusion.
+    # The independent withdrawals below name the second target as well.
+    original("unchanged-original-pins",[paths[0].as_posix()])
     for f in frags:f.write_bytes(new_bytes[f])
     for k,p,f in zip(ids,paths,frags):
         f.write_bytes(old_bytes[f])
