@@ -221,14 +221,27 @@ module.exports = async function uiuxReview({send,eval_,sleep,click,waitForUI,cap
   check('空狀態加入入口開啟真正成員對話框',await visible('#memberDialog')&&await read(`!$('memberDialog').hidden && $('memberDialog').getAttribute('role')==='dialog' && $('memberDialogTitle').textContent.includes('990') && !!$('memberCheckList').querySelector('input[type="checkbox"]')`));
   const beforeMemberCancel=await dump();await ctl('#memberCancel');check('取消加入成員保留原世界',(await dump())===beforeMemberCancel);await ctl('#workspaceBackButton');
 
-  const sceneBeforeGrid=await dump();await ctl('#btnNewGridSystem');await wait(`$('infiniteGridWorkspace').open`);
+  const sceneBeforeGrid=await dump();
+  const draftsBeforeGrid=await read(`JSON.stringify(ReferenceWorkspace.readGridDrafts())`);
+  await ctl('#btnNewGridSystem');await wait(`$('infiniteGridWorkspace').open`);
+  // Opening an untouched editor writes no draft. Observe the first screen
+  // before typing, then check the persisted form against real user input.
+  for(const width of [1382,900,390]){
+    const height=width===1382?804:844;
+    await viewport(width,height);
+    const primary=await point('#igSaveSource',false);
+    if(primary.top<0||primary.bottom>height||!primary.hit||primary.disabled)
+      throw Error('P73 空白網格首屏主動作不可用 @'+width+' '+JSON.stringify(primary));
+  }
+  if(await read(`JSON.stringify(ReferenceWorkspace.readGridDrafts())`)!==draftsBeforeGrid)
+    throw Error('P73 僅開啟空白網格不應寫入草稿');
+  await fill('#igName','UI 審查保留中的草稿');
   for(const width of [1382,900,390]){
     await viewport(width,width===1382?804:844);
     const primary=await point('#igSaveSource',false);
     check('網格首屏主動作可見，專案保存保留原始來源草稿 @'+width,primary.top>=0&&primary.bottom<=(width===1382?804:844)&&primary.hit&&!primary.disabled&&await read(`$('igSaveSource').closest('.ig-footer')!==null && !document.querySelector('#projectBar [data-project-action="save"]').disabled && ReferenceWorkspace.readFeatureAttachment('grid-draft')?.rawForm.igName===$('igName').value && /原始輸入.*保存/.test($('igDraftNote').textContent)`),primary);
     check('網格對話框不水平溢出 @'+width,await read(`document.documentElement.scrollWidth<=innerWidth && $('infiniteGridWorkspace').scrollWidth<=$('infiniteGridWorkspace').clientWidth+1`));
   }
-  await fill('#igName','UI 審查保留中的草稿');
   await discardDraft({message:'捨棄這份未發布的原始草稿？已保存到場景的網格保持不變。',accept:false});
   check('取消捨棄確認保留完整草稿與視窗',await read(`$('infiniteGridWorkspace').open && $('igName').value==='UI 審查保留中的草稿'`));
   await read(`window.__p73GridPicker=window.showSaveFilePicker;window.__p73GridWrite={bytes:null,closed:false};window.showSaveFilePicker=async()=>({createWritable:async()=>({write:async bytes=>{__p73GridWrite.bytes=Array.from(bytes)},close:async()=>{__p73GridWrite.closed=true},abort:async()=>{}})});void 0`);
