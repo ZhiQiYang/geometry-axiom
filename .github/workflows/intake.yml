@@ -24,8 +24,9 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git hash-object tests/native_registry.py)" = 33c7af2bee50cb26a70b49f579c9de54dd33f817
-          python3 -I -B tests/native_registry.py --root "$GITHUB_WORKSPACE" --import-suite node:pf5_space_face --run-id 47086411411 --job-id 144183568281 --artifact-id 15710325387 --member report.json --planning-upper-ms 30000 --out "$RUNNER_TEMP/space11"
-          python3 -I -B tests/native_registry.py --root "$GITHUB_WORKSPACE" --import-suite node:pf5_space_face_intake --run-id 47086411589 --job-id 144183567905 --artifact-id 15709287930 --member report.json --planning-upper-ms 30000 --out "$RUNNER_TEMP/space11"
+          test "$(git hash-object tests/native_shard_receipts.py)" = 19594ed3cb7b52cdded4db16dec608783625dc26
+          python3 -B tests/native_registry.py --root "$GITHUB_WORKSPACE" --import-suite node:pf5_space_face --run-id 47086411411 --job-id 144183568281 --artifact-id 15710325387 --member report.json --planning-upper-ms 30000 --out "$RUNNER_TEMP/space11"
+          python3 -B tests/native_registry.py --root "$GITHUB_WORKSPACE" --import-suite node:pf5_space_face_intake --run-id 47086411589 --job-id 144183567905 --artifact-id 15709287930 --member report.json --planning-upper-ms 30000 --out "$RUNNER_TEMP/space11"
           find "$RUNNER_TEMP/space11" -type f -print | sort
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
