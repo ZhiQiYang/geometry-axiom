@@ -207,7 +207,13 @@ class UI {
     if(value==='unknown')throw new EnvironmentBlocked('H7_ENV_TRANSPORT_OUTCOME_UNKNOWN',{attribute,value,text:await this.read('['+attribute+']')});
     if(!acceptable.includes(value))this.gap({reason:'產品已回覆拒絕或未達指定階段',attribute,value,text:await this.read('['+attribute+']')});
   }
-  async lessons(){for(let n=0;n<8;n++){if(!await this.visible('.guidance-dismiss'))return;await this.click('.guidance-dismiss');}}
+  async lessons(){
+    for(let n=0;n<8;n++){
+      if(await this.visible('#paramGridLessonClose'))await this.click('#paramGridLessonClose');
+      else if(await this.visible('.guidance-dismiss'))await this.click('.guidance-dismiss');
+      else return;
+    }
+  }
   async right(){if(await this.page.evaluate(()=>innerWidth<=900&&!document.body.classList.contains('drawer-right-open'))){const s=await this.visible('#workspaceToggleRight')?'#workspaceToggleRight':'#toggleRight';if(await this.visible(s))await this.click(s);}}
   async closeRight(){if(await this.page.evaluate(()=>innerWidth<=900&&document.body.classList.contains('drawer-right-open'))){const s=await this.visible('[data-close-panel="right"]')?'[data-close-panel="right"]':await this.visible('#workspaceToggleRight')?'#workspaceToggleRight':'#toggleRight';await this.click(s);}}
   async tab(name){await this.right();await this.click(`[data-fi-tab="${name}"]`);}
