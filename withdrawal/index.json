@@ -1,0 +1,40 @@
+{
+  "run": "47086933797",
+  "stage": "withdrawal",
+  "artifacts": {
+    "bom-after-1400-ca9c0c7a897e353705ea177e73fe970fd516b456": {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47086933797/artifacts/15709846321",
+      "sha256": "657d1d886c571fa14b8bb9b8277f5be539118be704e2d1d2960189f68c1a16bb",
+      "bytes": 994432,
+      "tests": 10,
+      "failures": [
+        "V533_09_DERIVED_TIMBER_SOURCE"
+      ],
+      "errors": [
+        "Error: V533_09_EXPECT_SOURCE_MESSAGE\n    at module.exports (/home/runner/work/geometry-axiom/geometry-axiom/witness/bom.cjs:98:21)\n    at async run (/home/runner/work/geometry-axiom/geometry-axiom/witness/run.cjs:45:5)"
+      ]
+    },
+    "fixed-withdrawn-restored-588cfae39d0bcae0c10af85ba88e85fb5b8f220f": {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47086933797/artifacts/15709687321",
+      "sha256": "bef271c5b9996f0954dd5c8d73408087df57684662930f8ee83c9fdedc4f29b4",
+      "bytes": 3095
+    },
+    "named-source-schedule-ca9c0c7a897e353705ea177e73fe970fd516b456": {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47086933797/artifacts/15709523253",
+      "sha256": "c26ed362cb76bf9170af1cdf8b7349132bed6c73d5f4bba7c87ca065401c5212",
+      "bytes": 1145
+    },
+    "bom-after-390-ca9c0c7a897e353705ea177e73fe970fd516b456": {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47086933797/artifacts/15708343088",
+      "sha256": "d2229bed6610b183f021050a6a567b6801388f6188cf00254dd4ff8618e79a6c",
+      "bytes": 402215,
+      "tests": 10,
+      "failures": [
+        "V533_09_DERIVED_TIMBER_SOURCE"
+      ],
+      "errors": [
+        "Error: V533_09_EXPECT_SOURCE_MESSAGE\n    at module.exports (/home/runner/work/geometry-axiom/geometry-axiom/witness/bom.cjs:98:21)\n    at async run (/home/runner/work/geometry-axiom/geometry-axiom/witness/run.cjs:45:5)"
+      ]
+    }
+  }
+}
