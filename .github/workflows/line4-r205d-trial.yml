@@ -1,0 +1,30 @@
+name: Verify the R205D train history and original receipt withdrawal
+on:
+  push:
+    branches: ['codex/verify-pr560-r205d-*']
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: line4-proof
+          path: supervisor
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 97c332c25a516ebd176728bfc4916b76984001a1
+          fetch-depth: 2
+          path: product
+          persist-credentials: false
+      - working-directory: product
+        run: python3 -B ../supervisor/line4-proof/r205d.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r205d-train-replay
+          path: ${{ runner.temp }}/r205d
+          if-no-files-found: error
