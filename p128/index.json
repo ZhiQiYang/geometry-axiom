@@ -1,0 +1,76 @@
+{
+  "line4-r396-historical-verdicts": {
+    "artifact": 15698519101,
+    "bytes": 3338,
+    "files": {},
+    "run": 47066400989,
+    "runner": "687d35d4e7fb0bd8e33229974b2022d15f998158",
+    "sha256": "8d7c48c104b7ec35679751e0e94e38ed788912098a2cbce4177f51a06b89995d"
+  },
+  "p128-before": {
+    "artifact": 15701044027,
+    "bytes": 3813,
+    "files": {},
+    "run": 47070454210,
+    "runner": "22ae301a47a45d8a139e99234f362546047c6ec2",
+    "sha256": "be8c1f70411946d032f07bf362f8f740fcaaf7e73c61857c2bdff7502603fa53"
+  },
+  "p128-discard-before-1400": {
+    "artifact": 15702715407,
+    "bytes": 1639014,
+    "files": {
+      "before/1400/after-click.png": "7d5bbda6debe72806e9ac22ac7012e61afc14136d08a4a53c91c63809bb43970",
+      "before/1400/before-click.png": "4fb72cb55c30ff1b7dbd535af13814c0cb4667c5dbe639b516b8a3c70205b673",
+      "before/1400/discard.json": "ec1cb3f3738a64c6540256cdaee85ecf40bd9ad7255e48d808fdbacc4495e108"
+    },
+    "run": 47071318122,
+    "runner": "93ff34f9595e62a6345666329eb3328c398d2137",
+    "sha256": "97f02e827448c7a76dd97a1b46f27a560ddd3309f8e11313ee5834e5469b2467"
+  },
+  "p128-discard-before-390": {
+    "artifact": 15700174798,
+    "bytes": 678353,
+    "files": {
+      "before/390/after-click.png": "8a02be31f76e32500b70efdb3b3c2af6a5b4fddd32cade09563a4fec888cadc7",
+      "before/390/before-click.png": "da8f4bc54847d439f5db9a6c94119d6e43648f38433fa30fc29c4f1a95db1a58",
+      "before/390/discard.json": "b1d2c33cfe042ebdb3aa504597cc2dda97a2d8fa206773f948820036962a3bf2"
+    },
+    "run": 47071318122,
+    "runner": "93ff34f9595e62a6345666329eb3328c398d2137",
+    "sha256": "b133b043da59218f98444bc4540b0e2e8d8b1c8252909b6c45c7541bf2dab344"
+  },
+  "p128-discard-repaired-1400": {
+    "artifact": 15702172203,
+    "bytes": 1706199,
+    "files": {
+      "repaired/1400/after-click.png": "ddf5508196b3b2f087778e2640d826e3c122545ce33d86358a4af4bf9e1563fd",
+      "repaired/1400/before-click.png": "4fb72cb55c30ff1b7dbd535af13814c0cb4667c5dbe639b516b8a3c70205b673",
+      "repaired/1400/discard.json": "e31158296429011f92fcbba73d8ede230bc56d8b52e67991eeaa2d77b84e6336"
+    },
+    "run": 47071318122,
+    "runner": "93ff34f9595e62a6345666329eb3328c398d2137",
+    "sha256": "9051dad937b91a8cd0186f107362bdce814d2b59fc3f7bf42cd43a7cb277fbfb"
+  },
+  "p128-discard-repaired-390": {
+    "artifact": 15703470792,
+    "bytes": 725206,
+    "files": {
+      "bookmark-negative-controls.tap": "5a908b5458f0639882750a85bbb50caa280addac138b289456eab73edfba5bec",
+      "repaired/390/after-click.png": "ace085f52d4ff29ed033d6aa024ad8c37d1669bc2e2346c69aa36a181c9f744b",
+      "repaired/390/before-click.png": "da8f4bc54847d439f5db9a6c94119d6e43648f38433fa30fc29c4f1a95db1a58",
+      "repaired/390/discard.json": "e1357afecb5d1ff49dcd85daf5249b195de7dc65e95b1b73851d45f43c57c821",
+      "selection-negative-controls.json": "1bfd103ee4dee645bcf93a9bcc1cb642cdd46121f921b18539652c0cbbff6ad3"
+    },
+    "run": 47071318122,
+    "runner": "93ff34f9595e62a6345666329eb3328c398d2137",
+    "sha256": "1e33f7f0cc1b72dc985e398a64d2bd2be84f2818859a63a735fbea493ca8bd83"
+  },
+  "p128-repaired": {
+    "artifact": 15702023157,
+    "bytes": 9021,
+    "files": {},
+    "run": 47070454210,
+    "runner": "22ae301a47a45d8a139e99234f362546047c6ec2",
+    "sha256": "a2bc756b1808577644ab6d23472f24b3609d8b47a633b28e604726bd0ba98d29"
+  }
+}

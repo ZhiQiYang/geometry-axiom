@@ -1,0 +1,18 @@
+✔ S5_SOURCE_RAW_HALF_INPUT: input handlers preserve unfinished minus, leading zeros and spaces across both sources (18.800451ms)
+✔ S5_SOURCE_RETURN_NEW_NAVIGATION: a late source return cannot pull focus from newer face work (4.482559ms)
+✔ S5_SOURCE_RETURN_CHANGED_PLACEMENT: changing the focused placement invalidates a delayed return (1.986163ms)
+✔ S5_SOURCE_PENDING_READ_NEW_WORK: a delayed reread cannot replace or close a newer form (2.580981ms)
+✔ S5_SOURCE_DELETED_TARGET: removed existing finish keeps the raw draft but refuses overwrite (3.663589ms)
+✔ S5_SOURCE_EXACT_CONFIRMED_OWNER: changed card, field kind or generation cannot auto-select the threshold (7.485533ms)
+✔ S5_SOURCE_READ_RETRY_CONFIRMED: retrying a failed read still applies only the exact confirmed threshold (3.598594ms)
+✔ S5_MATERIAL_QUEUED_RETURN_OWNER: a new source opening supersedes a close callback queued in the same turn (4.247501ms)
+✔ S5_MATERIAL_QUEUED_RETURN_CONTEXT: a project replacement before the queued callback prevents return (1.421269ms)
+✔ S5_SOURCE_CANCEL_RETRY_TICKET: cancelling a failed reread invalidates the old source continuation (2.366554ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 102.464839
