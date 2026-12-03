@@ -13,8 +13,8 @@ jobs:
       matrix:
         width: [1400,390]
         target:
-          - {group: form-main, mode: after, sha: 50df9af684a620ff54631c5536d03bfc213508e5}
-          - {group: bom, mode: after, sha: 50df9af684a620ff54631c5536d03bfc213508e5}
+          - {group: form-main, mode: after, sha: 9f5409e7f4c2d59aa5d9dbf3c6fdfa31a44757a6}
+          - {group: bom, mode: after, sha: 9f5409e7f4c2d59aa5d9dbf3c6fdfa31a44757a6}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
