@@ -50,8 +50,8 @@ async function openSourceInspector({read, wait, send, click, sleep, frame}) {
   } finally {
     events = await read("document.querySelector('#workspaceToggleRight').__sourceInspectorPointer()");
   }
-  const expected = ['pointerdown','pointerup','click'];
-  if (events.length !== expected.length || !events.every((e,i) => e.type === expected[i] && e.trusted)) {
+  if (events.map(event => event.type).join(',') !== 'pointerdown,pointerup,click' ||
+      !events.every(event => event.trusted)) {
     throw Error('SOURCE_FACE_INSPECTOR_TRUSTED_POINTER: ' + JSON.stringify(events));
   }
   await sleep(80);
