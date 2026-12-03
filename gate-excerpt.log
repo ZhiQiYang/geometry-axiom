@@ -1,0 +1,13 @@
+2026-12-03T08:11:47.6546199Z   ref: 9ccb02d94452f3e847078125e4a27e3c266dd27b
+2026-12-03T08:11:52.4721601Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 9ccb02d94452f3e847078125e4a27e3c266dd27b
+2026-12-03T08:12:45.9851560Z  * branch              9ccb02d94452f3e847078125e4a27e3c266dd27b -> FETCH_HEAD
+2026-12-03T08:12:45.9938896Z [command]/usr/bin/git checkout --progress --force 9ccb02d94452f3e847078125e4a27e3c266dd27b
+2026-12-03T08:12:59.1723647Z Note: switching to '9ccb02d94452f3e847078125e4a27e3c266dd27b'.
+2026-12-03T08:12:59.2111601Z 9ccb02d94452f3e847078125e4a27e3c266dd27b
+2026-12-03T08:12:59.2913075Z [36;1mtest "$(git rev-parse HEAD)" = 9ccb02d94452f3e847078125e4a27e3c266dd27b[0m
+2026-12-03T08:13:00.5026979Z ##[group]Run python3 -B .github/scripts/evidence_records.py plan --root . > "$RUNNER_TEMP/intake/mutations.json"
+2026-12-03T08:13:31.2949084Z EVIDENCE_RECORDS_REFUSED: ambiguous distinct fresh candidates: M01
+2026-12-03T08:13:31.3712245Z ##[error]Process completed with exit code 1.
+2026-12-03T08:13:31.3865843Z ##[group]Run python3 -B .github/scripts/evidence_records.py check --root . > "$RUNNER_TEMP/intake/strict.json"
+2026-12-03T08:14:01.9915476Z EVIDENCE_RECORDS_REFUSED: ambiguous distinct fresh candidates: M01
+2026-12-03T08:14:02.0658567Z ##[error]Process completed with exit code 1.

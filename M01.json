@@ -1,0 +1,248 @@
+{
+  "560": {
+    "from_adoption_zip": {
+      "input_key": "7ba979be2e741c4217fd666efaf2b97cffeb6ae89c29a23539ac2ef1c53c1286",
+      "candidate_sha256": "22174332371e665754b0c58a35b91791ec8d63a378b48489071fa52c099c390c",
+      "cas_object_sha256": "5625a7e54a7811c3f483099fbcefc7e7cd6bda83908fad45c9536cce6dafa8cf",
+      "record_sha256": "2858cd9f9a77ef349e90c35dda79734f5a294c0f8bf2fa4928921efffabe20de",
+      "shard": "core-1",
+      "execution_head": "5c55551972d8c40314c3f0d4f5168f21b3f0f4a0",
+      "origin_summary_sha256": "5ee822805e37c2a267d0afc06593c040ebb1e08eb4b928b6ecc44d2081a47ba3",
+      "origin_ledger_sha256": "6d24572c4fb476b4535fc57a068ec786d9085fe09ac81d86d7527ffe4e88e4ac"
+    },
+    "status_in_adoption": "updated",
+    "incoming_input_key": "7ba979be2e741c4217fd666efaf2b97cffeb6ae89c29a23539ac2ef1c53c1286",
+    "incoming_source_file": "geometry-core/kernel/geometry.c",
+    "incoming_closure": "855027ff919f6422ce62e48696364ad90316952f1931921533ff24cc984f3cce",
+    "incoming_record_sha256": "2858cd9f9a77ef349e90c35dda79734f5a294c0f8bf2fa4928921efffabe20de",
+    "verdict": "killed",
+    "killed_by": [
+      "_ax_i5_collinear_vertex_rect_corner.scene"
+    ],
+    "compile": {
+      "compile_command": [
+        "cc",
+        "-std=c11",
+        "-O2",
+        "<source>",
+        "-o",
+        "<output>",
+        "-lm"
+      ],
+      "compile_exit_code": 0,
+      "compile_sha256": "38f058ea0801edc120a8f48c296e92c4fb835b6ff3dd6d7db8b266a1b1c2873c"
+    },
+    "measured_binary_bytes": {
+      "M01/_mut.exe": {
+        "bytes": 1050408,
+        "sha256": "ae906b1c5554d9a25a8436b812f804a9558eefbd5aeefdd41af5c3bdc7b6e2b8"
+      },
+      "_baseline/baseline.exe": {
+        "bytes": 1050408,
+        "sha256": "887e3973ffbb24eb1b863a8f539d0ecdc5ad68e87729537f1a1c956e4a864fa3"
+      }
+    },
+    "test_command": [
+      "<python>",
+      "tests/run_tests.py",
+      "<binary>"
+    ],
+    "baseline": {
+      "exit_code": 0,
+      "stdout_sha256": "31f06ad8ff8db6d488916a646150925af8c4e0d8653b85b8e430eab69f3e1699",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "counts": {
+        "pass": 170,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "failed_cases": []
+    },
+    "attempts": [
+      {
+        "exit_code": 1,
+        "stdout_sha256": "9a37bde99701aa1bcec0011f2053b2686a2dbc520de9ce003fe5d252c63d62a5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts": {
+          "pass": 169,
+          "fail": 1,
+          "infrastructure": 0
+        },
+        "failed_cases": [
+          {
+            "scene": "_ax_i5_collinear_vertex_rect_corner.scene",
+            "status": "fail",
+            "detail": "FAIL 應接受但拒絕: <repo>/_ax_i5_collinear_vertex_rect_corner.scene:7: R6/I5/I6 timber 1: 有合法跨距但都不接觸引用的邊",
+            "oracle": "geometry-output"
+          }
+        ]
+      }
+    ],
+    "m01_execution_log_lines": [
+      "M01  exe 已重編",
+      "M01  KILLED    I5：邊上判定:含端點改嚴格(端點不在邊上)  <- _ax_i5_collinear_vertex_rect_corner.scene: FAIL 應接受但拒絕: <repo>/_ax_i5_collinear_vertex_rect_corner.scene:7: R6/I5/I6 timber 1: 有合法跨距但都不接觸引用的邊"
+    ],
+    "candidate_url": "https://github.com/ZhiQiYang/geometry-axiom/blob/258a35d2367ae48dd3b465160346996671e76545/.github/evidence/mutations/candidates/M01/7ba979be2e741c4217fd666efaf2b97cffeb6ae89c29a23539ac2ef1c53c1286/22174332371e665754b0c58a35b91791ec8d63a378b48489071fa52c099c390c.json"
+  },
+  "552": {
+    "from_adoption_zip": {
+      "input_key": "7ba979be2e741c4217fd666efaf2b97cffeb6ae89c29a23539ac2ef1c53c1286",
+      "candidate_sha256": "36205ae1b3b2bcc9c40028294ecd6ca6d3df7fe2e4f84459a64253748b609fd4",
+      "cas_object_sha256": "1a9e492f35a1dfac0880d59f9ee755ce99669d5c29c08838521717ec42abbd38",
+      "record_sha256": "e80d15787e85ce17c3f4163c14c6ab87286195b8bd62641e36a9d51b1d6ee51d",
+      "shard": "core-1",
+      "execution_head": "2cbbb3d2221369173896e8ccfe7527e18f7225a7",
+      "origin_summary_sha256": "73f987be54b49e2904485a8ac736c93a461c21db9b42e0df41c2fb40ac0f9bd3",
+      "origin_ledger_sha256": "eccf1e4bc9140f1334b8d07f18f04072bbae0f881c38a021a80b88580490ed3b"
+    },
+    "status_in_adoption": "updated",
+    "incoming_input_key": "7ba979be2e741c4217fd666efaf2b97cffeb6ae89c29a23539ac2ef1c53c1286",
+    "incoming_source_file": "geometry-core/kernel/geometry.c",
+    "incoming_closure": "855027ff919f6422ce62e48696364ad90316952f1931921533ff24cc984f3cce",
+    "incoming_record_sha256": "e80d15787e85ce17c3f4163c14c6ab87286195b8bd62641e36a9d51b1d6ee51d",
+    "verdict": "killed",
+    "killed_by": [
+      "_ax_i5_collinear_vertex_rect_corner.scene"
+    ],
+    "compile": {
+      "compile_command": [
+        "cc",
+        "-std=c11",
+        "-O2",
+        "<source>",
+        "-o",
+        "<output>",
+        "-lm"
+      ],
+      "compile_exit_code": 0,
+      "compile_sha256": "38f058ea0801edc120a8f48c296e92c4fb835b6ff3dd6d7db8b266a1b1c2873c"
+    },
+    "measured_binary_bytes": {
+      "M01/_mut.exe": {
+        "bytes": 1050408,
+        "sha256": "ae906b1c5554d9a25a8436b812f804a9558eefbd5aeefdd41af5c3bdc7b6e2b8"
+      },
+      "_baseline/baseline.exe": {
+        "bytes": 1050408,
+        "sha256": "887e3973ffbb24eb1b863a8f539d0ecdc5ad68e87729537f1a1c956e4a864fa3"
+      }
+    },
+    "test_command": [
+      "<python>",
+      "tests/run_tests.py",
+      "<binary>"
+    ],
+    "baseline": {
+      "exit_code": 0,
+      "stdout_sha256": "31f06ad8ff8db6d488916a646150925af8c4e0d8653b85b8e430eab69f3e1699",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "counts": {
+        "pass": 170,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "failed_cases": []
+    },
+    "attempts": [
+      {
+        "exit_code": 1,
+        "stdout_sha256": "9a37bde99701aa1bcec0011f2053b2686a2dbc520de9ce003fe5d252c63d62a5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts": {
+          "pass": 169,
+          "fail": 1,
+          "infrastructure": 0
+        },
+        "failed_cases": [
+          {
+            "scene": "_ax_i5_collinear_vertex_rect_corner.scene",
+            "status": "fail",
+            "detail": "FAIL 應接受但拒絕: <repo>/_ax_i5_collinear_vertex_rect_corner.scene:7: R6/I5/I6 timber 1: 有合法跨距但都不接觸引用的邊",
+            "oracle": "geometry-output"
+          }
+        ]
+      }
+    ],
+    "m01_execution_log_lines": [
+      "M01  exe 已重編",
+      "M01  KILLED    I5：邊上判定:含端點改嚴格(端點不在邊上)  <- _ax_i5_collinear_vertex_rect_corner.scene: FAIL 應接受但拒絕: <repo>/_ax_i5_collinear_vertex_rect_corner.scene:7: R6/I5/I6 timber 1: 有合法跨距但都不接觸引用的邊"
+    ],
+    "candidate_url": "https://github.com/ZhiQiYang/geometry-axiom/blob/1c081d80ae1a448766acf5952c709af2f28ef639/.github/evidence/mutations/candidates/M01/7ba979be2e741c4217fd666efaf2b97cffeb6ae89c29a23539ac2ef1c53c1286/36205ae1b3b2bcc9c40028294ecd6ca6d3df7fe2e4f84459a64253748b609fd4.json"
+  },
+  "545": {
+    "from_adoption_zip": null,
+    "status_in_adoption": "retained",
+    "incoming_input_key": "6f6c4e41e6cd96df17be9d95af055045448a2f55e77adb82a3a2d54e49bc2652",
+    "incoming_source_file": "geometry-core/kernel/geometry.c",
+    "incoming_closure": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+    "incoming_record_sha256": "1917fbb53140902771a347d82ae8faca2380241492606a83be60d7861787087c",
+    "verdict": "killed",
+    "killed_by": [
+      "_ax_i5_collinear_vertex_rect_corner.scene"
+    ],
+    "compile": {
+      "compile_command": [
+        "cc",
+        "-std=c11",
+        "-O2",
+        "<source>",
+        "-o",
+        "<output>",
+        "-lm"
+      ],
+      "compile_exit_code": 0,
+      "compile_sha256": "38f058ea0801edc120a8f48c296e92c4fb835b6ff3dd6d7db8b266a1b1c2873c"
+    },
+    "measured_binary_bytes": {
+      "M01/_mut.exe": {
+        "bytes": 1050408,
+        "sha256": "ae906b1c5554d9a25a8436b812f804a9558eefbd5aeefdd41af5c3bdc7b6e2b8"
+      },
+      "_baseline/baseline.exe": {
+        "bytes": 1050408,
+        "sha256": "887e3973ffbb24eb1b863a8f539d0ecdc5ad68e87729537f1a1c956e4a864fa3"
+      }
+    },
+    "test_command": [
+      "<python>",
+      "tests/run_tests.py",
+      "<binary>"
+    ],
+    "baseline": {
+      "exit_code": 0,
+      "stdout_sha256": "31f06ad8ff8db6d488916a646150925af8c4e0d8653b85b8e430eab69f3e1699",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "counts": {
+        "pass": 170,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "failed_cases": []
+    },
+    "attempts": [
+      {
+        "exit_code": 1,
+        "stdout_sha256": "9a37bde99701aa1bcec0011f2053b2686a2dbc520de9ce003fe5d252c63d62a5",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "counts": {
+          "pass": 169,
+          "fail": 1,
+          "infrastructure": 0
+        },
+        "failed_cases": [
+          {
+            "scene": "_ax_i5_collinear_vertex_rect_corner.scene",
+            "status": "fail",
+            "detail": "FAIL 應接受但拒絕: <repo>/_ax_i5_collinear_vertex_rect_corner.scene:7: R6/I5/I6 timber 1: 有合法跨距但都不接觸引用的邊",
+            "oracle": "geometry-output"
+          }
+        ]
+      }
+    ],
+    "m01_execution_log_lines": [
+      "M01  exe 已重編",
+      "M01  KILLED    I5：邊上判定:含端點改嚴格(端點不在邊上)  <- _ax_i5_collinear_vertex_rect_corner.scene: FAIL 應接受但拒絕: <repo>/_ax_i5_collinear_vertex_rect_corner.scene:7: R6/I5/I6 timber 1: 有合法跨距但都不接觸引用的邊"
+    ],
+    "candidate_url": null
+  }
+}
