@@ -1,0 +1,28 @@
+{
+  "schema": "geometry-architecture-ci-receipt/1",
+  "sourceHead": "17213e6a65d978ffbd9158d5b558ed8c61d76215",
+  "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+  "runId": "47073068565",
+  "runAttempt": "1",
+  "complete": false,
+  "commands": [
+    {
+      "label": "architecture-cli",
+      "command": [
+        "<python>",
+        "-B",
+        "tests/architecture_contract.py",
+        "--root",
+        ".",
+        "--manifest",
+        "geometry-core/domain-decoupling/product-architecture.json"
+      ],
+      "cwd": "<repo>",
+      "exitCode": 1,
+      "stdout": "architecture-cli.stdout",
+      "stderr": "architecture-cli.stderr",
+      "stdoutSha256": "f12f312e31dfdd9e73be9a277a983ad4765a326585f46b0d453d19120331dc03",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

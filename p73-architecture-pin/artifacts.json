@@ -1,0 +1,60 @@
+[
+  {
+    "run": "47077694830",
+    "name": "architecture-original-evidence",
+    "artifactId": 15705650948,
+    "zipSha256": "sha256:66560d822ad593fb17be183ae7724f8bf38427516e5b9413e3f08b46af3ecc5d",
+    "files": {
+      "PRODUCT-ARCHITECTURE.md": "b1ab08a18e487bd476bd15eb419ca6f33f74045c49d4f08de33f727e31b995aa",
+      "architecture-cli.stdout": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda",
+      "architecture-cli.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "architecture-product.stderr": "97c67f67f5f0bd6a031404541b01a24e2ef7fe71c2f16161714b60a04dbb91ab",
+      "architecture-product.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "architecture-unit.stderr": "ad25259c893d2ce9e733e8ee9d0318fb000ccff5eea427a5ab07f44bf1a5d6a9",
+      "architecture-unit.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "product-architecture-receipt.json": "696d58d00b4bc5720cd4fff628e248dbfb5209056fbe2fe245703e5f042c28e5",
+      "product-architecture-scan.json": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda"
+    }
+  },
+  {
+    "run": "47078593739",
+    "name": "p73-digest-withdrawal",
+    "artifactId": 15705631891,
+    "zipSha256": "sha256:b471abd3766e41f3793a5feccd0d26971113ada3854930ba95886ad6fe1eb2a4",
+    "files": {
+      "audit.json": "f59a95733eba4220aa81368e38ea8f2bbcefba8414521501dbdfe183d43936c6",
+      "fixed-green.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "fixed-green.json": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda",
+      "one-pin.diff": "0a18f1f14cb0541de7074d37531fd871f1f508191b948d13db6a3be63d0e9a4e",
+      "restored-green.json": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda",
+      "restored-green.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "withdrawn-old-pin.json": "f12f312e31dfdd9e73be9a277a983ad4765a326585f46b0d453d19120331dc03",
+      "withdrawn-old-pin.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "run": "47077968665",
+    "name": "p73-digest-withdrawal",
+    "artifactId": 15705655307,
+    "zipSha256": "sha256:7884ba30d855a5bab841dfff9b14408a09e5b855d70c0b5a2c3845be6ec94f7a",
+    "files": {
+      "audit.json": "f59a95733eba4220aa81368e38ea8f2bbcefba8414521501dbdfe183d43936c6",
+      "fixed-green.json": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda",
+      "fixed-green.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "one-pin.diff": "0a18f1f14cb0541de7074d37531fd871f1f508191b948d13db6a3be63d0e9a4e",
+      "withdrawn-old-pin.json": "f12f312e31dfdd9e73be9a277a983ad4765a326585f46b0d453d19120331dc03",
+      "withdrawn-old-pin.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  {
+    "run": "47073068565",
+    "name": "architecture-original-evidence",
+    "artifactId": 15703766858,
+    "zipSha256": "sha256:205181adf1741dcc975c4735755e28007efda5472bb3bdc2f721a8f22b7faad1",
+    "files": {
+      "architecture-cli.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "product-architecture-receipt.json": "fbfe45de47660e2e8addd7c98b54b9e980f1269af210414e360c70dd5dc71896",
+      "architecture-cli.stdout": "f12f312e31dfdd9e73be9a277a983ad4765a326585f46b0d453d19120331dc03"
+    }
+  }
+]

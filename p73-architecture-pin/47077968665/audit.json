@@ -1,0 +1,19 @@
+{
+  "fixed": "420250c9a3d924f2b3c787942b1b28ea97f4568a",
+  "parent": "17213e6a65d978ffbd9158d5b558ed8c61d76215",
+  "fragment": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/uiux_review_test.js.json",
+  "from": "735122184318cd1ca6f0c4af87d7bea068741ef638240b65f93962f3e9a3cd47",
+  "to": "738a6fbd1f09e0294a5e2654c777902254ad385fe0df33ba3d392d2c435c17b8",
+  "reviewedEntry": {
+    "hashMode": "lf",
+    "path": "geometry-web/uiux_review_test.js",
+    "reason": "Dedicated acceptance/test driver uiux_review_test.js; invoked by test harnesses, not by product runtime or served application entry points.",
+    "sha256": "735122184318cd1ca6f0c4af87d7bea068741ef638240b65f93962f3e9a3cd47"
+  },
+  "ownedSourceCount": 374,
+  "productReferences": [],
+  "cdpCaller": [
+    "    await require('./uiux_review_test.js')({send,eval_,sleep,click,waitForUI,captureNewToasts,expectNativeDialog,exceptionCount:()=>excN});"
+  ],
+  "cdpTestDriver": "geometry-web/cdp_test.js"
+}
