@@ -1,0 +1,331 @@
+{
+  "main": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "train": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+  "h5": "1ced3f4acea8218f88a61b6e41624db1f9557c74",
+  "r18": "ed97478b84abebc15fe9116549c5f20277c1f760",
+  "distinct_paths_checked": 151,
+  "groups": {
+    "h5": {
+      "delta_paths": 142,
+      "path_overlap": [
+        {
+          "path": "BACKLOG.md",
+          "base": "044dc40df21009bd09713b1a7c8f93a5a9b07e9a",
+          "stage": "89615db02d05cd4c9fc0a4423716da09ea390c92",
+          "witness": "a3ab1f60bbb8ad39c8ac9eec6c13e86c84e28ce9"
+        },
+        {
+          "path": "geometry-web/app.css",
+          "base": "7d2ee97e92a20b1ccc24c499ec126ff58da9e708",
+          "stage": "eb4d4cb1ce33e288c979aaede1634b4926c68108",
+          "witness": "615ae70511931b58966312765ffc20d7ff210a25"
+        },
+        {
+          "path": "geometry-web/app.js",
+          "base": "8ba477ac1f2f21ac70eac9159c13ae108017193f",
+          "stage": "cafcb0a49601fee783adf21f3bff0c61ac09d77b",
+          "witness": "f02109e04a64cc4cee34016f052e2c80f45e1956"
+        },
+        {
+          "path": "geometry-web/docs/DOM-CONTRACT.md",
+          "base": "da48600ff4bf055d51862d21a583ef75047eabe1",
+          "stage": "8b7ce45f3c9848b0cba8d93f07c9bd90b4b58369",
+          "witness": "1741c2f597883f78bf273a17e9591c044a258ce8"
+        },
+        {
+          "path": "geometry-web/engineering-workspace.js",
+          "base": "fd08cb46ea1980af82c99f19243896e74de0ed1b",
+          "stage": "79dd974af62a5e488399b364c639a56674a0fa0d",
+          "witness": "6efc2d0440307657cf5e494ba9be305bc6f33ef7"
+        },
+        {
+          "path": "geometry-web/grid-system-workspace.js",
+          "base": "c4532321895cd0344a5b3d59668ea5d17c9a8b96",
+          "stage": "faecb8fccc14291c51ee0354f495ba348487b541",
+          "witness": "f9b56ab56ec3484d5100cea395e864fc5144e180"
+        },
+        {
+          "path": "geometry-web/index.html",
+          "base": "548d946a7c4cd15491cc0462fbd755c8dbf9dba8",
+          "stage": "98832ebc6352c0eac90d7d8aa4ea9377e151e189",
+          "witness": "1af25bfe4bd51433c239c059272f42a2a6b271ae"
+        },
+        {
+          "path": "geometry-web/panel-fill-adapter.js",
+          "base": "e11f612c321c9d0b46db162bee6684c0c072a534",
+          "stage": "70499fc746dc6c0f5fc6b66913fed1c498ab3345",
+          "witness": "2ec5050ff79c921b0a50dacb30885353124ee795"
+        },
+        {
+          "path": "geometry-web/panel-fill-workspace.js",
+          "base": "47db13053858ecb3bdc2135a29eb82e2b544ac5d",
+          "stage": "ee54a838d42d14836b326db841cb54191a644080",
+          "witness": "40be9b2c8debf14a2681339ad783d20e79d76872"
+        },
+        {
+          "path": "geometry-web/reference-ui.js",
+          "base": "db7faaeba8dbe771be2c1e13ba40644bf7cb9e8b",
+          "stage": "d8c09e7e5fdc71675c637b22eaa0cef0ce8a67e2",
+          "witness": "b9368ba3cfdf07368919e83a89328a1180697818"
+        },
+        {
+          "path": "geometry-web/space-workspace.js",
+          "base": "02b23c44d21d7a6a2d21f4017d15a7b5a3253bb3",
+          "stage": "1b25ea205fd6105691d0d94e680d9596865fc046",
+          "witness": "d51b6b0ec7cb12c7abf50284fa4b98a7d1c93551"
+        },
+        {
+          "path": "geometry-web/workspace-height.css",
+          "base": "3ee71114531f59744f231431837b82cac2be1e14",
+          "stage": "785a86192bf34a3438972b530baf3f4cdd1aaf85",
+          "witness": "8bc1a016f2fa2ce43b8c98a83feac22f5edbc0f7"
+        },
+        {
+          "path": "tests/test_unittest_runner.py",
+          "base": "d69d92c5758efbb853914108a9aa4fc370c4ad88",
+          "stage": "110df6faa471fdd98b883300d07c9833630f2dcb",
+          "witness": "2603146597bd0319f590f8f8c714183d0e608f9a"
+        }
+      ]
+    },
+    "r18_original_tp": {
+      "delta_paths": 6,
+      "path_overlap": []
+    },
+    "r18_with_measurements": {
+      "delta_paths": 10,
+      "path_overlap": []
+    }
+  },
+  "r18_touched_paths": [
+    {
+      "path": "geometry-web/refusal-messages.js",
+      "main": null,
+      "train": null,
+      "h5": "f0031e743ea5d831e3ae87a41498adee9acb4e3d",
+      "r18": "d2487b363b369578915244bb14a8dcbfdf9a3d66",
+      "original_T_or_P": true
+    },
+    {
+      "path": "tests/diagnostics/b188/stagger-refusal-browser.cjs",
+      "main": null,
+      "train": null,
+      "h5": null,
+      "r18": "b650b607b0c3c1cc2680556505329437cd9c86fa",
+      "original_T_or_P": true
+    },
+    {
+      "path": "tests/native-costs.d/node__b188-stagger-refusal.json",
+      "main": null,
+      "train": null,
+      "h5": null,
+      "r18": "69086d955ad4949ad0f33570d991b91d690b4c36",
+      "original_T_or_P": false
+    },
+    {
+      "path": "tests/native-costs.d/py__test_b188_stagger_native.json",
+      "main": null,
+      "train": null,
+      "h5": null,
+      "r18": "8a5e86399cdc9c6bb1cf4e53215b8cd06b079430",
+      "original_T_or_P": false
+    },
+    {
+      "path": "tests/registry-evidence/native/57897aa58747c9609caff9d2c406f54e03fe731f0c82950937ff56eb1e24326d.json",
+      "main": null,
+      "train": null,
+      "h5": null,
+      "r18": "9d5b4e2c71a3145d4eadeb6fe36e6ef3fefe58a8",
+      "original_T_or_P": false
+    },
+    {
+      "path": "tests/registry-evidence/native/f33945818308fa66d0ca49081805d8765e153b7e8fcd24513f2b1dcf29e9e914.json",
+      "main": null,
+      "train": null,
+      "h5": null,
+      "r18": "7d325a70cd5077243ac5fa1809ceb32333f3e9c4",
+      "original_T_or_P": false
+    },
+    {
+      "path": "tests/suites.d/node__b188-stagger-refusal.json",
+      "main": null,
+      "train": null,
+      "h5": null,
+      "r18": "b48d4ddf00dec9bd6d3e8ce4a2041ee6d429787c",
+      "original_T_or_P": true
+    },
+    {
+      "path": "tests/suites.d/py__test_b188_stagger_native.json",
+      "main": null,
+      "train": null,
+      "h5": null,
+      "r18": "3d54f6e727a17b28733670bbff29b83e78316402",
+      "original_T_or_P": true
+    },
+    {
+      "path": "tests/test_b188_stagger_native.py",
+      "main": null,
+      "train": null,
+      "h5": null,
+      "r18": "780d8e63d583ad1daeba135ae64b8290fa44bc2e",
+      "original_T_or_P": true
+    },
+    {
+      "path": "tests/test_b188_stagger_refusal.js",
+      "main": null,
+      "train": null,
+      "h5": null,
+      "r18": "cb96e72dcd4becf94d4faf72d37c97f21d19a313",
+      "original_T_or_P": true
+    }
+  ],
+  "file_level_text_diagnostic": [
+    {
+      "path": "BACKLOG.md",
+      "exit": 0,
+      "conflict_count": 0,
+      "hunks": []
+    },
+    {
+      "path": "geometry-web/app.css",
+      "exit": 0,
+      "conflict_count": 0,
+      "hunks": []
+    },
+    {
+      "path": "geometry-web/app.js",
+      "exit": 0,
+      "conflict_count": 0,
+      "hunks": []
+    },
+    {
+      "path": "geometry-web/docs/DOM-CONTRACT.md",
+      "exit": 0,
+      "conflict_count": 0,
+      "hunks": []
+    },
+    {
+      "path": "geometry-web/engineering-workspace.js",
+      "exit": 0,
+      "conflict_count": 0,
+      "hunks": []
+    },
+    {
+      "path": "geometry-web/grid-system-workspace.js",
+      "exit": 0,
+      "conflict_count": 0,
+      "hunks": []
+    },
+    {
+      "path": "geometry-web/index.html",
+      "exit": 0,
+      "conflict_count": 0,
+      "hunks": []
+    },
+    {
+      "path": "geometry-web/panel-fill-adapter.js",
+      "exit": 0,
+      "conflict_count": 0,
+      "hunks": []
+    },
+    {
+      "path": "geometry-web/panel-fill-workspace.js",
+      "exit": 2,
+      "conflict_count": 2,
+      "hunks": [
+        {
+          "stage_context_before": [
+            "  const hostRecords=(s,id)=>s.snapshot.derivedPlacements.filter(r=>r.definition.fillId===id);",
+            "  const gridRecords=(s,id)=>list(s.snapshot.fillGrids).filter(r=>r.definition.hostId===id);"
+          ],
+          "stage_excerpt": [
+            "  // Copy a native frame into an unsubmitted draft. Never infer N or structure side.",
+            "  const axisWord=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isSafeInteger)?"
+          ],
+          "base_excerpt": [],
+          "h5_excerpt": [
+            "  function refusalPresentation(s){",
+            "    const diagnostic=s.candidate?{violations:s.candidate.violations,errors:s.candidate.uiContract.errors}:s.refusalDiagnostics;"
+          ]
+        },
+        {
+          "stage_context_before": [
+            "      <details class=\"pf-source-preparation\"><summary>來源與本片能力</summary><p>材料與尺寸參數須先在既有工程規格獨立確認。取消本次鋪排不會撤回先前已正式確認的來源。</p><button type=\"button\" data-pf-action=\"sources\"${['confirming','unknown'].includes(s.phase)?' disabled':''}>前往既有工程規格準備來源</button><p>本片：完成面、鋪排、板縫支撐與派生宿主（PF1–3＋PF-H）${s.contract?.supportedActions.includes('create-from-fill-grid')?'，以及既有宿主的跟隨鋪排主格（PF-4A）':''}。PF-6 角材建議、PF-4 獨立網格快照、PF-5 空間流程尚未提供，沒有可執行動作。整體 complete:false。</p><p>服務支援：${esc(s.contract?.supportedActions.join('、')??'尚未取得相容契約')}；範圍完整：${s.contract?String(s.contract.completeForScope):'未知'}。</p></details>",
+            "      ${s.draft?results(s):''}"
+          ],
+          "stage_excerpt": [
+            "      ${(s.candidate?.violations?.length||s.candidate?.uiContract.errors.length)?`<section class=\"pf-diagnostics\" role=\"alert\"><h3>原生診斷</h3><pre>${esc(JSON.stringify({violations:s.candidate?.violations,errors:s.candidate?.uiContract.errors},null,2))}</pre></section>`:''}",
+            "      <div class=\"pf-actions\"><button type=\"button\" data-pf-action=\"preview\"${!s.draft||(s.retired&&!s.resumeBookmark)||['loading','previewing','confirming','unknown'].includes(s.phase)?' disabled':''}>${s.resumeBookmark?'重新讀取來源':'預覽'}</button><button type=\"button\" data-pf-action=\"confirm\"${s.phase!=='confirmable'||s.retired?' disabled':''}>確認一次變更</button><button type=\"button\" data-pf-action=\"cancel\"${['confirming','unknown'].includes(s.phase)?' disabled':''}>取消／返回</button></div></section>`;"
+          ],
+          "base_excerpt": [
+            "      ${(s.candidate?.violations?.length||s.candidate?.uiContract.errors.length)?`<section class=\"pf-diagnostics\" role=\"alert\"><h3>原生診斷</h3><pre>${esc(JSON.stringify({violations:s.candidate?.violations,errors:s.candidate?.uiContract.errors},null,2))}</pre></section>`:''}",
+            "      <div class=\"pf-actions\"><button type=\"button\" data-pf-action=\"preview\"${!s.draft||s.retired||['loading','previewing','confirming','unknown'].includes(s.phase)?' disabled':''}>預覽</button><button type=\"button\" data-pf-action=\"confirm\"${s.phase!=='confirmable'||s.retired?' disabled':''}>確認一次變更</button><button type=\"button\" data-pf-action=\"cancel\"${['confirming','unknown'].includes(s.phase)?' disabled':''}>取消／返回</button></div></section>`;"
+          ],
+          "h5_excerpt": [
+            "      ${(refusal.diagnostic?.violations?.length||refusal.diagnostic?.errors?.length)?(refusal.messages.length?`<details class=\"pf-diagnostics\"><summary>完整原生診斷（代碼與條文）</summary><pre>${esc(JSON.stringify(refusal.diagnostic,null,2))}</pre></details>`:`<section class=\"pf-diagnostics\" role=\"alert\"><h3>原生診斷</h3><pre>${esc(JSON.stringify(refusal.diagnostic,null,2))}</pre></section>`):''}",
+            "      <div class=\"pf-actions\"><button type=\"button\" data-pf-action=\"preview\"${!s.draft||s.retired||['loading','previewing','confirming','unknown'].includes(s.phase)?' disabled':''}>預覽</button><button type=\"button\" data-pf-action=\"confirm\"${s.phase!=='confirmable'||s.retired?' disabled':''}>確認一次變更</button><button type=\"button\" data-pf-action=\"cancel\"${['confirming','unknown'].includes(s.phase)?' disabled':''}>取消／返回</button></div></section>`;"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "geometry-web/reference-ui.js",
+      "exit": 0,
+      "conflict_count": 0,
+      "hunks": []
+    },
+    {
+      "path": "geometry-web/space-workspace.js",
+      "exit": 0,
+      "conflict_count": 0,
+      "hunks": []
+    },
+    {
+      "path": "geometry-web/workspace-height.css",
+      "exit": 0,
+      "conflict_count": 0,
+      "hunks": []
+    },
+    {
+      "path": "tests/test_unittest_runner.py",
+      "exit": 2,
+      "conflict_count": 2,
+      "hunks": [
+        {
+          "stage_context_before": [
+            "        profiles = native_shards.measured_profiles()",
+            "        added = native_shards.added_suite_costs()"
+          ],
+          "stage_excerpt": [
+            "        # Preserve each already reviewed fragment's exact identity/order/cost.",
+            "        # These positive contracts are not an ever-growing exclusion allowlist."
+          ],
+          "base_excerpt": [
+            "        # New fragments must pass the original receipt/declaration/source",
+            "        # validator before they leave this historical 321-suite scope."
+          ],
+          "h5_excerpt": [
+            "        # New fragments must pass the original receipt/declaration/source",
+            "        # validator before they leave this historical 321-suite scope."
+          ]
+        },
+        {
+          "stage_context_before": [
+            "        self.assertEqual(U1_ADDED_SUITES, set(added) & U1_ADDED_SUITES,",
+            "                         'U1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')"
+          ],
+          "stage_excerpt": [],
+          "base_excerpt": [
+            "        historical_additions = set(added) - fragment_additions",
+            "        self.assertFalse("
+          ],
+          "h5_excerpt": [
+            "        historical_additions = set(added) - fragment_additions",
+            "        self.assertFalse("
+          ]
+        }
+      ]
+    }
+  ],
+  "file_level_text_diagnostic_note": "只讀 git merge-file -p --diff3；三份是 main、固定 H5 見證及 #560 的原始 Git blob。只觀察文字衝突，未合流任何樹、未執行 H5。"
+}

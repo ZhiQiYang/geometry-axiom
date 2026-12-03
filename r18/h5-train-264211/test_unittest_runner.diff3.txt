@@ -1,0 +1,60 @@
+        profiles = native_shards.measured_profiles()
+        added = native_shards.added_suite_costs()
+<<<<<<< stage
+        # Preserve each already reviewed fragment's exact identity/order/cost.
+        # These positive contracts are not an ever-growing exclusion allowlist.
+        rows = (native_registry.load_registry(run_all.ROOT)
+                if native_registry.active(run_all.ROOT) else [])
+||||||| base
+        # New fragments must pass the original receipt/declaration/source
+        # validator before they leave this historical 321-suite scope.
+        # Merely inventing a new/ row and an added-cost dictionary is not proof.
+        verified = native_registry.timing_profile(run_all.ROOT)['added']
+        fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
+                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES)
+        self.assertFalse(
+            (set(added) & U1_ADDED_SUITES) - fragment_additions,
+            'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+=======
+        # New fragments must pass the original receipt/declaration/source
+        # validator before they leave this historical 321-suite scope.
+        # Merely inventing a new/ row and an added-cost dictionary is not proof.
+        verified = native_registry.timing_profile(run_all.ROOT)['added']
+        rows = (native_registry.load_registry(run_all.ROOT)
+                if native_registry.active(run_all.ROOT) else [])
+        # No per-PR blacklist: only declarations with original strict-verified
+        # source/cost receipts may leave the fixed historical scope. Intersect
+        # with verified names so a forged row+cost at a mock seam still fails.
+        fragment_additions = {row['name'] for row in rows
+                              if row['order'].startswith('new/')
+                              and row['name'] in verified}
+        self.assertFalse(
+            (set(added) & U1_ADDED_SUITES) - fragment_additions,
+            'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+>>>>>>> H5
+        u1_rows = [row for row in native_registry.load_registry(run_all.ROOT) if row['name'] in U1_ADDED_SUITES]
+        self.assertEqual(len(U1_ADDED_SUITES), len(u1_rows), 'U1_NEW_SUITES_REGISTERED_ONCE')
+
+        self.assertEqual(U1_ADDED_SUITES, set(added) & U1_ADDED_SUITES,
+                         'U1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+<<<<<<< stage
+||||||| base
+        historical_additions = set(added) - fragment_additions
+        self.assertFalse(
+            (set(added) & W7_ADDED_SUITES) - fragment_additions,
+            'W7_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        # Only explicitly reviewed additions may leave the 321-suite history.
+        # A fabricated new/ row with a matching cost is never an exemption.
+        rows = (native_registry.load_registry(run_all.ROOT)
+                if native_registry.active(run_all.ROOT) else [])
+=======
+        historical_additions = set(added) - fragment_additions
+        self.assertFalse(
+            (set(added) & W7_ADDED_SUITES) - fragment_additions,
+            'W7_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        # Existing named ownership/count/cost assertions remain independent.
+        # A fabricated new/ row with a matching cost is never an exemption.
+>>>>>>> H5
+        pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]
+        self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),
+
