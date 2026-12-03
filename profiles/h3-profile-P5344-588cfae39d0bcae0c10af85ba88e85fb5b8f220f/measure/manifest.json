@@ -1,0 +1,25 @@
+{
+  "schema": "geometry-canvas-section-measurement/1",
+  "execution_sha": "588cfae39d0bcae0c10af85ba88e85fb5b8f220f",
+  "head_sha": "588cfae39d0bcae0c10af85ba88e85fb5b8f220f",
+  "tree": "87e9c2c2a651114bfc53d9a368fc564d4c099d71",
+  "run_id": "47086997163",
+  "run_attempt": "1",
+  "module": "geometry-web/canvas_sections/P5344.js",
+  "module_sha256": "a55f8b0dca60065a7312d9f294f8e0b6dd74e1374315f58c5679490521754925",
+  "command": [
+    "node",
+    "geometry-web/cdp_test.js"
+  ],
+  "process_exit": 0,
+  "runtime_fresh": true,
+  "runtime_version": "2dc9b36877542b0f83ca57cac4e7c4bd8677ec50cb2e5dbfb1cc3f75edbcf0b9",
+  "capture_verified": true,
+  "acceptance": false,
+  "files": {
+    "stdout.log": "1c26c4ab5c6b035d1e1cf70f237374fc90b998c6568c940205300faf1d048801",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runtime.stdout": "e8e354b7261313f059e33856f079e1eb590b6fb59e875a5b1290bbbbce071625",
+    "runtime.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
