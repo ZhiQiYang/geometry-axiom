@@ -1,0 +1,33 @@
+name: 兩個 canvas 測具的來源排除逐項撤回
+on:
+  push:
+    branches: [codex/line4-canvas-source-pin-proof-20261203]
+permissions:
+  contents: read
+jobs:
+  scanner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 879e07b05c1f3e16145ae71ccada10a458584b40
+          fetch-depth: 5
+          persist-credentials: false
+      - name: 以原始 scanner 執行兩項各自綠、紅、還原
+        working-directory: product
+        env:
+          PARENT: ffe532aae191b3f3b58fe55781927edb8deb3d08
+          FIXED: 879e07b05c1f3e16145ae71ccada10a458584b40
+        run: python3 -B ../witness/verify.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: two-canvas-source-pins
+          path: output/
+          if-no-files-found: error
