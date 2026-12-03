@@ -1,0 +1,37 @@
+name: 合流樹核對既有架構收據
+on:
+  push:
+    branches: [codex/line4-canvas-cost-key-20261203]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 8da31af78fbbe83b4b28e23de3679cda71e92603
+          fetch-depth: 2
+          persist-credentials: false
+      - name: 從原 879e 架構作業讀取收據
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api repos/ZhiQiYang/geometry-axiom/actions/artifacts/15711887049/zip > "$RUNNER_TEMP/original.zip"
+          printf '%s  %s\n' f696382bdd5513d78909d0f6d5188eeec493cb7d9b47e80950b84ed35284cea5 "$RUNNER_TEMP/original.zip" | sha256sum -c -
+      - name: 實跑合流來源原始架構 freshness
+        working-directory: product
+        run: ARCHIVE="$RUNNER_TEMP/original.zip" python3 -B ../witness/check.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: merge-architecture-freshness
+          path: output/
+          if-no-files-found: error
