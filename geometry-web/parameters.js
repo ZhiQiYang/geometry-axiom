@@ -653,7 +653,7 @@ window.ParameterUI = (() => {
       oc.parameterCreating = false;
       clearTimeout(timer);
       if (ocFind('parameter', id)) {
-        selectObject('parameter', id);
+        if (selectObject('parameter', id)) preparation?.onConfirmedSelection?.(id, navigation);
         centerOnNode('parameter', id);
       } else renderInspector();
       toast('參數與引用物件已整筆更新，可復原。', 'success');
@@ -959,6 +959,7 @@ window.ParameterUI = (() => {
     sourcePreparation=preparation?{...preparation,parameterId:ids.parameter}:null;
     closePanels();ocSetSelection([]);oc.parameterCreating=true;state={context,card:{id:ids.parameter,name:preparation?'鋪排承接門檻':'參數',nextFieldId:2,fields:[{id:1,name:preparation?'X':'尺寸',type:'dimension',input:preparation?'8':'0'}]},fresh:true,changed:true,generation:0,busy:false,preview:null,results:new Map(),failure:null,template:'single',activeId:null,previewKind:'put',draftPos:canvasPosition ? {...canvasPosition} : null};
     drawObjects();if(innerWidth<=900)openPanel('right',$('toggleRight'));$('paramName')?.focus();
+    return true;
   }
   async function jump(kind,id) {
     if(!mayLeave())return;
