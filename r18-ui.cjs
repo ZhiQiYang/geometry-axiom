@@ -10,6 +10,19 @@ const rawPattern = /I24: 網格系統 (?:0|[1-9]\d*) 的 u、v 兩軸都設了�
 async function verify(width) {
   const S = await L.start({ viewport: { width, height: width === 390 ? 844 : 900 } });
   const page = S.p;
+  const readDom = expression => page.evaluate(expression);
+  const send = (method, params) => S.cdp.send(method, params);
+  const click = (x,y) => L.clickAt(S,x,y);
+  const sleep = ms => L.sleep(ms);
+  let ctl;
+  ctl = helpers.makeCtl({eval_:readDom,sleep,click},{
+    scroll:'center',attempts:8,pollMs:80,settleMs:100,hitElement:true,
+    before:async selector => {
+      if (selector === '#btnQuickGrid') await helpers.openCreateObjectMenu(readDom,ctl)(selector);
+    }
+  });
+  const key = helpers.makeKey({send,sleep},{afterMs:80});
+  const fill = helpers.makeFill({ctl,key,send,sleep},{afterMs:80});
   const tag = 'r18-' + width;
   const rawRows = [];
   const pending = [];
@@ -23,21 +36,18 @@ async function verify(width) {
     await L.lesson(S);
     await L.newProject(S);
     await L.lesson(S);
-    if (width === 390) {
-      await helpers.openCreateObjectMenu(expression => page.evaluate(expression), selector => L.click(S, selector))('#btnQuickGrid');
-    }
-    await L.click(S, width === 390 ? '#btnQuickGrid' : '#btnNewGridSystem');
+    await ctl(width === 390 ? '#btnQuickGrid' : '#btnNewGridSystem');
     await page.waitForFunction(() => document.querySelector('#infiniteGridWorkspace')?.open && !document.querySelector('#igName').disabled);
-    await L.fill(S, '#igName', 'R18 雙軸相位差 ' + width);
-    await L.fill(S, '#igUStep', '600');
-    await L.fill(S, '#igVStep', '600');
+    await fill('#igName', 'R18 雙軸相位差 ' + width);
+    await fill('#igUStep', '600');
+    await fill('#igVStep', '600');
     for (const [axis, field, value] of [['u','#igUStagger','400'],['v','#igVStagger','300']]) {
-      await L.click(S, '[data-ig-add-stagger="' + axis + '"]');
-      await L.fill(S, field, value);
+      await ctl('[data-ig-add-stagger="' + axis + '"]');
+      await fill(field, value);
     }
-    await L.key(S, 'Tab');
+    await key('Tab','Tab',9);
     assert.deepEqual(await page.locator('#igUStagger, #igVStagger').evaluateAll(nodes => nodes.map(e => e.value)), ['400','300']);
-    await L.click(S, '#igSaveSource');
+    await ctl('#igSaveSource');
     const dialog = page.locator('.reference-impact[open]');
     await dialog.waitFor();
     await page.waitForFunction(() => /I24|兩軸/.test(document.querySelector('.reference-impact[open]')?.textContent));
@@ -52,7 +62,7 @@ async function verify(width) {
     const initial = await read();
     await L.shot(S, tag + '-refusal');
     if (await dialog.locator('.impact-diagnostic summary').count()) {
-      await L.click(S, '.reference-impact[open] .impact-diagnostic summary');
+      await ctl('.reference-impact[open] .impact-diagnostic summary');
       await L.shot(S, tag + '-raw');
     }
     const expanded = await read();
@@ -82,7 +92,8 @@ async function verify(width) {
 
 (async () => {
   let bad = false;
-  for (const width of [1400, 390]) {
+  const widths = process.env.R18_NARROW_ONLY === '1' ? [390] : [1400, 390];
+  for (const width of widths) {
     try { await verify(width); } catch (e) { bad = true; console.error(e.stack); }
   }
   if (bad) process.exitCode = 1;
