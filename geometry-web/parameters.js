@@ -881,7 +881,7 @@ window.ParameterUI = (() => {
       if (!current(s) || s.busy || !preparation) return;
       if (!preparation.isCurrent()) { status('原專案或來源面已變更，請重新從面設定開啟。', true); return; }
       if (discardDraft) s.changed = false; // Explicit discard, after owner checks.
-      if (!mayLeave()) return;
+      if (!mayLeave({returningToSource: true})) return;
       sourcePreparation = null;
       try { await preparation.onReturn(); } catch (e) { toast(e.message, 'error'); }
     };
@@ -918,7 +918,7 @@ window.ParameterUI = (() => {
     loadLegacy(s);
     if (s.preview) showPreview(s, s.preview);
   }
-  function discard(s = state) {
+  function discard(s = state, {returningToSource = false} = {}) {
     if (s?.busy) return;
     clearTimeout(timer);
     if (s) retirePreview(s);
@@ -927,7 +927,10 @@ window.ParameterUI = (() => {
     paintDraft(null);
     oc.parameterCreating = false;
     ++serial;
-    if (s?.fresh) ocSetSelection([]);
+    // Returning an uncommitted source draft already has an empty selection.
+    // Clearing it again would advance navigation and invalidate its face bookmark.
+    const alreadyEmpty = !oc.sel && !oc.selection?.length;
+    if (s?.fresh && !(returningToSource && alreadyEmpty)) ocSetSelection([]);
     else {
       const pane = $('inspectorContent');
       pane.textContent = '';
@@ -935,11 +938,11 @@ window.ParameterUI = (() => {
     }
     return id;
   }
-  function mayLeave() {
+  function mayLeave(options) {
     if (!state) return true;
     if (state.busy) return false;
     if (state.changed && !window.confirm('參數有未套用的草稿。選擇確定會捨棄，取消可繼續編輯。')) return false;
-    discard();
+    discard(state, options);
     return true;
   }
   async function create(options = {}) {
