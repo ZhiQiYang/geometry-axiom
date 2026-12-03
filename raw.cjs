@@ -29,7 +29,7 @@ async function verify(){
       assert.ok(sample.top>=0 && sample.bottom<=804 && sample.hit && !sample.disabled && sample.footer && sample.saveEnabled);
       assert.match(sample.note,/原始輸入.*保存/);
     }
-    const expectedBlank=process.env.SAMPLE==='main';
+    const expectedBlank=['main','withdraw-d14'].includes(process.env.SAMPLE);
     assert.equal(blank.rawMatches,expectedBlank);
     assert.equal(blank.draftCount,expectedBlank?1:0);
     assert.equal(typed.rawMatches,true); assert.equal(typed.rawName,name); assert.equal(typed.draftCount,1);

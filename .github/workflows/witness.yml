@@ -12,11 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {sample: main, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
-          - {sample: member, sha: f3133d8494d9241532557c803cb3e14b44455c9e}
-          - {sample: candidate, sha: 9ccb02d94452f3e847078125e4a27e3c266dd27b}
-          - {sample: fixed, sha: f59979fcd847f0950a83b7a837f5222d4235f5f1}
-          - {sample: fixed-shard, sha: f59979fcd847f0950a83b7a837f5222d4235f5f1}
+          - {sample: fixed, sha: fb5002d7b3e98895d2ca84b8601addb0d77d662a}
+          - {sample: fixed-shard, sha: fb5002d7b3e98895d2ca84b8601addb0d77d662a}
+          - {sample: withdraw-d14, sha: fb5002d7b3e98895d2ca84b8601addb0d77d662a}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -47,3 +45,41 @@ jobs:
           path: output/
           if-no-files-found: error
           retention-days: 30
+  registry:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: carrier
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: fb5002d7b3e98895d2ca84b8601addb0d77d662a
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: 核對登錄、匯入器與所有獨立模組來源
+        run: |
+          mkdir output
+          cd product
+          node ../carrier/registry.cjs > ../output/registry.json
+          mrc=0
+          python3 -B .github/scripts/canvas_section_measure.py --section P73 --out ../output/measurement > ../output/measurement.log 2>&1 || mrc=$?
+          test "$mrc" -ne 0 && grep 'R386_CANVAS_MODULE_UNKNOWN' ../output/measurement.log
+          rc=0
+          node geometry-web/canvas_registry.js import-cost --id P73 > ../output/import-cost.log 2>&1 || rc=$?
+          cat ../output/import-cost.log
+          test "$rc" -eq 1 && grep -F 'R386_CANVAS_MODULE_UNKNOWN: P73' ../output/import-cost.log
+          test -z "$(git status --porcelain)"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p73-registry
+          path: output/
+          if-no-files-found: error

@@ -12,6 +12,14 @@ cd product
 test "$(git rev-parse HEAD)" = "$SHA"
 git ls-tree "$SHA" -- geometry-web/uiux_review_test.js geometry-web/grid-system-workspace.js > "$OUT/inputs.txt"
 printf '%s\n' "$SAMPLE $SHA" >> "$OUT/inputs.txt"
+if [[ "$SAMPLE" == withdraw-d14 ]]; then
+  file=geometry-web/grid-system-workspace.js
+  test "$(git hash-object "$file")" = 7f0f865d7efae370688c655da527d8f9d264a15b
+  curl --fail --retry 3 -L "https://raw.githubusercontent.com/ZhiQiYang/geometry-axiom/16f64b652bf9100c8db1d563dbba5b1c7f42a459/$file" -o "$file"
+  test "$(git hash-object "$file")" = c4532321895cd0344a5b3d59668ea5d17c9a8b96
+  git diff -- "$file" > "$OUT/withdrawal.patch"
+  test "$(git diff --name-only)" = "$file"
+fi
 npm run build > "$OUT/build.log" 2>&1
 python3 -Bu geometry-web/start_local.py --port 18839 > "$OUT/server.log" 2>&1 &
 server=$!
@@ -40,4 +48,5 @@ node "$carrier/raw.cjs"
 case "$SAMPLE" in
   main|fixed) test "$rc" -eq 0; grep -q '網格首屏主動作可見，專案保存保留原始來源草稿 @390 ✓' "$OUT/original-p73.log" ;;
   member|candidate) test "$rc" -eq 1; grep -q 'P73 assertion failed: 網格首屏主動作可見，專案保存保留原始來源草稿 @1382' "$OUT/original-p73.log" ;;
+  withdraw-d14) test "$rc" -eq 1; grep -E 'P73 assertion failed: 網格首屏主動作可見，專案保存保留原始來源草稿 @1382.*"draftsUnchanged":false' "$OUT/original-p73.log" ;;
 esac
