@@ -146,6 +146,20 @@ test('U1_APP_EMPTY_DIRECT_HOST_SHOWS_DERIVED_ROWS_AND_EXISTING_CUTTING_ENTRY',()
   assert.equal(h.element('timberScheduleCSV').disabled,false);
   assert.match(h.row(11).closest('.timber-schedule-row').textContent,/1197/);
   assert.match(h.row(11).closest('.timber-schedule-row').textContent,/承載面 2/);
+  h.env.fe.skeleton.members=h.references.timbers.map(({id,geometry})=>({
+    id,host:geometry.surface,length:geometry.length,
+  }));
+  h.render();
+  const layers=h.element('faceLayerList');
+  assert.deepEqual(layers.querySelectorAll('[data-face-skeleton-list-member]').map(row=>Number(row.dataset.faceSkeletonListMember)),
+    [11,12],'H3_G2_READONLY_SKELETONS_KEEP_THEIR_IDS');
+  const actions=()=>layers.querySelectorAll('button').map(button=>button.textContent);
+  assert.ok(actions().some(label=>label.includes('面 9 的鋪排承載面上有 2 支角材')),
+    'H3_G2_SOURCE_SCHEDULE_ACTION_WITH_READONLY_SKELETONS');
+  h.env.fe.timberReferenceData.timbers=[];
+  h.render();
+  assert.ok(!actions().some(label=>label.includes('沒有直屬角材')),
+    'H3_G2_SKELETONS_DO_NOT_SHOW_AN_EMPTY_TIMBER_ACTION');
 });
 test('U1_APP_CUTTING_EVENT_PASSES_NONEMPTY_ACTUAL_HOST_SCOPES',async()=>{
   const h=harness();h.requiredRows();await h.cutting();
