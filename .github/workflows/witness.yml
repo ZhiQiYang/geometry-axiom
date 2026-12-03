@@ -1,7 +1,7 @@
-name: 第四線兩寬走查
+name: 第四線角材來源與已存空間雙寬走查
 on:
   push:
-    branches: [codex/line4-v533-witness-20261202]
+    branches: [codex/line4-h3-walk-2642119c-w]
 permissions:
   contents: read
 jobs:
@@ -13,8 +13,7 @@ jobs:
       matrix:
         width: [1400,390]
         target:
-          - {group: form-main, mode: after, sha: 9f5409e7f4c2d59aa5d9dbf3c6fdfa31a44757a6}
-          - {group: bom, mode: after, sha: 9f5409e7f4c2d59aa5d9dbf3c6fdfa31a44757a6}
+          - {group: bom, mode: after, sha: ca9c0c7a897e353705ea177e73fe970fd516b456}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -46,3 +45,76 @@ jobs:
           path: out/
           if-no-files-found: error
           retention-days: 30
+
+  named:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: ca9c0c7a897e353705ea177e73fe970fd516b456
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - working-directory: product
+        run: |
+          mkdir -p ../out
+          set -o pipefail
+          test "$(git rev-parse HEAD)" = ca9c0c7a897e353705ea177e73fe970fd516b456
+          node --test tests/test_source_schedule_app.js | tee ../out/source-schedule.tap
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: named-source-schedule-ca9c0c7a897e353705ea177e73fe970fd516b456
+          path: out/
+          if-no-files-found: error
+  source-control:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: ca9c0c7a897e353705ea177e73fe970fd516b456
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - working-directory: product
+        run: |
+          set -euo pipefail
+          mkdir -p ../out
+          test "$(git rev-parse HEAD^)" = 588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          test "$(git diff --name-only HEAD^ HEAD)" = geometry-web/app.js
+          git checkout --detach 588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          node --test --test-reporter=tap tests/test_source_schedule_app.js > ../out/fixed.tap
+          git checkout --detach ca9c0c7a897e353705ea177e73fe970fd516b456
+          status=0
+          node --test --test-reporter=tap tests/test_source_schedule_app.js > ../out/withdrawn.tap || status=$?
+          test "$status" = 1
+          grep -F 'H3_G2_SOURCE_SCHEDULE_ACTION_WITH_READONLY_SKELETONS' ../out/withdrawn.tap
+          grep -Fx '# pass 15' ../out/withdrawn.tap
+          grep -Fx '# fail 1' ../out/withdrawn.tap
+          git checkout --detach 588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          node --test --test-reporter=tap tests/test_source_schedule_app.js > ../out/restored.tap
+          for phase in fixed restored; do
+            grep -Fx '# pass 16' "../out/$phase.tap"
+            grep -Fx '# fail 0' "../out/$phase.tap"
+          done
+          for phase in fixed withdrawn restored; do grep -Fx '# skipped 0' "../out/$phase.tap"; done
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: fixed-withdrawn-restored-588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          path: out/
+          if-no-files-found: error
