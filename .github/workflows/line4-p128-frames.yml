@@ -1,0 +1,70 @@
+name: Read the real source discard at both widths
+on:
+  push:
+    branches: ['codex/line4-p128-frames-*']
+permissions:
+  contents: read
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        stage: [before, repaired]
+        width: [1400, 390]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          sparse-checkout: line4-proof
+          path: supervisor
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.stage == 'before' && '9ccb02d94452f3e847078125e4a27e3c266dd27b' || '65352e2c0c30510be764b3adc32aa4af24db772c' }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: ./product/.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Prepare the published Linux harness
+        run: |
+          sudo mkdir -p /opt/node24/bin
+          sudo ln -sf "$(command -v node)" /opt/node24/bin/node
+          npm install --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund --ignore-scripts playwright@1.56.1
+          test -x /usr/bin/google-chrome
+      - working-directory: product
+        env:
+          PRODUCT: ${{ matrix.stage == 'before' && '9ccb02d94452f3e847078125e4a27e3c266dd27b' || '65352e2c0c30510be764b3adc32aa4af24db772c' }}
+          WIDTH: ${{ matrix.width }}
+          COMPARISON: ${{ matrix.stage }}
+        run: |
+          set -eu
+          ulimit -s 16384
+          export TMPDIR="$RUNNER_TEMP/compare" NODE_PATH="$RUNNER_TEMP/pw/node_modules"
+          mkdir -p "$TMPDIR/raw"
+          tools=tests/diagnostics/b183/scripts
+          echo "d77dcbe9a6c2029b820b014a41cdd0d1c1c4ebab515af1f75da39795b8a17c85  $tools/walk_flow.js" | sha256sum -c -
+          git diff --quiet HEAD
+          test "$(git rev-parse HEAD)" = "$PRODUCT"
+          cp ../supervisor/line4-proof/capture.js "$tools/p128_discard_diag.js"
+          trap 'rm -f "$tools/p128_discard_diag.js"' EXIT
+          bash "$tools/serve-wt.sh" "$PWD" 18883 "$TMPDIR/feedback" | tail -1 > "$TMPDIR/raw/runtime.json"
+          grep -q '"fresh": true' "$TMPDIR/raw/runtime.json"
+          height=900; if [ "$WIDTH" = 390 ]; then height=844; fi
+          PHASE=A VW="$WIDTH" VH="$height" bash "$tools/run_one.sh" p128_discard_diag.js 18883 "$TMPDIR/raw"
+          if [ "$COMPARISON:$WIDTH" = repaired:390 ]; then
+            node ../supervisor/line4-proof/guards.cjs | tee "$TMPDIR/raw/selection-negative-controls.json"
+            node --test tests/test_b183_source_return.js > "$TMPDIR/raw/bookmark-negative-controls.tap"
+          fi
+          rm "$tools/p128_discard_diag.js"
+          git diff --quiet HEAD
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p128-discard-${{ matrix.stage }}-${{ matrix.width }}
+          path: ${{ runner.temp }}/compare/raw
+          if-no-files-found: error
