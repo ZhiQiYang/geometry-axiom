@@ -1,0 +1,37 @@
+name: Read and adopt original official inspector measurement artifacts
+on:
+  push:
+    branches: ['codex/line4-p5191-import-e7203d06']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  adopt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: supervisor
+          sparse-checkout: line4-proof
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e7203d0622b8b8c1b5cb1c20902b322e97f33718
+          path: product
+          fetch-depth: 4
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Verify and import the two actual original artifacts
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -Bu ../supervisor/line4-proof/import.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: adopted-source-face-sections
+          path: ${{ runner.temp }}/adopted
+          if-no-files-found: error
