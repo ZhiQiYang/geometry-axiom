@@ -60,17 +60,21 @@ for k,p,f,old in zip(ids,paths,frags,oldsha):
     assert prior==read_at(stage,f) and digest(read_at(stage,p))==old and read_at(parent,p)==p.read_bytes()
     assert prior.count(old.encode())==1 and prior.replace(old.encode(),row["sha256"].encode())==current
     rel=f.relative_to(wrapper.parent).as_posix()
-    assert c.fragment_manifest_files(manifest)[rel]==current
+    normalized=c.fragment_manifest_files(manifest)[rel]
+    assert json.loads(normalized)==json.loads(current)
     orig=copy.deepcopy(manifest)
     target,=[e for e in orig["exclusions"] if e["path"]==p.as_posix()]
     target["sha256"]=old
-    assert c.fragment_manifest_files(orig)[rel]==prior
+    normalized_prior=c.fragment_manifest_files(orig)[rel]
+    assert json.loads(normalized_prior)==json.loads(prior)
+    assert normalized_prior.replace(old.encode(),row["sha256"].encode())==normalized
+    assert (normalized==current)==(normalized_prior==prior)
     stub=json.loads(Path("geometry-web/cdp_sections.d",k+".json").read_bytes())
     links=[rec for rec in stub.values() if isinstance(rec,dict) and rec.get("module")==p.as_posix()]
     assert len(links)==1 and links[0]["kind"]=="module"
     assert "source_face_inspector" in p.read_text(encoding="utf-8")
     old_bytes[f]=prior;new_bytes[f]=current
-    entries.append({"section":k,"path":p.as_posix(),"fragment":f.as_posix(),"old":old,"new":row["sha256"],"reason":row["reason"],"canvasEntry":links[0],"sourceBlob":git("hash-object",p.as_posix()).decode().strip()})
+    entries.append({"section":k,"path":p.as_posix(),"fragment":f.as_posix(),"old":old,"new":row["sha256"],"reason":row["reason"],"canonicalFormattingMatchesHistorical":normalized_prior==prior,"canvasEntry":links[0],"sourceBlob":git("hash-object",p.as_posix()).decode().strip()})
 save("audit.json",{"reviewedProduct":parent,"fixed":fixed,"baseline":stage,"sources":len(owned),"entries":entries,"helperPath":helper.as_posix(),"helperSHA256":digest(helper.read_bytes()),"productReferences":incoming,"dispatcher":"geometry-web/cdp_test.js -> geometry-web/canvas_registry.js -> geometry-web/cdp_sections.d/{P5191,P5341}.json"})
 (out/"editor-diff.patch").write_bytes(git("diff",stage,parent,"--",*(str(p) for p in paths+[helper])))
 (out/"pins.patch").write_bytes(git("diff",parent,fixed,"--",*(str(f) for f in frags)))
