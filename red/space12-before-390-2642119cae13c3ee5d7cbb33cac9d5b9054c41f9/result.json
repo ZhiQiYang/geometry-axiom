@@ -1,0 +1,20 @@
+{
+  "sha": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+  "group": "space12",
+  "mode": "before",
+  "width": 390,
+  "checks": [],
+  "shots": [
+    {
+      "file": "screens/error.png",
+      "sha256": "761b4e4b52c33d7cf474f7d71652d652dd5d62e8af5c043c6fdf32b49447dbef"
+    }
+  ],
+  "errors": [
+    "Error: not visible: [data-fi-tab=\"prop\"]\n    at exports.click (/home/runner/work/_temp/line4/lib.cjs:111:62)\n    at async module.exports (/home/runner/work/geometry-axiom/geometry-axiom/witness/space.cjs:7:3)\n    at async run (/home/runner/work/geometry-axiom/geometry-axiom/witness/run.cjs:45:5)"
+  ],
+  "browser": "158.0.8127.36",
+  "console": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}

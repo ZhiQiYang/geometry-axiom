@@ -1,0 +1,37 @@
+{
+  "sha": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+  "group": "space12",
+  "mode": "before",
+  "width": 1400,
+  "checks": [
+    {
+      "name": "V533_12_DERIVED_TIMBER_CANDIDATES",
+      "pass": true,
+      "observation": {
+        "count": 0,
+        "disabled": true,
+        "empty": true,
+        "rows": []
+      }
+    },
+    {
+      "name": "V533_12_SAVED_MODEL_UNCHANGED",
+      "pass": true,
+      "observation": {
+        "modelId": "e61b6569-6561-4e67-9440-4c94c1da108d",
+        "savedTimbers": 0
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "screens/12-space-source-timbers.png",
+      "sha256": "de7c84a557e5fa9c85d233ec2f1b3249991410584cad6a235e15f375923395c1"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.88",
+  "console": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "run": "47085342995",
+  "stage": "red",
+  "artifacts": {
+    "space12-before-1400-2642119cae13c3ee5d7cbb33cac9d5b9054c41f9": {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47085342995/artifacts/15708901637",
+      "sha256": "571cd6575ade60a1c84fe1058de609cc26846bd384e12bee8fdd01445576ab48",
+      "bytes": 112286,
+      "tests": 2,
+      "failures": [],
+      "errors": [],
+      "candidates": 0,
+      "saved": {
+        "modelId": "e61b6569-6561-4e67-9440-4c94c1da108d",
+        "savedTimbers": 0
+      }
+    },
+    "bom-after-1400-b88242776f0c7601f68da6a21244442d9ed8dd65": {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47085342995/artifacts/15708502693",
+      "sha256": "8e5dfe48da91a92d542a7567547aff574245327cecd0526f3a1ad6ac117a6138",
+      "bytes": 994429,
+      "tests": 10,
+      "failures": [
+        "V533_09_DERIVED_TIMBER_SOURCE"
+      ],
+      "errors": [
+        "Error: V533_09_EXPECT_SOURCE_MESSAGE\n    at module.exports (/home/runner/work/geometry-axiom/geometry-axiom/witness/bom.cjs:98:21)\n    at async run (/home/runner/work/geometry-axiom/geometry-axiom/witness/run.cjs:45:5)"
+      ]
+    },
+    "space12-after-1400-b88242776f0c7601f68da6a21244442d9ed8dd65": {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47085342995/artifacts/15708151767",
+      "sha256": "8ab3a589dfc94d2ec831b250eb07bd2ba2ba5506b94dff443c040ed652fe9b0c",
+      "bytes": 209886,
+      "tests": 3,
+      "failures": [],
+      "errors": [],
+      "candidates": 15,
+      "saved": {
+        "modelId": "e61b6569-6561-4e67-9440-4c94c1da108d",
+        "savedTimbers": 0
+      }
+    },
+    "space12-after-390-b88242776f0c7601f68da6a21244442d9ed8dd65": {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47085342995/artifacts/15707898401",
+      "sha256": "2a80da3b9a0e864349e5b7cd197cd113dc8b7b4f973236e45e588049ddfb5823",
+      "bytes": 33613,
+      "tests": 0,
+      "failures": [],
+      "errors": [
+        "Error: not visible: [data-fi-tab=\"prop\"]\n    at exports.click (/home/runner/work/_temp/line4/lib.cjs:111:62)\n    at async module.exports (/home/runner/work/geometry-axiom/geometry-axiom/witness/space.cjs:7:3)\n    at async run (/home/runner/work/geometry-axiom/geometry-axiom/witness/run.cjs:45:5)"
+      ]
+    },
+    "bom-after-390-b88242776f0c7601f68da6a21244442d9ed8dd65": {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47085342995/artifacts/15707244600",
+      "sha256": "6b3234da21adb94511709ef421b81845434418167dd3f864f540c6067fbeb711",
+      "bytes": 402216,
+      "tests": 10,
+      "failures": [
+        "V533_09_DERIVED_TIMBER_SOURCE"
+      ],
+      "errors": [
+        "Error: V533_09_EXPECT_SOURCE_MESSAGE\n    at module.exports (/home/runner/work/geometry-axiom/geometry-axiom/witness/bom.cjs:98:21)\n    at async run (/home/runner/work/geometry-axiom/geometry-axiom/witness/run.cjs:45:5)"
+      ]
+    },
+    "named-source-schedule-b88242776f0c7601f68da6a21244442d9ed8dd65": {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47085342995/artifacts/15707149346",
+      "sha256": "8faf174ff4bfb5e7adb341017403ab209a5e6783caca8efc9fd7f39f1b8c0bbe",
+      "bytes": 1140
+    },
+    "space12-before-390-2642119cae13c3ee5d7cbb33cac9d5b9054c41f9": {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47085342995/artifacts/15707004958",
+      "sha256": "ecff727b68a203e440125de99147250e98f2f869703fc6d0cb63db9e38218bac",
+      "bytes": 31267,
+      "tests": 0,
+      "failures": [],
+      "errors": [
+        "Error: not visible: [data-fi-tab=\"prop\"]\n    at exports.click (/home/runner/work/_temp/line4/lib.cjs:111:62)\n    at async module.exports (/home/runner/work/geometry-axiom/geometry-axiom/witness/space.cjs:7:3)\n    at async run (/home/runner/work/geometry-axiom/geometry-axiom/witness/run.cjs:45:5)"
+      ]
+    }
+  }
+}
