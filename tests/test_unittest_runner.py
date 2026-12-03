@@ -236,6 +236,8 @@ H4_ADDED_ORDERS = {
     'py:test_panel_fill_builder_transport': 'new/py__test_panel_fill_builder_transport',
     'node:h4_pf6_handoff': 'new/node__h4_pf6_handoff',
     'node:h4_pf6_native': 'new/node__h4_pf6_native',
+    'py:test_panel_fill_snapshot': 'new/py__test_panel_fill_snapshot',
+    'py:test_panel_fill_snapshot_intake': 'new/py__test_panel_fill_snapshot_intake',
 }
 H4_ADDED_SUITES = frozenset(H4_ADDED_ORDERS)
 
