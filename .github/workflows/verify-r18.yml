@@ -1,22 +1,22 @@
-name: Inspect five stage-one member heads with the original dry-run
+name: Inspect complete public and registered five-member evidence inputs
 on:
   push:
     branches: ['codex/line4-r18-native-witness-20261203']
 permissions:
   contents: read
 jobs:
-  dry-run:
+  inspect:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Run the original evidence train on the five immutable source heads once
-        run: python3 -B native/observe_train.py
+      - name: Use the five registered heads, the full public product and original gates
+        run: python3 -B native/complete_product_comparison.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: immutable-five-member-dry-run
-          path: ${{ runner.temp }}/train-report
+          name: complete-product-fixed-evidence-comparison
+          path: ${{ runner.temp }}/product-comparison
           if-no-files-found: error
