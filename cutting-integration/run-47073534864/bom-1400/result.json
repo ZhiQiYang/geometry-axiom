@@ -1,0 +1,138 @@
+{
+  "sha": "9f5409e7f4c2d59aa5d9dbf3c6fdfa31a44757a6",
+  "group": "bom",
+  "mode": "after",
+  "width": 1400,
+  "checks": [
+    {
+      "name": "V533_07_VISIBLE_PURCHASE_ACTION",
+      "pass": true,
+      "observation": {
+        "entry": true
+      }
+    },
+    {
+      "name": "V533_09_FIRST_ROW_HIT",
+      "pass": true,
+      "observation": {
+        "text": "角材 1 · 面 1 的鋪排（承載面 2）"
+      }
+    },
+    {
+      "name": "V533_09_DERIVED_TIMBER_SOURCE",
+      "pass": true,
+      "observation": {
+        "rows": [
+          "角材 1 · 面 1 的鋪排（承載面 2）",
+          "角材 2 · 面 1 的鋪排（承載面 2）",
+          "角材 3 · 面 1 的鋪排（承載面 2）",
+          "角材 4 · 面 1 的鋪排（承載面 2）",
+          "角材 5 · 面 1 的鋪排（承載面 2）",
+          "角材 6 · 面 1 的鋪排（承載面 2）",
+          "角材 7 · 面 1 的鋪排（承載面 2）",
+          "角材 8 · 面 1 的鋪排（承載面 2）",
+          "角材 9 · 面 1 的鋪排（承載面 2）",
+          "角材 10 · 面 1 的鋪排（承載面 2）",
+          "角材 11 · 面 1 的鋪排（承載面 2）",
+          "角材 12 · 面 1 的鋪排（承載面 2）",
+          "角材 13 · 面 1 的鋪排（承載面 2）",
+          "角材 14 · 面 1 的鋪排（承載面 2）",
+          "角材 15 · 面 1 的鋪排（承載面 2）"
+        ],
+        "layers": "邊界外環4 頂點 · 4/4 邊 F參考線尚無參考線 · 開啟建立表單角材面 1 的鋪排承載面上有 15 支角材 · 前往角材網格尚無網格 · 開啟建立表單柱樑投影尚無投影 · 加入有柱樑的空間後顯示"
+      }
+    },
+    {
+      "name": "V533_08_DISTINCT_EXPORTS",
+      "pass": true,
+      "observation": {
+        "label": "匯出角材料單（精確 mm CSV）",
+        "purchaseLabel": "匯出採購裁切表（精確 mm CSV）"
+      }
+    },
+    {
+      "name": "V533_10_RESULT_IN_VIEW",
+      "pass": true,
+      "observation": {
+        "width": 1400,
+        "resultVisible": true,
+        "heading": "E2E 松木 27×33 · 新料需購入 6 支"
+      }
+    },
+    {
+      "name": "V533_07_10_SCENE_UNCHANGED",
+      "pass": true,
+      "observation": {
+        "sceneSha": "69c8fb11d83254ca15d5042dc88be861422d0e3a8db9c2900c1734bf1a194148"
+      }
+    },
+    {
+      "name": "V533_08_PURCHASE_EXPORT_IN_VIEW",
+      "pass": true,
+      "observation": {
+        "purchaseLabel": "匯出採購裁切表（精確 mm CSV）"
+      }
+    },
+    {
+      "name": "DOWNLOAD_purchase.csv",
+      "pass": true,
+      "observation": {
+        "name": "purchase.csv",
+        "suggested": "cutting-plan.csv"
+      }
+    },
+    {
+      "name": "V533_08_TIMBER_EXPORT_IN_VIEW",
+      "pass": true,
+      "observation": {
+        "label": "匯出角材料單（精確 mm CSV）"
+      }
+    },
+    {
+      "name": "DOWNLOAD_timber.csv",
+      "pass": true,
+      "observation": {
+        "name": "timber.csv",
+        "suggested": "timbers-surface-1.csv"
+      }
+    },
+    {
+      "name": "V533_09_LEFT_MESSAGE_HIT",
+      "pass": true,
+      "observation": {
+        "target": "面 1 的鋪排承載面上有 15 支角材 · 前往角材"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "screens/07-timber-entry.png",
+      "sha256": "914582cc654c2c837cfd6c6effbc6444df9ac8a062d9186a0ac7cff7291da657"
+    },
+    {
+      "file": "screens/08-09-schedule.png",
+      "sha256": "1fdb5d6c92552753cb832987cc88e30db7b7627b462ff1db7c43d00b6d44fa6f"
+    },
+    {
+      "file": "screens/10-calculated-result.png",
+      "sha256": "ea162dae4cb38faaf9e1c6620240bf0b76df146e872a656be80a732dfcd79356"
+    },
+    {
+      "file": "screens/08-purchase-export.png",
+      "sha256": "1c5473c152ee2aedcbb3c9c803727f4f78b1a8cc401ed8796416c7a32c3c2085"
+    },
+    {
+      "file": "screens/08-timber-export.png",
+      "sha256": "2657d011f525c20b863718ac276ebd67aef9798a1b3a23d2f1d203e92c6250df"
+    },
+    {
+      "file": "screens/09-source-face-layer.png",
+      "sha256": "1a0fa644b893a65cc23d7b9f6020c1fdfde8acbdeb73e39ec18952f6ad57b347"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.36",
+  "console": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}

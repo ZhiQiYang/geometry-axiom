@@ -1,0 +1,1693 @@
+{
+ "phase": "B",
+ "viewport": {
+  "width": 1400,
+  "height": 900
+ },
+ "steps": [
+  {
+   "name": "B0_COLD_OPEN",
+   "path": "新服務程序＋新瀏覽器 → 檔案 → 新專案 → 檔案 → 開啟專案… flow-A.gcanvas",
+   "status": "done",
+   "fileSha": "7909f286bbbc6955af4694ca720ede8b4ab15093e1fec4cc3a10f3c80079a283",
+   "sceneSha": "36959a5337e029997e742df64b80fe5a6454e7ae4613f788bd5f01b108fc4b59",
+   "models": [
+    {
+     "id": "0766c1a1-3cc7-4c1c-a170-02bd64ba5947",
+     "name": "面 1空間",
+     "source": {
+      "kind": "scene",
+      "placement_id": 1,
+      "boundary_id": 1,
+      "scene_hash": "64e3761fd4b8d1749fb932d5e1da1534f9d213a4ca7bc37f702e23f5cbc611a0",
+      "projection": {
+       "kind": "space-boundary-plan",
+       "view": "top",
+       "region": "interior",
+       "wallSide": "outside"
+      }
+     },
+     "settings": {
+      "bottom": 0,
+      "height": 3000,
+      "edges": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "floor": "boundary",
+      "ceiling": "boundary",
+      "holes": "none",
+      "wall_thickness": 100
+     },
+     "timbers": 0,
+     "generated": [
+      {
+       "label": "外環第 1 邊",
+       "placement": 2,
+       "purpose": "boundary"
+      },
+      {
+       "label": "外環第 2 邊",
+       "placement": 3,
+       "purpose": "boundary"
+      },
+      {
+       "label": "外環第 3 邊",
+       "placement": 4,
+       "purpose": "boundary"
+      },
+      {
+       "label": "外環第 4 邊",
+       "placement": 5,
+       "purpose": "boundary"
+      },
+      {
+       "label": "底面",
+       "placement": 6,
+       "purpose": "boundary"
+      },
+      {
+       "label": "頂面",
+       "placement": 7,
+       "purpose": "boundary"
+      }
+     ]
+    }
+   ],
+   "underlay": {
+    "mmPerUnit": 10.000000944816748
+   },
+   "calStatus": "已校準 · 2000 mm",
+   "pf": {
+    "revision": 12,
+    "finishes": [
+     {
+      "id": 1,
+      "name": "E2E 天花完成面",
+      "frame": {
+       "origin": [
+        "0",
+        "0",
+        "3000"
+       ],
+       "U": "+X",
+       "V": "+Y",
+       "N": "+Z"
+      }
+     }
+    ],
+    "fills": [
+     {
+      "finish": null
+     }
+    ],
+    "hosts": 1,
+    "grids": 1,
+    "keys": [
+     "finishSurfaces",
+     "panelFills",
+     "derivedPlacements",
+     "fillGrids"
+    ]
+   }
+  },
+  {
+   "name": "S6_FRAMING",
+   "path": "面 1 → 屬性 → 面設定… →「完成面／骨架…」→ 面內工作「平釘天花骨架（政策 A 固定治具）」→ 填配方（915／1830／2／27／33／367、左上、沿 v）→「保存配方」→ 明選框架面、板材、X、勾 RC →「預覽整組骨架」→「確認骨架（一筆歷史）」",
+   "status": "done",
+   "modes": [
+    [
+     "finish",
+     "完成面與鋪排"
+    ],
+    [
+     "framing",
+     "平釘天花骨架（矩形第一片）"
+    ],
+    [
+     "framing-fixed",
+     "平釘天花骨架（政策 A 固定治具）"
+    ],
+    [
+     "framing-beam",
+     "平釘天花骨架（單一直樑）"
+    ]
+   ],
+   "modePath": [
+    "finish",
+    "framing",
+    "framing-fixed"
+   ],
+   "entry": {
+    "note": null,
+    "scope": null,
+    "status": "政策 A 固定治具：先保存配方，再明選本次框架與材料語意；需退縫或貼邊移主支的排法仍拒絕。"
+   },
+   "sourceOptions": {
+    "on": [
+     [
+      "",
+      "請明選"
+     ],
+     [
+      "1",
+      "建立新鋪排 · 放置面 1 · 原點 0, 0, 3000 · u +x／v +y"
+     ],
+     [
+      "existing:1:2:1:1",
+      "沿用鋪排 1 · 宿主 2 · 來源主格 1 · 框架 1"
+     ]
+    ],
+    "panel": [
+     [
+      "",
+      "請明選"
+     ],
+     [
+      "[\"material-b5a21424-bb3c-4871-937f-88194a8076a9\",1]",
+      "E2E 面材 915×1830 · v1 · 915 × 1830 × 6 mm"
+     ]
+    ],
+    "threshold": [
+     [
+      "",
+      "請明選"
+     ],
+     [
+      "1:1",
+      "鋪排承接門檻／X · 8/1 mm"
+     ]
+    ]
+   },
+   "sourcesPrefilled": [
+    "",
+    "",
+    ""
+   ],
+   "mentionsExisting": true,
+   "afterSave": "配方已保存為一筆專案紀錄，尚未新增骨架。",
+   "picked": {
+    "on": "existing:1:2:1:1",
+    "bound": [
+     {
+      "key": "panel",
+      "value": "[\"material-b5a21424-bb3c-4871-937f-88194a8076a9\",1]",
+      "disabled": true
+     },
+     {
+      "key": "threshold",
+      "value": "1:1",
+      "disabled": true
+     }
+    ]
+   },
+   "previewPhase": "confirmable",
+   "previewStatus": "整組候選已通過原生驗證；確認才寫入一筆歷史。",
+   "previewHead": "候選 15 支 · 確認前未寫入",
+   "previewRows": 15,
+   "finishAfter": [
+    "finish-surface 1 on boundary 1 origin 0 0 3000 u +x v +y n +z side +n name-hex 45324520e5a4a9e88ab1e5ae8ce68890e99da2"
+   ],
+   "finishStep5": [
+    "finish-surface 1 on boundary 1 origin 0 0 3000 u +x v +y n +z side +n name-hex 45324520e5a4a9e88ab1e5ae8ce68890e99da2"
+   ],
+   "added": [
+    "spec r03_mark_1_0 687",
+    "spec r03_mark_2_0 1054",
+    "spec r03_mark_3_0 1421",
+    "timber 1 27 33 role boundary",
+    "timber 2 27 33 role boundary",
+    "timber 3 27 33 role primary",
+    "timber 4 27 33 role primary",
+    "timber 5 27 33 role primary",
+    "timber 6 27 33 role primary",
+    "timber 7 27 33 role secondary",
+    "timber 8 27 33 role secondary",
+    "timber 9 27 33 role secondary",
+    "timber 10 27 33 role secondary",
+    "timber 11 27 33 role secondary",
+    "timber 12 27 33 role secondary",
+    "timber 13 27 33 role secondary",
+    "timber 14 27 33 role secondary",
+    "timber 15 27 33 role secondary",
+    "guide 1 2 u spec:r03_mark_1_0",
+    "guide 2 2 u spec:r03_mark_2_0",
+    "guide 3 2 u spec:r03_mark_3_0",
+    "place 1 on 2 at-face key-hex:5b5b226530222c302c315d5d between key-hex:5b5b226533222c302c315d5d key-hex:5b5b226531222c302c315d5d +u +n",
+    "# R18 角材 1: onBoundary=true coversEdge=true boundaryEdge=[[\"e0\",0,1]]",
+    "place 2 on 2 at-face key-hex:5b5b226532222c302c315d5d between key-hex:5b5b226533222c302c315d5d key-hex:5b5b226531222c302c315d5d -u +n",
+    "# R18 角材 2: onBoundary=true coversEdge=true boundaryEdge=[[\"e2\",0,1]]",
+    "place 3 on 2 at-line grid 1 u 0 between t1 t2 +v +n",
+    "# R18 角材 3: onBoundary=false coversEdge=false boundaryEdge=null",
+    "place 4 on 2 at-line grid 1 u 1 between t1 t2 +v +n",
+    "# R18 角材 4: onBoundary=false coversEdge=false boundaryEdge=null",
+    "place 5 on 2 at-face key-hex:5b5b226533222c302c315d5d between t1 t2 -v +n",
+    "# R18 角材 5: onBoundary=true coversEdge=false boundaryEdge=[[\"e3\",0,1]]",
+    "place 6 on 2 at-face key-hex:5b5b226531222c302c315d5d between t1 t2 +v +n",
+    "# R18 角材 6: onBoundary=true coversEdge=false boundaryEdge=[[\"e1\",0,1]]",
+    "place 7 on 2 at-line guide 1 between t5 t3 +u +n",
+    "# R18 角材 7: onBoundary=false coversEdge=false boundaryEdge=null",
+    "place 8 on 2 at-line guide 2 between t5 t3 +u +n",
+    "# R18 角材 8: onBoundary=false coversEdge=false boundaryEdge=null",
+    "place 9 on 2 at-line guide 3 between t5 t3 +u +n",
+    "# R18 角材 9: onBoundary=false coversEdge=false boundaryEdge=null",
+    "place 10 on 2 at-line guide 1 between t3 t4 +u +n",
+    "# R18 角材 10: onBoundary=false coversEdge=false boundaryEdge=null",
+    "place 11 on 2 at-line guide 2 between t3 t4 +u +n",
+    "# R18 角材 11: onBoundary=false coversEdge=false boundaryEdge=null",
+    "place 12 on 2 at-line guide 3 between t3 t4 +u +n",
+    "# R18 角材 12: onBoundary=false coversEdge=false boundaryEdge=null",
+    "place 13 on 2 at-line guide 1 between t4 t6 +u +n",
+    "# R18 角材 13: onBoundary=false coversEdge=false boundaryEdge=null",
+    "place 14 on 2 at-line guide 2 between t4 t6 +u +n",
+    "# R18 角材 14: onBoundary=false coversEdge=false boundaryEdge=null",
+    "place 15 on 2 at-line guide 3 between t4 t6 +u +n",
+    "# R18 角材 15: onBoundary=false coversEdge=false boundaryEdge=null"
+   ],
+   "kinds": {
+    "spec": 3,
+    "timber": 15,
+    "guide": 3,
+    "place": 15,
+    "#": 15
+   },
+   "finishLines": [
+    "finish-surface 1 on boundary 1 origin 0 0 3000 u +x v +y n +z side +n name-hex 45324520e5a4a9e88ab1e5ae8ce68890e99da2"
+   ],
+   "fillLines": [
+    "panel-fill 1 definition-hex 7b2266696e697368537572666163654964223a312c22676170223a322c226964223a312c226c656e677468416c6f6e67223a2276222c226f726967696e223a5b3332302c3332305d2c2270616e656c223a7b226964223a226d6174657269616c2d62356132313432342d626233632d343837312d393337662d383831393461383037366139222c2276657273696f6e223a317d2c227061747465726e223a227374726169676874222c227468726573686f6c64223a7b226669656c644964223a312c22706172616d657465724964223a317d7d"
+   ],
+   "pf": {
+    "revision": 13,
+    "finishes": [
+     {
+      "id": 1,
+      "name": "E2E 天花完成面",
+      "frame": {
+       "origin": [
+        "0",
+        "0",
+        "3000"
+       ],
+       "U": "+X",
+       "V": "+Y",
+       "N": "+Z"
+      }
+     }
+    ],
+    "fills": [
+     {
+      "finish": null
+     }
+    ],
+    "hosts": 1,
+    "grids": 1,
+    "keys": [
+     "finishSurfaces",
+     "panelFills",
+     "derivedPlacements",
+     "fillGrids"
+    ]
+   },
+   "fillStep5": {
+    "finishSurfaceId": 1,
+    "gap": 2,
+    "id": 1,
+    "lengthAlong": "v",
+    "origin": [
+     320,
+     320
+    ],
+    "panel": {
+     "id": "material-b5a21424-bb3c-4871-937f-88194a8076a9",
+     "version": 1
+    },
+    "pattern": "straight",
+    "threshold": {
+     "fieldId": 1,
+     "parameterId": 1
+    }
+   },
+   "fillFraming": {
+    "finishSurfaceId": 1,
+    "gap": 2,
+    "id": 1,
+    "lengthAlong": "v",
+    "origin": [
+     320,
+     320
+    ],
+    "panel": {
+     "id": "material-b5a21424-bb3c-4871-937f-88194a8076a9",
+     "version": 1
+    },
+    "pattern": "straight",
+    "threshold": {
+     "fieldId": 1,
+     "parameterId": 1
+    }
+   }
+  },
+  {
+   "name": "S7_ORDINARY_CANVAS_SKELETON",
+   "path": "返回物件畫布 → 點選來源面上已確認角材 → 檢查器核對長度、截面和正式來源",
+   "status": "done",
+   "inspector": {
+    "id": 1,
+    "mm": 1960,
+    "text": "1960 mm",
+    "readable": true,
+    "section": "27 × 33 mm",
+    "source": "timber:1>placement:2>panel-fill:1>finish-surface:1>boundary:1",
+    "hasBatch": false
+   }
+  },
+  {
+   "name": "S7_SCHEDULE",
+   "path": "重新進入來源面 → 構件 → 角材 → 核對料單的每支長度及截面",
+   "status": "done",
+   "rows": [
+    {
+     "id": 1,
+     "text": "角材 1 · 面 1 的鋪排（承載面 2）\n完成 L 1960 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 2,
+     "text": "角材 2 · 面 1 的鋪排（承載面 2）\n完成 L 1960 × A 27 × B 33 mm · -u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 3,
+     "text": "角材 3 · 面 1 的鋪排（承載面 2）\n完成 L 1106 × A 27 × B 33 mm · +v+n\n尺寸來源與端面"
+    },
+    {
+     "id": 4,
+     "text": "角材 4 · 面 1 的鋪排（承載面 2）\n完成 L 1106 × A 27 × B 33 mm · +v+n\n尺寸來源與端面"
+    },
+    {
+     "id": 5,
+     "text": "角材 5 · 面 1 的鋪排（承載面 2）\n完成 L 1106 × A 27 × B 33 mm · -v+n\n尺寸來源與端面"
+    },
+    {
+     "id": 6,
+     "text": "角材 6 · 面 1 的鋪排（承載面 2）\n完成 L 1106 × A 27 × B 33 mm · +v+n\n尺寸來源與端面"
+    },
+    {
+     "id": 7,
+     "text": "角材 7 · 面 1 的鋪排（承載面 2）\n完成 L 876 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 8,
+     "text": "角材 8 · 面 1 的鋪排（承載面 2）\n完成 L 876 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 9,
+     "text": "角材 9 · 面 1 的鋪排（承載面 2）\n完成 L 876 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 10,
+     "text": "角材 10 · 面 1 的鋪排（承載面 2）\n完成 L 890 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 11,
+     "text": "角材 11 · 面 1 的鋪排（承載面 2）\n完成 L 890 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 12,
+     "text": "角材 12 · 面 1 的鋪排（承載面 2）\n完成 L 890 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 13,
+     "text": "角材 13 · 面 1 的鋪排（承載面 2）\n完成 L 86 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 14,
+     "text": "角材 14 · 面 1 的鋪排（承載面 2）\n完成 L 86 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 15,
+     "text": "角材 15 · 面 1 的鋪排（承載面 2）\n完成 L 86 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    }
+   ]
+  },
+  {
+   "name": "S8_CUTTING",
+   "path": "料單檢視「裁切與採購…」→ 新增原材種類 27×33×3000、端修 0、材料鍵未設定 → 鋸路 3、加工餘量 0、最短餘料 100 →「保存設定」→「求本次方案」→ 核對購入支數 →「匯出」CSV",
+   "status": "done",
+   "entry": {
+    "orderVisible": true,
+    "focus": {
+     "t": "face",
+     "id": 1
+    },
+    "componentsText": "參考線 角材 網格 裁切與採購… 角材放置 放置方式 單支角材 兩支互頂壁邊材 長度由支撐與有效範圍自動推導。 1 位置 沿著 外輪廓邊 0 外輪廓邊 1 外輪廓邊 2 外輪廓邊 3 也可直接點畫布上的邊、參考線或網格線 進階：限定其中一段 2 截面 寬 A（沿面） 厚 B（出面） 3 朝向與角色 厚度朝 朝上（+Z，+n） 朝下（−Z，−n） 延伸方向 自動 沿輪廓圖向右 沿輪廓圖向左 沿輪廓圖向下 沿輪廓圖向上 角色 自動 主支 邊框材 副支 自訂角色 選好定位引用後可直接放置；畫布點線也是快捷入口，點擊位置不作為尺寸輸入。 建議：+u · 邊框材 套用建議 放置角材 範圍 本承載面與此邊界的派生宿主 此承載面的全部角材 所選角材集合 顯示單位 mm cm 料單檢視 構件身分 完成長度 裁切與採購… 匯出角材料單（精確 mm CSV） 來源邊界 1 · 本承載面與派生宿主 1、2 · "
+   },
+   "orderOptions": [
+    "id=構件身分",
+    "length=完成長度",
+    "cutting=裁切與採購…"
+   ],
+   "dialogOpen": true,
+   "scopes": [
+    "承載面 2：構件 1、2、3、4、5、6、7、8、9、10、11、12、13、14、15移除此範圍"
+   ],
+   "materialKeyOptions": [
+    "=請宣告",
+    "unset=材料未設定",
+    "fixed=固定材料版本"
+   ],
+   "afterSave": "裁切設定已保存。",
+   "afterCalculate": "COMPLETE · 本次找到的方案",
+   "summaries": [
+    "件間及末刀耗損：45 mm；實際端修整耗損：0 mm；可留用剩料：4 段，實長 3945 mm，可用 3945 mm；廢料：2 段，實長 110 mm，可用 110 mm；已用宣告餘料：無"
+   ],
+   "planText": "E2E 松木 27×33 · 新料需購入 6 支 件間及末刀耗損：45 mm；實際端修整耗損：0 mm；可留用剩料：4 段，實長 3945 mm，可用 3945 mm；廢料：2 段，實長 110 mm，可用 110 mm；已用宣告餘料：無 S1-N1 · 實長 3000 mm · 下刀 3 次 構件 承載面 完成長度 mm 加工長度 mm 在料上的區間 mm 1 2 1960 1960 0–1960 10 2 890 890 1963–2853 13 2 86 86 2856–2942 末端：末刀分離，耗損 3 mm；剩料 55 mm，可用 55 mm（廢料） S1-N2 · 實長 3000 mm · 下刀 3 次 構件 承載面 完成長度 mm 加工長度 mm 在料上的區間 mm 2 2 1960 1960 0–1960 11 2 890 890 1963–2853 14 2 86 86 2856–2942 末端：末刀分離，耗損 3 mm；剩料 55 mm，可用 55 mm（廢料） S1-N3 · 實長 3000 mm · 下刀 3 次 構件 承載面 完成長度 mm 加工長度 mm 在料上的區間 mm 3 2 1106 1106 0–1106 4 2 1106 1106 1109–2215 15 2 86 86 2218–2304 末端：末刀分離，耗損 3 mm；剩料 693 mm，可用 693 mm（可留用） S1-N4 · 實長 3000 mm · 下刀 2 次 構件 承載面 完成長度 mm 加工長度 mm 在料上的區間 mm 5 2 1106 1106 0–1106 6 2 1106 1106 1109–2215 末端：末刀分離，耗損 3 mm；剩料 782 mm，可用 782 mm（可留用） S1-N5 · 實長 3000 mm · 下刀 3 次 構件 承載面 完成長度 mm 加工長度 mm 在料上的區間 mm 7 2 876 876 893–1769 8 2 876 876 1772–2648 12 2 890 890 0–890 末端：末刀分離，耗損 3 mm；剩料 349 mm，可用 349 mm（可留用） S1-N6 · 實長 3000 mm · 下刀 1 次 構件 承載面 完成長度 mm 加工長度 mm 在料上的區間 mm 9 2 876 876 0–876 末端：末刀分離，耗損 3 mm；剩料 2121 mm，可用 2121 mm（可留用） 未使用宣告餘料：無",
+   "exportEnabled": true,
+   "exportPointer": {
+    "target": {
+     "selector": "#cuttingExport",
+     "x": 400.875,
+     "y": 718.5625,
+     "rect": [
+      306,
+      702.5625,
+      189.75,
+      32
+     ],
+     "inView": true,
+     "hit": true,
+     "disabled": false,
+     "top": "cuttingExport",
+     "text": "匯出採購裁切表（精確 mm CSV）"
+    },
+    "events": [
+     {
+      "type": "pointerdown",
+      "trusted": true,
+      "onTarget": true,
+      "x": 400.875,
+      "y": 718.5625,
+      "target": "cuttingExport"
+     },
+     {
+      "type": "pointerup",
+      "trusted": true,
+      "onTarget": true,
+      "x": 400.875,
+      "y": 718.5625,
+      "target": "cuttingExport"
+     },
+     {
+      "type": "click",
+      "trusted": true,
+      "onTarget": true,
+      "x": 400,
+      "y": 718,
+      "target": "cuttingExport"
+     }
+    ],
+    "pass": true
+   },
+   "csv": {
+    "file": "cutting-1400.csv",
+    "sha256": "2b038b9c57bb2f02ab0399caf7f2726a4653a60b77abb9666857cd8c35498e3f",
+    "head": [
+     "﻿\"row_kind\",\"plan_status\",\"plan_label\",\"world_fingerprint\",\"settings_fingerprint\",\"stock_type_key\",\"stock_type_name\",\"section_mm\",\"material_id\",\"material_version\",\"material_fingerprint\",\"stock_label\",\"stock_length_mm\",\"head_trim_mm\",\"tail_trim_mm\",\"kerf_mm\",\"seq\",\"timber_id\",\"surface_id\",\"finished_length_mm\",\"allowance_mm\",\"cut_length_mm\",\"start_mm\",\"end_mm\",\"tail_kind\",\"tail_consumed_mm\",\"cuts\",\"leftover_mm\",\"leftover_usable_mm\",\"leftover_class\"",
+     "\"piece\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N1\",\"3000\",\"0\",\"0\",\"3\",\"1\",\"1\",\"2\",\"1960\",\"0\",\"1960\",\"0\",\"1960\",\"\",\"\",\"\",\"\",\"\",\"\"",
+     "\"piece\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N1\",\"3000\",\"0\",\"0\",\"3\",\"2\",\"10\",\"2\",\"890\",\"0\",\"890\",\"1963\",\"2853\",\"\",\"\",\"\",\"\",\"\",\"\"",
+     "\"piece\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N1\",\"3000\",\"0\",\"0\",\"3\",\"3\",\"13\",\"2\",\"86\",\"0\",\"86\",\"2856\",\"2942\",\"\",\"\",\"\",\"\",\"\",\"\"",
+     "\"end\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N1\",\"3000\",\"0\",\"0\",\"3\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"separate\",\"3\",\"3\",\"55\",\"55\",\"waste\"",
+     "\"piece\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N2\",\"3000\",\"0\",\"0\",\"3\",\"1\",\"2\",\"2\",\"1960\",\"0\",\"1960\",\"0\",\"1960\",\"\",\"\",\"\",\"\",\"\",\"\"",
+     "\"piece\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N2\",\"3000\",\"0\",\"0\",\"3\",\"2\",\"11\",\"2\",\"890\",\"0\",\"890\",\"1963\",\"2853\",\"\",\"\",\"\",\"\",\"\",\"\"",
+     "\"piece\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N2\",\"3000\",\"0\",\"0\",\"3\",\"3\",\"14\",\"2\",\"86\",\"0\",\"86\",\"2856\",\"2942\",\"\",\"\",\"\",\"\",\"\",\"\""
+    ]
+   },
+   "purchaseText": "6"
+  },
+  {
+   "name": "S9_SPACE_SEES_FRAMING",
+   "path": "回到「以此面建立空間」／3D 模型庫，看已建空間是否帶到天花骨架",
+   "status": "done",
+   "models": [
+    {
+     "id": "0766c1a1-3cc7-4c1c-a170-02bd64ba5947",
+     "name": "面 1空間",
+     "source": {
+      "kind": "scene",
+      "placement_id": 1,
+      "boundary_id": 1,
+      "scene_hash": "64e3761fd4b8d1749fb932d5e1da1534f9d213a4ca7bc37f702e23f5cbc611a0",
+      "projection": {
+       "kind": "space-boundary-plan",
+       "view": "top",
+       "region": "interior",
+       "wallSide": "outside"
+      }
+     },
+     "settings": {
+      "bottom": 0,
+      "height": 3000,
+      "edges": [
+       0,
+       1,
+       2,
+       3
+      ],
+      "floor": "boundary",
+      "ceiling": "boundary",
+      "holes": "none",
+      "wall_thickness": 100
+     },
+     "timbers": 0,
+     "generated": [
+      {
+       "label": "外環第 1 邊",
+       "placement": 2,
+       "purpose": "boundary"
+      },
+      {
+       "label": "外環第 2 邊",
+       "placement": 3,
+       "purpose": "boundary"
+      },
+      {
+       "label": "外環第 3 邊",
+       "placement": 4,
+       "purpose": "boundary"
+      },
+      {
+       "label": "外環第 4 邊",
+       "placement": 5,
+       "purpose": "boundary"
+      },
+      {
+       "label": "底面",
+       "placement": 6,
+       "purpose": "boundary"
+      },
+      {
+       "label": "頂面",
+       "placement": 7,
+       "purpose": "boundary"
+      }
+     ]
+    }
+   ],
+   "modelTimbers": [
+    0
+   ],
+   "timberSummary": "一併納入 一併納入此面角材（0 支） 角材沿用此面；拉伸件逐條明選同一來源的已定位內容。保留原尺寸、方向及位置，修改牆高不搬移。 此放置面沒有已放置角材。可先建立空間，或返回面內工作區，在「構件 → 角材」完成放置再重新使用目前面。 返回面內放置角材 已定位拉伸件 0 條，均需逐條明選。未定位 0 條，沒有世界位置，不能納入。",
+   "includeDisabled": true,
+   "libraryCount": "已建立空間 1"
+  },
+  {
+   "name": "SAVE_B",
+   "path": "檔案 → 另存新檔…",
+   "status": "done",
+   "saved": {
+    "suggested": "未命名專案.gcanvas",
+    "sha256": "bd5d69ce16f3d46b262ff84d1fc390f5334ee08463c98f829ccefd154272537a",
+    "bytes": 48585
+   }
+  }
+ ],
+ "checks": [
+  {
+   "code": "B0_NEW_SERVICE_PROCESS_FRESH",
+   "pass": true,
+   "A": {
+    "pid": 3146,
+    "session": "a6e3e0ecaac14cf0890a62ae9d480f19"
+   },
+   "B": {
+    "pid": 3803,
+    "session": "26fe88ee1dce463b8a0ce3e84eb102fa",
+    "fresh": true
+   }
+  },
+  {
+   "code": "B0_COLD_SCENE_EQUAL",
+   "pass": true,
+   "cold": "36959a5337e029997e742df64b80fe5a6454e7ae4613f788bd5f01b108fc4b59",
+   "saved": "36959a5337e029997e742df64b80fe5a6454e7ae4613f788bd5f01b108fc4b59"
+  },
+  {
+   "code": "B0_COLD_SPACE_MODEL_KEPT",
+   "pass": true,
+   "models": 1
+  },
+  {
+   "code": "B0_CARD_ENTER_BUTTON_CLICKABLE",
+   "pass": true,
+   "pointer": {
+    "target": {
+     "selector": ".ocard[data-kind=\"boundary\"][data-id=\"1\"] .card-enter",
+     "x": 1009,
+     "y": 526,
+     "rect": [
+      980,
+      514,
+      58,
+      24
+     ],
+     "inView": true,
+     "hit": true,
+     "disabled": false,
+     "top": "text",
+     "text": "進入 ›"
+    },
+    "events": [
+     {
+      "type": "pointerdown",
+      "trusted": true,
+      "onTarget": true,
+      "x": 1009,
+      "y": 526,
+      "target": "text"
+     },
+     {
+      "type": "pointerup",
+      "trusted": true,
+      "onTarget": true,
+      "x": 1009,
+      "y": 526,
+      "target": "text"
+     },
+     {
+      "type": "click",
+      "trusted": true,
+      "onTarget": true,
+      "x": 1009,
+      "y": 526,
+      "target": "text"
+     }
+    ],
+    "pass": true
+   },
+   "entered": true
+  },
+  {
+   "code": "B0_COLD_UNDERLAY_CALIBRATION_KEPT",
+   "pass": true,
+   "underlay": {
+    "mmPerUnit": 10.000000944816748
+   },
+   "status": "已校準 · 2000 mm"
+  },
+  {
+   "code": "B0_COLD_FINISH_FILL_KEPT",
+   "pass": true,
+   "revision": 12,
+   "finishes": [
+    {
+     "id": 1,
+     "name": "E2E 天花完成面",
+     "frame": {
+      "origin": [
+       "0",
+       "0",
+       "3000"
+      ],
+      "U": "+X",
+      "V": "+Y",
+      "N": "+Z"
+     }
+    }
+   ],
+   "fills": [
+    {
+     "finish": null
+    }
+   ],
+   "hosts": 1,
+   "grids": 1,
+   "keys": [
+    "finishSurfaces",
+    "panelFills",
+    "derivedPlacements",
+    "fillGrids"
+   ]
+  },
+  {
+   "code": "S6_FRAMING_SEES_PANEL_AND_X",
+   "pass": true,
+   "panelOptions": [
+    [
+     "",
+     "請明選"
+    ],
+    [
+     "[\"material-b5a21424-bb3c-4871-937f-88194a8076a9\",1]",
+     "E2E 面材 915×1830 · v1 · 915 × 1830 × 6 mm"
+    ]
+   ],
+   "thresholdOptions": [
+    [
+     "",
+     "請明選"
+    ],
+    [
+     "1:1",
+     "鋪排承接門檻／X · 8/1 mm"
+    ]
+   ]
+  },
+  {
+   "code": "S6_FRAMING_REFERS_TO_EXISTING_FINISH_FILL",
+   "pass": true,
+   "prefilled": [
+    "",
+    "",
+    ""
+   ],
+   "note": "骨架工作區是否提及／沿用上一步確認的完成面與鋪排"
+  },
+  {
+   "code": "S6_REUSES_FIXED_MATERIAL_AND_THRESHOLD",
+   "pass": true,
+   "bound": [
+    {
+     "key": "panel",
+     "value": "[\"material-b5a21424-bb3c-4871-937f-88194a8076a9\",1]",
+     "disabled": true
+    },
+    {
+     "key": "threshold",
+     "value": "1:1",
+     "disabled": true
+    }
+   ]
+  },
+  {
+   "code": "S6_PREVIEW_ON_TRACED_ROOM",
+   "pass": true,
+   "phase": "confirmable",
+   "status": "整組候選已通過原生驗證；確認才寫入一筆歷史。",
+   "head": "候選 15 支 · 確認前未寫入",
+   "rows": 15
+  },
+  {
+   "code": "S6_PREVIEW_ZERO_WRITE",
+   "pass": true
+  },
+  {
+   "code": "S6_EXACT_SAME_CONFIRMED_CHAIN_BYTES",
+   "pass": true
+  },
+  {
+   "code": "S6_FRAMING_FINISH_EQUALS_STEP5_FINISH",
+   "pass": true,
+   "step5": [
+    "finish-surface 1 on boundary 1 origin 0 0 3000 u +x v +y n +z side +n name-hex 45324520e5a4a9e88ab1e5ae8ce68890e99da2"
+   ],
+   "framing": [
+    "finish-surface 1 on boundary 1 origin 0 0 3000 u +x v +y n +z side +n name-hex 45324520e5a4a9e88ab1e5ae8ce68890e99da2"
+   ]
+  },
+  {
+   "code": "S6_CONFIRM_ONE_HISTORY_TIMBERS",
+   "pass": true,
+   "kinds": {
+    "spec": 3,
+    "timber": 15,
+    "guide": 3,
+    "place": 15,
+    "#": 15
+   },
+   "undo": [
+    3,
+    4
+   ],
+   "rows": 15
+  },
+  {
+   "code": "S6_FRAMING_FILL_EQUALS_STEP5_FILL",
+   "pass": true,
+   "step5": {
+    "finishSurfaceId": 1,
+    "gap": 2,
+    "id": 1,
+    "lengthAlong": "v",
+    "origin": [
+     320,
+     320
+    ],
+    "panel": {
+     "id": "material-b5a21424-bb3c-4871-937f-88194a8076a9",
+     "version": 1
+    },
+    "pattern": "straight",
+    "threshold": {
+     "fieldId": 1,
+     "parameterId": 1
+    }
+   },
+   "framing": {
+    "finishSurfaceId": 1,
+    "gap": 2,
+    "id": 1,
+    "lengthAlong": "v",
+    "origin": [
+     320,
+     320
+    ],
+    "panel": {
+     "id": "material-b5a21424-bb3c-4871-937f-88194a8076a9",
+     "version": 1
+    },
+    "pattern": "straight",
+    "threshold": {
+     "fieldId": 1,
+     "parameterId": 1
+    }
+   }
+  },
+  {
+   "code": "S7_REAL_MEMBERS_ON_REUSED_HOST",
+   "pass": true,
+   "host": 2,
+   "fill": 1,
+   "members": 15
+  },
+  {
+   "code": "S7_ALL_NATIVE_MEMBERS_DRAWN",
+   "pass": true,
+   "drawn": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ],
+   "ids": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+   ]
+  },
+  {
+   "code": "S7_TRUSTED_PICK_SHOWS_EXACT_NATIVE_LENGTH_AND_SOURCE",
+   "pass": true,
+   "point": {
+    "id": 1,
+    "x": 917,
+    "y": 418.24525451660156
+   },
+   "got": {
+    "id": 1,
+    "mm": 1960,
+    "text": "1960 mm",
+    "readable": true,
+    "section": "27 × 33 mm",
+    "source": "timber:1>placement:2>panel-fill:1>finish-surface:1>boundary:1",
+    "hasBatch": false
+   },
+   "timber": {
+    "id": 1,
+    "surface": 2,
+    "centerline": 333,
+    "length": 1960,
+    "u": 320,
+    "v": 320,
+    "dir": "+u",
+    "side": "+n",
+    "A": 27,
+    "B": 33,
+    "origin": [
+     320,
+     320,
+     3006
+    ],
+    "axes": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      1,
+      0
+     ],
+     [
+      0,
+      0,
+      1
+     ]
+    ]
+   },
+   "expectedChain": "timber:1>placement:2>panel-fill:1>finish-surface:1>boundary:1"
+  },
+  {
+   "code": "S7_SCHEDULE_ON_FACE1_LISTS_FRAMING",
+   "pass": true,
+   "rows": [
+    {
+     "id": 1,
+     "text": "角材 1 · 面 1 的鋪排（承載面 2）\n完成 L 1960 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 2,
+     "text": "角材 2 · 面 1 的鋪排（承載面 2）\n完成 L 1960 × A 27 × B 33 mm · -u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 3,
+     "text": "角材 3 · 面 1 的鋪排（承載面 2）\n完成 L 1106 × A 27 × B 33 mm · +v+n\n尺寸來源與端面"
+    },
+    {
+     "id": 4,
+     "text": "角材 4 · 面 1 的鋪排（承載面 2）\n完成 L 1106 × A 27 × B 33 mm · +v+n\n尺寸來源與端面"
+    },
+    {
+     "id": 5,
+     "text": "角材 5 · 面 1 的鋪排（承載面 2）\n完成 L 1106 × A 27 × B 33 mm · -v+n\n尺寸來源與端面"
+    },
+    {
+     "id": 6,
+     "text": "角材 6 · 面 1 的鋪排（承載面 2）\n完成 L 1106 × A 27 × B 33 mm · +v+n\n尺寸來源與端面"
+    },
+    {
+     "id": 7,
+     "text": "角材 7 · 面 1 的鋪排（承載面 2）\n完成 L 876 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 8,
+     "text": "角材 8 · 面 1 的鋪排（承載面 2）\n完成 L 876 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 9,
+     "text": "角材 9 · 面 1 的鋪排（承載面 2）\n完成 L 876 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 10,
+     "text": "角材 10 · 面 1 的鋪排（承載面 2）\n完成 L 890 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 11,
+     "text": "角材 11 · 面 1 的鋪排（承載面 2）\n完成 L 890 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 12,
+     "text": "角材 12 · 面 1 的鋪排（承載面 2）\n完成 L 890 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 13,
+     "text": "角材 13 · 面 1 的鋪排（承載面 2）\n完成 L 86 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 14,
+     "text": "角材 14 · 面 1 的鋪排（承載面 2）\n完成 L 86 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    },
+    {
+     "id": 15,
+     "text": "角材 15 · 面 1 的鋪排（承載面 2）\n完成 L 86 × A 27 × B 33 mm · +u+n\n尺寸來源與端面"
+    }
+   ],
+   "expected": [
+    {
+     "id": 1,
+     "surface": 2,
+     "centerline": 333,
+     "length": 1960,
+     "u": 320,
+     "v": 320,
+     "dir": "+u",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      320,
+      320,
+      3006
+     ],
+     "axes": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 2,
+     "surface": 2,
+     "centerline": 1466,
+     "length": 1960,
+     "u": 2280,
+     "v": 1480,
+     "dir": "-u",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      2280,
+      1480,
+      3006
+     ],
+     "axes": [
+      [
+       -1,
+       0,
+       0
+      ],
+      [
+       0,
+       -1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 3,
+     "surface": 2,
+     "centerline": 1236,
+     "length": 1106,
+     "u": 1250,
+     "v": 347,
+     "dir": "+v",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      1250,
+      347,
+      3006
+     ],
+     "axes": [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       -1,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 4,
+     "surface": 2,
+     "centerline": 2153,
+     "length": 1106,
+     "u": 2167,
+     "v": 347,
+     "dir": "+v",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      2167,
+      347,
+      3006
+     ],
+     "axes": [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       -1,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 5,
+     "surface": 2,
+     "centerline": 333,
+     "length": 1106,
+     "u": 320,
+     "v": 1453,
+     "dir": "-v",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      320,
+      1453,
+      3006
+     ],
+     "axes": [
+      [
+       0,
+       -1,
+       0
+      ],
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 6,
+     "surface": 2,
+     "centerline": 2266,
+     "length": 1106,
+     "u": 2280,
+     "v": 347,
+     "dir": "+v",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      2280,
+      347,
+      3006
+     ],
+     "axes": [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       -1,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 7,
+     "surface": 2,
+     "centerline": 687,
+     "length": 876,
+     "u": 347,
+     "v": 674,
+     "dir": "+u",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      347,
+      674,
+      3006
+     ],
+     "axes": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 8,
+     "surface": 2,
+     "centerline": 1054,
+     "length": 876,
+     "u": 347,
+     "v": 1041,
+     "dir": "+u",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      347,
+      1041,
+      3006
+     ],
+     "axes": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 9,
+     "surface": 2,
+     "centerline": 1421,
+     "length": 876,
+     "u": 347,
+     "v": 1408,
+     "dir": "+u",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      347,
+      1408,
+      3006
+     ],
+     "axes": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 10,
+     "surface": 2,
+     "centerline": 687,
+     "length": 890,
+     "u": 1250,
+     "v": 674,
+     "dir": "+u",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      1250,
+      674,
+      3006
+     ],
+     "axes": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 11,
+     "surface": 2,
+     "centerline": 1054,
+     "length": 890,
+     "u": 1250,
+     "v": 1041,
+     "dir": "+u",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      1250,
+      1041,
+      3006
+     ],
+     "axes": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 12,
+     "surface": 2,
+     "centerline": 1421,
+     "length": 890,
+     "u": 1250,
+     "v": 1408,
+     "dir": "+u",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      1250,
+      1408,
+      3006
+     ],
+     "axes": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 13,
+     "surface": 2,
+     "centerline": 687,
+     "length": 86,
+     "u": 2167,
+     "v": 674,
+     "dir": "+u",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      2167,
+      674,
+      3006
+     ],
+     "axes": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 14,
+     "surface": 2,
+     "centerline": 1054,
+     "length": 86,
+     "u": 2167,
+     "v": 1041,
+     "dir": "+u",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      2167,
+      1041,
+      3006
+     ],
+     "axes": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    },
+    {
+     "id": 15,
+     "surface": 2,
+     "centerline": 1421,
+     "length": 86,
+     "u": 2167,
+     "v": 1408,
+     "dir": "+u",
+     "side": "+n",
+     "A": 27,
+     "B": 33,
+     "origin": [
+      2167,
+      1408,
+      3006
+     ],
+     "axes": [
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       0,
+       1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "code": "S8_CUTTING_ENTRY_REACHABLE",
+   "pass": true,
+   "orderVisible": true,
+   "focus": {
+    "t": "face",
+    "id": 1
+   },
+   "componentsText": "參考線 角材 網格 裁切與採購… 角材放置 放置方式 單支角材 兩支互頂壁邊材 長度由支撐與有效範圍自動推導。 1 位置 沿著 外輪廓邊 0 外輪廓邊 1 外輪廓邊 2 外輪廓邊 3 也可直接點畫布上的邊、參考線或網格線 進階：限定其中一段 2 截面 寬 A（沿面） 厚 B（出面） 3 朝向與角色 厚度朝 朝上（+Z，+n） 朝下（−Z，−n） 延伸方向 自動 沿輪廓圖向右 沿輪廓圖向左 沿輪廓圖向下 沿輪廓圖向上 角色 自動 主支 邊框材 副支 自訂角色 選好定位引用後可直接放置；畫布點線也是快捷入口，點擊位置不作為尺寸輸入。 建議：+u · 邊框材 套用建議 放置角材 範圍 本承載面與此邊界的派生宿主 此承載面的全部角材 所選角材集合 顯示單位 mm cm 料單檢視 構件身分 完成長度 裁切與採購… 匯出角材料單（精確 mm CSV） 來源邊界 1 · 本承載面與派生宿主 1、2 · "
+  },
+  {
+   "code": "S8_CUTTING_ACTION_OPENS_REACHABLE_DIALOG",
+   "pass": true,
+   "options": [
+    "id=構件身分",
+    "length=完成長度",
+    "cutting=裁切與採購…"
+   ]
+  },
+  {
+   "code": "S8_PLAN_COMPLETE_FROM_FRAMING",
+   "pass": true,
+   "status": "COMPLETE · 本次找到的方案",
+   "summaries": [
+    "件間及末刀耗損：45 mm；實際端修整耗損：0 mm；可留用剩料：4 段，實長 3945 mm，可用 3945 mm；廢料：2 段，實長 110 mm，可用 110 mm；已用宣告餘料：無"
+   ],
+   "scopes": [
+    "承載面 2：構件 1、2、3、4、5、6、7、8、9、10、11、12、13、14、15移除此範圍"
+   ]
+  },
+  {
+   "code": "S8_PURCHASE_SIX_AND_CSV_CONSERVES_EACH_STOCK",
+   "pass": true,
+   "purchaseText": "6",
+   "endKeys": [
+    "1:S1-N1",
+    "1:S1-N2",
+    "1:S1-N3",
+    "1:S1-N4",
+    "1:S1-N5",
+    "1:S1-N6"
+   ],
+   "pieces": 15,
+   "exactPieces": true,
+   "balanced": true,
+   "file": "cutting-1400.csv",
+   "sha256": "2b038b9c57bb2f02ab0399caf7f2726a4653a60b77abb9666857cd8c35498e3f",
+   "head": [
+    "﻿\"row_kind\",\"plan_status\",\"plan_label\",\"world_fingerprint\",\"settings_fingerprint\",\"stock_type_key\",\"stock_type_name\",\"section_mm\",\"material_id\",\"material_version\",\"material_fingerprint\",\"stock_label\",\"stock_length_mm\",\"head_trim_mm\",\"tail_trim_mm\",\"kerf_mm\",\"seq\",\"timber_id\",\"surface_id\",\"finished_length_mm\",\"allowance_mm\",\"cut_length_mm\",\"start_mm\",\"end_mm\",\"tail_kind\",\"tail_consumed_mm\",\"cuts\",\"leftover_mm\",\"leftover_usable_mm\",\"leftover_class\"",
+    "\"piece\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N1\",\"3000\",\"0\",\"0\",\"3\",\"1\",\"1\",\"2\",\"1960\",\"0\",\"1960\",\"0\",\"1960\",\"\",\"\",\"\",\"\",\"\",\"\"",
+    "\"piece\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N1\",\"3000\",\"0\",\"0\",\"3\",\"2\",\"10\",\"2\",\"890\",\"0\",\"890\",\"1963\",\"2853\",\"\",\"\",\"\",\"\",\"\",\"\"",
+    "\"piece\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N1\",\"3000\",\"0\",\"0\",\"3\",\"3\",\"13\",\"2\",\"86\",\"0\",\"86\",\"2856\",\"2942\",\"\",\"\",\"\",\"\",\"\",\"\"",
+    "\"end\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N1\",\"3000\",\"0\",\"0\",\"3\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"\",\"separate\",\"3\",\"3\",\"55\",\"55\",\"waste\"",
+    "\"piece\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N2\",\"3000\",\"0\",\"0\",\"3\",\"1\",\"2\",\"2\",\"1960\",\"0\",\"1960\",\"0\",\"1960\",\"\",\"\",\"\",\"\",\"\",\"\"",
+    "\"piece\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N2\",\"3000\",\"0\",\"0\",\"3\",\"2\",\"11\",\"2\",\"890\",\"0\",\"890\",\"1963\",\"2853\",\"\",\"\",\"\",\"\",\"\",\"\"",
+    "\"piece\",\"COMPLETE\",\"本次找到的方案\",\"e3ca1fe96af3dffff3328263fe0832edfd1f270f3244ffbc63b85efd23a300ab\",\"f0bdfb06b96ddd28cb0de0546dea79a35c1179cab1d9f8309a2cb1e8ae6d2c99\",\"1\",\"E2E 松木 27×33\",\"27x33\",\"\",\"\",\"\",\"S1-N2\",\"3000\",\"0\",\"0\",\"3\",\"3\",\"14\",\"2\",\"86\",\"0\",\"86\",\"2856\",\"2942\",\"\",\"\",\"\",\"\",\"\",\"\""
+   ]
+  },
+  {
+   "code": "SAVE_B_WRITTEN",
+   "pass": true,
+   "suggested": "未命名專案.gcanvas",
+   "sha256": "bd5d69ce16f3d46b262ff84d1fc390f5334ee08463c98f829ccefd154272537a",
+   "bytes": 48585
+  }
+ ],
+ "findings": [],
+ "observations": [
+  {
+   "code": "S9_EXISTING_SPACE_HAS_FRAMING",
+   "pass": false,
+   "modelTimbers": [
+    0
+   ],
+   "timberSummary": "一併納入 一併納入此面角材（0 支） 角材沿用此面；拉伸件逐條明選同一來源的已定位內容。保留原尺寸、方向及位置，修改牆高不搬移。 此放置面沒有已放置角材。可先建立空間，或返回面內工作區，在「構件 → 角材」完成放置再重新使用目前面。 返回面內放置角材 已定位拉伸件 0 條，均需逐條明選。未定位 0 條，沒有世界位置，不能納入。",
+   "includeDisabled": true
+  },
+  {
+   "code": "S9_REBUILD_CAN_INCLUDE_FRAMING",
+   "pass": false,
+   "timberSummary": "一併納入 一併納入此面角材（0 支） 角材沿用此面；拉伸件逐條明選同一來源的已定位內容。保留原尺寸、方向及位置，修改牆高不搬移。 此放置面沒有已放置角材。可先建立空間，或返回面內工作區，在「構件 → 角材」完成放置再重新使用目前面。 返回面內放置角材 已定位拉伸件 0 條，均需逐條明選。未定位 0 條，沒有世界位置，不能納入。",
+   "includeDisabled": true
+  }
+ ],
+ "shots": [
+  {
+   "file": "screens/B-1400-B0-cold-open.png",
+   "sha256": "89e9273c7becaf9ae298d28c7f82e995c459d47d5f44f7192a4a547310b2e8d5"
+  },
+  {
+   "file": "screens/B-1400-6-framing-entry.png",
+   "sha256": "7ea434af0353d6832aab6bceb04c373fbe2569747e8051123a0da5a5e549b4ed"
+  },
+  {
+   "file": "screens/B-1400-6-framing-preview.png",
+   "sha256": "7b11836e73d5ca98c0025ddafe83d9e163ee93faaf8acee2628e237441b5812f"
+  },
+  {
+   "file": "screens/B-1400-6-framing-committed.png",
+   "sha256": "aa962c10d1ee521d816e8cd1714d569eca35d35c140ad379764e1ac04ad04ba3"
+  },
+  {
+   "file": "screens/B-1400-7-ordinary-canvas.png",
+   "sha256": "b19d9006c43eb73ac919d110da44de19d4f15a337cfbb0cb2ceba9699fb28a65"
+  },
+  {
+   "file": "screens/B-1400-7-inspector.png",
+   "sha256": "0b40b7042b0485eeef74e93c69b91a2cb54c9be3f3ab4104b9085d4a24f7e9ff"
+  },
+  {
+   "file": "screens/B-1400-7-schedule-face1.png",
+   "sha256": "2e1beb303bfc349a24d4b1c7e3740b12b4339b1dd869a4b00ff9e7f1c32bc0fa"
+  },
+  {
+   "file": "screens/B-1400-8-cutting-entry.png",
+   "sha256": "7ed8614cf10d157e9bd93beeb7216240324fcabce3e58b1132f10c6081e52340"
+  },
+  {
+   "file": "screens/B-1400-8-cutting-open.png",
+   "sha256": "5a44ebaac516df2fe2d063d684fda3d077ca82ba627621bf9bfe6e45a5218587"
+  },
+  {
+   "file": "screens/B-1400-8-cutting-plan.png",
+   "sha256": "aee636c636fea39baa568441d2ea65369594045ec832fe68c9bd16c02ce6f65e"
+  },
+  {
+   "file": "screens/B-1400-9-space-timbers.png",
+   "sha256": "dc33309afcfb609ed23f35d4e5d56cf74deb559a64cb0bc13be5bc551d6d7679"
+  }
+ ],
+ "runtime": {
+  "schema": "geometry-runtime/1",
+  "version": "f33a7f9fb54dfbc22795acd9c7ee3ce70a09430e92e65a0e3a2acade4ec4cc4e",
+  "fresh": true,
+  "root": "/home/runner/work/geometry-axiom/geometry-axiom/product",
+  "pid": 3803,
+  "session": "26fe88ee1dce463b8a0ce3e84eb102fa"
+ },
+ "browser": "158.0.8127.36",
+ "errors": [
+  "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+ ],
+ "passed": "24/24",
+ "required": [
+  {
+   "code": "B0_CARD_ENTER_BUTTON_CLICKABLE",
+   "count": 1,
+   "pass": true
+  }
+ ],
+ "pass": true
+}
