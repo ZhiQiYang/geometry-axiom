@@ -143,8 +143,12 @@
     d.intent==='edit'?options.binding===d.baseRef.id:options.mode==='binding'&&String(options.system)===d.rawForm.igSystem;}
   async function validateDraftPins(s){
     if(!current(s))throw Error('草稿上下文已切換。');if(s.rawError)throw Error(s.rawError);
-    const value=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
-    if(!value&&!s.ruleDraft&&JSON.stringify(rawForm(s))===s.initialRaw&&!!(s.mode==='source'?s.source:s.binding))return null;
+    let value=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
+    if(!value&&!s.ruleDraft&&JSON.stringify(rawForm(s))===s.initialRaw){
+      if(s.mode==='source'?s.source:s.binding)return null;
+      // 新來源可用預設值明確發布。以目前表單核對引用，預覽前不寫原始草稿。
+      if(s.mode==='source'&&!s.restored)value=rawValue(s);
+    }
     if(value&&(ReferenceWorkspace.readGridDrafts().orphans.includes(value.draftId)||value.inputRefs.some(ref=>ref.lost)))throw Error('原物件或來源已刪除；保留草稿，或明選另一個來源。');
     if(!value||value.draftId!==s.draftId)throw Error('目前網格草稿已變更，請重新開啟。');
     const selectedPins=new Map(value.inputRefs.map(ref=>[pinKey(ref),ref]));
