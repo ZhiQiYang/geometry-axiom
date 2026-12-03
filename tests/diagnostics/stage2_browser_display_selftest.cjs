@@ -205,6 +205,41 @@ test('H7_BROWSER_SCROLLS_A_CLIPPED_FACE_TOOLBAR_WITH_A_REAL_HORIZONTAL_WHEEL',op
   assert.ok(offset>0);
 });
 
+test('H7_BROWSER_USES_THE_OBJECT_LIST_WHEN_A_SELECTION_SHEET_COVERS_CARDS',opt,async()=>{
+  const row='.object-row[data-kind="boundary"][data-id="5"]',trace=[];
+  let drawer=false,entered=false;
+  const pageScope=vm.createContext({oc:{focus:null},document:{body:{classList:{contains:name=>
+    name==='canvas-has-inspector'||(name==='drawer-left-open'&&drawer)}}}});
+  const select=vm.runInContext('UI.prototype.face',driverScope());
+  const ui={page:{evaluate:async(fn,arg)=>{pageScope.arg=arg;return vm.runInContext('('+fn.toString()+')(arg)',pageScope);}},
+    general:async()=>{},lessons:async()=>{},key:async()=>{},visible:async s=>s==='#toggleLeft'||(s===row&&drawer),
+    click:async(s,n=1)=>{
+      trace.push([s,n]);if(s==='#toggleLeft'){drawer=true;return;}
+      assert.ok(s===row&&drawer&&n===2,'選取資訊擋住卡片，須經物件清單進入');
+      entered=true;drawer=false;
+    },wait:async()=>assert.equal(entered,true)};
+  await assert.doesNotReject(()=>select.call(ui,5),'H7_BROWSER_USES_THE_OBJECT_LIST_WHEN_A_SELECTION_SHEET_COVERS_CARDS');
+  assert.deepEqual(trace,[['#toggleLeft',1],[row,2]]);
+});
+
+test('H7_BROWSER_REACHES_CONFIRM_BELOW_A_LONG_NATIVE_COMPARISON',opt,async()=>{
+  let offset=0,actions=0;
+  const pane={scrollWidth:300,clientWidth:300,scrollHeight:52000,clientHeight:800,
+    getBoundingClientRect:()=>({left:1090,right:1390,top:60,bottom:860,width:300,height:800})};
+  const button={parentElement:pane,contains:()=>false,
+    getBoundingClientRect:()=>({left:1120,right:1220,top:50000-offset,bottom:50040-offset,width:100,height:40})};
+  const doc={querySelectorAll:()=>[button],elementFromPoint:(x,y)=>y>=60&&y<860?button:null};
+  const browser=vm.createContext({document:doc,innerWidth:1400,innerHeight:900,
+    getComputedStyle:e=>({overflowX:'visible',overflowY:e===pane?'auto':'visible',visibility:'visible'})});
+  const target=vm.runInContext('UI.prototype.target',driverScope());
+  const ui={page:{evaluate:async(fn,arg)=>{browser.arg=arg;return vm.runInContext('('+fn.toString()+')(arg)',browser);}},
+    mouse:async(type,x,y,delta)=>{assert.equal(type,'mouseWheel');assert.ok(x>=1090&&x<1390&&y>=60&&y<860);
+      assert.ok(delta.deltaY>0);offset+=delta.deltaY;actions++;},pause:async()=>{},gap:d=>{throw Error(d.reason);}};
+  await assert.doesNotReject(async()=>assert.equal((await target.call(ui,'[data-pf-action="confirm"]')).hit,true),
+    'H7_BROWSER_REACHES_CONFIRM_BELOW_A_LONG_NATIVE_COMPARISON');
+  assert.ok(actions>0&&actions<60);
+});
+
 async function spaceRun({open=false,phase='preview',stopAtPreview=false,meshVerdict=true}={}) {
   const trace=[],checks=[],member={id:17,surface:99,L:100,A:27,B:33},room={bid:7,chain:{hostId:99}};
   const reference={id:17,geometry:{surface:99,origin:[0,0,0],axes:[[1,0,0],[0,1,0],[0,0,1]],length:100,A:27,B:33}};
