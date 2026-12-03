@@ -1,7 +1,7 @@
 name: 角材來源正式測試與 Chromium 分段
 on:
   push:
-    branches: [codex/line4-h3-native-profiles-2642119c]
+    branches: [codex/line4-h3-pristine-p5353]
 permissions:
   contents: read
 jobs:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        profile: [node-test, P5353, P5193, P5344, P5121]
+        profile: [P5353]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           path: product
-          ref: 588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          ref: c275b90ded3a41b8f558457fb9ef5d66ca8eb135
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -33,7 +33,7 @@ jobs:
         working-directory: product
         run: |
           mkdir -p ../out
-          test "$(git rev-parse HEAD)" = 588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          test "$(git rev-parse HEAD)" = c275b90ded3a41b8f558457fb9ef5d66ca8eb135
           ulimit -s 16384
           python3 -B tests/binaries.py build bridge model-base core 2>&1 | tee ../out/build.log
           python3 -B tests/binaries.py status bridge model-base core
@@ -58,6 +58,6 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: h3-profile-${{ matrix.profile }}-588cfae39d0bcae0c10af85ba88e85fb5b8f220f
+          name: h3-profile-${{ matrix.profile }}-c275b90ded3a41b8f558457fb9ef5d66ca8eb135
           path: out/
           if-no-files-found: error
