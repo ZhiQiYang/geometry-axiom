@@ -1,0 +1,94 @@
+{
+  "baseline": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "heads": {
+    "555": "e1581aeff4632c503eef9f4d8b56799b303aa790",
+    "545": "a6a756a4acd1080452772220d64401f239f8d7d5",
+    "556": "5bb1c17db3148fe7cb8e7602306db544fc663afc",
+    "552": "1c081d80ae1a448766acf5952c709af2f28ef639",
+    "559": "f3133d8494d9241532557c803cb3e14b44455c9e",
+    "560": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9"
+  },
+  "historical_merge_bases": {
+    "555": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "545": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "556": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "552": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "559": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "560": "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+  },
+  "integrated_fix_shas": {
+    "train_ME_adoption": "258a35d2367ae48dd3b465160346996671e76545",
+    "R396": "194fd522504af370867c18ae58c94bae7f1857a8",
+    "R205D": "97c332c25a516ebd176728bfc4916b76984001a1",
+    "P78": "1c4eb2182f1cdb45c4858b01da3ea202507a8d53",
+    "P73": "fb5002d7b3e98895d2ca84b8601addb0d77d662a",
+    "P128": "65352e2c0c30510be764b3adc32aa4af24db772c",
+    "P73_architecture_pin": "420250c9a3d924f2b3c787942b1b28ea97f4568a"
+  },
+  "commit_membership": {
+    "train_ME_adoption": {
+      "555": false,
+      "545": false,
+      "556": false,
+      "552": false,
+      "559": false,
+      "560": true
+    },
+    "R396": {
+      "555": false,
+      "545": false,
+      "556": false,
+      "552": false,
+      "559": false,
+      "560": true
+    },
+    "R205D": {
+      "555": false,
+      "545": false,
+      "556": false,
+      "552": false,
+      "559": false,
+      "560": true
+    },
+    "P78": {
+      "555": false,
+      "545": false,
+      "556": false,
+      "552": false,
+      "559": false,
+      "560": true
+    },
+    "P73": {
+      "555": false,
+      "545": false,
+      "556": false,
+      "552": false,
+      "559": false,
+      "560": true
+    },
+    "P128": {
+      "555": false,
+      "545": false,
+      "556": false,
+      "552": false,
+      "559": false,
+      "560": true
+    },
+    "P73_architecture_pin": {
+      "555": false,
+      "545": false,
+      "556": false,
+      "552": false,
+      "559": false,
+      "560": true
+    }
+  },
+  "total_commit_counts": {
+    "555": 2,
+    "545": 16,
+    "556": 6,
+    "552": 10,
+    "559": 11,
+    "560": 77
+  }
+}
