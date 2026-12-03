@@ -23,6 +23,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+          # 頂層 evidence/ 是歷史交付封存；正式原件在 .github/evidence/。
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
       - name: Prove evidence storage, source selection and CI entry points
         run: |
           python3 -B .github/scripts/test_evidence_records.py
