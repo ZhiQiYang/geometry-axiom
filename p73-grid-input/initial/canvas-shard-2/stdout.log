@@ -1,0 +1,352 @@
+CANVAS_SHARD_EVENT {"seq":0,"type":"unit-begin","unit":"2/2"}
+CDP_SCOPE {"mode":"shard","shard":{"index":2,"count":2,"planSha256":"787d8e298c66290177cb474b9df8cb81c5a1a6ef4af78b79358e89d592dc9ba4","goldenSha256":"aa4a1d8e4fa311f90b9b81ec0b459217d2a0b0f1859bbd565e77a427c5c43a52"},"filters":[],"modifiers":[],"url":"http://127.0.0.1:18839/","feedbackDirectory":"/tmp/geometry-integration-feedback","evidencePlanSha256":"30c8b1293b38c8592832869e5a8fab398dfe27ce536d665df546fc3403ec714a","browserProfile":"/tmp/geometry-cdp-CCy9tb","cdpPort":9333,"browserPid":2713}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:09:57.640Z","monotonicNs":"243517520453","pid":2713,"text":"[2713:2737:1203/080957.593340:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:09:57.680Z","monotonicNs":"243556593508","pid":2713,"text":"[2713:2737:1203/080957.680095:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:09:57.792Z","monotonicNs":"243668889424","pid":2713,"text":"[2713:2737:1203/080957.792355:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:09:58.022Z","monotonicNs":"243898852422","pid":2713,"text":"[2713:2743:1203/080958.022099:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2713:2743:1203/080958.022126:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2713:2743:1203/080958.022135:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:01.364Z","monotonicNs":"247240926012","pid":2713,"text":"[2713:2737:1203/081001.364277:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:01.944Z","monotonicNs":"247821234043","pid":2713,"text":"[2713:2737:1203/081001.944587:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:03.471Z","monotonicNs":"249347834929","pid":2713,"text":"\nDevTools listening on ws://127.0.0.1:9333/devtools/browser/d22d3379-7976-45e7-b39b-f829a45385ca\n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:04.440Z","monotonicNs":"250317163593","pid":2713,"text":"[2713:2713:1203/081004.440573:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:04.441Z","monotonicNs":"250317445550","pid":2713,"text":"[2713:2737:1203/081004.440651:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n[2713:2713:1203/081004.440669:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n[2713:2737:1203/081004.440696:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:04.442Z","monotonicNs":"250318802294","pid":2713,"text":"[2713:2713:1203/081004.442238:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:04.446Z","monotonicNs":"250323200684","pid":2713,"text":"[2713:2713:1203/081004.446678:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:04.512Z","monotonicNs":"250388888657","pid":2713,"text":"[2713:2713:1203/081004.512411:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:04.546Z","monotonicNs":"250422957345","pid":2713,"text":"[2713:2713:1203/081004.546468:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:04.546Z","monotonicNs":"250423064432","pid":2713,"text":"[2713:2737:1203/081004.546536:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:04.559Z","monotonicNs":"250435411161","pid":2713,"text":"[2713:2713:1203/081004.558862:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n[2713:2737:1203/081004.558975:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:04.559Z","monotonicNs":"250435828748","pid":2713,"text":"[2713:2713:1203/081004.559378:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.Properties.GetAll: object_path= /org/freedesktop/UPower/devices/DisplayDevice: org.freedesktop.DBus.Error.ServiceUnknown: The name org.freedesktop.UPower was not provided by any .service files\n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:04.613Z","monotonicNs":"250489557960","pid":2713,"text":"[2713:2713:1203/081004.613094:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:04.613Z","monotonicNs":"250489648319","pid":2713,"text":"[2713:2737:1203/081004.613139:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are \"tcp\" and on UNIX \"unix\")\n"}
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:04.655Z","monotonicNs":"250532119166","pid":2713,"text":"[2713:2713:1203/081004.655639:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: \n"}
+CDP_NAVIGATION {"phase":"send","utc":"2026-12-03T08:10:05.288Z","monotonicNs":"251165068550","id":8,"method":"Page.navigate","params":{"url":"http://127.0.0.1:18839/"},"sessionId":null}
+CDP_NAVIGATION {"phase":"reply","utc":"2026-12-03T08:10:05.359Z","monotonicNs":"251235815348","id":8,"method":"Page.navigate","message":{"id":8,"result":{"frameId":"E6A4719809797E8A99D5CCE75B925527","loaderId":"A5A5DF996BFBD7ECFEB476847A9B7728","isDownload":false}}}
+CDP_NAVIGATION {"phase":"send","utc":"2026-12-03T08:10:06.850Z","monotonicNs":"252726661407","id":26,"method":"Page.reload","params":{},"sessionId":null}
+CDP_NAVIGATION {"phase":"reply","utc":"2026-12-03T08:10:06.852Z","monotonicNs":"252728900054","id":26,"method":"Page.reload","message":{"id":26,"result":{}}}
+[CDP SHARD] 已套用第 1 個切點的瀏覽器儲存並重載:{"geometry-param-grid-lesson":{"kind":"param-grid-lesson-token"},"geometry-tool-lessons-v1":{"kind":"string-set","values":["canvas:pan","canvas:rect","canvas:select","engineering:first","face:grid","face:guide","face:hole","face:pan","face:redraw","face:select","face:timber","grid:infinite-first"]}}
+CANVAS_SHARD_EVENT {"header":"=== P72. 來源、配置與底部編輯面板 ===","section":"P72","seq":1,"type":"section","unit":"2/2"}
+=== P72. 來源、配置與底部編輯面板 ===
+CANVAS_SHARD_EVENT {"label":"P72 桌面收起篩選浮層後可選取原目標配置","ordinal":1,"passed":true,"section":"P72","seq":2,"type":"assertion","unit":"2/2"}
+P72 桌面收起篩選浮層後可選取原目標配置 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 手機所選配置完整避開下方縮放控制","ordinal":2,"passed":true,"section":"P72","seq":3,"type":"assertion","unit":"2/2"}
+P72 手機所選配置完整避開下方縮放控制 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 低處卡片雙擊夾具最初確實可點","ordinal":3,"passed":true,"section":"P72","seq":4,"type":"assertion","unit":"2/2"}
+P72 低處卡片雙擊夾具最初確實可點 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 第一次點卡顯示底部表單且原點位落在表單區","ordinal":4,"passed":true,"section":"P72","seq":5,"type":"assertion","unit":"2/2"}
+P72 第一次點卡顯示底部表單且原點位落在表單區 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 同位置第二次點擊仍進入原卡片且不改世界","ordinal":5,"passed":true,"section":"P72","seq":6,"type":"assertion","unit":"2/2"}
+P72 同位置第二次點擊仍進入原卡片且不改世界 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 快速點不同卡片只切換選取不誤進工作區","ordinal":6,"passed":true,"section":"P72","seq":7,"type":"assertion","unit":"2/2"}
+P72 快速點不同卡片只切換選取不誤進工作區 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 底部輸入框連點仍編輯欄位且世界不變","ordinal":7,"passed":true,"section":"P72","seq":8,"type":"assertion","unit":"2/2"}
+P72 底部輸入框連點仍編輯欄位且世界不變 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 頁面身份、非空內容與無錯誤遮罩","ordinal":8,"passed":true,"section":"P72","seq":9,"type":"assertion","unit":"2/2"}
+P72 頁面身份、非空內容與無錯誤遮罩 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 既有專案首屏不用捲動就能建立網格與邊界","ordinal":9,"passed":true,"section":"P72","seq":10,"type":"assertion","unit":"2/2"}
+P72 既有專案首屏不用捲動就能建立網格與邊界 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 主畫布使用組合版面且未選取時不佔用編輯面板","ordinal":10,"passed":true,"section":"P72","seq":11,"type":"assertion","unit":"2/2"}
+P72 主畫布使用組合版面且未選取時不佔用編輯面板 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 建立物件選單保留真正建立入口並能點擊","ordinal":11,"passed":true,"section":"P72","seq":12,"type":"assertion","unit":"2/2"}
+P72 建立物件選單保留真正建立入口並能點擊 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 建立選單支援 Home End 與方向鍵逐項操作","ordinal":12,"passed":true,"section":"P72","seq":13,"type":"assertion","unit":"2/2"}
+P72 建立選單支援 Home End 與方向鍵逐項操作 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 Escape 關閉建立選單並回到發起按鈕","ordinal":13,"passed":true,"section":"P72","seq":14,"type":"assertion","unit":"2/2"}
+P72 Escape 關閉建立選單並回到發起按鈕 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 鍵盤 Enter 可重新打開選單且聚焦第一項","ordinal":14,"passed":true,"section":"P72","seq":15,"type":"assertion","unit":"2/2"}
+P72 鍵盤 Enter 可重新打開選單且聚焦第一項 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 選單的空間入口仍建立原生空容器","ordinal":15,"passed":true,"section":"P72","seq":16,"type":"assertion","unit":"2/2"}
+P72 選單的空間入口仍建立原生空容器 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 選單建立仍可完整復原","ordinal":16,"passed":true,"section":"P72","seq":17,"type":"assertion","unit":"2/2"}
+P72 選單建立仍可完整復原 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 常駐邊界入口啟動真正矩形工具","ordinal":17,"passed":true,"section":"P72","seq":18,"type":"assertion","unit":"2/2"}
+P72 常駐邊界入口啟動真正矩形工具 ✓ 
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:14.294Z","monotonicNs":"260171371994","pid":2713,"text":"Created TensorFlow Lite XNNPACK delegate for CPU.\n"}
+CANVAS_SHARD_EVENT {"label":"P72 入口建立仍先預覽且不提早寫入","ordinal":18,"passed":true,"section":"P72","seq":19,"type":"assertion","unit":"2/2"}
+P72 入口建立仍先預覽且不提早寫入 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 新增的是獨立無限來源","ordinal":19,"passed":true,"section":"P72","seq":20,"type":"assertion","unit":"2/2"}
+P72 新增的是獨立無限來源 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 來源清單可選取並在底部直接編輯","ordinal":20,"passed":true,"section":"P72","seq":21,"type":"assertion","unit":"2/2"}
+P72 來源清單可選取並在底部直接編輯 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 編輯面板與可操作畫布同時保留","ordinal":21,"passed":true,"section":"P72","seq":22,"type":"assertion","unit":"2/2"}
+P72 編輯面板與可操作畫布同時保留 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 配置保存邊界與來源引用","ordinal":22,"passed":true,"section":"P72","seq":23,"type":"assertion","unit":"2/2"}
+P72 配置保存邊界與來源引用 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 配置在獨立群組且點選即顯示底部對齊表單","ordinal":23,"passed":true,"section":"P72","seq":24,"type":"assertion","unit":"2/2"}
+P72 配置在獨立群組且點選即顯示底部對齊表單 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 畫布兩條關係線引用真正來源與邊界","ordinal":24,"passed":true,"section":"P72","seq":25,"type":"assertion","unit":"2/2"}
+P72 畫布兩條關係線引用真正來源與邊界 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 關係線標籤說明兩個來源","ordinal":25,"passed":true,"section":"P72","seq":26,"type":"assertion","unit":"2/2"}
+P72 關係線標籤說明兩個來源 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 拖移配置卡更新箭線且不改幾何對齊","ordinal":26,"passed":true,"section":"P72","seq":27,"type":"assertion","unit":"2/2"}
+P72 拖移配置卡更新箭線且不改幾何對齊 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 縮小卡片後箭線仍接在實際卡片邊界","ordinal":27,"passed":true,"section":"P72","seq":28,"type":"assertion","unit":"2/2"}
+P72 縮小卡片後箭線仍接在實際卡片邊界 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 拖曳途中關係線跟隨尚未提交的位置","ordinal":28,"passed":true,"section":"P72","seq":29,"type":"assertion","unit":"2/2"}
+P72 拖曳途中關係線跟隨尚未提交的位置 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 Escape 取消拖曳同時還原卡片与關係線","ordinal":29,"passed":true,"section":"P72","seq":30,"type":"assertion","unit":"2/2"}
+P72 Escape 取消拖曳同時還原卡片与關係線 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 底部表單預覽精確負 cell 與中心對齊，尚未改世界","ordinal":30,"passed":true,"section":"P72","seq":31,"type":"assertion","unit":"2/2"}
+P72 底部表單預覽精確負 cell 與中心對齊，尚未改世界 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 取消底部變更保留整份世界","ordinal":31,"passed":true,"section":"P72","seq":32,"type":"assertion","unit":"2/2"}
+P72 取消底部變更保留整份世界 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 確認保存 cell 與比例，不只修改面板文字","ordinal":32,"passed":true,"section":"P72","seq":33,"type":"assertion","unit":"2/2"}
+P72 確認保存 cell 與比例，不只修改面板文字 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 底部配置變更可整筆復原","ordinal":33,"passed":true,"section":"P72","seq":34,"type":"assertion","unit":"2/2"}
+P72 底部配置變更可整筆復原 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 底部配置變更可整筆重做","ordinal":34,"passed":true,"section":"P72","seq":35,"type":"assertion","unit":"2/2"}
+P72 底部配置變更可整筆重做 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 來源底部面板改間距仍連動同一配置錨點","ordinal":35,"passed":true,"section":"P72","seq":36,"type":"assertion","unit":"2/2"}
+P72 來源底部面板改間距仍連動同一配置錨點 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 三視圖移除主畫布底部面板的版面狀態","ordinal":36,"passed":true,"section":"P72","seq":37,"type":"assertion","unit":"2/2"}
+P72 三視圖移除主畫布底部面板的版面狀態 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 返回物件畫布恢復關係線與同一份設定","ordinal":37,"passed":true,"section":"P72","seq":38,"type":"assertion","unit":"2/2"}
+P72 返回物件畫布恢復關係線與同一份設定 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 收合物件庫保留畫布與模型","ordinal":38,"passed":true,"section":"P72","seq":39,"type":"assertion","unit":"2/2"}
+P72 收合物件庫保留畫布與模型 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 底部編輯結果經正式保存寫入檔案","ordinal":39,"passed":true,"section":"P72","seq":40,"type":"assertion","unit":"2/2"}
+P72 底部編輯結果經正式保存寫入檔案 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 專案仍保存原始來源與配置語法","ordinal":40,"passed":true,"section":"P72","seq":41,"type":"assertion","unit":"2/2"}
+P72 專案仍保存原始來源與配置語法 ✓ 
+[TEST PROJECT DIALOG] 目前專案有尚未保存的變更。要離開目前專案嗎？
+CANVAS_SHARD_EVENT {"label":"P72 正式清空重開保留所有來源、配置與位置","ordinal":41,"passed":true,"section":"P72","seq":42,"type":"assertion","unit":"2/2"}
+P72 正式清空重開保留所有來源、配置與位置 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 舊有限來源仍保留原編輯欄位與條數","ordinal":42,"passed":true,"section":"P72","seq":43,"type":"assertion","unit":"2/2"}
+P72 舊有限來源仍保留原編輯欄位與條數 ✓ 
+CHROME_STARTUP_STDERR {"utc":"2026-12-03T08:10:30.009Z","monotonicNs":"275885746854","pid":2713,"text":"Hash Manager Error : 1\n"}
+CANVAS_SHARD_EVENT {"label":"P72 合法極端間距來源有界取樣且介面仍能操作","ordinal":43,"passed":true,"section":"P72","seq":44,"type":"assertion","unit":"2/2"}
+P72 合法極端間距來源有界取樣且介面仍能操作 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 桌面切到390px仍能看見已選配置卡片","ordinal":44,"passed":true,"section":"P72","seq":45,"type":"assertion","unit":"2/2"}
+P72 桌面切到390px仍能看見已選配置卡片 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 390px 常駐建立入口可達","ordinal":45,"passed":true,"section":"P72","seq":46,"type":"assertion","unit":"2/2"}
+P72 390px 常駐建立入口可達 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 390px 建立選單保留原入口","ordinal":46,"passed":true,"section":"P72","seq":47,"type":"assertion","unit":"2/2"}
+P72 390px 建立選單保留原入口 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 手機物件庫內網格入口可達","ordinal":47,"passed":true,"section":"P72","seq":48,"type":"assertion","unit":"2/2"}
+P72 手機物件庫內網格入口可達 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 手機 Escape 優先關建立選單並保留物件庫","ordinal":48,"passed":true,"section":"P72","seq":49,"type":"assertion","unit":"2/2"}
+P72 手機 Escape 優先關建立選單並保留物件庫 ✓ 
+P72 FILTER_OVERLAY {"open":true,"hit":"<button class=\"chip\" type=\"button\" data-filter-group=\"structures\" aria-pressed=\"true\"><span class=\"dot space\"></span>空間與構件<strong id=\"structureCount\">0</strong></button>","row":{"x":16,"y":687.1875,"width":245,"height":61.296875,"top":687.1875,"right":261,"bottom":748.484375,"left":16},"filter":{"x":15,"y":620.109375,"width":250,"height":132.390625,"top":620.109375,"right":265,"bottom":752.5,"left":15},"list":{"scrollTop":139,"scrollHeight":422,"clientHeight":260},"drawer":true}
+CANVAS_SHARD_EVENT {"label":"P72 手機可收起篩選浮層並繼續選取物件","ordinal":49,"passed":true,"section":"P72","seq":50,"type":"assertion","unit":"2/2"}
+P72 手機可收起篩選浮層並繼續選取物件 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 390px 底部配置面板可操作且沒有水平溢出","ordinal":50,"passed":true,"section":"P72","seq":51,"type":"assertion","unit":"2/2"}
+P72 390px 底部配置面板可操作且沒有水平溢出 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 手機可直接聚焦底部 cell 欄位","ordinal":51,"passed":true,"section":"P72","seq":52,"type":"assertion","unit":"2/2"}
+P72 手機可直接聚焦底部 cell 欄位 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72 新操作流程沒有未處理瀏覽器例外","ordinal":52,"passed":true,"section":"P72","seq":53,"type":"assertion","unit":"2/2"}
+P72 新操作流程沒有未處理瀏覽器例外 ✓ 
+CANVAS_SHARD_EVENT {"header":"=== P72B. 更名保留相位差及來源 ===","section":"P72B","seq":54,"type":"section","unit":"2/2"}
+=== P72B. 更名保留相位差及來源 ===
+CANVAS_SHARD_EVENT {"label":"P72B 頁面是本次隔離應用、非空白且無框架錯誤遮罩","ordinal":1,"passed":true,"section":"P72B","seq":55,"type":"assertion","unit":"2/2"}
+P72B 頁面是本次隔離應用、非空白且無框架錯誤遮罩 ✓ 
+[EXPECTED NATIVE DIALOG] 建立一份空白新專案，切換為新的專案識別及「未命名專案」。目前尚未保存的變更不會自動寫入檔案。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？ accept=true
+CANVAS_SHARD_EVENT {"label":"P72B u 正值 更名預覽未先改 World","ordinal":2,"passed":true,"section":"P72B","seq":56,"type":"assertion","unit":"2/2"}
+P72B u 正值 更名預覽未先改 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B u 正值 取消保留完整 World","ordinal":3,"passed":true,"section":"P72B","seq":57,"type":"assertion","unit":"2/2"}
+P72B u 正值 取消保留完整 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B u 正值 名稱與定義指紋更新，來源及每段幾何完全相同","ordinal":4,"passed":true,"section":"P72B","seq":58,"type":"assertion","unit":"2/2"}
+P72B u 正值 名稱與定義指紋更新，來源及每段幾何完全相同 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B u 正值 Undo 完整還原","ordinal":5,"passed":true,"section":"P72B","seq":59,"type":"assertion","unit":"2/2"}
+P72B u 正值 Undo 完整還原 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B u 正值 Redo 完整重現","ordinal":6,"passed":true,"section":"P72B","seq":60,"type":"assertion","unit":"2/2"}
+P72B u 正值 Redo 完整重現 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B v 負值 更名預覽未先改 World","ordinal":7,"passed":true,"section":"P72B","seq":61,"type":"assertion","unit":"2/2"}
+P72B v 負值 更名預覽未先改 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B v 負值 取消保留完整 World","ordinal":8,"passed":true,"section":"P72B","seq":62,"type":"assertion","unit":"2/2"}
+P72B v 負值 取消保留完整 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B v 負值 名稱與定義指紋更新，來源及每段幾何完全相同","ordinal":9,"passed":true,"section":"P72B","seq":63,"type":"assertion","unit":"2/2"}
+P72B v 負值 名稱與定義指紋更新，來源及每段幾何完全相同 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B v 負值 Undo 完整還原","ordinal":10,"passed":true,"section":"P72B","seq":64,"type":"assertion","unit":"2/2"}
+P72B v 負值 Undo 完整還原 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B v 負值 Redo 完整重現","ordinal":11,"passed":true,"section":"P72B","seq":65,"type":"assertion","unit":"2/2"}
+P72B v 負值 Redo 完整重現 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 雙軸直接值 更名預覽未先改 World","ordinal":12,"passed":true,"section":"P72B","seq":66,"type":"assertion","unit":"2/2"}
+P72B 雙軸直接值 更名預覽未先改 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 雙軸直接值 取消保留完整 World","ordinal":13,"passed":true,"section":"P72B","seq":67,"type":"assertion","unit":"2/2"}
+P72B 雙軸直接值 取消保留完整 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 雙軸直接值 名稱與定義指紋更新，來源及每段幾何完全相同","ordinal":14,"passed":true,"section":"P72B","seq":68,"type":"assertion","unit":"2/2"}
+P72B 雙軸直接值 名稱與定義指紋更新，來源及每段幾何完全相同 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 雙軸直接值 Undo 完整還原","ordinal":15,"passed":true,"section":"P72B","seq":69,"type":"assertion","unit":"2/2"}
+P72B 雙軸直接值 Undo 完整還原 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 雙軸直接值 Redo 完整重現","ordinal":16,"passed":true,"section":"P72B","seq":70,"type":"assertion","unit":"2/2"}
+P72B 雙軸直接值 Redo 完整重現 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B u 面材參數 更名預覽未先改 World","ordinal":17,"passed":true,"section":"P72B","seq":71,"type":"assertion","unit":"2/2"}
+P72B u 面材參數 更名預覽未先改 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B u 面材參數 取消保留完整 World","ordinal":18,"passed":true,"section":"P72B","seq":72,"type":"assertion","unit":"2/2"}
+P72B u 面材參數 取消保留完整 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B u 面材參數 名稱與定義指紋更新，來源及每段幾何完全相同","ordinal":19,"passed":true,"section":"P72B","seq":73,"type":"assertion","unit":"2/2"}
+P72B u 面材參數 名稱與定義指紋更新，來源及每段幾何完全相同 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B u 面材參數 Undo 完整還原","ordinal":20,"passed":true,"section":"P72B","seq":74,"type":"assertion","unit":"2/2"}
+P72B u 面材參數 Undo 完整還原 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B u 面材參數 Redo 完整重現","ordinal":21,"passed":true,"section":"P72B","seq":75,"type":"assertion","unit":"2/2"}
+P72B u 面材參數 Redo 完整重現 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B v 面材參數 更名預覽未先改 World","ordinal":22,"passed":true,"section":"P72B","seq":76,"type":"assertion","unit":"2/2"}
+P72B v 面材參數 更名預覽未先改 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B v 面材參數 取消保留完整 World","ordinal":23,"passed":true,"section":"P72B","seq":77,"type":"assertion","unit":"2/2"}
+P72B v 面材參數 取消保留完整 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B v 面材參數 名稱與定義指紋更新，來源及每段幾何完全相同","ordinal":24,"passed":true,"section":"P72B","seq":78,"type":"assertion","unit":"2/2"}
+P72B v 面材參數 名稱與定義指紋更新，來源及每段幾何完全相同 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B v 面材參數 Undo 完整還原","ordinal":25,"passed":true,"section":"P72B","seq":79,"type":"assertion","unit":"2/2"}
+P72B v 面材參數 Undo 完整還原 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B v 面材參數 Redo 完整重現","ordinal":26,"passed":true,"section":"P72B","seq":80,"type":"assertion","unit":"2/2"}
+P72B v 面材參數 Redo 完整重現 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 雙軸參數 更名預覽未先改 World","ordinal":27,"passed":true,"section":"P72B","seq":81,"type":"assertion","unit":"2/2"}
+P72B 雙軸參數 更名預覽未先改 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 雙軸參數 取消保留完整 World","ordinal":28,"passed":true,"section":"P72B","seq":82,"type":"assertion","unit":"2/2"}
+P72B 雙軸參數 取消保留完整 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 雙軸參數 名稱與定義指紋更新，來源及每段幾何完全相同","ordinal":29,"passed":true,"section":"P72B","seq":83,"type":"assertion","unit":"2/2"}
+P72B 雙軸參數 名稱與定義指紋更新，來源及每段幾何完全相同 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 雙軸參數 Undo 完整還原","ordinal":30,"passed":true,"section":"P72B","seq":84,"type":"assertion","unit":"2/2"}
+P72B 雙軸參數 Undo 完整還原 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 雙軸參數 Redo 完整重現","ordinal":31,"passed":true,"section":"P72B","seq":85,"type":"assertion","unit":"2/2"}
+P72B 雙軸參數 Redo 完整重現 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 原本省略 更名預覽未先改 World","ordinal":32,"passed":true,"section":"P72B","seq":86,"type":"assertion","unit":"2/2"}
+P72B 原本省略 更名預覽未先改 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 原本省略 取消保留完整 World","ordinal":33,"passed":true,"section":"P72B","seq":87,"type":"assertion","unit":"2/2"}
+P72B 原本省略 取消保留完整 World ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 原本省略 名稱與定義指紋更新，來源及每段幾何完全相同","ordinal":34,"passed":true,"section":"P72B","seq":88,"type":"assertion","unit":"2/2"}
+P72B 原本省略 名稱與定義指紋更新，來源及每段幾何完全相同 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 原本省略 Undo 完整還原","ordinal":35,"passed":true,"section":"P72B","seq":89,"type":"assertion","unit":"2/2"}
+P72B 原本省略 Undo 完整還原 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 原本省略 Redo 完整重現","ordinal":36,"passed":true,"section":"P72B","seq":90,"type":"assertion","unit":"2/2"}
+P72B 原本省略 Redo 完整重現 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 原 band 正負奇偶多段手算：u.k1 仍為 300／700／700","ordinal":37,"passed":true,"section":"P72B","seq":91,"type":"assertion","unit":"2/2"}
+P72B 原 band 正負奇偶多段手算：u.k1 仍為 300／700／700 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 改間距造成相位差等於 pitch 仍拒絕，名稱與幾何原子保全","ordinal":38,"passed":true,"section":"P72B","seq":92,"type":"assertion","unit":"2/2"}
+P72B 改間距造成相位差等於 pitch 仍拒絕，名稱與幾何原子保全 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 更名後正式參數 400→401 仍重新求值而不固化常數","ordinal":39,"passed":true,"section":"P72B","seq":93,"type":"assertion","unit":"2/2"}
+P72B 更名後正式參數 400→401 仍重新求值而不固化常數 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 更名及改值後仍有相同參數使用處／來源圖邊","ordinal":40,"passed":true,"section":"P72B","seq":94,"type":"assertion","unit":"2/2"}
+P72B 更名及改值後仍有相同參數使用處／來源圖邊 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 完整工作區仍拒絕相位差 0","ordinal":41,"passed":true,"section":"P72B","seq":95,"type":"assertion","unit":"2/2"}
+P72B 完整工作區仍拒絕相位差 0 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 完整工作區仍拒絕相位差 -0","ordinal":42,"passed":true,"section":"P72B","seq":96,"type":"assertion","unit":"2/2"}
+P72B 完整工作區仍拒絕相位差 -0 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 完整工作區仍拒絕相位差 600","ordinal":43,"passed":true,"section":"P72B","seq":97,"type":"assertion","unit":"2/2"}
+P72B 完整工作區仍拒絕相位差 600 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 完整工作區仍拒絕相位差 -1200","ordinal":44,"passed":true,"section":"P72B","seq":98,"type":"assertion","unit":"2/2"}
+P72B 完整工作區仍拒絕相位差 -1200 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 完整工作區明確清空仍移除相位差","ordinal":45,"passed":true,"section":"P72B","seq":99,"type":"assertion","unit":"2/2"}
+P72B 完整工作區明確清空仍移除相位差 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 正式保存完整專案並逐字保留原生來源","ordinal":46,"passed":true,"section":"P72B","seq":100,"type":"assertion","unit":"2/2"}
+P72B 正式保存完整專案並逐字保留原生來源 ✓ 
+[EXPECTED NATIVE DIALOG] 建立一份空白新專案，切換為新的專案識別及「未命名專案」。目前尚未保存的變更不會自動寫入檔案。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？ accept=true
+CDP_NAVIGATION {"phase":"send","utc":"2026-12-03T08:10:56.166Z","monotonicNs":"302042785542","id":2204,"method":"Page.reload","params":{},"sessionId":null}
+CDP_NAVIGATION {"phase":"reply","utc":"2026-12-03T08:10:56.168Z","monotonicNs":"302044915951","id":2204,"method":"Page.reload","message":{"id":2204,"result":{}}}
+CANVAS_SHARD_EVENT {"label":"P72B 重開 context 使用相同 fresh 來源；指定第二服務時 PID 與 session 均不同","ordinal":47,"passed":true,"section":"P72B","seq":101,"type":"assertion","unit":"2/2"}
+P72B 重開 context 使用相同 fresh 來源；指定第二服務時 PID 與 session 均不同 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 新應用 context 在開檔前為空白","ordinal":48,"passed":true,"section":"P72B","seq":102,"type":"assertion","unit":"2/2"}
+P72B 新應用 context 在開檔前為空白 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 新 context 正式開啟完整專案後 World、引用與全部段幾何相同","ordinal":49,"passed":true,"section":"P72B","seq":103,"type":"assertion","unit":"2/2"}
+P72B 新 context 正式開啟完整專案後 World、引用與全部段幾何相同 ✓ 
+CANVAS_SHARD_EVENT {"label":"P72B 更名與重開沒有未處理瀏覽器例外","ordinal":50,"passed":true,"section":"P72B","seq":104,"type":"assertion","unit":"2/2"}
+P72B 更名與重開沒有未處理瀏覽器例外 ✓ 
+P72B saved artifact /tmp/geometry-grid-rename-7MnsMv/未命名專案.gcanvas fresh native service not requested; new JS context only
+CANVAS_SHARD_EVENT {"header":"=== P73. UI/UX 審查：可見動作、視角、空狀態與專案回饋 ===","section":"P73","seq":105,"type":"section","unit":"2/2"}
+=== P73. UI/UX 審查：可見動作、視角、空狀態與專案回饋 ===
+CANVAS_SHARD_EVENT {"label":"P73 頁面與獨立服務已載入，具名操作及內嵌圖示存在","ordinal":1,"passed":true,"section":"P73","seq":106,"type":"assertion","unit":"2/2"}
+P73 頁面與獨立服務已載入，具名操作及內嵌圖示存在 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 #fbButton 的常態文字可見，容器沒有額外淡化","ordinal":2,"passed":true,"section":"P73","seq":107,"type":"assertion","unit":"2/2"}
+P73 #fbButton 的常態文字可見，容器沒有額外淡化 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 .minimap-shell > span 的常態文字可見，容器沒有額外淡化","ordinal":3,"passed":true,"section":"P73","seq":108,"type":"assertion","unit":"2/2"}
+P73 .minimap-shell > span 的常態文字可見，容器沒有額外淡化 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 關閉篩選仍清楚可讀，沒有被當作停用操作淡化","ordinal":4,"passed":true,"section":"P73","seq":109,"type":"assertion","unit":"2/2"}
+P73 關閉篩選仍清楚可讀，沒有被當作停用操作淡化 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 關閉的篩選可真實點擊重新啟用","ordinal":5,"passed":true,"section":"P73","seq":110,"type":"assertion","unit":"2/2"}
+P73 關閉的篩選可真實點擊重新啟用 ✓ 
+[TEST PROJECT DIALOG] 目前專案有尚未保存的變更。要離開目前專案嗎？
+CANVAS_SHARD_EVENT {"label":"P73 現成專案載入前段已有可見忙碌提示","ordinal":6,"passed":true,"section":"P73","seq":111,"type":"assertion","unit":"2/2"}
+P73 現成專案載入前段已有可見忙碌提示 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 完整現成專案載入後沒有自動排卡誤報變更，明示範例尚未另存","ordinal":7,"passed":true,"section":"P73","seq":112,"type":"assertion","unit":"2/2"}
+P73 完整現成專案載入後沒有自動排卡誤報變更，明示範例尚未另存 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 現成專案含七支角材且有可理解的跨專案復原說明","ordinal":8,"passed":true,"section":"P73","seq":113,"type":"assertion","unit":"2/2"}
+P73 現成專案含七支角材且有可理解的跨專案復原說明 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 390px 工程主要按鈕完整可見且不折字","ordinal":9,"passed":true,"section":"P73","seq":114,"type":"assertion","unit":"2/2"}
+P73 390px 工程主要按鈕完整可見且不折字 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 390px 工程對話框不水平溢出","ordinal":10,"passed":true,"section":"P73","seq":115,"type":"assertion","unit":"2/2"}
+P73 390px 工程對話框不水平溢出 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 僅查看工程規格後關閉，不新增變更或草稿且範例仍未另存","ordinal":11,"passed":true,"section":"P73","seq":116,"type":"assertion","unit":"2/2"}
+P73 僅查看工程規格後關閉，不新增變更或草稿且範例仍未另存 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 一次復原確實恢復前世界，唯一提示指出開啟專案及可重做","ordinal":12,"passed":true,"section":"P73","seq":117,"type":"assertion","unit":"2/2"}
+P73 一次復原確實恢復前世界，唯一提示指出開啟專案及可重做 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 重做恢復完整專案，唯一提示保留具體動作","ordinal":13,"passed":true,"section":"P73","seq":118,"type":"assertion","unit":"2/2"}
+P73 重做恢復完整專案，唯一提示保留具體動作 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 桌面全圖保留完整面輪廓","ordinal":14,"passed":true,"section":"P73","seq":119,"type":"assertion","unit":"2/2"}
+P73 桌面全圖保留完整面輪廓 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 採納56/96px標頭且工具與畫布仍可用 @1382","ordinal":15,"passed":true,"section":"P73","seq":120,"type":"assertion","unit":"2/2"}
+P73 採納56/96px標頭且工具與畫布仍可用 @1382 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 全圖隨視窗重新適配 @1382","ordinal":16,"passed":true,"section":"P73","seq":121,"type":"assertion","unit":"2/2"}
+P73 全圖隨視窗重新適配 @1382 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 採納56/96px標頭且工具與畫布仍可用 @900","ordinal":17,"passed":true,"section":"P73","seq":122,"type":"assertion","unit":"2/2"}
+P73 採納56/96px標頭且工具與畫布仍可用 @900 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 全圖隨視窗重新適配 @900","ordinal":18,"passed":true,"section":"P73","seq":123,"type":"assertion","unit":"2/2"}
+P73 全圖隨視窗重新適配 @900 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 採納56/96px標頭且工具與畫布仍可用 @390","ordinal":19,"passed":true,"section":"P73","seq":124,"type":"assertion","unit":"2/2"}
+P73 採納56/96px標頭且工具與畫布仍可用 @390 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 全圖隨視窗重新適配 @390","ordinal":20,"passed":true,"section":"P73","seq":125,"type":"assertion","unit":"2/2"}
+P73 全圖隨視窗重新適配 @390 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 手機可見工作區操作至少44px且有可及名稱","ordinal":21,"passed":true,"section":"P73","seq":126,"type":"assertion","unit":"2/2"}
+P73 手機可見工作區操作至少44px且有可及名稱 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 手機提示使用觸控方式，不要求鍵盤","ordinal":22,"passed":true,"section":"P73","seq":127,"type":"assertion","unit":"2/2"}
+P73 手機提示使用觸控方式，不要求鍵盤 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 faceSnapToggle 關閉後有正確狀態且維持可讀對比","ordinal":23,"passed":true,"section":"P73","seq":128,"type":"assertion","unit":"2/2"}
+P73 faceSnapToggle 關閉後有正確狀態且維持可讀對比 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 faceSnapToggle 可點擊恢復開啟","ordinal":24,"passed":true,"section":"P73","seq":129,"type":"assertion","unit":"2/2"}
+P73 faceSnapToggle 可點擊恢復開啟 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 faceGridToggle 關閉後有正確狀態且維持可讀對比","ordinal":25,"passed":true,"section":"P73","seq":130,"type":"assertion","unit":"2/2"}
+P73 faceGridToggle 關閉後有正確狀態且維持可讀對比 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 faceGridToggle 可點擊恢復開啟","ordinal":26,"passed":true,"section":"P73","seq":131,"type":"assertion","unit":"2/2"}
+P73 faceGridToggle 可點擊恢復開啟 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 手機可到達最末工具並切換平移","ordinal":27,"passed":true,"section":"P73","seq":132,"type":"assertion","unit":"2/2"}
+P73 手機可到達最末工具並切換平移 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 手動縮放離開全圖模式","ordinal":28,"passed":true,"section":"P73","seq":133,"type":"assertion","unit":"2/2"}
+P73 手動縮放離開全圖模式 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 手動視角改寬後保留倍率及中央模型點","ordinal":29,"passed":true,"section":"P73","seq":134,"type":"assertion","unit":"2/2"}
+P73 手動視角改寬後保留倍率及中央模型點 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 顯示全部可重新啟用自動適配","ordinal":30,"passed":true,"section":"P73","seq":135,"type":"assertion","unit":"2/2"}
+P73 顯示全部可重新啟用自動適配 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 參考線預設提供位置來源選擇，完整語法收在進階","ordinal":31,"passed":true,"section":"P73","seq":136,"type":"assertion","unit":"2/2"}
+P73 參考線預設提供位置來源選擇，完整語法收在進階 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 參數確認末段真原生回覆延遲時仍保留 pending 與表單鎖","ordinal":32,"passed":true,"section":"P73","seq":137,"type":"assertion","unit":"2/2"}
+P73 參數確認末段真原生回覆延遲時仍保留 pending 與表單鎖 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 確認末段真卡片點擊與 Enter 不改導航或重送交易","ordinal":33,"passed":true,"section":"P73","seq":138,"type":"assertion","unit":"2/2"}
+P73 確認末段真卡片點擊與 Enter 不改導航或重送交易 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 參數確認末段完成後只結束一次並保留正式值","ordinal":34,"passed":true,"section":"P73","seq":139,"type":"assertion","unit":"2/2"}
+P73 參數確認末段完成後只結束一次並保留正式值 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 參數確認完成後真卡片進面顯示構件且不被晚選取關閉","ordinal":35,"passed":true,"section":"P73","seq":140,"type":"assertion","unit":"2/2"}
+P73 參數確認完成後真卡片進面顯示構件且不被晚選取關閉 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 共用參數入口建立引用，核心保存來源與軸向","ordinal":36,"passed":true,"section":"P73","seq":141,"type":"assertion","unit":"2/2"}
+P73 共用參數入口建立引用，核心保存來源與軸向 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 選已知邊一半產生引用式，位置與走向用語一致","ordinal":37,"passed":true,"section":"P73","seq":142,"type":"assertion","unit":"2/2"}
+P73 選已知邊一半產生引用式，位置與走向用語一致 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 900px 檔案仍有文字且保存狀態可見","ordinal":38,"passed":true,"section":"P73","seq":143,"type":"assertion","unit":"2/2"}
+P73 900px 檔案仍有文字且保存狀態可見 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 三視圖移除物件框選提示且工具列可直接點選","ordinal":39,"passed":true,"section":"P73","seq":144,"type":"assertion","unit":"2/2"}
+P73 三視圖移除物件框選提示且工具列可直接點選 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 三視圖可見標註不重疊，全部標註仍有清單","ordinal":40,"passed":true,"section":"P73","seq":145,"type":"assertion","unit":"2/2"}
+P73 三視圖可見標註不重疊，全部標註仍有清單 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 無選取時仍保留全部標註入口 @1382","ordinal":41,"passed":true,"section":"P73","seq":146,"type":"assertion","unit":"2/2"}
+P73 無選取時仍保留全部標註入口 @1382 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 真點全部標註可展開且第一項可見 @1382","ordinal":42,"passed":true,"section":"P73","seq":147,"type":"assertion","unit":"2/2"}
+P73 真點全部標註可展開且第一項可見 @1382 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 全部標註末項也可捲動讀取 @1382","ordinal":43,"passed":true,"section":"P73","seq":148,"type":"assertion","unit":"2/2"}
+P73 全部標註末項也可捲動讀取 @1382 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 無選取時仍保留全部標註入口 @390","ordinal":44,"passed":true,"section":"P73","seq":149,"type":"assertion","unit":"2/2"}
+P73 無選取時仍保留全部標註入口 @390 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 真點全部標註可展開且第一項可見 @390","ordinal":45,"passed":true,"section":"P73","seq":150,"type":"assertion","unit":"2/2"}
+P73 真點全部標註可展開且第一項可見 @390 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 全部標註末項也可捲動讀取 @390","ordinal":46,"passed":true,"section":"P73","seq":151,"type":"assertion","unit":"2/2"}
+P73 全部標註末項也可捲動讀取 @390 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 切到平面示意顯示空態且保留世界","ordinal":47,"passed":true,"section":"P73","seq":152,"type":"assertion","unit":"2/2"}
+P73 切到平面示意顯示空態且保留世界 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 空空間不畫假邊界，提供加入成員入口","ordinal":48,"passed":true,"section":"P73","seq":153,"type":"assertion","unit":"2/2"}
+P73 空空間不畫假邊界，提供加入成員入口 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 空狀態加入入口開啟真正成員對話框","ordinal":49,"passed":true,"section":"P73","seq":154,"type":"assertion","unit":"2/2"}
+P73 空狀態加入入口開啟真正成員對話框 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 取消加入成員保留原世界","ordinal":50,"passed":true,"section":"P73","seq":155,"type":"assertion","unit":"2/2"}
+P73 取消加入成員保留原世界 ✓ 
+CANVAS_SHARD_EVENT {"label":"P73 網格首屏主動作可見，專案保存保留原始來源草稿 @1382","ordinal":51,"passed":false,"section":"P73","seq":156,"type":"assertion","unit":"2/2"}
+P73 網格首屏主動作可見，專案保存保留原始來源草稿 @1382 ✗ {"x":1284.75,"y":767,"width":154.5,"height":42,"left":1207.5,"right":1362,"top":746,"bottom":788,"hit":true,"disabled":false}
+FATAL: P73 assertion failed: 網格首屏主動作可見，專案保存保留原始來源草稿 @1382 {"x":1284.75,"y":767,"width":154.5,"height":42,"left":1207.5,"right":1362,"top":746,"bottom":788,"hit":true,"disabled":false}
+FATAL_NETWORK: {"failures":[],"pendingAssets":[]}
+FATAL_UI: {"ready":"complete","focus":null,"connection":{"phase":"ready","error":""},"events":[{"k":"api","cmd":"dump","ok":true,"ms":3,"t":1796285476506},{"k":"click","el":"strong < span.quick-entry-copy < button#btnNewGridSystem","text":"網格系統","x":138.5,"y":168,"t":1796285476510},{"k":"api","cmd":"objects","ok":true,"ms":16,"t":1796285476528},{"k":"api","cmd":"surfaces","ok":true,"ms":3,"t":1796285476531},{"k":"api","cmd":"references","ok":true,"ms":3,"t":1796285476534},{"k":"api","cmd":"objects","ok":true,"ms":1,"t":1796285476535},{"k":"api","cmd":"objects","ok":true,"ms":2,"t":1796285476536},{"k":"api","cmd":"objects","ok":true,"ms":1,"t":1796285476538},{"k":"api","cmd":"source-inspect","ok":true,"ms":3,"t":1796285476542},{"k":"status","msg":"工具：選取 · V 選取 · H 平移 · F 全圖 · Shift 加選","t":1796285476542}],"dialogs":[{"id":"infiniteGridWorkspace","classes":"ig-workspace workspace-shell","text":" 返回畫布工程規格試用・平面與7支角材.gcanvas/無限網格/建立無限網格\n        工程規格試用・平面與7支角材.gcanvas\n        \n        \n          目前專案關閉\n          來源內建範例「工程規格試用・平面與7支角材」專案狀態有未保存的變更上次確認寫入尚無可確認的檔案寫入紀錄下一次復原上一步模型修改復原範圍可復原本頁已記錄的操作；開啟專案、新專案及清空內容也各算一步。接續工作已在本機保留本分頁的專案恢復資料；這不等於已保存成檔案。未套用的工具草稿與復原歷史不會保留。\n          重新連接此工作\n          完整專案與候選方案專案 .gcanvas 包含場景、原圖、草稿、模型及完整候選方案；單獨的 .scene 只帶場景。本機暫存不代表已保存檔案。保存、試改與比較方案\n        \n        有未保存的變更\n        保存\n      基準 (0, 0)v＼u-2-10123-4-3-2-1012345這裡定無限格線；要套到邊界時再建立配置。知道了拖曳平移 · 滾輪縮放 · 點格子選取；點定義圖的尺寸或卡片標題可定位欄位。1 格 600×400 mm · 117 px回到基準目前已保存的配置結果建立無限網格 · 來源名稱長度來源逐軸設定（各軸自己的間距或面材）u 長度對調 u ↔ vv 長度\n    \n      \n        \n      \n      \n        \n      \n    \n    \n    \n    參數\n    \n    \n    寬\n    \n    \n    長\n    1830\n    \n    u→\n    間距\n    v↓\n    間距\n    \n    \n    \n    \n    1830\n    引用來源\n    \n    寬\n    \n    \n    \n    \n      \n      \n      \n      915\n      915\n      \n    \n    \n      \n      \n      \n      \n      1220\n      915\n      \n      1220\n    \n  知道了圖解間距 600間距 400第 0 線u 0v 0u→每 600 mm固定間距面材＋縫不設此軸間距mm直接輸入審查定位.尺寸 · #1:1 · 1700 mm查看來源第 0 線座標mm直接輸入審查定位.尺寸 · #1:1 · 1700 mm查看來源面材mm直接輸入審查定位.尺寸 · #1:1 · 1700 mm查看來源縫寬mm直接輸入審查定位.尺寸 · #1:1 · 1700 mm查看來源面材起點mm直接輸入審查定位.尺寸 · #1:1 · 1700 mm查看來源格線位於縫中心；向正、負方向持續"}],"active":"igName","feedback":true,"status":"工具：選取 · V 選取 · H 平移 · F 全圖 · Shift 加選"}
+CDP_RESULT {"schema":"geometry-cdp-result/1","scope":{"mode":"shard","shard":{"index":2,"count":2,"planSha256":"787d8e298c66290177cb474b9df8cb81c5a1a6ef4af78b79358e89d592dc9ba4","goldenSha256":"aa4a1d8e4fa311f90b9b81ec0b459217d2a0b0f1859bbd565e77a427c5c43a52"},"filters":[],"modifiers":[],"url":"http://127.0.0.1:18839/","feedbackDirectory":"/tmp/geometry-integration-feedback","evidencePlanSha256":"30c8b1293b38c8592832869e5a8fab398dfe27ce536d665df546fc3403ec714a","browserProfile":"/tmp/geometry-cdp-CCy9tb","cdpPort":9333,"browserPid":2713},"firstTransportFailure":null,"apiTransportFailures":[],"apiTransportTraceComplete":true,"firstNetworkFailure":null,"completed":false,"passedAssertions":152,"failedAssertions":1,"fatal":"P73 assertion failed: 網格首屏主動作可見，專案保存保留原始來源草稿 @1382 {\"x\":1284.75,\"y\":767,\"width\":154.5,\"height\":42,\"left\":1207.5,\"right\":1362,\"top\":746,\"bottom\":788,\"hit\":true,\"disabled\":false}","skipped":[],"sections":{"P72":52,"P72B":50,"P73":50},"sectionsFailed":{"P73":1},"sectionOrder":["P72","P72B","P73"],"sectionElapsedMs":{"P72":24754.120564,"P72B":25244.739204,"P73":19382.79594},"currentSection":"P73","goldenCompare":"not compared (run did not complete)","uncaughtBrowserExceptions":0,"unexpectedBrowserExceptions":0,"elapsedSeconds":90,"handoff":{"incoming":{"boundary":1,"localStorage":{"geometry-param-grid-lesson":{"kind":"param-grid-lesson-token"},"geometry-tool-lessons-v1":{"kind":"string-set","values":["canvas:pan","canvas:rect","canvas:select","engineering:first","face:grid","face:guide","face:hole","face:pan","face:redraw","face:select","face:timber","grid:infinite-first"]}}}}}

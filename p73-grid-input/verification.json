@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "case": "main",
+      "sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "blank": 1,
+      "afterRealInput": 1,
+      "P73Exit": 0,
+      "passed": 69,
+      "failed": 0
+    },
+    {
+      "case": "member",
+      "sha": "f3133d8494d9241532557c803cb3e14b44455c9e",
+      "blank": 0,
+      "afterRealInput": 1,
+      "P73Exit": 1,
+      "passed": 50,
+      "failed": 1
+    },
+    {
+      "case": "candidate",
+      "sha": "9ccb02d94452f3e847078125e4a27e3c266dd27b",
+      "blank": 0,
+      "afterRealInput": 1,
+      "P73Exit": 1,
+      "passed": 50,
+      "failed": 1
+    },
+    {
+      "case": "fixed",
+      "sha": "f59979fcd847f0950a83b7a837f5222d4235f5f1",
+      "blank": 0,
+      "afterRealInput": 1,
+      "P73Exit": 0,
+      "passed": 69,
+      "failed": 0
+    }
+  ],
+  "fullSequence": [
+    {
+      "sha": "f59979fcd847f0950a83b7a837f5222d4235f5f1",
+      "wholeShardVerified": false,
+      "passedBeforeExit": 2727,
+      "P73": 69,
+      "P73ElapsedMs": 31250.747072,
+      "lastSection": "P128"
+    },
+    {
+      "sha": "fb5002d7b3e98895d2ca84b8601addb0d77d662a",
+      "wholeShardVerified": false,
+      "passedBeforeExit": 2727,
+      "P73": 69,
+      "P73ElapsedMs": 27881.037902,
+      "lastSection": "P128"
+    }
+  ],
+  "finalFocused": {
+    "sha": "fb5002d7b3e98895d2ca84b8601addb0d77d662a",
+    "count": 69,
+    "elapsedMs": 30105.216241
+  },
+  "targetedWithdrawal": {
+    "untouched": {
+      "primary": {
+        "x": 1284.75,
+        "y": 767,
+        "width": 154.5,
+        "height": 42,
+        "left": 1207.5,
+        "right": 1362,
+        "top": 746,
+        "bottom": 788,
+        "hit": true,
+        "disabled": false
+      },
+      "firstScreen": true,
+      "draftsUnchanged": false
+    },
+    "primary": {
+      "x": 1284.75,
+      "y": 767,
+      "width": 154.5,
+      "height": 42,
+      "left": 1207.5,
+      "right": 1362,
+      "top": 746,
+      "bottom": 788,
+      "hit": true,
+      "disabled": false
+    },
+    "saved": {
+      "footer": true,
+      "saveEnabled": true,
+      "rawMatches": true,
+      "note": true
+    }
+  }
+}

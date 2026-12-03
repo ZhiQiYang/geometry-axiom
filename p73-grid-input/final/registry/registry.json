@@ -1,0 +1,98 @@
+{
+  "rows": {
+    "P73": {
+      "schema": "geometry-canvas-section/1",
+      "id": "P73",
+      "assertions": 69,
+      "unit": 2,
+      "order": {
+        "legacy": 2
+      },
+      "execution": {
+        "kind": "legacy"
+      },
+      "provenance": {
+        "kind": "migration",
+        "baseSha": "cd980cae62605d2827d5c693ea6d2b96dcf69e10",
+        "planSha256": "dc4905b82a45b1d4fab79ffe2b539167ab8a4971ded9f004797121993b0ea872",
+        "goldenSha256": "0acd8bdccce2eb3aae13b94bd04d9dfa89521dcd58d085e0e634698d4ca41e7b"
+      },
+      "cost": null
+    },
+    "P128": {
+      "schema": "geometry-canvas-section/1",
+      "id": "P128",
+      "assertions": 381,
+      "unit": 2,
+      "order": {
+        "legacy": 23
+      },
+      "execution": {
+        "kind": "legacy"
+      },
+      "provenance": {
+        "kind": "migration",
+        "baseSha": "cd980cae62605d2827d5c693ea6d2b96dcf69e10",
+        "planSha256": "dc4905b82a45b1d4fab79ffe2b539167ab8a4971ded9f004797121993b0ea872",
+        "goldenSha256": "0acd8bdccce2eb3aae13b94bd04d9dfa89521dcd58d085e0e634698d4ca41e7b"
+      },
+      "cost": null
+    }
+  },
+  "matching": {
+    "geometry-web/uiux_review_test.js": [],
+    "geometry-web/grid_workspace_draft_test.js": [],
+    "geometry-web/panel_fill_workflow_test.js": []
+  },
+  "closures": {
+    "P1162": [
+      "geometry-web/canvas_sections/P1162.js",
+      "geometry-web/cdp_navigation.js"
+    ],
+    "P1231": [
+      "geometry-web/canvas_sections/P1231.js",
+      "tests/diagnostics/r123h_length_paint_probe.cjs",
+      "tests/diagnostics/r123h_matrix_probe.cjs",
+      "tests/diagnostics/r16_control_probe.cjs",
+      "tests/diagnostics/r16_face_guidance_probe.cjs",
+      "tests/diagnostics/r16_phone_lesson_probe.cjs",
+      "tests/diagnostics/r16_statusbar_probe.cjs"
+    ],
+    "P2057": [
+      "geometry-web/canvas_sections/P2057.js"
+    ],
+    "P4921": [
+      "geometry-core/framing-template/oracle/oracle-golden.json",
+      "geometry-web/canvas_sections/P4921.js"
+    ],
+    "P5121": [
+      "geometry-web/canvas_sections/P5121.js"
+    ],
+    "P5191": [
+      "geometry-web/canvas_sections/P5191.js"
+    ],
+    "P5341": [
+      "geometry-web/canvas_sections/P5341.js"
+    ],
+    "P5344": [
+      "geometry-web/canvas_sections/P5344.js"
+    ],
+    "P2052": [
+      "geometry-core/framing-template/oracle/oracle-golden.json",
+      "geometry-web/cdp_bay_repeat_io.js",
+      "geometry-web/cdp_helpers.js",
+      "geometry-web/framing_template_jig_workflow_test.js",
+      "geometry-web/vendor/fflate/umd/index.js"
+    ],
+    "P2055": [
+      "geometry-web/cdp_bay_repeat_io.js",
+      "geometry-web/cdp_helpers.js",
+      "geometry-web/derived_host_workflow_test.js"
+    ],
+    "P20551": [
+      "geometry-web/cdp_bay_repeat_io.js",
+      "geometry-web/cdp_helpers.js",
+      "geometry-web/derived_host_narrow_workflow_test.js"
+    ]
+  }
+}

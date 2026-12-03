@@ -1,0 +1,30 @@
+/home/runner/work/geometry-axiom/geometry-axiom/product/geometry-web/canvas_registry.js:26
+  if(!ok){const error=Error(code+(detail?': '+detail:''));error.code=code;throw error;}
+                                                                          ^
+
+Error: R386_CANVAS_MODULE_UNKNOWN
+    at Object.requireThat (/home/runner/work/geometry-axiom/geometry-axiom/product/geometry-web/canvas_registry.js:26:23)
+    at [eval]:1:207
+    at runScriptInThisContext (node:internal/vm:219:10)
+    at node:internal/process/execution:451:12
+    at [eval]-wrapper:6:24
+    at runScriptInContext (node:internal/process/execution:449:60)
+    at evalFunction (node:internal/process/execution:283:30)
+    at evalTypeScript (node:internal/process/execution:295:3)
+    at node:internal/main/eval_string:71:3 {
+  code: 'R386_CANVAS_MODULE_UNKNOWN'
+}
+
+Node.js v24.22.3
+Traceback (most recent call last):
+  File "/home/runner/work/geometry-axiom/geometry-axiom/product/.github/scripts/canvas_section_measure.py", line 240, in <module>
+    run(args.section, args.out.resolve())
+  File "/home/runner/work/geometry-axiom/geometry-axiom/product/.github/scripts/canvas_section_measure.py", line 113, in run
+    row = evidence.read_json(subprocess.check_output(["node", "-e", query, section], cwd=ROOT))
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['node', '-e', "const R=require('./geometry-web/canvas_registry.js');const r=R.load(process.cwd(),{allowCandidates:true});const row=r.extensions.find(x=>x.id===process.argv[1])||r.drivers.find(x=>x.id===process.argv[1]);R.requireThat(row,'R386_CANVAS_MODULE_UNKNOWN');process.stdout.write(JSON.stringify(row));", 'P73']' returned non-zero exit status 1.

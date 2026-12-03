@@ -1,0 +1,44 @@
+{
+  "schema": "geometry-canvas-shard/1",
+  "execution_sha": "fb5002d7b3e98895d2ca84b8601addb0d77d662a",
+  "head_sha": "fb5002d7b3e98895d2ca84b8601addb0d77d662a",
+  "tree": "b2b0c931051be7017b381aeaffebc8dd7f9f658e",
+  "run_id": "47071120016",
+  "run_attempt": "1",
+  "shard": "2/2",
+  "command": [
+    "node",
+    "geometry-web/cdp_test.js"
+  ],
+  "runtime_command": [
+    "<python>",
+    "-B",
+    "geometry-web/runtime_version.py",
+    "--probe",
+    "18839"
+  ],
+  "process_exit": 1,
+  "runtime_exit": 0,
+  "plan_sha256": "788abbb3e5c7e8646438dfa31a7c3f81d78aa9514c8baa569bd329d6cb0ba30e",
+  "execution_root": "/home/runner/work/geometry-axiom/geometry-axiom/product",
+  "runtime_version": "d6dff7dfd2d10fd609182cc1f73b67231ef9d396395f89b58609259e1d194f86",
+  "environment": {
+    "GEOMETRY_TEST_URL": "http://127.0.0.1:18839/",
+    "GEOMETRY_FEEDBACK_DIR": "/tmp/geometry-integration-feedback",
+    "GEOMETRY_CHROME": "/usr/bin/google-chrome",
+    "GEOMETRY_CHROME_FLAGS": "--no-sandbox",
+    "GEOMETRY_CDP_PORT": null,
+    "GEOMETRY_CDP_SHARD": "2/2"
+  },
+  "platform": "linux",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "node": "v24.22.3",
+  "files": {
+    "plan.json": "6fc3c49b3a374e3bdb272da54f646bdcdd7118894973fff50e1efc10fd489c5d",
+    "stdout.log": "16650c62c066e1d510412c1733b9b15e62e3f37687c46e58191fcc4134e160fe",
+    "stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runtime.stdout": "75477fb54cdef034cb0e9b941e95695664331af8a4b0cc97fc00e32cb457fcea",
+    "runtime.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verified": false
+}
