@@ -244,6 +244,13 @@ H4_ADDED_ORDERS = {
     'py:test_panel_fill_snapshot_owner': 'new/py__test_panel_fill_snapshot_owner',
     'py:test_panel_fill_snapshot_transport': 'new/py__test_panel_fill_snapshot_transport',
     'node:h4_pf4b_bridge': 'new/node__h4_pf4b_bridge',
+    'node:panel_fill_spatial_ui': 'new/node__panel_fill_spatial_ui',
+    'node:pf5_space_face': 'new/node__pf5_space_face',
+    'node:pf5_space_face_intake': 'new/node__pf5_space_face_intake',
+    'py:test_pf5_geometry_oracle': 'new/py__test_pf5_geometry_oracle',
+    'py:test_pf5_mutation_evidence': 'new/py__test_pf5_mutation_evidence',
+    'py:test_pf5_spatial_native': 'new/py__test_pf5_spatial_native',
+    'py:test_pf5_space_face_native': 'new/py__test_pf5_space_face_native',
 }
 H4_ADDED_SUITES = frozenset(H4_ADDED_ORDERS)
 
