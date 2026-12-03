@@ -156,13 +156,23 @@ const ReferenceWorkspace = (() => {
     assertConfirmationIdle();assertEditorLease();
     if(!owner||timberPreview!==owner||!assemblyConfirmationCurrent(owner)||owner.session!==connection.session||
        owner.revision!==revision(context())||roomTransaction||sceneTransaction||preparingSceneLoad||pendingLoad||busy||oc.busy||history.group||
-       owner.kind==='pf6'&&owner.nativeDefinitionRevision!==null&&owner.nativeDefinitionRevision!==getEvidenceState().nativeDefinitionRevision||
+       ['pf6','pf4b'].includes(owner.kind)&&owner.nativeDefinitionRevision!==null&&owner.nativeDefinitionRevision!==getEvidenceState().nativeDefinitionRevision||
        token!==null&&(timberTokenKey(token)===null||owner.token!==timberTokenKey(token)))throw new Error('角材候選或工作世代已失效，請重新預覽。');
   }
   function timberTokenKey(token){return featureTokenKey(token);}
   function bindTimberPreview(owner,token){
     assertTimberPreview(owner);const key=timberTokenKey(token);if(key===null)throw new Error('角材候選識別不完整。');owner.token=key;
-    if(owner.kind==='pf6'&&owner.nativeDefinitionRevision===null)owner.nativeDefinitionRevision=getEvidenceState().nativeDefinitionRevision;
+    if(owner.kind==='pf4b')owner.cleanupToken=key;
+    if(['pf6','pf4b'].includes(owner.kind)&&owner.nativeDefinitionRevision===null)owner.nativeDefinitionRevision=getEvidenceState().nativeDefinitionRevision;
+  }
+  function retainTimberPreviewCleanup(owner,token){
+    const key=featureTokenKey(token);
+    if(!owner||timberPreview!==owner||owner.kind!=='pf4b'||key===null)throw new Error('快照清理候選識別不完整。');
+    owner.cleanupToken=key;
+  }
+  function ownsTimberPreviewToken(token,kind='timber-edit',cleanup=false){
+    const key=featureTokenKey(token);
+    return key!==null&&timberPreview?.kind===kind&&(cleanup?timberPreview.cleanupToken:timberPreview.token)===key;
   }
   function clearTimberPreviewToken(owner){
     // A retired view cannot clear a transferred confirmation or another owner.
@@ -179,10 +189,11 @@ const ReferenceWorkspace = (() => {
     assertTimberPreview(timberPreview,token);
   }
   function beginTimberConfirmation(token,command='timber-edit-confirm '+featureTokenKey(token)){
-    const kind=command.split('-confirm ')[0];
+    const kind=command.startsWith('engineering-confirm ')?'pf4b':command.split('-confirm ')[0];
     assertTimberPreviewToken(token,kind);
     assemblyConfirmation={...timberPreview,timberCommand:command};
     if(kind==='pf6')assemblyConfirmation.pf6Preview=timberPreview;
+    if(kind==='pf4b')assemblyConfirmation.pf4bPreview=timberPreview;
     // R03 keeps the same preview lease until its exact terminal result or cancellation.
     // A rejected HTTP/preflight confirmation has not consumed the native candidate.
     if(!command.startsWith('framing-template-confirm '))timberPreview=null; // Z3_R03_LEASE_UNTIL_TERMINAL
@@ -263,6 +274,7 @@ const ReferenceWorkspace = (() => {
     if(assemblyConfirmation!==stamp)return;
     // 未提交不代表原生預覽已釋放。把原租約交還 Session，但不交還確認權。
     if(stamp?.pf6Preview&&result?.ok===false){timberPreview=stamp.pf6Preview;timberPreview.token=null;}
+    if(stamp?.pf4bPreview&&result?.ok===false){timberPreview=stamp.pf4bPreview;timberPreview.token=null;}
     assemblyConfirmation=null;schedulePresentation();scheduleRecovery();
   }
   const safe = fn => async (...args) => { try { return await fn(...args); } catch (e) { toast(e.message || "參考資料操作失敗"); } };
@@ -346,7 +358,7 @@ const ReferenceWorkspace = (() => {
     if(scenarioContext())return;
     if(recoveryWriting){recoveryAgain=true;return;}
     if(busy || oc.busy || history.group || pendingLoad || preparingSceneLoad || assemblyConfirmation || sceneTransaction){scheduleRecovery();return;}
-    if(fe.draft?.pts?.length || fe.ulCalib?.pts?.length || (window.PanelFillWorkspace?.pending || window.PanelFillBuilderWorkspace?.pending || window.FramingWorkspace?.pending) || window.WorkspaceShell?.saveState().blocked){
+    if(fe.draft?.pts?.length || fe.ulCalib?.pts?.length || (window.PanelFillWorkspace?.pending || window.PanelFillBuilderWorkspace?.pending || window.PanelFillSnapshotWorkspace?.pending || window.FramingWorkspace?.pending) || window.WorkspaceShell?.saveState().blocked){
       recoveryMessage("draft","本次外環、校準或工作區草稿尚未套用；恢復資料只保留上次完成的工作內容。");return;
     }
     recoveryWriting=true;
@@ -524,7 +536,7 @@ const ReferenceWorkspace = (() => {
     const short = busy ? busyShort : contextConflict || editorLease==="readonly" || editorLease==="unavailable" ? "唯讀" : fe.draft?.pts?.length || fe.ulCalib?.pts?.length ? "有草稿" : c.downloaded ? "已下載" : c.dirty || !c.saved ? "未保存" : "已保存";
     document.querySelectorAll("[data-project-name]").forEach(el => { const name = c.name + ".gcanvas"; if (el.textContent !== name) { el.textContent = name; el.title = name; } });
     document.querySelectorAll("[data-project-status]").forEach(el => { if (el.textContent !== state) el.textContent = state; el.dataset.statusShort = short; el.title = state; el.setAttribute("aria-label", state); });
-    document.querySelectorAll('[data-project-action="save"]').forEach(el => { el.disabled = busy || getProjectInfo().editingBlocked || !!(window.PanelFillWorkspace?.pending || window.PanelFillBuilderWorkspace?.pending || window.FramingWorkspace?.pending) || !!window.WorkspaceShell?.saveState().blocked; });
+    document.querySelectorAll('[data-project-action="save"]').forEach(el => { el.disabled = busy || getProjectInfo().editingBlocked || !!(window.PanelFillWorkspace?.pending || window.PanelFillBuilderWorkspace?.pending || window.PanelFillSnapshotWorkspace?.pending || window.FramingWorkspace?.pending) || !!window.WorkspaceShell?.saveState().blocked; });
     const p = oc.edit && active(oc.edit.bid), source = p && c.sources.get(p.sourceId);
     const summary = document.getElementById("faceReferenceSummary");
     if (summary) {
@@ -1552,6 +1564,7 @@ const ReferenceWorkspace = (() => {
     if(window.ParameterUI?.pending)throw new Error("參數草稿尚未套用。請先確認或捨棄草稿，再保存專案。");
     if(window.PanelFillWorkspace?.pending)throw new Error("完成面與鋪排草稿尚未確認。請先確認或取消，再保存專案。");
     if(window.PanelFillBuilderWorkspace?.pending)throw new Error("角材建議尚未結束。請先確認或取消，再保存專案。");
+    if(window.PanelFillSnapshotWorkspace?.pending)throw new Error("獨立網格快照尚未結束。請先確認或取消，再保存專案。");
     if(window.FramingWorkspace?.pending)throw new Error("平釘天花骨架草稿尚未確認。請先保存配方、確認或取消生成，再保存專案。");
     if(window.SectionProfileWorkspace?.hasWork)throw new Error("斷面修改尚未套用。請先確認或取消，再保存專案。");
     assertEditable(transactionOwner);
@@ -2018,6 +2031,7 @@ const ReferenceWorkspace = (() => {
     assertWritableLease(); assertRoomDraftIdle();
     if(window.PanelFillWorkspace?.pending)throw new Error("請先確認或取消完成面與鋪排草稿，再開啟專案。");
     if(window.PanelFillBuilderWorkspace?.pending)throw new Error("請先確認或取消角材建議，再開啟專案。");
+    if(window.PanelFillSnapshotWorkspace?.pending)throw new Error("請先確認或取消獨立網格快照，再開啟專案。");
     if(window.FramingWorkspace?.pending)throw new Error("請先確認或取消平釘天花骨架草稿，再開啟專案。");
     if (busy || oc.busy || history.group || pendingLoad) throw new Error("請先完成目前的操作再開啟專案。");
     const stamp={context:context(),frame:history.frame,revision:revision(context())};
@@ -2317,6 +2331,7 @@ const ReferenceWorkspace = (() => {
   function mayLeave() {
     if (window.PanelFillWorkspace?.pending) {toast("請先確認或取消完成面與鋪排草稿，再切換專案。"); return false;}
     if (window.PanelFillBuilderWorkspace?.pending) {toast("請先確認或取消角材建議，再切換專案。"); return false;}
+    if (window.PanelFillSnapshotWorkspace?.pending) {toast("請先確認或取消獨立網格快照，再切換專案。"); return false;}
     if (window.FramingWorkspace?.pending) {toast("請先確認或取消平釘天花骨架草稿，再切換專案。"); return false;}
     if (window.RoomCollectionWorkspace?.hasWork) {toast("請先完成、取消或恢復目前房間草稿，再切換專案。"); return false;}
     if (window.RoomCollectionWorkspace?.hasUnacceptedCandidates && !window.confirm("未接受的房間候選只留在本分頁，離開後無法恢復。要離開嗎？")) return false;
@@ -2385,6 +2400,7 @@ const ReferenceWorkspace = (() => {
     getAssemblyDrafts,setAssemblyDraft,removeAssemblyDraft,getEngineeringDrafts,setEngineeringDraft,removeEngineeringDraft,getProjectState,getModelOperationState,getProjectInfo,restoreSession,retryRecovery,recoverExclusivePreview,persistSession,assertEditable,assertWritableLease,
     assertAssemblyIdle,beginAssemblyConfirmation,assemblyConfirmationCurrent,finishAssemblyConfirmation,
     prepareExternalPreview,beginTimberPreview,assertTimberPreview,assertTimberPreviewKind,bindTimberPreview,clearTimberPreviewToken,assertTimberPreviewToken,beginTimberConfirmation,finishTimberPreview,
+    retainTimberPreviewCleanup,ownsTimberPreviewToken,
     isTimberPresentationCommand,assertTimberPresentation,refreshTimberPreviewPresentation,
     readGridDrafts,setGridDraft,repinGridDraft,
     prepareFeatureConfirmation,beginFeatureConfirmation,cancelFeatureConfirmation,hasFeatureConfirmation:token=>featureConfirmations.has(featureTokenKey(token)),
