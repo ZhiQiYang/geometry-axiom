@@ -1,0 +1,49 @@
+name: P73 空白表單與真實網格草稿
+on:
+  push:
+    branches: [codex/line4-p73-proof-20261203]
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {sample: main, sha: 16f64b652bf9100c8db1d563dbba5b1c7f42a459}
+          - {sample: member, sha: f3133d8494d9241532557c803cb3e14b44455c9e}
+          - {sample: candidate, sha: 9ccb02d94452f3e847078125e4a27e3c266dd27b}
+          - {sample: fixed, sha: f59979fcd847f0950a83b7a837f5222d4235f5f1}
+          - {sample: fixed-shard, sha: f59979fcd847f0950a83b7a837f5222d4235f5f1}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: carrier
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: ./product/.github/actions/install-cjk-fonts
+      - name: 核對鎖定產品與原始 P73
+        env:
+          SAMPLE: ${{ matrix.sample }}
+          SHA: ${{ matrix.sha }}
+        run: bash carrier/run.sh
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p73-${{ matrix.sample }}-${{ matrix.sha }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 30
