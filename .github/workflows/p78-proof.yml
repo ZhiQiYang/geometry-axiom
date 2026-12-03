@@ -1,0 +1,77 @@
+name: P78 完整網格流程預設來源發布前後證據
+on:
+  push:
+    branches: ['codex/line4-p78-grid-proof-1c4eb218-01']
+permissions:
+  contents: read
+jobs:
+  grid:
+    runs-on: ubuntu-latest
+    timeout-minutes: 38
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - stage: original
+            head: 9ccb02d94452f3e847078125e4a27e3c266dd27b
+          - stage: fixed
+            head: 1c4eb2182f1cdb45c4858b01da3ea202507a8d53
+    env:
+      P78_HEAD: ${{ matrix.head }}
+      P78_STAGE: ${{ matrix.stage }}
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_FEEDBACK_DIR: /tmp/geometry-p78-grid-feedback
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      GEOMETRY_CDP_PORT: 9334
+      GEOMETRY_GRID_SYSTEM_ONLY: 1
+      GEOMETRY_BROWSER_SUITE: grid
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: supervisor
+          sparse-checkout: line4-proof
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.head }}
+          path: product
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: 建置原始產品來源
+        working-directory: product
+        run: npm run build
+      - name: 安裝測試字型
+        uses: ./product/.github/actions/install-cjk-fonts
+      - name: 執行官方完整 grid 測試
+        working-directory: product
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          out="$RUNNER_TEMP/p78-output"
+          mkdir -p "$out/screens" "$GEOMETRY_FEEDBACK_DIR"
+          test "$(git rev-parse HEAD)" = "$P78_HEAD"
+          python3 -Bu geometry-web/start_local.py --port 18839 >"$out/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if ! kill -0 "$server" 2>/dev/null; then cat "$out/server.log"; exit 1; fi
+            if python3 -B geometry-web/runtime_version.py --probe 18839 > "$out/runtime.json"; then break; fi
+            sleep 1
+          done
+          python3 -B geometry-web/runtime_version.py --probe 18839 > "$out/runtime.json"
+          export GEOMETRY_GRID_SYSTEM_SCREENSHOT_DIR="$out/screens"
+          set +e
+          node --require "$GITHUB_WORKSPACE/supervisor/line4-proof/observe.cjs" geometry-web/cdp_test.js >"$out/stdout.log" 2>"$out/stderr.log"
+          code=$?
+          set -e
+          echo "$code" > "$out/exit"
+          python3 -B ../supervisor/line4-proof/verify.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: p78-grid-${{ matrix.stage }}
+          path: ${{ runner.temp }}/p78-output
+          if-no-files-found: error
