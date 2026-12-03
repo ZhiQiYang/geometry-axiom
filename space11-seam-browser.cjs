@@ -5,6 +5,32 @@ const originalSpace = require(process.env.SPACE11_ORIGINAL_MODULE || path.join(_
 module.exports = async function witness(args) {
   const {L,S,check,snap}=args;
   const page=S.p;
+  const enterSourceFace=async()=>{
+    await args.enterSourceFace();
+    if(args.width!==390)return;
+    const toolbar='#workspaceToggleRight';
+    const open=await page.evaluate(()=>document.body.classList.contains('drawer-right-open'));
+    if(!open){
+      const move=await page.evaluate(sel=>{
+        const button=document.querySelector(sel),strip=button?.closest('.object-workspace-actions');
+        if(!strip||strip.scrollWidth<=strip.clientWidth)return null;
+        const v=strip.getBoundingClientRect(),r=button.getBoundingClientRect();
+        const dx=r.right>v.right?Math.ceil(r.right-v.right)+4:r.left<v.left?Math.floor(r.left-v.left)-4:0;
+        return dx?{x:v.left+12,y:v.top+v.height/2,deltaX:dx}:null;
+      },toolbar);
+      // The narrow face toolbar is horizontally scrollable. Follow the existing
+      // material-return witness and deliver wheel input before testing the hit.
+      if(move)await S.cdp.send('Input.dispatchMouseEvent',{type:'mouseWheel',...move,deltaY:0});
+      await page.waitForFunction(sel=>{const e=document.querySelector(sel);if(!e)return false;
+        const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      },toolbar,{timeout:10000});
+      const point=await page.$eval(toolbar,e=>{const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};});
+      await L.clickAt(S,point.x,point.y);
+    }
+    await page.waitForFunction(()=>document.body.classList.contains('drawer-right-open')&&
+      !!document.querySelector('[data-fi-tab="prop"]')?.getClientRects().length,null,{timeout:10000});
+    await snap('11-phone-open-face-inspector');
+  };
   const selector='[data-pf-status="editing"]';
   const observe=()=>page.evaluate(async()=>{
     const id=oc.focus?.id,reply=await apiRequest('surfaces');
@@ -35,7 +61,7 @@ module.exports = async function witness(args) {
   }});
   // This candidate already includes the H4 entry. In both stages the same original
   // selectors, pointer actions and waiting conditions must reach the workspace.
-  try {await originalSpace({...args,S:{...S,p:observedPage},mode:'after',group:'space11'});}
+  try {await originalSpace({...args,S:{...S,p:observedPage},enterSourceFace,mode:'after',group:'space11'});}
   catch(err){if(err===namedRed)return;throw err;}
 
   const before=await observe();
@@ -51,22 +77,45 @@ module.exports = async function witness(args) {
   const name='V533 原頂面材料回程 '+args.width;
   await L.fill(S,'[data-pf-field="name"]',name);
   const fields=(await observe()).fields,checkpoint=await L.checkpoint(S);
-  const button='[data-pf-action="sources"]';
-  if(!await L.visible(S,button)){
-    const summary=await L.byText(S,'[data-pf-workspace] summary',/來源與本片能力/);
-    if(!summary)throw Error('找不到材料來源區段');
-    await L.click(S,summary.sel,{nth:summary.nth});
+  if(fields.name!==name)throw Error('材料回程前未能透過表單輸入原草稿名稱');
+  async function trustedClick(locator,label){
+    if(await locator.count()!==1)throw Error(label+' 的控制項數量不等於一');
+    await locator.scrollIntoViewIfNeeded();
+    await locator.click({trial:true,timeout:10000});
+    await locator.evaluate((element,label)=>{
+      window.__space11ActionTrace ??= {};
+      element.addEventListener('click',event=>{
+        window.__space11ActionTrace[label]={trusted:event.isTrusted,own:element.contains(event.target),
+          x:event.clientX,y:event.clientY,text:element.textContent.trim(),target:event.target.tagName};
+      },{capture:true,once:true,passive:true});
+    },label);
+    await locator.click({timeout:10000});
+    const pointer=await page.evaluate(label=>window.__space11ActionTrace[label],label);
+    if(!pointer?.trusted||!pointer.own)throw Error(label+' 未收到自己的原生指標點擊');
+    return pointer;
   }
-  await L.click(S,button);
+  const button='[data-pf-action="sources"]';
+  const sourceButton=page.locator(button);
+  const wasOpen=await sourceButton.evaluate(el=>el.closest('details')?.open);
+  if(typeof wasOpen!=='boolean')throw Error('原材料來源按鈕沒有可展開的詳細區段');
+  let disclosure=null;
+  if(!wasOpen){
+    const summary=page.locator('[data-pf-workspace] summary').filter({hasText:/^來源與本片能力$/});
+    if(!await summary.evaluate((el,sel)=>el.parentElement===document.querySelector(sel)?.closest('details'),button))
+      throw Error('來源區段標題與材料按鈕的擁有區段不同');
+    disclosure=await trustedClick(summary,'展開來源與本片能力');
+    await page.waitForFunction(sel=>document.querySelector(sel)?.closest('details')?.open===true,button,{timeout:10000});
+  }
+  const entered=await trustedClick(sourceButton,'前往工程規格準備來源');
   await page.waitForFunction(()=>document.querySelector('#ewClose')?.closest('dialog')?.open);
   const label=await page.locator('#ewClose').textContent();
-  check('SPACE11_UI_B183_MATERIAL_HAS_OWNED_RETURN',label==='返回原面鋪排',{label});
+  check('SPACE11_UI_B183_MATERIAL_HAS_OWNED_RETURN',label==='返回原面鋪排',{label,wasOpen,disclosure,entered});
   await snap('11-material-source-return');
-  await L.click(S,'#ewClose');
+  const returned=await trustedClick(page.locator('#ewClose'),'返回原面鋪排');
   await page.waitForFunction(()=>document.querySelector('[data-pf-status]')?.dataset.pfStatus==='editing');
   const after=await observe(),afterCheckpoint=await L.checkpoint(S);
   check('SPACE11_UI_B183_MATERIAL_RETURNS_TO_SAME_COPIED_FACE',after.visible&&after.id===before.id&&
         after.fields.name===name&&JSON.stringify(after.fields)===JSON.stringify(fields)&&after.confirmDisabled===true&&
-        L.same(checkpoint,afterCheckpoint),{fields,after,before:L.strip(checkpoint),afterReturn:L.strip(afterCheckpoint)});
+        L.same(checkpoint,afterCheckpoint),{fields,after,returned,before:L.strip(checkpoint),afterReturn:L.strip(afterCheckpoint)});
   await snap('11-unsubmitted-form-returned');
 };

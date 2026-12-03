@@ -9,18 +9,7 @@ case "$WIDTH" in 1400) export VH=900;;390) export VH=844;; *) exit 2;; esac
 walk=evidence/stage1-main-20261202/scripts/walk_flow.js
 git -C "$TESTED_ROOT" show "$TESTED_SHA:$walk" > "$OUT/h4-original-walk.js"
 export S4_WALK="$dir/walk_flow.js"
-python3 - <<'PY'
-import hashlib,os
-from pathlib import Path
-src=Path(os.environ["OUT"],"h4-original-walk.js").read_bytes()
-mark=b"  await step('S5_FINISH_AND_FILL',"
-assert src.count(mark)==1
-before,after=src.split(mark)
-assert before.count(b"  await step(")==4 and b"'S4_SPACE_COPY_HAS_INDEPENDENT_WORLD_ID'" in before
-out=before+b"  R.errors=S.errs; await S.b.close(); return;\n"+mark+after
-Path(os.environ["S4_WALK"]).write_bytes(out)
-print("H4 S1-S4 unchanged bytes",len(before),hashlib.sha256(before).hexdigest())
-PY
+python3 witness/space11-s4-adapter.py
 cp "$S4_WALK" "$OUT/h4-s1-s4.js"
 rc=0
 node "$S4_WALK" > "$OUT/s4.log" 2>&1 || rc=$?
