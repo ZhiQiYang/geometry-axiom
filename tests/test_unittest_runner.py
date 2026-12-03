@@ -214,6 +214,47 @@ X1_ADDED_COUNTS = {
     'py:test_x1_existing_fill': 14,
 }
 
+# H4 arbitration slice: declarations are initialized locally; formal census and
+# costs still come only from the registry's original CI receipt validators.
+H4_ADDED_ORDERS = {
+    'node:y3-pending-message': 'new/node__y3-pending-message',
+    'node:z3_frontend_lifecycle': 'new/node__z3_frontend_lifecycle',
+    'node:z3_native_session': 'new/node__z3_native_session',
+    'py:test_y3_candidate_arbitration': 'new/py__test_y3_candidate_arbitration',
+    'py:test_y3_shared_slot_model': 'new/py__test_y3_shared_slot_model',
+    'py:test_z3_transaction_model': 'new/py__test_z3_transaction_model',
+    'py:test_transaction_properties': 'new/py__test_transaction_properties',
+    'py:test_y7_transaction_contracts': 'new/py__test_y7_transaction_contracts',
+    'py:test_y7_runner_contracts': 'new/py__test_y7_runner_contracts',
+    'py:test_y7_leases': 'new/py__test_y7_leases',
+    'node:h4_preview_preflight': 'new/node__h4_preview_preflight',
+    'node:h4_r03_preflight': 'new/node__h4_r03_preflight',
+    'node:h4_timber_preflight': 'new/node__h4_timber_preflight',
+    'node:panel_fill_builder_host': 'new/node__panel_fill_builder_host',
+    'node:panel_fill_builder_session': 'new/node__panel_fill_builder_session',
+    'node:panel_fill_builder_ui': 'new/node__panel_fill_builder_ui',
+    'py:test_panel_fill_builder_app_view': 'new/py__test_panel_fill_builder_app_view',
+    'py:test_panel_fill_builder_transport': 'new/py__test_panel_fill_builder_transport',
+    'node:h4_pf6_handoff': 'new/node__h4_pf6_handoff',
+    'node:h4_pf6_native': 'new/node__h4_pf6_native',
+    'py:test_panel_fill_snapshot': 'new/py__test_panel_fill_snapshot',
+    'py:test_panel_fill_snapshot_intake': 'new/py__test_panel_fill_snapshot_intake',
+    'node:panel_fill_snapshot_session': 'new/node__panel_fill_snapshot_session',
+    'node:panel_fill_snapshot_host': 'new/node__panel_fill_snapshot_host',
+    'node:panel_fill_snapshot_workspace': 'new/node__panel_fill_snapshot_workspace',
+    'py:test_panel_fill_snapshot_owner': 'new/py__test_panel_fill_snapshot_owner',
+    'py:test_panel_fill_snapshot_transport': 'new/py__test_panel_fill_snapshot_transport',
+    'node:h4_pf4b_bridge': 'new/node__h4_pf4b_bridge',
+    'node:panel_fill_spatial_ui': 'new/node__panel_fill_spatial_ui',
+    'node:pf5_space_face': 'new/node__pf5_space_face',
+    'node:pf5_space_face_intake': 'new/node__pf5_space_face_intake',
+    'py:test_pf5_geometry_oracle': 'new/py__test_pf5_geometry_oracle',
+    'py:test_pf5_mutation_evidence': 'new/py__test_pf5_mutation_evidence',
+    'py:test_pf5_spatial_native': 'new/py__test_pf5_spatial_native',
+    'py:test_pf5_space_face_native': 'new/py__test_pf5_space_face_native',
+}
+H4_ADDED_SUITES = frozenset(H4_ADDED_ORDERS)
+
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
 
@@ -969,6 +1010,17 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(hashlib.sha256(b'\0'.join(source_bytes)).hexdigest(),
                          digest, 'R379_PROFILE_DIGEST_BINDS_R14_SOURCE')
 
+    def test_h4_new_suite_declarations(self):
+        # Pending declarations are reviewable before official CI measurement.
+        # This does not relax timing_profile() or the historical budget gate.
+        rows = native_registry.load_registry(run_all.ROOT, allow_pending=True)
+        h4_rows = [row for row in rows if row['name'] in H4_ADDED_SUITES]
+        self.assertEqual(len(H4_ADDED_SUITES), len(h4_rows),
+                         'H4_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(H4_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in h4_rows},
+                         'H4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+
     def test_workspace_historical_budget(self):
         # Keep the PR's 321-suite/four-shard proof separate from R379's
         # 318-suite history and the current 324-suite/six-shard plan.
@@ -984,6 +1036,14 @@ class NativeShardCoverage(unittest.TestCase):
                          'U1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
         self.assertEqual(U1_ADDED_SUITES, set(added) & U1_ADDED_SUITES,
                          'U1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        h4_rows = [row for row in rows if row['name'] in H4_ADDED_SUITES]
+        self.assertEqual(len(H4_ADDED_SUITES), len(h4_rows),
+                         'H4_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(H4_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in h4_rows},
+                         'H4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(H4_ADDED_SUITES, set(added) & H4_ADDED_SUITES,
+                         'H4_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]
         self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),
                          'PF6_NEW_SUITES_REGISTERED_ONCE')
@@ -1055,6 +1115,9 @@ class NativeShardCoverage(unittest.TestCase):
             self.fail('R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS: ' + str(error))
         verified = cohorts['verified_added']
         fragment_additions = cohorts['new']
+        self.assertFalse(
+            (set(added) & H4_ADDED_SUITES) - fragment_additions,
+            'H4_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
         historical_additions = set(added) - fragment_additions
         self.assertFalse(
             (set(added) & U1_ADDED_SUITES) - fragment_additions,

@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_y7_transaction_contracts.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_y7_transaction_contracts.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": false,
+    "timeout": 90
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_y7_transaction_contracts.py"
+  ],
+  "name": "py:test_y7_transaction_contracts",
+  "order": "new/py__test_y7_transaction_contracts",
+  "schema": "geometry-native-suite/1"
+}

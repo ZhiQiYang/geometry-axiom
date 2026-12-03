@@ -1,0 +1,27 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_pf5_space_face_native.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_pf5_space_face_native.py",
+    "needs": [
+      "bridge",
+      "model-base"
+    ],
+    "needs_node": true,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_pf5_space_face_native.py"
+  ],
+  "name": "py:test_pf5_space_face_native",
+  "order": "new/py__test_pf5_space_face_native",
+  "schema": "geometry-native-suite/1"
+}

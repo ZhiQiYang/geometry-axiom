@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_y3_shared_slot_model.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_y3_shared_slot_model.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_y3_shared_slot_model.py"
+  ],
+  "name": "py:test_y3_shared_slot_model",
+  "order": "new/py__test_y3_shared_slot_model",
+  "schema": "geometry-native-suite/1"
+}

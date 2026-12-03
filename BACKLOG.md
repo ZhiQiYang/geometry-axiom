@@ -1,5 +1,21 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-02 H4／PF-5 V1：空間面明示副本與原生雙層核對（待套用）
+
+- 以 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459` 的 H4 前綴重建 #486 自有 spatial、兩層與三視圖來源，保留 #533 的 framing-beam 共用欄位；沿既有仲裁、PF-6、PF-4B 前綴串接，不搬其舊版本。完整來源與限制見 [PF5-SPATIAL.md](geometry-web/docs/PF5-SPATIAL.md)。
+- 已保存 plan 模型的實際邊界面清單提供「完成面與鋪排…」。明選面後沿 Q38 原生驗包取得全部輪廓、孔及框架；使用者明示「複製為獨立面並開啟鋪排」，由 `newid 1` 與單行 `surface` 在既有一筆歷史交易建立 D3＋D4。副本不跟隨模型，不把模型 id 或相同內容當 World 身分；計算封口沒有入口。完成面表單帶入真框架，結構側、材料、h、障礙繼續明選。
+- **拿掉／合併（GEO-219）**：完成面與宿主的分散來源 details 合併到一個可展開來源區，空間面原純文字列合併成同列來源動作；移除面清單下重複的保存／牆高說明，沿用既有建模導引與保存提示。新增複製說明僅在選面時出現，沒有全域按鈕、頂層分頁或第二個 PF 確認列。
+- 複製來源是一筆明示可復原歷史；稍後取消鋪排保留該副本。所有非同步讀取與導航守 model、frame、project revision、native revision、session、history、navigation；拒絕晚到重送及跨交易取消。
+- #547 原 `walk_flow.js` 由 T 搬入並把 S4 升為正式核對：真保存頂面、明示完整副本、精確框架、後續鋪排同一副本；另附相對原 blob 的差異。Node／oracle／native 的原始命令與撤回證據由 H4 交付索引列示。Chromium 1400／390、正式量測導入、完整 native 六片／canvas 兩片、ME／AE 與 App 冷開均未由此文字宣稱完成，不提升需求帳等級。
+
+## 2026-12-02 H4：R02 PF-4B App 獨立 D29 快照整合候選
+
+- 固定 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459`，依序接 H4-01、PF-6 App、PF-4B 原生片。只移植 #515 自身差異與審查修正，不帶舊 B 相依來源。原 PR #515 已存在，固定來源 `d0025eb225b08f0179883b6ebd9b10e79e401442` 為 L2；本輪未推送／合流，完整 R44 與使用者核收未完成。
+- **拿掉／合併（GEO-219）**：各正式鋪排原常駐「建議角材」按鈕，與新快照動作合併到同一「鋪排 #N 動作」展開區；表單沿原 inspector 取代原動作列，返回恢復原動作區及焦點。不增頂層工作區、全域常駐按鈕或第二候選面板。
+- 明設名稱與主支方向，顯示 native 普通 D29 候選值；取消零寫入，確認一筆歷史，來源鋪排與快照各自修改。僅支援原生接受的週期子集，不保存活引用或暗建配置／宿主。規格、路徑與未驗邊界見 [PF4B-APP.md](geometry-web/docs/PF4B-APP.md)。
+- 沿 H4 中央 preflight 先等待再取得租約，Session 經正式 transport 傳精確 owner，POST 等待後再 assert 同一 owner；PENDING 無本次 token 釋放新 lease，未知／缺 token 保留原回執與清理責任，畸形回執不餓死其它有效回執。reload 孤兒候選沿 H4-01 typed recovery 清理。
+- T／P 路徑分離，具名撤回使用完整 suite 的 0／1／0 原件。新 Native／Canvas 由官方 initializer 產 pending，正式 census／成本／CI／ME／AE 留套用端核收，不改舊 golden 或手填收據。已撰寫 1400／390 Chromium 與冷開測試碼，本輪尚未實跑，不宣稱 L3／L4。
+
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
 
 - issue #507 W7，交付到 #205。開工 main `f9c911cb17028e1fac633f15a0823f839de00ede`；T／P 疊在 Z2 #497 `39a7217d76c6003460fe31f77d857eb6b4ac2b6d`。產品新增 `flat-ceiling/7`，限定明設水平完成面、單一直通樑、無孔矩形與原第二片固定治具偏好；分開判板層／木層，低面逐支維持 /2，高面取原生 R41 兩分量生成，先沿 RC 貼料再承接跨內通長主支。規則、PF-5／R13 介面與未採納的後續轉角政策見 [R03-BEAM-W7.md](geometry-web/docs/R03-BEAM-W7.md)。
