@@ -1,0 +1,34 @@
+name: 第 11 項兩份原生量測收據
+on:
+  push:
+    branches: [codex/line4-space11-cost-proof-20261203]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 0a01fc5ff019729a2e6ea70a3f33c86f34740e87
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: 從 GitHub API 校核兩份官方 ZIP 並產出可採入片段
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git hash-object tests/native_registry.py)" = 33c7af2bee50cb26a70b49f579c9de54dd33f817
+          python3 -I -B tests/native_registry.py --root "$GITHUB_WORKSPACE" --import-suite node:pf5_space_face --run-id 47086411411 --job-id 144183568281 --artifact-id 15710325387 --member report.json --planning-upper-ms 30000 --out "$RUNNER_TEMP/space11"
+          python3 -I -B tests/native_registry.py --root "$GITHUB_WORKSPACE" --import-suite node:pf5_space_face_intake --run-id 47086411589 --job-id 144183567905 --artifact-id 15709287930 --member report.json --planning-upper-ms 30000 --out "$RUNNER_TEMP/space11"
+          find "$RUNNER_TEMP/space11" -type f -print | sort
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: space11-native-intake
+          path: ${{ runner.temp }}/space11
+          if-no-files-found: error
