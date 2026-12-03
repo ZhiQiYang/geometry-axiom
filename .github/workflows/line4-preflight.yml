@@ -1,0 +1,46 @@
+name: Verify the combined stage-one measurement records
+on:
+  push:
+    branches: [codex/line4-verify-1393be17]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1393be17cc89b5034fee3a02dc9f9b7e3d0f05fb
+          persist-credentials: false
+      - name: Check the original native registry and timing profile on the combined tree
+        shell: bash
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/intake"
+          test "$(git rev-parse HEAD)" = 1393be17cc89b5034fee3a02dc9f9b7e3d0f05fb
+          git rev-parse 'HEAD^{tree}' > "$RUNNER_TEMP/intake/tree.txt"
+          PYTHONPATH=tests python3 -B - <<'PY' > "$RUNNER_TEMP/intake/timing.json"
+          import json
+          from pathlib import Path
+          from native_registry import load_registry, timing_profile
+          root = Path.cwd()
+          declarations = load_registry(root)
+          profile = timing_profile(root)
+          print(json.dumps({"suites": len(declarations), "profile": profile}, sort_keys=True))
+          PY
+      - name: Check the adopted architecture bundle on the combined source
+        if: always()
+        run: python3 -B .github/scripts/evidence_architecture.py check --root . > "$RUNNER_TEMP/intake/architecture.json"
+      - name: Record the original mutation verdict on the combined source
+        if: always()
+        run: python3 -B .github/scripts/evidence_records.py plan --root . > "$RUNNER_TEMP/intake/mutations.json"
+      - name: Run the original strict evidence check
+        if: always()
+        run: python3 -B .github/scripts/evidence_records.py check --root . > "$RUNNER_TEMP/intake/strict.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: line4-integrated-measurement-records
+          path: ${{ runner.temp }}/intake
+          if-no-files-found: error
