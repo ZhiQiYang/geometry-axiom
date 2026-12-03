@@ -1,0 +1,72 @@
+{
+  "tested": "34e29a55270f7805814b29c421d80fe5570d3ee4",
+  "phase": "p",
+  "rows": [
+    {
+      "stage": "p",
+      "suite": "tests/test_b188_stagger_refusal.js",
+      "exit": 0,
+      "total": 8,
+      "failures": {}
+    },
+    {
+      "stage": "p",
+      "suite": "tests/test_b188_stagger_native.py",
+      "exit": 0,
+      "total": 2,
+      "failures": {}
+    },
+    {
+      "stage": "withdraw-before",
+      "suite": "tests/test_b188_stagger_refusal.js",
+      "exit": 0,
+      "total": 8,
+      "failures": {}
+    },
+    {
+      "stage": "withdraw-before",
+      "suite": "tests/test_b188_stagger_native.py",
+      "exit": 0,
+      "total": 2,
+      "failures": {}
+    },
+    {
+      "stage": "withdraw",
+      "suite": "tests/test_b188_stagger_refusal.js",
+      "exit": 1,
+      "total": 8,
+      "failures": {
+        "B188_R18_NEW: new double-axis refusal has exact source, reason and repair": "B188_R18_NEW",
+        "B188_R18_LEGACY: editing legacy values explains the same-edit recovery without banning replay": "B188_R18_LEGACY",
+        "B188_R18_WRAPPER: exactly one native line wrapper retains byte-exact diagnostic": "B188_R18_WRAPPER",
+        "B188_R18_INTEGER: signed native offsets are never rounded through JavaScript Number": "B188_R18_INTEGER",
+        "B188_R18_NEW_UI: invalid preview offers a return path, then accepts corrected owner": "B188_R18_NEW_UI_HUMAN_PRIMARY",
+        "B188_R18_LEGACY_UI: invalid preview offers a return path, then accepts corrected owner": "B188_R18_LEGACY_UI_HUMAN_PRIMARY"
+      }
+    },
+    {
+      "stage": "withdraw",
+      "suite": "tests/test_b188_stagger_native.py",
+      "exit": 1,
+      "total": 2,
+      "failures": {
+        "test_b188_stagger_native.StaggerRefusalPresentation.test_B188_R18_NATIVE_LEGACY": "B188_R18_NATIVE_LEGACY_HUMAN_MESSAGE",
+        "test_b188_stagger_native.StaggerRefusalPresentation.test_B188_R18_NATIVE_NEW": "B188_R18_NATIVE_NEW_HUMAN_MESSAGE"
+      }
+    },
+    {
+      "stage": "restore",
+      "suite": "tests/test_b188_stagger_refusal.js",
+      "exit": 0,
+      "total": 8,
+      "failures": {}
+    },
+    {
+      "stage": "restore",
+      "suite": "tests/test_b188_stagger_native.py",
+      "exit": 0,
+      "total": 2,
+      "failures": {}
+    }
+  ]
+}

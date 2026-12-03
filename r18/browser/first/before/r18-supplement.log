@@ -1,0 +1,6 @@
+PASS R18 refusal and native bytes 1400 before
+Error: not visible: #igUStagger
+    at exports.click (/home/runner/work/_temp/line4/lib.cjs:111:62)
+    at async exports.fill (/home/runner/work/_temp/line4/lib.cjs:134:3)
+    at async verify (/home/runner/work/geometry-axiom/geometry-axiom/witness/r18-ui.cjs:36:7)
+    at async /home/runner/work/geometry-axiom/geometry-axiom/witness/r18-ui.cjs:86:11

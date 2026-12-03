@@ -1,0 +1,30 @@
+{
+  "tested": "8e82961a48d29661aa2ef04740b31485358070c6",
+  "phase": "t",
+  "rows": [
+    {
+      "stage": "t",
+      "suite": "tests/test_b188_stagger_refusal.js",
+      "exit": 1,
+      "total": 8,
+      "failures": {
+        "B188_R18_NEW: new double-axis refusal has exact source, reason and repair": "B188_R18_NEW",
+        "B188_R18_LEGACY: editing legacy values explains the same-edit recovery without banning replay": "B188_R18_LEGACY",
+        "B188_R18_WRAPPER: exactly one native line wrapper retains byte-exact diagnostic": "B188_R18_WRAPPER",
+        "B188_R18_INTEGER: signed native offsets are never rounded through JavaScript Number": "B188_R18_INTEGER",
+        "B188_R18_NEW_UI: invalid preview offers a return path, then accepts corrected owner": "B188_R18_NEW_UI_HUMAN_PRIMARY",
+        "B188_R18_LEGACY_UI: invalid preview offers a return path, then accepts corrected owner": "B188_R18_LEGACY_UI_HUMAN_PRIMARY"
+      }
+    },
+    {
+      "stage": "t",
+      "suite": "tests/test_b188_stagger_native.py",
+      "exit": 1,
+      "total": 2,
+      "failures": {
+        "test_b188_stagger_native.StaggerRefusalPresentation.test_B188_R18_NATIVE_LEGACY": "B188_R18_NATIVE_LEGACY_HUMAN_MESSAGE",
+        "test_b188_stagger_native.StaggerRefusalPresentation.test_B188_R18_NATIVE_NEW": "B188_R18_NATIVE_NEW_HUMAN_MESSAGE"
+      }
+    }
+  ]
+}

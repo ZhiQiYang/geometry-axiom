@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: B188_R18_NEW: new double-axis refusal has exact source, reason and repair
+ok 1 - B188_R18_NEW: new double-axis refusal has exact source, reason and repair
+  ---
+  duration_ms: 1.714807
+  type: 'test'
+  ...
+# Subtest: B188_R18_LEGACY: editing legacy values explains the same-edit recovery without banning replay
+ok 2 - B188_R18_LEGACY: editing legacy values explains the same-edit recovery without banning replay
+  ---
+  duration_ms: 0.39225
+  type: 'test'
+  ...
+# Subtest: B188_R18_WRAPPER: exactly one native line wrapper retains byte-exact diagnostic
+ok 3 - B188_R18_WRAPPER: exactly one native line wrapper retains byte-exact diagnostic
+  ---
+  duration_ms: 0.169481
+  type: 'test'
+  ...
+# Subtest: B188_R18_INTEGER: signed native offsets are never rounded through JavaScript Number
+ok 4 - B188_R18_INTEGER: signed native offsets are never rounded through JavaScript Number
+  ---
+  duration_ms: 0.761437
+  type: 'test'
+  ...
+# Subtest: B188_R18_UNKNOWN: incomplete, extended and different I24 reasons retain exact raw fallback
+ok 5 - B188_R18_UNKNOWN: incomplete, extended and different I24 reasons retain exact raw fallback
+  ---
+  duration_ms: 0.69637
+  type: 'test'
+  ...
+# Subtest: B188_R18_IMMUTABLE: frozen caller state is preserved
+ok 6 - B188_R18_IMMUTABLE: frozen caller state is preserved
+  ---
+  duration_ms: 1.196371
+  type: 'test'
+  ...
+# Subtest: B188_R18_NEW_UI: invalid preview offers a return path, then accepts corrected owner
+ok 7 - B188_R18_NEW_UI: invalid preview offers a return path, then accepts corrected owner
+  ---
+  duration_ms: 46.890164
+  type: 'test'
+  ...
+# Subtest: B188_R18_LEGACY_UI: invalid preview offers a return path, then accepts corrected owner
+ok 8 - B188_R18_LEGACY_UI: invalid preview offers a return path, then accepts corrected owner
+  ---
+  duration_ms: 43.557734
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 152.789581

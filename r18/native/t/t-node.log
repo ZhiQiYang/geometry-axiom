@@ -1,0 +1,162 @@
+TAP version 13
+# Subtest: B188_R18_NEW: new double-axis refusal has exact source, reason and repair
+not ok 1 - B188_R18_NEW: new double-axis refusal has exact source, reason and repair
+  ---
+  duration_ms: 2.935816
+  type: 'test'
+  location: '/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:31:1'
+  failureType: 'testCodeFailure'
+  error: 'B188_R18_NEW: exact known I24 refusal must reach the shared presenter'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    explained (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:14:10)
+    TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:32:17)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+# Subtest: B188_R18_LEGACY: editing legacy values explains the same-edit recovery without banning replay
+not ok 2 - B188_R18_LEGACY: editing legacy values explains the same-edit recovery without banning replay
+  ---
+  duration_ms: 0.510303
+  type: 'test'
+  location: '/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:39:1'
+  failureType: 'testCodeFailure'
+  error: 'B188_R18_LEGACY: exact known I24 refusal must reach the shared presenter'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    explained (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:14:10)
+    TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:40:17)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: B188_R18_WRAPPER: exactly one native line wrapper retains byte-exact diagnostic
+not ok 3 - B188_R18_WRAPPER: exactly one native line wrapper retains byte-exact diagnostic
+  ---
+  duration_ms: 0.20894
+  type: 'test'
+  location: '/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:47:1'
+  failureType: 'testCodeFailure'
+  error: 'B188_R18_WRAPPER: exact known I24 refusal must reach the shared presenter'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    explained (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:14:10)
+    TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:49:17)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B188_R18_INTEGER: signed native offsets are never rounded through JavaScript Number
+not ok 4 - B188_R18_INTEGER: signed native offsets are never rounded through JavaScript Number
+  ---
+  duration_ms: 0.256549
+  type: 'test'
+  location: '/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:55:1'
+  failureType: 'testCodeFailure'
+  error: 'B188_R18_INTEGER: exact known I24 refusal must reach the shared presenter'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: ~
+  operator: '=='
+  stack: |-
+    explained (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:14:10)
+    TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:58:17)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B188_R18_UNKNOWN: incomplete, extended and different I24 reasons retain exact raw fallback
+ok 5 - B188_R18_UNKNOWN: incomplete, extended and different I24 reasons retain exact raw fallback
+  ---
+  duration_ms: 0.644415
+  type: 'test'
+  ...
+# Subtest: B188_R18_IMMUTABLE: frozen caller state is preserved
+ok 6 - B188_R18_IMMUTABLE: frozen caller state is preserved
+  ---
+  duration_ms: 1.00569
+  type: 'test'
+  ...
+# Subtest: B188_R18_NEW_UI: invalid preview offers a return path, then accepts corrected owner
+not ok 7 - B188_R18_NEW_UI: invalid preview offers a return path, then accepts corrected owner
+  ---
+  duration_ms: 61.949142
+  type: 'test'
+  location: '/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:76:3'
+  failureType: 'testCodeFailure'
+  error: 'B188_R18_NEW_UI_HUMAN_PRIMARY'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    場景 · I24
+    預期：all world invariants pass
+    實際：I24: 網格系統 0 的 u、v 兩軸都設了相位差。同一份網格只能有一軸錯開（D10b）；請只保留一軸的 stagger
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:84:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B188_R18_LEGACY_UI: invalid preview offers a return path, then accepts corrected owner
+not ok 8 - B188_R18_LEGACY_UI: invalid preview offers a return path, then accepts corrected owner
+  ---
+  duration_ms: 64.503382
+  type: 'test'
+  location: '/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:76:3'
+  failureType: 'testCodeFailure'
+  error: 'B188_R18_LEGACY_UI_HUMAN_PRIMARY'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual: |-
+    場景 · I24
+    預期：all world invariants pass
+    實際：I24: 網格系統 7 提交前後都是兩軸錯開，但 u 軸相位差由 400 改成 500。要改請先在同一筆編輯裡移除一軸，再改剩下那軸（D10b）
+  operator: 'match'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_refusal.js:84:12)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 2
+# fail 6
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 222.433825

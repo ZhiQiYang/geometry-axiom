@@ -1,0 +1,31 @@
+test_B188_R18_NATIVE_LEGACY (test_b188_stagger_native.StaggerRefusalPresentation.test_B188_R18_NATIVE_LEGACY) ... FAIL
+test_B188_R18_NATIVE_NEW (test_b188_stagger_native.StaggerRefusalPresentation.test_B188_R18_NATIVE_NEW) ... FAIL
+
+======================================================================
+FAIL: test_B188_R18_NATIVE_LEGACY (test_b188_stagger_native.StaggerRefusalPresentation.test_B188_R18_NATIVE_LEGACY)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_native.py", line 96, in test_B188_R18_NATIVE_LEGACY
+    self.exercise(True)
+    ~~~~~~~~~~~~~^^^^^^
+  File "/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_native.py", line 88, in exercise
+    self.assertRegex(shown["primary"], r"^位置：網格系統 0／[^\n]+\n原因：[^\n]+\n修改：[^\n]+$", tag + "_HUMAN_MESSAGE")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Regex didn't match: '^位置：網格系統 0／[^\\n]+\\n原因：[^\\n]+\\n修改：[^\\n]+$' not found in '場景 · I8\n預期：all world invariants pass\n實際：line 4: I24: 網格系統 0 提交前後都是兩軸錯開，但 u 軸相位差由 400 改成 500。要改請先在同一筆編輯裡移除一軸，再改剩下那軸（D10b）' : B188_R18_NATIVE_LEGACY_HUMAN_MESSAGE
+
+======================================================================
+FAIL: test_B188_R18_NATIVE_NEW (test_b188_stagger_native.StaggerRefusalPresentation.test_B188_R18_NATIVE_NEW)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_native.py", line 93, in test_B188_R18_NATIVE_NEW
+    self.exercise(False)
+    ~~~~~~~~~~~~~^^^^^^^
+  File "/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_b188_stagger_native.py", line 88, in exercise
+    self.assertRegex(shown["primary"], r"^位置：網格系統 0／[^\n]+\n原因：[^\n]+\n修改：[^\n]+$", tag + "_HUMAN_MESSAGE")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Regex didn't match: '^位置：網格系統 0／[^\\n]+\\n原因：[^\\n]+\\n修改：[^\\n]+$' not found in '場景 · I8\n預期：all world invariants pass\n實際：line 4: I24: 網格系統 0 的 u、v 兩軸都設了相位差。同一份網格只能有一軸錯開（D10b）；請只保留一軸的 stagger' : B188_R18_NATIVE_NEW_HUMAN_MESSAGE
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.844s
+
+FAILED (failures=2)
