@@ -1,0 +1,691 @@
+{
+  "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "train": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+  "H3": "c275b90ded3a41b8f558457fb9ef5d66ca8eb135",
+  "merged": "588cfae39d0bcae0c10af85ba88e85fb5b8f220f",
+  "test": "b88242776f0c7601f68da6a21244442d9ed8dd65",
+  "files": [
+    {
+      "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5193.js.json",
+      "role": "T",
+      "pure": "b74d87e12fee3c2143093dad602404c8aee72d11",
+      "stage_before": null,
+      "combined": "b74d87e12fee3c2143093dad602404c8aee72d11"
+    },
+    {
+      "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5344.js.json",
+      "role": "T",
+      "pure": "0d9cf89140709744a1f57b9ce2eedcc68221aae2",
+      "stage_before": "c88ec52e3f5ebfd2cbd6c167e17f59ec0a783239",
+      "combined": "c88ec52e3f5ebfd2cbd6c167e17f59ec0a783239"
+    },
+    {
+      "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5353.js.json",
+      "role": "T",
+      "pure": "5ce98af879ccb60ad69c60ed463eafdf4e55db63",
+      "stage_before": null,
+      "combined": "5ce98af879ccb60ad69c60ed463eafdf4e55db63"
+    },
+    {
+      "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/h3_space_flow_test.js.json",
+      "role": "T",
+      "pure": "c9678f9a4b58bdde13421698388cbca0dbfe55d9",
+      "stage_before": null,
+      "combined": "c9678f9a4b58bdde13421698388cbca0dbfe55d9"
+    },
+    {
+      "path": "geometry-web/canvas_sections/P5121.js",
+      "role": "T",
+      "pure": "c47d4147cf94f2730f96460be889ad2cb59c3f41",
+      "stage_before": "c47d4147cf94f2730f96460be889ad2cb59c3f41",
+      "combined": "c47d4147cf94f2730f96460be889ad2cb59c3f41"
+    },
+    {
+      "path": "geometry-web/canvas_sections/P5193.js",
+      "role": "T",
+      "pure": "5c2f2656a395b4f74b12c1105df1e4eec04553af",
+      "stage_before": null,
+      "combined": "5c2f2656a395b4f74b12c1105df1e4eec04553af"
+    },
+    {
+      "path": "geometry-web/canvas_sections/P5344.js",
+      "role": "T",
+      "pure": "89104cfa645063fbc2891f29b7d54835356f8dd7",
+      "stage_before": "0d208efe4a989479530e1034d4370f797bc6681c",
+      "combined": "0d208efe4a989479530e1034d4370f797bc6681c"
+    },
+    {
+      "path": "geometry-web/canvas_sections/P5353.js",
+      "role": "T",
+      "pure": "fb40c2d3e11bc048791197df271c8e8a4818cab8",
+      "stage_before": null,
+      "combined": "fb40c2d3e11bc048791197df271c8e8a4818cab8"
+    },
+    {
+      "path": "geometry-web/cdp_sections.d/P5193.json",
+      "role": "T",
+      "pure": "6e71795ee177a91d91f1a8cc033485403e95a22d",
+      "stage_before": null,
+      "combined": "6e71795ee177a91d91f1a8cc033485403e95a22d"
+    },
+    {
+      "path": "geometry-web/cdp_sections.d/P5344.json",
+      "role": "T",
+      "pure": "7c20441e2084da9ab6d3d4feb5645e85a481fe98",
+      "stage_before": "8a7f1e95d543139fa06556f4e4dfb0d3de77e6c9",
+      "combined": "8a7f1e95d543139fa06556f4e4dfb0d3de77e6c9"
+    },
+    {
+      "path": "geometry-web/cdp_sections.d/P5353.json",
+      "role": "T",
+      "pure": "2889356de5dd093efefdcc8bd84a4798c2886868",
+      "stage_before": null,
+      "combined": "2889356de5dd093efefdcc8bd84a4798c2886868"
+    },
+    {
+      "path": "geometry-web/h3_space_flow_test.js",
+      "role": "T",
+      "pure": "ddc7e620a9426450209042ae50934c1e6d693dd3",
+      "stage_before": null,
+      "combined": "ddc7e620a9426450209042ae50934c1e6d693dd3"
+    },
+    {
+      "path": "tests/diagnostics/H3-WALK.md",
+      "role": "T",
+      "pure": "d8bf7b47c6b054228c096897756b72645d699a01",
+      "stage_before": null,
+      "combined": "d8bf7b47c6b054228c096897756b72645d699a01"
+    },
+    {
+      "path": "tests/diagnostics/g2_w1_withdrawals.py",
+      "role": "T",
+      "pure": "364a5e7b261a8f11fc7c575c126c32918a05d355",
+      "stage_before": "364a5e7b261a8f11fc7c575c126c32918a05d355",
+      "combined": "364a5e7b261a8f11fc7c575c126c32918a05d355"
+    },
+    {
+      "path": "tests/diagnostics/h3_face_guard_withdrawals.py",
+      "role": "T",
+      "pure": "3e5e21b974cea9aa0fd83cdaea861c80d00f034e",
+      "stage_before": null,
+      "combined": "3e5e21b974cea9aa0fd83cdaea861c80d00f034e"
+    },
+    {
+      "path": "tests/diagnostics/h3_model_operation.py",
+      "role": "T",
+      "pure": "2b0b0dfb45074f4552630ef674926760ed8e86da",
+      "stage_before": null,
+      "combined": "2b0b0dfb45074f4552630ef674926760ed8e86da"
+    },
+    {
+      "path": "tests/diagnostics/h3_reflection_fixture.py",
+      "role": "T",
+      "pure": "5013f788fb87a96484a7654d569226ae5048d83f",
+      "stage_before": null,
+      "combined": "5013f788fb87a96484a7654d569226ae5048d83f"
+    },
+    {
+      "path": "tests/diagnostics/h3_reflection_viewer_withdrawals.py",
+      "role": "T",
+      "pure": "558613aab07535e467cbdc3fb6780288c8cbd0b7",
+      "stage_before": null,
+      "combined": "558613aab07535e467cbdc3fb6780288c8cbd0b7"
+    },
+    {
+      "path": "tests/diagnostics/h3_skeleton_viewer_input.py",
+      "role": "T",
+      "pure": "d56e8c020662e0e83c0b916edbe9d2794baa72ac",
+      "stage_before": null,
+      "combined": "d56e8c020662e0e83c0b916edbe9d2794baa72ac"
+    },
+    {
+      "path": "tests/diagnostics/h3_snapshot_input.py",
+      "role": "T",
+      "pure": "c96fc21418a19bb092e54e18feb2912a2b0546c3",
+      "stage_before": null,
+      "combined": "c96fc21418a19bb092e54e18feb2912a2b0546c3"
+    },
+    {
+      "path": "tests/diagnostics/h3_space_source_withdrawals.py",
+      "role": "T",
+      "pure": "699b5e9a9503105f9d365d94f2fb9c66e790fcde",
+      "stage_before": null,
+      "combined": "699b5e9a9503105f9d365d94f2fb9c66e790fcde"
+    },
+    {
+      "path": "tests/diagnostics/h3_walk_flow.cjs",
+      "role": "T",
+      "pure": "fd1c8fd1d04b6ea1c2b55916c8d861174b00ab4b",
+      "stage_before": null,
+      "combined": "fd1c8fd1d04b6ea1c2b55916c8d861174b00ab4b"
+    },
+    {
+      "path": "tests/diagnostics/u3_face_skeleton_browser.cjs",
+      "role": "T",
+      "pure": "39a1ac713e57d936bf75cb13a4e9a327be99c986",
+      "stage_before": null,
+      "combined": "39a1ac713e57d936bf75cb13a4e9a327be99c986"
+    },
+    {
+      "path": "tests/diagnostics/u3_face_skeleton_withdrawals.py",
+      "role": "T",
+      "pure": "3dae92fd824f92c122e7a5bccdf35fbb794e336d",
+      "stage_before": null,
+      "combined": "3dae92fd824f92c122e7a5bccdf35fbb794e336d"
+    },
+    {
+      "path": "tests/diagnostics/u3_native_projection_withdrawals.py",
+      "role": "T",
+      "pure": "b78092646b0f1be1ca326ad163d6d8d700893558",
+      "stage_before": null,
+      "combined": "b78092646b0f1be1ca326ad163d6d8d700893558"
+    },
+    {
+      "path": "tests/diagnostics/u3_read_model_faults.py",
+      "role": "T",
+      "pure": "4e21331fc266c6405b849a64cafea8c9a0b571c0",
+      "stage_before": null,
+      "combined": "4e21331fc266c6405b849a64cafea8c9a0b571c0"
+    },
+    {
+      "path": "tests/diagnostics/w1_ui_withdrawals.py",
+      "role": "T",
+      "pure": "ea18aa8f8a933da05ea749c81f4d70290d1a69d5",
+      "stage_before": "ea18aa8f8a933da05ea749c81f4d70290d1a69d5",
+      "combined": "ea18aa8f8a933da05ea749c81f4d70290d1a69d5"
+    },
+    {
+      "path": "tests/fixtures/h3_stage1_walk_flow.js",
+      "role": "T",
+      "pure": "fe58bfe0b440d974d62c9e0686f1d2dbde40691d",
+      "stage_before": null,
+      "combined": "fe58bfe0b440d974d62c9e0686f1d2dbde40691d"
+    },
+    {
+      "path": "tests/suites.d/node__g2_w1_followup.json",
+      "role": "T",
+      "pure": "38c442b6ab46b633b129393e47486f8c45e2c23f",
+      "stage_before": "254272f9d2b355a666a8f18d8d5181490199fad6",
+      "combined": "254272f9d2b355a666a8f18d8d5181490199fad6"
+    },
+    {
+      "path": "tests/suites.d/node__h3_skeleton_ui.json",
+      "role": "T",
+      "pure": "bc91145bb01f25028a8a79e769e02db58e30674e",
+      "stage_before": null,
+      "combined": "bc91145bb01f25028a8a79e769e02db58e30674e"
+    },
+    {
+      "path": "tests/suites.d/node__h3_skeleton_viewer.json",
+      "role": "T",
+      "pure": "d64f6558d7645807361362533733f29b577c57e2",
+      "stage_before": null,
+      "combined": "d64f6558d7645807361362533733f29b577c57e2"
+    },
+    {
+      "path": "tests/suites.d/node__h3_space_lifecycle.json",
+      "role": "T",
+      "pure": "07389bdef3edcc7d9331336e4874c95a442e8c6f",
+      "stage_before": null,
+      "combined": "07389bdef3edcc7d9331336e4874c95a442e8c6f"
+    },
+    {
+      "path": "tests/suites.d/node__h3_space_snapshot.json",
+      "role": "T",
+      "pure": "39cbc1a9d1d9862064005d677ad91576476d8987",
+      "stage_before": null,
+      "combined": "39cbc1a9d1d9862064005d677ad91576476d8987"
+    },
+    {
+      "path": "tests/suites.d/node__h3_space_sources.json",
+      "role": "T",
+      "pure": "cf99fb8839f7880e2ce39d981ae6ee26eb94fef6",
+      "stage_before": null,
+      "combined": "cf99fb8839f7880e2ce39d981ae6ee26eb94fef6"
+    },
+    {
+      "path": "tests/suites.d/node__h3_walk_flow.json",
+      "role": "T",
+      "pure": "08308000f9515d6b3204d49ebba73720638ff046",
+      "stage_before": null,
+      "combined": "08308000f9515d6b3204d49ebba73720638ff046"
+    },
+    {
+      "path": "tests/suites.d/node__u3_face_lifecycle.json",
+      "role": "T",
+      "pure": "d2823386631473c6a86834fd6b06e69e7d71f6a6",
+      "stage_before": null,
+      "combined": "d2823386631473c6a86834fd6b06e69e7d71f6a6"
+    },
+    {
+      "path": "tests/suites.d/node__u3_face_skeleton.json",
+      "role": "T",
+      "pure": "29a4fd5ed2f72a89fcec6e22b978032f4680a7b4",
+      "stage_before": null,
+      "combined": "29a4fd5ed2f72a89fcec6e22b978032f4680a7b4"
+    },
+    {
+      "path": "tests/suites.d/node__u3_readonly_guards.json",
+      "role": "T",
+      "pure": "c5a0d8f9a95426f9da564365a9c04fd01076b86f",
+      "stage_before": null,
+      "combined": "c5a0d8f9a95426f9da564365a9c04fd01076b86f"
+    },
+    {
+      "path": "tests/suites.d/node__u3_reference_navigation.json",
+      "role": "T",
+      "pure": "7a3ac3085256ab1d95132bed6f215f833c8e7f5c",
+      "stage_before": null,
+      "combined": "7a3ac3085256ab1d95132bed6f215f833c8e7f5c"
+    },
+    {
+      "path": "tests/suites.d/py__test_g2_existing_host_timber.json",
+      "role": "T",
+      "pure": "0454fe3c9091d239ce525381fd32af5cf26fec99",
+      "stage_before": "0ac69d00bc42638695795cd406482b71f306ee57",
+      "combined": "0ac69d00bc42638695795cd406482b71f306ee57"
+    },
+    {
+      "path": "tests/suites.d/py__test_h3_reflection.json",
+      "role": "T",
+      "pure": "40a539ff7fa4480e0b2284443daaa9b1c475a35e",
+      "stage_before": null,
+      "combined": "40a539ff7fa4480e0b2284443daaa9b1c475a35e"
+    },
+    {
+      "path": "tests/suites.d/py__test_h3_space_skeleton.json",
+      "role": "T",
+      "pure": "c9bcf093c887e4cd1ebe35fae0e9d792b2ccaa1c",
+      "stage_before": null,
+      "combined": "c9bcf093c887e4cd1ebe35fae0e9d792b2ccaa1c"
+    },
+    {
+      "path": "tests/suites.d/py__test_u3_face_projection.json",
+      "role": "T",
+      "pure": "72fa5c0fc920527404a9715179a4aee0808e7f41",
+      "stage_before": null,
+      "combined": "72fa5c0fc920527404a9715179a4aee0808e7f41"
+    },
+    {
+      "path": "tests/test_derived_host_presentation.js",
+      "role": "T",
+      "pure": "7629365a09a648600c77e29da168eff5fea16b86",
+      "stage_before": "9f5175339f8495289a7ba74f54e19ac41f1fc113",
+      "combined": "14a2c79d206edbce37c6d201638c2e9ea260426a"
+    },
+    {
+      "path": "tests/test_g2_existing_host_timber.py",
+      "role": "T",
+      "pure": "c7a6214b98d1cb571e263039b84c5a541eb18617",
+      "stage_before": "c7a6214b98d1cb571e263039b84c5a541eb18617",
+      "combined": "c7a6214b98d1cb571e263039b84c5a541eb18617"
+    },
+    {
+      "path": "tests/test_g2_w1_followup.js",
+      "role": "T",
+      "pure": "52ce2a606f2bf297a21b37401c9c5a9a1aab9c69",
+      "stage_before": "52ce2a606f2bf297a21b37401c9c5a9a1aab9c69",
+      "combined": "52ce2a606f2bf297a21b37401c9c5a9a1aab9c69"
+    },
+    {
+      "path": "tests/test_h3_reflection.py",
+      "role": "T",
+      "pure": "26e247eec7efe758535e3cb9fc2ef18c8efc6629",
+      "stage_before": null,
+      "combined": "26e247eec7efe758535e3cb9fc2ef18c8efc6629"
+    },
+    {
+      "path": "tests/test_h3_skeleton_ui.js",
+      "role": "T",
+      "pure": "e515b5d6bfa6e6e599bf06040a11fadf0a67d973",
+      "stage_before": null,
+      "combined": "e515b5d6bfa6e6e599bf06040a11fadf0a67d973"
+    },
+    {
+      "path": "tests/test_h3_skeleton_viewer.js",
+      "role": "T",
+      "pure": "9394cececb53ca62ec2c1027bbc862a052299369",
+      "stage_before": null,
+      "combined": "9394cececb53ca62ec2c1027bbc862a052299369"
+    },
+    {
+      "path": "tests/test_h3_space_lifecycle.js",
+      "role": "T",
+      "pure": "83a1fd86a95536ebf6694b5d1394a8af858acfa3",
+      "stage_before": null,
+      "combined": "83a1fd86a95536ebf6694b5d1394a8af858acfa3"
+    },
+    {
+      "path": "tests/test_h3_space_skeleton.py",
+      "role": "T",
+      "pure": "4efaca98d9291574ee4f5ca6c7498b740433f72b",
+      "stage_before": null,
+      "combined": "4efaca98d9291574ee4f5ca6c7498b740433f72b"
+    },
+    {
+      "path": "tests/test_h3_space_snapshot.js",
+      "role": "T",
+      "pure": "8399a8aaa1b211e355302012ded17a80eab19015",
+      "stage_before": null,
+      "combined": "8399a8aaa1b211e355302012ded17a80eab19015"
+    },
+    {
+      "path": "tests/test_h3_space_sources.js",
+      "role": "T",
+      "pure": "ec44f12945fb51529a75c2f2a22c189782d2fd4a",
+      "stage_before": null,
+      "combined": "ec44f12945fb51529a75c2f2a22c189782d2fd4a"
+    },
+    {
+      "path": "tests/test_h3_walk_flow.js",
+      "role": "T",
+      "pure": "8d1fac1d41e006cb7803cfd25442f3324d5832b7",
+      "stage_before": null,
+      "combined": "8d1fac1d41e006cb7803cfd25442f3324d5832b7"
+    },
+    {
+      "path": "tests/test_hover_pick_scheduler.js",
+      "role": "T",
+      "pure": "aee9ee90ccbf94f6c89cab427c5c19531a9d40f3",
+      "stage_before": "2c09ed5fe0f1565365f64a83d154c8c3fa4e535f",
+      "combined": "aee9ee90ccbf94f6c89cab427c5c19531a9d40f3"
+    },
+    {
+      "path": "tests/test_source_inspector.js",
+      "role": "T",
+      "pure": "dc7aac82e795b45237290780002fc08fa0939cb0",
+      "stage_before": "df93faf0621fc27725d0241c6c34506d5bafc935",
+      "combined": "dc7aac82e795b45237290780002fc08fa0939cb0"
+    },
+    {
+      "path": "tests/test_source_schedule_app.js",
+      "role": "T",
+      "pure": "fb355123f3124faef084d0d5d14d45d850b5a837",
+      "stage_before": "d2ba6b0865730c1f33313de1e851bafffa883cdd",
+      "combined": "29afbbdc8631aacc5fec82884d9a84237824a93f"
+    },
+    {
+      "path": "tests/test_u3_face_lifecycle.js",
+      "role": "T",
+      "pure": "91e589e00ff2136d9c0eaab0338721c1280cbcb1",
+      "stage_before": null,
+      "combined": "91e589e00ff2136d9c0eaab0338721c1280cbcb1"
+    },
+    {
+      "path": "tests/test_u3_face_projection.py",
+      "role": "T",
+      "pure": "a8d537e6165f87f4758c2dd91de32e8380669a99",
+      "stage_before": null,
+      "combined": "a8d537e6165f87f4758c2dd91de32e8380669a99"
+    },
+    {
+      "path": "tests/test_u3_face_skeleton.js",
+      "role": "T",
+      "pure": "87584b419799e3fa009ff8336c0fd331045a6a79",
+      "stage_before": null,
+      "combined": "87584b419799e3fa009ff8336c0fd331045a6a79"
+    },
+    {
+      "path": "tests/test_u3_readonly_guards.js",
+      "role": "T",
+      "pure": "668f2a2c65a75a39dbf16d93bfa0900da662072f",
+      "stage_before": null,
+      "combined": "668f2a2c65a75a39dbf16d93bfa0900da662072f"
+    },
+    {
+      "path": "tests/test_u3_reference_navigation.js",
+      "role": "T",
+      "pure": "dfedf5713c6a036592d39e401be5731fd7c8615a",
+      "stage_before": null,
+      "combined": "dfedf5713c6a036592d39e401be5731fd7c8615a"
+    },
+    {
+      "path": "tests/test_w1_skeleton_presentation.js",
+      "role": "T",
+      "pure": "252a02d6c3c6867053737c46216de85912aeb324",
+      "stage_before": "252a02d6c3c6867053737c46216de85912aeb324",
+      "combined": "252a02d6c3c6867053737c46216de85912aeb324"
+    },
+    {
+      "path": "BACKLOG.md",
+      "role": "P",
+      "pure": "40f13b63e262fba6c5e51d5be8048e4f800aec4f",
+      "stage_before": "89615db02d05cd4c9fc0a4423716da09ea390c92",
+      "combined": "cb1b1863b35ba886d18dad291a1c016d42111a06"
+    },
+    {
+      "path": "geometry-app/geometry_app/model_native.py",
+      "role": "P",
+      "pure": "39fa41f9f371735f871cbf06a65ae7bae7a09f6b",
+      "stage_before": "b8e0ad4794ced856f0de9e9543aa833d51433f3e",
+      "combined": "39fa41f9f371735f871cbf06a65ae7bae7a09f6b"
+    },
+    {
+      "path": "geometry-app/geometry_app/model_runtime.py",
+      "role": "P",
+      "pure": "84740f1c02ef9c0b8298e3d0a79c2ac398ca0081",
+      "stage_before": "fd5a52451a1e4251d655af754cd30be717909a1a",
+      "combined": "84740f1c02ef9c0b8298e3d0a79c2ac398ca0081"
+    },
+    {
+      "path": "geometry-app/geometry_app/model_sources.py",
+      "role": "P",
+      "pure": "3dfe36ac85699f6a5003fd13085232d7b2be3455",
+      "stage_before": "69960aa88a223fb8506d7bfdb6bc75dab39f04b0",
+      "combined": "3dfe36ac85699f6a5003fd13085232d7b2be3455"
+    },
+    {
+      "path": "geometry-app/native/model_sources.inc",
+      "role": "P",
+      "pure": "8ae5470d0dbc4397f163b996097e07d2d0c59fb8",
+      "stage_before": "2ed744e887aba84c2420fbdd1e0c42406f6527b0",
+      "combined": "8ae5470d0dbc4397f163b996097e07d2d0c59fb8"
+    },
+    {
+      "path": "geometry-core/geometry_kernel/evaluate.py",
+      "role": "P",
+      "pure": "a11caa89357e6df702a5109b344625cd505b7312",
+      "stage_before": "81a6729ce1c969591808c1053a3cc41c070a2169",
+      "combined": "a11caa89357e6df702a5109b344625cd505b7312"
+    },
+    {
+      "path": "geometry-core/model_base.c",
+      "role": "P",
+      "pure": "b3ff2dee528ef0869259cf14104c33dde4f8e751",
+      "stage_before": "571938ccb7686c8819fec04ba88345f871219902",
+      "combined": "b3ff2dee528ef0869259cf14104c33dde4f8e751"
+    },
+    {
+      "path": "geometry-core/modeling/__init__.py",
+      "role": "P",
+      "pure": "3b758d1b5e173db291416b48f414bb75599a5da0",
+      "stage_before": "1df51570abc639cbb2f44fa7bd8572b8c26af77d",
+      "combined": "3b758d1b5e173db291416b48f414bb75599a5da0"
+    },
+    {
+      "path": "geometry-core/modeling/base.py",
+      "role": "P",
+      "pure": "9157c1e9fd89163d69169d2aa110ddd6995e333c",
+      "stage_before": "44a36a13d9fed21e63269e7e09372e96029f319c",
+      "combined": "9157c1e9fd89163d69169d2aa110ddd6995e333c"
+    },
+    {
+      "path": "geometry-core/modeling/engine.py",
+      "role": "P",
+      "pure": "293f4f609c61a7700ab8295b8f9b38403aae2e3b",
+      "stage_before": "b4769ffc17df0cb13c1ded785370137bde41528d",
+      "combined": "293f4f609c61a7700ab8295b8f9b38403aae2e3b"
+    },
+    {
+      "path": "geometry-templates/woodworking/geometry_woodworking/model_policy.py",
+      "role": "P",
+      "pure": "d36792df640d8bb6c3fa4d5a1ef7f31bafebff21",
+      "stage_before": "db11966605f8030282b0281d60fd2fcccafd2dc0",
+      "combined": "d36792df640d8bb6c3fa4d5a1ef7f31bafebff21"
+    },
+    {
+      "path": "geometry-web/app.js",
+      "role": "P",
+      "pure": "f214fd12e845af5452173d61c59e01800d0e3ae2",
+      "stage_before": "cafcb0a49601fee783adf21f3bff0c61ac09d77b",
+      "combined": "be472ee44686c22140b163464a0fe644183e7f35"
+    },
+    {
+      "path": "geometry-web/canvas-context-menu.js",
+      "role": "P",
+      "pure": "1deadf76b9853975ea6128d95feb449ab613f8f4",
+      "stage_before": "9025a092a4993c7878647baa433c91e8dbe3b5fd",
+      "combined": "1deadf76b9853975ea6128d95feb449ab613f8f4"
+    },
+    {
+      "path": "geometry-web/docs/DOM-CONTRACT.md",
+      "role": "P",
+      "pure": "409843c00e406bffd3bf00dab56bee9a3f32174a",
+      "stage_before": "8b7ce45f3c9848b0cba8d93f07c9bd90b4b58369",
+      "combined": "b611b5684cd1a377a97ac6ab9bc006de82defb99"
+    },
+    {
+      "path": "geometry-web/face-context-menu.js",
+      "role": "P",
+      "pure": "68470a69d7bff565035f0afcc3a4239232d1eff8",
+      "stage_before": "48559825c65d94b854a0bd066814c577bafed7ea",
+      "combined": "68470a69d7bff565035f0afcc3a4239232d1eff8"
+    },
+    {
+      "path": "geometry-web/model-update-app.js",
+      "role": "P",
+      "pure": "a0b490720d1f1497eadede590f969ef9e4e87156",
+      "stage_before": "0dffadc7c00211d67017e7689bc66ea5570a5711",
+      "combined": "a0b490720d1f1497eadede590f969ef9e4e87156"
+    },
+    {
+      "path": "geometry-web/model_update.py",
+      "role": "P",
+      "pure": "de4288794c2dade00060632f88f00c1c996fc911",
+      "stage_before": "9ed22621c9945176dbc490d7d9d8d3a8772fb9e9",
+      "combined": "de4288794c2dade00060632f88f00c1c996fc911"
+    },
+    {
+      "path": "geometry-web/project-store.js",
+      "role": "P",
+      "pure": "b36d341c18f0c94e24f244320edcb9f98a163994",
+      "stage_before": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "combined": "b36d341c18f0c94e24f244320edcb9f98a163994"
+    },
+    {
+      "path": "geometry-web/reference-workspace.js",
+      "role": "P",
+      "pure": "4e94c30870eb764bbfc51b6559c333be558f35b3",
+      "stage_before": "89b0b221c2d36b7dfdfdb78688d99628c14c1617",
+      "combined": "1e05e8e71d7307b7babfc975ac256b56a9e8e9b9"
+    },
+    {
+      "path": "geometry-web/reference_bridge.inc",
+      "role": "P",
+      "pure": "130d895efdd3db8d98cbb892fe29df2296949898",
+      "stage_before": "7a27f1dd94194bb257f07358ee466bf3552ec421",
+      "combined": "130d895efdd3db8d98cbb892fe29df2296949898"
+    },
+    {
+      "path": "geometry-web/source-inspector-bridge.inc",
+      "role": "P",
+      "pure": "7029e71742fd843e90422dc9433617c3abdff207",
+      "stage_before": "0c69815443baf27578759493e4052a93251501ad",
+      "combined": "7029e71742fd843e90422dc9433617c3abdff207"
+    },
+    {
+      "path": "geometry-web/source-inspector.js",
+      "role": "P",
+      "pure": "0de87eaff286f7d8f4d5900e00b58e3fd26be4d5",
+      "stage_before": "fba75bbbdcf9ce7bf97c7280f5ec94aba0447ceb",
+      "combined": "0de87eaff286f7d8f4d5900e00b58e3fd26be4d5"
+    },
+    {
+      "path": "geometry-web/space-workspace.js",
+      "role": "P",
+      "pure": "0ed38f82b1586883848d1fbabed26fb4a33596e7",
+      "stage_before": "1b25ea205fd6105691d0d94e680d9596865fc046",
+      "combined": "a939ee39a021e46175578f198fa3e1375e54dbdd"
+    },
+    {
+      "path": "geometry-web/space_modeling.py",
+      "role": "P",
+      "pure": "433c0c088b96750757b8a2d9f5fa1bdc4349f262",
+      "stage_before": "781f6b0e8b8d955b333ab2d0bb7e95542a6d3dc8",
+      "combined": "433c0c088b96750757b8a2d9f5fa1bdc4349f262"
+    },
+    {
+      "path": "geometry-web/timber-edit.js",
+      "role": "P",
+      "pure": "6b995845e83b409dfb204b5048b45f3a6e593e98",
+      "stage_before": "af5672a3709428719684b967633a5145d80adedb",
+      "combined": "6b995845e83b409dfb204b5048b45f3a6e593e98"
+    },
+    {
+      "path": "geometry-web/web_bridge.c",
+      "role": "P",
+      "pure": "799e97e2c8db3c250b83f9a0366d07e8bfb58eb5",
+      "stage_before": "c726ac9a406774377a707736e2d8af89506dd196",
+      "combined": "61971a35f20c5c848c7db2632136bb2dc9ec0749"
+    }
+  ],
+  "differing_from_pristine_h3": [
+    "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5344.js.json",
+    "geometry-web/canvas_sections/P5344.js",
+    "geometry-web/cdp_sections.d/P5344.json",
+    "tests/suites.d/node__g2_w1_followup.json",
+    "tests/suites.d/py__test_g2_existing_host_timber.json",
+    "tests/test_derived_host_presentation.js",
+    "tests/test_source_schedule_app.js",
+    "BACKLOG.md",
+    "geometry-web/app.js",
+    "geometry-web/docs/DOM-CONTRACT.md",
+    "geometry-web/reference-workspace.js",
+    "geometry-web/space-workspace.js",
+    "geometry-web/web_bridge.c"
+  ],
+  "sources": {
+    "geometry-web/source-inspector.js": {
+      "main": "fba75bbbdcf9ce7bf97c7280f5ec94aba0447ceb",
+      "h3": "0de87eaff286f7d8f4d5900e00b58e3fd26be4d5",
+      "stage": "fba75bbbdcf9ce7bf97c7280f5ec94aba0447ceb",
+      "combined": "0de87eaff286f7d8f4d5900e00b58e3fd26be4d5"
+    },
+    "geometry-web/space_modeling.py": {
+      "main": "781f6b0e8b8d955b333ab2d0bb7e95542a6d3dc8",
+      "h3": "433c0c088b96750757b8a2d9f5fa1bdc4349f262",
+      "stage": "781f6b0e8b8d955b333ab2d0bb7e95542a6d3dc8",
+      "combined": "433c0c088b96750757b8a2d9f5fa1bdc4349f262"
+    },
+    "geometry-web/reference_bridge.inc": {
+      "main": "7a27f1dd94194bb257f07358ee466bf3552ec421",
+      "h3": "130d895efdd3db8d98cbb892fe29df2296949898",
+      "stage": "7a27f1dd94194bb257f07358ee466bf3552ec421",
+      "combined": "130d895efdd3db8d98cbb892fe29df2296949898"
+    },
+    "geometry-app/geometry_app/model_sources.py": {
+      "main": "69960aa88a223fb8506d7bfdb6bc75dab39f04b0",
+      "h3": "3dfe36ac85699f6a5003fd13085232d7b2be3455",
+      "stage": "69960aa88a223fb8506d7bfdb6bc75dab39f04b0",
+      "combined": "3dfe36ac85699f6a5003fd13085232d7b2be3455"
+    },
+    "geometry-core/model_base.c": {
+      "main": "571938ccb7686c8819fec04ba88345f871219902",
+      "h3": "b3ff2dee528ef0869259cf14104c33dde4f8e751",
+      "stage": "571938ccb7686c8819fec04ba88345f871219902",
+      "combined": "b3ff2dee528ef0869259cf14104c33dde4f8e751"
+    },
+    "geometry-web/project-store.js": {
+      "main": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "h3": "b36d341c18f0c94e24f244320edcb9f98a163994",
+      "stage": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "combined": "b36d341c18f0c94e24f244320edcb9f98a163994"
+    },
+    "geometry-web/space-workspace.js": {
+      "main": "02b23c44d21d7a6a2d21f4017d15a7b5a3253bb3",
+      "h3": "0ed38f82b1586883848d1fbabed26fb4a33596e7",
+      "stage": "1b25ea205fd6105691d0d94e680d9596865fc046",
+      "combined": "a939ee39a021e46175578f198fa3e1375e54dbdd"
+    }
+  }
+}
