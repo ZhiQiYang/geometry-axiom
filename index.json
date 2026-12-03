@@ -1,0 +1,66 @@
+{
+  "source": {
+    "base": "194fd522504af370867c18ae58c94bae7f1857a8",
+    "source": "eacda85dca715c4269425938204ced2bbde07844",
+    "branch": "codex/pr560-r205d-539-194fd522",
+    "head": "97c332c25a516ebd176728bfc4916b76984001a1",
+    "tree": "ad5d1f0d40d2f57b58ac425aff04545f4f46130c",
+    "paths": [
+      "tests/test_derived_host_presentation.js",
+      "tests/native-costs.d/node__derived_host_presentation.json",
+      "tests/registry-evidence/native/8ae05d9e9ba524552b0ddb6cd28f36a4c081d94c39f496288c2ce2f8632f6fff.json",
+      "tests/fixtures/l4_native_history.json",
+      "tests/l4_main_fixture_overlay.py",
+      "tests/fixtures/l4_native_main_16f64b65_overlay.json",
+      "tests/diagnostics/derived_host_registry_adversary.py"
+    ],
+    "archive": "8ae05d9e9ba524552b0ddb6cd28f36a4c081d94c39f496288c2ce2f8632f6fff"
+  },
+  "run": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47068622373",
+  "job": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47068622373/job/144122002528",
+  "artifact": {
+    "id": 15701071453,
+    "node_id": "MDg6QXJ0aWZhY3QxNTcwMTA3MTQ1Mw==",
+    "name": "r205d-train-replay",
+    "size_in_bytes": 13507,
+    "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15701071453",
+    "archive_download_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15701071453/zip",
+    "expired": false,
+    "digest": "sha256:8656021feca32292262143fcdcdb71575e50c01847da6dc56bf6334c1b19cb04",
+    "created_at": "2026-12-03T08:43:13Z",
+    "updated_at": "2026-12-03T08:43:13Z",
+    "expires_at": "2027-03-03T08:40:19Z",
+    "workflow_run": {
+      "id": 47068622373,
+      "repository_id": 1375165580,
+      "head_repository_id": 1375165580,
+      "head_branch": "codex/verify-pr560-r205d-97c332c25a51",
+      "head_sha": "34b50add161db16c3b001e154f85770bf0d9c654"
+    }
+  },
+  "archive": {
+    "bytes": 13507,
+    "sha256": "8656021feca32292262143fcdcdb71575e50c01847da6dc56bf6334c1b19cb04"
+  },
+  "members": {
+    "cases.json": "ffcb0c22dcd89ef269d268ebf2b1959253a2b27e29fa398fa54c23916ee12a17",
+    "fixed-both.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "fixed-both.stdout": "be5c283d5a0a7f90e39ced0f1282a99ea40179072596888150eb4ee365a87a8a",
+    "real-receipt-rejection.stderr": "1fbce5d546afe36250c27b854b4c2ece0c78e80c3104496f94d2369d7b003e4c",
+    "real-receipt-rejection.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "registered-suite.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "receipt-verification.json": "f8727bdb9ec775d555208e7ac11fe40ed27d03f231951fbb70c1fc872e5ecf0a",
+    "registered-suite.stdout": "2cbdd2c3e1eb081948835d7813e720e3d5889e968ee97c64d5defb0657b0a934",
+    "registered.json": "f02e78149331f5503282dfee8156c5028ccca06749187e16537b886d940d0982",
+    "restore-R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "restore-R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS.stdout": "03d1ab2d3a08b574c8c94ca3f387f18b2371ee0e239ba030d28a74971eede581",
+    "restore-R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "restore-R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION.stdout": "a0146171d7c697e21bfa76516f54f48a0b05dc90a8a4d0d1f8d26517cc046ee3",
+    "unfixed-both.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unfixed-both.stdout": "3dd4169488b9c6f955f4a77685ec904e72dda6a509d32e36aa4bd65d579b8920",
+    "withdraw-R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "withdraw-R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS.stdout": "ad3dda92d88c73146b872e3b2341e35f3090a7f22abcbe1b6c6b4fef3eab410a",
+    "withdraw-R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "withdraw-R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION.stdout": "25ebb39d33cca08e3ff85ee85d2703ce3de1edac1d17e72d4a73c4ca2a05d914"
+  }
+}
