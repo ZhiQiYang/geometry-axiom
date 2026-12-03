@@ -4,6 +4,7 @@
  * No session replacement API, rewritten response or synthetic schedule is used.
  */
 'use strict';
+const {openSourceInspector}=require('../../tests/diagnostics/source_face_inspector.cjs');
 const {isDeepStrictEqual:same}=require('node:util');
 
 module.exports=async helpers=>{
@@ -39,7 +40,7 @@ module.exports=async helpers=>{
   }
   async function rightPanel(){
     await wait("!document.getElementById('objectWorkspace').hidden&&!document.getElementById('faceWorkspaceLayout').hidden");
-    if(await visible('#workspaceToggleRight')&&!await read("document.body.classList.contains('drawer-right-open')"))await ctl('#workspaceToggleRight');
+    await openSourceInspector({read,wait,send,click,sleep,frame});
     await wait("document.querySelector('#faceInspectorTabs').getBoundingClientRect().width>0");
   }
   async function sourceFace(){
