@@ -9,9 +9,15 @@ CAPABILITIES = default_provider().capabilities
 
 
 def evaluate(definitions, request, *, capabilities=None, max_cells=200000,
-             base_executable=None):
+             base_executable=None, space_panel_fill=False):
     from .base import load_candidate
-    runtime = ModelingRuntime(provider=default_provider(), native_loader=load_candidate,
-                              source_graph=True)
+    provider = default_provider()
+    loader = load_candidate
+    if space_panel_fill:
+        from geometry_woodworking.model_policy import SpacePanelFillModelProvider
+        provider = SpacePanelFillModelProvider()
+        loader = lambda scene, executable=None: load_candidate(scene, executable, provider=provider)
+    runtime = ModelingRuntime(provider=provider, native_loader=loader,
+                              source_graph=True, native_box_mesh=space_panel_fill)
     return runtime.evaluate(definitions, request, capabilities=capabilities,
                             max_cells=max_cells, base_executable=base_executable)

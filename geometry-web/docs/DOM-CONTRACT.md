@@ -1,17 +1,50 @@
 # DOM 合約(測試依賴清單)
 
-## 2026-11-29 確認後骨架唯讀呈現 W1／A2（候選，L2；未登錄 canvas 段）
+## 2026-12-02 H3(a) 面內骨架與派生承載面唯讀（取代 #527，待正式採證）
+
+基底是 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459`。本片整合 U3 與 G2-45 的 UI 收尾；套用本片後不再另套 G2-45 重疊補丁。來源契約、作者端實跑與正式 census／Chromium 分開，不提升需求完成層級。
+
+- 來源面的面內工作區讀 `surfaces` 的派生 host `timbers[].sourceRect`；派生工作區讀 `timbers[].rect`。
+  兩者均由原生求值。JS 不依第一個 ordinary placement 或 frame 重算座標、不從 SVG 長寬推角材長度。
+  `timbers[].length/A/B` 是尺寸；`measureEdges[]` 是原生邊識別、端點與邊長；`components[]` 保留全部分量、孔與合法空範圍。
+- `#faceEditorRoot [data-face-skeleton-visual="<timber id>"]` 只供顯示；
+  `[data-face-skeleton-timber="<timber id>"]` 是相同矩形的命中目標。
+  `fe.sel.kind="skeleton"` 與普通角材 `fe.timberSelection` 分離。
+  骨架顯示／命中位於底圖、背景格點、面輪廓之後，輔助線、普通角材與活動把手之前；標註最後。
+  選取以外的繪圖工具不攔截骨架；重疊採 R1 的 SVG 繪製順序。本基底沒有一般面材鋪排的常駐面內繪圖 hook。
+- 選中後 `#faceInspectorContent [data-face-skeleton-inspector="<id>"]` 顯示
+  `[data-face-skeleton-length]`、`[data-face-skeleton-section]` 與 `[data-face-skeleton-source]`。
+  來源鏈是角材 → 派生承載面 → 鋪排 → 完成面 → 來源面。此選取不開啟修改／刪除／複製普通角材的入口。
+  既有面內物件清單以 `[data-face-skeleton-list-member]` 提供相同的唯讀選取；有骨架時不誤稱「尚無角材」。
+- 派生 placement 沿原卡片、清單與 `#inspEnter` 開啟面內工作區；
+  `oc.focus={t:"face",id:<source boundary>,derivedHost:<placement>}`，
+  `oc.edit` 另帶 `readonly:true`。不能因為使用來源 boundary 的身分而變成來源面的編輯器。
+  `[data-derived-readonly]` 明示唯讀與來源，`[data-derived-source]` 返回普通來源面。
+  派生輪廓逐 component 依 native outline／holes 畫 `evenodd` path；空域不以外接矩形代替。
+- `[data-derived-edge]` 使用 native `measureEdges[].key` 的 JSON 序列化身分；選中後 `[data-derived-edge-length]` 顯示原生長度。
+  「量測」限於輪廓邊長及角材 L/A/B，不宣稱任意兩點量尺。
+  派生頁可選取、平移、縮放、全圖；編輯工具、表單、快捷鍵、右鍵及底圖來源修改入口均受唯讀限制。
+  全域復原／重做維持既有歷史；host 消失時清掉選取與舊快照，返回來源面。
+- `feLoadGuides` 的既有讀取世代保護涵蓋 U3：來源變更、歷史、導航與連線切換後不得發佈舊資料。
+  來源面沒有 ordinary placement 時仍可顯示由 finish frame 推得的疊圖。
+  `fe.skeleton.status` 區分 `loading`／`ready`／`unavailable`；只有成功讀取後確認 host 不存在，才在入口、模型刷新或重連時回來源。
+  讀取失敗清除舊幾何並維持唯讀，畫面明示資料未取得；native 真正存在的空 host 才顯示空有效範圍。
+- 真 Chromium 段 `canvas_sections/P5193.js` 使用下角材確認、清單、檢查器與實際 pointer／keyboard，覆蓋 1400 與 390 px、33 根 native 骨架、長度、復原／重做、唯讀與返回來源。
+  作者診斷 `tests/diagnostics/u3_face_skeleton_browser.cjs` 執行同一段。
+  新段與 suite 使用分片註冊；計數、成本與正式收據由現有工具／runner 產生，不能由本文件代替。
+
+## 2026-12-02 確認後骨架唯讀呈現 W1／A2（L2；正式段 P5121，G2 補充段 P5344 待量測）
 
 - 物件卡 `.ocard[data-kind="boundary"|"placement"]` 的預覽區內，`g.oc-skeleton[data-skeleton-card="<kind>:<id>"]` 畫出派生宿主上全部已確認角材：
   `rect[data-skeleton-visual]` 只供顯示（`pointer-events:none`），`rect.oc-skeleton-hit[data-skeleton-timber="<timber id>"]` 是命中目標。
-  宿主卡用宿主 UV；來源面卡經兩個 frame 的世界座標換算（R41：板背 (u, s·v)），不假設 +1。
+  新原生讀模型下，宿主卡直接用 `timbers[].rect`，來源面卡直接用同支的 `sourceRect`；長度與截面同取原生，不取其他一般 placement 的 frame。只有完全未宣告 `readModel` 的舊 bridge 保留原 `sourceVSign` 相容路徑；已宣告但不完整的讀模型不得退回猜測。
 - 單擊命中目標 = 選取該卡並記 `oc.skeletonPick`（與面內 `fe.timberSelection` 無關）；檢查器 `#inspectorContent [data-skeleton-inspector="<id>"]`
   只顯示 `[data-skeleton-length]`、`[data-skeleton-section]`、角色與 `[data-skeleton-source]`（角材→派生宿主→鋪排→完成面→來源面）。
   選取後捲入視野；任何選取變更（含從物件清單改選）都清除所選的一支。
-- **D16 決定 A（2026-11-29 使用者拍板，#512 7254126737）**：支數 `[data-skeleton-count]` 與構件清單 `[data-skeleton-list] [data-skeleton-member]` 併入既有 `#mainFaceTechnicalDetails`「詳細資料」，不另設常駐骨架區塊；逐支選取是重疊或窄版時的替代路徑。卡片含骨架清單時，「詳細資料」的展開狀態在檢查器重繪後保留（`oc.skeletonListOpen`）。只有選中單支時才多出暫時唯讀的 `[data-skeleton-inspector]` 區塊。
-- 來源面沒有一般 placement 時，來源面卡改用原生 `sourceVSign` 把板背 (u, v) 映回 (u, s·v)。
+- **D16 決定 A（2026-11-29 使用者拍板，#512 7254126737）**：支數 `[data-skeleton-count]` 與構件清單 `[data-skeleton-list] [data-skeleton-member]` 併入既有 `#mainFaceTechnicalDetails`「詳細資料」，不另設常駐骨架區塊；逐支選取是重疊或窄版時的替代路徑。卡片含骨架清單時，「詳細資料」的展開狀態依專案識別與 `<kind>:<id>` 分別記錄，在該卡的檢查器重繪後保留；其他卡片或新專案的同號卡不沿用它的展開狀態。只有選中單支時才多出暫時唯讀的 `[data-skeleton-inspector]` 區塊。
+- 上述原生投影不依賴一般 placement 是否存在；來源鏈一律是派生宿主 → 鋪排 → 完成面 → 來源邊界。
 - 唯讀：已選一支骨架時 Delete／Backspace（`ocDeleteKey`）只提示「確認後骨架為唯讀」，不刪角材、宿主或卡片；未選骨架時沿用原本刪卡行為。
-- 作者端真 Chromium 診斷：`tests/diagnostics/w1_skeleton_browser.cjs`（1400／390，確認／復原／重做／另存後新服務＋新 Chromium 冷開）；Node：`tests/test_w1_skeleton_presentation.js`。
+- 正式 canvas：`geometry-web/canvas_sections/P5121.js`（1400／390，確認後讀取、命中選取、Delete 零寫入與讀取失敗）；`P5344.js` 補 390 px 既有控制可點及依卡片展開狀態，宣告維持 candidate，待正式量測。作者端診斷 `tests/diagnostics/w1_skeleton_browser.cjs` 另含復原／重做與新服務＋新 Chromium 冷開；Node：`tests/test_w1_skeleton_presentation.js`、`tests/test_g2_w1_followup.js`。候選段與 Node 通過不等同 L4。
 
 ## 2026-11-27 派生宿主 A1 v3（候選，P2055）
 

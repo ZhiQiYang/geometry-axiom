@@ -408,6 +408,17 @@ static void model_legacy_snapshot(World *world,const char *canonical)
         if (emitted++) putchar(',');
         printf("{\"kind\":\"timber\",\"id\":%" PRIu32 ",\"placement_id\":%" PRIu32 ",\"boundary_id\":", t->id, a->placement_id);
         if (p && p->boundary_id) printf("%" PRIu32, p->boundary_id); else fputs("null", stdout);
+        if (p && p->derived_fill_id) {
+            const PanelFill *fill = pf_find(world, p->derived_fill_id);
+            const FinishSurface *finish = fill ? fs_find(world, fill->finish_id) : NULL;
+            fputs(",\"source_placement_ids\":[", stdout); bool first_source = true;
+            for (size_t j = 0; finish && j < world_placement_count(world); ++j) {
+                const PlacementSurface *source = world_placement_at(world,j);
+                if (source->derived_fill_id || source->boundary_id != finish->boundary_id) continue;
+                printf("%s%" PRIu32, first_source ? "" : ",", source->id); first_source = false;
+            }
+            putchar(']');
+        }
         fputs(",\"faces\":[", stdout);
         for (int f = 0; f < TIMBER_FACE_COUNT; ++f) {
             Quad3 quad; timber_get_face_room(t, (TimberFaceId)f, &quad);
@@ -476,7 +487,8 @@ static bool model_parse_scene(const char *path,World *world)
 
 int main(int argc, char **argv)
 {
-    bool neutral=argc==3&&!strcmp(argv[1],"--neutral-sources");
+    bool compact=argc==3&&!strcmp(argv[1],"--space-sources");
+    bool neutral=compact||(argc==3&&!strcmp(argv[1],"--neutral-sources"));
     if (argc != 2 && !neutral) return model_error("INVALID", "BASE_ARGUMENT", "D25", "Expected one scene file path.");
     const char *path=argv[neutral?2:1];char before[65];
     if(neutral&&!model_source_fingerprint(path,before))return model_error("INVALID","BASE_SOURCE","I9","Cannot fingerprint source scene.");
@@ -528,12 +540,13 @@ int main(int argc, char **argv)
             model_sources_free(&sources);free(canonical);
             return model_error("INVALID","BASE_SOURCE_CHANGED","I9","Source changed while the candidate was loaded.");
         }
-        fputs("{\"ok\":true,\"schema\":\"geometry-neutral-source-envelope/1\",\"candidate\":{\"id\":",stdout);model_string(stdout,candidate);
+        fputs(compact?"{\"ok\":true,\"schema\":\"geometry-neutral-source-envelope/2\",\"candidate\":{\"id\":"
+                     :"{\"ok\":true,\"schema\":\"geometry-neutral-source-envelope/1\",\"candidate\":{\"id\":",stdout);model_string(stdout,candidate);
         fputs(",\"baseRevision\":0},\"source\":{\"sha256Before\":",stdout);model_string(stdout,before);
         fputs(",\"sha256After\":",stdout);model_string(stdout,after);fputs("},\"legacySnapshot\":",stdout);
     }
     model_legacy_snapshot(&world,canonical);
-    if(neutral){fputs(",\"neutralSources\":",stdout);model_sources_write(&sources,candidate);fputs("}\n",stdout);}
+    if(neutral){fputs(",\"neutralSources\":",stdout);model_sources_write(&sources,candidate,compact);fputs("}\n",stdout);}
     model_sources_free(&sources);free(canonical);
     return ferror(stdout) || !model_source_write_ok ? 1 : 0;
 }

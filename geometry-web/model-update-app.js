@@ -397,10 +397,13 @@
       if (!Array.isArray(loops) || !loops.length || loops.some(loop => !Array.isArray(loop.verts) || loop.verts.length < 3 || loop.verts.some(p => !Array.isArray(p) || p.length !== 2 || !p.every(Number.isSafeInteger)))) throw Error('現行輪廓資料不完整。');
       if (!Array.isArray(references.timbers) || references.sourceFingerprint !== current.sourcePin.fingerprint) throw Error('角材與來源版本不一致，請重新選擇。');
       current.surface = surface; current.loops = loops; current.projection = clone(projectionFor(surface));
-      current.timbers = references.timbers.filter(item => item.geometry?.surface === id);
+      current.timbers = SourceInspector.timbersForPlacement(references,id);
       for (const item of current.timbers) {
         const node = current.graph.nodes.get('timber:' + item.id);
-        if (!uint(item.id) || !node || node.kind !== 'timber' || node.placed !== true || node.surface !== id || node.nativeOwner !== null) throw Error('這個來源含有本版不支援的角材所有權或不完整放置資料。');
+        if (!uint(item.id) || !node || node.kind !== 'timber' || node.placed !== true || node.surface !== item.geometry.surface || node.nativeOwner !== null) throw Error('這個來源含有本版不支援的角材所有權或不完整放置資料。');
+        if (node.surface !== id && (item.geometry.sourceBoundaryId !== surface.boundary ||
+            SourceInspector.resolveLocation(current.graph,{kind:'timber',id:item.id}).boundaryId !== surface.boundary))
+          throw Error('角材的派生宿主與明選來源面無法核對。');
       }
       current.obstacles = obstacleChoices(current);
       renderChoices(current); current.busy = false; actions();
@@ -418,7 +421,7 @@
       const fixed = current.loops[0].fixity?.[index], fixity = fixed === 0 || fixed === false || fixed === 'FREE' ? 'FREE' : fixed === 1 || fixed === true || fixed === 'FIXED' ? 'FIXED' : '未提供 fixity';
       return `<label class="mu-choice"><input type="checkbox" data-mu-edge="${index}"><span>邊 ${index+1}<small>(${point.join(', ')}) → (${end.join(', ')}) · ${length} mm · ${fixity}</small></span></label>`;
     }).join('');
-    $('muTimbers').innerHTML = surface.boundary <= 0 ? `<p class="mu-note">${embeddedTimberWarning}</p>` : current.timbers.length ? current.timbers.map(item => `<label class="mu-choice"><input type="checkbox" data-mu-timber="${item.id}"><span>角材 #${item.id}<small>${esc(item.role || '未指定角色')} · 放置 #${surface.id} · ${esc(item.geometry.length)} × ${esc(item.geometry.A)} × ${esc(item.geometry.B)} mm</small></span></label><span data-mu-proof="timber:${item.id}" hidden>身分延續已證明（可改選）</span>`).join('') : '<p class="mu-note">此放置面没有可選角材；本次清單為空。</p>';
+    $('muTimbers').innerHTML = surface.boundary <= 0 ? `<p class="mu-note">${embeddedTimberWarning}</p>` : current.timbers.length ? current.timbers.map(item => `<label class="mu-choice"><input type="checkbox" data-mu-timber="${item.id}"><span>角材 #${item.id}<small>${esc(item.role || '未指定角色')} · 放置 #${item.geometry.surface} · ${esc(item.geometry.length)} × ${esc(item.geometry.A)} × ${esc(item.geometry.B)} mm</small></span></label><span data-mu-proof="timber:${item.id}" hidden>身分延續已證明（可改選）</span>`).join('') : '<p class="mu-note">此放置面没有可選角材；本次清單為空。</p>';
     $('muProfiles').innerHTML = current.profileRuns.map(run => `<label class="mu-choice"><input type="checkbox" data-mu-profile-run="${run.id}"><span>拉伸件 #${run.id} · ${esc(run.profileName)}<small>L ${run.length} mm · ${run.memberCount} 個構件 · ${esc(run.placement)}</small></span></label>`).join('');
     $('muProfileUnavailable').textContent = `已定位 ${current.profileRuns.length} 條，均需逐條明選。未定位 ${current.profileUnavailable} 條，不能納入。`;
     $('muObstacles').innerHTML = current.obstacles.length ? current.obstacles.map(item => `<label class="mu-choice"><input type="checkbox" data-mu-obstacle="${esc(item.kind)}" value="${item.id}"><span>${item.kind === 'column' ? '柱' : '樑'} #${item.id}<small>世界範圍 ${esc(json(item.box))} mm</small></span></label>`).join('') : '<p class="mu-note">目前沒有可選柱樑；本次清單為空。</p>';
