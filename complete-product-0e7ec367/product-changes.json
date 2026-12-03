@@ -1,0 +1,1785 @@
+{
+  "phase": "258a35d2367ae48dd3b465160346996671e76545",
+  "phase_first_parent": "313755fb5c323638ab7fa1993e1494860412d4ab",
+  "phase_tree": "06fa8e4ee19a86ee6158c3d26b45ad510af15ff5",
+  "phase_mutation_change_counts": {
+    "A": 300,
+    "D": 0,
+    "M": 0
+  },
+  "complete_public_sources_found": 65,
+  "paths_compared": 65,
+  "paths_without_matching_nonmerge_change": [],
+  "changes": [
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/19e75590f354e49d6c77320deb8f6ce958823c4686928b595d9f9c0a0ff2027e/PRODUCT-ARCHITECTURE.md",
+      "five": null,
+      "public": [
+        "100644",
+        "80be45588e2f62cf064c50be3f9e1121f947e807"
+      ],
+      "bytes": 811,
+      "sha256": "1634561b1c82ab9ba143a5d03a5196b235ea8d0a2a0bf704e38381c501d0e68d",
+      "train_commits": [
+        [
+          "258a35d2367ae48dd3b465160346996671e76545",
+          "Adopt the verified architecture and mutation evidence for PR 560"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "258a35d2367ae48dd3b465160346996671e76545",
+          "subject": "Adopt the verified architecture and mutation evidence for PR 560",
+          "status": "added",
+          "reported_file_blob": "80be45588e2f62cf064c50be3f9e1121f947e807",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/258a35d2367ae48dd3b465160346996671e76545"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/19e75590f354e49d6c77320deb8f6ce958823c4686928b595d9f9c0a0ff2027e/architecture-cli.stderr",
+      "five": null,
+      "public": [
+        "100644",
+        "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "train_commits": [
+        [
+          "258a35d2367ae48dd3b465160346996671e76545",
+          "Adopt the verified architecture and mutation evidence for PR 560"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "258a35d2367ae48dd3b465160346996671e76545",
+          "subject": "Adopt the verified architecture and mutation evidence for PR 560",
+          "status": "added",
+          "reported_file_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/258a35d2367ae48dd3b465160346996671e76545"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/19e75590f354e49d6c77320deb8f6ce958823c4686928b595d9f9c0a0ff2027e/architecture-cli.stdout",
+      "five": null,
+      "public": [
+        "100644",
+        "63a0904375bd47e91149b0a4123d5eb9de563954"
+      ],
+      "bytes": 143447,
+      "sha256": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda",
+      "train_commits": [
+        [
+          "258a35d2367ae48dd3b465160346996671e76545",
+          "Adopt the verified architecture and mutation evidence for PR 560"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "258a35d2367ae48dd3b465160346996671e76545",
+          "subject": "Adopt the verified architecture and mutation evidence for PR 560",
+          "status": "added",
+          "reported_file_blob": "63a0904375bd47e91149b0a4123d5eb9de563954",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/258a35d2367ae48dd3b465160346996671e76545"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/19e75590f354e49d6c77320deb8f6ce958823c4686928b595d9f9c0a0ff2027e/architecture-product.stderr",
+      "five": null,
+      "public": [
+        "100644",
+        "e90f3c127c923611ace32909f9435ab6df29fb1d"
+      ],
+      "bytes": 117,
+      "sha256": "76e25aa41cd5fe140e73eedfe0f3fc5cf87a085c0003b421dce62736f7ccbe53",
+      "train_commits": [
+        [
+          "258a35d2367ae48dd3b465160346996671e76545",
+          "Adopt the verified architecture and mutation evidence for PR 560"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "258a35d2367ae48dd3b465160346996671e76545",
+          "subject": "Adopt the verified architecture and mutation evidence for PR 560",
+          "status": "added",
+          "reported_file_blob": "e90f3c127c923611ace32909f9435ab6df29fb1d",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/258a35d2367ae48dd3b465160346996671e76545"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/19e75590f354e49d6c77320deb8f6ce958823c4686928b595d9f9c0a0ff2027e/architecture-product.stdout",
+      "five": null,
+      "public": [
+        "100644",
+        "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "train_commits": [
+        [
+          "258a35d2367ae48dd3b465160346996671e76545",
+          "Adopt the verified architecture and mutation evidence for PR 560"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "258a35d2367ae48dd3b465160346996671e76545",
+          "subject": "Adopt the verified architecture and mutation evidence for PR 560",
+          "status": "added",
+          "reported_file_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/258a35d2367ae48dd3b465160346996671e76545"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/19e75590f354e49d6c77320deb8f6ce958823c4686928b595d9f9c0a0ff2027e/architecture-unit.stderr",
+      "five": null,
+      "public": [
+        "100644",
+        "e85da297bd7f4ea5138f5b29e7c87648bf0e5db1"
+      ],
+      "bytes": 29577,
+      "sha256": "7a48e50e3f1f7b747dad90101e35484b11efb3a0f363009beeaa1c62069cffa0",
+      "train_commits": [
+        [
+          "258a35d2367ae48dd3b465160346996671e76545",
+          "Adopt the verified architecture and mutation evidence for PR 560"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "258a35d2367ae48dd3b465160346996671e76545",
+          "subject": "Adopt the verified architecture and mutation evidence for PR 560",
+          "status": "added",
+          "reported_file_blob": "e85da297bd7f4ea5138f5b29e7c87648bf0e5db1",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/258a35d2367ae48dd3b465160346996671e76545"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/19e75590f354e49d6c77320deb8f6ce958823c4686928b595d9f9c0a0ff2027e/architecture-unit.stdout",
+      "five": null,
+      "public": [
+        "100644",
+        "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "train_commits": [
+        [
+          "258a35d2367ae48dd3b465160346996671e76545",
+          "Adopt the verified architecture and mutation evidence for PR 560"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "258a35d2367ae48dd3b465160346996671e76545",
+          "subject": "Adopt the verified architecture and mutation evidence for PR 560",
+          "status": "added",
+          "reported_file_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/258a35d2367ae48dd3b465160346996671e76545"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/19e75590f354e49d6c77320deb8f6ce958823c4686928b595d9f9c0a0ff2027e/bundle.json",
+      "five": null,
+      "public": [
+        "100644",
+        "d3d58005f0fe094339d8bcfd6850be4744769b31"
+      ],
+      "bytes": 122630,
+      "sha256": "9af7405cfa5bd816537e55ecb12d24b84414a4e17e046d0df01bcf13e2bf6af4",
+      "train_commits": [
+        [
+          "258a35d2367ae48dd3b465160346996671e76545",
+          "Adopt the verified architecture and mutation evidence for PR 560"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "258a35d2367ae48dd3b465160346996671e76545",
+          "subject": "Adopt the verified architecture and mutation evidence for PR 560",
+          "status": "added",
+          "reported_file_blob": "d3d58005f0fe094339d8bcfd6850be4744769b31",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/258a35d2367ae48dd3b465160346996671e76545"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/19e75590f354e49d6c77320deb8f6ce958823c4686928b595d9f9c0a0ff2027e/product-architecture-receipt.json",
+      "five": null,
+      "public": [
+        "100644",
+        "4e54c1650e21876769b1d0ada44230116adb5535"
+      ],
+      "bytes": 117243,
+      "sha256": "19e75590f354e49d6c77320deb8f6ce958823c4686928b595d9f9c0a0ff2027e",
+      "train_commits": [
+        [
+          "258a35d2367ae48dd3b465160346996671e76545",
+          "Adopt the verified architecture and mutation evidence for PR 560"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "258a35d2367ae48dd3b465160346996671e76545",
+          "subject": "Adopt the verified architecture and mutation evidence for PR 560",
+          "status": "added",
+          "reported_file_blob": "4e54c1650e21876769b1d0ada44230116adb5535",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/258a35d2367ae48dd3b465160346996671e76545"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/19e75590f354e49d6c77320deb8f6ce958823c4686928b595d9f9c0a0ff2027e/product-architecture-scan.json",
+      "five": null,
+      "public": [
+        "100644",
+        "63a0904375bd47e91149b0a4123d5eb9de563954"
+      ],
+      "bytes": 143447,
+      "sha256": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda",
+      "train_commits": [
+        [
+          "258a35d2367ae48dd3b465160346996671e76545",
+          "Adopt the verified architecture and mutation evidence for PR 560"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "258a35d2367ae48dd3b465160346996671e76545",
+          "subject": "Adopt the verified architecture and mutation evidence for PR 560",
+          "status": "added",
+          "reported_file_blob": "63a0904375bd47e91149b0a4123d5eb9de563954",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/258a35d2367ae48dd3b465160346996671e76545"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/fc2869d285734ddf535514ea3fd3e90db97fb3ae8efcd2a391ff4ba27aceda7a/PRODUCT-ARCHITECTURE.md",
+      "five": null,
+      "public": [
+        "100644",
+        "02865de538428f491ef073fa5395c91a38106336"
+      ],
+      "bytes": 811,
+      "sha256": "824cfd1ca146ef070c32c695097a2565adcfc69b3404583988b3e7e20a06a6ea",
+      "train_commits": [
+        [
+          "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "02865de538428f491ef073fa5395c91a38106336",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/3007ab5415d3940aafafbda4e99a29a735b1ab83"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/fc2869d285734ddf535514ea3fd3e90db97fb3ae8efcd2a391ff4ba27aceda7a/architecture-cli.stderr",
+      "five": null,
+      "public": [
+        "100644",
+        "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "train_commits": [
+        [
+          "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/3007ab5415d3940aafafbda4e99a29a735b1ab83"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/fc2869d285734ddf535514ea3fd3e90db97fb3ae8efcd2a391ff4ba27aceda7a/architecture-cli.stdout",
+      "five": null,
+      "public": [
+        "100644",
+        "63a0904375bd47e91149b0a4123d5eb9de563954"
+      ],
+      "bytes": 143447,
+      "sha256": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda",
+      "train_commits": [
+        [
+          "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "63a0904375bd47e91149b0a4123d5eb9de563954",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/3007ab5415d3940aafafbda4e99a29a735b1ab83"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/fc2869d285734ddf535514ea3fd3e90db97fb3ae8efcd2a391ff4ba27aceda7a/architecture-product.stderr",
+      "five": null,
+      "public": [
+        "100644",
+        "c699c9521114cf83ceb88d911cd222dece1a7385"
+      ],
+      "bytes": 118,
+      "sha256": "a4e428401d8a2179b0eaa91caa834993f4b6a5e8a351e82e7ffefad999dc6661",
+      "train_commits": [
+        [
+          "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "c699c9521114cf83ceb88d911cd222dece1a7385",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/3007ab5415d3940aafafbda4e99a29a735b1ab83"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/fc2869d285734ddf535514ea3fd3e90db97fb3ae8efcd2a391ff4ba27aceda7a/architecture-product.stdout",
+      "five": null,
+      "public": [
+        "100644",
+        "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "train_commits": [
+        [
+          "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/3007ab5415d3940aafafbda4e99a29a735b1ab83"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/fc2869d285734ddf535514ea3fd3e90db97fb3ae8efcd2a391ff4ba27aceda7a/architecture-unit.stderr",
+      "five": null,
+      "public": [
+        "100644",
+        "c766b687eb35b1e1805e3f80b59bd74d22f8fa72"
+      ],
+      "bytes": 29577,
+      "sha256": "26354138bf1a0e358eee1683cd2459de09ab1d5dbecab4f4cc948f8c459f2c8f",
+      "train_commits": [
+        [
+          "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "c766b687eb35b1e1805e3f80b59bd74d22f8fa72",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/3007ab5415d3940aafafbda4e99a29a735b1ab83"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/fc2869d285734ddf535514ea3fd3e90db97fb3ae8efcd2a391ff4ba27aceda7a/architecture-unit.stdout",
+      "five": null,
+      "public": [
+        "100644",
+        "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "train_commits": [
+        [
+          "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/3007ab5415d3940aafafbda4e99a29a735b1ab83"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/fc2869d285734ddf535514ea3fd3e90db97fb3ae8efcd2a391ff4ba27aceda7a/bundle.json",
+      "five": null,
+      "public": [
+        "100644",
+        "4b488a2609800c07d70e8ed3d85980b62f1647fc"
+      ],
+      "bytes": 122630,
+      "sha256": "dc721c2ef6e39d88ccb7135f109491ac0517c1a7521ad3fcd7203e77b06b089c",
+      "train_commits": [
+        [
+          "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "4b488a2609800c07d70e8ed3d85980b62f1647fc",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/3007ab5415d3940aafafbda4e99a29a735b1ab83"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/fc2869d285734ddf535514ea3fd3e90db97fb3ae8efcd2a391ff4ba27aceda7a/product-architecture-receipt.json",
+      "five": null,
+      "public": [
+        "100644",
+        "91b7dcbc1f0d3ead44dc59970135571807272fb0"
+      ],
+      "bytes": 117243,
+      "sha256": "fc2869d285734ddf535514ea3fd3e90db97fb3ae8efcd2a391ff4ba27aceda7a",
+      "train_commits": [
+        [
+          "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "91b7dcbc1f0d3ead44dc59970135571807272fb0",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/3007ab5415d3940aafafbda4e99a29a735b1ab83"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/03abde09b93dbeaff68cd726e5d0c81857f60c0df51919a84c93e50f752603dc/fc2869d285734ddf535514ea3fd3e90db97fb3ae8efcd2a391ff4ba27aceda7a/product-architecture-scan.json",
+      "five": null,
+      "public": [
+        "100644",
+        "63a0904375bd47e91149b0a4123d5eb9de563954"
+      ],
+      "bytes": 143447,
+      "sha256": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda",
+      "train_commits": [
+        [
+          "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "3007ab5415d3940aafafbda4e99a29a735b1ab83",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "63a0904375bd47e91149b0a4123d5eb9de563954",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/3007ab5415d3940aafafbda4e99a29a735b1ab83"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/19f1d91d735edcf0a4ce10d098f91206d54b1cf051194aaaf33974e069b6c170/696d58d00b4bc5720cd4fff628e248dbfb5209056fbe2fe245703e5f042c28e5/PRODUCT-ARCHITECTURE.md",
+      "five": null,
+      "public": [
+        "100644",
+        "66656085585927c78ccf2eac3202e62edcd3b2a5"
+      ],
+      "bytes": 811,
+      "sha256": "b1ab08a18e487bd476bd15eb419ca6f33f74045c49d4f08de33f727e31b995aa",
+      "train_commits": [
+        [
+          "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "66656085585927c78ccf2eac3202e62edcd3b2a5",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/2642119cae13c3ee5d7cbb33cac9d5b9054c41f9"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/19f1d91d735edcf0a4ce10d098f91206d54b1cf051194aaaf33974e069b6c170/696d58d00b4bc5720cd4fff628e248dbfb5209056fbe2fe245703e5f042c28e5/architecture-cli.stderr",
+      "five": null,
+      "public": [
+        "100644",
+        "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "train_commits": [
+        [
+          "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/2642119cae13c3ee5d7cbb33cac9d5b9054c41f9"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/19f1d91d735edcf0a4ce10d098f91206d54b1cf051194aaaf33974e069b6c170/696d58d00b4bc5720cd4fff628e248dbfb5209056fbe2fe245703e5f042c28e5/architecture-cli.stdout",
+      "five": null,
+      "public": [
+        "100644",
+        "63a0904375bd47e91149b0a4123d5eb9de563954"
+      ],
+      "bytes": 143447,
+      "sha256": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda",
+      "train_commits": [
+        [
+          "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "63a0904375bd47e91149b0a4123d5eb9de563954",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/2642119cae13c3ee5d7cbb33cac9d5b9054c41f9"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/19f1d91d735edcf0a4ce10d098f91206d54b1cf051194aaaf33974e069b6c170/696d58d00b4bc5720cd4fff628e248dbfb5209056fbe2fe245703e5f042c28e5/architecture-product.stderr",
+      "five": null,
+      "public": [
+        "100644",
+        "49fdb30100c9d9bd594a15a9ecfb81b4061ca128"
+      ],
+      "bytes": 117,
+      "sha256": "97c67f67f5f0bd6a031404541b01a24e2ef7fe71c2f16161714b60a04dbb91ab",
+      "train_commits": [
+        [
+          "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "49fdb30100c9d9bd594a15a9ecfb81b4061ca128",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/2642119cae13c3ee5d7cbb33cac9d5b9054c41f9"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/19f1d91d735edcf0a4ce10d098f91206d54b1cf051194aaaf33974e069b6c170/696d58d00b4bc5720cd4fff628e248dbfb5209056fbe2fe245703e5f042c28e5/architecture-product.stdout",
+      "five": null,
+      "public": [
+        "100644",
+        "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "train_commits": [
+        [
+          "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/2642119cae13c3ee5d7cbb33cac9d5b9054c41f9"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/19f1d91d735edcf0a4ce10d098f91206d54b1cf051194aaaf33974e069b6c170/696d58d00b4bc5720cd4fff628e248dbfb5209056fbe2fe245703e5f042c28e5/architecture-unit.stderr",
+      "five": null,
+      "public": [
+        "100644",
+        "4d22929ef8e460026a2ed58709b890ad3020178e"
+      ],
+      "bytes": 29577,
+      "sha256": "ad25259c893d2ce9e733e8ee9d0318fb000ccff5eea427a5ab07f44bf1a5d6a9",
+      "train_commits": [
+        [
+          "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "4d22929ef8e460026a2ed58709b890ad3020178e",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/2642119cae13c3ee5d7cbb33cac9d5b9054c41f9"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/19f1d91d735edcf0a4ce10d098f91206d54b1cf051194aaaf33974e069b6c170/696d58d00b4bc5720cd4fff628e248dbfb5209056fbe2fe245703e5f042c28e5/architecture-unit.stdout",
+      "five": null,
+      "public": [
+        "100644",
+        "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "train_commits": [
+        [
+          "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/2642119cae13c3ee5d7cbb33cac9d5b9054c41f9"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/19f1d91d735edcf0a4ce10d098f91206d54b1cf051194aaaf33974e069b6c170/696d58d00b4bc5720cd4fff628e248dbfb5209056fbe2fe245703e5f042c28e5/bundle.json",
+      "five": null,
+      "public": [
+        "100644",
+        "2c3d7c351306518789233c380257a7bc761c0673"
+      ],
+      "bytes": 122630,
+      "sha256": "c9a4afcbfa2f8e62cb338c93833fa61df2637e99e6c880e847d799c17532a710",
+      "train_commits": [
+        [
+          "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "2c3d7c351306518789233c380257a7bc761c0673",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/2642119cae13c3ee5d7cbb33cac9d5b9054c41f9"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/19f1d91d735edcf0a4ce10d098f91206d54b1cf051194aaaf33974e069b6c170/696d58d00b4bc5720cd4fff628e248dbfb5209056fbe2fe245703e5f042c28e5/product-architecture-receipt.json",
+      "five": null,
+      "public": [
+        "100644",
+        "02bb77154c13cb4b4143319578daf347cb6819aa"
+      ],
+      "bytes": 117243,
+      "sha256": "696d58d00b4bc5720cd4fff628e248dbfb5209056fbe2fe245703e5f042c28e5",
+      "train_commits": [
+        [
+          "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "02bb77154c13cb4b4143319578daf347cb6819aa",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/2642119cae13c3ee5d7cbb33cac9d5b9054c41f9"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/19f1d91d735edcf0a4ce10d098f91206d54b1cf051194aaaf33974e069b6c170/696d58d00b4bc5720cd4fff628e248dbfb5209056fbe2fe245703e5f042c28e5/product-architecture-scan.json",
+      "five": null,
+      "public": [
+        "100644",
+        "63a0904375bd47e91149b0a4123d5eb9de563954"
+      ],
+      "bytes": 143447,
+      "sha256": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda",
+      "train_commits": [
+        [
+          "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "Adopt the original architecture evidence for the stage-one integration"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+          "subject": "Adopt the original architecture evidence for the stage-one integration",
+          "status": "added",
+          "reported_file_blob": "63a0904375bd47e91149b0a4123d5eb9de563954",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/2642119cae13c3ee5d7cbb33cac9d5b9054c41f9"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae/PRODUCT-ARCHITECTURE.md",
+      "five": null,
+      "public": [
+        "100644",
+        "7adef525ddfb1cae1911436a04391aa98074221b"
+      ],
+      "bytes": 811,
+      "sha256": "e1d0bf8c9e21eee4bf3f40697178d333ea7e5a51fc91f871c9a07e3a693fbf33",
+      "train_commits": [
+        [
+          "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "Adopt the matching architecture evidence on the measured canvas join"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "subject": "Adopt the matching architecture evidence on the measured canvas join",
+          "status": "added",
+          "reported_file_blob": "7adef525ddfb1cae1911436a04391aa98074221b",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae/architecture-cli.stderr",
+      "five": null,
+      "public": [
+        "100644",
+        "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "train_commits": [
+        [
+          "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "Adopt the matching architecture evidence on the measured canvas join"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "subject": "Adopt the matching architecture evidence on the measured canvas join",
+          "status": "added",
+          "reported_file_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae/architecture-cli.stdout",
+      "five": null,
+      "public": [
+        "100644",
+        "63a0904375bd47e91149b0a4123d5eb9de563954"
+      ],
+      "bytes": 143447,
+      "sha256": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda",
+      "train_commits": [
+        [
+          "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "Adopt the matching architecture evidence on the measured canvas join"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "subject": "Adopt the matching architecture evidence on the measured canvas join",
+          "status": "added",
+          "reported_file_blob": "63a0904375bd47e91149b0a4123d5eb9de563954",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae/architecture-product.stderr",
+      "five": null,
+      "public": [
+        "100644",
+        "f6edae68241154ef7a0954138bbef4289e85bcf5"
+      ],
+      "bytes": 117,
+      "sha256": "c692cb9dcbbca061f8ac4e2004db31be98927a53fce35e76c6b2515e9c660b01",
+      "train_commits": [
+        [
+          "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "Adopt the matching architecture evidence on the measured canvas join"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "subject": "Adopt the matching architecture evidence on the measured canvas join",
+          "status": "added",
+          "reported_file_blob": "f6edae68241154ef7a0954138bbef4289e85bcf5",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae/architecture-product.stdout",
+      "five": null,
+      "public": [
+        "100644",
+        "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "train_commits": [
+        [
+          "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "Adopt the matching architecture evidence on the measured canvas join"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "subject": "Adopt the matching architecture evidence on the measured canvas join",
+          "status": "added",
+          "reported_file_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae/architecture-unit.stderr",
+      "five": null,
+      "public": [
+        "100644",
+        "4485517834c9a3846d5d605469af06cdd3b19795"
+      ],
+      "bytes": 29577,
+      "sha256": "d5ed683d7f676a285d9c63436058e548806c5648b0d5c5173aa2f53deea42aa5",
+      "train_commits": [
+        [
+          "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "Adopt the matching architecture evidence on the measured canvas join"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "subject": "Adopt the matching architecture evidence on the measured canvas join",
+          "status": "added",
+          "reported_file_blob": "4485517834c9a3846d5d605469af06cdd3b19795",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae/architecture-unit.stdout",
+      "five": null,
+      "public": [
+        "100644",
+        "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      ],
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "train_commits": [
+        [
+          "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "Adopt the matching architecture evidence on the measured canvas join"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "subject": "Adopt the matching architecture evidence on the measured canvas join",
+          "status": "added",
+          "reported_file_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae/bundle.json",
+      "five": null,
+      "public": [
+        "100644",
+        "a4144a23555478bb6d7c29130422aadb978d11e5"
+      ],
+      "bytes": 122630,
+      "sha256": "55e68d91beff00a4c9d1d5796043795c50940ba0f5c6178a1a0d2fd2178f230c",
+      "train_commits": [
+        [
+          "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "Adopt the matching architecture evidence on the measured canvas join"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "subject": "Adopt the matching architecture evidence on the measured canvas join",
+          "status": "added",
+          "reported_file_blob": "a4144a23555478bb6d7c29130422aadb978d11e5",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae/product-architecture-receipt.json",
+      "five": null,
+      "public": [
+        "100644",
+        "e1683071e9f55960eeeb1c365839cd69d1da947e"
+      ],
+      "bytes": 117243,
+      "sha256": "667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae",
+      "train_commits": [
+        [
+          "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "Adopt the matching architecture evidence on the measured canvas join"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "subject": "Adopt the matching architecture evidence on the measured canvas join",
+          "status": "added",
+          "reported_file_blob": "e1683071e9f55960eeeb1c365839cd69d1da947e",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": ".github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae/product-architecture-scan.json",
+      "five": null,
+      "public": [
+        "100644",
+        "63a0904375bd47e91149b0a4123d5eb9de563954"
+      ],
+      "bytes": 143447,
+      "sha256": "84847f3731ca4c8b269e8781bd6e19ee97a0f8e67e16a3546bdce63988dadfda",
+      "train_commits": [
+        [
+          "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "Adopt the matching architecture evidence on the measured canvas join"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+          "subject": "Adopt the matching architecture evidence on the measured canvas join",
+          "status": "added",
+          "reported_file_blob": "63a0904375bd47e91149b0a4123d5eb9de563954",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5191.js.json",
+      "five": [
+        "100644",
+        "f596bafef0a8f450e6485b75aa2ac6a81213c2d0"
+      ],
+      "public": [
+        "100644",
+        "ace1e030c2ef34f673dfdc00b8cbf1b8c38d8686"
+      ],
+      "bytes": 411,
+      "sha256": "7b6a122456913c95ea6feda38be48452a67170f61a3c6708cab977899e8220ae",
+      "original_sha256": "2e374cf20d583987b3c759c4b47abf7bd413c245df59082f2b32e905282c9fa6",
+      "train_commits": [
+        [
+          "879e07b05c1f3e16145ae71ccada10a458584b40",
+          "Refresh the reviewed source pins for the two canvas checks"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "879e07b05c1f3e16145ae71ccada10a458584b40",
+          "subject": "Refresh the reviewed source pins for the two canvas checks",
+          "status": "modified",
+          "reported_file_blob": "ace1e030c2ef34f673dfdc00b8cbf1b8c38d8686",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/879e07b05c1f3e16145ae71ccada10a458584b40"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5341.js.json",
+      "five": [
+        "100644",
+        "d80f33d4521c5fd91aeb03c0523fadcbce201d5b"
+      ],
+      "public": [
+        "100644",
+        "a8e8c28e7d79cc97d0a4be9d55e4a807f3859647"
+      ],
+      "bytes": 418,
+      "sha256": "dc1a57187862215ef1398152992f1aa210c80d1f361a4ab96170bbb3d6935319",
+      "original_sha256": "e9567ca14f2d7e640681c39a47096a26f500822604679472d2d872323a5f7959",
+      "train_commits": [
+        [
+          "879e07b05c1f3e16145ae71ccada10a458584b40",
+          "Refresh the reviewed source pins for the two canvas checks"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "879e07b05c1f3e16145ae71ccada10a458584b40",
+          "subject": "Refresh the reviewed source pins for the two canvas checks",
+          "status": "modified",
+          "reported_file_blob": "a8e8c28e7d79cc97d0a4be9d55e4a807f3859647",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/879e07b05c1f3e16145ae71ccada10a458584b40"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/uiux_review_test.js.json",
+      "five": [
+        "100644",
+        "96292a4046fe307a5dad53aee6892995500c6179"
+      ],
+      "public": [
+        "100644",
+        "5fa394d9702d33431ff3c8419a852e6d690b5ff5"
+      ],
+      "bytes": 404,
+      "sha256": "5653128c85b7bbfd0e8439c93318b3c4c19a9b3ce7dafa0f61c7ca4b5fa4462e",
+      "original_sha256": "44f7aa2e5975595075e0567f4ab89152f21e479ec9eef94fbb1df06e1021c06a",
+      "train_commits": [
+        [
+          "420250c9a3d924f2b3c787942b1b28ea97f4568a",
+          "Refresh the reviewed P73 test driver exclusion digest"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "420250c9a3d924f2b3c787942b1b28ea97f4568a",
+          "subject": "Refresh the reviewed P73 test driver exclusion digest",
+          "status": "modified",
+          "reported_file_blob": "5fa394d9702d33431ff3c8419a852e6d690b5ff5",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/420250c9a3d924f2b3c787942b1b28ea97f4568a"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-web/canvas-registry/costs/P5191/15712862014/artifact.zip",
+      "five": null,
+      "public": [
+        "100644",
+        "90931be6d03cf83900f97933ee828410e5d1df50"
+      ],
+      "bytes": 4401,
+      "sha256": "c0575b7db50c1487999ad72af11a994b51299fec730e432135c410212f2dd481",
+      "train_commits": [
+        [
+          "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+          "Adopt the official P5191 and P5341 section measurements"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+          "subject": "Adopt the official P5191 and P5341 section measurements",
+          "status": "added",
+          "reported_file_blob": "90931be6d03cf83900f97933ee828410e5d1df50",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/48b9d1643ad59f71190046c9dc61cb3ef03db50b"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-web/canvas-registry/costs/P5191/15712862014/receipt.json",
+      "five": null,
+      "public": [
+        "100644",
+        "20f38a67056ac0c85466e517592b7d25fd86a623"
+      ],
+      "bytes": 628,
+      "sha256": "954d4f1aa84d6db8cf8b1d1f7a48f9377d7ebff8c06b6f9cedc056f462a4ded3",
+      "train_commits": [
+        [
+          "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+          "Adopt the official P5191 and P5341 section measurements"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+          "subject": "Adopt the official P5191 and P5341 section measurements",
+          "status": "added",
+          "reported_file_blob": "20f38a67056ac0c85466e517592b7d25fd86a623",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/48b9d1643ad59f71190046c9dc61cb3ef03db50b"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-web/canvas-registry/costs/P5341/15712950871/artifact.zip",
+      "five": null,
+      "public": [
+        "100644",
+        "69730bc561ed0e733388b25aebafee8770866b8a"
+      ],
+      "bytes": 4017,
+      "sha256": "f1d4ac6d6fe7e34b79962523d605ef9d00230042910dba760393577d7a814578",
+      "train_commits": [
+        [
+          "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+          "Adopt the official P5191 and P5341 section measurements"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+          "subject": "Adopt the official P5191 and P5341 section measurements",
+          "status": "added",
+          "reported_file_blob": "69730bc561ed0e733388b25aebafee8770866b8a",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/48b9d1643ad59f71190046c9dc61cb3ef03db50b"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-web/canvas-registry/costs/P5341/15712950871/receipt.json",
+      "five": null,
+      "public": [
+        "100644",
+        "ba990f9de56eefe87c366e934214fd7d8d9e34a2"
+      ],
+      "bytes": 627,
+      "sha256": "f18775f9babe5eeb636a3e4ebbd5a7000af5809a4be1e1d7f42cfff52d02e74b",
+      "train_commits": [
+        [
+          "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+          "Adopt the official P5191 and P5341 section measurements"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+          "subject": "Adopt the official P5191 and P5341 section measurements",
+          "status": "added",
+          "reported_file_blob": "ba990f9de56eefe87c366e934214fd7d8d9e34a2",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/48b9d1643ad59f71190046c9dc61cb3ef03db50b"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-web/canvas_sections/P5191.js",
+      "five": [
+        "100644",
+        "80b8c2c94163c2895e06e97613bb49b246feda56"
+      ],
+      "public": [
+        "100644",
+        "2a9347908f81b56546618b5263a2488d352e5d99"
+      ],
+      "bytes": 28184,
+      "sha256": "380fa2f15e35026b703baa4d1987b6012e45ee6c0286722725ef601671c95e4b",
+      "original_sha256": "9200fcd6fc1555527e6e33f3e05a5a3978ce28b2334828670821419efcdd2868",
+      "train_commits": [
+        [
+          "ffe532aae191b3f3b58fe55781927edb8deb3d08",
+          "Reveal the rendered mobile inspector control before requiring its pointer hit"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "ffe532aae191b3f3b58fe55781927edb8deb3d08",
+          "subject": "Reveal the rendered mobile inspector control before requiring its pointer hit",
+          "status": "modified",
+          "reported_file_blob": "2a9347908f81b56546618b5263a2488d352e5d99",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/ffe532aae191b3f3b58fe55781927edb8deb3d08"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-web/canvas_sections/P5341.js",
+      "five": [
+        "100644",
+        "9dde5a6f1ea90c5942999fff9f27d7afd583c86d"
+      ],
+      "public": [
+        "100644",
+        "7d0cfd6f4df5e43f2338eb0f095e59c2f96782b1"
+      ],
+      "bytes": 14424,
+      "sha256": "698914402576f1970fbc2fa7264b56f1db50ce2c89b35f8c804cc603f167a44f",
+      "original_sha256": "dcbc555269c209e06c7d5d4db43b6232a32ee08a5a011fe7464317176d2fa0cf",
+      "train_commits": [
+        [
+          "ffe532aae191b3f3b58fe55781927edb8deb3d08",
+          "Reveal the rendered mobile inspector control before requiring its pointer hit"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "ffe532aae191b3f3b58fe55781927edb8deb3d08",
+          "subject": "Reveal the rendered mobile inspector control before requiring its pointer hit",
+          "status": "modified",
+          "reported_file_blob": "7d0cfd6f4df5e43f2338eb0f095e59c2f96782b1",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/ffe532aae191b3f3b58fe55781927edb8deb3d08"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-web/cdp_sections.d/P5191.json",
+      "five": [
+        "100644",
+        "894d93861b3eec9c8884eba94e84e8b46eedc3eb"
+      ],
+      "public": [
+        "100644",
+        "516ee07f654e16c4755c6c2383f6cc23f4023974"
+      ],
+      "bytes": 689,
+      "sha256": "9f0f77114f02a53b1daf206e935ab7f1061d1a2f30722a80031854398a97a516",
+      "original_sha256": "7684e5904b265ed783feb39afc3b668887614c33a4539eb1d824d5d98e0cd1e0",
+      "train_commits": [
+        [
+          "5dfd1701201c24fcf968c812548658c09dadeda5",
+          "Stage the affected source face inspector sections for their original measurements"
+        ],
+        [
+          "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+          "Adopt the official P5191 and P5341 section measurements"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+          "subject": "Adopt the official P5191 and P5341 section measurements",
+          "status": "modified",
+          "reported_file_blob": "516ee07f654e16c4755c6c2383f6cc23f4023974",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/48b9d1643ad59f71190046c9dc61cb3ef03db50b"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-web/cdp_sections.d/P5341.json",
+      "five": [
+        "100644",
+        "8bd0af4aa8fab86f16ab6bbf1d2eb682786ab78a"
+      ],
+      "public": [
+        "100644",
+        "49f4d67b9198de35ceba02803bb6a511788f389f"
+      ],
+      "bytes": 689,
+      "sha256": "33970a39271c96fab2e0607e38aa84d10ffd5259420d4f0d2ce642ef70e62ae3",
+      "original_sha256": "50eee8afe53e064270834307d63e8f6c0030eb01afaac5c9b34a705c18b620f1",
+      "train_commits": [
+        [
+          "5dfd1701201c24fcf968c812548658c09dadeda5",
+          "Stage the affected source face inspector sections for their original measurements"
+        ],
+        [
+          "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+          "Adopt the official P5191 and P5341 section measurements"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+          "subject": "Adopt the official P5191 and P5341 section measurements",
+          "status": "modified",
+          "reported_file_blob": "49f4d67b9198de35ceba02803bb6a511788f389f",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/48b9d1643ad59f71190046c9dc61cb3ef03db50b"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-web/grid-system-workspace.js",
+      "five": [
+        "100644",
+        "7f0f865d7efae370688c655da527d8f9d264a15b"
+      ],
+      "public": [
+        "100644",
+        "faecb8fccc14291c51ee0354f495ba348487b541"
+      ],
+      "bytes": 145593,
+      "sha256": "cf4e45612c0b911614c4f644562965a6334da9c0ac3796164a001eab626123dd",
+      "original_sha256": "4fd701d56b233132250bae6558d6d50cb696f9b5b942ac9b3ca44050274df077",
+      "train_commits": [
+        [
+          "1c4eb2182f1cdb45c4858b01da3ea202507a8d53",
+          "Validate the untouched grid source before its explicit first save"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "1c4eb2182f1cdb45c4858b01da3ea202507a8d53",
+          "subject": "Validate the untouched grid source before its explicit first save",
+          "status": "modified",
+          "reported_file_blob": "faecb8fccc14291c51ee0354f495ba348487b541",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/1c4eb2182f1cdb45c4858b01da3ea202507a8d53"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-web/parameters.js",
+      "five": [
+        "100644",
+        "51b7b57cf6a59067a0e3360de3440662febd3140"
+      ],
+      "public": [
+        "100644",
+        "e722c549ea0cd3ec091cfab413623bd4e598cf85"
+      ],
+      "bytes": 79335,
+      "sha256": "93685d577c4e8ff74fb1edefccdd0beba151a6ccb8139dd79aebf393d623605f",
+      "original_sha256": "2b8c44db7ac84cba9685dbb032eb420ba571cc5313eb99b080eff05db94f223a",
+      "train_commits": [
+        [
+          "65352e2c0c30510be764b3adc32aa4af24db772c",
+          "Preserve the face bookmark when discarding an uncommitted source parameter"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "65352e2c0c30510be764b3adc32aa4af24db772c",
+          "subject": "Preserve the face bookmark when discarding an uncommitted source parameter",
+          "status": "modified",
+          "reported_file_blob": "e722c549ea0cd3ec091cfab413623bd4e598cf85",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/65352e2c0c30510be764b3adc32aa4af24db772c"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "geometry-web/uiux_review_test.js",
+      "five": [
+        "100644",
+        "2d9563679f2a5c5da69c989c90504d90829fdf3d"
+      ],
+      "public": [
+        "100644",
+        "b08568b97f5e36975bacc896bd56e44e03b1bd1e"
+      ],
+      "bytes": 32351,
+      "sha256": "738a6fbd1f09e0294a5e2654c777902254ad385fe0df33ba3d392d2c435c17b8",
+      "original_sha256": "735122184318cd1ca6f0c4af87d7bea068741ef638240b65f93962f3e9a3cd47",
+      "train_commits": [
+        [
+          "f59979fcd847f0950a83b7a837f5222d4235f5f1",
+          "Enter real grid input before checking draft persistence in P73"
+        ],
+        [
+          "fb5002d7b3e98895d2ca84b8601addb0d77d662a",
+          "Report pristine and saved grid state inside the existing P73 verdicts"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "fb5002d7b3e98895d2ca84b8601addb0d77d662a",
+          "subject": "Report pristine and saved grid state inside the existing P73 verdicts",
+          "status": "modified",
+          "reported_file_blob": "b08568b97f5e36975bacc896bd56e44e03b1bd1e",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/fb5002d7b3e98895d2ca84b8601addb0d77d662a"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "tests/diagnostics/derived_host_registry_adversary.py",
+      "five": [
+        "100644",
+        "858b6fb81acff2fb59f13a2e290042602714d494"
+      ],
+      "public": [
+        "100644",
+        "3cb253cc24d05cd14776681c83761c48b83c6d95"
+      ],
+      "bytes": 6315,
+      "sha256": "0faf4b274ec71881b62743d7993271b0c86d03616ae4348766634b12df337538",
+      "original_sha256": "b8cb93ac1d954ffc4c54601d471ae8a96c0f1322d751a6edf000a0115de8d26e",
+      "train_commits": [
+        [
+          "97c332c25a516ebd176728bfc4916b76984001a1",
+          "Restore the fixed R205D history oracle and receipt withdrawal on the train"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "97c332c25a516ebd176728bfc4916b76984001a1",
+          "subject": "Restore the fixed R205D history oracle and receipt withdrawal on the train",
+          "status": "modified",
+          "reported_file_blob": "3cb253cc24d05cd14776681c83761c48b83c6d95",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/97c332c25a516ebd176728bfc4916b76984001a1"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "tests/diagnostics/source_face_inspector.cjs",
+      "five": null,
+      "public": [
+        "100644",
+        "75694c70cbe92b6ee9407eff2f45560c4037801f"
+      ],
+      "bytes": 2694,
+      "sha256": "cf191161f176fcdc0838049067819393f3c3605e555e19826a3f541fddb97b21",
+      "train_commits": [
+        [
+          "ffe532aae191b3f3b58fe55781927edb8deb3d08",
+          "Reveal the rendered mobile inspector control before requiring its pointer hit"
+        ],
+        [
+          "e7203d0622b8b8c1b5cb1c20902b322e97f33718",
+          "Compare the trusted event sequence with static source dependencies"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "e7203d0622b8b8c1b5cb1c20902b322e97f33718",
+          "subject": "Compare the trusted event sequence with static source dependencies",
+          "status": "modified",
+          "reported_file_blob": "75694c70cbe92b6ee9407eff2f45560c4037801f",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/e7203d0622b8b8c1b5cb1c20902b322e97f33718"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "tests/fixtures/l4_native_history.json",
+      "five": null,
+      "public": [
+        "100644",
+        "7de24b548ae93a2dcba851cb6f17ce33ba9e187f"
+      ],
+      "bytes": 419909,
+      "sha256": "25d6e1e2148d4d548473347e0e822b7941780634f5de418e0244f23a078329ea",
+      "train_commits": [
+        [
+          "97c332c25a516ebd176728bfc4916b76984001a1",
+          "Restore the fixed R205D history oracle and receipt withdrawal on the train"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "97c332c25a516ebd176728bfc4916b76984001a1",
+          "subject": "Restore the fixed R205D history oracle and receipt withdrawal on the train",
+          "status": "added",
+          "reported_file_blob": "7de24b548ae93a2dcba851cb6f17ce33ba9e187f",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/97c332c25a516ebd176728bfc4916b76984001a1"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "tests/fixtures/l4_native_main_16f64b65_overlay.json",
+      "five": null,
+      "public": [
+        "100644",
+        "a8a12d85d416bebf7a7fa53e6d8c6c08751cb6ed"
+      ],
+      "bytes": 175134,
+      "sha256": "6844e258d4211c97ea726ac389a74d2bf0fc697f9d255a036c99f46d83268af9",
+      "train_commits": [
+        [
+          "97c332c25a516ebd176728bfc4916b76984001a1",
+          "Restore the fixed R205D history oracle and receipt withdrawal on the train"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "97c332c25a516ebd176728bfc4916b76984001a1",
+          "subject": "Restore the fixed R205D history oracle and receipt withdrawal on the train",
+          "status": "added",
+          "reported_file_blob": "a8a12d85d416bebf7a7fa53e6d8c6c08751cb6ed",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/97c332c25a516ebd176728bfc4916b76984001a1"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "tests/historical_native_registry.py",
+      "five": null,
+      "public": [
+        "100644",
+        "509d638aa4159b3434a561f2ae39c38e97f9453b"
+      ],
+      "bytes": 3182,
+      "sha256": "04deb1b374dd64a61646139002a75c3c4a23ebe97e5ed1abea7be0b0a51e9a5b",
+      "train_commits": [
+        [
+          "194fd522504af370867c18ae58c94bae7f1857a8",
+          "Reuse the source-pinned historical native registry for the workspace budget"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "194fd522504af370867c18ae58c94bae7f1857a8",
+          "subject": "Reuse the source-pinned historical native registry for the workspace budget",
+          "status": "added",
+          "reported_file_blob": "509d638aa4159b3434a561f2ae39c38e97f9453b",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/194fd522504af370867c18ae58c94bae7f1857a8"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "tests/l4_main_fixture_overlay.py",
+      "five": null,
+      "public": [
+        "100644",
+        "bee75a0326ec9aa5236fe1a04d924139c375f049"
+      ],
+      "bytes": 2329,
+      "sha256": "166fba6079c5be16e5525bc0686bee9c5d34ccb634b710e876441d43b2e21516",
+      "train_commits": [
+        [
+          "97c332c25a516ebd176728bfc4916b76984001a1",
+          "Restore the fixed R205D history oracle and receipt withdrawal on the train"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "97c332c25a516ebd176728bfc4916b76984001a1",
+          "subject": "Restore the fixed R205D history oracle and receipt withdrawal on the train",
+          "status": "added",
+          "reported_file_blob": "bee75a0326ec9aa5236fe1a04d924139c375f049",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/97c332c25a516ebd176728bfc4916b76984001a1"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "tests/native-costs.d/node__derived_host_presentation.json",
+      "five": [
+        "100644",
+        "73a9ded3bdf4ca9a67e79cbc541715fe0e49c43c"
+      ],
+      "public": [
+        "100644",
+        "ef1b2f0f862caa02f15efffd1a0794adb3dd4575"
+      ],
+      "bytes": 225,
+      "sha256": "73b6b315eed1d95192bd183dedda2846936cd17cfb9d079feea2d0b378646134",
+      "original_sha256": "aa6a6c80ef4c2bd7dea902ba97c4fda71130ef36c5d23cc151a3ac3676f754db",
+      "train_commits": [
+        [
+          "97c332c25a516ebd176728bfc4916b76984001a1",
+          "Restore the fixed R205D history oracle and receipt withdrawal on the train"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "97c332c25a516ebd176728bfc4916b76984001a1",
+          "subject": "Restore the fixed R205D history oracle and receipt withdrawal on the train",
+          "status": "modified",
+          "reported_file_blob": "ef1b2f0f862caa02f15efffd1a0794adb3dd4575",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/97c332c25a516ebd176728bfc4916b76984001a1"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "tests/registry-evidence/native/8ae05d9e9ba524552b0ddb6cd28f36a4c081d94c39f496288c2ce2f8632f6fff.json",
+      "five": null,
+      "public": [
+        "100644",
+        "3753ea0789a501e975b67fa26bfb8fb0a9a1814b"
+      ],
+      "bytes": 44902,
+      "sha256": "8ae05d9e9ba524552b0ddb6cd28f36a4c081d94c39f496288c2ce2f8632f6fff",
+      "train_commits": [
+        [
+          "97c332c25a516ebd176728bfc4916b76984001a1",
+          "Restore the fixed R205D history oracle and receipt withdrawal on the train"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "97c332c25a516ebd176728bfc4916b76984001a1",
+          "subject": "Restore the fixed R205D history oracle and receipt withdrawal on the train",
+          "status": "added",
+          "reported_file_blob": "3753ea0789a501e975b67fa26bfb8fb0a9a1814b",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/97c332c25a516ebd176728bfc4916b76984001a1"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "tests/test_derived_host_presentation.js",
+      "five": [
+        "100644",
+        "37a69d5e49cf1f2ea98ca76f661bb4f59cdc19a6"
+      ],
+      "public": [
+        "100644",
+        "9f5175339f8495289a7ba74f54e19ac41f1fc113"
+      ],
+      "bytes": 34542,
+      "sha256": "717b47bbec999d2ed9458f1ee49323596476d7414b9fea930875b0e5a121a778",
+      "original_sha256": "6665a61c0e9ba6e0a244def8efc74fdac6d36a3105a42587e54df1c5aa897a43",
+      "train_commits": [
+        [
+          "97c332c25a516ebd176728bfc4916b76984001a1",
+          "Restore the fixed R205D history oracle and receipt withdrawal on the train"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "97c332c25a516ebd176728bfc4916b76984001a1",
+          "subject": "Restore the fixed R205D history oracle and receipt withdrawal on the train",
+          "status": "modified",
+          "reported_file_blob": "9f5175339f8495289a7ba74f54e19ac41f1fc113",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/97c332c25a516ebd176728bfc4916b76984001a1"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "tests/test_unittest_runner.py",
+      "five": [
+        "100644",
+        "d69d92c5758efbb853914108a9aa4fc370c4ad88"
+      ],
+      "public": [
+        "100644",
+        "110df6faa471fdd98b883300d07c9833630f2dcb"
+      ],
+      "bytes": 101080,
+      "sha256": "da3da23a9a21f1f8474a35bacd541374e1b341cdcd5f4bd6cfefbebafa00d3aa",
+      "original_sha256": "9fc2f54676c8f9227b211d15bc5c8234fd03bc75f580a657606d18c6fb276282",
+      "train_commits": [
+        [
+          "194fd522504af370867c18ae58c94bae7f1857a8",
+          "Reuse the source-pinned historical native registry for the workspace budget"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "194fd522504af370867c18ae58c94bae7f1857a8",
+          "subject": "Reuse the source-pinned historical native registry for the workspace budget",
+          "status": "modified",
+          "reported_file_blob": "110df6faa471fdd98b883300d07c9833630f2dcb",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/194fd522504af370867c18ae58c94bae7f1857a8"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    },
+    {
+      "path": "需求帳.md",
+      "five": [
+        "100644",
+        "06572b2450d16f7a76c9718c422126aba44c8662"
+      ],
+      "public": [
+        "100644",
+        "d3b96f200ff4a7f2e17326e05842193d7e2219da"
+      ],
+      "bytes": 120228,
+      "sha256": "e21cf57356840bc6c15a1077527fc7fba133af606b15c6eefecb30ea86c0f942",
+      "original_sha256": "fa4c8f8f48d62c9a0a99b14e398c9bc2e58a20c3b872dcac1cf479346dacd9b8",
+      "train_commits": [
+        [
+          "660d788d62a994882feb0a4d3f99f8ac76cb3d9c",
+          "Record stage-one usability work at the pull request milestone"
+        ],
+        [
+          "911d162fc554b8a28adf8900da76f92ac5ce235a",
+          "Record stage-one product evidence and the R18 dependency"
+        ]
+      ],
+      "exact_path_and_blob_in_nonmerge_history": [
+        {
+          "commit": "911d162fc554b8a28adf8900da76f92ac5ce235a",
+          "subject": "Record stage-one product evidence and the R18 dependency",
+          "status": "modified",
+          "reported_file_blob": "d3b96f200ff4a7f2e17326e05842193d7e2219da",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/commit/911d162fc554b8a28adf8900da76f92ac5ce235a"
+        }
+      ],
+      "public_commit": "0e7ec367fcf4aa12183646bc3770261f10ca81d5"
+    }
+  ]
+}
