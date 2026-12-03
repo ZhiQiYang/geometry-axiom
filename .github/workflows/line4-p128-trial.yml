@@ -1,0 +1,79 @@
+name: Verify the uncommitted threshold return through P128
+on:
+  push:
+    branches: ['codex/line4-p128-trial-*']
+permissions:
+  contents: read
+jobs:
+  p128:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - stage: before
+            head: 9ccb02d94452f3e847078125e4a27e3c266dd27b
+          - stage: repaired
+            head: 65352e2c0c30510be764b3adc32aa4af24db772c
+    env:
+      GEOMETRY_TEST_URL: http://127.0.0.1:18839/
+      GEOMETRY_FEEDBACK_DIR: /tmp/geometry-integration-feedback
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      GEOMETRY_CDP_PORT: 9337
+      GEOMETRY_PANEL_FILL_ONLY: 1
+      PYTHONDONTWRITEBYTECODE: 1
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.head }}
+          persist-credentials: false
+      - run: npm run build
+      - uses: ./.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Run the registered real-browser panel fill flow
+        env:
+          STAGE: ${{ matrix.stage }}
+          EXPECTED: ${{ matrix.head }}
+        run: |
+          set -eu
+          ulimit -s 16384
+          mkdir -p "$RUNNER_TEMP/p128" /tmp/geometry-tests
+          cd "$GITHUB_WORKSPACE"
+          git rev-parse HEAD | tee "$RUNNER_TEMP/p128/head.txt"
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          python3 -u geometry-web/start_local.py --port 18839 > "$RUNNER_TEMP/p128/server.log" 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if python3 geometry-web/runtime_version.py --probe 18839 >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          python3 geometry-web/runtime_version.py --probe 18839 > "$RUNNER_TEMP/p128/runtime.json"
+          set +e
+          node geometry-web/cdp_test.js > "$RUNNER_TEMP/p128/browser.log" 2>&1
+          rc=$?
+          set -e
+          echo "$rc" > "$RUNNER_TEMP/p128/browser.exit"
+          export DIAG="$RUNNER_TEMP/p128/browser.log" STATUS="$rc"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          raw=Path(os.environ['DIAG']).read_text()
+          terminal=[l for l in raw.splitlines() if l.startswith(('FATAL:', 'FAIL ', '結果', '總計', 'PASS P128 UI05_D44_SOURCE_CANCEL'))]
+          print('\n'.join(terminal)[:2600])
+          assert 'UI03_D44_SOURCE_8' in raw
+          if os.environ['STAGE']=='before':
+              assert os.environ['STATUS']=='1' and any('FATAL: UI condition timed out at === P128.' in l and 'data-pf-status="editing"' in l for l in terminal)
+              assert not any('PASS P128 UI05_D44_SOURCE_CANCEL' in l for l in terminal)
+          else:
+              assert os.environ['STATUS']=='0' and 'UI05_D44_SOURCE_CANCEL' in raw and 'UI03_D44_SOURCE_COMMIT' in raw
+          PY
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p128-${{ matrix.stage }}
+          path: ${{ runner.temp }}/p128
+          if-no-files-found: error
