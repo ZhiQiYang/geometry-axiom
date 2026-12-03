@@ -539,8 +539,17 @@ async function recoverApiResults() {
   const currentResults = () => !confirmations.length || confirmations.some(stamp =>
     !stamp || ReferenceWorkspace.assemblyConfirmationCurrent(stamp));
   if (currentResults()) apiRecoveryNeedsAbort ||= !!ReferenceWorkspace.history.group;
+  let incompleteFramingPreview = false;
   for (const [requestId, cmd] of pendingApiResults) {
     const result = await readApiReceipt(requestId);
+    if (cmd.startsWith('framing-template-preview ') && result.ok) {
+      const token = result.preview?.token;
+      if (!Number.isInteger(token) || token < 1 || token > 4294967295 ||
+          typeof result.ownerKey !== 'string' || !/^[a-f0-9]{64}$/.test(result.ownerKey)) {
+        incompleteFramingPreview = true;
+        continue; // H4_R03_INCOMPLETE_RECEIPT_CONTINUES_WITHOUT_ACK
+      }
+    }
     const stamp = pendingAssemblyConfirmations.get(requestId);
     const current = !stamp || ReferenceWorkspace.assemblyConfirmationCurrent(stamp);
     if (current) ReferenceWorkspace.observe(cmd, result);
@@ -577,6 +586,8 @@ async function recoverApiResults() {
       $("sceneMenuLabel").textContent=sceneMenuDisplay(curScene.name);markSceneItem();
     }
   }
+  if (incompleteFramingPreview)
+    throw new Error('骨架預覽回執缺少有效的候選 token 或 owner；原操作仍待核對，已保留候選所有權。'); // H4_R03_INCOMPLETE_BEFORE_ABORT
   // A caller that lost history-begin or an interior command has already stopped.
   // Abort that unfinished group after observing its actual results, never after a committed history-end.
   if (!currentResults()) apiRecoveryNeedsAbort = false;
@@ -663,12 +674,14 @@ async function recoverConnection() {
   showConnectionState();
   try {
     await recoverApiResults();
+    await window.FramingWorkspace?.recoverRetired(); // Z3_R03_RECONNECT_CLEANUP
     if (!(await ReferenceWorkspace.recoverLoad())) { connectionFailed("仍無法確認場景載入結果，請重試。"); return; }
     if (!connection.session) {
       const handshake = await api('dump-deidentified');
       if (!handshake.ok) { connectionFailed(handshake.error || '無法確認目前服務工作階段。'); return; }
     }
     await ReferenceWorkspace.restoreSession();
+    await ReferenceWorkspace.recoverExclusivePreview();
     const loaded = await renderObjects({ persistPositions: false });
     if (!loaded || connection.phase === "error") {
       if (connection.phase !== "error") connectionFailed("無法讀取完整場景，請重試。");
@@ -747,7 +760,8 @@ async function apiRequest(cmd, roomLease = null) {
   const recoveredRoomCancel = roomLease && cmd === "line cancel-preview" && connection.phase === "loading" && pendingApiResults.size === 0;
   const recoveredPairCancel = connection.phase === 'loading' && window.BoundaryPairWorkspace?.isRecoveryCancel(cmd);
   const recoveredFramingCancel = connection.phase === 'loading' && window.FramingWorkspace?.isRecoveryCancel(cmd);
-  if (!rollback && !recoveredRoomCancel && !recoveredPairCancel && !recoveredFramingCancel && (connection.phase === "error" || (connection.phase === "loading" &&
+  const recoveredExclusivePreview = connection.phase === 'loading' && cmd === 'preview-recover-exclusive';
+  if (!rollback && !recoveredRoomCancel && !recoveredPairCancel && !recoveredFramingCancel && !recoveredExclusivePreview && (connection.phase === "error" || (connection.phase === "loading" &&
       !/^(objects|surfaces|boundary|references|obstacles|render|pick|bhit|dump-deidentified|identity-read|dump)(\s|$)/.test(cmd))))
     return { ok: false, transport: true, error: connection.error || "場景尚未讀取完成" };
   const localHistory = ReferenceWorkspace.tryLocalHistory?.(cmd);
@@ -758,7 +772,7 @@ async function apiRequest(cmd, roomLease = null) {
   try {
   return roomNativeResult = await (async () => {
   const t0 = performance.now();
-  const requestId = connection.session && /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |timber-edit-cancel |boundary-pair-confirm |boundary-pair-cancel |framing-template-confirm |framing-template-cancel )/.test(cmd) ? crypto.randomUUID() : null;
+  const requestId = connection.session && /^(preview-recover-exclusive$|line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |timber-edit-cancel |boundary-pair-confirm |boundary-pair-cancel |framing-template-confirm |framing-template-cancel )/.test(cmd) ? crypto.randomUUID() : null;
   const ack = [...acknowledgedApiResults];
   let confirmation = null;
   const featureToken=cmd.match(/^line confirm (\S+)$/)?.[1];

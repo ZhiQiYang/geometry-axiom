@@ -314,6 +314,7 @@ static void pf6_json_reused(const Pf6Report *report)
 }
 static void cmd_pf6_suggest(const char *path)
 {
+    if(reference_preview_exclusive_owner()||g_pair_interactive.active){preview_pending_error();return;} /* Y3_PF6_SUGGEST_OWNER_GUARD */
     GeoJson j;char *text;if(!pf6_document(path,&j,&text))return;
     Pf6Proposal *proposal=calloc(1,sizeof *proposal);char schema[48];
     if(!proposal){eng_bridge_error("MEMORY","Cannot allocate PF-6 request");goto done;}
@@ -356,7 +357,7 @@ done:pf6_proposal_free(proposal);geo_json_free(&j);free(text);
 static void cmd_pf6_select(const char *path)
 {
     if(g_history.grouping){eng_bridge_error("HISTORY_GROUP","Finish the current history group first");return;}
-    if((g_preview.ready&&!g_preview.pf6_batch)||g_pair_interactive.active){eng_bridge_error("PENDING","Finish or cancel the other candidate first");return;}
+    if(g_preview.ready||g_pair_interactive.active){preview_pending_error();return;} /* Y3_PF6_SELECT_OWNER_GUARD */
     GeoJson j;char *text;if(!pf6_document(path,&j,&text))return;
     char schema[48],key[65];uint64_t revision,generation;const char **selected=NULL;
     int array=geo_json_member(&j,0,"selected");
@@ -372,8 +373,9 @@ static void cmd_pf6_select(const char *path)
        !world_definitions_equal(&g_world,g_pf6_proposal->basis)){
         pf6_pending_clear();eng_bridge_error("EXPIRED","PF-6 source, owner or generation changed; request new suggestions");goto done;
     }
-    /* A well-formed selection for this generation supersedes its previous
-     * candidate even when the replacement keys are refused. */
+    /* A selected candidate must first be cancelled with its exact token.
+     * Sharing a suggestion generation is not authority to supersede an owner.
+     * Only already-consumed bookkeeping can remain after the pending guard. */
     pf6_pending_clear();
     int count=geo_json_size(&j,array);
     if(count>0&&!g_pf6_proposal->analysis_valid){eng_bridge_error("SELECTION","The complete PF-6 analysis failed; no partial suggestion can be selected");goto done;}
@@ -406,7 +408,7 @@ static void cmd_pf6_select(const char *path)
         char *label="panel-fill-builder";
         if(!reference_stage(transaction,&label,1,valid)){
             free(before);free(after);pf6_report_free(&call.report);app_world_candidate_destroy(transaction);
-            eng_bridge_error("CAPACITY","Preview token capacity exhausted; restart the service");goto done;
+            if(g_reference_preview_blocked)preview_pending_error();else eng_bridge_error("CAPACITY","Preview token capacity exhausted; restart the service");goto done;
         }
         g_preview.engineering_batch=true;g_preview.pf6_batch=true;
         g_pf6_pending.token=g_preview.token;g_pf6_pending.generation=g_pf6_proposal->generation;

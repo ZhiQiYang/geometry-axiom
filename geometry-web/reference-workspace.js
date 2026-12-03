@@ -25,6 +25,7 @@ const ReferenceWorkspace = (() => {
   let releaseRecoveryLock = null, recoveryAttempted = false;
   let contextConflict = false, externalEpoch = 0;
   let editorLease = "unchecked", editorLeaseSession = null;
+  let exclusivePreviewRecoverySession = null, exclusivePreviewRecovery = null;
   let nativeRevision = null, nativeSession = null, nativePending = 0;
   const scenarioContext = () => window.GeometryNativeContext?.scenario || null;
   let scenarioBootstrap = "blocked", scenarioInitializationAttempted = false, scenarioInitializationPermit = null;
@@ -36,11 +37,29 @@ const ReferenceWorkspace = (() => {
     if (Number.isSafeInteger(result?.revision)) nativeRevision = Math.max(nativeRevision ?? 0, result.revision);
   }
   function beginNativeOperation(command) {
-    if (!/^(boundary-pair|framing-template)-confirm /.test(command))
+    if (command !== "preview-recover-exclusive" && !/^(boundary-pair|framing-template)-confirm /.test(command))
       if (!/^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm )/.test(command)) return null;
     nativePending++;
     let ended = false;
     return () => {if (!ended) {ended = true; nativePending--;}};
+  }
+  async function recoverExclusivePreview() {
+    const session=typeof connection==="undefined"?"":connection.session||"";
+    if(editorLease!=="owned"||editorLeaseSession!==session||!session)
+      return {ok:true,recovered:false,skipped:true};
+    if(exclusivePreviewRecoverySession===session)
+      return {ok:true,recovered:false,skipped:true};
+    if(exclusivePreviewRecovery?.session===session)return exclusivePreviewRecovery.promise;
+    const promise=(async()=>{
+      const result=await api("preview-recover-exclusive");
+      if(editorLease!=="owned"||editorLeaseSession!==session||connection.session!==session)
+        throw new Error("編輯權限或服務工作階段已變更，未接受候選回收結果。");
+      if(!result?.ok)throw new Error(result?.error||"無法回收先前分頁遺留的候選。");
+      exclusivePreviewRecoverySession=session;return result;
+    })();
+    exclusivePreviewRecovery={session,promise};
+    try{return await promise;}
+    finally{if(exclusivePreviewRecovery?.promise===promise)exclusivePreviewRecovery=null;}
   }
   function getEvidenceState() {
     const p = getProjectState(), operation = getModelOperationState();
@@ -85,10 +104,41 @@ const ReferenceWorkspace = (() => {
     assemblyConfirmation={context:context(),frame:history.frame};schedulePresentation();return assemblyConfirmation;
   }
   function assemblyConfirmationCurrent(stamp){return context()===stamp.context && history.frame===stamp.frame;}
-  function beginTimberPreview(){
+  const externalPreviewKinds=new Set(['timber-edit','boundary-pair','framing-template','pf6','pf4b']);
+  function assertExternalPreviewKind(kind){
+    if(!externalPreviewKinds.has(kind))throw new Error('預覽來源無法核對，未取得編輯權限。');
+  }
+  async function prepareExternalPreview({kind,owner=null}={}){
+    assertExternalPreviewKind(kind);
+    const check=()=>{
+      if(owner){
+        if(owner.kind!==kind)throw new Error('候選來源與編輯權限不符，請重新預覽。');
+        assertTimberPreview(owner);
+      }else assertEditable();
+      if(contextConflict||connection.phase!=='ready'||!connection.session||
+         busy||oc.busy||history.group||nativePending)
+        throw new Error('請先完成目前操作並確認服務連線，再重新預覽。');
+    };
+    check();
+    const source={context:context(),frame:history.frame,project:getProjectState(),
+      session:connection.session,nativeSession,nativeRevision,externalEpoch};
+    // R14 owns both the queued candidate and its native cancellation. Waiting
+    // here must not acquire a preview lease or cancel this caller's owner.
+    const retired=await window.InfiniteGridWorkspace?.retireForExternalPreview?.();
+    if(retired?.ok===false)throw new Error(retired.error||'網格候選尚未清理完成，未開始其它預覽。');
+    const current=getProjectState();
+    if(context()!==source.context||history.frame!==source.frame||current.id!==source.project.id||
+       current.contextToken!==source.project.contextToken||current.revision!==source.project.revision||
+       connection.session!==source.session||nativeSession!==source.nativeSession||
+       nativeRevision!==source.nativeRevision||externalEpoch!==source.externalEpoch)
+      throw Object.assign(new Error('等候預覽清理期間，專案或服務內容已變更，請重新預覽。'),{code:'PREVIEW_STALE'});
+    check();
+  }
+  function beginTimberPreview(kind='timber-edit'){
+    assertExternalPreviewKind(kind);
     assertEditable();
     if(busy||oc.busy||history.group)throw new Error('請先完成目前操作，再預覽角材變更。');
-    timberPreview={context:context(),frame:history.frame,session:connection.session,revision:revision(context()),token:null};
+    timberPreview={kind,context:context(),frame:history.frame,session:connection.session,revision:revision(context()),token:null};
     return timberPreview;
   }
   function assertTimberPreview(owner,token=null){
@@ -100,11 +150,22 @@ const ReferenceWorkspace = (() => {
   function bindTimberPreview(owner,token){
     assertTimberPreview(owner);const key=featureTokenKey(token);if(key===null)throw new Error('角材候選識別不完整。');owner.token=key;
   }
-  function assertTimberPreviewToken(token){assertTimberPreview(timberPreview,token);}
+  function assertTimberPreviewKind(kind){
+    assertExternalPreviewKind(kind);
+    if(timberPreview?.kind!==kind)throw new Error('候選來源與編輯權限不符，請重新預覽。');
+    assertTimberPreview(timberPreview);
+  }
+  function assertTimberPreviewToken(token,kind=null){
+    if(kind!==null)assertTimberPreviewKind(kind);
+    assertTimberPreview(timberPreview,token);
+  }
   function beginTimberConfirmation(token,command='timber-edit-confirm '+featureTokenKey(token)){
     assertTimberPreviewToken(token);
     assemblyConfirmation={...timberPreview,timberCommand:command};
-    timberPreview=null;schedulePresentation();return assemblyConfirmation;
+    // R03 keeps the same preview lease until its exact terminal result or cancellation.
+    // A rejected HTTP/preflight confirmation has not consumed the native candidate.
+    if(!command.startsWith('framing-template-confirm '))timberPreview=null; // Z3_R03_LEASE_UNTIL_TERMINAL
+    schedulePresentation();return assemblyConfirmation;
   }
   function finishTimberPreview(owner){if(owner&&timberPreview===owner){timberPreview=null;schedulePresentation();}}
   function featureTokenKey(token){
@@ -2278,9 +2339,9 @@ const ReferenceWorkspace = (() => {
     addSpaceModel,updateSpaceModel,removeSpaceModel,getSpaceModels,tryLocalHistory,
     getFaceProjection,getFaceProjections,setFaceProjection,
     readFeatureAttachment,setFeatureAttachment,prepareFeatureAttachment,commitPreparedFeatureAttachment,validateRuleCaseClosure,getRoomIntegration:()=>roomIntegration,
-    getAssemblyDrafts,setAssemblyDraft,removeAssemblyDraft,getEngineeringDrafts,setEngineeringDraft,removeEngineeringDraft,getProjectState,getModelOperationState,getProjectInfo,restoreSession,retryRecovery,persistSession,assertEditable,assertWritableLease,
+    getAssemblyDrafts,setAssemblyDraft,removeAssemblyDraft,getEngineeringDrafts,setEngineeringDraft,removeEngineeringDraft,getProjectState,getModelOperationState,getProjectInfo,restoreSession,retryRecovery,recoverExclusivePreview,persistSession,assertEditable,assertWritableLease,
     assertAssemblyIdle,beginAssemblyConfirmation,assemblyConfirmationCurrent,finishAssemblyConfirmation,
-    beginTimberPreview,assertTimberPreview,bindTimberPreview,assertTimberPreviewToken,beginTimberConfirmation,finishTimberPreview,
+    prepareExternalPreview,beginTimberPreview,assertTimberPreview,assertTimberPreviewKind,bindTimberPreview,assertTimberPreviewToken,beginTimberConfirmation,finishTimberPreview,
     readGridDrafts,setGridDraft,repinGridDraft,
     prepareFeatureConfirmation,beginFeatureConfirmation,cancelFeatureConfirmation,hasFeatureConfirmation:token=>featureConfirmations.has(featureTokenKey(token)),
     prepareEvidenceConfirmation,beginEvidenceConfirmation,cancelEvidenceConfirmation,hasEvidenceConfirmation:token=>evidenceConfirmations.has(featureTokenKey(token)),

@@ -53,8 +53,23 @@
       throw Error('優先序缺少完整整數定義，請重新讀取或更新服務。');
     return text;
   }
-  async function post(path, body) {
+  async function post(path, body, owner = null, assertCurrent = null) {
     const session = connection.session;
+    if (path === '/timber-edit/preview') {
+      try {
+        await ReferenceWorkspace.prepareExternalPreview({kind:'timber-edit',owner});
+        ReferenceWorkspace.assertTimberPreview(owner);
+        if (!session || connection.session !== session || connection.phase !== 'ready')
+          throw Error('角材預覽的服務已變更，未送出預覽。');
+        assertCurrent();
+      } catch (error) {
+        // No HTTP request exists yet: only this attempt's unused lease may
+        // be released, even if its original service changed while waiting.
+        error.timberPreviewRejected = true;
+        error.timberPreviewNotDispatched = true;
+        throw error;
+      }
+    }
     const response = await fetch(path, {method:'POST',headers:{'Content-Type':'application/json','X-Geometry-Version':pageRuntimeVersion},
       body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
     checkApiSession(response);
@@ -66,7 +81,7 @@
       // These native/transport validation codes reject before creating a
       // candidate. A bridge failure can also be ok:false, without such proof.
       if (path === '/timber-edit/preview' && response.ok && result?.ok === false &&
-          /^(TIMBER_(INPUT|ENCODING|JSON|SCHEMA)|HISTORY_GROUP|STALE|CAPACITY|MEMORY)$/.test(result.code)) error.timberPreviewRejected = true;
+          /^(TIMBER_(INPUT|ENCODING|JSON|SCHEMA)|HISTORY_GROUP|STALE|CAPACITY|MEMORY|PENDING)$/.test(result.code)) error.timberPreviewRejected = true;
       throw error;
     }
     return result;
@@ -428,12 +443,19 @@
     const proposed = operations(value);
     if (!proposed.length) {report(value,'沒有勾選修改欄位；未提交任何變更。');return;}
     if (value.mode === 'batch' && (!value.read?.eligible || proposed.length > value.read.maxOperations)) throw Error('選取超過可修改範圍或資格已失效。');
-    await cancelCandidate(value); if (!live(value)) return;
-    const generation = value.generation, input = rawForm();
-    value.lease = ReferenceWorkspace.beginTimberPreview();value.busy = true;updateActions(value);
+    const generation = value.generation, input = rawForm(), proposedInput = canonical(proposed);
+    const requestCurrent = () => live(value) && connection.phase === 'ready' && generation === value.generation &&
+      input === rawForm() && proposedInput === canonical(operations(value));
+    await cancelCandidate(value); if (!requestCurrent()) return;
+    await ReferenceWorkspace.prepareExternalPreview({kind:'timber-edit'});
+    if (!requestCurrent()) return;
+    const lease = ReferenceWorkspace.beginTimberPreview();
+    value.lease = lease;value.busy = true;updateActions(value);
     const expectedRevision = value.mode === 'create' ? value.recipe.nativeRevision : value.read.revision;
     value.previewUncertain = true;
-    const pending = post('/timber-edit/preview',{schema:'timber-edit-transaction/1',expectedRevision:revision(expectedRevision),boundaryId:value.stamp.boundaryId,operations:proposed});
+    const pending = post('/timber-edit/preview',{schema:'timber-edit-transaction/1',expectedRevision:revision(expectedRevision),boundaryId:value.stamp.boundaryId,operations:proposed},lease,()=>{
+      if (!requestCurrent()) throw Error('角材輸入或工作世代已變更，未送出預覽。');
+    });
     value.pending = pending;
     try {
       const result = await pending, candidate = result.preview;
@@ -442,7 +464,7 @@
           !Array.isArray(candidate.before) || !Array.isArray(candidate.after) || !Array.isArray(candidate.violations) ||
           (candidate.noOp ? candidate.token !== null : (!Number.isInteger(candidate.token) || candidate.token<1 || candidate.token>4294967295))) throw Error('候選資料不完整，未開放確認。');
       value.preview = candidate; value.pending = null; value.previewUncertain = false;
-      if (!live(value) || generation !== value.generation || input !== rawForm()) {await cancelCandidate(value);return;}
+      if (!requestCurrent()) {await cancelCandidate(value);return;}
       if (candidate.noOp) {
         ReferenceWorkspace.finishTimberPreview(value.lease);value.lease=null;
       } else ReferenceWorkspace.bindTimberPreview(value.lease,candidate.token);
@@ -451,7 +473,9 @@
     } catch (error) {
       if (error.timberPreviewRejected === true) value.previewUncertain = false;
       value.pending = null;
-      await cancelCandidate(value).catch(()=>{});
+      if (error.timberPreviewNotDispatched === true && value.lease === lease && value.preview?.token == null && mutationPreflight?.value !== value)
+        releaseCandidate(value);
+      else await cancelCandidate(value).catch(()=>{});
       if (live(value)) report(value,value.previewUncertain ? '角材預覽結果尚未確認；請重新載入，未開放其他修改。' : error.message,true);
     } finally {value.pending=null;value.busy=false;if(live(value))updateActions(value);}
   }

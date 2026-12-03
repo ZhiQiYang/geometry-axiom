@@ -19,9 +19,16 @@ from tests.property_geometry.driver import Bridge, InfrastructureError
 from tests import property_y7_oracle as oracle
 
 FAMILIES = ("r02", "pf6", "r03")
+SOFT_REPLACEABLE = frozenset(("r02", "engineering"))
 MODES = ("cancel", "confirm-undo-redo-reopen", "wrong-confirm", "edit-stale",
          "undo-redo-stale", "reopen-stale", "save-cancel", "cross-two",
          "cross-three", "reject-edit")
+
+
+def replacement_retires_cancel(previous_family, *, incoming_family, accepted):
+    """Y3 rule 5: only an accepted soft-to-soft preview retires the old cancel."""
+    return bool(accepted and previous_family in SOFT_REPLACEABLE
+                and incoming_family in SOFT_REPLACEABLE)
 
 
 class InvalidPlan(ValueError):
@@ -181,6 +188,7 @@ def evaluate_case(executable, case, directory, *, oracle_root=None, seconds=20):
               "oracle": None, "oracle_comparisons": []}
     slots = {}
     slot_revisions = {}
+    slot_state = {}
     cold_text = None
     saved_text = None
     saved_path = None
@@ -281,8 +289,31 @@ def evaluate_case(executable, case, directory, *, oracle_root=None, seconds=20):
                         # A refused preview may not reserve identity serials.
                         check(previewed["identity_pending_equal"], "Y7_PREVIEW_REJECTED_IDENTITY_PENDING", previewed)
                     if valid:
+                        live_soft = [(slot, previous_family, previous) for slot, (previous_family, previous) in slots.items()
+                                     if slot_state.get(slot) == "live" and previous_family in SOFT_REPLACEABLE]
+                        if live_soft:
+                            # Exclusive-over-soft is rejected by the Y3 policy table.
+                            # An erroneous native acceptance must not erase the old obligation.
+                            check(event["family"] in SOFT_REPLACEABLE,
+                                  "Y7_SOFT_REPLACEMENT_POLICY",
+                                  {"previous": [family for _, family, _ in live_soft],
+                                   "incoming": event["family"]})
+                        retired = []
+                        for slot, previous_family, previous in live_soft:
+                            if replacement_retires_cancel(previous_family, incoming_family=event["family"], accepted=True):
+                                slot_state[slot] = "replacement"
+                                retired.append({"slot": slot, "family": previous_family,
+                                                "token": previous["preview"]["token"]})
+                        if retired:
+                            check(all(row["token"] != result["preview"]["token"] for row in retired),
+                                  "Y7_SOFT_REPLACEMENT_FRESH_TOKEN",
+                                  {"retired": retired, "replacement": result["preview"]["token"]})
+                            check(all(previewed[field] for field in
+                                      ("world_equal", "history_equal", "revision_equal", "identity_session_equal")),
+                                  "Y7_SOFT_REPLACEMENT_ZERO_WRITE", previewed)
                         slots[event["slot"]] = (event["family"], result)
                         slot_revisions[event["slot"]] = before_preview["revision"]
+                        slot_state[event["slot"]] = "live"
                         report["counts"]["preview:" + event["family"]] += 1
                     elif event.get("allow_rejection"):
                         report["counts"]["cross_preview_rejected"] += 1
@@ -308,9 +339,12 @@ def evaluate_case(executable, case, directory, *, oracle_root=None, seconds=20):
                         # supposed stale-token counterexample.
                         report["counts"]["not_exercised:stale_confirm"] += 1
                         continue
+                    cancel_reachable = bool(event.get("reachable") and slot_state.get(event["slot"], "live") == "live")
+                    retired_by_replacement = bool(op == "cancel" and slot_state.get(event["slot"]) == "replacement")
                     result = terminal(bridge, family, candidate,
                                       "cancel" if op == "cancel" else "confirm", wrong=op == "wrong-confirm")
                     if op == "confirm" and result.get("ok"):
+                        slot_state[event["slot"]] = "terminal"
                         after = _setup_ok(bridge.command("y7-history"), "HISTORY")
                         check(after["undo_count"] == before["undo_count"] + 1 and after["redo_count"] == 0,
                               "Y7_CONFIRM_EXACTLY_ONE_HISTORY", {"before": before, "after": after, "reply": result})
@@ -339,18 +373,25 @@ def evaluate_case(executable, case, directory, *, oracle_root=None, seconds=20):
                             # An ineffective cancel is a no-op and keeps reservations.
                             check(compared["identity_pending_equal"], "Y7_CANCEL_IDENTITY_PENDING", compared)
                         if cancelled_now:
+                            slot_state[event["slot"]] = "terminal"
                             # Once no candidate remains, nothing may stay reserved.
                             ended = _setup_ok(bridge.command("y7-history"), "HISTORY")
                             if not ended["pending"]:
                                 check(ended["identity_session"]["pending_count"] == "0",
                                       "Y7_CANCEL_IDENTITY_PENDING_DROPPED", ended)
-                        if op == "cancel" and event.get("reachable"):
+                        if op == "cancel" and cancel_reachable:
                             state = bridge.command("y7-history")
                             check(result.get("ok") and result.get("cancelled") is True,
                                   "Y7_OWNER_CANCEL_REACHABLE", {"family": family, "reply": result,
                                    "native_after": state})
                             check(not (state["preview"]["ready"] and state["preview"]["token"] == candidate["preview"]["token"]),
                                   "Y7_CANCEL_RELEASED_CANDIDATE", state)
+                        elif retired_by_replacement:
+                            state = bridge.command("y7-history")
+                            check(not cancelled_now, "Y7_SOFT_REPLACEMENT_RETIRES_OLD_CANCEL",
+                                  {"family": family, "reply": result, "native_after": state})
+                            check(not (state["preview"]["ready"] and state["preview"]["token"] == candidate["preview"]["token"]),
+                                  "Y7_SOFT_REPLACEMENT_RETIRES_OLD_TOKEN", state)
                         elif op == "confirm":
                             check(False, "Y7_CONFIRM_ACCEPTED", {"family": family, "reply": result})
                         elif op in ("wrong-confirm", "stale-confirm"):

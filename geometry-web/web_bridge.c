@@ -79,6 +79,26 @@ static void js_string(const char *s)
     putchar('"');
 }
 
+/* Actionable arbitration diagnostics do not disclose another owner's token. */
+static void json_preview_pending_fields(void)
+{
+    const char *owner=reference_preview_exclusive_owner();
+    if(!owner)owner=g_pair_interactive.active?"boundary-pair":"preview";
+    const char *message=!strcmp(owner,"framing-template")?
+        "目前有平釘天花骨架候選待確認；請回平釘天花骨架原操作確認或取消後再預覽。":
+        !strcmp(owner,"timber-edit")?
+        "目前有角材編輯候選待確認；請回角材編輯原操作確認或取消後再預覽。":
+        !strcmp(owner,"boundary-pair")?
+        "目前有兩支互頂壁邊材候選或輸入待確認；請回兩支互頂壁邊材原操作確認或取消後再預覽。":
+        !strcmp(owner,"panel-fill-builder")?
+        "目前有建議角材候選待確認；請回建議角材原操作確認或取消後再預覽。":
+        "目前有候選待確認；請回原操作確認或取消後再預覽。";
+    fputs(",\"code\":\"PENDING\",\"pendingOwner\":",stdout);js_string(owner);
+    fputs(",\"error\":",stdout);js_string(message);
+}
+static void preview_pending_error(void)
+{fputs("{\"ok\":false",stdout);json_preview_pending_fields();fputs("}\n",stdout);}
+
 /* ---------------- JSON 版 DrawTarget ---------------- */
 
 typedef struct {
@@ -170,6 +190,9 @@ static const DrawTarget JSON_TARGET = {
 /* 一行文字 → split_tokens → apply_scene_line。與 GDI 的 interactive_apply_line 同路。 */
 static bool feed_line(const char *path, int line_no, const char *text, World *world)
 {
+    /* L516-1: a previous line's arbitration diagnosis must not survive into this
+     * line's pre-parse failures; reference_stage sets it again if this line is blocked. */
+    g_reference_preview_blocked = false;
     char line[SCENE_MAX_LINE];
     if (strlen(text) > sizeof line - 2) {
         scene_error(path, line_no, "指令超過 DSL 單行上限");
@@ -391,7 +414,7 @@ static void cmd_line(const char *text)
     printf(",\"history_changed\":%s,\"revision\":%llu,\"before_revision\":%llu",
         ok&&g_definition_revision!=before_revision?"true":"false",
         (unsigned long long)g_definition_revision,(unsigned long long)before_revision);
-    if(!ok){fputs(",\"error\":",stdout);js_string(scene_last_error());}
+    if(!ok){if(g_reference_preview_blocked)json_preview_pending_fields();else{fputs(",\"error\":",stdout);js_string(scene_last_error());}}
     if(g_preview.ready && g_preview.token!=token){fputs(",\"preview\":",stdout);json_reference_preview();}
     /* These are observed removals, not inferred identity from a fingerprint.
        Grouped delete/recreate emits the removal on the delete operation. */
@@ -1163,6 +1186,33 @@ static void cmd_host_gate_check(const char *arg)
 #include "framing_template_bridge.inc"
 #include "panel_fill_builder_bridge.inc"
 
+static void preview_recover_discard_candidate(void)
+{
+    g_preview.ready=false;
+    if(g_preview.transaction)app_world_candidate_discard(g_preview.transaction);
+}
+static void cmd_preview_recover_exclusive(void)
+{
+    const char *owner=reference_preview_exclusive_owner();char recovered_owner[32]="";
+    bool recovered=owner!=NULL;
+    if(recovered){
+        snprintf(recovered_owner,sizeof recovered_owner,"%s",owner);identity_drop_serials();
+        if(!strcmp(owner,"framing-template")){
+            preview_recover_discard_candidate();g_framing_token=0;g_framing_owner[0]='\0';
+        }else if(!strcmp(owner,"timber-edit")){
+            preview_recover_discard_candidate();memset(&g_timber_pending,0,sizeof g_timber_pending);
+        }else if(!strcmp(owner,"boundary-pair")){
+            boundary_pair_discard_preview();memset(&g_boundary_pair_host_pending,0,sizeof g_boundary_pair_host_pending);
+            g_pair_interactive.active=false;
+        }else if(!strcmp(owner,"panel-fill-builder"))pf6_pending_clear();
+        g_reference_preview_blocked=false;
+    }
+    printf("{\"ok\":true,\"recovered\":%s,\"history_changed\":false,\"revision\":\"%llu\",\"pendingOwner\":",
+        recovered?"true":"false",(unsigned long long)g_definition_revision);
+    if(recovered)js_string(recovered_owner);else fputs("null",stdout);
+    fputs("}\n",stdout);
+}
+
 /* 視圖點已包含 frame 原點與構件尺寸；不能套用局部定義的單項上限。 */
 static bool view_coord_in_range(Coord value)
 {
@@ -1210,6 +1260,8 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
             cmd_replace_world(true);
         } else if (strcmp(line, "reset") == 0) {
             cmd_replace_world(false);
+        } else if (strcmp(line,"preview-recover-exclusive")==0 && !arg) {
+            cmd_preview_recover_exclusive();
         } else if (strcmp(line, "line") == 0 && arg != NULL) {
             cmd_line(arg);
         } else if (strcmp(line,"pf6-suggest")==0 && arg) {

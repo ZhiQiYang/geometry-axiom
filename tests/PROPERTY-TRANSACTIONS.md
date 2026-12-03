@@ -1,5 +1,34 @@
 # Y7／Z5-S2：候選交易、歷史與 R03 差分
 
+## H4 仲裁列車的正式遷移
+
+本片從 #522 `b5b30c9fb129a2599aa659852fa643d79f0225b2` 取交易測具，
+從 #500 `c42e55fd042a9e7b392b556fa05a2a217cafe62b` 取未改的 driver／package；
+基底為 #533 `1f0716dfaa74ca86ad607e08e6e6a1016c7284cf`。
+承接 #516 T9（留言 7277188795）的裁判狀態遷移，另按 Y3 政策表補上 incoming family 檢查。
+沒有修改公理、RNG、固定 seed、oracle 原件／pin、既有 assertion 或任何 timeout。
+
+Y3 規則 5 保留；取消義務的狀態明列為 `live / replacement / terminal`：
+
+- 排他 owner 未到精確確認、取消或經編輯鎖授權的 orphan recovery 前，取消義務持續存在。
+- soft owner 只有被**成功接受的 soft preview**替換，才退休舊取消能力；新的 token 必須不同。
+- preview 被拒絕，不改原 owner 義務。exclusive preview 不得接替仍在 native 槽內的 soft owner。
+- replacement 保持 World／有效 history／revision／identity-session 零寫入，舊 token 不得取消新候選。
+- `Y7_OWNER_CANCEL_REACHABLE` 未刪除，只對仍為 live 的原 owner 執行；非法替換另紅在
+  `Y7_SOFT_REPLACEMENT_POLICY`，不可靠把 owner 從 live 集合移除而自我判綠。
+
+新增純裁判控制明示是模擬回覆，不計入 native 或 2,000 搜尋案。真 native 固定回歸增加原
+7101:67（R02 → engineering → 舊 R02 cancel）及 7101:28（R03 遭後來預覽競爭）。
+原長搜保持 seeds 7101／7102／7103／7104，各 500 案，必須全部完成再報總通過數。
+未跑、infrastructure、未完成搜索不得當通過；Chromium 未在本片執行。
+
+H4 只納入四個與候選交易相關的 suite；#522 的 I/O-failure suite 留給 #524／H6，不重複新增。
+這份測試切片不代表 #500 或 #522 已整張合併，兩張不列 H4 關閉清單。
+正式 census／cost／Mutation／Architecture 均待套用端以最終來源量測與採入。
+下列「原交付」敘述保留歷史來源與邊界，不能充當 H4 本輪執行證據。
+
+## 原交付來源
+
 任務：[issue #495 工作包 Y7](https://github.com/ZhiQiYang/geometry-axiom/issues/495)。
 交付位置：issue #386。本片只新增測試，不修改產品、公理層、舊 suite 或既有時限。
 
@@ -26,7 +55,7 @@ Z2 來源：[issue #205，comment 7239751136](https://github.com/ZhiQiYang/geome
 | 身分保留序號（Y522-2） | `Y7_{REJECT,SAVE,CANCEL}_IDENTITY_PENDING`、`Y7_PREVIEW_REJECTED_IDENTITY_PENDING`：無效動作不得改 `g_identity_pending_count`；成功取消且已無候選時 `Y7_CANCEL_IDENTITY_PENDING_DROPPED` 要求歸零。裁判撤回以 `-DY7_JUDGE_MUTANT_PENDING_LEAK` 的 mutant observer 驗證 |
 | JS 專案與附件（Y522-2） | `Y7_JS_PROJECT_UNCHANGED`、`Y7_JS_FEATURE_ATTACHMENTS_UNCHANGED`：取消／拒絕／交錯後 ProjectStore 狀態與 featureAttachments 與 baseline 深度相等 |
 | 確認一筆歷史 | `Y7_CONFIRM_EXACTLY_ONE_HISTORY`：有效 undo count 恰加一、redo 清空；一筆 undo 的完整 World bytes 與 canonical 定義回復、一筆 redo 完整定義回復 |
-| 取消可達 | `Y7_OWNER_CANCEL_REACHABLE`：送出原 family 的公開取消指令，必須收到該 token 的 `cancelled:true`；成功取消／確認後該 native candidate 不再 active |
+| 取消可達 | `Y7_OWNER_CANCEL_REACHABLE`：對 live owner 送出原 family 的公開取消指令，必須收到該 token 的 `cancelled:true`；合法 soft replacement 改驗舊 token 已退休。成功取消／確認後該 native candidate 不再 active |
 | 真 JS 租約 | `Y7_R03_LEASE_HAS_REACHABLE_CANCEL`：main 的真 Session、ReferenceWorkspace、EngineeringAdapter 與真 bridge，驗原 Session 能取消並釋放 lease |
 | 過期與錯 token | 拒絕後 World／有效歷史 bytes 不變；stale 判據必須先有實際 revision 改變，減例不能刪掉這個前置 |
 | 保存與重開 | 保存動作只讀；重開保存當時的原檔，不拿取消後的新 dump 取代；同程序與新程序皆逐 byte 比較 canonical 定義 |
@@ -94,7 +123,7 @@ exit 0 為語意全過，exit 1 為完整觀察到的性質失敗，exit 2 為�
 
 ## 固定 CI
 
-五個新增 suite，各自獨立登錄，不改 S1 的 90 秒或其他舊預算：
+H4 納入四個新增 suite，各自獨立登錄，沿用上游各 90 秒，不改其他舊預算：
 
 | Suite | 新 child 上限 | 內容 |
 |---|---:|---|
@@ -102,7 +131,6 @@ exit 0 為語意全過，exit 1 為完整觀察到的性質失敗，exit 2 為�
 | `py:test_y7_transaction_contracts` | 90 s | 真 observer、完整有效歷史、官方 binary 對照 |
 | `py:test_y7_runner_contracts` | 90 s | 減例 marker／前置、CLI 原件保留與 infrastructure 分類；純測具控制 |
 | `py:test_y7_leases` | 90 s | 真 JS＋官方 bridge；每 child 30 s |
-| `py:test_y7_io_failures` | 60 s | Linux 子程序 I/O 故障；每 child 10 s |
 
 宣告由官方 `--init-suite` 產生，僅為新 suite 設上述預算。全部仍為 `pending-ci-census`，未手填計數、成本或正式收據。套用端須待產品具名紅修正後，由真 `Native suite measurement` 導入 census/cost，再跑正式六片／complete；不得為容納本片增加舊 job 時限或跳過紅測試。
 
