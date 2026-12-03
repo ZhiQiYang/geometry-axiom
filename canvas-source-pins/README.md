@@ -12,3 +12,7 @@
 兩次早期外部載具停止點已保留。第一次將原 P5191 自有的鍵序誤當成必須等同 serializer 的格式，後續確認實際舊檔和新檔逐位僅 SHA 差異，原 serializer 的兩份輸出也只有 SHA 差異。第二次原 scanner 已指名 P5191，外部載具誤要求它一次列兩項，最終正式以獨立撤回檢查各檔。[首次載具](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47091987394)、[第二次原輸出](47092362861/two-canvas-source-pins/unchanged-original-pins.json)、[最終逐項撤回](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47092902154)。
 
 正式 Architecture evidence 在雙 pin 候選產出 9 份原始輸出及完整 bundle。每份下載 ZIP 均依官方 artifact 的 SHA-256 驗證，收據記錄解壓前的原路徑與各檔雜湊。[正式原件](47091971222/architecture-repo-evidence/bundle/bundle.json)、[兩份官方 ZIP](47091971222/receipt.json)、[撤回 ZIP](47092902154/receipt.json)。
+
+正式成本與新版檢查器工具合流後，在同一 checkout 執行原 `evidence_architecture.py check`，同時比對整份 context。舊來源審核記錄 ffe 的 helper。其後 e720 只調整同三個事件型別的序列比較，兩個 canvas 模組逐位相同。合流 SHA 為 `8da31af78fbbe83b4b28e23de3679cda71e92603`，其正式 P5191 為 37 項、P5341 為 33 項。來源與原件完整鍵均為 `d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90`，比較全部欄位相同。原工具在外部 store 與預設 repo 目錄中均返回 0。[逐項比較](47095314814/merge-architecture-freshness/comparison.json)、[外部 store 原始輸出](47095314814/merge-architecture-freshness/check.stdout)、[預設目錄原始輸出](47095314814/merge-architecture-freshness/default-store.stdout)、[合流兩個父樹](47095314814/merge-architecture-freshness/join.json)。
+
+合流與完整鍵相符後在隔離子提交逐字採入原始十個檔案。[已採入提交](https://github.com/ZhiQiYang/geometry-axiom/commit/0e7ec367fcf4aa12183646bc3770261f10ca81d5)、[檔案路徑與來源](adopt.json)。

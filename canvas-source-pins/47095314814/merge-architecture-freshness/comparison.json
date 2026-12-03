@@ -1,0 +1,62 @@
+{
+  "join": {
+    "base": "ffe532aae191b3f3b58fe55781927edb8deb3d08",
+    "cost": "48b9d1643ad59f71190046c9dc61cb3ef03db50b",
+    "pin": "879e07b05c1f3e16145ae71ccada10a458584b40",
+    "costDelta": {
+      "geometry-web/canvas-registry/costs/P5191/15712862014/artifact.zip": [
+        "added",
+        "90931be6d03cf83900f97933ee828410e5d1df50"
+      ],
+      "geometry-web/canvas-registry/costs/P5191/15712862014/receipt.json": [
+        "added",
+        "20f38a67056ac0c85466e517592b7d25fd86a623"
+      ],
+      "geometry-web/canvas-registry/costs/P5341/15712950871/artifact.zip": [
+        "added",
+        "69730bc561ed0e733388b25aebafee8770866b8a"
+      ],
+      "geometry-web/canvas-registry/costs/P5341/15712950871/receipt.json": [
+        "added",
+        "ba990f9de56eefe87c366e934214fd7d8d9e34a2"
+      ],
+      "geometry-web/cdp_sections.d/P5191.json": [
+        "modified",
+        "516ee07f654e16c4755c6c2383f6cc23f4023974"
+      ],
+      "geometry-web/cdp_sections.d/P5341.json": [
+        "modified",
+        "49f4d67b9198de35ceba02803bb6a511788f389f"
+      ],
+      "tests/diagnostics/source_face_inspector.cjs": [
+        "modified",
+        "75694c70cbe92b6ee9407eff2f45560c4037801f"
+      ]
+    },
+    "pinDelta": {
+      "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5191.js.json": [
+        "modified",
+        "ace1e030c2ef34f673dfdc00b8cbf1b8c38d8686"
+      ],
+      "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5341.js.json": [
+        "modified",
+        "a8e8c28e7d79cc97d0a4be9d55e4a807f3859647"
+      ]
+    },
+    "tree": "912cbeda20bd9ad113281a23d2bc7a7ade323240",
+    "join": "8da31af78fbbe83b4b28e23de3679cda71e92603",
+    "ref": "refs/heads/codex/line4-canvas-cost-join-48b9d1643a"
+  },
+  "archiveSha256": "f696382bdd5513d78909d0f6d5188eeec493cb7d9b47e80950b84ed35284cea5",
+  "origin": {
+    "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+    "runAttempt": "1",
+    "runId": "47091971222",
+    "sourceHead": "879e07b05c1f3e16145ae71ccada10a458584b40"
+  },
+  "storedKey": "d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90",
+  "actualKey": "d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90",
+  "completeContextEqual": true,
+  "differingFields": [],
+  "contextInputs": []
+}
