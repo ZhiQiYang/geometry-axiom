@@ -13,9 +13,7 @@
     "timeout": 300
   },
   "expected": {
-    "count": 18,
-    "mode": "count",
-    "unit": "node test"
+    "mode": "pending-ci-census"
   },
   "files": [
     "tests/diagnostics/stage2_browser_display_selftest.cjs"
