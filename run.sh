@@ -4,7 +4,7 @@ test "$(id -u)" -ne 0
 ulimit -s 16384
 export OUT="$PWD/output" APP_URL=http://127.0.0.1:18839/ CHROME=/usr/bin/google-chrome
 export GEOMETRY_TEST_URL="$APP_URL" GEOMETRY_CHROME="$CHROME" GEOMETRY_CHROME_FLAGS=--no-sandbox
-export GEOMETRY_FEEDBACK_DIR="$RUNNER_TEMP/feedback" GEOMETRY_UIUX_SCREENSHOT_DIR="$OUT/screens"
+export GEOMETRY_FEEDBACK_DIR=/tmp/geometry-integration-feedback GEOMETRY_UIUX_SCREENSHOT_DIR="$OUT/screens"
 export GEOMETRY_REPAIR_SCREENSHOT_DIR="$OUT/fatal" PYTHONDONTWRITEBYTECODE=1
 mkdir -p "$OUT" "$GEOMETRY_FEEDBACK_DIR" "$RUNNER_TEMP/geometry-tests" /tmp/geometry-tests
 carrier="$PWD/carrier"
