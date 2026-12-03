@@ -1,7 +1,7 @@
-name: 第四線兩寬走查
+name: 實點來源面工具列並核對空間候選
 on:
   push:
-    branches: [codex/line4-v533-witness-20261202]
+    branches: [codex/line4-h3-narrow-controls-2642119c]
 permissions:
   contents: read
 jobs:
@@ -11,10 +11,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        width: [1400,390]
+        width: [390]
         target:
-          - {group: form-main, mode: after, sha: 9f5409e7f4c2d59aa5d9dbf3c6fdfa31a44757a6}
-          - {group: bom, mode: after, sha: 9f5409e7f4c2d59aa5d9dbf3c6fdfa31a44757a6}
+          - {group: space12, mode: before, sha: 2642119cae13c3ee5d7cbb33cac9d5b9054c41f9}
+          - {group: space12, mode: after, sha: b88242776f0c7601f68da6a21244442d9ed8dd65}
+          - {group: space12, mode: after, sha: 588cfae39d0bcae0c10af85ba88e85fb5b8f220f}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
