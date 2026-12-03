@@ -1,0 +1,258 @@
+{
+  "sha": "0a01fc5ff019729a2e6ea70a3f33c86f34740e87",
+  "group": "space11-seam",
+  "mode": "after",
+  "width": 1400,
+  "checks": [
+    {
+      "name": "V533_11_SAVED_CEILING_ROW_IN_VIEW",
+      "pass": true,
+      "observation": {
+        "visibleRow": "頂面#7 · +1 · 實際邊界完成面與鋪排…"
+      }
+    },
+    {
+      "name": "V533_11_SAVED_CEILING_ENTRY",
+      "pass": true,
+      "observation": {
+        "row": "頂面#7 · +1 · 實際邊界完成面與鋪排…"
+      }
+    },
+    {
+      "name": "V533_11_SELECT_ZERO_WRITE",
+      "pass": true,
+      "observation": {
+        "id": "7"
+      }
+    },
+    {
+      "name": "V533_11_COPY_ENTERS_FINISH",
+      "pass": true,
+      "observation": {
+        "id": 3,
+        "undo": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "SPACE11_UI_H4_CURRENT_COPY_REACHES_FORM",
+      "pass": true,
+      "observation": {
+        "id": 3,
+        "kind": "face",
+        "visible": true,
+        "status": "editing",
+        "note": "獨立副本來源：面 1空間／頂面。框架已核對；副本不跟隨空間模型，結構側與物理來源仍需明選。",
+        "placements": [
+          {
+            "id": 3,
+            "boundary": 3,
+            "origin": [
+              0,
+              0,
+              3000
+            ],
+            "u": [
+              1,
+              0,
+              0
+            ],
+            "v": [
+              0,
+              1,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "outerEdges": [
+              {
+                "edge": 0,
+                "axis": "u"
+              },
+              {
+                "edge": 1,
+                "axis": "v"
+              },
+              {
+                "edge": 2,
+                "axis": "u"
+              },
+              {
+                "edge": 3,
+                "axis": "v"
+              }
+            ]
+          }
+        ],
+        "savedModels": 1,
+        "fields": {
+          "name": "",
+          "origin.0": "0",
+          "origin.1": "0",
+          "origin.2": "3000",
+          "U": "+X",
+          "V": "+Y",
+          "N": "+Z",
+          "side": ""
+        },
+        "confirmDisabled": true
+      }
+    },
+    {
+      "name": "SPACE11_UI_B183_MATERIAL_HAS_OWNED_RETURN",
+      "pass": true,
+      "observation": {
+        "label": "返回原面鋪排",
+        "wasOpen": false,
+        "disclosure": {
+          "trusted": true,
+          "own": true,
+          "x": 1253,
+          "y": 587,
+          "text": "來源與本片能力",
+          "target": "SUMMARY"
+        },
+        "entered": {
+          "trusted": true,
+          "own": true,
+          "x": 1195,
+          "y": 689,
+          "text": "前往既有工程規格準備來源",
+          "target": "BUTTON"
+        }
+      }
+    },
+    {
+      "name": "SPACE11_UI_B183_MATERIAL_RETURNS_TO_SAME_COPIED_FACE",
+      "pass": true,
+      "observation": {
+        "fields": {
+          "name": "V533 原頂面材料回程 1400",
+          "origin.0": "0",
+          "origin.1": "0",
+          "origin.2": "3000",
+          "U": "+X",
+          "V": "+Y",
+          "N": "+Z",
+          "side": ""
+        },
+        "after": {
+          "id": 3,
+          "kind": "face",
+          "visible": true,
+          "status": "editing",
+          "placements": [
+            {
+              "id": 3,
+              "boundary": 3,
+              "origin": [
+                0,
+                0,
+                3000
+              ],
+              "u": [
+                1,
+                0,
+                0
+              ],
+              "v": [
+                0,
+                1,
+                0
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "outerEdges": [
+                {
+                  "edge": 0,
+                  "axis": "u"
+                },
+                {
+                  "edge": 1,
+                  "axis": "v"
+                },
+                {
+                  "edge": 2,
+                  "axis": "u"
+                },
+                {
+                  "edge": 3,
+                  "axis": "v"
+                }
+              ]
+            }
+          ],
+          "savedModels": 1,
+          "fields": {
+            "name": "V533 原頂面材料回程 1400",
+            "origin.0": "0",
+            "origin.1": "0",
+            "origin.2": "3000",
+            "U": "+X",
+            "V": "+Y",
+            "N": "+Z",
+            "side": ""
+          },
+          "confirmDisabled": true
+        },
+        "returned": {
+          "trusted": true,
+          "own": true,
+          "x": 137,
+          "y": 27,
+          "text": "返回原面鋪排",
+          "target": "BUTTON"
+        },
+        "before": {
+          "sceneSha": "e7d1eb2d94b1e210de96bd303f081598f8c924d47ab6054dd796452b72e0f187",
+          "lines": 71,
+          "undo": 4,
+          "redo": 0,
+          "revision": "14"
+        },
+        "afterReturn": {
+          "sceneSha": "e7d1eb2d94b1e210de96bd303f081598f8c924d47ab6054dd796452b72e0f187",
+          "lines": 71,
+          "undo": 4,
+          "redo": 0,
+          "revision": "14"
+        }
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "screens/11-saved-ceiling-list.png",
+      "sha256": "7fcf1572a3b99c0649e762324e1c7f7db475e63256b14d9d14439ab1e23d758e"
+    },
+    {
+      "file": "screens/11-finish-on-independent-copy.png",
+      "sha256": "1a957d2562db5e3a81555f1871ed6f83d578d397e525dbec29bc0f0ef2978cb8"
+    },
+    {
+      "file": "screens/11-native-copied-frame.png",
+      "sha256": "1a957d2562db5e3a81555f1871ed6f83d578d397e525dbec29bc0f0ef2978cb8"
+    },
+    {
+      "file": "screens/11-material-source-return.png",
+      "sha256": "ca2328cf95f20074e3c081ebec84b423352ad0958845b761777b2e39149369ac"
+    },
+    {
+      "file": "screens/11-unsubmitted-form-returned.png",
+      "sha256": "260735b0275ab24860b7d202ac2526c0aa03e916673e78a8b32f37b24e4f5614"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.36",
+  "console": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "sha": "8f2647662d158aae2693cae656acbe0160cf06c9",
+  "group": "space11-seam",
+  "mode": "before",
+  "width": 390,
+  "checks": [
+    {
+      "name": "V533_11_SAVED_CEILING_ROW_IN_VIEW",
+      "pass": true,
+      "observation": {
+        "visibleRow": "頂面#7 · +1 · 實際邊界完成面與鋪排…"
+      }
+    },
+    {
+      "name": "V533_11_SAVED_CEILING_ENTRY",
+      "pass": true,
+      "observation": {
+        "row": "頂面#7 · +1 · 實際邊界完成面與鋪排…"
+      }
+    },
+    {
+      "name": "V533_11_SELECT_ZERO_WRITE",
+      "pass": true,
+      "observation": {
+        "id": "7"
+      }
+    },
+    {
+      "name": "SPACE11_UI_H4_CURRENT_COPY_REACHES_FORM",
+      "pass": false,
+      "observation": {
+        "id": 3,
+        "kind": "face",
+        "visible": false,
+        "placements": [
+          {
+            "id": 3,
+            "boundary": 3,
+            "origin": [
+              0,
+              0,
+              3000
+            ],
+            "u": [
+              1,
+              0,
+              0
+            ],
+            "v": [
+              0,
+              1,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "outerEdges": [
+              {
+                "edge": 0,
+                "axis": "u"
+              },
+              {
+                "edge": 1,
+                "axis": "v"
+              },
+              {
+                "edge": 2,
+                "axis": "u"
+              },
+              {
+                "edge": 3,
+                "axis": "v"
+              }
+            ]
+          }
+        ],
+        "savedModels": 1,
+        "fields": {},
+        "wait": "page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-pf-status=\"editing\"]') to be visible\n"
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "screens/11-phone-open-face-inspector.png",
+      "sha256": "c318a3fcbf664aa263df1dc20ae701fc5f7ff65a89200b8e0773cbda94d8f194"
+    },
+    {
+      "file": "screens/11-saved-ceiling-list.png",
+      "sha256": "2ad3017c05b75611f57d4bef24b38763885a3a84dfdf694e9427f2cab3d9be98"
+    },
+    {
+      "file": "screens/11-current-copy-held-before-form.png",
+      "sha256": "96035cae12b4381e4c2df775cc6aa3c45f1b23776ec1456df7ab8738ce6d7d82"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.88",
+  "console": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}

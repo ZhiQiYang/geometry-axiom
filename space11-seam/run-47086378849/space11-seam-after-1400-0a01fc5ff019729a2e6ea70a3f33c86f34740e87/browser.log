@@ -1,0 +1,10 @@
+PASS V533_11_SAVED_CEILING_ROW_IN_VIEW {"visibleRow":"頂面#7 · +1 · 實際邊界完成面與鋪排…"}
+PASS V533_11_SAVED_CEILING_ENTRY {"row":"頂面#7 · +1 · 實際邊界完成面與鋪排…"}
+PASS V533_11_SELECT_ZERO_WRITE {"id":"7"}
+PASS V533_11_COPY_ENTERS_FINISH {"id":3,"undo":[3,4]}
+PASS SPACE11_UI_H4_CURRENT_COPY_REACHES_FORM {"id":3,"kind":"face","visible":true,"status":"editing","note":"獨立副本來源：面 1空間／頂面。框架已核對；副本不跟隨空間模型，結構側與物理來源仍需明選。","placements":[{"id":3,"boundary":3,"origin":[0,0,3000],"u":[1,0,0],"v":[0,1,0],"normal":[0,0,1],"outerEdges":[{"edge":0,"axis":"u"},{"edge":1,"axis":"v"},{"edge":2,"axis":"u"},{"edge":3,"axis":"v"}]}],"savedModels":1,"fields":{"name":"","origin.0":"0","origin.1":"0","origin.2":"3000","U":"+X","V":"+Y","N":"+Z","side":""},"confirmDisabled":true}
+page.waitForFunction: Timeout 30000ms exceeded.
+    at witness (/home/runner/work/geometry-axiom/geometry-axiom/witness/space11-seam-browser.cjs:61:14)
+    at async run (/home/runner/work/geometry-axiom/geometry-axiom/witness/run.cjs:46:5) {
+  name: 'TimeoutError'
+}

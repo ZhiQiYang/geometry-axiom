@@ -1,0 +1,9 @@
+FATAL Error: not visible: #btnNewProject
+    at exports.click (/home/runner/work/_temp/line4/h4-walk/evidence/e2e-flow-20261128/scripts/lib.js:111:62)
+    at runNextTicks (node:internal/process/task_queues:65:5)
+    at process.processImmediate (node:internal/timers:541:9)
+    at async exports.fileMenu (/home/runner/work/_temp/line4/h4-walk/evidence/e2e-flow-20261128/scripts/lib.js:153:96)
+    at async exports.newProject (/home/runner/work/_temp/line4/h4-walk/evidence/e2e-flow-20261128/scripts/lib.js:154:55)
+    at async phaseA (/home/runner/work/_temp/line4/h4-walk/evidence/stage1-main-20261202/scripts/walk_flow.js:155:3)
+    at async /home/runner/work/_temp/line4/h4-walk/evidence/stage1-main-20261202/scripts/walk_flow.js:718:22
+RESULT A 1400 0/0

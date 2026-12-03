@@ -1,0 +1,25 @@
+STEP S1_IMPORT_PDF
+PASS S1_PDF_PAGE1_ON_NEW_TRACE_FACE {"page":"1","focus":{"t":"face","id":1},"reference":"issue54-public-rooms.pdf第 1 頁 · 1 張參考頁未校準","scene":["boundary 1 outline 0,0 4000,0 4000,3000 0,3000"]}
+STEP S2_CALIBRATE
+PASS S2_CALIBRATED_10MM_PER_PDF_UNIT {"mmPerUnit":9.99999886789642,"status":"已校準 · 2000 mm","unit":"mm"}
+STEP S3_TRACE_ROOM
+PASS S3_CANDIDATE_ZERO_WRITE {}
+PASS S3_OUTLINE_MATCHES_CALIBRATED_PDF {"edges":[1960,1160,1960,1160],"outline":[[320,320],[2280,320],[2280,1480],[320,1480]],"undo":[2,3],"state":"confirmed"}
+STEP S4_PLACE_AND_BUILD_SPACE
+PASS S4_FACE_PLACED_CEILING_Z3000 ["placement 1 on boundary 1 origin 0 0 3000 u +x v +y"]
+PASS S4_SPACE_FROM_TRACED_FACE {"summary":"封閉空間 · 6 個面 · z 0～3000 mm。6 面實際邊界。材料牆 100 mm；角材 0 支。","source":"放置面 #1 · 輪廓 #1","models":[{"name":"面 1空間","source":{"kind":"scene","placement_id":1,"boundary_id":1,"scene_hash":"64e3761fd4b8d1749fb932d5e1da1534f9d213a4ca7bc37f702e23f5cbc611a0","projection":{"kind":"space-boundary-plan","
+PASS S4_SPACE_FACES_NOT_IN_SCENE_INFO {"sceneBoundaries":1,"note":"空間模型存在模型庫，場景只有原面 1（資訊項，不判定）"}
+STEP S5_FINISH_AND_FILL
+PASS S5_FINISH_FRAME_FROM_FACE_PLACEMENT {"prefill":["0","0","3000","+X","+Y","+Z",""],"placement":"origin 0 0 3000 u +x v +y","before":{"sceneSha":"f868e4c3abd45e85db42a71aeca7b64a6e55b44ef716ab3e37fb100d3f14499e","lines":4,"undo":6,"redo":0,"revision":"14"},"after":{"sceneSha":"f868e4c3abd45e85db42a71aeca7b64a6e55b44ef716ab3e37fb100d3f14
+PASS S5_MATERIAL_RETURNS_TO_FINISH_FORM {"focus":{"t":"face","id":1},"pfVisible":true,"draft":[["fill",false],["N","+Z"],["name","E2E 天花完成面"],["origin.0","0"],["origin.1","0"],["origin.2","3000"],["selectFill","new"],["selectFinish","new"],["side",""],["U","+X"],["V","+Y"]],"checkpoint":{"sceneSha":"14ba99681ee9a189e0de1d9042fd835e1096d22
+PASS S5_PARAM_BUTTONS_NOT_COVERED_BY_LESSON {"lessonReading":{"initial":{"samples":[{"ready":true,"expected":[0,1,2,3,4,5,6,7,8,9,10,11,12],"visible":[0,1,2,4,5,6,7,8,9,10,11,12],"text":["參數","寬","長","1830","u→","間距","v↓","間距","1830","引用來源","寬","915","915"],"point":{"x":195,"y":198},"frame":"1","scrollTop":0,"clientHeight":186,"maxScroll":96,
+PASS S5_THRESHOLD_RETURN_KEEPS_DRAFT {"pfVisible":true,"draft":[["fill",true],["fillOrigin.0","320"],["fillOrigin.1","320"],["gap.kind","literal"],["gap.value",""],["host",false],["lengthAlong","v"],["N","+Z"],["name","E2E 天花完成面"],["origin.0","0"],["origin.1","0"],["origin.2","3000"],["panel","[\"material-84840166-6140-498b-b588-7c1021
+PASS S5_PREVIEW_ZERO_WRITE {"status":"候選尚未套用；請核對原生結果後確認。"}
+PASS S5_FINISH_AND_FILL_FORMAL {"added":["requires panel-fill/1","finish-surface 1 on boundary 1 origin 0 0 3000 u +x v +y n +z side +n name-hex 45324520e5a4a9e88ab1e5ae8ce68890e99da2","panel-fill 1 definition-hex 7b2266696e697368537572666163654964223a312c22676170223a322c226964223a312c226c656e677468416c6f6e67223a2276222c226f72696
+PASS S5_NATIVE_DERIVED_HOST_CREATED_ONCE {"hostLine":"derived-placement 2 definition-hex 7b2266696c6c4964223a312c2268223a33332c226964223a327d","pf":{"revision":17,"finishes":[{"id":1,"name":"E2E 天花完成面","frame":{"origin":["0","0","3000"],"U":"+X","V":"+Y","N":"+Z"}}],"fills":[{"finish":null}],"hosts":1,"grids":0,"keys":["finishSurfaces","pa
+PASS S5_FROM_FILL_GRID_PREVIEW_ZERO_WRITE {"status":"候選尚未套用；請核對原生結果後確認。"}
+PASS S5_EXISTING_CHAIN_WITH_EXACT_FROM_FILL_GRID {"grid":["grid 1 on 2 from-fill 1 main-along v"],"pf":{"revision":18,"finishes":[{"id":1,"name":"E2E 天花完成面","frame":{"origin":["0","0","3000"],"U":"+X","V":"+Y","N":"+Z"}}],"fills":[{"finish":null}],"hosts":1,"grids":1,"keys":["finishSurfaces","panelFills","derivedPlacements","fillGrids"]},"undo":[9
+STEP SAVE_A
+PASS SAVE_A_FILE_MENU_CLICKABLE_IN_FACE {"before":{"exists":true,"rect":[86,4,56,44],"inView":true,"hit":"file-menu-label 檔案","ok":true,"focus":{"t":"face","id":1}},"pointer":{"target":{"selector":"#fileMenuBtn","x":114.234375,"y":26,"rect":[86.234375,4,56,44],"inView":true,"hit":true,"disabled":false,"top":"SPAN","text":"檔案"},"events":[{
+PASS SAVE_A_WRITTEN {"suggested":"未命名專案.gcanvas","sha256":"086fc483746781e8500424c0526f3098f09e4350138fba32504d6833ee6b3ffe","bytes":44946}
+RESULT A 390 18/18

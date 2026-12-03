@@ -1,0 +1,16 @@
+H4 S1-S4 source prefix b73295751bbb4acee56b22986b7cfee9c9a335237e60f6628bf3c57166116e68 executed fb285878654cbe02ddf5b62a18047ede9d888ee1d5cc1b4ae4d3ff077fd9f1ab
+STEP S2_CALIBRATE
+PASS S2_CALIBRATED_10MM_PER_PDF_UNIT {"mmPerUnit":9.99999886789642,"status":"已校準 · 2000 mm","unit":"mm"}
+STEP S3_TRACE_ROOM
+PASS S3_CANDIDATE_ZERO_WRITE {}
+PASS S3_OUTLINE_MATCHES_CALIBRATED_PDF {"edges":[1960,1160,1960,1160],"outline":[[320,320],[2280,320],[2280,1480],[320,1480]],"undo":[2,3],"state":"confirmed"}
+STEP S4_PLACE_AND_BUILD_SPACE
+PASS S4_FACE_PLACED_CEILING_Z3000 ["placement 1 on boundary 1 origin 0 0 3000 u +x v +y"]
+PASS S4_SPACE_FROM_TRACED_FACE {"summary":"封閉空間 · 6 個面 · z 0～3000 mm。6 面實際邊界。材料牆 100 mm；角材 0 支。","source":"放置面 #1 · 輪廓 #1","models":[{"name":"面 1空間","source":{"kind":"scene","placement_id":1,"boundary_id":1,"scene_hash":"64e3761fd4b8d1749fb932d5e1da1534f9d213a4ca7bc37f702e23f5cbc611a0","projection":{"kind":"space-boundary-plan","
+PASS S4_SPACE_FACES_NOT_IN_SCENE_INFO {"sceneBoundaries":1,"note":"空間模型存在模型庫，場景只有原面 1（資訊項，不判定）"}
+PASS S4_REAL_3D_CEILING_CONTROL {"placementId":7}
+PASS S4_SELECT_CEILING_ZERO_WRITE {"source":"核對後可複製為獨立面；尚未寫入場景。 面 1空間／頂面 · 模型面 #7 複製此面的完整輪廓、孔與框架為獨立面，邊界採預設固定。副本不跟隨空間模型；原模型保持不變。 原點 0、0、3000 mm；U +X、V +Y、N +Z。 複製本身是一筆可復原的操作。稍後取消鋪排不會刪除這個副本；結構側、材料、厚度與障礙仍需明選。 複製為獨立面並開啟鋪排返回面清單"}
+PASS S4_SPACE_CEILING_IS_ENTERABLE_FACE {"source":{"model":"[{\"id\":\"38b9e940-31b9-4160-8a67-dd8cc0c1a88c\",\"name\":\"面 1空間\",\"created_at\":\"2026-12-03T10:45:12.636Z\",\"source\":{\"kind\":\"scene\",\"placement_id\":1,\"boundary_id\":1,\"scene_hash\":\"64e3761fd4b8d1749fb932d5e1da1534f9d213a4ca7bc37f702e23f5cbc611a0\",\"projection\":
+PASS S4_SPACE_COPY_HAS_INDEPENDENT_WORLD_ID {"sceneBoundaries":2,"copiedBoundary":2}
+RESULT A 390 11/11
+verified after 390 {'S1_PDF_PAGE1_ON_NEW_TRACE_FACE': True, 'S2_CALIBRATED_10MM_PER_PDF_UNIT': True, 'S3_CANDIDATE_ZERO_WRITE': True, 'S3_OUTLINE_MATCHES_CALIBRATED_PDF': True, 'S4_FACE_PLACED_CEILING_Z3000': True, 'S4_SPACE_FROM_TRACED_FACE': True, 'S4_SPACE_FACES_NOT_IN_SCENE_INFO': True, 'S4_REAL_3D_CEILING_CONTROL': True, 'S4_SELECT_CEILING_ZERO_WRITE': True, 'S4_SPACE_CEILING_IS_ENTERABLE_FACE': True, 'S4_SPACE_COPY_HAS_INDEPENDENT_WORLD_ID': True}

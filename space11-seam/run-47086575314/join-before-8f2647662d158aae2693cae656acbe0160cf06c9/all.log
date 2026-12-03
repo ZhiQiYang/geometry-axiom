@@ -1,0 +1,81 @@
+✔ PF5_SPACE_CEILING_IS_ENTERABLE_FACE: the real saved-model renderer exposes the selected actual ceiling (4.869928ms)
+✔ PF5_SPACE_EXACT_FRAME_AND_REGION: selected native face is copied without model-to-World identity inference (1.479618ms)
+✔ PF5_SPACE_NATIVE_ZERO_PLACEMENT_ID_IS_LEGAL_BUT_SURFACE_ALLOCATION_MUST_BE_NONZERO (0.425583ms)
+✔ PF5_SPACE_REJECTS_CAP_DUPLICATE_WRONG_FACE_AND_MALFORMED_NATIVE_VALUES (0.8748ms)
+✔ PF5_SPACE_PREPARE_CANCEL_ZERO_WRITE_AND_COPY_ONE_EXPLICIT_HISTORY_OPERATION (1.528229ms)
+✔ PF5_SPACE_RECHECK_BEFORE_WRITE: changing the model during native id allocation dispatches zero mutation (0.925656ms)
+✔ PF5_SPACE_STALE_ALLOCATION_NEVER_DISPATCHES_SURFACE (0.446061ms)
+✔ PF5_SPACE_CANCEL_OR_CONTEXT_CHANGE_DURING_VERIFIED_HOST_READ_NEVER_OPENS_STALE_FACE (0.7941ms)
+✔ PF5_SPACE_COPY_FAILURE_DOES_NOT_OPEN_AND_UNKNOWN_RESULT_CANNOT_BE_RETRIED (0.78851ms)
+✔ PF5_SPACE_OPEN_RETRY_REUSES_COMMITTED_COPY_AND_NEVER_ALLOCATES_SECOND_COPY (0.758053ms)
+✔ PF5_SPACE_TRANSACTION_OWNER: a changed view rolls back only its exact native history group (0.330476ms)
+✔ PF5_SPACE_FORM_PREFILL: the real finish selector keeps exact copied frame and leaves side and obstacles explicit (1.510696ms)
+✔ PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT: late render, focus or form reads cannot navigate a different session (4.891177ms)
+✖ SPACE11_H4_CURRENT_COPY_REACHES_REAL_FORM (5.438908ms)
+✔ SPACE11_B183_GENUINE_BOOKMARK_SURVIVES_FOREIGN_CONTINUATION (4.542307ms)
+✔ SPACE11_B183_STALE_SOURCE_RETURN_CANNOT_OPEN_ANOTHER_SESSION (2.480744ms)
+✖ SPACE11_H4_EXPIRED_WHILE_READING_CANNOT_ENTER_OR_OPEN_DRAWER (3.216585ms)
+✖ SPACE11_H4_FOREIGN_NATIVE_FRAME_REFUSED_WITHOUT_DRAFT (3.011022ms)
+✔ PF5_INTAKE_CEILING_COPY_EXACT_FRAME_AND_SINGLE_TRANSACTION (14.400862ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 16
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 124.248572
+
+✖ failing tests:
+
+test at tests/test_pf5_space_face.js:218:1
+✖ SPACE11_H4_CURRENT_COPY_REACHES_REAL_FORM (5.438908ms)
+  AssertionError [ERR_ASSERTION]: SPACE11_H4_CURRENT_COPY_REJECTED_AS_FOREIGN_CONTINUATION
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_pf5_space_face.js:220:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_pf5_space_face.js:252:1
+✖ SPACE11_H4_EXPIRED_WHILE_READING_CANNOT_ENTER_OR_OPEN_DRAWER (3.216585ms)
+  AssertionError [ERR_ASSERTION]: SPACE11_REACHED_REAL_afterRead
+      at TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_pf5_space_face.js:256:47)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_pf5_space_face.js:262:1
+✖ SPACE11_H4_FOREIGN_NATIVE_FRAME_REFUSED_WITHOUT_DRAFT (3.011022ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'surfaces'
+  - ]
+  
+      at TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_pf5_space_face.js:264:45)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'surfaces' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

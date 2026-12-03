@@ -1,0 +1,4 @@
+PASS V533_11_SAVED_CEILING_ROW_IN_VIEW {"visibleRow":"頂面#7 · +1 · 實際邊界完成面與鋪排…"}
+PASS V533_11_SAVED_CEILING_ENTRY {"row":"頂面#7 · +1 · 實際邊界完成面與鋪排…"}
+PASS V533_11_SELECT_ZERO_WRITE {"id":"7"}
+FAIL SPACE11_UI_H4_CURRENT_COPY_REACHES_FORM {"id":3,"kind":"face","visible":false,"placements":[{"id":3,"boundary":3,"origin":[0,0,3000],"u":[1,0,0],"v":[0,1,0],"normal":[0,0,1],"outerEdges":[{"edge":0,"axis":"u"},{"edge":1,"axis":"v"},{"edge":2,"axis":"u"},{"edge":3,"axis":"v"}]}],"savedModels":1,"fields":{},"wait":"page.waitForSelector: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-pf-status=\"editing\"]') to be visible\n"}

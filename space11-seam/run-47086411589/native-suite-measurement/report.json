@@ -1,0 +1,56 @@
+{
+  "schema": "geometry-native-measurement/1",
+  "shard": null,
+  "commit_sha": "0a01fc5ff019729a2e6ea70a3f33c86f34740e87",
+  "universe": [
+    "node:pf5_space_face_intake"
+  ],
+  "selected": [
+    "node:pf5_space_face_intake"
+  ],
+  "rows": [
+    {
+      "name": "node:pf5_space_face_intake",
+      "counted": true,
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.09506869316101074,
+      "ran": true,
+      "process_exit_code": 0,
+      "allowed_skips": 0,
+      "env_problem": false,
+      "crashed": false,
+      "expected_problem": ""
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 96.139066428,
+  "registry_errors": [],
+  "expected_problems": [],
+  "expected_sha256": "f1dfedc118eecb7e0af0be5ac7f32f876bf5af0ed2d59bd261122970a9b3d947",
+  "timings_sha256": null,
+  "acceptance": false,
+  "census_pending": true,
+  "expected_candidate": {
+    "mode": "count",
+    "count": 1,
+    "unit": "node test"
+  },
+  "suite_binding": {
+    "name": "node:pf5_space_face_intake",
+    "declaration_sha256": "e0bc9af27ce0531ba27f98b33f6b257306a59374fe87c86d8044e78c59d7bc6f",
+    "files": {
+      "tests/test_pf5_space_face_intake.js": {
+        "bytes": 8035,
+        "sha256": "69c7daad08e83e4ecbfad79aec56a645431a1869c9b7df48ff44bf280e476412",
+        "lf_sha256": "69c7daad08e83e4ecbfad79aec56a645431a1869c9b7df48ff44bf280e476412"
+      }
+    }
+  },
+  "source_stable": true,
+  "ci_run_id": "47086411589",
+  "ci_run_attempt": "1",
+  "ci_job": "measure"
+}

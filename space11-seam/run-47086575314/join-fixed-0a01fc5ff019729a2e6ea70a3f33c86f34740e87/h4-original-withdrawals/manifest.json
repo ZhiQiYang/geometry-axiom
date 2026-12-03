@@ -1,0 +1,606 @@
+{
+  "childTimeoutSeconds": 60,
+  "inputs": {
+    "geometry-web/panel-fill-space-face.js": {
+      "bytes": 7939,
+      "sha256": "e3c1fff19a78e7d651e89f010e65310614f504a721fde7c5c31c53587550a3a8"
+    },
+    "geometry-web/panel-fill-workspace.js": {
+      "bytes": 58526,
+      "sha256": "a6b87731f38d0eeed8bcb4312bff085fc7e46519771ce19abbfc5487125dfb30"
+    },
+    "geometry-web/space-workspace.js": {
+      "bytes": 121264,
+      "sha256": "db1fe69fc4fb950e1565592fc01e7df9a00fe8dfa0d60d71bce0b5c5f70f48d0"
+    },
+    "tests/test_pf5_space_face.js": {
+      "bytes": 21147,
+      "sha256": "7ea1a3540bb8b650384504473c5aebb2e975afcb43e962ac9e28fc551ed8ac7a"
+    }
+  },
+  "invokingSourcesUnchanged": true,
+  "mutations": [
+    {
+      "after": "data-sm-finish-removed=\"${f.placement_id}\"",
+      "assertionLocation": {
+        "column": 10,
+        "file": "/tmp/pf5-space-withdrawal-tg1gf1k5/tests/test_pf5_space_face.js",
+        "line": 23,
+        "marker": "PF5_SPACE_CEILING_ENTRY_REQUIRED",
+        "source": "assert.match(html,/data-sm-finish-face=\"902\"/,'PF5_SPACE_CEILING_ENTRY_REQUIRED')"
+      },
+      "assertion_source": "assert.match(html,/data-sm-finish-face=\"902\"/,'PF5_SPACE_CEILING_ENTRY_REQUIRED')",
+      "baseline": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_CEILING_IS_ENTERABLE_FACE:\\ the\\ real\\ saved\\-model\\ renderer\\ exposes\\ the\\ selected\\ actual\\ ceiling$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.106441,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_CEILING_ENTRY-baseline.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_CEILING_ENTRY-baseline.stdout.txt",
+        "stdout_sha256": "bf933854dba75449b477e6afcca27330a5f1ece479732a5b5731f1d4fd735ca6",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "before": "data-sm-finish-face=\"${f.placement_id}\"",
+      "expected": {
+        "flags": "",
+        "kind": "regexp",
+        "source": "data-sm-finish-face=\"902\""
+      },
+      "id": "PF5_SPACE_WITHDRAW_CEILING_ENTRY",
+      "marker": "PF5_SPACE_CEILING_ENTRY_REQUIRED",
+      "mutantSha256": "118cba1ea5daf55058d856e8763068d15c445bad15317d19b8bd2b8fe3fc321f",
+      "operator": "match",
+      "originalSha256": "db1fe69fc4fb950e1565592fc01e7df9a00fe8dfa0d60d71bce0b5c5f70f48d0",
+      "path": "geometry-web/space-workspace.js",
+      "restored": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_CEILING_IS_ENTERABLE_FACE:\\ the\\ real\\ saved\\-model\\ renderer\\ exposes\\ the\\ selected\\ actual\\ ceiling$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.102564,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_CEILING_ENTRY-restored.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_CEILING_ENTRY-restored.stdout.txt",
+        "stdout_sha256": "09a437aa319fe155e9246f6c66ec54a970e5d432c2ac429a8ef24abb23248624",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "restoredBytesMatch": true,
+      "test": "PF5_SPACE_CEILING_IS_ENTERABLE_FACE: the real saved-model renderer exposes the selected actual ceiling",
+      "withdrawn": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_CEILING_IS_ENTERABLE_FACE:\\ the\\ real\\ saved\\-model\\ renderer\\ exposes\\ the\\ selected\\ actual\\ ceiling$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 1,
+        "judged": {
+          "assertion_marker": "PF5_SPACE_CEILING_ENTRY_REQUIRED",
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.117073,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_CEILING_ENTRY-withdrawn.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_CEILING_ENTRY-withdrawn.stdout.txt",
+        "stdout_sha256": "129160536ced44db4057e41325f0d68370e3cbbd41c6bb4101c8d471c4e2f35b",
+        "timed_out": false,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "actual": {
+        "kind": "number",
+        "value": 0
+      },
+      "after": "frame:checkedFrame({...host.frame,origin:[0,0,0]})",
+      "assertionLocation": {
+        "column": 10,
+        "file": "/tmp/pf5-space-withdrawal-tg1gf1k5/tests/test_pf5_space_face.js",
+        "line": 29,
+        "marker": "PF5_SPACE_EXACT_CEILING_HEIGHT",
+        "source": "assert.equal(source.frame.origin[2],2800,'PF5_SPACE_EXACT_CEILING_HEIGHT')"
+      },
+      "assertion_source": "assert.equal(source.frame.origin[2],2800,'PF5_SPACE_EXACT_CEILING_HEIGHT')",
+      "baseline": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_EXACT_FRAME_AND_REGION:\\ selected\\ native\\ face\\ is\\ copied\\ without\\ model\\-to\\-World\\ identity\\ inference$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.100414,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME-baseline.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME-baseline.stdout.txt",
+        "stdout_sha256": "43e07fd4fadfec1a014914aa81a49a6432e0c889ec1b6325879fc9d7bcfa16c1",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "before": "frame:checkedFrame(host.frame)",
+      "expected": {
+        "kind": "number",
+        "value": 2800
+      },
+      "id": "PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME",
+      "marker": "PF5_SPACE_EXACT_CEILING_HEIGHT",
+      "mutantSha256": "9bb30fac04e9e2939a7a88c254fc7a27dafecda60b9bd50ea291549e0b93921a",
+      "operator": "strictEqual",
+      "originalSha256": "e3c1fff19a78e7d651e89f010e65310614f504a721fde7c5c31c53587550a3a8",
+      "path": "geometry-web/panel-fill-space-face.js",
+      "restored": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_EXACT_FRAME_AND_REGION:\\ selected\\ native\\ face\\ is\\ copied\\ without\\ model\\-to\\-World\\ identity\\ inference$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.100968,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME-restored.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME-restored.stdout.txt",
+        "stdout_sha256": "2105fda7dd9a46bd3ef3149d62463e747f203fe1432df82944187e390a279a3c",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "restoredBytesMatch": true,
+      "test": "PF5_SPACE_EXACT_FRAME_AND_REGION: selected native face is copied without model-to-World identity inference",
+      "withdrawn": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_EXACT_FRAME_AND_REGION:\\ selected\\ native\\ face\\ is\\ copied\\ without\\ model\\-to\\-World\\ identity\\ inference$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 1,
+        "judged": {
+          "assertion_marker": "PF5_SPACE_EXACT_CEILING_HEIGHT",
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.104169,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME-withdrawn.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME-withdrawn.stdout.txt",
+        "stdout_sha256": "12767aefe2426e14c690e0ea32c9ac27554b96ebb6e4622f1f36ac5810588615",
+        "timed_out": false,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "actual": {
+        "kind": "string",
+        "value": "surface 71 origin 17 -23 2800 u +x v +y outline 0,0 120,0 120,100 0,100"
+      },
+      "after": "region.holes.slice(0,0).map(hole=>' hole '+ring(hole)).join('')",
+      "assertionLocation": {
+        "column": 10,
+        "file": "/tmp/pf5-space-withdrawal-tg1gf1k5/tests/test_pf5_space_face.js",
+        "line": 33,
+        "marker": "PF5_SPACE_ALL_LOOPS_IN_SINGLE_SURFACE",
+        "source": "assert.equal(command.command,'surface 71 origin 17 -23 2800 u +x v +y outline 0,0 120,0 120,100 0,100 hole 20,20 20,40 40,40 40,20','PF5_SPACE_ALL_LOOPS_IN_SINGLE_SURFACE')"
+      },
+      "assertion_source": "assert.equal(command.command,'surface 71 origin 17 -23 2800 u +x v +y outline 0,0 120,0 120,100 0,100 hole 20,20 20,40 40,40 40,20','PF5_SPACE_ALL_LOOPS_IN_SINGLE_SURFACE')",
+      "baseline": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_EXACT_FRAME_AND_REGION:\\ selected\\ native\\ face\\ is\\ copied\\ without\\ model\\-to\\-World\\ identity\\ inference$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.106735,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES-baseline.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES-baseline.stdout.txt",
+        "stdout_sha256": "8f72e5a02fc0c3e7336b90e8b8dc63cc2fe552f77fb2688b0e65da2000c86275",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "before": "region.holes.map(hole=>' hole '+ring(hole)).join('')",
+      "expected": {
+        "kind": "string",
+        "value": "surface 71 origin 17 -23 2800 u +x v +y outline 0,0 120,0 120,100 0,100 hole 20,20 20,40 40,40 40,20"
+      },
+      "id": "PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES",
+      "marker": "PF5_SPACE_ALL_LOOPS_IN_SINGLE_SURFACE",
+      "mutantSha256": "32f27401dabef04210561d17a1990194ca8f17c2063dfb3743b9b6b7c5ca5701",
+      "operator": "strictEqual",
+      "originalSha256": "e3c1fff19a78e7d651e89f010e65310614f504a721fde7c5c31c53587550a3a8",
+      "path": "geometry-web/panel-fill-space-face.js",
+      "restored": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_EXACT_FRAME_AND_REGION:\\ selected\\ native\\ face\\ is\\ copied\\ without\\ model\\-to\\-World\\ identity\\ inference$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.099811,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES-restored.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES-restored.stdout.txt",
+        "stdout_sha256": "56532465c0c37082ab49d4373f62db2ed8cd7d50baf2fd8d530436cb223d2f88",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "restoredBytesMatch": true,
+      "test": "PF5_SPACE_EXACT_FRAME_AND_REGION: selected native face is copied without model-to-World identity inference",
+      "withdrawn": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_EXACT_FRAME_AND_REGION:\\ selected\\ native\\ face\\ is\\ copied\\ without\\ model\\-to\\-World\\ identity\\ inference$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 1,
+        "judged": {
+          "assertion_marker": "PF5_SPACE_ALL_LOOPS_IN_SINGLE_SURFACE",
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.105656,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES-withdrawn.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES-withdrawn.stdout.txt",
+        "stdout_sha256": "9f17de7887191f00404b31eb868b358baebf558b6a9f73a5458075f5ed66515e",
+        "timed_out": false,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "actual": {
+        "kind": "number",
+        "value": 1
+      },
+      "after": "assert(run===generation); // PF5_SPACE_RECHECK_BEFORE_WRITE withdrawn",
+      "assertionLocation": {
+        "column": 10,
+        "file": "/tmp/pf5-space-withdrawal-tg1gf1k5/tests/test_pf5_space_face.js",
+        "line": 86,
+        "marker": "PF5_SPACE_STALE_ALLOCATION_ZERO_DISPATCH",
+        "source": "assert.equal(dispatched,0,'PF5_SPACE_STALE_ALLOCATION_ZERO_DISPATCH')"
+      },
+      "assertion_source": "assert.equal(dispatched,0,'PF5_SPACE_STALE_ALLOCATION_ZERO_DISPATCH')",
+      "baseline": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_STALE_ALLOCATION_NEVER_DISPATCHES_SURFACE$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.098952,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_SOURCE_RECHECK-baseline.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_SOURCE_RECHECK-baseline.stdout.txt",
+        "stdout_sha256": "40a92997e26e8333401ddb0d56601e236149c79fb13e36ff49073d040948a229",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "before": "assert(run===generation&&owner.current()); // PF5_SPACE_RECHECK_BEFORE_WRITE",
+      "expected": {
+        "kind": "number",
+        "value": 0
+      },
+      "id": "PF5_SPACE_WITHDRAW_SOURCE_RECHECK",
+      "marker": "PF5_SPACE_STALE_ALLOCATION_ZERO_DISPATCH",
+      "mutantSha256": "0766db6ae524dff1dcb52c66f6837339425ca38d75818743f3367fef6dc3ff50",
+      "operator": "strictEqual",
+      "originalSha256": "e3c1fff19a78e7d651e89f010e65310614f504a721fde7c5c31c53587550a3a8",
+      "path": "geometry-web/panel-fill-space-face.js",
+      "restored": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_STALE_ALLOCATION_NEVER_DISPATCHES_SURFACE$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.0995,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_SOURCE_RECHECK-restored.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_SOURCE_RECHECK-restored.stdout.txt",
+        "stdout_sha256": "421d60e56c4a53c36d435d92304463f5974868fef1af39903201e30f2c00e3e1",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "restoredBytesMatch": true,
+      "test": "PF5_SPACE_STALE_ALLOCATION_NEVER_DISPATCHES_SURFACE",
+      "withdrawn": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_STALE_ALLOCATION_NEVER_DISPATCHES_SURFACE$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 1,
+        "judged": {
+          "assertion_marker": "PF5_SPACE_STALE_ALLOCATION_ZERO_DISPATCH",
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.099099,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_SOURCE_RECHECK-withdrawn.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_SOURCE_RECHECK-withdrawn.stdout.txt",
+        "stdout_sha256": "57745e1ae7333a09e3f29a228e446a4fb0879837275bb5f29c47799d74ab448d",
+        "timed_out": false,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "actual": {
+        "kind": "string",
+        "value": ""
+      },
+      "after": "const frame=value?.frame;",
+      "assertionLocation": {
+        "column": 10,
+        "file": "/tmp/pf5-space-withdrawal-tg1gf1k5/tests/test_pf5_space_face.js",
+        "line": 119,
+        "marker": "PF5_SPACE_FORM_EXACT_CEILING_HEIGHT",
+        "source": "assert.equal(s.draft.origin[2],'2800','PF5_SPACE_FORM_EXACT_CEILING_HEIGHT')"
+      },
+      "assertion_source": "assert.equal(s.draft.origin[2],'2800','PF5_SPACE_FORM_EXACT_CEILING_HEIGHT')",
+      "baseline": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_FORM_PREFILL:\\ the\\ real\\ finish\\ selector\\ keeps\\ exact\\ copied\\ frame\\ and\\ leaves\\ side\\ and\\ obstacles\\ explicit$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.105963,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_FORM_FRAME-baseline.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_FORM_FRAME-baseline.stdout.txt",
+        "stdout_sha256": "8c638dda5633c3060947f3fca4e52727909a5d28d7b04916bbc1083459ad523a",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "before": "const frame=value?.frame||s.spaceFace?.frame;",
+      "expected": {
+        "kind": "string",
+        "value": "2800"
+      },
+      "id": "PF5_SPACE_WITHDRAW_FORM_FRAME",
+      "marker": "PF5_SPACE_FORM_EXACT_CEILING_HEIGHT",
+      "mutantSha256": "8a0e02c4ba0838af2e4c493dbccb92ce2daafb7010bda640edea8a1bb051fc10",
+      "operator": "strictEqual",
+      "originalSha256": "a6b87731f38d0eeed8bcb4312bff085fc7e46519771ce19abbfc5487125dfb30",
+      "path": "geometry-web/panel-fill-workspace.js",
+      "restored": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_FORM_PREFILL:\\ the\\ real\\ finish\\ selector\\ keeps\\ exact\\ copied\\ frame\\ and\\ leaves\\ side\\ and\\ obstacles\\ explicit$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.097387,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_FORM_FRAME-restored.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_FORM_FRAME-restored.stdout.txt",
+        "stdout_sha256": "da6335c8f168b5f955ec453d700c3cc1fb658ae9be9d111c82e3b29f27eff3f4",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "restoredBytesMatch": true,
+      "test": "PF5_SPACE_FORM_PREFILL: the real finish selector keeps exact copied frame and leaves side and obstacles explicit",
+      "withdrawn": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_FORM_PREFILL:\\ the\\ real\\ finish\\ selector\\ keeps\\ exact\\ copied\\ frame\\ and\\ leaves\\ side\\ and\\ obstacles\\ explicit$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 1,
+        "judged": {
+          "assertion_marker": "PF5_SPACE_FORM_EXACT_CEILING_HEIGHT",
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.103997,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_FORM_FRAME-withdrawn.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_FORM_FRAME-withdrawn.stdout.txt",
+        "stdout_sha256": "dfe11efdcdadc971dc7753c30486d2e9db78b85124fd4b8c20f7a4076d345bb8",
+        "timed_out": false,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "actual": {
+        "kind": "boolean",
+        "value": true
+      },
+      "after": "now.context===pin.context&&now.phase==='ready'&&now.frame===pin.frame&&",
+      "assertionLocation": {
+        "column": 12,
+        "file": "/tmp/pf5-space-withdrawal-tg1gf1k5/tests/test_pf5_space_face.js",
+        "line": 137,
+        "marker": "PF5_SPACE_STALE_NAVIGATION_REJECTED_form",
+        "source": "assert.equal(result,changeAt==='none','PF5_SPACE_STALE_NAVIGATION_REJECTED_'+changeAt)"
+      },
+      "assertion_source": "assert.equal(result,changeAt==='none','PF5_SPACE_STALE_NAVIGATION_REJECTED_'+changeAt)",
+      "baseline": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT:\\ late\\ render,\\ focus\\ or\\ form\\ reads\\ cannot\\ navigate\\ a\\ different\\ session$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.105223,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_NAVIGATION_SESSION-baseline.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_NAVIGATION_SESSION-baseline.stdout.txt",
+        "stdout_sha256": "7bae8ed01fea5befceed727db2e5fd96de55e638dfede126399a87b71868bcaf",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "before": "now.context===pin.context&&now.session===pin.session&&now.phase==='ready'&&now.frame===pin.frame&&",
+      "expected": {
+        "kind": "boolean",
+        "value": false
+      },
+      "id": "PF5_SPACE_WITHDRAW_NAVIGATION_SESSION",
+      "marker": "PF5_SPACE_STALE_NAVIGATION_REJECTED_form",
+      "mutantSha256": "a20fe4a07a3a3b17790d603c82dc08b81b82752343fd26544a90e4cc03684148",
+      "operator": "strictEqual",
+      "originalSha256": "db1fe69fc4fb950e1565592fc01e7df9a00fe8dfa0d60d71bce0b5c5f70f48d0",
+      "path": "geometry-web/space-workspace.js",
+      "restored": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT:\\ late\\ render,\\ focus\\ or\\ form\\ reads\\ cannot\\ navigate\\ a\\ different\\ session$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.104054,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_NAVIGATION_SESSION-restored.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_NAVIGATION_SESSION-restored.stdout.txt",
+        "stdout_sha256": "9d39194f420ee496cce044bbde72156da06beb1d844d8481ea14f8d6f6edbf97",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "restoredBytesMatch": true,
+      "test": "PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT: late render, focus or form reads cannot navigate a different session",
+      "withdrawn": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT:\\ late\\ render,\\ focus\\ or\\ form\\ reads\\ cannot\\ navigate\\ a\\ different\\ session$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-tg1gf1k5",
+        "exit": 1,
+        "judged": {
+          "assertion_marker": "PF5_SPACE_STALE_NAVIGATION_REJECTED_form",
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.114223,
+        "stderr": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_NAVIGATION_SESSION-withdrawn.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/geometry-axiom/geometry-axiom/output/h4-original-withdrawals/PF5_SPACE_WITHDRAW_NAVIGATION_SESSION-withdrawn.stdout.txt",
+        "stdout_sha256": "ad3a33afb8f067333b64f7afdfbada1c94e596a13770e46f21641f83ef99b128",
+        "timed_out": false,
+        "timeout_seconds": 60
+      }
+    }
+  ],
+  "ok": true,
+  "schema": "pf5-space-face-withdrawals/1",
+  "scope": "local Node; Chromium and official ME unverified"
+}

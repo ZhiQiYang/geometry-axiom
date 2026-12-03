@@ -1,0 +1,13 @@
+{"type":"pf5:reporter","schema":"pf5-ui-node-events/1"}
+{"type":"test:fail","data":{"name":"PF5_SPACE_EXACT_FRAME_AND_REGION: selected native face is copied without model-to-World identity inference","nesting":0,"testNumber":1,"file":"/tmp/pf5-space-withdrawal-tg1gf1k5/tests/test_pf5_space_face.js","line":26,"column":30,"details":{"type":"test","duration_ms":2.840599,"error":{"name":"Error","code":"ERR_TEST_FAILURE","failureType":"testCodeFailure","message":"PF5_SPACE_EXACT_CEILING_HEIGHT\n\n0 !== 2800\n","stack":"Error [ERR_TEST_FAILURE]: PF5_SPACE_EXACT_CEILING_HEIGHT\n\n0 !== 2800\n","expected":{"kind":"undefined"},"actual":{"kind":"undefined"},"cause":{"name":"AssertionError","code":"ERR_ASSERTION","message":"PF5_SPACE_EXACT_CEILING_HEIGHT\n\n0 !== 2800\n","stack":"AssertionError [ERR_ASSERTION]: PF5_SPACE_EXACT_CEILING_HEIGHT\n\n0 !== 2800\n\n    at TestContext.<anonymous> (/tmp/pf5-space-withdrawal-tg1gf1k5/tests/test_pf5_space_face.js:29:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.start (node:internal/test_runner/test:1262:17)\n    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)","operator":"strictEqual","expected":{"kind":"number","value":2800},"actual":{"kind":"number","value":0},"cause":null}}}}}
+{"type":"test:summary","data":{"success":false,"counts":{"tests":1,"failed":1,"passed":0,"cancelled":0,"skipped":0,"todo":0,"topLevel":1,"suites":0},"duration_ms":11.602373,"file":"/tmp/pf5-space-withdrawal-tg1gf1k5/tests/test_pf5_space_face.js","entryFile":"/tmp/pf5-space-withdrawal-tg1gf1k5/tests/test_pf5_space_face.js"}}
+{"type":"test:diagnostic","data":{"nesting":0,"message":"tests 1","level":"info"}}
+{"type":"test:diagnostic","data":{"nesting":0,"message":"suites 0","level":"info"}}
+{"type":"test:diagnostic","data":{"nesting":0,"message":"pass 0","level":"info"}}
+{"type":"test:diagnostic","data":{"nesting":0,"message":"fail 1","level":"info"}}
+{"type":"test:diagnostic","data":{"nesting":0,"message":"cancelled 0","level":"info"}}
+{"type":"test:diagnostic","data":{"nesting":0,"message":"skipped 0","level":"info"}}
+{"type":"test:diagnostic","data":{"nesting":0,"message":"todo 0","level":"info"}}
+{"type":"test:diagnostic","data":{"nesting":0,"message":"duration_ms 66.002766","level":"info"}}
+{"type":"test:summary","data":{"success":false,"counts":{"tests":1,"failed":1,"passed":0,"cancelled":0,"skipped":0,"todo":0,"topLevel":1,"suites":0},"duration_ms":66.002766}}
+{"type":"pf5:reporter-end","records":11}

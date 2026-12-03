@@ -1,0 +1,28 @@
+✖ SPACE11_H4_CURRENT_COPY_REACHES_REAL_FORM (7.513465ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 81.729
+
+✖ failing tests:
+
+test at tests/test_pf5_space_face.js:218:1
+✖ SPACE11_H4_CURRENT_COPY_REACHES_REAL_FORM (7.513465ms)
+  AssertionError [ERR_ASSERTION]: SPACE11_H4_CURRENT_COPY_REJECTED_AS_FOREIGN_CONTINUATION
+  
+  false !== true
+  
+      at TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_pf5_space_face.js:220:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

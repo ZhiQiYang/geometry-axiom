@@ -1,0 +1,21 @@
+{
+ "phase": "A",
+ "viewport": {
+  "width": 1400,
+  "height": 900
+ },
+ "steps": [],
+ "checks": [],
+ "findings": [],
+ "observations": [],
+ "shots": [],
+ "browser": "158.0.8127.36",
+ "pdf": {
+  "file": "issue54-public-rooms.pdf",
+  "sha256": "3efff5b5e11c1d8c3064efca00043d2299ce38e234a7cbec6b107f1d44ddb8d5",
+  "bytes": 3722
+ },
+ "fatal": "Error: not visible: #btnNewProject\n    at exports.click (/home/runner/work/_temp/line4/h4-walk/evidence/e2e-flow-20261128/scripts/lib.js:111:62)\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:541:9)\n    at async exports.fileMenu (/home/runner/work/_temp/line4/h4-walk/evidence/e2e-flow-20261128/scripts/lib.js:153:96)\n    at async exports.newProject (/home/runner/work/_temp/line4/h4-walk/evidence/e2e-flow-20261128/scripts/lib.js:154:55)\n    at async phaseA (/home/runner/work/_temp/line4/h4-walk/evidence/stage1-main-20261202/scripts/walk_flow.js:155:3)\n    at async /home/runner/work/_temp/line4/h4-walk/evidence/stage1-main-20261202/scripts/walk_flow.js:718:22",
+ "passed": "0/0",
+ "pass": false
+}
