@@ -41,7 +41,8 @@ async function run() {
       await S.p.waitForFunction(()=>oc.focus?.t === 'face' && oc.focus.id === 1);
       await L.lesson(S);
     };
-    const moduleName=['space11','space12'].includes(group) ? 'space' : group;
+    const moduleName=group==='space11-seam' ? 'space11-seam-browser' :
+      ['space11','space12'].includes(group) ? 'space' : group;
     await require('./'+moduleName+'.cjs')({L,S,width,mode,group,out,check,snap,enterSourceFace});
   } catch (e) {
     errors.push(String(e.stack || e)); console.error(e);

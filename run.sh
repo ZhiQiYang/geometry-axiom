@@ -86,6 +86,23 @@ case "$GROUP" in
     test -x "$GEOMETRY_BRIDGE" && test -x "$GEOMETRY_MODEL_BASE"
     if [[ "$GROUP" == author-d04 ]]; then export AUTHOR_ONLY=D04; fi
     bash witness/18-8-diagnostics.sh | tee "$OUT/browser.log" ;;
+  space11-s4) bash witness/space11-s4.sh | tee "$OUT/browser.log" ;;
+  space11-seam)
+    rc=0
+    node witness/run.cjs > "$OUT/browser.log" 2>&1 || rc=$?
+    tail -15 "$OUT/browser.log"
+    python3 - "$rc" <<'PY'
+import json,os,sys
+from pathlib import Path
+r=json.loads(Path(os.environ["OUT"],"result.json").read_bytes())
+checks={c["name"]:c["pass"] for c in r["checks"]}
+assert not r["errors"] and checks["V533_11_SELECT_ZERO_WRITE"],r
+if os.environ["MODE"]=="before":
+    assert sys.argv[1]=="1" and [k for k,v in checks.items() if not v]==["SPACE11_UI_H4_CURRENT_COPY_REACHES_FORM"],checks
+else:
+    assert sys.argv[1]=="0" and all(checks.values()) and checks["SPACE11_UI_B183_MATERIAL_RETURNS_TO_SAME_COPIED_FACE"],checks
+PY
+    ;;
   full-main|form-main) bash witness/form-main.sh | tee "$OUT/browser.log" ;;
   *) exit 2 ;;
 esac
