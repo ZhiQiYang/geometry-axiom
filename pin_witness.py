@@ -67,7 +67,10 @@ try:
     fragment.write_bytes(old_bytes)
     assert git("diff","--name-only").decode().splitlines() == [fragment.as_posix()]
     red = scan("withdrawn-old-pin", 1)
-    assert red["ok"] is False and red["diagnostics"] == [{"path":target, "line":1,"code":"EXCLUSION_DIGEST","message":"immutable lf digest is absent or mismatched"}]
+    assert red["ok"] is False and red["diagnostics"] == [{
+        "path":target, "line":1, "code":"EXCLUSION_DIGEST",
+        "message":"immutable lf digest is absent or mismatched","direction":"","chain":[],
+    }]
 finally:
     fragment.write_bytes(fixed_bytes)
 assert git("status","--porcelain") == b""
