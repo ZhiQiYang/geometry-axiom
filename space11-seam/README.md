@@ -34,3 +34,5 @@ T 與單行撤回都以 `SPACE11_H4_CURRENT_COPY_REJECTED_AS_FOREIGN_CONTINUATIO
 等第 4 線與 H4 正式產品接入 main，在專用載具分支執行 `python dispatch-space11.py --main`。它確認 #560 的合併收據、讀取當下 main 完整 SHA，並只送第 11 項的兩寬。載具會真開面、透過手機工具列進檢查器、複製保存頂面，再從工程規格返回同一草稿。此處保存的是隔離樹結果。 [固定載具](https://github.com/ZhiQiYang/geometry-axiom/blob/326dd627ac0a6c5bdbe938f238147f65cb71a701/dispatch-space11.py)。
 
 各 `receipt.json` 記錄 GitHub artifact ID、下載 ZIP 的 SHA-256 及各原始檔的 SHA-256。[原生量測 18/18](run-47086411411/native-suite-measurement/report.json)、[原生接入量測 1/1](run-47086411589/native-suite-measurement/report.json)。
+
+兩份量測由官方 importer 取得 GitHub 原始資料後，產出六個裁判與成本檔，另存於接在 P 後的獨立提交。[導入的原始包與六個檔案雜湊](run-47090224517/receipt.json)、[提交](https://github.com/ZhiQiYang/geometry-axiom/commit/a45857bfee599f71433d8b0370ac6d7a1db49135)。
