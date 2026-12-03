@@ -1,0 +1,617 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Geometry patch intake manifest v1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "geometry-patch-intake/1"
+    },
+    "repository": {
+      "const": "ZhiQiYang/geometry-axiom"
+    },
+    "base": {
+      "$ref": "#/$defs/base"
+    },
+    "branch_hint": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "pattern": "^intake/[A-Za-z0-9][A-Za-z0-9._/-]*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/artifact"
+      },
+      "minItems": 2,
+      "maxItems": 32
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      },
+      "minItems": 2,
+      "maxItems": 32
+    },
+    "withdrawals": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/withdrawal"
+      },
+      "minItems": 1,
+      "maxItems": 256
+    },
+    "declarations": {
+      "type": "object",
+      "properties": {
+        "native_suites": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/native_suite"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "canvas_sections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/canvas_section"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "native_suites",
+        "canvas_sections"
+      ],
+      "additionalProperties": false
+    },
+    "unrun": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "source_issue": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    }
+  },
+  "required": [
+    "schema",
+    "repository",
+    "source_issue",
+    "base",
+    "branch_hint",
+    "title",
+    "artifacts",
+    "steps",
+    "withdrawals",
+    "declarations",
+    "unrun"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[^/\\\\\\u0000-\\u001f\\u007f]+(?:/[^/\\\\\\u0000-\\u001f\\u007f]+)*$"
+    },
+    "file_state": {
+      "type": "object",
+      "properties": {
+        "sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "mode": {
+          "enum": [
+            "100644",
+            "100755"
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 16777216
+        }
+      },
+      "required": [
+        "sha256",
+        "mode",
+        "bytes"
+      ],
+      "additionalProperties": false
+    },
+    "file": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "$ref": "#/$defs/path"
+            },
+            "operation": {
+              "const": "add"
+            },
+            "before": {
+              "type": "null"
+            },
+            "after": {
+              "$ref": "#/$defs/file_state"
+            }
+          },
+          "required": [
+            "path",
+            "operation",
+            "before",
+            "after"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "$ref": "#/$defs/path"
+            },
+            "operation": {
+              "const": "modify"
+            },
+            "before": {
+              "$ref": "#/$defs/file_state"
+            },
+            "after": {
+              "$ref": "#/$defs/file_state"
+            }
+          },
+          "required": [
+            "path",
+            "operation",
+            "before",
+            "after"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "$ref": "#/$defs/path"
+            },
+            "operation": {
+              "const": "delete"
+            },
+            "before": {
+              "$ref": "#/$defs/file_state"
+            },
+            "after": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "path",
+            "operation",
+            "before",
+            "after"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "comment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "body_sha256": {
+          "$ref": "#/$defs/hash"
+        }
+      },
+      "required": [
+        "id",
+        "body_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "role": {
+          "enum": [
+            "test",
+            "product",
+            "followup"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 120,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*\\.patch$"
+        },
+        "compression": {
+          "enum": [
+            "none",
+            "xz"
+          ]
+        },
+        "comments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/comment"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "transport_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "transport_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "decoded_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777216
+        },
+        "decoded_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/file"
+          },
+          "minItems": 1,
+          "maxItems": 1024
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "name",
+        "compression",
+        "comments",
+        "transport_bytes",
+        "transport_sha256",
+        "decoded_bytes",
+        "decoded_sha256",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "command": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "const": "python-unittest"
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^tests/(?:[A-Za-z0-9_-]+/)*test_[A-Za-z0-9_]+\\.py$"
+            }
+          },
+          "required": [
+            "profile",
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "const": "node-test"
+            },
+            "target": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 240,
+              "pattern": "^tests/(?:[A-Za-z0-9_-]+/)*test_[A-Za-z0-9_-]+\\.(?:js|cjs|mjs)$"
+            }
+          },
+          "required": [
+            "profile",
+            "target"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "const": "canvas-module"
+            },
+            "target": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 40,
+              "pattern": "^P[0-9]+[A-Za-z0-9]*$"
+            }
+          },
+          "required": [
+            "profile",
+            "target"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "failure": {
+      "type": "object",
+      "properties": {
+        "test": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+        },
+        "marker": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "^[^\\x00-\\x1f\\x7f]+$"
+        }
+      },
+      "required": [
+        "test",
+        "marker"
+      ],
+      "additionalProperties": false
+    },
+    "expected": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "pass"
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          },
+          "required": [
+            "outcome",
+            "total"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "outcome": {
+              "const": "assertion-failure"
+            },
+            "failures": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/failure"
+              },
+              "minItems": 1,
+              "maxItems": 512
+            },
+            "total": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          },
+          "required": [
+            "outcome",
+            "failures",
+            "total"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "total 為實際完整執行測試數；canvas 為實際斷言數，不是正式 census 或成本收據。"
+    },
+    "check": {
+      "type": "object",
+      "properties": {
+        "command": {
+          "$ref": "#/$defs/command"
+        },
+        "expected": {
+          "$ref": "#/$defs/expected"
+        }
+      },
+      "required": [
+        "command",
+        "expected"
+      ],
+      "additionalProperties": false
+    },
+    "step": {
+      "type": "object",
+      "properties": {
+        "artifact_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/check"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "artifact_id",
+        "checks"
+      ],
+      "additionalProperties": false,
+      "description": "依序套用一片。第一片 test 至少一條具名紅；product/followup 只接受完整全綠。"
+    },
+    "withdrawal": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
+        },
+        "path": {
+          "$ref": "#/$defs/path"
+        },
+        "source_sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "before": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "after": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 65536
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/check"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "source_sha256",
+        "before",
+        "after",
+        "checks"
+      ],
+      "additionalProperties": false
+    },
+    "native_suite": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "pattern": "^(?:py|node):[A-Za-z0-9_-]+$"
+        },
+        "path": {
+          "$ref": "#/$defs/path"
+        }
+      },
+      "required": [
+        "id",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "canvas_section": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^P[0-9]+[A-Za-z0-9]*$"
+        },
+        "path": {
+          "$ref": "#/$defs/path"
+        }
+      },
+      "required": [
+        "id",
+        "path"
+      ],
+      "additionalProperties": false
+    },
+    "base": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "commit"
+            },
+            "value": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            "witness_branch": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$"
+            }
+          },
+          "required": [
+            "kind",
+            "value",
+            "witness_branch"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "branch"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$id": "https://github.com/ZhiQiYang/geometry-axiom/patch-intake/v1"
+}

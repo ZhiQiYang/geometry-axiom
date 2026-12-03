@@ -473,7 +473,7 @@ test('workflow：canvas 兩片並行、每片仍 35 分鐘，彙總核對收據�
   assert.match(supervisor, /status = capture\(command, out \/ "stdout\.log", out \/ "stderr\.log", env\)/);
   const job = workflow.split('\n  browser-canvas-complete:\n')[1];
   assert.ok(job, 'aggregator job exists');
-  assert.match(job, /\n    needs: browser\n    if: always\(\)\n/);
+  assert.match(job, /\n    needs: \[browser, readiness, evidence-store\]\n    if: always\(\)\n/, 'L6_CANVAS_COMPLETE_DEPENDENCIES');
   assert.match(job, /node --test --test-reporter=spec tests\/test_canvas_shards\.js/);
   assert.match(job, /pattern: canvas-shard-\*/);
   assert.match(job, /python3 -B \.github\/scripts\/canvas_evidence\.py verify --artifacts "\$RUNNER_TEMP\/canvas-shards" --out "\$RUNNER_TEMP\/canvas-complete"/, 'R367_WORKFLOW_UNIFIED_COVERAGE');

@@ -15,6 +15,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 if str(HERE) not in sys.path:
     sys.path.insert(0, str(HERE))
 import mutate
+from historical_mutation_registry import frozen_mutation_owners
 
 
 class RecursiveMutationInjection(unittest.TestCase):
@@ -286,7 +287,7 @@ class LiveMutationAnchorMigration(unittest.TestCase):
             "PF6_OWNER_PREVIEW_COUNTER_CAPACITY": "geometry-core/transactions.inc",
             "PF6_OWNER_LOAD_CAPACITY_RETAINS_CANDIDATE": "geometry-web/scene-import-bridge.inc",
         }
-        self.assertEqual(list(pf6), [m["id"] for m in mutate.MUTANTS if m["id"].startswith("PF6_")],
+        self.assertEqual(list(pf6), [m["id"] for m in mutate.MUTANTS if m["id"] in pf6],
                          "PF6_NATIVE_IDS_IN_DECLARATION_ORDER")
         added.update(pf6)
         # #360 / D59-D61, I70-I72: the original 123 owners remain exact.
@@ -324,10 +325,25 @@ class LiveMutationAnchorMigration(unittest.TestCase):
                  "test_undo_of_import_does_not_reuse_its_serials_on_a_new_branch")),
         }
         self.assertEqual(15, len(identity), "R360_NATIVE_IDENTITY_EXACT_INVENTORY")
+        # The immutable ledger defines the historical cohort. R17 and PF6 are
+        # the already accepted post-seed contracts above; this list never grows
+        # when another PR registers a new mutation. All current definitions still
+        # pass the original anchor loop and the strict mutate --check gate.
+        frozen_owners = frozen_mutation_owners(mutate.ROOT)
+        historical_owners = {**expected, **added,
+                             **{mid: owner for mid, (owner, _) in identity.items()}}
+        self.assertEqual(
+            {mid: owner for mid, owner in historical_owners.items()
+             if mid not in r17 and mid not in pf6}, frozen_owners,
+            "L4_MUTATION_FROZEN_LEDGER_OWNERS_EXACT")
+        historical_ids = set(frozen_owners) | set(r17) | set(pf6)
+        historical = [m for m in mutate.MUTANTS if m["id"] in historical_ids]
+        self.assertEqual(historical_ids, {m["id"] for m in historical},
+                         "L4_MUTATION_HISTORICAL_COHORT_COMPLETE")
         self.assertEqual(len(mutate.MUTANTS), len({m["id"] for m in mutate.MUTANTS}),
                          "R360_NATIVE_NO_DUPLICATE_IDS")
         self.assertEqual({**expected, **added},
-                         {m["id"]: mutate.mutant_file(m) for m in mutate.MUTANTS if m["id"] not in identity},
+                         {m["id"]: mutate.mutant_file(m) for m in historical if m["id"] not in identity},
                          "R360_ORIGINAL_123_OWNERS_UNCHANGED")
         additions = {m["id"]: m for m in mutate.MUTANTS if m["id"] in identity}
         self.assertEqual(set(identity), set(additions), "R360_NATIVE_IDENTITY_NO_MISSING_IDS")
@@ -338,12 +354,12 @@ class LiveMutationAnchorMigration(unittest.TestCase):
             self.assertEqual(judges, tuple(row.get("tests", ())), mid + " exact behavioral judges")
             self.assertFalse(row.get("retired") or row.get("equivalent"), mid + " must execute, not be exempted")
         self.assertEqual({**expected, **added, **{mid: owner for mid, (owner, _) in identity.items()}},
-                         {m["id"]: mutate.mutant_file(m) for m in mutate.MUTANTS},
+                         {m["id"]: mutate.mutant_file(m) for m in historical},
                          "R360_NATIVE_COMPLETE_UNION")
         # The ten P-135/P-141 preview-only guards and the eight GEO-262 P-142
         # guards (M78-M85) run on the actual bridge.
         self.assertEqual({"M%02d" % n for n in [*range(61, 71), *range(78, 86)]} | set(stagger) | set(reading_a) | set(identity) | set(pf6),
-                         {m["id"] for m in mutate.MUTANTS if m.get("binary") == "bridge"},
+                         {m["id"] for m in historical if m.get("binary") == "bridge"},
                          "NATIVE_BRIDGE_IDS_EXACT")
         self.assertEqual({"M35", "M51", "M55"}, {m["id"] for m in mutate.MUTANTS if m.get("retired")})
         self.assertEqual({"M09", "M23", "M36", "M56", "M110"}, {m["id"] for m in mutate.MUTANTS if m.get("equivalent")})
