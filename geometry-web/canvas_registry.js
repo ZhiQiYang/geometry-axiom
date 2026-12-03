@@ -1024,7 +1024,55 @@ function verifyCost(root,row,moduleHash,sourceFiles){
   requireThat(String(artifact.runId)===measured.runId&&same(receipt.measured,measured),'R386_CANVAS_COST_SUMMARY');
   sourceFiles.push(row.cost.receipt,artifact.path);return measured;
 }
-function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false}={}){
+/* A named remeasurement may read an intact old receipt against its recorded
+ * source identity. It is never acceptance: the new run must still use the
+ * current strict closure, and import verifies the new original against it.
+ * Only the source mismatch can take this path; damaged bytes, failed runs,
+ * count drift and every other original receipt check still reject. */
+function measurementCost(root,row,currentIdentity,sourceFiles){
+  try{return verifyCost(root,row,currentIdentity,sourceFiles);}
+  catch(error){
+    if(error.code!=='R386_CANVAS_COST_SOURCE')throw error;
+    const receipt=readJson(root,row.cost.receipt),artifact=relativeFile(root,receipt.artifact.path);
+    const driver=row.execution.kind==='driver',members=driver?zipAll(artifact):zipMembers(artifact);
+    const manifest=parseJson(members['manifest.json']);
+    const hashes=driver?[manifest.driver_sha256,manifest.dispatch_sha256]:[manifest.module_sha256];
+    requireThat(hashes.every(value=>/^[0-9a-f]{64}$/.test(value||'')),'L2_CANVAS_MEASUREMENT_PRIOR_SOURCE');
+    const previous=driver?{...currentIdentity,sha256:hashes[0],dispatchSha256:hashes[1]}:hashes[0];
+    return verifyCost(root,row,previous,sourceFiles);
+  }
+}
+function loadForMeasurement(root,ids){
+  requireThat(Array.isArray(ids)&&ids.length>0,'L2_CANVAS_MEASUREMENT_IDS');
+  return load(root,{allowCandidates:true,measurementIds:ids});
+}
+function measurementPlan(root=ROOT){
+  const inherited=archive(root),ids=filesAt(root,DIRECTORY,'.json').map(file=>readJson(root,file))
+    .filter(row=>!inherited.ids.includes(row.id)).map(row=>row.id);
+  const registry=ids.length?loadForMeasurement(root,ids):load(root),sections=[];
+  for(const row of [...registry.extensions,...registry.drivers].sort((a,b)=>a.id<b.id?-1:1)){
+    if(!row.cost){sections.push({id:row.id,reason:'pending'});continue;}
+    const identity=row.execution.kind==='driver'?driverIdentity(root,row.id):moduleSourceHash(root,row.execution.module);
+    try{verifyCost(root,row,identity,[]);}
+    catch(error){if(error.code!=='R386_CANVAS_COST_SOURCE')throw error;sections.push({id:row.id,reason:'stale-source'});}
+  }
+  return {schema:'geometry-canvas-measurement-plan/1',ids:sections.map(row=>row.id),sections,acceptance:false};
+}
+function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false,measurementIds=null}={}){
+  /* cdp_test's existing partial-only entry calls allowCandidates. The
+   * collector names exactly its module through this narrow adapter; formal
+   * load/plan/golden never consult the flag. No file is rewritten to measure. */
+  if(measurementIds===null&&allowCandidates&&process.env.GEOMETRY_CANVAS_MEASURE_SECTION){
+    const id=process.env.GEOMETRY_CANVAS_MEASURE_SECTION;
+    requireThat(process.env.GEOMETRY_CANVAS_MODULE_ONLY==='1'&&process.env.GEOMETRY_CANVAS_MODULE===id&&
+      !process.env.GEOMETRY_CDP_SHARD&&!process.env.GEOMETRY_CDP_UPDATE_GOLDEN&&!process.env.GEOMETRY_CANVAS_PLACEMENT_CANDIDATE,
+      'L2_CANVAS_MEASUREMENT_SCOPE');
+    measurementIds=[id];
+  }
+  requireThat(measurementIds===null||allowCandidates&&Array.isArray(measurementIds)&&measurementIds.length>0&&
+    measurementIds.every(id=>typeof id==='string'&&/^P[0-9]+[A-Z]?$/.test(id))&&new Set(measurementIds).size===measurementIds.length,
+    'L2_CANVAS_MEASUREMENT_IDS');
+  const measuring=new Set(measurementIds||[]);
   requireThat(!fs.existsSync(path.join(root,'tests/.registry-migration-pending')),'R386_INTERRUPTED_MIGRATION');
   const inherited=archive(root),files=filesAt(root,DIRECTORY,'.json');
   const fragments=files.map(file=>{
@@ -1039,7 +1087,7 @@ function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false}={
   const ids=fragments.map(row=>row.id);requireThat(new Set(ids).size===ids.length,'R386_CANVAS_DUPLICATE_SECTION');
   for(const id of inherited.ids)requireThat(ids.includes(id),'R386_CANVAS_MISSING_FRAGMENT',id);
   const sourceFiles=[META,ARCHIVE_PLAN,ARCHIVE_GOLDEN,...files],modules=[],drivers=[],costs={},allowed={};
-  let acceptance=true;
+  let acceptance=measuring.size===0;
   for(const row of fragments){
     if(inherited.ids.includes(row.id)){
       const unit=inherited.plan.shards.find(shard=>shard.sections.includes(row.id));
@@ -1054,7 +1102,8 @@ function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false}={
       exactKeys(row.execution,['kind','driver','flag'],'R386_CANVAS_DRIVER_UNREVIEWED');
       const identity=verifyDriverRow(root,row,inherited);
       sourceFiles.push(...Object.keys(identity.files),'geometry-web/cdp_test.js');
-      if(allowCandidates&&!row.cost){acceptance=false;}
+      if(measuring.has(row.id)){if(row.cost)costs[row.id]=measurementCost(root,row,identity,sourceFiles);}
+      else if(allowCandidates&&!row.cost){acceptance=false;}
       else costs[row.id]=verifyCost(root,row,identity,sourceFiles);
       drivers.push(row);
     }else{
@@ -1065,7 +1114,8 @@ function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false}={
       relativeFile(root,row.execution.module,'R386_CANVAS_MODULE_MISSING');
       const closure=sourceClosure(root,[row.execution.module],{strict:true}),moduleHash=closure.sha256;
       sourceFiles.push(...Object.keys(closure.files));
-      if(allowCandidates&&!row.cost){acceptance=false;}
+      if(measuring.has(row.id)){if(row.cost)costs[row.id]=measurementCost(root,row,moduleHash,sourceFiles);}
+      else if(allowCandidates&&!row.cost){acceptance=false;}
       else costs[row.id]=verifyCost(root,row,moduleHash,sourceFiles);
       if(row.unit==='auto'){
         requireThat(row.balance!==null,'R386_CANVAS_SLOT_PROOF_REQUIRED',row.id);
@@ -1075,6 +1125,8 @@ function load(root=ROOT,{allowCandidates=false,ignorePlacementCandidate=false}={
     }
   }
   requireThat(same(filesAt(root,MODULES,'.js'),modules.map(row=>row.execution.module).sort()),'R386_CANVAS_MODULE_INVENTORY');
+  requireThat([...measuring].every(id=>modules.some(row=>row.id===id)||drivers.some(row=>row.id===id)),
+    'L2_CANVAS_MEASUREMENT_SECTION');
   const extensions=extensionOrder(modules),plan=clone(inherited.plan),golden=clone(inherited.golden);
   const unitCosts=readUnitCosts(root,inherited,sourceFiles);
   let assignment=Object.fromEntries(extensions.map(row=>[row.id,2])),planning={mode:'fixed-proven-units',automaticBalanceAcceptance:false,
@@ -1176,8 +1228,8 @@ function createSectionTimer(clock=()=>process.hrtime.bigint()){
   return {enter(id){requireThat(!finished,'R386_CANVAS_TIMER_FINISHED');if(current===id)return;close();current=id;totals[id]??=0;start=clock();},
     finish(){if(!finished){close();finished=true;}return {...totals};}};
 }
-function importCost(root,{id,artifactFile,artifactId}){
-  const registry=load(root,{allowCandidates:true}),row=registry.extensions.find(item=>item.id===id)||registry.drivers.find(item=>item.id===id);
+function prepareCostImport(root,registry,{id,artifactFile,artifactId}){
+  const row=registry.extensions.find(item=>item.id===id)||registry.drivers.find(item=>item.id===id);
   requireThat(row,'R386_CANVAS_MODULE_UNKNOWN',id);
   requireThat(/^\d+$/.test(String(artifactId)),'R386_CANVAS_COST_ARTIFACT');
   const driver=row.execution.kind==='driver';
@@ -1197,12 +1249,46 @@ function importCost(root,{id,artifactFile,artifactId}){
   const directory='geometry-web/canvas-registry/costs/'+id+'/'+artifactId,receiptPath=directory+'/receipt.json';
   const receipt={schema:'geometry-canvas-section-cost/1',artifact:{id:Number(artifactId),url:'https://api.github.com/'+endpoint,
     path:directory+'/artifact.zip',sha256:digest,runId:measured.runId},measured};
-  const receiptRaw=encode(receipt),target=path.join(root,directory);fs.mkdirSync(target,{recursive:true});
-  fs.writeFileSync(path.join(target,'artifact.zip'),raw);fs.writeFileSync(path.join(target,'receipt.json'),receiptRaw);
+  const receiptRaw=encode(receipt);
   const updated={...row,assertions:measured.assertions,provenance:{kind:'ci-capture',executionSha:manifest.execution_sha,
     headSha:manifest.head_sha,runId:measured.runId,attempt:measured.attempt},cost:{receipt:receiptPath,sha256:sha(receiptRaw)}};
-  fs.writeFileSync(path.join(root,DIRECTORY+'/'+id+'.json'),encode(updated));
-  load(root);return {id,...measured,receipt:receiptPath,acceptance:false,note:'Measurement imports count/cost only; current full and two-shard browser acceptance is still required.'};
+  const writes=new Map([[directory+'/artifact.zip',raw],[receiptPath,receiptRaw],[DIRECTORY+'/'+id+'.json',encode(updated)]]);
+  // A new artifact directory has not been visited by the old receipt reader.
+  // Reject an existing link or wrong file type before writing any payload.
+  for(const relative of writes.keys()){
+    let target=path.resolve(root);const parts=relative.split('/');
+    for(let index=0;index<parts.length;index++){
+      target=path.join(target,parts[index]);const info=fs.lstatSync(target,{throwIfNoEntry:false});
+      if(info)requireThat(!info.isSymbolicLink()&&(index===parts.length-1?info.isFile():info.isDirectory()),
+        'L2_CANVAS_IMPORT_DESTINATION',relative);
+    }
+  }
+  return {writes,result:{id,...measured,receipt:receiptPath,acceptance:false,
+    note:'Measurement imports count/cost only; current full and two-shard browser acceptance is still required.'}};
+}
+function importCost(root,request){
+  const registry=loadForMeasurement(root,[request.id]),prepared=prepareCostImport(root,registry,request);
+  return writeImport(root,prepared.writes,()=>{load(root);return prepared.result;});
+}
+function importCosts(root,requests){
+  requireThat(Array.isArray(requests)&&requests.length>0,'L2_CANVAS_BATCH_REQUESTS');
+  for(const request of requests){
+    exactKeys(request,['id','artifactId','artifactFile'],'L2_CANVAS_BATCH_REQUEST');
+    requireThat(typeof request.id==='string'&&/^P[0-9]+[A-Z]?$/.test(request.id)&&
+      Number.isSafeInteger(request.artifactId)&&request.artifactId>0&&typeof request.artifactFile==='string',
+      'L2_CANVAS_BATCH_REQUEST');
+  }
+  requireThat(new Set(requests.map(row=>row.id)).size===requests.length&&
+    new Set(requests.map(row=>row.artifactId)).size===requests.length,'L2_CANVAS_BATCH_DUPLICATE');
+  const head=gitHead(root),registry=loadForMeasurement(root,requests.map(row=>row.id)),writes=new Map(),results=[];
+  for(const request of requests){
+    const prepared=prepareCostImport(root,registry,request);
+    requireThat(prepared.result.executionSha===head&&prepared.result.headSha===head,'L2_CANVAS_BATCH_HEAD',request.id);
+    for(const [relative,raw]of prepared.writes){requireThat(!writes.has(relative),'L2_CANVAS_BATCH_DUPLICATE',relative);writes.set(relative,raw);}
+    results.push(prepared.result);
+  }
+  requireThat(gitHead(root)===head,'L2_CANVAS_BATCH_HEAD');
+  return writeImport(root,writes,()=>{load(root);requireThat(gitHead(root)===head,'L2_CANVAS_BATCH_HEAD');return results;});
 }
 function officialArtifact(artifactFile,artifactId){
   requireThat(/^\d+$/.test(String(artifactId)),'R386_CANVAS_OFFICIAL_ARTIFACT_ID');
@@ -1309,7 +1395,7 @@ function verifyCiSources(root=ROOT,{trustedRef=null}={}){
   return {verified_online:verified,inherited_from_base:inherited,trusted_base:trustedRef,status:'verified'};
 }
 module.exports={ROOT,PLAN,GOLDEN,DIRECTORY,MODULES,META,ARCHIVE_PLAN,ARCHIVE_GOLDEN,SCHEMA,sha,lf,stable,encode,parseJson,
-  requireThat,migrate,load,loadPlan,loadGolden,legacyView,dispatch,createSectionTimer,verifyMeasurement,importCost,verifyCiSources,
+  requireThat,migrate,load,loadForMeasurement,measurementPlan,loadPlan,loadGolden,legacyView,dispatch,createSectionTimer,verifyMeasurement,importCost,importCosts,verifyCiSources,
   slotIdentity,slotMetadata:slotIdentity,verifySlotRun,verifySlotProof,solvePlacement,placementCandidate,runSlotIsolation,restoreStorageExpression,
   STORAGE_EXPRESSION,PROTOCOL_FILES,importUnitCost,importSlots,proposeBalance,stageModule,sourceClosure,moduleSourceHash,
   DRIVER_SECTIONS,DRIVER_MEASUREMENT_SCHEMA,DRIVER_RECEIPT_FILES,DRIVER_OUTPUTS,driverClosure,driverIdentity,driverSourceHash,verifyDriverMeasurement,stageDriver};
@@ -1328,6 +1414,8 @@ if(require.main===module){
     else if(mode==='golden')result=loadGolden(root);
     else if(mode==='plan')result=loadPlan(root);
     else if(mode==='import-cost')result=importCost(root,{id:options.id,artifactFile:options.artifact,artifactId:options['artifact-id']});
+    else if(mode==='import-costs')result=importCosts(root,parseJson(fs.readFileSync(options.manifest),'batch manifest'));
+    else if(mode==='measurement-plan')result=measurementPlan(root);
     else if(mode==='import-unit-cost')result=importUnitCost(root,{unit:Number(options.unit),artifactFile:options.artifact,artifactId:options['artifact-id']});
     else if(mode==='import-slots')result=importSlots(root,{id:options.id,artifactFile:options.artifact,artifactId:options['artifact-id']});
     else if(mode==='placement-candidate')result=placementCandidate(root,options.id,Number(options.unit),options.out);
@@ -1335,7 +1423,7 @@ if(require.main===module){
     else if(mode==='stage-driver')result=stageDriver(root,options.id);
     else if(mode==='driver-identity')result=driverIdentity(root,options.id);
     else if(mode==='stage-module')result=stageModule(root,options.id,options.after?options.after.split(','):[],options.before?options.before.split(','):[]);
-    else throw Error('Use migrate, check, report, golden, plan, import-cost, import-unit-cost, placement-candidate, import-slots, propose-balance, stage-module, stage-driver or driver-identity');
+    else throw Error('Use migrate, check, report, golden, plan, import-cost, import-costs, measurement-plan, import-unit-cost, placement-candidate, import-slots, propose-balance, stage-module, stage-driver or driver-identity');
     process.stdout.write(encode(result));
   }catch(error){process.stderr.write(String(error.message)+'\n');process.exitCode=1;}
 }

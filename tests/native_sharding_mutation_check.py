@@ -87,7 +87,8 @@ current_workflow_replacements = {
     # #391 F2: the browser path-scope gate and canvas-complete skipped branch.
     'R391_BROWSER_GATE_TRUE_ONLY': [("if: needs.path-scope.outputs.browser != 'false'",
                                      "if: needs.path-scope.outputs.browser == 'true'")],
-    'R391_DROP_BROWSER_NEEDS_PATH_SCOPE': [('    needs: path-scope\n', '')],
+    'R391_DROP_BROWSER_NEEDS_PATH_SCOPE': [('    needs: [integration-context, path-scope]\n',
+                                           '    needs: [integration-context]\n')],
     'R391_DROP_CANVAS_SKIPPED_BRANCH': [(
         "      - name: Browser groups were skipped only because of the documented path scope\n"
         "        if: steps.scope.outputs.browser == 'false'\n"

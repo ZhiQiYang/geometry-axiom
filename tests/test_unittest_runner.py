@@ -251,12 +251,13 @@ class BrowserPathScopeWiring(unittest.TestCase):
         self.assertIn(classify, scope, marker)
 
         # browser：需要 path-scope，且只有輸出恰為 'false' 才略過。
-        self._assert_lines(browser, ('    needs: path-scope',
+        self._assert_lines(browser, ('    needs: [integration-context, path-scope]',
                                      "    if: needs.path-scope.outputs.browser != 'false'"))
         self.assertNotIn("browser == 'true'", browser, marker)
 
         # canvas-complete：仍然 needs browser + always()，並以同一分類器重算範圍。
-        self._assert_lines(complete, ('    needs: browser', '    if: always()'))
+        self._assert_lines(complete, ('    needs: [integration-context, browser]',
+                                      "    if: always() && needs.integration-context.result == 'success'"))
         steps = self._steps(complete)
         index = {}
         for position, step in enumerate(steps):
@@ -328,7 +329,8 @@ class NativeShardCoverage(unittest.TestCase):
             self.assertNotIn(flag, command, marker)
         self.assertNotIn('continue-on-error:', native + complete, marker)
         for line in ('    name: native complete coverage',
-                     '    needs: [native, registry-contract]', '    if: always()'):
+                     '    needs: [integration-context, native, registry-contract]',
+                     "    if: always() && needs.integration-context.result == 'success'"):
             self.assertIn('\n' + line + '\n', '\n' + complete, marker)
         command = next((line.strip() for line in complete.splitlines()
                         if line.strip().startswith('run: python3 -B tests/native_shard_receipts.py ')), '')
@@ -355,8 +357,8 @@ class NativeShardCoverage(unittest.TestCase):
                      '          sparse-checkout-cone-mode: false', '          sparse-checkout: |',
                      '            /*', '            !/evidence/', "          node-version: '24'",
                      '          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}',
-                     '          EVENT_NAME: ${{ github.event_name }}',
-                     '          PR_HEAD: ${{ github.event.pull_request.head.sha }}',
+                     '          EVENT_NAME: ${{ needs.integration-context.outputs.event_name }}',
+                     '          PR_HEAD: ${{ needs.integration-context.outputs.pr_head }}',
                      "        run: python3 -B tests/registry_migrate.py check --self-test --report '${{ runner.temp }}/registry-contract.json'",
                      '          name: registry-contract',
                      '          path: ${{ runner.temp }}/registry-contract.json',

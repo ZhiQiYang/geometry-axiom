@@ -2,28 +2,108 @@ name: Geometry integration
 
 on:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: 本 repo 的 open PR 號；固定驗它的真實合流樹
+        required: true
+        type: string
+      expected_head:
+        description: 完整 PR head SHA；有變動就拒絕
+        required: true
+        type: string
+      parent_run_id:
+        description: L2 採入 run（bot 必填，擁有者手動觸發可留空）
+        required: false
+        type: string
+      parent_run_attempt:
+        description: L2 採入 attempt（bot 必填）
+        required: false
+        type: string
   push:
     branches: [main]
 
 permissions:
   contents: read
-  actions: write
+  actions: read
+  pull-requests: read
+
+# No main-scoped Actions cache can be read or published by these jobs.
+cache-mode: none
 
 concurrency:
-  group: geometry-integration-${{ github.workflow }}-${{ github.ref }}
+  group: geometry-integration-${{ github.workflow }}-${{ github.event_name == 'workflow_dispatch' && format('l2-pr-{0}', inputs.pr_number) || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  evidence-store:
-    name: repo evidence freshness
-    runs-on: ubuntu-latest
+  integration-context:
+    name: Resolve actual integration tree
+    # Dispatch never reads an executable from the submitted PR. Original PR
+    # and main-push event identities are passed through without reinterpretation.
+    if: >-
+      github.event_name != 'workflow_dispatch' ||
+      (github.repository == 'ZhiQiYang/geometry-axiom' &&
+       github.ref == 'refs/heads/main' &&
+       github.workflow_ref == 'ZhiQiYang/geometry-axiom/.github/workflows/integration-tests.yml@refs/heads/main' &&
+       ((github.actor == 'ZhiQiYang' && github.triggering_actor == 'ZhiQiYang') ||
+        (github.actor == 'github-actions[bot]' &&
+         (github.triggering_actor == 'github-actions[bot]' || github.triggering_actor == 'ZhiQiYang'))))
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
+    outputs:
+      execution_sha: ${{ steps.context.outputs.execution_sha }}
+      pr_head: ${{ steps.context.outputs.pr_head }}
+      base_sha: ${{ steps.context.outputs.base_sha }}
+      event_name: ${{ steps.context.outputs.event_name }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - name: Authenticate dispatch and resolve both merge parents
+        id: context
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B .github/scripts/l2_integration_context.py
+
+  evidence-store:
+    needs: integration-context
+    name: repo evidence freshness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: ${{ github.event_name == 'workflow_dispatch' && 'python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py {0}' || 'bash --noprofile --norc -e -o pipefail {0}' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
           fetch-depth: 2
+      - name: Bootstrap immutable main controller
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          TRUSTED_SHA: ${{ github.sha }}
+          EXECUTION_SHA: ${{ needs.integration-context.outputs.execution_sha }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REPOSITORY" = ZhiQiYang/geometry-axiom
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_WORKFLOW_REF" = ZhiQiYang/geometry-axiom/.github/workflows/integration-tests.yml@refs/heads/main
+          test "$GITHUB_SHA" = "$TRUSTED_SHA"
+          git -c core.hooksPath=/dev/null -c core.fsmonitor=false fetch --no-tags --depth=2 --filter=blob:none origin "$TRUSTED_SHA" "$EXECUTION_SHA"
+          test ! -e /tmp/geometry-l2-control
+          mkdir -m 755 /tmp/geometry-l2-control
+          git archive "$TRUSTED_SHA" .github/scripts .github/actions/install-cjk-fonts | tar -x -C /tmp/geometry-l2-control
       - name: Prove evidence storage, source selection and CI entry points
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
         run: |
           python3 -B .github/scripts/test_evidence_records.py
           python3 -B .github/scripts/test_evidence_candidates.py
@@ -31,11 +111,31 @@ jobs:
           python3 -B .github/scripts/test_evidence_candidate_monotonic.py
           python3 -B .github/scripts/test_evidence_architecture.py
           python3 -B .github/scripts/test_evidence_workflow.py
+          python3 -B .github/scripts/test_evidence_adopt.py
+          python3 -B .github/scripts/test_evidence_adopt_actions.py
+          python3 -B .github/scripts/test_evidence_adopt_payload.py
+          python3 -B .github/scripts/test_evidence_adopt_stage.py
+          python3 -B .github/scripts/test_evidence_adopt_native_payload.py
+          python3 -B .github/scripts/test_evidence_adopt_canvas_payload.py
+          python3 -B .github/scripts/test_evidence_adopt_pipeline.py
+          node .github/scripts/test_l2_canvas_import.cjs
+          python3 -B .github/scripts/test_l2_integration_context.py
+          python3 -B .github/scripts/test_l2_job_shell.py
+          python3 -B .github/scripts/test_l2_legacy_workflow_compatibility.py
+          python3 -B .github/scripts/test_l2_execution_isolation.py
+          python3 -B .github/scripts/test_evidence_adopt_sources_hardening.py
+          python3 -B .github/scripts/test_evidence_adopt_registry_hardening.py
       - name: Require immutable base candidates to remain in the head tree
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
+          BASE_SHA: ${{ github.event_name == 'workflow_dispatch' && needs.integration-context.outputs.base_sha || github.event.pull_request.base.sha || github.event.before }}
           HEAD_SHA: ${{ github.sha }}
+          EXECUTION_SHA: ${{ needs.integration-context.outputs.execution_sha }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
+          if [ "$EVENT_NAME" = workflow_dispatch ]; then HEAD_SHA="$EXECUTION_SHA"; fi
+          test "$HEAD_SHA" = "$EXECUTION_SHA"
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
           case "$BASE_SHA" in
             ''|0000000000000000000000000000000000000000) exit 0 ;;
           esac
@@ -45,13 +145,28 @@ jobs:
           python3 -B .github/scripts/evidence_candidate_monotonic.py \
             --root . --base "$BASE_SHA" --head "$HEAD_SHA"
       - name: Require complete fresh mutation records and global architecture evidence
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
         run: |
           python3 -B .github/scripts/evidence_records.py check --root .
           python3 -B .github/scripts/evidence_architecture.py check --root .
+      - name: Collect isolated original artifacts
+        if: always() && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py --collect
+      - name: Preserve raw isolated process logs
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: l2-isolated-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/l2-isolated-logs/
+          if-no-files-found: ignore
+          retention-days: 14
 
   native:
+    needs: integration-context
     name: native (${{ matrix.shard }}/6)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # R378: retain all measured runs; six native shards, still 35 minutes each.
     timeout-minutes: 35
     strategy:
@@ -59,19 +174,49 @@ jobs:
       max-parallel: 6
       matrix:
         shard: [1, 2, 3, 4, 5, 6]
+    env:
+      L2_NATIVE_SHARD: ${{ matrix.shard }}
+    defaults:
+      run:
+        shell: ${{ github.event_name == 'workflow_dispatch' && 'python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py {0}' || 'bash --noprofile --norc -e -o pipefail {0}' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
+      - name: Bootstrap immutable main controller
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          TRUSTED_SHA: ${{ github.sha }}
+          EXECUTION_SHA: ${{ needs.integration-context.outputs.execution_sha }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REPOSITORY" = ZhiQiYang/geometry-axiom
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_WORKFLOW_REF" = ZhiQiYang/geometry-axiom/.github/workflows/integration-tests.yml@refs/heads/main
+          test "$GITHUB_SHA" = "$TRUSTED_SHA"
+          git -c core.hooksPath=/dev/null -c core.fsmonitor=false fetch --no-tags --depth=2 --filter=blob:none origin "$TRUSTED_SHA" "$EXECUTION_SHA"
+          test ! -e /tmp/geometry-l2-control
+          mkdir -m 755 /tmp/geometry-l2-control
+          git archive "$TRUSTED_SHA" .github/scripts .github/actions/install-cjk-fonts | tar -x -C /tmp/geometry-l2-control
       - name: Materialize the checked repo ledger for the original mutation gate
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
         run: python3 -B .github/scripts/evidence_records.py materialize --root .
       - name: Build and run assigned non-browser suites
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
         run: |
           ulimit -s 16384
           python3 tests/run_all.py --build --shard '${{ matrix.shard }}/6' --report '${{ runner.temp }}/native-shard-${{ matrix.shard }}/shard-${{ matrix.shard }}.json'
+      - name: Collect isolated original artifacts
+        if: always() && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py --collect
       - name: Preserve original shard receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -88,15 +233,28 @@ jobs:
           path: /tmp/geometry-tests/run_all-logs/
           if-no-files-found: error
           retention-days: 14
+      - name: Preserve raw isolated process logs
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: l2-isolated-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/l2-isolated-logs/
+          if-no-files-found: ignore
+          retention-days: 14
 
   registry-contract:
+    needs: integration-context
     name: registry contract
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
+    defaults:
+      run:
+        shell: ${{ github.event_name == 'workflow_dispatch' && 'python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py {0}' || 'bash --noprofile --norc -e -o pipefail {0}' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
           fetch-depth: 2
           filter: blob:none
           sparse-checkout-cone-mode: false
@@ -106,12 +264,34 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
+      # P536L2_CI_REGISTRY_CONTEXT: registry derives dispatch trust by re-reading
+      # the API and actual merge parents; GITHUB_SHA stays the real trigger SHA.
+      - name: Bootstrap immutable main controller
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          TRUSTED_SHA: ${{ github.sha }}
+          EXECUTION_SHA: ${{ needs.integration-context.outputs.execution_sha }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REPOSITORY" = ZhiQiYang/geometry-axiom
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_WORKFLOW_REF" = ZhiQiYang/geometry-axiom/.github/workflows/integration-tests.yml@refs/heads/main
+          test "$GITHUB_SHA" = "$TRUSTED_SHA"
+          git -c core.hooksPath=/dev/null -c core.fsmonitor=false fetch --no-tags --depth=2 --filter=blob:none origin "$TRUSTED_SHA" "$EXECUTION_SHA"
+          test ! -e /tmp/geometry-l2-control
+          mkdir -m 755 /tmp/geometry-l2-control
+          git archive "$TRUSTED_SHA" .github/scripts .github/actions/install-cjk-fonts | tar -x -C /tmp/geometry-l2-control
       - name: Verify fragmented registries and their named withdrawals
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EVENT_NAME: ${{ github.event_name }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          EVENT_NAME: ${{ needs.integration-context.outputs.event_name }}
+          PR_HEAD: ${{ needs.integration-context.outputs.pr_head }}
         run: python3 -B tests/registry_migrate.py check --self-test --report '${{ runner.temp }}/registry-contract.json'
+      - name: Collect isolated original artifacts
+        if: always() && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py --collect
       - name: Preserve registry contract proof
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -120,30 +300,63 @@ jobs:
           path: ${{ runner.temp }}/registry-contract.json
           if-no-files-found: error
           retention-days: 14
+      - name: Preserve raw isolated process logs
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: l2-isolated-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/l2-isolated-logs/
+          if-no-files-found: ignore
+          retention-days: 14
 
   native-complete:
     name: native complete coverage
-    runs-on: ubuntu-latest
-    needs: [native, registry-contract]
-    if: always()
+    runs-on: ubuntu-24.04
+    needs: [integration-context, native, registry-contract]
+    if: always() && needs.integration-context.result == 'success'
     timeout-minutes: 5
+    defaults:
+      run:
+        shell: ${{ github.event_name == 'workflow_dispatch' && 'python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py {0}' || 'bash --noprofile --norc -e -o pipefail {0}' }}
     steps:
       - name: Require registry contract success
         env:
           REGISTRY_RESULT: ${{ needs.registry-contract.result }}
         run: test "$REGISTRY_RESULT" = success
+        shell: bash
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
           fetch-depth: 2
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
             !/evidence/
+      - name: Bootstrap immutable main controller
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          TRUSTED_SHA: ${{ github.sha }}
+          EXECUTION_SHA: ${{ needs.integration-context.outputs.execution_sha }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REPOSITORY" = ZhiQiYang/geometry-axiom
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_WORKFLOW_REF" = ZhiQiYang/geometry-axiom/.github/workflows/integration-tests.yml@refs/heads/main
+          test "$GITHUB_SHA" = "$TRUSTED_SHA"
+          git -c core.hooksPath=/dev/null -c core.fsmonitor=false fetch --no-tags --depth=2 --filter=blob:none origin "$TRUSTED_SHA" "$EXECUTION_SHA"
+          test ! -e /tmp/geometry-l2-control
+          mkdir -m 755 /tmp/geometry-l2-control
+          git archive "$TRUSTED_SHA" .github/scripts .github/actions/install-cjk-fonts | tar -x -C /tmp/geometry-l2-control
       - name: Prove real coverage test kills a removed suite
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
         run: python3 -B tests/native_sharding_mutation_check.py --output '${{ runner.temp }}/native-sharding-proof'
       - name: Prove archive capability guards with the original mutation judge
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
         run: python3 geometry-core/card-reference/run_archive_mutations.py --output '${{ runner.temp }}/archive-mutations'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -151,7 +364,13 @@ jobs:
           path: ${{ runner.temp }}/native-shards
           merge-multiple: true
       - name: Verify complete disjoint actual execution
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
         run: python3 -B tests/native_shard_receipts.py --input '${{ runner.temp }}/native-shards' --parts 6 --output '${{ runner.temp }}/native-complete.json'
+      - name: Collect isolated original artifacts
+        if: always() && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py --collect
       - name: Preserve coverage and mutation proof
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -164,20 +383,34 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Preserve raw isolated process logs
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: l2-isolated-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/l2-isolated-logs/
+          if-no-files-found: ignore
+          retention-days: 14
+
   # 決策佇列.md「9. … 文件／測試類 PR 只跑相關 job 🔒」(2026-10-13)：PR 只改文件
   # 或與瀏覽器 job 無關的測試檔時略過 browser 系列；native 一律照跑。分類規則與
   # 例外（公理層.md、白話、正典閱讀器、App 直接提供的文件、瀏覽器 job 參照的
   # tests/ 檔）見 .github/scripts/ci_path_scope.py。push 到 main 與任何判不準一律全跑。
   path-scope:
+    needs: integration-context
     name: path scope (文件／測試類 PR 只跑 native)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       browser: ${{ steps.scope.outputs.browser }}
+    defaults:
+      run:
+        shell: ${{ github.event_name == 'workflow_dispatch' && 'python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py {0}' || 'bash --noprofile --norc -e -o pipefail {0}' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
           fetch-depth: 2
           filter: blob:none
           sparse-checkout-cone-mode: false
@@ -192,19 +425,51 @@ jobs:
             /geometry-web/canvas-registry/
             /tests/
             !/tests/evidence/
+      - name: Bootstrap immutable main controller
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          TRUSTED_SHA: ${{ github.sha }}
+          EXECUTION_SHA: ${{ needs.integration-context.outputs.execution_sha }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REPOSITORY" = ZhiQiYang/geometry-axiom
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_WORKFLOW_REF" = ZhiQiYang/geometry-axiom/.github/workflows/integration-tests.yml@refs/heads/main
+          test "$GITHUB_SHA" = "$TRUSTED_SHA"
+          git -c core.hooksPath=/dev/null -c core.fsmonitor=false fetch --no-tags --depth=2 --filter=blob:none origin "$TRUSTED_SHA" "$EXECUTION_SHA"
+          test ! -e /tmp/geometry-l2-control
+          mkdir -m 755 /tmp/geometry-l2-control
+          git archive "$TRUSTED_SHA" .github/scripts .github/actions/install-cjk-fonts | tar -x -C /tmp/geometry-l2-control
       - name: Prove the path classifier on fixed cases
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
         run: python3 -B .github/scripts/ci_path_scope.py --selftest
       - name: Classify this change
         id: scope
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          L2_SCOPE_OUTPUT: browser
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
+          EVENT_NAME: ${{ needs.integration-context.outputs.event_name }}
+          PR_HEAD: ${{ needs.integration-context.outputs.pr_head }}
         run: python3 -B .github/scripts/ci_path_scope.py --event "$EVENT_NAME" --pr-head "$PR_HEAD" --github-output "$GITHUB_OUTPUT"
+      - name: Collect isolated original artifacts
+        if: always() && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py --collect
+      - name: Preserve raw isolated process logs
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: l2-isolated-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/l2-isolated-logs/
+          if-no-files-found: ignore
+          retention-days: 14
 
   browser:
     name: browser (${{ matrix.suite }}${{ matrix.shard && format(' {0}/2', matrix.shard) || '' }})
-    runs-on: ubuntu-latest
-    needs: path-scope
+    runs-on: ubuntu-24.04
+    needs: [integration-context, path-scope]
     if: needs.path-scope.outputs.browser != 'false'
     timeout-minutes: ${{ matrix.timeout }}
     strategy:
@@ -243,29 +508,61 @@ jobs:
       GEOMETRY_GRID_SYSTEM_SCREENSHOT_DIR: /tmp/geometry-grid-screens
       GEOMETRY_R14_SCREENSHOT_DIR: /tmp/geometry-r14-screens
       GEOMETRY_DOCUMENT_SCREENSHOT_DIR: /tmp/geometry-document-screens
+    defaults:
+      run:
+        shell: ${{ github.event_name == 'workflow_dispatch' && 'python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py {0}' || 'bash --noprofile --norc -e -o pipefail {0}' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         if: matrix.suite != 'documents'
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
       - name: Checkout document job primary sources
         if: matrix.suite == 'documents'
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
           filter: blob:none
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
             !/evidence/
+      - name: Bootstrap immutable main controller
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          TRUSTED_SHA: ${{ github.sha }}
+          EXECUTION_SHA: ${{ needs.integration-context.outputs.execution_sha }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REPOSITORY" = ZhiQiYang/geometry-axiom
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_WORKFLOW_REF" = ZhiQiYang/geometry-axiom/.github/workflows/integration-tests.yml@refs/heads/main
+          test "$GITHUB_SHA" = "$TRUSTED_SHA"
+          git -c core.hooksPath=/dev/null -c core.fsmonitor=false fetch --no-tags --depth=2 --filter=blob:none origin "$TRUSTED_SHA" "$EXECUTION_SHA"
+          test ! -e /tmp/geometry-l2-control
+          mkdir -m 755 /tmp/geometry-l2-control
+          git archive "$TRUSTED_SHA" .github/scripts .github/actions/install-cjk-fonts | tar -x -C /tmp/geometry-l2-control
+      - name: Trusted font install without Actions cache
+        if: github.event_name == 'workflow_dispatch'
+        timeout-minutes: 8
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py --install-fonts
       - name: Build current native executables
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
         run: npm run build
       - name: Install Chinese fonts for visual verification
         # 原 8 分鐘時限保留在這一步（涵蓋快取還原＋安裝），不放寬。
+        if: github.event_name != 'workflow_dispatch'
         timeout-minutes: 8
         uses: ./.github/actions/install-cjk-fonts
       - name: Run actual browser regression group
-        shell: bash
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
         run: |
           ulimit -s 16384
           test -x "$GEOMETRY_CHROME"
@@ -326,7 +623,7 @@ jobs:
               receipt="$RUNNER_TEMP/canvas-shard-$GEOMETRY_CANVAS_SHARD"
               # Every fresh shard prepares the screenshot parent before its harness starts.
               node -e 'require("node:fs").mkdirSync(require("node:path").join(require("node:os").tmpdir(),"geometry-tests"),{recursive:true})' &&
-                EXPECTED_EXECUTION_SHA='${{ github.sha }}' PR_HEAD_SHA='${{ github.event.pull_request.head.sha || github.sha }}' python3 -B .github/scripts/canvas_evidence.py run --shard "$GEOMETRY_CANVAS_SHARD/2" --out "$receipt"
+                EXPECTED_EXECUTION_SHA='${{ needs.integration-context.outputs.execution_sha }}' PR_HEAD_SHA='${{ needs.integration-context.outputs.pr_head || needs.integration-context.outputs.execution_sha }}' python3 -B .github/scripts/canvas_evidence.py run --shard "$GEOMETRY_CANVAS_SHARD/2" --out "$receipt"
               ;;
             space) GEOMETRY_CDP_PORT=9347 node geometry-web/space_model_test.js ;;
             timber) GEOMETRY_CDP_PORT=9348 GEOMETRY_TIMBER_ONLY=1 node geometry-web/space_model_test.js ;;
@@ -343,6 +640,10 @@ jobs:
           fi
           cat /tmp/geometry-integration-server.log
           exit "$status"
+      - name: Collect isolated original artifacts
+        if: always() && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py --collect
       - name: Preserve canvas shard raw and source receipts
         if: always() && matrix.suite == 'canvas'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -393,39 +694,73 @@ jobs:
           path: /tmp/geometry-document-screens/*.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Preserve raw isolated process logs
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: l2-isolated-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/l2-isolated-logs/
+          if-no-files-found: ignore
+          retention-days: 14
 
   browser-canvas-complete:
     name: browser (canvas) complete coverage
-    runs-on: ubuntu-latest
-    needs: browser
-    if: always()
+    runs-on: ubuntu-24.04
+    needs: [integration-context, browser]
+    if: always() && needs.integration-context.result == 'success'
     timeout-minutes: 5
     env:
       PYTHONDONTWRITEBYTECODE: '1'
+    defaults:
+      run:
+        shell: ${{ github.event_name == 'workflow_dispatch' && 'python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py {0}' || 'bash --noprofile --norc -e -o pipefail {0}' }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+          ref: ${{ needs.integration-context.outputs.execution_sha }}
           fetch-depth: 2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
+      - name: Bootstrap immutable main controller
+        if: github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          TRUSTED_SHA: ${{ github.sha }}
+          EXECUTION_SHA: ${{ needs.integration-context.outputs.execution_sha }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = workflow_dispatch
+          test "$GITHUB_REPOSITORY" = ZhiQiYang/geometry-axiom
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_WORKFLOW_REF" = ZhiQiYang/geometry-axiom/.github/workflows/integration-tests.yml@refs/heads/main
+          test "$GITHUB_SHA" = "$TRUSTED_SHA"
+          git -c core.hooksPath=/dev/null -c core.fsmonitor=false fetch --no-tags --depth=2 --filter=blob:none origin "$TRUSTED_SHA" "$EXECUTION_SHA"
+          test ! -e /tmp/geometry-l2-control
+          mkdir -m 755 /tmp/geometry-l2-control
+          git archive "$TRUSTED_SHA" .github/scripts .github/actions/install-cjk-fonts | tar -x -C /tmp/geometry-l2-control
       - name: Recompute path scope with the same classifier as the browser gate
         id: scope
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          L2_SCOPE_OUTPUT: browser
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
+          EVENT_NAME: ${{ needs.integration-context.outputs.event_name }}
+          PR_HEAD: ${{ needs.integration-context.outputs.pr_head }}
         run: python3 -B .github/scripts/ci_path_scope.py --event "$EVENT_NAME" --pr-head "$PR_HEAD" --github-output "$GITHUB_OUTPUT"
       - name: Prove the verifier rejects missing, extra, duplicated, incomplete and drifted shards
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
         run: node --test --test-reporter=spec tests/test_canvas_shards.js
       - name: Browser groups were skipped only because of the documented path scope
         if: steps.scope.outputs.browser == 'false'
         env:
           BROWSER_RESULT: ${{ needs.browser.result }}
         run: test "$BROWSER_RESULT" = skipped
+        shell: bash
       - name: Require every original browser group and canvas shard to succeed
         if: steps.scope.outputs.browser != 'false'
         env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
           BROWSER_RESULT: ${{ needs.browser.result }}
         run: test "$BROWSER_RESULT" = success
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -436,9 +771,14 @@ jobs:
       - name: Verify source-bound raw journals and complete disjoint canvas sections against golden
         if: steps.scope.outputs.browser != 'false'
         env:
-          EXPECTED_EXECUTION_SHA: ${{ github.sha }}
-          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
+          EXPECTED_EXECUTION_SHA: ${{ needs.integration-context.outputs.execution_sha }}
+          PR_HEAD_SHA: ${{ needs.integration-context.outputs.pr_head || needs.integration-context.outputs.execution_sha }}
         run: python3 -B .github/scripts/canvas_evidence.py verify --artifacts "$RUNNER_TEMP/canvas-shards" --out "$RUNNER_TEMP/canvas-complete"
+      - name: Collect isolated original artifacts
+        if: always() && github.event_name == 'workflow_dispatch'
+        shell: bash
+        run: python3 -I -B /tmp/geometry-l2-control/.github/scripts/l2_job_shell.py --collect
       - name: Preserve canvas coverage summary
         if: always() && steps.scope.outputs.browser != 'false'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -446,4 +786,12 @@ jobs:
           name: canvas-complete-coverage
           path: ${{ runner.temp }}/canvas-complete/
           if-no-files-found: error
+          retention-days: 14
+      - name: Preserve raw isolated process logs
+        if: always() && github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: l2-isolated-${{ github.job }}-${{ strategy.job-index }}
+          path: ${{ runner.temp }}/l2-isolated-logs/
+          if-no-files-found: ignore
           retention-days: 14

@@ -115,6 +115,37 @@ def trusted_base(root, explicit=None):
         return {'sha': None, 'source': 'none; new receipts require online verification'}
     event = os.environ.get('EVENT_NAME') or os.environ.get('GITHUB_EVENT_NAME')
     actual = git_head(root)
+    # A generic manual capture has no implicit trust anchor. An L2 request is
+    # identified independently of helper availability, so deleting the helper
+    # cannot silently turn the authenticated integration path into that mode.
+    workflow_path = os.environ.get('GITHUB_WORKFLOW_REF', '').partition('@')[0]
+    l2_requested = ('L2_TRUSTED_CONTEXT' in os.environ
+                    or workflow_path == 'ZhiQiYang/geometry-axiom/.github/workflows/integration-tests.yml')
+    dispatch = (event == 'workflow_dispatch'
+                or os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch')
+    if dispatch and l2_requested:
+        # L2: a dispatch is hosted on main but executes the PR's real merge
+        # commit. Authenticate it independently; never rewrite GITHUB_SHA or
+        # pretend the dispatch was a pull_request event.
+        require(event == 'workflow_dispatch' and os.environ.get('GITHUB_EVENT_NAME') == 'workflow_dispatch',
+                'P536L2_CI_REGISTRY_DISPATCH_ONLY')
+        helper = Path(os.environ.get('L2_TRUSTED_CONTEXT', ''))
+        temporary = Path(os.environ.get('RUNNER_TEMP', ''))
+        require(temporary.is_absolute() and helper == temporary / 'l2-integration-context.py'
+                and helper.is_file() and not helper.is_symlink(), 'P536L2_CI_REGISTRY_TRUSTED_HELPER')
+        trigger = os.environ.get('GITHUB_SHA', '')
+        require(re.fullmatch('[0-9a-f]{40}', trigger), 'P536L2_CI_EVENT_SHA')
+        original = subprocess.run(['git', 'show', trigger + ':.github/scripts/l2_integration_context.py'],
+                                  cwd=root, capture_output=True, timeout=60, check=False)
+        require(original.returncode == 0 and hashlib.sha256(original.stdout).digest()
+                == hashlib.sha256(helper.read_bytes()).digest(), 'P536L2_CI_REGISTRY_TRUSTED_HELPER')
+        spec = importlib.util.spec_from_file_location('l2_trusted_integration_context', helper)
+        context = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(context)
+        api = context.GitHub(os.environ.get('GH_TOKEN', ''))
+        payload = context.unique_json(Path(os.environ['GITHUB_EVENT_PATH']).read_bytes())
+        parents = run(['git', 'rev-list', '--parents', '-n', '1', 'HEAD'], cwd=root).strip().split()[1:]
+        return context.registry_base(os.environ, payload, api, api.download, actual, parents)
     require(actual == os.environ.get('GITHUB_SHA'), 'R386_CI_CHECKOUT_DIFFERS_FROM_EVENT')
     if event == 'pull_request':
         head = os.environ.get('PR_HEAD', '')
