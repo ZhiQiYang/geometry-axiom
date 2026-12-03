@@ -1,0 +1,48 @@
+name: Recheck the original H7 five-minute evidence job
+on:
+  push:
+    branches: [codex/h7-exact-freshness-3dd954294624-sparse]
+permissions:
+  contents: read
+jobs:
+  evidence-store:
+    name: repo evidence freshness
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+          ref: 9e4a5e2915097b2b5a1f3cf2f4f99ebbe67fce09
+      - name: Prove evidence storage, source selection and CI entry points
+        run: |
+          python3 -B .github/scripts/test_evidence_records.py
+          python3 -B .github/scripts/test_evidence_candidates.py
+          python3 -B .github/scripts/test_evidence_train.py
+          python3 -B .github/scripts/test_evidence_candidate_monotonic.py
+          python3 -B .github/scripts/test_evidence_architecture.py
+          python3 -B .github/scripts/test_evidence_workflow.py
+      - name: Require immutable base candidates to remain in the head tree
+        env:
+          BASE_SHA: 16f64b652bf9100c8db1d563dbba5b1c7f42a459
+          HEAD_SHA: 9e4a5e2915097b2b5a1f3cf2f4f99ebbe67fce09
+        run: |
+          case "$BASE_SHA" in
+            ''|0000000000000000000000000000000000000000) exit 0 ;;
+          esac
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE_SHA"
+          fi
+          python3 -B .github/scripts/evidence_candidate_monotonic.py \
+            --root . --base "$BASE_SHA" --head "$HEAD_SHA"
+      - name: Require complete fresh mutation records and global architecture evidence
+        run: |
+          python3 -B .github/scripts/evidence_records.py check --root .
+          python3 -B .github/scripts/evidence_architecture.py check --root .
+
