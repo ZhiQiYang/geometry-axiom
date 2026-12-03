@@ -59,7 +59,7 @@ window.PanelFillWorkspace = (() => {
     s.draft={finishId:value?.id??s.ids.finishSurface,name:value?.name??'',origin:frame?.origin.map(String)??['','',''],
       U:frame?.U??'',V:frame?.V??'',N:frame?.N??'',side:value?String(value.structureSide):'',
       obstacles:value?clone(value.obstacles):[],fill:false,host:false,remove:null};
-    if(!value){const frame=placementFrame(s);if(frame)Object.assign(s.draft,frame);} // B183_FRAME_PREFILL
+    if(!value&&!s.spaceFace){const frame=placementFrame(s);if(frame)Object.assign(s.draft,frame);} // B183_FRAME_PREFILL
     selectFill(s,record?String(fillRecords(s,record.id)[0]?.definition.id??'new'):'new');
   }
   function selectFill(s,idValue) {
@@ -518,8 +518,7 @@ window.PanelFillWorkspace = (() => {
       }
     }catch(error){if(active===s){s.reason=error.message;display();}}
   }
-  async function open(boundaryId,trigger,continuation=null) {
-    const options=continuation||{};
+  async function open(boundaryId,trigger,continuation=null,options={}) {
     if(options.isCurrent&&!options.isCurrent())return false;
     if(continuation){if(sourceReturn!==continuation)return false;}else sourceReturn=null;
     if(active&&!close(continuation))return false;
