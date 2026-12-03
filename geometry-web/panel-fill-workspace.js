@@ -44,9 +44,10 @@ window.PanelFillWorkspace = (() => {
   }
   function selectFinish(s,idValue) {
     const record=finishRecords(s).find(r=>String(r.id)===idValue),value=record?A.definition(record,'finish'):null;
+    const frame=value?.frame||s.spaceFace?.frame;
     s.selection={finish:record?.id??null,fill:null,host:null};
-    s.draft={finishId:value?.id??s.ids.finishSurface,name:value?.name??'',origin:value?.frame.origin.map(String)??['','',''],
-      U:value?.frame.U??'',V:value?.frame.V??'',N:value?.frame.N??'',side:value?String(value.structureSide):'',
+    s.draft={finishId:value?.id??s.ids.finishSurface,name:value?.name??'',origin:frame?.origin.map(String)??['','',''],
+      U:frame?.U??'',V:frame?.V??'',N:frame?.N??'',side:value?String(value.structureSide):'',
       obstacles:value?clone(value.obstacles):[],fill:false,host:false,remove:null};
     selectFill(s,record?String(fillRecords(s,record.id)[0]?.definition.id??'new'):'new');
   }
@@ -274,12 +275,14 @@ window.PanelFillWorkspace = (() => {
     if(!state)return '<p>尚無目前輸入的原生結果。</p>';
     const finishes=state.finishSurfaces.filter(f=>f.boundaryId===s.boundaryId),ids=new Set(finishes.map(f=>f.id));
     const fills=state.panelFills.filter(f=>ids.has(f.definition.finishSurfaceId)).map(f=>f.derived?f:{...f,derived:{error:'原生結果未完整提供'}}),fillIds=new Set(fills.map(f=>f.definition.id));
+    const spatial=s.candidate?.spatial?.after||(['editing','committed'].includes(s.phase)?s.spatial:null);
     return `<section class="pf-results" aria-label="原生完成面結果"><h3>${s.candidate?'候選結果（尚未套用）':'正式來源結果'}</h3>
       ${s.candidate?impact(s.candidate):''}
       ${builderSupported(s)||snapshotSupported(s)?fills.map(f=>`<details data-pf-fill-actions="${f.definition.id}"><summary>鋪排 #${f.definition.id} 動作</summary><div class="pf-fill-actions">${builderSupported(s)?`<button type="button" data-pf-action="suggest-timbers" data-pf-fill-id="${f.definition.id}"${builderAvailable(s)?'':' disabled'}>建議角材</button>`:''}${snapshotSupported(s)?`<button type="button" data-pf-action="grid-snapshot" data-pf-fill-id="${f.definition.id}"${snapshotAvailable(s)?'':' disabled'}>取獨立網格快照</button>`:''}</div></details>`).join(''):''}
-      ${finishes.map(f=>`<details><summary>${esc(f.name)} · 完成面 #${f.id} · ${f.derived?.error?'錯誤':'原生框架與障礙'}</summary>${table(['欄位','精確原生值'],[['frame',f.frame],['結構側',f.structureSide],['明選障礙',f.obstacles],['region',f.derived?.region],['障礙判定',f.derived?.obstacles],...(f.derived?.error?[['錯誤',f.derived.error]]:[])])}</details>`).join('')}
+      ${window.PanelFillSpatial?window.PanelFillSpatial.render(spatial):''}
+      ${spatial?`<details data-pf5-source-details><summary>完整完成面與宿主來源</summary><pre>${esc(JSON.stringify({finishSurfaces:finishes,derivedPlacements:state.derivedPlacements.filter(h=>fillIds.has(h.definition.fillId))},null,2))}</pre></details>`:finishes.map(f=>`<details><summary>${esc(f.name)} · 完成面 #${f.id} · ${f.derived?.error?'錯誤':'原生框架與障礙'}</summary>${table(['欄位','精確原生值'],[['frame',f.frame],['結構側',f.structureSide],['明選障礙',f.obstacles],['region',f.derived?.region],['障礙判定',f.derived?.obstacles],...(f.derived?.error?[['錯誤',f.derived.error]]:[])])}</details>`).join('')}
       ${fills.map(f=>{const d=f.derived;return `<article data-pf-fill-result="${f.definition.id}"><h4>鋪排 #${f.definition.id}</h4>${d?.error?'<p role="alert">原生錯誤：'+esc(d.error)+'</p>':`${picture(f)}<p>片數 ${esc(d.tileCount)} · 裁片數 ${esc(d.fragmentCount)} · 整片 ${esc(d.wholeCount)} · 厚 ${esc(d.thickness)} mm</p>${table(['裁片完整 key','面積 mm²'],list(d.tiles).flatMap(t=>list(t.fragments).map(p=>[p.key,p.area])))}<h5>有效板縫／支撐</h5><p>X 來源：參數 ${esc(f.definition.threshold.parameterId)}／欄位 ${esc(f.definition.threshold.fieldId)}</p>${table(['seam','區間','左側實寬 mm','右側實寬 mm','有效 X mm','判定'],list(d.support).map(p=>[p.seam,p.range,p.left,p.right,d.threshold?d.threshold.num+'/'+d.threshold.den:'未提供',p.supported?'支撐足夠':'支撐不足（可保存）']))}<details><summary>完整板縫鍵、非板縫與障礙分層</summary>${table(['類型','精確原生值'],[['有效板縫',d.effectiveSeams],['非板縫（不是支撐不足）',d.nonSeams],['非板縫原因',d.nonSeamReason],['障礙分層',d.obstacles]])}</details>`}<details><summary>定義來源（與有效值分開）</summary><pre>${esc(JSON.stringify(f.definition,null,2))}</pre></details></article>`;}).join('')}
-      ${state.derivedPlacements.filter(h=>fillIds.has(h.definition.fillId)).map(h=>`<details><summary>宿主 #${h.definition.id} · ${h.derived?.error?'錯誤':'原生 h／框架／完整邊鍵'}</summary>${table(['欄位','精確原生值'],[['h 來源',h.definition.h],['h 有效值',h.derived?.h],['frame',h.derived?.frame],['components／完整邊鍵',h.derived?.components],...(h.derived?.error?[['錯誤',h.derived.error]]:[])])}</details>`).join('')}
+      ${spatial?'':state.derivedPlacements.filter(h=>fillIds.has(h.definition.fillId)).map(h=>`<details><summary>宿主 #${h.definition.id} · ${h.derived?.error?'錯誤':'原生 h／框架／完整邊鍵'}</summary>${table(['欄位','精確原生值'],[['h 來源',h.definition.h],['h 有效值',h.derived?.h],['frame',h.derived?.frame],['components／完整邊鍵',h.derived?.components],...(h.derived?.error?[['錯誤',h.derived.error]]:[])])}</details>`).join('')}
       ${list(state.fillGrids).filter(g=>fillIds.has(g.definition.fillId)).map(g=>`<details data-pf-grid-result="${g.id}"><summary>來源主格 #${g.id} · 跟隨鋪排 #${g.definition.fillId}</summary>
         <p>定義來源與下方原生有效值分開保存；修改來源鋪排需重新預覽，取消不改正式主格。</p>
         ${readableTable('主格定義與有效值',[{definition:g.definition,derived:g.derived}])}</details>`).join('')}</section>`;
@@ -308,9 +311,11 @@ window.PanelFillWorkspace = (() => {
     pane.innerHTML=`<section class="pf-workspace" data-pf-workspace="${s.boundaryId}" aria-labelledby="pfTitle"><div class="pf-heading"><h2 id="pfTitle" tabindex="-1">完成面與鋪排</h2><button type="button" data-pf-action="close"${['confirming','unknown'].includes(s.phase)?' disabled':''}>返回面設定</button></div>
       <label>面內工作<select data-face-product-mode${s.dirty||['loading','previewing','confirmable','confirming','unknown'].includes(s.phase)?' disabled':''}><option value="finish">完成面與鋪排</option><option value="framing">平釘天花骨架（矩形第一片）</option><option value="framing-fixed">平釘天花骨架（政策 A 固定治具）</option><option value="framing-beam">平釘天花骨架（單一直樑）</option></select></label>
       <p class="pf-status" data-pf-status="${s.phase}" role="status" aria-live="polite">${esc(s.reason)}</p>
+      ${s.spaceFace?`<p data-pf-space-source>獨立副本來源：${esc(s.spaceFace.modelName)}／${esc(s.spaceFace.label)}。框架已核對；副本不跟隨空間模型，結構側與物理來源仍需明選。</p>`:''}
       ${s.draft?form(s):''}
-      <details class="pf-source-preparation"><summary>來源與本片能力</summary><p>材料與尺寸參數須先在既有工程規格獨立確認。取消本次鋪排不會撤回先前已正式確認的來源。</p><button type="button" data-pf-action="sources"${['confirming','unknown'].includes(s.phase)?' disabled':''}>前往既有工程規格準備來源</button><p>本片：完成面、鋪排、板縫支撐與派生宿主（PF1–3＋PF-H）${s.contract?.supportedActions.includes('create-from-fill-grid')?'，以及既有宿主的跟隨鋪排主格（PF-4A）':''}。${builderSupported(s)?'正式鋪排可進入「建議角材」明選、預覽與確認（PF-6）。':''}${snapshotSupported(s)?'可從正式鋪排明取獨立網格快照（PF-4B），只含原生接受的規則型鋪排，完整局部覆寫尚未提供。':'PF-4B 獨立網格快照尚未提供。'}PF-5 空間流程尚未提供。整體 complete:false。</p><p>服務支援：${esc(s.contract?.supportedActions.join('、')??'尚未取得相容契約')}；範圍完整：${s.contract?String(s.contract.completeForScope):'未知'}。</p></details>
+      <details class="pf-source-preparation"><summary>來源與本片能力</summary><p>材料與尺寸參數須先在既有工程規格獨立確認。取消本次鋪排不會撤回先前已正式確認的來源。</p><button type="button" data-pf-action="sources"${['confirming','unknown'].includes(s.phase)?' disabled':''}>前往既有工程規格準備來源</button><p>本片：完成面、鋪排、板縫支撐與派生宿主（PF1–3＋PF-H）${s.contract?.supportedActions.includes('create-from-fill-grid')?'，以及既有宿主的跟隨鋪排主格（PF-4A）':''}。${builderSupported(s)?'正式鋪排可進入「建議角材」明選、預覽與確認（PF-6）。':''}${snapshotSupported(s)?'可從正式鋪排明取獨立網格快照（PF-4B），只含原生接受的規則型鋪排，完整局部覆寫尚未提供。':'PF-4B 獨立網格快照尚未提供。'}保存空間的實際邊界面可明示複製為獨立完成面來源。整體 complete:false。</p><p>服務支援：${esc(s.contract?.supportedActions.join('、')??'尚未取得相容契約')}；範圍完整：${s.contract?String(s.contract.completeForScope):'未知'}。</p></details>
       ${s.draft?results(s):''}
+      ${s.spatial?'<p>PF-5 提供雙層、交界及原生三視圖診斷；角材層是可用包絡，接法仍未選。</p>':''}
       ${(s.candidate?.violations?.length||s.candidate?.uiContract.errors.length)?`<section class="pf-diagnostics" role="alert"><h3>原生診斷</h3><pre>${esc(JSON.stringify({violations:s.candidate?.violations,errors:s.candidate?.uiContract.errors},null,2))}</pre></section>`:''}
       <div class="pf-actions"><button type="button" data-pf-action="preview"${!s.draft||s.retired||['loading','previewing','confirming','unknown'].includes(s.phase)?' disabled':''}>預覽</button><button type="button" data-pf-action="confirm"${s.phase!=='confirmable'||s.retired?' disabled':''}>確認一次變更</button><button type="button" data-pf-action="cancel"${['confirming','unknown'].includes(s.phase)?' disabled':''}>取消／返回</button></div></section>`;
     const region=pane.querySelector('[data-pf-workspace]');
@@ -427,12 +432,23 @@ window.PanelFillWorkspace = (() => {
       }
     }catch(error){if(active===s){s.reason=error.message;display();}}
   }
-  async function open(boundaryId,trigger) {
+  async function open(boundaryId,trigger,options={}) {
+    if(options.isCurrent&&!options.isCurrent())return false;
     if(active&&!close())return false;
     const s=new A.Session(Number(boundaryId),()=>{if(active===s)display();});active=s;s.trigger=trigger;
+    const owns=()=>active===s&&!s.retired&&(!options.isCurrent||options.isCurrent());
+    const rejectLate=()=>{if(active===s)retireContext();return false;};
     display();
-    try{await s.read();if(active!==s||s.retired)return false;selectFinish(s,String(finishRecords(s)[0]?.id??'new'));display();return true;}
-    catch(error){if(active===s){s.phase='invalid';s.reason=error.message;display();}return false;}
+    try{await s.read();if(!owns())return rejectLate();
+      if(options.spaceFace){
+        const all=await apiRequest('surfaces');s.assertCurrent();if(!owns())return rejectLate();
+        const placements=all.ok===true&&Array.isArray(all.surfaces)?all.surfaces.filter(item=>item.id===Number(boundaryId)&&item.boundary===Number(boundaryId)):[];
+        const expected=options.spaceFace.frame,axes={'+X':[1,0,0],'-X':[-1,0,0],'+Y':[0,1,0],'-Y':[0,-1,0],'+Z':[0,0,1],'-Z':[0,0,-1]},placement=placements[0];
+        if(placements.length!==1||JSON.stringify([placement.origin,placement.u,placement.v])!==JSON.stringify([expected.origin,axes[expected.U],axes[expected.V]]))throw new Error('已複製面的原生框架已改變，請重新核對此面；沒有套用舊空間框架。');
+        s.spaceFace=clone(options.spaceFace); // PF5_SPACE_FORM_EXACT_NATIVE_FRAME
+      }
+      selectFinish(s,String(finishRecords(s)[0]?.id??'new'));display();return true;}
+    catch(error){if(!owns())return rejectLate();if(active===s){s.phase='invalid';s.reason=error.message;display();}return false;}
   }
   function close() {
     if(window.PanelFillSnapshotWorkspace?.close()===false)return false;
