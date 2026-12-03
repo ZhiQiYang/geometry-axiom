@@ -86,7 +86,6 @@ case "$GROUP" in
     test -x "$GEOMETRY_BRIDGE" && test -x "$GEOMETRY_MODEL_BASE"
     if [[ "$GROUP" == author-d04 ]]; then export AUTHOR_ONLY=D04; fi
     bash witness/18-8-diagnostics.sh | tee "$OUT/browser.log" ;;
-  full-main) bash witness/final-flow.sh | tee "$OUT/browser.log" ;;
-  form-main) bash witness/form-main.sh | tee "$OUT/browser.log" ;;
+  full-main|form-main) bash witness/form-main.sh | tee "$OUT/browser.log" ;;
   *) exit 2 ;;
 esac

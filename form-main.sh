@@ -21,6 +21,12 @@ serve-wt.sh 5a62cadd0d0f970a20f53e6c5c29a0e510a5083c
 verify_checks.py db6051320317495af3d1cf991d8fde657d2682f0
 PINS
 cp "$dest/verify_checks.py" "$OUT/"
+if [[ "$GROUP" == full-main ]]; then
+  cp "$dest/walk_flow.js" "$OUT/original-walk.js"
+  python3 witness/final-flow.py "$OUT/original-walk.js" "$dest/walk_flow.js"
+  cp "$dest/walk_flow.js" "$OUT/direct-walk.js"
+  sha256sum "$OUT/original-walk.js" "$OUT/direct-walk.js" >> "$OUT/source.txt"
+fi
 if [[ ! -x /opt/node24/bin/node ]]; then
   sudo mkdir -p /opt/node24/bin
   sudo ln -s "$(command -v node)" /opt/node24/bin/node
