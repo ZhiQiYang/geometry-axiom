@@ -2,7 +2,26 @@
 module.exports = async function ({ L, S, width, mode, check, snap, enterSourceFace }) {
   await enterSourceFace();
   const components = '[data-fi-tab="components"]';
-  if (!await L.visible(S, components)) await L.click(S, '#workspaceToggleRight');
+  async function clickToolbar(selector) {
+    const move = await S.p.evaluate(sel => {
+      const button = document.querySelector(sel), strip = button?.closest('.object-workspace-actions');
+      if (!strip || strip.scrollWidth <= strip.clientWidth) return null;
+      const view = strip.getBoundingClientRect(), r = button.getBoundingClientRect();
+      const deltaX = r.right > view.right ? Math.ceil(r.right - view.right) + 4 :
+        r.left < view.left ? Math.floor(r.left - view.left) - 4 : 0;
+      return deltaX ? {x:view.left + 12,y:view.top + view.height / 2,deltaX} : null;
+    }, selector);
+    if (move) {
+      await S.cdp.send('Input.dispatchMouseEvent',{type:'mouseWheel',...move,deltaY:0});
+      await L.sleep(400);
+    }
+    const r = await L.reveal(S,selector);
+    const hit = r && await S.p.evaluate(([sel,x,y])=>document.querySelector(sel).contains(document.elementFromPoint(x,y)),[selector,r.x,r.y]);
+    if (!hit) throw Error('工具列按鈕未命中 ' + selector);
+    await L.clickAt(S,r.x,r.y);
+    await L.sleep(800);
+  }
+  if (!await L.visible(S, components)) await clickToolbar('#workspaceToggleRight');
   await L.click(S, components);
   await L.click(S, '[data-component-tab="timber"]');
   const page = S.p;
@@ -74,7 +93,7 @@ module.exports = async function ({ L, S, width, mode, check, snap, enterSourceFa
   await snap('08-timber-export');
   if (mode === 'after') await download('#timberScheduleCSV','timber.csv');
   if (width===390 && await page.locator('#workspaceToggleLeft').getAttribute('aria-expanded')!=='true')
-    await L.click(S,'#workspaceToggleLeft');
+    await clickToolbar('#workspaceToggleLeft');
   const empty=await L.byText(S,'#faceLayerList .fl-empty',mode==='before' ? /沒有直屬角材/ : /面 1 的鋪排承載面上有 15 支角材/);
   if (!empty) throw Error('V533_09_EXPECT_SOURCE_MESSAGE');
   const r=await L.reveal(S,empty.sel,empty.nth);

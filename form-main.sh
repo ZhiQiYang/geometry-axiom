@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source_sha=2cbbb3d2221369173896e8ccfe7527e18f7225a7
+source_sha=51f207cc35a79e7abc1d4db5b66b4c9f112db092
 source_dir=tests/diagnostics/b183/scripts
 root="$TMPDIR/b183-witness"
 dest="$root/$source_dir"
@@ -12,7 +12,7 @@ while read -r file pin; do
   test "$(git hash-object "$dest/$file")" = "$pin"
   printf '%s\n' "$source_sha $pin $file" >> "$OUT/source.txt"
 done <<'PINS'
-walk_flow.js b20f4cc47c2fcfa51cacfa67fb4b605dda5b8ed2
+walk_flow.js 707df70730c6fa84f29d4dea504d45dd1944e445
 lesson_probe.js 4692e72c0d8cfa41a6bb21f7a6736c42c64acff0
 pointer_probe.js a8f619adfd73809ae37d352c2c402586a507039a
 run_flow.sh 654c0564ec8d6b3a79fcb7fc452caaed7931946c
