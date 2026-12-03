@@ -238,6 +238,12 @@ H4_ADDED_ORDERS = {
     'node:h4_pf6_native': 'new/node__h4_pf6_native',
     'py:test_panel_fill_snapshot': 'new/py__test_panel_fill_snapshot',
     'py:test_panel_fill_snapshot_intake': 'new/py__test_panel_fill_snapshot_intake',
+    'node:panel_fill_snapshot_session': 'new/node__panel_fill_snapshot_session',
+    'node:panel_fill_snapshot_host': 'new/node__panel_fill_snapshot_host',
+    'node:panel_fill_snapshot_workspace': 'new/node__panel_fill_snapshot_workspace',
+    'py:test_panel_fill_snapshot_owner': 'new/py__test_panel_fill_snapshot_owner',
+    'py:test_panel_fill_snapshot_transport': 'new/py__test_panel_fill_snapshot_transport',
+    'node:h4_pf4b_bridge': 'new/node__h4_pf4b_bridge',
 }
 H4_ADDED_SUITES = frozenset(H4_ADDED_ORDERS)
 

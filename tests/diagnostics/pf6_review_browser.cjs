@@ -76,7 +76,11 @@ async function exercise(url,width,mode,runtime){
     if(width===390)await page.locator('#toggleLeft').click();
     await row.dblclick();await page.waitForFunction(()=>oc.focus?.t==='face'&&oc.focus.id===8);
     if(width===390)await page.locator('#workspaceToggleRight').click();
-    for(const selector of ['[data-fi-tab="prop"]','[data-face-settings="8"]','[data-panel-fill-open="8"]','[data-pf-action="suggest-timbers"][data-pf-fill-id="1"]'])await page.locator(selector).click();
+    for(const selector of ['[data-fi-tab="prop"]','[data-face-settings="8"]','[data-panel-fill-open="8"]','[data-pf-action="suggest-timbers"][data-pf-fill-id="1"]']) {
+      const actions=page.locator('[data-pf-fill-actions]').filter({has:page.locator(selector)});
+      if(await actions.count()&&await actions.getAttribute('open')===null)await actions.locator(':scope > summary').click();
+      await page.locator(selector).click();
+    }
     const field=name=>page.locator(`[data-pf6-field="${name}"]`),action=name=>page.locator(`[data-pf6-action="${name}"]`);
     for(const [slot,mm] of [['A','27'],['B','30']]){await field(slot+'.kind').selectOption('literal');await field(slot+'.value').fill(mm);}
     await field('primaryAlong').selectOption('u');
