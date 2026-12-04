@@ -1,0 +1,83 @@
+name: 核對 H4 仲裁與 Z3 測具取得的租約
+on:
+  push:
+    branches: [codex/line4-z3-origin-audit-20261204]
+    paths: ['.github/workflows/z3.yml']
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 9df85944d4478ea8df2269765e585437b424f6cd
+          path: first
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tests/test_z3_frontend_lifecycle.js
+            /tests/fixtures/*.cjs
+            /geometry-web/*.js
+            /geometry-web/vendor/fflate/umd/index.js
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2bc6102e2dca27b3bdc19879a296296753d6bfed
+          path: h4
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tests/test_z3_frontend_lifecycle.js
+            /tests/fixtures/*.cjs
+            /geometry-web/*.js
+            /geometry-web/vendor/fflate/umd/index.js
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 43ef9d1d5374075126d7ee70dc43af2a0adf4ba7
+          path: join
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tests/test_z3_frontend_lifecycle.js
+            /tests/fixtures/*.cjs
+            /geometry-web/*.js
+            /geometry-web/vendor/fflate/umd/index.js
+      - name: 在固定 H4 第一片、最終樹及隔離父執行三個原案例
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/z3"
+          pattern='^Z3 host (transport stale flag overrides native-looking terminal code|only native terminal consumption releases after rejected confirmation|pre-dispatch stale rejection retains actual lease while confirm capability is revoked)$'
+          for source in first h4 join; do
+            (cd "$source" && git rev-parse HEAD && git hash-object tests/test_z3_frontend_lifecycle.js geometry-web/reference-workspace.js geometry-web/framing-template-session.js) >"$RUNNER_TEMP/z3/$source.sha"
+            set +e
+            (cd "$source" && node --test --test-reporter=tap --test-name-pattern="$pattern" tests/test_z3_frontend_lifecycle.js) >"$RUNNER_TEMP/z3/$source.tap" 2>&1
+            code=$?
+            set -e
+            echo "$code" >"$RUNNER_TEMP/z3/$source.exit"
+            cat "$RUNNER_TEMP/z3/$source.sha"
+            grep -E '^not ok|^# fail |候選來源與編輯權限' "$RUNNER_TEMP/z3/$source.tap" || true
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import os, re
+          out = Path(os.environ["RUNNER_TEMP"]) / "z3"
+          expected = {
+              "Z3 host transport stale flag overrides native-looking terminal code",
+              "Z3 host only native terminal consumption releases after rejected confirmation",
+              "Z3 host pre-dispatch stale rejection retains actual lease while confirm capability is revoked",
+          }
+          for tag in ("first", "h4", "join"):
+              tap = (out / (tag + ".tap")).read_text()
+              names = set(re.findall(r"^not ok [0-9]+ - (.+)$", tap, re.M))
+              assert names == expected, (tag, names)
+              assert len(re.findall(r"^ +error: .?候選來源與編輯權限不符，請重新預覽。", tap, re.M)) == 3, tag
+              assert re.search(r"^# fail 3$", tap, re.M), tag
+              assert (out / (tag + ".exit")).read_text().strip() == "1", tag
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: z3-typed-owner-original-tap
+          path: ${{ runner.temp }}/z3
+          if-no-files-found: error
