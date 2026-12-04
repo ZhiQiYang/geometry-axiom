@@ -1,0 +1,60 @@
+{
+  "run": 47294566668,
+  "status": "success",
+  "artifact": {
+    "id": 15821442072,
+    "name": "joined-h3-evidence",
+    "digest": "sha256:d3cafb48b6de51c99fbfc975ffbacb0b3507b5c8c2fce5a4cad53aa210338b4b"
+  },
+  "cfg": {
+    "base": "70ca10ee401c708577ee6a22968033d343ae3494",
+    "cost": "dc859aebb37914008fc56bf595d5b186cf9473a3",
+    "evidence": "7b1548ebb7470242faf8034a257b98b1acba92c7",
+    "head": "aefa7103625e3195ed96590d5da9c2425495561f",
+    "branch": "codex/line4-h3-join-dc859aebb-7b1548ebb",
+    "control": "codex/line4-h3-join-check-dc859aebb-7b1548ebb",
+    "control_sha": "6ba9b2c5d86ac5ba2c408e19d33f1a87d25f73c9"
+  },
+  "commands": {
+    "retain-cost": 0,
+    "retain-evidence": 0,
+    "architecture": 0,
+    "materialize": 0,
+    "strict": 0,
+    "test_b188_face_delete_key": 0,
+    "test_source_schedule_app": 0
+  },
+  "tests": {
+    "test_b188_face_delete_key": {
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "skipped": 0
+    },
+    "test_source_schedule_app": {
+      "tests": 16,
+      "pass": 16,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "key": "ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7",
+  "origins": [
+    {
+      "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+      "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/product/.github/evidence/architecture/ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7/c674f680085775b1c3f6ea8e1eb109fb9320d54270c14563043881ca4d058772",
+      "receiptSha256": "c674f680085775b1c3f6ea8e1eb109fb9320d54270c14563043881ca4d058772",
+      "runAttempt": "1",
+      "runId": "47287186394",
+      "sourceHead": "70ca10ee401c708577ee6a22968033d343ae3494"
+    }
+  ],
+  "costPaths": [
+    "tests/native-costs.d/node__b188_face_delete_key.json",
+    "tests/native-costs.d/node__source_schedule_app.json",
+    "tests/registry-evidence/native/93fef06fc1c8cde11710db5170a33ac4e0f6af5959f8de3caa0a28b6e6d5c6e9.json",
+    "tests/registry-evidence/native/a5c4c950fbdff41a5961a0862153224eb3dfefa260e336b3d1661be71dd08a3e.json",
+    "tests/test_b188_face_delete_key.js"
+  ],
+  "evidenceCount": 310
+}
