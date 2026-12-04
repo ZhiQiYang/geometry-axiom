@@ -20,3 +20,5 @@
 - `bundle.json` 記錄各自的原工作及相應的成員雜湊。
 
 完整清單含兩邊 root tree、兩份 ZIP 的各成員 Git OID、兩個 origin 與額外十檔的路徑和 mode。[逐檔對照](public-evidence-comparison.json)
+
+後續公開提交 `5217840bbf8ab3efab2ebfd6245637bfaee55479` 保留上述兩份 origin，兩位父提交的守門、原架構、原突變全表及 12/12、16/16 兩套測具均已通過。[最終公開提交的原 ZIP 與驗收](../public-final/README.md)
