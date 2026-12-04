@@ -54,5 +54,34 @@ else:
     assert a["counts"]==c["counts"] and b["counts"]["tests"]==a["counts"]["tests"]
     for file in json.loads(os.environ["REGRESSIONS"]):
         run(Path(file).stem,[file])
+    sys.path.insert(0,str(repo))
+    from tests.test_panel_fill_builder import PanelFillBuilder
+    PanelFillBuilder.setUpClass()
+    native=PanelFillBuilder()
+    binary=Path(native.binary)
+    try:
+        native.setUp()
+        native.fixture()
+        before=native.read()
+        dump=native.command("dump")
+        empty=native.command("surfaces")
+        assert empty=={"ok":True,"surfaces":[]} and native.command("dump")==dump
+        assert before["state"]["finishSurfaces"][0]["boundaryId"]==8 and len(before["state"]["panelFills"])==1
+        assert before["state"]["derivedPlacements"]==[] and native.command("newid")["placement"]==0
+        placement="line placement 8 on boundary 8 origin 0 0 0 u +x v +y"
+        assert native.command(placement)["ok"]
+        placed=native.command("surfaces")
+        assert placed["ok"] and len(placed["surfaces"])==1
+        one=placed["surfaces"][0]
+        assert one["id"]==one["boundary"]==8 and one["normal"]==[0,0,1] and len(one["outerEdges"])==4
+        (out/"native-surface-contract.json").write_text(json.dumps({"binary":str(binary),"binary_sha256":hashlib.sha256(binary.read_bytes()).hexdigest(),
+            "fixture":"tests.test_panel_fill_builder.PanelFillBuilder.fixture()","before":before,"dump":dump,"before_surfaces":empty,
+            "positive_command":placement,"placed_surfaces":placed},ensure_ascii=False,indent=2)+"\n")
+    finally:
+        native.doCleanups()
+    native_env=dict(os.environ,GEOMETRY_TEST_BRIDGE=str(binary))
+    proc=subprocess.run([sys.executable,"-B","tests/test_b183_surface_frame.py","-v"],cwd=repo,env=native_env,capture_output=True)
+    (out/"b183-native.stdout").write_bytes(proc.stdout);(out/"b183-native.stderr").write_bytes(proc.stderr)
+    assert proc.returncode==0 and b"Ran 2 tests" in proc.stderr and b"\nOK\n" in proc.stderr and b"skipped" not in proc.stderr
 assert not git("status","--porcelain","--",fixture)
 print(json.dumps(summary,ensure_ascii=False),flush=True)

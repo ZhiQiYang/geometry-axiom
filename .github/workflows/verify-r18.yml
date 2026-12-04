@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"label": "parent", "sha": "43ef9d1d5374075126d7ee70dc43af2a0adf4ba7"}, {"label": "original", "sha": "0a01fc5ff019729a2e6ea70a3f33c86f34740e87"}]
+        include: [{"label": "fixed", "sha": "0a0adf380b7f452c74d0e6e948670a49936a4ef6"}]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -34,8 +34,8 @@ jobs:
         env:
           CHECK_SHA: ${{ matrix.sha }}
           CASE: ${{ matrix.label }}
-          FIX_LINE: ""
-          REGRESSIONS: '[]'
+          FIX_LINE: "    if(command==='surfaces')return {ok:true,surfaces:[]};"
+          REGRESSIONS: '["tests/test_b183_finish_form.js", "tests/test_b183_source_return.js", "tests/test_h4_pf6_handoff.js", "tests/test_pf5_space_face.js", "tests/test_pf5_space_face_intake.js"]'
         run: python3 -B witness/native/pf6_surfaces.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
