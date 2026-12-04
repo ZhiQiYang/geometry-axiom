@@ -1,0 +1,36 @@
+name: Verify H3 and B188 protected deletion
+on:
+  push:
+    branches: [codex/line4-b188-h3-delete-controls]
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 2fe7029b8039ce827c6397cf4731d67690e0b7f6
+          fetch-depth: 3
+          path: product
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tests/test_b188_face_delete_key.js
+            /geometry-web/app.js
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - working-directory: product
+        run: python3 -B ../control/verify.py ../control/targets.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: b188-h3-delete-controls
+          path: out/
+          if-no-files-found: error
