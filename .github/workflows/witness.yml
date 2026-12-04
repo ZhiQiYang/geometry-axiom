@@ -1,0 +1,33 @@
+name: Verify the adopted H3 architecture bundle
+on:
+  push:
+    branches: ['codex/line4-h3-563-adopted-check']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 0b7a1e3d368369151c55c00d0aa7a7f00f5e3ded
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - working-directory: product
+        run: python3 -B ../control/check.py 0b7a1e3d368369151c55c00d0aa7a7f00f5e3ded ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7 70ca10ee401c708577ee6a22968033d343ae3494 architecture
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h3-verified-adopted-architecture
+          path: raw/
+          if-no-files-found: error
