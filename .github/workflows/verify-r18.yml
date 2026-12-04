@@ -1,36 +1,45 @@
-name: Adopt the official PF6 fixture census with the original importer
+name: Validate empty and occupied PF6 surfaces on a fresh bridge
 on:
   push:
-    branches: [codex/line4-r18-native-witness-20261203]
+    branches: ['codex/line4-r18-native-witness-20261203']
 permissions:
   contents: read
-  actions: read
 jobs:
-  intake:
+  witness:
+    name: Verify fixed PF6 source (${{ matrix.label }})
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"label": "fixed", "sha": "0a0adf380b7f452c74d0e6e948670a49936a4ef6"}]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 0a0adf380b7f452c74d0e6e948670a49936a4ef6
           persist-credentials: false
+          path: witness
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          path: product
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /*
             !/evidence/
-      - name: 核對原命令與來源，採入正式單套實測
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          test "$(git rev-parse HEAD)" = 0a0adf380b7f452c74d0e6e948670a49936a4ef6
-          test "$(git hash-object tests/native_registry.py)" = 33c7af2bee50cb26a70b49f579c9de54dd33f817
-          test "$(git hash-object tests/native_shard_receipts.py)" = 19594ed3cb7b52cdded4db16dec608783625dc26
-          test "$(git hash-object tests/test_panel_fill_builder_ui.js)" = 4318f0f9683f991d5533195074f771ca5bc89fce
-          python3 -B tests/native_registry.py --root "$GITHUB_WORKSPACE" --import-suite node:panel_fill_builder_ui --run-id 47291105315 --job-id 144899459013 --artifact-id 15819293972 --member report.json --planning-upper-ms 2000 --out "$RUNNER_TEMP/pf6"
-          find "$RUNNER_TEMP/pf6" -type f -print | sort
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          name: pf6-native-intake
-          path: ${{ runner.temp }}/pf6
+          node-version: '24'
+      - name: Check the exact original oracle and preserve its complete output
+        env:
+          CHECK_SHA: ${{ matrix.sha }}
+          CASE: ${{ matrix.label }}
+          FIX_LINE: "    if(command==='surfaces')return {ok:true,surfaces:[]};"
+          REGRESSIONS: '["tests/test_b183_finish_form.js", "tests/test_b183_source_return.js", "tests/test_h4_pf6_handoff.js", "tests/test_pf5_space_face.js", "tests/test_pf5_space_face_intake.js"]'
+        run: python3 -B witness/native/pf6_native.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pf6-native-${{ matrix.label }}
+          path: observations/
           if-no-files-found: error
