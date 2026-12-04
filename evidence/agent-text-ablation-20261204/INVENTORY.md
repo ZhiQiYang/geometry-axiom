@@ -8,16 +8,16 @@
 |---|---|---:|---|
 | 根目錄指示 | `CLAUDE.md` | 1,714 | 每次工作階段（Claude Code 自動載入） |
 | 根目錄指示 | `AGENTS.md` | 26,291 | Codex 自動載入；Claude 依 `CLAUDE.md` 的指示自己開 |
-| 被指示「開工先讀」 | `需求帳.md` | 120,522 | `AGENTS.md` 需求帳規則第 1 點要求每次開工先讀 |
+| 被指示「開工先讀」 | `需求帳.md` | 116,326 | `AGENTS.md` 需求帳規則第 1 點要求每次開工先讀 |
 | 被指示「開發前先讀」 | `geometry-guide/PRODUCT-VISION.md` | 7,579 | `AGENTS.md` 第一節要求先讀 |
 | 自動化提示詞 | `.github/prompts/adversarial-review.md`、`openai-worker.md`、`api-worker.md` | 25,134 | 只由 workflow 餵給 API 模型，不進互動代理的上下文 |
 | 規格（SSOT） | `公理層.md`、`geometry-guide/公理層-白話.md` | 582,176 | 按需閱讀 |
-| 帳本與紀錄 | `BACKLOG.md`、`決策佇列.md`、`需求帳.md` | 996,299 | 按需閱讀（`需求帳.md` 例外，見上） |
-| 流程文件 | `tests/*.md`（11 份）、`.github/scripts/EVIDENCE-CANDIDATES.md` | 約 281,000 | 按需閱讀 |
-| 架構與設計文件 | `ARCHITECTURE.md`、`RISKS.md`、`design-qa.md`、`geometry-model-v2.md`、`geometry-core/*.md`、`geometry-web/README.md`、`geometry-guide/*.md` | 約 1,900,000 | 按需閱讀 |
-| 證據與歷史快照 | `evidence/**`、`tests/evidence/**`、`tests/release-evidence/**`、`geometry-web/docs/**`、`geometry-core/**/evidence/**`、`.github/evidence/**` | 約 8,600,000 | 紀錄，不是指示 |
+| 帳本與紀錄 | `BACKLOG.md`、`決策佇列.md`、`需求帳.md` | 992,103 | 按需閱讀（`需求帳.md` 例外，見上） |
+| 流程文件 | `tests/*.md`（10 份）、`.github/scripts/EVIDENCE-CANDIDATES.md` | 261,294 | 按需閱讀 |
+| 架構與設計文件 | `ARCHITECTURE.md`、`RISKS.md`、`design-qa.md`、`geometry-model-v2.md`、`geometry-core/*.md`、`geometry-web/README.md`、`geometry-guide/*.md` 等 167 份 | 2,977,352 | 按需閱讀 |
+| 證據與歷史快照 | `evidence/**`、`tests/evidence/**`、`tests/release-evidence/**`、`geometry-web/docs/**`、`geometry-core/**/evidence/**`、`.github/evidence/**`，共 870 份 | 7,601,001 | 紀錄，不是指示 |
 
-真正「每次都付費」的只有前四列：照現行規則開工，光是 `AGENTS.md`＋`需求帳.md`＋願景草案就是 154,392 bytes。本次稽核與消融的對象是這一塊。規格、帳本、證據是內容本身，不是對代理的指示，沒有列入刪除範圍。
+真正「每次都付費」的只有前四列：照現行規則開工，光是 `AGENTS.md`＋`需求帳.md`＋願景草案就是 150,196 bytes。本次稽核與消融的對象是這一塊。規格、帳本、證據是內容本身，不是對代理的指示，沒有列入刪除範圍。
 
 ## 二、`AGENTS.md` 逐節、逐項主張分類
 
@@ -28,7 +28,7 @@
 | 開頭（332） | 2026-09-18 的觸發事故（同時存在 5 份閱讀器） | 歷史 | 刪除；git 歷史可查 |
 | 開發前先讀（603） | 先讀 `PRODUCT-VISION.md` | 判斷 | 縮成一句：它是待審草案，不是授權 |
 | | 願景與條文有落差時先回報，不得自行改條文或實作 | 判斷 | 併入「條文是驗收基準」 |
-| 需求帳 🔒（1,442） | 開工前先讀整份 `需求帳.md` | 判斷（成本 120 KB） | 不再要求整份先讀；需要時才開 |
+| 需求帳 🔒（1,442） | 開工前先讀整份 `需求帳.md` | 判斷（成本 116 KB） | 不再要求整份先讀；需要時才開 |
 | | 新需求當下記帳：原話、日期、出處；重提加一 | 判斷 | 保留候選 |
 | | 回報寫 L0–L5；「完成」只指 L4 以上並附操作路徑 | 判斷 | 保留候選 |
 | | 需求帳每列都有層級、層級表存在、表格不被改壞 | 可機械化 | `RequirementLedgerKeepsItsShape`（3 個測試） |
@@ -67,8 +67,8 @@
 | | bytes |
 |---|---:|
 | 現行根目錄指示（`CLAUDE.md`＋`AGENTS.md`） | 28,005 |
-| 改成測試後刪除的散文（重述＋可機械化＋歷史） | 約 9,500 |
-| 搬到按需閱讀檔的操作手冊 | 約 15,500 |
+| 改成測試後刪除的散文（重述＋可機械化＋歷史） | 約 9,000 |
+| 搬到按需閱讀檔的操作手冊（五節） | 15,997 |
 | 精簡後的保留候選（條件 B 的根目錄指示） | 2,966 |
 | 最小版（條件 C） | 306 |
 
