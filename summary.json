@@ -1,0 +1,93 @@
+{
+  "targets": {
+    "source": "70ca10ee401c708577ee6a22968033d343ae3494",
+    "T": "90f2f18a8e8de97be66ed7e69563a08950a0f6a2",
+    "P": "2fe7029b8039ce827c6397cf4731d67690e0b7f6",
+    "branch": "codex/line4-h3-b188-deletion-fixture",
+    "path": "tests/test_b188_face_delete_key.js"
+  },
+  "results": {
+    "original": {
+      "exit": 1,
+      "failed": [
+        "B188_D04_DELETE_SINGLE: ordinary selection uses the shared native command",
+        "B188_D04_BACKSPACE_SINGLE: ordinary selection uses the shared native command",
+        "B188_D04_NO_PAIR_MODULE: ordinary delete does not depend on the pair extension",
+        "B188_D04_PREVIEW_CANCEL: cancellation keeps the same selection and sends no direct confirm",
+        "B188_D04_CORE_REJECTION: rejected transaction retains selection and diagnostic",
+        "B188_D04_BUSY: shared deletion preserves the current owner",
+        "B188_D04_PAIR: a grouped timber still opens the complete group transaction",
+        "B188_D04_PAIR_REJECTION: group failures cannot fall through to single deletion",
+        "B188_D04_MULTI: multiple selections remain an explicit refusal",
+        "B188_D04_SCOPE: other tools, unfinished operations, calibration and non-timber selection do not delete"
+      ],
+      "required": "feReadonly is not defined"
+    },
+    "named-red": {
+      "exit": 1,
+      "failed": [
+        "B188_D04_DELETE_SINGLE: ordinary selection uses the shared native command",
+        "B188_D04_BACKSPACE_SINGLE: ordinary selection uses the shared native command",
+        "B188_D04_NO_PAIR_MODULE: ordinary delete does not depend on the pair extension",
+        "B188_D04_PREVIEW_CANCEL: cancellation keeps the same selection and sends no direct confirm",
+        "B188_D04_CORE_REJECTION: rejected transaction retains selection and diagnostic",
+        "B188_D04_BUSY: shared deletion preserves the current owner",
+        "B188_D04_PAIR: a grouped timber still opens the complete group transaction",
+        "B188_D04_PAIR_REJECTION: group failures cannot fall through to single deletion",
+        "B188_D04_MULTI: multiple selections remain an explicit refusal",
+        "B188_D04_SCOPE: other tools, unfinished operations, calibration and non-timber selection do not delete"
+      ],
+      "required": "B188_D04_SHIPPING_READONLY_GUARD"
+    },
+    "fixed": {
+      "exit": 0,
+      "failed": [],
+      "required": null
+    },
+    "withdraw-keyboard": {
+      "exit": 1,
+      "failed": [
+        "B188_D04_SCOPE: other tools, unfinished operations, calibration and non-timber selection do not delete"
+      ],
+      "required": "B188_D04_PROTECTED_KEY_CONSUMED"
+    },
+    "restore-keyboard": {
+      "exit": 0,
+      "failed": [],
+      "required": null
+    },
+    "withdraw-direct": {
+      "exit": 1,
+      "failed": [
+        "B188_D04_SCOPE: other tools, unfinished operations, calibration and non-timber selection do not delete"
+      ],
+      "required": "B188_D04_PROTECTED_ZERO_EFFECTS"
+    },
+    "restore-direct": {
+      "exit": 0,
+      "failed": [],
+      "required": null
+    },
+    "withdraw-fixture": {
+      "exit": 1,
+      "failed": [
+        "B188_D04_DELETE_SINGLE: ordinary selection uses the shared native command",
+        "B188_D04_BACKSPACE_SINGLE: ordinary selection uses the shared native command",
+        "B188_D04_NO_PAIR_MODULE: ordinary delete does not depend on the pair extension",
+        "B188_D04_PREVIEW_CANCEL: cancellation keeps the same selection and sends no direct confirm",
+        "B188_D04_CORE_REJECTION: rejected transaction retains selection and diagnostic",
+        "B188_D04_BUSY: shared deletion preserves the current owner",
+        "B188_D04_PAIR: a grouped timber still opens the complete group transaction",
+        "B188_D04_PAIR_REJECTION: group failures cannot fall through to single deletion",
+        "B188_D04_MULTI: multiple selections remain an explicit refusal",
+        "B188_D04_SCOPE: other tools, unfinished operations, calibration and non-timber selection do not delete"
+      ],
+      "required": "B188_D04_SHIPPING_READONLY_GUARD"
+    },
+    "restore-fixture": {
+      "exit": 0,
+      "failed": [],
+      "required": null
+    }
+  }
+}
