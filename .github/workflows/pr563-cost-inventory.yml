@@ -1,0 +1,38 @@
+name: Verify fixed H3 cost inputs and original measurements
+on:
+  push:
+    branches: ['codex/pr563-h3-cost-inventory-v1']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: supervisor
+          sparse-checkout: pr563-proof
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          path: product
+          ref: '70ca10ee401c708577ee6a22968033d343ae3494'
+          fetch-depth: 6
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Use the fixed checkout and original source judges
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+            python3 -Bu ../supervisor/pr563-proof/inventory.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: pr563-cost-inventory
+          path: ${{ runner.temp }}/inventory/
+          if-no-files-found: error
