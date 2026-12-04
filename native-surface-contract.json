@@ -1,0 +1,2284 @@
+{
+  "commit": "0a0adf380b7f452c74d0e6e948670a49936a4ef6",
+  "binary": "/tmp/geometry-tests/bridge",
+  "binary_sha256": "9ca719d8736dceb76b2edb9d8127f36f30ff1905e4da59d30fcc487bda6333ec",
+  "fixture": "tests.test_panel_fill_builder.PanelFillBuilder.fixture()",
+  "before": {
+    "ok": true,
+    "schema": "panel-fill-native/1",
+    "capability": "panel-fill/1",
+    "complete": false,
+    "supportedRecords": [
+      "finish-surface",
+      "panel-fill",
+      "derived-placement"
+    ],
+    "revision": 16,
+    "capacity": {
+      "finishSurfaces": 16,
+      "obstacles": 64,
+      "nameBytes": 96
+    },
+    "boundary_pair_native": {
+      "schema": "boundary-pair-native/1",
+      "capability": "boundary-pair/1",
+      "complete": false,
+      "supported": [
+        "scene-package",
+        "joint-evaluation",
+        "preview-confirm-cancel",
+        "group-delete",
+        "dump-load-undo-redo",
+        "host-app-literal-entry"
+      ],
+      "memberDimensionSources": [
+        "literal"
+      ],
+      "unsupported": [
+        "engineering-dimension-source",
+        "parameter-dimension-source"
+      ]
+    },
+    "capabilities": [
+      "engineering-spec/1",
+      "parameters/1",
+      "assembly-rule-authoring/1",
+      "assembly-timber-generation/1",
+      "assembly-bay-repeat/1",
+      "grid-subdivision-rules/1",
+      "grid-subdivision-rules/2",
+      "section-profile/1",
+      "grid-card-reference/1",
+      "identity-ledger/1",
+      "definition-import/1"
+    ],
+    "required_capabilities": [
+      "engineering-spec/1",
+      "parameters/1",
+      "panel-fill/1"
+    ],
+    "native_capabilities": [
+      "section-profile-native/1",
+      "panel-fill-native/1",
+      "grid-subdivision-native/2",
+      "panel-fill-builder-native/1"
+    ],
+    "panel_fill_snapshot": {
+      "schema": "panel-fill-snapshot-native/1",
+      "supported": true,
+      "complete": false
+    },
+    "panel_fill_reader": {
+      "schema": "panel-fill-definition-reader/1",
+      "capability": "panel-fill/1",
+      "supportedRecords": [
+        "finish-surface",
+        "panel-fill",
+        "derived-placement"
+      ],
+      "complete": false
+    },
+    "layerJudgement": {
+      "status": "pending",
+      "clause": "I53/R41",
+      "reason": "full two-layer judgement needs a derived placement h; PF-2 reports the panel layer per fill, while the timber layer remains pending"
+    },
+    "state": {
+      "finishSurfaces": [
+        {
+          "id": 1,
+          "name": "天花完成面",
+          "boundaryId": 8,
+          "frame": {
+            "origin": [
+              0,
+              0,
+              0
+            ],
+            "U": "+X",
+            "V": "+Y",
+            "N": "+Z"
+          },
+          "structureSide": 1,
+          "obstacles": [],
+          "derived": {
+            "n": "+Z",
+            "region": {
+              "outline": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  300,
+                  0
+                ],
+                [
+                  300,
+                  300
+                ],
+                [
+                  0,
+                  300
+                ]
+              ],
+              "holes": []
+            },
+            "obstacles": []
+          }
+        }
+      ],
+      "panelFills": [
+        {
+          "definition": {
+            "finishSurfaceId": 1,
+            "gap": 3,
+            "id": 1,
+            "lengthAlong": "v",
+            "origin": [
+              0,
+              0
+            ],
+            "panel": {
+              "id": "pf-board",
+              "version": 1
+            },
+            "pattern": "straight",
+            "threshold": {
+              "fieldId": 1,
+              "parameterId": 90
+            }
+          },
+          "derived": {
+            "tileCount": 9,
+            "fragmentCount": 9,
+            "wholeCount": 4,
+            "cutCount": 5,
+            "thickness": 9,
+            "tiles": [
+              {
+                "key": [
+                  1,
+                  0,
+                  0
+                ],
+                "i": 0,
+                "j": 0,
+                "body": [
+                  0,
+                  0,
+                  100,
+                  100
+                ],
+                "whole": true,
+                "fragments": [
+                  {
+                    "key": [
+                      1,
+                      0,
+                      0,
+                      0
+                    ],
+                    "area": 10000,
+                    "outer": [
+                      [
+                        0,
+                        0
+                      ],
+                      [
+                        100,
+                        0
+                      ],
+                      [
+                        100,
+                        100
+                      ],
+                      [
+                        0,
+                        100
+                      ]
+                    ],
+                    "holes": []
+                  }
+                ]
+              },
+              {
+                "key": [
+                  1,
+                  0,
+                  1
+                ],
+                "i": 0,
+                "j": 1,
+                "body": [
+                  0,
+                  103,
+                  100,
+                  203
+                ],
+                "whole": true,
+                "fragments": [
+                  {
+                    "key": [
+                      1,
+                      0,
+                      1,
+                      0
+                    ],
+                    "area": 10000,
+                    "outer": [
+                      [
+                        0,
+                        103
+                      ],
+                      [
+                        100,
+                        103
+                      ],
+                      [
+                        100,
+                        203
+                      ],
+                      [
+                        0,
+                        203
+                      ]
+                    ],
+                    "holes": []
+                  }
+                ]
+              },
+              {
+                "key": [
+                  1,
+                  0,
+                  2
+                ],
+                "i": 0,
+                "j": 2,
+                "body": [
+                  0,
+                  206,
+                  100,
+                  306
+                ],
+                "whole": false,
+                "fragments": [
+                  {
+                    "key": [
+                      1,
+                      0,
+                      2,
+                      0
+                    ],
+                    "area": 9400,
+                    "outer": [
+                      [
+                        0,
+                        206
+                      ],
+                      [
+                        100,
+                        206
+                      ],
+                      [
+                        100,
+                        300
+                      ],
+                      [
+                        0,
+                        300
+                      ]
+                    ],
+                    "holes": []
+                  }
+                ]
+              },
+              {
+                "key": [
+                  1,
+                  1,
+                  0
+                ],
+                "i": 1,
+                "j": 0,
+                "body": [
+                  103,
+                  0,
+                  203,
+                  100
+                ],
+                "whole": true,
+                "fragments": [
+                  {
+                    "key": [
+                      1,
+                      1,
+                      0,
+                      0
+                    ],
+                    "area": 10000,
+                    "outer": [
+                      [
+                        103,
+                        0
+                      ],
+                      [
+                        203,
+                        0
+                      ],
+                      [
+                        203,
+                        100
+                      ],
+                      [
+                        103,
+                        100
+                      ]
+                    ],
+                    "holes": []
+                  }
+                ]
+              },
+              {
+                "key": [
+                  1,
+                  1,
+                  1
+                ],
+                "i": 1,
+                "j": 1,
+                "body": [
+                  103,
+                  103,
+                  203,
+                  203
+                ],
+                "whole": true,
+                "fragments": [
+                  {
+                    "key": [
+                      1,
+                      1,
+                      1,
+                      0
+                    ],
+                    "area": 10000,
+                    "outer": [
+                      [
+                        103,
+                        103
+                      ],
+                      [
+                        203,
+                        103
+                      ],
+                      [
+                        203,
+                        203
+                      ],
+                      [
+                        103,
+                        203
+                      ]
+                    ],
+                    "holes": []
+                  }
+                ]
+              },
+              {
+                "key": [
+                  1,
+                  1,
+                  2
+                ],
+                "i": 1,
+                "j": 2,
+                "body": [
+                  103,
+                  206,
+                  203,
+                  306
+                ],
+                "whole": false,
+                "fragments": [
+                  {
+                    "key": [
+                      1,
+                      1,
+                      2,
+                      0
+                    ],
+                    "area": 9400,
+                    "outer": [
+                      [
+                        103,
+                        206
+                      ],
+                      [
+                        203,
+                        206
+                      ],
+                      [
+                        203,
+                        300
+                      ],
+                      [
+                        103,
+                        300
+                      ]
+                    ],
+                    "holes": []
+                  }
+                ]
+              },
+              {
+                "key": [
+                  1,
+                  2,
+                  0
+                ],
+                "i": 2,
+                "j": 0,
+                "body": [
+                  206,
+                  0,
+                  306,
+                  100
+                ],
+                "whole": false,
+                "fragments": [
+                  {
+                    "key": [
+                      1,
+                      2,
+                      0,
+                      0
+                    ],
+                    "area": 9400,
+                    "outer": [
+                      [
+                        206,
+                        0
+                      ],
+                      [
+                        300,
+                        0
+                      ],
+                      [
+                        300,
+                        100
+                      ],
+                      [
+                        206,
+                        100
+                      ]
+                    ],
+                    "holes": []
+                  }
+                ]
+              },
+              {
+                "key": [
+                  1,
+                  2,
+                  1
+                ],
+                "i": 2,
+                "j": 1,
+                "body": [
+                  206,
+                  103,
+                  306,
+                  203
+                ],
+                "whole": false,
+                "fragments": [
+                  {
+                    "key": [
+                      1,
+                      2,
+                      1,
+                      0
+                    ],
+                    "area": 9400,
+                    "outer": [
+                      [
+                        206,
+                        103
+                      ],
+                      [
+                        300,
+                        103
+                      ],
+                      [
+                        300,
+                        203
+                      ],
+                      [
+                        206,
+                        203
+                      ]
+                    ],
+                    "holes": []
+                  }
+                ]
+              },
+              {
+                "key": [
+                  1,
+                  2,
+                  2
+                ],
+                "i": 2,
+                "j": 2,
+                "body": [
+                  206,
+                  206,
+                  306,
+                  306
+                ],
+                "whole": false,
+                "fragments": [
+                  {
+                    "key": [
+                      1,
+                      2,
+                      2,
+                      0
+                    ],
+                    "area": 8836,
+                    "outer": [
+                      [
+                        206,
+                        206
+                      ],
+                      [
+                        300,
+                        206
+                      ],
+                      [
+                        300,
+                        300
+                      ],
+                      [
+                        206,
+                        300
+                      ]
+                    ],
+                    "holes": []
+                  }
+                ]
+              }
+            ],
+            "obstacles": [],
+            "seamLines": [
+              {
+                "axis": "u",
+                "k": 0,
+                "coordinate": 101
+              },
+              {
+                "axis": "u",
+                "k": 1,
+                "coordinate": 204
+              },
+              {
+                "axis": "v",
+                "k": 0,
+                "coordinate": 101
+              },
+              {
+                "axis": "v",
+                "k": 1,
+                "coordinate": 204
+              }
+            ],
+            "effectiveSeams": [
+              {
+                "fillId": 1,
+                "axis": "u",
+                "k": 0,
+                "coordinate": 101,
+                "range": [
+                  0,
+                  100
+                ],
+                "edges": [
+                  100,
+                  103
+                ]
+              },
+              {
+                "fillId": 1,
+                "axis": "u",
+                "k": 0,
+                "coordinate": 101,
+                "range": [
+                  103,
+                  203
+                ],
+                "edges": [
+                  100,
+                  103
+                ]
+              },
+              {
+                "fillId": 1,
+                "axis": "u",
+                "k": 0,
+                "coordinate": 101,
+                "range": [
+                  206,
+                  300
+                ],
+                "edges": [
+                  100,
+                  103
+                ]
+              },
+              {
+                "fillId": 1,
+                "axis": "u",
+                "k": 1,
+                "coordinate": 204,
+                "range": [
+                  0,
+                  100
+                ],
+                "edges": [
+                  203,
+                  206
+                ]
+              },
+              {
+                "fillId": 1,
+                "axis": "u",
+                "k": 1,
+                "coordinate": 204,
+                "range": [
+                  103,
+                  203
+                ],
+                "edges": [
+                  203,
+                  206
+                ]
+              },
+              {
+                "fillId": 1,
+                "axis": "u",
+                "k": 1,
+                "coordinate": 204,
+                "range": [
+                  206,
+                  300
+                ],
+                "edges": [
+                  203,
+                  206
+                ]
+              },
+              {
+                "fillId": 1,
+                "axis": "v",
+                "k": 0,
+                "coordinate": 101,
+                "range": [
+                  0,
+                  100
+                ],
+                "edges": [
+                  100,
+                  103
+                ]
+              },
+              {
+                "fillId": 1,
+                "axis": "v",
+                "k": 0,
+                "coordinate": 101,
+                "range": [
+                  103,
+                  203
+                ],
+                "edges": [
+                  100,
+                  103
+                ]
+              },
+              {
+                "fillId": 1,
+                "axis": "v",
+                "k": 0,
+                "coordinate": 101,
+                "range": [
+                  206,
+                  300
+                ],
+                "edges": [
+                  100,
+                  103
+                ]
+              },
+              {
+                "fillId": 1,
+                "axis": "v",
+                "k": 1,
+                "coordinate": 204,
+                "range": [
+                  0,
+                  100
+                ],
+                "edges": [
+                  203,
+                  206
+                ]
+              },
+              {
+                "fillId": 1,
+                "axis": "v",
+                "k": 1,
+                "coordinate": 204,
+                "range": [
+                  103,
+                  203
+                ],
+                "edges": [
+                  203,
+                  206
+                ]
+              },
+              {
+                "fillId": 1,
+                "axis": "v",
+                "k": 1,
+                "coordinate": 204,
+                "range": [
+                  206,
+                  300
+                ],
+                "edges": [
+                  203,
+                  206
+                ]
+              }
+            ],
+            "nonSeams": [],
+            "nonSeamReason": "outer-edge-not-two-panels",
+            "support": [
+              {
+                "seam": 0,
+                "range": [
+                  0,
+                  100
+                ],
+                "left": 0,
+                "right": 0,
+                "supported": false,
+                "status": "insufficient",
+                "colour": "red"
+              },
+              {
+                "seam": 1,
+                "range": [
+                  103,
+                  203
+                ],
+                "left": 0,
+                "right": 0,
+                "supported": false,
+                "status": "insufficient",
+                "colour": "red"
+              },
+              {
+                "seam": 2,
+                "range": [
+                  206,
+                  300
+                ],
+                "left": 0,
+                "right": 0,
+                "supported": false,
+                "status": "insufficient",
+                "colour": "red"
+              },
+              {
+                "seam": 3,
+                "range": [
+                  0,
+                  100
+                ],
+                "left": 0,
+                "right": 0,
+                "supported": false,
+                "status": "insufficient",
+                "colour": "red"
+              },
+              {
+                "seam": 4,
+                "range": [
+                  103,
+                  203
+                ],
+                "left": 0,
+                "right": 0,
+                "supported": false,
+                "status": "insufficient",
+                "colour": "red"
+              },
+              {
+                "seam": 5,
+                "range": [
+                  206,
+                  300
+                ],
+                "left": 0,
+                "right": 0,
+                "supported": false,
+                "status": "insufficient",
+                "colour": "red"
+              },
+              {
+                "seam": 6,
+                "range": [
+                  0,
+                  100
+                ],
+                "left": 0,
+                "right": 0,
+                "supported": false,
+                "status": "insufficient",
+                "colour": "red"
+              },
+              {
+                "seam": 7,
+                "range": [
+                  103,
+                  203
+                ],
+                "left": 0,
+                "right": 0,
+                "supported": false,
+                "status": "insufficient",
+                "colour": "red"
+              },
+              {
+                "seam": 8,
+                "range": [
+                  206,
+                  300
+                ],
+                "left": 0,
+                "right": 0,
+                "supported": false,
+                "status": "insufficient",
+                "colour": "red"
+              },
+              {
+                "seam": 9,
+                "range": [
+                  0,
+                  100
+                ],
+                "left": 0,
+                "right": 0,
+                "supported": false,
+                "status": "insufficient",
+                "colour": "red"
+              },
+              {
+                "seam": 10,
+                "range": [
+                  103,
+                  203
+                ],
+                "left": 0,
+                "right": 0,
+                "supported": false,
+                "status": "insufficient",
+                "colour": "red"
+              },
+              {
+                "seam": 11,
+                "range": [
+                  206,
+                  300
+                ],
+                "left": 0,
+                "right": 0,
+                "supported": false,
+                "status": "insufficient",
+                "colour": "red"
+              }
+            ],
+            "derivedPlacement": null,
+            "pending": [
+              "PF-5 remaining spatial flow"
+            ]
+          }
+        }
+      ],
+      "derivedPlacements": [],
+      "fillGrids": []
+    },
+    "uiContract": {
+      "schema": "panel-fill-workspace/1",
+      "supportedActions": [
+        "read",
+        "edit-definitions",
+        "read-layout",
+        "read-support",
+        "create-from-fill-grid",
+        "suggest-timbers"
+      ],
+      "scope": {
+        "finishSurfaceIds": [
+          1
+        ],
+        "fillIds": [
+          1
+        ],
+        "fillGridIds": []
+      },
+      "revision": "16",
+      "state": {
+        "finishSurfaces": [
+          {
+            "id": 1,
+            "name": "天花完成面",
+            "boundaryId": 8,
+            "frame": {
+              "origin": [
+                "0",
+                "0",
+                "0"
+              ],
+              "U": "+X",
+              "V": "+Y",
+              "N": "+Z"
+            },
+            "structureSide": 1,
+            "obstacles": [],
+            "derived": {
+              "n": "+Z",
+              "region": {
+                "outline": [
+                  [
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "300",
+                    "0"
+                  ],
+                  [
+                    "300",
+                    "300"
+                  ],
+                  [
+                    "0",
+                    "300"
+                  ]
+                ],
+                "holes": []
+              },
+              "obstacles": []
+            }
+          }
+        ],
+        "panelFills": [
+          {
+            "definition": {
+              "finishSurfaceId": 1,
+              "gap": 3,
+              "id": 1,
+              "lengthAlong": "v",
+              "origin": [
+                0,
+                0
+              ],
+              "panel": {
+                "id": "pf-board",
+                "version": 1
+              },
+              "pattern": "straight",
+              "threshold": {
+                "fieldId": 1,
+                "parameterId": 90
+              }
+            },
+            "derived": {
+              "tileCount": 9,
+              "fragmentCount": 9,
+              "wholeCount": 4,
+              "cutCount": 5,
+              "thickness": "9",
+              "tiles": [
+                {
+                  "key": [
+                    1,
+                    "0",
+                    "0"
+                  ],
+                  "i": "0",
+                  "j": "0",
+                  "body": [
+                    "0",
+                    "0",
+                    "100",
+                    "100"
+                  ],
+                  "whole": true,
+                  "fragments": [
+                    {
+                      "key": [
+                        1,
+                        "0",
+                        "0",
+                        0
+                      ],
+                      "area": "10000",
+                      "outer": [
+                        [
+                          "0",
+                          "0"
+                        ],
+                        [
+                          "100",
+                          "0"
+                        ],
+                        [
+                          "100",
+                          "100"
+                        ],
+                        [
+                          "0",
+                          "100"
+                        ]
+                      ],
+                      "holes": []
+                    }
+                  ]
+                },
+                {
+                  "key": [
+                    1,
+                    "0",
+                    "1"
+                  ],
+                  "i": "0",
+                  "j": "1",
+                  "body": [
+                    "0",
+                    "103",
+                    "100",
+                    "203"
+                  ],
+                  "whole": true,
+                  "fragments": [
+                    {
+                      "key": [
+                        1,
+                        "0",
+                        "1",
+                        0
+                      ],
+                      "area": "10000",
+                      "outer": [
+                        [
+                          "0",
+                          "103"
+                        ],
+                        [
+                          "100",
+                          "103"
+                        ],
+                        [
+                          "100",
+                          "203"
+                        ],
+                        [
+                          "0",
+                          "203"
+                        ]
+                      ],
+                      "holes": []
+                    }
+                  ]
+                },
+                {
+                  "key": [
+                    1,
+                    "0",
+                    "2"
+                  ],
+                  "i": "0",
+                  "j": "2",
+                  "body": [
+                    "0",
+                    "206",
+                    "100",
+                    "306"
+                  ],
+                  "whole": false,
+                  "fragments": [
+                    {
+                      "key": [
+                        1,
+                        "0",
+                        "2",
+                        0
+                      ],
+                      "area": "9400",
+                      "outer": [
+                        [
+                          "0",
+                          "206"
+                        ],
+                        [
+                          "100",
+                          "206"
+                        ],
+                        [
+                          "100",
+                          "300"
+                        ],
+                        [
+                          "0",
+                          "300"
+                        ]
+                      ],
+                      "holes": []
+                    }
+                  ]
+                },
+                {
+                  "key": [
+                    1,
+                    "1",
+                    "0"
+                  ],
+                  "i": "1",
+                  "j": "0",
+                  "body": [
+                    "103",
+                    "0",
+                    "203",
+                    "100"
+                  ],
+                  "whole": true,
+                  "fragments": [
+                    {
+                      "key": [
+                        1,
+                        "1",
+                        "0",
+                        0
+                      ],
+                      "area": "10000",
+                      "outer": [
+                        [
+                          "103",
+                          "0"
+                        ],
+                        [
+                          "203",
+                          "0"
+                        ],
+                        [
+                          "203",
+                          "100"
+                        ],
+                        [
+                          "103",
+                          "100"
+                        ]
+                      ],
+                      "holes": []
+                    }
+                  ]
+                },
+                {
+                  "key": [
+                    1,
+                    "1",
+                    "1"
+                  ],
+                  "i": "1",
+                  "j": "1",
+                  "body": [
+                    "103",
+                    "103",
+                    "203",
+                    "203"
+                  ],
+                  "whole": true,
+                  "fragments": [
+                    {
+                      "key": [
+                        1,
+                        "1",
+                        "1",
+                        0
+                      ],
+                      "area": "10000",
+                      "outer": [
+                        [
+                          "103",
+                          "103"
+                        ],
+                        [
+                          "203",
+                          "103"
+                        ],
+                        [
+                          "203",
+                          "203"
+                        ],
+                        [
+                          "103",
+                          "203"
+                        ]
+                      ],
+                      "holes": []
+                    }
+                  ]
+                },
+                {
+                  "key": [
+                    1,
+                    "1",
+                    "2"
+                  ],
+                  "i": "1",
+                  "j": "2",
+                  "body": [
+                    "103",
+                    "206",
+                    "203",
+                    "306"
+                  ],
+                  "whole": false,
+                  "fragments": [
+                    {
+                      "key": [
+                        1,
+                        "1",
+                        "2",
+                        0
+                      ],
+                      "area": "9400",
+                      "outer": [
+                        [
+                          "103",
+                          "206"
+                        ],
+                        [
+                          "203",
+                          "206"
+                        ],
+                        [
+                          "203",
+                          "300"
+                        ],
+                        [
+                          "103",
+                          "300"
+                        ]
+                      ],
+                      "holes": []
+                    }
+                  ]
+                },
+                {
+                  "key": [
+                    1,
+                    "2",
+                    "0"
+                  ],
+                  "i": "2",
+                  "j": "0",
+                  "body": [
+                    "206",
+                    "0",
+                    "306",
+                    "100"
+                  ],
+                  "whole": false,
+                  "fragments": [
+                    {
+                      "key": [
+                        1,
+                        "2",
+                        "0",
+                        0
+                      ],
+                      "area": "9400",
+                      "outer": [
+                        [
+                          "206",
+                          "0"
+                        ],
+                        [
+                          "300",
+                          "0"
+                        ],
+                        [
+                          "300",
+                          "100"
+                        ],
+                        [
+                          "206",
+                          "100"
+                        ]
+                      ],
+                      "holes": []
+                    }
+                  ]
+                },
+                {
+                  "key": [
+                    1,
+                    "2",
+                    "1"
+                  ],
+                  "i": "2",
+                  "j": "1",
+                  "body": [
+                    "206",
+                    "103",
+                    "306",
+                    "203"
+                  ],
+                  "whole": false,
+                  "fragments": [
+                    {
+                      "key": [
+                        1,
+                        "2",
+                        "1",
+                        0
+                      ],
+                      "area": "9400",
+                      "outer": [
+                        [
+                          "206",
+                          "103"
+                        ],
+                        [
+                          "300",
+                          "103"
+                        ],
+                        [
+                          "300",
+                          "203"
+                        ],
+                        [
+                          "206",
+                          "203"
+                        ]
+                      ],
+                      "holes": []
+                    }
+                  ]
+                },
+                {
+                  "key": [
+                    1,
+                    "2",
+                    "2"
+                  ],
+                  "i": "2",
+                  "j": "2",
+                  "body": [
+                    "206",
+                    "206",
+                    "306",
+                    "306"
+                  ],
+                  "whole": false,
+                  "fragments": [
+                    {
+                      "key": [
+                        1,
+                        "2",
+                        "2",
+                        0
+                      ],
+                      "area": "8836",
+                      "outer": [
+                        [
+                          "206",
+                          "206"
+                        ],
+                        [
+                          "300",
+                          "206"
+                        ],
+                        [
+                          "300",
+                          "300"
+                        ],
+                        [
+                          "206",
+                          "300"
+                        ]
+                      ],
+                      "holes": []
+                    }
+                  ]
+                }
+              ],
+              "obstacles": [],
+              "seamLines": [
+                {
+                  "axis": "u",
+                  "k": "0",
+                  "coordinate": "101"
+                },
+                {
+                  "axis": "u",
+                  "k": "1",
+                  "coordinate": "204"
+                },
+                {
+                  "axis": "v",
+                  "k": "0",
+                  "coordinate": "101"
+                },
+                {
+                  "axis": "v",
+                  "k": "1",
+                  "coordinate": "204"
+                }
+              ],
+              "effectiveSeams": [
+                {
+                  "fillId": 1,
+                  "axis": "u",
+                  "k": "0",
+                  "coordinate": "101",
+                  "range": [
+                    "0",
+                    "100"
+                  ],
+                  "edges": [
+                    "100",
+                    "103"
+                  ]
+                },
+                {
+                  "fillId": 1,
+                  "axis": "u",
+                  "k": "0",
+                  "coordinate": "101",
+                  "range": [
+                    "103",
+                    "203"
+                  ],
+                  "edges": [
+                    "100",
+                    "103"
+                  ]
+                },
+                {
+                  "fillId": 1,
+                  "axis": "u",
+                  "k": "0",
+                  "coordinate": "101",
+                  "range": [
+                    "206",
+                    "300"
+                  ],
+                  "edges": [
+                    "100",
+                    "103"
+                  ]
+                },
+                {
+                  "fillId": 1,
+                  "axis": "u",
+                  "k": "1",
+                  "coordinate": "204",
+                  "range": [
+                    "0",
+                    "100"
+                  ],
+                  "edges": [
+                    "203",
+                    "206"
+                  ]
+                },
+                {
+                  "fillId": 1,
+                  "axis": "u",
+                  "k": "1",
+                  "coordinate": "204",
+                  "range": [
+                    "103",
+                    "203"
+                  ],
+                  "edges": [
+                    "203",
+                    "206"
+                  ]
+                },
+                {
+                  "fillId": 1,
+                  "axis": "u",
+                  "k": "1",
+                  "coordinate": "204",
+                  "range": [
+                    "206",
+                    "300"
+                  ],
+                  "edges": [
+                    "203",
+                    "206"
+                  ]
+                },
+                {
+                  "fillId": 1,
+                  "axis": "v",
+                  "k": "0",
+                  "coordinate": "101",
+                  "range": [
+                    "0",
+                    "100"
+                  ],
+                  "edges": [
+                    "100",
+                    "103"
+                  ]
+                },
+                {
+                  "fillId": 1,
+                  "axis": "v",
+                  "k": "0",
+                  "coordinate": "101",
+                  "range": [
+                    "103",
+                    "203"
+                  ],
+                  "edges": [
+                    "100",
+                    "103"
+                  ]
+                },
+                {
+                  "fillId": 1,
+                  "axis": "v",
+                  "k": "0",
+                  "coordinate": "101",
+                  "range": [
+                    "206",
+                    "300"
+                  ],
+                  "edges": [
+                    "100",
+                    "103"
+                  ]
+                },
+                {
+                  "fillId": 1,
+                  "axis": "v",
+                  "k": "1",
+                  "coordinate": "204",
+                  "range": [
+                    "0",
+                    "100"
+                  ],
+                  "edges": [
+                    "203",
+                    "206"
+                  ]
+                },
+                {
+                  "fillId": 1,
+                  "axis": "v",
+                  "k": "1",
+                  "coordinate": "204",
+                  "range": [
+                    "103",
+                    "203"
+                  ],
+                  "edges": [
+                    "203",
+                    "206"
+                  ]
+                },
+                {
+                  "fillId": 1,
+                  "axis": "v",
+                  "k": "1",
+                  "coordinate": "204",
+                  "range": [
+                    "206",
+                    "300"
+                  ],
+                  "edges": [
+                    "203",
+                    "206"
+                  ]
+                }
+              ],
+              "nonSeams": [],
+              "nonSeamReason": "outer-edge-not-two-panels",
+              "support": [
+                {
+                  "seam": 0,
+                  "range": [
+                    "0",
+                    "100"
+                  ],
+                  "left": "0",
+                  "right": "0",
+                  "supported": false,
+                  "status": "insufficient",
+                  "colour": "red"
+                },
+                {
+                  "seam": 1,
+                  "range": [
+                    "103",
+                    "203"
+                  ],
+                  "left": "0",
+                  "right": "0",
+                  "supported": false,
+                  "status": "insufficient",
+                  "colour": "red"
+                },
+                {
+                  "seam": 2,
+                  "range": [
+                    "206",
+                    "300"
+                  ],
+                  "left": "0",
+                  "right": "0",
+                  "supported": false,
+                  "status": "insufficient",
+                  "colour": "red"
+                },
+                {
+                  "seam": 3,
+                  "range": [
+                    "0",
+                    "100"
+                  ],
+                  "left": "0",
+                  "right": "0",
+                  "supported": false,
+                  "status": "insufficient",
+                  "colour": "red"
+                },
+                {
+                  "seam": 4,
+                  "range": [
+                    "103",
+                    "203"
+                  ],
+                  "left": "0",
+                  "right": "0",
+                  "supported": false,
+                  "status": "insufficient",
+                  "colour": "red"
+                },
+                {
+                  "seam": 5,
+                  "range": [
+                    "206",
+                    "300"
+                  ],
+                  "left": "0",
+                  "right": "0",
+                  "supported": false,
+                  "status": "insufficient",
+                  "colour": "red"
+                },
+                {
+                  "seam": 6,
+                  "range": [
+                    "0",
+                    "100"
+                  ],
+                  "left": "0",
+                  "right": "0",
+                  "supported": false,
+                  "status": "insufficient",
+                  "colour": "red"
+                },
+                {
+                  "seam": 7,
+                  "range": [
+                    "103",
+                    "203"
+                  ],
+                  "left": "0",
+                  "right": "0",
+                  "supported": false,
+                  "status": "insufficient",
+                  "colour": "red"
+                },
+                {
+                  "seam": 8,
+                  "range": [
+                    "206",
+                    "300"
+                  ],
+                  "left": "0",
+                  "right": "0",
+                  "supported": false,
+                  "status": "insufficient",
+                  "colour": "red"
+                },
+                {
+                  "seam": 9,
+                  "range": [
+                    "0",
+                    "100"
+                  ],
+                  "left": "0",
+                  "right": "0",
+                  "supported": false,
+                  "status": "insufficient",
+                  "colour": "red"
+                },
+                {
+                  "seam": 10,
+                  "range": [
+                    "103",
+                    "203"
+                  ],
+                  "left": "0",
+                  "right": "0",
+                  "supported": false,
+                  "status": "insufficient",
+                  "colour": "red"
+                },
+                {
+                  "seam": 11,
+                  "range": [
+                    "206",
+                    "300"
+                  ],
+                  "left": "0",
+                  "right": "0",
+                  "supported": false,
+                  "status": "insufficient",
+                  "colour": "red"
+                }
+              ],
+              "derivedPlacement": null,
+              "threshold": {
+                "num": "8",
+                "den": "1"
+              },
+              "pending": [
+                "PF-5 remaining spatial flow"
+              ]
+            }
+          }
+        ],
+        "derivedPlacements": [],
+        "fillGrids": []
+      },
+      "completeForScope": true,
+      "errors": []
+    },
+    "spatial": {
+      "schema": "panel-fill-spatial/1",
+      "scope": "diagnostic-envelope-only",
+      "complete": false,
+      "selection": "existing-panel-fills",
+      "capacity": {
+        "rectanglesPerLayer": 4096,
+        "sharedSegmentsPerPair": 4096,
+        "geometryComparisonsPerPair": 1000000,
+        "pairLoopVertices": 32,
+        "pairHolesPerComponent": 8,
+        "volumeMax": "9223372036854775807"
+      },
+      "finishes": [
+        {
+          "id": 1,
+          "finishId": 1,
+          "status": "pending",
+          "missing": [
+            "derived-placement.h"
+          ],
+          "label": "天花完成面",
+          "frame": {
+            "origin": [
+              "0",
+              "0",
+              "0"
+            ],
+            "u": [
+              1,
+              0,
+              0
+            ],
+            "v": [
+              0,
+              1,
+              0
+            ],
+            "n": [
+              0,
+              0,
+              1
+            ]
+          },
+          "side": 1,
+          "thickness": "9",
+          "panelVersion": {
+            "id": "pf-board",
+            "version": 1
+          },
+          "h": null,
+          "hostId": null,
+          "obstacles": [],
+          "panel": {
+            "status": "complete",
+            "interval": [
+              "0",
+              "9"
+            ],
+            "area": "90000",
+            "components": [
+              {
+                "outer": [
+                  [
+                    "0",
+                    "0"
+                  ],
+                  [
+                    "300",
+                    "0"
+                  ],
+                  [
+                    "300",
+                    "300"
+                  ],
+                  [
+                    "0",
+                    "300"
+                  ]
+                ],
+                "holes": [],
+                "world": {
+                  "near": {
+                    "outer": [
+                      [
+                        "0",
+                        "0",
+                        "0"
+                      ],
+                      [
+                        "300",
+                        "0",
+                        "0"
+                      ],
+                      [
+                        "300",
+                        "300",
+                        "0"
+                      ],
+                      [
+                        "0",
+                        "300",
+                        "0"
+                      ]
+                    ],
+                    "holes": []
+                  },
+                  "far": {
+                    "outer": [
+                      [
+                        "0",
+                        "0",
+                        "9"
+                      ],
+                      [
+                        "300",
+                        "0",
+                        "9"
+                      ],
+                      [
+                        "300",
+                        "300",
+                        "9"
+                      ],
+                      [
+                        "0",
+                        "300",
+                        "9"
+                      ]
+                    ],
+                    "holes": []
+                  }
+                },
+                "projections": {
+                  "top": {
+                    "near": {
+                      "outer": [
+                        [
+                          "0",
+                          "0"
+                        ],
+                        [
+                          "300",
+                          "0"
+                        ],
+                        [
+                          "300",
+                          "300"
+                        ],
+                        [
+                          "0",
+                          "300"
+                        ]
+                      ],
+                      "holes": []
+                    },
+                    "far": {
+                      "outer": [
+                        [
+                          "0",
+                          "0"
+                        ],
+                        [
+                          "300",
+                          "0"
+                        ],
+                        [
+                          "300",
+                          "300"
+                        ],
+                        [
+                          "0",
+                          "300"
+                        ]
+                      ],
+                      "holes": []
+                    }
+                  },
+                  "front": {
+                    "near": {
+                      "outer": [
+                        [
+                          "0",
+                          "0"
+                        ],
+                        [
+                          "300",
+                          "0"
+                        ],
+                        [
+                          "300",
+                          "0"
+                        ],
+                        [
+                          "0",
+                          "0"
+                        ]
+                      ],
+                      "holes": []
+                    },
+                    "far": {
+                      "outer": [
+                        [
+                          "0",
+                          "9"
+                        ],
+                        [
+                          "300",
+                          "9"
+                        ],
+                        [
+                          "300",
+                          "9"
+                        ],
+                        [
+                          "0",
+                          "9"
+                        ]
+                      ],
+                      "holes": []
+                    }
+                  },
+                  "side": {
+                    "near": {
+                      "outer": [
+                        [
+                          "0",
+                          "0"
+                        ],
+                        [
+                          "0",
+                          "0"
+                        ],
+                        [
+                          "300",
+                          "0"
+                        ],
+                        [
+                          "300",
+                          "0"
+                        ]
+                      ],
+                      "holes": []
+                    },
+                    "far": {
+                      "outer": [
+                        [
+                          "0",
+                          "9"
+                        ],
+                        [
+                          "0",
+                          "9"
+                        ],
+                        [
+                          "300",
+                          "9"
+                        ],
+                        [
+                          "300",
+                          "9"
+                        ]
+                      ],
+                      "holes": []
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "timber": null,
+          "host": null
+        }
+      ],
+      "junctions": [],
+      "errors": []
+    }
+  },
+  "dump": {
+    "ok": true,
+    "text": "requires parameters/1\nparameters begin\nparameters card eyJpZCI6OTAsIm5hbWUiOiLploDmqrsiLCJuZXh0RmllbGRJZCI6Mn0=\nparameters field eyJwYXJhbWV0ZXJJZCI6OTAsImlkIjoxLCJuYW1lIjoiWCIsInR5cGUiOjAsImV4cHJlc3Npb24iOnsiZGVuIjoiMSIsIm51bSI6IjgiLCJvcCI6ImxpdGVyYWwiLCJ1bml0IjoibW0ifX0=\nparameters end\nrequires engineering-spec/1\nengineering material eyJmaW5nZXJwcmludCI6IjVjOWY4YTRiNTBkMjZlMjg5MWFlMWY0Y2YwOWQ5NWQ3OGUzNWI4Mjg1NWFiZWMyYmExMDg5MmI3ZmUwMThhMWIiLCJ2YWx1ZSI6eyJpZCI6InBmLWJvYXJkIiwia2luZCI6InBhbmVsIiwibGVuZ3RoIjoxMDAsIm5hbWUiOiLmnb8iLCJ0aGlja25lc3MiOiI5IiwidmVyc2lvbiI6MSwid2lkdGgiOjEwMH19\nboundary 8 outline 0,0 300,0 300,300 0,300 kind room_plan\nrequires panel-fill/1\nfinish-surface 1 on boundary 8 origin 0 0 0 u +x v +y n +z side +n name-hex e5a4a9e88ab1e5ae8ce68890e99da2\npanel-fill 1 definition-hex 7b2266696e697368537572666163654964223a312c22676170223a332c226964223a312c226c656e677468416c6f6e67223a2276222c226f726967696e223a5b302c305d2c2270616e656c223a7b226964223a2270662d626f617264222c2276657273696f6e223a317d2c227061747465726e223a227374726169676874222c227468726573686f6c64223a7b226669656c644964223a312c22706172616d657465724964223a39307d7d\n",
+    "boundary_pair_native": {
+      "schema": "boundary-pair-native/1",
+      "capability": "boundary-pair/1",
+      "complete": false,
+      "supported": [
+        "scene-package",
+        "joint-evaluation",
+        "preview-confirm-cancel",
+        "group-delete",
+        "dump-load-undo-redo",
+        "host-app-literal-entry"
+      ],
+      "memberDimensionSources": [
+        "literal"
+      ],
+      "unsupported": [
+        "engineering-dimension-source",
+        "parameter-dimension-source"
+      ]
+    },
+    "capabilities": [
+      "engineering-spec/1",
+      "parameters/1",
+      "assembly-rule-authoring/1",
+      "assembly-timber-generation/1",
+      "assembly-bay-repeat/1",
+      "grid-subdivision-rules/1",
+      "grid-subdivision-rules/2",
+      "section-profile/1",
+      "grid-card-reference/1",
+      "identity-ledger/1",
+      "definition-import/1"
+    ],
+    "required_capabilities": [
+      "engineering-spec/1",
+      "parameters/1",
+      "panel-fill/1"
+    ],
+    "native_capabilities": [
+      "section-profile-native/1",
+      "panel-fill-native/1",
+      "grid-subdivision-native/2",
+      "panel-fill-builder-native/1"
+    ],
+    "panel_fill_snapshot": {
+      "schema": "panel-fill-snapshot-native/1",
+      "supported": true,
+      "complete": false
+    },
+    "panel_fill_reader": {
+      "schema": "panel-fill-definition-reader/1",
+      "capability": "panel-fill/1",
+      "supportedRecords": [
+        "finish-surface",
+        "panel-fill",
+        "derived-placement"
+      ],
+      "complete": false
+    },
+    "revision": 16,
+    "definition_sha256": "cb9506104a3124259a378a8e9137d09eeba9e51b2ae54ea832dc1d0a81380132"
+  },
+  "newid": {
+    "ok": true,
+    "boundary": 9,
+    "placement": 1,
+    "guide": 1,
+    "grid": 1,
+    "gridSystem": 1,
+    "gridBinding": 1,
+    "timber": 1,
+    "space": 1,
+    "column": 1,
+    "beam": 1,
+    "datum": 1,
+    "parameter": 91,
+    "assemblyRule": 1,
+    "assemblyBinding": 1,
+    "assemblyInstance": 1,
+    "finishSurface": 2,
+    "panelFill": 2,
+    "surfaces": [
+      9
+    ],
+    "grids": [
+      0
+    ]
+  },
+  "before_surfaces": {
+    "ok": true,
+    "surfaces": []
+  },
+  "dump_after": {
+    "ok": true,
+    "text": "requires parameters/1\nparameters begin\nparameters card eyJpZCI6OTAsIm5hbWUiOiLploDmqrsiLCJuZXh0RmllbGRJZCI6Mn0=\nparameters field eyJwYXJhbWV0ZXJJZCI6OTAsImlkIjoxLCJuYW1lIjoiWCIsInR5cGUiOjAsImV4cHJlc3Npb24iOnsiZGVuIjoiMSIsIm51bSI6IjgiLCJvcCI6ImxpdGVyYWwiLCJ1bml0IjoibW0ifX0=\nparameters end\nrequires engineering-spec/1\nengineering material eyJmaW5nZXJwcmludCI6IjVjOWY4YTRiNTBkMjZlMjg5MWFlMWY0Y2YwOWQ5NWQ3OGUzNWI4Mjg1NWFiZWMyYmExMDg5MmI3ZmUwMThhMWIiLCJ2YWx1ZSI6eyJpZCI6InBmLWJvYXJkIiwia2luZCI6InBhbmVsIiwibGVuZ3RoIjoxMDAsIm5hbWUiOiLmnb8iLCJ0aGlja25lc3MiOiI5IiwidmVyc2lvbiI6MSwid2lkdGgiOjEwMH19\nboundary 8 outline 0,0 300,0 300,300 0,300 kind room_plan\nrequires panel-fill/1\nfinish-surface 1 on boundary 8 origin 0 0 0 u +x v +y n +z side +n name-hex e5a4a9e88ab1e5ae8ce68890e99da2\npanel-fill 1 definition-hex 7b2266696e697368537572666163654964223a312c22676170223a332c226964223a312c226c656e677468416c6f6e67223a2276222c226f726967696e223a5b302c305d2c2270616e656c223a7b226964223a2270662d626f617264222c2276657273696f6e223a317d2c227061747465726e223a227374726169676874222c227468726573686f6c64223a7b226669656c644964223a312c22706172616d657465724964223a39307d7d\n",
+    "boundary_pair_native": {
+      "schema": "boundary-pair-native/1",
+      "capability": "boundary-pair/1",
+      "complete": false,
+      "supported": [
+        "scene-package",
+        "joint-evaluation",
+        "preview-confirm-cancel",
+        "group-delete",
+        "dump-load-undo-redo",
+        "host-app-literal-entry"
+      ],
+      "memberDimensionSources": [
+        "literal"
+      ],
+      "unsupported": [
+        "engineering-dimension-source",
+        "parameter-dimension-source"
+      ]
+    },
+    "capabilities": [
+      "engineering-spec/1",
+      "parameters/1",
+      "assembly-rule-authoring/1",
+      "assembly-timber-generation/1",
+      "assembly-bay-repeat/1",
+      "grid-subdivision-rules/1",
+      "grid-subdivision-rules/2",
+      "section-profile/1",
+      "grid-card-reference/1",
+      "identity-ledger/1",
+      "definition-import/1"
+    ],
+    "required_capabilities": [
+      "engineering-spec/1",
+      "parameters/1",
+      "panel-fill/1"
+    ],
+    "native_capabilities": [
+      "section-profile-native/1",
+      "panel-fill-native/1",
+      "grid-subdivision-native/2",
+      "panel-fill-builder-native/1"
+    ],
+    "panel_fill_snapshot": {
+      "schema": "panel-fill-snapshot-native/1",
+      "supported": true,
+      "complete": false
+    },
+    "panel_fill_reader": {
+      "schema": "panel-fill-definition-reader/1",
+      "capability": "panel-fill/1",
+      "supportedRecords": [
+        "finish-surface",
+        "panel-fill",
+        "derived-placement"
+      ],
+      "complete": false
+    },
+    "revision": 16,
+    "definition_sha256": "cb9506104a3124259a378a8e9137d09eeba9e51b2ae54ea832dc1d0a81380132"
+  },
+  "positive_command": "line placement 8 on boundary 8 origin 0 0 0 u +x v +y",
+  "positive_receipt": {
+    "ok": true,
+    "history_changed": true,
+    "revision": 17,
+    "before_revision": 16,
+    "deletedObjects": []
+  },
+  "placed_surfaces": {
+    "ok": true,
+    "surfaces": [
+      {
+        "id": 8,
+        "boundary": 8,
+        "origin": [
+          0,
+          0,
+          0
+        ],
+        "u": [
+          1,
+          0,
+          0
+        ],
+        "v": [
+          0,
+          1,
+          0
+        ],
+        "normal": [
+          0,
+          0,
+          1
+        ],
+        "outerEdges": [
+          {
+            "edge": 0,
+            "axis": "u"
+          },
+          {
+            "edge": 1,
+            "axis": "v"
+          },
+          {
+            "edge": 2,
+            "axis": "u"
+          },
+          {
+            "edge": 3,
+            "axis": "v"
+          }
+        ]
+      }
+    ]
+  }
+}

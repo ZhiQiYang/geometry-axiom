@@ -1,0 +1,35 @@
+{
+  "kind": "measure",
+  "run": 47291105315,
+  "head": "0a0adf380b7f452c74d0e6e948670a49936a4ef6",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47291105315",
+  "jobs": {
+    "Measure one native suite": {
+      "id": 144899459013,
+      "conclusion": "success",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47291105315/job/144899459013"
+    }
+  },
+  "artifacts": [
+    {
+      "name": "native-suite-measurement",
+      "id": 15819293972,
+      "zip": "15819293972-native-suite-measurement.zip",
+      "zip_sha256": "17e4cb6edcd2d83014007c4002853ae874faf1c302e5f089493b3068f539cb57",
+      "github_digest": "sha256:17e4cb6edcd2d83014007c4002853ae874faf1c302e5f089493b3068f539cb57",
+      "bytes": 2103,
+      "files": {
+        "logs/node_panel_fill_builder_ui.log": {
+          "sha256": "06801296fc34461bb0cfaf4a63fc1887d21f1605732c3f9249ea171876954812",
+          "bytes": 2015
+        },
+        "report.json": {
+          "sha256": "3b906519e7a09badab969eaf368dc2c2c32cb954e25383d69840529c96e44533",
+          "bytes": 1498
+        }
+      }
+    }
+  ]
+}

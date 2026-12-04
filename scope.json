@@ -1,0 +1,60 @@
+{
+  "native_bindings_audited": {
+    "H4-final": {
+      "checked_native_bindings": 35,
+      "matches": {
+        "node:panel_fill_builder_ui": {
+          "name": "node:panel_fill_builder_ui",
+          "declaration_sha256": "fa12edc0731dd785ed9439815af3799df2bf0dc517d34959f52acbe6114ab0d0",
+          "files": {
+            "tests/test_panel_fill_builder_ui.js": {
+              "bytes": 24059,
+              "sha256": "1d06f7d4c59b561700f63cd1ae89cd27dcac9f012483e40caeaa3b0a1bdc956b",
+              "lf_sha256": "1d06f7d4c59b561700f63cd1ae89cd27dcac9f012483e40caeaa3b0a1bdc956b"
+            }
+          }
+        }
+      }
+    },
+    "562-base": {
+      "checked_native_bindings": 35,
+      "matches": {
+        "node:panel_fill_builder_ui": {
+          "name": "node:panel_fill_builder_ui",
+          "declaration_sha256": "fa12edc0731dd785ed9439815af3799df2bf0dc517d34959f52acbe6114ab0d0",
+          "files": {
+            "tests/test_panel_fill_builder_ui.js": {
+              "bytes": 24059,
+              "sha256": "1d06f7d4c59b561700f63cd1ae89cd27dcac9f012483e40caeaa3b0a1bdc956b",
+              "lf_sha256": "1d06f7d4c59b561700f63cd1ae89cd27dcac9f012483e40caeaa3b0a1bdc956b"
+            }
+          }
+        }
+      }
+    },
+    "562-head": {
+      "checked_native_bindings": 35,
+      "matches": {
+        "node:panel_fill_builder_ui": {
+          "name": "node:panel_fill_builder_ui",
+          "declaration_sha256": "fa12edc0731dd785ed9439815af3799df2bf0dc517d34959f52acbe6114ab0d0",
+          "files": {
+            "tests/test_panel_fill_builder_ui.js": {
+              "bytes": 24059,
+              "sha256": "1d06f7d4c59b561700f63cd1ae89cd27dcac9f012483e40caeaa3b0a1bdc956b",
+              "lf_sha256": "1d06f7d4c59b561700f63cd1ae89cd27dcac9f012483e40caeaa3b0a1bdc956b"
+            }
+          }
+        }
+      }
+    }
+  },
+  "baseline": "2865f3bd13e7d3849442159b5b3894ad9009d56b",
+  "changed_test_git_blob": "4318f0f9683f991d5533195074f771ca5bc89fce",
+  "changed_test_sha256": "3fab7a0729fca0a1edb1d32f957b2a36a0119836903929011f1fd5f85000cda8",
+  "unchanged_adapter_git_blob": "3779f636d3a9f2a716dc4365a4f5b2701624de49",
+  "original_importers": {
+    "tests/native_registry.py": "33c7af2bee50cb26a70b49f579c9de54dd33f817",
+    "tests/native_shard_receipts.py": "19594ed3cb7b52cdded4db16dec608783625dc26"
+  }
+}

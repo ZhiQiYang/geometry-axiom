@@ -1,0 +1,660 @@
+{
+  "product": {
+    "head": "0a0adf380b7f452c74d0e6e948670a49936a4ef6",
+    "base": "0a01fc5ff019729a2e6ea70a3f33c86f34740e87",
+    "branch": "codex/line4-pf6-parent-ui-surfaces-20261204",
+    "fixture": "tests/test_panel_fill_builder_ui.js",
+    "original": "f7d47a4b2b74d96e9f0607f1f93373fce9bbf347",
+    "updated": "4318f0f9683f991d5533195074f771ca5bc89fce",
+    "line": "    if(command==='surfaces')return {ok:true,surfaces:[]};",
+    "regressions": [
+      "tests/test_b183_finish_form.js",
+      "tests/test_b183_source_return.js",
+      "tests/test_h4_pf6_handoff.js",
+      "tests/test_pf5_space_face.js",
+      "tests/test_pf5_space_face_intake.js"
+    ]
+  },
+  "cost": {
+    "commit": "11c23cc864083fcf1dc3578581aa987783b5c531",
+    "parent": "0a0adf380b7f452c74d0e6e948670a49936a4ef6",
+    "tree": "22a3f6047ed6d2e9c0f00f6fc4366211b7567a13",
+    "entries": [
+      {
+        "path": "tests/native-costs.d/node__panel_fill_builder_ui.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "32b1d8d67e9923d3da12d006e71a8c674b2b705f"
+      },
+      {
+        "path": "tests/registry-evidence/native/e9b1d964bfd2ae44a44d6501adf82490301f94cc7bb56b7492ce80820569150d.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "99d9a65eb009f4e695d725e2817f3f53a20609fa"
+      },
+      {
+        "path": "tests/suites.d/node__panel_fill_builder_ui.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "2f0627a7a0469b68fa318b0d58164d819e5dce0e"
+      }
+    ]
+  },
+  "originals": {
+    "before": {
+      "kind": "before",
+      "run": 47290692545,
+      "head": "865d81b629bf41df0963445007cc78eecb0af433",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47290692545",
+      "jobs": {
+        "Verify fixed PF6 source (parent)": {
+          "id": 144898100645,
+          "conclusion": "success",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47290692545/job/144898100645"
+        },
+        "Verify fixed PF6 source (original)": {
+          "id": 144898101064,
+          "conclusion": "success",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47290692545/job/144898101064"
+        }
+      },
+      "artifacts": [
+        {
+          "name": "pf6-surfaces-original",
+          "id": 15818803598,
+          "zip": "15818803598-pf6-surfaces-original.zip",
+          "zip_sha256": "bfce7ba3676a5c6067666b9942fee80e64503c2604180e051bd8eeecacb9e781",
+          "github_digest": "sha256:bfce7ba3676a5c6067666b9942fee80e64503c2604180e051bd8eeecacb9e781",
+          "bytes": 2562,
+          "files": {
+            "original.stderr": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "original.tap": {
+              "sha256": "6d8665a2c33ff4e8566120cf596c745c7d2450938dad121becc4c44553e6cc26",
+              "bytes": 6098
+            },
+            "report.json": {
+              "sha256": "d48841bbcf6c90f0dc69885f3d7dd19b4e46d1b190872543684d359fc5438f51",
+              "bytes": 909
+            }
+          }
+        },
+        {
+          "name": "pf6-surfaces-parent",
+          "id": 15818733309,
+          "zip": "15818733309-pf6-surfaces-parent.zip",
+          "zip_sha256": "1e1d4bd66ed3529f052e4de3201ca937e173adc36e24e336e73ae03770ae2489",
+          "github_digest": "sha256:1e1d4bd66ed3529f052e4de3201ca937e173adc36e24e336e73ae03770ae2489",
+          "bytes": 2558,
+          "files": {
+            "original.stderr": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "original.tap": {
+              "sha256": "4fa31461b76db900b7db7476e6e79b52f28634a67305944ab3d74c6a17a67e74",
+              "bytes": 6099
+            },
+            "report.json": {
+              "sha256": "7575544f71adb55ff632f437974e4ae3263cdf1c4e4c9773d21a09e9c72b3894",
+              "bytes": 907
+            }
+          }
+        }
+      ]
+    },
+    "fixed": {
+      "kind": "fixed",
+      "run": 47291368836,
+      "head": "90cc8f86226bdcab56b76978288e31ac4ba26051",
+      "status": "completed",
+      "conclusion": "failure",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47291368836",
+      "jobs": {
+        "Verify fixed PF6 source (fixed)": {
+          "id": 144900315782,
+          "conclusion": "failure",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47291368836/job/144900315782"
+        }
+      },
+      "artifacts": [
+        {
+          "name": "pf6-surfaces-fixed",
+          "id": 15818524794,
+          "zip": "15818524794-pf6-surfaces-fixed.zip",
+          "zip_sha256": "d2e10824fa0c5b4d6f56b450908cd4e0179828c2ae135491a7269fa08a85493b",
+          "github_digest": "sha256:d2e10824fa0c5b4d6f56b450908cd4e0179828c2ae135491a7269fa08a85493b",
+          "bytes": 16558,
+          "files": {
+            "fixed.stderr": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "fixed.tap": {
+              "sha256": "5194478841f815141213cbf9fabd3eb866cf5c94c910640ba34b41fd0c517686",
+              "bytes": 4568
+            },
+            "report.json": {
+              "sha256": "7e496a9ae7337878e93b8004286ae235ab501d1a4d319558c8c84f8fca9b697d",
+              "bytes": 5260
+            },
+            "restored.stderr": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "restored.tap": {
+              "sha256": "b97446f97f5fddc23e5b9a4469be22c48f6e701e1040e87f18e69adc85df0554",
+              "bytes": 4562
+            },
+            "surfaces-refused.tap": {
+              "sha256": "7a2bd44678f7c2a3279a10c520be1c2dffb9efc34083a66012388862481ce0da",
+              "bytes": 6098
+            },
+            "surfaces-refused.stderr": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "test_b183_finish_form.stderr": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "test_b183_finish_form.tap": {
+              "sha256": "5bbef234aa193f39a631d553e0267bbfcc7c18fb585501255186395b1bde0289",
+              "bytes": 5494
+            },
+            "test_b183_source_return.stderr": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "test_b183_source_return.tap": {
+              "sha256": "b8d974d253097c677ef80c23db1fb1b36b1d4eb73a87b9eaa83cd82f865d8760",
+              "bytes": 2799
+            },
+            "test_h4_pf6_handoff.stderr": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "test_h4_pf6_handoff.tap": {
+              "sha256": "585612e0cf79214e97e81b13bb6ca1d6f77b66bc77713fbaeba33b1713432357",
+              "bytes": 9089
+            },
+            "test_pf5_space_face.stderr": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "test_pf5_space_face_intake.stderr": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "test_pf5_space_face.tap": {
+              "sha256": "439490b93093e4eecdf0a75b3b23fa1c6144b89666a4773bb48c74653dc11632",
+              "bytes": 4209
+            },
+            "test_pf5_space_face_intake.tap": {
+              "sha256": "c7899918d5e1c9f84ec9d17527bfad9c19d406034dd0f1915daa23c167013416",
+              "bytes": 305
+            },
+            "unrecognized-command.stderr": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "unrecognized-command.tap": {
+              "sha256": "a04876045518063b928ef0acf74a16a728a0f5fc19597dc9ca9debad861e02d7",
+              "bytes": 6098
+            },
+            "withdrawn.stderr": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "withdrawn.tap": {
+              "sha256": "78a9d723a8ad3daf4272d0023781c5169682492d333c15386c4caa3651d8eb38",
+              "bytes": 6098
+            }
+          }
+        }
+      ]
+    },
+    "measure": {
+      "kind": "measure",
+      "run": 47291105315,
+      "head": "0a0adf380b7f452c74d0e6e948670a49936a4ef6",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47291105315",
+      "jobs": {
+        "Measure one native suite": {
+          "id": 144899459013,
+          "conclusion": "success",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47291105315/job/144899459013"
+        }
+      },
+      "artifacts": [
+        {
+          "name": "native-suite-measurement",
+          "id": 15819293972,
+          "zip": "15819293972-native-suite-measurement.zip",
+          "zip_sha256": "17e4cb6edcd2d83014007c4002853ae874faf1c302e5f089493b3068f539cb57",
+          "github_digest": "sha256:17e4cb6edcd2d83014007c4002853ae874faf1c302e5f089493b3068f539cb57",
+          "bytes": 2103,
+          "files": {
+            "logs/node_panel_fill_builder_ui.log": {
+              "sha256": "06801296fc34461bb0cfaf4a63fc1887d21f1605732c3f9249ea171876954812",
+              "bytes": 2015
+            },
+            "report.json": {
+              "sha256": "3b906519e7a09badab969eaf368dc2c2c32cb954e25383d69840529c96e44533",
+              "bytes": 1498
+            }
+          }
+        }
+      ]
+    },
+    "intake": {
+      "kind": "intake",
+      "run": 47291612389,
+      "head": "88d8aed817768dc95ef9e055dcded6e6ecb24b07",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47291612389",
+      "jobs": {
+        "intake": {
+          "id": 144901115471,
+          "conclusion": "success",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47291612389/job/144901115471"
+        }
+      },
+      "artifacts": [
+        {
+          "name": "pf6-native-intake",
+          "id": 15818634765,
+          "zip": "15818634765-pf6-native-intake.zip",
+          "zip_sha256": "af325cfd48262c2920c238a768c4ad0ea52004b914fae13896374995699a1906",
+          "github_digest": "sha256:af325cfd48262c2920c238a768c4ad0ea52004b914fae13896374995699a1906",
+          "bytes": 8240,
+          "files": {
+            "tests/native-costs.d/node__panel_fill_builder_ui.json": {
+              "sha256": "44ac8069bda3f9fb92c557f41ee62b06edb91d8c2d7f47df3a70d7fe96c0bbd4",
+              "bytes": 220
+            },
+            "tests/registry-evidence/native/e9b1d964bfd2ae44a44d6501adf82490301f94cc7bb56b7492ce80820569150d.json": {
+              "sha256": "e9b1d964bfd2ae44a44d6501adf82490301f94cc7bb56b7492ce80820569150d",
+              "bytes": 43736
+            },
+            "tests/suites.d/node__panel_fill_builder_ui.json": {
+              "sha256": "ee8025436544a71aa6933b1e7d08c8b21b315bdc2bfb380fc3b9ad899cb75c7d",
+              "bytes": 561
+            }
+          }
+        }
+      ]
+    },
+    "native": {
+      "kind": "native",
+      "run": 47292245579,
+      "head": "b5d740b85c7c69932c3331ecd77d30877fbe494c",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47292245579",
+      "jobs": {
+        "Verify fixed PF6 source (fixed)": {
+          "id": 144903183359,
+          "conclusion": "success",
+          "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47292245579/job/144903183359"
+        }
+      },
+      "artifacts": [
+        {
+          "name": "pf6-native-fixed",
+          "id": 15819064533,
+          "zip": "15819064533-pf6-native-fixed.zip",
+          "zip_sha256": "a84f213b9cf487b2b20eb06501498bed34f871438e3edfe5572486c9e8b9e8c2",
+          "github_digest": "sha256:a84f213b9cf487b2b20eb06501498bed34f871438e3edfe5572486c9e8b9e8c2",
+          "bytes": 6133,
+          "files": {
+            "b183-native.stdout": {
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+              "bytes": 0
+            },
+            "native-surface-contract.json": {
+              "sha256": "85a3c3ccd666415b5210a229bab81ef58b12d5af88f9b65a72455c263c9c527d",
+              "bytes": 60721
+            },
+            "b183-native.stderr": {
+              "sha256": "621f12699f7bc9ff8a9583a35ea013e2c547b0a425f9b12286af88d3c7b3e338",
+              "bytes": 296
+            }
+          }
+        }
+      ]
+    }
+  },
+  "summaries": {
+    "pf6-surfaces-original": {
+      "commit": "0a01fc5ff019729a2e6ea70a3f33c86f34740e87",
+      "case": "original",
+      "fixture_blob": "f7d47a4b2b74d96e9f0607f1f93373fce9bbf347",
+      "fixture_sha256": "1d06f7d4c59b561700f63cd1ae89cd27dcac9f012483e40caeaa3b0a1bdc956b",
+      "runs": {
+        "original": {
+          "command": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "tests/test_panel_fill_builder_ui.js"
+          ],
+          "exit": 1,
+          "counts": {
+            "tests": 18,
+            "pass": 16,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "failed": [
+            "PF6_UI14_FORMAL_ACTION: one formal dispatch carries the formal fill ID and disables while parent is pending",
+            "PF6_UI14_LEGACY_HIDDEN: an exact old five-action service stays usable and cannot show or dispatch PF6"
+          ],
+          "source_fixture_blob": "f7d47a4b2b74d96e9f0607f1f93373fce9bbf347"
+        }
+      }
+    },
+    "pf6-surfaces-parent": {
+      "commit": "43ef9d1d5374075126d7ee70dc43af2a0adf4ba7",
+      "case": "parent",
+      "fixture_blob": "f7d47a4b2b74d96e9f0607f1f93373fce9bbf347",
+      "fixture_sha256": "1d06f7d4c59b561700f63cd1ae89cd27dcac9f012483e40caeaa3b0a1bdc956b",
+      "runs": {
+        "original": {
+          "command": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "tests/test_panel_fill_builder_ui.js"
+          ],
+          "exit": 1,
+          "counts": {
+            "tests": 18,
+            "pass": 16,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "failed": [
+            "PF6_UI14_FORMAL_ACTION: one formal dispatch carries the formal fill ID and disables while parent is pending",
+            "PF6_UI14_LEGACY_HIDDEN: an exact old five-action service stays usable and cannot show or dispatch PF6"
+          ],
+          "source_fixture_blob": "f7d47a4b2b74d96e9f0607f1f93373fce9bbf347"
+        }
+      }
+    },
+    "pf6-surfaces-fixed": {
+      "commit": "0a0adf380b7f452c74d0e6e948670a49936a4ef6",
+      "case": "fixed",
+      "fixture_blob": "4318f0f9683f991d5533195074f771ca5bc89fce",
+      "fixture_sha256": "3fab7a0729fca0a1edb1d32f957b2a36a0119836903929011f1fd5f85000cda8",
+      "runs": {
+        "fixed": {
+          "command": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "tests/test_panel_fill_builder_ui.js"
+          ],
+          "exit": 0,
+          "counts": {
+            "tests": 18,
+            "pass": 18,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "failed": [],
+          "source_fixture_blob": "4318f0f9683f991d5533195074f771ca5bc89fce"
+        },
+        "withdrawn": {
+          "command": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "tests/test_panel_fill_builder_ui.js"
+          ],
+          "exit": 1,
+          "counts": {
+            "tests": 18,
+            "pass": 16,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "failed": [
+            "PF6_UI14_FORMAL_ACTION: one formal dispatch carries the formal fill ID and disables while parent is pending",
+            "PF6_UI14_LEGACY_HIDDEN: an exact old five-action service stays usable and cannot show or dispatch PF6"
+          ],
+          "source_fixture_blob": "f7d47a4b2b74d96e9f0607f1f93373fce9bbf347"
+        },
+        "surfaces-refused": {
+          "command": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "tests/test_panel_fill_builder_ui.js"
+          ],
+          "exit": 1,
+          "counts": {
+            "tests": 18,
+            "pass": 16,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "failed": [
+            "PF6_UI14_FORMAL_ACTION: one formal dispatch carries the formal fill ID and disables while parent is pending",
+            "PF6_UI14_LEGACY_HIDDEN: an exact old five-action service stays usable and cannot show or dispatch PF6"
+          ],
+          "source_fixture_blob": "ecde14bc8a941055738468350ca3ca1028574875"
+        },
+        "unrecognized-command": {
+          "command": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "tests/test_panel_fill_builder_ui.js"
+          ],
+          "exit": 1,
+          "counts": {
+            "tests": 18,
+            "pass": 16,
+            "fail": 2,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "failed": [
+            "PF6_UI14_FORMAL_ACTION: one formal dispatch carries the formal fill ID and disables while parent is pending",
+            "PF6_UI14_LEGACY_HIDDEN: an exact old five-action service stays usable and cannot show or dispatch PF6"
+          ],
+          "source_fixture_blob": "41cb07beebdf258ff37c0817fb54aed52b627c12"
+        },
+        "restored": {
+          "command": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "tests/test_panel_fill_builder_ui.js"
+          ],
+          "exit": 0,
+          "counts": {
+            "tests": 18,
+            "pass": 18,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "failed": [],
+          "source_fixture_blob": "4318f0f9683f991d5533195074f771ca5bc89fce"
+        },
+        "test_b183_finish_form": {
+          "command": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "tests/test_b183_finish_form.js"
+          ],
+          "exit": 0,
+          "counts": {
+            "tests": 21,
+            "pass": 21,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "failed": [],
+          "source_fixture_blob": "4318f0f9683f991d5533195074f771ca5bc89fce"
+        },
+        "test_b183_source_return": {
+          "command": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "tests/test_b183_source_return.js"
+          ],
+          "exit": 0,
+          "counts": {
+            "tests": 10,
+            "pass": 10,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "failed": [],
+          "source_fixture_blob": "4318f0f9683f991d5533195074f771ca5bc89fce"
+        },
+        "test_h4_pf6_handoff": {
+          "command": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "tests/test_h4_pf6_handoff.js"
+          ],
+          "exit": 0,
+          "counts": {
+            "tests": 46,
+            "pass": 46,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "failed": [],
+          "source_fixture_blob": "4318f0f9683f991d5533195074f771ca5bc89fce"
+        },
+        "test_pf5_space_face": {
+          "command": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "tests/test_pf5_space_face.js"
+          ],
+          "exit": 0,
+          "counts": {
+            "tests": 18,
+            "pass": 18,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "failed": [],
+          "source_fixture_blob": "4318f0f9683f991d5533195074f771ca5bc89fce"
+        },
+        "test_pf5_space_face_intake": {
+          "command": [
+            "node",
+            "--test",
+            "--test-reporter=tap",
+            "tests/test_pf5_space_face_intake.js"
+          ],
+          "exit": 0,
+          "counts": {
+            "tests": 1,
+            "pass": 1,
+            "fail": 0,
+            "cancelled": 0,
+            "skipped": 0,
+            "todo": 0
+          },
+          "failed": [],
+          "source_fixture_blob": "4318f0f9683f991d5533195074f771ca5bc89fce"
+        }
+      }
+    },
+    "native-suite-measurement": {
+      "schema": "geometry-native-measurement/1",
+      "shard": null,
+      "commit_sha": "0a0adf380b7f452c74d0e6e948670a49936a4ef6",
+      "universe": [
+        "node:panel_fill_builder_ui"
+      ],
+      "selected": [
+        "node:panel_fill_builder_ui"
+      ],
+      "rows": [
+        {
+          "name": "node:panel_fill_builder_ui",
+          "counted": true,
+          "total": 18,
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 0.1778254508972168,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit_code": 0,
+      "seconds": 94.95630133200001,
+      "registry_errors": [],
+      "expected_problems": [],
+      "expected_sha256": "f1dfedc118eecb7e0af0be5ac7f32f876bf5af0ed2d59bd261122970a9b3d947",
+      "timings_sha256": null,
+      "acceptance": false,
+      "census_pending": true,
+      "expected_candidate": {
+        "mode": "count",
+        "count": 18,
+        "unit": "node test"
+      },
+      "suite_binding": {
+        "name": "node:panel_fill_builder_ui",
+        "declaration_sha256": "fa12edc0731dd785ed9439815af3799df2bf0dc517d34959f52acbe6114ab0d0",
+        "files": {
+          "tests/test_panel_fill_builder_ui.js": {
+            "bytes": 24117,
+            "sha256": "3fab7a0729fca0a1edb1d32f957b2a36a0119836903929011f1fd5f85000cda8",
+            "lf_sha256": "3fab7a0729fca0a1edb1d32f957b2a36a0119836903929011f1fd5f85000cda8"
+          }
+        }
+      },
+      "source_stable": true,
+      "ci_run_id": "47291105315",
+      "ci_run_attempt": "1",
+      "ci_job": "measure"
+    }
+  }
+}

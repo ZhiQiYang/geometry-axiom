@@ -1,0 +1,39 @@
+{
+  "kind": "intake",
+  "run": 47291612389,
+  "head": "88d8aed817768dc95ef9e055dcded6e6ecb24b07",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47291612389",
+  "jobs": {
+    "intake": {
+      "id": 144901115471,
+      "conclusion": "success",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47291612389/job/144901115471"
+    }
+  },
+  "artifacts": [
+    {
+      "name": "pf6-native-intake",
+      "id": 15818634765,
+      "zip": "15818634765-pf6-native-intake.zip",
+      "zip_sha256": "af325cfd48262c2920c238a768c4ad0ea52004b914fae13896374995699a1906",
+      "github_digest": "sha256:af325cfd48262c2920c238a768c4ad0ea52004b914fae13896374995699a1906",
+      "bytes": 8240,
+      "files": {
+        "tests/native-costs.d/node__panel_fill_builder_ui.json": {
+          "sha256": "44ac8069bda3f9fb92c557f41ee62b06edb91d8c2d7f47df3a70d7fe96c0bbd4",
+          "bytes": 220
+        },
+        "tests/registry-evidence/native/e9b1d964bfd2ae44a44d6501adf82490301f94cc7bb56b7492ce80820569150d.json": {
+          "sha256": "e9b1d964bfd2ae44a44d6501adf82490301f94cc7bb56b7492ce80820569150d",
+          "bytes": 43736
+        },
+        "tests/suites.d/node__panel_fill_builder_ui.json": {
+          "sha256": "ee8025436544a71aa6933b1e7d08c8b21b315bdc2bfb380fc3b9ad899cb75c7d",
+          "bytes": 561
+        }
+      }
+    }
+  ]
+}

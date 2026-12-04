@@ -1,0 +1,111 @@
+{
+  "kind": "fixed",
+  "run": 47291368836,
+  "head": "90cc8f86226bdcab56b76978288e31ac4ba26051",
+  "status": "completed",
+  "conclusion": "failure",
+  "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47291368836",
+  "jobs": {
+    "Verify fixed PF6 source (fixed)": {
+      "id": 144900315782,
+      "conclusion": "failure",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47291368836/job/144900315782"
+    }
+  },
+  "artifacts": [
+    {
+      "name": "pf6-surfaces-fixed",
+      "id": 15818524794,
+      "zip": "15818524794-pf6-surfaces-fixed.zip",
+      "zip_sha256": "d2e10824fa0c5b4d6f56b450908cd4e0179828c2ae135491a7269fa08a85493b",
+      "github_digest": "sha256:d2e10824fa0c5b4d6f56b450908cd4e0179828c2ae135491a7269fa08a85493b",
+      "bytes": 16558,
+      "files": {
+        "fixed.stderr": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "fixed.tap": {
+          "sha256": "5194478841f815141213cbf9fabd3eb866cf5c94c910640ba34b41fd0c517686",
+          "bytes": 4568
+        },
+        "report.json": {
+          "sha256": "7e496a9ae7337878e93b8004286ae235ab501d1a4d319558c8c84f8fca9b697d",
+          "bytes": 5260
+        },
+        "restored.stderr": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "restored.tap": {
+          "sha256": "b97446f97f5fddc23e5b9a4469be22c48f6e701e1040e87f18e69adc85df0554",
+          "bytes": 4562
+        },
+        "surfaces-refused.tap": {
+          "sha256": "7a2bd44678f7c2a3279a10c520be1c2dffb9efc34083a66012388862481ce0da",
+          "bytes": 6098
+        },
+        "surfaces-refused.stderr": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "test_b183_finish_form.stderr": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "test_b183_finish_form.tap": {
+          "sha256": "5bbef234aa193f39a631d553e0267bbfcc7c18fb585501255186395b1bde0289",
+          "bytes": 5494
+        },
+        "test_b183_source_return.stderr": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "test_b183_source_return.tap": {
+          "sha256": "b8d974d253097c677ef80c23db1fb1b36b1d4eb73a87b9eaa83cd82f865d8760",
+          "bytes": 2799
+        },
+        "test_h4_pf6_handoff.stderr": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "test_h4_pf6_handoff.tap": {
+          "sha256": "585612e0cf79214e97e81b13bb6ca1d6f77b66bc77713fbaeba33b1713432357",
+          "bytes": 9089
+        },
+        "test_pf5_space_face.stderr": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "test_pf5_space_face_intake.stderr": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "test_pf5_space_face.tap": {
+          "sha256": "439490b93093e4eecdf0a75b3b23fa1c6144b89666a4773bb48c74653dc11632",
+          "bytes": 4209
+        },
+        "test_pf5_space_face_intake.tap": {
+          "sha256": "c7899918d5e1c9f84ec9d17527bfad9c19d406034dd0f1915daa23c167013416",
+          "bytes": 305
+        },
+        "unrecognized-command.stderr": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "unrecognized-command.tap": {
+          "sha256": "a04876045518063b928ef0acf74a16a728a0f5fc19597dc9ca9debad861e02d7",
+          "bytes": 6098
+        },
+        "withdrawn.stderr": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "withdrawn.tap": {
+          "sha256": "78a9d723a8ad3daf4272d0023781c5169682492d333c15386c4caa3651d8eb38",
+          "bytes": 6098
+        }
+      }
+    }
+  ]
+}
