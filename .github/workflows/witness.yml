@@ -1,0 +1,36 @@
+name: Verify the integrated H3 evidence
+on:
+  push:
+    branches: [codex/line4-h3-join-check-dc859aebb-0a476fc21]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 5217840bbf8ab3efab2ebfd6245637bfaee55479
+          fetch-depth: 12
+          path: product
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - working-directory: product
+        run: python3 -B ../control/check.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: joined-h3-evidence
+          path: out/
+          if-no-files-found: error
