@@ -1,0 +1,186 @@
+{
+  "commits": {
+    "main": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "552": "2ac778338224485279b74c31a89681ccb04351a3",
+    "552-final": "a32c0648201c564464398addc634cf64b73b4293",
+    "H4-01": "9df85944d4478ea8df2269765e585437b424f6cd",
+    "H4-01-498": "c4df23150719b37b05aa001ad61a30559d287e2e",
+    "H4-01-516": "5c0e2a83b7413bed33f568e0dfcc7f6052081969",
+    "H4-final": "2bc6102e2dca27b3bdc19879a296296753d6bfed",
+    "560": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+    "562-base": "43ef9d1d5374075126d7ee70dc43af2a0adf4ba7",
+    "562-head": "0a01fc5ff019729a2e6ea70a3f33c86f34740e87",
+    "h4_02_t": "2a3c1102d1b569f5759d614affc7336a111009ff",
+    "h4_02_p": "5e5f94b79f4ee4a733602f30db9b927f7fbed190",
+    "552-public": "1c081d80ae1a448766acf5952c709af2f28ef639",
+    "552-source": "51f207cc35a79e7abc1d4db5b66b4c9f112db092",
+    "552-train": "1c081d80ae1a448766acf5952c709af2f28ef639"
+  },
+  "files": {
+    "main": {
+      "tests/test_z3_frontend_lifecycle.js": null,
+      "tests/fixtures/reference_workspace_vm.cjs": "85f95fed1c9a6fce77d3f4478b2b8680a9bca746",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "7b1c93c9d4e16b71d52635bc24ffd4ad1eada255",
+      "geometry-web/framing-template-session.js": "b3b8ed3e6ef78765e375477786104e9c8168defc",
+      "geometry-web/framing-template-workspace.js": "b06d7e32a559da889ed36a83790f99a2bd2db60e",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "552": {
+      "tests/test_z3_frontend_lifecycle.js": null,
+      "tests/fixtures/reference_workspace_vm.cjs": "85f95fed1c9a6fce77d3f4478b2b8680a9bca746",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "7b1c93c9d4e16b71d52635bc24ffd4ad1eada255",
+      "geometry-web/framing-template-session.js": "b3b8ed3e6ef78765e375477786104e9c8168defc",
+      "geometry-web/framing-template-workspace.js": "b06d7e32a559da889ed36a83790f99a2bd2db60e",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "552-final": {
+      "tests/test_z3_frontend_lifecycle.js": null,
+      "tests/fixtures/reference_workspace_vm.cjs": "85f95fed1c9a6fce77d3f4478b2b8680a9bca746",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "7b1c93c9d4e16b71d52635bc24ffd4ad1eada255",
+      "geometry-web/framing-template-session.js": "b3b8ed3e6ef78765e375477786104e9c8168defc",
+      "geometry-web/framing-template-workspace.js": "b06d7e32a559da889ed36a83790f99a2bd2db60e",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "H4-01": {
+      "tests/test_z3_frontend_lifecycle.js": "b4a55d26992f2c1ff29feeb61c367a13d79fcc23",
+      "tests/fixtures/reference_workspace_vm.cjs": "bf4fa602e464c98f8b78cbf76bb8bb9239c6923b",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "802ecac23f77dab761ce0c954332abf29d825981",
+      "geometry-web/framing-template-session.js": "d57df6e6c210117326419744cba7f61d6d57ebe8",
+      "geometry-web/framing-template-workspace.js": "e81945912591dc20711fc108b6e3c75b83041d4d",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "H4-01-498": {
+      "tests/test_z3_frontend_lifecycle.js": "137899dc732c6dba95d52cc731a1a364bbfa0e26",
+      "tests/fixtures/reference_workspace_vm.cjs": "85f95fed1c9a6fce77d3f4478b2b8680a9bca746",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "ef50e446d7c86e4de8a9fb5271a86242f93306e0",
+      "geometry-web/framing-template-session.js": "24cfef34657f97eec814ca37f09c1971a0517eb9",
+      "geometry-web/framing-template-workspace.js": "b77f307d98603e5d36e0b7e0284ad3346379efbe",
+      "geometry-web/framing-recipes.js": "11230254ef8a567201feec605dfd6ca490af63d5",
+      "geometry-web/project-store.js": "8b26d65d8e6b714db84f971d78fc934e89f5444f",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "H4-01-516": {
+      "tests/test_z3_frontend_lifecycle.js": "85a07793ac63e18794b9b99da732a4f884b94266",
+      "tests/fixtures/reference_workspace_vm.cjs": "85f95fed1c9a6fce77d3f4478b2b8680a9bca746",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "ef50e446d7c86e4de8a9fb5271a86242f93306e0",
+      "geometry-web/framing-template-session.js": "b667487440e7073d5690d4dc7b1f0092f7bc3a7b",
+      "geometry-web/framing-template-workspace.js": "ead467046cec9d7a6f9492c21c0491a635fff51f",
+      "geometry-web/framing-recipes.js": "11230254ef8a567201feec605dfd6ca490af63d5",
+      "geometry-web/project-store.js": "8b26d65d8e6b714db84f971d78fc934e89f5444f",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "H4-final": {
+      "tests/test_z3_frontend_lifecycle.js": "b4a55d26992f2c1ff29feeb61c367a13d79fcc23",
+      "tests/fixtures/reference_workspace_vm.cjs": "bf4fa602e464c98f8b78cbf76bb8bb9239c6923b",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "4bb9bdff89cc140c75fe6c65a354719dcdd9a36b",
+      "geometry-web/framing-template-session.js": "d57df6e6c210117326419744cba7f61d6d57ebe8",
+      "geometry-web/framing-template-workspace.js": "e81945912591dc20711fc108b6e3c75b83041d4d",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "d1aa0b9f04f7002443c21765ab1b78bfdae97e13",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "560": {
+      "tests/test_z3_frontend_lifecycle.js": null,
+      "tests/fixtures/reference_workspace_vm.cjs": "85f95fed1c9a6fce77d3f4478b2b8680a9bca746",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "89b0b221c2d36b7dfdfdb78688d99628c14c1617",
+      "geometry-web/framing-template-session.js": "b3b8ed3e6ef78765e375477786104e9c8168defc",
+      "geometry-web/framing-template-workspace.js": "b06d7e32a559da889ed36a83790f99a2bd2db60e",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "562-base": {
+      "tests/test_z3_frontend_lifecycle.js": "b4a55d26992f2c1ff29feeb61c367a13d79fcc23",
+      "tests/fixtures/reference_workspace_vm.cjs": "bf4fa602e464c98f8b78cbf76bb8bb9239c6923b",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "20ce9b66c40354ae9ff814d8a7829aa5a91d5ddf",
+      "geometry-web/framing-template-session.js": "d57df6e6c210117326419744cba7f61d6d57ebe8",
+      "geometry-web/framing-template-workspace.js": "e81945912591dc20711fc108b6e3c75b83041d4d",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "d1aa0b9f04f7002443c21765ab1b78bfdae97e13",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "562-head": {
+      "tests/test_z3_frontend_lifecycle.js": "b4a55d26992f2c1ff29feeb61c367a13d79fcc23",
+      "tests/fixtures/reference_workspace_vm.cjs": "bf4fa602e464c98f8b78cbf76bb8bb9239c6923b",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "20ce9b66c40354ae9ff814d8a7829aa5a91d5ddf",
+      "geometry-web/framing-template-session.js": "d57df6e6c210117326419744cba7f61d6d57ebe8",
+      "geometry-web/framing-template-workspace.js": "e81945912591dc20711fc108b6e3c75b83041d4d",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "d1aa0b9f04f7002443c21765ab1b78bfdae97e13",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "552-public": {
+      "tests/test_z3_frontend_lifecycle.js": null,
+      "tests/fixtures/reference_workspace_vm.cjs": "85f95fed1c9a6fce77d3f4478b2b8680a9bca746",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "7b1c93c9d4e16b71d52635bc24ffd4ad1eada255",
+      "geometry-web/framing-template-session.js": "b3b8ed3e6ef78765e375477786104e9c8168defc",
+      "geometry-web/framing-template-workspace.js": "b06d7e32a559da889ed36a83790f99a2bd2db60e",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "552-source": {
+      "tests/test_z3_frontend_lifecycle.js": null,
+      "tests/fixtures/reference_workspace_vm.cjs": "85f95fed1c9a6fce77d3f4478b2b8680a9bca746",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "7b1c93c9d4e16b71d52635bc24ffd4ad1eada255",
+      "geometry-web/framing-template-session.js": "b3b8ed3e6ef78765e375477786104e9c8168defc",
+      "geometry-web/framing-template-workspace.js": "b06d7e32a559da889ed36a83790f99a2bd2db60e",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "h4_02_t": {
+      "tests/test_z3_frontend_lifecycle.js": "b4a55d26992f2c1ff29feeb61c367a13d79fcc23",
+      "tests/fixtures/reference_workspace_vm.cjs": "bf4fa602e464c98f8b78cbf76bb8bb9239c6923b",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "802ecac23f77dab761ce0c954332abf29d825981",
+      "geometry-web/framing-template-session.js": "d57df6e6c210117326419744cba7f61d6d57ebe8",
+      "geometry-web/framing-template-workspace.js": "e81945912591dc20711fc108b6e3c75b83041d4d",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "h4_02_p": {
+      "tests/test_z3_frontend_lifecycle.js": "b4a55d26992f2c1ff29feeb61c367a13d79fcc23",
+      "tests/fixtures/reference_workspace_vm.cjs": "bf4fa602e464c98f8b78cbf76bb8bb9239c6923b",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "550743b5b640aedae46ca9b7c8400c6fa3b3409b",
+      "geometry-web/framing-template-session.js": "d57df6e6c210117326419744cba7f61d6d57ebe8",
+      "geometry-web/framing-template-workspace.js": "e81945912591dc20711fc108b6e3c75b83041d4d",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "d1aa0b9f04f7002443c21765ab1b78bfdae97e13",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    },
+    "552-train": {
+      "tests/test_z3_frontend_lifecycle.js": null,
+      "tests/fixtures/reference_workspace_vm.cjs": "85f95fed1c9a6fce77d3f4478b2b8680a9bca746",
+      "tests/fixtures/evidence_adoption_host.cjs": "9b82f97f6a4488b4b1e3b9d9536c0fbc8731b8d1",
+      "geometry-web/reference-workspace.js": "7b1c93c9d4e16b71d52635bc24ffd4ad1eada255",
+      "geometry-web/framing-template-session.js": "b3b8ed3e6ef78765e375477786104e9c8168defc",
+      "geometry-web/framing-template-workspace.js": "b06d7e32a559da889ed36a83790f99a2bd2db60e",
+      "geometry-web/framing-recipes.js": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "geometry-web/project-store.js": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "geometry-web/vendor/fflate/umd/index.js": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8"
+    }
+  }
+}

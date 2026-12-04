@@ -1,0 +1,46 @@
+{
+  "run": 47293159053,
+  "job": 144906184756,
+  "artifact": 15820378743,
+  "digest": "sha256:c672c8a0a328b7857a6d6dbfe831b14972da7ae63120c3bfd60d272239d8d447",
+  "targets": {
+    "first": {
+      "commit": "9df85944d4478ea8df2269765e585437b424f6cd",
+      "exit": 0,
+      "passed": 3,
+      "failed": 0,
+      "tap_sha256": "059d2b170a049a3629cdeed1248a7934476b410b4e3dfa4d51da1b455a68319f"
+    },
+    "h4_02_t": {
+      "commit": "2a3c1102d1b569f5759d614affc7336a111009ff",
+      "exit": 0,
+      "passed": 3,
+      "failed": 0,
+      "tap_sha256": "1a334bbea4062854897009b7bcb6929d63af956fc3f48ad851c5454433e145b8"
+    },
+    "h4_02_p": {
+      "commit": "5e5f94b79f4ee4a733602f30db9b927f7fbed190",
+      "exit": 1,
+      "passed": 0,
+      "failed": 3,
+      "tap_sha256": "ff71c7bac98ea3802bd8cfca092e4a9f56b1908f86ff07482a986edaf898652c"
+    },
+    "h4": {
+      "commit": "2bc6102e2dca27b3bdc19879a296296753d6bfed",
+      "exit": 1,
+      "passed": 0,
+      "failed": 3,
+      "tap_sha256": "e2176ec3b01275463e72ac5700761e81875e6ec462db398c5201aa9c4ec4296f"
+    },
+    "join": {
+      "commit": "43ef9d1d5374075126d7ee70dc43af2a0adf4ba7",
+      "exit": 1,
+      "passed": 0,
+      "failed": 3,
+      "tap_sha256": "5a4c71ff0803437625d28232b71d28269377f6cf3e0e443f69e3698a8e0c3064"
+    }
+  },
+  "h4_01_index": 7325164452,
+  "h4_01_archive_digest": "3c5c481c5bf87e980d7760f681523650ae8da85a045caba713aca2c6c61560a8",
+  "h4_01_p_node_stdout": "6ad833c7dbd0ffdc2b016c03f3fc4c8daef0bdcc595c88a70d622c18a47a2b68"
+}
