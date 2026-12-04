@@ -1,0 +1,126 @@
+{
+  "fixed_commits": {
+    "H4-01-498": "c4df23150719b37b05aa001ad61a30559d287e2e",
+    "H4-01-516": "5c0e2a83b7413bed33f568e0dfcc7f6052081969",
+    "H4-02-469": "97511256d2b56bb62815cf4cf68b6249f0280492",
+    "H4-03-474": "1d1e9fc2e75d00580c31d6b47e1ad22b2556f79d",
+    "H4-04-515": "d0025eb225b08f0179883b6ebd9b10e79e401442",
+    "H4-05-486": "fc7aefa8a62e2433b635c79865b94c9eb2c347cb",
+    "H4-final": "2bc6102e2dca27b3bdc19879a296296753d6bfed",
+    "560": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+    "562-base": "43ef9d1d5374075126d7ee70dc43af2a0adf4ba7",
+    "562-head": "0a01fc5ff019729a2e6ea70a3f33c86f34740e87",
+    "562-receipts": "a45857bfee599f71433d8b0370ac6d7a1db49135"
+  },
+  "h4_index": "https://github.com/ZhiQiYang/geometry-axiom/issues/128#issuecomment-7334036198",
+  "native_source_workflow": "https://github.com/ZhiQiYang/geometry-axiom/blob/0a01fc5ff019729a2e6ea70a3f33c86f34740e87/.github/workflows/native-suite-measure.yml",
+  "native_successful_source_heads": {
+    "005f5268e25782e4e921704db6c338e79c08ebe0": [],
+    "117b8f655b6cd4aa6487f6de0921de30c96c93b3": [],
+    "1d1e9fc2e75d00580c31d6b47e1ad22b2556f79d": [],
+    "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9": [],
+    "2a3c1102d1b569f5759d614affc7336a111009ff": [],
+    "2bc6102e2dca27b3bdc19879a296296753d6bfed": [],
+    "56c1c59753d03fd782a97ad45b1be9795b9af3b3": [],
+    "5c0e2a83b7413bed33f568e0dfcc7f6052081969": [],
+    "5e5f94b79f4ee4a733602f30db9b927f7fbed190": [],
+    "97511256d2b56bb62815cf4cf68b6249f0280492": [],
+    "9df85944d4478ea8df2269765e585437b424f6cd": [],
+    "b3d99bc1580671101315e5dbced3009f43869fca": [],
+    "bb8ca497b459f988eca4073e40dfa69ed8c0aa4c": [],
+    "c4df23150719b37b05aa001ad61a30559d287e2e": [],
+    "d0025eb225b08f0179883b6ebd9b10e79e401442": [],
+    "e4d0a3b3d1af36eed8429fe2066eeaa9151fba51": [],
+    "fc7aefa8a62e2433b635c79865b94c9eb2c347cb": [
+      {
+        "sha": "fc7aefa8a62e2433b635c79865b94c9eb2c347cb",
+        "id": 46098152415,
+        "name": "Native suite measurement",
+        "title": "Native suite measurement",
+        "branch": "openaiworker/46085437252"
+      }
+    ]
+  },
+  "native_successful_source_branches": {
+    "openaiworker/46155768186": [],
+    "openaiworker/46170236225": [],
+    "openaiworker/45701384869": [],
+    "openaiworker/45816012843": [],
+    "claude/w3-apply-20261129": [],
+    "openaiworker/46085437252": [
+      {
+        "run": 46098152415,
+        "sha": "fc7aefa8a62e2433b635c79865b94c9eb2c347cb",
+        "title": "Native suite measurement"
+      }
+    ]
+  },
+  "canvas_upstream_artifact_names": {
+    "P1285": {
+      "total_count": 0,
+      "artifacts": []
+    },
+    "P1286": {
+      "total_count": 0,
+      "artifacts": []
+    },
+    "P4923": {
+      "total_count": 0,
+      "artifacts": []
+    },
+    "P4953": {
+      "total_count": 0,
+      "artifacts": []
+    },
+    "P5073": {
+      "total_count": 0,
+      "artifacts": []
+    },
+    "P5354": {
+      "total_count": 0,
+      "artifacts": []
+    }
+  },
+  "inputs_for_legacy_canvas": {
+    "560": {
+      "geometry-web/canvas-registry/legacy.json": "b5fc13d82b50d25a4aa59d5ce8d31723e0ee1e48",
+      "geometry-web/canvas-registry/legacy.canvas_shards.json": "4ba3eff674f11d9adf979c5b5f6b79b1450bf6ef",
+      "geometry-web/canvas-registry/legacy.cdp_sections.golden.json": "8d67cc23a19e6bdc646c6dd9408f9cc3ec448e7b",
+      "geometry-web/canvas-registry/units": null,
+      "geometry-web/canvas-registry/slots": null
+    },
+    "H4-final": {
+      "geometry-web/canvas-registry/legacy.json": "b5fc13d82b50d25a4aa59d5ce8d31723e0ee1e48",
+      "geometry-web/canvas-registry/legacy.canvas_shards.json": "4ba3eff674f11d9adf979c5b5f6b79b1450bf6ef",
+      "geometry-web/canvas-registry/legacy.cdp_sections.golden.json": "8d67cc23a19e6bdc646c6dd9408f9cc3ec448e7b",
+      "geometry-web/canvas-registry/units": null,
+      "geometry-web/canvas-registry/slots": null
+    },
+    "562-base": {
+      "geometry-web/canvas-registry/legacy.json": "b5fc13d82b50d25a4aa59d5ce8d31723e0ee1e48",
+      "geometry-web/canvas-registry/legacy.canvas_shards.json": "4ba3eff674f11d9adf979c5b5f6b79b1450bf6ef",
+      "geometry-web/canvas-registry/legacy.cdp_sections.golden.json": "8d67cc23a19e6bdc646c6dd9408f9cc3ec448e7b",
+      "geometry-web/canvas-registry/units": null,
+      "geometry-web/canvas-registry/slots": null
+    },
+    "562-head": {
+      "geometry-web/canvas-registry/legacy.json": "b5fc13d82b50d25a4aa59d5ce8d31723e0ee1e48",
+      "geometry-web/canvas-registry/legacy.canvas_shards.json": "4ba3eff674f11d9adf979c5b5f6b79b1450bf6ef",
+      "geometry-web/canvas-registry/legacy.cdp_sections.golden.json": "8d67cc23a19e6bdc646c6dd9408f9cc3ec448e7b",
+      "geometry-web/canvas-registry/units": null,
+      "geometry-web/canvas-registry/slots": null
+    }
+  },
+  "plan_closure": {
+    "ast_n": 88,
+    "ast_sha256": "3ca4bf461b10a326e9ca1ffe19f4988b83c289666231cf6ef5bedb94b2f31926",
+    "ast_hits": [],
+    "literal_n": 90,
+    "literal_hits": []
+  },
+  "a458_intake": {
+    "run": 47090224517,
+    "artifact": 15709539757,
+    "sha256": "c9a83680787b8f9119c8f9a14a1fee7f22e2d2c4ddba7accdb53bf1dfa5ccf10"
+  }
+}

@@ -1,0 +1,35 @@
+name: 驗用 H4 的 PF5 突變證據套件原量測
+on:
+  push:
+    branches: [codex/line4-h4-cost-audit-20261204]
+    paths: ['.github/workflows/import.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a45857bfee599f71433d8b0370ac6d7a1db49135
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: "用原 importer 讀取 #486 的官方 ZIP"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git hash-object tests/native_registry.py)" = 33c7af2bee50cb26a70b49f579c9de54dd33f817
+          test "$(git hash-object tests/native_shard_receipts.py)" = 19594ed3cb7b52cdded4db16dec608783625dc26
+          python3 -B tests/native_registry.py --root "$GITHUB_WORKSPACE" --import-suite py:test_pf5_mutation_evidence --run-id 46098152415 --job-id 140834232724 --artifact-id 15243883632 --member report.json --planning-upper-ms 2000 --out "$RUNNER_TEMP/h4"
+          find "$RUNNER_TEMP/h4" -type f -print | sort
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h4-pf5-native-intake
+          path: ${{ runner.temp }}/h4
+          if-no-files-found: error
