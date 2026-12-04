@@ -1,0 +1,34 @@
+name: H3 contextvars architecture boundary
+on:
+  push:
+    branches: ['codex/line4-h3-contextvars-563-check']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 70ca10ee401c708577ee6a22968033d343ae3494
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - working-directory: product
+        run: python3 -B ../control/probe563.py ../raw 588cfae39d0bcae0c10af85ba88e85fb5b8f220f 70ca10ee401c708577ee6a22968033d343ae3494
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h3-contextvars-source-controls
+          path: raw/
+          if-no-files-found: error
+          retention-days: 30
