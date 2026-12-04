@@ -1,0 +1,42 @@
+{
+  "run": 47287186394,
+  "head": "70ca10ee401c708577ee6a22968033d343ae3494",
+  "status": "completed",
+  "conclusion": "success",
+  "artifacts": [
+    {
+      "id": 15817943665,
+      "name": "architecture-repo-evidence",
+      "digest": "sha256:e2a81802a49775e711c74b08a545f31097dc5e09c98a42b620177a4dbc1313ad",
+      "files": [
+        "ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7/c674f680085775b1c3f6ea8e1eb109fb9320d54270c14563043881ca4d058772/architecture-cli.stderr",
+        "ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7/c674f680085775b1c3f6ea8e1eb109fb9320d54270c14563043881ca4d058772/PRODUCT-ARCHITECTURE.md",
+        "ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7/c674f680085775b1c3f6ea8e1eb109fb9320d54270c14563043881ca4d058772/architecture-cli.stdout",
+        "ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7/c674f680085775b1c3f6ea8e1eb109fb9320d54270c14563043881ca4d058772/architecture-product.stderr",
+        "ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7/c674f680085775b1c3f6ea8e1eb109fb9320d54270c14563043881ca4d058772/architecture-product.stdout",
+        "ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7/c674f680085775b1c3f6ea8e1eb109fb9320d54270c14563043881ca4d058772/architecture-unit.stdout",
+        "ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7/c674f680085775b1c3f6ea8e1eb109fb9320d54270c14563043881ca4d058772/architecture-unit.stderr",
+        "ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7/c674f680085775b1c3f6ea8e1eb109fb9320d54270c14563043881ca4d058772/bundle.json",
+        "ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7/c674f680085775b1c3f6ea8e1eb109fb9320d54270c14563043881ca4d058772/product-architecture-receipt.json",
+        "ea309de738bb09b40d7f9f9b8a1cf0c782bd3bbbf0bdd12c2c593d03058da0f7/c674f680085775b1c3f6ea8e1eb109fb9320d54270c14563043881ca4d058772/product-architecture-scan.json"
+      ]
+    },
+    {
+      "id": 15817753883,
+      "name": "architecture-original-evidence",
+      "digest": "sha256:58dccf9cba70a3cc8435fae9b57c517c72adadc4afb537c805e1f75f3af4df61",
+      "files": [
+        "PRODUCT-ARCHITECTURE.md",
+        "architecture-cli.stdout",
+        "architecture-cli.stderr",
+        "architecture-product.stderr",
+        "architecture-product.stdout",
+        "architecture-unit.stderr",
+        "architecture-unit.stdout",
+        "product-architecture-receipt.json",
+        "product-architecture-scan.json"
+      ]
+    }
+  ],
+  "failed": []
+}

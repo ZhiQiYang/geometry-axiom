@@ -1,0 +1,96 @@
+[
+  {
+    "id": 15816064751,
+    "archiveSha256": "28309284cc9d76fff976af4fb32975a983521dd2c5a98af060e6d58515a54252",
+    "receipt": {
+      "schema": "geometry-architecture-ci-receipt/1",
+      "sourceHead": "588cfae39d0bcae0c10af85ba88e85fb5b8f220f",
+      "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+      "runId": "47284283817",
+      "runAttempt": "1",
+      "complete": false,
+      "commands": [
+        {
+          "label": "architecture-cli",
+          "command": [
+            "<python>",
+            "-B",
+            "tests/architecture_contract.py",
+            "--root",
+            ".",
+            "--manifest",
+            "geometry-core/domain-decoupling/product-architecture.json"
+          ],
+          "cwd": "<repo>",
+          "exitCode": 1,
+          "stdout": "architecture-cli.stdout",
+          "stderr": "architecture-cli.stderr",
+          "stdoutSha256": "9439ec7a936fe7ee59f654a8925b2edcded36a4e358bf555cc265a06992fe72d",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "diagnostics": [
+      {
+        "path": "geometry-core/modeling/base.py",
+        "line": 3,
+        "code": "DEPENDENCY_UNRESOLVED",
+        "message": "unresolved Python module 'contextvars'",
+        "direction": "",
+        "chain": []
+      }
+    ],
+    "files": [
+      "architecture-cli.stderr",
+      "architecture-cli.stdout",
+      "product-architecture-receipt.json"
+    ]
+  },
+  {
+    "id": 15816034994,
+    "archiveSha256": "5031fcfa46c25bcdb6d770088d4c3e0e978cf8cdceb1fd911d7afc63c2427c52",
+    "receipt": {
+      "schema": "geometry-architecture-ci-receipt/1",
+      "sourceHead": "588cfae39d0bcae0c10af85ba88e85fb5b8f220f",
+      "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+      "runId": "47284291560",
+      "runAttempt": "1",
+      "complete": false,
+      "commands": [
+        {
+          "label": "architecture-cli",
+          "command": [
+            "<python>",
+            "-B",
+            "tests/architecture_contract.py",
+            "--root",
+            ".",
+            "--manifest",
+            "geometry-core/domain-decoupling/product-architecture.json"
+          ],
+          "cwd": "<repo>",
+          "exitCode": 1,
+          "stdout": "architecture-cli.stdout",
+          "stderr": "architecture-cli.stderr",
+          "stdoutSha256": "9439ec7a936fe7ee59f654a8925b2edcded36a4e358bf555cc265a06992fe72d",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "diagnostics": [
+      {
+        "path": "geometry-core/modeling/base.py",
+        "line": 3,
+        "code": "DEPENDENCY_UNRESOLVED",
+        "message": "unresolved Python module 'contextvars'",
+        "direction": "",
+        "chain": []
+      }
+    ],
+    "files": [
+      "architecture-cli.stderr",
+      "architecture-cli.stdout",
+      "product-architecture-receipt.json"
+    ]
+  }
+]

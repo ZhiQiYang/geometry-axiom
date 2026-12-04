@@ -1,0 +1,59 @@
+{
+  "parent": "588cfae39d0bcae0c10af85ba88e85fb5b8f220f",
+  "head": "70ca10ee401c708577ee6a22968033d343ae3494",
+  "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+  "sourceBlob": "9157c1e9fd89163d69169d2aa110ddd6995e333c",
+  "results": [
+    {
+      "label": "H3_CONTEXTVARS_DECLARATION_ACCEPTED",
+      "exit": 0,
+      "diagnostics": [],
+      "manifestSha256": "44b48e9ba00e94306bc62065245e62258a4c3e8794342caea35e81e662c8331d"
+    },
+    {
+      "label": "H3_CONTEXTVARS_DECLARATION_WITHDRAWAL",
+      "exit": 1,
+      "diagnostics": [
+        {
+          "path": "geometry-core/modeling/base.py",
+          "line": 3,
+          "code": "DEPENDENCY_UNRESOLVED",
+          "message": "unresolved Python module 'contextvars'",
+          "direction": "",
+          "chain": []
+        }
+      ],
+      "manifestSha256": "b775002c2b3491229b84ad8f41b13cacbee391daab17b50aab79aa1404884c22"
+    },
+    {
+      "label": "H3_CONTEXTVARS_DECLARATION_RESTORED",
+      "exit": 0,
+      "diagnostics": [],
+      "manifestSha256": "44b48e9ba00e94306bc62065245e62258a4c3e8794342caea35e81e662c8331d"
+    },
+    {
+      "label": "H3_CONTEXTVARS_LOCAL_TEMPLATE_SHADOW_STILL_REJECTED",
+      "code": "LAYER_DIRECTION",
+      "path": "src/core.py",
+      "line": 1,
+      "chain": [
+        "src/core.py",
+        "src/contextvars.py"
+      ],
+      "direction": "K -> W"
+    },
+    {
+      "label": "H3_UNKNOWN_PYTHON_MODULE_STILL_REJECTED",
+      "code": "DEPENDENCY_UNRESOLVED",
+      "path": "src/core.py",
+      "line": 1,
+      "message": "unresolved Python module 'h3_unregistered_module'"
+    },
+    {
+      "label": "H3_FAKE_STDLIB_DECLARATION_STILL_REJECTED",
+      "code": "EXTERNAL_POLICY",
+      "path": "h3_unregistered_module",
+      "message": "declared Python stdlib module is not a standard-library root"
+    }
+  ]
+}

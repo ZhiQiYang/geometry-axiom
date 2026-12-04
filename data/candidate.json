@@ -1,0 +1,59 @@
+{
+  "sha": "70ca10ee401c708577ee6a22968033d343ae3494",
+  "parent": "588cfae39d0bcae0c10af85ba88e85fb5b8f220f",
+  "branch": "codex/line4-h3-contextvars-563",
+  "manifest": "geometry-core/domain-decoupling/product-architecture.json",
+  "before": "2637789f2b0627bdb63a8189811a318ab99fe5dc",
+  "after": "75c16ffc7f6c4a8234ad443dea62557938225a9f",
+  "paths": [
+    {
+      "head": "c275b90ded3a41b8f558457fb9ef5d66ca8eb135",
+      "path": "geometry-core/modeling/base.py",
+      "blob": "9157c1e9fd89163d69169d2aa110ddd6995e333c",
+      "lfSha256": "c05630866c398ab21076fc1412e2128b552e1f7b74a6e4e6eb18b778d6d286f0"
+    },
+    {
+      "head": "c275b90ded3a41b8f558457fb9ef5d66ca8eb135",
+      "path": "geometry-core/domain-decoupling/product-architecture.json",
+      "blob": "2637789f2b0627bdb63a8189811a318ab99fe5dc",
+      "lfSha256": "b775002c2b3491229b84ad8f41b13cacbee391daab17b50aab79aa1404884c22"
+    },
+    {
+      "head": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+      "path": "geometry-core/modeling/base.py",
+      "blob": "44a36a13d9fed21e63269e7e09372e96029f319c",
+      "lfSha256": "f8599b7dfbd239fb20385ed7c48995bcdd2e76c46bdfc92fb38c2df98f8952dd"
+    },
+    {
+      "head": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+      "path": "geometry-core/domain-decoupling/product-architecture.json",
+      "blob": "2637789f2b0627bdb63a8189811a318ab99fe5dc",
+      "lfSha256": "b775002c2b3491229b84ad8f41b13cacbee391daab17b50aab79aa1404884c22"
+    },
+    {
+      "head": "0679074353d3518c3a1d1de6ffb6f33380fa4c8c",
+      "path": "geometry-core/modeling/base.py",
+      "blob": "9157c1e9fd89163d69169d2aa110ddd6995e333c",
+      "lfSha256": "c05630866c398ab21076fc1412e2128b552e1f7b74a6e4e6eb18b778d6d286f0"
+    },
+    {
+      "head": "0679074353d3518c3a1d1de6ffb6f33380fa4c8c",
+      "path": "geometry-core/domain-decoupling/product-architecture.json",
+      "blob": "2637789f2b0627bdb63a8189811a318ab99fe5dc",
+      "lfSha256": "b775002c2b3491229b84ad8f41b13cacbee391daab17b50aab79aa1404884c22"
+    },
+    {
+      "head": "588cfae39d0bcae0c10af85ba88e85fb5b8f220f",
+      "path": "geometry-core/modeling/base.py",
+      "blob": "9157c1e9fd89163d69169d2aa110ddd6995e333c",
+      "lfSha256": "c05630866c398ab21076fc1412e2128b552e1f7b74a6e4e6eb18b778d6d286f0"
+    },
+    {
+      "head": "588cfae39d0bcae0c10af85ba88e85fb5b8f220f",
+      "path": "geometry-core/domain-decoupling/product-architecture.json",
+      "blob": "2637789f2b0627bdb63a8189811a318ab99fe5dc",
+      "lfSha256": "b775002c2b3491229b84ad8f41b13cacbee391daab17b50aab79aa1404884c22"
+    }
+  ],
+  "patch": "@@ -1207,6 +1207,7 @@\n         \"binascii\",\n         \"collections\",\n         \"contextlib\",\n+        \"contextvars\",\n         \"copy\",\n         \"dataclasses\",\n         \"datetime\","
+}
