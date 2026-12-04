@@ -1,0 +1,72 @@
+{
+  "start": "ce0d06288d205e0f6ceed8f4b28a2fcccf7980a0",
+  "base": "43ef9d1d5374075126d7ee70dc43af2a0adf4ba7",
+  "sources": [
+    {
+      "source": "a45857bfee599f71433d8b0370ac6d7a1db49135",
+      "sourceParent": "0a01fc5ff019729a2e6ea70a3f33c86f34740e87",
+      "applied": "2eafb785b76bf8420d748c596010f364c607fb22",
+      "parent": "ce0d06288d205e0f6ceed8f4b28a2fcccf7980a0",
+      "tree": "560262fa09f531edec1f1f1a4f2f60417bc5222c",
+      "files": {
+        "tests/native-costs.d/node__pf5_space_face.json": "c848628c8f05d235a68e31755987cd4af415807b",
+        "tests/native-costs.d/node__pf5_space_face_intake.json": "8ee9dee5c63b71fdcbc3b0b0fc17237bb188bb16",
+        "tests/registry-evidence/native/36b68122523dcd54d3fc4b681d861a237940e597a5a0bacbd8388652beca2bda.json": "4e5eb917757b5239e67c7995da9d57ded07aab87",
+        "tests/registry-evidence/native/393e22ad7292f7700450989119f2caf83ef3fcd8a5eef24f7a62d5ddc6106762.json": "9b69c1ada4c6bc7285d092d6b59d5e6b39c1fa7c",
+        "tests/suites.d/node__pf5_space_face.json": "80dbf4367a52e365768ee6050745acef371873d3",
+        "tests/suites.d/node__pf5_space_face_intake.json": "f007aa77b16d4da64f0c6e46262600e0bfa50cd7"
+      }
+    },
+    {
+      "source": "dd37eb762353bf2fbc7e9bd770094b8d344d7341",
+      "sourceParent": "a45857bfee599f71433d8b0370ac6d7a1db49135",
+      "applied": "03d79cb06b65874443ec5d4fc75defa09e93f326",
+      "parent": "2eafb785b76bf8420d748c596010f364c607fb22",
+      "tree": "9d8501ee86a38dff095367bd5a251cea53847cdc",
+      "files": {
+        "tests/native-costs.d/py__test_pf5_mutation_evidence.json": "a481a3cffdb48f95a81a62c0eba20b7667f5f5fe",
+        "tests/registry-evidence/native/5ebd07ba0c0bf89c3ec27cd14d672ce6d2c495481210b5da629fe1f1a35b1dec.json": "8022b46b9cbf6710787b09257a785d8c1ac46af4",
+        "tests/suites.d/py__test_pf5_mutation_evidence.json": "517fec6ec58982fcd6289e66b363d8417a261b37"
+      }
+    },
+    {
+      "source": "0a0adf380b7f452c74d0e6e948670a49936a4ef6",
+      "sourceParent": "0a01fc5ff019729a2e6ea70a3f33c86f34740e87",
+      "applied": "34206e761763b13865bb0f5480fc75bd51817199",
+      "parent": "03d79cb06b65874443ec5d4fc75defa09e93f326",
+      "tree": "9b6a6e7f7b23d30438051abf7f549c62c91db70f",
+      "files": {
+        "tests/test_panel_fill_builder_ui.js": "4318f0f9683f991d5533195074f771ca5bc89fce"
+      }
+    },
+    {
+      "source": "11c23cc864083fcf1dc3578581aa987783b5c531",
+      "sourceParent": "0a0adf380b7f452c74d0e6e948670a49936a4ef6",
+      "applied": "1cf33b1bb5bfff15c06b8241f97be945835e8039",
+      "parent": "34206e761763b13865bb0f5480fc75bd51817199",
+      "tree": "e88f30b3a785a995f7b135c4cc0625e3c9f1ae8f",
+      "files": {
+        "tests/native-costs.d/node__panel_fill_builder_ui.json": "32b1d8d67e9923d3da12d006e71a8c674b2b705f",
+        "tests/registry-evidence/native/e9b1d964bfd2ae44a44d6501adf82490301f94cc7bb56b7492ce80820569150d.json": "99d9a65eb009f4e695d725e2817f3f53a20609fa",
+        "tests/suites.d/node__panel_fill_builder_ui.json": "2f0627a7a0469b68fa318b0d58164d819e5dce0e"
+      }
+    }
+  ],
+  "head": "1cf33b1bb5bfff15c06b8241f97be945835e8039",
+  "ref": "codex/line4-562-joint-native-costs-20261204",
+  "paths": {
+    "tests/native-costs.d/node__pf5_space_face.json": "c848628c8f05d235a68e31755987cd4af415807b",
+    "tests/native-costs.d/node__pf5_space_face_intake.json": "8ee9dee5c63b71fdcbc3b0b0fc17237bb188bb16",
+    "tests/registry-evidence/native/36b68122523dcd54d3fc4b681d861a237940e597a5a0bacbd8388652beca2bda.json": "4e5eb917757b5239e67c7995da9d57ded07aab87",
+    "tests/registry-evidence/native/393e22ad7292f7700450989119f2caf83ef3fcd8a5eef24f7a62d5ddc6106762.json": "9b69c1ada4c6bc7285d092d6b59d5e6b39c1fa7c",
+    "tests/suites.d/node__pf5_space_face.json": "80dbf4367a52e365768ee6050745acef371873d3",
+    "tests/suites.d/node__pf5_space_face_intake.json": "f007aa77b16d4da64f0c6e46262600e0bfa50cd7",
+    "tests/native-costs.d/py__test_pf5_mutation_evidence.json": "a481a3cffdb48f95a81a62c0eba20b7667f5f5fe",
+    "tests/registry-evidence/native/5ebd07ba0c0bf89c3ec27cd14d672ce6d2c495481210b5da629fe1f1a35b1dec.json": "8022b46b9cbf6710787b09257a785d8c1ac46af4",
+    "tests/suites.d/py__test_pf5_mutation_evidence.json": "517fec6ec58982fcd6289e66b363d8417a261b37",
+    "tests/test_panel_fill_builder_ui.js": "4318f0f9683f991d5533195074f771ca5bc89fce",
+    "tests/native-costs.d/node__panel_fill_builder_ui.json": "32b1d8d67e9923d3da12d006e71a8c674b2b705f",
+    "tests/registry-evidence/native/e9b1d964bfd2ae44a44d6501adf82490301f94cc7bb56b7492ce80820569150d.json": "99d9a65eb009f4e695d725e2817f3f53a20609fa",
+    "tests/suites.d/node__panel_fill_builder_ui.json": "2f0627a7a0469b68fa318b0d58164d819e5dce0e"
+  }
+}

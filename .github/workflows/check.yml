@@ -1,0 +1,30 @@
+name: Verify the four original native costs on the joined ceiling candidate
+on:
+  push:
+    branches: ['codex/line4-562-joint-check-b3597aa996']
+permissions:
+  contents: read
+jobs:
+  original:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 1cf33b1bb5bfff15c06b8241f97be945835e8039
+          fetch-depth: 12
+          persist-credentials: false
+      - name: Verify original cost, evidence and suite gates and record the upstream census result
+        working-directory: product
+        run: python3 -B ../witness/joint-check.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pr562-joined-results
+          path: ${{ runner.temp }}/562-joint/
+          if-no-files-found: error
