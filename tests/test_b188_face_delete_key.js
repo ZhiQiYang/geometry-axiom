@@ -102,6 +102,24 @@ test('B188_D04_MODAL: native and legacy dialogs retain their own keyboard input'
   }
 });
 test('B188_D04_SCOPE: other tools, unfinished operations, calibration and non-timber selection do not delete',async()=>{
+  assert.equal(typeof fixture().scope.feReadonly, 'function', 'B188_D04_SHIPPING_READONLY_GUARD');
   const changes=[f=>f.oc.on=false,f=>f.oc.focus={t:'space'},f=>f.fe.tool='timber',f=>f.fe.op={kind:'guide'},f=>f.fe.ulCalib={},f=>f.fe.sel=null,f=>f.fe.sel={kind:'guide',id:7}];
   for(const change of changes){const f=fixture();change(f);await f.key();assert.deepEqual(requests(f),[],'B188_D04_SCOPE_ZERO_COMMAND');}
+
+  // H3 protects read-only faces and derived skeletons at both entry points.
+  for (const mode of ['readonly-face', 'skeleton']) {
+    for (const key of ['Delete', 'Backspace']) {
+      const f = fixture();
+      if (mode === 'readonly-face') f.oc.edit = {readonly: true};
+      else f.fe.sel = {kind: 'skeleton', id: 7};
+      const selection = f.fe.sel;
+      const event = await f.key(key);
+      assert.equal(event.prevented, 1, 'B188_D04_PROTECTED_KEY_CONSUMED');
+      assert.equal(event.stopped, 1, 'B188_D04_PROTECTED_KEY_STOPPED');
+      await f.scope.feDeleteTimber(7);
+      assert.deepEqual(f.calls, [], 'B188_D04_PROTECTED_ZERO_EFFECTS');
+      assert.equal(f.fe.sel, selection, 'B188_D04_PROTECTED_SELECTION_RETAINED');
+      assert.equal(f.fe.timberSelection.has(7), true, 'B188_D04_PROTECTED_SET_RETAINED');
+    }
+  }
 });
