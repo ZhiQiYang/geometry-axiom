@@ -10,6 +10,7 @@ function region(start, end) {
   assert.ok(at >= 0 && until > at, 'B188_SHIPPING_REGION ' + start);
   return source.slice(at, until);
 }
+const readOnly = region('function feReadonly()', '\nfunction faceDerivedEdgeKey(');
 const handler = region('/* Capture only selection shortcuts;', '\ndocument.addEventListener("click", event => {');
 const deletion = region('async function feDeleteTimber(id)', '\n/* GEO-194:');
 const line = region('async function emitLine(text, options = {})', '\n/* 在選定平面上建新');
@@ -36,7 +37,7 @@ function fixture({reply = {ok:true}, group = false, groupError = false} = {}) {
     feSetTimberSelection:ids=>calls.push(['set-selection',ids]),ocSetSelection:ids=>calls.push(['object-selection',ids])};
   const pair = {groupFor:id=>group?{id}:null,openGroup:async(id,action)=>{calls.push(['pair',id,action]);if(groupError)throw Error('pair rejected');return group;}};
   scope.BoundaryPairWorkspace=pair;scope.window.BoundaryPairWorkspace=pair;
-  vm.runInNewContext(api+'\n'+line+'\n'+deletion+'\n'+handler,scope,{filename:'app.js:shipping-selection-delete'});
+  vm.runInNewContext(readOnly+'\n'+api+'\n'+line+'\n'+deletion+'\n'+handler,scope,{filename:'app.js:shipping-selection-delete'});
   assert.equal(handlers.length,1,'B188_ONE_CAPTURE_HANDLER');
   async function key(name='Delete', target={isContentEditable:false,closest:()=>null}) {
     const e={key:name,target,ctrlKey:false,metaKey:false,altKey:false,prevented:0,stopped:0,
