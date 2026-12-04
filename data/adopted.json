@@ -1,0 +1,219 @@
+{
+  "candidate": "dc859aebb37914008fc56bf595d5b186cf9473a3",
+  "parent": "2fe7029b8039ce827c6397cf4731d67690e0b7f6",
+  "branch": "codex/pr563-source-schedule-delete-key-measured",
+  "tree": "75cf9738bebd598a8d5275f3c3aad80d53c6c0b9",
+  "run": 47291410935,
+  "artifact": 15818954859,
+  "digest": "sha256:c6444380d751c73f7e1aa7d18604f326479ae5d7e27a586cabeb679f4387d6c5",
+  "paths": [
+    {
+      "path": "tests/native-costs.d/node__source_schedule_app.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "32782eb27c7f45d1a46402a71c53b406229b4b86"
+    },
+    {
+      "path": "tests/registry-evidence/native/a5c4c950fbdff41a5961a0862153224eb3dfefa260e336b3d1661be71dd08a3e.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "87e76d3e0d1a3e13e12f6febc566158fe743605b"
+    },
+    {
+      "path": "tests/native-costs.d/node__b188_face_delete_key.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1e4a3401bcc55da1dd3517b5daa2d057a2efbdc4"
+    },
+    {
+      "path": "tests/registry-evidence/native/93fef06fc1c8cde11710db5170a33ac4e0f6af5959f8de3caa0a28b6e6d5c6e9.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0fbe3576058e1c263d78d44c7f9fd32ed629bab9"
+    }
+  ],
+  "proofs": [
+    {
+      "head": "2fe7029b8039ce827c6397cf4731d67690e0b7f6",
+      "measured_head": "70ca10ee401c708577ee6a22968033d343ae3494",
+      "run": 47290459178,
+      "job": 144897330813,
+      "artifact": 15818434569,
+      "artifact_digest": "sha256:b3685f97df37c1dc8897a7ec68f3846ce3246d27de018f81f8b37581ab9747fa",
+      "oldcost": {
+        "kind": "ci-report",
+        "name": "node:source_schedule_app",
+        "planning_upper_ms": 10000,
+        "schema": "geometry-native-cost/1",
+        "source_sha256": "4e82fd68025439cfe84790ad5be93c0fa1623c8702339f6287338376ca0d5bd6"
+      },
+      "newcost": {
+        "kind": "ci-report",
+        "name": "node:source_schedule_app",
+        "planning_upper_ms": 10000,
+        "schema": "geometry-native-cost/1",
+        "source_sha256": "a5c4c950fbdff41a5961a0862153224eb3dfefa260e336b3d1661be71dd08a3e"
+      },
+      "old_binding": {
+        "declaration_sha256": "46ed7aa33987eb91cf29a6495af3be6af05a427758416f07e87915779ef3c708",
+        "files": {
+          "tests/test_source_schedule_app.js": {
+            "bytes": 20035,
+            "lf_sha256": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d",
+            "sha256": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d"
+          }
+        },
+        "name": "node:source_schedule_app"
+      },
+      "new_binding": {
+        "declaration_sha256": "46ed7aa33987eb91cf29a6495af3be6af05a427758416f07e87915779ef3c708",
+        "files": {
+          "tests/test_source_schedule_app.js": {
+            "bytes": 20892,
+            "lf_sha256": "1db05e92725ad51f6666ef859ea02b2895ffce49b959de1ce3115702bd6cc879",
+            "sha256": "1db05e92725ad51f6666ef859ea02b2895ffce49b959de1ce3115702bd6cc879"
+          }
+        },
+        "name": "node:source_schedule_app"
+      },
+      "oldrun": 46560278422,
+      "oldartifact": 15444977647,
+      "newrow": {
+        "allowed_skips": 0,
+        "counted": true,
+        "crashed": false,
+        "env_problem": false,
+        "expected_problem": "",
+        "failed": 0,
+        "name": "node:source_schedule_app",
+        "passed": 16,
+        "process_exit_code": 0,
+        "ran": true,
+        "seconds": 0.17209172248840332,
+        "skipped": 0,
+        "total": 16
+      },
+      "states": [
+        [
+          "red",
+          "R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:source_schedule_app"
+        ],
+        [
+          "green",
+          10000
+        ],
+        [
+          "red",
+          "R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:source_schedule_app"
+        ],
+        [
+          "green",
+          10000
+        ]
+      ],
+      "outputs": [
+        {
+          "path": "tests/native-costs.d/node__source_schedule_app.json",
+          "bytes": 219,
+          "sha256": "636ae4ed998fb0ccb11c56f5df89e77867fef66d889faa43576e423561dc6ab0"
+        },
+        {
+          "path": "tests/registry-evidence/native/a5c4c950fbdff41a5961a0862153224eb3dfefa260e336b3d1661be71dd08a3e.json",
+          "bytes": 42898,
+          "sha256": "a5c4c950fbdff41a5961a0862153224eb3dfefa260e336b3d1661be71dd08a3e"
+        }
+      ]
+    },
+    {
+      "head": "2fe7029b8039ce827c6397cf4731d67690e0b7f6",
+      "measured_head": "2fe7029b8039ce827c6397cf4731d67690e0b7f6",
+      "run": 47290827238,
+      "job": 144898546715,
+      "artifact": 15819893040,
+      "artifact_digest": "sha256:85fac064efeb9b12be4853b95aaa1ee74086e44db415f597dac593461b4ab950",
+      "oldcost": {
+        "kind": "ci-report",
+        "name": "node:b188_face_delete_key",
+        "planning_upper_ms": 2000,
+        "schema": "geometry-native-cost/1",
+        "source_sha256": "1dffc9458eee18ff9c678c9ee9babf9fa59c5db6068b65d24ed48768f528d19b"
+      },
+      "newcost": {
+        "kind": "ci-report",
+        "name": "node:b188_face_delete_key",
+        "planning_upper_ms": 2000,
+        "schema": "geometry-native-cost/1",
+        "source_sha256": "93fef06fc1c8cde11710db5170a33ac4e0f6af5959f8de3caa0a28b6e6d5c6e9"
+      },
+      "old_binding": {
+        "declaration_sha256": "15cecbc09c2ddb7d130fddbaf9a2e8fb45afed6df474e4c4a161c6d2229b97ae",
+        "files": {
+          "tests/test_b188_face_delete_key.js": {
+            "bytes": 8572,
+            "lf_sha256": "594c4d79d3b2ceddda022d277b0bd444079b3574eb301a9440a807df4090ef4a",
+            "sha256": "594c4d79d3b2ceddda022d277b0bd444079b3574eb301a9440a807df4090ef4a"
+          }
+        },
+        "name": "node:b188_face_delete_key"
+      },
+      "new_binding": {
+        "declaration_sha256": "15cecbc09c2ddb7d130fddbaf9a2e8fb45afed6df474e4c4a161c6d2229b97ae",
+        "files": {
+          "tests/test_b188_face_delete_key.js": {
+            "bytes": 9604,
+            "lf_sha256": "97105a9f3e1f0df012ff19576100299854543e9e3435a74e3c8175b25a4181ba",
+            "sha256": "97105a9f3e1f0df012ff19576100299854543e9e3435a74e3c8175b25a4181ba"
+          }
+        },
+        "name": "node:b188_face_delete_key"
+      },
+      "oldrun": 46923447035,
+      "oldartifact": 15629663822,
+      "newrow": {
+        "allowed_skips": 0,
+        "counted": true,
+        "crashed": false,
+        "env_problem": false,
+        "expected_problem": "",
+        "failed": 0,
+        "name": "node:b188_face_delete_key",
+        "passed": 12,
+        "process_exit_code": 0,
+        "ran": true,
+        "seconds": 0.12433552742004395,
+        "skipped": 0,
+        "total": 12
+      },
+      "states": [
+        [
+          "red",
+          "R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:b188_face_delete_key"
+        ],
+        [
+          "green",
+          2000
+        ],
+        [
+          "red",
+          "R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:b188_face_delete_key"
+        ],
+        [
+          "green",
+          2000
+        ]
+      ],
+      "outputs": [
+        {
+          "path": "tests/native-costs.d/node__b188_face_delete_key.json",
+          "bytes": 219,
+          "sha256": "65ef9d862974f49afb9556b7238bd0b7ec0f0f98b6982c4a70382be5b8269d2b"
+        },
+        {
+          "path": "tests/registry-evidence/native/93fef06fc1c8cde11710db5170a33ac4e0f6af5959f8de3caa0a28b6e6d5c6e9.json",
+          "bytes": 42923,
+          "sha256": "93fef06fc1c8cde11710db5170a33ac4e0f6af5959f8de3caa0a28b6e6d5c6e9"
+        }
+      ]
+    }
+  ]
+}

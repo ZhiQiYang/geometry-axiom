@@ -1,0 +1,793 @@
+{
+  "P1162": [
+    {
+      "id": 14986010926,
+      "run": 45533080138,
+      "branch": "codex/r448-p1162-measure-20261125",
+      "head": "5d336bd65841bf249b39c61be83921ff715d0920",
+      "expired": false,
+      "digest": "sha256:0201caa56614eb8d03617926c6012aee35520ca18592a4095b3caf4ad7c88f5c",
+      "identity": "1d57a6815b4ecf69f4fbfece4b40e91389b8e392c1bc319783b9c5d938014f7c",
+      "matches": true,
+      "verification": {
+        "assertions": 504,
+        "milliseconds": 32135.595697,
+        "runId": "45533080138",
+        "attempt": "1",
+        "executionSha": "5d336bd65841bf249b39c61be83921ff715d0920",
+        "headSha": "5d336bd65841bf249b39c61be83921ff715d0920"
+      }
+    },
+    {
+      "id": 14743902860,
+      "run": 44996436100,
+      "branch": "claude/r11-touch-apply-20261121",
+      "head": "8f6f8e47b974158f58e5b9d4e4f164e29cd9f5f3",
+      "expired": false,
+      "digest": "sha256:fff8bb4ca2fefb59bff13842cd2950db10781e9b6f9e023e07d6cbea6c5e140c",
+      "identity": "e52a3d8c89fbfc63dcc9834a99d0ca1260a40e48f53fe9d3aa4a36f7b63cf35e",
+      "matches": false
+    },
+    {
+      "id": 14742188552,
+      "run": 44992286780,
+      "branch": "claude/r11-touch-apply-20261121",
+      "head": "6d5c2e19cffdaa1af412addab0ddb47c7d34666a",
+      "expired": false,
+      "digest": "sha256:87e4c0fee5d856d0c34dce53ac5b3f895853577644b555f76fb217db23a2eed4",
+      "identity": "654c40c22204fbd9bb5d3f9f37cf116fc788a84e9aed4fab19a56de817036059",
+      "matches": false
+    },
+    {
+      "id": 14738362655,
+      "run": 44983347263,
+      "branch": "claude/r11-touch-apply-20261121",
+      "head": "d1feda22c01194a24b4fb077701c97fa41dfdc33",
+      "expired": false,
+      "digest": "sha256:ebeb5ce687bcc47c977f013942f8718ab3175dd85e3038a4ba9d148347c55bd4",
+      "identity": "ef4a3808d6c28cad9760c13e6ebed85cc34361d0d9b8184dfb8180eb27ea0ea6",
+      "matches": false
+    },
+    {
+      "in_git": true,
+      "id": 14986010926,
+      "run": "45533080138",
+      "digest": "sha256:0201caa56614eb8d03617926c6012aee35520ca18592a4095b3caf4ad7c88f5c",
+      "identity": "1d57a6815b4ecf69f4fbfece4b40e91389b8e392c1bc319783b9c5d938014f7c",
+      "matches": true,
+      "verification": {
+        "assertions": 504,
+        "milliseconds": 32135.595697,
+        "runId": "45533080138",
+        "attempt": "1",
+        "executionSha": "5d336bd65841bf249b39c61be83921ff715d0920",
+        "headSha": "5d336bd65841bf249b39c61be83921ff715d0920"
+      }
+    }
+  ],
+  "P1231": [
+    {
+      "id": 14988138945,
+      "run": 45539557459,
+      "branch": "claude/r16-u123h-apply-20261122",
+      "head": "a2620da6b3ae79df19905285ea80f3df5396a37e",
+      "expired": false,
+      "digest": "sha256:a5219f96928fb01a18f2cba7bab0f9e0dcc32f6557731db6da1ada823870daab",
+      "identity": "754a315809f4cc2540d9c8aae8a4ad628ef0ba75722bbf6e62869150683c84b5",
+      "matches": true,
+      "verification": {
+        "assertions": 754,
+        "milliseconds": 153586.590779,
+        "runId": "45539557459",
+        "attempt": "1",
+        "executionSha": "a2620da6b3ae79df19905285ea80f3df5396a37e",
+        "headSha": "a2620da6b3ae79df19905285ea80f3df5396a37e"
+      }
+    },
+    {
+      "id": 14986207035,
+      "run": 45534391136,
+      "branch": "claude/r16-u123h-apply-20261122",
+      "head": "b62330d3a76afd58f5f50b269de3a5951d61cb73",
+      "expired": false,
+      "digest": "sha256:1af82f5c2a95cbf54fec041e2ebbb2216f6cb9b41a082e8108de0a2b08e01c26",
+      "identity": "754a315809f4cc2540d9c8aae8a4ad628ef0ba75722bbf6e62869150683c84b5",
+      "matches": true,
+      "verification": {
+        "assertions": 754,
+        "milliseconds": 148363.896564,
+        "runId": "45534391136",
+        "attempt": "1",
+        "executionSha": "b62330d3a76afd58f5f50b269de3a5951d61cb73",
+        "headSha": "b62330d3a76afd58f5f50b269de3a5951d61cb73"
+      }
+    },
+    {
+      "id": 14984798526,
+      "run": 45531478887,
+      "branch": "claude/r16-u123h-apply-20261122",
+      "head": "5825e69f1e04a37248ad9944d14360c6e9e80ecd",
+      "expired": false,
+      "digest": "sha256:686d402cf5aa4e01b54ff02e9a030d642d50568c91f401ba4a52d5bfeb4ad592",
+      "identity": "754a315809f4cc2540d9c8aae8a4ad628ef0ba75722bbf6e62869150683c84b5",
+      "matches": true,
+      "verification": {
+        "assertions": 754,
+        "milliseconds": 150390.246531,
+        "runId": "45531478887",
+        "attempt": "1",
+        "executionSha": "5825e69f1e04a37248ad9944d14360c6e9e80ecd",
+        "headSha": "5825e69f1e04a37248ad9944d14360c6e9e80ecd"
+      }
+    },
+    {
+      "id": 14981680187,
+      "run": 45521750400,
+      "branch": "claude/r16-u123h-apply-20261122",
+      "head": "3927c84fc5162e1d21c9f2382507a120fa61d360",
+      "expired": false,
+      "digest": "sha256:d8ffa8249ff14808acd157923116ef6ef8885088a5515493f114d34275fc4bf1",
+      "identity": "754a315809f4cc2540d9c8aae8a4ad628ef0ba75722bbf6e62869150683c84b5",
+      "matches": true,
+      "verification": {
+        "error": "/home/runner/work/geometry-axiom/geometry-axiom/product/geometry-web/canvas_registry.js:26\n  if(!ok){const error=Error(code+(detail?': '+detail:''));error.code=code;throw error;}\n                                                                          ^\n\nError: R386_CANVAS_COST_CAPTURE\n    at requireThat (/home/runner/work/geometry-axiom/geometry-axiom/product/geometry-web/canvas_registry.js:26:23)\n    at Object.verifyMeasurement (/home/runner/work/geometry-axiom/geometry-axiom/product/geometry-web/canvas_registry.js:747:3)\n    at Object.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/supervisor/pr563-proof/canvas.cjs:33:9)\n    at Module._compile (node:internal/modules/cjs/loader:1929:14)\n    at Object..js (node:internal/modules/cjs/loader:2060:10)\n    at Module.load (node:internal/modules/cjs/loader:1651:32)\n    at Module._load (node:internal/modules/cjs/loader:1443:12)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n"
+      }
+    },
+    {
+      "id": 14980868486,
+      "run": 45522638924,
+      "branch": "claude/r16-u123h-apply-20261122",
+      "head": "9921e889cbd56fc3d1fefd13894ee16f3ccff083",
+      "expired": false,
+      "digest": "sha256:2f0d0a64d5bb8a95f5cefe1f84d71ca7285dc3284200c521c1ee0df15667dc16",
+      "identity": "754a315809f4cc2540d9c8aae8a4ad628ef0ba75722bbf6e62869150683c84b5",
+      "matches": true,
+      "verification": {
+        "assertions": 754,
+        "milliseconds": 153922.165605,
+        "runId": "45522638924",
+        "attempt": "1",
+        "executionSha": "9921e889cbd56fc3d1fefd13894ee16f3ccff083",
+        "headSha": "9921e889cbd56fc3d1fefd13894ee16f3ccff083"
+      }
+    },
+    {
+      "id": 14980251684,
+      "run": 45520520957,
+      "branch": "claude/r16-u123h-apply-20261122",
+      "head": "a45ac43b2c4b98fc0b267f24e1ab391f923b2336",
+      "expired": false,
+      "digest": "sha256:50ebb0eefd939846166d422cc82b3d766f15b443ac27d8f42e526847f9edf970",
+      "identity": "ba36aaa3cab3ea1cefea42b7f46880c8aeb44cf764f3bb424566f77a23ac6231",
+      "matches": false
+    },
+    {
+      "id": 14979994206,
+      "run": 45521801073,
+      "branch": "claude/r16-u123h-apply-20261122",
+      "head": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b",
+      "expired": false,
+      "digest": "sha256:17f51659f706178e95ed51815c8e2f83b7d6a8a462870f377e567d1cf7375fd2",
+      "identity": "754a315809f4cc2540d9c8aae8a4ad628ef0ba75722bbf6e62869150683c84b5",
+      "matches": true,
+      "verification": {
+        "assertions": 754,
+        "milliseconds": 153599.437408,
+        "runId": "45521801073",
+        "attempt": "1",
+        "executionSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b",
+        "headSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b"
+      }
+    },
+    {
+      "id": 14978774135,
+      "run": 45519305933,
+      "branch": "claude/r16-u123h-apply-20261122",
+      "head": "87866d9c3325c23abafc520aa8c7fc561ba66122",
+      "expired": false,
+      "digest": "sha256:a19212f83a06dcdc17e96e0dbef4f9eec01e6bc1b0a6abb11549d534b51015c5",
+      "identity": "4baf0410f9db7a287b1cb1981506543ed008f132c29684602d3b88769c2fb157",
+      "matches": false
+    },
+    {
+      "id": 14978534232,
+      "run": 45520395436,
+      "branch": "claude/r16-u123h-apply-20261122",
+      "head": "9509d62a8a08a1cae2228e1f3bc323587c9a9434",
+      "expired": false,
+      "digest": "sha256:a6c3948209443d1c9c91e2f7961d12c679bcb4ac32eabc3a57008c6cd55007d0",
+      "identity": "ba36aaa3cab3ea1cefea42b7f46880c8aeb44cf764f3bb424566f77a23ac6231",
+      "matches": false
+    },
+    {
+      "id": 14834565907,
+      "run": 45206040316,
+      "branch": "codex/r448-measurement-20261123e",
+      "head": "9df103d2238e0ddf1558ce7990015e8b446834a5",
+      "expired": false,
+      "digest": "sha256:020af95ecbc2578bc1cf6acf2d432132e01412be2533e6a050a0bf1606636655",
+      "identity": "47587077e46a64b554982cdb6c16e522ca50722a7dec7c0631b1488e7a38a59a",
+      "matches": false
+    },
+    {
+      "id": 14832802303,
+      "run": 45203086230,
+      "branch": "codex/r448-measurement-20261123d",
+      "head": "24edcb5801b5969095379381aadba0ac6153de39",
+      "expired": false,
+      "digest": "sha256:3901b5bd25407c117127197a74a449cc1506d0c4b315b01386375ed7298c81bb",
+      "identity": "02c9770c21af51ef9e415990b83f136f22d0bc716b67435e7c1ae009390ddd37",
+      "matches": false
+    },
+    {
+      "id": 14832393564,
+      "run": 45202173935,
+      "branch": "codex/r448-measurement-20261123c",
+      "head": "270a467d7691af6a4cc85d0c19153fa7f9bdea31",
+      "expired": false,
+      "digest": "sha256:4ac25953cc2ec130244dc6f7261c6b603d6247cd63dd8510a39ddf3c52c1479e",
+      "identity": "02c9770c21af51ef9e415990b83f136f22d0bc716b67435e7c1ae009390ddd37",
+      "matches": false
+    },
+    {
+      "id": 14825254381,
+      "run": 45192848043,
+      "branch": "codex/r448-measurement-20261123b",
+      "head": "4252f09ae19ff96ca06627f9624ceadac927fd84",
+      "expired": false,
+      "digest": "sha256:dcfae71b2d6d72b69c20d184a4a549790001a16d121b288d2e5ef9a89765d641",
+      "identity": "843a2f82f30d688d0c489c747c4a7df0e478a9b50b0839c2136038cfeb62a859",
+      "matches": false
+    },
+    {
+      "id": 14825169599,
+      "run": 45192061037,
+      "branch": "codex/r448-measurement-20261123a",
+      "head": "9c3533a5cedd64d73c01f7f5f003a393e1fae1c1",
+      "expired": false,
+      "digest": "sha256:237e1b22f10ad8187ddf3a08608517856291ddc8674c5ef99e60600ac79a9b9f",
+      "identity": "843a2f82f30d688d0c489c747c4a7df0e478a9b50b0839c2136038cfeb62a859",
+      "matches": false
+    },
+    {
+      "id": 14821587027,
+      "run": 45180963078,
+      "branch": "claude/r16-u123h-apply-20261122",
+      "head": "7cfba103d3dc199c2903c97ac42c44c8a607d38c",
+      "expired": false,
+      "digest": "sha256:47f20cd0a3e45fb7405ddcf1c8f263b1ace18f61c28f158340c669bbe5a1d423",
+      "identity": "66cc0c205e797cb454c73e1e378990c466025167600b4ad406b59aee09ee27d5",
+      "matches": false
+    },
+    {
+      "in_git": true,
+      "id": 14979994206,
+      "run": "45521801073",
+      "digest": "sha256:17f51659f706178e95ed51815c8e2f83b7d6a8a462870f377e567d1cf7375fd2",
+      "identity": "754a315809f4cc2540d9c8aae8a4ad628ef0ba75722bbf6e62869150683c84b5",
+      "matches": true,
+      "verification": {
+        "assertions": 754,
+        "milliseconds": 153599.437408,
+        "runId": "45521801073",
+        "attempt": "1",
+        "executionSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b",
+        "headSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b"
+      }
+    }
+  ],
+  "P2052": [
+    {
+      "id": 14737557625,
+      "run": 44981096790,
+      "branch": "claude/r03a-fixed-jig-apply-20261121",
+      "head": "abc94d6e7f419410b75fda9947a4fda91b129a65",
+      "expired": false,
+      "digest": "sha256:53144873a22f38f817ce3b7dc37085396e3eee3b7e77a42dd4a6df2bdcd57666",
+      "identity": "6e147dfd2cbd1edbbccf303395a056304e0ce8ccb09e3a2fbfaf815cea7e6b13",
+      "matches": true,
+      "verification": {
+        "assertions": 28,
+        "milliseconds": 14490.263519,
+        "runId": "44981096790",
+        "attempt": "1",
+        "executionSha": "abc94d6e7f419410b75fda9947a4fda91b129a65",
+        "headSha": "abc94d6e7f419410b75fda9947a4fda91b129a65"
+      }
+    },
+    {
+      "id": 14732356182,
+      "run": 44967289686,
+      "branch": "claude/r03a-fixed-jig-apply-20261121",
+      "head": "ba9d915410906bbf4f9d185b123c3299c7e57a0b",
+      "expired": false,
+      "digest": "sha256:03a3966cff211a1814add976fd9a32407f1ca1f61babd1cc4b84f5d0dbb28299",
+      "identity": "ccf4ea10a103b7bcd1cb2799f0bbc66c1ece3ca7f5b3d8e98851e54fc1691b55",
+      "matches": false
+    },
+    {
+      "id": 14731957591,
+      "run": 44967159122,
+      "branch": "claude/r03a-fixed-jig-apply-20261121",
+      "head": "53889b077e6ce9f49757e7889646bb6af59dfd84",
+      "expired": false,
+      "digest": "sha256:8597414a645e58cccdc3b2f5a8790e409a8bf0e21cedd0af18556f6628e94ccf",
+      "identity": "ccf4ea10a103b7bcd1cb2799f0bbc66c1ece3ca7f5b3d8e98851e54fc1691b55",
+      "matches": false
+    },
+    {
+      "in_git": true,
+      "id": 14737557625,
+      "run": "44981096790",
+      "digest": "sha256:53144873a22f38f817ce3b7dc37085396e3eee3b7e77a42dd4a6df2bdcd57666",
+      "identity": "6e147dfd2cbd1edbbccf303395a056304e0ce8ccb09e3a2fbfaf815cea7e6b13",
+      "matches": true,
+      "verification": {
+        "assertions": 28,
+        "milliseconds": 14490.263519,
+        "runId": "44981096790",
+        "attempt": "1",
+        "executionSha": "abc94d6e7f419410b75fda9947a4fda91b129a65",
+        "headSha": "abc94d6e7f419410b75fda9947a4fda91b129a65"
+      }
+    }
+  ],
+  "P2055": [
+    {
+      "id": 15318390986,
+      "run": 46280828834,
+      "branch": "claude/a1-v4-apply-20261128",
+      "head": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+      "expired": false,
+      "digest": "sha256:bb81d72a027a870d740d27a88aeed738cb2d46ed6c00f0af7781110499eb5c66",
+      "identity": "ae8d60bf2e58131d6675454f6eb37a49b230e948cdd7999cc5012c762db7645c",
+      "matches": true,
+      "verification": {
+        "assertions": 53,
+        "milliseconds": 16791.566345,
+        "runId": "46280828834",
+        "attempt": "1",
+        "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+        "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+      }
+    },
+    {
+      "id": 15317179549,
+      "run": 46279645811,
+      "branch": "claude/a1-v4-apply-20261128",
+      "head": "caa5651dced161a0eada78a01dfe64f404f842ce",
+      "expired": false,
+      "digest": "sha256:4630ad7de623d3ed59efb9b3d20d7b38fb6de174c23c271455aada6f8464e848",
+      "identity": "ae8d60bf2e58131d6675454f6eb37a49b230e948cdd7999cc5012c762db7645c",
+      "matches": true,
+      "verification": {
+        "assertions": 53,
+        "milliseconds": 17135.773147,
+        "runId": "46279645811",
+        "attempt": "1",
+        "executionSha": "caa5651dced161a0eada78a01dfe64f404f842ce",
+        "headSha": "caa5651dced161a0eada78a01dfe64f404f842ce"
+      }
+    },
+    {
+      "id": 15302759351,
+      "run": 46244350440,
+      "branch": "claude/a1-v4-apply-20261128",
+      "head": "6050e5cd94010e02ee104c9b86a3a62435643c20",
+      "expired": false,
+      "digest": "sha256:0f24038d3d0e77192943b83cd62dda5f07b2638f4f373d610d169fe5c55df79c",
+      "identity": "ae8d60bf2e58131d6675454f6eb37a49b230e948cdd7999cc5012c762db7645c",
+      "matches": true,
+      "verification": {
+        "assertions": 53,
+        "milliseconds": 17097.396412,
+        "runId": "46244350440",
+        "attempt": "1",
+        "executionSha": "6050e5cd94010e02ee104c9b86a3a62435643c20",
+        "headSha": "6050e5cd94010e02ee104c9b86a3a62435643c20"
+      }
+    },
+    {
+      "id": 15286184436,
+      "run": 46204533452,
+      "branch": "claude/a1-v4-apply-20261128",
+      "head": "9124e28469fb85f094d08694d86cdbfeb37427b4",
+      "expired": false,
+      "digest": "sha256:32b573e1455fc36cc4c1aac40583658e76b2c353b62536df6a863edf498b0402",
+      "identity": "ae8d60bf2e58131d6675454f6eb37a49b230e948cdd7999cc5012c762db7645c",
+      "matches": true,
+      "verification": {
+        "assertions": 53,
+        "milliseconds": 17279.761673,
+        "runId": "46204533452",
+        "attempt": "1",
+        "executionSha": "9124e28469fb85f094d08694d86cdbfeb37427b4",
+        "headSha": "9124e28469fb85f094d08694d86cdbfeb37427b4"
+      }
+    },
+    {
+      "in_git": true,
+      "id": 15318390986,
+      "run": "46280828834",
+      "digest": "sha256:bb81d72a027a870d740d27a88aeed738cb2d46ed6c00f0af7781110499eb5c66",
+      "identity": "ae8d60bf2e58131d6675454f6eb37a49b230e948cdd7999cc5012c762db7645c",
+      "matches": true,
+      "verification": {
+        "assertions": 53,
+        "milliseconds": 16791.566345,
+        "runId": "46280828834",
+        "attempt": "1",
+        "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+        "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+      }
+    }
+  ],
+  "P20551": [
+    {
+      "id": 15318356938,
+      "run": 46280832933,
+      "branch": "claude/a1-v4-apply-20261128",
+      "head": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+      "expired": false,
+      "digest": "sha256:89a10dbae2d26972ec18b440c5d00acb44743600e4a549669f4ad9a101dff207",
+      "identity": "5b5cdf7d0cd659c8946e4b1d82353c2987287aae1db6b8bdbf2c14ae5d709712",
+      "matches": true,
+      "verification": {
+        "assertions": 53,
+        "milliseconds": 24326.651005,
+        "runId": "46280832933",
+        "attempt": "1",
+        "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+        "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+      }
+    },
+    {
+      "id": 15318125175,
+      "run": 46279645123,
+      "branch": "claude/a1-v4-apply-20261128",
+      "head": "caa5651dced161a0eada78a01dfe64f404f842ce",
+      "expired": false,
+      "digest": "sha256:21e672086603b6e1897e30a38fa68f3c026bef3d8cb69bd1b9538f4eeb64d320",
+      "identity": "5b5cdf7d0cd659c8946e4b1d82353c2987287aae1db6b8bdbf2c14ae5d709712",
+      "matches": true,
+      "verification": {
+        "assertions": 53,
+        "milliseconds": 26109.870315,
+        "runId": "46279645123",
+        "attempt": "1",
+        "executionSha": "caa5651dced161a0eada78a01dfe64f404f842ce",
+        "headSha": "caa5651dced161a0eada78a01dfe64f404f842ce"
+      }
+    },
+    {
+      "id": 15303732814,
+      "run": 46244350492,
+      "branch": "claude/a1-v4-apply-20261128",
+      "head": "6050e5cd94010e02ee104c9b86a3a62435643c20",
+      "expired": false,
+      "digest": "sha256:b38e38865cc1a937e46bcf46c01c0a0beba01ec0ed71b5a0493a8808d42fb954",
+      "identity": "5b5cdf7d0cd659c8946e4b1d82353c2987287aae1db6b8bdbf2c14ae5d709712",
+      "matches": true,
+      "verification": {
+        "assertions": 53,
+        "milliseconds": 25632.557388,
+        "runId": "46244350492",
+        "attempt": "1",
+        "executionSha": "6050e5cd94010e02ee104c9b86a3a62435643c20",
+        "headSha": "6050e5cd94010e02ee104c9b86a3a62435643c20"
+      }
+    },
+    {
+      "in_git": true,
+      "id": 15318356938,
+      "run": "46280832933",
+      "digest": "sha256:89a10dbae2d26972ec18b440c5d00acb44743600e4a549669f4ad9a101dff207",
+      "identity": "5b5cdf7d0cd659c8946e4b1d82353c2987287aae1db6b8bdbf2c14ae5d709712",
+      "matches": true,
+      "verification": {
+        "assertions": 53,
+        "milliseconds": 24326.651005,
+        "runId": "46280832933",
+        "attempt": "1",
+        "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+        "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+      }
+    }
+  ],
+  "P2057": [
+    {
+      "id": 15293439247,
+      "run": 46221488773,
+      "branch": "claude/w7-beam-apply-20261129",
+      "head": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd",
+      "expired": false,
+      "digest": "sha256:e6f8f8c2351af8204ddd92ee32a2873ed8c737016d6da7f5ab0d4308d1e3457d",
+      "identity": "6aca237c16ff34db7f1d9d0eaefd9d4a56f1dc62a53addaffeaea5673ff77360",
+      "matches": true,
+      "verification": {
+        "assertions": 137,
+        "milliseconds": 37047.719601,
+        "runId": "46221488773",
+        "attempt": "1",
+        "executionSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd",
+        "headSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd"
+      }
+    },
+    {
+      "id": 15287083195,
+      "run": 46204649743,
+      "branch": "claude/w7-beam-apply-20261129",
+      "head": "7a06aacb87afda08ccff7e1127e74cfa5fa84948",
+      "expired": false,
+      "digest": "sha256:d48d51f69fae69ab91a5a77812406d4fee62adb388f7a99dc8301388f3f7b671",
+      "identity": "6aca237c16ff34db7f1d9d0eaefd9d4a56f1dc62a53addaffeaea5673ff77360",
+      "matches": true,
+      "verification": {
+        "assertions": 137,
+        "milliseconds": 32834.364242,
+        "runId": "46204649743",
+        "attempt": "1",
+        "executionSha": "7a06aacb87afda08ccff7e1127e74cfa5fa84948",
+        "headSha": "7a06aacb87afda08ccff7e1127e74cfa5fa84948"
+      }
+    },
+    {
+      "in_git": true,
+      "id": 15293439247,
+      "run": "46221488773",
+      "digest": "sha256:e6f8f8c2351af8204ddd92ee32a2873ed8c737016d6da7f5ab0d4308d1e3457d",
+      "identity": "6aca237c16ff34db7f1d9d0eaefd9d4a56f1dc62a53addaffeaea5673ff77360",
+      "matches": true,
+      "verification": {
+        "assertions": 137,
+        "milliseconds": 37047.719601,
+        "runId": "46221488773",
+        "attempt": "1",
+        "executionSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd",
+        "headSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd"
+      }
+    }
+  ],
+  "P4921": [
+    {
+      "id": 15286564180,
+      "run": 46204609912,
+      "branch": "openaiworker/46155883543",
+      "head": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d",
+      "expired": false,
+      "digest": "sha256:8ab19d069a1e3edc6e617fb3ff8fd432de8dec2c9931fd0f5cf31d2a506a73a3",
+      "identity": "ee12b674762932be5d1a208b604c6ca1dad22bf60e284bdd57d618913a3b13fc",
+      "matches": true,
+      "verification": {
+        "assertions": 40,
+        "milliseconds": 8929.42464,
+        "runId": "46204609912",
+        "attempt": "1",
+        "executionSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d",
+        "headSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d"
+      }
+    },
+    {
+      "in_git": true,
+      "id": 15286564180,
+      "run": "46204609912",
+      "digest": "sha256:8ab19d069a1e3edc6e617fb3ff8fd432de8dec2c9931fd0f5cf31d2a506a73a3",
+      "identity": "ee12b674762932be5d1a208b604c6ca1dad22bf60e284bdd57d618913a3b13fc",
+      "matches": true,
+      "verification": {
+        "assertions": 40,
+        "milliseconds": 8929.42464,
+        "runId": "46204609912",
+        "attempt": "1",
+        "executionSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d",
+        "headSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d"
+      }
+    }
+  ],
+  "P5121": [
+    {
+      "id": 15625036040,
+      "run": 46915155558,
+      "branch": "claude/g2-stage1-fixes-20261202",
+      "head": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+      "expired": false,
+      "digest": "sha256:5bfc7ae490567f74f42bd5a13181ddce1fc26d8c6261099a7ff6562f2a08bc4e",
+      "identity": "eb2d6da6f9413300e065eebe3436dad459db9f40c92c33b6a0473455414b0f04",
+      "matches": true,
+      "verification": {
+        "assertions": 23,
+        "milliseconds": 6436.850619,
+        "runId": "46915155558",
+        "attempt": "1",
+        "executionSha": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+        "headSha": "70fa1ded1d1111c340afa6ae2348e7015700999e"
+      }
+    },
+    {
+      "id": 15455702042,
+      "run": 46583044506,
+      "branch": "codex/w1-shard-camera-20261201",
+      "head": "4355595eb31385cc42f2cc401a8f6a78ae5b16a2",
+      "expired": false,
+      "digest": "sha256:08a0bf42ae2aa1544b7338c47c29612a7dc6574f7035c3e6e941acb62fcc5e96",
+      "identity": "91336c20dc5ab13a92f04e128101bbfe5a62f041f26ef0445431d8824efada3d",
+      "matches": false
+    },
+    {
+      "id": 15448293690,
+      "run": 46566943627,
+      "branch": "claude/w1-a2-apply-20261129",
+      "head": "2b927cbc14584fcea0ac7842cd5f80413aa3f5e1",
+      "expired": false,
+      "digest": "sha256:519942c440f9312d5bade72f413d24af2cfbe361f029268a47a9d7ca56453ac1",
+      "identity": "ed0b03a51f71d477c364eba67e593a925c2953ffffacd7acbc3c03ffc5cba844",
+      "matches": false
+    },
+    {
+      "in_git": true,
+      "id": 15625036040,
+      "run": "46915155558",
+      "digest": "sha256:5bfc7ae490567f74f42bd5a13181ddce1fc26d8c6261099a7ff6562f2a08bc4e",
+      "identity": "eb2d6da6f9413300e065eebe3436dad459db9f40c92c33b6a0473455414b0f04",
+      "matches": true,
+      "verification": {
+        "assertions": 23,
+        "milliseconds": 6436.850619,
+        "runId": "46915155558",
+        "attempt": "1",
+        "executionSha": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+        "headSha": "70fa1ded1d1111c340afa6ae2348e7015700999e"
+      }
+    }
+  ],
+  "P5191": [
+    {
+      "id": 15712862014,
+      "run": 47092841451,
+      "branch": "codex/line4-source-face-inspector-v2-e7203d06",
+      "head": "e7203d0622b8b8c1b5cb1c20902b322e97f33718",
+      "expired": false,
+      "digest": "sha256:c0575b7db50c1487999ad72af11a994b51299fec730e432135c410212f2dd481",
+      "identity": "6284c8b9640e63400355d78ef9afc56b941569ffb19807765ed884d3b1bd2c03",
+      "matches": false
+    },
+    {
+      "id": 15446138127,
+      "run": 46560278648,
+      "branch": "claude/u1-bom-apply-20261129",
+      "head": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+      "expired": false,
+      "digest": "sha256:19096242b6ec43b3604307ca63f6f21fd46336fe5d9857c87d59a768bc7b0926",
+      "identity": "11d66509784b295155ab7fb1f53fbf5028ee8ea3f57eed896e616f297718f174",
+      "matches": true,
+      "verification": {
+        "assertions": 37,
+        "milliseconds": 18220.189074,
+        "runId": "46560278648",
+        "attempt": "1",
+        "executionSha": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+        "headSha": "d1385d12825dfc6459d0f3d864a97665e5363e14"
+      }
+    },
+    {
+      "in_git": true,
+      "id": 15446138127,
+      "run": "46560278648",
+      "digest": "sha256:19096242b6ec43b3604307ca63f6f21fd46336fe5d9857c87d59a768bc7b0926",
+      "identity": "11d66509784b295155ab7fb1f53fbf5028ee8ea3f57eed896e616f297718f174",
+      "matches": true,
+      "verification": {
+        "assertions": 37,
+        "milliseconds": 18220.189074,
+        "runId": "46560278648",
+        "attempt": "1",
+        "executionSha": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+        "headSha": "d1385d12825dfc6459d0f3d864a97665e5363e14"
+      }
+    }
+  ],
+  "P5193": [],
+  "P5341": [
+    {
+      "id": 15712950871,
+      "run": 47092858002,
+      "branch": "codex/line4-source-face-inspector-v2-e7203d06",
+      "head": "e7203d0622b8b8c1b5cb1c20902b322e97f33718",
+      "expired": false,
+      "digest": "sha256:f1d4ac6d6fe7e34b79962523d605ef9d00230042910dba760393577d7a814578",
+      "identity": "06faf589fdd3177f5cf54cd7e69afda884d6e6d4f9d303f97482c6087e7ba06a",
+      "matches": false
+    },
+    {
+      "id": 15630085647,
+      "run": 46922376677,
+      "branch": "claude/g2-stage1-fixes-20261202",
+      "head": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+      "expired": false,
+      "digest": "sha256:dc2cc3fd12f1299e80ce7f19c92a2d5cb05db3697b38be5ea285535e3e21895f",
+      "identity": "4ac1f1eac8e710c44741f3692e3ce77f915985bb3811812ad6522279f2c6ddbc",
+      "matches": true,
+      "verification": {
+        "assertions": 33,
+        "milliseconds": 18520.300858,
+        "runId": "46922376677",
+        "attempt": "1",
+        "executionSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+        "headSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f"
+      }
+    },
+    {
+      "id": 15624039181,
+      "run": 46915183847,
+      "branch": "claude/g2-stage1-fixes-20261202",
+      "head": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+      "expired": false,
+      "digest": "sha256:df70efa8da10ffc3b77c78337beaaff2e5e79c1eb15661eeeef3f85d7142c083",
+      "identity": "5ce02043f15863bf1305286765bb60919da01936738738dc181b25c99032fd9f",
+      "matches": false
+    },
+    {
+      "in_git": true,
+      "id": 15630085647,
+      "run": "46922376677",
+      "digest": "sha256:dc2cc3fd12f1299e80ce7f19c92a2d5cb05db3697b38be5ea285535e3e21895f",
+      "identity": "4ac1f1eac8e710c44741f3692e3ce77f915985bb3811812ad6522279f2c6ddbc",
+      "matches": true,
+      "verification": {
+        "assertions": 33,
+        "milliseconds": 18520.300858,
+        "runId": "46922376677",
+        "attempt": "1",
+        "executionSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+        "headSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f"
+      }
+    }
+  ],
+  "P5344": [
+    {
+      "id": 15630869064,
+      "run": 46922392298,
+      "branch": "claude/g2-stage1-fixes-20261202",
+      "head": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+      "expired": false,
+      "digest": "sha256:602ca6f940264bc3b154eb399fdf96df785749ccb3da762d13903a2d29d3d828",
+      "identity": "a55f8b0dca60065a7312d9f294f8e0b6dd74e1374315f58c5679490521754925",
+      "matches": true,
+      "verification": {
+        "assertions": 23,
+        "milliseconds": 5728.334697,
+        "runId": "46922392298",
+        "attempt": "1",
+        "executionSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+        "headSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f"
+      }
+    },
+    {
+      "id": 15625330569,
+      "run": 46915205091,
+      "branch": "claude/g2-stage1-fixes-20261202",
+      "head": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+      "expired": false,
+      "digest": "sha256:de97a500094a8b701275091ae739f2bcc39b9e69988a7071936f95662d579e71",
+      "identity": "8283d844cc6011b0681aa501c36c122cc446ee4f735a16aa9361803269a0f2a6",
+      "matches": false
+    },
+    {
+      "in_git": true,
+      "id": 15630869064,
+      "run": "46922392298",
+      "digest": "sha256:602ca6f940264bc3b154eb399fdf96df785749ccb3da762d13903a2d29d3d828",
+      "identity": "a55f8b0dca60065a7312d9f294f8e0b6dd74e1374315f58c5679490521754925",
+      "matches": true,
+      "verification": {
+        "assertions": 23,
+        "milliseconds": 5728.334697,
+        "runId": "46922392298",
+        "attempt": "1",
+        "executionSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+        "headSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f"
+      }
+    }
+  ],
+  "P5353": []
+}

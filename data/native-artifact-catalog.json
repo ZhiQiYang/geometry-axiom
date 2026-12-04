@@ -1,0 +1,1730 @@
+[
+  {
+    "id": 15819893040,
+    "run": 47290827238,
+    "branch": "codex/line4-h3-b188-deletion-fixture",
+    "head": "2fe7029b8039ce827c6397cf4731d67690e0b7f6",
+    "expired": false,
+    "digest": "sha256:85fac064efeb9b12be4853b95aaa1ee74086e44db415f597dac593461b4ab950",
+    "selected": [
+      "node:b188_face_delete_key"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15819293972,
+    "run": 47291105315,
+    "branch": "codex/line4-pf6-parent-ui-surfaces-20261204",
+    "head": "0a0adf380b7f452c74d0e6e948670a49936a4ef6",
+    "expired": false,
+    "digest": "sha256:17e4cb6edcd2d83014007c4002853ae874faf1c302e5f089493b3068f539cb57",
+    "selected": [
+      "node:panel_fill_builder_ui"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15818434569,
+    "run": 47290459178,
+    "branch": "codex/pr563-source-schedule-cost-70ca10ee",
+    "head": "70ca10ee401c708577ee6a22968033d343ae3494",
+    "expired": false,
+    "digest": "sha256:b3685f97df37c1dc8897a7ec68f3846ce3246d27de018f81f8b37581ab9747fa",
+    "selected": [
+      "node:source_schedule_app"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15710325387,
+    "run": 47086411411,
+    "branch": "codex/line4-space11-seam-20261203",
+    "head": "0a01fc5ff019729a2e6ea70a3f33c86f34740e87",
+    "expired": false,
+    "digest": "sha256:d2133cf852e7bf90487d7eed5ecfddbf8a7ae5a81ce5b2f9b38ea89f92881db5",
+    "selected": [
+      "node:pf5_space_face"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15709287930,
+    "run": 47086411589,
+    "branch": "codex/line4-space11-seam-20261203",
+    "head": "0a01fc5ff019729a2e6ea70a3f33c86f34740e87",
+    "expired": false,
+    "digest": "sha256:5937de8313bd51384ef2ea2cbdc2b9abbaefd559d4cf6b90a6f50ecd7a00443f",
+    "selected": [
+      "node:pf5_space_face_intake"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15704510926,
+    "run": 47074710646,
+    "branch": "codex/line4-stage1-integration-20261203",
+    "head": "17213e6a65d978ffbd9158d5b558ed8c61d76215",
+    "expired": false,
+    "digest": "sha256:86ec2017c4a3024ad971bf84761a4367163bc8ab1d848e8dc8b4fa27cf8ba5da",
+    "selected": [
+      "node:g2_cutting_reopen"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15700953849,
+    "run": 47070526620,
+    "branch": "claude/h7-apply-20261202",
+    "head": "fb3ef4fd39060d265ccffb17375317ae2893cf0b",
+    "expired": false,
+    "digest": "sha256:c95e3e892f7ec6b20e7d34ced29d0b412bced3695913537419bfc87f310b550e",
+    "selected": [
+      "node:h7-stage2-display"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15699327008,
+    "run": 47064591227,
+    "branch": "codex/line4-r18-stagger-refusal-20261203",
+    "head": "34e29a55270f7805814b29c421d80fe5570d3ee4",
+    "expired": false,
+    "digest": "sha256:87936cc3c7b681beae0ba1319cb6e44b4c9c7e2d2cdd573ec396b0f1392d8bab",
+    "selected": [
+      "node:b188-stagger-refusal"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15699272054,
+    "run": 47064591205,
+    "branch": "codex/line4-r18-stagger-refusal-20261203",
+    "head": "34e29a55270f7805814b29c421d80fe5570d3ee4",
+    "expired": false,
+    "digest": "sha256:f1e0b7a6580a57af292fbceefa4aea45d2bc4aeadc7b2d755129f4e0f7225fbc",
+    "selected": [
+      "py:test_b188_stagger_native"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15697084438,
+    "run": 47062001029,
+    "branch": "claude/h7-apply-20261202",
+    "head": "eebc555cc0768a63bf5b7e98878fa8cdeacdb7a0",
+    "expired": false,
+    "digest": "sha256:a1cea1429486cf9db0b11935ad1b45a3b6957866f4150f5ce118703a02f625c7",
+    "selected": [
+      "node:h7-stage2-display"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15638654671,
+    "run": 46935295238,
+    "branch": "claude/h7-apply-20261202",
+    "head": "0cfcd65e1b00273d90f9dbb179a921565087e4bf",
+    "expired": false,
+    "digest": "sha256:49f40e946b5a8cb6a48c04fdfdd2e3c84d428ffb64167c0fe149167588b061c9",
+    "selected": [
+      "node:h7-stage2-display"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15637498198,
+    "run": 46934837763,
+    "branch": "codex/h543-measured-source-20261203",
+    "head": "7b9a1c0f0d7195c2a5ebd4e6331807cad77e9443",
+    "expired": false,
+    "digest": "sha256:18e7ef12b63a94f668b79e2146acc84ec133bbab931dad6e4f0a7a122b113df9",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15635091371,
+    "run": 46930545343,
+    "branch": "codex/h543-updated-suite-source-20261203",
+    "head": "916b78858379f9cea809f1cfecb1de86b4bebe41",
+    "expired": false,
+    "digest": "sha256:9f36b0316145f745ace317388f4a0617710205530ef739102db94c721ce86635",
+    "selected": [
+      "node:source_timber_schedule"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15635061078,
+    "run": 46930545131,
+    "branch": "codex/h543-updated-suite-source-20261203",
+    "head": "916b78858379f9cea809f1cfecb1de86b4bebe41",
+    "expired": false,
+    "digest": "sha256:d7471c1b568cae50ab11f032c91a87b077b18125f68381023a17b347751ed73c",
+    "selected": [
+      "py:test_x7_performance"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15634610981,
+    "run": 46928056517,
+    "branch": "claude/g2-stage1-fixes-20261202",
+    "head": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+    "expired": false,
+    "digest": "sha256:79d12c9b96304a9a101f8048b7337facab969aea9bc9f10a36e4a3cd6181d581",
+    "selected": [
+      "node:source_timber_schedule"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15634268114,
+    "run": 46928074246,
+    "branch": "claude/g2-stage1-fixes-20261202",
+    "head": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+    "expired": false,
+    "digest": "sha256:52bf3bacdc06b4965b3801d967ffd4bc1c0cafc0d088a61f25a6e9afb6be21dc",
+    "selected": [
+      "node:w1_skeleton_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15633848591,
+    "run": 46928093107,
+    "branch": "claude/g2-stage1-fixes-20261202",
+    "head": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+    "expired": false,
+    "digest": "sha256:b5beef1d5ab2df6d286c3a2f76ab2ccb9f04459d5ebbc63ea2752559745bf970",
+    "selected": [
+      "py:test_source_timber_schedule"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15633720181,
+    "run": 46926277217,
+    "branch": "codex/h543-csv-source-test-20261203",
+    "head": "6ec30239dd83c83877d91a052b399ee26ab47250",
+    "expired": false,
+    "digest": "sha256:2cff872bed42116b559d82ad0f91490ccb3339ab6d5df321b5bfe1ee44f8a83e",
+    "selected": [
+      "node:source_timber_schedule"
+    ],
+    "exit": 1
+  },
+  {
+    "id": 15632986798,
+    "run": 46926336142,
+    "branch": "codex/550-line3-manual-tools",
+    "head": "51515275306c25b90c8c87a41237160e322c7dde",
+    "expired": false,
+    "digest": "sha256:8fa7273ff97d6879e209bda2d5069a72229d50deec185590eca41ee48c8295eb",
+    "selected": [
+      "py:test_patch_intake_runners"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15632830331,
+    "run": 46923453358,
+    "branch": "codex/line4-stage1-18-8-20261202",
+    "head": "f239746c22f8adefb103b1efddb245c5630e6e53",
+    "expired": false,
+    "digest": "sha256:d289be89c0f1df4504bf005b09dde299b1e1d511381480353aaceb5d5cd4e4db",
+    "selected": [
+      "node:space_model_loading"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15632290877,
+    "run": 46926043975,
+    "branch": "claude/h7-apply-20261202",
+    "head": "d6e9fca4c6ce5dceaf3be1246cc02e5b0593b99f",
+    "expired": false,
+    "digest": "sha256:2e1f32401c9490ee6d5301cfc39ebe4c5aad2bac52639bbb82127b5a6fb4483b",
+    "selected": [
+      "node:h7-stage2-display"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15632287806,
+    "run": 46924871059,
+    "branch": "codex/550-line3-manual-tools",
+    "head": "da49cbe52cb2122527972afe0ebb4e84abb28cd7",
+    "expired": false,
+    "digest": "sha256:30ede9468adc1974729edcbdfccc4dd7bc1333bdb9f293d40460db35d751fdeb",
+    "selected": [
+      "py:test_patch_intake_runners"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15631626494,
+    "run": 46923446999,
+    "branch": "codex/line4-stage1-18-8-20261202",
+    "head": "f239746c22f8adefb103b1efddb245c5630e6e53",
+    "expired": false,
+    "digest": "sha256:34d5ac3f18b90a12599db5471b3beda0a06ad2f453eb78f4bbbebc75ec11604b",
+    "selected": [
+      "node:b188_datum_attach"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15630537376,
+    "run": 46923446607,
+    "branch": "codex/line4-stage1-18-8-20261202",
+    "head": "f239746c22f8adefb103b1efddb245c5630e6e53",
+    "expired": false,
+    "digest": "sha256:eb0ffd9961ac247730c89e24123a8174f456044c6707beb3cf4f26efe5abe694",
+    "selected": [
+      "node:b188_grid_pristine"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15630338953,
+    "run": 46924678303,
+    "branch": "codex/stage1-b187-20261202",
+    "head": "9db4f575a0175530002bd361c4a6b337abde2135",
+    "expired": false,
+    "digest": "sha256:058e7826ddc2ca17aa9577f79d39e4bb51ed08d4f4b7dd5f2bae510cd5fc6a0c",
+    "selected": [
+      "node:b187_walk_regression"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15630304803,
+    "run": 46923453903,
+    "branch": "codex/line4-stage1-18-8-20261202",
+    "head": "f239746c22f8adefb103b1efddb245c5630e6e53",
+    "expired": false,
+    "digest": "sha256:829f7cd2c3bb0510ebe8029500410f9c21da8bb1e3e6d85a35ee6095d871b7a4",
+    "selected": [
+      "node:b188_room_history_hint"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15629807697,
+    "run": 46923537797,
+    "branch": "codex/h543-csv-source-test-20261203",
+    "head": "526a24a43fa27a9266adac1008c7992aaff497d6",
+    "expired": false,
+    "digest": "sha256:916e93554faa2c572fdd2276e5d3aa0fdf1bcaf58baf057388281bb00b32f559",
+    "selected": [
+      "node:source_timber_schedule"
+    ],
+    "exit": 1
+  },
+  {
+    "id": 15629663822,
+    "run": 46923447035,
+    "branch": "codex/line4-stage1-18-8-20261202",
+    "head": "f239746c22f8adefb103b1efddb245c5630e6e53",
+    "expired": false,
+    "digest": "sha256:e20a35d9fdc93bb7b2aad59d8190bc4b013909977bec7167f6bbc7a6b87062a7",
+    "selected": [
+      "node:b188_face_delete_key"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15629477767,
+    "run": 46923379213,
+    "branch": "codex/550-line3-manual-tools",
+    "head": "e9ee94a7141a32110ede5131ff9630741a80cd9d",
+    "expired": false,
+    "digest": "sha256:c2356ec60420291076628b933e92811473569a2cbdf6d80eb55260d549e80a3d",
+    "selected": [
+      "py:test_patch_intake"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15629395595,
+    "run": 46917287208,
+    "branch": "claude/h1-capacity128-20261202",
+    "head": "e436a42f5afc0aeef86dac6238b5b58742d14a5a",
+    "expired": false,
+    "digest": "sha256:97886799031c544f811b8311a5f203d690ac994567a842d1d40a7983680ce6db",
+    "selected": [
+      "py:test_reference_dump_ready"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15628860223,
+    "run": 46917266489,
+    "branch": "claude/h1-capacity128-20261202",
+    "head": "e436a42f5afc0aeef86dac6238b5b58742d14a5a",
+    "expired": false,
+    "digest": "sha256:b85e28e976ec734998572b9b57d5211e55b785bf3e22522af5d48bc6abdb7553",
+    "selected": [
+      "py:test_x7_performance"
+    ],
+    "exit": 1
+  },
+  {
+    "id": 15628821650,
+    "run": 46917292511,
+    "branch": "claude/h1-capacity128-20261202",
+    "head": "e436a42f5afc0aeef86dac6238b5b58742d14a5a",
+    "expired": false,
+    "digest": "sha256:d136abbcdfd85dcc6f31348bd34e47b0b481d9100cc5c9b24455207dafceee09",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 1
+  },
+  {
+    "id": 15628700228,
+    "run": 46917288360,
+    "branch": "claude/h1-capacity128-20261202",
+    "head": "e436a42f5afc0aeef86dac6238b5b58742d14a5a",
+    "expired": false,
+    "digest": "sha256:2f41f44a4b79e0bbab496adc49f3899b734d534083f54776b43cf6c77bd2dfde",
+    "selected": [
+      "py:test_h1_capacity_contract"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15628645746,
+    "run": 46917989414,
+    "branch": "codex/stage1-b187-20261202",
+    "head": "1658df2d396a7e55179b5267b4c3bcc0b6e9a3a7",
+    "expired": false,
+    "digest": "sha256:e000cd5a26c050c5d4caac1bb381608e268f8ebcfbeb7f6e97735bbe9ab9227b",
+    "selected": [
+      "node:b187_walk_regression"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15628120969,
+    "run": 46917267504,
+    "branch": "claude/h1-capacity128-20261202",
+    "head": "e436a42f5afc0aeef86dac6238b5b58742d14a5a",
+    "expired": false,
+    "digest": "sha256:700d49ec3ebc9def0e1960795ad9e60b6da8cd02084bff380479c5793ecd7040",
+    "selected": [
+      "py:test_v1_guide_capacity"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15627781220,
+    "run": 46917687244,
+    "branch": "claude/l4-derived-fixtures-20261202",
+    "head": "b01d39a8d0820ee1df08462754a979106bc7a32a",
+    "expired": false,
+    "digest": "sha256:4ff00566ca00f1b7c158a06c3107f54b13bca40299c21b7ee9ba7da015825e48",
+    "selected": [
+      "py:test_l4_native_history"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15627550320,
+    "run": 46917263033,
+    "branch": "codex/line4-finish-form-20261202",
+    "head": "dae0e6cd7a9852b2604b7c5fb0836e9575cc0916",
+    "expired": false,
+    "digest": "sha256:66be7d9af572e1753105c385eff0bb192b8b19f80e7015a626175b54b440109d",
+    "selected": [
+      "py:test_b183_surface_frame"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15626941350,
+    "run": 46917277117,
+    "branch": "codex/line4-finish-form-20261202",
+    "head": "dae0e6cd7a9852b2604b7c5fb0836e9575cc0916",
+    "expired": false,
+    "digest": "sha256:48ab16ab27eecdf0098324d47f66cbda3092bf700ca18cf427f5647f4929cb04",
+    "selected": [
+      "node:b183_source_return"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15626721900,
+    "run": 46917977062,
+    "branch": "codex/stage1-b187-20261202",
+    "head": "1658df2d396a7e55179b5267b4c3bcc0b6e9a3a7",
+    "expired": false,
+    "digest": "sha256:e4ab6d6562ff42500b89aa7238778adda014f5ae96f9511985b946ca7ab276d4",
+    "selected": [
+      "py:test_stage1_regression_native"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15626587205,
+    "run": 46917679312,
+    "branch": "claude/l4-derived-fixtures-20261202",
+    "head": "b01d39a8d0820ee1df08462754a979106bc7a32a",
+    "expired": false,
+    "digest": "sha256:0d33535fce8c9122559dce30e1d5a38bf6507923cceb6bc36626542c8ebcf230",
+    "selected": [
+      "py:test_l4_mutation_history"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15626512233,
+    "run": 46917694277,
+    "branch": "claude/l4-derived-fixtures-20261202",
+    "head": "b01d39a8d0820ee1df08462754a979106bc7a32a",
+    "expired": false,
+    "digest": "sha256:768a4b9b134fcaef9303518ef5798baab9b06bf66d22e113ccf2a963f44caefb",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15626432376,
+    "run": 46917671139,
+    "branch": "claude/l4-derived-fixtures-20261202",
+    "head": "b01d39a8d0820ee1df08462754a979106bc7a32a",
+    "expired": false,
+    "digest": "sha256:b1be19c70f0dea9bd3fd135f11cfe5ad5d9ce61781479a5d238c4422a2ba4504",
+    "selected": [
+      "py:test_l4_fixture_inventory"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15626372347,
+    "run": 46917661965,
+    "branch": "claude/l4-derived-fixtures-20261202",
+    "head": "b01d39a8d0820ee1df08462754a979106bc7a32a",
+    "expired": false,
+    "digest": "sha256:5c7d2da9cc8d94a47dec21f7270b8d3048fd31bd6528734cafeca7832e1d4875",
+    "selected": [
+      "node:l4_canvas_history"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15626047786,
+    "run": 46917964774,
+    "branch": "codex/stage1-b187-20261202",
+    "head": "1658df2d396a7e55179b5267b4c3bcc0b6e9a3a7",
+    "expired": false,
+    "digest": "sha256:b759333d2f7c6849be753e60817dd19ad80cb58e5642541785e44f3f6f0b0698",
+    "selected": [
+      "node:b187_draft_gate"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15625560963,
+    "run": 46917240244,
+    "branch": "codex/line4-finish-form-20261202",
+    "head": "dae0e6cd7a9852b2604b7c5fb0836e9575cc0916",
+    "expired": false,
+    "digest": "sha256:be4bf40c7729691714f16e96ad1ddc3a31416199bad77bd4c6db88595c3a6940",
+    "selected": [
+      "node:b183-walk-contract"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15625547740,
+    "run": 46917253581,
+    "branch": "codex/line4-finish-form-20261202",
+    "head": "dae0e6cd7a9852b2604b7c5fb0836e9575cc0916",
+    "expired": false,
+    "digest": "sha256:76ff2538038421d18b542a218f87ac608e727836e94147fc63ba616b57e45a2e",
+    "selected": [
+      "node:b183_finish_form"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15625490984,
+    "run": 46917229307,
+    "branch": "codex/line4-finish-form-20261202",
+    "head": "dae0e6cd7a9852b2604b7c5fb0836e9575cc0916",
+    "expired": false,
+    "digest": "sha256:6a60a0d168c84f458166a7e677d0a75e3f3eba02d639cf49d7864be02007b70d",
+    "selected": [
+      "node:b183-phone-layout"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15625488057,
+    "run": 46917267033,
+    "branch": "claude/h1-capacity128-20261202",
+    "head": "e436a42f5afc0aeef86dac6238b5b58742d14a5a",
+    "expired": false,
+    "digest": "sha256:a1a11affd6bbbfa470ed7792df33ec45f252c0766468bf8b607222fc0652c82c",
+    "selected": [
+      "py:test_v1_guide_import"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15625060919,
+    "run": 46915145763,
+    "branch": "claude/g2-stage1-fixes-20261202",
+    "head": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+    "expired": false,
+    "digest": "sha256:e529e67986e2b2b1e61d6b580179dc322e425bb0e4f8923dcf12d44dde45b8cb",
+    "selected": [
+      "py:test_g2_existing_host_timber"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15624764019,
+    "run": 46915081743,
+    "branch": "claude/g2-stage1-fixes-20261202",
+    "head": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+    "expired": false,
+    "digest": "sha256:be11649e25985cdbe21fc6b1a935259c4aaaf2778524c0f44c7a3377f1dfc9ea",
+    "selected": [
+      "node:g2_cutting_reopen"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15624358561,
+    "run": 46915537302,
+    "branch": "codex/550-r15-review-1812",
+    "head": "e7ecdf8d86f0563ad57804a6a90e4db32759fd80",
+    "expired": false,
+    "digest": "sha256:adf5c01ad6eadc351f100753e535117b5406b4dd4e6834b78739fb6581f58e0a",
+    "selected": [
+      "py:test_b1812_r15_inventory"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15622908874,
+    "run": 46915131641,
+    "branch": "claude/g2-stage1-fixes-20261202",
+    "head": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+    "expired": false,
+    "digest": "sha256:3f32259803f2c40cee3d31a8920da0a9c44af9db24ce62ecaed502d94c49afd9",
+    "selected": [
+      "node:g2_w1_followup"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15546005281,
+    "run": 46751269293,
+    "branch": "claude/h7-apply-20261202",
+    "head": "beebcbf4e485388c193bb843304153faeb3867a1",
+    "expired": false,
+    "digest": "sha256:fb0c0dd88927f7a00e63aa4037e2d0a960f2ec86d9f3c9d70649d4f5ef475306",
+    "selected": [
+      "node:h7-stage2-mesh"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15545477531,
+    "run": 46751237060,
+    "branch": "claude/h7-apply-20261202",
+    "head": "beebcbf4e485388c193bb843304153faeb3867a1",
+    "expired": false,
+    "digest": "sha256:fbc0e89bfd75660d3ed24871cb9c9a4fac916439e7690084eea76c8f445a853c",
+    "selected": [
+      "node:h7-stage2-browser"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15544668744,
+    "run": 46751275810,
+    "branch": "claude/h7-apply-20261202",
+    "head": "beebcbf4e485388c193bb843304153faeb3867a1",
+    "expired": false,
+    "digest": "sha256:a7382f895fca8f68343ac2f9c6469a720f2a953054dbe4ade36fa0346f323eef",
+    "selected": [
+      "node:h7-stage2-runner"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15544018328,
+    "run": 46751251403,
+    "branch": "claude/h7-apply-20261202",
+    "head": "beebcbf4e485388c193bb843304153faeb3867a1",
+    "expired": false,
+    "digest": "sha256:e8d9511adbb6f592dc5f95c82ae1b33afb69ca81ae4fe891903659199bf3b683",
+    "selected": [
+      "node:h7-stage2-fixture"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15543703907,
+    "run": 46751231123,
+    "branch": "claude/h7-apply-20261202",
+    "head": "beebcbf4e485388c193bb843304153faeb3867a1",
+    "expired": false,
+    "digest": "sha256:8be3c89bc5f8d5d906d8a07eaa2d05fcb2f95732650fe5f4271a8b5acfc1348f",
+    "selected": [
+      "node:h7-stage2-adapter"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15543438620,
+    "run": 46751263076,
+    "branch": "claude/h7-apply-20261202",
+    "head": "beebcbf4e485388c193bb843304153faeb3867a1",
+    "expired": false,
+    "digest": "sha256:0a0b61d19e57e47825db85ba81340b9fbe85f6cd1c69dfdfde0f381e8129c579",
+    "selected": [
+      "node:h7-stage2-judge"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15543338747,
+    "run": 46751256930,
+    "branch": "claude/h7-apply-20261202",
+    "head": "beebcbf4e485388c193bb843304153faeb3867a1",
+    "expired": false,
+    "digest": "sha256:89b11e3489969452f67e78f5b111bc0a011bd4914a31465842b68bde93a8f949",
+    "selected": [
+      "node:h7-stage2-flow"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15543263682,
+    "run": 46751244366,
+    "branch": "claude/h7-apply-20261202",
+    "head": "beebcbf4e485388c193bb843304153faeb3867a1",
+    "expired": false,
+    "digest": "sha256:e6523538490a3ea4da0dd0e363ea9cf43b9bf9b3d8ace2d4eb98082e53bdd040",
+    "selected": [
+      "node:h7-stage2-display"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15543206084,
+    "run": 46751180246,
+    "branch": "claude/g2-stage1-fixes-20261202",
+    "head": "879706023c2e006039708564dc89c5876266442b",
+    "expired": false,
+    "digest": "sha256:0f59a260f630d211a0963d84261984e2556f8f5ac7af9b4556a0a42be219d3a0",
+    "selected": [
+      "node:g2_w1_followup"
+    ],
+    "exit": 1
+  },
+  {
+    "id": 15542524885,
+    "run": 46751186961,
+    "branch": "claude/g2-stage1-fixes-20261202",
+    "head": "879706023c2e006039708564dc89c5876266442b",
+    "expired": false,
+    "digest": "sha256:d6ed75bc7a5590149ffb1b9d7cd90edab6c003b3a617fb44bc47de1d1af56498",
+    "selected": [
+      "py:test_g2_existing_host_timber"
+    ],
+    "exit": 1
+  },
+  {
+    "id": 15541789913,
+    "run": 46751173660,
+    "branch": "claude/g2-stage1-fixes-20261202",
+    "head": "879706023c2e006039708564dc89c5876266442b",
+    "expired": false,
+    "digest": "sha256:f1351cddb775bf5f0990e8821658f972e677628282de683f5d25b2c4f494ff13",
+    "selected": [
+      "node:g2_cutting_reopen"
+    ],
+    "exit": 1
+  },
+  {
+    "id": 15516786371,
+    "run": 46700809345,
+    "branch": "codex/stage1-three-native-census-20261202",
+    "head": "75496390e46f095fd937ec609781cd5003d56b60",
+    "expired": false,
+    "digest": "sha256:59fb28053d86709ab54840d846e66c22fd1dabce610fc6d4a65f80d768e5b19d",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15489211369,
+    "run": 46648415662,
+    "branch": "codex/stage1-train-history-measure-20261201",
+    "head": "339e86b9729fd1aeeb3cfa7f1a4d4de1d6bd43ef",
+    "expired": false,
+    "digest": "sha256:d1882ed377b892f9b0bf03036fa61892bb16ac3404eddf18bf11a5be05abe7af",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15487988669,
+    "run": 46647691739,
+    "branch": "codex/stage1-train-history-fixture-20261201",
+    "head": "1a7d0816b72a59794a7f1113fe35163952f142bb",
+    "expired": false,
+    "digest": "sha256:1a0375496358e849a848ecabc1332be224caaf53ff0c6472a034e4f72fc7c351",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 1
+  },
+  {
+    "id": 15459331300,
+    "run": 46590480408,
+    "branch": "codex/stage1-u1-p5191-source-20261201",
+    "head": "e6465dd07e41dc3816cf715115bff01b71a66df2",
+    "expired": false,
+    "digest": "sha256:36d42a33765c4dad899b64181e450ea11615bc23b22887b540225ddc87f37b63",
+    "selected": [
+      "py:test_source_timber_schedule"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15456593012,
+    "run": 46585731095,
+    "branch": "claude/u1-bom-apply-20261129",
+    "head": "4d764103ac3b2f155b7b1881c21e0fe129605b07",
+    "expired": false,
+    "digest": "sha256:6638a8d5e3429f7fae1c9f1734e2e37d0ead629190499fbff1b7462d35f670de",
+    "selected": [
+      "node:source_timber_schedule"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15451963280,
+    "run": 46574346150,
+    "branch": "codex/stage1-w1-legacy-measure-20261201",
+    "head": "f1bdbc1500b205a1447c631ae720c643e061ecf8",
+    "expired": false,
+    "digest": "sha256:867124c387086f1b2136d84e0ac68cf597173eeb47ecd6cebba415ab0a63c3f5",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15447605230,
+    "run": 46562732579,
+    "branch": "openaiworker/46155883543",
+    "head": "03867fa716c48df7e107463c6aaaf38bde049f10",
+    "expired": false,
+    "digest": "sha256:93516c8bc2bb2b018f8a0b78ab91ac500ffe6c23077e284948a9ff28d141ff61",
+    "selected": [
+      "node:x1_existing_fill_session"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15446980171,
+    "run": 46561383712,
+    "branch": "claude/a1-v4-apply-20261128",
+    "head": "cba404d27c200a33a14244350f058cc60c1178ae",
+    "expired": false,
+    "digest": "sha256:987b6ae32eb396e9a7319e72c542d5d2ffe6741b45aec7b17db040cc536fbc76",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15446445234,
+    "run": 46560278572,
+    "branch": "claude/u1-bom-apply-20261129",
+    "head": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+    "expired": false,
+    "digest": "sha256:2b3fc2b896e618a63bfbf25f85b56297555cc632e113b7e1bcd5c5510878c8a7",
+    "selected": [
+      "node:source_timber_schedule"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15446352004,
+    "run": 46562732735,
+    "branch": "openaiworker/46155883543",
+    "head": "03867fa716c48df7e107463c6aaaf38bde049f10",
+    "expired": false,
+    "digest": "sha256:b41b20bbf4962c63635d31b62750dfe4f5acb775e79642d1ca99434c098a2992",
+    "selected": [
+      "py:test_x1_existing_fill"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15445413382,
+    "run": 46561383774,
+    "branch": "claude/w1-a2-apply-20261129",
+    "head": "828f55947c86ec5129191072e85062b26d8fb7ab",
+    "expired": false,
+    "digest": "sha256:58ae816a65e82ba9fcf5e4091d6e75cc06770159473f7f2b0cc2e78c7c75422c",
+    "selected": [
+      "node:w1_skeleton_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15445323535,
+    "run": 46560278751,
+    "branch": "claude/u1-bom-apply-20261129",
+    "head": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+    "expired": false,
+    "digest": "sha256:9737d008c83fa1b84437ed2a526ef97fe79316bde43c1fa8ffd7420c6bdcdbc9",
+    "selected": [
+      "py:test_source_timber_schedule"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15445138345,
+    "run": 46561383668,
+    "branch": "claude/w1-a2-apply-20261129",
+    "head": "828f55947c86ec5129191072e85062b26d8fb7ab",
+    "expired": false,
+    "digest": "sha256:df9416e7d1e1d77098825414d40dfd1d62cccf3e6f9dd3a2fc7f7092bb61c37e",
+    "selected": [
+      "py:test_w1_derived_host_projection"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15445100682,
+    "run": 46558739682,
+    "branch": "claude/v1-apply-20261129",
+    "head": "2931e3c7b64294a58e56a11f331c79d487d26511",
+    "expired": false,
+    "digest": "sha256:df84eb19ec958e7becf0e868b0d2644b0b6600c40ad1bc946bcb549607050228",
+    "selected": [
+      "py:test_v1_guide_import"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15444977647,
+    "run": 46560278422,
+    "branch": "claude/u1-bom-apply-20261129",
+    "head": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+    "expired": false,
+    "digest": "sha256:2ea05385e1a32a8829a6eb10f98d9b510e276a75d1a2dacaebee0cc8fedf499e",
+    "selected": [
+      "node:source_schedule_app"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15444847397,
+    "run": 46558883001,
+    "branch": "claude/a1-v4-apply-20261128",
+    "head": "f06bd70000555c4524a17d827c5a86ca396ae851",
+    "expired": false,
+    "digest": "sha256:98baeb35c9bf2f891765a3516678bd7e8b64f46774007d6c56beff273e5e4101",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 1
+  },
+  {
+    "id": 15444517151,
+    "run": 46558739681,
+    "branch": "claude/v1-apply-20261129",
+    "head": "2931e3c7b64294a58e56a11f331c79d487d26511",
+    "expired": false,
+    "digest": "sha256:4ea4dfdf97b72c2ddc709cb9b376e3c7b38794ed956f97bf1c33b0a6f9a17c8f",
+    "selected": [
+      "py:test_x7_performance"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15444422219,
+    "run": 46558739586,
+    "branch": "claude/v1-apply-20261129",
+    "head": "2931e3c7b64294a58e56a11f331c79d487d26511",
+    "expired": false,
+    "digest": "sha256:cb680f3245893a2e5a378e435c389839f81524dfdaab427a3cabbcc8fced9bf3",
+    "selected": [
+      "py:test_v1_guide_capacity"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15318611062,
+    "run": 46280825522,
+    "branch": "claude/a1-v4-apply-20261128",
+    "head": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+    "expired": false,
+    "digest": "sha256:11e6deacff553496ee35ad030f037f86f67085cf2fe12c6f9d740a67f7e1090f",
+    "selected": [
+      "py:test_derived_host_read_model"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317861587,
+    "run": 46279649983,
+    "branch": "openaiworker/45698159418",
+    "head": "a1b05e5ecd8c0952908d5731698e3f2cefdc0858",
+    "expired": false,
+    "digest": "sha256:f3751159b78c242be1ccbcba76fee9bb733eeb3b137d1884fd447eb8c86eba14",
+    "selected": [
+      "py:test_r09b_source_reassociation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317701774,
+    "run": 46279645375,
+    "branch": "claude/a1-v4-apply-20261128",
+    "head": "caa5651dced161a0eada78a01dfe64f404f842ce",
+    "expired": false,
+    "digest": "sha256:235a22b9f4845d878f09d7cf86b17c947049de4f9712d46a9b751007ea5c6318",
+    "selected": [
+      "py:test_derived_host_read_model"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317592122,
+    "run": 46279647718,
+    "branch": "openaiworker/45701350114",
+    "head": "b3cd8baa8f7e2e360eea10c92d3caeeea3813453",
+    "expired": false,
+    "digest": "sha256:a66e33f7bb99e16fc747cacbe3bbb1e1651f23a943766942139e467577f239a7",
+    "selected": [
+      "node:r13_reconstruction_ui"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317577861,
+    "run": 46279978907,
+    "branch": "claude/w7-beam-apply-20261129",
+    "head": "2bc443cf528d575ccdc38b8fb45917bdb7dadd49",
+    "expired": false,
+    "digest": "sha256:8c0bd4bef61d509dfb0c90e6e3e0de00cdda12a6f0784eff03eec23e8662083b",
+    "selected": [
+      "node:framing_beam_session"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317572051,
+    "run": 46279647628,
+    "branch": "openaiworker/45701350114",
+    "head": "b3cd8baa8f7e2e360eea10c92d3caeeea3813453",
+    "expired": false,
+    "digest": "sha256:79777e1fb8d1f741bdde0fb79e75c2a9a157ff0b5f3db44e182e600a279e4eca",
+    "selected": [
+      "node:r13_reconstruction"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317528422,
+    "run": 46280822132,
+    "branch": "claude/a1-v4-apply-20261128",
+    "head": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+    "expired": false,
+    "digest": "sha256:82aba234e4fdb1cb0e2d66dca793710ba9a1be75cb07a0d4e592e5311dbdfa2b",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317442695,
+    "run": 46279647724,
+    "branch": "openaiworker/45701350114",
+    "head": "b3cd8baa8f7e2e360eea10c92d3caeeea3813453",
+    "expired": false,
+    "digest": "sha256:c9dc08ebe37e3bc1852182137c6b17a5b4f87d0a23e1e913b38159c1c3a77691",
+    "selected": [
+      "node:r13_rc_ui"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317438088,
+    "run": 46279982020,
+    "branch": "claude/w7-beam-apply-20261129",
+    "head": "2bc443cf528d575ccdc38b8fb45917bdb7dadd49",
+    "expired": false,
+    "digest": "sha256:7a841c8a0803d062c9a17428f7580888f4ab1f4ebc5bfd9c5993964557d1a23c",
+    "selected": [
+      "py:test_r03_beam_native"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317402994,
+    "run": 46279647599,
+    "branch": "openaiworker/45701350114",
+    "head": "b3cd8baa8f7e2e360eea10c92d3caeeea3813453",
+    "expired": false,
+    "digest": "sha256:ea558bda55cc70d152a8a5e788d0da1e6243be7f9ef5e2346f618a737cf6e687",
+    "selected": [
+      "node:r13_space_entry"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317362956,
+    "run": 46279645361,
+    "branch": "claude/w7-beam-apply-20261129",
+    "head": "2296dc69f99bab50b32006d40e749e7ac07967aa",
+    "expired": false,
+    "digest": "sha256:7bb2d0f634000d4eafccc9d9ea8cd62205a5ea5e8cf0f96b74bd861fc8d110ac",
+    "selected": [
+      "py:test_r03_beam_native"
+    ],
+    "exit": 1
+  },
+  {
+    "id": 15317348031,
+    "run": 46279645381,
+    "branch": "claude/a1-v4-apply-20261128",
+    "head": "caa5651dced161a0eada78a01dfe64f404f842ce",
+    "expired": false,
+    "digest": "sha256:e3781145c5af9f76336ddf80f360996e74b2454162d0d96e60a64a3c61714373",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317347959,
+    "run": 46279645246,
+    "branch": "claude/w7-beam-apply-20261129",
+    "head": "2296dc69f99bab50b32006d40e749e7ac07967aa",
+    "expired": false,
+    "digest": "sha256:697a2787f9e612ec1d6be32b5d5494b4032b7fdc55f58c7a559637e5f92aacc2",
+    "selected": [
+      "node:framing_beam_session"
+    ],
+    "exit": 1
+  },
+  {
+    "id": 15317328666,
+    "run": 46279706613,
+    "branch": "openaiworker/45698159418",
+    "head": "a1b05e5ecd8c0952908d5731698e3f2cefdc0858",
+    "expired": false,
+    "digest": "sha256:906b96c3b85824907d3059c528a9d8c48714c4376692df56317f6ac8ecae3c9e",
+    "selected": [
+      "script:r09b_source_oracle"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317318190,
+    "run": 46279647654,
+    "branch": "openaiworker/45701350114",
+    "head": "b3cd8baa8f7e2e360eea10c92d3caeeea3813453",
+    "expired": false,
+    "digest": "sha256:e3c62796e1d19fe6b9fa63f01c0232972da4a9ded8bbed383e317fa1f898f1ba",
+    "selected": [
+      "node:r13_rc_geometry"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317278586,
+    "run": 46279645229,
+    "branch": "openaiworker/45701350114",
+    "head": "b3cd8baa8f7e2e360eea10c92d3caeeea3813453",
+    "expired": false,
+    "digest": "sha256:0c97a1b93567250d6c511355a45f2e81ca1f589be5c821253f84b178eba0229a",
+    "selected": [
+      "node:r13_rc_data"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15317164688,
+    "run": 46279647635,
+    "branch": "openaiworker/45701350114",
+    "head": "b3cd8baa8f7e2e360eea10c92d3caeeea3813453",
+    "expired": false,
+    "digest": "sha256:5c1a318d35b332cb42a4a653183a6b27e81c9de7744b843e3a3a9db9003e7d3d",
+    "selected": [
+      "node:r13_reconstruction_store"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15316904515,
+    "run": 46279647466,
+    "branch": "openaiworker/45701350114",
+    "head": "b3cd8baa8f7e2e360eea10c92d3caeeea3813453",
+    "expired": false,
+    "digest": "sha256:1f438fcb75178a034a2b9e8980c759381d5f691db7e4b0a5abb7a10435af7ad7",
+    "selected": [
+      "node:r13_rc_store"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15304508178,
+    "run": 46244350503,
+    "branch": "claude/a1-v4-apply-20261128",
+    "head": "6050e5cd94010e02ee104c9b86a3a62435643c20",
+    "expired": false,
+    "digest": "sha256:bbf35e72edf566d69ed2ace182212a7d6aa85e6aaf883f0ae663bc1727597df8",
+    "selected": [
+      "py:test_derived_host_read_model"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15304401141,
+    "run": 46244946577,
+    "branch": "train/a1-20261129",
+    "head": "ac8432a23608635ef393fc9d43099ab329eca5b7",
+    "expired": false,
+    "digest": "sha256:2978e3926aa5858237ae19222d8c2e8e5be3b8fbb4eb37fe6943e7d0c9b956b7",
+    "selected": [
+      "node:r03_preview_length"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15304112541,
+    "run": 46244350482,
+    "branch": "claude/a1-v4-apply-20261128",
+    "head": "6050e5cd94010e02ee104c9b86a3a62435643c20",
+    "expired": false,
+    "digest": "sha256:9c37c267d397685fa1efb078e55e6b4ee238236336bd35529b93e339d973c04c",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15303704900,
+    "run": 46244574390,
+    "branch": "openaiworker/45706009972",
+    "head": "591d71abeb7165e4416dafe532843061b109d6bc",
+    "expired": false,
+    "digest": "sha256:8d2aca927c1de7c59dff923214df9a4558e4a23d18722bb8933d56446ee7295d",
+    "selected": [
+      "node:r03_preview_length"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15295665125,
+    "run": 46221480460,
+    "branch": "claude/w7-beam-apply-20261129",
+    "head": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd",
+    "expired": false,
+    "digest": "sha256:4cf2a1f8eb2ba3bb329f6823a462f2e2446b431062d4fed831d7a11d27c1620e",
+    "selected": [
+      "py:test_r03_beam_native"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15295182314,
+    "run": 46221484497,
+    "branch": "claude/w7-beam-apply-20261129",
+    "head": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd",
+    "expired": false,
+    "digest": "sha256:c67e58c9558f51bbcb8c3bb78c6f48f9d3bffc8db61f1a8a9eb8b403350833d9",
+    "selected": [
+      "py:test_r03_beam_oracle"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15294539600,
+    "run": 46221476547,
+    "branch": "claude/w7-beam-apply-20261129",
+    "head": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd",
+    "expired": false,
+    "digest": "sha256:5e37eb36b868de43e9eaa4dd0616a333f314182f9490914000935498876a52c8",
+    "selected": [
+      "node:framing_beam_session"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287630162,
+    "run": 46204506451,
+    "branch": "openaiworker/46080632788",
+    "head": "22e4f85d0e076034ee083fb183c6a9f1a708de7a",
+    "expired": false,
+    "digest": "sha256:d31776346bbecb6a9cb1031de99beaa0a265a6c87ecefba32084c151b17ebd17",
+    "selected": [
+      "py:test_r03_notch_checker"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287541548,
+    "run": 46204644573,
+    "branch": "openaiworker/46155121118",
+    "head": "5a18109c646f30a46b185dd99bfde7ca309b8d74",
+    "expired": false,
+    "digest": "sha256:413a33e5f7bb2949240d27a52cb2ceb9ad27738767f3b7693440a32c467acf82",
+    "selected": [
+      "py:test_r03_composition"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287516060,
+    "run": 46204624565,
+    "branch": "openaiworker/46155908379",
+    "head": "0cf8793ad6992ee5361e2cf120ea17787172b15f",
+    "expired": false,
+    "digest": "sha256:3407b872def2380d88c98de4a63dced3210d1a802c44ae4d66d46930d2212480",
+    "selected": [
+      "py:test_z6_suspended_ceiling"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287501738,
+    "run": 46204644241,
+    "branch": "claude/w7-beam-apply-20261129",
+    "head": "7a06aacb87afda08ccff7e1127e74cfa5fa84948",
+    "expired": false,
+    "digest": "sha256:74d6dd56474b603e88339be12b7d4eaf511ff5bc89a47ea63b6fb081b724ce6e",
+    "selected": [
+      "py:test_r03_beam_native"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287491330,
+    "run": 46204603807,
+    "branch": "openaiworker/46155883543",
+    "head": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d",
+    "expired": false,
+    "digest": "sha256:235c4de173e2bb3d61812da5bafb1766f767da1d32df96104a2f44268f5b10c2",
+    "selected": [
+      "node:x1_existing_fill_session"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287465690,
+    "run": 46204500471,
+    "branch": "openaiworker/46080632788",
+    "head": "22e4f85d0e076034ee083fb183c6a9f1a708de7a",
+    "expired": false,
+    "digest": "sha256:2d083b683405850cd55b096b6dba1234c6e2bf66865226b3111e2d0874710d61",
+    "selected": [
+      "node:framing_template_notch_session"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287416216,
+    "run": 46204527104,
+    "branch": "claude/a1-v4-apply-20261128",
+    "head": "9124e28469fb85f094d08694d86cdbfeb37427b4",
+    "expired": false,
+    "digest": "sha256:0e56e515ccf2d700926dba66e5f4a2a60f9048beae21d2c475d7361d583ce046",
+    "selected": [
+      "node:derived_host_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287386651,
+    "run": 46204554880,
+    "branch": "claude/w1-a2-apply-20261129",
+    "head": "117203912b12b88dc7312bc67cc3945a33310fac",
+    "expired": false,
+    "digest": "sha256:2a37d275fdf57e62fd2f2ad9bba02408632e095e3015f642d338bb69fe3a0cd5",
+    "selected": [
+      "py:test_w1_derived_host_projection"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287370876,
+    "run": 46204399342,
+    "branch": "claude/w8-batch-apply-20261129",
+    "head": "76edc2eee209067d895a05b3ae0e1f991b417b89",
+    "expired": false,
+    "digest": "sha256:4e63007b009c98cee295625e8f2ffed7197f8255f8dba1e8a0ec632eb2955cb5",
+    "selected": [
+      "py:test_framing_template_batch"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287266226,
+    "run": 46204338616,
+    "branch": "openaiworker/46139961043",
+    "head": "2e5c4f117561620ad42aea9cc16d23a64828237a",
+    "expired": false,
+    "digest": "sha256:d9c7537b65acabbba7d2383995d4a5ddafd094520d1e315d511eb3576a230d30",
+    "selected": [
+      "py:test_x3_r43_kernel"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287262225,
+    "run": 46204552048,
+    "branch": "claude/w1-a2-apply-20261129",
+    "head": "117203912b12b88dc7312bc67cc3945a33310fac",
+    "expired": false,
+    "digest": "sha256:24d35b637e77e79233d66d4398c5c11a8174a9284e24584544ec376f09be9ef9",
+    "selected": [
+      "node:w1_skeleton_presentation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287227255,
+    "run": 46204606801,
+    "branch": "openaiworker/46155883543",
+    "head": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d",
+    "expired": false,
+    "digest": "sha256:189c426c5279afa75fa86ab427f77289ae97dcc7af0e9088a6a302b180c1d700",
+    "selected": [
+      "py:test_x1_existing_fill"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287207994,
+    "run": 46204641268,
+    "branch": "claude/w7-beam-apply-20261129",
+    "head": "7a06aacb87afda08ccff7e1127e74cfa5fa84948",
+    "expired": false,
+    "digest": "sha256:0c471f2c7f1cfe144250f9ec809ec91dd4f45dedc687d4eba55a635c71003d5b",
+    "selected": [
+      "node:framing_beam_session"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287166713,
+    "run": 46204376619,
+    "branch": "openaiworker/45698159418",
+    "head": "c4394294e44a85ab0bcadd484461b9ed8451dc12",
+    "expired": false,
+    "digest": "sha256:3add6ebff03b2ea40c1b75af3d610be272d86090abdca97188ca595d89541f9c",
+    "selected": [
+      "py:test_r09b_source_reassociation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287121749,
+    "run": 46204387619,
+    "branch": "openaiworker/46155858081",
+    "head": "e20190687cad97214a232974da51ee214778926d",
+    "expired": false,
+    "digest": "sha256:0823fa0059d71f6a90d2a4d09c91d3f5d14312d58fcc7098e8991cc01faaa3da",
+    "selected": [
+      "py:test_geometry_properties"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287112229,
+    "run": 46204468181,
+    "branch": "openaiworker/46080821592",
+    "head": "6cd4067abf0c9d81c394dd714d75c1b372fd9234",
+    "expired": false,
+    "digest": "sha256:60516deaa18d94decebd85db9d9b31e18fb7f68528fdd605a9e7fcce4327101a",
+    "selected": [
+      "node:r16_grid_form_runtime"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287082480,
+    "run": 46204577323,
+    "branch": "openaiworker/46155795411",
+    "head": "04963d0b2dcdfef7a66f6de368b84dff51e00051",
+    "expired": false,
+    "digest": "sha256:d23f23fd680653d86f4bf09f0f4d4c1c345aa0651d4dad63f492c8032a20bcd8",
+    "selected": [
+      "node:refusal_message_contract"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287073494,
+    "run": 46204583357,
+    "branch": "openaiworker/46155795411",
+    "head": "04963d0b2dcdfef7a66f6de368b84dff51e00051",
+    "expired": false,
+    "digest": "sha256:7d207518aaf41b1e942cc5720eefc0c8bc9b773bc770708102982f8ae073ab3a",
+    "selected": [
+      "py:test_refusal_inventory"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287049059,
+    "run": 46204646765,
+    "branch": "claude/w7-beam-apply-20261129",
+    "head": "7a06aacb87afda08ccff7e1127e74cfa5fa84948",
+    "expired": false,
+    "digest": "sha256:9454b49759e72838c8df7f34d51ebf1bd973e2e36eab3ff006476e4eb8454e7e",
+    "selected": [
+      "py:test_r03_beam_oracle"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15287007711,
+    "run": 46204349523,
+    "branch": "openaiworker/46139993448",
+    "head": "2a472e464e3de7212a5069a248426f004ebbc53c",
+    "expired": false,
+    "digest": "sha256:92279d757c5d1d45040b1b947a3b02a5b4f32535ad361617a1078701fcafc602",
+    "selected": [
+      "node:project_save_compat"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15286803357,
+    "run": 46204471329,
+    "branch": "openaiworker/46080821592",
+    "head": "6cd4067abf0c9d81c394dd714d75c1b372fd9234",
+    "expired": false,
+    "digest": "sha256:5f96959e42479e622d839bdf7a53284ba3549c0c45971741c96a4a7b7dd05001",
+    "selected": [
+      "py:test_r16_grid_form_contract"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15286763110,
+    "run": 46204503443,
+    "branch": "openaiworker/46080632788",
+    "head": "22e4f85d0e076034ee083fb183c6a9f1a708de7a",
+    "expired": false,
+    "digest": "sha256:0116d8d628584e47ac3080019e330e0acfd9edb39f8e895c8cac2f724d21bd3a",
+    "selected": [
+      "py:test_framing_template_notch"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15286718981,
+    "run": 46204580174,
+    "branch": "openaiworker/46155795411",
+    "head": "04963d0b2dcdfef7a66f6de368b84dff51e00051",
+    "expired": false,
+    "digest": "sha256:4595ea7da278ceba1a4cd83117da44b89a02fb8472fe0e9306e88b1ad61a8b13",
+    "selected": [
+      "py:test_refusal_diagnostics"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15286718431,
+    "run": 46204530438,
+    "branch": "claude/a1-v4-apply-20261128",
+    "head": "9124e28469fb85f094d08694d86cdbfeb37427b4",
+    "expired": false,
+    "digest": "sha256:177f2506aa8f83ebc58c3921bec827779368ac73e12550aa3ce9e9b6bb948e2f",
+    "selected": [
+      "py:test_derived_host_read_model"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15286294467,
+    "run": 46204445067,
+    "branch": "openaiworker/46080764617",
+    "head": "ffdf2222ce4e414a6e5cc87f9952142fe9564790",
+    "expired": false,
+    "digest": "sha256:cb39050088144c0344713035870e2dda9850c725abc32b8e0b91465ca73bab0f",
+    "selected": [
+      "node:d06_snap_labels"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15286284101,
+    "run": 46204362235,
+    "branch": "openaiworker/46142952832",
+    "head": "4152bce4be51c2f84f786e551403f837d8f6a14e",
+    "expired": false,
+    "digest": "sha256:589dfd75aed1e30f512298b0388fecbe448031b8b39345d7c4c6c2256356b0b0",
+    "selected": [
+      "py:test_x7_performance"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15286209090,
+    "run": 46204412091,
+    "branch": "openaiworker/46080728869",
+    "head": "377aaa5aeeefe44d6f95340fd363755d45e9a4d9",
+    "expired": false,
+    "digest": "sha256:c717306a9f56a2df706330390375409e084ac2d663de310783d4e2bb8c781abf",
+    "selected": [
+      "node:d09_override_discovery"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15246325026,
+    "run": 46101195713,
+    "branch": "openaiworker/45701350114",
+    "head": "d7fd78cebfa9baea47eca39110d1a6f1cf333f79",
+    "expired": false,
+    "digest": "sha256:fd84d10fab0e1637ac7c5e72a075baef855bf94318766f2d1b0c83261c840a21",
+    "selected": [
+      "node:tests-js"
+    ],
+    "exit": 1
+  },
+  {
+    "id": 15246085042,
+    "run": 46101174922,
+    "branch": "openaiworker/45815945186",
+    "head": "05ea2ae8c2bcc6c3765bb81167737409a9f2034f",
+    "expired": false,
+    "digest": "sha256:5b60f2bea4c86e69ab9b2e4d41da55ea58df45a8734dba396a85bb1ed30ce9a1",
+    "selected": [
+      "node:r05_takeoff_study"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15245890187,
+    "run": 46101165168,
+    "branch": "openaiworker/45701350114",
+    "head": "d7fd78cebfa9baea47eca39110d1a6f1cf333f79",
+    "expired": false,
+    "digest": "sha256:9dea23aa73f95ed8f1125aea091e23b5b72ebebbb5e18ba67c90730f9dedbe52",
+    "selected": [
+      "node:r13_reconstruction"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15245650813,
+    "run": 46101168467,
+    "branch": "openaiworker/45701350114",
+    "head": "d7fd78cebfa9baea47eca39110d1a6f1cf333f79",
+    "expired": false,
+    "digest": "sha256:867ed7d0c129c3bea6392b7ac239032477d046cd0c83d88a8247d83a9993eda2",
+    "selected": [
+      "node:r13_reconstruction_store"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15244595863,
+    "run": 46098165754,
+    "branch": "openaiworker/46085259666",
+    "head": "92be74e4eae9ab18245463152e445bd311f13fec",
+    "expired": false,
+    "digest": "sha256:24ca3b7b3b5575d3ca3e77061a6b28cde670abeb5a33aae5b61c8c9000f6df1d",
+    "selected": [
+      "py:test_r09b_source_reassociation"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15243883632,
+    "run": 46098152415,
+    "branch": "openaiworker/46085437252",
+    "head": "fc7aefa8a62e2433b635c79865b94c9eb2c347cb",
+    "expired": false,
+    "digest": "sha256:5c736d31f2e7cc48317b751f7d6f8ee1b1c94df899816dabf0182e463a5f3983",
+    "selected": [
+      "py:test_pf5_mutation_evidence"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 15243714601,
+    "run": 46098162226,
+    "branch": "openaiworker/46085259666",
+    "head": "92be74e4eae9ab18245463152e445bd311f13fec",
+    "expired": false,
+    "digest": "sha256:2eec620d990de6207dcc6a955a712eff51ddcd706c639ca5d6aacf5fa7a78861",
+    "selected": [
+      "py:test_r09b_model_carrier_edit"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 14740337681,
+    "run": 44987607115,
+    "branch": "claude/r02-pf6-native-apply-20261122",
+    "head": "b86d00e2501be286be90d81ffbb664573ca3a56d",
+    "expired": false,
+    "digest": "sha256:4c86d5d68818d3b62358630b6b472f11bb285df77da005330da40cde53018357",
+    "selected": [
+      "py:test_builder_token_owners"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 14739974758,
+    "run": 44987601731,
+    "branch": "claude/r02-pf6-native-apply-20261122",
+    "head": "b86d00e2501be286be90d81ffbb664573ca3a56d",
+    "expired": false,
+    "digest": "sha256:103b13821eae6a9a3f77497f08f1640803e3daaa378ffea7487ec4844d74b795",
+    "selected": [
+      "py:test_panel_fill_builder"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 14727465922,
+    "run": 44954600167,
+    "branch": "codex/l4-findings-fix-20261121",
+    "head": "455c7b790047a9b0c2c102061b62ed8017995ce7",
+    "expired": false,
+    "digest": "sha256:4d9831a8e5d809152b57db5c0836ea8eac537f4575653a834272056f72252261",
+    "selected": [
+      "node:engineering_override_display"
+    ],
+    "exit": 0
+  },
+  {
+    "id": 14726433741,
+    "run": 44954592086,
+    "branch": "codex/l4-findings-fix-20261121",
+    "head": "455c7b790047a9b0c2c102061b62ed8017995ce7",
+    "expired": false,
+    "digest": "sha256:58d75e9471256c1cb5a2b1bec89b2e5c1206e630439fbe36c7bba100eb0c4243",
+    "selected": [
+      "node:face_length_overlay"
+    ],
+    "exit": 0
+  }
+]

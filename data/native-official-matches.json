@@ -1,0 +1,219 @@
+{
+  "node:g2_w1_followup": [
+    {
+      "id": 15622908874,
+      "run": 46915131641,
+      "head": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+      "digest": "sha256:3f32259803f2c40cee3d31a8920da0a9c44af9db24ce62ecaed502d94c49afd9",
+      "branch": "claude/g2-stage1-fixes-20261202",
+      "rows": [
+        {
+          "name": "node:g2_w1_followup",
+          "counted": true,
+          "total": 7,
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 0.1254258155822754,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit": 0,
+      "matches": true,
+      "files": {
+        "tests/test_g2_w1_followup.js": {
+          "bytes": 8661,
+          "sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4",
+          "lf_sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4"
+        }
+      }
+    },
+    {
+      "id": 15543206084,
+      "run": 46751180246,
+      "head": "879706023c2e006039708564dc89c5876266442b",
+      "digest": "sha256:0f59a260f630d211a0963d84261984e2556f8f5ac7af9b4556a0a42be219d3a0",
+      "branch": "claude/g2-stage1-fixes-20261202",
+      "rows": [
+        {
+          "name": "node:g2_w1_followup",
+          "counted": true,
+          "total": 7,
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 0.1429753303527832,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit": 1,
+      "matches": true,
+      "files": {
+        "tests/test_g2_w1_followup.js": {
+          "bytes": 8661,
+          "sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4",
+          "lf_sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4"
+        }
+      }
+    }
+  ],
+  "node:h3_skeleton_ui": [],
+  "node:h3_skeleton_viewer": [],
+  "node:h3_space_lifecycle": [],
+  "node:h3_space_snapshot": [],
+  "node:h3_space_sources": [],
+  "node:h3_walk_flow": [],
+  "node:u3_face_lifecycle": [],
+  "node:u3_face_skeleton": [],
+  "node:u3_readonly_guards": [],
+  "node:u3_reference_navigation": [],
+  "py:test_g2_existing_host_timber": [
+    {
+      "id": 15625060919,
+      "run": 46915145763,
+      "head": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+      "digest": "sha256:e529e67986e2b2b1e61d6b580179dc322e425bb0e4f8923dcf12d44dde45b8cb",
+      "branch": "claude/g2-stage1-fixes-20261202",
+      "rows": [
+        {
+          "name": "py:test_g2_existing_host_timber",
+          "counted": true,
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 1.53460693359375,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit": 0,
+      "matches": true,
+      "files": {
+        "tests/test_g2_existing_host_timber.py": {
+          "bytes": 3421,
+          "sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee",
+          "lf_sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee"
+        }
+      }
+    },
+    {
+      "id": 15542524885,
+      "run": 46751186961,
+      "head": "879706023c2e006039708564dc89c5876266442b",
+      "digest": "sha256:d6ed75bc7a5590149ffb1b9d7cd90edab6c003b3a617fb44bc47de1d1af56498",
+      "branch": "claude/g2-stage1-fixes-20261202",
+      "rows": [
+        {
+          "name": "py:test_g2_existing_host_timber",
+          "counted": true,
+          "total": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 0.8003928661346436,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit": 1,
+      "matches": true,
+      "files": {
+        "tests/test_g2_existing_host_timber.py": {
+          "bytes": 3421,
+          "sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee",
+          "lf_sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee"
+        }
+      }
+    }
+  ],
+  "py:test_h3_reflection": [],
+  "py:test_h3_space_skeleton": [],
+  "py:test_u3_face_projection": [],
+  "node:source_schedule_app": [
+    {
+      "id": 15818434569,
+      "run": 47290459178,
+      "head": "70ca10ee401c708577ee6a22968033d343ae3494",
+      "digest": "sha256:b3685f97df37c1dc8897a7ec68f3846ce3246d27de018f81f8b37581ab9747fa",
+      "branch": "codex/pr563-source-schedule-cost-70ca10ee",
+      "rows": [
+        {
+          "name": "node:source_schedule_app",
+          "counted": true,
+          "total": 16,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 0.17209172248840332,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit": 0,
+      "matches": true,
+      "files": {
+        "tests/test_source_schedule_app.js": {
+          "bytes": 20892,
+          "sha256": "1db05e92725ad51f6666ef859ea02b2895ffce49b959de1ce3115702bd6cc879",
+          "lf_sha256": "1db05e92725ad51f6666ef859ea02b2895ffce49b959de1ce3115702bd6cc879"
+        }
+      }
+    },
+    {
+      "id": 15444977647,
+      "run": 46560278422,
+      "head": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+      "digest": "sha256:2ea05385e1a32a8829a6eb10f98d9b510e276a75d1a2dacaebee0cc8fedf499e",
+      "branch": "claude/u1-bom-apply-20261129",
+      "rows": [
+        {
+          "name": "node:source_schedule_app",
+          "counted": true,
+          "total": 16,
+          "passed": 16,
+          "failed": 0,
+          "skipped": 0,
+          "seconds": 0.12940335273742676,
+          "ran": true,
+          "process_exit_code": 0,
+          "allowed_skips": 0,
+          "env_problem": false,
+          "crashed": false,
+          "expected_problem": ""
+        }
+      ],
+      "exit": 0,
+      "matches": false,
+      "files": {
+        "tests/test_source_schedule_app.js": {
+          "bytes": 20035,
+          "sha256": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d",
+          "lf_sha256": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d"
+        }
+      }
+    }
+  ]
+}

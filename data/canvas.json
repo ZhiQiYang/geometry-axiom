@@ -1,0 +1,2570 @@
+{
+  "H3": {
+    "legacy": [
+      "1",
+      "10",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "BF2",
+      "BF3",
+      "BF4",
+      "P10",
+      "P11",
+      "P116",
+      "P1161",
+      "P12",
+      "P128",
+      "P1284",
+      "P13",
+      "P14",
+      "P15",
+      "P16",
+      "P17",
+      "P18",
+      "P19",
+      "P20",
+      "P205",
+      "P21",
+      "P22",
+      "P3",
+      "P32",
+      "P33",
+      "P335",
+      "P34",
+      "P35",
+      "P352",
+      "P353",
+      "P358",
+      "P359",
+      "P36",
+      "P360",
+      "P37",
+      "P38",
+      "P39",
+      "P4",
+      "P40",
+      "P41",
+      "P42",
+      "P420",
+      "P43",
+      "P44",
+      "P45",
+      "P46",
+      "P47",
+      "P48",
+      "P49",
+      "P5",
+      "P50",
+      "P51",
+      "P52",
+      "P53",
+      "P57",
+      "P6",
+      "P62",
+      "P63",
+      "P64",
+      "P65",
+      "P66",
+      "P67",
+      "P68",
+      "P69",
+      "P7",
+      "P70",
+      "P71",
+      "P72",
+      "P72B",
+      "P73",
+      "P74",
+      "P75",
+      "P76",
+      "P77",
+      "P78",
+      "P79",
+      "P8",
+      "P80",
+      "P81",
+      "P82",
+      "P83",
+      "P84",
+      "P85",
+      "P86",
+      "P87",
+      "P88",
+      "P89",
+      "P9",
+      "P90",
+      "R06",
+      "Setup"
+    ],
+    "measured": {
+      "P1162": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P1162.js": "83b09d54b20baf2315983b80c951907e63477d21d65a68172900cc9908bee73e",
+            "geometry-web/cdp_navigation.js": "64be1d676aec784f275a27f621b17a5e5440fdb4f56a0c786036b2e3708692ae"
+          },
+          "sha256": "1d57a6815b4ecf69f4fbfece4b40e91389b8e392c1bc319783b9c5d938014f7c"
+        },
+        "assertions": 504,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P1162/14986010926/receipt.json",
+          "sha256": "8a9eeed9fd77fa2e60e6cb97511f83233679d46f3fd6c6e7418fe6f9fa9c2cf2"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14986010926,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14986010926",
+            "path": "geometry-web/canvas-registry/costs/P1162/14986010926/artifact.zip",
+            "sha256": "0201caa56614eb8d03617926c6012aee35520ca18592a4095b3caf4ad7c88f5c",
+            "runId": "45533080138"
+          },
+          "measured": {
+            "assertions": 504,
+            "milliseconds": 32135.595697,
+            "runId": "45533080138",
+            "attempt": "1",
+            "executionSha": "5d336bd65841bf249b39c61be83921ff715d0920",
+            "headSha": "5d336bd65841bf249b39c61be83921ff715d0920"
+          }
+        }
+      },
+      "P1231": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P1231.js": "e235574e52d053645fcb894c56c12038e6d4326ad00543b0dc6ffd2d394395ce",
+            "tests/diagnostics/r123h_length_paint_probe.cjs": "7726723358334108b00bf935020ed3b09b594ae6459a3f96609bb0136180f44d",
+            "tests/diagnostics/r123h_matrix_probe.cjs": "2ab23c5ef82f4a7dcb82e6d676b4bb83264370e89567b581b53c0deafe251e1a",
+            "tests/diagnostics/r16_control_probe.cjs": "84e5454e72bce73e5918328b1f9788bd7af85ab5c5ce1a05329b8b526a3feba2",
+            "tests/diagnostics/r16_face_guidance_probe.cjs": "26269360f984165e767ebf8972d6a1952729bc6aef1e93bad0d928c3e9be7e20",
+            "tests/diagnostics/r16_phone_lesson_probe.cjs": "1262f242accce37aa0b7e6c176ed1b128175e10f7e61f36c0f64cfd3145cebb8",
+            "tests/diagnostics/r16_statusbar_probe.cjs": "980b3c906f8908054f6d9c6dc5480e59c21a0f29f0e738b03f050998f2ea338c"
+          },
+          "sha256": "754a315809f4cc2540d9c8aae8a4ad628ef0ba75722bbf6e62869150683c84b5"
+        },
+        "assertions": 754,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P1231/14979994206/receipt.json",
+          "sha256": "0e083fec8ea3fc1c5ac2dc4c7559793a9f6ba08883c127fa59e43f4085e3a7b7"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14979994206,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14979994206",
+            "path": "geometry-web/canvas-registry/costs/P1231/14979994206/artifact.zip",
+            "sha256": "17f51659f706178e95ed51815c8e2f83b7d6a8a462870f377e567d1cf7375fd2",
+            "runId": "45521801073"
+          },
+          "measured": {
+            "assertions": 754,
+            "milliseconds": 153599.437408,
+            "runId": "45521801073",
+            "attempt": "1",
+            "executionSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b",
+            "headSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b"
+          }
+        }
+      },
+      "P2052": {
+        "kind": "driver",
+        "identity": {
+          "id": "P2052",
+          "driver": "geometry-web/framing_template_jig_workflow_test.js",
+          "flag": "GEOMETRY_FRAMING_JIG_ONLY",
+          "files": {
+            "geometry-core/framing-template/oracle/oracle-golden.json": "67027cbf023301d5280613856d7d26a3b29f2b6c0ec52073e428eeaae74f0ef1",
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/framing_template_jig_workflow_test.js": "cb3627507b34687868fb194d5078dd355459433b3d7a3fd39906c4447a6f6513",
+            "geometry-web/vendor/fflate/umd/index.js": "462ef8041fc970e3615a20a9dd2b2e3047a073b2da729ef4f02b634bba8b7b83"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "589d96cb5ee3b8cc5eeec5b526254603e0040235b6b4e8c9607005ca4e0a24cc",
+          "entrySha256": "88e6b15afdb51206481b4e5af33f6ccb924eb22a1cfeeaeebaa47f2bbfb38255",
+          "sha256": "6e147dfd2cbd1edbbccf303395a056304e0ce8ccb09e3a2fbfaf815cea7e6b13"
+        },
+        "assertions": 28,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2052/14737557625/receipt.json",
+          "sha256": "94a1c8bbf53c585151d3d15b583477597bf5fa0b788ff2418849314ffb66df75"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14737557625,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14737557625",
+            "path": "geometry-web/canvas-registry/costs/P2052/14737557625/artifact.zip",
+            "sha256": "53144873a22f38f817ce3b7dc37085396e3eee3b7e77a42dd4a6df2bdcd57666",
+            "runId": "44981096790"
+          },
+          "measured": {
+            "assertions": 28,
+            "milliseconds": 14490.263519,
+            "runId": "44981096790",
+            "attempt": "1",
+            "executionSha": "abc94d6e7f419410b75fda9947a4fda91b129a65",
+            "headSha": "abc94d6e7f419410b75fda9947a4fda91b129a65"
+          }
+        }
+      },
+      "P2055": {
+        "kind": "driver",
+        "identity": {
+          "id": "P2055",
+          "driver": "geometry-web/derived_host_workflow_test.js",
+          "flag": "GEOMETRY_DERIVED_HOST_ONLY",
+          "files": {
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/derived_host_workflow_test.js": "5890c7ec27a0aaf4422cb65d6e55cb8bff3d3a72b0fee421f44edd36c368c2f0"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "4388a7255636887bbf7bc7580b1426134c23e3d87b983f0031d12066f6dcf9f7",
+          "entrySha256": "8444f6b938c115261e02c4ef428c9d6fb0b3fde58280736c7cff5b6f7dd80ab0",
+          "sha256": "ae8d60bf2e58131d6675454f6eb37a49b230e948cdd7999cc5012c762db7645c"
+        },
+        "assertions": 53,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2055/15318390986/receipt.json",
+          "sha256": "81fa04b95230ef453c77c41cfce5eacdf4c49192c1753f2a1eeb094f384224ef"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15318390986,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15318390986",
+            "path": "geometry-web/canvas-registry/costs/P2055/15318390986/artifact.zip",
+            "sha256": "bb81d72a027a870d740d27a88aeed738cb2d46ed6c00f0af7781110499eb5c66",
+            "runId": "46280828834"
+          },
+          "measured": {
+            "assertions": 53,
+            "milliseconds": 16791.566345,
+            "runId": "46280828834",
+            "attempt": "1",
+            "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+            "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+          }
+        }
+      },
+      "P20551": {
+        "kind": "driver",
+        "identity": {
+          "id": "P20551",
+          "driver": "geometry-web/derived_host_narrow_workflow_test.js",
+          "flag": "GEOMETRY_DERIVED_HOST_NARROW_ONLY",
+          "files": {
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/derived_host_narrow_workflow_test.js": "7ca0b75b893daf804bdec3b5dd1a7d4f15cb328396c7fd674eacb9baab96ec23"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "2eb15675c166e57ca931a0fc87a36df0cbe78b58f0c0f708739628d4ccbcb178",
+          "entrySha256": "8a20e82c03b66d9a0de951453fd35010cb6a27ee4da217bd10bc13b778141a44",
+          "sha256": "5b5cdf7d0cd659c8946e4b1d82353c2987287aae1db6b8bdbf2c14ae5d709712"
+        },
+        "assertions": 53,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P20551/15318356938/receipt.json",
+          "sha256": "c4972e55f737f79a08f390b7ef3e64d4e5efd9c3bb4e741ef90c35f487839840"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15318356938,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15318356938",
+            "path": "geometry-web/canvas-registry/costs/P20551/15318356938/artifact.zip",
+            "sha256": "89a10dbae2d26972ec18b440c5d00acb44743600e4a549669f4ad9a101dff207",
+            "runId": "46280832933"
+          },
+          "measured": {
+            "assertions": 53,
+            "milliseconds": 24326.651005,
+            "runId": "46280832933",
+            "attempt": "1",
+            "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+            "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+          }
+        }
+      },
+      "P2057": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P2057.js": "bc53f7b68452820f9a417027121fcb94d1f3fee95b129e831054551de5b4aba2"
+          },
+          "sha256": "6aca237c16ff34db7f1d9d0eaefd9d4a56f1dc62a53addaffeaea5673ff77360"
+        },
+        "assertions": 137,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2057/15293439247/receipt.json",
+          "sha256": "7f39afc15919c4aa67858b765bdd6590e1c685be6215a14c55d182a8d534a3e1"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15293439247,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15293439247",
+            "path": "geometry-web/canvas-registry/costs/P2057/15293439247/artifact.zip",
+            "sha256": "e6f8f8c2351af8204ddd92ee32a2873ed8c737016d6da7f5ab0d4308d1e3457d",
+            "runId": "46221488773"
+          },
+          "measured": {
+            "assertions": 137,
+            "milliseconds": 37047.719601,
+            "runId": "46221488773",
+            "attempt": "1",
+            "executionSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd",
+            "headSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd"
+          }
+        }
+      },
+      "P4921": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-core/framing-template/oracle/oracle-golden.json": "67027cbf023301d5280613856d7d26a3b29f2b6c0ec52073e428eeaae74f0ef1",
+            "geometry-web/canvas_sections/P4921.js": "859a1521f6d09e5b54b57203c0a482012c4577c722d18b7b6d06d96df49510ee"
+          },
+          "sha256": "ee12b674762932be5d1a208b604c6ca1dad22bf60e284bdd57d618913a3b13fc"
+        },
+        "assertions": 40,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P4921/15286564180/receipt.json",
+          "sha256": "88b783b9bf737e91479fbe0bf65743054da27e23825cedf2669ced5a63fa677a"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15286564180,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15286564180",
+            "path": "geometry-web/canvas-registry/costs/P4921/15286564180/artifact.zip",
+            "sha256": "8ab19d069a1e3edc6e617fb3ff8fd432de8dec2c9931fd0f5cf31d2a506a73a3",
+            "runId": "46204609912"
+          },
+          "measured": {
+            "assertions": 40,
+            "milliseconds": 8929.42464,
+            "runId": "46204609912",
+            "attempt": "1",
+            "executionSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d",
+            "headSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d"
+          }
+        }
+      },
+      "P5121": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5121.js": "bd9f5ab19f2f6b301e10627af421864f9c99a0891b9825d8e557e5bf5addc958"
+          },
+          "sha256": "eb2d6da6f9413300e065eebe3436dad459db9f40c92c33b6a0473455414b0f04"
+        },
+        "assertions": 23,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5121/15455702042/receipt.json",
+          "sha256": "1eafc9572f2acb8b12742223bfe8c189b9bc68e93fac1defd7c374ff19a67b21"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15455702042,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15455702042",
+            "path": "geometry-web/canvas-registry/costs/P5121/15455702042/artifact.zip",
+            "sha256": "08a0bf42ae2aa1544b7338c47c29612a7dc6574f7035c3e6e941acb62fcc5e96",
+            "runId": "46583044506"
+          },
+          "measured": {
+            "assertions": 23,
+            "milliseconds": 6706.16973,
+            "runId": "46583044506",
+            "attempt": "1",
+            "executionSha": "4355595eb31385cc42f2cc401a8f6a78ae5b16a2",
+            "headSha": "4355595eb31385cc42f2cc401a8f6a78ae5b16a2"
+          }
+        }
+      },
+      "P5191": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5191.js": "9200fcd6fc1555527e6e33f3e05a5a3978ce28b2334828670821419efcdd2868"
+          },
+          "sha256": "11d66509784b295155ab7fb1f53fbf5028ee8ea3f57eed896e616f297718f174"
+        },
+        "assertions": 37,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5191/15446138127/receipt.json",
+          "sha256": "869770e516456449d04d559661b288dee67ef11b76a4d1f00fe0d1f8aade760c"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15446138127,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15446138127",
+            "path": "geometry-web/canvas-registry/costs/P5191/15446138127/artifact.zip",
+            "sha256": "19096242b6ec43b3604307ca63f6f21fd46336fe5d9857c87d59a768bc7b0926",
+            "runId": "46560278648"
+          },
+          "measured": {
+            "assertions": 37,
+            "milliseconds": 18220.189074,
+            "runId": "46560278648",
+            "attempt": "1",
+            "executionSha": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+            "headSha": "d1385d12825dfc6459d0f3d864a97665e5363e14"
+          }
+        }
+      },
+      "P5193": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5193.js": "5faa48c261a2e7b8d1ca3c3c10bcf38fb9638e5c59734c9430aee2534464e134"
+          },
+          "sha256": "103b47d8e2e8c33f6c79fa932f5d4b5b2dde5145f2623b8ca0bc5560a260115b"
+        },
+        "assertions": 0,
+        "cost": null,
+        "receipt": null
+      },
+      "P5344": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5344.js": "4f6d293c50e3d16cc0a19b187bcfa6f752adc268740b240bdaec7700cc3ab512"
+          },
+          "sha256": "8283d844cc6011b0681aa501c36c122cc446ee4f735a16aa9361803269a0f2a6"
+        },
+        "assertions": 0,
+        "cost": null,
+        "receipt": null
+      },
+      "P5353": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5353.js": "88d9931e33637a48915e2a9d042ad711fd60c1119bafde56a1d73c866de72b2c",
+            "geometry-web/h3_space_flow_test.js": "c8b40af30cca7763560f9307c6688a295121979f9385a8ee732cabbfa2ff8ce2"
+          },
+          "sha256": "11ce05167079fd3eca83ff76ea821eaeeeb7e7c28e02720cbf4a6ab65f532298"
+        },
+        "assertions": 0,
+        "cost": null,
+        "receipt": null
+      }
+    }
+  },
+  "line4": {
+    "legacy": [
+      "1",
+      "10",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "BF2",
+      "BF3",
+      "BF4",
+      "P10",
+      "P11",
+      "P116",
+      "P1161",
+      "P12",
+      "P128",
+      "P1284",
+      "P13",
+      "P14",
+      "P15",
+      "P16",
+      "P17",
+      "P18",
+      "P19",
+      "P20",
+      "P205",
+      "P21",
+      "P22",
+      "P3",
+      "P32",
+      "P33",
+      "P335",
+      "P34",
+      "P35",
+      "P352",
+      "P353",
+      "P358",
+      "P359",
+      "P36",
+      "P360",
+      "P37",
+      "P38",
+      "P39",
+      "P4",
+      "P40",
+      "P41",
+      "P42",
+      "P420",
+      "P43",
+      "P44",
+      "P45",
+      "P46",
+      "P47",
+      "P48",
+      "P49",
+      "P5",
+      "P50",
+      "P51",
+      "P52",
+      "P53",
+      "P57",
+      "P6",
+      "P62",
+      "P63",
+      "P64",
+      "P65",
+      "P66",
+      "P67",
+      "P68",
+      "P69",
+      "P7",
+      "P70",
+      "P71",
+      "P72",
+      "P72B",
+      "P73",
+      "P74",
+      "P75",
+      "P76",
+      "P77",
+      "P78",
+      "P79",
+      "P8",
+      "P80",
+      "P81",
+      "P82",
+      "P83",
+      "P84",
+      "P85",
+      "P86",
+      "P87",
+      "P88",
+      "P89",
+      "P9",
+      "P90",
+      "R06",
+      "Setup"
+    ],
+    "measured": {
+      "P1162": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P1162.js": "83b09d54b20baf2315983b80c951907e63477d21d65a68172900cc9908bee73e",
+            "geometry-web/cdp_navigation.js": "64be1d676aec784f275a27f621b17a5e5440fdb4f56a0c786036b2e3708692ae"
+          },
+          "sha256": "1d57a6815b4ecf69f4fbfece4b40e91389b8e392c1bc319783b9c5d938014f7c"
+        },
+        "assertions": 504,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P1162/14986010926/receipt.json",
+          "sha256": "8a9eeed9fd77fa2e60e6cb97511f83233679d46f3fd6c6e7418fe6f9fa9c2cf2"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14986010926,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14986010926",
+            "path": "geometry-web/canvas-registry/costs/P1162/14986010926/artifact.zip",
+            "sha256": "0201caa56614eb8d03617926c6012aee35520ca18592a4095b3caf4ad7c88f5c",
+            "runId": "45533080138"
+          },
+          "measured": {
+            "assertions": 504,
+            "milliseconds": 32135.595697,
+            "runId": "45533080138",
+            "attempt": "1",
+            "executionSha": "5d336bd65841bf249b39c61be83921ff715d0920",
+            "headSha": "5d336bd65841bf249b39c61be83921ff715d0920"
+          }
+        }
+      },
+      "P1231": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P1231.js": "e235574e52d053645fcb894c56c12038e6d4326ad00543b0dc6ffd2d394395ce",
+            "tests/diagnostics/r123h_length_paint_probe.cjs": "7726723358334108b00bf935020ed3b09b594ae6459a3f96609bb0136180f44d",
+            "tests/diagnostics/r123h_matrix_probe.cjs": "2ab23c5ef82f4a7dcb82e6d676b4bb83264370e89567b581b53c0deafe251e1a",
+            "tests/diagnostics/r16_control_probe.cjs": "84e5454e72bce73e5918328b1f9788bd7af85ab5c5ce1a05329b8b526a3feba2",
+            "tests/diagnostics/r16_face_guidance_probe.cjs": "26269360f984165e767ebf8972d6a1952729bc6aef1e93bad0d928c3e9be7e20",
+            "tests/diagnostics/r16_phone_lesson_probe.cjs": "1262f242accce37aa0b7e6c176ed1b128175e10f7e61f36c0f64cfd3145cebb8",
+            "tests/diagnostics/r16_statusbar_probe.cjs": "980b3c906f8908054f6d9c6dc5480e59c21a0f29f0e738b03f050998f2ea338c"
+          },
+          "sha256": "754a315809f4cc2540d9c8aae8a4ad628ef0ba75722bbf6e62869150683c84b5"
+        },
+        "assertions": 754,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P1231/14979994206/receipt.json",
+          "sha256": "0e083fec8ea3fc1c5ac2dc4c7559793a9f6ba08883c127fa59e43f4085e3a7b7"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14979994206,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14979994206",
+            "path": "geometry-web/canvas-registry/costs/P1231/14979994206/artifact.zip",
+            "sha256": "17f51659f706178e95ed51815c8e2f83b7d6a8a462870f377e567d1cf7375fd2",
+            "runId": "45521801073"
+          },
+          "measured": {
+            "assertions": 754,
+            "milliseconds": 153599.437408,
+            "runId": "45521801073",
+            "attempt": "1",
+            "executionSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b",
+            "headSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b"
+          }
+        }
+      },
+      "P2052": {
+        "kind": "driver",
+        "identity": {
+          "id": "P2052",
+          "driver": "geometry-web/framing_template_jig_workflow_test.js",
+          "flag": "GEOMETRY_FRAMING_JIG_ONLY",
+          "files": {
+            "geometry-core/framing-template/oracle/oracle-golden.json": "67027cbf023301d5280613856d7d26a3b29f2b6c0ec52073e428eeaae74f0ef1",
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/framing_template_jig_workflow_test.js": "cb3627507b34687868fb194d5078dd355459433b3d7a3fd39906c4447a6f6513",
+            "geometry-web/vendor/fflate/umd/index.js": "462ef8041fc970e3615a20a9dd2b2e3047a073b2da729ef4f02b634bba8b7b83"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "589d96cb5ee3b8cc5eeec5b526254603e0040235b6b4e8c9607005ca4e0a24cc",
+          "entrySha256": "88e6b15afdb51206481b4e5af33f6ccb924eb22a1cfeeaeebaa47f2bbfb38255",
+          "sha256": "6e147dfd2cbd1edbbccf303395a056304e0ce8ccb09e3a2fbfaf815cea7e6b13"
+        },
+        "assertions": 28,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2052/14737557625/receipt.json",
+          "sha256": "94a1c8bbf53c585151d3d15b583477597bf5fa0b788ff2418849314ffb66df75"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14737557625,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14737557625",
+            "path": "geometry-web/canvas-registry/costs/P2052/14737557625/artifact.zip",
+            "sha256": "53144873a22f38f817ce3b7dc37085396e3eee3b7e77a42dd4a6df2bdcd57666",
+            "runId": "44981096790"
+          },
+          "measured": {
+            "assertions": 28,
+            "milliseconds": 14490.263519,
+            "runId": "44981096790",
+            "attempt": "1",
+            "executionSha": "abc94d6e7f419410b75fda9947a4fda91b129a65",
+            "headSha": "abc94d6e7f419410b75fda9947a4fda91b129a65"
+          }
+        }
+      },
+      "P2055": {
+        "kind": "driver",
+        "identity": {
+          "id": "P2055",
+          "driver": "geometry-web/derived_host_workflow_test.js",
+          "flag": "GEOMETRY_DERIVED_HOST_ONLY",
+          "files": {
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/derived_host_workflow_test.js": "5890c7ec27a0aaf4422cb65d6e55cb8bff3d3a72b0fee421f44edd36c368c2f0"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "4388a7255636887bbf7bc7580b1426134c23e3d87b983f0031d12066f6dcf9f7",
+          "entrySha256": "8444f6b938c115261e02c4ef428c9d6fb0b3fde58280736c7cff5b6f7dd80ab0",
+          "sha256": "ae8d60bf2e58131d6675454f6eb37a49b230e948cdd7999cc5012c762db7645c"
+        },
+        "assertions": 53,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2055/15318390986/receipt.json",
+          "sha256": "81fa04b95230ef453c77c41cfce5eacdf4c49192c1753f2a1eeb094f384224ef"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15318390986,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15318390986",
+            "path": "geometry-web/canvas-registry/costs/P2055/15318390986/artifact.zip",
+            "sha256": "bb81d72a027a870d740d27a88aeed738cb2d46ed6c00f0af7781110499eb5c66",
+            "runId": "46280828834"
+          },
+          "measured": {
+            "assertions": 53,
+            "milliseconds": 16791.566345,
+            "runId": "46280828834",
+            "attempt": "1",
+            "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+            "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+          }
+        }
+      },
+      "P20551": {
+        "kind": "driver",
+        "identity": {
+          "id": "P20551",
+          "driver": "geometry-web/derived_host_narrow_workflow_test.js",
+          "flag": "GEOMETRY_DERIVED_HOST_NARROW_ONLY",
+          "files": {
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/derived_host_narrow_workflow_test.js": "7ca0b75b893daf804bdec3b5dd1a7d4f15cb328396c7fd674eacb9baab96ec23"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "2eb15675c166e57ca931a0fc87a36df0cbe78b58f0c0f708739628d4ccbcb178",
+          "entrySha256": "8a20e82c03b66d9a0de951453fd35010cb6a27ee4da217bd10bc13b778141a44",
+          "sha256": "5b5cdf7d0cd659c8946e4b1d82353c2987287aae1db6b8bdbf2c14ae5d709712"
+        },
+        "assertions": 53,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P20551/15318356938/receipt.json",
+          "sha256": "c4972e55f737f79a08f390b7ef3e64d4e5efd9c3bb4e741ef90c35f487839840"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15318356938,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15318356938",
+            "path": "geometry-web/canvas-registry/costs/P20551/15318356938/artifact.zip",
+            "sha256": "89a10dbae2d26972ec18b440c5d00acb44743600e4a549669f4ad9a101dff207",
+            "runId": "46280832933"
+          },
+          "measured": {
+            "assertions": 53,
+            "milliseconds": 24326.651005,
+            "runId": "46280832933",
+            "attempt": "1",
+            "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+            "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+          }
+        }
+      },
+      "P2057": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P2057.js": "bc53f7b68452820f9a417027121fcb94d1f3fee95b129e831054551de5b4aba2"
+          },
+          "sha256": "6aca237c16ff34db7f1d9d0eaefd9d4a56f1dc62a53addaffeaea5673ff77360"
+        },
+        "assertions": 137,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2057/15293439247/receipt.json",
+          "sha256": "7f39afc15919c4aa67858b765bdd6590e1c685be6215a14c55d182a8d534a3e1"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15293439247,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15293439247",
+            "path": "geometry-web/canvas-registry/costs/P2057/15293439247/artifact.zip",
+            "sha256": "e6f8f8c2351af8204ddd92ee32a2873ed8c737016d6da7f5ab0d4308d1e3457d",
+            "runId": "46221488773"
+          },
+          "measured": {
+            "assertions": 137,
+            "milliseconds": 37047.719601,
+            "runId": "46221488773",
+            "attempt": "1",
+            "executionSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd",
+            "headSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd"
+          }
+        }
+      },
+      "P4921": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-core/framing-template/oracle/oracle-golden.json": "67027cbf023301d5280613856d7d26a3b29f2b6c0ec52073e428eeaae74f0ef1",
+            "geometry-web/canvas_sections/P4921.js": "859a1521f6d09e5b54b57203c0a482012c4577c722d18b7b6d06d96df49510ee"
+          },
+          "sha256": "ee12b674762932be5d1a208b604c6ca1dad22bf60e284bdd57d618913a3b13fc"
+        },
+        "assertions": 40,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P4921/15286564180/receipt.json",
+          "sha256": "88b783b9bf737e91479fbe0bf65743054da27e23825cedf2669ced5a63fa677a"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15286564180,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15286564180",
+            "path": "geometry-web/canvas-registry/costs/P4921/15286564180/artifact.zip",
+            "sha256": "8ab19d069a1e3edc6e617fb3ff8fd432de8dec2c9931fd0f5cf31d2a506a73a3",
+            "runId": "46204609912"
+          },
+          "measured": {
+            "assertions": 40,
+            "milliseconds": 8929.42464,
+            "runId": "46204609912",
+            "attempt": "1",
+            "executionSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d",
+            "headSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d"
+          }
+        }
+      },
+      "P5121": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5121.js": "bd9f5ab19f2f6b301e10627af421864f9c99a0891b9825d8e557e5bf5addc958"
+          },
+          "sha256": "eb2d6da6f9413300e065eebe3436dad459db9f40c92c33b6a0473455414b0f04"
+        },
+        "assertions": 23,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5121/15625036040/receipt.json",
+          "sha256": "7f3cdc15253b5597b390461e9dd3712b3af33977957156f5913ba4eaf2338556"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15625036040,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15625036040",
+            "path": "geometry-web/canvas-registry/costs/P5121/15625036040/artifact.zip",
+            "sha256": "5bfc7ae490567f74f42bd5a13181ddce1fc26d8c6261099a7ff6562f2a08bc4e",
+            "runId": "46915155558"
+          },
+          "measured": {
+            "assertions": 23,
+            "milliseconds": 6436.850619,
+            "runId": "46915155558",
+            "attempt": "1",
+            "executionSha": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+            "headSha": "70fa1ded1d1111c340afa6ae2348e7015700999e"
+          }
+        }
+      },
+      "P5191": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5191.js": "9200fcd6fc1555527e6e33f3e05a5a3978ce28b2334828670821419efcdd2868"
+          },
+          "sha256": "11d66509784b295155ab7fb1f53fbf5028ee8ea3f57eed896e616f297718f174"
+        },
+        "assertions": 37,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5191/15446138127/receipt.json",
+          "sha256": "869770e516456449d04d559661b288dee67ef11b76a4d1f00fe0d1f8aade760c"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15446138127,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15446138127",
+            "path": "geometry-web/canvas-registry/costs/P5191/15446138127/artifact.zip",
+            "sha256": "19096242b6ec43b3604307ca63f6f21fd46336fe5d9857c87d59a768bc7b0926",
+            "runId": "46560278648"
+          },
+          "measured": {
+            "assertions": 37,
+            "milliseconds": 18220.189074,
+            "runId": "46560278648",
+            "attempt": "1",
+            "executionSha": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+            "headSha": "d1385d12825dfc6459d0f3d864a97665e5363e14"
+          }
+        }
+      },
+      "P5341": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5341.js": "dcbc555269c209e06c7d5d4db43b6232a32ee08a5a011fe7464317176d2fa0cf"
+          },
+          "sha256": "4ac1f1eac8e710c44741f3692e3ce77f915985bb3811812ad6522279f2c6ddbc"
+        },
+        "assertions": 33,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5341/15630085647/receipt.json",
+          "sha256": "becbfb2a85e5bc58082c60c81332ac0e9a275e50cbbc7da75bc6ac83f8dc9d16"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15630085647,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15630085647",
+            "path": "geometry-web/canvas-registry/costs/P5341/15630085647/artifact.zip",
+            "sha256": "dc2cc3fd12f1299e80ce7f19c92a2d5cb05db3697b38be5ea285535e3e21895f",
+            "runId": "46922376677"
+          },
+          "measured": {
+            "assertions": 33,
+            "milliseconds": 18520.300858,
+            "runId": "46922376677",
+            "attempt": "1",
+            "executionSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+            "headSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f"
+          }
+        }
+      },
+      "P5344": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5344.js": "53c25792e4b0d7ae2361a098cb4c0b20cf37ac6aa07c808292eb0f19a017e026"
+          },
+          "sha256": "a55f8b0dca60065a7312d9f294f8e0b6dd74e1374315f58c5679490521754925"
+        },
+        "assertions": 23,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5344/15630869064/receipt.json",
+          "sha256": "a3f9a412e22d0fd57d8bcfd5715bbd56de9dc32db69b4d546a09525fd05db05b"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15630869064,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15630869064",
+            "path": "geometry-web/canvas-registry/costs/P5344/15630869064/artifact.zip",
+            "sha256": "602ca6f940264bc3b154eb399fdf96df785749ccb3da762d13903a2d29d3d828",
+            "runId": "46922392298"
+          },
+          "measured": {
+            "assertions": 23,
+            "milliseconds": 5728.334697,
+            "runId": "46922392298",
+            "attempt": "1",
+            "executionSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+            "headSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f"
+          }
+        }
+      }
+    }
+  },
+  "parent": {
+    "legacy": [
+      "1",
+      "10",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "BF2",
+      "BF3",
+      "BF4",
+      "P10",
+      "P11",
+      "P116",
+      "P1161",
+      "P12",
+      "P128",
+      "P1284",
+      "P13",
+      "P14",
+      "P15",
+      "P16",
+      "P17",
+      "P18",
+      "P19",
+      "P20",
+      "P205",
+      "P21",
+      "P22",
+      "P3",
+      "P32",
+      "P33",
+      "P335",
+      "P34",
+      "P35",
+      "P352",
+      "P353",
+      "P358",
+      "P359",
+      "P36",
+      "P360",
+      "P37",
+      "P38",
+      "P39",
+      "P4",
+      "P40",
+      "P41",
+      "P42",
+      "P420",
+      "P43",
+      "P44",
+      "P45",
+      "P46",
+      "P47",
+      "P48",
+      "P49",
+      "P5",
+      "P50",
+      "P51",
+      "P52",
+      "P53",
+      "P57",
+      "P6",
+      "P62",
+      "P63",
+      "P64",
+      "P65",
+      "P66",
+      "P67",
+      "P68",
+      "P69",
+      "P7",
+      "P70",
+      "P71",
+      "P72",
+      "P72B",
+      "P73",
+      "P74",
+      "P75",
+      "P76",
+      "P77",
+      "P78",
+      "P79",
+      "P8",
+      "P80",
+      "P81",
+      "P82",
+      "P83",
+      "P84",
+      "P85",
+      "P86",
+      "P87",
+      "P88",
+      "P89",
+      "P9",
+      "P90",
+      "R06",
+      "Setup"
+    ],
+    "measured": {
+      "P1162": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P1162.js": "83b09d54b20baf2315983b80c951907e63477d21d65a68172900cc9908bee73e",
+            "geometry-web/cdp_navigation.js": "64be1d676aec784f275a27f621b17a5e5440fdb4f56a0c786036b2e3708692ae"
+          },
+          "sha256": "1d57a6815b4ecf69f4fbfece4b40e91389b8e392c1bc319783b9c5d938014f7c"
+        },
+        "assertions": 504,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P1162/14986010926/receipt.json",
+          "sha256": "8a9eeed9fd77fa2e60e6cb97511f83233679d46f3fd6c6e7418fe6f9fa9c2cf2"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14986010926,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14986010926",
+            "path": "geometry-web/canvas-registry/costs/P1162/14986010926/artifact.zip",
+            "sha256": "0201caa56614eb8d03617926c6012aee35520ca18592a4095b3caf4ad7c88f5c",
+            "runId": "45533080138"
+          },
+          "measured": {
+            "assertions": 504,
+            "milliseconds": 32135.595697,
+            "runId": "45533080138",
+            "attempt": "1",
+            "executionSha": "5d336bd65841bf249b39c61be83921ff715d0920",
+            "headSha": "5d336bd65841bf249b39c61be83921ff715d0920"
+          }
+        }
+      },
+      "P1231": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P1231.js": "e235574e52d053645fcb894c56c12038e6d4326ad00543b0dc6ffd2d394395ce",
+            "tests/diagnostics/r123h_length_paint_probe.cjs": "7726723358334108b00bf935020ed3b09b594ae6459a3f96609bb0136180f44d",
+            "tests/diagnostics/r123h_matrix_probe.cjs": "2ab23c5ef82f4a7dcb82e6d676b4bb83264370e89567b581b53c0deafe251e1a",
+            "tests/diagnostics/r16_control_probe.cjs": "84e5454e72bce73e5918328b1f9788bd7af85ab5c5ce1a05329b8b526a3feba2",
+            "tests/diagnostics/r16_face_guidance_probe.cjs": "26269360f984165e767ebf8972d6a1952729bc6aef1e93bad0d928c3e9be7e20",
+            "tests/diagnostics/r16_phone_lesson_probe.cjs": "1262f242accce37aa0b7e6c176ed1b128175e10f7e61f36c0f64cfd3145cebb8",
+            "tests/diagnostics/r16_statusbar_probe.cjs": "980b3c906f8908054f6d9c6dc5480e59c21a0f29f0e738b03f050998f2ea338c"
+          },
+          "sha256": "754a315809f4cc2540d9c8aae8a4ad628ef0ba75722bbf6e62869150683c84b5"
+        },
+        "assertions": 754,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P1231/14979994206/receipt.json",
+          "sha256": "0e083fec8ea3fc1c5ac2dc4c7559793a9f6ba08883c127fa59e43f4085e3a7b7"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14979994206,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14979994206",
+            "path": "geometry-web/canvas-registry/costs/P1231/14979994206/artifact.zip",
+            "sha256": "17f51659f706178e95ed51815c8e2f83b7d6a8a462870f377e567d1cf7375fd2",
+            "runId": "45521801073"
+          },
+          "measured": {
+            "assertions": 754,
+            "milliseconds": 153599.437408,
+            "runId": "45521801073",
+            "attempt": "1",
+            "executionSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b",
+            "headSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b"
+          }
+        }
+      },
+      "P2052": {
+        "kind": "driver",
+        "identity": {
+          "id": "P2052",
+          "driver": "geometry-web/framing_template_jig_workflow_test.js",
+          "flag": "GEOMETRY_FRAMING_JIG_ONLY",
+          "files": {
+            "geometry-core/framing-template/oracle/oracle-golden.json": "67027cbf023301d5280613856d7d26a3b29f2b6c0ec52073e428eeaae74f0ef1",
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/framing_template_jig_workflow_test.js": "cb3627507b34687868fb194d5078dd355459433b3d7a3fd39906c4447a6f6513",
+            "geometry-web/vendor/fflate/umd/index.js": "462ef8041fc970e3615a20a9dd2b2e3047a073b2da729ef4f02b634bba8b7b83"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "589d96cb5ee3b8cc5eeec5b526254603e0040235b6b4e8c9607005ca4e0a24cc",
+          "entrySha256": "88e6b15afdb51206481b4e5af33f6ccb924eb22a1cfeeaeebaa47f2bbfb38255",
+          "sha256": "6e147dfd2cbd1edbbccf303395a056304e0ce8ccb09e3a2fbfaf815cea7e6b13"
+        },
+        "assertions": 28,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2052/14737557625/receipt.json",
+          "sha256": "94a1c8bbf53c585151d3d15b583477597bf5fa0b788ff2418849314ffb66df75"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14737557625,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14737557625",
+            "path": "geometry-web/canvas-registry/costs/P2052/14737557625/artifact.zip",
+            "sha256": "53144873a22f38f817ce3b7dc37085396e3eee3b7e77a42dd4a6df2bdcd57666",
+            "runId": "44981096790"
+          },
+          "measured": {
+            "assertions": 28,
+            "milliseconds": 14490.263519,
+            "runId": "44981096790",
+            "attempt": "1",
+            "executionSha": "abc94d6e7f419410b75fda9947a4fda91b129a65",
+            "headSha": "abc94d6e7f419410b75fda9947a4fda91b129a65"
+          }
+        }
+      },
+      "P2055": {
+        "kind": "driver",
+        "identity": {
+          "id": "P2055",
+          "driver": "geometry-web/derived_host_workflow_test.js",
+          "flag": "GEOMETRY_DERIVED_HOST_ONLY",
+          "files": {
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/derived_host_workflow_test.js": "5890c7ec27a0aaf4422cb65d6e55cb8bff3d3a72b0fee421f44edd36c368c2f0"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "4388a7255636887bbf7bc7580b1426134c23e3d87b983f0031d12066f6dcf9f7",
+          "entrySha256": "8444f6b938c115261e02c4ef428c9d6fb0b3fde58280736c7cff5b6f7dd80ab0",
+          "sha256": "ae8d60bf2e58131d6675454f6eb37a49b230e948cdd7999cc5012c762db7645c"
+        },
+        "assertions": 53,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2055/15318390986/receipt.json",
+          "sha256": "81fa04b95230ef453c77c41cfce5eacdf4c49192c1753f2a1eeb094f384224ef"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15318390986,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15318390986",
+            "path": "geometry-web/canvas-registry/costs/P2055/15318390986/artifact.zip",
+            "sha256": "bb81d72a027a870d740d27a88aeed738cb2d46ed6c00f0af7781110499eb5c66",
+            "runId": "46280828834"
+          },
+          "measured": {
+            "assertions": 53,
+            "milliseconds": 16791.566345,
+            "runId": "46280828834",
+            "attempt": "1",
+            "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+            "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+          }
+        }
+      },
+      "P20551": {
+        "kind": "driver",
+        "identity": {
+          "id": "P20551",
+          "driver": "geometry-web/derived_host_narrow_workflow_test.js",
+          "flag": "GEOMETRY_DERIVED_HOST_NARROW_ONLY",
+          "files": {
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/derived_host_narrow_workflow_test.js": "7ca0b75b893daf804bdec3b5dd1a7d4f15cb328396c7fd674eacb9baab96ec23"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "2eb15675c166e57ca931a0fc87a36df0cbe78b58f0c0f708739628d4ccbcb178",
+          "entrySha256": "8a20e82c03b66d9a0de951453fd35010cb6a27ee4da217bd10bc13b778141a44",
+          "sha256": "5b5cdf7d0cd659c8946e4b1d82353c2987287aae1db6b8bdbf2c14ae5d709712"
+        },
+        "assertions": 53,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P20551/15318356938/receipt.json",
+          "sha256": "c4972e55f737f79a08f390b7ef3e64d4e5efd9c3bb4e741ef90c35f487839840"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15318356938,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15318356938",
+            "path": "geometry-web/canvas-registry/costs/P20551/15318356938/artifact.zip",
+            "sha256": "89a10dbae2d26972ec18b440c5d00acb44743600e4a549669f4ad9a101dff207",
+            "runId": "46280832933"
+          },
+          "measured": {
+            "assertions": 53,
+            "milliseconds": 24326.651005,
+            "runId": "46280832933",
+            "attempt": "1",
+            "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+            "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+          }
+        }
+      },
+      "P2057": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P2057.js": "bc53f7b68452820f9a417027121fcb94d1f3fee95b129e831054551de5b4aba2"
+          },
+          "sha256": "6aca237c16ff34db7f1d9d0eaefd9d4a56f1dc62a53addaffeaea5673ff77360"
+        },
+        "assertions": 137,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2057/15293439247/receipt.json",
+          "sha256": "7f39afc15919c4aa67858b765bdd6590e1c685be6215a14c55d182a8d534a3e1"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15293439247,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15293439247",
+            "path": "geometry-web/canvas-registry/costs/P2057/15293439247/artifact.zip",
+            "sha256": "e6f8f8c2351af8204ddd92ee32a2873ed8c737016d6da7f5ab0d4308d1e3457d",
+            "runId": "46221488773"
+          },
+          "measured": {
+            "assertions": 137,
+            "milliseconds": 37047.719601,
+            "runId": "46221488773",
+            "attempt": "1",
+            "executionSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd",
+            "headSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd"
+          }
+        }
+      },
+      "P4921": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-core/framing-template/oracle/oracle-golden.json": "67027cbf023301d5280613856d7d26a3b29f2b6c0ec52073e428eeaae74f0ef1",
+            "geometry-web/canvas_sections/P4921.js": "859a1521f6d09e5b54b57203c0a482012c4577c722d18b7b6d06d96df49510ee"
+          },
+          "sha256": "ee12b674762932be5d1a208b604c6ca1dad22bf60e284bdd57d618913a3b13fc"
+        },
+        "assertions": 40,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P4921/15286564180/receipt.json",
+          "sha256": "88b783b9bf737e91479fbe0bf65743054da27e23825cedf2669ced5a63fa677a"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15286564180,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15286564180",
+            "path": "geometry-web/canvas-registry/costs/P4921/15286564180/artifact.zip",
+            "sha256": "8ab19d069a1e3edc6e617fb3ff8fd432de8dec2c9931fd0f5cf31d2a506a73a3",
+            "runId": "46204609912"
+          },
+          "measured": {
+            "assertions": 40,
+            "milliseconds": 8929.42464,
+            "runId": "46204609912",
+            "attempt": "1",
+            "executionSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d",
+            "headSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d"
+          }
+        }
+      },
+      "P5121": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5121.js": "bd9f5ab19f2f6b301e10627af421864f9c99a0891b9825d8e557e5bf5addc958"
+          },
+          "sha256": "eb2d6da6f9413300e065eebe3436dad459db9f40c92c33b6a0473455414b0f04"
+        },
+        "assertions": 23,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5121/15625036040/receipt.json",
+          "sha256": "7f3cdc15253b5597b390461e9dd3712b3af33977957156f5913ba4eaf2338556"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15625036040,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15625036040",
+            "path": "geometry-web/canvas-registry/costs/P5121/15625036040/artifact.zip",
+            "sha256": "5bfc7ae490567f74f42bd5a13181ddce1fc26d8c6261099a7ff6562f2a08bc4e",
+            "runId": "46915155558"
+          },
+          "measured": {
+            "assertions": 23,
+            "milliseconds": 6436.850619,
+            "runId": "46915155558",
+            "attempt": "1",
+            "executionSha": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+            "headSha": "70fa1ded1d1111c340afa6ae2348e7015700999e"
+          }
+        }
+      },
+      "P5191": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5191.js": "9200fcd6fc1555527e6e33f3e05a5a3978ce28b2334828670821419efcdd2868"
+          },
+          "sha256": "11d66509784b295155ab7fb1f53fbf5028ee8ea3f57eed896e616f297718f174"
+        },
+        "assertions": 37,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5191/15446138127/receipt.json",
+          "sha256": "869770e516456449d04d559661b288dee67ef11b76a4d1f00fe0d1f8aade760c"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15446138127,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15446138127",
+            "path": "geometry-web/canvas-registry/costs/P5191/15446138127/artifact.zip",
+            "sha256": "19096242b6ec43b3604307ca63f6f21fd46336fe5d9857c87d59a768bc7b0926",
+            "runId": "46560278648"
+          },
+          "measured": {
+            "assertions": 37,
+            "milliseconds": 18220.189074,
+            "runId": "46560278648",
+            "attempt": "1",
+            "executionSha": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+            "headSha": "d1385d12825dfc6459d0f3d864a97665e5363e14"
+          }
+        }
+      },
+      "P5193": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5193.js": "5faa48c261a2e7b8d1ca3c3c10bcf38fb9638e5c59734c9430aee2534464e134"
+          },
+          "sha256": "103b47d8e2e8c33f6c79fa932f5d4b5b2dde5145f2623b8ca0bc5560a260115b"
+        },
+        "assertions": 0,
+        "cost": null,
+        "receipt": null
+      },
+      "P5341": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5341.js": "dcbc555269c209e06c7d5d4db43b6232a32ee08a5a011fe7464317176d2fa0cf"
+          },
+          "sha256": "4ac1f1eac8e710c44741f3692e3ce77f915985bb3811812ad6522279f2c6ddbc"
+        },
+        "assertions": 33,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5341/15630085647/receipt.json",
+          "sha256": "becbfb2a85e5bc58082c60c81332ac0e9a275e50cbbc7da75bc6ac83f8dc9d16"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15630085647,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15630085647",
+            "path": "geometry-web/canvas-registry/costs/P5341/15630085647/artifact.zip",
+            "sha256": "dc2cc3fd12f1299e80ce7f19c92a2d5cb05db3697b38be5ea285535e3e21895f",
+            "runId": "46922376677"
+          },
+          "measured": {
+            "assertions": 33,
+            "milliseconds": 18520.300858,
+            "runId": "46922376677",
+            "attempt": "1",
+            "executionSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+            "headSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f"
+          }
+        }
+      },
+      "P5344": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5344.js": "53c25792e4b0d7ae2361a098cb4c0b20cf37ac6aa07c808292eb0f19a017e026"
+          },
+          "sha256": "a55f8b0dca60065a7312d9f294f8e0b6dd74e1374315f58c5679490521754925"
+        },
+        "assertions": 23,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5344/15630869064/receipt.json",
+          "sha256": "a3f9a412e22d0fd57d8bcfd5715bbd56de9dc32db69b4d546a09525fd05db05b"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15630869064,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15630869064",
+            "path": "geometry-web/canvas-registry/costs/P5344/15630869064/artifact.zip",
+            "sha256": "602ca6f940264bc3b154eb399fdf96df785749ccb3da762d13903a2d29d3d828",
+            "runId": "46922392298"
+          },
+          "measured": {
+            "assertions": 23,
+            "milliseconds": 5728.334697,
+            "runId": "46922392298",
+            "attempt": "1",
+            "executionSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+            "headSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f"
+          }
+        }
+      },
+      "P5353": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5353.js": "88d9931e33637a48915e2a9d042ad711fd60c1119bafde56a1d73c866de72b2c",
+            "geometry-web/h3_space_flow_test.js": "c8b40af30cca7763560f9307c6688a295121979f9385a8ee732cabbfa2ff8ce2"
+          },
+          "sha256": "11ce05167079fd3eca83ff76ea821eaeeeb7e7c28e02720cbf4a6ab65f532298"
+        },
+        "assertions": 0,
+        "cost": null,
+        "receipt": null
+      }
+    }
+  },
+  "P": {
+    "legacy": [
+      "1",
+      "10",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "BF2",
+      "BF3",
+      "BF4",
+      "P10",
+      "P11",
+      "P116",
+      "P1161",
+      "P12",
+      "P128",
+      "P1284",
+      "P13",
+      "P14",
+      "P15",
+      "P16",
+      "P17",
+      "P18",
+      "P19",
+      "P20",
+      "P205",
+      "P21",
+      "P22",
+      "P3",
+      "P32",
+      "P33",
+      "P335",
+      "P34",
+      "P35",
+      "P352",
+      "P353",
+      "P358",
+      "P359",
+      "P36",
+      "P360",
+      "P37",
+      "P38",
+      "P39",
+      "P4",
+      "P40",
+      "P41",
+      "P42",
+      "P420",
+      "P43",
+      "P44",
+      "P45",
+      "P46",
+      "P47",
+      "P48",
+      "P49",
+      "P5",
+      "P50",
+      "P51",
+      "P52",
+      "P53",
+      "P57",
+      "P6",
+      "P62",
+      "P63",
+      "P64",
+      "P65",
+      "P66",
+      "P67",
+      "P68",
+      "P69",
+      "P7",
+      "P70",
+      "P71",
+      "P72",
+      "P72B",
+      "P73",
+      "P74",
+      "P75",
+      "P76",
+      "P77",
+      "P78",
+      "P79",
+      "P8",
+      "P80",
+      "P81",
+      "P82",
+      "P83",
+      "P84",
+      "P85",
+      "P86",
+      "P87",
+      "P88",
+      "P89",
+      "P9",
+      "P90",
+      "R06",
+      "Setup"
+    ],
+    "measured": {
+      "P1162": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P1162.js": "83b09d54b20baf2315983b80c951907e63477d21d65a68172900cc9908bee73e",
+            "geometry-web/cdp_navigation.js": "64be1d676aec784f275a27f621b17a5e5440fdb4f56a0c786036b2e3708692ae"
+          },
+          "sha256": "1d57a6815b4ecf69f4fbfece4b40e91389b8e392c1bc319783b9c5d938014f7c"
+        },
+        "assertions": 504,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P1162/14986010926/receipt.json",
+          "sha256": "8a9eeed9fd77fa2e60e6cb97511f83233679d46f3fd6c6e7418fe6f9fa9c2cf2"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14986010926,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14986010926",
+            "path": "geometry-web/canvas-registry/costs/P1162/14986010926/artifact.zip",
+            "sha256": "0201caa56614eb8d03617926c6012aee35520ca18592a4095b3caf4ad7c88f5c",
+            "runId": "45533080138"
+          },
+          "measured": {
+            "assertions": 504,
+            "milliseconds": 32135.595697,
+            "runId": "45533080138",
+            "attempt": "1",
+            "executionSha": "5d336bd65841bf249b39c61be83921ff715d0920",
+            "headSha": "5d336bd65841bf249b39c61be83921ff715d0920"
+          }
+        }
+      },
+      "P1231": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P1231.js": "e235574e52d053645fcb894c56c12038e6d4326ad00543b0dc6ffd2d394395ce",
+            "tests/diagnostics/r123h_length_paint_probe.cjs": "7726723358334108b00bf935020ed3b09b594ae6459a3f96609bb0136180f44d",
+            "tests/diagnostics/r123h_matrix_probe.cjs": "2ab23c5ef82f4a7dcb82e6d676b4bb83264370e89567b581b53c0deafe251e1a",
+            "tests/diagnostics/r16_control_probe.cjs": "84e5454e72bce73e5918328b1f9788bd7af85ab5c5ce1a05329b8b526a3feba2",
+            "tests/diagnostics/r16_face_guidance_probe.cjs": "26269360f984165e767ebf8972d6a1952729bc6aef1e93bad0d928c3e9be7e20",
+            "tests/diagnostics/r16_phone_lesson_probe.cjs": "1262f242accce37aa0b7e6c176ed1b128175e10f7e61f36c0f64cfd3145cebb8",
+            "tests/diagnostics/r16_statusbar_probe.cjs": "980b3c906f8908054f6d9c6dc5480e59c21a0f29f0e738b03f050998f2ea338c"
+          },
+          "sha256": "754a315809f4cc2540d9c8aae8a4ad628ef0ba75722bbf6e62869150683c84b5"
+        },
+        "assertions": 754,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P1231/14979994206/receipt.json",
+          "sha256": "0e083fec8ea3fc1c5ac2dc4c7559793a9f6ba08883c127fa59e43f4085e3a7b7"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14979994206,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14979994206",
+            "path": "geometry-web/canvas-registry/costs/P1231/14979994206/artifact.zip",
+            "sha256": "17f51659f706178e95ed51815c8e2f83b7d6a8a462870f377e567d1cf7375fd2",
+            "runId": "45521801073"
+          },
+          "measured": {
+            "assertions": 754,
+            "milliseconds": 153599.437408,
+            "runId": "45521801073",
+            "attempt": "1",
+            "executionSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b",
+            "headSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b"
+          }
+        }
+      },
+      "P2052": {
+        "kind": "driver",
+        "identity": {
+          "id": "P2052",
+          "driver": "geometry-web/framing_template_jig_workflow_test.js",
+          "flag": "GEOMETRY_FRAMING_JIG_ONLY",
+          "files": {
+            "geometry-core/framing-template/oracle/oracle-golden.json": "67027cbf023301d5280613856d7d26a3b29f2b6c0ec52073e428eeaae74f0ef1",
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/framing_template_jig_workflow_test.js": "cb3627507b34687868fb194d5078dd355459433b3d7a3fd39906c4447a6f6513",
+            "geometry-web/vendor/fflate/umd/index.js": "462ef8041fc970e3615a20a9dd2b2e3047a073b2da729ef4f02b634bba8b7b83"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "589d96cb5ee3b8cc5eeec5b526254603e0040235b6b4e8c9607005ca4e0a24cc",
+          "entrySha256": "88e6b15afdb51206481b4e5af33f6ccb924eb22a1cfeeaeebaa47f2bbfb38255",
+          "sha256": "6e147dfd2cbd1edbbccf303395a056304e0ce8ccb09e3a2fbfaf815cea7e6b13"
+        },
+        "assertions": 28,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2052/14737557625/receipt.json",
+          "sha256": "94a1c8bbf53c585151d3d15b583477597bf5fa0b788ff2418849314ffb66df75"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14737557625,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14737557625",
+            "path": "geometry-web/canvas-registry/costs/P2052/14737557625/artifact.zip",
+            "sha256": "53144873a22f38f817ce3b7dc37085396e3eee3b7e77a42dd4a6df2bdcd57666",
+            "runId": "44981096790"
+          },
+          "measured": {
+            "assertions": 28,
+            "milliseconds": 14490.263519,
+            "runId": "44981096790",
+            "attempt": "1",
+            "executionSha": "abc94d6e7f419410b75fda9947a4fda91b129a65",
+            "headSha": "abc94d6e7f419410b75fda9947a4fda91b129a65"
+          }
+        }
+      },
+      "P2055": {
+        "kind": "driver",
+        "identity": {
+          "id": "P2055",
+          "driver": "geometry-web/derived_host_workflow_test.js",
+          "flag": "GEOMETRY_DERIVED_HOST_ONLY",
+          "files": {
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/derived_host_workflow_test.js": "5890c7ec27a0aaf4422cb65d6e55cb8bff3d3a72b0fee421f44edd36c368c2f0"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "4388a7255636887bbf7bc7580b1426134c23e3d87b983f0031d12066f6dcf9f7",
+          "entrySha256": "8444f6b938c115261e02c4ef428c9d6fb0b3fde58280736c7cff5b6f7dd80ab0",
+          "sha256": "ae8d60bf2e58131d6675454f6eb37a49b230e948cdd7999cc5012c762db7645c"
+        },
+        "assertions": 53,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2055/15318390986/receipt.json",
+          "sha256": "81fa04b95230ef453c77c41cfce5eacdf4c49192c1753f2a1eeb094f384224ef"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15318390986,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15318390986",
+            "path": "geometry-web/canvas-registry/costs/P2055/15318390986/artifact.zip",
+            "sha256": "bb81d72a027a870d740d27a88aeed738cb2d46ed6c00f0af7781110499eb5c66",
+            "runId": "46280828834"
+          },
+          "measured": {
+            "assertions": 53,
+            "milliseconds": 16791.566345,
+            "runId": "46280828834",
+            "attempt": "1",
+            "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+            "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+          }
+        }
+      },
+      "P20551": {
+        "kind": "driver",
+        "identity": {
+          "id": "P20551",
+          "driver": "geometry-web/derived_host_narrow_workflow_test.js",
+          "flag": "GEOMETRY_DERIVED_HOST_NARROW_ONLY",
+          "files": {
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/derived_host_narrow_workflow_test.js": "7ca0b75b893daf804bdec3b5dd1a7d4f15cb328396c7fd674eacb9baab96ec23"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "2eb15675c166e57ca931a0fc87a36df0cbe78b58f0c0f708739628d4ccbcb178",
+          "entrySha256": "8a20e82c03b66d9a0de951453fd35010cb6a27ee4da217bd10bc13b778141a44",
+          "sha256": "5b5cdf7d0cd659c8946e4b1d82353c2987287aae1db6b8bdbf2c14ae5d709712"
+        },
+        "assertions": 53,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P20551/15318356938/receipt.json",
+          "sha256": "c4972e55f737f79a08f390b7ef3e64d4e5efd9c3bb4e741ef90c35f487839840"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15318356938,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15318356938",
+            "path": "geometry-web/canvas-registry/costs/P20551/15318356938/artifact.zip",
+            "sha256": "89a10dbae2d26972ec18b440c5d00acb44743600e4a549669f4ad9a101dff207",
+            "runId": "46280832933"
+          },
+          "measured": {
+            "assertions": 53,
+            "milliseconds": 24326.651005,
+            "runId": "46280832933",
+            "attempt": "1",
+            "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+            "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+          }
+        }
+      },
+      "P2057": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P2057.js": "bc53f7b68452820f9a417027121fcb94d1f3fee95b129e831054551de5b4aba2"
+          },
+          "sha256": "6aca237c16ff34db7f1d9d0eaefd9d4a56f1dc62a53addaffeaea5673ff77360"
+        },
+        "assertions": 137,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2057/15293439247/receipt.json",
+          "sha256": "7f39afc15919c4aa67858b765bdd6590e1c685be6215a14c55d182a8d534a3e1"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15293439247,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15293439247",
+            "path": "geometry-web/canvas-registry/costs/P2057/15293439247/artifact.zip",
+            "sha256": "e6f8f8c2351af8204ddd92ee32a2873ed8c737016d6da7f5ab0d4308d1e3457d",
+            "runId": "46221488773"
+          },
+          "measured": {
+            "assertions": 137,
+            "milliseconds": 37047.719601,
+            "runId": "46221488773",
+            "attempt": "1",
+            "executionSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd",
+            "headSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd"
+          }
+        }
+      },
+      "P4921": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-core/framing-template/oracle/oracle-golden.json": "67027cbf023301d5280613856d7d26a3b29f2b6c0ec52073e428eeaae74f0ef1",
+            "geometry-web/canvas_sections/P4921.js": "859a1521f6d09e5b54b57203c0a482012c4577c722d18b7b6d06d96df49510ee"
+          },
+          "sha256": "ee12b674762932be5d1a208b604c6ca1dad22bf60e284bdd57d618913a3b13fc"
+        },
+        "assertions": 40,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P4921/15286564180/receipt.json",
+          "sha256": "88b783b9bf737e91479fbe0bf65743054da27e23825cedf2669ced5a63fa677a"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15286564180,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15286564180",
+            "path": "geometry-web/canvas-registry/costs/P4921/15286564180/artifact.zip",
+            "sha256": "8ab19d069a1e3edc6e617fb3ff8fd432de8dec2c9931fd0f5cf31d2a506a73a3",
+            "runId": "46204609912"
+          },
+          "measured": {
+            "assertions": 40,
+            "milliseconds": 8929.42464,
+            "runId": "46204609912",
+            "attempt": "1",
+            "executionSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d",
+            "headSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d"
+          }
+        }
+      },
+      "P5121": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5121.js": "bd9f5ab19f2f6b301e10627af421864f9c99a0891b9825d8e557e5bf5addc958"
+          },
+          "sha256": "eb2d6da6f9413300e065eebe3436dad459db9f40c92c33b6a0473455414b0f04"
+        },
+        "assertions": 23,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5121/15625036040/receipt.json",
+          "sha256": "7f3cdc15253b5597b390461e9dd3712b3af33977957156f5913ba4eaf2338556"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15625036040,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15625036040",
+            "path": "geometry-web/canvas-registry/costs/P5121/15625036040/artifact.zip",
+            "sha256": "5bfc7ae490567f74f42bd5a13181ddce1fc26d8c6261099a7ff6562f2a08bc4e",
+            "runId": "46915155558"
+          },
+          "measured": {
+            "assertions": 23,
+            "milliseconds": 6436.850619,
+            "runId": "46915155558",
+            "attempt": "1",
+            "executionSha": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+            "headSha": "70fa1ded1d1111c340afa6ae2348e7015700999e"
+          }
+        }
+      },
+      "P5191": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5191.js": "9200fcd6fc1555527e6e33f3e05a5a3978ce28b2334828670821419efcdd2868"
+          },
+          "sha256": "11d66509784b295155ab7fb1f53fbf5028ee8ea3f57eed896e616f297718f174"
+        },
+        "assertions": 37,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5191/15446138127/receipt.json",
+          "sha256": "869770e516456449d04d559661b288dee67ef11b76a4d1f00fe0d1f8aade760c"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15446138127,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15446138127",
+            "path": "geometry-web/canvas-registry/costs/P5191/15446138127/artifact.zip",
+            "sha256": "19096242b6ec43b3604307ca63f6f21fd46336fe5d9857c87d59a768bc7b0926",
+            "runId": "46560278648"
+          },
+          "measured": {
+            "assertions": 37,
+            "milliseconds": 18220.189074,
+            "runId": "46560278648",
+            "attempt": "1",
+            "executionSha": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+            "headSha": "d1385d12825dfc6459d0f3d864a97665e5363e14"
+          }
+        }
+      },
+      "P5193": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5193.js": "5faa48c261a2e7b8d1ca3c3c10bcf38fb9638e5c59734c9430aee2534464e134"
+          },
+          "sha256": "103b47d8e2e8c33f6c79fa932f5d4b5b2dde5145f2623b8ca0bc5560a260115b"
+        },
+        "assertions": 0,
+        "cost": null,
+        "receipt": null
+      },
+      "P5341": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5341.js": "dcbc555269c209e06c7d5d4db43b6232a32ee08a5a011fe7464317176d2fa0cf"
+          },
+          "sha256": "4ac1f1eac8e710c44741f3692e3ce77f915985bb3811812ad6522279f2c6ddbc"
+        },
+        "assertions": 33,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5341/15630085647/receipt.json",
+          "sha256": "becbfb2a85e5bc58082c60c81332ac0e9a275e50cbbc7da75bc6ac83f8dc9d16"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15630085647,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15630085647",
+            "path": "geometry-web/canvas-registry/costs/P5341/15630085647/artifact.zip",
+            "sha256": "dc2cc3fd12f1299e80ce7f19c92a2d5cb05db3697b38be5ea285535e3e21895f",
+            "runId": "46922376677"
+          },
+          "measured": {
+            "assertions": 33,
+            "milliseconds": 18520.300858,
+            "runId": "46922376677",
+            "attempt": "1",
+            "executionSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+            "headSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f"
+          }
+        }
+      },
+      "P5344": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5344.js": "53c25792e4b0d7ae2361a098cb4c0b20cf37ac6aa07c808292eb0f19a017e026"
+          },
+          "sha256": "a55f8b0dca60065a7312d9f294f8e0b6dd74e1374315f58c5679490521754925"
+        },
+        "assertions": 23,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5344/15630869064/receipt.json",
+          "sha256": "a3f9a412e22d0fd57d8bcfd5715bbd56de9dc32db69b4d546a09525fd05db05b"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15630869064,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15630869064",
+            "path": "geometry-web/canvas-registry/costs/P5344/15630869064/artifact.zip",
+            "sha256": "602ca6f940264bc3b154eb399fdf96df785749ccb3da762d13903a2d29d3d828",
+            "runId": "46922392298"
+          },
+          "measured": {
+            "assertions": 23,
+            "milliseconds": 5728.334697,
+            "runId": "46922392298",
+            "attempt": "1",
+            "executionSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+            "headSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f"
+          }
+        }
+      },
+      "P5353": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5353.js": "88d9931e33637a48915e2a9d042ad711fd60c1119bafde56a1d73c866de72b2c",
+            "geometry-web/h3_space_flow_test.js": "c8b40af30cca7763560f9307c6688a295121979f9385a8ee732cabbfa2ff8ce2"
+          },
+          "sha256": "11ce05167079fd3eca83ff76ea821eaeeeb7e7c28e02720cbf4a6ab65f532298"
+        },
+        "assertions": 0,
+        "cost": null,
+        "receipt": null
+      }
+    }
+  },
+  "manifest": {
+    "legacy": [
+      "1",
+      "10",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9",
+      "BF2",
+      "BF3",
+      "BF4",
+      "P10",
+      "P11",
+      "P116",
+      "P1161",
+      "P12",
+      "P128",
+      "P1284",
+      "P13",
+      "P14",
+      "P15",
+      "P16",
+      "P17",
+      "P18",
+      "P19",
+      "P20",
+      "P205",
+      "P21",
+      "P22",
+      "P3",
+      "P32",
+      "P33",
+      "P335",
+      "P34",
+      "P35",
+      "P352",
+      "P353",
+      "P358",
+      "P359",
+      "P36",
+      "P360",
+      "P37",
+      "P38",
+      "P39",
+      "P4",
+      "P40",
+      "P41",
+      "P42",
+      "P420",
+      "P43",
+      "P44",
+      "P45",
+      "P46",
+      "P47",
+      "P48",
+      "P49",
+      "P5",
+      "P50",
+      "P51",
+      "P52",
+      "P53",
+      "P57",
+      "P6",
+      "P62",
+      "P63",
+      "P64",
+      "P65",
+      "P66",
+      "P67",
+      "P68",
+      "P69",
+      "P7",
+      "P70",
+      "P71",
+      "P72",
+      "P72B",
+      "P73",
+      "P74",
+      "P75",
+      "P76",
+      "P77",
+      "P78",
+      "P79",
+      "P8",
+      "P80",
+      "P81",
+      "P82",
+      "P83",
+      "P84",
+      "P85",
+      "P86",
+      "P87",
+      "P88",
+      "P89",
+      "P9",
+      "P90",
+      "R06",
+      "Setup"
+    ],
+    "measured": {
+      "P1162": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P1162.js": "83b09d54b20baf2315983b80c951907e63477d21d65a68172900cc9908bee73e",
+            "geometry-web/cdp_navigation.js": "64be1d676aec784f275a27f621b17a5e5440fdb4f56a0c786036b2e3708692ae"
+          },
+          "sha256": "1d57a6815b4ecf69f4fbfece4b40e91389b8e392c1bc319783b9c5d938014f7c"
+        },
+        "assertions": 504,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P1162/14986010926/receipt.json",
+          "sha256": "8a9eeed9fd77fa2e60e6cb97511f83233679d46f3fd6c6e7418fe6f9fa9c2cf2"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14986010926,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14986010926",
+            "path": "geometry-web/canvas-registry/costs/P1162/14986010926/artifact.zip",
+            "sha256": "0201caa56614eb8d03617926c6012aee35520ca18592a4095b3caf4ad7c88f5c",
+            "runId": "45533080138"
+          },
+          "measured": {
+            "assertions": 504,
+            "milliseconds": 32135.595697,
+            "runId": "45533080138",
+            "attempt": "1",
+            "executionSha": "5d336bd65841bf249b39c61be83921ff715d0920",
+            "headSha": "5d336bd65841bf249b39c61be83921ff715d0920"
+          }
+        }
+      },
+      "P1231": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P1231.js": "e235574e52d053645fcb894c56c12038e6d4326ad00543b0dc6ffd2d394395ce",
+            "tests/diagnostics/r123h_length_paint_probe.cjs": "7726723358334108b00bf935020ed3b09b594ae6459a3f96609bb0136180f44d",
+            "tests/diagnostics/r123h_matrix_probe.cjs": "2ab23c5ef82f4a7dcb82e6d676b4bb83264370e89567b581b53c0deafe251e1a",
+            "tests/diagnostics/r16_control_probe.cjs": "84e5454e72bce73e5918328b1f9788bd7af85ab5c5ce1a05329b8b526a3feba2",
+            "tests/diagnostics/r16_face_guidance_probe.cjs": "26269360f984165e767ebf8972d6a1952729bc6aef1e93bad0d928c3e9be7e20",
+            "tests/diagnostics/r16_phone_lesson_probe.cjs": "1262f242accce37aa0b7e6c176ed1b128175e10f7e61f36c0f64cfd3145cebb8",
+            "tests/diagnostics/r16_statusbar_probe.cjs": "980b3c906f8908054f6d9c6dc5480e59c21a0f29f0e738b03f050998f2ea338c"
+          },
+          "sha256": "754a315809f4cc2540d9c8aae8a4ad628ef0ba75722bbf6e62869150683c84b5"
+        },
+        "assertions": 754,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P1231/14979994206/receipt.json",
+          "sha256": "0e083fec8ea3fc1c5ac2dc4c7559793a9f6ba08883c127fa59e43f4085e3a7b7"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14979994206,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14979994206",
+            "path": "geometry-web/canvas-registry/costs/P1231/14979994206/artifact.zip",
+            "sha256": "17f51659f706178e95ed51815c8e2f83b7d6a8a462870f377e567d1cf7375fd2",
+            "runId": "45521801073"
+          },
+          "measured": {
+            "assertions": 754,
+            "milliseconds": 153599.437408,
+            "runId": "45521801073",
+            "attempt": "1",
+            "executionSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b",
+            "headSha": "f37274f7aea82a0fc6bf9eb471674c50e0628d3b"
+          }
+        }
+      },
+      "P2052": {
+        "kind": "driver",
+        "identity": {
+          "id": "P2052",
+          "driver": "geometry-web/framing_template_jig_workflow_test.js",
+          "flag": "GEOMETRY_FRAMING_JIG_ONLY",
+          "files": {
+            "geometry-core/framing-template/oracle/oracle-golden.json": "67027cbf023301d5280613856d7d26a3b29f2b6c0ec52073e428eeaae74f0ef1",
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/framing_template_jig_workflow_test.js": "cb3627507b34687868fb194d5078dd355459433b3d7a3fd39906c4447a6f6513",
+            "geometry-web/vendor/fflate/umd/index.js": "462ef8041fc970e3615a20a9dd2b2e3047a073b2da729ef4f02b634bba8b7b83"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "589d96cb5ee3b8cc5eeec5b526254603e0040235b6b4e8c9607005ca4e0a24cc",
+          "entrySha256": "88e6b15afdb51206481b4e5af33f6ccb924eb22a1cfeeaeebaa47f2bbfb38255",
+          "sha256": "6e147dfd2cbd1edbbccf303395a056304e0ce8ccb09e3a2fbfaf815cea7e6b13"
+        },
+        "assertions": 28,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2052/14737557625/receipt.json",
+          "sha256": "94a1c8bbf53c585151d3d15b583477597bf5fa0b788ff2418849314ffb66df75"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 14737557625,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/14737557625",
+            "path": "geometry-web/canvas-registry/costs/P2052/14737557625/artifact.zip",
+            "sha256": "53144873a22f38f817ce3b7dc37085396e3eee3b7e77a42dd4a6df2bdcd57666",
+            "runId": "44981096790"
+          },
+          "measured": {
+            "assertions": 28,
+            "milliseconds": 14490.263519,
+            "runId": "44981096790",
+            "attempt": "1",
+            "executionSha": "abc94d6e7f419410b75fda9947a4fda91b129a65",
+            "headSha": "abc94d6e7f419410b75fda9947a4fda91b129a65"
+          }
+        }
+      },
+      "P2055": {
+        "kind": "driver",
+        "identity": {
+          "id": "P2055",
+          "driver": "geometry-web/derived_host_workflow_test.js",
+          "flag": "GEOMETRY_DERIVED_HOST_ONLY",
+          "files": {
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/derived_host_workflow_test.js": "5890c7ec27a0aaf4422cb65d6e55cb8bff3d3a72b0fee421f44edd36c368c2f0"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "4388a7255636887bbf7bc7580b1426134c23e3d87b983f0031d12066f6dcf9f7",
+          "entrySha256": "8444f6b938c115261e02c4ef428c9d6fb0b3fde58280736c7cff5b6f7dd80ab0",
+          "sha256": "ae8d60bf2e58131d6675454f6eb37a49b230e948cdd7999cc5012c762db7645c"
+        },
+        "assertions": 53,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2055/15318390986/receipt.json",
+          "sha256": "81fa04b95230ef453c77c41cfce5eacdf4c49192c1753f2a1eeb094f384224ef"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15318390986,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15318390986",
+            "path": "geometry-web/canvas-registry/costs/P2055/15318390986/artifact.zip",
+            "sha256": "bb81d72a027a870d740d27a88aeed738cb2d46ed6c00f0af7781110499eb5c66",
+            "runId": "46280828834"
+          },
+          "measured": {
+            "assertions": 53,
+            "milliseconds": 16791.566345,
+            "runId": "46280828834",
+            "attempt": "1",
+            "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+            "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+          }
+        }
+      },
+      "P20551": {
+        "kind": "driver",
+        "identity": {
+          "id": "P20551",
+          "driver": "geometry-web/derived_host_narrow_workflow_test.js",
+          "flag": "GEOMETRY_DERIVED_HOST_NARROW_ONLY",
+          "files": {
+            "geometry-web/cdp_bay_repeat_io.js": "1f1ae69a212cf669f509fdeaee43d0f763e97185b2ebe2f2496b6358ef9ed8f3",
+            "geometry-web/cdp_helpers.js": "5562af6231cc1ab958c6d4008603c5153e3981d0334a5cccf3ed7c4455020f02",
+            "geometry-web/derived_host_narrow_workflow_test.js": "7ca0b75b893daf804bdec3b5dd1a7d4f15cb328396c7fd674eacb9baab96ec23"
+          },
+          "scripts": {
+            "geometry-web/serve.py": "751b98128e9ac089d39b0e6e01263174ab33ba36aea9f0a74048b85fd4f521aa",
+            "geometry-web/start_local.py": "31137d9635da7c62d34a72d1f4cadcf60e2240f33aff418ddba28bea55c5ce29",
+            "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+          },
+          "dispatchSha256": "2eb15675c166e57ca931a0fc87a36df0cbe78b58f0c0f708739628d4ccbcb178",
+          "entrySha256": "8a20e82c03b66d9a0de951453fd35010cb6a27ee4da217bd10bc13b778141a44",
+          "sha256": "5b5cdf7d0cd659c8946e4b1d82353c2987287aae1db6b8bdbf2c14ae5d709712"
+        },
+        "assertions": 53,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P20551/15318356938/receipt.json",
+          "sha256": "c4972e55f737f79a08f390b7ef3e64d4e5efd9c3bb4e741ef90c35f487839840"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15318356938,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15318356938",
+            "path": "geometry-web/canvas-registry/costs/P20551/15318356938/artifact.zip",
+            "sha256": "89a10dbae2d26972ec18b440c5d00acb44743600e4a549669f4ad9a101dff207",
+            "runId": "46280832933"
+          },
+          "measured": {
+            "assertions": 53,
+            "milliseconds": 24326.651005,
+            "runId": "46280832933",
+            "attempt": "1",
+            "executionSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693",
+            "headSha": "ef68661e4cb2f3ccbd19a3c8abbfb05003653693"
+          }
+        }
+      },
+      "P2057": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P2057.js": "bc53f7b68452820f9a417027121fcb94d1f3fee95b129e831054551de5b4aba2"
+          },
+          "sha256": "6aca237c16ff34db7f1d9d0eaefd9d4a56f1dc62a53addaffeaea5673ff77360"
+        },
+        "assertions": 137,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P2057/15293439247/receipt.json",
+          "sha256": "7f39afc15919c4aa67858b765bdd6590e1c685be6215a14c55d182a8d534a3e1"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15293439247,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15293439247",
+            "path": "geometry-web/canvas-registry/costs/P2057/15293439247/artifact.zip",
+            "sha256": "e6f8f8c2351af8204ddd92ee32a2873ed8c737016d6da7f5ab0d4308d1e3457d",
+            "runId": "46221488773"
+          },
+          "measured": {
+            "assertions": 137,
+            "milliseconds": 37047.719601,
+            "runId": "46221488773",
+            "attempt": "1",
+            "executionSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd",
+            "headSha": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd"
+          }
+        }
+      },
+      "P4921": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-core/framing-template/oracle/oracle-golden.json": "67027cbf023301d5280613856d7d26a3b29f2b6c0ec52073e428eeaae74f0ef1",
+            "geometry-web/canvas_sections/P4921.js": "859a1521f6d09e5b54b57203c0a482012c4577c722d18b7b6d06d96df49510ee"
+          },
+          "sha256": "ee12b674762932be5d1a208b604c6ca1dad22bf60e284bdd57d618913a3b13fc"
+        },
+        "assertions": 40,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P4921/15286564180/receipt.json",
+          "sha256": "88b783b9bf737e91479fbe0bf65743054da27e23825cedf2669ced5a63fa677a"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15286564180,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15286564180",
+            "path": "geometry-web/canvas-registry/costs/P4921/15286564180/artifact.zip",
+            "sha256": "8ab19d069a1e3edc6e617fb3ff8fd432de8dec2c9931fd0f5cf31d2a506a73a3",
+            "runId": "46204609912"
+          },
+          "measured": {
+            "assertions": 40,
+            "milliseconds": 8929.42464,
+            "runId": "46204609912",
+            "attempt": "1",
+            "executionSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d",
+            "headSha": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d"
+          }
+        }
+      },
+      "P5121": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5121.js": "bd9f5ab19f2f6b301e10627af421864f9c99a0891b9825d8e557e5bf5addc958"
+          },
+          "sha256": "eb2d6da6f9413300e065eebe3436dad459db9f40c92c33b6a0473455414b0f04"
+        },
+        "assertions": 23,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5121/15625036040/receipt.json",
+          "sha256": "7f3cdc15253b5597b390461e9dd3712b3af33977957156f5913ba4eaf2338556"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15625036040,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15625036040",
+            "path": "geometry-web/canvas-registry/costs/P5121/15625036040/artifact.zip",
+            "sha256": "5bfc7ae490567f74f42bd5a13181ddce1fc26d8c6261099a7ff6562f2a08bc4e",
+            "runId": "46915155558"
+          },
+          "measured": {
+            "assertions": 23,
+            "milliseconds": 6436.850619,
+            "runId": "46915155558",
+            "attempt": "1",
+            "executionSha": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+            "headSha": "70fa1ded1d1111c340afa6ae2348e7015700999e"
+          }
+        }
+      },
+      "P5191": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5191.js": "9200fcd6fc1555527e6e33f3e05a5a3978ce28b2334828670821419efcdd2868"
+          },
+          "sha256": "11d66509784b295155ab7fb1f53fbf5028ee8ea3f57eed896e616f297718f174"
+        },
+        "assertions": 37,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5191/15446138127/receipt.json",
+          "sha256": "869770e516456449d04d559661b288dee67ef11b76a4d1f00fe0d1f8aade760c"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15446138127,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15446138127",
+            "path": "geometry-web/canvas-registry/costs/P5191/15446138127/artifact.zip",
+            "sha256": "19096242b6ec43b3604307ca63f6f21fd46336fe5d9857c87d59a768bc7b0926",
+            "runId": "46560278648"
+          },
+          "measured": {
+            "assertions": 37,
+            "milliseconds": 18220.189074,
+            "runId": "46560278648",
+            "attempt": "1",
+            "executionSha": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+            "headSha": "d1385d12825dfc6459d0f3d864a97665e5363e14"
+          }
+        }
+      },
+      "P5193": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5193.js": "5faa48c261a2e7b8d1ca3c3c10bcf38fb9638e5c59734c9430aee2534464e134"
+          },
+          "sha256": "103b47d8e2e8c33f6c79fa932f5d4b5b2dde5145f2623b8ca0bc5560a260115b"
+        },
+        "assertions": 0,
+        "cost": null,
+        "receipt": null
+      },
+      "P5341": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5341.js": "dcbc555269c209e06c7d5d4db43b6232a32ee08a5a011fe7464317176d2fa0cf"
+          },
+          "sha256": "4ac1f1eac8e710c44741f3692e3ce77f915985bb3811812ad6522279f2c6ddbc"
+        },
+        "assertions": 33,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5341/15630085647/receipt.json",
+          "sha256": "becbfb2a85e5bc58082c60c81332ac0e9a275e50cbbc7da75bc6ac83f8dc9d16"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15630085647,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15630085647",
+            "path": "geometry-web/canvas-registry/costs/P5341/15630085647/artifact.zip",
+            "sha256": "dc2cc3fd12f1299e80ce7f19c92a2d5cb05db3697b38be5ea285535e3e21895f",
+            "runId": "46922376677"
+          },
+          "measured": {
+            "assertions": 33,
+            "milliseconds": 18520.300858,
+            "runId": "46922376677",
+            "attempt": "1",
+            "executionSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+            "headSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f"
+          }
+        }
+      },
+      "P5344": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5344.js": "53c25792e4b0d7ae2361a098cb4c0b20cf37ac6aa07c808292eb0f19a017e026"
+          },
+          "sha256": "a55f8b0dca60065a7312d9f294f8e0b6dd74e1374315f58c5679490521754925"
+        },
+        "assertions": 23,
+        "cost": {
+          "receipt": "geometry-web/canvas-registry/costs/P5344/15630869064/receipt.json",
+          "sha256": "a3f9a412e22d0fd57d8bcfd5715bbd56de9dc32db69b4d546a09525fd05db05b"
+        },
+        "receipt": {
+          "schema": "geometry-canvas-section-cost/1",
+          "artifact": {
+            "id": 15630869064,
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15630869064",
+            "path": "geometry-web/canvas-registry/costs/P5344/15630869064/artifact.zip",
+            "sha256": "602ca6f940264bc3b154eb399fdf96df785749ccb3da762d13903a2d29d3d828",
+            "runId": "46922392298"
+          },
+          "measured": {
+            "assertions": 23,
+            "milliseconds": 5728.334697,
+            "runId": "46922392298",
+            "attempt": "1",
+            "executionSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f",
+            "headSha": "6a0a90e10b176a97ffec7817437cc3f639304c1f"
+          }
+        }
+      },
+      "P5353": {
+        "kind": "module",
+        "identity": {
+          "files": {
+            "geometry-web/canvas_sections/P5353.js": "88d9931e33637a48915e2a9d042ad711fd60c1119bafde56a1d73c866de72b2c",
+            "geometry-web/h3_space_flow_test.js": "c8b40af30cca7763560f9307c6688a295121979f9385a8ee732cabbfa2ff8ce2"
+          },
+          "sha256": "11ce05167079fd3eca83ff76ea821eaeeeb7e7c28e02720cbf4a6ab65f532298"
+        },
+        "assertions": 0,
+        "cost": null,
+        "receipt": null
+      }
+    }
+  }
+}

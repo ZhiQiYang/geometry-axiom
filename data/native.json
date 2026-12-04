@@ -1,0 +1,1412 @@
+{
+  "H3": {
+    "declarations": 373,
+    "touch": {
+      "node:source_schedule_app": [
+        "tests/test_source_schedule_app.js"
+      ]
+    },
+    "h3": {
+      "node:g2_w1_followup": {
+        "binding": {
+          "name": "node:g2_w1_followup",
+          "declaration_sha256": "84318e3e4ba5be6e93f8d906b80336fcd68994e823b309c60f47f94f9b374d54",
+          "files": {
+            "tests/test_g2_w1_followup.js": {
+              "bytes": 8661,
+              "sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4",
+              "lf_sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_skeleton_ui": {
+        "binding": {
+          "name": "node:h3_skeleton_ui",
+          "declaration_sha256": "127bf42141aba30fcb4529b4322081fb3f89da82345263eef482a6df1f9873b4",
+          "files": {
+            "tests/test_h3_skeleton_ui.js": {
+              "bytes": 9780,
+              "sha256": "addc67486d1cca82e364f9b3fba8bd6bb6552a9f52da16c26e1a4b928e8b698a",
+              "lf_sha256": "addc67486d1cca82e364f9b3fba8bd6bb6552a9f52da16c26e1a4b928e8b698a"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_skeleton_viewer": {
+        "binding": {
+          "name": "node:h3_skeleton_viewer",
+          "declaration_sha256": "3ca4b5e1df3dd41006261a3a36a33437de6c1f3b1d831475f9c26856b4bd1c5e",
+          "files": {
+            "tests/test_h3_skeleton_viewer.js": {
+              "bytes": 7944,
+              "sha256": "1cee37cce93ca0c078682b5ac6abe6ba3f6ede937f5cfd7e8a22c63375ede1f4",
+              "lf_sha256": "1cee37cce93ca0c078682b5ac6abe6ba3f6ede937f5cfd7e8a22c63375ede1f4"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_space_lifecycle": {
+        "binding": {
+          "name": "node:h3_space_lifecycle",
+          "declaration_sha256": "68bb8e2f17ac6b6e575268782890e828dcbbac20c3f2688793fe10225ec3614b",
+          "files": {
+            "tests/test_h3_space_lifecycle.js": {
+              "bytes": 9278,
+              "sha256": "1f50f9488d420afda5f2229cf806404925102f483ce1731714aaa65408a57f6c",
+              "lf_sha256": "1f50f9488d420afda5f2229cf806404925102f483ce1731714aaa65408a57f6c"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_space_snapshot": {
+        "binding": {
+          "name": "node:h3_space_snapshot",
+          "declaration_sha256": "28c7443a426543d95b44e5abe14d7dd17d6544631a849170d38acbb6969cd4f6",
+          "files": {
+            "tests/test_h3_space_snapshot.js": {
+              "bytes": 4420,
+              "sha256": "11d6e9c8a6382c23d311cebbc10e84cb4540ccada8085f4cf329c443c946818b",
+              "lf_sha256": "11d6e9c8a6382c23d311cebbc10e84cb4540ccada8085f4cf329c443c946818b"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_space_sources": {
+        "binding": {
+          "name": "node:h3_space_sources",
+          "declaration_sha256": "9b5518b90e87c35109839384d72d5bbdc3c62eda7389c27f222166198c2db63e",
+          "files": {
+            "tests/test_h3_space_sources.js": {
+              "bytes": 11274,
+              "sha256": "8ab8fc33ec4dbc7cd4186e62c49a1e025b5fc2075a86cae472560eb09589ad87",
+              "lf_sha256": "8ab8fc33ec4dbc7cd4186e62c49a1e025b5fc2075a86cae472560eb09589ad87"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_walk_flow": {
+        "binding": {
+          "name": "node:h3_walk_flow",
+          "declaration_sha256": "a0cc4916d809e27f45c209a4c7ef4e28189c93248f1989290d2c4123cc635def",
+          "files": {
+            "tests/test_h3_walk_flow.js": {
+              "bytes": 17649,
+              "sha256": "8cdc7fff42596252a2ddc90fcc7d2732091961d85a12eac8c6a3b6d84e31fc52",
+              "lf_sha256": "8cdc7fff42596252a2ddc90fcc7d2732091961d85a12eac8c6a3b6d84e31fc52"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_face_lifecycle": {
+        "binding": {
+          "name": "node:u3_face_lifecycle",
+          "declaration_sha256": "32aca5e5d7a3b9cec0c3368d9e866511967506576f2f533ccf249ab39746d971",
+          "files": {
+            "tests/test_u3_face_lifecycle.js": {
+              "bytes": 11110,
+              "sha256": "f7d46c627597663b751813b57e00f48537433be7cec9794c8b26d87d3c3e37c1",
+              "lf_sha256": "f7d46c627597663b751813b57e00f48537433be7cec9794c8b26d87d3c3e37c1"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_face_skeleton": {
+        "binding": {
+          "name": "node:u3_face_skeleton",
+          "declaration_sha256": "f67d889ff347e175be1378f0b859bb54a3328082f725146578fd39e1da537920",
+          "files": {
+            "tests/test_u3_face_skeleton.js": {
+              "bytes": 8529,
+              "sha256": "c61033c136eaf8b767f0253d1c52906d40de5f4a18fcef9544d5d7c68db14418",
+              "lf_sha256": "c61033c136eaf8b767f0253d1c52906d40de5f4a18fcef9544d5d7c68db14418"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_readonly_guards": {
+        "binding": {
+          "name": "node:u3_readonly_guards",
+          "declaration_sha256": "221f40721f9af645cff152bafa7515202d102e4537a034e58527910d066ed667",
+          "files": {
+            "tests/test_u3_readonly_guards.js": {
+              "bytes": 10679,
+              "sha256": "dc6d0ac8cdc500a183e7fe034cd1444252b311888651a229ec15a22e4ee4ac78",
+              "lf_sha256": "dc6d0ac8cdc500a183e7fe034cd1444252b311888651a229ec15a22e4ee4ac78"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_reference_navigation": {
+        "binding": {
+          "name": "node:u3_reference_navigation",
+          "declaration_sha256": "4bb283efb2f8068330f4cef31217ce92aff5c65be27182614c80120cbec24f44",
+          "files": {
+            "tests/test_u3_reference_navigation.js": {
+              "bytes": 8310,
+              "sha256": "c53f0305c0ce9219cc0f5679652c24c0e30836c06cac3df06653c521a6048aa3",
+              "lf_sha256": "c53f0305c0ce9219cc0f5679652c24c0e30836c06cac3df06653c521a6048aa3"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_g2_existing_host_timber": {
+        "binding": {
+          "name": "py:test_g2_existing_host_timber",
+          "declaration_sha256": "ab4dde381086ba33f6c53d7c7736a4381408e1e658ad695a4d7aa04372fc52fe",
+          "files": {
+            "tests/test_g2_existing_host_timber.py": {
+              "bytes": 3421,
+              "sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee",
+              "lf_sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_h3_reflection": {
+        "binding": {
+          "name": "py:test_h3_reflection",
+          "declaration_sha256": "2813085889a828cfe105540c7e7d76a93154785d9a804464c1193d264a20319e",
+          "files": {
+            "tests/test_h3_reflection.py": {
+              "bytes": 24592,
+              "sha256": "d6dd5cb25042e1e436b1e8575a11a0857765c41704276d673965070687fde72a",
+              "lf_sha256": "d6dd5cb25042e1e436b1e8575a11a0857765c41704276d673965070687fde72a"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_h3_space_skeleton": {
+        "binding": {
+          "name": "py:test_h3_space_skeleton",
+          "declaration_sha256": "5f8ad542d719aeddecc95872a49b8a8b905ae6b19fbca7fcbeb3a0cf527706f8",
+          "files": {
+            "tests/test_h3_space_skeleton.py": {
+              "bytes": 21414,
+              "sha256": "ce0c35f1b59e5d8ae7d0bde996a3bc38f7256aacd5410986606bf4262acf01e1",
+              "lf_sha256": "ce0c35f1b59e5d8ae7d0bde996a3bc38f7256aacd5410986606bf4262acf01e1"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_u3_face_projection": {
+        "binding": {
+          "name": "py:test_u3_face_projection",
+          "declaration_sha256": "959616643c7ba940dc489362dbfcdc6577d91f939a99e10b38678db6e6419a53",
+          "files": {
+            "tests/test_u3_face_projection.py": {
+              "bytes": 11377,
+              "sha256": "9813f38ad3480f8a2030e85a1abc8c72f8daa7be668d7424985ce939ee4dfae2",
+              "lf_sha256": "9813f38ad3480f8a2030e85a1abc8c72f8daa7be668d7424985ce939ee4dfae2"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:source_schedule_app": {
+        "binding": {
+          "name": "node:source_schedule_app",
+          "declaration_sha256": "46ed7aa33987eb91cf29a6495af3be6af05a427758416f07e87915779ef3c708",
+          "files": {
+            "tests/test_source_schedule_app.js": {
+              "bytes": 20078,
+              "sha256": "2ce263be38ec958a044d3b4ca9eb3850513e13e09fd6d2b6f14295ecee514771",
+              "lf_sha256": "2ce263be38ec958a044d3b4ca9eb3850513e13e09fd6d2b6f14295ecee514771"
+            }
+          }
+        },
+        "expected": {
+          "count": 16,
+          "mode": "count",
+          "unit": "node test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "node:source_schedule_app",
+          "planning_upper_ms": 10000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "4e82fd68025439cfe84790ad5be93c0fa1623c8702339f6287338376ca0d5bd6"
+        },
+        "record": {
+          "run": 46560278422,
+          "artifact": 15444977647,
+          "origin": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+          "gate": {
+            "ok": false,
+            "reason": "R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:source_schedule_app"
+          }
+        }
+      }
+    }
+  },
+  "line4": {
+    "declarations": 374,
+    "touch": {
+      "node:source_schedule_app": [
+        "tests/test_source_schedule_app.js"
+      ]
+    },
+    "h3": {
+      "node:g2_w1_followup": {
+        "binding": {
+          "name": "node:g2_w1_followup",
+          "declaration_sha256": "84318e3e4ba5be6e93f8d906b80336fcd68994e823b309c60f47f94f9b374d54",
+          "files": {
+            "tests/test_g2_w1_followup.js": {
+              "bytes": 8661,
+              "sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4",
+              "lf_sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4"
+            }
+          }
+        },
+        "expected": {
+          "count": 7,
+          "mode": "count",
+          "unit": "node test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "node:g2_w1_followup",
+          "planning_upper_ms": 2000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "57297440496622d93ac10360db5cf64697034cd436ad30300de6f2eb642cf05f"
+        },
+        "record": {
+          "run": 46915131641,
+          "artifact": 15622908874,
+          "origin": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+          "gate": {
+            "ok": true,
+            "upper": 2000
+          }
+        }
+      },
+      "py:test_g2_existing_host_timber": {
+        "binding": {
+          "name": "py:test_g2_existing_host_timber",
+          "declaration_sha256": "ab4dde381086ba33f6c53d7c7736a4381408e1e658ad695a4d7aa04372fc52fe",
+          "files": {
+            "tests/test_g2_existing_host_timber.py": {
+              "bytes": 3421,
+              "sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee",
+              "lf_sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee"
+            }
+          }
+        },
+        "expected": {
+          "count": 1,
+          "mode": "count",
+          "unit": "test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "py:test_g2_existing_host_timber",
+          "planning_upper_ms": 4000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "a488ec8edd54f4d2119cfd46ce87faa448aaa94c2b2e8c12081dc56bb1de2bef"
+        },
+        "record": {
+          "run": 46915145763,
+          "artifact": 15625060919,
+          "origin": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+          "gate": {
+            "ok": true,
+            "upper": 4000
+          }
+        }
+      },
+      "node:source_schedule_app": {
+        "binding": {
+          "name": "node:source_schedule_app",
+          "declaration_sha256": "46ed7aa33987eb91cf29a6495af3be6af05a427758416f07e87915779ef3c708",
+          "files": {
+            "tests/test_source_schedule_app.js": {
+              "bytes": 20035,
+              "sha256": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d",
+              "lf_sha256": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d"
+            }
+          }
+        },
+        "expected": {
+          "count": 16,
+          "mode": "count",
+          "unit": "node test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "node:source_schedule_app",
+          "planning_upper_ms": 10000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "4e82fd68025439cfe84790ad5be93c0fa1623c8702339f6287338376ca0d5bd6"
+        },
+        "record": {
+          "run": 46560278422,
+          "artifact": 15444977647,
+          "origin": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+          "gate": {
+            "ok": true,
+            "upper": 10000
+          }
+        }
+      }
+    }
+  },
+  "parent": {
+    "declarations": 387,
+    "touch": {
+      "node:source_schedule_app": [
+        "tests/test_source_schedule_app.js"
+      ]
+    },
+    "h3": {
+      "node:g2_w1_followup": {
+        "binding": {
+          "name": "node:g2_w1_followup",
+          "declaration_sha256": "84318e3e4ba5be6e93f8d906b80336fcd68994e823b309c60f47f94f9b374d54",
+          "files": {
+            "tests/test_g2_w1_followup.js": {
+              "bytes": 8661,
+              "sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4",
+              "lf_sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4"
+            }
+          }
+        },
+        "expected": {
+          "count": 7,
+          "mode": "count",
+          "unit": "node test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "node:g2_w1_followup",
+          "planning_upper_ms": 2000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "57297440496622d93ac10360db5cf64697034cd436ad30300de6f2eb642cf05f"
+        },
+        "record": {
+          "run": 46915131641,
+          "artifact": 15622908874,
+          "origin": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+          "gate": {
+            "ok": true,
+            "upper": 2000
+          }
+        }
+      },
+      "node:h3_skeleton_ui": {
+        "binding": {
+          "name": "node:h3_skeleton_ui",
+          "declaration_sha256": "127bf42141aba30fcb4529b4322081fb3f89da82345263eef482a6df1f9873b4",
+          "files": {
+            "tests/test_h3_skeleton_ui.js": {
+              "bytes": 9780,
+              "sha256": "addc67486d1cca82e364f9b3fba8bd6bb6552a9f52da16c26e1a4b928e8b698a",
+              "lf_sha256": "addc67486d1cca82e364f9b3fba8bd6bb6552a9f52da16c26e1a4b928e8b698a"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_skeleton_viewer": {
+        "binding": {
+          "name": "node:h3_skeleton_viewer",
+          "declaration_sha256": "3ca4b5e1df3dd41006261a3a36a33437de6c1f3b1d831475f9c26856b4bd1c5e",
+          "files": {
+            "tests/test_h3_skeleton_viewer.js": {
+              "bytes": 7944,
+              "sha256": "1cee37cce93ca0c078682b5ac6abe6ba3f6ede937f5cfd7e8a22c63375ede1f4",
+              "lf_sha256": "1cee37cce93ca0c078682b5ac6abe6ba3f6ede937f5cfd7e8a22c63375ede1f4"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_space_lifecycle": {
+        "binding": {
+          "name": "node:h3_space_lifecycle",
+          "declaration_sha256": "68bb8e2f17ac6b6e575268782890e828dcbbac20c3f2688793fe10225ec3614b",
+          "files": {
+            "tests/test_h3_space_lifecycle.js": {
+              "bytes": 9278,
+              "sha256": "1f50f9488d420afda5f2229cf806404925102f483ce1731714aaa65408a57f6c",
+              "lf_sha256": "1f50f9488d420afda5f2229cf806404925102f483ce1731714aaa65408a57f6c"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_space_snapshot": {
+        "binding": {
+          "name": "node:h3_space_snapshot",
+          "declaration_sha256": "28c7443a426543d95b44e5abe14d7dd17d6544631a849170d38acbb6969cd4f6",
+          "files": {
+            "tests/test_h3_space_snapshot.js": {
+              "bytes": 4420,
+              "sha256": "11d6e9c8a6382c23d311cebbc10e84cb4540ccada8085f4cf329c443c946818b",
+              "lf_sha256": "11d6e9c8a6382c23d311cebbc10e84cb4540ccada8085f4cf329c443c946818b"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_space_sources": {
+        "binding": {
+          "name": "node:h3_space_sources",
+          "declaration_sha256": "9b5518b90e87c35109839384d72d5bbdc3c62eda7389c27f222166198c2db63e",
+          "files": {
+            "tests/test_h3_space_sources.js": {
+              "bytes": 11274,
+              "sha256": "8ab8fc33ec4dbc7cd4186e62c49a1e025b5fc2075a86cae472560eb09589ad87",
+              "lf_sha256": "8ab8fc33ec4dbc7cd4186e62c49a1e025b5fc2075a86cae472560eb09589ad87"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_walk_flow": {
+        "binding": {
+          "name": "node:h3_walk_flow",
+          "declaration_sha256": "a0cc4916d809e27f45c209a4c7ef4e28189c93248f1989290d2c4123cc635def",
+          "files": {
+            "tests/test_h3_walk_flow.js": {
+              "bytes": 17649,
+              "sha256": "8cdc7fff42596252a2ddc90fcc7d2732091961d85a12eac8c6a3b6d84e31fc52",
+              "lf_sha256": "8cdc7fff42596252a2ddc90fcc7d2732091961d85a12eac8c6a3b6d84e31fc52"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_face_lifecycle": {
+        "binding": {
+          "name": "node:u3_face_lifecycle",
+          "declaration_sha256": "32aca5e5d7a3b9cec0c3368d9e866511967506576f2f533ccf249ab39746d971",
+          "files": {
+            "tests/test_u3_face_lifecycle.js": {
+              "bytes": 11110,
+              "sha256": "f7d46c627597663b751813b57e00f48537433be7cec9794c8b26d87d3c3e37c1",
+              "lf_sha256": "f7d46c627597663b751813b57e00f48537433be7cec9794c8b26d87d3c3e37c1"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_face_skeleton": {
+        "binding": {
+          "name": "node:u3_face_skeleton",
+          "declaration_sha256": "f67d889ff347e175be1378f0b859bb54a3328082f725146578fd39e1da537920",
+          "files": {
+            "tests/test_u3_face_skeleton.js": {
+              "bytes": 8529,
+              "sha256": "c61033c136eaf8b767f0253d1c52906d40de5f4a18fcef9544d5d7c68db14418",
+              "lf_sha256": "c61033c136eaf8b767f0253d1c52906d40de5f4a18fcef9544d5d7c68db14418"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_readonly_guards": {
+        "binding": {
+          "name": "node:u3_readonly_guards",
+          "declaration_sha256": "221f40721f9af645cff152bafa7515202d102e4537a034e58527910d066ed667",
+          "files": {
+            "tests/test_u3_readonly_guards.js": {
+              "bytes": 10679,
+              "sha256": "dc6d0ac8cdc500a183e7fe034cd1444252b311888651a229ec15a22e4ee4ac78",
+              "lf_sha256": "dc6d0ac8cdc500a183e7fe034cd1444252b311888651a229ec15a22e4ee4ac78"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_reference_navigation": {
+        "binding": {
+          "name": "node:u3_reference_navigation",
+          "declaration_sha256": "4bb283efb2f8068330f4cef31217ce92aff5c65be27182614c80120cbec24f44",
+          "files": {
+            "tests/test_u3_reference_navigation.js": {
+              "bytes": 8310,
+              "sha256": "c53f0305c0ce9219cc0f5679652c24c0e30836c06cac3df06653c521a6048aa3",
+              "lf_sha256": "c53f0305c0ce9219cc0f5679652c24c0e30836c06cac3df06653c521a6048aa3"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_g2_existing_host_timber": {
+        "binding": {
+          "name": "py:test_g2_existing_host_timber",
+          "declaration_sha256": "ab4dde381086ba33f6c53d7c7736a4381408e1e658ad695a4d7aa04372fc52fe",
+          "files": {
+            "tests/test_g2_existing_host_timber.py": {
+              "bytes": 3421,
+              "sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee",
+              "lf_sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee"
+            }
+          }
+        },
+        "expected": {
+          "count": 1,
+          "mode": "count",
+          "unit": "test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "py:test_g2_existing_host_timber",
+          "planning_upper_ms": 4000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "a488ec8edd54f4d2119cfd46ce87faa448aaa94c2b2e8c12081dc56bb1de2bef"
+        },
+        "record": {
+          "run": 46915145763,
+          "artifact": 15625060919,
+          "origin": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+          "gate": {
+            "ok": true,
+            "upper": 4000
+          }
+        }
+      },
+      "py:test_h3_reflection": {
+        "binding": {
+          "name": "py:test_h3_reflection",
+          "declaration_sha256": "2813085889a828cfe105540c7e7d76a93154785d9a804464c1193d264a20319e",
+          "files": {
+            "tests/test_h3_reflection.py": {
+              "bytes": 24592,
+              "sha256": "d6dd5cb25042e1e436b1e8575a11a0857765c41704276d673965070687fde72a",
+              "lf_sha256": "d6dd5cb25042e1e436b1e8575a11a0857765c41704276d673965070687fde72a"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_h3_space_skeleton": {
+        "binding": {
+          "name": "py:test_h3_space_skeleton",
+          "declaration_sha256": "5f8ad542d719aeddecc95872a49b8a8b905ae6b19fbca7fcbeb3a0cf527706f8",
+          "files": {
+            "tests/test_h3_space_skeleton.py": {
+              "bytes": 21414,
+              "sha256": "ce0c35f1b59e5d8ae7d0bde996a3bc38f7256aacd5410986606bf4262acf01e1",
+              "lf_sha256": "ce0c35f1b59e5d8ae7d0bde996a3bc38f7256aacd5410986606bf4262acf01e1"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_u3_face_projection": {
+        "binding": {
+          "name": "py:test_u3_face_projection",
+          "declaration_sha256": "959616643c7ba940dc489362dbfcdc6577d91f939a99e10b38678db6e6419a53",
+          "files": {
+            "tests/test_u3_face_projection.py": {
+              "bytes": 11377,
+              "sha256": "9813f38ad3480f8a2030e85a1abc8c72f8daa7be668d7424985ce939ee4dfae2",
+              "lf_sha256": "9813f38ad3480f8a2030e85a1abc8c72f8daa7be668d7424985ce939ee4dfae2"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:source_schedule_app": {
+        "binding": {
+          "name": "node:source_schedule_app",
+          "declaration_sha256": "46ed7aa33987eb91cf29a6495af3be6af05a427758416f07e87915779ef3c708",
+          "files": {
+            "tests/test_source_schedule_app.js": {
+              "bytes": 20078,
+              "sha256": "2ce263be38ec958a044d3b4ca9eb3850513e13e09fd6d2b6f14295ecee514771",
+              "lf_sha256": "2ce263be38ec958a044d3b4ca9eb3850513e13e09fd6d2b6f14295ecee514771"
+            }
+          }
+        },
+        "expected": {
+          "count": 16,
+          "mode": "count",
+          "unit": "node test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "node:source_schedule_app",
+          "planning_upper_ms": 10000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "4e82fd68025439cfe84790ad5be93c0fa1623c8702339f6287338376ca0d5bd6"
+        },
+        "record": {
+          "run": 46560278422,
+          "artifact": 15444977647,
+          "origin": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+          "gate": {
+            "ok": false,
+            "reason": "R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:source_schedule_app"
+          }
+        }
+      }
+    }
+  },
+  "P": {
+    "declarations": 387,
+    "touch": {
+      "node:source_schedule_app": [
+        "tests/test_source_schedule_app.js"
+      ]
+    },
+    "h3": {
+      "node:g2_w1_followup": {
+        "binding": {
+          "name": "node:g2_w1_followup",
+          "declaration_sha256": "84318e3e4ba5be6e93f8d906b80336fcd68994e823b309c60f47f94f9b374d54",
+          "files": {
+            "tests/test_g2_w1_followup.js": {
+              "bytes": 8661,
+              "sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4",
+              "lf_sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4"
+            }
+          }
+        },
+        "expected": {
+          "count": 7,
+          "mode": "count",
+          "unit": "node test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "node:g2_w1_followup",
+          "planning_upper_ms": 2000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "57297440496622d93ac10360db5cf64697034cd436ad30300de6f2eb642cf05f"
+        },
+        "record": {
+          "run": 46915131641,
+          "artifact": 15622908874,
+          "origin": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+          "gate": {
+            "ok": true,
+            "upper": 2000
+          }
+        }
+      },
+      "node:h3_skeleton_ui": {
+        "binding": {
+          "name": "node:h3_skeleton_ui",
+          "declaration_sha256": "127bf42141aba30fcb4529b4322081fb3f89da82345263eef482a6df1f9873b4",
+          "files": {
+            "tests/test_h3_skeleton_ui.js": {
+              "bytes": 9780,
+              "sha256": "addc67486d1cca82e364f9b3fba8bd6bb6552a9f52da16c26e1a4b928e8b698a",
+              "lf_sha256": "addc67486d1cca82e364f9b3fba8bd6bb6552a9f52da16c26e1a4b928e8b698a"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_skeleton_viewer": {
+        "binding": {
+          "name": "node:h3_skeleton_viewer",
+          "declaration_sha256": "3ca4b5e1df3dd41006261a3a36a33437de6c1f3b1d831475f9c26856b4bd1c5e",
+          "files": {
+            "tests/test_h3_skeleton_viewer.js": {
+              "bytes": 7944,
+              "sha256": "1cee37cce93ca0c078682b5ac6abe6ba3f6ede937f5cfd7e8a22c63375ede1f4",
+              "lf_sha256": "1cee37cce93ca0c078682b5ac6abe6ba3f6ede937f5cfd7e8a22c63375ede1f4"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_space_lifecycle": {
+        "binding": {
+          "name": "node:h3_space_lifecycle",
+          "declaration_sha256": "68bb8e2f17ac6b6e575268782890e828dcbbac20c3f2688793fe10225ec3614b",
+          "files": {
+            "tests/test_h3_space_lifecycle.js": {
+              "bytes": 9278,
+              "sha256": "1f50f9488d420afda5f2229cf806404925102f483ce1731714aaa65408a57f6c",
+              "lf_sha256": "1f50f9488d420afda5f2229cf806404925102f483ce1731714aaa65408a57f6c"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_space_snapshot": {
+        "binding": {
+          "name": "node:h3_space_snapshot",
+          "declaration_sha256": "28c7443a426543d95b44e5abe14d7dd17d6544631a849170d38acbb6969cd4f6",
+          "files": {
+            "tests/test_h3_space_snapshot.js": {
+              "bytes": 4420,
+              "sha256": "11d6e9c8a6382c23d311cebbc10e84cb4540ccada8085f4cf329c443c946818b",
+              "lf_sha256": "11d6e9c8a6382c23d311cebbc10e84cb4540ccada8085f4cf329c443c946818b"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_space_sources": {
+        "binding": {
+          "name": "node:h3_space_sources",
+          "declaration_sha256": "9b5518b90e87c35109839384d72d5bbdc3c62eda7389c27f222166198c2db63e",
+          "files": {
+            "tests/test_h3_space_sources.js": {
+              "bytes": 11274,
+              "sha256": "8ab8fc33ec4dbc7cd4186e62c49a1e025b5fc2075a86cae472560eb09589ad87",
+              "lf_sha256": "8ab8fc33ec4dbc7cd4186e62c49a1e025b5fc2075a86cae472560eb09589ad87"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_walk_flow": {
+        "binding": {
+          "name": "node:h3_walk_flow",
+          "declaration_sha256": "a0cc4916d809e27f45c209a4c7ef4e28189c93248f1989290d2c4123cc635def",
+          "files": {
+            "tests/test_h3_walk_flow.js": {
+              "bytes": 17649,
+              "sha256": "8cdc7fff42596252a2ddc90fcc7d2732091961d85a12eac8c6a3b6d84e31fc52",
+              "lf_sha256": "8cdc7fff42596252a2ddc90fcc7d2732091961d85a12eac8c6a3b6d84e31fc52"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_face_lifecycle": {
+        "binding": {
+          "name": "node:u3_face_lifecycle",
+          "declaration_sha256": "32aca5e5d7a3b9cec0c3368d9e866511967506576f2f533ccf249ab39746d971",
+          "files": {
+            "tests/test_u3_face_lifecycle.js": {
+              "bytes": 11110,
+              "sha256": "f7d46c627597663b751813b57e00f48537433be7cec9794c8b26d87d3c3e37c1",
+              "lf_sha256": "f7d46c627597663b751813b57e00f48537433be7cec9794c8b26d87d3c3e37c1"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_face_skeleton": {
+        "binding": {
+          "name": "node:u3_face_skeleton",
+          "declaration_sha256": "f67d889ff347e175be1378f0b859bb54a3328082f725146578fd39e1da537920",
+          "files": {
+            "tests/test_u3_face_skeleton.js": {
+              "bytes": 8529,
+              "sha256": "c61033c136eaf8b767f0253d1c52906d40de5f4a18fcef9544d5d7c68db14418",
+              "lf_sha256": "c61033c136eaf8b767f0253d1c52906d40de5f4a18fcef9544d5d7c68db14418"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_readonly_guards": {
+        "binding": {
+          "name": "node:u3_readonly_guards",
+          "declaration_sha256": "221f40721f9af645cff152bafa7515202d102e4537a034e58527910d066ed667",
+          "files": {
+            "tests/test_u3_readonly_guards.js": {
+              "bytes": 10679,
+              "sha256": "dc6d0ac8cdc500a183e7fe034cd1444252b311888651a229ec15a22e4ee4ac78",
+              "lf_sha256": "dc6d0ac8cdc500a183e7fe034cd1444252b311888651a229ec15a22e4ee4ac78"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_reference_navigation": {
+        "binding": {
+          "name": "node:u3_reference_navigation",
+          "declaration_sha256": "4bb283efb2f8068330f4cef31217ce92aff5c65be27182614c80120cbec24f44",
+          "files": {
+            "tests/test_u3_reference_navigation.js": {
+              "bytes": 8310,
+              "sha256": "c53f0305c0ce9219cc0f5679652c24c0e30836c06cac3df06653c521a6048aa3",
+              "lf_sha256": "c53f0305c0ce9219cc0f5679652c24c0e30836c06cac3df06653c521a6048aa3"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_g2_existing_host_timber": {
+        "binding": {
+          "name": "py:test_g2_existing_host_timber",
+          "declaration_sha256": "ab4dde381086ba33f6c53d7c7736a4381408e1e658ad695a4d7aa04372fc52fe",
+          "files": {
+            "tests/test_g2_existing_host_timber.py": {
+              "bytes": 3421,
+              "sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee",
+              "lf_sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee"
+            }
+          }
+        },
+        "expected": {
+          "count": 1,
+          "mode": "count",
+          "unit": "test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "py:test_g2_existing_host_timber",
+          "planning_upper_ms": 4000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "a488ec8edd54f4d2119cfd46ce87faa448aaa94c2b2e8c12081dc56bb1de2bef"
+        },
+        "record": {
+          "run": 46915145763,
+          "artifact": 15625060919,
+          "origin": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+          "gate": {
+            "ok": true,
+            "upper": 4000
+          }
+        }
+      },
+      "py:test_h3_reflection": {
+        "binding": {
+          "name": "py:test_h3_reflection",
+          "declaration_sha256": "2813085889a828cfe105540c7e7d76a93154785d9a804464c1193d264a20319e",
+          "files": {
+            "tests/test_h3_reflection.py": {
+              "bytes": 24592,
+              "sha256": "d6dd5cb25042e1e436b1e8575a11a0857765c41704276d673965070687fde72a",
+              "lf_sha256": "d6dd5cb25042e1e436b1e8575a11a0857765c41704276d673965070687fde72a"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_h3_space_skeleton": {
+        "binding": {
+          "name": "py:test_h3_space_skeleton",
+          "declaration_sha256": "5f8ad542d719aeddecc95872a49b8a8b905ae6b19fbca7fcbeb3a0cf527706f8",
+          "files": {
+            "tests/test_h3_space_skeleton.py": {
+              "bytes": 21414,
+              "sha256": "ce0c35f1b59e5d8ae7d0bde996a3bc38f7256aacd5410986606bf4262acf01e1",
+              "lf_sha256": "ce0c35f1b59e5d8ae7d0bde996a3bc38f7256aacd5410986606bf4262acf01e1"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_u3_face_projection": {
+        "binding": {
+          "name": "py:test_u3_face_projection",
+          "declaration_sha256": "959616643c7ba940dc489362dbfcdc6577d91f939a99e10b38678db6e6419a53",
+          "files": {
+            "tests/test_u3_face_projection.py": {
+              "bytes": 11377,
+              "sha256": "9813f38ad3480f8a2030e85a1abc8c72f8daa7be668d7424985ce939ee4dfae2",
+              "lf_sha256": "9813f38ad3480f8a2030e85a1abc8c72f8daa7be668d7424985ce939ee4dfae2"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:source_schedule_app": {
+        "binding": {
+          "name": "node:source_schedule_app",
+          "declaration_sha256": "46ed7aa33987eb91cf29a6495af3be6af05a427758416f07e87915779ef3c708",
+          "files": {
+            "tests/test_source_schedule_app.js": {
+              "bytes": 20892,
+              "sha256": "1db05e92725ad51f6666ef859ea02b2895ffce49b959de1ce3115702bd6cc879",
+              "lf_sha256": "1db05e92725ad51f6666ef859ea02b2895ffce49b959de1ce3115702bd6cc879"
+            }
+          }
+        },
+        "expected": {
+          "count": 16,
+          "mode": "count",
+          "unit": "node test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "node:source_schedule_app",
+          "planning_upper_ms": 10000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "4e82fd68025439cfe84790ad5be93c0fa1623c8702339f6287338376ca0d5bd6"
+        },
+        "record": {
+          "run": 46560278422,
+          "artifact": 15444977647,
+          "origin": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+          "gate": {
+            "ok": false,
+            "reason": "R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:source_schedule_app"
+          }
+        }
+      }
+    }
+  },
+  "manifest": {
+    "declarations": 387,
+    "touch": {
+      "node:source_schedule_app": [
+        "tests/test_source_schedule_app.js"
+      ]
+    },
+    "h3": {
+      "node:g2_w1_followup": {
+        "binding": {
+          "name": "node:g2_w1_followup",
+          "declaration_sha256": "84318e3e4ba5be6e93f8d906b80336fcd68994e823b309c60f47f94f9b374d54",
+          "files": {
+            "tests/test_g2_w1_followup.js": {
+              "bytes": 8661,
+              "sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4",
+              "lf_sha256": "15fdadea37a94f97346f46fc65ea7025a96d5fe1a0bf8327e730fb5bcb7667e4"
+            }
+          }
+        },
+        "expected": {
+          "count": 7,
+          "mode": "count",
+          "unit": "node test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "node:g2_w1_followup",
+          "planning_upper_ms": 2000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "57297440496622d93ac10360db5cf64697034cd436ad30300de6f2eb642cf05f"
+        },
+        "record": {
+          "run": 46915131641,
+          "artifact": 15622908874,
+          "origin": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+          "gate": {
+            "ok": true,
+            "upper": 2000
+          }
+        }
+      },
+      "node:h3_skeleton_ui": {
+        "binding": {
+          "name": "node:h3_skeleton_ui",
+          "declaration_sha256": "127bf42141aba30fcb4529b4322081fb3f89da82345263eef482a6df1f9873b4",
+          "files": {
+            "tests/test_h3_skeleton_ui.js": {
+              "bytes": 9780,
+              "sha256": "addc67486d1cca82e364f9b3fba8bd6bb6552a9f52da16c26e1a4b928e8b698a",
+              "lf_sha256": "addc67486d1cca82e364f9b3fba8bd6bb6552a9f52da16c26e1a4b928e8b698a"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_skeleton_viewer": {
+        "binding": {
+          "name": "node:h3_skeleton_viewer",
+          "declaration_sha256": "3ca4b5e1df3dd41006261a3a36a33437de6c1f3b1d831475f9c26856b4bd1c5e",
+          "files": {
+            "tests/test_h3_skeleton_viewer.js": {
+              "bytes": 7944,
+              "sha256": "1cee37cce93ca0c078682b5ac6abe6ba3f6ede937f5cfd7e8a22c63375ede1f4",
+              "lf_sha256": "1cee37cce93ca0c078682b5ac6abe6ba3f6ede937f5cfd7e8a22c63375ede1f4"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_space_lifecycle": {
+        "binding": {
+          "name": "node:h3_space_lifecycle",
+          "declaration_sha256": "68bb8e2f17ac6b6e575268782890e828dcbbac20c3f2688793fe10225ec3614b",
+          "files": {
+            "tests/test_h3_space_lifecycle.js": {
+              "bytes": 9278,
+              "sha256": "1f50f9488d420afda5f2229cf806404925102f483ce1731714aaa65408a57f6c",
+              "lf_sha256": "1f50f9488d420afda5f2229cf806404925102f483ce1731714aaa65408a57f6c"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_space_snapshot": {
+        "binding": {
+          "name": "node:h3_space_snapshot",
+          "declaration_sha256": "28c7443a426543d95b44e5abe14d7dd17d6544631a849170d38acbb6969cd4f6",
+          "files": {
+            "tests/test_h3_space_snapshot.js": {
+              "bytes": 4420,
+              "sha256": "11d6e9c8a6382c23d311cebbc10e84cb4540ccada8085f4cf329c443c946818b",
+              "lf_sha256": "11d6e9c8a6382c23d311cebbc10e84cb4540ccada8085f4cf329c443c946818b"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_space_sources": {
+        "binding": {
+          "name": "node:h3_space_sources",
+          "declaration_sha256": "9b5518b90e87c35109839384d72d5bbdc3c62eda7389c27f222166198c2db63e",
+          "files": {
+            "tests/test_h3_space_sources.js": {
+              "bytes": 11274,
+              "sha256": "8ab8fc33ec4dbc7cd4186e62c49a1e025b5fc2075a86cae472560eb09589ad87",
+              "lf_sha256": "8ab8fc33ec4dbc7cd4186e62c49a1e025b5fc2075a86cae472560eb09589ad87"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:h3_walk_flow": {
+        "binding": {
+          "name": "node:h3_walk_flow",
+          "declaration_sha256": "a0cc4916d809e27f45c209a4c7ef4e28189c93248f1989290d2c4123cc635def",
+          "files": {
+            "tests/test_h3_walk_flow.js": {
+              "bytes": 17649,
+              "sha256": "8cdc7fff42596252a2ddc90fcc7d2732091961d85a12eac8c6a3b6d84e31fc52",
+              "lf_sha256": "8cdc7fff42596252a2ddc90fcc7d2732091961d85a12eac8c6a3b6d84e31fc52"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_face_lifecycle": {
+        "binding": {
+          "name": "node:u3_face_lifecycle",
+          "declaration_sha256": "32aca5e5d7a3b9cec0c3368d9e866511967506576f2f533ccf249ab39746d971",
+          "files": {
+            "tests/test_u3_face_lifecycle.js": {
+              "bytes": 11110,
+              "sha256": "f7d46c627597663b751813b57e00f48537433be7cec9794c8b26d87d3c3e37c1",
+              "lf_sha256": "f7d46c627597663b751813b57e00f48537433be7cec9794c8b26d87d3c3e37c1"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_face_skeleton": {
+        "binding": {
+          "name": "node:u3_face_skeleton",
+          "declaration_sha256": "f67d889ff347e175be1378f0b859bb54a3328082f725146578fd39e1da537920",
+          "files": {
+            "tests/test_u3_face_skeleton.js": {
+              "bytes": 8529,
+              "sha256": "c61033c136eaf8b767f0253d1c52906d40de5f4a18fcef9544d5d7c68db14418",
+              "lf_sha256": "c61033c136eaf8b767f0253d1c52906d40de5f4a18fcef9544d5d7c68db14418"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_readonly_guards": {
+        "binding": {
+          "name": "node:u3_readonly_guards",
+          "declaration_sha256": "221f40721f9af645cff152bafa7515202d102e4537a034e58527910d066ed667",
+          "files": {
+            "tests/test_u3_readonly_guards.js": {
+              "bytes": 10679,
+              "sha256": "dc6d0ac8cdc500a183e7fe034cd1444252b311888651a229ec15a22e4ee4ac78",
+              "lf_sha256": "dc6d0ac8cdc500a183e7fe034cd1444252b311888651a229ec15a22e4ee4ac78"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:u3_reference_navigation": {
+        "binding": {
+          "name": "node:u3_reference_navigation",
+          "declaration_sha256": "4bb283efb2f8068330f4cef31217ce92aff5c65be27182614c80120cbec24f44",
+          "files": {
+            "tests/test_u3_reference_navigation.js": {
+              "bytes": 8310,
+              "sha256": "c53f0305c0ce9219cc0f5679652c24c0e30836c06cac3df06653c521a6048aa3",
+              "lf_sha256": "c53f0305c0ce9219cc0f5679652c24c0e30836c06cac3df06653c521a6048aa3"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_g2_existing_host_timber": {
+        "binding": {
+          "name": "py:test_g2_existing_host_timber",
+          "declaration_sha256": "ab4dde381086ba33f6c53d7c7736a4381408e1e658ad695a4d7aa04372fc52fe",
+          "files": {
+            "tests/test_g2_existing_host_timber.py": {
+              "bytes": 3421,
+              "sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee",
+              "lf_sha256": "fd4d637271c41ec79a7cbf89ea67d6f8cc8f3a1e3d917d8094bd5bcf79fe36ee"
+            }
+          }
+        },
+        "expected": {
+          "count": 1,
+          "mode": "count",
+          "unit": "test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "py:test_g2_existing_host_timber",
+          "planning_upper_ms": 4000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "a488ec8edd54f4d2119cfd46ce87faa448aaa94c2b2e8c12081dc56bb1de2bef"
+        },
+        "record": {
+          "run": 46915145763,
+          "artifact": 15625060919,
+          "origin": "70fa1ded1d1111c340afa6ae2348e7015700999e",
+          "gate": {
+            "ok": true,
+            "upper": 4000
+          }
+        }
+      },
+      "py:test_h3_reflection": {
+        "binding": {
+          "name": "py:test_h3_reflection",
+          "declaration_sha256": "2813085889a828cfe105540c7e7d76a93154785d9a804464c1193d264a20319e",
+          "files": {
+            "tests/test_h3_reflection.py": {
+              "bytes": 24592,
+              "sha256": "d6dd5cb25042e1e436b1e8575a11a0857765c41704276d673965070687fde72a",
+              "lf_sha256": "d6dd5cb25042e1e436b1e8575a11a0857765c41704276d673965070687fde72a"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_h3_space_skeleton": {
+        "binding": {
+          "name": "py:test_h3_space_skeleton",
+          "declaration_sha256": "5f8ad542d719aeddecc95872a49b8a8b905ae6b19fbca7fcbeb3a0cf527706f8",
+          "files": {
+            "tests/test_h3_space_skeleton.py": {
+              "bytes": 21414,
+              "sha256": "ce0c35f1b59e5d8ae7d0bde996a3bc38f7256aacd5410986606bf4262acf01e1",
+              "lf_sha256": "ce0c35f1b59e5d8ae7d0bde996a3bc38f7256aacd5410986606bf4262acf01e1"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "py:test_u3_face_projection": {
+        "binding": {
+          "name": "py:test_u3_face_projection",
+          "declaration_sha256": "959616643c7ba940dc489362dbfcdc6577d91f939a99e10b38678db6e6419a53",
+          "files": {
+            "tests/test_u3_face_projection.py": {
+              "bytes": 11377,
+              "sha256": "9813f38ad3480f8a2030e85a1abc8c72f8daa7be668d7424985ce939ee4dfae2",
+              "lf_sha256": "9813f38ad3480f8a2030e85a1abc8c72f8daa7be668d7424985ce939ee4dfae2"
+            }
+          }
+        },
+        "expected": {
+          "mode": "pending-ci-census"
+        },
+        "cost": null
+      },
+      "node:source_schedule_app": {
+        "binding": {
+          "name": "node:source_schedule_app",
+          "declaration_sha256": "46ed7aa33987eb91cf29a6495af3be6af05a427758416f07e87915779ef3c708",
+          "files": {
+            "tests/test_source_schedule_app.js": {
+              "bytes": 20892,
+              "sha256": "1db05e92725ad51f6666ef859ea02b2895ffce49b959de1ce3115702bd6cc879",
+              "lf_sha256": "1db05e92725ad51f6666ef859ea02b2895ffce49b959de1ce3115702bd6cc879"
+            }
+          }
+        },
+        "expected": {
+          "count": 16,
+          "mode": "count",
+          "unit": "node test"
+        },
+        "cost": {
+          "kind": "ci-report",
+          "name": "node:source_schedule_app",
+          "planning_upper_ms": 10000,
+          "schema": "geometry-native-cost/1",
+          "source_sha256": "4e82fd68025439cfe84790ad5be93c0fa1623c8702339f6287338376ca0d5bd6"
+        },
+        "record": {
+          "run": 46560278422,
+          "artifact": 15444977647,
+          "origin": "d1385d12825dfc6459d0f3d864a97665e5363e14",
+          "gate": {
+            "ok": false,
+            "reason": "R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:source_schedule_app"
+          }
+        }
+      }
+    }
+  }
+}

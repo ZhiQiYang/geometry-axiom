@@ -1,0 +1,32 @@
+{
+  "refs": {
+    "H3": "c275b90ded3a41b8f558457fb9ef5d66ca8eb135",
+    "line4": "2642119cae13c3ee5d7cbb33cac9d5b9054c41f9",
+    "parent": "0679074353d3518c3a1d1de6ffb6f33380fa4c8c",
+    "P": "588cfae39d0bcae0c10af85ba88e85fb5b8f220f",
+    "manifest": "70ca10ee401c708577ee6a22968033d343ae3494"
+  },
+  "h3_upstream_527": "5577cc9ce17e3235ddfdbc456596d7a528869a84",
+  "seam_files": [
+    "geometry-core/domain-decoupling/product-architecture.json",
+    "geometry-web/app.js",
+    "tests/test_source_schedule_app.js"
+  ],
+  "h3_registered": [
+    "node:g2_w1_followup",
+    "node:h3_skeleton_ui",
+    "node:h3_skeleton_viewer",
+    "node:h3_space_lifecycle",
+    "node:h3_space_snapshot",
+    "node:h3_space_sources",
+    "node:h3_walk_flow",
+    "node:u3_face_lifecycle",
+    "node:u3_face_skeleton",
+    "node:u3_readonly_guards",
+    "node:u3_reference_navigation",
+    "py:test_g2_existing_host_timber",
+    "py:test_h3_reflection",
+    "py:test_h3_space_skeleton",
+    "py:test_u3_face_projection"
+  ]
+}
