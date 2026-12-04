@@ -40,7 +40,7 @@
 |05|`node:pf5_space_face`|第 4 線接縫改測具，a45857bf 已採。[原件 18/18](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47086411411/artifacts/15710325387)|
 |05|`node:pf5_space_face_intake`|第 4 線接縫改測具，a45857bf 已採。[原件 1/1](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47086411589/artifacts/15709287930)|
 |05|`py:test_pf5_geometry_oracle`|H4 登錄時待量，已查來源沒有對應正式原件。需取得符合目前輸入的正式量測。|
-|05|`py:test_pf5_mutation_evidence`|H4 與 #562 的完整 suite_binding 相同，可交原 importer 採入。[原件 4/4](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46098152415/artifacts/15243883632)|
+|05|`py:test_pf5_mutation_evidence`|H4 與 #562 的完整 suite_binding 相同，原 importer 已產出[三檔獨立提交](https://github.com/ZhiQiYang/geometry-axiom/commit/dd37eb762353bf2fbc7e9bd770094b8d344d7341)。[原件 4/4](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46098152415/artifacts/15243883632)|
 |05|`py:test_pf5_space_face_native`|H4 登錄時待量，已查來源沒有對應正式原件。需取得符合目前輸入的正式量測。|
 |05|`py:test_pf5_spatial_native`|H4 登錄時待量，已查來源沒有對應正式原件。需取得符合目前輸入的正式量測。|
 
@@ -95,3 +95,5 @@ a45857bf 只新增／更新正式 importer 所產六個檔案。兩份原報告�
 ## #486 的獨立採入
 
 固定基底為 a45857bf。唯讀 GitHub Actions 使用該樹的原 CLI，從原 run 46098152415、job 140834232724、artifact 15243883632 讀取 report.json。量測 0.5951123237609863 秒，成本規劃上限定為 2000 毫秒，沿用先前 ceil(秒數 × 1.5 + 1) × 1000 的算法。工作流程及固定工具 blob 見 [import.yml](.github/workflows/import.yml)。
+
+官方採入工作已通過。採入提交以 a45857bf 為唯一父提交，僅含一份 4 項計數宣告、一份成本與一份保留原 GitHub 識別及 ZIP 的內容雜湊收據。第 6 線可將三檔提交接到適用樹，再對落地後的實際輸入跑原守門。[採入提交](https://github.com/ZhiQiYang/geometry-axiom/commit/dd37eb762353bf2fbc7e9bd770094b8d344d7341)、[唯讀工作](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47290797186)、[輸出原件](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47290797186/artifacts/15818494248)。

@@ -491,6 +491,30 @@
         "run": 46098152415,
         "job": 140834232724,
         "artifact": 15243883632
+      },
+      "independent_intake": {
+        "sha": "dd37eb762353bf2fbc7e9bd770094b8d344d7341",
+        "parent": "a45857bfee599f71433d8b0370ac6d7a1db49135",
+        "import_run": 47290797186,
+        "import_artifact": 15818494248,
+        "import_digest": "sha256:d84b5884595f2c6196da92a31fc7720ed4aa8f2063e90650337f2f4fe23a5357",
+        "files": {
+          "tests/native-costs.d/py__test_pf5_mutation_evidence.json": {
+            "bytes": 223,
+            "sha256": "061f762ec9942ba7f2892687a522861327a933cabe761893419454b0b5975122",
+            "blob": "a481a3cffdb48f95a81a62c0eba20b7667f5f5fe"
+          },
+          "tests/registry-evidence/native/5ebd07ba0c0bf89c3ec27cd14d672ce6d2c495481210b5da629fe1f1a35b1dec.json": {
+            "bytes": 44222,
+            "sha256": "5ebd07ba0c0bf89c3ec27cd14d672ce6d2c495481210b5da629fe1f1a35b1dec",
+            "blob": "8022b46b9cbf6710787b09257a785d8c1ac46af4"
+          },
+          "tests/suites.d/py__test_pf5_mutation_evidence.json": {
+            "bytes": 583,
+            "sha256": "cd9fea90b471528c82ab0084c34cd19c6c35149348071cb64eb4a6b724c2d348",
+            "blob": "517fec6ec58982fcd6289e66b363d8417a261b37"
+          }
+        }
       }
     },
     "py:test_pf5_space_face_native": {
