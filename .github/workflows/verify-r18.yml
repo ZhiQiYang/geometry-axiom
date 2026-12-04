@@ -1,22 +1,45 @@
-name: Inspect complete public and registered five-member evidence inputs
+name: Verify PF6 handoff with the public surfaces contract
 on:
   push:
     branches: ['codex/line4-r18-native-witness-20261203']
 permissions:
   contents: read
 jobs:
-  inspect:
+  witness:
+    name: Verify fixed PF6 source (${{ matrix.label }})
     runs-on: ubuntu-latest
-    timeout-minutes: 100
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include: [{"label": "parent", "sha": "43ef9d1d5374075126d7ee70dc43af2a0adf4ba7"}, {"label": "original", "sha": "0a01fc5ff019729a2e6ea70a3f33c86f34740e87"}]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
-      - name: Use the five registered heads, the full public product and original gates
-        run: python3 -B native/complete_product_comparison.py
+          path: witness
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+          path: product
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Check the exact original oracle and preserve its complete output
+        env:
+          CHECK_SHA: ${{ matrix.sha }}
+          CASE: ${{ matrix.label }}
+          FIX_LINE: ""
+          REGRESSIONS: '[]'
+        run: python3 -B witness/native/pf6_surfaces.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: complete-product-fixed-evidence-comparison
-          path: ${{ runner.temp }}/product-comparison
+          name: pf6-surfaces-${{ matrix.label }}
+          path: observations/
           if-no-files-found: error
