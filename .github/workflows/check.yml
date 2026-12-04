@@ -1,0 +1,36 @@
+name: Verify and stage official evidence for PR 562
+on:
+  push:
+    branches: ['codex/line4-562-artifact-verify-029730bced']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 72dfd967c2c8910a4a17b6283975e4b7db71769b
+          persist-credentials: false
+      - name: Fetch immutable official archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api repos/ZhiQiYang/geometry-axiom/actions/artifacts/15818433415/zip > "$RUNNER_TEMP/mutation.zip"
+      - name: Require the original full store and freshness checks
+        working-directory: product
+        run: python3 -B ../witness/intake.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pr562-adoption
+          path: ${{ runner.temp }}/562-adoption/
+          if-no-files-found: error
