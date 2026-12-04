@@ -21,6 +21,9 @@ jobs:
             /tests/fixtures/*.cjs
             /geometry-web/*.js
             /geometry-web/vendor/fflate/umd/index.js
+            /geometry-app/**
+            /geometry-templates/**
+            /geometry-core/**/*.js
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: 2bc6102e2dca27b3bdc19879a296296753d6bfed
@@ -32,6 +35,9 @@ jobs:
             /tests/fixtures/*.cjs
             /geometry-web/*.js
             /geometry-web/vendor/fflate/umd/index.js
+            /geometry-app/**
+            /geometry-templates/**
+            /geometry-core/**/*.js
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: 43ef9d1d5374075126d7ee70dc43af2a0adf4ba7
@@ -43,6 +49,9 @@ jobs:
             /tests/fixtures/*.cjs
             /geometry-web/*.js
             /geometry-web/vendor/fflate/umd/index.js
+            /geometry-app/**
+            /geometry-templates/**
+            /geometry-core/**/*.js
       - name: 在固定 H4 第一片、最終樹及隔離父執行三個原案例
         run: |
           set -euo pipefail
