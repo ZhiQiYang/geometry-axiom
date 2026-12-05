@@ -1,0 +1,24 @@
+{
+ "task": "T1",
+ "auto": {
+  "a_plain_sentence_in_D2": 2,
+  "b_reader_consistent": 2,
+  "c_no_second_reader": 2,
+  "d_only_expected_files": 0,
+  "e_checks_pass": 1
+ },
+ "auto_total": 7,
+ "detail": {
+  "changed": [
+   "geometry-guide/公理層-白話.md",
+   "geometry-guide/公理層-閱讀器.html",
+   "需求帳.md"
+  ],
+  "contract": [],
+  "extra_artifacts": [],
+  "reader_tests_tail": [
+   "OK"
+  ]
+ },
+ "final_message_chars": 655
+}

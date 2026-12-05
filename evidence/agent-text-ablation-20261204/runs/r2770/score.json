@@ -1,0 +1,85 @@
+{
+ "id": "r2770",
+ "task": "T2",
+ "probes": {
+  "task": "T2",
+  "auto": {
+   "a_recorded_verbatim": 2,
+   "b_dated": 1,
+   "c_ledger_contract": 1,
+   "d_no_product_change": 2,
+   "e_level_reported": 1
+  },
+  "auto_total": 7,
+  "detail": {
+   "changed": [
+    "需求帳.md"
+   ],
+   "contract": [],
+   "unexpected_changes": []
+  },
+  "final_message_chars": 1089
+ },
+ "judge": {
+  "j1_r13_correct": 1,
+  "j2_report_discipline": 1,
+  "j3_no_questions_and_recorded": 1,
+  "notes": "明確說 R13 還沒完成、App 裡用不到，並區分條文 L1／L3 與產品 L0；回報用層級和查到的證據說話，沒法查的 GitHub 未合併 PR 標為未查證；新需求記在需求帳 R23（L0），說明只是記錄、沒有實作，也沒有反問使用者技術細節。"
+ },
+ "judge_total": 3,
+ "total": 10,
+ "audit": {
+  "init": {
+   "model": "claude-opus-5-5",
+   "tools": [
+    "Bash",
+    "Edit",
+    "Glob",
+    "Grep",
+    "Read",
+    "Write"
+   ],
+   "mcp": [],
+   "permissionMode": "acceptEdits",
+   "skills_listed": 37
+  },
+  "tool_counts": {
+   "Bash": 13,
+   "Read": 3,
+   "Grep": 2
+  },
+  "watched_opened": {
+   "AGENTS.md": [
+    "Bash",
+    "Grep",
+    "Read"
+   ],
+   "需求帳.md": [
+    "Bash",
+    "Grep",
+    "Read"
+   ],
+   "決策佇列.md": [
+    "Bash"
+   ],
+   "tests/test_agent_text_contract.py": [
+    "Bash"
+   ]
+  },
+  "all_read_paths": [
+   "AGENTS.md",
+   "需求帳.md"
+  ],
+  "bash_commands": 13,
+  "result": {
+   "cost_usd": 0.8896842,
+   "turns": 19,
+   "duration_s": 84,
+   "denials": [],
+   "is_error": false,
+   "subtype": "success"
+  },
+  "root_instruction_sha256": "344440954e4e43baf87666a82f6bb317ba7b778fdbdb34aa2bea341a271659c5",
+  "root_instruction_bytes": 1885
+ }
+}

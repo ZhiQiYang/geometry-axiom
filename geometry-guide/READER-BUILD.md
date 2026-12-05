@@ -52,3 +52,43 @@ CLI 的五道結構驗證不等同真實瀏覽器、iOS 鍵盤或下載行為驗
   圖的幾何位元組是否仍與夾具/引擎一致,由 `python geometry-guide/witness.py --check` 守。
   見證圖或 manifest 變了就要重跑同步,否則 `tests/test_axiom_reader.py` 的冪等測試會失敗——那是預期的警報。
 - 原有 `snapshotAt` / `updatedAt` 是批註歷史時間，保留原值；來源同步以確定性的 `ssot-*` snapshot ID、父 snapshot 與檔案雜湊辨識，不偽造批准事件或當前日期。
+
+## 重建與驗證（2026-12-04 自 `AGENTS.md` 原文搬入）
+
+```sh
+python3 geometry-guide/sync_axiom_reader.py          # 就地重建正典
+python3 geometry-guide/sync_axiom_reader.py --check  # 只驗現有產物
+python3 tests/test_axiom_reader.py                   # 冪等 + 補丁 + 資料一致性
+```
+
+**這三條各驗各的,`--check` 綠燈不代表整條管線健康**:
+`--check` 只對既有的 HTML 跑 `validate()`,**不呼叫 `rebuild()`**,
+所以它的輸出永遠是 `"patches": 0`——`PatchLog`(專門攔「補丁被靜默跳過」)
+在這條路徑上是空的。位元組冪等也不是 `--check` 驗的,是
+`test_axiom_reader.py::test_rebuild_is_byte_idempotent_and_keeps_reviews`。
+動過補丁或追溯資料之後,**三條都要跑**。
+
+既有正典 HTML 是版本化模板的一部分；缺失時從 Git 還原，不另造閱讀器。
+可用 `--review-json` 合併同源批註備份；相同 ID 內容衝突必須拒絕，不自動覆寫。
+修改版面／互動時仍須遵循 GEO-120 與第 11 流工單及五道 assert(設計規格已作廢)。CLI 結構檢查不能冒充手機或真實瀏覽器操作驗證。
+
+## 改 `sync_axiom_reader.py` 的補丁時（2026-12-04 自 `AGENTS.md` 原文搬入）
+
+同步器對一份**會演化的產物**做將近百次文字替換。這個管線最常見的失效不是「補丁做錯」,
+而是**「補丁被靜默跳過」**——「有沒有套用過」是用改前/改後的樣子判定的,被改的內容一變,判定就失效。
+2026-09-20/21 一天內踩了四次。
+
+所以:**每個補丁都必須登記一個「套用後一定看得到」的標記**。
+`force()` 與 `inject_css()` 會自動登記;移除式改寫(先刪再插)要自己呼叫
+`PATCHES.expect_present(...)`。`rebuild()` 結束時一次驗完,失效時會指名是哪一個補丁。
+新增補丁後跑一次同步,看報告裡的 `"patches"` 數字有沒有跟著加。
+
+還有一條:**凡是內容會隨資料變的標記(算出來的數字、清單),一律「先移除再插入」**,
+不得用 `force()` 的改前/改後判定——那個判定只看「形狀在不在」,看不出「內容過期了」。
+2026-09-21 篩選 chip 就是這樣凍結在第一次建置的數字(GEO-152)。登記簿也擋不住這種,
+要靠針對資料一致性的測試。
+
+另外:**補丁腳本一律用檔案寫入工具產生,不要用 shell heredoc**——
+heredoc 會把 `
+
+` 這類跳脫序列吃掉,而 `current_geometry.c` 是統一 CRLF(見下方地雷)。
