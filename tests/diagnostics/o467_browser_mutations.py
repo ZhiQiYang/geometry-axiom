@@ -85,7 +85,7 @@ def main():
             *['tests/browser-mutants.d/' + row['id'] + '.json' for row in r16]]
         return result
     module.manifest_for = manifest
-    module.BASE_SHA = '48d5f3887e8cb8d222307db62dbdea287fda8442'
+    module.BASE_SHA = 'bbaf1df5abb66883f0e6b9417423b2a451290974'
     return module.main()
 
 

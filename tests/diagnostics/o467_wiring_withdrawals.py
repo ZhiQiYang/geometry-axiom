@@ -40,6 +40,13 @@ CASES = [
      'for name in ("binaries", "run_tests", "mutation_bridge"):',
      'test_tool_hash_includes_loader_and_every_fragment_byte',
      'O467_FOREIGN_FRAGMENT_LOADER_REJECTED'),
+    ('O467_SERIALIZED_ERROR_LENDS_ASSERTION', 'tests/node_mutation_fragments.py',
+     "            first = error['message'].splitlines()[0]",
+     "            first = next((declared[name] for key in ('message', 'stack', 'expected', 'actual')\n"
+     "                          if declared[name] in str(error.get(key, ''))),\n"
+     "                         error['message'].splitlines()[0])",
+     'test_node_verdict_requires_own_named_assertion_and_complete_zero_skip_run',
+     'O467_NODE_UNRELATED_FAILURE_CANNOT_KILL'),
 ]
 
 
@@ -55,7 +62,8 @@ def main():
     _, closure, _ = binaries.compute_fingerprint(binaries.BY_NAME['bridge'])
     files = set(closure) | {'.github/scripts/evidence_records.py',
         'tests/mutate.py', 'tests/mutation_bridge.py', 'tests/mutation_fragments.py',
-        'tests/test_mutation_fragments.py', 'tests/run_tests.py', 'tests/binaries.py'}
+        'tests/test_mutation_fragments.py', 'tests/run_tests.py', 'tests/binaries.py',
+        'tests/node_mutation_fragments.py'}
     files.update(path.relative_to(ROOT).as_posix() for path in (ROOT / 'tests/mutants.d').glob('*.json'))
     source = {name: (ROOT / name).read_bytes() for name in files}
     report = {'schema': 'o467-wiring-withdrawals/1', 'nativeExecuted': False,

@@ -281,7 +281,8 @@ apply 先在完整來源副本覆蓋候選並驗原守門，再核來源未變�
 O1 以原 `native_registry.py --init-suite` 產生三份候選：
 `py:test_mutation_fragments`、`py:test_r03_mutation_coverage`、
 `node:o467_touch_controller`。它們仍是待正式成本的候選，沒有手填可接受計數或
-耗時。本機的 13／1／6 計數與定向撤回原件不能冒充正式成本；正式量測採入後才可
+耗時。原 O1 本機的 13／1／6 計數與定向撤回原件不能冒充正式成本；J3 對
+`test_mutation_fragments` 加上 browser 定義等值測試後為 14 項，仍須正式量測採入才可
 使用原守門。本片不改 `test_unittest_runner.py`，不為這三個名稱新增歷史預算例外。
 
 既有 `test_panel_fill_builder.py`、`test_panel_fill_grid_ui.js`、`test_framing_template.py`、

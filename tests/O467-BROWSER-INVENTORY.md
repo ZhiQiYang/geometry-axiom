@@ -1,11 +1,22 @@
 # O467 / O1 v3：browser 定義與待跑範圍
 
-基底 `48d5f3887e8cb8d222307db62dbdea287fda8442`。19個片段的source bytes/SHA、唯一anchor與JS syntax可在本機驗。
-本輪沒有執行Chromium；以下沒有任何browser killed或L4宣稱。未改任何golden、段計數或byte pin。
+原 O1 基底 `48d5f3887e8cb8d222307db62dbdea287fda8442`；J3 整合基底為
+`bbaf1df5abb66883f0e6b9417423b2a451290974`。19 個片段的 source bytes/SHA、
+唯一 anchor 與 JS syntax 可在本機驗。未在 Chromium 實跑，沒有 browser killed 或 L4 宣稱。
+未改任何 golden、段計數、預期斷言或時限；source pin 仍精確比對完整 bytes。
+
+J3 已核對兩基底間所有五個目標檔的完整差異，實際只有
+`framing-template-workspace.js` 的已合併樑／沿用鋪排整合，以及
+`workspace-height.css` 的窄螢幕回報鈕專道有差異。13 個定義重綁當前來源／撤回來源
+的精確 hash。`O467_R03_SOURCE_PRESELECTED` 的 before／after 同時保留 W7 新增的
+`obstacles:''`；唯一語義變異仍是 `on:''` 變成 `on:'1'`，不刪障礙選擇欄。
+其餘錨點、全部 case／assertions／meaning／legacyPlan 原樣保留。
+`test_browser_definitions_preserve_original_r16_and_exact_current_sources` 逐欄核對
+原 13 個 R16 定義，再逐片核全部 19 個來源與撤回 pin；不以重新算 hash 取代瀏覽器實跑。
 原13個R16定義取自`tests/diagnostics/r16_height_mutations.py:63`，仍是P1231完整矩陣；追加3個高度錯誤。
 #448新增固定高度／控件專道與既有R11、R03等合流，不推論每個排版宣告已有獨立突變。
 
-| ID | 基底目標行 | 原裁判 | 類型 |
+| ID | 原 O1 基底目標行 | 原裁判 | 類型 |
 |---|---|---|---|
 | O467_PF4A_LABEL_COLUMN_95 | `geometry-web/panel-fill-workspace.css:25` | P1284 / `PF4A_DISPLAY_390_1400` | 既有完整段計畫，待真Chromium |
 | O467_R03_PREVIEW_LENGTH_FROM_A | `geometry-web/framing-template-workspace.js:37` | P2052 / `PREVIEW_TABLE` | 既有完整段計畫，待真Chromium |

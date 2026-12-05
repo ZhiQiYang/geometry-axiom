@@ -173,4 +173,6 @@ Claude 套用；只套其餘 O1 實作時，這條測試預期仍紅。
 
 J3 的局部實跑與撤回輸出不代替正式 CI census、成本或 Mutation evidence。
 新 suite 仍由官方 initializer 建為 pending；原套件來源變動須依正式流程重測。
-19 個 browser 定義與現有 driver 一併交付，未在 Chromium 實跑。
+19 個 browser 定義與現有 driver 一併交付，未在 Chromium 實跑。基底已合併的
+產品來源使 13 個定義的精確 source pin 改變；完整差異核對及一個保持語義的錨點
+適配見 `O467-BROWSER-INVENTORY.md`。原 13 個 R16 的完整定義另由測試逐欄等值核對。
