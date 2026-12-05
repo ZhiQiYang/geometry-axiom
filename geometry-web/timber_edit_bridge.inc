@@ -384,7 +384,6 @@ static void cmd_timber_edit_preview(const char *path)
     identity_drop_serials();
     if(g_history.grouping){eng_bridge_error("HISTORY_GROUP","Finish the existing history group first");return;}
     if((g_preview.ready&&g_preview.pair_batch)||g_pair_interactive.active){eng_bridge_error("PENDING","Finish or cancel the existing boundary-pair operation first");return;}
-    if(reference_host_preview_reserved(true)){eng_bridge_error("PENDING","Another operation holds a pending candidate; confirm or cancel it there first");return;}
     GeoJson j;char *text;if(!timber_edit_document(path,&j,&text))return;
     TimberEditCall call={0};char schema[40];uint64_t revision;int operations=geo_json_member(&j,0,"operations");
     if(!geo_json_keys(&j,0,"schema,expectedRevision,boundaryId,operations","")||!geo_json_string(&j,geo_json_member(&j,0,"schema"),schema,sizeof schema)||strcmp(schema,"timber-edit-transaction/1")||

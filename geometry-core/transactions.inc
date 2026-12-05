@@ -1,9 +1,5 @@
 /* I8/I8a: one atomic entry point shared by file parser, CLI, GDI and bridge. */
 static bool g_pair_internal;   /* D16a: set only while a boundary-pair route re-enters the parser */
-/* R17/I8: a host adapter may own a pair candidate (runtime metadata only).
- * Its token is then settled solely through that host while it re-enters. */
-static uint32_t g_pair_host_owned_token;
-static bool g_pair_host_settling;
 typedef struct {
     bool ready, valid;
     bool engineering_batch, assembly_batch, profile_batch, finish_batch, definition_import, timber_batch, pair_batch, pf6_batch;
@@ -650,17 +646,6 @@ static bool app_scene_candidate_apply(void *after,GeoEvalContext *sources,void *
     if(ok)app_scene_candidate_commit_validated(call,candidate);
     return ok&&!call->identity_failed;
 }
-/* I8a: a candidate reserved by its own operation (PF-6, framing template,
- * timber batch, boundary-pair) ends only through that operation's token.
- * These are exactly the kinds cancel-preview refuses to discard; an ordinary
- * or impact preview must not destroy them either. A DSL pair package may
- * still restage its own unowned pair preview. */
-static bool reference_preview_reserved(void)
-{
-    if(!g_preview.ready)return false;
-    if(g_preview.pf6_batch||g_preview.timber_batch||!strcmp(g_preview.command,"framing-template-transaction"))return true;
-    return g_preview.pair_batch&&(!g_pair_internal||(g_pair_host_owned_token&&g_preview.token==g_pair_host_owned_token));
-}
 static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens[],int count,World *world,AppWorldCandidate *transaction,bool *retained)
 {
     World *candidate=&transaction->after;
@@ -740,11 +725,6 @@ static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens
     if (!call.finalized && (explicit_preview ||
         (engineering_edit || assembly_dimensions_changed(world,candidate) || system_edit || application_edit || binding_edit || rule_edit || keyed_edit || parameter_reference_edit(world,tokens,count) ||
         (affects && (!ok || reference_geometry_changed(world,candidate)))))) {
-        if(reference_preview_reserved()){
-            identity_drop_serials();
-            scene_error(path,line_no,"I8a PENDING: another operation holds a pending candidate; confirm or cancel it there first (no new preview, World unchanged)");
-            return false;
-        }
         char replay_error[512];snprintf(replay_error,sizeof replay_error,"%s",g_scene_last_error);
         if(ok&&!app_world_candidate_seal(transaction)){ok=false;scene_error(path,line_no,"I8: candidate seal failed; World unchanged");}
         if(!ok)transaction->after=g_reference_trial;
@@ -990,10 +970,6 @@ static bool boundary_pair_route(const char *path,int line_no,char *tokens[],int 
     if(!strcmp(verb,"end"))return boundary_pair_route_refuse(NULL,path,line_no,"D16a: 沒有進行中的 boundary-pair 輸入");
     if(g_parsing_scene_file&&(!strcmp(verb,"confirm")||!strcmp(verb,"cancel")))
         return boundary_pair_route_refuse(NULL,path,line_no,"D16a/R4: 場景檔不保存 token；confirm／cancel 只用於互動");
-    bool host_owned=g_preview.ready&&g_preview.pair_batch&&g_pair_host_owned_token&&
-        g_preview.token==g_pair_host_owned_token&&!g_pair_host_settling;
-    if(host_owned&&(!strcmp(verb,"cancel")||!strcmp(verb,"confirm")))
-        return boundary_pair_route_refuse(NULL,path,line_no,"I8/R17: 此成組候選屬於宿主操作，請由原操作以 token 與擁有碼確認或取消");
     if(!strcmp(verb,"cancel")&&count==2){
         if(g_preview.ready&&g_preview.pair_batch){boundary_pair_discard_preview();return true;}
         return boundary_pair_route_refuse(NULL,path,line_no,"D16a: 沒有可取消的 boundary-pair 輸入或預覽");
