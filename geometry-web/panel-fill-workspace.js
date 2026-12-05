@@ -396,16 +396,25 @@ window.PanelFillWorkspace = (() => {
       next.reason=`來源重讀失敗：${failure}。保留原輸入供核對，禁止確認；請重新讀取來源。`;
       display();return null;
     }
+    const unchanged=A.canonical(selectedDefinitions({snapshot:next.snapshot,selection:bookmark.selection}))===A.canonical(bookmark.definitions);
+    if(!unchanged){
+      // 決策包第 6 題第 3 項：I8a（公理層.md:1313-1326）只要求重新預覽，推不出「禁止套回」。
+      // 回到 main 16f64b652 的返回行為：依目前定義重讀，原完成面仍在就重選，不帶回舊輸入，也不退役表單。
+      sourceReturn=null;const finish=bookmark.selection.finish;
+      if(finish!==null&&finishRecords(next).some(r=>r.id===finish))selectFinish(next,String(finish));
+      bookmark.afterResume?.(next,false);
+      next.reason='原完成面、鋪排或宿主定義已在外部變更；已依目前定義重新讀取，先前輸入未帶回（決策包第 6 題第 3 項）。'+
+        (bookmark.afterResume?next.reason:'');
+      display();return next;
+    }
     next.selection=clone(bookmark.selection);
-    const unchanged=A.canonical(selectedDefinitions(next))===A.canonical(bookmark.definitions);
     next.draft=clone(bookmark.draft); // B183_SOURCE_RETURN_RAW_DRAFT
     if(next.selection.finish===null)next.draft.finishId=next.ids.finishSurface;
     if(next.selection.fill===null)next.draft.fillId=next.ids.panelFill;
     if(next.selection.host===null)next.draft.hostId=next.ids.placement;
     next.changed();sourceReturn=null;
-    if(!unchanged){next.invalidate('原完成面、鋪排或宿主定義已變更；舊輸入保留供核對，禁止套回。請返回面設定重新開啟。');return null;}
     next.reason='已保留輸入並重讀來源；請重新預覽，舊候選不可確認。';
-    bookmark.afterResume?.(next); // B183_SOURCE_RETRY_CONTINUATION
+    bookmark.afterResume?.(next,true); // B183_SOURCE_RETRY_CONTINUATION
     display();return next;
   }
   async function startSource(bookmark,start,opened=()=>false) {
@@ -434,12 +443,12 @@ window.PanelFillWorkspace = (() => {
         if(s.retired||!A.isCurrent(s.owner)||s.selection.fill!==null)return;
         const bookmark=suspendForSource(s);if(!bookmark)return;
         let confirmed=null,confirmedOwner=null;
-        bookmark.afterResume=next=>{
+        bookmark.afterResume=(next,kept)=>{
           const card=next.sources.parameters.find(c=>c.id===confirmed?.id),field=card?.fields.find(f=>f.id===1);
           const valid=confirmedOwner&&A.isCurrent(confirmedOwner)&&A.canonical(card)===A.canonical(confirmed)&&field?.type==='dimension'&&BigInt(field.value?.num??'0')>0n&&BigInt(field.value?.den??'0')>0n;
           if(valid){next.draft.fill=true;next.draft.threshold=card.id+':'+field.id;
             next.reason=`已建立來源：${card.name}／${field.name}（${card.id}:${field.id}）。來源獨立保存，可復原；本次鋪排尚未提交。`;}
-          else next.reason='已保留輸入並重讀原面；未帶入未確認或已變更的來源。請明選有效尺寸欄位並重新預覽。';
+          else next.reason=kept?'已保留輸入並重讀原面；未帶入未確認或已變更的來源。請明選有效尺寸欄位並重新預覽。':'已重新讀取原面；未帶入未確認或已變更的來源。請明選有效尺寸欄位。';
         };
         await startSource(bookmark,()=>window.ParameterUI.create({proposal:'panel-fill-threshold',isCurrent:()=>sourceReturn===bookmark&&bookmark.sameSource(),
           onConfirmed:card=>{confirmed=clone(card);confirmedOwner=A.owner(s.boundaryId);},

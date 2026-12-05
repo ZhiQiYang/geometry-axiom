@@ -69,9 +69,13 @@ test('S5_SOURCE_REKEY: source work may allocate ids; resumed new definitions use
   const e=environment();await e.open();const expected=e.edit();await e.action('propose-threshold');Object.assign(e.ids,{finishSurface:9,panelFill:10,placement:11});
   await e.c.ParameterUI.options.onReturn();assert.deepEqual(copy(e.current.draft),{...expected,finishId:9,fillId:10,hostId:11},'S5_SOURCE_REKEY');
 });
-test('S5_SOURCE_CHANGED_DEFINITION: a separately modified selected finish cannot be overwritten by an old draft',async()=>{
+// 具名撤回 S5_SOURCE_CHANGED_DEFINITION 的「保留舊草稿、退役表單」：決策包第 6 題第 3 項，
+// I8a（公理層.md:1313-1326）推不出「禁止套回」。改驗 main 16f64b652 的返回：依目前定義重讀，舊草稿不帶回。
+test('S5_SOURCE_CHANGED_DEFINITION_REREAD: a separately modified selected finish is reread, never overwritten by an old draft',async()=>{
   const e=environment();e.state.finishSurfaces.push(officialFinish());await e.open();const expected=e.edit();await e.action('propose-threshold');e.state.finishSurfaces[0].name='另一個操作已改名';
-  await e.c.ParameterUI.options.onReturn();assert.equal(e.current.retired,true,'S5_SOURCE_CHANGED_DEFINITION');assert.deepEqual(copy(e.current.draft),expected,'S5_SOURCE_CHANGED_DEFINITION');assert.equal(e.current.candidate,null);
+  await e.c.ParameterUI.options.onReturn();assert.equal(e.current.retired,false,'S5_SOURCE_CHANGED_DEFINITION_REREAD');
+  assert.equal(e.current.draft.name,'另一個操作已改名','S5_SOURCE_CHANGED_DEFINITION_REREAD');assert.notEqual(e.current.draft.name,expected.name);
+  assert.equal(e.current.selection.finish,7);assert.equal(e.current.candidate,null);assert.deepEqual(e.history.undo,[]);
 });
 test('S5_SOURCE_PROJECT_REPLACED: reset/reload or delete/recreate invalidates the return ticket',async()=>{
   for(const change of [e=>e.replaceContext(),e=>e.history.frame.ids.set(4,{})]){

@@ -44,10 +44,22 @@ test('S5_SOURCE_PENDING_READ_NEW_WORK: a delayed reread cannot replace or close 
   e.c.apiRequest=call;await e.open();rawInput(e,'name','新的工作不可被覆蓋');const current=e.current;
   release();await returning;assert.equal(e.current,current,'S5_SOURCE_PENDING_READ_NEW_WORK');assert.equal(e.W.isOpen,true);assert.equal(e.current.draft.name,'新的工作不可被覆蓋');
 });
-test('S5_SOURCE_DELETED_TARGET: removed existing finish keeps the raw draft but refuses overwrite',async()=>{
-  const e=environment();e.state.finishSurfaces.push(officialFinish());await e.open();const expected=e.edit();await e.action('sources');e.state.finishSurfaces=[];
-  await sourceCallback(e,'sources')();assert.equal(e.current.retired,true,'S5_SOURCE_DELETED_TARGET');assert.deepEqual(copy(e.current.draft),expected);assert.equal(e.current.candidate,null);
-  await assert.rejects(()=>e.current.preview([]),/來源已變更|重新開啟/,'S5_SOURCE_DELETED_TARGET_NO_PREVIEW');
+// 具名撤回 S5_SOURCE_DELETED_TARGET（決策包第 6 題第 3 項）：外部變更後「保留舊輸入、禁止套回」
+// 條文推不出（I8a 公理層.md:1313-1326 只要求重新預覽）。改回 main 16f64b652 的返回行為：
+// 依目前定義重讀，原完成面仍在就重選；舊輸入不帶回，表單不退役，可照常預覽。
+test('S5_SOURCE_CHANGED_TARGET_REREAD: an externally changed or removed target rereads current definitions like main',async()=>{
+  for(const [label,change] of [['removed',e=>{e.state.finishSurfaces=[];}],['renamed',e=>{e.state.finishSurfaces[0].name='外部改名';}]]){
+    for(const action of ['sources','propose-threshold']){
+      const e=environment();e.state.finishSurfaces.push(officialFinish());await e.open();const edited=e.edit();await e.action(action);change(e);
+      await sourceCallback(e,action)();const tag='S5_SOURCE_CHANGED_TARGET_REREAD '+label+' '+action,s=e.current;
+      assert.equal(e.W.isOpen,true,tag);assert.equal(s.retired,false,tag+' not retired');assert.equal(s.phase,'editing',tag);assert.equal(s.candidate,null,tag);
+      assert.notDeepEqual(copy(s.draft),edited,tag+' old input not reapplied');
+      if(label==='removed')assert.deepEqual(copy([s.selection.finish,s.draft.name,s.draft.origin]),[null,'',['','','']],tag+' fresh new finish');
+      else assert.deepEqual(copy([s.selection.finish,s.draft.name,s.draft.origin]),[7,'外部改名',['10','20','2490']],tag+' current definition');
+      assert.match(s.reason,/第 6 題第 3 項/,tag+' reason');assert.deepEqual(e.history.undo,[],tag+' zero write');
+      assert.match(e.html,/data-pf-action="preview">預覽</,tag+' preview enabled');
+    }
+  }
 });
 test('S5_SOURCE_EXACT_CONFIRMED_OWNER: changed card, field kind or generation cannot auto-select the threshold',async()=>{
   for(const change of [e=>{e.sources.parameters[0].fields[0].value.num='9';},e=>{e.sources.parameters[0].fields[0].type='count';},e=>{e.project.revision++;}]){
