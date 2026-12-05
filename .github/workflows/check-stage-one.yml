@@ -1,0 +1,31 @@
+name: Verify the integrated stage-one mutation evidence selection
+on:
+  push:
+    branches: [codex/line4-me-560-verification-v1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b2af9e2c02c95c7e4830b2e4d22e029230596179
+          path: product
+          persist-credentials: false
+      - working-directory: product
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          GIT_TERMINAL_PROMPT: '0'
+        run: python3 -Bu ../control/guards.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: reviewed-stage-one-plan
+          path: ${{ runner.temp }}/adjudication
+          if-no-files-found: error
