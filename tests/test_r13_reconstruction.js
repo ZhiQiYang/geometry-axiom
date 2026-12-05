@@ -586,4 +586,45 @@ test('R13_I63C_ROW_RELATIONS every adopted row lists contradictions; only relate
     await assert.rejects(()=>R.makeReview(w,'rd-1',m150),error=>error.code==='R13_MODEL_SUPPLY','R13_I63C_WRITER_CLAIMED_WALL_MUST_MATCH');
     const claim=review(w,[row(w,'rd-1',['bottom','height','wallThickness'],['top'],[])],'selected-scope-reviewed',await pinned(m150));
     await assert.rejects(()=>R.verifyReviews(claim,[m150]),error=>error.code==='R13_MODEL_SUPPLY','R13_I63C_READER_CLAIMED_WALL_MUST_MATCH');}
+  // 7. 關係判斷的每條分支（驗證 549c 的撤回 W1–W3、V1–V3）。決策包第 13 題 549-25。
+  // 7a. D51c（:1020）阻擋相關採用：只供高度、或只供底高的列，其底高＋高度≠頂高時整份拒絕，不能降級成逐欄矛盾。
+  {const split=two({bottom:0,wallThickness:120},{bottom:0,height:2700,top:9999});
+    const heightOnly=review(split,[row(split,'rd-1',['bottom','wallThickness'],[],[miss('top'),miss('height')]),
+      row(split,'rd-2',['height'],[],[clash('bottom'),clash('top'),miss('wallThickness')])]);
+    assert.throws(()=>R.validate(heightOnly),error=>error.code==='SUM_CONFLICT','R13_I63C_HEIGHT_ONLY_SUPPLY_CONTRADICTION_BLOCKED');
+    await assert.rejects(()=>R.verifyReviews(heightOnly,[saved]),error=>error.code==='SUM_CONFLICT','R13_I63C_HEIGHT_ONLY_SUPPLY_CONTRADICTION_NOT_OPENED');
+    const flip=two({height:2700,wallThickness:120},{bottom:0,height:2700,top:9999});
+    const bottomOnly=review(flip,[row(flip,'rd-1',['height','wallThickness'],[],[miss('bottom'),miss('top')]),
+      row(flip,'rd-2',['bottom'],[],[clash('top'),clash('height'),miss('wallThickness')])]);
+    assert.throws(()=>R.validate(bottomOnly),error=>error.code==='SUM_CONFLICT','R13_I63C_BOTTOM_ONLY_SUPPLY_CONTRADICTION_BLOCKED');}
+  // 7b. D51c（:1016）原始字串可含未完成內容：底高、頂高都是世界 Z 時，不能解析的原字串既不阻擋無關供值，也不算矛盾。
+  {const draft=two({bottom:0,height:2700,top:2700},{bottom:'2,700',top:9999,wallThickness:120},undefined,['wallThickness']);
+    const wallOnly=review(draft,[row(draft,'rd-1',['bottom','height'],['top'],[miss('wallThickness')]),
+      row(draft,'rd-2',['wallThickness'],[],[pending('bottom'),pending('top'),miss('height')])]);
+    await opens(wallOnly,saved,'R13_I63C_UNPARSEABLE_WORLD_Z_DOES_NOT_BLOCK_WALL');
+    const loose=two({bottom:0,height:2700,top:2700,wallThickness:120},{bottom:0,top:9999,height:'2,700'},undefined,['bottom','top']);
+    const sourceOnly=review(loose,[row(loose,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(loose,'rd-2',[],['bottom','top'],[pending('height'),miss('wallThickness')])]);
+    await opens(sourceOnly,saved,'R13_I63C_UNPARSEABLE_IS_NOT_CONTRADICTION');
+    {const bad=review(loose,[row(loose,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(loose,'rd-2',[],[],[clash('bottom'),clash('top'),clash('height'),miss('wallThickness')])]);
+      assert.throws(()=>R.validate(bad),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_UNPARSEABLE_NOT_LISTED_AS_CONTRADICTION');}}
+  // 7c. D51c（:1018）基準未知不得相減：頂高基準未知時，數值不合也不列矛盾，只列基準未確認。
+  {let value=R.edit(R.edit(R.empty(),{type:'create',name:'甲'}),{type:'create',name:'乙'});
+    value=fill(fill(value,'rd-1',{bottom:0,height:2700,top:2700,wallThickness:120}),'rd-2',{bottom:0,height:2700,top:9999},undefined,{top:'unknown'});
+    const listed=review(value,[row(value,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(value,'rd-2',[],['bottom','height'],[{field:'top',reason:'needs-review',detail:'world-basis-unconfirmed'},miss('wallThickness')])]);
+    await opens(listed,saved,'R13_I63C_UNKNOWN_BASIS_NOT_SUBTRACTED');
+    const forced=review(value,[row(value,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(value,'rd-2',[],[],[clash('bottom'),clash('top'),clash('height'),miss('wallThickness')])]);
+    assert.throws(()=>R.validate(forced),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_UNKNOWN_BASIS_NOT_LISTED_AS_CONTRADICTION');}
+  // 7d. 樑的關係是「樑頂＝樑底＋樑深」（D51c :1020）：僅核對來源的 RC 樑矛盾同樣逐欄列出，不能冒稱已核對。
+  {let beam=R.edit(clone(clashed),{type:'create',kind:'rc-beam',name:'矛盾樑'});beam=R.edit(beam,{type:'edit',id:'rd-3',axis:'x'});
+    beam=fill(beam,'rd-3',{start:0,end:3000,center:0,width:300,depth:600,bottom:2000,top:9999},undefined,{start:'world-x',end:'world-x',center:'world-y'});
+    const listed=review(beam,[row(beam,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(beam,'rd-3',[],['start','end','center','width'],[clash('depth'),clash('bottom'),clash('top')])]);
+    await opens(listed,saved,'R13_I63C_RC_BEAM_CONTRADICTION_LISTED');
+    const hidden=review(beam,[row(beam,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(beam,'rd-3',[],['start','end','center','width','depth','bottom','top'],[])],'selected-scope-reviewed');
+    assert.throws(()=>R.validate(hidden),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_RC_BEAM_CONTRADICTION_NOT_CHECKED_AWAY');}
 });

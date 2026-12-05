@@ -78,6 +78,13 @@ test('R13_ENTRY disabled controls still have an authoritative value guard agains
   for(const [key,change] of [['smBottom',el=>el.value='0'],['smHeight',el=>el.value='3000'],['smThickness',el=>el.value='100'],['smWallsEnabled',el=>el.checked=true],['smMode',el=>el.value='faces']]){
     const f=fixture();await f.openReconstruction(f.id,1);f.choosePurposes();change(f.element(key));assert.throws(()=>f.makeInput(),undefined,'R13_SUPPLY_DOM_GUARD_'+key);assert.equal(f.writes.length,0);
   }
+  // 預覽或建立時的完整輸入也逐欄比對供值；牆厚未提供時不能帶入工作預設（R58b 公理層.md:2823；D51c :1024）。驗證 549c 撤回 V9。
+  for(const [key,change] of [['bottom',s=>s.bottom=0],['height',s=>s.height=3000],['wall_thickness',s=>s.wall_thickness=100]]){
+    const f=fixture();await f.openReconstruction(f.id,1);f.choosePurposes();const input=f.makeInput();
+    assert.doesNotThrow(()=>f.assertReconstructionEntry(true,input),'R13_SUPPLY_INPUT_GUARD_BASE');
+    const bad=clone(input);change(bad.settings);
+    assert.throws(()=>f.assertReconstructionEntry(true,bad),/預覽不是這份已確認高度的供值/,'R13_SUPPLY_INPUT_GUARD_'+key);assert.equal(f.writes.length,0);
+  }
 });
 
 test('R13_ENTRY asynchronous source reads never rebase over another project revision',async()=>{

@@ -415,4 +415,27 @@ test('R13_I63C_ROW_RELATIONS saved-model status lists each row\'s pending and co
     row(split,'rd-2',['wallThickness'],[],[['bottom'],['top'],['height']])]});f.value=split;
   assert.equal(f.UI.reviewSummary('display-model'),'僅依本次已定資料的條件結果；明選 2 筆仍有待補／待核對欄位。未納入：甲 牆厚（選用）：缺值；乙 底高：缺值；乙 頂高：缺值；乙 高度：缺值。'+
     '甲 頂高：僅人工核對（2531 mm），未直接供值','R13_I63C_SPLIT_SUPPLY_ROWS_NAMED');
+  // 只供牆厚的列：底高＋高度≠頂高時，未納入欄位寫「矛盾」，不寫成需複核或缺值（D51c :1020；R58b :2819）。驗證 549c 撤回 W5。
+  let wallClash=fill(R.edit(R.edit(R.empty(),{type:'create',name:'甲'}),{type:'create',name:'乙'}),'rd-1',{bottom:0,height:2531,top:2531});
+  wallClash=fill(wallClash,'rd-2',{bottom:0,height:2531,top:9999,wallThickness:137});
+  wallClash.reviews.push({...structuredClone(room.reviews[0]),completeness:'defined-subset',scope:[row(wallClash,'rd-1',['bottom','height'],['top'],[['wallThickness']]),
+    row(wallClash,'rd-2',['wallThickness'],[],[['bottom','clash'],['top','clash'],['height','clash']])]});f.value=wallClash;
+  assert.equal(f.UI.reviewSummary('display-model'),'僅依本次已定資料的條件結果；明選 2 筆仍有待補／待核對欄位。未納入：甲 牆厚（選用）：缺值；乙 底高：矛盾；乙 頂高：矛盾；乙 高度：矛盾。'+
+    '甲 頂高：僅人工核對（2531 mm），未直接供值','R13_I63C_SUPPLIED_ROW_CONTRADICTION_VISIBLE');
+  // 範圍含「本次明選不納入」的 RC 列：名詞依未納入列的紀錄種類取，過期句也寫「補資料」（D51c :1012）。驗證 549c 撤回 W6、V6、V7。
+  let excluded=R.edit(structuredClone(room),{type:'create',kind:'rc-column',name:'未量柱'});
+  excluded.reviews[0].completeness='defined-subset';
+  excluded.reviews[0].scope.push({recordId:'rd-2',revision:excluded.records[1].revision,reason:'not-selected',missing:false,disposition:'omitted'});
+  f.value=excluded;assert.equal(f.R.reviewStatus(excluded,excluded.reviews[0]),'current');
+  excluded=R.edit(excluded,{type:'edit',id:'rd-2',fields:{width:{raw:'400',unit:'mm',basis:basis('width')}}});f.value=excluded;
+  assert.equal(f.R.reviewStatus(excluded,excluded.reviews[0]),'stale');
+  assert.equal(f.UI.reviewSummary('display-model'),'補資料核對已過期；模型保留原確認版本。未納入紀錄：未量柱：本次明選不納入。頂高：僅人工核對（2531 mm），未直接供值','R13_I63C_STALE_NOUN_COUNTS_OMITTED_RC_ROW');
+  // 對照：範圍只有房間高度時仍寫「房間高度」，過期與缺失兩句都是。
+  {let only=structuredClone(room);only=R.edit(only,{type:'edit',id:'rd-1',fields:{top:{raw:'2530',unit:'mm',basis:basis('top')}}});f.value=only;
+    assert.equal(f.UI.reviewSummary('display-model'),'房間高度核對已過期；模型保留原確認版本。頂高：僅人工核對（2531 mm），未直接供值','R13_I63C_STALE_NOUN_ROOM_ONLY');
+    const gone=R.edit(structuredClone(room),{type:'delete',id:'rd-1'});f.value=gone;
+    assert.equal(f.UI.reviewSummary('display-model'),'房間高度來源資料缺失；模型保留原確認版本。頂高：僅人工核對（2531 mm），未直接供值','R13_I63C_MISSING_NOUN_ROOM_ONLY');}
+  // 範圍含 RC 列時，缺失句也寫「補資料」。
+  {const gone=R.edit(structuredClone(even),{type:'delete',id:'rd-2'});f.value=gone;
+    assert.match(f.UI.reviewSummary('display-model'),/^補資料來源資料缺失；模型保留原確認版本。/,'R13_I63C_MISSING_NOUN_COUNTS_RC_ROW');}
 });

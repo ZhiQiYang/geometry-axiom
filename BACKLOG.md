@@ -38,6 +38,9 @@
 - 摘要那一行：範圍不全是房間高度時，「房間高度已核對／已過期／缺失」改稱「補資料」（D51c `:1012`）；僅核對來源的列在名稱後括號列出缺值、矛盾、需複核（R58b `:2819`、`:2829`）。只改既有那一行，沒有新增入口、按鈕或常駐說明，所以沒有要拿掉或合併的東西。
 - 未修（記帳）：`tests/mutation_r13_reconstruction.py` 跑不起來（基線寫死 22/22，現為 25；4 個錨點 `R13_REVIEW_STALENESS_REMOVED`、`R13_E1_COMPLETENESS_VALIDATION_REMOVED`、`R13_E1_OMITTED_REASONS_VALIDATION_REMOVED`、`R13_E1_TOP_CHECK_HASH_TRUSTED` 自 `a064a2f6d` 起出現 0 次）。沒有任何 workflow、測試或文件引用它，依規則不改 tests/ 頂層 .py。`tests/mutation_r13_ui.py` 的基線同樣寫死 19＋14，`tests/diagnostics/test_r13_ui_withdrawal_baseline.py` 因此不綠，也沒有 workflow 引用。兩者待維護方決定重釘或退役。
 - 突變錨點隨格式清單少一項同步移轉；`run_archive_mutations.py` 的架構 exclusion 雜湊同步重釘。
+- 549-25 補測試（驗證 549c 的測試缺口）：只補斷言，不改產品碼。關係判斷的各分支（只供高度或只供底高的列遇矛盾須拒、不能解析不算矛盾、基準未知不相減、RC 樑矛盾）與摘要名詞、供值列的「矛盾」字樣都有測試守住。沒有新增入口、按鈕或常駐說明。
+- 既有缺口（另案，未修）：I63a `公理層.md:1937` 要求衝突時列出涉及欄位、各自來源、預期關係與實際差異。模型核對摘要只寫「底高：矛盾、頂高：矛盾、高度：矛盾」，編輯區 `reconstruction-workspace.js` 的 `SUM_CONFLICT` 只寫「三個值不符合 a + b = c」，兩處都沒有差值。
+- 既有缺口（另案，未修）：範圍內未納入列的紀錄已刪時，摘要取不到紀錄種類，純房間範圍也會寫成「補資料來源資料缺失」（實測：客廳已採用、臥室未納入後刪除）。範圍內紀錄已刪時，名稱也只剩紀錄 id（例：`rd-2`），已採用列的快照裡其實有名稱。
 
 ## 2026-11-28 R13 N1 補交重驗（#43，ChatGPT 實作 v4 候選）
 
