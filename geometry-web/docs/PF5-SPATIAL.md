@@ -18,7 +18,7 @@
 
 `tests/test_pf5_space_face_intake.js` 另補一個無 skip 的獨立 L1 進件案例；T 在真 renderer 的 `PF5_INTAKE_CEILING_ENTRY` 直接斷言失敗，P 核完整副本、單筆交易、全部來源迴圈、精確表單框架及每個導航 await。原 13 項測試與其原裁判保持不變。L1 的六個產品來源撤回使用此單案例的具名斷言；原 19 組 oracle／UI／native 撤回原件仍另行保留，不以進件案例取代。
 
-`evidence/stage1-main-20261202/scripts/walk_flow.js` 由 #547 真原件搬入 T，原 blob `fe58bfe0b440d974d62c9e0686f1d2dbde40691d`，原 head `4041ccc0acd9faa7098c3592dea526204c8edc15`。停用前的設計：S4 正式核對真頂面、完整副本、精確框架、一筆歷史與原模型不變；S5 沿該新 id 確認完成面及鋪排，S6～C0 傳遞同一 id，B0 原 PDF 校準仍查原面。決策包第 10 題（H4-9）停用入口後（`space-workspace.js:16`），S4 的明示複製走不到，S4 起照預期會紅；這是停用的結果，不是回歸。腳本在 `evidence/` 底下，這次沒改；改成檢查入口停用，或等 D41a 重做時一起改，由維護方決定。沒有 Chromium 收據，程式碼與預期數量不代替瀏覽器收據。
+`evidence/stage1-main-20261202/scripts/walk_flow.js` 由 #547 真原件搬入 T，原 blob `fe58bfe0b440d974d62c9e0686f1d2dbde40691d`，原 head `4041ccc0acd9faa7098c3592dea526204c8edc15`。停用前的設計：S4 正式核對真頂面、完整副本、精確框架、一筆歷史與原模型不變；S5 沿該新 id 確認完成面及鋪排，S6～C0 傳遞同一 id，B0 原 PDF 校準仍查原面。決策包第 10 題（H4-9）停用入口後（`space-workspace.js:16`），S4 的明示複製走不到，S4 起照預期會紅；這是停用的結果，不是回歸。腳本在 `evidence/` 底下，blob `b57a5c35` 最後改於 `56c1c5975`，早於停用入口的 `284ac45f6`，到 `be1c06676` 都沒改；改成檢查入口停用，或等 D41a 重做時一起改，由維護方決定。沒有 Chromium 收據，程式碼與預期數量不代替瀏覽器收據。
 
 ## 使用路徑與這片的範圍
 
@@ -30,7 +30,7 @@
 - 每個明選樑／柱的世界 AABB、局部投影、沿結構方向的區間，以及面材層／角材層各自裁切、接觸或通過。
 - 俯視 X/Y、正視 X/Z、側視 Y/Z；每層近／遠面及連線均取 native 投影，保留孔與全部分量。三視圖是 PF 結果內的唯讀投影，沒有新增全域 WorkspaceView owner 或選取規則。
 
-角材層是可用包絡，並非已放入的 D7 角材；它不證明支撐足夠、互不碰撞或結構安全。圖表可顯示交疊與間隙，接法仍為 `unselected`。沒有自動補側封、退讓、斜接或跨面共用角材。
+角材層是可用包絡，並非已放入的 D7 角材；它不證明支撐足夠、互不碰撞或結構安全。圖表不顯示兩份 fill 之間的交疊、間隙或接法（決策包第 10 題，H4-10）。沒有自動補側封、退讓、斜接或跨面共用角材。
 
 ## 物理量與權威
 
@@ -38,7 +38,7 @@
 
 樑下、板下及側封各自有明示面與來源。兩層裁切沿用原生 `wood_pf_values`／`wood_pf_clip` 和既有 rebuilt host。包絡先依整個 F 求值，不能把排板 tiles 的面積相加代替它，因為板縫不等於整層可用包絡的洞。純接觸不裁，無 epsilon。
 
-面對診斷只對上述已求得的有效區域作精確正交分解與世界座標交集，不重新求障礙裁切，也不生成新的施工規則。獨立 Python constructor／checker 不被產品 import，不共用裁切或 parser。產品測試只轉譯協定欄位，再逐值比 oracle 與獨立 checker；測例中的 section A 是顯式 oracle metadata，不冒稱 native 包絡求值器新建了 A 的產品欄位。
+H4-10 後沒有面對診斷（決策包第 10 題）；spatial 只輸出上述已求得的每份 fill 有效區域及其投影，不重新求障礙裁切，也不生成新的施工規則。獨立 Python constructor／checker 不被產品 import，不共用裁切或 parser。產品測試只轉譯協定欄位，再逐值比 oracle 與獨立 checker；測例中的 section A 是顯式 oracle metadata，不冒稱 native 包絡求值器新建了 A 的產品欄位。
 
 ## 新增唯讀 wire：panel-fill-spatial/1
 
@@ -56,7 +56,7 @@
 
 mm、mm²、mm³ 及座標使用十進位整數字串，避免 JS 讀取面積／體積時先失去精度；有界身分、軸向與維度保持 JSON number。畫面保留原字串，圖形只投影／縮放，不重算裁切或判定交界。
 
-沒有明示 h 時面材層仍可求，角材層／宿主／相關層配對明列 pending，不以 0 或預設截面代替。診斷達容量或整數表示界線時明列 unsupported／原因及 `complete:false`，不偽裝為空區域。這些是唯讀診斷的可表示性限制，不新增合法 World 的拒絕條件。malformed wire 或來源閉包不符時 UI 顯示診斷不可呈現；正式 preview／confirm 仍沿原交易裁判，不能以「空間診斷不完整」覆蓋 I55 的既有條件。
+沒有明示 h 時面材層仍可求，角材層／宿主明列 pending，不以 0 或預設截面代替。診斷達容量或整數表示界線時明列 unsupported／原因及 `complete:false`，不偽裝為空區域。這些是唯讀診斷的可表示性限制，不新增合法 World 的拒絕條件。malformed wire 或來源閉包不符時 UI 顯示診斷不可呈現；正式 preview／confirm 仍沿原交易裁判，不能以「空間診斷不完整」覆蓋 I55 的既有條件。
 
 H4-10 後 wire 沒有 `capacity` 欄位（決策包第 10 題；`panel_fill_spatial_bridge.inc:255` 頂層只有 schema、scope、complete、selection、finishes、errors）。下表前五列是拿掉前的診斷上限，只留作紀錄；現行只剩最後一列。
 
@@ -69,7 +69,7 @@ H4-10 後 wire 沒有 `capacity` 欄位（決策包第 10 題；`panel_fill_spat
 | `volumeMax` | 已拿掉（H4-10）。原為每對 fill 交疊體積的上限與 `SPATIAL_VOLUME_CAPACITY`。 |
 | D1 世界座標 | 所有近面／遠面頂點逐點驗原 D1 界線；超界整面為 `SPATIAL_COORD_CAPACITY`，不 clamp。 |
 
-完整邊鍵先依原生 R41 求值與快取，確定成功才標完整；無法取得時整面為 `SPATIAL_EDGE_KEY_UNAVAILABLE`，不以 null 代替。若任一來源面 invalid／unsupported，相關 pair 為 `SPATIAL_SOURCE_UNAVAILABLE`，沒有假造的空共邊、分離維度或零距離。尚缺 h 的 pending 與上述來源不可用不同：仍能輸出已確定的面材及可見交界，僅缺角材相關量。
+完整邊鍵先依原生 R41 求值與快取，確定成功才標完整；無法取得時整面為 `SPATIAL_EDGE_KEY_UNAVAILABLE`，不以 null 代替。H4-10 後沒有 pair，也沒有 `SPATIAL_SOURCE_UNAVAILABLE`（決策包第 10 題）。尚缺 h 的 pending 與上述 unsupported 不同：仍能輸出已確定的面材層，僅缺角材相關量。
 
 ## 三面與缺側封的精確見證
 
@@ -81,7 +81,7 @@ H4-10 後 wire 沒有 `capacity` 欄位（決策包第 10 題；`panel_fill_spat
 | z=2400 | 10000 | 10000 | 兩層均在樑下，沒有交集。 |
 | z=2480 | 10000 | 8800 | 只有角材層進入樑；兩層不能合成同一個厚度區間。 |
 
-另明選高面 z=2600、低面 z=2461 與側封 x=31：側封面材／角材層面積是 13900／3900 mm²；上下共同可見邊各 100 mm；低面與側封的面材包絡交疊 8100 mm³。拿掉側封後只有兩面，最小 L1 間隙是 139 mm，不能自動產生第三面。交疊本身不替使用者選擇施工接法。
+另明選高面 z=2600、低面 z=2461 與側封 x=31：側封面材／角材層面積是 13900／3900 mm²；三面各自輸出單一 fill 的兩層，輸出沒有 `junctions`（`PF5_SIDE_CLOSURE_NO_PAIR_RELATION`）；原列的共同邊 100 mm、交疊 8100 mm³、最小 L1 間隙 139 mm 已隨 H4-10 拿掉（決策包第 10 題）。拿掉側封後只有兩面，不能自動產生第三面（`PF5_MISSING_SIDE_NOT_SYNTHESIZED`）。
 
 ## 保存、歷史與相容性
 
@@ -110,7 +110,7 @@ H4 的 PF-6 與 PF-4B 原生／App 在本片之前套用。共享的 `panel_fill
 
 ## 驗收分工與未驗項
 
-T／P 分離，T 包含完整原 oracle 工具，正常編譯及建場後產品測試才紅在具名 `PF5_SPATIAL_ENTRY`。P 後逐值對兩層、全部分量／孔、明選障礙、宿主及面對關係；來源撤回須原檔／突變／恢復三次取得 `0/1/0`，只認指定測試的指定斷言。診斷腳本自己的 timeout／錯誤分類另有反例。
+T／P 分離，T 包含完整原 oracle 工具，正常編譯及建場後產品測試才紅在具名 `PF5_SPATIAL_ENTRY`。P 後逐值對兩層、全部分量／孔、明選障礙及宿主（面對關係已隨 H4-10 拿掉）；來源撤回須原檔／突變／恢復三次取得 `0/1/0`，只認指定測試的指定斷言。診斷腳本自己的 timeout／錯誤分類另有反例。
 
 新 suite 使用原 native `--init-suite`；新 canvas `P1285` 使用原 `stage-module`，正式計數／成本不手填。套用端需跑真 Chromium 的 1400×900 與 390×844，量測並用原 import 工具採入，之後跑完整兩片；正式原生六片、架構收據、其他既有守門照常要求。此文件不是量測收據，最新本機命令、結束碼與未驗項以 issue #128 最終交付索引為準。
 
@@ -122,11 +122,11 @@ T／P 分離，T 包含完整原 oracle 工具，正常編譯及建場後產品�
 |---|---|
 | 新完成面 | frame／結構側及 h 尚未輸入時為空，不出現沒有來源的規格預設。 |
 | z=2480／2491／2461／2600 | 面材／角材層面積分別 10000／8800、10000／8800、10000／10000、8800／8800；2491 的面材及 2461 的角材僅接觸樑，不裁。 |
-| 明設高面／低面／側封 | 面積逐面為 3100／3100、3800／3800、13900／3900；低面與側封共邊 100、面材交疊 8100、gap 0，所有接法 `unselected`。 |
+| 明設高面／低面／側封 | 面積逐面為 3100／3100、3800／3800、13900／3900；wire 沒有 `junctions`，頁面沒有交界元素（`PF5_EXPLICIT_STEP_SINGLE_FILL_ONLY`，決策包第 10 題 H4-10）。 |
 | 交易 | preview／cancel 的 dump、revision、project、history 不變；confirm 恰一筆既有歷史。 |
 | PF 結果內三視圖 | 每張圖的所有 native path（全部分量／孔、近／遠面）逐值相符；寬與高各至少 180 px、整圖在裁切可見範圍內（量測容差 1 px）、中心可命中、文件不橫向溢位（容差 1 px）。記錄完整 `P1285_LAYOUT` 實測數字，不能只報成功。 |
 | 既有全域三視圖 | 真入口顯示 front／side／bottom；全部 host polygon 的點多重集合逐圈相同，包含孔與重疊投影。step 樑 bounds 依序 `[40,-3000,60,-2500]`、`[0,-3000,100,-2500]`、`[40,0,60,100]`，畫布可命中。 |
 
 不另寫 golden 產生器：沿現有 `Canvas section measurement` 與 `canvas_registry.js import-cost`，由真全綠 journal 產生本段精確計數／成本／來源 pin。候選 0／null 不是正式 golden；沒有手填例外或更動舊段 pin。本片七個新 suite（原 spatial／oracle／classifier／native 四個、頂面 Node／native 兩個及獨立進件一個）同樣經原 `Native suite measurement`／`native_registry.py --import-suite` 取得真計數／成本。詳細指令遵循 `tests/FRAGMENTED-REGISTRIES.md`，交付索引列出本片的確切名稱與套用步驟。
 
-本環境不實跑 Chromium。三視圖在真 DOM 的可見性、hit target、手機捲動、真頂面明示副本入口與正式 gcanvas 冷開仍待雲端實跑；不冒稱 L4。一般 A 呈現、自動接法、骨架生成與結構安全不由 PF5 結果圖證明；新頂面入口的 Node／native 範圍與真瀏覽器範圍分別列帳。
+本環境不實跑 Chromium。三視圖在真 DOM 的可見性、hit target、手機捲動與正式 gcanvas 冷開仍待雲端實跑；不冒稱 L4。真頂面明示副本入口已依決策包第 10 題（H4-9）停用（`space-workspace.js:16`；`:838` 按鈕帶 `disabled`），不列待驗項，等 D41a 重做後再驗。一般 A 呈現、自動接法、骨架生成與結構安全不由 PF5 結果圖證明；頂面的 Node／native 測試仍核對保留未刪的複製控制器，入口停用另由 `H4_9_SPACE_FACE_ENTRY_DISABLED_UNTIL_D41A`（`tests/test_pf5_space_face.js`）核對，兩者都不代表入口可用。
