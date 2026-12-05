@@ -40,9 +40,9 @@ x/y 須 world-x/y；底頂須 world-z；樑 start/end 沿明選水平軸、cente
 
 ## 版本與保存
 
-未使用 R13 的舊案不新增附件；僅房間、或使用後刪至空的附件為 /21。主案或任一方案有 RC，整案選 /22 並要求 reconstruction-data/1 與 reconstruction-rc-data/1；RC 後綴能力不進 native scene。/22 空宣告、降 /21、能力剝除、未知 /23 在發布目前專案前拒絕。完整 `.gcanvas`、方案、恢復與既有核心歷史保留附件；`.scene`/去身分 dump 不攜帶宿主資料。
+未使用 R13 的舊案不新增附件；有附件（房間、RC 或使用後刪至空）一律為 /21，只要求同名能力 reconstruction-data/1（I63c，`公理層.md:1949`；D51c 三種紀錄同屬一個模板，`:1012`）。不另設 RC 能力或 /22（決策包第 13 題 549-29，2026-12-05）。能力不進 native scene。降版、能力剝除、未知 /22 在發布目前專案前拒絕。完整 `.gcanvas`、方案、恢復與既有核心歷史保留附件；`.scene`/去身分 dump 不攜帶宿主資料。
 
-`tests/fixtures/r13_n1_e1_reader.json` 是由固定 Git blob 產生的 gzip/base64 原件，仍保留其歷史 base 470062e 與全部 bytes/hash；該 reader 來源在目前 E1 head 未改。測試真的載入 E1 reader，驗 /21 正例、/22 拒絕與全部 21 個舊政策逐值相同。保留另一個 pre-E1 reader 的原 byte pin。既有精確格式／reader 能力清單追加 /22 與 RC 能力，未知負控改 /23；E1 oracle 中的「目前讀取器」兩個欄位同步遷移，沒有增加歷史例外。
+`tests/fixtures/r13_n1_e1_reader.json` 是由固定 Git blob 產生的 gzip/base64 原件，仍保留其歷史 base 470062e 與全部 bytes/hash；該 reader 來源在目前 E1 head 未改。測試真的載入 E1 reader，驗 /21 正例與全部 21 個舊政策逐值相同，且目前格式清單與它相同。保留另一個 pre-E1 reader 的原 byte pin。精確格式／reader 能力清單不追加 RC 專屬項，未知負控為 /22。
 
 ## 公開研究 API
 
@@ -66,4 +66,4 @@ x/y 須 world-x/y；底頂須 world-z；樑 start/end 沿明選水平軸、cente
 
 v4 原交付時尚無 N1 PR，當時也尚未實跑 P4314 的真 Chrome／正式量測；這是歷史狀態，目前 PR 與 H6 的驗收界線見本文件開頭。新 suites 均 pending-ci-census，P4313／P4314／P4635 仍須套用端在最終套用結果回歸。Native 全集、官方 ME/AE、Windows、實體 IME、觸控與檔案對話框待原流程驗收。現行 E1 已包含 P4313 undo/redo 等待完整操作結束的修正；本片保留其 bytes，並將同樣的 ready／busy／owner 條件加在 P4314 三處歷史等待，未增加時限。P4314 原生 select 每次鍵盤選取後重新取得可能被 render 替換的控制項；合成 DOM／原函式測試只驗此時序，仍不冒稱真 Chrome 結果。
 
-PR #468 再變時：schema／修訂／review 會連動 N1 資料 owner 與撤回；store／feature envelope 會連動 /22、方案、高水位及舊 reader 負控；UI 原文、IME、context 或歷史修正會連動共用動態 editor、N1 UI 測試及 P4314；canvas 模組或來源閉包改變後須重新做正式量測。不能只替換基底 SHA 沿用舊結果。
+PR #468 再變時：schema／修訂／review 會連動 N1 資料 owner 與撤回；store／feature envelope 會連動 /21、方案、高水位及舊 reader 負控；UI 原文、IME、context 或歷史修正會連動共用動態 editor、N1 UI 測試及 P4314；canvas 模組或來源閉包改變後須重新做正式量測。不能只替換基底 SHA 沿用舊結果。

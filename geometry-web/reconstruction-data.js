@@ -7,7 +7,6 @@
   const REVIEW_SCHEMA='reconstruction-model-review/1';
   const FIELD_NAMES=Object.freeze(['bottom','top','height','wallThickness']);
   const RELATION_FIELDS=Object.freeze(['bottom','height','top']);
-  const RC_CAPABILITY='reconstruction-rc-data/1';
   const KINDS=Object.freeze(['room-height','rc-column','rc-beam']);
   const RC_FIELDS=Object.freeze({'rc-column':Object.freeze(['x','y','width','depth','bottom','top','height']),
     'rc-beam':Object.freeze(['start','end','center','width','depth','bottom','top'])});
@@ -16,7 +15,9 @@
   const positiveField=key=>['height','wallThickness','width','depth'].includes(key);
   const positionField=key=>['bottom','top','x','y','start','end','center'].includes(key);
   const SETTINGS=Object.freeze({bottom:'bottom',height:'height',wallThickness:'wall_thickness'});
-  const MAX_RECORDS=256,MAX_RECORD_BYTES=16*1024,MAX_REVIEWS=64,MAX_REVIEW_BYTES=64*1024,MAX_BYTES=1024*1024;
+  const MAX_RECORDS=256,MAX_RECORD_BYTES=16*1024,MAX_REVIEWS=64,MAX_REVIEW_BYTES=64*1024,MAX_BYTES=1024*1024,MAX_SCOPE=256;
+  // D51b（公理層.md:1004）未納入原因：缺值、非法值、需複核、來源缺失、本次明選不納入。
+  const OMIT_REASONS=Object.freeze(['missing-value','invalid-value','needs-review','source-missing','not-selected']);
   const HASH=/^[a-f0-9]{64}$/;
   const encoder=new TextEncoder();
   const clone=value=>JSON.parse(JSON.stringify(value));
@@ -180,30 +181,47 @@
     if(!exact(review,['schema','modelId','sourceSha256','inputSha256','resultSha256','completeness','scope'])||review.schema!==REVIEW_SCHEMA||
         typeof review.modelId!=='string'||!review.modelId||encoder.encode(review.modelId).byteLength>200||
         ![review.sourceSha256,review.inputSha256,review.resultSha256].every(value=>typeof value==='string'&&HASH.test(value))||
-        !['defined-subset','selected-scope-reviewed'].includes(review.completeness)||!array(review.scope)||review.scope.length!==1)
-      fail('R13_REVIEW','模型核對必須保存完整模型指紋與明選的唯一紀錄。');
-    const scope=review.scope[0];
-    if(!exact(scope,['recordId','revision','snapshot','uses','checks','omitted','missing','disposition'])||typeof scope.missing!=='boolean'||scope.disposition!=='adopted'||
-        !array(scope.uses)||!array(scope.checks)||!array(scope.omitted)||scope.recordId!==scope.snapshot?.id||scope.revision!==scope.snapshot?.revision)
-      fail('R13_REVIEW_SCOPE','核對範圍、歷史缺失標記或快照不合法。');
-    validateRecord(scope.snapshot);
-    const expected=planRecord(scope.snapshot);
-    if(review.completeness!==expected.completeness||!same(scope.omitted,expected.omitted))
+        !['defined-subset','selected-scope-reviewed'].includes(review.completeness)||!array(review.scope)||review.scope.length<1||review.scope.length>MAX_SCOPE)
+      fail('R13_REVIEW','模型核對必須保存完整模型指紋與 1 至 256 筆明選紀錄。');
+    // I63c（公理層.md:1951）範圍 1 至 256 筆且無重複；D51b（:1004）每筆恰列為已採用，或明列未納入及原因。
+    const listed=new Set(),supplied=new Set();let reviewed=true;
+    for(const scope of review.scope){
+      if(!plain(scope)||listed.has(scope.recordId))fail('R13_REVIEW_SCOPE','核對範圍不能重複列同一筆紀錄。');
+      identifier(scope.recordId);listed.add(scope.recordId);
+      if(scope.disposition==='omitted'){
+        if(!exact(scope,['recordId','revision','reason','missing','disposition'])||!positiveInteger(scope.revision)||typeof scope.missing!=='boolean'||!OMIT_REASONS.includes(scope.reason))
+          fail('R13_REVIEW_SCOPE','未納入列須保存紀錄、版本、缺失標記與五種原因之一。');
+        reviewed=false;continue;
+      }
+      if(!exact(scope,['recordId','revision','snapshot','uses','checks','omitted','missing','disposition'])||typeof scope.missing!=='boolean'||scope.disposition!=='adopted'||
+          !array(scope.uses)||!array(scope.checks)||!array(scope.omitted)||scope.recordId!==scope.snapshot?.id||scope.revision!==scope.snapshot?.revision)
+        fail('R13_REVIEW_SCOPE','核對範圍、歷史缺失標記或快照不合法。');
+      validateRecord(scope.snapshot);
+      const expected=planRecord(scope.snapshot);
+      if(!same(scope.omitted,expected.omitted))
+        fail('R13_REVIEW_COMPLETENESS','核對範圍與逐欄未納入原因必須由保存確認重算，不能把已定子集冒稱全部已核對。');
+      if(expected.completeness!=='selected-scope-reviewed')reviewed=false;
+      if(scope.uses.length!==expected.fields.length)fail('R13_REVIEW_USE','供值欄位必須完整且恰好對應明選內容。');
+      for(let index=0;index<scope.uses.length;index++){
+        const use=scope.uses[index],wanted=expected.fields[index];
+        if(!exact(use,['field','revision','value','setting','confirmationSha256'])||use.field!==wanted.field||use.revision!==wanted.revision||use.value!==wanted.value||
+            use.setting!==SETTINGS[wanted.field]||typeof use.confirmationSha256!=='string'||!HASH.test(use.confirmationSha256))
+          fail('R13_REVIEW_USE','模型供值用途、修訂或值與確認快照不一致。');
+        // D51b（公理層.md:1006）同一欄位不得由兩筆紀錄宣稱供值。
+        if(supplied.has(use.setting))fail('R13_REVIEW_USE','同一模型欄位不得由兩筆紀錄宣稱供值。');
+        supplied.add(use.setting);
+      }
+      if(scope.checks.length!==expected.checks.length)fail('R13_REVIEW_CHECK','人工核對欄位不能遺漏或假造。');
+      for(let index=0;index<scope.checks.length;index++){
+        const check=scope.checks[index],wanted=expected.checks[index];
+        if(!exact(check,['field','revision','value','purpose','confirmationSha256'])||check.field!==wanted.field||check.revision!==wanted.revision||check.value!==wanted.value||
+            check.purpose!=='human-review'||typeof check.confirmationSha256!=='string'||!HASH.test(check.confirmationSha256))
+          fail('R13_REVIEW_CHECK','頂高只供人工核對，不能假稱模型供值，並須保留精確值與確認版本。');
+      }
+    }
+    // D51b（公理層.md:1008）有未納入列或必要確認未完成時只能是已定子集。
+    if(review.completeness!==(reviewed?'selected-scope-reviewed':'defined-subset'))
       fail('R13_REVIEW_COMPLETENESS','核對範圍與逐欄未納入原因必須由保存確認重算，不能把已定子集冒稱全部已核對。');
-    if(scope.uses.length!==expected.fields.length)fail('R13_REVIEW_USE','供值欄位必須完整且恰好對應明選內容。');
-    for(let index=0;index<scope.uses.length;index++){
-      const use=scope.uses[index],wanted=expected.fields[index];
-      if(!exact(use,['field','revision','value','setting','confirmationSha256'])||use.field!==wanted.field||use.revision!==wanted.revision||use.value!==wanted.value||
-          use.setting!==SETTINGS[wanted.field]||typeof use.confirmationSha256!=='string'||!HASH.test(use.confirmationSha256))
-        fail('R13_REVIEW_USE','模型供值用途、修訂或值與確認快照不一致。');
-    }
-    if(scope.checks.length!==expected.checks.length)fail('R13_REVIEW_CHECK','人工核對欄位不能遺漏或假造。');
-    for(let index=0;index<scope.checks.length;index++){
-      const check=scope.checks[index],wanted=expected.checks[index];
-      if(!exact(check,['field','revision','value','purpose','confirmationSha256'])||check.field!==wanted.field||check.revision!==wanted.revision||check.value!==wanted.value||
-          check.purpose!=='human-review'||typeof check.confirmationSha256!=='string'||!HASH.test(check.confirmationSha256))
-        fail('R13_REVIEW_CHECK','頂高只供人工核對，不能假稱模型供值，並須保留精確值與確認版本。');
-    }
     capacity(review,MAX_REVIEW_BYTES,'R13_REVIEW_CAPACITY');return review;
   }
   function validate(value){
@@ -217,7 +235,13 @@
         fail('R13_HIGHWATER','識別或修訂高水位低於已保存紀錄，不能重用歷史版本。');
     };
     for(const record of value.records){validateRecord(record);if(ids.has(record.id))fail('R13_DUPLICATE_RECORD','紀錄識別重複。');ids.add(record.id);water(record);}
-    for(const review of value.reviews){validateReview(review);if(models.has(review.modelId))fail('R13_DUPLICATE_REVIEW','一個模型只能有一份核對。');models.add(review.modelId);water(review.scope[0].snapshot);}
+    for(const review of value.reviews){
+      validateReview(review);if(models.has(review.modelId))fail('R13_DUPLICATE_REVIEW','一個模型只能有一份核對。');models.add(review.modelId);
+      for(const scope of review.scope){
+        if(scope.disposition==='adopted'){water(scope.snapshot);continue;}
+        if(identifier(scope.recordId)>=value.nextId||scope.revision>=value.nextRevision)fail('R13_HIGHWATER','識別或修訂高水位低於已保存紀錄，不能重用歷史版本。');
+      }
+    }
     capacity(value,MAX_BYTES,'R13_CAPACITY');return value;
   }
   const empty=()=>({schema:SCHEMA,nextId:1,nextRevision:1,records:[],reviews:[]});
@@ -358,20 +382,28 @@
       const model=byId.get(review.modelId);if(!model)fail('R13_REVIEW_MODEL_MISSING','核對指向的保存模型缺失，未載入專案。');modelInput(model);
       if(review.sourceSha256!==await digest(sourceBasis(model))||review.inputSha256!==await digest(model.input)||review.resultSha256!==await digest(model.result))
         fail('R13_REVIEW_MODEL_PIN','核對與保存模型的完整來源、輸入或結果不相符，未載入專案。');
-      const scope=review.scope[0],expected=planRecord(scope.snapshot);matchSupply(expected,model);
-      for(const use of scope.uses)if(use.confirmationSha256!==await digest(scope.snapshot.fields[use.field].confirmation))
-        fail('R13_REVIEW_CONFIRMATION_PIN','確認內容指紋不相符，不能視為有效核對。');
-      for(const check of scope.checks)if(check.confirmationSha256!==await digest(scope.snapshot.fields[check.field].confirmation))
-        fail('R13_REVIEW_CONFIRMATION_PIN','人工核對確認內容指紋不相符，不能視為有效核對。');
-      if(!next.records.some(record=>record.id===scope.recordId))scope.missing=true;
+      for(const scope of review.scope){
+        if(!next.records.some(record=>record.id===scope.recordId))scope.missing=true;
+        if(scope.disposition!=='adopted')continue;
+        const expected=planRecord(scope.snapshot);matchSupply(expected,model);
+        for(const use of scope.uses)if(use.confirmationSha256!==await digest(scope.snapshot.fields[use.field].confirmation))
+          fail('R13_REVIEW_CONFIRMATION_PIN','確認內容指紋不相符，不能視為有效核對。');
+        for(const check of scope.checks)if(check.confirmationSha256!==await digest(scope.snapshot.fields[check.field].confirmation))
+          fail('R13_REVIEW_CONFIRMATION_PIN','人工核對確認內容指紋不相符，不能視為有效核對。');
+      }
     }
     return validate(next);
   }
   function reviewStatus(value,review){
     validate(value);validateReview(review);
-    const scope=review.scope[0],record=value.records.find(item=>item.id===scope.recordId);
-    if(scope.missing||!record)return 'missing';
-    return record.revision===scope.revision&&same(record.fields,scope.snapshot.fields)?'current':'stale';
+    // D51b（公理層.md:1008）：範圍內任一筆缺失即缺失；任一筆已改版即過期。
+    let status='current';
+    for(const scope of review.scope){
+      const record=value.records.find(item=>item.id===scope.recordId);
+      if(scope.missing||!record)return 'missing';
+      if(record.revision!==scope.revision||scope.disposition==='adopted'&&!same(record.fields,scope.snapshot.fields))status='stale';
+    }
+    return status;
   }
   function reconcileModels(value,oldModels,newModels,options={releaseModelIds:[]}){
     validate(value);jsonData(oldModels);jsonData(newModels);jsonData(options);
@@ -390,6 +422,6 @@
     });
     return validate(next);
   }
-  return Object.freeze({KIND,SCHEMA,CAPABILITY,RC_CAPABILITY,KINDS,REVIEW_SCHEMA,FIELD_NAMES,RELATION_FIELDS,MAX_RECORDS,MAX_RECORD_BYTES,MAX_REVIEWS,MAX_REVIEW_BYTES,MAX_BYTES,
+  return Object.freeze({KIND,SCHEMA,CAPABILITY,KINDS,OMIT_REASONS,MAX_SCOPE,REVIEW_SCHEMA,FIELD_NAMES,RELATION_FIELDS,MAX_RECORDS,MAX_RECORD_BYTES,MAX_REVIEWS,MAX_REVIEW_BYTES,MAX_BYTES,
     empty,validate,validateRecord,edit,derivation,plan,rcValues,preserveHighwater,makeReview,verifyReviews,reviewStatus,reconcileModels,jsonBytes,canonical,missingReserve});
 });

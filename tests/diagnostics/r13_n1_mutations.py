@@ -24,7 +24,7 @@ FAULTS=[
  ('N1_G_DROP_DUPLICATE_GUARD',A,"need(!ids.has(record.id),'R13_G_DUPLICATE');","/* withdrawn duplicate guard */",'geometry','R13_N1_G03','R13_N1_G_DUPLICATE'),
  ('N1_G_SKIP_CAPACITY',A,"records.length<=64","records.length<=256",'geometry','R13_N1_G03','R13_N1_G_64_LIMIT'),
  ('N1_G_DROP_ENDPOINT_RANGE',W,'rect.forEach(value=>K.integer(value));','/* withdrawn endpoint range */','geometry','R13_N1_G04','R13_N1_G_D1_ENDPOINT_LENGTH'),
- ('N1_RC_READER_CAPABILITY_REMOVED',S,'SCENARIO_CAPABILITY, CASE_CAPABILITY, RECONSTRUCTION_CAPABILITY, RC_DATA_CAPABILITY];\n  }','SCENARIO_CAPABILITY, CASE_CAPABILITY, RECONSTRUCTION_CAPABILITY];\n  }','store','R13_N1_H01','R13_N1_READER_RC_CAPABILITY'),
+ ('N1_RC_READER_CAPABILITY_REMOVED',S,'CASE_CAPABILITY, RECONSTRUCTION_CAPABILITY, ...carrierReaderCapabilities()];','CASE_CAPABILITY, ...carrierReaderCapabilities()];','store','R13_N1_H01','R13_N1_READER_RC_CAPABILITY'),
  ('N1_COLUMN_LABEL_CENTER',U,"['x','X','X 起點']","['x','X','X 中心']",'ui','R13_N1_U02','R13_N1_COLUMN_X_ORIGIN_LABEL'),
  ('N1_UI_RC_ADOPT_VISIBLE',U,"q('rdAdopt').hidden=record.kind!=='room-height';","q('rdAdopt').hidden=false;",'ui','R13_N1_U01','R13_N1_RC_ADOPT_HIDDEN'),
  ('N1_UI_AXIS_RENDER_REPLACED',U,'binding.signature=JSON.stringify(next);state().draft=null;','binding.signature=JSON.stringify(next);state().draft=null;if(action.axis!==undefined)render();','ui','R13_N1_U04','R13_N1_AXIS_DOM_NOT_REPLACED'),

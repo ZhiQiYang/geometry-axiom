@@ -11,7 +11,7 @@ function sameEntries(actual,expected,label){
   const a=zip.unzipSync(actual),b=zip.unzipSync(expected);assert.deepEqual(Object.keys(a).sort(),Object.keys(b).sort(),label+':MEMBERS');
   for(const k of Object.keys(b))assert.deepEqual(Buffer.from(a[k]),Buffer.from(b[k]),label+':'+k);
 }
-for(const [kind,format,cap] of [['room-height','geometry-canvas/21','reconstruction-data/1'],['rc-column','geometry-canvas/22','reconstruction-rc-data/1']]){
+for(const [kind,format,cap] of [['room-height','geometry-canvas/21','reconstruction-data/1'],['rc-column','geometry-canvas/21','reconstruction-data/1']]){
   test('H6_MATRIX_R13_'+kind+'_VERSION_AND_OLD_READER_REFUSAL',async()=>{
     const bytes=await P.pack('reset\n',manifest({projectId:'h6-r13'},[],[attachment(kind)]),new Map(),zip);
     const opened=await P.unpack(bytes,zip);assert.equal(opened.manifest.format,format,'H6_R13_VERSION:'+kind);
@@ -42,7 +42,7 @@ test('H6_MATRIX_R09_FORMAL_VERSION_CAPABILITIES_AND_OLD_REFUSAL',async()=>{
   await assert.rejects(()=>old.unpack(bytes,zip),{message:'專案需要尚未支援的能力。'},'H6_S2_OLD_READER_EXPLICIT_REFUSAL');
   sameEntries(await P.pack(opened.scene,opened.manifest,opened.sources,zip),bytes,'H6_S2_OWN_REOPEN_EXACT');
 });
-for(const [kind,format] of [['room-height','geometry-canvas/21'],['rc-column','geometry-canvas/22']]){
+for(const [kind,format] of [['room-height','geometry-canvas/21'],['rc-column','geometry-canvas/21']]){
   test('H6_MATRIX_S2_AND_R13_'+kind+'_COEXIST',async()=>{
     const d=fixture();let bytes,error;
     try{bytes=await P.pack(d.scene,manifest(d,[d.record],[attachment(kind)]),new Map(),zip);}catch(e){error=e;}

@@ -56,7 +56,7 @@ test('X2_CORPUS_PROVENANCE_AND_VERSION_COVERAGE', () => {
   const versions = [...new Set(corpus.fixtures.map(row => Number(row.format.split('/')[1])))].sort((a,b) => a-b);
   assert.deepEqual(versions, [1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20], 'X2_HISTORICAL_COVERAGE');
   assert.equal(new Set(corpus.fixtures.map(row => row.id)).size, 21, 'X2_HISTORICAL_IDENTITIES');
-  assert.deepEqual(corpus.unconfirmedHistoricalVersions, ['geometry-canvas/2','geometry-canvas/21','geometry-canvas/22']);
+  assert.deepEqual(corpus.unconfirmedHistoricalVersions, ['geometry-canvas/2','geometry-canvas/21']);
   for (const row of [...corpus.fixtures, corpus.futureFixture]) {
     assert.match(row.source.commit, /^[a-f0-9]{40}$/, 'X2_SOURCE_COMMIT:' + row.id);
     assert.notEqual(row.source.commit, corpus.baseline, 'X2_OLDER_COMMIT:' + row.id);

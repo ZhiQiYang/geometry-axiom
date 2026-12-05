@@ -26,6 +26,13 @@
 - 全流程診斷及第一片 canvas `P4921` 見 `tests/diagnostics/X1-WORKFLOW.md`。R13、D07 快照頂面轉 live、派生宿主面內呈現與料單入口、保存模型裁切均為剩餘接縫；局部 bridge 走通到採購不等於 App 全鏈完成。
 - 本條為可套用 T／P 候選；沒有推送、PR 或合併，不調高需求帳層級。Chromium、`.gcanvas` fresh browser cold open、正式 native census／canvas 成本／完整 CI 與突變及架構證據仍待套用端依原流程取得，未手填任何正式收據或 golden。
 - **與 W7 合流（2026-12-01，#508 S1）**：沿用既有鏈只開放 `flat-ceiling/1`、`/2`；`flat-ceiling/7`（單一直樑）的 read 不提供 `existing`，generate 帶 `existing` 以 `UNSUPPORTED_SCOPE` 具名拒絕（前端 PROFILES 的 `reuse` 欄位同步以完整 (id, version) 判斷）。
+## 2026-12-05 R13 改回 I63c 形狀（決策包第 13 題，549-29／549-25）
+
+- 549-29：RC 柱、RC 樑與房間高度同屬 `reconstruction-data/1` 一份附件、一項同名能力，格式 `/21`（I63c，`公理層.md:1949`；D51c，`:1012`）。拿掉 `reconstruction-rc-data/1` 與 `/22`；兩者都未進過 main。
+- 549-25：模型核對讀取端接受 1–256 筆不重複範圍列，可表示 D51b 的「未納入」列與五種原因（I63c `:1951`；D51b `:1004`–`:1008`）。寫入端仍一次明選一筆。
+- 可見文字：只改既有模型核對摘要那一行，依實際筆數寫「明選 N 筆」，並列出未納入紀錄與原因。沒有新增入口、按鈕或常駐說明。
+- 突變錨點隨格式清單少一項同步移轉；`run_archive_mutations.py` 的架構 exclusion 雜湊同步重釘。
+
 ## 2026-11-28 R13 N1 補交重驗（#43，ChatGPT 實作 v4 候選）
 
 - 基底固定 PR #468 E1 `366365b89528809e0a33e9cc7f7e76691e72990a`。承接 #43 7230545802 的 v3 原件，保留目前 E1 的 textarea／原文投影、跨案草稿及歷史等待修正，對柱樑動態欄位補回歸與具名撤回。本次實跑另封存，不把舊工作樹、舊原件的輸出或 195 項報告冒充本次證據。
