@@ -1,0 +1,40 @@
+name: Preserve original checkout equivalence evidence
+on:
+  push:
+    branches: ['codex/560-freshness-equivalence-publish-6543ef7d-b']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: literal-full
+          ref: 6543ef7d6458cc362780e0c3a4b83285eed87929
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: literal-sparse
+          ref: 6543ef7d6458cc362780e0c3a4b83285eed87929
+          persist-credentials: false
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: Verify original ZIPs, publish and read every remote Git blob back
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PROOF_RUN: '47483648064'
+          CARRIER: '6893dd1658cfc9135c67d8a384dc00828987af12'
+          ARCHIVE_REF: 'codex/560-freshness-equivalence-originals-6543ef7d-b'
+        run: python3 -Bu supervisor/archive.py
+
