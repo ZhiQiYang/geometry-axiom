@@ -1,0 +1,74 @@
+{
+  "firstFullTableDigest": "153d36b50049f142af5c0bd774fa35d699ef962d6285df3531ba34c6e796283d",
+  "secondFullTableDigest": "461232b8e417d7707509bdeb10e00c3e29d98cd7c31a70ea05f5091a734ba2c0",
+  "firstRetiredVisitOrder": [
+    "M51",
+    "M55",
+    "M35"
+  ],
+  "secondRetiredVisitOrder": [
+    "M51",
+    "M35",
+    "M55"
+  ],
+  "onlyVaryingField": "batches[0].ordered_ids[-3:]",
+  "attempts": [
+    {
+      "retiredVisitOrder": [
+        "M51",
+        "M35",
+        "M55"
+      ],
+      "sha256": "461232b8e417d7707509bdeb10e00c3e29d98cd7c31a70ea05f5091a734ba2c0"
+    },
+    {
+      "retiredVisitOrder": [
+        "M51",
+        "M55",
+        "M35"
+      ],
+      "sha256": "153d36b50049f142af5c0bd774fa35d699ef962d6285df3531ba34c6e796283d"
+    },
+    {
+      "retiredVisitOrder": [
+        "M35",
+        "M51",
+        "M55"
+      ],
+      "sha256": "4e3957a9454e2440224439bd6303e29be5344171b493b349eb6cac2a41addd23"
+    },
+    {
+      "retiredVisitOrder": [
+        "M35",
+        "M55",
+        "M51"
+      ],
+      "sha256": "3eccbc87ba57cc79fbf755fa0fbee59ab0365de231307088ca38cdf186e401a2"
+    },
+    {
+      "retiredVisitOrder": [
+        "M55",
+        "M51",
+        "M35"
+      ],
+      "sha256": "189c74744151990797db62664c7d5b8afe26362fc4172898b23957c76ea51d03"
+    },
+    {
+      "retiredVisitOrder": [
+        "M55",
+        "M35",
+        "M51"
+      ],
+      "sha256": "e743d08a423ba51a55c5769518c56735b1ae42b9137febc01b9b38d302c2cfbe"
+    }
+  ],
+  "firstSource": 47476390300,
+  "secondSource": 47477439112,
+  "observed": {
+    "ambiguous": 71,
+    "no_fresh": 78,
+    "retired": 3,
+    "other": 0
+  },
+  "verified": true
+}

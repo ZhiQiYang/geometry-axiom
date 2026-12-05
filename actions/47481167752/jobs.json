@@ -1,0 +1,97 @@
+{
+  "total_count": 1,
+  "jobs": [
+    {
+      "id": 145552205262,
+      "run_id": 47481167752,
+      "workflow_name": "Import the official mutation aggregate for PR 560",
+      "head_branch": "codex/line4-adopt-mutation-560-b2af9e2c-47477348243",
+      "run_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/47481167752",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOUfdcjM8AAAAh45Zlzg",
+      "head_sha": "6797ee6ad0f070262c5319b7058f5ff67723cd08",
+      "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/jobs/145552205262",
+      "html_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47481167752/job/145552205262",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-05T04:55:37Z",
+      "started_at": "2026-12-05T04:55:39Z",
+      "completed_at": "2026-12-05T04:57:50Z",
+      "name": "adopt",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-05T04:55:39Z",
+          "completed_at": "2026-12-05T04:55:40Z"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-05T04:55:40Z",
+          "completed_at": "2026-12-05T04:55:42Z"
+        },
+        {
+          "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-05T04:55:42Z",
+          "completed_at": "2026-12-05T04:56:24Z"
+        },
+        {
+          "name": "Run python3 -B ../supervisor/line4-proof/adopt.py",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-05T04:56:24Z",
+          "completed_at": "2026-12-05T04:57:46Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-05T04:57:46Z",
+          "completed_at": "2026-12-05T04:57:47Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-05T04:57:47Z",
+          "completed_at": "2026-12-05T04:57:47Z"
+        },
+        {
+          "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-05T04:57:47Z",
+          "completed_at": "2026-12-05T04:57:48Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-05T04:57:48Z",
+          "completed_at": "2026-12-05T04:57:48Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/check-runs/145552205262",
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "runner_id": 1000036507,
+      "runner_name": "GitHub Actions 1000036507",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}
