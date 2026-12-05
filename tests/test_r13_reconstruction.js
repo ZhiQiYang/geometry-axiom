@@ -435,7 +435,7 @@ test('R13_I63C_SCOPE model review scope holds 1 to 256 unique records, each adop
 test('R13_I63C_ADOPTED_ROWS several adopted rows may split supply or only check the source',async()=>{
   // D51b（公理層.md:1006）已採用列記實際用途：模型設定的哪幾個欄位，或僅供人工核對來源；同一欄位不得由兩筆紀錄宣稱供值；
   // 僅核對來源的列不能把尚缺的必要輸入算成已納入。D51b（:1008）必要確認未完成只能是已定子集。
-  // I63c（:1957）宣稱用途與保存模型矛盾時開啟前拒絕。決策包第 13 題 549-25。
+  // I63c（:1955）宣稱用途與保存模型矛盾時開啟前拒絕。決策包第 13 題 549-25。
   const R=owner(),sha=v=>require('node:crypto').createHash('sha256').update(R.canonical(v)).digest('hex');
   const fill=(value,id,fields)=>{
     if(!Object.keys(fields).length)return value;
@@ -492,8 +492,98 @@ test('R13_I63C_ADOPTED_ROWS several adopted rows may split supply or only check 
     s=>{Object.assign(s.snapshot.fields.bottom,{raw:'',unit:null,confirmation:null});}]){
     const bad=clone(split);mutate(bad.reviews[0].scope[0]);rejection(()=>R.validate(bad),'R13_I63C_ADOPTED_ROW_CLOSED_SHAPE');
   }
-  // 範圍內未納入列的紀錄不存在、檔內未標記時，開檔在隔離候選中補缺失標記（I63c:1959）。
+  // 範圍內未納入列的紀錄不存在、檔內未標記時，開檔在隔離候選中補缺失標記（I63c:1957）。
   const ghost=clone(split);ghost.nextId=100;ghost.reviews[0].scope.push({recordId:'rd-99',revision:1,reason:'not-selected',missing:false,disposition:'omitted'});
   const marked=await R.verifyReviews(ghost,[saved]);
   assert.equal(marked.reviews[0].scope[2].missing,true,'R13_I63C_OMITTED_ROW_LOAD_MARK');assert.equal(ghost.reviews[0].scope[2].missing,false);
+});
+
+test('R13_I63C_ROW_RELATIONS every adopted row lists contradictions; only related supply is blocked',async()=>{
+  // D51c（公理層.md:1020）三個已提供值矛盾時保留三者、列出矛盾並阻擋相關採用；D51c（:1016）原始字串可含尚未完成的內容。
+  // D51b（:1004）需複核是未納入原因；D51b（:1008）必要核對未成立只能是已定子集；R58b（:2819）不能把困難資料移出換取全部已核對。
+  // D51b（:1006）只比對宣稱供值的欄位；I63c（:1955）宣稱用途與保存模型矛盾時開啟前拒絕。決策包第 13 題 549-25。
+  const R=owner(),sha=v=>require('node:crypto').createHash('sha256').update(R.canonical(v)).digest('hex');
+  const axisBasis=key=>key==='x'?'world-x':key==='y'?'world-y':['bottom','top'].includes(key)?'world-z':'distance';
+  const fill=(value,id,fields,confirmed=Object.keys(fields),bases={})=>{
+    if(!Object.keys(fields).length)return value;
+    value=R.edit(value,{type:'edit',id,fields:Object.fromEntries(Object.entries(fields).map(([key,raw])=>[key,{raw:String(raw),unit:'mm',basis:{kind:bases[key]||axisBasis(key),note:''}}]))});
+    for(const field of confirmed)value=R.edit(value,{type:'confirm',id,field});return value;
+  };
+  const settings=wall=>({bottom:0,height:2700,wall_thickness:wall,edges:[0,1,2,3],floor:'boundary',ceiling:'boundary',holes:'none'});
+  const modelOf=wall=>({id:'relation-model',name:'關係',source:{kind:'scene',placement_id:1,boundary_id:1,scene_hash:'a'.repeat(64)},
+    input:{mode:'plan',placement_id:1,base_scene:'',settings:settings(wall),obstacles:[]},result:{source_sha256:'a'.repeat(64),summary:{bottom:0,top:2700}}});
+  const pinned=async model=>R.makeReview(fill(R.edit(R.empty(),{type:'create',name:'釘'}),'rd-1',{bottom:0,height:2700,
+    ...(model.input.settings.wall_thickness===null?{}:{wallThickness:model.input.settings.wall_thickness})}),'rd-1',model);
+  const SET={bottom:'bottom',height:'height',wallThickness:'wall_thickness'};
+  const miss=field=>({field,reason:'missing-value',detail:'empty'}),clash=field=>({field,reason:'needs-review',detail:'contradiction'}),
+    pending=field=>({field,reason:'needs-review',detail:'unconfirmed'});
+  const row=(value,id,uses,checks,omitted)=>{
+    const snapshot=clone(value.records.find(item=>item.id===id)),pinOf=key=>sha(snapshot.fields[key].confirmation);
+    const entry=key=>({field:key,revision:snapshot.fields[key].revision,value:snapshot.fields[key].confirmation.value});
+    return {recordId:id,revision:snapshot.revision,snapshot,uses:uses.map(key=>({...entry(key),setting:SET[key],confirmationSha256:pinOf(key)})),
+      checks:checks.map(key=>({...entry(key),purpose:'human-review',confirmationSha256:pinOf(key)})),omitted,missing:false,disposition:'adopted'};
+  };
+  const saved=modelOf(120),base=await pinned(saved);
+  const review=(value,rows,completeness='defined-subset',pin=base)=>{const next=clone(value);next.reviews.push({...clone(pin),completeness,scope:rows});return next;};
+  const two=(first,second,c1,c2)=>{let v=R.edit(R.empty(),{type:'create',name:'甲'});v=R.edit(v,{type:'create',name:'乙'});return fill(fill(v,'rd-1',first,c1),'rd-2',second,c2);};
+  const opens=async(value,model,marker)=>{assert.deepEqual(await R.verifyReviews(value,[model]),value,marker);assert.equal(R.reviewStatus(value,value.reviews[0]),'current',marker);};
+  // 1. 僅核對來源的列：底高＋高度≠頂高時三者保留在快照、逐欄列為需複核（矛盾），整份只能是已定子集。
+  const clashed=two({bottom:0,height:2700,top:2700,wallThickness:120},{bottom:0,height:2700,top:9999,wallThickness:120});
+  const listed=review(clashed,[row(clashed,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+    row(clashed,'rd-2',[],['wallThickness'],[clash('bottom'),clash('top'),clash('height')])]);
+  await opens(listed,saved,'R13_I63C_SOURCE_ONLY_CONTRADICTION_LISTED');
+  assert.deepEqual(listed.reviews[0].scope[1].snapshot.fields.top.confirmation.value,9999,'R13_I63C_CONTRADICTION_KEEPS_ALL_THREE');
+  {const bad=clone(listed);bad.reviews[0].completeness='selected-scope-reviewed';
+    assert.throws(()=>R.validate(bad),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_CONTRADICTION_NOT_REVIEWED');}
+  {const hidden=review(clashed,[row(clashed,'rd-1',['bottom','height','wallThickness'],['top'],[]),row(clashed,'rd-2',[],['bottom','top','height','wallThickness'],[])],'selected-scope-reviewed');
+    assert.throws(()=>R.validate(hidden),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_CONTRADICTION_NOT_CHECKED_AWAY');}
+  // RC 列同樣列出矛盾。
+  let rcValue=R.edit(clone(clashed),{type:'create',kind:'rc-column',name:'矛盾柱'});
+  rcValue=fill(rcValue,'rd-3',{x:0,y:0,width:400,depth:400,bottom:0,height:2531,top:9999});
+  const rcListed=review(rcValue,[row(rcValue,'rd-1',['bottom','height','wallThickness'],['top'],[]),row(rcValue,'rd-3',[],['x','y','width','depth'],[clash('bottom'),clash('top'),clash('height')])]);
+  await opens(rcListed,saved,'R13_I63C_RC_SOURCE_ONLY_CONTRADICTION_LISTED');
+  {const hidden=review(rcValue,[row(rcValue,'rd-1',['bottom','height','wallThickness'],['top'],[]),row(rcValue,'rd-3',[],['x','y','width','depth','bottom','top','height'],[])],'selected-scope-reviewed');
+    assert.throws(()=>R.validate(hidden),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_RC_CONTRADICTION_NOT_CHECKED_AWAY');}
+  // 2. 相關採用仍阻擋：供底高或高度的列，其底高／高度／頂高矛盾或未能解析時整份拒絕。
+  {const bad=review(clashed,[row(clashed,'rd-2',['bottom','height','wallThickness'],[],[clash('top')])]);
+    assert.throws(()=>R.validate(bad),error=>error.code==='SUM_CONFLICT','R13_I63C_RELATED_SUPPLY_CONTRADICTION_BLOCKED');}
+  {const odd=two({bottom:0,height:2700,top:'27OO'},{},['bottom','height']);
+    const bad=review(odd,[row(odd,'rd-1',['bottom','height'],[],[pending('top'),miss('wallThickness')])],'defined-subset',await pinned(modelOf(null)));
+    assert.throws(()=>R.validate(bad),error=>error.code==='EXACT_DECIMAL_LITERAL','R13_I63C_RELATED_SUPPLY_UNREADABLE_BLOCKED');}
+  // 3. 與供值無關的欄位不阻擋：只供牆厚的列，底高／高度／頂高矛盾或原字串未完成，逐欄列出即可；只供底高的列，牆厚未確認列為需複核。
+  {const wallOnly=review(clashed,[row(clashed,'rd-1',['bottom','height'],['top','wallThickness'],[]),
+      row(clashed,'rd-2',['wallThickness'],[],[clash('bottom'),clash('top'),clash('height')])]);
+    await opens(wallOnly,saved,'R13_I63C_UNRELATED_CONTRADICTION_DOES_NOT_BLOCK_WALL');}
+  {const draft=two({bottom:0,height:2700,top:2700},{bottom:'2,700',wallThickness:120},undefined,['wallThickness']);
+    const wallOnly=review(draft,[row(draft,'rd-1',['bottom','height'],['top'],[miss('wallThickness')]),
+      row(draft,'rd-2',['wallThickness'],[],[pending('bottom'),miss('top'),miss('height')])]);
+    await opens(wallOnly,saved,'R13_I63C_UNFINISHED_RAW_DOES_NOT_BLOCK_WALL');}
+  {const nullModel=modelOf(null),pin=await pinned(nullModel),loose=two({bottom:0,wallThickness:120},{height:2700},['bottom'],['height']);
+    const split=review(loose,[row(loose,'rd-1',['bottom'],[],[miss('top'),miss('height'),pending('wallThickness')]),
+      row(loose,'rd-2',['height'],[],[miss('bottom'),miss('top'),miss('wallThickness')])],'defined-subset',pin);
+    await opens(split,nullModel,'R13_I63C_UNCONFIRMED_WALL_DOES_NOT_BLOCK_BOTTOM');
+    const forged=clone(split);forged.reviews[0].scope[0].snapshot.fields.wallThickness.confirmation=null;
+    forged.reviews[0].scope[0].uses.push({field:'wallThickness',revision:forged.reviews[0].scope[0].snapshot.fields.wallThickness.revision,value:120,setting:'wall_thickness',confirmationSha256:'0'.repeat(64)});
+    forged.reviews[0].scope[0].omitted=[miss('top'),miss('height')];
+    assert.throws(()=>R.validate(forged),error=>error.code==='R13_PLAN_CONFIRMATION','R13_I63C_SUPPLIED_WALL_MUST_BE_CONFIRMED');}
+  // 4. 跨列底高＋高度仍須在 D1 範圍。
+  {const far=two({bottom:100000000},{height:1});
+    const sum=review(far,[row(far,'rd-1',['bottom'],[],[miss('top'),miss('height'),miss('wallThickness')]),row(far,'rd-2',['height'],[],[miss('bottom'),miss('top'),miss('wallThickness')])]);
+    assert.throws(()=>R.validate(sum),error=>error.code==='EXACT_DOMAIN','R13_I63C_UNION_SUM_IN_RANGE');}
+  // 5. 寫入→讀取往返：寫入端把基準未知的已確認頂高列為需複核，讀取端照樣重算、可以開。
+  {let v=R.edit(R.empty(),{type:'create',name:'甲'});v=fill(v,'rd-1',{bottom:0,height:2700,top:2700},undefined,{top:'unknown'});
+    const nullModel=modelOf(null),written=await R.makeReview(v,'rd-1',nullModel);
+    assert.deepEqual(written.scope[0].omitted,[{field:'top',reason:'needs-review',detail:'world-basis-unconfirmed'},miss('wallThickness')],'R13_I63C_WRITER_TOP_BASIS_OMITTED');
+    const x=clone(v);x.reviews.push(written);await opens(x,nullModel,'R13_I63C_WRITER_READER_ROUND_TRIP_TOP_BASIS');}
+  // 6. 寫讀一致（判斷 1）：只比對宣稱供值的欄位。紀錄沒有牆厚、模型牆厚 150：寫入端與讀取端都接受，牆厚列為缺值。
+  {let v=R.edit(R.empty(),{type:'create',name:'甲'});v=fill(v,'rd-1',{bottom:0,height:2700,top:2700});
+    const m150=modelOf(150),written=await R.makeReview(v,'rd-1',m150);
+    assert.equal(written.completeness,'defined-subset','R13_I63C_WRITER_UNCLAIMED_WALL_IS_SUBSET');
+    assert.deepEqual(written.scope[0].omitted,[miss('wallThickness')],'R13_I63C_WRITER_UNCLAIMED_WALL_LISTED');
+    const x=clone(v);x.reviews.push(written);await opens(x,m150,'R13_I63C_WRITER_READER_AGREE_UNCLAIMED_WALL');
+    // 紀錄牆厚已確認 120、模型 150：寫入端宣稱供值而拒絕；同一宣稱交給讀取端也拒絕。
+    const w=fill(v,'rd-1',{wallThickness:120});
+    await assert.rejects(()=>R.makeReview(w,'rd-1',m150),error=>error.code==='R13_MODEL_SUPPLY','R13_I63C_WRITER_CLAIMED_WALL_MUST_MATCH');
+    const claim=review(w,[row(w,'rd-1',['bottom','height','wallThickness'],['top'],[])],'selected-scope-reviewed',await pinned(m150));
+    await assert.rejects(()=>R.verifyReviews(claim,[m150]),error=>error.code==='R13_MODEL_SUPPLY','R13_I63C_READER_CLAIMED_WALL_MUST_MATCH');}
 });

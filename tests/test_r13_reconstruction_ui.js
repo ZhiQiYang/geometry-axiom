@@ -382,3 +382,37 @@ test('R13_I63C_ADOPTED_ROWS saved-model status names source-only rows apart from
   assert.match(text,/核對柱：僅供人工核對來源，未供值/,'R13_I63C_SOURCE_ONLY_VISIBLE');
   assert.doesNotMatch(text,/核對柱：.*已核對/,'R13_I63C_SOURCE_ONLY_NOT_CLAIMED_REVIEWED');
 });
+
+test('R13_I63C_ROW_RELATIONS saved-model status lists each row\'s pending and contradicted fields',async()=>{
+  // R58b（公理層.md:2819）逐列顯示待補、矛盾、需複核；不能把範圍內的困難資料移出換取全部已核對。R58b（:2829）可展開其範圍。
+  // D51c（:1012）同一附件有房間高度、RC 柱、RC 樑三種紀錄，範圍含 RC 列時不能寫成「房間高度已核對」。D51c（:1020）列出矛盾。決策包第 13 題 549-25。
+  const f=fixture(),R=f.R,sha=v=>require('node:crypto').createHash('sha256').update(R.canonical(v)).digest('hex');
+  const basis=key=>({kind:key==='x'?'world-x':key==='y'?'world-y':['bottom','top'].includes(key)?'world-z':'distance',note:''});
+  const fill=(value,id,raw)=>{value=R.edit(value,{type:'edit',id,fields:Object.fromEntries(Object.entries(raw).map(([key,text])=>[key,{raw:String(text),unit:'mm',basis:basis(key)}]))});
+    for(const field of Object.keys(raw))value=R.edit(value,{type:'confirm',id,field});return value;};
+  const SET={bottom:'bottom',height:'height',wallThickness:'wall_thickness'};
+  const row=(value,id,uses,checks,omitted)=>{
+    const snapshot=structuredClone(value.records.find(item=>item.id===id)),entry=key=>({field:key,revision:snapshot.fields[key].revision,value:snapshot.fields[key].confirmation.value,confirmationSha256:sha(snapshot.fields[key].confirmation)});
+    return {recordId:id,revision:snapshot.revision,snapshot,uses:uses.map(key=>({...entry(key),setting:SET[key]})),checks:checks.map(key=>({...entry(key),purpose:'human-review'})),
+      omitted:omitted.map(([field,kind])=>kind==='clash'?{field,reason:'needs-review',detail:'contradiction'}:{field,reason:'missing-value',detail:'empty'}),missing:false,disposition:'adopted'};
+  };
+  const model=wall=>({id:'display-model',source:{},input:{mode:'plan',base_scene:'',settings:{bottom:0,height:2531,wall_thickness:wall}},result:{}});
+  let room=fill(R.edit(R.empty(),{type:'create',name:'客廳'}),'rd-1',{bottom:0,height:2531,top:2531,wallThickness:137});
+  room.reviews.push(await R.makeReview(room,'rd-1',model(137)));
+  // 範圍含 RC 柱、全部已核對：計數照實，但不寫成「房間高度」。
+  let even=fill(R.edit(structuredClone(room),{type:'create',kind:'rc-column',name:'核對柱'}),'rd-2',{x:0,y:0,width:400,depth:400,bottom:0,height:2531,top:2531});
+  even.reviews[0].scope.push(row(even,'rd-2',[],['x','y','width','depth','bottom','top','height'],[]));f.value=even;
+  assert.equal(f.UI.reviewSummary('display-model'),'明選 2 筆補資料已核對；不代表整張圖完整。頂高：僅人工核對（2531 mm），未直接供值。核對柱：僅供人工核對來源，未供值','R13_I63C_RC_SCOPE_NOT_CALLED_ROOM_HEIGHT');
+  // 僅核對來源的 RC 柱：底高＋高度≠頂高，逐列列出缺值與矛盾；整份只是已定子集。
+  let odd=fill(R.edit(structuredClone(room),{type:'create',kind:'rc-column',name:'核對柱'}),'rd-2',{bottom:0,height:2531,top:9999});
+  odd.reviews[0].scope.push(row(odd,'rd-2',[],[],[['x'],['y'],['width'],['depth'],['bottom','clash'],['top','clash'],['height','clash']]));
+  odd.reviews[0].completeness='defined-subset';f.value=odd;
+  assert.equal(f.UI.reviewSummary('display-model'),'僅依本次已定資料的條件結果；明選 2 筆仍有待補／待核對欄位。頂高：僅人工核對（2531 mm），未直接供值。'+
+    '核對柱：僅供人工核對來源，未供值（X 起點：缺值、Y 起點：缺值、寬：缺值、深：缺值、底高：矛盾、頂高：矛盾、高度：矛盾）','R13_I63C_SOURCE_ONLY_ROW_FIELDS_VISIBLE');
+  // 分列供值：未納入與人工核對逐欄標出紀錄名稱。
+  let split=fill(R.edit(R.edit(R.empty(),{type:'create',name:'甲'}),{type:'create',name:'乙'}),'rd-1',{bottom:0,height:2531,top:2531});split=fill(split,'rd-2',{wallThickness:137});
+  split.reviews.push({...structuredClone(room.reviews[0]),completeness:'defined-subset',scope:[row(split,'rd-1',['bottom','height'],['top'],[['wallThickness']]),
+    row(split,'rd-2',['wallThickness'],[],[['bottom'],['top'],['height']])]});f.value=split;
+  assert.equal(f.UI.reviewSummary('display-model'),'僅依本次已定資料的條件結果；明選 2 筆仍有待補／待核對欄位。未納入：甲 牆厚（選用）：缺值；乙 底高：缺值；乙 頂高：缺值；乙 高度：缺值。'+
+    '甲 頂高：僅人工核對（2531 mm），未直接供值','R13_I63C_SPLIT_SUPPLY_ROWS_NAMED');
+});
