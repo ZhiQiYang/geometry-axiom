@@ -1,0 +1,275 @@
+{
+  "sha": "8f835697d022be5296ac8c84a477dee3e0ab6e46",
+  "run": "47478114268",
+  "modes": {
+    "calibration": {
+      "artifact": 15915650912,
+      "sha256": "0194e3f18f29f2dcadbc5bd06eb1bca54a9038f3ed1eacdce2f15951076f944d",
+      "widths": {
+        "1400": {
+          "status": "product-gap",
+          "first": "H7_CALIBRATION_20MM_PER_UNIT",
+          "steps": 2,
+          "not_run": 38,
+          "raw_exit": 1,
+          "infra": 0,
+          "runtime": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "manifest_files": 16,
+          "detail": {
+            "expected": 20,
+            "actual": {
+              "sourceId": "7a5cfab80ae8f63091d75aea119db42eed6b1cc9f38741480d7539414908443b",
+              "page": 1,
+              "x": 0,
+              "y": 0,
+              "rot": 0,
+              "mmPerPx": 20.005000756042325,
+              "calibration": {
+                "points": [
+                  [
+                    30.000011337799936,
+                    404.99998677256673
+                  ],
+                  [
+                    230.00000377926662,
+                    404.99998677256673
+                  ]
+                ],
+                "distanceMm": 4001,
+                "inputValue": 4001,
+                "inputUnit": "mm"
+              }
+            }
+          }
+        },
+        "390": {
+          "status": "product-gap",
+          "first": "H7_CALIBRATION_20MM_PER_UNIT",
+          "steps": 2,
+          "not_run": 38,
+          "raw_exit": 1,
+          "infra": 0,
+          "runtime": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "manifest_files": 16,
+          "detail": {
+            "expected": 20,
+            "actual": {
+              "sourceId": "7a5cfab80ae8f63091d75aea119db42eed6b1cc9f38741480d7539414908443b",
+              "page": 1,
+              "x": 0,
+              "y": 0,
+              "rot": 0,
+              "mmPerPx": 20.004997144416475,
+              "calibration": {
+                "points": [
+                  [
+                    30.000005906628008,
+                    404.9999996062249
+                  ],
+                  [
+                    230.00003445533017,
+                    404.9999996062249
+                  ]
+                ],
+                "distanceMm": 4001,
+                "inputValue": 4001,
+                "inputUnit": "mm"
+              }
+            }
+          }
+        }
+      }
+    },
+    "withdrawals": {
+      "artifact": 15915555998,
+      "sha256": "5f7c4cd17ab9eff3f76f52d6758df4c425eb3066835748df38c3cd7cefd4def8",
+      "driver_sha256": "37b3d194b9f7f35819f366b3d34b19d280f65a1be35a8eb984017aa2b246a787",
+      "cases": 18
+    },
+    "reviewer-2": {
+      "artifact": 15915526555,
+      "sha256": "808efc74f7c68acca10395e7755c01fbeae00b73d5e54125c9335e89e0000d22",
+      "widths": {
+        "1400": {
+          "status": "product-gap",
+          "first": "H7_BATCH_UI",
+          "steps": 20,
+          "not_run": 20,
+          "raw_exit": 1,
+          "infra": 0,
+          "runtime": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "manifest_files": 35,
+          "detail": {
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "已核對的單面產品尚未提供整屋多選入口"
+          }
+        },
+        "390": {
+          "status": "product-gap",
+          "first": "H7_BATCH_UI",
+          "steps": 20,
+          "not_run": 20,
+          "raw_exit": 1,
+          "infra": 0,
+          "runtime": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "manifest_files": 35,
+          "detail": {
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "已核對的單面產品尚未提供整屋多選入口"
+          }
+        }
+      }
+    },
+    "reviewer-1": {
+      "artifact": 15915158071,
+      "sha256": "70354f2f8f84f882e1a6689dca13f976797fc36021478b29ba69075ffe2e0184",
+      "widths": {
+        "1400": {
+          "status": "product-gap",
+          "first": "H7_BATCH_UI",
+          "steps": 20,
+          "not_run": 20,
+          "raw_exit": 1,
+          "infra": 0,
+          "runtime": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "manifest_files": 35,
+          "detail": {
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "已核對的單面產品尚未提供整屋多選入口"
+          }
+        },
+        "390": {
+          "status": "product-gap",
+          "first": "H7_BATCH_UI",
+          "steps": 20,
+          "not_run": 20,
+          "raw_exit": 1,
+          "infra": 0,
+          "runtime": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "manifest_files": 35,
+          "detail": {
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "已核對的單面產品尚未提供整屋多選入口"
+          }
+        }
+      }
+    },
+    "reviewer-3": {
+      "artifact": 15915123026,
+      "sha256": "b9b0f8ed2d6d624a1993fad69e669b64ba37439b37c17e4d1e13855366c54224",
+      "widths": {
+        "1400": {
+          "status": "product-gap",
+          "first": "H7_BATCH_UI",
+          "steps": 20,
+          "not_run": 20,
+          "raw_exit": 1,
+          "infra": 0,
+          "runtime": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "manifest_files": 35,
+          "detail": {
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "已核對的單面產品尚未提供整屋多選入口"
+          }
+        },
+        "390": {
+          "status": "product-gap",
+          "first": "H7_BATCH_UI",
+          "steps": 20,
+          "not_run": 20,
+          "raw_exit": 1,
+          "infra": 0,
+          "runtime": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "manifest_files": 35,
+          "detail": {
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "已核對的單面產品尚未提供整屋多選入口"
+          }
+        }
+      }
+    },
+    "normal": {
+      "artifact": 15914732225,
+      "sha256": "25e2522d09be324bc25ffbc9a9c8df5c1c5f045f10abfac813e25e20617d8005",
+      "widths": {
+        "1400": {
+          "status": "product-gap",
+          "first": "H7_BATCH_UI",
+          "steps": 20,
+          "not_run": 20,
+          "raw_exit": 1,
+          "infra": 0,
+          "runtime": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "manifest_files": 35,
+          "detail": {
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "已核對的單面產品尚未提供整屋多選入口"
+          }
+        },
+        "390": {
+          "status": "product-gap",
+          "first": "H7_BATCH_UI",
+          "steps": 20,
+          "not_run": 20,
+          "raw_exit": 1,
+          "infra": 0,
+          "runtime": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "manifest_files": 35,
+          "detail": {
+            "selector": "[data-ft-batch-open]",
+            "requiredHook": "[data-ft-batch-open]",
+            "productVersion": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+            "responsible": [
+              "H2",
+              "H4"
+            ],
+            "reason": "已核對的單面產品尚未提供整屋多選入口"
+          }
+        }
+      }
+    }
+  },
+  "differences": []
+}
