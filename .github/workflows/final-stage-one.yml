@@ -1,0 +1,31 @@
+name: Verify the committed stage-one evidence and fixed-path strict gate
+on:
+  push:
+    branches: [codex/line4-me-560-final-guards-v1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 1383e576def68bcab87d021375a9c2827de654ef
+          path: product
+          persist-credentials: false
+      - working-directory: product
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          GIT_TERMINAL_PROMPT: '0'
+        run: python3 -Bu ../control/final_guard.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: final-stage-one-gates
+          path: ${{ runner.temp }}/final-gates
+          if-no-files-found: error
