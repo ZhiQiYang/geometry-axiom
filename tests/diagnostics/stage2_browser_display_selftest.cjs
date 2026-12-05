@@ -156,17 +156,18 @@ test('H7_BROWSER_FITS_THE_OBJECT_CANVAS_BEFORE_SELECTING_A_ROOM_CARD',opt,async(
 });
 
 test('H7_BROWSER_RECHECKS_A_VISIBLE_LESSON_AFTER_A_BODY_HIT',opt,async()=>{
-  const target=vm.runInContext('UI.prototype.target',driverScope());
+  const {target,interactionFailure}=vm.runInContext('UI.prototype',driverScope());
   const obscured={hit:false,disabled:false,scroll:null,hitElement:'BODY'};
   const ready={hit:true,disabled:false,x:337,y:358};
   let reads=0;
   const ui={page:{evaluate:async()=>++reads===1?obscured:ready},pause:async()=>{},
-    gap:detail=>{throw Object.assign(Error(detail.reason),{detail});}};
+    marker:'H7_FEATURES_UI',transportGuard:()=>{},interactionFailure};
   await assert.doesNotReject(async()=>assert.equal(await target.call(ui,'.guidance-dismiss'),ready),
     'H7_BROWSER_RECHECKS_A_VISIBLE_LESSON_AFTER_A_BODY_HIT');
   assert.equal(reads,2);
   reads=0;
-  await assert.rejects(()=>target.call(ui,'#someOtherControl'),error=>error.detail?.state===obscured);
+  await assert.rejects(()=>target.call(ui,'#someOtherControl'),error=>
+    error.marker==='H7_UI_INTERACTION_UNVERIFIED'&&error.detail?.state===obscured);
   assert.equal(reads,1);
   reads=0;ui.page.evaluate=async()=>{reads++;return obscured;};
   await assert.rejects(()=>target.call(ui,'.guidance-dismiss'),error=>error.detail?.state===obscured);
