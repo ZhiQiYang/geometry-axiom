@@ -9,6 +9,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -121,6 +122,46 @@ class AxiomTraceabilityContracts(unittest.TestCase):
             self.assertEqual(data, {"schema": "geometry-axiom-status-check/1", "clauses": 3, "markers": 3, "missing": []},
                              "X4_EXACT_STATUS_SUMMARY")
             self.assertEqual(before, self.tree_bytes(root), "X4_STATUS_GUARD_IS_READ_ONLY")
+
+    def test_ignored_export_beneath_ancestor_git_keeps_its_own_inventory(self):
+        """匯出根目錄不是祖先 Git 的 checkout；忽略規則不能清空其候選。"""
+        with self.fixture() as root, tempfile.TemporaryDirectory(prefix="x4-ancestor-git-") as folder:
+            self.write(root, "geometry-core/guard.c", "/* I1 */ int x4_guard(void) { return 1; }\n")
+            baseline, _ = self.success(root)
+            ancestor = Path(folder)
+            subprocess.run(["git", "init", "-q", str(ancestor)], check=True, capture_output=True)
+            self.write(ancestor, ".gitignore", ".hidden/\n")
+            nested = ancestor / ".hidden" / "export"
+            shutil.copytree(root, nested)
+            inherited = subprocess.run(["git", "-C", str(nested), "ls-files", "-z", "--cached",
+                                        "--others", "--exclude-standard"], capture_output=True, check=True)
+            self.assertEqual(inherited.stdout, b"", "X4_ANCESTOR_IGNORES_EXPORT_PRECONDITION")
+            before = self.tree_bytes(nested)
+            actual, _ = self.success(nested)
+            self.assertEqual(actual["scan_scope"]["inventory"], "filesystem-export",
+                             "X4_NESTED_EXPORT_USES_FILESYSTEM")
+            self.assertEqual(actual, baseline, "X4_NESTED_EXPORT_PRESERVES_FULL_REPORT")
+            self.assertEqual(before, self.tree_bytes(nested), "X4_NESTED_EXPORT_IS_READ_ONLY")
+
+    def test_exact_checkout_keeps_tracked_and_unignored_new_source_inventory(self):
+        """真正 checkout 仍使用 Git inventory，保留新檔並排除被忽略的來源。"""
+        with self.fixture() as root:
+            subprocess.run(["git", "init", "-q", str(root)], check=True, capture_output=True)
+            self.write(root, ".gitignore", "/geometry-core/ignored.c\n")
+            self.write(root, "geometry-core/tracked.c", "/* D1 */ int tracked(void) { return 1; }\n")
+            subprocess.run(["git", "-C", str(root), "add", "geometry-core/tracked.c"],
+                           check=True, capture_output=True)
+            self.write(root, "tests/test_untracked.py", "def test_new():\n    assert True  # I1\n")
+            self.write(root, "geometry-core/ignored.c", "/* R5 */ int ignored(void) { return 0; }\n")
+            data, _ = self.success(root)
+            self.assertEqual(data["scan_scope"]["inventory"], "git-tracked-and-unignored-new-files",
+                             "X4_CHECKOUT_USES_GIT_INVENTORY")
+            candidates = {hit["path"] for row in data["rows"] for group in row["candidates"].values()
+                          for hit in group}
+            self.assertEqual(candidates, {"geometry-core/tracked.c", "tests/test_untracked.py"},
+                             "X4_CHECKOUT_PRESERVES_TRACKED_AND_NEW_SCOPE")
+            self.assertEqual(data["scan_scope"]["scanned_files"], 2,
+                             "X4_CHECKOUT_EXCLUDES_IGNORED_SOURCE")
 
     def test_current_ssot_has_one_status_marker_for_every_clause(self):
         data, _ = self.success(ROOT, check=True)
