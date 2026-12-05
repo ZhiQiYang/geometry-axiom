@@ -1021,6 +1021,30 @@ class NativeShardCoverage(unittest.TestCase):
                          {row['name']: row['order'] for row in h4_rows},
                          'H4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
 
+    def test_h4_new_suites_have_independent_ci_receipts(self):
+        # Same four H4 pins, same live registry, same original validators.
+        # Kept out of test_workspace_historical_budget because the R205D
+        # adversary replays that method on a fixed offline main 16f64b65
+        # fixture that can never contain H4 rows.
+        added = native_shards.added_suite_costs()
+        rows = (native_registry.load_registry(run_all.ROOT)
+                if native_registry.active(run_all.ROOT) else [])
+        h4_rows = [row for row in rows if row['name'] in H4_ADDED_SUITES]
+        self.assertEqual(len(H4_ADDED_SUITES), len(h4_rows),
+                         'H4_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(H4_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in h4_rows},
+                         'H4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(H4_ADDED_SUITES, set(added) & H4_ADDED_SUITES,
+                         'H4_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        try:
+            cohorts = historical_native_registry.classify(run_all.ROOT, rows, added)
+        except ValueError as error:
+            self.fail('R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS: ' + str(error))
+        self.assertFalse(
+            (set(added) & H4_ADDED_SUITES) - cohorts['new'],
+            'H4_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+
     def test_workspace_historical_budget(self):
         # Keep the PR's 321-suite/four-shard proof separate from R379's
         # 318-suite history and the current 324-suite/six-shard plan.
@@ -1036,14 +1060,6 @@ class NativeShardCoverage(unittest.TestCase):
                          'U1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
         self.assertEqual(U1_ADDED_SUITES, set(added) & U1_ADDED_SUITES,
                          'U1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        h4_rows = [row for row in rows if row['name'] in H4_ADDED_SUITES]
-        self.assertEqual(len(H4_ADDED_SUITES), len(h4_rows),
-                         'H4_NEW_SUITES_REGISTERED_ONCE')
-        self.assertEqual(H4_ADDED_ORDERS,
-                         {row['name']: row['order'] for row in h4_rows},
-                         'H4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
-        self.assertEqual(H4_ADDED_SUITES, set(added) & H4_ADDED_SUITES,
-                         'H4_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]
         self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),
                          'PF6_NEW_SUITES_REGISTERED_ONCE')
@@ -1115,9 +1131,6 @@ class NativeShardCoverage(unittest.TestCase):
             self.fail('R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS: ' + str(error))
         verified = cohorts['verified_added']
         fragment_additions = cohorts['new']
-        self.assertFalse(
-            (set(added) & H4_ADDED_SUITES) - fragment_additions,
-            'H4_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
         historical_additions = set(added) - fragment_additions
         self.assertFalse(
             (set(added) & U1_ADDED_SUITES) - fragment_additions,
