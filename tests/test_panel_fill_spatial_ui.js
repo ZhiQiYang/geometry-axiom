@@ -159,4 +159,7 @@ test('PF5_UI_EXISTING_ENTRY: the shipped workspace combines native spatial outpu
   assert.equal(env.W.render(pane,11),true);assert.equal((rendered.match(/data-pf5-spatial=/g)||[]).length,1);
   assert.match(rendered,/data-pf5-source-details/);assert.match(rendered,/完整完成面與宿主來源/);
   assert.doesNotMatch(rendered,/原生 h／框架／完整邊鍵/);assert.match(rendered,/整體 complete:false/);
+  // H4-10 (decision package item 10): the workspace frame must not claim a pair
+  // diagnostic or an unselected joint policy that the native wire no longer carries.
+  assert.doesNotMatch(rendered,/交界|共同邊|接法|joinPolicy|minimumL1Gap/,'PF5_UI_ENTRY_NO_PAIR_CLAIM');
 });
