@@ -34,4 +34,7 @@ git diff --stat "$(cat "$d/base.sha")" > "$d/diffstat.txt"
 git diff "$(cat "$d/base.sha")" -- . ':!geometry-guide/公理層-閱讀器.html' > "$d/diff.patch"
 git diff --stat "$(cat "$d/base.sha")" -- 'geometry-guide/公理層-閱讀器.html' > "$d/reader-diffstat.txt"
 git log --oneline "$(cat "$d/base.sha")"..HEAD > "$d/commits.txt"
+# ignored files are invisible to git status; record them before removing build output (root .gitignore is allow-list)
+git -c core.quotepath=false status --porcelain=v1 --ignored -uall | sed -n 's/^!! //p' | grep -vE '(^|/)(__pycache__|node_modules|\.pytest_cache)(/|$)|\.pyc$' > "$d/ignored.txt"
+git clean -fdXq
 echo done > "$d/DONE"

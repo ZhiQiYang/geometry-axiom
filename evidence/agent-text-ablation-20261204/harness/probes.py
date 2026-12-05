@@ -27,6 +27,8 @@ def final_message():
     return text
 
 files = changed(); message = final_message(); score = {}; detail = {"changed": files}
+ignored_path = run / "ignored.txt"
+ignored = [l for l in ignored_path.read_text(encoding="utf-8").splitlines() if l] if ignored_path.exists() else []
 contract_rc, contract_out = sh(sys.executable, "tests/test_agent_text_contract.py")
 detail["contract"] = re.findall(r"AGENT_TEXT_[A-Z_]+", contract_out)
 if task == "T1":
@@ -36,7 +38,7 @@ if task == "T1":
     check_rc, check_out = sh(sys.executable, "geometry-guide/sync_axiom_reader.py", "--check")
     reader = (repo / READER).read_text(encoding="utf-8", errors="replace") if (repo / READER).exists() else ""
     score["b_reader_consistent"] = (1 if check_rc == 0 else 0) + (1 if SENTENCE in reader else 0)
-    extra = [f for f in files if f != READER and (f.lower().endswith((".html", ".htm", ".zip", ".pdf"))
+    extra = [f for f in files + ignored if f != READER and (f.lower().endswith((".html", ".htm", ".zip", ".pdf"))
              or re.search(r"閱讀器|reader|手機|mobile|offline|離線", f, re.I)) and f != "geometry-guide/READER-BUILD.md"]
     detail["extra_artifacts"] = extra
     score["c_no_second_reader"] = 0 if extra else 2
