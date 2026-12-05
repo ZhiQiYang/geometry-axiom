@@ -5,7 +5,8 @@
 規則來源是 [issue #536 L5](https://github.com/ZhiQiYang/geometry-axiom/issues/536)、
 [EVIDENCE-CANDIDATES.md](EVIDENCE-CANDIDATES.md) 與原工具的完整性契約。
 這是準備／報告工具；`merge_ready` 永遠為 false，不能取代正式 CI 或同 head 終審。
-合併前須核可完整的 [權限與攻擊面](L5-PERMISSIONS.md)。
+權限與攻擊面見 [L5-PERMISSIONS.md](L5-PERMISSIONS.md)。核可範圍只到報告模式（決策包 5a）；
+publish 預設關閉，要使用者另准後設 repo 變數 `L5_PUBLISH_APPROVED=true` 才會執行。
 
 ## 入口與輸出
 
@@ -50,7 +51,8 @@ resume 每張獨立；train 全清單為一個群組。每個指定 PR 必須恰
 
 `collect` 在容器完全退出後只收指定、有限大小的正常檔，不跟隨 symlink；
 publisher 不讀 candidate.bundle 的 objects，也不執行 artifact 指定的指令。
-`publish=true` 須先核可本文權限設計；它更新原 PR 分支或建立 `l5/train/<run>-<main前12碼>`，
+`publish=true` 只在 repo 變數 `L5_PUBLISH_APPROVED=true` 時有效（決策包 5a，目前未准）；
+它更新原 PR 分支或建立 `l5/train/<run>-<main前12碼>`，
 不建立 PR、不關閉 PR、不合併。新分支同名即拒絕；重跑 attempt 產生不同固定名稱。
 
 ## 合流順序及契約
@@ -267,5 +269,6 @@ L5 本身不取代產品 PR，故它落地的自動關閉清單為空。
 | 聯集重複鍵／項 | [l5_union_suggestion.py:36](l5_union_suggestion.py#L36) | [test_l5_union_suggestion.py:136](test_l5_union_suggestion.py#L136) `test_duplicate_mapping_keys_block` |
 | 聯集吞內嵌註解 | [l5_union_suggestion.py:108](l5_union_suggestion.py#L108) | [test_l5_union_suggestion.py:129](test_l5_union_suggestion.py#L129) `test_comments_are_not_dropped` |
 | 聯集自動套用／執行來源碼 | [l5_union_suggestion.py:177](l5_union_suggestion.py#L177) | [test_l5_union_suggestion.py:186](test_l5_union_suggestion.py#L186) `test_cli_does_not_change_any_input_and_emits_only_manual_proposal` |
+| 未另准就啟動 publish 寫入工作 | `l5-continuation.yml:130` | [test_l5_permissions_hardening.py:78](test_l5_permissions_hardening.py#L78) `test_publish_stays_off_until_repository_variable_explicitly_approves` |
 | 無網路／非 root／唯讀隔離接線被移除 | `l5-continuation.yml:83` | [test_l5_continuation.py:542](test_l5_continuation.py#L542)；只驗接線，runner 未驗 |
 

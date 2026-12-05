@@ -14,7 +14,7 @@ on:
         default: all
         type: string
       publish:
-        description: Publish only after approval of the permission design
+        description: Ignored until repository variable L5_PUBLISH_APPROVED is true (decision 5a)
         required: true
         default: false
         type: boolean
@@ -124,7 +124,10 @@ jobs:
           retention-days: 14
   publish:
     needs: prepare
+    # 決策包 5a（2026-12-05）：只核可報告模式。寫入工作預設關閉；使用者另准 publish 後，
+    # 才可由擁有者在 repo 設定變數 L5_PUBLISH_APPROVED=true。見 .github/scripts/L5-PERMISSIONS.md。
     if: >-
+      vars.L5_PUBLISH_APPROVED == 'true' &&
       inputs.publish && inputs.mode != 'report' &&
       github.repository == 'ZhiQiYang/geometry-axiom' &&
       github.repository_owner_id == '59477728' &&

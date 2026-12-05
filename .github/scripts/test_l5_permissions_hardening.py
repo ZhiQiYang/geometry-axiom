@@ -35,7 +35,7 @@ def permits(condition, context):
             if context.get(term) is not True:
                 return False
             continue
-        match = re.fullmatch(r"((?:github|inputs)\.[a-z_]+)\s*(==|!=)\s*'([^']*)'", term)
+        match = re.fullmatch(r"((?:github|inputs)\.[a-z_]+|vars\.[A-Z0-9_]+)\s*(==|!=)\s*'([^']*)'", term)
         if not match:
             raise AssertionError("L5H_JOB_GUARD_GRAMMAR: " + term)
         key, operator, value = match.groups()
@@ -56,7 +56,7 @@ class PermissionHardeningTests(unittest.TestCase):
                 "github.actor": "ZhiQiYang", "github.triggering_actor": "ZhiQiYang",
                 "github.ref": "refs/heads/main", "github.event_name": "workflow_dispatch",
                 "github.workflow_ref": "ZhiQiYang/geometry-axiom/.github/workflows/l5-continuation.yml@refs/heads/main",
-                "inputs.publish": True, "inputs.mode": "resume"}
+                "inputs.publish": True, "inputs.mode": "resume", "vars.L5_PUBLISH_APPROVED": "true"}
 
     def test_prepare_and_publish_gate_every_identity_before_runner_allocation(self):
         source = WORKFLOW.read_text()
@@ -74,6 +74,32 @@ class PermissionHardeningTests(unittest.TestCase):
         guard = job_guard(WORKFLOW.read_text(), "publish")
         for changes in ({"inputs.publish": False}, {"inputs.mode": "report"}):
             self.assertFalse(permits(guard, {**self.valid_context(), **changes}), "L5H_PUBLISH_OPT_OUT")
+
+    def test_publish_stays_off_until_repository_variable_explicitly_approves(self):
+        # 決策包 5a（2026-12-05）：准合併但只用報告模式；publish 等審批關卡設好後另准。
+        # 未設定的 repo 變數在 GitHub 運算式裡是空字串，因此預設必須關閉寫入工作。
+        source = WORKFLOW.read_text()
+        guard = job_guard(source, "publish")
+        approved = self.valid_context()
+        self.assertTrue(permits(guard, approved), "L5H_PUBLISH_REPORT_ONLY: positive control")
+        for mode in ("resume", "train"):
+            for value in (None, "", "false", "0", "1", "yes"):
+                context = {**approved, "inputs.mode": mode}
+                if value is None:
+                    context.pop("vars.L5_PUBLISH_APPROVED")
+                else:
+                    context["vars.L5_PUBLISH_APPROVED"] = value
+                with self.subTest(mode=mode, value=value):
+                    self.assertFalse(permits(guard, context), "L5H_PUBLISH_REPORT_ONLY: " + mode + ":" + repr(value))
+        unapproved = {key: value for key, value in approved.items() if not key.startswith("vars.")}
+        self.assertTrue(permits(job_guard(source, "prepare"), {**unapproved, "inputs.mode": "report"}),
+                        "L5H_REPORT_NEEDS_NO_APPROVAL")
+        jobs = re.findall(r"^  ([A-Za-z_-]+):\n", source.split("\njobs:\n", 1)[1], re.M)
+        for job in jobs:
+            block = re.search(r"^  " + job + r":\n(.*?)(?=^  [A-Za-z_-]+:|\Z)", source, re.M | re.S).group(1)
+            if re.search(r"(?m)^\s+contents:\s*write\s*$", block):
+                with self.subTest(write_job=job):
+                    self.assertFalse(permits(job_guard(source, job), unapproved), "L5H_PUBLISH_REPORT_ONLY: write job " + job)
 
     def test_container_base_is_immutable_and_not_build_arg_overrideable(self):
         source = (HERE / "l5-preparation.Dockerfile").read_text()

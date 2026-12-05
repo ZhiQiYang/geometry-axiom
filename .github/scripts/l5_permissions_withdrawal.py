@@ -49,6 +49,8 @@ CASES = [
      "github.repository == 'ZhiQiYang/geometry-axiom'", "publish"),
     ("publish-actor", WORKFLOW, "test_prepare_and_publish_gate_every_identity_before_runner_allocation", "L5H_JOB_IDENTITY",
      "github.actor == 'ZhiQiYang'", "github.repository == 'ZhiQiYang/geometry-axiom'", "publish"),
+    ("publish-report-only-gate", WORKFLOW, "test_publish_stays_off_until_repository_variable_explicitly_approves",
+     "L5H_PUBLISH_REPORT_ONLY", "      vars.L5_PUBLISH_APPROVED == 'true' &&\n", "", "publish"),
     ("atomic-before-oid", PRODUCT, "test_raced_ref_is_rejected_even_when_update_would_be_fast_forward", "L5H_EXPECTED_OLD_ATOMIC",
      '"beforeOid": package["old"], ', "", None),
     ("atomic-before-oid-e2e", PRODUCT, "test_prepare_replay_object_upload_and_final_race_control_end_to_end", "L5H_E2E_EXPECTED_OLD",
