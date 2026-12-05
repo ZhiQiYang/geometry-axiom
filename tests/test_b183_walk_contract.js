@@ -87,7 +87,7 @@ test('B183_POINTER_TRANSPORT_FAILURE_IS_ERROR_WITH_CLEANUP', async () => {
 
 test('B183_SIX_OBSERVATIONS_ARE_MANDATORY_CHECKS', () => {
   const source = fs.readFileSync(path.join(root, 'walk_flow.js'), 'utf8');
-  const codes = ['S5_FINISH_FRAME_FROM_FACE_PLACEMENT', 'S5_MATERIAL_RETURNS_TO_FINISH_FORM',
+  const codes = ['S5_FINISH_FRAME_NO_DEFAULT', 'S5_MATERIAL_RETURNS_TO_FINISH_FORM',
     'S5_THRESHOLD_RETURN_KEEPS_DRAFT', 'S5_PARAM_BUTTONS_NOT_COVERED_BY_LESSON',
     'SAVE_A_FILE_MENU_CLICKABLE_IN_FACE', 'B0_CARD_ENTER_BUTTON_CLICKABLE'];
   for (const code of codes) {
@@ -96,7 +96,7 @@ test('B183_SIX_OBSERVATIONS_ARE_MANDATORY_CHECKS', () => {
   }
   assert.match(source, /R\.required\.every\(check => check\.pass\)/, 'B183_REQUIRED_COUNTS_AFFECT_EXIT');
   assert.match(source, /checks\.length === 1 && checks\[0\]\.pass === true/, 'B183_MISSING_OR_DUPLICATE_REJECTED');
-  assert.match(source, /\['0', '0', '3000', '\+X', '\+Y', '\+Z', ''\]/, 'B183_D41_SIDE_STAYS_UNSELECTED');
+  assert.match(source, /\['', '', '', '', '', '', ''\]/, 'B183_D41_FRAME_STAYS_UNSET');
 });
 
 test('B183_POINTER_INSTRUMENTATION_NEVER_EXECUTES_PRODUCT_ACTIONS', () => {

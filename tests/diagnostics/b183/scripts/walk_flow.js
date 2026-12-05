@@ -15,7 +15,7 @@ const R = { phase: PHASE, viewport: { width: VW, height: VH }, steps: [], checks
 const ok = L.checker(R);
 const observe = (code, pass, evidence) => R.observations.push({ code, pass: !!pass, ...evidence });
 const REQUIRED = {
-  A: ['S5_FINISH_FRAME_FROM_FACE_PLACEMENT', 'S5_MATERIAL_RETURNS_TO_FINISH_FORM',
+  A: ['S5_FINISH_FRAME_NO_DEFAULT', 'S5_MATERIAL_RETURNS_TO_FINISH_FORM',
     'S5_THRESHOLD_RETURN_KEEPS_DRAFT', 'S5_PARAM_BUTTONS_NOT_COVERED_BY_LESSON', 'SAVE_A_FILE_MENU_CLICKABLE_IN_FACE'],
   B: ['B0_CARD_ENTER_BUTTON_CLICKABLE'], C: []
 };
@@ -279,13 +279,13 @@ async function phaseA() {
     const beforeOpen = await cp();
     await openProductWorkspace();
     rec.mode = await S.p.$eval('[data-face-product-mode]', s => s.value);
-    // 完成面框架是否從面 1 的放置（origin 0 0 3000、u +x、v +y）帶入
+    // 面 1 已放置（origin 0 0 3000、u +x、v +y），新完成面框架仍不得帶入（D41:853 沒有高度預設；決策包第 6 題第 2 項）
     rec.framePrefill = await S.p.evaluate(() => ['origin.0', 'origin.1', 'origin.2', 'U', 'V', 'N', 'side'].map(k => document.querySelector(`[data-pf-field="${k}"]`)?.value ?? null));
     await shot('5-finish-form-prefill');
     rec.afterOpen = L.strip(await cp());
-    // D41：s 是獨立明選輸入。placement 只能預填 O/U/V/N 六欄；沒有高度或側別預設。
-    ok('S5_FINISH_FRAME_FROM_FACE_PLACEMENT',
-      equalDraft(rec.framePrefill, ['0', '0', '3000', '+X', '+Y', '+Z', '']) && unchanged(beforeOpen, rec.afterOpen),
+    // D41：位置、方向與結構側都由框架明示；O/U/V/N 與 s 七欄全空。
+    ok('S5_FINISH_FRAME_NO_DEFAULT',
+      equalDraft(rec.framePrefill, ['', '', '', '', '', '', '']) && unchanged(beforeOpen, rec.afterOpen),
       { prefill: rec.framePrefill, placement: 'origin 0 0 3000 u +x v +y', before: L.strip(beforeOpen), after: rec.afterOpen });
     await L.fill(S, F('name'), 'E2E 天花完成面');
     rec.beforeMaterialDraft = await draftFields();

@@ -14,16 +14,6 @@ window.PanelFillWorkspace = (() => {
   const fillRecords=(s,id)=>s.snapshot.panelFills.filter(r=>r.definition.finishSurfaceId===id);
   const hostRecords=(s,id)=>s.snapshot.derivedPlacements.filter(r=>r.definition.fillId===id);
   const gridRecords=(s,id)=>list(s.snapshot.fillGrids).filter(r=>r.definition.hostId===id);
-  // Copy a native frame into an unsubmitted draft. Never infer N or structure side.
-  const axisWord=v=>Array.isArray(v)&&v.length===3&&v.every(Number.isSafeInteger)?
-    ({'1,0,0':'+X','-1,0,0':'-X','0,1,0':'+Y','0,-1,0':'-Y','0,0,1':'+Z','0,0,-1':'-Z'}[v.join(',')]??''):'';
-  function placementFrame(s) {
-    const choices=list(s.placements).filter(p=>p.boundary===s.boundaryId&&!p.derived);
-    const p=s.sourcePlacementId!==null?choices.find(p=>p.id===s.sourcePlacementId):choices.length===1?choices[0]:null;
-    if(!p||!Array.isArray(p.origin)||p.origin.length!==3||!p.origin.every(v=>Number.isSafeInteger(v)&&Math.abs(v)<=100000000)||
-       ![p.u,p.v,p.normal].every(axisWord))return null;
-    return {origin:p.origin.map(String),U:axisWord(p.u),V:axisWord(p.v),N:axisWord(p.normal)};
-  }
   const parameters=s=>list(s.sources?.parameters).flatMap(p=>list(p.fields).filter(f=>f.type==='dimension').map(f=>({
     key:p.id+':'+f.id,label:`${p.name} / ${f.name}（${p.id}:${f.id}）`,parameterId:p.id,fieldId:f.id,value:f.value})));
   function sourceDraft(value,host=false) {
@@ -58,7 +48,6 @@ window.PanelFillWorkspace = (() => {
     s.draft={finishId:value?.id??s.ids.finishSurface,name:value?.name??'',origin:value?.frame.origin.map(String)??['','',''],
       U:value?.frame.U??'',V:value?.frame.V??'',N:value?.frame.N??'',side:value?String(value.structureSide):'',
       obstacles:value?clone(value.obstacles):[],fill:false,host:false,remove:null};
-    if(!value){const frame=placementFrame(s);if(frame)Object.assign(s.draft,frame);} // B183_FRAME_PREFILL
     selectFill(s,record?String(fillRecords(s,record.id)[0]?.definition.id??'new'):'new');
   }
   function selectFill(s,idValue) {
@@ -144,7 +133,7 @@ window.PanelFillWorkspace = (() => {
       ${select('完成面','selectFinish',s.selection.finish??'new',[...finishes.map(r=>[r.id,`${r.name} · #${r.id}`]),['new','新增完成面']])}
       ${d.remove?`<p class="pf-warning">待刪除 ${esc(d.remove[0])} #${esc(d.remove[1])}。預覽會檢查全部依賴，確認前正式資料保持不變。</p><button type="button" data-pf-action="restore-edit">返回編輯</button>`:`
       ${input('完成面名稱','name',d.name,'maxlength="160"')}
-      <fieldset><legend>完成面框架（預填為值快照；預覽、確認後才寫入）</legend><div class="pf-fields">${d.origin.map((v,i)=>input(['O.x mm','O.y mm','O.z mm'][i],'origin.'+i,v,'inputmode="numeric"')).join('')}${['U','V','N'].map(k=>select(k+' 軸向',k,d[k],axes)).join('')}${select('結構側','side',d.side,[['','請明選'],['1','+N 側'],['-1','−N 側']])}</div></fieldset>
+      <fieldset><legend>明設完成面框架（值快照，不會改寫投影定義）</legend><div class="pf-fields">${d.origin.map((v,i)=>input(['O.x mm','O.y mm','O.z mm'][i],'origin.'+i,v,'inputmode="numeric"')).join('')}${['U','V','N'].map(k=>select(k+' 軸向',k,d[k],axes)).join('')}${select('結構側','side',d.side,[['','請明選'],['1','+N 側'],['-1','−N 側']])}</div></fieldset>
       <fieldset><legend>明選障礙（只有勾選來源參與）</legend><div class="pf-obstacles">${obstacleOptions.map(r=>`<label><input type="checkbox" data-pf-obstacle="${esc(r.ref)}"${d.obstacles.includes(r.ref)?' checked':''}>${esc(r.name)} · ${esc(r.ref)}</label>`).join('')||'<p>目前沒有柱樑；空集合不套用障礙。</p>'}</div></fieldset>
       ${s.selection.finish!==null?'<button type="button" data-pf-action="delete-finish">刪除此完成面候選</button>':''}
       ${select('鋪排定義','selectFill',s.selection.fill??'new',[...fills.map(r=>[r.definition.id,'鋪排 #'+r.definition.id]),['new','新增鋪排']])}
@@ -374,7 +363,7 @@ window.PanelFillWorkspace = (() => {
   function suspendForSource(s) {
     if(s.retired||!A.isCurrent(s.owner)||!s.draft)return null;
     const pin=s.owner,bookmark={boundaryId:s.boundaryId,placementId:s.sourcePlacementId,draft:clone(s.draft),selection:clone(s.selection),definitions:selectedDefinitions(s),
-      navigation:navigationOwner(),view:{snapshot:s.snapshot,sources:s.sources,objects:s.objects,ids:s.ids,placements:s.placements,contract:s.contract}};
+      navigation:navigationOwner(),view:{snapshot:s.snapshot,sources:s.sources,objects:s.objects,ids:s.ids,contract:s.contract}};
     bookmark.sameSource=()=>{
       const p=ReferenceWorkspace.getProjectState();
       return ReferenceWorkspace.context()===pin.context&&p.contextToken===pin.contextToken&&p.id===pin.projectId&&

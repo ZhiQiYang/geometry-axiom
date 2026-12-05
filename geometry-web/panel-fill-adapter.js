@@ -221,7 +221,7 @@
     async read() {
       const generation=this.generation, first=checked(await apiRequest('panel-fill-read'));
       this.assertCurrent(generation);const c=contract(first);
-      const [engineering,objects,ids,surfaces]=await Promise.all(['engineering-read','objects','newid','surfaces'].map(async cmd=>checked(await apiRequest(cmd))));
+      const [engineering,objects,ids]=await Promise.all(['engineering-read','objects','newid'].map(async cmd=>checked(await apiRequest(cmd))));
       this.assertCurrent(generation);
       const last=checked(await apiRequest('panel-fill-read'));this.assertCurrent(generation);
       const final=contract(last);if(final.revision!==c.revision)throw new Error('讀取期間原生來源已變更，請重新開啟。');
@@ -229,7 +229,6 @@
       this.snapshot=final.state;this.snapshotFresh=true;this.contract=final;this.revision=last.revision;
       this.owner.nativeRevision=workspace().getEvidenceState?.().nativeRevision??null;
       this.sources=engineering.state;this.objects=objects;this.ids=ids;
-      this.placements=Array.isArray(surfaces.surfaces)?surfaces.surfaces:[];
       this.phase='editing';this.reason=final.completeForScope?'請設定完成面與鋪排，再由原生預覽。':'來源不完整；可檢視及修正定義，尚不可確認。';
       return this;
     }

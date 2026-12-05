@@ -1,28 +1,33 @@
 /* 18-3: existing product handlers; these test doubles do not prove browser behavior. */
 'use strict';
 const {assert,fs,path,vm,test,ROOT,copy,tick,settle,environment,officialFinish,frame,engineeringEnvironment}=require('./helpers/b183_finish_form_harness.cjs');
-test('S5_FINISH_FRAME_FROM_FACE_PLACEMENT: native frame is only a draft, with no inferred structure side',async()=>{
-  const e=environment(),before=copy(e.state);await e.open();
-  assert.deepEqual(frame(e.current.draft),{origin:['0','0','3000'],U:'+X',V:'+Y',N:'+Z',side:''},'S5_FINISH_FRAME_FROM_FACE_PLACEMENT');
+// S5_FINISH_FRAME_FROM_FACE_PLACEMENT and S5_FRAME_EXPLICIT_PLACEMENT are withdrawn:
+// 公理層 D41（:853）「位置及方向由框架明示，沒有高度預設」; no clause allows copying a
+// placement frame (O.z included) into a new finish draft (決策包 2026-12-05 第 6 題第 2 項).
+test('S5_FINISH_FRAME_NO_DEFAULT: a new finish form leaves O/U/V/N and side blank even with one face placement',async()=>{
+  const e=environment(),before=copy(e.state),call=e.c.apiRequest;e.c.apiRequest=async command=>command==='surfaces'?{ok:false,error:'不該讀取'}:call(command);
+  await e.open();
+  assert.deepEqual(frame(e.current.draft),{origin:['','',''],U:'',V:'',N:'',side:''},'S5_FINISH_FRAME_NO_DEFAULT');
   assert.equal(e.current.dirty,false);assert.equal(e.current.candidate,null);assert.deepEqual(e.state,before);
-  assert.ok(e.calls.every(c=>['panel-fill-read','engineering-read','objects','surfaces','newid'].includes(c)),'S5_FRAME_READ_ONLY');
-  e.current.draft.name='草稿';assert.throws(()=>e.W._test.operations(e.current),/結構側/,'S5_FRAME_SIDE_REQUIRES_CHOICE');
+  assert.ok(e.calls.every(c=>['panel-fill-read','engineering-read','objects','newid'].includes(c)),'S5_FRAME_READ_ONLY');
+  assert.match(e.html,/<legend>明設完成面框架（值快照，不會改寫投影定義）<\/legend>/,'S5_FINISH_FRAME_NO_DEFAULT_LEGEND');
+  Object.assign(e.current.draft,{name:'草稿',origin:['0','0','3000'],U:'+X',V:'+Y',N:'+Z'});assert.throws(()=>e.W._test.operations(e.current),/結構側/,'S5_FRAME_SIDE_REQUIRES_CHOICE');
 });
 test('S5_FRAME_NO_PLACEMENT: missing, ambiguous, derived and old bridge frames remain blank',async()=>{
   for(const adjust of [e=>e.placements.splice(0),e=>e.placements.push({...copy(e.placements[0]),id:14}),e=>e.placements[0].derived=true,e=>delete e.placements[0].normal]){
     const e=environment();adjust(e);await e.open();assert.deepEqual(frame(e.current.draft),{origin:['','',''],U:'',V:'',N:'',side:''},'S5_FRAME_NO_PLACEMENT');
   }
 });
-test('S5_FRAME_EXPLICIT_PLACEMENT: explicit focused placement wins, including id zero',async()=>{
+test('S5_FRAME_FOCUSED_PLACEMENT_NO_DEFAULT: an explicitly focused placement, including id zero, does not prefill either',async()=>{
   const e=environment();e.placements.push({id:0,boundary:4,origin:[11,-22,333],u:[0,1,0],v:[0,0,-1],normal:[-1,0,0]});e.c.oc.focus.placementId=0;
-  await e.open();assert.deepEqual(frame(e.current.draft),{origin:['11','-22','333'],U:'+Y',V:'-Z',N:'-X',side:''},'S5_FRAME_EXPLICIT_PLACEMENT');
+  await e.open();assert.deepEqual(frame(e.current.draft),{origin:['','',''],U:'',V:'',N:'',side:''},'S5_FRAME_FOCUSED_PLACEMENT_NO_DEFAULT');
 });
 test('S5_FRAME_EXISTING_DEFINITION: committed frame and side are not replaced by placement',async()=>{
   const e=environment();e.state.finishSurfaces.push(officialFinish());await e.open();
   assert.deepEqual(frame(e.current.draft),{origin:['10','20','2490'],U:'+Y',V:'-X',N:'+Z',side:'-1'},'S5_FRAME_EXISTING_DEFINITION');
 });
-test('S5_FRAME_READ_REVISION: a source revision change during placement read cannot publish a mixed draft',async()=>{
-  const e=environment(),call=e.c.apiRequest;let revision=0;e.c.apiRequest=async command=>{const r=await call(command);if(command==='surfaces')revision=1;if(command==='panel-fill-read'){r.revision=revision;r.uiContract.revision=String(revision);}return r;};
+test('S5_FRAME_READ_REVISION: a source revision change during the source read cannot publish a mixed draft',async()=>{
+  const e=environment(),call=e.c.apiRequest;let revision=0;e.c.apiRequest=async command=>{const r=await call(command);if(command==='objects')revision=1;if(command==='panel-fill-read'){r.revision=revision;r.uiContract.revision=String(revision);}return r;};
   assert.equal(await e.W.open(4),false,'S5_FRAME_READ_REVISION');assert.equal(e.current.phase,'invalid');assert.equal(e.current.candidate,null);
 });
 test('S5_MATERIAL_RETURNS_TO_FINISH_FORM: source dialog returns to the same complete raw draft',async()=>{

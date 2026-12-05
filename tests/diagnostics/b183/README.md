@@ -22,7 +22,7 @@
 
 | 代碼 | 必須核實的結果 |
 |---|---|
-| S5_FINISH_FRAME_FROM_FACE_PLACEMENT | 來源面已明確放置；O.x/y/z、U/V/N 六欄為 0/0/3000、+X/+Y/+Z；D41 的獨立結構側仍空白；開表單前後 dump、history、revision 不變。 |
+| S5_FINISH_FRAME_NO_DEFAULT | 來源面已明確放置（0/0/3000、+X/+Y），新完成面的 O.x/y/z、U/V/N 與結構側七欄仍全空（D41:853 沒有高度預設；決策包 2026-12-05 第 6 題第 2 項撤回原 S5_FINISH_FRAME_FROM_FACE_PLACEMENT）；開表單前後 dump、history、revision 不變。 |
 | S5_MATERIAL_RETURNS_TO_FINISH_FORM | 建立面材後返回同一面；表單可見，全部原欄位 raw 值一致；返回動作本身零額外寫入。 |
 | S5_THRESHOLD_RETURN_KEEPS_DRAFT | 除門檻引用外全部原欄位一致；門檻精確指向本次新確認之原生參數卡 field 1（dimension、8/1），返回本身零額外寫入。 |
 | S5_PARAM_BUTTONS_NOT_COVERED_BY_LESSON | 教學真的展開且在 canvas 可見；不先關教學，真指標事件命中重新試算，並取得可確認狀態。 |
