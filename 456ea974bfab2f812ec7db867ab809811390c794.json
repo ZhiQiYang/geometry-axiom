@@ -1,0 +1,28 @@
+{
+  "head": "456ea974bfab2f812ec7db867ab809811390c794",
+  "rows": [
+    {
+      "name": "node:h7-stage2-display",
+      "seconds": 0.14196491241455078,
+      "upper_ms": 2000,
+      "run_id": 47070526620,
+      "job_id": 144128473091,
+      "artifact_id": 15700953849,
+      "archive_sha256": "c95e3e892f7ec6b20e7d34ced29d0b412bced3695913537419bfc87f310b550e",
+      "cost_sha256": "d0c932e4f546fb2b8f0aa7cac5b9babd8c9febcafbb5d31acf01753e3e91eb3b",
+      "receipt_sha256": "db40b79425331b49d382793d840015f0ef54911062ada62ff602800ee8191f38",
+      "outputs": [
+        {
+          "path": "tests/native-costs.d/node__h7-stage2-display.json",
+          "bytes": 216,
+          "sha256": "d0c932e4f546fb2b8f0aa7cac5b9babd8c9febcafbb5d31acf01753e3e91eb3b"
+        },
+        {
+          "path": "tests/registry-evidence/native/db40b79425331b49d382793d840015f0ef54911062ada62ff602800ee8191f38.json",
+          "bytes": 44143,
+          "sha256": "db40b79425331b49d382793d840015f0ef54911062ada62ff602800ee8191f38"
+        }
+      ]
+    }
+  ]
+}

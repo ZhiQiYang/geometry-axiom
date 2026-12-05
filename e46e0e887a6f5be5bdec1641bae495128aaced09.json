@@ -1,0 +1,166 @@
+{
+  "head": "e46e0e887a6f5be5bdec1641bae495128aaced09",
+  "rows": [
+    {
+      "name": "node:h7-stage2-adapter",
+      "seconds": 0.1364762783050537,
+      "upper_ms": 2000,
+      "run_id": 46751231123,
+      "job_id": 143014611419,
+      "artifact_id": 15543703907,
+      "archive_sha256": "8be3c89bc5f8d5d906d8a07eaa2d05fcb2f95732650fe5f4271a8b5acfc1348f",
+      "cost_sha256": "4671ed3a8078d3ceacaeae5dd1478a0235455b4a13fb90be906fbcc6fcc33c60",
+      "receipt_sha256": "26c287498f7dc45e5ce33688fd8ba054b2cdae0f020006a60fce6efd249750e1",
+      "outputs": [
+        {
+          "path": "tests/native-costs.d/node__h7-stage2-adapter.json",
+          "bytes": 216,
+          "sha256": "4671ed3a8078d3ceacaeae5dd1478a0235455b4a13fb90be906fbcc6fcc33c60"
+        },
+        {
+          "path": "tests/registry-evidence/native/26c287498f7dc45e5ce33688fd8ba054b2cdae0f020006a60fce6efd249750e1.json",
+          "bytes": 46500,
+          "sha256": "26c287498f7dc45e5ce33688fd8ba054b2cdae0f020006a60fce6efd249750e1"
+        }
+      ]
+    },
+    {
+      "name": "node:h7-stage2-browser",
+      "seconds": 0.11565065383911133,
+      "upper_ms": 2000,
+      "run_id": 46751237060,
+      "job_id": 143014633110,
+      "artifact_id": 15545477531,
+      "archive_sha256": "fbc0e89bfd75660d3ed24871cb9c9a4fac916439e7690084eea76c8f445a853c",
+      "cost_sha256": "adf39448d94c9950c78ebc513f02efde785d9e8bcfeddce1f7757c24ce5fb7a1",
+      "receipt_sha256": "6f02cd031aa93fecd8fc7bbe6b4f1e827ea04385f6786e14bfb8a32cb67d9efe",
+      "outputs": [
+        {
+          "path": "tests/native-costs.d/node__h7-stage2-browser.json",
+          "bytes": 216,
+          "sha256": "adf39448d94c9950c78ebc513f02efde785d9e8bcfeddce1f7757c24ce5fb7a1"
+        },
+        {
+          "path": "tests/registry-evidence/native/6f02cd031aa93fecd8fc7bbe6b4f1e827ea04385f6786e14bfb8a32cb67d9efe.json",
+          "bytes": 46393,
+          "sha256": "6f02cd031aa93fecd8fc7bbe6b4f1e827ea04385f6786e14bfb8a32cb67d9efe"
+        }
+      ]
+    },
+    {
+      "name": "node:h7-stage2-fixture",
+      "seconds": 0.07673168182373047,
+      "upper_ms": 2000,
+      "run_id": 46751251403,
+      "job_id": 143014682455,
+      "artifact_id": 15544018328,
+      "archive_sha256": "e8d9511adbb6f592dc5f95c82ae1b33afb69ca81ae4fe891903659199bf3b683",
+      "cost_sha256": "62c12db91e5686862f3d8deaaa6d573481e230c5c806e6ffddc19f5540e8ea19",
+      "receipt_sha256": "6a781c8c4e0725d2d326a3630e88106172de0544c76fb6ec456baa5483cab3e7",
+      "outputs": [
+        {
+          "path": "tests/native-costs.d/node__h7-stage2-fixture.json",
+          "bytes": 216,
+          "sha256": "62c12db91e5686862f3d8deaaa6d573481e230c5c806e6ffddc19f5540e8ea19"
+        },
+        {
+          "path": "tests/registry-evidence/native/6a781c8c4e0725d2d326a3630e88106172de0544c76fb6ec456baa5483cab3e7.json",
+          "bytes": 46386,
+          "sha256": "6a781c8c4e0725d2d326a3630e88106172de0544c76fb6ec456baa5483cab3e7"
+        }
+      ]
+    },
+    {
+      "name": "node:h7-stage2-flow",
+      "seconds": 0.10192608833312988,
+      "upper_ms": 2000,
+      "run_id": 46751256930,
+      "job_id": 143014703579,
+      "artifact_id": 15543338747,
+      "archive_sha256": "89b11e3489969452f67e78f5b111bc0a011bd4914a31465842b68bde93a8f949",
+      "cost_sha256": "61092db1990d92089f0b34c7b52e802df8bf3e39230d8f459c87ca7dea971871",
+      "receipt_sha256": "b18609f896d8e905941cdb4ff4cfa8aa1797f939bc2244290a9d32fe10c6b460",
+      "outputs": [
+        {
+          "path": "tests/native-costs.d/node__h7-stage2-flow.json",
+          "bytes": 213,
+          "sha256": "61092db1990d92089f0b34c7b52e802df8bf3e39230d8f459c87ca7dea971871"
+        },
+        {
+          "path": "tests/registry-evidence/native/b18609f896d8e905941cdb4ff4cfa8aa1797f939bc2244290a9d32fe10c6b460.json",
+          "bytes": 47012,
+          "sha256": "b18609f896d8e905941cdb4ff4cfa8aa1797f939bc2244290a9d32fe10c6b460"
+        }
+      ]
+    },
+    {
+      "name": "node:h7-stage2-judge",
+      "seconds": 0.149580717086792,
+      "upper_ms": 2000,
+      "run_id": 46751263076,
+      "job_id": 143014770863,
+      "artifact_id": 15543438620,
+      "archive_sha256": "0a0b61d19e57e47825db85ba81340b9fbe85f6cd1c69dfdfde0f381e8129c579",
+      "cost_sha256": "7e84deee63b19c74679d85bcece343c991a468048a96526ea1cc44206b35427a",
+      "receipt_sha256": "a1117fb882887488fdb5ba20464e8fb7eb5e3ea368767727703d70c69fb3574f",
+      "outputs": [
+        {
+          "path": "tests/native-costs.d/node__h7-stage2-judge.json",
+          "bytes": 214,
+          "sha256": "7e84deee63b19c74679d85bcece343c991a468048a96526ea1cc44206b35427a"
+        },
+        {
+          "path": "tests/registry-evidence/native/a1117fb882887488fdb5ba20464e8fb7eb5e3ea368767727703d70c69fb3574f.json",
+          "bytes": 46688,
+          "sha256": "a1117fb882887488fdb5ba20464e8fb7eb5e3ea368767727703d70c69fb3574f"
+        }
+      ]
+    },
+    {
+      "name": "node:h7-stage2-mesh",
+      "seconds": 0.1377253532409668,
+      "upper_ms": 2000,
+      "run_id": 46751269293,
+      "job_id": 143014772893,
+      "artifact_id": 15546005281,
+      "archive_sha256": "fb0c0dd88927f7a00e63aa4037e2d0a960f2ec86d9f3c9d70649d4f5ef475306",
+      "cost_sha256": "24eb17835746c7a5f7f33802652262283230b4547d822a50c567c800f977e769",
+      "receipt_sha256": "17482ef21cc96177368b08b7e511b7371d2da7670ed735cbafd5cc7d95e496cc",
+      "outputs": [
+        {
+          "path": "tests/native-costs.d/node__h7-stage2-mesh.json",
+          "bytes": 213,
+          "sha256": "24eb17835746c7a5f7f33802652262283230b4547d822a50c567c800f977e769"
+        },
+        {
+          "path": "tests/registry-evidence/native/17482ef21cc96177368b08b7e511b7371d2da7670ed735cbafd5cc7d95e496cc.json",
+          "bytes": 46841,
+          "sha256": "17482ef21cc96177368b08b7e511b7371d2da7670ed735cbafd5cc7d95e496cc"
+        }
+      ]
+    },
+    {
+      "name": "node:h7-stage2-runner",
+      "seconds": 0.11988234519958496,
+      "upper_ms": 2000,
+      "run_id": 46751275810,
+      "job_id": 143014771986,
+      "artifact_id": 15544668744,
+      "archive_sha256": "a7382f895fca8f68343ac2f9c6469a720f2a953054dbe4ade36fa0346f323eef",
+      "cost_sha256": "3b625be347c7d7fd14e91ce0a6536a2839c3f6f087d01d86747b73b5bad92bf5",
+      "receipt_sha256": "e70fe25f1a43f9ff00370b981fa8ea2ad534b6514e4a2a87e2c5d06e5c57748f",
+      "outputs": [
+        {
+          "path": "tests/native-costs.d/node__h7-stage2-runner.json",
+          "bytes": 215,
+          "sha256": "3b625be347c7d7fd14e91ce0a6536a2839c3f6f087d01d86747b73b5bad92bf5"
+        },
+        {
+          "path": "tests/registry-evidence/native/e70fe25f1a43f9ff00370b981fa8ea2ad534b6514e4a2a87e2c5d06e5c57748f.json",
+          "bytes": 46450,
+          "sha256": "e70fe25f1a43f9ff00370b981fa8ea2ad534b6514e4a2a87e2c5d06e5c57748f"
+        }
+      ]
+    }
+  ]
+}
