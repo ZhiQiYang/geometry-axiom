@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_geometry_properties.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_geometry_properties.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": false,
+    "timeout": 90
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_geometry_properties.py"
+  ],
+  "name": "py:test_geometry_properties",
+  "order": "new/py__test_geometry_properties",
+  "schema": "geometry-native-suite/1"
+}
