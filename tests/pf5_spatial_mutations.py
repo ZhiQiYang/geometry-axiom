@@ -41,11 +41,11 @@ MUTATIONS = [
      "after": "layer->frame.normal=d->frame.normal; /* PF5_NATIVE_PANEL_NORMAL withdrawn: physical structural side ignored. */",
      "test": "PF5SpatialNative.test_all_signed_axis_frames_and_sides_have_exact_world_vertices",
      "assertion": "PF5_NATIVE_WORLD_VERTEX"},
-    {"name": "PF5_NATIVE_WITHDRAW_SHARED_EDGE_INTERSECTION", "file": SOURCE,
-     "before": "if(lo>=hi)continue; /* PF5_NATIVE_SHARED_EDGE_INTERSECTION */",
-     "after": "continue; /* PF5_NATIVE_SHARED_EDGE_INTERSECTION withdrawn: no positive edge intersection is accumulated. */",
-     "test": "PF5SpatialNative.test_explicit_step_junctions_and_missing_side_are_not_synthesized",
-     "assertion": "PF5_NATIVE_SHARED_EDGES"},
+    {"name": "PF5_NATIVE_WITHDRAW_SINGLE_FILL_ONLY", "file": SOURCE,
+     "before": r'\"finishes\":[",complete?"true":"false");',
+     "after": r'\"junctions\":[],\"finishes\":[",complete?"true":"false"); /* PF5_SINGLE_FILL_ONLY withdrawn */',
+     "test": "PF5SpatialNative.test_explicit_step_and_missing_side_are_not_synthesized",
+     "assertion": "PF5_NATIVE_SINGLE_FILL_ONLY"},
 ]
 
 

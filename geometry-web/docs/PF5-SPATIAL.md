@@ -1,4 +1,6 @@
-# PF-5 V1：明設完成面的雙層與交界
+# PF-5 V1：明設完成面的雙層
+
+> 2026-12-05 決策包第 10 題（H4-10）：兩份 fill 之間的交界診斷（共同邊、接觸維度、最小 L1 間隙、四種層組合交疊體積）在條文推不出，已拿掉。R41、I53 只定義單一 fill 的兩層；wire 不再有 `junctions`、`capacity`，`errors[]` 不再有 `finishes`。下文凡提到交界、pair、capacity 的段落是拿掉前的設計紀錄，不是現行契約。
 
 本片對應 issue #476 工作包 V，以 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459` 的 H4 前綴重建 #486 自有內容。來源 T 為 `52eab513036d694cad8601d9768774427053b337`，來源 P 為 `fc7aefa8a62e2433b635c79865b94c9eb2c347cb`；保留 #533 現行共用欄位，H4 的仲裁、PF-6、PF-4B 由各自前綴提供。未推送、未開 PR、未合併，不提升需求帳 R02 的 L 等級。設計推導見 [PF5-GEOMETRY-DESIGN.md](PF5-GEOMETRY-DESIGN.md)。
 
@@ -18,13 +20,12 @@
 
 ## 使用路徑與這片的範圍
 
-沿既有「物件面 → 屬性 → 面設定… → 完成面／鋪排」輸入明示框架、結構側、固定面材版本、障礙集合及角材層厚來源。按原有預覽，結果區新增專案中已明設各鋪排的雙層與交界；原確認／取消列繼續承接交易。沒有新的全域入口、第二個 PF 工作區或另一個確認交易。
+沿既有「物件面 → 屬性 → 面設定… → 完成面／鋪排」輸入明示框架、結構側、固定面材版本、障礙集合及角材層厚來源。按原有預覽，結果區新增專案中已明設各鋪排的雙層；原確認／取消列繼續承接交易。沒有新的全域入口、第二個 PF 工作區或另一個確認交易。
 
 結果包括：
 
 - 每個 fill 的完成面身分、框架、結構側、t、h、原生板背宿主、全部層分量／孔及完整宿主邊鍵。
 - 每個明選樑／柱的世界 AABB、局部投影、沿結構方向的區間，以及面材層／角材層各自裁切、接觸或通過。
-- 每對 fill 的可見共同邊、接觸維度、最小 L1 間隙及面材／角材四組包絡的交界體積與接觸維度。
 - 俯視 X/Y、正視 X/Z、側視 Y/Z；每層近／遠面及連線均取 native 投影，保留孔與全部分量。三視圖是 PF 結果內的唯讀投影，沒有新增全域 WorkspaceView owner 或選取規則。
 
 角材層是可用包絡，並非已放入的 D7 角材；它不證明支撐足夠、互不碰撞或結構安全。圖表可顯示交疊與間隙，接法仍為 `unselected`。沒有自動補側封、退讓、斜接或跨面共用角材。
@@ -44,16 +45,12 @@
 | 欄位 | 契約 |
 |---|---|
 | `schema`／`scope` | `panel-fill-spatial/1`／`diagnostic-envelope-only`。 |
-| `complete`、`finishes`、`junctions`、`errors` | 完整性與有界診斷。每個 fill 一筆；同一完成面的多個 fill 仍保持各自身分。 |
+| `complete`、`finishes`、`errors` | 完整性與有界診斷。每個 fill 一筆；同一完成面的多個 fill 仍保持各自身分。`errors[]` 為 `{fillId, code, message}`。不輸出 fill 之間的關係（決策包第 10 題）。 |
 | `finishes[].id`／`finishId`／`hostId` | id 是 fill id，finishId 是正式完成面 id，hostId 是正式派生 placement id。不可混同。 |
 | `frame`／`side`／`panelVersion`／`thickness`／`h` | 來源框架、結構側、固定材料版本及有效尺寸；不從名稱、世界 Z、畫布位置或其他面猜值。 |
 | `panel`／`timber` | 完整層 interval、area、components。各 component 保留 outer、holes、world near／far 及三視 projections。 |
 | `host` | 原生正式宿主定義、frame、h、完整 region 與 edges。邊鍵沿原 R41，不生成近似替代鍵。 |
 | `obstacles` | 僅明選 typed refs；各自 projectedRect、normalInterval、footprintRelation、panel／timber 判定、world AABB 與三視投影。 |
-| `junctions[].finishes` | 依 fill id 排序的所有兩兩配對，不依名稱合併或去重。 |
-| `sharedEdges`／`visibleContactDimension`／`minimumL1Gap` | 可見面幾何。dimension -1 表示分離；空有效域無距離時 gap 為 null，不能填 0。 |
-| `layers` | `panel-panel`、`panel-timber`、`timber-panel`、`timber-timber`，各有 volume、contactDimension、relation。 |
-| `joinPolicy` | 固定 `unselected`；不是選了某一種收邊後隱藏選項。 |
 
 mm、mm²、mm³ 及座標使用十進位整數字串，避免 JS 讀取面積／體積時先失去精度；有界身分、軸向與維度保持 JSON number。畫面保留原字串，圖形只投影／縮放，不重算裁切或判定交界。
 

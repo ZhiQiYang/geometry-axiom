@@ -1,18 +1,13 @@
 /* PF-5: read-only spatial diagnostics of the SAME native R41 candidate.
  * No spatial definition, height, joint policy or side face is authored here.
  * Panel envelopes reuse wood_pf_clip; timber envelopes are rebuilt D4 hosts.
- * K strip queries only partition those finished regions for exact pair
- * diagnostics. These boxes never become a second cutter or World objects. */
-#define PF_SPATIAL_RECT_MAX 4096
-#define PF_SPATIAL_SEGMENT_MAX 4096
-#define PF_SPATIAL_PAIR_WORK_MAX 1000000
+ * Only single-fill diagnostics (R41/I53 two layers) are emitted. Relations
+ * between two fills (shared edges, gaps, overlap volumes) are not defined by
+ * the axioms and are not computed (decision package item 10, H4-10). */
 typedef struct { GeoLoop2View *loops; size_t count; } PfSpatialComponent;
-typedef struct { GeoCoord lo[3],hi[3]; } PfSpatialBox;
 typedef struct {
     PfSpatialComponent *components; size_t count; GeoCoord area;
     GeoFrame frame; int to_finish_side; GeoCoord depth,interval[2];
-    PfSpatialBox *boxes; size_t box_count; bool boxes_ready;
-    const char *diagnostic_code;
 } PfSpatialLayer;
 typedef struct {
     const PanelFill *fill; const FinishSurface *finish;
@@ -22,14 +17,6 @@ typedef struct {
     PfLayout layout; PfSpatialLayer panel,timber;
     bool valid; const char *status,*code; char message[512];
 } PfSpatialFinish;
-typedef struct { GeoCoord start[3],end[3],length; } PfSpatialSegment;
-typedef struct { GeoCoord volume; int dimension; bool available; } PfSpatialContact;
-typedef struct {
-    size_t first,second; const char *status,*code; char message[160];
-    PfSpatialSegment *segments; size_t segment_count,work;
-    int visible_dimension; GeoCoord gap; bool has_gap;
-    PfSpatialContact layers[4];
-} PfSpatialJunction;
 
 static void pf_spatial_i64(GeoCoord value)
 {printf("\"%lld\"",(long long)value);}
@@ -46,14 +33,12 @@ static void pf_spatial_frame(const GeoFrame *frame)
     fputs(",\"v\":",stdout);pf_spatial_axis(frame->axis_v);
     fputs(",\"n\":",stdout);pf_spatial_axis(frame->normal);putchar('}');
 }
-static int pf_spatial_coord_order(const void *a,const void *b)
-{GeoCoord x=*(const GeoCoord *)a,y=*(const GeoCoord *)b;return x<y?-1:x>y;}
 static int pf_spatial_fill_order(const void *a,const void *b)
 {const PanelFill *x=*(const PanelFill *const *)a,*y=*(const PanelFill *const *)b;return x->id<y->id?-1:x->id>y->id;}
 static void pf_spatial_layer_free(PfSpatialLayer *layer)
 {
     for(size_t i=0;i<layer->count;++i)free(layer->components[i].loops);
-    free(layer->components);free(layer->boxes);memset(layer,0,sizeof *layer);
+    free(layer->components);memset(layer,0,sizeof *layer);
 }
 static void pf_spatial_finish_free(PfSpatialFinish *finish)
 {
@@ -119,40 +104,6 @@ static bool pf_spatial_timber(const World *w,PfSpatialFinish *finish)
     }
     return true;
 }
-/* K supplies a complete disjoint strip partition of the already clipped
- * region. The diagnostic capacity is explicit; no partial partition is used. */
-static bool pf_spatial_boxes(PfSpatialLayer *layer)
-{
-    if(!layer->count){layer->boxes_ready=true;return true;}
-    layer->boxes=calloc(PF_SPATIAL_RECT_MAX,sizeof *layer->boxes);
-    if(!layer->boxes){layer->diagnostic_code="SPATIAL_WORKSPACE";return false;}
-    for(size_t c=0;c<layer->count;++c){const PfSpatialComponent *part=&layer->components[c];size_t vertices=0;
-        for(size_t l=0;l<part->count;++l){
-            if(part->loops[l].count>GEO_LOOP_MAX_VERTICES||part->count>GEO_REGION_MAX_HOLES+1){layer->diagnostic_code="SPATIAL_REGION_CAPACITY";return false;}
-            vertices+=part->loops[l].count;
-        }
-        GeoCoord *levels=calloc(vertices,sizeof *levels),*cuts=calloc(vertices,sizeof *cuts);
-        GeoInterval *intervals=calloc(vertices,sizeof *intervals);
-        if(!levels||!cuts||!intervals){free(levels);free(cuts);free(intervals);layer->diagnostic_code="SPATIAL_WORKSPACE";return false;}
-        size_t count=0;
-        for(size_t l=0;l<part->count;++l)for(size_t p=0;p<part->loops[l].count;++p)levels[count++]=part->loops[l].v[p].v;
-        qsort(levels,count,sizeof *levels,pf_spatial_coord_order);size_t unique=0;
-        for(size_t i=0;i<count;++i)if(!unique||levels[i]!=levels[unique-1])levels[unique++]=levels[i];
-        GeoRegionView region={part->loops[0],part->loops+1,part->count-1};GeoRegionSetView domain={&region,1};bool ok=true;
-        for(size_t b=0;b+1<unique&&ok;++b){GeoIntervalBuffer result={intervals,vertices,0};GeoStripScratch scratch={cuts,vertices};
-            if(geo_strip_intervals(&domain,false,(GeoInterval){levels[b],levels[b+1]},NULL,0,&result,scratch)!=GEO_GEOMETRY_OK){layer->diagnostic_code="SPATIAL_REGION_CAPACITY";ok=false;break;}
-            for(size_t i=0;i<result.count;++i){
-                if(layer->box_count>=PF_SPATIAL_RECT_MAX){layer->diagnostic_code="SPATIAL_REGION_CAPACITY";ok=false;break;}
-                GeoPoint3 a=geo_frame_point(&layer->frame,result.items[i].start,levels[b],0);
-                GeoPoint3 z=geo_frame_point(&layer->frame,result.items[i].end,levels[b+1],layer->depth);
-                GeoCoord av[3]={a.x,a.y,a.z},zv[3]={z.x,z.y,z.z};PfSpatialBox *box=&layer->boxes[layer->box_count++];
-                for(int k=0;k<3;++k){box->lo[k]=av[k]<zv[k]?av[k]:zv[k];box->hi[k]=av[k]>zv[k]?av[k]:zv[k];}
-            }
-        }
-        free(levels);free(cuts);free(intervals);if(!ok)return false;
-    }
-    layer->boxes_ready=true;return true;
-}
 static bool pf_spatial_coordinates_in_range(const PfSpatialLayer *layer)
 {
     for(size_t c=0;c<layer->count;++c)for(size_t l=0;l<layer->components[c].count;++l){const GeoLoop2View *loop=&layer->components[c].loops[l];
@@ -202,7 +153,6 @@ static void pf_spatial_finish_build(const World *w,const PanelFill *fill,PfSpati
         snprintf(out->message,sizeof out->message,"Complete native R41 edge identities are unavailable; no partial or substitute keys are returned");return;
     }
     out->valid=true;out->status=out->host?"complete":"pending";
-    pf_spatial_boxes(&out->panel);if(out->host)pf_spatial_boxes(&out->timber);
 }
 static GeoPoint2 pf_spatial_loop_point(const PfSpatialLayer *layer,const GeoLoop2View *loop,size_t index)
 {
@@ -292,129 +242,21 @@ static void pf_spatial_finish_json(const World *w,const PfSpatialFinish *finish)
     fputs(",\"host\":",stdout);if(finish->host)pf_spatial_host_json(finish);else fputs("null",stdout);putchar('}');
 }
 
-static void pf_spatial_surface_box(const PfSpatialLayer *layer,const PfSpatialBox *solid,PfSpatialBox *surface)
-{
-    *surface=*solid;GeoCoord origin[3]={layer->frame.origin.x,layer->frame.origin.y,layer->frame.origin.z};GeoCoord normal[3]={layer->frame.normal.x,layer->frame.normal.y,layer->frame.normal.z};
-    for(int k=0;k<3;++k)if(normal[k])surface->lo[k]=surface->hi[k]=origin[k];
-}
-static int pf_spatial_box_dimension(const PfSpatialBox *a,const PfSpatialBox *b,GeoCoord widths[3])
-{
-    int dimension=0;
-    for(int k=0;k<3;++k){GeoCoord lo=a->lo[k]>b->lo[k]?a->lo[k]:b->lo[k],hi=a->hi[k]<b->hi[k]?a->hi[k]:b->hi[k];if(lo>hi)return -1;widths[k]=hi-lo;if(lo<hi)++dimension;}
-    return dimension;
-}
-static bool pf_spatial_layer_contact(const PfSpatialLayer *a,const PfSpatialLayer *b,PfSpatialContact *out)
-{
-    out->dimension=-1;out->available=true;
-    for(size_t i=0;i<a->box_count;++i)for(size_t j=0;j<b->box_count;++j){GeoCoord widths[3];int dimension=pf_spatial_box_dimension(&a->boxes[i],&b->boxes[j],widths);
-        if(dimension>out->dimension)out->dimension=dimension;
-        if(dimension==3){GeoCoord volume=1;
-            for(int k=0;k<3;++k){if(volume>INT64_MAX/widths[k])return false;volume*=widths[k];}
-            if(out->volume>INT64_MAX-volume)return false;out->volume+=volume;
-        }
-    }
-    return true;
-}
-static int pf_spatial_segment_axis(const PfSpatialSegment *segment)
-{for(int k=0;k<3;++k)if(segment->start[k]!=segment->end[k])return k;return -1;}
-static int pf_spatial_segment_order(const void *left,const void *right)
-{
-    const PfSpatialSegment *a=left,*b=right;
-    for(int k=0;k<3;++k)if(a->start[k]!=b->start[k])return a->start[k]<b->start[k]?-1:1;
-    for(int k=0;k<3;++k)if(a->end[k]!=b->end[k])return a->end[k]<b->end[k]?-1:1;return 0;
-}
-static PfSpatialSegment pf_spatial_segment(const PfSpatialLayer *layer,const GeoLoop2View *loop,size_t index)
-{
-    GeoPoint2 u=loop->v[index],v=loop->v[(index+1)%loop->count];GeoPoint3 a=geo_frame_point(&layer->frame,u.u,u.v,0),b=geo_frame_point(&layer->frame,v.u,v.v,0);
-    PfSpatialSegment result={{a.x,a.y,a.z},{b.x,b.y,b.z},0};int axis=pf_spatial_segment_axis(&result);
-    if(axis>=0&&result.start[axis]>result.end[axis]){GeoCoord swap=result.start[axis];result.start[axis]=result.end[axis];result.end[axis]=swap;}
-    if(axis>=0)result.length=result.end[axis]-result.start[axis];return result;
-}
-static bool pf_spatial_shared_edges(const PfSpatialLayer *a,const PfSpatialLayer *b,PfSpatialJunction *out)
-{
-    out->segments=calloc(PF_SPATIAL_SEGMENT_MAX,sizeof *out->segments);if(!out->segments)return false;
-    for(size_t ac=0;ac<a->count;++ac)for(size_t al=0;al<a->components[ac].count;++al){const GeoLoop2View *av=&a->components[ac].loops[al];
-        for(size_t ai=0;ai<av->count;++ai){PfSpatialSegment as=pf_spatial_segment(a,av,ai);int axis=pf_spatial_segment_axis(&as);
-            for(size_t bc=0;bc<b->count;++bc)for(size_t bl=0;bl<b->components[bc].count;++bl){const GeoLoop2View *bv=&b->components[bc].loops[bl];
-                for(size_t bi=0;bi<bv->count;++bi){if(++out->work>PF_SPATIAL_PAIR_WORK_MAX)return false;PfSpatialSegment bs=pf_spatial_segment(b,bv,bi);
-                    if(axis<0||pf_spatial_segment_axis(&bs)!=axis)continue;bool same=true;
-                    for(int k=0;k<3;++k)if(k!=axis&&as.start[k]!=bs.start[k])same=false;if(!same)continue;
-                    GeoCoord lo=as.start[axis]>bs.start[axis]?as.start[axis]:bs.start[axis],hi=as.end[axis]<bs.end[axis]?as.end[axis]:bs.end[axis];
-                    if(lo>=hi)continue; /* PF5_NATIVE_SHARED_EDGE_INTERSECTION */
-                    if(out->segment_count>=PF_SPATIAL_SEGMENT_MAX)return false;
-                    PfSpatialSegment *segment=&out->segments[out->segment_count++];*segment=as;segment->start[axis]=lo;segment->end[axis]=hi;segment->length=hi-lo;
-                }
-            }
-        }
-    }
-    /* Merge touching/overlapping collinear subsegments; source fixity breaks
-     * remain untouched in the separately emitted native host edge keys. */
-    for(size_t i=0;i<out->segment_count;++i){PfSpatialSegment *a=&out->segments[i];int axis=pf_spatial_segment_axis(a);
-        for(size_t j=i+1;j<out->segment_count;){if(++out->work>PF_SPATIAL_PAIR_WORK_MAX)return false;PfSpatialSegment *b=&out->segments[j];bool same=axis==pf_spatial_segment_axis(b);
-            for(int k=0;k<3&&same;++k)if(k!=axis&&a->start[k]!=b->start[k])same=false;
-            if(same&&a->start[axis]<=b->end[axis]&&b->start[axis]<=a->end[axis]){
-                if(b->start[axis]<a->start[axis])a->start[axis]=b->start[axis];if(b->end[axis]>a->end[axis])a->end[axis]=b->end[axis];a->length=a->end[axis]-a->start[axis];
-                memmove(b,b+1,(out->segment_count-j-1)*sizeof *b);--out->segment_count;j=i+1;
-            }else ++j;
-        }
-    }
-    qsort(out->segments,out->segment_count,sizeof *out->segments,pf_spatial_segment_order);return true;
-}
-static void pf_spatial_junction_failure(PfSpatialJunction *out,const char *code,const char *message)
-{out->status="unsupported";out->code=code;snprintf(out->message,sizeof out->message,"%s",message);}
-static void pf_spatial_junction_build(const PfSpatialFinish *a,const PfSpatialFinish *b,PfSpatialJunction *out)
-{
-    out->status="complete";out->visible_dimension=-1;
-    if(!a->valid||!b->valid){pf_spatial_junction_failure(out,"SPATIAL_SOURCE_UNAVAILABLE","Complete native source layers are unavailable; no empty or separate relation is inferred");return;}
-    if(!a->panel.boxes_ready||!b->panel.boxes_ready){pf_spatial_junction_failure(out,"SPATIAL_REGION_CAPACITY","Complete native region exceeds the bounded pair diagnostic partition");return;}
-    if(a->panel.box_count&&b->panel.box_count>PF_SPATIAL_PAIR_WORK_MAX/a->panel.box_count){pf_spatial_junction_failure(out,"SPATIAL_PAIR_CAPACITY","Complete pair diagnostic exceeds the declared work capacity");return;}
-    out->work=a->panel.box_count*b->panel.box_count;
-    for(size_t i=0;i<a->panel.box_count;++i)for(size_t j=0;j<b->panel.box_count;++j){PfSpatialBox ab,bb;GeoCoord widths[3],gap=0;
-        pf_spatial_surface_box(&a->panel,&a->panel.boxes[i],&ab);pf_spatial_surface_box(&b->panel,&b->panel.boxes[j],&bb);
-        int dimension=pf_spatial_box_dimension(&ab,&bb,widths);if(dimension>out->visible_dimension)out->visible_dimension=dimension;
-        for(int k=0;k<3;++k){if(ab.hi[k]<bb.lo[k])gap+=bb.lo[k]-ab.hi[k];else if(bb.hi[k]<ab.lo[k])gap+=ab.lo[k]-bb.hi[k];}
-        if(!out->has_gap||gap<out->gap){out->gap=gap;out->has_gap=true;}
-    }
-    if(!pf_spatial_shared_edges(&a->panel,&b->panel,out)){pf_spatial_junction_failure(out,"SPATIAL_PAIR_CAPACITY","Complete shared-edge diagnostic exceeds the declared work capacity");return;}
-    for(int k=0;k<4;++k){const PfSpatialLayer *x=k/2?&a->timber:&a->panel,*y=k%2?&b->timber:&b->panel;
-        if((k/2&&!a->host)||(k%2&&!b->host)){out->status="pending";continue;}
-        if(!x->boxes_ready||!y->boxes_ready){pf_spatial_junction_failure(out,"SPATIAL_REGION_CAPACITY","Complete native region exceeds the bounded pair diagnostic partition");return;}
-        if(x->box_count&&y->box_count>(PF_SPATIAL_PAIR_WORK_MAX-out->work)/x->box_count){pf_spatial_junction_failure(out,"SPATIAL_PAIR_CAPACITY","Complete pair diagnostic exceeds the declared work capacity");return;}
-        out->work+=x->box_count*y->box_count;
-        if(!pf_spatial_layer_contact(x,y,&out->layers[k])){pf_spatial_junction_failure(out,"SPATIAL_VOLUME_CAPACITY","Exact overlap volume exceeds signed int64; no rounded or truncated volume is returned");return;}
-    }
-}
-static void pf_spatial_junction_json(const PfSpatialFinish *finishes,const PfSpatialJunction *junction)
-{
-    printf("{\"finishes\":[%u,%u],\"status\":",finishes[junction->first].fill->id,finishes[junction->second].fill->id);js_string(junction->status);
-    fputs(",\"joinPolicy\":\"unselected\"",stdout);
-    if(junction->code){fputs(",\"error\":{\"code\":",stdout);js_string(junction->code);fputs(",\"message\":",stdout);js_string(junction->message);fputs("}}",stdout);return;}
-    fputs(",\"missing\":[",stdout);if(!strcmp(junction->status,"pending"))js_string("complete-panel-and-derived-placement");fputs("],\"sharedEdges\":[",stdout);
-    for(size_t i=0;i<junction->segment_count;++i){if(i)putchar(',');const PfSpatialSegment *segment=&junction->segments[i];fputs("{\"start\":",stdout);pf_spatial_coords(segment->start,3);fputs(",\"end\":",stdout);pf_spatial_coords(segment->end,3);fputs(",\"length\":",stdout);pf_spatial_i64(segment->length);putchar('}');}
-    printf("],\"visibleContactDimension\":%d,\"minimumL1Gap\":",junction->visible_dimension);if(junction->has_gap)pf_spatial_i64(junction->gap);else fputs("null",stdout);
-    fputs(",\"layers\":{",stdout);const char *names[4]={"panel-panel","panel-timber","timber-panel","timber-timber"};
-    for(int k=0;k<4;++k){if(k)putchar(',');js_string(names[k]);putchar(':');const PfSpatialContact *contact=&junction->layers[k];if(!contact->available){fputs("null",stdout);continue;}
-        fputs("{\"volume\":",stdout);pf_spatial_i64(contact->volume);printf(",\"contactDimension\":%d,\"relation\":\"%s\"}",contact->dimension,contact->volume?"overlap":contact->dimension>=0?"touch":"separate");
-    }
-    fputs("}}",stdout);
-}
 static void json_panel_fill_spatial(const World *w,bool valid,const char *failure)
 {
     FsDiagnosticKind saved_kind=g_fs_diagnostic;char saved_error[sizeof g_engineering_error];snprintf(saved_error,sizeof saved_error,"%s",g_engineering_error);
-    PfSpatialFinish *finishes=NULL;PfSpatialJunction *junctions=NULL;size_t count=w->wood.finish_surfaces.fill_count,pair_count=0;bool complete=valid;
-    if(valid){finishes=calloc(count?count:1,sizeof *finishes);junctions=calloc(count>1?count*(count-1)/2:1,sizeof *junctions);if(!finishes||!junctions){valid=false;complete=false;failure="PF-5 diagnostic workspace unavailable";}}
+    PfSpatialFinish *finishes=NULL;size_t count=w->wood.finish_surfaces.fill_count;bool complete=valid;
+    if(valid){finishes=calloc(count?count:1,sizeof *finishes);if(!finishes){valid=false;complete=false;failure="PF-5 diagnostic workspace unavailable";}}
     if(valid){
         const PanelFill *ordered[FS_MAX];for(size_t i=0;i<count;++i)ordered[i]=&w->wood.finish_surfaces.fills[i];qsort(ordered,count,sizeof *ordered,pf_spatial_fill_order);
         for(size_t i=0;i<count;++i){pf_spatial_finish_build(w,ordered[i],&finishes[i]);if(strcmp(finishes[i].status,"complete"))complete=false;}
-        for(size_t i=0;i<count;++i)for(size_t j=i+1;j<count;++j){PfSpatialJunction *pair=&junctions[pair_count++];pair->first=i;pair->second=j;pf_spatial_junction_build(&finishes[i],&finishes[j],pair);if(strcmp(pair->status,"complete"))complete=false;}
     }
-    printf("{\"schema\":\"panel-fill-spatial/1\",\"scope\":\"diagnostic-envelope-only\",\"complete\":%s,\"selection\":\"existing-panel-fills\",\"capacity\":{\"rectanglesPerLayer\":%d,\"sharedSegmentsPerPair\":%d,\"geometryComparisonsPerPair\":%d,\"pairLoopVertices\":%d,\"pairHolesPerComponent\":%d,\"volumeMax\":\"%lld\"},\"finishes\":[",complete?"true":"false",PF_SPATIAL_RECT_MAX,PF_SPATIAL_SEGMENT_MAX,PF_SPATIAL_PAIR_WORK_MAX,GEO_LOOP_MAX_VERTICES,GEO_REGION_MAX_HOLES,(long long)INT64_MAX);
-    if(valid)for(size_t i=0;i<count;++i){if(i)putchar(',');pf_spatial_finish_json(w,&finishes[i]);}fputs("],\"junctions\":[",stdout);
-    if(valid)for(size_t i=0;i<pair_count;++i){if(i)putchar(',');pf_spatial_junction_json(finishes,&junctions[i]);}fputs("],\"errors\":[",stdout);bool first=true;
-    if(!valid){fputs("{\"fillId\":null,\"finishes\":null,\"code\":\"CANDIDATE_UNAVAILABLE\",\"message\":",stdout);js_string(failure?failure:"Candidate is invalid; no stale derived host is reported");putchar('}');first=false;}
-    if(valid)for(size_t i=0;i<count;++i)if(finishes[i].code){if(!first)putchar(',');first=false;printf("{\"fillId\":%u,\"finishes\":null,\"code\":",finishes[i].fill->id);js_string(finishes[i].code);fputs(",\"message\":",stdout);js_string(finishes[i].message);putchar('}');}
-    if(valid)for(size_t i=0;i<pair_count;++i)if(junctions[i].code){if(!first)putchar(',');first=false;printf("{\"fillId\":null,\"finishes\":[%u,%u],\"code\":",finishes[junctions[i].first].fill->id,finishes[junctions[i].second].fill->id);js_string(junctions[i].code);fputs(",\"message\":",stdout);js_string(junctions[i].message);putchar('}');}
+    /* PF5_SINGLE_FILL_ONLY: no pair/junction relation is emitted (H4-10). */
+    printf("{\"schema\":\"panel-fill-spatial/1\",\"scope\":\"diagnostic-envelope-only\",\"complete\":%s,\"selection\":\"existing-panel-fills\",\"finishes\":[",complete?"true":"false");
+    if(valid)for(size_t i=0;i<count;++i){if(i)putchar(',');pf_spatial_finish_json(w,&finishes[i]);}fputs("],\"errors\":[",stdout);bool first=true;
+    if(!valid){fputs("{\"fillId\":null,\"code\":\"CANDIDATE_UNAVAILABLE\",\"message\":",stdout);js_string(failure?failure:"Candidate is invalid; no stale derived host is reported");putchar('}');first=false;}
+    if(valid)for(size_t i=0;i<count;++i)if(finishes[i].code){if(!first)putchar(',');first=false;printf("{\"fillId\":%u,\"code\":",finishes[i].fill->id);js_string(finishes[i].code);fputs(",\"message\":",stdout);js_string(finishes[i].message);putchar('}');}
     fputs("]}",stdout);
-    if(finishes)for(size_t i=0;i<count;++i)pf_spatial_finish_free(&finishes[i]);if(junctions)for(size_t i=0;i<pair_count;++i)free(junctions[i].segments);free(finishes);free(junctions);
+    if(finishes)for(size_t i=0;i<count;++i)pf_spatial_finish_free(&finishes[i]);free(finishes);
     snprintf(g_engineering_error,sizeof g_engineering_error,"%s",saved_error);g_fs_diagnostic=saved_kind;
 }

@@ -189,53 +189,19 @@ class PF5GeometryOracle(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "TOPOLOGY", msg="PF5_NO_BBOX_FALLBACK"):
             ORACLE.solve(data)
 
-    def test_ceiling_walls_floor_junctions_are_read_only_relationships(self):
+    def test_six_explicit_faces_are_independent_single_fill_diagnostics(self):
+        # Decision package item 10 (H4-10): no fill-to-fill relation is output.
         data = six_faces()
         result = self.checked(data)
         self.assertEqual(6, len(result["finishes"]))
-        self.assertEqual(15, len(result["junctions"]))
-        for item in result["junctions"]:
-            self.assertEqual("unselected", item["joinPolicy"], "PF5_NO_INVENTED_TRIM_POLICY")
-        ceiling_west = next(j for j in result["junctions"] if j["finishes"] == [1, 3])
-        self.assertEqual(100, sum(e["length"] for e in ceiling_west["sharedEdges"]), "PF5_EFFECTIVE_SHARED_EDGE")
-        self.assertEqual(1, ceiling_west["visibleContactDimension"])
-        self.assertEqual(0, ceiling_west["minimumL1Gap"])
-        self.assertEqual(0, ceiling_west["layers"]["panel-panel"]["volume"])
-        opposite = next(j for j in result["junctions"] if j["finishes"] == [3, 4])
-        self.assertEqual(100, opposite["minimumL1Gap"])
+        self.assertNotIn("junctions", result, "PF5_SINGLE_FILL_ONLY")
 
-    def test_cross_face_volume_overlap_is_reported_without_choosing_a_joint(self):
-        data = example()
-        data["obstacles"] = []
-        data["finishes"] = [face(origin=(0, 0, 0), obstacles=[]),
-                            face(2, origin=(100, 0, -50), u=(0, 1, 0), v=(0, 0, 1), n=(1, 0, 0), side=-1, obstacles=[])]
-        junction = self.checked(data)["junctions"][0]
-        self.assertEqual(8100, junction["layers"]["panel-panel"]["volume"], "PF5_POSITIVE_VOLUME")
-        self.assertEqual("overlap", junction["layers"]["panel-panel"]["relation"])
-        self.assertEqual("unselected", junction["joinPolicy"])
-
-    def test_layer_face_edge_point_touch_have_zero_volume(self):
-        for origin, dimension, volume in [((0, 0, 9), 2, 0), ((100, 0, 9), 1, 0),
-                                          ((100, 100, 9), 0, 0), ((101, 100, 9), -1, 0),
-                                          ((0, 0, 8), 3, 10000)]:
-            with self.subTest(origin=origin):
-                data = example()
-                data["obstacles"] = []
-                data["finishes"] = [face(origin=(0, 0, 0), obstacles=[]), face(2, origin=origin, obstacles=[])]
-                layer = self.checked(data)["junctions"][0]["layers"]["panel-panel"]
-                self.assertEqual((dimension, volume), (layer["contactDimension"], layer["volume"]), "PF5_CROSS_FACE_POSITIVE_VOLUME_ONLY")
-
-    def test_empty_region_has_no_fictitious_junction_and_null_gap(self):
+    def test_empty_region_is_real_and_component_lists_are_required(self):
         data = example()
         data["obstacles"][0].update(min=[-1, -1, 2480], max=[101, 101, 2519])
         data["finishes"].append(face(2, origin=(200, 0, 2480), obstacles=[]))
         result = self.checked(data)
-        junction = result["junctions"][0]
-        self.assertEqual([], junction["sharedEdges"], "PF5_EMPTY_JUNCTION")
-        self.assertEqual(-1, junction["visibleContactDimension"])
-        self.assertIsNone(junction["minimumL1Gap"], "PF5_EMPTY_GAP_IS_NULL")
-        for layer in junction["layers"].values():
-            self.assertEqual({"volume": 0, "contactDimension": -1, "relation": "separate"}, layer)
+        self.assertEqual({"area": 0, "components": []}, {k: result["finishes"][0]["panel"][k] for k in ("area", "components")}, "PF5_EMPTY_IS_REAL")
         for key in ("panel", "timber"):
             candidate = copy.deepcopy(result)
             candidate["finishes"][0][key]["components"] = {}
@@ -250,18 +216,10 @@ class PF5GeometryOracle(unittest.TestCase):
         by_id = {f["id"]: f for f in result["finishes"]}
         self.assertEqual([2600, 2461], [by_id[i]["frame"]["origin"][2] for i in (1, 2)], "PF5_TWO_EXPLICIT_HEIGHTS")
         self.assertEqual((13900, 3900), (by_id[3]["panel"]["area"], by_id[3]["timber"]["area"]), "PF5_SIDE_CLOSURE_TWO_LAYERS")
-        pairs = {tuple(j["finishes"]): j for j in result["junctions"]}
-        for pair, height in [((1, 3), 2600), ((2, 3), 2461)]:
-            self.assertEqual([{"start": [31, 0, height], "end": [31, 100, height], "length": 100}],
-                             pairs[pair]["sharedEdges"], "PF5_SIDE_CLOSURE_ENDPOINT")
-            self.assertEqual("unselected", pairs[pair]["joinPolicy"], "PF5_SIDE_CLOSURE_NO_AUTO_TRIM")
-        self.assertEqual(8100, pairs[2, 3]["layers"]["panel-panel"]["volume"], "PF5_SIDE_CLOSURE_UNRESOLVED_OVERLAP")
+        self.assertNotIn("junctions", result, "PF5_SIDE_CLOSURE_NO_PAIR_RELATION")
         data["finishes"].pop()
         without = self.checked(data)
         self.assertEqual([1, 2], [f["id"] for f in without["finishes"]], "PF5_MISSING_SIDE_NOT_SYNTHESIZED")
-        self.assertEqual([], without["junctions"][0]["sharedEdges"])
-        self.assertEqual(139, without["junctions"][0]["minimumL1Gap"], "PF5_OPEN_STEP_GAP_REPORTED")
-        self.assertEqual("unselected", without["junctions"][0]["joinPolicy"])
 
     def test_uint32_identity_d1_projection_and_typed_coincident_obstacles(self):
         data = example()
@@ -304,7 +262,7 @@ class PF5GeometryOracle(unittest.TestCase):
                     count += 1
         self.assertEqual(48, count, "PF5_ALL_24_RH_FRAMES_TIMES_2_SIDES")
 
-    def test_integer_mm_scans_depth_plan_position_and_junction_gap(self):
+    def test_integer_mm_scans_depth_plan_position_and_two_fill_offsets(self):
         count = 0
         for axis, start, stop in [(0, -21, 101), (1, -61, 101), (2, 2440, 2520)]:
             for position in range(start, stop + 1):
@@ -319,8 +277,7 @@ class PF5GeometryOracle(unittest.TestCase):
             data["obstacles"] = []
             data["finishes"] = [face(origin=(0, 0, 0), obstacles=[]),
                                 face(2, origin=(100+gap, 0, 0), u=(0, 1, 0), v=(0, 0, 1), n=(1, 0, 0), obstacles=[])]
-            junction = self.checked(data)["junctions"][0]
-            self.assertEqual(max(0, gap), junction["minimumL1Gap"], "PF5_ONE_MM_JUNCTION_SCAN")
+            self.assertEqual(2, len(self.checked(data)["finishes"]), "PF5_ONE_MM_TWO_FILL_SCAN")
             count += 1
         self.assertEqual(388, count, "PF5_ONE_MM_SCAN_CASE_COUNT")
 
@@ -338,7 +295,7 @@ class PF5GeometryOracle(unittest.TestCase):
             ("COUNTERCLOCKWISE_HOLE", lambda r: r["finishes"][0]["host"]["region"]["components"][0]["holes"][0].reverse()),
             ("UNKNOWN_COMPLETENESS_CLAIM", lambda r: r.update(complete=True)),
             ("BOOL_GEOMETRY", lambda r: r["finishes"][0]["host"]["frame"]["u"].__setitem__(0, True)),
-            ("JUNCTIONS_NOT_LIST", lambda r: r.update(junctions={})),
+            ("PAIR_RELATION_LIST", lambda r: r.update(junctions=[])),
         ]
         for name, mutate in mutations:
             candidate = copy.deepcopy(valid)
@@ -354,18 +311,16 @@ class PF5GeometryOracle(unittest.TestCase):
         candidate["finishes"][0]["host"]["frame"].update(origin=[0, 0, 2471], n=[0, 0, -1])
         self.assertTrue(CHECKER.check(data, candidate), "PF5_CHECKER_D2_NOT_SELF_CONFIRMING")
 
-    def test_checker_rejects_unknown_joint_policies_and_missing_relationships(self):
+    def test_checker_rejects_pair_relations_and_undeclared_policy_fields(self):
         data = six_faces()
         valid = ORACLE.solve(data)
+        pair = {"finishes": [1, 3], "sharedEdges": [], "visibleContactDimension": 1, "minimumL1Gap": 0,
+                "layers": {}, "joinPolicy": "unselected"}
         for name, mutate in [
-            ("AUTO_TRIM_POLICY", lambda r: r["junctions"][0].update(joinPolicy="ceiling-over-wall")),
-            ("MISSING_JUNCTION", lambda r: r["junctions"].pop()),
-            ("FALSE_VOLUME", lambda r: r["junctions"][0]["layers"]["panel-panel"].update(volume=1)),
-            ("FALSE_SHARED_EDGE", lambda r: r["junctions"][1].update(sharedEdges=[])),
-            ("UNAUTHORIZED_AUTO_TRIM", lambda r: r["junctions"][1].update(autoTrimApplied=True)),
-            ("UNAUTHORIZED_LOAD_BEARING_CLAIM", lambda r: r["junctions"][1].update(loadBearingPassed=True)),
-            ("BOOL_FLOAT_PAIR_ID", lambda r: r["junctions"][0].update(finishes=[True, 2.0])),
-            ("SHARED_EDGES_NOT_LIST", lambda r: r["junctions"][0].update(sharedEdges={})),
+            ("UNAUTHORIZED_AUTO_TRIM", lambda r: r["finishes"][1].update(autoTrimApplied=True)),
+            ("UNAUTHORIZED_LOAD_BEARING_CLAIM", lambda r: r["finishes"][1].update(loadBearingPassed=True)),
+            ("AUTO_TRIM_POLICY", lambda r: r["finishes"][0].update(joinPolicy="ceiling-over-wall")),
+            ("PAIR_RELATION", lambda r: r.update(junctions=[copy.deepcopy(pair)])),
         ]:
             candidate = copy.deepcopy(valid)
             mutate(candidate)

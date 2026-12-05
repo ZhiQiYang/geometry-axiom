@@ -228,16 +228,14 @@ class PF5SpatialNative(unittest.TestCase):
                     self.assertEqual(expected2[0], self.points(projected["outer"]), "PF5_NATIVE_THREE_VIEW_VERTEX")
                     self.assertEqual(expected2[1:], [self.points(h) for h in projected["holes"]], "PF5_NATIVE_THREE_VIEW_HOLES")
 
-    def junction(self, value):
-        self.assertEqual("complete", value["status"], "PF5_NATIVE_PAIR_STATUS")
-        return {"finishes": value["finishes"], "joinPolicy": value["joinPolicy"],
-                "sharedEdges": [{"start": self.points([edge["start"]], 3)[0],
-                                  "end": self.points([edge["end"]], 3)[0], "length": self.integer(edge["length"])}
-                                 for edge in value["sharedEdges"]],
-                "visibleContactDimension": value["visibleContactDimension"],
-                "minimumL1Gap": None if value["minimumL1Gap"] is None else self.integer(value["minimumL1Gap"]),
-                "layers": {key: {"volume": self.integer(item["volume"]), "contactDimension": item["contactDimension"],
-                                  "relation": item["relation"]} for key, item in value["layers"].items()}}
+    def single_fill_only(self, native):
+        # Decision package item 10 (H4-10): R41/I53 define one fill's two
+        # layers only. No fill-to-fill relation (shared edge, L1 gap, contact
+        # dimension, overlap volume) or its capacity is computed or emitted.
+        self.assertEqual(["complete", "errors", "finishes", "schema", "scope", "selection"], sorted(native),
+                         "PF5_NATIVE_SINGLE_FILL_ONLY")
+        for error in native["errors"]:
+            self.assertEqual(["code", "fillId", "message"], sorted(error), "PF5_NATIVE_SINGLE_FILL_ERRORS")
 
     def checked(self, data, reply=None, finish_ids=None):
         reply = self.read() if reply is None else reply
@@ -245,10 +243,11 @@ class PF5SpatialNative(unittest.TestCase):
         native = self.spatial(reply)
         self.assertIs(native["complete"], True, "PF5_NATIVE_COMPLETE")
         self.assertEqual([], native["errors"], "PF5_NATIVE_NO_UNDISCLOSED_UNSUPPORTED")
+        self.single_fill_only(native)
         expected = ORACLE.solve(data)
         # Room and section.A are diagnostic-input context, not native claims.
         candidate = {"schema": "pf5-geometry-output/1", "scope": "diagnostic-envelope-only",
-                     "edgeIdentity": "not-modeled", "room": copy.deepcopy(data["room"]), "finishes": [], "junctions": []}
+                     "edgeIdentity": "not-modeled", "room": copy.deepcopy(data["room"]), "finishes": []}
         sources = {f["id"]: f for f in data["finishes"]}
         self.assertEqual(sorted(sources), sorted(f["id"] for f in native["finishes"]), "PF5_NATIVE_EXPLICIT_FACE_INVENTORY")
         for actual in native["finishes"]:
@@ -307,14 +306,6 @@ class PF5SpatialNative(unittest.TestCase):
         for f in candidate["finishes"]:
             order = sources[f["id"]]["obstacles"]
             f["obstacles"].sort(key=lambda item: order.index(item["ref"]))
-        candidate["junctions"] = [self.junction(item) for item in native["junctions"]]
-        candidate["junctions"].sort(key=lambda item: item["finishes"])
-        for found, wanted in zip(candidate["junctions"], expected["junctions"]):
-            wanted = copy.deepcopy(wanted)
-            wanted["sharedEdges"].sort(key=lambda edge: (edge["start"], edge["end"]))
-            self.assertEqual(wanted["sharedEdges"], found["sharedEdges"], "PF5_NATIVE_SHARED_EDGES")
-            self.assertEqual(wanted, found, "PF5_NATIVE_PAIR_VALUES")
-        self.assertEqual(len(expected["junctions"]), len(candidate["junctions"]), "PF5_NATIVE_PAIR_INVENTORY")
         self.assertEqual([], CHECKER.check(data, candidate), "PF5_NATIVE_INDEPENDENT_WORLD_CHECKER")
         return native, candidate
 
@@ -328,17 +319,15 @@ class PF5SpatialNative(unittest.TestCase):
                 _, checked = self.checked(data)
                 self.assertEqual((panel, timber), tuple(checked["finishes"][0][key]["area"] for key in ("panel", "timber")), "PF5_Q47_EXACT")
 
-    def test_explicit_step_junctions_and_missing_side_are_not_synthesized(self):
+    def test_explicit_step_and_missing_side_are_not_synthesized(self):
         data = step_faces()
         self.seed(data)
         _, candidate = self.checked(data)
-        pair = next(j for j in candidate["junctions"] if j["finishes"] == [2, 3])
-        self.assertEqual(8100, pair["layers"]["panel-panel"]["volume"], "PF5_EXPLICIT_UNRESOLVED_OVERLAP")
+        self.assertEqual([1, 2, 3], [f["id"] for f in candidate["finishes"]], "PF5_EXPLICIT_STEP_THREE_FILLS")
         data["finishes"].pop()
         self.seed(data)
         _, candidate = self.checked(data)
         self.assertEqual([1, 2], [f["id"] for f in candidate["finishes"]], "PF5_NO_AUTOMATIC_SIDE_FACE")
-        self.assertEqual(139, candidate["junctions"][0]["minimumL1Gap"], "PF5_OPEN_STEP_GAP")
 
     def test_holes_all_components_point_touch_and_empty_survive(self):
         data = example()
@@ -360,7 +349,6 @@ class PF5SpatialNative(unittest.TestCase):
         self.seed(data)
         _, candidate = self.checked(data)
         self.assertEqual({"area": 0, "components": []}, candidate["finishes"][0]["panel"], "PF5_NATIVE_EMPTY_IS_REAL")
-        self.assertIsNone(candidate["junctions"][0]["minimumL1Gap"], "PF5_NATIVE_EMPTY_GAP_NULL")
 
     def test_unselected_and_coincident_typed_obstacles_remain_explicit(self):
         data = example()
@@ -379,7 +367,6 @@ class PF5SpatialNative(unittest.TestCase):
         self.seed(data)
         native, _ = self.checked(data)
         self.assertEqual([1, 2, 3], [f["id"] for f in native["finishes"]], "PF5_NATIVE_FILL_ID_ORDER")
-        self.assertEqual([[1, 2], [1, 3], [2, 3]], [j["finishes"] for j in native["junctions"]], "PF5_NATIVE_PAIR_ID_ORDER")
         data = example()
         self.seed(data)
         self.transaction([
@@ -394,7 +381,6 @@ class PF5SpatialNative(unittest.TestCase):
         native, _ = self.checked(data, finish_ids={9: 1})
         self.assertEqual([1, 9], [f["id"] for f in native["finishes"]], "PF5_SAME_FINISH_TWO_EXPLICIT_FILLS")
         self.assertEqual([1, 1], [f["finishId"] for f in native["finishes"]], "PF5_SHARED_FINISH_SOURCE_NOT_ALIASED")
-        self.assertEqual([[1, 9]], [j["finishes"] for j in native["junctions"]], "PF5_NO_IMPLICIT_FILL_GROUP")
 
     def test_all_signed_axis_frames_and_sides_have_exact_world_vertices(self):
         count = 0
@@ -416,7 +402,7 @@ class PF5SpatialNative(unittest.TestCase):
                     count += 1
         self.assertEqual(48, count, "PF5_NATIVE_FRAME_SCAN_COUNT")
 
-    def test_one_mm_product_scan_depth_plan_and_junction_gap(self):
+    def test_one_mm_product_scan_depth_plan_and_two_fill_offsets(self):
         count = 0
         self.seed(example())
         for axis, first, last in [(0, -21, 101), (1, -61, 101), (2, 2440, 2520)]:
@@ -440,20 +426,7 @@ class PF5SpatialNative(unittest.TestCase):
             count += 1
         self.assertEqual(388, count, "PF5_NATIVE_ONE_MM_SCAN_COUNT")
 
-    def test_face_edge_point_contact_has_exact_dimension_and_zero_volume(self):
-        for origin, dimension, volume in [((0, 0, 9), 2, 0), ((100, 0, 9), 1, 0),
-                                          ((100, 100, 9), 0, 0), ((101, 100, 9), -1, 0),
-                                          ((0, 0, 8), 3, 10000), ((0, 0, 0), 3, 90000)]:
-            with self.subTest(origin=origin):
-                data = example()
-                data["obstacles"] = []
-                data["finishes"] = [face(origin=(0, 0, 0), obstacles=[]), face(2, origin=origin, obstacles=[])]
-                self.seed(data)
-                _, candidate = self.checked(data)
-                layer = candidate["junctions"][0]["layers"]["panel-panel"]
-                self.assertEqual((dimension, volume), (layer["contactDimension"], layer["volume"]), "PF5_NATIVE_EXACT_CONTACT_STRATUM")
-
-    def test_volume_overflow_is_explicit_unsupported_and_world_remains_valid(self):
+    def test_large_overlapping_fills_stay_complete_without_pair_volume(self):
         data = example()
         data["obstacles"] = []
         outline = [[0, 0], [90000000, 0], [90000000, 90000000], [0, 90000000]]
@@ -464,18 +437,13 @@ class PF5SpatialNative(unittest.TestCase):
         self.seed(data, panel_size=(100000000, 100000000))
         before = self.command("dump")["text"]
         native = self.spatial()
-        self.assertIs(native["complete"], False, "PF5_OVERFLOW_NOT_COMPLETE")
-        pair = native["junctions"][0]
-        self.assertEqual("unsupported", pair["status"], "PF5_OVERFLOW_IS_UNSUPPORTED")
-        self.assertEqual("SPATIAL_VOLUME_CAPACITY", pair["error"]["code"], "PF5_OVERFLOW_NAMED_CAPACITY")
-        self.assertNotIn("layers", pair, "PF5_OVERFLOW_NO_PARTIAL_OR_TRUNCATED_LAYERS")
-        self.assertEqual([1, 2], pair["finishes"], "PF5_OVERFLOW_PAIR_IDENTITY")
-        self.assertTrue(any(error["code"] == "SPATIAL_VOLUME_CAPACITY" and error["finishes"] == [1, 2]
-                            for error in native["errors"]), "PF5_OVERFLOW_EXPOSED_IN_ERRORS")
+        self.single_fill_only(native)
+        self.assertIs(native["complete"], True, "PF5_NO_PAIR_CAPACITY_FAILURE")
+        self.assertEqual([], native["errors"], "PF5_NO_PAIR_CAPACITY_ERROR")
         for finish in native["finishes"]:
-            self.assertEqual("complete", finish["status"], "PF5_OVERFLOW_DOES_NOT_CORRUPT_LOCAL_GEOMETRY")
+            self.assertEqual("complete", finish["status"], "PF5_LARGE_LOCAL_GEOMETRY_COMPLETE")
             self.assertEqual(8100000000000000, self.integer(finish["panel"]["area"]), "PF5_LARGE_EXACT_AREA")
-        self.assertEqual(before, self.command("dump")["text"], "PF5_OVERFLOW_READ_PRESERVES_WORLD")
+        self.assertEqual(before, self.command("dump")["text"], "PF5_LARGE_READ_PRESERVES_WORLD")
 
     def test_world_far_point_outside_d1_is_unsupported_without_clamping_or_world_change(self):
         data = example()
@@ -496,11 +464,8 @@ class PF5SpatialNative(unittest.TestCase):
             self.assertIsNone(finish[key], "PF5_D1_NO_PARTIAL_OR_CLAMPED_GEOMETRY")
         self.assertTrue(any(error["code"] == "SPATIAL_COORD_CAPACITY" and error["fillId"] == 1
                             for error in native["errors"]), "PF5_D1_CAPACITY_EXPOSED_IN_ERRORS")
-        pair = native["junctions"][0]
-        self.assertEqual("unsupported", pair["status"], "PF5_UNAVAILABLE_SOURCE_PAIR_NOT_MEASURED")
-        self.assertEqual("SPATIAL_SOURCE_UNAVAILABLE", pair["error"]["code"], "PF5_UNAVAILABLE_SOURCE_PAIR_REASON")
-        for key in ("sharedEdges", "visibleContactDimension", "minimumL1Gap", "layers"):
-            self.assertNotIn(key, pair, "PF5_UNAVAILABLE_SOURCE_PAIR_NO_FAKE_EMPTY")
+        self.single_fill_only(native)
+        self.assertEqual("complete", native["finishes"][1]["status"], "PF5_D1_OTHER_FILL_STILL_DIAGNOSED")
         self.assertEqual(before, self.command("dump")["text"], "PF5_D1_UNSUPPORTED_PRESERVES_WORLD")
 
     def test_pending_height_preserves_panel_and_never_invents_timber(self):

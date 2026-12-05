@@ -2,9 +2,10 @@
 
 Coverage is checked by raw world-space cuboid membership at exact critical-cell
 midpoints, not the constructor's planar slab/subtraction algorithm. Components
-are independently flood-filled. Junction volume uses a 3-D cell integral, not
-the constructor's sum of pairwise box-intersection volumes. Only Python's
-standard library is shared; there is no shared geometry or parsing helper.
+are independently flood-filled. Only single-fill output is accepted: any
+fill-to-fill relation field is rejected by the closed schema (decision
+package item 10, H4-10). Only Python's standard library is shared; there is
+no shared geometry or parsing helper.
 """
 import argparse
 import itertools
@@ -285,153 +286,14 @@ def _diagnostics(f, selected):
     return result
 
 
-def _boxes(f, region, a, b):
-    frame = f["frame"]
-    result = []
-    for component in region["components"]:
-        for x0, y0, x1, y1 in component["rectangles"]:
-            low, high = [], []
-            for k in range(3):
-                if frame["u"][k]:
-                    values = [frame["origin"][k]+frame["u"][k]*x for x in (x0, x1)]
-                elif frame["v"][k]:
-                    values = [frame["origin"][k]+frame["v"][k]*y for y in (y0, y1)]
-                else:
-                    values = [frame["origin"][k]+f["side"]*frame["n"][k]*q for q in (a, b)]
-                low.append(min(values))
-                high.append(max(values))
-            result.append((low, high))
-    return result
-
-
-def _covered(point2, boxes):
-    return any(all(2*lo[k] <= point2[k] <= 2*hi[k] for k in range(3)) for lo, hi in boxes)
-
-
-def _voxel_intersection(first, second):
-    if not first or not second:
-        return -1, 0
-    cuts = [sorted({box[side][k] for box in first+second for side in (0, 1)}) for k in range(3)]
-    volume = 0
-    intervals = [[(a+b, b-a) for a, b in zip(axis, axis[1:])] for axis in cuts]
-    for cell in itertools.product(*intervals):
-        point2 = [c[0] for c in cell]
-        if _covered(point2, first) and _covered(point2, second):
-            volume += cell[0][1]*cell[1][1]*cell[2][1]
-    if volume:
-        return 3, volume
-    # Lower-dimensional strata are checked separately so touching never
-    # acquires a fictitious 1 mm thickness or a positive volume.
-    for dimension in (2, 1, 0):
-        for varying in itertools.combinations(range(3), dimension):
-            strata = [intervals[k] if k in varying else [(2*p, 0) for p in cuts[k]] for k in range(3)]
-            for cell in itertools.product(*strata):
-                point2 = [c[0] for c in cell]
-                if _covered(point2, first) and _covered(point2, second):
-                    return dimension, 0
-    return -1, 0
-
-
-def _line_inventory(f, region):
-    lines = {}
-    frame = f["frame"]
-    for component in region["components"]:
-        for loop in [component["outer"]]+component["holes"]:
-            for i, p in enumerate(loop):
-                q = loop[(i+1) % len(loop)]
-                a = [frame["origin"][k]+p[0]*frame["u"][k]+p[1]*frame["v"][k] for k in range(3)]
-                b = [frame["origin"][k]+q[0]*frame["u"][k]+q[1]*frame["v"][k] for k in range(3)]
-                axis = next(k for k in range(3) if a[k] != b[k])
-                key = (axis, tuple(a[k] for k in range(3) if k != axis))
-                lines.setdefault(key, []).append((min(a[axis], b[axis]), max(a[axis], b[axis])))
-    return lines
-
-
-def _check_shared_edges(f, a, g, b, shared, errors):
-    if type(shared) is not list:
-        raise ValueError("explicit shared-edge list")
-    first, second = _line_inventory(f, a), _line_inventory(g, b)
-    actual = {}
-    for item in shared:
-        _keys(item, "start end length")
-        p, q = item["start"], item["end"]
-        if type(p) is not list or type(q) is not list or len(p) != 3 or len(q) != 3 or not all(_integer(x) for x in p+q) or sum(p[k] != q[k] for k in range(3)) != 1:
-            errors.append("junction: invalid shared edge")
-            continue
-        axis = next(k for k in range(3) if p[k] != q[k])
-        if type(item["length"]) is not int or item["length"] != abs(p[axis]-q[axis]):
-            errors.append("junction: shared edge length")
-        key = (axis, tuple(p[k] for k in range(3) if k != axis))
-        actual.setdefault(key, []).append((min(p[axis], q[axis]), max(p[axis], q[axis])))
-    for key in first.keys() | second.keys() | actual.keys():
-        a_ranges, b_ranges, found = first.get(key, []), second.get(key, []), actual.get(key, [])
-        cuts = sorted({p for interval in a_ranges+b_ranges+found for p in interval})
-        for low, high in zip(cuts, cuts[1:]):
-            point2 = low+high
-            expected = any(2*x < point2 < 2*y for x, y in a_ranges) and any(2*x < point2 < 2*y for x, y in b_ranges)
-            count = sum(2*x < point2 < 2*y for x, y in found)
-            if count != int(expected):
-                errors.append("junction: shared edge coverage mismatch")
-
-
-def _check_junctions(inputs, outputs, junctions, errors):
-    if type(junctions) is not list:
-        raise ValueError("explicit junction list")
-    for item in junctions:
-        _keys(item, "finishes sharedEdges visibleContactDimension minimumL1Gap layers joinPolicy")
-        pair = item["finishes"]
-        if type(pair) is not list or len(pair) != 2 or any(type(x) is not int or not 1 <= x <= 4_294_967_295 for x in pair):
-            raise ValueError("two positive uint32 finish identities")
-        if type(item["layers"]) is not dict:
-            raise ValueError("explicit junction layer map")
-    expected_pairs = {(a, b) for a in inputs for b in inputs if a < b}
-    pairs = [tuple(j["finishes"]) for j in junctions]
-    if set(pairs) != expected_pairs or len(pairs) != len(expected_pairs):
-        errors.append("junction: pair inventory mismatch")
-    for item in junctions:
-        _keys(item, "finishes sharedEdges visibleContactDimension minimumL1Gap layers joinPolicy")
-        aid, bid = item["finishes"]
-        f, g, a, b = inputs[aid], inputs[bid], outputs[aid], outputs[bid]
-        if item["joinPolicy"] != "unselected":
-            errors.append("junction: invented trim/support policy")
-        first, second = _boxes(f, a["panel"], 0, 0), _boxes(g, b["panel"], 0, 0)
-        dimension, _ = _voxel_intersection(first, second)
-        if type(item["visibleContactDimension"]) is not int or item["visibleContactDimension"] != dimension:
-            errors.append("junction: visible contact dimension")
-        distances = []
-        for lo, hi in first:
-            for other_lo, other_hi in second:
-                distance = 0
-                for k in range(3):
-                    if hi[k] < other_lo[k]:
-                        distance += other_lo[k]-hi[k]
-                    elif other_hi[k] < lo[k]:
-                        distance += lo[k]-other_hi[k]
-                distances.append(distance)
-        gap = min(distances) if distances else None
-        if not _same(item["minimumL1Gap"], gap):
-            errors.append("junction: minimum L1 gap")
-        _check_shared_edges(f, a["panel"], g, b["panel"], item["sharedEdges"], errors)
-        if set(item["layers"]) != {left+"-"+right for left, right in itertools.product(("panel", "timber"), repeat=2)}:
-            errors.append("junction: layer pair inventory")
-        for left, right in itertools.product(("panel", "timber"), repeat=2):
-            ft, gt = f["thickness"], g["thickness"]
-            first = _boxes(f, a[left], 0, ft) if left == "panel" else _boxes(f, a[left], ft, ft+f["section"][1])
-            second = _boxes(g, b[right], 0, gt) if right == "panel" else _boxes(g, b[right], gt, gt+g["section"][1])
-            dimension, volume = _voxel_intersection(first, second)
-            expected = {"volume": volume, "contactDimension": dimension, "relation": "overlap" if volume else "touch" if dimension >= 0 else "separate"}
-            if not _same(item["layers"][left+"-"+right], expected):
-                errors.append("junction: world voxel intersection mismatch for "+left+"-"+right)
-
-
 def check(data, result):
     """Return a list of contract violations. An empty list means this subset passes."""
     errors = []
     try:
         _source(data)
-        _keys(result, "schema scope edgeIdentity room finishes junctions")
-        if type(result["finishes"]) is not list or type(result["junctions"]) is not list:
-            raise ValueError("explicit output finish/junction lists")
+        _keys(result, "schema scope edgeIdentity room finishes")
+        if type(result["finishes"]) is not list:
+            raise ValueError("explicit output finish list")
         if data["schema"] != "pf5-geometry-input/1" or result["schema"] != "pf5-geometry-output/1":
             errors.append("schema mismatch")
         if result["scope"] != "diagnostic-envelope-only" or result["edgeIdentity"] != "not-modeled":
@@ -463,7 +325,6 @@ def check(data, result):
             _check_region(f, r["panel"], (0, t), selected, errors, "panel")
             _check_region(f, r["timber"], (t, t+h), selected, errors, "timber")
             _check_region(f, r["host"]["region"], (t, t+h), selected, errors, "host", host=True)
-        _check_junctions(inputs, outputs, result["junctions"], errors)
     except (KeyError, TypeError, IndexError, ValueError, StopIteration) as error:
         errors.append("malformed input/output: "+str(error))
     return errors

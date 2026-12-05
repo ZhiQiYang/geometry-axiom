@@ -193,7 +193,7 @@ module.exports=async helpers=>{
     const canvas=await point('#cv');check('PF5_EXISTING_THREE_VIEW_CANVAS_HIT '+width,usable(canvas),canvas);
     await ctl('#btnCanvasView');await wait('!view3&&oc.on');
   }
-  console.log('=== P1285. PF-5 明設完成面雙層與交界真入口 ===');
+  console.log('=== P1285. PF-5 明設完成面雙層真入口 ===');
   // WorkspaceView's presentation/layers are deliberately not stored in the
   // project. Recreate the document before fixture setup so this independent
   // section cannot inherit a prior module's focused view or hidden layer.
@@ -233,10 +233,9 @@ module.exports=async helpers=>{
       const step=await fixture('step',width);await enterPF(step,width);const stepPin=await snapshot();await pinHistory();
       await fill(field('name'),'明選側封，接法未選');const candidate=await preview(width),spatial=candidate.spatial.after;
       check('PF5_EXPLICIT_STEP_AREAS '+width,same(spatial.finishes.map(f=>[f.panel.area,f.timber.area]),[['3100','3100'],['3800','3800'],['13900','3900']])&&spatial.finishes.length===3,spatial.finishes);
-      const low=step.records.at(1).fill,side=step.records.at(2).fill,j=spatial.junctions.find(j=>same(j.finishes,[low,side]));
-      check('PF5_EXPLICIT_STEP_JOIN_UNSELECTED '+width,j?.layers?.['panel-panel']?.volume==='8100'&&j.joinPolicy==='unselected'&&j.minimumL1Gap==='0'&&
-        j.sharedEdges.some(e=>e.length==='100'&&same(e.start,['31','0','2461'])&&same(e.end,['31','100','2461']))&&
-        spatial.junctions.every(j=>j.joinPolicy==='unselected'),j);
+      // Decision package item 10 (H4-10): single-fill diagnostics only; no pair relation on the wire or page.
+      check('PF5_EXPLICIT_STEP_SINGLE_FILL_ONLY '+width,!('junctions' in spatial)&&
+        await read("!document.querySelector('[data-pf5-junction],[data-pf5-shared-edges],[data-pf5-pair-layer],[data-pf5-join-policy]')"),Object.keys(spatial));
       check('PF5_STEP_PREVIEW_ZERO_WORLD '+width,same(await snapshot(),stepPin)&&await unchangedHistory());
       await inspectDiagrams(spatial,width,'explicit-step');
       await ctl(action('cancel'));check('PF5_STEP_CANCEL_ZERO_WORLD '+width,same(await snapshot(),stepPin)&&await unchangedHistory());

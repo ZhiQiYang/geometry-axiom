@@ -1,5 +1,10 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-05 H4-10 只留單一 fill 診斷（決策包第 10 題）
+
+- 兩份 fill 之間的共同邊、接觸維度、`minimumL1Gap`、四種層組合交疊體積在條文推不出（R41:2573、I53:1799 只定義單一 fill；D13:393、D41:847、R43:2624、§四:2889 反向），已從原生、前端、獨立 constructor／checker 拿掉。
+- **拿掉／合併**：PF 結果區的「鋪排 #a、#b 的交界」卡片整塊拿掉；標題由「雙層與交界」改為「雙層」。沒有新增可見入口。
+
 ## 2026-12-02 H4／PF-5 V1：空間面明示副本與原生雙層核對（待套用）
 
 - 以 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459` 的 H4 前綴重建 #486 自有 spatial、兩層與三視圖來源，保留 #533 的 framing-beam 共用欄位；沿既有仲裁、PF-6、PF-4B 前綴串接，不搬其舊版本。完整來源與限制見 [PF5-SPATIAL.md](geometry-web/docs/PF5-SPATIAL.md)。

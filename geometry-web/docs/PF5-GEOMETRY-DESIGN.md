@@ -83,6 +83,8 @@ D41 已要求完成面 pose／高度明示；Q47 的自動只涉及每一份已�
 
 ## 4. 交界輸出與待選收邊
 
+> 已拿掉（2026-12-05 決策包第 10 題，H4-10）：本節的兩份 fill 交界診斷在條文推不出。產品、獨立 constructor 與 checker 都只保留單一 fill 診斷；本節留作設計紀錄。
+
 每一對已選完成面都輸出下列唯讀關係，已扣掉各自材料層的障礙裁切。
 
 - `sharedEdges`：兩份有效可見區域邊界的共同線段及長度。共同邊可以來自外環、孔邊或障礙裁切邊；此處沒有 source key。
@@ -190,11 +192,10 @@ python tests/pf5_geometry_mutations.py \
 | `PF5_FORGET_HOST_REGION_REFLECTION` | 宿主區域忘記 `v→s v` |
 | `PF5_DROP_LATER_COMPONENTS` | 只留下第一個分量 |
 | `PF5_AUTO_INCLUDE_UNSELECTED_OBSTACLES` | 自動納入未選障礙 |
-| `PF5_AUTO_CHOOSE_JOINT_POLICY` | 偷選天花覆蓋牆的接法 |
 | `PF5_CHECKER_BLIND_TO_ALL_CORRUPTION` | checker 一律回成功 |
 | `PF5_CHECKER_IGNORES_WINDING` | checker 不驗外環／孔方向 |
 | `PF5_CHECKER_IGNORES_RIGHT_HANDED_SOURCE` | checker 放行左手來源 frame |
-| `PF5_CHECKER_ACCEPTS_UNDECLARED_POLICY_FIELDS` | checker 放行未授權政策欄位 |
+| `PF5_CHECKER_ACCEPTS_UNDECLARED_POLICY_FIELDS` | checker 放行未授權政策欄位或 fill 之間的關係（決策包第 10 題後已無交界輸出，`PF5_AUTO_CHOOSE_JOINT_POLICY` 隨之移除） |
 
 **證據的意義須分開**：M 歷史版只套 T 的紅是「工具入口不存在」這一個具名 contract assertion，其餘幾何測試當時明示 skip；這不是 V 的產品先紅證據。V 把完整且原字節的 oracle、checker、20 項測試與原 suite 置於 T，故這些診斷工具在 V 的 T 階段即可執行。撤回腳本保留的工具缺失負控制只證明工具入口裁判，不能冒稱 native 產品先紅。V 的產品 T 在正常建場及 read 成功後，紅於 `PF5_SPATIAL_ENTRY`。
 直接污染輸出、確認 checker 會拒絕，是另一種負控制；它不能冒充來源撤回的 0/1/0。
