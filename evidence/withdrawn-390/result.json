@@ -1,0 +1,166 @@
+{
+  "sha": "25986fc9236d1fe8415ad6cc592cb08e60c93195",
+  "group": "bom-scope",
+  "mode": "withdrawn",
+  "width": 390,
+  "checks": [
+    {
+      "name": "V533_09_SOURCE_HAS_15_DERIVED_ROWS",
+      "pass": true,
+      "observation": {
+        "scope": "source",
+        "status": "來源邊界 1 · 本承載面與派生宿主 1、2 · 15 支正式角材 · 材料／加工未設定者保持未知",
+        "rows": [
+          {
+            "id": "1",
+            "surface": "2",
+            "label": "角材 1 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "2",
+            "surface": "2",
+            "label": "角材 2 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "3",
+            "surface": "2",
+            "label": "角材 3 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "4",
+            "surface": "2",
+            "label": "角材 4 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "5",
+            "surface": "2",
+            "label": "角材 5 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "6",
+            "surface": "2",
+            "label": "角材 6 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "7",
+            "surface": "2",
+            "label": "角材 7 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "8",
+            "surface": "2",
+            "label": "角材 8 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "9",
+            "surface": "2",
+            "label": "角材 9 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "10",
+            "surface": "2",
+            "label": "角材 10 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "11",
+            "surface": "2",
+            "label": "角材 11 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "12",
+            "surface": "2",
+            "label": "角材 12 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "13",
+            "surface": "2",
+            "label": "角材 13 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "14",
+            "surface": "2",
+            "label": "角材 14 · 面 1 的鋪排（承載面 2）"
+          },
+          {
+            "id": "15",
+            "surface": "2",
+            "label": "角材 15 · 面 1 的鋪排（承載面 2）"
+          }
+        ]
+      }
+    },
+    {
+      "name": "V533_09_EXPLICIT_DIRECT_SCOPE_STAYS_EMPTY",
+      "pass": true,
+      "observation": {
+        "scope": "surface",
+        "status": "承載面 1 · 0 支正式角材 · 材料／加工未設定者保持未知",
+        "rows": []
+      }
+    },
+    {
+      "name": "V533_09_15_LINK_IS_REACHABLE",
+      "pass": true,
+      "observation": {
+        "label": "面 1 的鋪排承載面上有 15 支角材 · 前往角材"
+      }
+    },
+    {
+      "name": "V533_09_DIRECT_SCOPE_DERIVED_LINK_REACHES_15",
+      "pass": false,
+      "observation": {
+        "scope": "surface",
+        "status": "承載面 1 · 0 支正式角材 · 材料／加工未設定者保持未知",
+        "rows": []
+      }
+    },
+    {
+      "name": "V533_09_DIRECT_SCOPE_REMAINS_AVAILABLE",
+      "pass": true,
+      "observation": {
+        "scope": "surface",
+        "status": "承載面 1 · 0 支正式角材 · 材料／加工未設定者保持未知",
+        "rows": []
+      }
+    },
+    {
+      "name": "V533_09_FILTER_NAVIGATION_PRESERVES_SCENE_HISTORY",
+      "pass": true,
+      "observation": {
+        "before": {
+          "sceneSha": "74e208251321f92df9ff2860c6a2b52ed181ef36ed42ba68c1dd2c613ef72d92",
+          "lines": 69,
+          "undo": 2,
+          "redo": 0,
+          "revision": "12"
+        },
+        "after": {
+          "sceneSha": "74e208251321f92df9ff2860c6a2b52ed181ef36ed42ba68c1dd2c613ef72d92",
+          "lines": 69,
+          "undo": 2,
+          "redo": 0,
+          "revision": "12"
+        }
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "screens/01-explicit-direct-scope.png",
+      "sha256": "ddadfa0d9310eac6c78eb7a9255943edf6c9175c89635d4df971cf529efb140d"
+    },
+    {
+      "file": "screens/02-visible-derived-link.png",
+      "sha256": "97487e80ea5d8efc44a14da70d79bfc4c2e9fbe0be2fbc840239c44d969f836f"
+    },
+    {
+      "file": "screens/03-after-derived-link.png",
+      "sha256": "1c5ec50f5a7629fff5dd647c5dd300ebdcbca082e7699d20ea48a7e93af975e3"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.88",
+  "console": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}
