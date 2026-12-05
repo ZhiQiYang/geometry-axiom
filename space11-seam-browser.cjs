@@ -111,11 +111,46 @@ module.exports = async function witness(args) {
   const label=await page.locator('#ewClose').textContent();
   check('SPACE11_UI_B183_MATERIAL_HAS_OWNED_RETURN',label==='返回原面鋪排',{label,wasOpen,disclosure,entered});
   await snap('11-material-source-return');
+  const calls=[],pendingResponses=[];
+  const command=req=>{
+    if(req.method()!=='POST'||new URL(req.url()).pathname!=='/api')return null;
+    return req.postDataJSON()?.cmd;
+  };
+  const onRequest=req=>{const cmd=command(req);if(cmd)calls.push({cmd,request:req});};
+  const onResponse=res=>{
+    const row=calls.find(x=>x.request===res.request());
+    if(row?.cmd==='surfaces')pendingResponses.push(res.json().then(native=>{
+      row.status=res.status();row.ok=native.ok;
+      row.copy=(native.surfaces||[]).filter(p=>p.id===before.id&&p.boundary===before.id);
+    }));
+  };
+  page.on('request',onRequest);page.on('response',onResponse);
+
   const returned=await trustedClick(page.locator('#ewClose'),'返回原面鋪排');
   await page.waitForFunction(()=>document.querySelector('[data-pf-status]')?.dataset.pfStatus==='editing');
+  await page.waitForFunction(expected=>document.querySelector('[data-pf-field="name"]')?.value===expected,name);
+  page.off('request',onRequest);page.off('response',onResponse);await Promise.all(pendingResponses);
   const after=await observe(),afterCheckpoint=await L.checkpoint(S);
   check('SPACE11_UI_B183_MATERIAL_RETURNS_TO_SAME_COPIED_FACE',after.visible&&after.id===before.id&&
         after.fields.name===name&&JSON.stringify(after.fields)===JSON.stringify(fields)&&after.confirmDisabled===true&&
         L.same(checkpoint,afterCheckpoint),{fields,after,returned,before:L.strip(checkpoint),afterReturn:L.strip(afterCheckpoint)});
   await snap('11-unsubmitted-form-returned');
+  const note=page.locator('[data-pf-space-source]');
+  const displayed=await note.count()===1&&await note.isVisible();
+  const anchor=displayed?note:page.locator('#pfTitle');
+  await anchor.scrollIntoViewIfNeeded();
+  const box=await anchor.boundingBox(),view=page.viewportSize();
+  const onScreen=!!box&&box.width>0&&box.height>0&&box.x<view.width&&box.x+box.width>0&&box.y<view.height&&box.y+box.height>0;
+  const responses=calls.map(({request,...row})=>row);
+  const lastRead=responses.map(x=>x.cmd).lastIndexOf('panel-fill-read');
+  const lastNative=responses.slice(lastRead+1).filter(x=>x.cmd==='surfaces');
+  const secondFrame=lastNative.at(-1)?.copy?.[0];
+  const reread=lastRead>=0&&lastNative.length>=1&&lastNative.at(-1).ok===true&&
+    lastNative.at(-1).status===200&&lastNative.at(-1).copy.length===1&&
+    ['id','boundary','origin','u','v','normal'].every(k=>JSON.stringify(secondFrame[k])===JSON.stringify(native[k]));
+  check('SPACE11_UI_RETURN_REAUTHENTICATES_AND_PRESERVES_COPY_SOURCE',displayed&&onScreen&&
+    before.note===after.note&&after.note?.includes('框架已核對')&&reread,
+    {noteBefore:before.note,noteAfter:after.note??null,displayed,onScreen,box,responses,lastRead,secondFrame});
+  await snap('11-source-identity-after-material-return');
+
 };

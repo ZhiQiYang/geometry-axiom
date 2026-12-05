@@ -1,7 +1,7 @@
-name: 第 11 項頂面與草稿返回雙寬操作
+name: 頂面副本經材料返回的來源身分與框架核對
 on:
   push:
-    branches: [codex/line4-space11-seam-proof-20261203]
+    branches: [codex/line4-562-reauth-proof-bfe7f68502]
 permissions:
   contents: read
 jobs:
@@ -12,14 +12,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {width: 390, target: {group: space11-seam, mode: before, sha: 8f2647662d158aae2693cae656acbe0160cf06c9}}
-          - {width: 390, target: {group: space11-seam, mode: before, sha: 2970a9dbb8b34fa3787b02ad3da0af6858458861}}
-          - {width: 390, target: {group: space11-seam, mode: after, sha: 0a01fc5ff019729a2e6ea70a3f33c86f34740e87}}
-          - {width: 1400, target: {group: space11-seam, mode: after, sha: 0a01fc5ff019729a2e6ea70a3f33c86f34740e87}}
-          - {width: 390, target: {group: space11-s4, mode: before, sha: 8f2647662d158aae2693cae656acbe0160cf06c9}}
-          - {width: 1400, target: {group: space11-s4, mode: before, sha: 8f2647662d158aae2693cae656acbe0160cf06c9}}
-          - {width: 390, target: {group: space11-s4, mode: after, sha: 0a01fc5ff019729a2e6ea70a3f33c86f34740e87}}
-          - {width: 1400, target: {group: space11-s4, mode: after, sha: 0a01fc5ff019729a2e6ea70a3f33c86f34740e87}}
+          - {width: 1400, target: {group: space11-seam, mode: before, sha: 065dacd52a1c34cdcea250b8a7ed4e8e10aaaec3}}
+          - {width: 1400, target: {group: space11-seam, mode: after, sha: 1d8030e134ef9112910742849fa9dce2432e3f29}}
+          - {width: 390, target: {group: space11-seam, mode: before, sha: 065dacd52a1c34cdcea250b8a7ed4e8e10aaaec3}}
+          - {width: 390, target: {group: space11-seam, mode: after, sha: 1d8030e134ef9112910742849fa9dce2432e3f29}}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -51,3 +47,40 @@ jobs:
           path: out/
           if-no-files-found: error
           retention-days: 30
+
+  originals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {stage: before, sha: 065dacd52a1c34cdcea250b8a7ed4e8e10aaaec3}
+          - {stage: fixed, sha: 1d8030e134ef9112910742849fa9dce2432e3f29}
+          - {stage: withdrawn, sha: 194db344b3b57851cda39d35af41ef6dc2d77899}
+          - {stage: restored, sha: e7868cfde955ccbd82820e58856c536f4ba14b5c}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: ${{ matrix.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: 執行具名紅綠、原 H4 六項撤回與既有原件驗證
+        working-directory: product
+        env:
+          STAGE: ${{ matrix.stage }}
+          OUT: ${{ runner.temp }}/562-unit
+        run: python3 -B ../witness/unit.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: original-units-${{ matrix.stage }}
+          path: ${{ runner.temp }}/562-unit
+          if-no-files-found: error
