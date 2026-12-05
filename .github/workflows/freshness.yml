@@ -1,0 +1,25 @@
+name: H3 成本採入後的來源檢查
+on:
+  push:
+    branches: [codex/line4-h3-schedule-proof-20261205]
+    paths: ['.github/workflows/freshness.yml']
+permissions:
+  contents: read
+jobs:
+  freshness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: d74334e2f557b25bf6314b0ccc8e63df476e0e38
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: 檢查完整突變記錄的來源
+        run: python3 -B .github/scripts/evidence_records.py check --root .
+      - name: 檢查完整架構記錄的來源
+        if: always()
+        run: python3 -B .github/scripts/evidence_architecture.py check --root .
