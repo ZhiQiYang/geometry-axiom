@@ -12,6 +12,7 @@ import time
 
 from .driver import Bridge, CheckFailure, InfrastructureError, require
 from .predicates import check_snapshot
+from .probes import describe, observed_violations
 
 
 def generate_case(seed, steps=8):
@@ -154,9 +155,14 @@ def seed_derived(bridge):
         require(r.get("ok"), "Z5_SETUP_DERIVED_TIMBER", r)
 
 
+def illegal_probes(case, snapshot, value):
+    return describe(illegal_attempts(case, snapshot, value))
+
+
 def evaluate_case(executable, case, directory, *, seconds=25, transcript=None):
     require(case.get("schema") == "z5-scene-case/1", "Z5_CASE_SCHEMA", case.get("schema"))
     counts, kinds = Counter(), Counter()
+    probe_records = []
     gaps = {}
     exercised = set()
     directory = Path(directory)
@@ -166,6 +172,7 @@ def evaluate_case(executable, case, directory, *, seconds=25, transcript=None):
     with Bridge(executable, directory, seconds=seconds) as bridge:
         if transcript is not None:
             transcript["commands"] = bridge.receipts
+            transcript["illegal_probes"] = probe_records
 
         def inspect(before=None, event=None):
             now = bridge.snapshot()
@@ -222,18 +229,31 @@ def evaluate_case(executable, case, directory, *, seconds=25, transcript=None):
             inspect(redone, {"kind": "undo", "expected": old})
             kinds["rejection-history-probe"] += 1
 
-        def attempt(clause, line, before):
+        def attempt(probe, before):
             """One illegal attempt; the outcome is judged, not assumed."""
+            clause, line = probe['clause'], probe['line']
             result = bridge.command("line " + line)
+            record = dict(probe, observed_violations=observed_violations(result),
+                          first_error=result.get('error'), initial_reply=result)
+            probe_records.append(record)
             preview = result.get("preview")
-            if isinstance(preview, dict) and preview.get("valid"):
+            if isinstance(preview, dict):
+                inspect(before, 'preview')
                 result = bridge.command("line confirm " + str(preview["token"]))
+                record['confirm_reply'] = result
             if result.get("ok"):
                 # Accepted: let the independent predicates name the broken
                 # clause on the new World first, then report the acceptance.
                 inspect(before)
                 raise CheckFailure("Z5_ILLEGAL_ATTEMPT_ACCEPTED",
                                    {"clause": clause, "line": line, "reply": result})
+            if isinstance(preview, dict):
+                require(preview.get('valid') is False, 'Z5_INVALID_PREVIEW_OFFERED',
+                        {'probe_id': probe['probe_id'], 'preview': preview, 'confirm': result})
+                inspect(before, 'rejected')
+                cleanup = bridge.command('line cancel-preview')
+                require(cleanup.get('ok') is True, 'Z5_REJECTION_CLEANUP', cleanup)
+                record['cancel_reply'] = cleanup
             require(not result.get("history_changed", False), "Z5_REJECT_HISTORY_CHANGED", line)
             kinds["illegal-attempt"] += 1
             return inspect(before, "rejected")
@@ -277,8 +297,8 @@ def evaluate_case(executable, case, directory, *, seconds=25, transcript=None):
                              "surface 1 origin 0 0 0 u +x v +x outline 0,0 100,0 100,100 0,100"):
                     reject(line)
                 current = inspect()
-                for clause, line in illegal_attempts(case, current, value):
-                    current = attempt(clause, line, current)
+                for probe in illegal_probes(case, current, value):
+                    current = attempt(probe, current)
             elif kind == "reopen":
                 old = inspect()
                 saved = directory / "saved.scene"
@@ -310,6 +330,7 @@ def evaluate_case(executable, case, directory, *, seconds=25, transcript=None):
         if transcript is not None:
             transcript["cold_commands"] = cold.receipts
     return {"seed": case["seed"], "checks": dict(counts), "events": dict(kinds),
+            "illegal_probes": probe_records,
             "exercised": sorted(exercised), "domain_gaps": [gaps[k] for k in sorted(gaps)],
             "scene_sha256": final["bytes_sha256"]}
 
