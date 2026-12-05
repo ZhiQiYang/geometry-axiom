@@ -401,7 +401,7 @@ window.PanelFillWorkspace = (() => {
   }
   function suspendForSource(s) {
     if(s.retired||!A.isCurrent(s.owner)||!s.draft)return null;
-    const pin=s.owner,bookmark={boundaryId:s.boundaryId,placementId:s.sourcePlacementId,draft:clone(s.draft),selection:clone(s.selection),definitions:selectedDefinitions(s),
+    const pin=s.owner,bookmark={boundaryId:s.boundaryId,placementId:s.sourcePlacementId,draft:clone(s.draft),selection:clone(s.selection),definitions:selectedDefinitions(s),spaceFace:s.spaceFace?clone(s.spaceFace):null,
       navigation:navigationOwner(),view:{snapshot:s.snapshot,sources:s.sources,objects:s.objects,ids:s.ids,placements:s.placements,contract:s.contract}};
     bookmark.sameSource=()=>{
       const p=ReferenceWorkspace.getProjectState();
@@ -426,7 +426,7 @@ window.PanelFillWorkspace = (() => {
     await pending;if(!ownsReturn())return null;
     bookmark.navigation=navigationOwner();
     fiShowTab('prop');if(innerWidth<=900)openPanel('right',document.getElementById('workspaceToggleRight'));
-    const opening=open(bookmark.boundaryId,null,bookmark),next=active,opened=await opening;
+    const opening=open(bookmark.boundaryId,null,bookmark,bookmark.spaceFace?{spaceFace:bookmark.spaceFace}:{}),next=active,opened=await opening;
     if(!ownsReturn()||active!==next){if(active===next)close();return null;}
     if(!opened){
       const failure=next.reason;
