@@ -144,7 +144,7 @@ const RoomOutlineWorkspace=(()=>{
   function loadCandidate(bid,candidate) {
     const s=stamp(bid),p=W.active(bid),estimated=candidate.sourcePoints.map(v=>feUlImgToMm(p,...v)),integer=R.integerProposal(estimated);
     generation++;stopAnalysis();picking=null;acquiring=null;
-    // 只選取核對不改變列值（I65，公理層.md:1977–1978）：修訂號沿用原列，只在實際修正時加一；
+    // 只選取核對不改變列值（D53 公理層.md:1057–1058 列欄位不含修訂號；I65 :1978 值未變時不新增步驟）：修訂號沿用原列，只在實際修正時加一；
     // 未改即取消時仍與專案草稿逐值相同，不誤報未寫入，再暫停也不多一筆復原步驟。
     draft={...s,schema:'room-outline-candidate/1',collectionCandidate:true,candidateId:candidate.id,method:candidate.method,
       sourcePoints:candidate.sourcePoints,estimated,deviation:candidate.deviation??integer.deviation,warnings:candidate.warnings,reviewed:false,

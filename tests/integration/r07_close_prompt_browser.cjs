@@ -14,7 +14,8 @@
  * 關閉與切換都不問；再暫停不新增復原步驟、不變 dirty。
  * R07-23：對照組，改了輸入再取消照樣提醒；修訂號只在實際修正時加一。
  * R07-24..25：恢復核對、改了輸入又改回原值、取消：與專案草稿逐值相同（I65，公理層.md:1977–1978），
- * 關閉與切換都不問；再暫停不新增復原步驟、不變 dirty。
+ * 關閉與切換都不問；再暫停不新增復原步驟、不變 dirty。修訂號回到專案那一版（D53 :1057–1058 列欄位不含修訂號＋I65 :1978）。
+ * R07-26：比較對象是專案草稿、不是選取前的列：改輸入 → 選別列（本分頁回存）→ 回來改回專案草稿的值 → 取消，不問。
  * R07-21..22：問句回答「否」就不離開。R07-21 直接呼叫 mayLeave；R07-22 走「範例」真入口（loadScene→mayLeave）。
  */
 const {chromium}=require('playwright');
@@ -235,7 +236,7 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       check('R07-23 恢復核對、改輸入、取消，切換專案問候選',await leaveAsks(page),{allowed:true,asked:[CANDIDATE_ASK]});
       check('R07-23 恢復核對、改輸入、取消，關閉提醒',await closePrompts(page),true);});
     // 24–25. 恢復核對、改了輸入又改回原值、取消：列值與專案草稿逐值相同（I65 :1977–1978），
-    // 修訂號跟著回到專案草稿那一版。舊碼中途兩次修正把修訂號加二，造成誤報，再暫停也多一筆復原步驟。
+    // 修訂號跟著回到專案草稿那一版（D53 :1057–1058：列欄位不含修訂號；I65 :1978：值未變時不新增步驟）。舊碼中途兩次修正把修訂號加二，造成誤報，再暫停也多一筆復原步驟。
     const editRevertCancel=async page=>{
       await openFile(page,need(fx,'parked'));await enterFace(page);
       const revision=await rowRevision(page);
@@ -258,6 +259,27 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       await park(page);
       const s=await page.evaluate(()=>({parked:!!RoomCollectionWorkspace.candidateSnapshot()?.parked,dirty:!!ReferenceWorkspace.context().dirty,undo:ReferenceWorkspace.history.undo.length}));
       check('R07-25 改值又改回、取消後再暫停：不新增復原步驟、不變 dirty',s,{parked:true,dirty:false,undo});});
+    // 26. 比較對象是專案草稿、不是選取前的列（D53 :1057–1058＋I65 :1978）：恢復核對第一列、改輸入、
+    // 選第二列（第一列在本分頁回存改過的值，不寫入專案）、回第一列改回專案草稿裡的值、取消：
+    // 列值與專案草稿逐值相同，修訂號回到專案那一版，關閉與切換都不問。若改成比選取前的列（此時是改過的值）會紅。
+    await scenario(browser,'R07-26',async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
+      const revision=await rowRevision(page);
+      check('R07-26 前提：至少兩列候選',(await state(page)).candidates>=2,true);
+      await page.locator('[data-room-candidate="0"]').click();await page.waitForTimeout(1500);
+      const original=await page.evaluate(()=>document.getElementById('refRoomLength').value);
+      await typeLength(page,original+'1234');
+      await page.locator('[data-room-candidate="1"]').click();await page.waitForTimeout(1500);
+      const saved=await page.evaluate(()=>{const s=RoomCollectionWorkspace.candidateSnapshot();return {active:s?.active??null,length:s?.candidates?.[0]?.rawInputs?.refRoomLength??null,revision:s?.candidates?.[0]?.revision??null};});
+      check('R07-26 選第二列後：第一列在本分頁回存改過的值、修訂號加一',{active:saved.active,length:saved.length,delta:saved.revision-revision},{active:1,length:original+'1234',delta:1});
+      await page.locator('[data-room-candidate="0"]').click();await page.waitForTimeout(1500);
+      await typeLength(page,original);
+      await page.click('#refRoomCancel');await page.waitForTimeout(1200);
+      const s=await page.evaluate(()=>({active:RoomCollectionWorkspace.candidateSnapshot()?.active??null,work:RoomCollectionWorkspace.hasWork,dirty:!!ReferenceWorkspace.context().dirty}));
+      check('R07-26 改回專案草稿的值、取消：編輯器已釋放、dirty',s,{active:null,work:false,dirty:false});
+      check('R07-26 改回專案草稿的值、取消：修訂號回到專案草稿那一版',await rowRevision(page),revision);
+      check('R07-26 改回專案草稿的值、取消，切換專案不問',await leaveAsks(page),{allowed:true,asked:[]});
+      check('R07-26 改回專案草稿的值、取消，關閉不提醒',await closePrompts(page),false);});
     // 21–22. 回答「否」：不離開，候選留在本分頁。
     await scenario(browser,'R07-21',async page=>{
       await openFile(page,need(fx,'parked'));await enterFace(page);

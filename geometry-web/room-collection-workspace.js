@@ -545,8 +545,10 @@ const RoomCollectionWorkspace = (() => {
     const next={points:value.points,dimensions:value.dimensions,rawInputs:raw};
     Object.assign(row,next,{revision:revisionAfterEdit(row,next,value.revision),reviewed:false});
   }
-  // I65（公理層.md:1977–1978）：修正後又改回專案草稿裡的值，列值與專案草稿逐值相同；修訂號跟著回到那一版，
-  // 不因中途的修正誤報未寫入，再暫停也不多一筆復原步驟。讀不到或不相同時照舊用編輯器的修訂號。
+  // D53（公理層.md:1057–1058）：草稿每列的欄位不含修訂號；I65（公理層.md:1978）：值未變時不新增步驟。
+  // 修正後又改回專案草稿裡的值，列值與專案草稿逐值相同；修訂號跟著回到那一版，
+  // 不因中途的修正誤報未寫入，再暫停也不多一筆復原步驟。比較對象是專案草稿，不是選取前的列。
+  // 讀不到或不相同時照舊用編輯器的修訂號。
   function revisionAfterEdit(row,next,edited) {
     try{
       const stored=W().readFeatureAttachment(Drafts().KIND,token())?.rows?.find(item=>item.rowKey===String(row.id));
