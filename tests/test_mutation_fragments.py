@@ -272,6 +272,34 @@ class MutationFragments(unittest.TestCase):
         self.assertEqual('blocked', runner.classify(dict(run, timed_out=True), 1, 'O467_NAMED'))
         self.assertEqual('blocked', runner.classify(dict(run, exit=2), 1, 'O467_NAMED'))
 
+    def test_browser_definitions_preserve_original_r16_and_exact_current_sources(self):
+        path = ROOT / 'tests/diagnostics/o467_browser_mutations.py'
+        self.assertTrue(path.is_file(), 'O467_BROWSER_RUNNER_AVAILABLE')
+        spec = importlib.util.spec_from_file_location('o467_browser_test', path)
+        runner = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runner)
+        rows = [json.loads(path.read_text(encoding='utf-8')) for path in
+                sorted((ROOT / 'tests/browser-mutants.d').glob('*.json'))]
+        original = {row['id']: row for row in runner.original().definitions(ROOT)}
+        self.assertEqual(13, len(original), 'O467_R16_ORIGINAL_13_PRESERVED')
+        inherited = {row['id']: row for row in rows if row['id'].startswith('R123H_')}
+        self.assertEqual(original, inherited, 'O467_R16_ORIGINAL_MUTATIONS_UNCHANGED')
+        self.assertEqual(19, len(rows), 'O467_BROWSER_19_EXACT')
+        for row in rows:
+            with self.subTest(mid=row['id']):
+                self.assertEqual(1, len(row['changes']), 'O467_BROWSER_ONE_CHANGE')
+                change = row['changes'][0]
+                raw = (ROOT / change['file']).read_bytes()
+                self.assertEqual(1, raw.count(change['before'].encode()),
+                                 'O467_BROWSER_EXACT_ANCHOR')
+                changed = raw.replace(change['before'].encode(), change['after'].encode(), 1)
+                self.assertEqual(
+                    (len(raw), hashlib.sha256(raw).hexdigest(),
+                     len(changed), hashlib.sha256(changed).hexdigest()),
+                    tuple(row[key] for key in ('beforeBytes', 'beforeSha256',
+                                              'afterBytes', 'afterSha256')),
+                    'O467_BROWSER_SOURCE_BINDING')
+
 
 if __name__ == '__main__':
     unittest.main()
