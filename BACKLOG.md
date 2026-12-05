@@ -6,7 +6,7 @@
 - 選關閉前的瀏覽器原生 beforeunload 確認，不做重開提示。main 已有：未存的底圖、校準（專案 dirty，`reference-workspace.js` 的 beforeunload）與未暫停候選（`room-collection-workspace.js`）關閉時都會跳原生確認；2026-12-05 走查用 Playwright `ctx.close()`，它預設不跑 beforeunload，才記成「無提示」。
 - 缺口是誤報：已寫入專案（I65 的明選暫停或保存前同步，`公理層.md:1977`）的候選，存檔後關閉、或開啟已保存的專案後不改就關閉，仍跳確認。本次讓沒有編輯中的列、且與專案草稿逐值相同的候選（不論是否暫停）改由專案 dirty 決定；編輯中的列、或寫入後又在本分頁改了列狀態，照舊提醒。本分頁另有只在記憶體的草稿（人工房間、輪廓、外環、校準）時也照舊提醒：main 原本由候選這條順帶攔下，不可因本次失去（驗證回報的回歸）。逐值比對與既有 `mirrorsStoredDraft` 共用 `equalsStoredDraft`。
 - **拿掉／合併（GEO-219）**：無新增常駐元素、按鈕或說明文字；原生對話框文字由瀏覽器決定。
-- 驗證：`tests/integration/r07_close_prompt_browser.cjs`（獨立 Playwright，不是 CI suite，73 項；每個情境各自一頁，失敗不中止其他情境；R07-14..18 測 `mayLeave`；R07-19..23 見第二輪，R07-24..25 見第三輪）；`tests/integration/r07_close_guard_vm.cjs`（Node VM，27 項，逐一隔離守門條件；App 內與其他守門重疊的守門：編輯中的列、`committing`、`ownsSession`、`!s`、交易租約、例外時當作有草稿，只在這裡測得到，拿掉任一條都有一項會紅）。
+- 驗證：`tests/integration/r07_close_prompt_browser.cjs`（獨立 Playwright，不是 CI suite，80 項；每個情境各自一頁，失敗不中止其他情境；R07-14..18 測 `mayLeave`；R07-19..23 見第二輪，R07-24..25 見第三輪，R07-26 見第四輪）；`tests/integration/r07_close_guard_vm.cjs`（Node VM，29 項，逐一隔離守門條件；App 內與其他守門重疊的守門：編輯中的列、`committing`、`ownsSession`、`!s`、交易租約、例外時當作有草稿，只在這裡測得到，拿掉任一條都有一項會紅）。
 - 未做：重開時提示上一個分頁有未存內容（要掃描 IndexedDB 裡不會清的舊恢復資料，另案）。
 - 後續（同日）：切換專案的 `mayLeave`（`geometry-web/reference-workspace.js`）原本只看 `hasUnacceptedCandidates`，對已寫入專案而且已保存的候選仍問「未接受的房間候選只留在本分頁，離開後無法恢復」，與 I65（`公理層.md:1977`）不符。改用與關閉提醒同一判斷 `RoomCollectionWorkspace.candidateWorkOnlyInTab`；問句改成「房間候選有尚未寫入專案的變更，或本分頁另有未完成的草稿，離開後無法恢復。要離開嗎？」（依據 I65 `公理層.md:1977`、決策包第 7 題）。已寫入專案的候選不再問這句，存沒存由同函式既有的「目前專案有尚未保存的變更」確認接手。
 - **拿掉／合併（GEO-219，後續）**：舊問句整句換掉，沒有新增問句、入口或常駐說明。
@@ -14,6 +14,8 @@
 - **拿掉／合併（GEO-219，第二輪）**：沒有新增或改動任何可見文字、入口或常駐說明；只少一種誤報與一筆多餘的復原步驟。
 - 後續第三輪（同日）：恢復核對 → 改了值 → 再手動改回原值 → 取消，中途兩次修正讓修訂號加二，關閉與切換仍誤問，再暫停也多一筆復原步驟。依 I65（`公理層.md:1977–1978`），列值與專案草稿逐值相同就是已寫入、值未變：`snapshotActive` 回存時，列值與專案草稿那一列逐值相同（不看修訂號）就沿用專案草稿的修訂號，否則照舊用編輯器的修訂號（`room-collection-workspace.js` 的 `revisionAfterEdit`）。瀏覽器 R07-24、R07-25 與 VM V17 舊碼紅、新碼綠；V18 為對照。R07-23 加一條：改輸入一次後修訂號加一（拿掉輸入事件的加一會紅）。另把 `hasUnacceptedCandidates` 遇例外的方向改成「有」，`candidatesWrittenToProject` 遇例外回「未寫入」，與 `equalsStoredDraft`、`tabHoldsOtherDraft` 一致（決策包第 7 題、I65 `:1977`：只有證明已寫入的候選才免提醒）；VM V19、V20 舊碼紅、新碼綠。實作邊界文件 `geometry-guide/ROOM-MULTI-CANDIDATE-IMPLEMENTATION-BOUNDARY.md` 的「reviewed 綁同一列與 draft revision」改成與程式相符的寫法。
 - **拿掉／合併（GEO-219，第三輪）**：沒有新增或改動任何可見文字、入口或常駐說明。
+- 後續第四輪（同日，只補測試與條文引用，不改行為）：(1) 第三輪的比較對象是專案草稿、不是選取前的列，原本沒有測試釘住（改成比選取前的列，VM 27 項、瀏覽器 73 項全綠）。補 VM V21（改值 → 本分頁回存 → 改回專案草稿的值 → 暫停）與瀏覽器 R07-26（改輸入 → 選第二列 → 回第一列改回 → 取消，不問）。(2) VM 暫停先後兩次讀快照，第二次回存蓋過第一次，比較時漏看 rawInputs 的錯在 VM 全綠：測具改成每次讀快照時記下列當下的狀態，V17／V18 逐次檢查；另補 V22（保存前同步只讀一次快照）。(3) 修訂號行為的條文依據從 I65 `:1977–1978` 改成 D53 `公理層.md:1057–1058`（列欄位不含修訂號）＋I65 `:1978`（值未變時不新增步驟），改在 `room-collection-workspace.js`、`room-outline-workspace.js` 的註解、實作邊界文件與兩個 R07 測試的註解。`draftRevision` 欄位本身沒動（D53 列舉的列欄位沒有它，屬條文層級問題，另入決策佇列）。
+- **拿掉／合併（GEO-219，第四輪）**：沒有新增或改動任何可見文字、入口或常駐說明；產品只改註解。
 
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
 

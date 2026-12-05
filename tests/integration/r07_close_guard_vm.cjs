@@ -178,18 +178,25 @@ test('R07-V16 候選工作經回執恢復而過期（R52）：不攔',async()=>{
  assert.equal(f.prompts(),false);
 });
 
-// I65（公理層.md:1977–1978）：恢復核對後改了值、又改回專案草稿裡的值。列值與專案草稿逐值相同，
-// 暫停不得改寫專案草稿（值未變時不新增步驟）；修訂號跟著回到專案草稿那一版。
+// D53（公理層.md:1057–1058）：草稿每列保存的欄位沒有修訂號；I65（公理層.md:1978）：值未變時不新增步驟。
+// 恢復核對後改了值、又改回專案草稿裡的值，列值與專案草稿逐值相同：暫停不得改寫專案草稿；修訂號跟著回到專案草稿那一版。
 // 編輯器的快照由測試給：內容與原列相同、修訂號因中途兩次修正已加二（真編輯器 room-outline-workspace.js:240 的行為）。
-// 快照在選取當下取一次固定值：暫停會先後兩次讀快照（parkCandidates 與 releaseCandidateEditor），兩次須相同。
+// 快照在選取當下取一次固定值。暫停會先後兩次讀快照（parkCandidates，再來 releaseCandidateEditor），
+// 第二次回存會蓋過第一次的結果，只看最後寫入的值會漏掉第一次回存的錯（例如比較時漏看 rawInputs）。
+// 所以每次讀快照時記下列當下的狀態（reads）：第二次讀到的就是第一次回存的結果，逐次檢查。
 const editorSnapshot=(f,change)=>{const row=f.workspace.__r07.session().candidates[0];
  const value=change({candidateId:row.id,points:structuredClone(row.points),dimensions:structuredClone(row.dimensions),rawInputs:structuredClone(row.rawInputs),revision:(row.revision||0)+2});
- f.outline.snapshot=()=>structuredClone(value);};
+ const reads=[];
+ f.outline.snapshot=()=>{reads.push({revision:row.revision,rawInputs:structuredClone(row.rawInputs)});return structuredClone(value);};
+ return reads;};
+// 第一次之後的每一次讀快照，看到的都是前一次回存的結果。
+const resaved=reads=>{assert.ok(reads.length>=2,'前提：暫停先後兩次讀快照');return reads.slice(1);};
 test('R07-V17 恢復核對、改值又改回原值、再暫停：專案草稿逐值不變、不攔',async()=>{
  const f=await ready();await f.workspace.parkCandidates();
  const before=f.stored();
- await f.workspace.selectCandidate(0);editorSnapshot(f,v=>v);
+ await f.workspace.selectCandidate(0);const reads=editorSnapshot(f,v=>v);
  await f.workspace.parkCandidates();
+ for(const r of resaved(reads))assert.deepEqual(r,{revision:before.rows[0].draftRevision,rawInputs:before.rows[0].rawInputs},'每次回存都回到專案草稿那一版');
  assert.equal(f.snapshot().active,null);
  assert.deepEqual(f.stored(),before);
  assert.equal(f.prompts(),false);
@@ -197,8 +204,9 @@ test('R07-V17 恢復核對、改值又改回原值、再暫停：專案草稿逐
 test('R07-V18 對照：恢復核對、改了值、再暫停：寫入新值，修訂號加一',async()=>{
  const f=await ready();await f.workspace.parkCandidates();
  const before=f.stored();
- await f.workspace.selectCandidate(0);editorSnapshot(f,v=>({...v,rawInputs:{...v.rawInputs,refRoomLength:'1234'},revision:v.revision-1}));
+ await f.workspace.selectCandidate(0);const reads=editorSnapshot(f,v=>({...v,rawInputs:{...v.rawInputs,refRoomLength:'1234'},revision:v.revision-1}));
  await f.workspace.parkCandidates();
+ for(const r of resaved(reads))assert.deepEqual({revision:r.revision,length:r.rawInputs.refRoomLength},{revision:before.rows[0].draftRevision+1,length:'1234'},'每次回存都用編輯器的修訂號');
  const after=f.stored();
  assert.equal(after.rows[0].rawInputs.refRoomLength,'1234');
  assert.equal(after.rows[0].draftRevision,before.rows[0].draftRevision+1);
@@ -219,4 +227,36 @@ test('R07-V20 讀不到目前專案（token 例外）：不拋出、當作有，
  f.W.getProjectState=()=>{throw Error('no project');};
  assert.equal(f.workspace.candidateWorkOnlyInTab,true);
  assert.equal(f.prompts(),true);
+});
+// D53（公理層.md:1057–1058）＋I65（公理層.md:1978）：比較對象是專案草稿，不是選取前的列。
+// 改了值、在本分頁回存（重選同一列，不寫入專案；列與專案不同，修訂號加一），再改回專案草稿裡的值、暫停：
+// 列值與專案草稿逐值相同，專案草稿不變、不攔。若改成比選取前的列（此時是改過的值），修訂號不會回到專案那一版，這裡會紅。
+test('R07-V21 改值→本分頁回存→改回專案草稿的值→暫停：比的是專案草稿，專案草稿不變、不攔',async()=>{
+ const f=await ready();await f.workspace.parkCandidates();
+ const before=f.stored();
+ await f.workspace.selectCandidate(0);
+ let row=f.workspace.__r07.session().candidates[0];
+ const changed={candidateId:row.id,points:structuredClone(row.points),dimensions:structuredClone(row.dimensions),rawInputs:{...structuredClone(row.rawInputs),refRoomLength:'1234'},revision:(row.revision||0)+1};
+ f.outline.snapshot=()=>structuredClone(changed);
+ await f.workspace.selectCandidate(0);
+ row=f.workspace.__r07.session().candidates[0];
+ assert.deepEqual({length:row.rawInputs.refRoomLength,revision:row.revision},{length:'1234',revision:before.rows[0].draftRevision+1},'本分頁回存：值不同，修訂號加一');
+ assert.deepEqual(f.stored(),before,'前提：本分頁回存不寫入專案');
+ const back={candidateId:row.id,points:structuredClone(row.points),dimensions:structuredClone(row.dimensions),rawInputs:{...structuredClone(row.rawInputs),refRoomLength:before.rows[0].rawInputs.refRoomLength},revision:(row.revision||0)+1};
+ f.outline.snapshot=()=>structuredClone(back);
+ await f.workspace.parkCandidates();
+ assert.deepEqual(f.stored(),before);
+ assert.equal(f.prompts(),false);
+});
+// 保存前同步（I65，公理層.md:1977）只讀一次快照，沒有第二次回存可以蓋過：改了值就寫入新值、修訂號加一。
+test('R07-V22 對照（只讀一次快照）：恢復核對、改了值、保存前同步：寫入新值，修訂號加一',async()=>{
+ const f=await ready();await f.workspace.parkCandidates();
+ const before=f.stored();
+ await f.workspace.selectCandidate(0);const reads=editorSnapshot(f,v=>({...v,rawInputs:{...v.rawInputs,refRoomLength:'1234'},revision:v.revision-1}));
+ f.workspace.flushCandidates();
+ assert.equal(reads.length,1,'前提：保存前同步只讀一次快照');
+ const after=f.stored();
+ assert.equal(after.rows[0].rawInputs.refRoomLength,'1234');
+ assert.equal(after.rows[0].draftRevision,before.rows[0].draftRevision+1);
+ assert.equal(f.prompts(),true,'編輯器仍在用');
 });

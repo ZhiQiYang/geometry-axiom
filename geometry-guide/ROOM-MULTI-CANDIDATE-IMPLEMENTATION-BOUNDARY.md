@@ -48,7 +48,7 @@ ready/editing → parking → parked → restoring → editing
 
 - source fingerprint 含原始來源 hash、頁碼、原座標系／頁尺寸、crop、calibration／alignment／basis revision；request 另含分析方法、參數、人工分隔與分析版本。相機 pan／zoom 不在其中。
 - Candidate ID 使用 run identity＋完整 canonical component key；不要預測 Boundary ID、拿 ordinal 或名稱當跨 run 身分。
-- 選列先把當前未套用原字串／修正回存原列，再取得唯一 editor；任一幾何修正、原字串輸入或逐邊尺寸變更都清 reviewed。reviewed 只屬於目前這一個 editor：載入列、回存列、恢復草稿與接受後都清成 false，不跨 editor 保留，也不靠 draft revision 判斷。draft revision 只在實際修正時加一，選取不加；修正後又改回專案草稿裡的值時，回到專案草稿那一版的修訂號（I65 `公理層.md:1977–1978`）。
+- 選列先把當前未套用原字串／修正回存原列，再取得唯一 editor；任一幾何修正、原字串輸入或逐邊尺寸變更都清 reviewed。reviewed 只屬於目前這一個 editor：載入列、回存列、恢復草稿與接受後都清成 false，不跨 editor 保留，也不靠 draft revision 判斷。draft revision 只在實際修正時加一，選取不加；修正後又改回專案草稿裡的值時，回到專案草稿那一版的修訂號；比較對象是專案草稿，不是選取前的列（D53 `公理層.md:1057–1058`：列欄位不含修訂號；I65 `:1978`：值未變時不新增步驟）。
 - Worker request／reply、PDF operator-list／decode 完成、進編輯及接受之前都驗 owner；只 terminate 自己 Worker，late message／finally 不清新 session／新 editor。未知 native reply 走同 request receipt recovery，不重送建立。
 - 接受成功須同一次交易提交 native Boundary＋room metadata；以回執核對新增 pin、source/basis、既有房完整不變後才更新 session context，剩餘列全部清 reviewed。核對不出唯一成功就失效，不能按「context 大概相同」解鎖。
 - Park 前先取得完整 bounded snapshot；有 native preview／confirm、room intent、lease、history group 或未知回覆時拒絕。退休自己的 Worker/consumer/drag/draft owner 後才標 parked，再呼叫正式 save gates；其他工具的 blocker 不動。
