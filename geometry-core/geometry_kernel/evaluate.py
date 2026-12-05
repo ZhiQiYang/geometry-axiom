@@ -106,8 +106,7 @@ def source_closure(program, roots, *, limits=Limits()):
     return tuple(sources[key] for key in validated.source_order if key in selected_sources)
 
 
-def evaluate(program, request, *, limits=Limits(), validation_only=False,
-             native_box_mesh=False):
+def evaluate(program, request, *, limits=Limits(), validation_only=False):
     """Evaluate all definitions, then optionally build the selected exports.
 
     A host may need definition diagnostics before it can authorize any output.
@@ -116,8 +115,6 @@ def evaluate(program, request, *, limits=Limits(), validation_only=False,
     """
     if type(validation_only) is not bool:
         invalid("EVALUATION_MODE", "Validation-only mode must be an explicit boolean")
-    if type(native_box_mesh) is not bool:
-        invalid("EVALUATION_MODE", "Native box mesh mode must be an explicit boolean")
     validated = validate_program(program, limits=limits)
     if not isinstance(request, EvaluationRequest):
         invalid("EVALUATION_REQUEST", "Expected a typed evaluation request")
@@ -276,14 +273,9 @@ def evaluate(program, request, *, limits=Limits(), validation_only=False,
                 raise state.interior_problem.contextualized(path=(*operation_path, *state.interior_problem.path))
             invalid("TARGET_TYPE", "A boundary without a determined interior cannot be exported as a solid")
         volume_known = False if root.view == ExportView.BOUNDARY else None
-        # The saved-space producer exports each native box as its own solid.
-        # Keep the complete selected arrangement/capacity gate above, but do not
-        # subdivide one box by unrelated roots' coordinates. Every definition,
-        # Boolean topology and source closure was still evaluated in this run.
-        grid = (geo.build_grid([geometry], max_cells=limits.max_cells)
-                if native_box_mesh and isinstance(definition, (BoxDef, SourceBoxDef))
-                else grids[geometry.domain])
-        mesh_records = geo.mesh_objects(geometry, grid, volume_known=volume_known, max_cells=limits.max_cells)
+        # R29: every root, the saved-space producer's native boxes included,
+        # uses the one cut grid of this request's selected closure.
+        mesh_records = geo.mesh_objects(geometry, grids[geometry.domain], volume_known=volume_known, max_cells=limits.max_cells)
         return [GeometryRecord(key, root.output_tag, member_path, geometry.domain, mesh) for mesh in mesh_records]
 
     outcomes, incomplete = [], []

@@ -18,6 +18,6 @@ def evaluate(definitions, request, *, capabilities=None, max_cells=200000,
         provider = SpacePanelFillModelProvider()
         loader = lambda scene, executable=None: load_candidate(scene, executable, provider=provider)
     runtime = ModelingRuntime(provider=provider, native_loader=loader,
-                              source_graph=True, native_box_mesh=space_panel_fill)
+                              source_graph=True)
     return runtime.evaluate(definitions, request, capabilities=capabilities,
                             max_cells=max_cells, base_executable=base_executable)

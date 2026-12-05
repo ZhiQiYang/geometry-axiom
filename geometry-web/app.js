@@ -1480,7 +1480,7 @@ function presentationCurrent() {
     editToken === token && $("workSurf").value === surface && canvasGestureSequence === gestureSequence && faceGestureSequence === faceSequence;
 }
 async function emitLine(text, options = {}) {
-  if (oc.edit?.readonly) { toast("派生承載面為唯讀；請返回來源面修改。"); return false; }
+  if (oc.edit?.readonly) { toast("這一版還沒開放在派生承載面上編輯角材或參考資料；此頁僅供查看。"); return false; }
   if (oc.busy) return false;
   if(options.operation&&!options.operation.current())return false;
   const owner = presentationCurrent();
@@ -2021,7 +2021,7 @@ window.addEventListener("keyup", e => {
 $("cmd").addEventListener("keydown", async e => {
   if (oc.busy) { e.preventDefault(); return; }
   if (e.key !== "Enter") return;
-  if (oc.edit?.readonly) { e.preventDefault(); toast("派生承載面為唯讀；請返回來源面修改。"); return; }
+  if (oc.edit?.readonly) { e.preventDefault(); toast("這一版還沒開放在派生承載面上編輯角材或參考資料；此頁僅供查看。"); return; }
   const text = e.target.value;
   const r = await api("line " + text);
   if (r.ok) { setStatus("✓ 已套用"); e.target.value = ""; selected = null; refreshActive(); }
@@ -3077,6 +3077,9 @@ function drawCrumb() {
   $("btnHole2").hidden = !(oc.focus && oc.focus.t === "face") || !!oc.focus?.derivedHost;
 }
 
+/* 範圍限制（決策包第 10 題 H3-3），不是條文規定：R41 2597 允許在派生承載面上用既有 D7 放置，
+   D45 921 確認後的是一般 D7 角材。這頁的 oc.edit.bid 是來源面 id，開放編輯會寫錯面，所以這一版維持只看。
+   本檔五處拒絕（emitLine、指令列、feSetTool、feUnderlayEditable、mutate）共用同一句範圍說明。 */
 /* ---- 焦點導航 ---- */
 async function openDerivedHost(id) {
   const owner = presentationCurrent(), result = await api("surfaces");
@@ -4385,7 +4388,7 @@ function faceToolTip(t) {
 
 function feSetTool(t) {
   if (feReadonly()) {
-    if (!["select","pan"].includes(t)) { toast("派生承載面為唯讀；請返回來源面修改。"); return; }
+    if (!["select","pan"].includes(t)) { toast("這一版還沒開放在派生承載面上編輯角材或參考資料；此頁僅供查看。"); return; }
     fe.tool=t; fe.drag=null; fe.op=null; fe.timberSelection.clear();
     $("faceEditorViewport").className="face-editor-viewport tool-"+t;
     $("workspaceToolStatus").textContent=t === "pan" ? "工具：平移" : "工具：唯讀選取";
@@ -5632,7 +5635,7 @@ function feUlMmToImg(ul, mx, my) {
 /* Reference metadata is project data. Check before changing the shared page
    object, not only when changed()/calibrated() later mark the project dirty. */
 function feUnderlayEditable(bid, expected = null) {
-  if (feReadonly()) { toast("派生承載面為唯讀；請返回來源面修改。"); return false; }
+  if (feReadonly()) { toast("這一版還沒開放在派生承載面上編輯角材或參考資料；此頁僅供查看。"); return false; }
   try {
     ReferenceWorkspace.assertEditable();
     if (expected && oc.underlays[bid] !== expected) throw new Error("底圖已切換，請重新選取目前底圖後操作。");
@@ -11179,7 +11182,7 @@ function toast(msg, type = "error") {
    opts.friendlyError(rawError) → string(GEO-195):可選,失敗時把原文轉成講人話的版本再
    toast;不傳就是既有行為(直接 toast 原文),不影響既有呼叫點。 */
 async function mutate(lines, opts) {
-  if (oc.edit?.readonly) { toast("派生承載面為唯讀；請返回來源面修改。"); return false; }
+  if (oc.edit?.readonly) { toast("這一版還沒開放在派生承載面上編輯角材或參考資料；此頁僅供查看。"); return false; }
   if (oc.busy) return false;
   if(opts?.operation&&!opts.operation.current())return false;
   oc.busy = true;

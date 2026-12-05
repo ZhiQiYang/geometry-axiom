@@ -45,12 +45,14 @@ function screenExtent(faces) {
   return {x:Math.max(...points.map(p=>p[0]))-Math.min(...points.map(p=>p[0])),
           y:Math.max(...points.map(p=>p[1]))-Math.min(...points.map(p=>p[1]))};
 }
-function selectedDraw(view, recording, ref, direction) {
+const memberTriangles=(model,id)=>model.timbers.derived.objects.find(o=>o.root.id===id).triangles.length;
+function selectedDraw(view, recording, ref, direction, triangles) {
   view.setView(direction);
   view.setSelectableRoots([ref]);
   assert.equal(view.selectRoot(ref),true,'H3_VIEWER_NATIVE_ROOT_SELECTABLE');
   const faces=recording.faces.filter(face=>face.color==='#efad38');
-  assert.equal(faces.length,12,'H3_VIEWER_SELECTED_NATIVE_12_TRIANGLES');
+  // R29 shared cut grid: the selected root draws exactly its own native triangles.
+  assert.equal(faces.length,triangles,'H3_VIEWER_SELECTED_NATIVE_TRIANGLES');
   return faces;
 }
 
@@ -80,17 +82,17 @@ test('H3 canvas follows a changed native reply at 1400 and 390 px', {timeout}, (
     const recording=recordingCanvas(width,height), view=Viewer.create(recording.canvas);
     try {
       view.setObjects(timberObjects(original));
-      const oldFaces=selectedDraw(view,recording,{kind:'timber',id:1},'front');
+      const oldFaces=selectedDraw(view,recording,{kind:'timber',id:1},'front',memberTriangles(original,1));
       const oldExtent=screenExtent(oldFaces), oldBounds=extent(original.timbers.derived.objects.find(o=>o.root.id===1).vertices_mm);
       assert.ok(Math.abs(oldExtent.x/oldExtent.y - (oldBounds.max[0]-oldBounds.min[0])/(oldBounds.max[2]-oldBounds.min[2]))<1e-9,
         'H3_VIEWER_NATIVE_FRONT_SECTION_RATIO');
       view.setObjects(timberObjects(changed));
-      const newFaces=selectedDraw(view,recording,{kind:'timber',id:1},'front');
+      const newFaces=selectedDraw(view,recording,{kind:'timber',id:1},'front',memberTriangles(changed,1));
       assert.notDeepEqual(newFaces,oldFaces,'H3_VIEWER_DRAW_FOLLOWS_CHANGED_NATIVE_REPLY');
       const actual=screenExtent(newFaces), expected=extent(source.vertices_mm);
       assert.ok(Math.abs(actual.x/actual.y - (expected.max[0]-expected.min[0])/(expected.max[2]-expected.min[2]))<1e-9,
         'H3_VIEWER_CHANGED_NATIVE_LENGTH_AND_SECTION');
-      const top=screenExtent(selectedDraw(view,recording,{kind:'timber',id:1},'top'));
+      const top=screenExtent(selectedDraw(view,recording,{kind:'timber',id:1},'top',memberTriangles(changed,1)));
       assert.ok(Math.abs(top.x/top.y - (expected.max[0]-expected.min[0])/(expected.max[1]-expected.min[1]))<1e-9,
         'H3_VIEWER_CHANGED_NATIVE_PLAN_FOOTPRINT');
       assert.equal(JSON.stringify(small.model),before,'H3_VIEWER_NO_MODEL_REWRITE');
@@ -103,14 +105,16 @@ test('H3 true native 500-member scene draws every triangle and clears on workspa
   assert.equal(large.references.timbers.length,500,'H3_VIEWER_500_TRUE_NATIVE_TIMBERS');
   const objects=timberObjects(large.model);
   assert.equal(objects.length,500,'H3_VIEWER_500_NATIVE_MESHES');
+  const total=large.model.timbers.derived.objects.reduce((sum,object)=>sum+object.triangles.length,0);
+  assert.ok(total>6000,'H3_VIEWER_500_R29_SHARED_GRID_CUTS_BOUNDARY_MEMBERS');
   const start=performance.now();
   for(const [width,height] of [[1400,720],[390,360]]) {
     const recording=recordingCanvas(width,height), view=Viewer.create(recording.canvas);
     try {
       view.setObjects(objects);
       assert.equal(view.getState().objectCount,500,'H3_VIEWER_500_OBJECTS');
-      assert.equal(view.getState().triangleCount,6000,'H3_VIEWER_500_TRIANGLES');
-      assert.equal(recording.faces.length,6000,'H3_VIEWER_500_ACTUALLY_DRAWN');
+      assert.equal(view.getState().triangleCount,total,'H3_VIEWER_500_TRIANGLES');
+      assert.equal(recording.faces.length,total,'H3_VIEWER_500_ACTUALLY_DRAWN');
       const ref=objects[499].root;
       view.setSelectableRoots([ref]);
       assert.equal(view.selectRoot(ref),true,'H3_VIEWER_500_LAST_MEMBER_SELECTABLE');

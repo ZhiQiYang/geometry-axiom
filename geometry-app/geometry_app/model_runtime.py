@@ -107,8 +107,7 @@ class CompiledModel:
 
 
 class ModelingRuntime:
-    def __init__(self, *, provider, native_loader, source_graph=False,
-                 native_box_mesh=False):
+    def __init__(self, *, provider, native_loader, source_graph=False):
         if provider is None or not callable(native_loader):
             raise ModelError("UNSUPPORTED", "MODEL_PROVIDER", "I32", "An explicit modeling provider and native loader are required")
         self.provider = provider
@@ -116,9 +115,6 @@ class ModelingRuntime:
         if type(source_graph) is not bool:
             raise ModelError("UNSUPPORTED", "MODEL_PROVIDER", "I32", "Source graph mode must be explicit")
         self.source_graph = source_graph
-        if type(native_box_mesh) is not bool:
-            raise ModelError("UNSUPPORTED", "MODEL_PROVIDER", "I32", "Native box mesh mode must be explicit")
-        self.native_box_mesh = native_box_mesh
 
     def compile(self, definitions, request, *, max_cells, base_executable=None):
         canonical_bytes(definitions)
@@ -315,9 +311,8 @@ class ModelingRuntime:
         errors = []
         result = None
         try:
-            export_options = {"native_box_mesh": True} if self.native_box_mesh else {}
             result = kernel.evaluate(compiled.program, compiled.kernel_request, limits=compiled.limits,
-                                     validation_only=bool(capability_errors), **export_options)
+                                     validation_only=bool(capability_errors))
         except EvaluationError as error:
             errors.append(compiled.error(error))
         # Definition contradictions still precede capability diagnostics. Export

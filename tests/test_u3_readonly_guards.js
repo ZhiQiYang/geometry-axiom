@@ -153,3 +153,31 @@ test('U3_READONLY_ORDINARY_CONTROL: editable same-face timber retains its existi
   assert.equal(fixture.adapter.menuItems().paste,'');
   assert.deepEqual(plain(fixture.calls),['/timber-edit/read','engineering-read','/timber-edit/read']);
 });
+
+// Decision package item 10, H3-3: the read-only derived host is a scope limit of
+// this version, not an axiom rule. R41 2597 places ordinary D7 on a derived host
+// and D45 921 makes confirmed members ordinary D7, so refusals must say "not yet
+// open in this version" and never claim the member cannot be edited or reused.
+const scopeText = /^這一版還沒開放/;
+const ruleText = /不能作為普通角材|為唯讀；|請(?:返)?回來源面(?:修改|編輯)/;
+test('U3_SCOPE_TEXT_NOT_RULE: derived-host and skeleton refusals state this version\'s scope only',async()=>{
+  for (const options of [{readonly:true},{skeleton:true}]) {
+    const timber=timberFixture(options);
+    const reasons=Object.values(timber.adapter.menuItems());
+    assert.ok(reasons.length>0);
+    for (const reason of reasons) { assert.match(reason,scopeText); assert.doesNotMatch(reason,ruleText); }
+    const error=await timber.adapter.copy().then(()=>null,value=>value);
+    assert.match(String(error?.message),scopeText); assert.doesNotMatch(String(error?.message),ruleText);
+    const menu=menuFixture(options.readonly?{readonly:true}:{selection:{kind:'skeleton',id:70,hostId:50}});
+    const reason=menu.config.guards.world();
+    assert.match(reason,scopeText); assert.doesNotMatch(reason,ruleText);
+  }
+  const reference=source('reference-workspace.js').match(/if \(oc\.edit\?\.readonly\) throw new Error\("([^"]+)"\)/);
+  assert.ok(reference,'reference guard must remain');
+  assert.match(reference[1],scopeText); assert.doesNotMatch(reference[1],ruleText);
+  const app=source('app.js');
+  const guards=[...app.matchAll(/if \((?:oc\.edit\?\.readonly|feReadonly\(\))\) \{ (?:e\.preventDefault\(\); )?toast\("([^"]+)"\)/g,),
+    ...app.matchAll(/if \(!\["select","pan"\]\.includes\(t\)\) \{ toast\("([^"]+)"\)/g)].map(match=>match[1]);
+  assert.equal(guards.length,5,'emitLine, command line, feSetTool, feUnderlayEditable and mutate keep their guard');
+  for (const text of guards) { assert.match(text,scopeText); assert.doesNotMatch(text,ruleText); }
+});
