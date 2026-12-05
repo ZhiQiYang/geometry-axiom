@@ -1,0 +1,10 @@
+--- a/geometry-web/app.js
++++ b/geometry-web/app.js
+@@ -9255,7 +9255,6 @@
+     origin?.scrollIntoView({ block: "center" });
+     setStatus("設定這片面的位置與朝向，再按「放置」。完成後可選角材工具。");
+   });
+-  pane.querySelector("#timberScheduleCutting").addEventListener("click", feOpenScheduleCutting);
+   pane.querySelector("#tbPlace").addEventListener("click", () => fePlaceTimberFromForm(bid));
+   pane.querySelector("#tbUseSuggestion").addEventListener("click", () => {
+     feTimberSuggestForm({ forceRole: true }); feTimberHintRefresh(); drawFaceEditor();

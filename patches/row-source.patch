@@ -1,0 +1,13 @@
+--- a/geometry-web/app.js
++++ b/geometry-web/app.js
+@@ -7968,9 +7968,7 @@
+       const pick=document.createElement('button');pick.type='button';pick.className='timber-schedule-pick';pick.dataset.scheduleTimber=item.id;
+       pick.setAttribute('aria-pressed',String(selT));pick.setAttribute('aria-label',`定位角材 ${item.id}`);
+       const name=document.createElement('strong');
+-      name.textContent = derivedHosts.has(item.surface)
+-        ? `角材 ${item.id} · 面 ${e.bid} 的鋪排（承載面 ${item.surface}）`
+-        : `角材 ${item.id} · 承載面 ${item.surface}`;
++      name.textContent=`角材 ${item.id} · 承載面 ${item.surface}`;
+       const dims=document.createElement('small');dims.textContent=`完成 L ${TimberSchedule.dimension(item.L,view.unit)} × A ${TimberSchedule.dimension(item.A,view.unit)} × B ${TimberSchedule.dimension(item.B,view.unit)} ${view.unit} · ${item.dir}${item.side}`;
+       pick.append(name,dims);copy.append(pick);
+       const details=document.createElement('details');details.className='timber-schedule-source';

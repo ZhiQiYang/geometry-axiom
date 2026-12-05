@@ -1,0 +1,11 @@
+--- a/geometry-web/cutting-workspace.js
++++ b/geometry-web/cutting-workspace.js
+@@ -121,8 +121,6 @@
+   $('cuttingAddRemnant').onclick=()=>{try{addDraft('remnants','nextRemnantKey',{stockType:'',length:'',headTrim:'',tailTrim:''});}catch(e){message(e.message);}};
+   $('cuttingSave').onclick=()=>{try{if(Settings.canonical(host.settings()||Settings.empty())!==baseSettings)throw Error('裁切設定已變更，請關閉後重新開啟核對。');Settings.validate(draft);workspace.setFeatureAttachment(Settings.KIND,draft,contextToken);draft=copy(host.settings());baseSettings=Settings.canonical(draft);edited=false;session.invalidate();renderSettings();renderPlan();message('裁切設定已保存。');}catch(e){message(e.message);}};
+   $('cuttingCalculate').onclick=async()=>{if(calculating)return;calculating=true;try{if(edited)throw Error('請先保存設定，再求方案。');await session.calculate();renderPlan();
+-   if (dialog.open && session.plan?.status === 'COMPLETE' && window.matchMedia('(max-width: 680px)').matches)
+-     $('cuttingPlan').querySelector('h3')?.scrollIntoView({block:'start'});
+   }catch(e){message(e.message);}finally{calculating=false;}};
+   $('cuttingExport').onclick=async()=>{try{await session.exportCSV();}catch(e){message(e.message);$('cuttingExport').disabled=true;}};
+   $('cuttingUnit').onchange=$('cuttingOrder').onchange=renderPlan;

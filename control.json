@@ -1,0 +1,26 @@
+{
+  "product": "f586b63c37b5b1d5cd6aa9b0436059e85cbfa29e",
+  "test": "0c5aa0d25f85db070c028e75b83ebb0bbadbf221",
+  "control": "f713a5d2d69fe5d9318055e7ef4d648b2431f028",
+  "branch": "codex/line4-v533-p5341-withdraw-f586b63c3-a",
+  "tree": "f08a5915c66a14c1d9956e6b5d6e511dbf77d3ee",
+  "files": {
+    "exercise.py": "2698e8fd0ef7ed21f3fd9a8e93a027f807cddee7",
+    "scope-stdout.log": "6efda0ba9ecd2941762f37ea6503953b15198c63",
+    "plan.json": "0098e0215f7c0389c61ee9e3021609c61b380f78",
+    ".github/workflows/witness.yml": "28b528781564766b6ad80e59efd211a4c17b460d"
+  },
+  "officialScopeTest": {
+    "run": 47473347255,
+    "artifact": 15912488445,
+    "zipSha256": "5a67c29f53e097a73a7bf3709a794463353d768ad642e68e56b21a1ac632c125",
+    "test": "0c5aa0d25f85db070c028e75b83ebb0bbadbf221",
+    "appGitBlob": "cafcb0a49601fee783adf21f3bff0c61ac09d77b",
+    "suiteGitBlob": "e83c8511eb080fd97e51d121142741a747364ccc",
+    "stdoutSha256": "5eb5af351c1372feba70d6af37a527d06d4f121a9710b72dd503aa2cd60a3da8",
+    "firstRed": "V533_DERIVED_ACTION_OPENS_SOURCE_SCOPE 1400",
+    "passedBefore": 12,
+    "fatal": "P5341 assertion failed: V533_DERIVED_ACTION_OPENS_SOURCE_SCOPE 1400 {\"scope\":\"surface\",\"ids\":[]}",
+    "exit": 1
+  }
+}

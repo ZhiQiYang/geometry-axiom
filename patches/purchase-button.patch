@@ -1,0 +1,19 @@
+--- a/geometry-web/app.js
++++ b/geometry-web/app.js
+@@ -9203,7 +9203,7 @@
+   const tbAllAnchorsOccupied = tbAnchorEntries.length > 0 && tbAnchorEntries.every(a => a.occupied != null);
+   const tbPrevDir = saved?.drafts.find(([id]) => id === "tbDir")?.[1] || "+u";
+   const tbPrevRole = saved?.drafts.find(([id]) => id === "tbRole")?.[1] || "primary";
+-  html += `<section data-component-section="timber" aria-label="角材"><button class="btn" type="button" id="timberScheduleCutting">裁切與採購…</button>` +
++  html += `<section data-component-section="timber" aria-label="角材"><h2 class="component-heading">角材</h2>` +
+     feTbSelectedHTML(bid) +
+     `<div class="inspector-block"><div class="ib-title">角材放置</div>` +
+     `<label>放置方式<select id="tbPlacementMode"${surf ? "" : " disabled"}><option value="single">單支角材</option><option value="boundary-pair">兩支互頂壁邊材</option></select></label><div id="tbSinglePlacement">` +
+@@ -9255,7 +9255,6 @@
+     origin?.scrollIntoView({ block: "center" });
+     setStatus("設定這片面的位置與朝向，再按「放置」。完成後可選角材工具。");
+   });
+-  pane.querySelector("#timberScheduleCutting").addEventListener("click", feOpenScheduleCutting);
+   pane.querySelector("#tbPlace").addEventListener("click", () => fePlaceTimberFromForm(bid));
+   pane.querySelector("#tbUseSuggestion").addEventListener("click", () => {
+     feTimberSuggestForm({ forceRole: true }); feTimberHintRefresh(); drawFaceEditor();

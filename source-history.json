@@ -1,0 +1,64 @@
+{
+  "old": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "feature": "7efb462b46ab053c6c8e3dbd228d037eeba6891f",
+  "sources": {
+    "old": {
+      "geometry-web/app.js": "8ba477ac1f2f21ac70eac9159c13ae108017193f",
+      "geometry-web/cutting-workspace.js": "38726299250c974774ff7b7e5d8f8eee46e98f40"
+    },
+    "feature": {
+      "geometry-web/app.js": "a0bfddbfc01e8d595e428d535ac0f8911c259fee",
+      "geometry-web/cutting-workspace.js": "3a29eae75b5f4b2e364b7f7e97f857f636802b87"
+    }
+  },
+  "cases": [
+    {
+      "slug": "bom-name",
+      "source": "geometry-web/app.js",
+      "verified": true,
+      "note": "原提交新增的片段。定點移除該行為，替換值若非空，去掉行首縮排後可逐字對回產品修改前的檔案。"
+    },
+    {
+      "slug": "row-source",
+      "source": "geometry-web/app.js",
+      "verified": true,
+      "note": "原提交新增的片段。定點移除該行為，替換值若非空，去掉行首縮排後可逐字對回產品修改前的檔案。"
+    },
+    {
+      "slug": "left-count",
+      "source": "geometry-web/app.js",
+      "verified": true,
+      "note": "把派生宿主的 filter 改成只算直屬面。舊產品在無直屬時直接顯示空提示，這個單點反證刻意保留其餘行為。"
+    },
+    {
+      "slug": "action-scope",
+      "source": "geometry-web/app.js",
+      "verified": true,
+      "note": "逐字撤回後即正式 T 的整份產品檔。"
+    },
+    {
+      "slug": "purchase-button",
+      "source": "geometry-web/app.js",
+      "verified": true,
+      "note": "原提交新增的片段。定點移除該行為，替換值若非空，去掉行首縮排後可逐字對回產品修改前的檔案。"
+    },
+    {
+      "slug": "purchase-handler",
+      "source": "geometry-web/app.js",
+      "verified": true,
+      "note": "原提交新增的片段。定點移除該行為，替換值若非空，去掉行首縮排後可逐字對回產品修改前的檔案。"
+    },
+    {
+      "slug": "purchase-name",
+      "source": "geometry-web/cutting-workspace.js",
+      "verified": true,
+      "note": "原提交新增的片段。定點移除該行為，替換值若非空，去掉行首縮排後可逐字對回產品修改前的檔案。"
+    },
+    {
+      "slug": "result-scroll",
+      "source": "geometry-web/cutting-workspace.js",
+      "verified": true,
+      "note": "原提交新增的片段。定點移除該行為，替換值若非空，去掉行首縮排後可逐字對回產品修改前的檔案。"
+    }
+  ]
+}

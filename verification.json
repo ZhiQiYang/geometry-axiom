@@ -1,0 +1,257 @@
+{
+  "job": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47474385898/job/145530264674",
+  "run": 47474385898,
+  "control": "f713a5d2d69fe5d9318055e7ef4d648b2431f028",
+  "artifact": 15913501394,
+  "zipDigest": "sha256:c620ff67b719189eb303a73f05da36e21002491d1d61cbe31808bc04daf9ba5c",
+  "product": "f586b63c37b5b1d5cd6aa9b0436059e85cbfa29e",
+  "test": "0c5aa0d25f85db070c028e75b83ebb0bbadbf221",
+  "pins": {
+    "geometry-web/app.js": {
+      "gitBlob": "9db3121ffdc6d155bf2837929e738a3d7bd6a85e",
+      "sha256": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8"
+    },
+    "geometry-web/cutting-workspace.js": {
+      "gitBlob": "93fe5a8d23dac844266c67a1ddff78e8c5532ee6",
+      "sha256": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+    },
+    "geometry-web/canvas_sections/P5341.js": {
+      "gitBlob": "e83c8511eb080fd97e51d121142741a747364ccc",
+      "sha256": "dbbe74d108e2eab55410a7707d0febce161518818d9877ebd8d1aa4d70051205"
+    }
+  },
+  "officialFixed": {
+    "run": 47473891055,
+    "artifact": 15912823716,
+    "digest": "sha256:9720b9d223238e7900b092fb0dc4b2180af3afb8979370cc091514e901564cf6",
+    "head": "f586b63c37b5b1d5cd6aa9b0436059e85cbfa29e",
+    "stdoutSha256": "c6f8b020016097685cd97fba0c3bf91c1ef696f00467fd8852e77a4a59658424",
+    "passed": 52,
+    "failed": 0,
+    "fatal": null
+  },
+  "officialTest": {
+    "run": 47473347255,
+    "artifact": 15912488445,
+    "digest": "sha256:5a67c29f53e097a73a7bf3709a794463353d768ad642e68e56b21a1ac632c125",
+    "head": "0c5aa0d25f85db070c028e75b83ebb0bbadbf221",
+    "stdoutSha256": "5eb5af351c1372feba70d6af37a527d06d4f121a9710b72dd503aa2cd60a3da8",
+    "passed": 12,
+    "failed": 1,
+    "fatal": "P5341 assertion failed: V533_DERIVED_ACTION_OPENS_SOURCE_SCOPE 1400 {\"scope\":\"surface\",\"ids\":[]}"
+  },
+  "fixed": {
+    "phase": "fixed",
+    "passed": 52,
+    "failed": 0,
+    "fatal": null,
+    "stdoutSha256": "1254ec4d4781035ff22f8ad4c1c0f82dfe2ed83a0e9caf3fb3b40e058c34ecba",
+    "served": {
+      "geometry-web/app.js": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+      "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+    }
+  },
+  "results": [
+    {
+      "slug": "bom-name",
+      "marker": "V533_BOM_CSV_NAME 1400",
+      "withdrawn": {
+        "phase": "withdraw-bom-name",
+        "passed": 8,
+        "failed": 1,
+        "fatal": "P5341 assertion failed: V533_BOM_CSV_NAME 1400 \"匯出精確 mm CSV\"",
+        "stdoutSha256": "d340b22bcf8c0429600224a3360259c734ec44ea8641b5dce9867588dafa8e68",
+        "served": {
+          "geometry-web/app.js": "8348ca33a75466afa1c1713bfc43168f717841ffc9defd90a3f16366a7c789db",
+          "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+        }
+      },
+      "restored": {
+        "phase": "restore-bom-name",
+        "passed": 52,
+        "failed": 0,
+        "fatal": null,
+        "stdoutSha256": "e94ea56b8cff5a8b03f92f9773ed229efa1e1c73ab87740cf578fbd79dbf5e38",
+        "served": {
+          "geometry-web/app.js": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+          "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+        }
+      }
+    },
+    {
+      "slug": "row-source",
+      "marker": "V533_DERIVED_SOURCE_ROWS 1400",
+      "withdrawn": {
+        "phase": "withdraw-row-source",
+        "passed": 9,
+        "failed": 1,
+        "fatal": "P5341 assertion failed: V533_DERIVED_SOURCE_ROWS 1400 [{\"id\":1,\"text\":\"角材 1 · 承載面 2\"},{\"id\":2,\"text\":\"角材 2 · 承載面 2\"},{\"id\":3,\"text\":\"角材 3 · 承載面 2\"},{\"id\":4,\"text\":\"角材 4 · 承載面 2\"},{\"id\":5,\"text\":\"角材 5 · 承載面 2\"},{\"id\":6,\"text\":\"角材 6 · 承載面 2\"},{\"id\":7,\"text\":\"角材 7 · 承載面 2\"},{\"id\":8,\"text\":\"角材 8 · 承載面 2\"},{\"id\":9,\"text\":\"角材 9 · 承載面 2\"},{\"id\":10,\"text\":\"角材 10 · 承載面 2\"},{\"id\":11,\"text\":\"角材 11 · 承載面 2\"},{\"id\":12,\"text\":\"角材 12 · 承載面 2\"},{\"id\":13,\"text\":\"角材 13 · 承載面 2\"},{\"id\":14,\"text\":\"角材 14 · 承載面 2\"},{\"id\":15,\"text\":\"角材 15 · 承載面 2\"}]",
+        "stdoutSha256": "9255b142386404c62e2af2fc07210952084cba18812cabd1ab9f5f7510628c91",
+        "served": {
+          "geometry-web/app.js": "4f66fec0d460c27db404cc0fd0ec52be121d1e399ff30cdaf0c572132da9db58",
+          "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+        }
+      },
+      "restored": {
+        "phase": "restore-row-source",
+        "passed": 52,
+        "failed": 0,
+        "fatal": null,
+        "stdoutSha256": "f52a25e231871232099840d9af2ea85a9ee1f35b288ed83d54d7d8820b05eb75",
+        "served": {
+          "geometry-web/app.js": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+          "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+        }
+      }
+    },
+    {
+      "slug": "left-count",
+      "marker": "V533_DERIVED_ACTION_NATIVE_COUNT 1400",
+      "withdrawn": {
+        "phase": "withdraw-left-count",
+        "passed": 10,
+        "failed": 1,
+        "fatal": "P5341 assertion failed: V533_DERIVED_ACTION_NATIVE_COUNT 1400 {\"text\":\"此承載面沒有直屬角材 · 設定並放置\",\"selector\":\"#faceLayerList > :nth-child(6)\"}",
+        "stdoutSha256": "23bd479246b1dcce53c515654bc7ad8ab8718db4fe05ae29fc77ab5829bd76c6",
+        "served": {
+          "geometry-web/app.js": "3d748be1dd4b8a2ec2afa14d69f1cd319ea3d7daf6701a5a54250e0dde508fff",
+          "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+        }
+      },
+      "restored": {
+        "phase": "restore-left-count",
+        "passed": 52,
+        "failed": 0,
+        "fatal": null,
+        "stdoutSha256": "8a0b78793bf618ed10026abd03ddc6d2e3a76ba9b4c55a758ab352f6b1f0d2f0",
+        "served": {
+          "geometry-web/app.js": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+          "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+        }
+      }
+    },
+    {
+      "slug": "action-scope",
+      "marker": "V533_DERIVED_ACTION_OPENS_SOURCE_SCOPE 1400",
+      "withdrawn": {
+        "run": 47473347255,
+        "artifact": 15912488445,
+        "digest": "sha256:5a67c29f53e097a73a7bf3709a794463353d768ad642e68e56b21a1ac632c125",
+        "head": "0c5aa0d25f85db070c028e75b83ebb0bbadbf221",
+        "stdoutSha256": "5eb5af351c1372feba70d6af37a527d06d4f121a9710b72dd503aa2cd60a3da8",
+        "passed": 12,
+        "failed": 1,
+        "fatal": "P5341 assertion failed: V533_DERIVED_ACTION_OPENS_SOURCE_SCOPE 1400 {\"scope\":\"surface\",\"ids\":[]}"
+      },
+      "restored": {
+        "phase": "official-P",
+        "passed": 52,
+        "head": "f586b63c37b5b1d5cd6aa9b0436059e85cbfa29e"
+      }
+    },
+    {
+      "slug": "purchase-button",
+      "marker": "V533_PURCHASE_BUTTON 1400",
+      "withdrawn": {
+        "phase": "withdraw-purchase-button",
+        "passed": 14,
+        "failed": 1,
+        "fatal": "P5341 assertion failed: V533_PURCHASE_BUTTON 1400 false",
+        "stdoutSha256": "c6c5bb72ae9804ae309a53a2342768eeba263841a8e69e6a194ce77f99fee557",
+        "served": {
+          "geometry-web/app.js": "d0d0a49fe21db417953f7c749320fe214acede4a03b19f8ed12e4355a8b308a9",
+          "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+        }
+      },
+      "restored": {
+        "phase": "restore-purchase-button",
+        "passed": 52,
+        "failed": 0,
+        "fatal": null,
+        "stdoutSha256": "eaa547e4230b762ac650a38f79c6fda5ef9b2a14fc1c4c8d73a80a356d34f7fb",
+        "served": {
+          "geometry-web/app.js": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+          "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+        }
+      }
+    },
+    {
+      "slug": "purchase-handler",
+      "marker": "V533_PURCHASE_BUTTON_OPENS_DIALOG 1400",
+      "withdrawn": {
+        "phase": "withdraw-purchase-handler",
+        "passed": 15,
+        "failed": 1,
+        "fatal": "P5341 assertion failed: V533_PURCHASE_BUTTON_OPENS_DIALOG 1400 false",
+        "stdoutSha256": "cfb2b1cf8710f76087e9c0297efa87be4b0d77c6d1e80eeec5041ef689df16d1",
+        "served": {
+          "geometry-web/app.js": "1f0020369e1a3cf2702444fa56eb7472fb54e30047b82dd40295085a47f7f4a1",
+          "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+        }
+      },
+      "restored": {
+        "phase": "restore-purchase-handler",
+        "passed": 52,
+        "failed": 0,
+        "fatal": null,
+        "stdoutSha256": "bb160b8a1eb677a59a74d350fa2b6609c0fc8699a4790e90cd318cd7395e8437",
+        "served": {
+          "geometry-web/app.js": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+          "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+        }
+      }
+    },
+    {
+      "slug": "purchase-name",
+      "marker": "V533_PURCHASE_CSV_NAME 1400",
+      "withdrawn": {
+        "phase": "withdraw-purchase-name",
+        "passed": 16,
+        "failed": 1,
+        "fatal": "P5341 assertion failed: V533_PURCHASE_CSV_NAME 1400 \"匯出精確 mm CSV\"",
+        "stdoutSha256": "018eab1bdee96fc711607f47dd85bdc50965096a2e07874e20bea409ef072196",
+        "served": {
+          "geometry-web/app.js": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+          "geometry-web/cutting-workspace.js": "68ef1ee40cb89947bfcb9e37037e2be8b0ecf4c5d617f803846efc4b38fa1fa4"
+        }
+      },
+      "restored": {
+        "phase": "restore-purchase-name",
+        "passed": 52,
+        "failed": 0,
+        "fatal": null,
+        "stdoutSha256": "836a33a1282dbcac1e816b3ca8a234f80213eb4128b4e01d1568441c8106b255",
+        "served": {
+          "geometry-web/app.js": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+          "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+        }
+      }
+    },
+    {
+      "slug": "result-scroll",
+      "marker": "V533_PURCHASE_RESULT_IN_VIEW_390",
+      "withdrawn": {
+        "phase": "withdraw-result-scroll",
+        "passed": 43,
+        "failed": 1,
+        "fatal": "P5341 assertion failed: V533_PURCHASE_RESULT_IN_VIEW_390 {\"text\":\"G2 角材 · 新料需購入 3 支\",\"x\":195,\"y\":946.484375,\"inView\":false}",
+        "stdoutSha256": "47906547de010a90bc29a8f8ce3ea51f8e947a15c4c85bef0bbb5ab6c8239d68",
+        "served": {
+          "geometry-web/app.js": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+          "geometry-web/cutting-workspace.js": "c83fbd10191c5ebb2412ee979678d9b437de1cbf4ffee3d8459ee2946b3f1a04"
+        }
+      },
+      "restored": {
+        "phase": "restore-result-scroll",
+        "passed": 52,
+        "failed": 0,
+        "fatal": null,
+        "stdoutSha256": "685dcc3a0c0ebbe9fad17719414077e9c9d674f3557d5822d0189ea719b32a6f",
+        "served": {
+          "geometry-web/app.js": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+          "geometry-web/cutting-workspace.js": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+        }
+      }
+    }
+  ]
+}

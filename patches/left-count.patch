@@ -1,0 +1,11 @@
+--- a/geometry-web/app.js
++++ b/geometry-web/app.js
+@@ -7920,7 +7920,7 @@
+     }
+   } else {
+     const derivedCount = (fe.timberReferenceData?.timbers || [])
+-      .filter(timber => derivedHosts.has(timber.geometry?.surface)).length;
++      .filter(timber => timber.geometry?.surface === e.bid).length;
+     const copy = derivedCount
+       ? `面 ${e.bid} 的鋪排承載面上有 ${derivedCount} 支角材 · 前往角材`
+       : "此承載面沒有直屬角材 · 設定並放置";
