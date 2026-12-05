@@ -1,6 +1,6 @@
 # L2：一次量測與採入——權限核可說明
 
-**狀態：待使用者核可權限設計，不得合併。**  
+**狀態：權限設計已核可（2026-12-05，選 A 並套 8 項上限，見文末「核可紀錄」）；合併前的驗收條件仍未完成，不得合併。**  
 對應 PR #544；原基底 `d38eaa901748b81ba47ed849d533cb46356d9693`。本頁取代舊摘要中「唯讀 job 足以隔離 PR 程式」的說法；唯讀 token、主機管理權與快取是三件事。
 
 ## 誰能啟動，能做什麼
@@ -47,8 +47,17 @@ main dispatch 實際檢查 PR 的真實合流樹，但 check suite 仍掛在 mai
 
 規劃結果來自執行過 PR 程式的隔離程序。派發器會驗證任務格式、種類、名稱與重複項目，單次上限為 8 項（`evidence_adopt.py` 的 `MAX_PLAN_TASKS`）；超過就在派發任何量測前整批拒絕，改走人工流程。過去單次採入最多 4 項量測加 mutation 與 architecture。8 項時最壞約 6 個 35 分鐘量測、一次完整 mutation 與一次 architecture。任務集合是否確實需要量測，仍沒有由可信來源獨立重算；上限只限制單次耗用量。提高上限等同更改本頁權限範圍。
 
-## 這次要核可的範圍
+## 核可紀錄
 
-可核可上表「擁有者手動啟動、自動採入」的權限，或暫不啟用、繼續人工流程。**修補授權不等於啟用授權，也不等於同意可移動分支限制。** 真 runner 隔離、正式量測、完整 CI 與使用者權限核可完成前，維持 draft、不得合併。已驗、未驗與原始 log 以交付索引為準。
+使用者 2026-12-05 對決策包 5b 回覆「都照你的建議，推」。決策包 5b 的建議是「選 A，並套 8 項上限補丁」，所以核可的是：
+
+- 方案 A：擁有者手動啟動、自動採入。上表各 job 的短效 GITHUB_TOKEN 權限，即 dispatch 的 `actions:write`、publish 的 `contents:write`、report 的 `issues:write`。
+- 單次派發上限 8 項（`MAX_PLAN_TASKS`）。超過就整批拒絕、改走人工；提高上限等同更改本頁權限範圍，要另行核可。
+
+出處：[#550 留言 7439230242](https://github.com/ZhiQiYang/geometry-axiom/issues/550#issuecomment-7439230242)。
+
+決策包 5b 同時告知、沒有因此消除的限制：可移動分支的派發競速（見上節），以及 main 沒有分支保護。核可權限不代表這兩項已排除。
+
+核可權限不等於可以合併。真 runner 隔離、正式量測與完整 CI 完成前，維持 draft、不得合併。已驗、未驗與原始 log 以交付索引為準。
 
 依據：[缺口回報](https://github.com/ZhiQiYang/geometry-axiom/issues/508#issuecomment-7325524545)、[registry 回歸](https://github.com/ZhiQiYang/geometry-axiom/pull/544#issuecomment-7325770056)、[GitHub cache-mode](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching)、[原子 expected-old](https://docs.github.com/en/graphql/reference/git)。
