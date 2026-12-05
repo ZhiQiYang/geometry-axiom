@@ -108,7 +108,7 @@ function matches3D(objects,references) {
   return {ok:errors.length===0,errors,corners:allCorners};
 }
 
-// 缺控制記產品缺口；Playwright 具型別逾時由判讀器記環境受阻。
+// 原生輸出與已核對的產品缺口可判讀。尚未觀察到操作結果時保留測具與網路證據。
 class UI {
   constructor(page,cdp){this.marker='H7_IMPORT_UI';this.bind(page,cdp);}
   bind(page,cdp){
@@ -131,6 +131,10 @@ class UI {
   beginStep(marker){this.marker=marker;this.stepEpoch=(this.stepEpoch||0)+1;this.networkFailures=[];}
   transportGuard(){if(this.networkFailures.length)throw new EnvironmentBlocked('H7_ENV_STEP_TRANSPORT_FAILED',{step:this.marker,failures:copy(this.networkFailures)});}
   gap(detail){this.transportGuard();throw new ProductGap(this.marker,detail);}
+  interactionFailure(detail){
+    this.transportGuard();
+    throw new HarnessFailure('H7_UI_INTERACTION_UNVERIFIED',{step:this.marker,...detail});
+  }
   guard(){if(this.dialogs.length)throw new HarnessFailure('H7_UNEXPECTED_DIALOG',{dialogs:this.dialogs});}
   async pause(ms=180){await this.page.waitForTimeout(ms);const end=Date.now()+30000;while(this.inflight.size){if(Date.now()>end)throw new EnvironmentBlocked('H7_ENV_WAIT_TIMEOUT',{pending:[...this.inflight].map(r=>r.url())});await this.page.waitForTimeout(50);}this.guard();}
   async visible(sel){return this.page.evaluate(s=>[...document.querySelectorAll(s)].some(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden';}),sel);}
@@ -167,17 +171,20 @@ class UI {
           bounds:[r.left,r.top,r.right,r.bottom],hitElement:hit?.id||hit?.tagName};
       },sel);
       lastState=state;
-      if(!state)this.gap({reason:'控制不存在或不可見',selector:sel});
-      if(state.disabled)this.gap({reason:'控制明確不可用',selector:sel,state});
+      if(!state){
+        if(attempt<59){await this.pause(80);continue;}
+        this.interactionFailure({reason:'控制不存在或不可見',selector:sel});
+      }
+      if(state.disabled)this.interactionFailure({reason:'控制明確不可用',selector:sel,state});
       if(state.hit)return state;
       // 換專案時教學按鈕可能先有尺寸、下一幀才可點；持續命中 BODY 仍報出遮擋。
       if(!state.scroll&&sel==='.guidance-dismiss'&&state.hitElement==='BODY'&&attempt<59){
         await this.pause(80);continue;
       }
-      if(!state.scroll)this.gap({reason:'控制被遮擋',selector:sel,state});
+      if(!state.scroll)this.interactionFailure({reason:'控制被遮擋',selector:sel,state});
       await this.mouse('mouseWheel',state.scroll.x,state.scroll.y,{deltaX:state.scroll.dx,deltaY:state.scroll.dy});await this.pause(80);
     }
-    this.gap({reason:'真實滾輪操作後仍點不到控制',selector:sel,state:lastState});
+    this.interactionFailure({reason:'真實滾輪操作後仍點不到控制',selector:sel,state:lastState});
   }
   async click(sel,count=1){const t=await this.target(sel);await this.clickAt(t.x,t.y,count);}
   async key(key,modifiers=0){
@@ -190,14 +197,14 @@ class UI {
   async pick(sel,value,action=false){
     for(let n=0;n<60;n++){
       const state=await this.page.evaluate(([s,v])=>{const e=document.querySelector(s);if(!e)return null;const want=[...e.options].findIndex(o=>o.value===v);return {cur:e.selectedIndex,want,disabled:want>=0&&e.options[want].disabled};},[sel,String(value)]);
-      if(!state||state.want<0||state.disabled)this.gap({reason:'沒有可選選項',selector:sel,value,state});
+      if(!state||state.want<0||state.disabled)this.interactionFailure({reason:'沒有可選選項',selector:sel,value,state});
       if(state.cur===state.want)return;
       await this.click(sel);await this.key('Escape');await this.key(state.cur<state.want?'ArrowDown':'ArrowUp');await this.pause(180);
       if(action&&Math.abs(state.cur-state.want)===1)return;
     }
-    this.gap({reason:'選項沒有回應鍵盤操作',selector:sel,value});
+    this.interactionFailure({reason:'選項沒有回應鍵盤操作',selector:sel,value});
   }
-  async check(sel,on=true){if(await this.read(sel,'checked')!==on)await this.click(sel);if(await this.read(sel,'checked')!==on)this.gap({reason:'勾選未生效',selector:sel,on});}
+  async check(sel,on=true){if(await this.read(sel,'checked')!==on)await this.click(sel);if(await this.read(sel,'checked')!==on)this.interactionFailure({reason:'勾選未生效',selector:sel,on});}
   async wait(fn,arg,timeout=30000){await this.page.waitForFunction(fn,arg,{timeout});this.guard();}
   async phase(attribute,acceptable){
     this.transportGuard();
@@ -229,15 +236,41 @@ class UI {
     if(manualRoom)await this.pick('#roomNewMethod','manual');
   }
   async general(){
+    const readPath=()=>({focus:oc.focus&&{t:oc.focus.t,id:oc.focus.id},stack:oc.stack.map(({t,id})=>({t,id}))});
     for(let n=0;n<64;n++){
-      const before=await this.page.evaluate(()=>({focus:oc.focus,stack:oc.stack}));
+      const before=await this.page.evaluate(readPath);
       if(!before.focus){await this.lessons();return;}
-      if(!await this.visible('#workspaceBackButton'))this.gap({reason:'仍在工作區但沒有返回入口',before});
-      await this.click('#workspaceBackButton');
-      const after=await this.page.evaluate(()=>({focus:oc.focus,stack:oc.stack}));
-      if(equal(before,after))this.gap({reason:'真實返回操作沒有退出目前層級',before,after});
+      let phase='room-transaction';
+      try {
+        await this.wait(()=>!RoomCollectionWorkspace.hasWork||(!RoomCollectionWorkspace.busy&&!RoomCollectionWorkspace.dialogOpen));
+        if(!equal(before,await this.page.evaluate(readPath)))continue;
+        phase='parent-workspace';
+        await this.click('#workspaceBackButton');
+        await this.wait(stack=>{
+          const parent=stack.at(-1),focus=oc.focus;
+          return (parent?focus?.t===parent.t&&focus.id===parent.id:!focus) &&
+            oc.stack.length===Math.max(0,stack.length-1) &&
+            oc.stack.every((node,i)=>node.t===stack[i].t&&node.id===stack[i].id);
+        },before.stack);
+      } catch(error) {
+        if(error.name!=='TimeoutError')throw error;
+        this.transportGuard();
+        const after=await this.page.evaluate(readPath);
+        throw new HarnessFailure('H7_NAVIGATION_NOT_CONVERGED',{step:this.marker,phase,before,after});
+      }
     }
     throw new HarnessFailure('H7_NAVIGATION_NOT_CONVERGED',{marker:this.marker});
+  }
+  async openBatch(productVersion){
+    const selector='[data-ft-batch-open]';
+    if(await this.visible(selector)){await this.click(selector);return;}
+    const detail={selector,requiredHook:selector,productVersion,responsible:['H2','H4']};
+    // 此產品指紋已核對只有單面控制。新產品若另設入口，先重核 adapter。
+    if(productVersion==='8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b' &&
+       await this.read(selector,'tagName')===null){
+      this.gap({...detail,reason:'已核對的單面產品尚未提供整屋多選入口'});
+    }
+    this.interactionFailure({...detail,reason:'尚未核對此產品的整屋操作入口或其可見性'});
   }
   async face(bid){
     if(await this.page.evaluate(id=>oc.focus?.t==='face'&&oc.focus.id===id,bid))return;
@@ -293,7 +326,7 @@ class UI {
     const get=()=>this.page.evaluate(p=>{const a=ReferenceWorkspace.active(oc.focus.id),mm=feUlImgToMm(a,p[0],p[1]),root=document.getElementById('faceEditorRoot'),matrix=root?.getScreenCTM();if(!matrix)return null;const q=new DOMPoint(...mm).matrixTransform(matrix);const hit=document.elementFromPoint(q.x,q.y);return {x:q.x,y:q.y,hit:!!hit&&!!hit.closest('#faceEditorSvg'),mm};},pdfPoint);
     let t=await get();
     if(t&&!t.hit&&await this.page.evaluate(()=>innerWidth<=680&&document.body.classList.contains('drawer-right-open'))){await this.click('#workspaceToggleRight');t=await get();}
-    if(!t?.hit)this.gap({reason:'圖上輸入位置不可達',pdfPoint,observed:t});return t;
+    if(!t?.hit)this.interactionFailure({reason:'圖上輸入位置不可達',pdfPoint,observed:t});return t;
   }
   async drawPoint(pdfPoint){const p=await this.canvasPoint(pdfPoint);await this.clickAt(p.x,p.y);}
   async dragPdf(a,b){const p=await this.canvasPoint(a),q=await this.canvasPoint(b);await this.mouse('mouseMoved',p.x,p.y);await this.mouse('mousePressed',p.x,p.y,{button:'left',buttons:1,clickCount:1});for(let i=1;i<=8;i++)await this.mouse('mouseMoved',p.x+(q.x-p.x)*i/8,p.y+(q.y-p.y)*i/8,{button:'left',buttons:1});await this.mouse('mouseReleased',q.x,q.y,{button:'left',clickCount:1});await this.pause(300);}
@@ -456,8 +489,7 @@ async function runBrowserFlow(options) {
     await ui.general();
     // 基底與 #510 均無此 UI。以下是給 H2/H4 套用端的最小可觀測 hook 契約，
     // 沒有 hook 就在本步具名紅；不呼叫批次原生命令、逐房提交或刪除先前成果來替代。
-    if(!await ui.visible('[data-ft-batch-open]'))ui.gap({reason:'整屋多選入口尚未提供',responsible:['H2','H4'],requiredHook:'[data-ft-batch-open]'});
-    await ui.click('[data-ft-batch-open]');
+    await ui.openBatch(journal.report().metadata.source.version);
     for(const r of spec.rooms){const room=roomState(r);await ui.check(`[data-ft-batch-source="${room.chain.fillId}"]`);}
     for(const [key,value] of [['timberWidth',spec.materials.timber.width],['timberDepth',spec.materials.timber.depth],['maxSecondarySpacing',spec.materials.maxSecondarySpacing]])await ui.fill(`[data-ft-batch-field="${key}"]`,value);
     await ui.check('[data-ft-batch-materials]');
