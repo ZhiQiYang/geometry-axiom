@@ -66,7 +66,7 @@ function harness() {
   world.append(nativeElement());
   let context={id:'project-one'},contextToken='context-one',revision=1,nextRead=null,nextView=null,renderMissing=false;
   const references=refs(),history={frame:{id:'frame-one'},undo:[],redo:[],group:null};
-  const calls={open:[],properties:[],selected:[],reads:[],navigation:[],downloads:[],blobs:[],toasts:[],edits:[],panels:[],transforms:0};
+  const calls={open:[],properties:[],selected:[],reads:[],navigation:[],downloads:[],blobs:[],toasts:[],edits:[],panels:[],tabs:[],transforms:0};
   const viewState={layers:['face'],hidden:[{kind:'timber',id:11}],snapshot:null,generation:0,readSequence:0};
   const env={document,console,Map,Set,WeakMap,JSON,Number,Object,Array,Math,Blob,structuredClone,innerWidth:1400,
     world,overlay,cv,view3:false,zoom:1,panX:0,panY:0,selected:null,tool:'view',
@@ -80,7 +80,7 @@ function harness() {
     feReadonly:()=>false,feTimberLayerSub:()=>'',feTimberSelected:id=>env.fe.timberSelection.has(id),
     feSelectTimber:(id,additive)=>{calls.selected.push([id,!!additive]);env.fe.sel={kind:'timber',id};env.fe.timberSelection=new Set([id]);},
     feTimberRect:()=>[0,0,27,1197],feApplyZoom:()=>{calls.transforms++;},
-    drawFaceEditor(){},fiShowTab(){},openPanel(){},closePanels:()=>calls.panels.push('close'),setStatus(){},
+    drawFaceEditor(){},fiShowTab(tab){calls.tabs.push(tab);env.fe.fiTab=tab;},openPanel(){},closePanels:()=>calls.panels.push('close'),setStatus(){},
     toast:text=>calls.toasts.push(String(text)),
     feDeleteTimber:id=>calls.edits.push(id),emitLine:line=>calls.edits.push(line),
     feLoadGuides:async()=>{env.fe.timberReferenceData=references;env.fe.guidesLoadSeq++;},
@@ -139,7 +139,7 @@ function harness() {
     async cutting(){const select=document.getElementById('timberScheduleOrder');select.value='cutting';await fire(select,'change');},
   };
 }
-test('U1_APP_EMPTY_DIRECT_HOST_SHOWS_DERIVED_ROWS_AND_EXISTING_CUTTING_ENTRY',()=>{
+test('U1_APP_EMPTY_DIRECT_HOST_SHOWS_DERIVED_ROWS_AND_EXISTING_CUTTING_ENTRY',async()=>{
   const h=harness();h.requiredRows();
   assert.equal(h.env.fe.timbers.length,0,'the test must retain the original empty source host');
   assert.ok(h.element('timberScheduleOrder').querySelectorAll('option').some(o=>o.value==='cutting'));
@@ -156,10 +156,18 @@ test('U1_APP_EMPTY_DIRECT_HOST_SHOWS_DERIVED_ROWS_AND_EXISTING_CUTTING_ENTRY',()
   const actions=()=>layers.querySelectorAll('button').map(button=>button.textContent);
   assert.ok(actions().some(label=>label.includes('面 9 的鋪排承載面上有 2 支角材')),
     'H3_G2_SOURCE_SCHEDULE_ACTION_WITH_READONLY_SKELETONS');
+  const derivedAction=layers.querySelectorAll('button').find(button=>
+    button.textContent==='面 9 的鋪排承載面上有 2 支角材 · 前往角材');
+  await h.fire(derivedAction,'click');
+  assert.deepEqual(h.calls.tabs,['timber'],'H3_G2_DERIVED_ACTION_OPENS_TIMBER_TAB');
   h.env.fe.timberReferenceData.timbers=[];
   h.render();
   assert.ok(!actions().some(label=>label.includes('沒有直屬角材')),
     'H3_G2_SKELETONS_DO_NOT_SHOW_AN_EMPTY_TIMBER_ACTION');
+  h.env.fe.skeleton.members=[];
+  h.render();
+  assert.deepEqual(actions().filter(label=>label.includes('沒有直屬角材')),
+    ['此承載面沒有直屬角材 · 設定並放置'],'H3_G2_EMPTY_SOURCE_AND_SKELETON_SHOW_PLACEMENT_ACTION');
 });
 test('U1_APP_CUTTING_EVENT_PASSES_NONEMPTY_ACTUAL_HOST_SCOPES',async()=>{
   const h=harness();h.requiredRows();await h.cutting();
