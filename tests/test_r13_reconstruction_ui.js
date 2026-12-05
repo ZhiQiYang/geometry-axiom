@@ -438,4 +438,14 @@ test('R13_I63C_ROW_RELATIONS saved-model status lists each row\'s pending and co
   // 範圍含 RC 列時，缺失句也寫「補資料」。
   {const gone=R.edit(structuredClone(even),{type:'delete',id:'rd-2'});f.value=gone;
     assert.match(f.UI.reviewSummary('display-model'),/^補資料來源資料缺失；模型保留原確認版本。/,'R13_I63C_MISSING_NOUN_COUNTS_RC_ROW');}
+  // 範圍只有房間高度、含「本次明選不納入」的房間列：未納入列依現存紀錄種類算，仍寫「房間高度」（D51c :1012）。驗證 549d 撤回 M5。
+  {let rooms=R.edit(structuredClone(room),{type:'create',name:'未量房'});
+    rooms.reviews[0].completeness='defined-subset';
+    rooms.reviews[0].scope.push({recordId:'rd-2',revision:rooms.records[1].revision,reason:'not-selected',missing:false,disposition:'omitted'});
+    rooms=R.edit(rooms,{type:'edit',id:'rd-2',fields:{height:{raw:'2400',unit:'mm',basis:basis('height')}}});f.value=rooms;
+    assert.equal(f.R.reviewStatus(rooms,rooms.reviews[0]),'stale');
+    assert.equal(f.UI.reviewSummary('display-model'),'房間高度核對已過期；模型保留原確認版本。未納入紀錄：未量房：本次明選不納入。頂高：僅人工核對（2531 mm），未直接供值','R13_I63C_STALE_NOUN_OMITTED_ROOM_ROW');
+    const gone=R.edit(structuredClone(rooms),{type:'delete',id:'rd-1'});f.value=gone;
+    assert.equal(f.R.reviewStatus(gone,gone.reviews[0]),'missing');
+    assert.match(f.UI.reviewSummary('display-model'),/^房間高度來源資料缺失；模型保留原確認版本。/,'R13_I63C_MISSING_NOUN_OMITTED_ROOM_ROW');}
 });

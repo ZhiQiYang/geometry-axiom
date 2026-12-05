@@ -627,4 +627,24 @@ test('R13_I63C_ROW_RELATIONS every adopted row lists contradictions; only relate
     const hidden=review(beam,[row(beam,'rd-1',['bottom','height','wallThickness'],['top'],[]),
       row(beam,'rd-3',[],['start','end','center','width','depth','bottom','top'],[])],'selected-scope-reviewed');
     assert.throws(()=>R.validate(hidden),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_RC_BEAM_CONTRADICTION_NOT_CHECKED_AWAY');}
+  // 7e. D51c（:1020）「三個已提供值矛盾」不分方向：頂高小於底高＋高度也是矛盾，逐欄列出，不能冒稱已核對（D51b :1008）。驗證 549d 撤回 M1。
+  {const low=two({bottom:0,height:2700,top:2700,wallThickness:120},{bottom:0,height:2700,top:1000,wallThickness:120});
+    const listed=review(low,[row(low,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(low,'rd-2',[],['wallThickness'],[clash('bottom'),clash('top'),clash('height')])]);
+    await opens(listed,saved,'R13_I63C_LOW_TOP_CONTRADICTION_LISTED');
+    const wallOnly=review(low,[row(low,'rd-1',['bottom','height'],['top','wallThickness'],[]),
+      row(low,'rd-2',['wallThickness'],[],[clash('bottom'),clash('top'),clash('height')])]);
+    await opens(wallOnly,saved,'R13_I63C_LOW_TOP_CONTRADICTION_LISTED_ON_WALL_ROW');
+    const hidden=review(low,[row(low,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(low,'rd-2',[],['bottom','top','height','wallThickness'],[])],'selected-scope-reviewed');
+    assert.throws(()=>R.validate(hidden),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_LOW_TOP_CONTRADICTION_NOT_CHECKED_AWAY');}
+  // 7f. D51c（:1018）基準未知不得相減：底高基準未知（頂高為世界 Z）時，同樣不列矛盾，只列底高基準未確認。驗證 549d 撤回 M3。
+  {let value=R.edit(R.edit(R.empty(),{type:'create',name:'甲'}),{type:'create',name:'乙'});
+    value=fill(fill(value,'rd-1',{bottom:0,height:2700,top:2700,wallThickness:120}),'rd-2',{bottom:0,height:2700,top:9999},undefined,{bottom:'unknown'});
+    const listed=review(value,[row(value,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(value,'rd-2',[],['top','height'],[{field:'bottom',reason:'needs-review',detail:'world-basis-unconfirmed'},miss('wallThickness')])]);
+    await opens(listed,saved,'R13_I63C_UNKNOWN_BOTTOM_BASIS_NOT_SUBTRACTED');
+    const forced=review(value,[row(value,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(value,'rd-2',[],[],[clash('bottom'),clash('top'),clash('height'),miss('wallThickness')])]);
+    assert.throws(()=>R.validate(forced),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_UNKNOWN_BOTTOM_BASIS_NOT_LISTED_AS_CONTRADICTION');}
 });
