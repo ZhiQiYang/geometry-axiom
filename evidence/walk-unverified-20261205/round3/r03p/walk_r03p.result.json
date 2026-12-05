@@ -1,0 +1,643 @@
+{
+ "steps": [
+  {
+   "n": "A-open-r03a",
+   "sceneSha": "cbaad2b9fbcf811a3102ff0e737c64b6481a61b3174f516a16c18442042171e1",
+   "revision": "14",
+   "identitySha": "02571ca714b64b97c77d71b79275bab06e089ad9c99d89ee6fa972b7cbb6febe",
+   "undo": 2,
+   "redo": 0,
+   "frame": {
+    "context": {
+     "id": "0bf74f52-7d82-407c-b973-9518f0c01b7f",
+     "name": "未命名專案",
+     "sources": {},
+     "groups": {},
+     "models": [],
+     "modelsDirty": false,
+     "reconstructionReviews": {},
+     "faceProjections": {},
+     "faceProjectionsDirty": false,
+     "engineeringDrafts": [
+      {
+       "id": "engineering-workspace-application",
+       "kind": "application",
+       "base_ref": null,
+       "data": {
+        "form": {
+         "method": null,
+         "targets": {
+          "1": {
+           "placement_id": 1,
+           "gridAction": "create",
+           "gridId": null,
+           "longAxis": "inherit",
+           "mainAlong": "inherit",
+           "anchors": {
+            "u": {
+             "mode": "lower",
+             "value": ""
+            },
+            "v": {
+             "mode": "lower",
+             "value": ""
+            }
+           },
+           "preserveOverrides": true,
+           "overrides": {},
+           "timberIds": [],
+           "objectOverrides": {},
+           "objectSources": {}
+          }
+         }
+        },
+        "ui": {
+         "section": "materials",
+         "inlineKind": null,
+         "activePlacement": 1,
+         "importText": ""
+        }
+       },
+       "updated_at": "2026-11-22T07:05:57.787Z"
+      }
+     ],
+     "assemblyDrafts": [],
+     "featureAttachments": [
+      {
+       "kind": "framing-template-recipes",
+       "schema": "framing-template-recipes/1",
+       "value": {
+        "schema": "framing-template-recipes/1",
+        "recipes": [
+         {
+          "id": "7d004e21-c00c-4f4e-b18d-45cc00eb433f",
+          "name": "L4 R03A 3740×3301 固定治具",
+          "template": {
+           "id": "flat-ceiling",
+           "version": 2,
+           "policyFingerprint": "3641dec4060cfcf062e2f1d55f341ecb5ae5023da4a4d8a3aba2c3c4110b6d58"
+          },
+          "defaults": {
+           "panelWidth": 915,
+           "panelLength": 1830,
+           "gap": 2,
+           "timberWidth": 27,
+           "timberDepth": 33,
+           "maxSecondarySpacing": 367
+          },
+          "preference": {
+           "corner": "min-min",
+           "lengthAlong": "v"
+          },
+          "sourceSlots": [
+           "boundary",
+           "frame",
+           "material-semantics",
+           "panel-version",
+           "support-threshold"
+          ],
+          "sourceHints": []
+         }
+        ]
+       }
+      }
+     ],
+     "scenarioCatalog": null,
+     "pending": {},
+     "dirty": false,
+     "provenance": {
+      "kind": "file",
+      "label": "專案檔案「r03a.gcanvas」",
+      "openedAt": "2026-12-05T08:44:47.313Z",
+      "lastSavedAt": null,
+      "lastDownloadAt": null
+     },
+     "saved": true
+    },
+    "ids": {}
+   },
+   "lastUndoSha": "70aa8430f7c5fd8e1553a19a0d2ce4fc0fff34e60fd4b8cfea991b77facf7b3f",
+   "dirty": false,
+   "recipe": [
+    {
+     "id": "flat-ceiling",
+     "version": 2,
+     "policyFingerprint": "3641dec4060cfcf062e2f1d55f341ecb5ae5023da4a4d8a3aba2c3c4110b6d58"
+    }
+   ],
+   "name": null,
+   "prov": {
+    "kind": "file",
+    "label": "專案檔案「r03a.gcanvas」",
+    "openedAt": "2026-12-05T08:44:47.313Z",
+    "lastSavedAt": null,
+    "lastDownloadAt": null
+   },
+   "recipeSha": "876c9e0c886606525273b4ebf41bca39762b82d296877e7d06251de67b1d5279"
+  },
+  {
+   "n": "A-saved",
+   "sceneSame": true,
+   "recipeSame": true,
+   "dirty": false
+  },
+  {
+   "n": "B-wrong-pin",
+   "status": {
+    "main": "未能完成開啟專案：FT_RECIPE_POLICY：已知版本的規則指紋不符，未載入專案。",
+    "visible": [
+     "-: 已產生下載 · 請確認檔案"
+    ],
+    "projectFile": ""
+   },
+   "same": true,
+   "recipeSame": true,
+   "nameSame": true,
+   "diff": {},
+   "prov": [
+    {
+     "kind": "file",
+     "label": "專案檔案「r03a.gcanvas」",
+     "openedAt": "2026-12-05T08:44:47.313Z",
+     "lastSavedAt": null,
+     "lastDownloadAt": "2026-12-05T08:44:52.817Z"
+    },
+    {
+     "kind": "file",
+     "label": "專案檔案「r03a.gcanvas」",
+     "openedAt": "2026-12-05T08:44:47.313Z",
+     "lastSavedAt": null,
+     "lastDownloadAt": "2026-12-05T08:44:52.817Z"
+    }
+   ],
+   "errs": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+   ]
+  },
+  {
+   "n": "B-after-form",
+   "form": {
+    "status": "政策 A 固定治具：先保存配方，再明選本次框架與材料語意；需退縫或貼邊移主支的排法仍拒絕。",
+    "phase": "ready",
+    "recipeOptions": [
+     [
+      "",
+      "請明選"
+     ],
+     [
+      "7d004e21-c00c-4f4e-b18d-45cc00eb433f",
+      "L4 R03A 3740×3301 固定治具 · flat-ceiling/2"
+     ]
+    ],
+    "recipe": "L4 R03A 3740×3301 固定治具 · flat-ceiling/2",
+    "nameDisabled": false,
+    "name": "L4 R03A 3740×3301 固定治具",
+    "preview": {
+     "disabled": false
+    },
+    "save": [
+     [
+      "close",
+      "返回面設定",
+      false
+     ],
+     [
+      "new",
+      "新增配方",
+      false
+     ],
+     [
+      "copy",
+      "複製為新配方",
+      false
+     ],
+     [
+      "delete",
+      "刪除所選配方",
+      false
+     ],
+     [
+      "save",
+      "保存配方",
+      false
+     ],
+     [
+      "materials",
+      "準備板材來源／返回骨架",
+      false
+     ],
+     [
+      "threshold",
+      "獨立建立 8 mm 門檻 X",
+      false
+     ],
+     [
+      "reload",
+      "重新讀取來源",
+      false
+     ],
+     [
+      "preview",
+      "預覽整組骨架",
+      false
+     ],
+     [
+      "confirm",
+      "確認骨架（一筆歷史）",
+      true
+     ],
+     [
+      "cancel",
+      "取消本次生成",
+      false
+     ]
+    ],
+    "scope": "平釘天花骨架返回面設定"
+   },
+   "zero": true
+  },
+  {
+   "n": "C-unknown-open",
+   "status": {
+    "main": "✓ 已開啟專案，場景、工程來源與草稿、參考資料及空間模型已還原",
+    "visible": [
+     "-: 已保存"
+    ]
+   },
+   "sceneSameAsBase": true,
+   "recipe": {
+    "schema": "framing-template-recipes/1",
+    "recipes": [
+     {
+      "id": "7d004e21-c00c-4f4e-b18d-45cc00eb433f",
+      "name": "L4 R03A 3740×3301 固定治具",
+      "template": {
+       "id": "flat-ceiling",
+       "version": 999,
+       "policyFingerprint": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+      },
+      "defaults": {
+       "panelWidth": 915,
+       "panelLength": 1830,
+       "gap": 2,
+       "timberWidth": 27,
+       "timberDepth": 33,
+       "maxSecondarySpacing": 367
+      },
+      "preference": {
+       "corner": "min-min",
+       "lengthAlong": "v"
+      },
+      "sourceSlots": [
+       "boundary",
+       "frame",
+       "material-semantics",
+       "panel-version",
+       "support-threshold"
+      ],
+      "sourceHints": []
+     }
+    ]
+   },
+   "undo": 3,
+   "redo": 0,
+   "prov": {
+    "kind": "file",
+    "label": "專案檔案「unknown-version.gcanvas」",
+    "openedAt": "2026-12-05T08:45:39.560Z",
+    "lastSavedAt": null,
+    "lastDownloadAt": null
+   },
+   "ftRequests": []
+  },
+  {
+   "n": "C-framing",
+   "modeOptions": [
+    [
+     "finish",
+     "完成面與鋪排"
+    ],
+    [
+     "framing",
+     "平釘天花骨架（矩形第一片）"
+    ],
+    [
+     "framing-fixed",
+     "平釘天花骨架（政策 A 固定治具）"
+    ],
+    [
+     "framing-beam",
+     "平釘天花骨架（單一直樑）"
+    ]
+   ],
+   "before": {
+    "status": "政策 A 固定治具：先保存配方，再明選本次框架與材料語意；需退縫或貼邊移主支的排法仍拒絕。",
+    "phase": "ready",
+    "recipeOptions": [
+     [
+      "",
+      "請明選"
+     ],
+     [
+      "7d004e21-c00c-4f4e-b18d-45cc00eb433f",
+      "L4 R03A 3740×3301 固定治具 · flat-ceiling/999"
+     ]
+    ],
+    "recipe": "請明選",
+    "nameDisabled": false,
+    "name": "平釘天花（固定治具）",
+    "preview": {
+     "disabled": true
+    },
+    "save": [
+     [
+      "close",
+      "返回面設定",
+      false
+     ],
+     [
+      "new",
+      "新增配方",
+      false
+     ],
+     [
+      "copy",
+      "複製為新配方",
+      false
+     ],
+     [
+      "delete",
+      "刪除所選配方",
+      true
+     ],
+     [
+      "save",
+      "保存配方",
+      false
+     ],
+     [
+      "materials",
+      "準備板材來源／返回骨架",
+      false
+     ],
+     [
+      "threshold",
+      "獨立建立 8 mm 門檻 X",
+      false
+     ],
+     [
+      "reload",
+      "重新讀取來源",
+      false
+     ],
+     [
+      "preview",
+      "預覽整組骨架",
+      true
+     ],
+     [
+      "confirm",
+      "確認骨架（一筆歷史）",
+      true
+     ],
+     [
+      "cancel",
+      "取消本次生成",
+      false
+     ]
+    ],
+    "scope": "平釘天花骨架返回面設定"
+   },
+   "afterSelect": {
+    "status": "此不可變模板版本目前不可用；配方原樣保留，只能查看。",
+    "phase": "ready",
+    "recipeOptions": [
+     [
+      "",
+      "請明選"
+     ],
+     [
+      "7d004e21-c00c-4f4e-b18d-45cc00eb433f",
+      "L4 R03A 3740×3301 固定治具 · flat-ceiling/999"
+     ]
+    ],
+    "recipe": "L4 R03A 3740×3301 固定治具 · flat-ceiling/999",
+    "nameDisabled": true,
+    "name": "L4 R03A 3740×3301 固定治具",
+    "preview": {
+     "disabled": true
+    },
+    "save": [
+     [
+      "close",
+      "返回面設定",
+      false
+     ],
+     [
+      "new",
+      "新增配方",
+      false
+     ],
+     [
+      "copy",
+      "複製為新配方",
+      true
+     ],
+     [
+      "delete",
+      "刪除所選配方",
+      false
+     ],
+     [
+      "save",
+      "保存配方",
+      false
+     ],
+     [
+      "materials",
+      "準備板材來源／返回骨架",
+      false
+     ],
+     [
+      "threshold",
+      "獨立建立 8 mm 門檻 X",
+      false
+     ],
+     [
+      "reload",
+      "重新讀取來源",
+      false
+     ],
+     [
+      "preview",
+      "預覽整組骨架",
+      true
+     ],
+     [
+      "confirm",
+      "確認骨架（一筆歷史）",
+      true
+     ],
+     [
+      "cancel",
+      "取消本次生成",
+      false
+     ]
+    ],
+    "scope": "平釘天花骨架返回面設定"
+   },
+   "srcState": [
+    [
+     "on",
+     {
+      "disabled": true,
+      "opts": 3
+     }
+    ],
+    [
+     "panel",
+     {
+      "disabled": true,
+      "opts": 2
+     }
+    ],
+    [
+     "threshold",
+     {
+      "disabled": true,
+      "opts": 2
+     }
+    ],
+    [
+     "materials",
+     {
+      "disabled": true,
+      "opts": null
+     }
+    ]
+   ],
+   "zero": true,
+   "diff": {},
+   "ftRequests": [
+    "/framing-template/read",
+    "/framing-template/read"
+   ]
+  },
+  {
+   "n": "C-v1-mode",
+   "form": {
+    "status": "此不可變模板版本目前不可用；配方原樣保留，只能查看。",
+    "phase": "ready",
+    "recipeOptions": [
+     [
+      "",
+      "請明選"
+     ],
+     [
+      "7d004e21-c00c-4f4e-b18d-45cc00eb433f",
+      "L4 R03A 3740×3301 固定治具 · flat-ceiling/999"
+     ]
+    ],
+    "recipe": "L4 R03A 3740×3301 固定治具 · flat-ceiling/999",
+    "nameDisabled": true,
+    "name": "L4 R03A 3740×3301 固定治具",
+    "preview": {
+     "disabled": true
+    },
+    "save": [
+     [
+      "close",
+      "返回面設定",
+      false
+     ],
+     [
+      "new",
+      "新增配方",
+      false
+     ],
+     [
+      "copy",
+      "複製為新配方",
+      true
+     ],
+     [
+      "delete",
+      "刪除所選配方",
+      false
+     ],
+     [
+      "save",
+      "保存配方",
+      false
+     ],
+     [
+      "materials",
+      "準備板材來源／返回骨架",
+      false
+     ],
+     [
+      "threshold",
+      "獨立建立 8 mm 門檻 X",
+      false
+     ],
+     [
+      "reload",
+      "重新讀取來源",
+      false
+     ],
+     [
+      "preview",
+      "預覽整組骨架",
+      true
+     ],
+     [
+      "confirm",
+      "確認骨架（一筆歷史）",
+      true
+     ],
+     [
+      "cancel",
+      "取消本次生成",
+      false
+     ]
+    ],
+    "scope": "平釘天花骨架返回面設定"
+   }
+  },
+  {
+   "n": "C-resave",
+   "zero": true,
+   "ftRequestsTotal": [
+    "/framing-template/read",
+    "/framing-template/read",
+    "/framing-template/read"
+   ]
+  }
+ ],
+ "modeOptions": [
+  [
+   "finish",
+   "完成面與鋪排"
+  ],
+  [
+   "framing",
+   "平釘天花骨架（矩形第一片）"
+  ],
+  [
+   "framing-fixed",
+   "平釘天花骨架（政策 A 固定治具）"
+  ],
+  [
+   "framing-beam",
+   "平釘天花骨架（單一直樑）"
+  ]
+ ],
+ "modePath": [
+  "framing-fixed",
+  "framing-fixed",
+  "framing"
+ ],
+ "errs": [
+  "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+ ]
+}

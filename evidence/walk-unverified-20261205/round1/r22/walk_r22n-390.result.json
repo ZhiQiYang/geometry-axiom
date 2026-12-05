@@ -1,0 +1,94 @@
+{
+ "viewport": [
+  390,
+  844
+ ],
+ "steps": [
+  {
+   "name": "entered",
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   },
+   "rightToggle": true
+  },
+  {
+   "name": "calibrated",
+   "mmPerUnit": 9.999998867896423,
+   "clicks": [
+    {
+     "x": 73.21428680419922,
+     "y": 258.8357238769531
+    },
+    {
+     "x": 294.64288330078125,
+     "y": 258.8357238769531
+    }
+   ]
+  },
+  {
+   "name": "candidate",
+   "candidate": "待核對候選 · PDF 原始向量內緣推估\n確認將替換目前面 #1 的外環；取消保留原面，確認後可復原。轉成整數 mm 最大座標偏差 0.0003 mm。圖上標註尺寸不會自動入值。\n已排除曲線／門扇弧；若曲線是牆，請取消並人工處理，不可改成直角。\n此區域可能包含連通的相鄰房間；請逐邊核對門洞、凹口及牆內緣。\n邊 1：擬提交 1960 mm\n邊 2：擬提交 1160 mm\n邊 3：擬提交 1960 mm\n邊 4：擬提交 1160 mm\n進階：指定單邊尺寸\n局部補點／凹口與頂點修正\n 已逐邊核對室內淨範圍、連通關係、尺寸及上述修整／警告\n確認替換外環，交核心驗證\n取消候選",
+   "vertices": "320,320\n2280,320\n2280,1480\n320,1480",
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   },
+   "clicked": {
+    "x": 117.5,
+    "y": 394.8214111328125
+   }
+  },
+  {
+   "name": "confirmed",
+   "before": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+   "whileImpact": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+   "after": "boundary 1 outline 320,320 2280,320 2280,1480 320,1480",
+   "reconstruction": "confirmed",
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "undo-redo",
+   "undoBack": true,
+   "redoBack": true
+  }
+ ],
+ "shots": [
+  "../r22/R22n-390-0-entered.png",
+  "../r22/R22n-390-1-pdf-applied.png",
+  "../r22/R22n-390-2-candidate.png",
+  "../r22/R22n-390-3-impact.png",
+  "../r22/R22n-390-4-confirmed.png",
+  "../r22/R22n-390-5-redo.png"
+ ],
+ "outlineBefore": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+ "mmPerUnit": 9.999998867896423,
+ "candidate": "待核對候選 · PDF 原始向量內緣推估\n確認將替換目前面 #1 的外環；取消保留原面，確認後可復原。轉成整數 mm 最大座標偏差 0.0003 mm。圖上標註尺寸不會自動入值。\n已排除曲線／門扇弧；若曲線是牆，請取消並人工處理，不可改成直角。\n此區域可能包含連通的相鄰房間；請逐邊核對門洞、凹口及牆內緣。\n邊 1：擬提交 1960 mm\n邊 2：擬提交 1160 mm\n邊 3：擬提交 1960 mm\n邊 4：擬提交 1160 mm\n進階：指定單邊尺寸\n局部補點／凹口與頂點修正\n 已逐邊核對室內淨範圍、連通關係、尺寸及上述修整／警告\n確認替換外環，交核心驗證\n取消候選",
+ "vertices": "320,320\n2280,320\n2280,1480\n320,1480",
+ "clipped": [],
+ "impactOverflow": {
+  "scrollW": 390,
+  "innerW": 390,
+  "overflowX": false
+ },
+ "impactConfirmBox": {
+  "x": 283,
+  "y": 722.921875,
+  "width": 66,
+  "height": 32
+ },
+ "outlineWhileImpact": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+ "outlineAfter": "boundary 1 outline 320,320 2280,320 2280,1480 320,1480",
+ "reconstruction": "confirmed",
+ "afterUndo": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+ "afterRedo": "boundary 1 outline 320,320 2280,320 2280,1480 320,1480",
+ "errs": [
+  "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+ ]
+}

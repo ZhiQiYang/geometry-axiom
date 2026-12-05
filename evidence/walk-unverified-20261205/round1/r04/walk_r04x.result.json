@@ -1,0 +1,75 @@
+{
+ "steps": [
+  {
+   "name": "opened",
+   "ms": 3554,
+   "timbers": 512
+  },
+  {
+   "name": "face-loaded",
+   "ms": 4844,
+   "feTimbers": 512
+  },
+  {
+   "name": "selected",
+   "target": {
+    "id": 512,
+    "pt": [
+     13309.5,
+     11740
+    ]
+   },
+   "sel": {
+    "kind": "timber",
+    "id": 512
+   }
+  },
+  {
+   "name": "deleted",
+   "previewMs": 1092,
+   "confirmMs": 941,
+   "timbers": 511
+  },
+  {
+   "name": "undo",
+   "ms": 6652,
+   "timbers": 512,
+   "exact": false
+  },
+  {
+   "name": "redo",
+   "ms": 944,
+   "timbers": 511,
+   "exact": true
+  },
+  {
+   "name": "undo-again",
+   "timbers": 512,
+   "exact": false
+  },
+  {
+   "name": "saved",
+   "ms": 375,
+   "bytes": 80154
+  },
+  {
+   "name": "cold-open",
+   "ms": 3586,
+   "timbers": 512,
+   "exact": true,
+   "status": [
+    "-: 正在載入專案場景…"
+   ]
+  }
+ ],
+ "shots": [
+  "../r04/R04x-1-face-512.png",
+  "../r04/R04x-2-delete-preview.png",
+  "../r04/R04x-3-after-undo.png",
+  "../r04/R04x-4-cold-open.png"
+ ],
+ "errsA": [
+  "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+ ],
+ "errsB": []
+}

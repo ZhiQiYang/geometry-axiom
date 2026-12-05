@@ -1,0 +1,97 @@
+{
+ "steps": [
+  {
+   "name": "cards",
+   "cards": [
+    "boundary#1 | 進入面 1 | 面 1一般面 · 用途未指定一般面，尚未指定用途。放置 #1：天花 z=25004000×3000 ",
+    "placement#2 | 檢查承載面 2 | 承載面 2派生宿主 · 鋪排 #1派生4000×3000 mm · 外框檢查 ›",
+    "parameter#1 | 檢查參數 1 | ƒ 鋪排承接門檻ƒ 鋪排承接門檻XX8 mm8 mm1 個欄位 · 1 處使用檢查 ›",
+    "assembly-rule#1 | 進入組構規則 1 | 主副支交接主副支交接組構規則 #1 v1局部接合 · 固定版本進入 ›",
+    "assembly-binding#1 | 進入材料配置 1 | 角材組合角材組合材料配置 #1配置完整進入 ›"
+   ],
+   "surfacesInScene": [
+    "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+    "placement 1 on boundary 1 origin 0 0 2500 u +x v +y",
+    "derived-placement 2 definition-hex 7b2266696c6c4964223a312c2268223a33332c226964223a327d"
+   ]
+  },
+  {
+   "name": "derived-card-selected",
+   "inspector": "承載面 2\n承載面\n狀態\n派生 · 1 個分量\n外框尺寸\n4000 × 3000 mm\n詳細資料\n操作\n進入面內工作區\n定位卡片\n刪除承載面 2（Delete 鍵 · 可 Ctrl+Z 復原）\n來源／影響",
+   "inspButtons": [
+    "inspEnter:進入面內工作區",
+    "inspLocate:定位卡片",
+    "inspDelete:刪除承載面 2（Delete 鍵 · 可 Ctr"
+   ],
+   "enterBtn": {
+    "disabled": true,
+    "title": "placement 面沒有邊界可編輯",
+    "text": "進入面內工作區"
+   }
+  },
+  {
+   "name": "after-inspEnter",
+   "faceWorkspace": false,
+   "back": false
+  },
+  {
+   "name": "derived-card-dblclick",
+   "focusTitle": false,
+   "workspaceBack": false,
+   "heading": []
+  },
+  {
+   "name": "face1-timber-form",
+   "anchor": [
+    "at-face e1 | 外輪廓邊 1",
+    "at-face e3 | 外輪廓邊 3",
+    "at-face t90 | 角材 90 側面（須有唯一解）",
+    "at-face t91 | 角材 91 側面（須有唯一解）",
+    "at-face t1 | 角材 1 側面（須有唯一解）",
+    "at-face t2 | 角材 2 側面（須有唯一解）",
+    "at-face t3 | 角材 3 側面（須有唯一解）",
+    "at-face e0 | 外輪廓邊 0(已有角材 90)",
+    "at-face e2 | 外輪廓邊 2(已有角材 91)",
+    "at-line guide 1 | 參考線 1 · 沿 v · u=500 mm(已有角材 1)",
+    "at-line guide 2 | 參考線 2 · 沿 v · u=2500 mm(已有角材 2)",
+    "at-line guide 3 | 參考線 3 · 沿 u · v=1500 mm(已有角材 3)"
+   ],
+   "mode": [
+    "single | 單支角材",
+    "boundary-pair | 兩支互頂壁邊材"
+   ],
+   "role": [
+    "primary | 主支",
+    "boundary | 邊框材（需垂直於主支軸）",
+    "secondary | 副支（需垂直於主支軸）",
+    "custom | 自訂角色"
+   ],
+   "controls": [],
+   "faceHeader": "參考線\n角材\n網格\n角材\n角材放置\n放置方式\n單支角材\n兩支互頂壁邊材\n長度由支撐與有效範圍自動推導。\n1 位置\n沿著\n外輪廓邊 1\n外輪廓邊 3\n角材 90 側面（須有唯一解）\n角材 91 側面（須有唯一解）\n角材 1 側面（須有唯一解）\n角材 2 側面（須有唯一解）\n角材 3 側面（須有唯一解）\n外輪廓邊 0(已有角材 90)\n外輪廓邊 2(已有角材 91)\n參考線 1 · 沿 v · u=500 mm(已有角材 1)\n參考線 2 · 沿 v · u=2500 mm(已有角材 2)\n參考線 3 · 沿 u · v=1500 mm(已有角材 3)\n也可直接點畫布上的邊、參考線或網格線\n進階："
+  },
+  {
+   "name": "face1-guide-form",
+   "axis": [
+    "u | 沿 u（固定 v 位置）",
+    "v | 沿 v（固定 u 位置）"
+   ],
+   "mode": [
+    "source | 選擇位置來源",
+    "advanced | 進階：完整引用式"
+   ],
+   "controls": []
+  },
+  {
+   "name": "face1-properties",
+   "text": "參考線\n角材\n網格\n參考線\n參考線與具名規格\n選擇已知邊、格線或具名規格作為位置來源；來源改動時，參考線跟著重算。要輸入設計尺寸，請先為它命名並儲存。\n參考線 1 · 沿 v · u=500 mm · 查看來源參考線 2 · 沿 v · u=2500 mm · 查看來源參考線 3 · 沿 u · v=1500 mm · 查看來源\n建立／編輯參數\n線的走向\n沿 u（固定 v 位置）\n沿 v（固定 u 位置）\n設定方式\n選擇位置來源\n進階：完整引用式\n位置來源\n規格「position1」 · 500 mm\n規格「position2」 · 2500 mm\n規格「position3」 · 1500 mm\n鋪排承接門檻.X · #1:1 · 8 mm\n外輪廓邊 0 · v=0 mm\n外輪廓邊 2 · v=3000 mm\n參考線 3 · 沿 u · v=1500 mm\n來源比例\n原值\n一半\n兩倍\n位置取自：規格「position1」 · 500 mm\n建立引用線\n來源／影響",
+   "selects": []
+  },
+  {
+   "name": "zero-write",
+   "same": true,
+   "diff": {}
+  }
+ ],
+ "browser": "158.0.8127.36",
+ "errs": []
+}

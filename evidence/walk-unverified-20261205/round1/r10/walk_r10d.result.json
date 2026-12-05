@@ -1,0 +1,512 @@
+{
+ "steps": [
+  {
+   "name": "T1-select",
+   "ok": true
+  },
+  {
+   "name": "T2-add",
+   "add": {
+    "targets": [
+     [
+      "",
+      "請指定物件或參數欄位"
+     ],
+     [
+      "boundary:1",
+      "邊界 #1 · 邊界"
+     ],
+     [
+      "timber:1",
+      "角材 #1 · 角材"
+     ]
+    ],
+    "chosen": [
+     "timber:1",
+     "角材 #1 · 角材"
+    ],
+    "message": "框選原 PDF 區域，手動記錄圖面與現場值；核對只更新此紀錄。"
+   },
+   "ev": {
+    "id": "9f718d4f-e76b-4078-bec2-c8c03006b019",
+    "status": "unchecked",
+    "statusText": "尚未核對",
+    "title": "角材 #1 · 角材",
+    "text": "角材 #1 · 角材 尚未核對 圖面標值 圖面 主支1 2960 · 2960 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位",
+    "reviewEnabled": true,
+    "reviewed": false,
+    "rebind": false,
+    "rebindOptions": [],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標"
+    ]
+   }
+  },
+  {
+   "name": "T3-reviewed",
+   "ev": {
+    "id": "9f718d4f-e76b-4078-bec2-c8c03006b019",
+    "status": "confirmed-content",
+    "statusText": "已核對內容",
+    "title": "角材 #1 · 角材",
+    "text": "角材 #1 · 角材 已核對內容 圖面標值 圖面 主支1 2960 · 2960 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位",
+    "reviewEnabled": true,
+    "reviewed": true,
+    "rebind": false,
+    "rebindOptions": [],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標"
+    ]
+   }
+  },
+  {
+   "name": "T4-select-again",
+   "ok": true
+  },
+  {
+   "name": "T4-delete-dialog",
+   "text": "確認連動變更\n\n目前場景尚未改動。以下列出來源、邊界、網格配置及其依賴的連動結果；尺寸單位為 mm。確認後整筆套用，取消則保留原狀。\n\ndelete timber 1\n角材／面／來源\t中線：原 → 新\t長度：原 → 新\t世界位置／方向\n90／面 1 · 身分保留\t10 → 10\t4000 → 4000\t保持原狀\n91／面 1 · 身分保留\t2990 → 2990\t4000 → 4000\t保持原狀\n1／面 1 · 刪除身分\t500 → 已刪除\t2960 → 已刪除\t[514, 20, 2500] · 長/A/B軸 [0, 1, 0] / [-1, 0, 0] / [0, 0, 1] → 已刪除\n取消，保留原狀\n確認套用",
+   "confirmEnabled": true
+  },
+  {
+   "name": "T4-deleted",
+   "timber": [],
+   "toasts": [
+    "已建立空白新專案；可復原回上一份專案。",
+    "已載入 room_a.scene",
+    "delete timber 1"
+   ]
+  },
+  {
+   "name": "T5-after-delete",
+   "ev": {
+    "id": "9f718d4f-e76b-4078-bec2-c8c03006b019",
+    "status": "target-missing",
+    "statusText": "目標已不存在",
+    "title": "角材 #1",
+    "text": "角材 #1 目標已不存在 圖面標值 圖面 主支1 2960 · 2960 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位 請指定物件或參數欄位 邊界 #1 · 邊界 明選目標重新關聯",
+    "reviewEnabled": false,
+    "reviewed": false,
+    "rebind": true,
+    "rebindOptions": [
+     [
+      "",
+      "請指定物件或參數欄位"
+     ],
+     [
+      "boundary:1",
+      "邊界 #1 · 邊界"
+     ]
+    ],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標",
+     "明選目標重新關聯"
+    ]
+   }
+  },
+  {
+   "name": "T6-rebuilt-by-tool",
+   "added": [
+    "timber 92 27 33 role primary",
+    "place 92 on 1 at-line guide 1 +v +n"
+   ],
+   "toasts": [
+    "已建立空白新專案；可復原回上一份專案。",
+    "已載入 room_a.scene",
+    "delete timber 1"
+   ]
+  },
+  {
+   "name": "T6b-undo-tool",
+   "timber": [
+    "timber 90 20 20 role boundary",
+    "timber 91 20 20 role boundary",
+    "place 90 on 1 at-face e0 +u +n",
+    "place 91 on 1 at-face e2 +u +n"
+   ]
+  },
+  {
+   "name": "T6c-rebuilt-by-cmd",
+   "timber": [
+    "timber 90 20 20 role boundary",
+    "timber 91 20 20 role boundary",
+    "timber 1 27 33 role primary",
+    "place 90 on 1 at-face e0 +u +n",
+    "place 91 on 1 at-face e2 +u +n",
+    "place 1 on 1 at-line guide 1 +v +n"
+   ],
+   "toasts": [
+    "已復原",
+    "已套用",
+    "已套用"
+   ]
+  },
+  {
+   "name": "T7-after-rebuild",
+   "ev": {
+    "id": "9f718d4f-e76b-4078-bec2-c8c03006b019",
+    "status": "target-replaced",
+    "statusText": "目標已刪除重建",
+    "title": "角材 #1",
+    "text": "角材 #1 目標已刪除重建 圖面標值 圖面 主支1 2960 · 2960 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位 請指定物件或參數欄位 邊界 #1 · 邊界 明選目標重新關聯",
+    "reviewEnabled": false,
+    "reviewed": false,
+    "rebind": true,
+    "rebindOptions": [
+     [
+      "",
+      "請指定物件或參數欄位"
+     ],
+     [
+      "boundary:1",
+      "邊界 #1 · 邊界"
+     ]
+    ],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標",
+     "明選目標重新關聯"
+    ]
+   }
+  },
+  {
+   "name": "T8-select",
+   "ok": true
+  },
+  {
+   "name": "T8-rebind-options",
+   "opts": [
+    [
+     "",
+     "請指定物件或參數欄位"
+    ],
+    [
+     "boundary:1",
+     "邊界 #1 · 邊界"
+    ],
+    [
+     "timber:1",
+     "角材 #1 · 角材"
+    ]
+   ]
+  },
+  {
+   "name": "T8-rebound",
+   "ev": {
+    "id": "9f718d4f-e76b-4078-bec2-c8c03006b019",
+    "status": "unchecked",
+    "statusText": "尚未核對",
+    "title": "角材 #1 · 角材",
+    "text": "角材 #1 · 角材 尚未核對 圖面標值 圖面 主支1 2960 · 2960 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位",
+    "reviewEnabled": true,
+    "reviewed": false,
+    "rebind": false,
+    "rebindOptions": [],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標"
+    ]
+   },
+   "msg": "框選原 PDF 區域，手動記錄圖面與現場值；核對只更新此紀錄。"
+  },
+  {
+   "name": "T9-rereviewed",
+   "ev": {
+    "id": "9f718d4f-e76b-4078-bec2-c8c03006b019",
+    "status": "confirmed-content",
+    "statusText": "已核對內容",
+    "title": "角材 #1 · 角材",
+    "text": "角材 #1 · 角材 已核對內容 圖面標值 圖面 主支1 2960 · 2960 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位",
+    "reviewEnabled": true,
+    "reviewed": true,
+    "rebind": false,
+    "rebindOptions": [],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標"
+    ]
+   }
+  },
+  {
+   "name": "B1-created",
+   "b": [
+    "boundary 2 outline 5000,0 6000,0 6000,1000 5000,1000"
+   ],
+   "toasts": [
+    "已套用",
+    "已套用",
+    "已套用"
+   ]
+  },
+  {
+   "name": "B2-links-in-face2",
+   "ids": [
+    [
+     "9f718d4f-e76b-4078-bec2-c8c03006b019",
+     "角材 #1",
+     "confirmed-content"
+    ]
+   ]
+  },
+  {
+   "name": "B2-add",
+   "chosen": [
+    "boundary:2",
+    "邊界 #2 · 邊界"
+   ],
+   "targets": [
+    [
+     "",
+     "請指定物件或參數欄位"
+    ],
+    [
+     "boundary:2",
+     "邊界 #2 · 邊界"
+    ]
+   ],
+   "ev": {
+    "id": "55b8fd70-3fab-449b-93da-88c18b4a9445",
+    "status": "unchecked",
+    "statusText": "尚未核對",
+    "title": "邊界 #2 · 邊界",
+    "text": "邊界 #2 · 邊界 尚未核對 圖面標值 圖面 邊界2 1000 · 1000 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位",
+    "reviewEnabled": true,
+    "reviewed": false,
+    "rebind": false,
+    "rebindOptions": [],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標"
+    ]
+   }
+  },
+  {
+   "name": "B3-reviewed",
+   "ev": {
+    "id": "55b8fd70-3fab-449b-93da-88c18b4a9445",
+    "status": "confirmed-content",
+    "statusText": "已核對內容",
+    "title": "邊界 #2 · 邊界",
+    "text": "邊界 #2 · 邊界 已核對內容 圖面標值 圖面 邊界2 1000 · 1000 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位",
+    "reviewEnabled": true,
+    "reviewed": true,
+    "rebind": false,
+    "rebindOptions": [],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標"
+    ]
+   }
+  },
+  {
+   "name": "B4-deleted",
+   "b": [
+    "boundary 1 outline 0,0 4000,0 4000,3000 0,3000"
+   ],
+   "toasts": [
+    "已套用",
+    "已套用",
+    "面 2 已刪除,可 Ctrl+Z 復原"
+   ]
+  },
+  {
+   "name": "B5-after-delete",
+   "ev": {
+    "id": "55b8fd70-3fab-449b-93da-88c18b4a9445",
+    "status": "target-missing",
+    "statusText": "目標已不存在",
+    "title": "邊界 #2",
+    "text": "邊界 #2 目標已不存在 圖面標值 圖面 邊界2 1000 · 1000 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位 請指定物件或參數欄位 邊界 #1 · 邊界 明選目標重新關聯",
+    "reviewEnabled": false,
+    "reviewed": false,
+    "rebind": true,
+    "rebindOptions": [
+     [
+      "",
+      "請指定物件或參數欄位"
+     ],
+     [
+      "boundary:1",
+      "邊界 #1 · 邊界"
+     ]
+    ],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標",
+     "明選目標重新關聯"
+    ]
+   },
+   "evT": "confirmed-content"
+  },
+  {
+   "name": "B6-rebuilt",
+   "b": [
+    "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+    "boundary 2 outline 5000,0 6000,0 6000,1000 5000,1000"
+   ]
+  },
+  {
+   "name": "B7-after-rebuild",
+   "ev": {
+    "id": "55b8fd70-3fab-449b-93da-88c18b4a9445",
+    "status": "target-replaced",
+    "statusText": "目標已刪除重建",
+    "title": "邊界 #2",
+    "text": "邊界 #2 目標已刪除重建 圖面標值 圖面 邊界2 1000 · 1000 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位 請指定物件或參數欄位 邊界 #1 · 邊界 明選目標重新關聯",
+    "reviewEnabled": false,
+    "reviewed": false,
+    "rebind": true,
+    "rebindOptions": [
+     [
+      "",
+      "請指定物件或參數欄位"
+     ],
+     [
+      "boundary:1",
+      "邊界 #1 · 邊界"
+     ]
+    ],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標",
+     "明選目標重新關聯"
+    ]
+   }
+  },
+  {
+   "name": "B8-rebind-options",
+   "ev": {
+    "id": "55b8fd70-3fab-449b-93da-88c18b4a9445",
+    "status": "target-replaced",
+    "statusText": "目標已刪除重建",
+    "title": "邊界 #2 · 邊界",
+    "text": "邊界 #2 · 邊界 目標已刪除重建 圖面標值 圖面 邊界2 1000 · 1000 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位 請指定物件或參數欄位 邊界 #2 · 邊界 明選目標重新關聯",
+    "reviewEnabled": false,
+    "reviewed": false,
+    "rebind": true,
+    "rebindOptions": [
+     [
+      "",
+      "請指定物件或參數欄位"
+     ],
+     [
+      "boundary:2",
+      "邊界 #2 · 邊界"
+     ]
+    ],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標",
+     "明選目標重新關聯"
+    ]
+   }
+  },
+  {
+   "name": "B8-rebound",
+   "ev": {
+    "id": "55b8fd70-3fab-449b-93da-88c18b4a9445",
+    "status": "unchecked",
+    "statusText": "尚未核對",
+    "title": "邊界 #2 · 邊界",
+    "text": "邊界 #2 · 邊界 尚未核對 圖面標值 圖面 邊界2 1000 · 1000 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位",
+    "reviewEnabled": true,
+    "reviewed": false,
+    "rebind": false,
+    "rebindOptions": [],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標"
+    ]
+   },
+   "msg": "框選原 PDF 區域，手動記錄圖面與現場值；核對只更新此紀錄。"
+  },
+  {
+   "name": "B9-rereviewed",
+   "ev": {
+    "id": "55b8fd70-3fab-449b-93da-88c18b4a9445",
+    "status": "confirmed-content",
+    "statusText": "已核對內容",
+    "title": "邊界 #2 · 邊界",
+    "text": "邊界 #2 · 邊界 已核對內容 圖面標值 圖面 邊界2 1000 · 1000 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位",
+    "reviewEnabled": true,
+    "reviewed": true,
+    "rebind": false,
+    "rebindOptions": [],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標"
+    ]
+   }
+  },
+  {
+   "name": "C-cold",
+   "T": {
+    "id": "9f718d4f-e76b-4078-bec2-c8c03006b019",
+    "status": "confirmed-content",
+    "statusText": "已核對內容",
+    "title": "角材 #1",
+    "text": "角材 #1 已核對內容 圖面標值 圖面 主支1 2960 · 2960 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位",
+    "reviewEnabled": true,
+    "reviewed": true,
+    "rebind": false,
+    "rebindOptions": [],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標"
+    ]
+   },
+   "B": {
+    "id": "55b8fd70-3fab-449b-93da-88c18b4a9445",
+    "status": "confirmed-content",
+    "statusText": "已核對內容",
+    "title": "邊界 #2",
+    "text": "邊界 #2 已核對內容 圖面標值 圖面 邊界2 1000 · 1000 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位",
+    "reviewEnabled": true,
+    "reviewed": true,
+    "rebind": false,
+    "rebindOptions": [],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標"
+    ]
+   },
+   "sceneSame": true
+  }
+ ],
+ "shots": [
+  "../r10/R10d-T3-reviewed.png",
+  "../r10/R10d-T4-delete-dialog.png",
+  "../r10/R10d-T5-after-delete.png",
+  "../r10/R10d-T7-after-rebuild.png",
+  "../r10/R10d-T9-rereviewed.png",
+  "../r10/R10d-B3-reviewed.png",
+  "../r10/R10d-B4-deleted.png",
+  "../r10/R10d-B5-after-delete.png",
+  "../r10/R10d-B7-after-rebuild.png",
+  "../r10/R10d-B9-rereviewed.png",
+  "../r10/R10d-C-cold.png"
+ ],
+ "start": [
+  "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+  "placement 1 on boundary 1 origin 0 0 2500 u +x v +y",
+  "timber 90 20 20 role boundary",
+  "timber 91 20 20 role boundary",
+  "timber 1 27 33 role primary",
+  "place 90 on 1 at-face e0 +u +n",
+  "place 91 on 1 at-face e2 +u +n",
+  "place 1 on 1 at-line guide 1 +v +n"
+ ],
+ "face2UnderlayAfterRebuild": false,
+ "saved": "未命名專案.gcanvas",
+ "sceneBefore": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nboundary 2 outline 5000,0 6000,0 6000,1000 5000,1000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支1中線 500\nrequires identity-ledger/1\ntimber 90 20 20 role boundary\ntimber 91 20 20 role boundary\ntimber 1 27 33 role primary\nguide 1 1 v spec:主支1中線\nplace 90 on 1 at-face e0 +u +n\n# R18 角材 90: onBoundary=true coversEdge=true boundaryEdge=0\nplace 91 on 1 at-face e2 +u +n\n# R18 角材 91: onBoundary=true coversEdge=true boundaryEdge=2\nplace 1 on 1 at-line guide 1 +v +n\n# R18 角材 1: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\ncanvas-pos boundary 2 440 60\nidentity boundary 1 5a4846bef7a1ae8ed1faa06437a7e094:1\nidentity boundary 2 5a4846bef7a1ae8ed1faa06437a7e094:9\nidentity placement 1 5a4846bef7a1ae8ed1faa06437a7e094:2\nidentity timber 1 5a4846bef7a1ae8ed1faa06437a7e094:7\nidentity timber 90 5a4846bef7a1ae8ed1faa06437a7e094:4\nidentity timber 91 5a4846bef7a1ae8ed1faa06437a7e094:5\n",
+ "errsA": [
+  "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+ ],
+ "coldSceneSame": true,
+ "errsB": [
+  "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+ ]
+}

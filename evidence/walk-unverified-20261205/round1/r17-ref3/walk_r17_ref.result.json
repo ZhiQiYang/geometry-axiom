@@ -1,0 +1,160 @@
+{
+ "variant": "ref",
+ "steps": [
+  {
+   "name": "pair-created",
+   "timber": [
+    "requires boundary-pair/1",
+    "boundary-pair begin 1 2",
+    "timber 1 27 20 role boundary",
+    "timber 2 27 20 role boundary",
+    "place 1 on 1 at-face e0 +u +n",
+    "place 2 on 1 at-face e2 +u +n",
+    "boundary-pair end"
+   ],
+   "ids": [
+    1,
+    2
+   ]
+  },
+  {
+   "name": "downstream1-placed",
+   "spec": [
+    "e4",
+    "+u",
+    "27",
+    "boundary"
+   ],
+   "added": [
+    "timber 3 27 20 role boundary",
+    "place 3 on 1 at-face e4 +u +n"
+   ],
+   "toasts": [
+    "已載入 r17-step.scene",
+    "互頂組已整筆套用，可一步復原。"
+   ],
+   "undoDelta": 1
+  },
+  {
+   "name": "guide2",
+   "added": [
+    "guide 1 1 v 1/2*edge:e1:u"
+   ],
+   "toasts": [
+    "互頂組已整筆套用，可一步復原。",
+    "guide 1 1 v 1/2*edge:e1:u"
+   ]
+  },
+  {
+   "name": "downstream3-placed",
+   "spec": [
+    "guide1",
+    "+v",
+    "27",
+    "primary"
+   ],
+   "added": [
+    "timber 4 27 20 role primary",
+    "place 4 on 1 at-line guide 1 +v +n"
+   ],
+   "toasts": [
+    "互頂組已整筆套用，可一步復原。",
+    "guide 1 1 v 1/2*edge:e1:u"
+   ],
+   "undoDelta": 1
+  },
+  {
+   "name": "downstream4-placed",
+   "spec": [
+    "t1",
+    "+u",
+    "13",
+    "secondary"
+   ],
+   "added": [
+    "timber 5 13 20 role secondary",
+    "place 5 on 1 at-face t1 through 300 +u +n"
+   ],
+   "toasts": [
+    "互頂組已整筆套用，可一步復原。",
+    "guide 1 1 v 1/2*edge:e1:u"
+   ],
+   "undoDelta": 1
+  },
+  {
+   "name": "downstream-placed",
+   "timber": [
+    "requires boundary-pair/1",
+    "timber 3 27 20 role boundary",
+    "timber 4 27 20 role primary",
+    "timber 5 13 20 role secondary",
+    "boundary-pair begin 1 2",
+    "timber 1 27 20 role boundary",
+    "timber 2 27 20 role boundary",
+    "place 1 on 1 at-face e0 +u +n",
+    "place 2 on 1 at-face e2 +u +n",
+    "boundary-pair end",
+    "place 3 on 1 at-face e4 +u +n",
+    "place 4 on 1 at-line guide 1 +v +n",
+    "place 5 on 1 at-face t1 through 300 +u +n"
+   ],
+   "undoDelta": 4
+  },
+  {
+   "name": "selected",
+   "sel": "互頂組 1＋2兩支壁邊材是一筆操作；編輯保留原成員身分，刪除須整組預覽。編輯互頂組 整組刪除…"
+  },
+  {
+   "name": "delete-preview",
+   "open": true,
+   "text": "變更無法套用\n目前場景尚未改動。以下列出來源、邊界、網格配置及其依賴的連動結果；尺寸單位為 mm。確認後整筆套用，取消則保留原狀。\nboundary-pair delete 1 2\n互頂組與下游的完整影響\n互頂組 1＋2 · 整組刪除\n角材 1 原：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e0；承載面 1；方向 +u、深度側 +n；選段 完整固定段；長軸區間 [0,500]，寬向 [0,27]；中線 13，長度 500；世界原點 [0,0,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n角材 1 新：不存在\n角材 2 原：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e2；承載面 1；方向 +u、深度側 +n；選段 完整固定段；長軸區間 [500,1000]，寬向 [13,40]；中線 26，長度 500；世界原點 [500,13,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n角材 2 新：不存在\n原中央接觸：角材 1 END ↔ 角材 2 START；平面 500；實際接觸 [13,27] mm\n新中央接觸：無接觸記錄\n角材 1 · 組員\n原：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e0；承載面 1；方向 +u、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [0,500]，寬向 [0,27]；中線 13，長度 500；世界原點 [0,0,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n新：不存在\n原端面接觸：START @ 0；外輪廓邊 e5；實際接觸 [0,27] mm；FIXED\n原端面接觸：END @ 500；外輪廓邊 e1；實際接觸 [0,13] mm；FIXED\n原端面接觸：END @ 500；角材 2；實際接觸 [13,27] mm\n新端面接觸：無接觸記錄\n完整來源定義\n角材 2 · 組員\n原：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e2；承載面 1；方向 +u、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [500,1000]，寬向 [13,40]；中線 26，長度 500；世界原點 [500,13,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n新：不存在\n原端面接觸：START @ 500；角材 1；實際接觸 [13,27] mm\n原端面接觸：START @ 500；角材 5；實際接觸 [27,40] mm\n原端面接觸：END @ 1000；外輪廓邊 e3；實際接觸 [13,40] mm；FIXED\n新端面接觸：無接觸記錄\n完整來源定義\n角材 4 · 受影響下游／共享約束對象\n原：主支（primary）；截面 A 27 × B 20 mm；來源 at-line guide 1；承載面 1；方向 +v、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [27,973]，寬向 [237,264]；中線 250，長度 946；世界原點 [264,27,2500]，長／A／B 軸 [[0,1,0],[-1,0,0],[0,0,1]]\n新：主支（primary）；截面 A 27 × B 20 mm；來源 at-line guide 1；承載面 1；方向 +v、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 不存在或無合法結果，寬向 不存在或無合法結果；無合法幾何結果\n原端面接觸：START @ 27；角材 1；實際接觸 [237,264] mm\n原端面接觸：END @ 973；角材 3；實際接觸 [237,264] mm\n新端面接觸：無合法結果\n完整來源定義\n角材 5 · 受影響下游／共享約束對象\n原：副支（secondary）；截面 A 13 × B 20 mm；來源 at-face t1；承載面 1；方向 +u、深度側 +n；選段 through 300；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":13},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [264,500]，寬向 [27,40]；中線 33，長度 236；世界原點 [264,27,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n新：副支（secondary）；截面 A 13 × B 20 mm；來源 at-face t1；承載面 1；方向 +u、深度側 +n；選段 through 300；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":13},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 不存在或無合法結果，寬向 不存在或無合法結果；無合法幾何結果\n原端面接觸：START @ 264；角材 4；實際接觸 [27,40] mm\n原端面接觸：END @ 500；角材 2；實際接觸 [27,40] mm\n新端面接觸：無合法結果\n完整來源定義\n角材／面／來源\t中線：原 → 新\t長度：原 → 新\t世界位置／方向\n1／面 1 · 刪除身分\t13 → 已刪除\t500 → 已刪除\t[0, 0, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1] → 已刪除\n2／面 1 · 刪除身分\t26 → 已刪除\t500 → 已刪除\t[500, 13, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1] → 已刪除\n3／面 1 · 身分保留\t986 → 986\t1000 → 1000\t保持原狀\n4／面 1 · 身分保留，幾何更新\t250 → 無合法結果\t946 → 無合法結果\t[264, 27, 2500] · 長/A/B軸 [0, 1, 0] / [-1, 0, 0] / [0, 0, 1] → 無合法結果\n5／面 1 · 身分保留，幾何更新\t33 → 無合法結果\t236 → 無合法結果\t[264, 27, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1] → 無合法結果\n角材 4 · I19/I22\n預期：each stop has strictly higher cut priority, subject to boundary exceptions\n實際：V_CUT_PRIORITY：角材 4 端面頂到外輪廓邊（RC）——那條邊還沒鋪邊界材；只有 boundary 可頂 RC\n角材 5 · I9/I13\n預期：valid earlier reference dependencies\n實際：one or more referenced objects cannot be reconstructed\n返回修改\n確認套用",
+   "confirm": {
+    "disabled": true,
+    "text": "確認套用"
+   },
+   "status": "尚未提交；兩支角色固定為壁邊材。"
+  },
+  {
+   "name": "delete-preview-zero-write",
+   "same": true,
+   "diff": {}
+  },
+  {
+   "name": "delete-cancel",
+   "same": true,
+   "diff": {}
+  },
+  {
+   "name": "sel-delete-preview",
+   "open": true,
+   "text": "變更無法套用\n目前場景尚未改動。以下列出來源、邊界、網格配置及其依賴的連動結果；尺寸單位為 mm。確認後整筆套用，取消則保留原狀。\nboundary-pair delete 1 2\n互頂組與下游的完整影響\n互頂組 1＋2 · 整組刪除\n角材 1 原：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e0；承載面 1；方向 +u、深度側 +n；選段 完整固定段；長軸區間 [0,500]，寬向 [0,27]；中線 13，長度 500；世界原點 [0,0,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n角材 1 新：不存在\n角材 2 原：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e2；承載面 1；方向 +u、深度側 +n；選段 完整固定段；長軸區間 [500,1000]，寬向 [13,40]；中線 26，長度 500；世界原點 [500,13,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n角材 2 新：不存在\n原中央接觸：角材 1 END ↔ 角材 2 START；平面 500；實際接觸 [13,27] mm\n新中央接觸：無接觸記錄\n角材 1 · 組員\n原：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e0；承載面 1；方向 +u、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [0,500]，寬向 [0,27]；中線 13，長度 500；世界原點 [0,0,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n新：不存在\n原端面接觸：START @ 0；外輪廓邊 e5；實際接觸 [0,27] mm；FIXED\n原端面接觸：END @ 500；外輪廓邊 e1；實際接觸 [0,13] mm；FIXED\n原端面接觸：END @ 500；角材 2；實際接觸 [13,27] mm\n新端面接觸：無接觸記錄\n完整來源定義\n角材 2 · 組員\n原：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e2；承載面 1；方向 +u、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [500,1000]，寬向 [13,40]；中線 26，長度 500；世界原點 [500,13,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n新：不存在\n原端面接觸：START @ 500；角材 1；實際接觸 [13,27] mm\n原端面接觸：START @ 500；角材 5；實際接觸 [27,40] mm\n原端面接觸：END @ 1000；外輪廓邊 e3；實際接觸 [13,40] mm；FIXED\n新端面接觸：無接觸記錄\n完整來源定義\n角材 4 · 受影響下游／共享約束對象\n原：主支（primary）；截面 A 27 × B 20 mm；來源 at-line guide 1；承載面 1；方向 +v、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [27,973]，寬向 [237,264]；中線 250，長度 946；世界原點 [264,27,2500]，長／A／B 軸 [[0,1,0],[-1,0,0],[0,0,1]]\n新：主支（primary）；截面 A 27 × B 20 mm；來源 at-line guide 1；承載面 1；方向 +v、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 不存在或無合法結果，寬向 不存在或無合法結果；無合法幾何結果\n原端面接觸：START @ 27；角材 1；實際接觸 [237,264] mm\n原端面接觸：END @ 973；角材 3；實際接觸 [237,264] mm\n新端面接觸：無合法結果\n完整來源定義\n角材 5 · 受影響下游／共享約束對象\n原：副支（secondary）；截面 A 13 × B 20 mm；來源 at-face t1；承載面 1；方向 +u、深度側 +n；選段 through 300；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":13},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [264,500]，寬向 [27,40]；中線 33，長度 236；世界原點 [264,27,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n新：副支（secondary）；截面 A 13 × B 20 mm；來源 at-face t1；承載面 1；方向 +u、深度側 +n；選段 through 300；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":13},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 不存在或無合法結果，寬向 不存在或無合法結果；無合法幾何結果\n原端面接觸：START @ 264；角材 4；實際接觸 [27,40] mm\n原端面接觸：END @ 500；角材 2；實際接觸 [27,40] mm\n新端面接觸：無合法結果\n完整來源定義\n角材／面／來源\t中線：原 → 新\t長度：原 → 新\t世界位置／方向\n1／面 1 · 刪除身分\t13 → 已刪除\t500 → 已刪除\t[0, 0, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1] → 已刪除\n2／面 1 · 刪除身分\t26 → 已刪除\t500 → 已刪除\t[500, 13, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1] → 已刪除\n3／面 1 · 身分保留\t986 → 986\t1000 → 1000\t保持原狀\n4／面 1 · 身分保留，幾何更新\t250 → 無合法結果\t946 → 無合法結果\t[264, 27, 2500] · 長/A/B軸 [0, 1, 0] / [-1, 0, 0] / [0, 0, 1] → 無合法結果\n5／面 1 · 身分保留，幾何更新\t33 → 無合法結果\t236 → 無合法結果\t[264, 27, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1] → 無合法結果\n角材 4 · I19/I22\n預期：each stop has strictly higher cut priority, subject to boundary exceptions\n實際：V_CUT_PRIORITY：角材 4 端面頂到外輪廓邊（RC）——那條邊還沒鋪邊界材；只有 boundary 可頂 RC\n角材 5 · I9/I13\n預期：valid earlier reference dependencies\n實際：one or more referenced objects cannot be reconstructed\n返回修改\n確認套用",
+   "confirm": {
+    "disabled": true,
+    "text": "確認套用"
+   },
+   "status": "尚未提交；兩支角色固定為壁邊材。",
+   "sameAsPairDelete": true
+  },
+  {
+   "name": "sel-delete-cancel",
+   "same": true
+  }
+ ],
+ "shots": [
+  "../r17-ref3/R17ref-01-pair-created.png",
+  "../r17-ref3/R17ref-02-downstream1-form.png",
+  "../r17-ref3/R17ref-02-guide2-form.png",
+  "../r17-ref3/R17ref-02-downstream3-form.png",
+  "../r17-ref3/R17ref-02-downstream4-form.png",
+  "../r17-ref3/R17ref-04-downstream-placed.png",
+  "../r17-ref3/R17ref-05-member-selected.png",
+  "../r17-ref3/R17ref-06-delete-preview.png",
+  "../r17-ref3/R17ref-07-delete-cancelled.png",
+  "../r17-ref3/R17ref-09-seldelete-preview.png"
+ ],
+ "browser": "158.0.8127.36",
+ "finalScene": "boundary 1 outline 0,0 500,0 500,13 1000,13 1000,1000 0,1000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nrequires boundary-pair/1\ntimber 3 27 20 role boundary\ntimber 4 27 20 role primary\ntimber 5 13 20 role secondary\nguide 1 1 v 1/2*edge:e1:u\nboundary-pair begin 1 2\ntimber 1 27 20 role boundary\ntimber 2 27 20 role boundary\nplace 1 on 1 at-face e0 +u +n\nplace 2 on 1 at-face e2 +u +n\nboundary-pair end\n# R18 角材 1: onBoundary=true coversEdge=true boundaryEdge=0\n# R18 角材 2: onBoundary=true coversEdge=true boundaryEdge=2\nplace 3 on 1 at-face e4 +u +n\n# R18 角材 3: onBoundary=true coversEdge=true boundaryEdge=4\nplace 4 on 1 at-line guide 1 +v +n\n# R18 角材 4: onBoundary=false coversEdge=false boundaryEdge=-1\nplace 5 on 1 at-face t1 through 300 +u +n\n# R18 角材 5: onBoundary=false coversEdge=false boundaryEdge=-1\ncanvas-pos boundary 1 60 60\n",
+ "errs": [
+  "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+ ]
+}

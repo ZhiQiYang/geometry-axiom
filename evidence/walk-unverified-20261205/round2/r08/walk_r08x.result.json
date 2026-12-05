@@ -1,0 +1,257 @@
+{
+ "steps": [
+  {
+   "name": "source",
+   "revision": 26,
+   "specs": [
+    "position1=500",
+    "position2=2500",
+    "position3=1500",
+    "柱寬=40",
+    "柱厚=30"
+   ],
+   "rules": [
+    {
+     "id": 1,
+     "version": 1,
+     "keys": [
+      "id",
+      "joints",
+      "members",
+      "name",
+      "slots",
+      "version"
+     ],
+     "specRefs": []
+    }
+   ],
+   "bindings": [
+    {
+     "id": 1,
+     "specRefs": [
+      "{\"kind\":\"spec\",\"name\":\"柱寬\"}",
+      "{\"kind\":\"spec\",\"name\":\"柱厚\"}"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "target-before",
+   "revision": 30,
+   "specs": [
+    "position1=500",
+    "position2=2500",
+    "position3=1500",
+    "柱寬=50",
+    "柱厚=35"
+   ],
+   "rules": [
+    {
+     "id": 1,
+     "version": 1,
+     "keys": [
+      "id",
+      "joints",
+      "members",
+      "name",
+      "slots",
+      "version"
+     ],
+     "specRefs": []
+    }
+   ],
+   "bindings": [
+    {
+     "id": 1,
+     "specRefs": []
+    }
+   ]
+  },
+  {
+   "name": "import-options",
+   "ruleOptions": [
+    "1:1:1@1 主副支交接"
+   ],
+   "bindingOptions": [
+    "1:1 角材組合"
+   ]
+  },
+  {
+   "name": "rules-only-preview",
+   "status": "預覽可以確認。",
+   "names": "",
+   "rows": [],
+   "closure": "閉包\n規則 1@1 → 2@1",
+   "map": "",
+   "confirmEnabled": true,
+   "world": {
+    "revision": 30,
+    "specs": [
+     "position1=500",
+     "position2=2500",
+     "position3=1500",
+     "柱寬=50",
+     "柱厚=35"
+    ],
+    "rules": [
+     {
+      "id": 1,
+      "version": 1,
+      "keys": [
+       "id",
+       "joints",
+       "members",
+       "name",
+       "slots",
+       "version"
+      ],
+      "specRefs": []
+     }
+    ],
+    "bindings": [
+     {
+      "id": 1,
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "rule-plus-binding-preview",
+   "status": "IMPORT_RENAME_REQUIRED 柱寬 撞名規格必須明示重新命名或沿用既有名稱；IMPORT_RENAME_REQUIRED 柱厚 撞名規格必須明示重新命名或沿用既有名稱",
+   "names": "柱寬\n重新命名\n沿用既有名稱\n柱厚\n重新命名\n沿用既有名稱",
+   "rows": [
+    "柱寬",
+    "柱厚"
+   ],
+   "closure": "這次預覽沒有閉包。",
+   "map": "",
+   "confirmEnabled": false,
+   "world": {
+    "revision": 30,
+    "specs": [
+     "position1=500",
+     "position2=2500",
+     "position3=1500",
+     "柱寬=50",
+     "柱厚=35"
+    ],
+    "rules": [
+     {
+      "id": 1,
+      "version": 1,
+      "keys": [
+       "id",
+       "joints",
+       "members",
+       "name",
+       "slots",
+       "version"
+      ],
+      "specRefs": []
+     }
+    ],
+    "bindings": [
+     {
+      "id": 1,
+      "specRefs": []
+     }
+    ]
+   }
+  },
+  {
+   "name": "rules-only-again",
+   "status": "預覽可以確認。",
+   "names": "",
+   "rows": [],
+   "closure": "閉包\n規則 1@1 → 2@1",
+   "map": "",
+   "confirmEnabled": true
+  },
+  {
+   "name": "after-confirm",
+   "after": {
+    "revision": 31,
+    "specs": [
+     "position1=500",
+     "position2=2500",
+     "position3=1500",
+     "柱寬=50",
+     "柱厚=35"
+    ],
+    "rules": [
+     {
+      "id": 1,
+      "version": 1,
+      "keys": [
+       "id",
+       "joints",
+       "members",
+       "name",
+       "slots",
+       "version"
+      ],
+      "specRefs": []
+     },
+     {
+      "id": 2,
+      "version": 1,
+      "keys": [
+       "id",
+       "joints",
+       "members",
+       "name",
+       "slots",
+       "version"
+      ],
+      "specRefs": []
+     }
+    ],
+    "bindings": [
+     {
+      "id": 1,
+      "specRefs": []
+     }
+    ]
+   },
+   "specsUnchanged": true
+  },
+  {
+   "name": "undo",
+   "eng": {
+    "revision": 32,
+    "specs": [
+     "position1=500",
+     "position2=2500",
+     "position3=1500",
+     "柱寬=50",
+     "柱厚=35"
+    ],
+    "rules": [
+     {
+      "id": 1,
+      "version": 1,
+      "keys": [
+       "id",
+       "joints",
+       "members",
+       "name",
+       "slots",
+       "version"
+      ],
+      "specRefs": []
+     }
+    ],
+    "bindings": [
+     {
+      "id": 1,
+      "specRefs": []
+     }
+    ]
+   },
+   "sceneSameAsBefore": true
+  }
+ ],
+ "browser": "158.0.8127.36",
+ "errs": []
+}

@@ -1,0 +1,146 @@
+{
+ "variant": "legal",
+ "viewport": [
+  390,
+  844
+ ],
+ "steps": [
+  {
+   "name": "pair-created",
+   "timber": [
+    "boundary-pair begin 1 2",
+    "timber 1 27 20 role boundary",
+    "timber 2 27 20 role boundary",
+    "place 1 on 1 at-face e0 +u +n",
+    "place 2 on 1 at-face e2 +u +n",
+    "boundary-pair end"
+   ],
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "downstream1",
+   "spec": [
+    "e4",
+    "+u",
+    "27",
+    "boundary",
+    null
+   ],
+   "added": [
+    "timber 3 27 20 role boundary",
+    "place 3 on 1 at-face e4 +u +n"
+   ],
+   "undoDelta": 1
+  },
+  {
+   "name": "downstream-placed",
+   "timber": [
+    "timber 3 27 20 role boundary",
+    "boundary-pair begin 1 2",
+    "timber 1 27 20 role boundary",
+    "timber 2 27 20 role boundary",
+    "place 1 on 1 at-face e0 +u +n",
+    "place 2 on 1 at-face e2 +u +n",
+    "boundary-pair end",
+    "place 3 on 1 at-face e4 +u +n"
+   ],
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "selected",
+   "at": {
+    "x": 117.7604375,
+    "y": 180.11232624999997
+   },
+   "sel": "互頂組 1＋2兩支壁邊材是一筆操作；編輯保留原成員身分，刪除須整組預覽。編輯互頂組 整組刪除…",
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "delete-preview",
+   "open": true,
+   "text": "確認連動變更\n目前場景尚未改動。以下列出來源、邊界、網格配置及其依賴的連動結果；尺寸單位為 mm。確認後整筆套用，取消則保留原狀。\nboundary-pair delete 1 2\n互頂組與下游的完整影響\n互頂組 1＋2 · 整組刪除\n角材 1 原：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e0；承載面 1；方向 +u、深度側 +n；選段 完整固定段；長軸區間 [0,500]，寬向 [0,27]；中線 13，長度 500；世界原點 [0,0,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n角材 1 新：不存在\n角材 2 原：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e2；承載面 1；方向 +u、深度側 +n；選段 完整固定段；長軸區間 [500,1000]，寬向 [13,40]；中線 26，長度 500；世界原點 [500,13,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n角材 2 新：不存在\n原中央接觸：角材 1 END ↔ 角材 2 START；平面 500；實際接觸 [13,27] mm\n新中央接觸：無接觸記錄\n角材 1 · 組員\n原：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e0；承載面 1；方向 +u、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [0,500]，寬向 [0,27]；中線 13，長度 500；世界原點 [0,0,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n新：不存在\n原端面接觸：START @ 0；外輪廓邊 e5；實際接觸 [0,27] mm；FIXED\n原端面接觸：END @ 500；外輪廓邊 e1；實際接觸 [0,13] mm；FIXED\n原端面接觸：END @ 500；角材 2；實際接觸 [13,27] mm\n新端面接觸：無接觸記錄\n完整來源定義\n角材 2 · 組員\n原：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e2；承載面 1；方向 +u、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [500,1000]，寬向 [13,40]；中線 26，長度 500；世界原點 [500,13,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n新：不存在\n原端面接觸：START @ 500；角材 1；實際接觸 [13,27] mm\n原端面接觸：END @ 1000；外輪廓邊 e3；實際接觸 [13,40] mm；FIXED\n新端面接觸：無接觸記錄\n完整來源定義\n角材／面／來源\t中線：原 → 新\t長度：原 → 新\t世界位置／方向\n1／面 1 · 刪除身分\t13 → 已刪除\t500 → 已刪除\t[0, 0, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1] → 已刪除\n2／面 1 · 刪除身分\t26 → 已刪除\t500 → 已刪除\t[500, 13, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1] → 已刪除\n3／面 1 · 身分保留\t986 → 986\t1000 → 1000\t保持原狀\n取消，保留原狀\n確認套用",
+   "confirm": {
+    "disabled": false,
+    "text": "確認套用",
+    "box": [
+     283,
+     723,
+     66,
+     32
+    ]
+   },
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   },
+   "tableWrap": [
+    {
+     "sw": 734,
+     "cw": 308,
+     "ox": "auto"
+    }
+   ]
+  },
+  {
+   "name": "preview-zero-write",
+   "same": true,
+   "diff": {}
+  },
+  {
+   "name": "cancel-zero-write",
+   "same": true,
+   "diff": {}
+  },
+  {
+   "name": "delete-confirmed",
+   "sameText": true,
+   "timber": [
+    "timber 3 27 20 role boundary",
+    "place 3 on 1 at-face e4 +u +n"
+   ],
+   "undoDelta": 1,
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "undo",
+   "exact": true,
+   "timber": [
+    "timber 3 27 20 role boundary",
+    "boundary-pair begin 1 2",
+    "timber 1 27 20 role boundary",
+    "timber 2 27 20 role boundary",
+    "place 1 on 1 at-face e0 +u +n",
+    "place 2 on 1 at-face e2 +u +n",
+    "boundary-pair end",
+    "place 3 on 1 at-face e4 +u +n"
+   ]
+  },
+  {
+   "name": "redo",
+   "sameAsDeleted": true,
+   "timber": [
+    "timber 3 27 20 role boundary",
+    "place 3 on 1 at-face e4 +u +n"
+   ]
+  }
+ ],
+ "browser": "158.0.8127.36",
+ "errs": []
+}

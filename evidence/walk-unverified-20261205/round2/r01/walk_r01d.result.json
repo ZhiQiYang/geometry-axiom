@@ -1,0 +1,418 @@
+{
+ "steps": [
+  {
+   "name": "setup",
+   "gid": 1,
+   "grids": [
+    {
+     "id": 1,
+     "name": "無限網格",
+     "cardReference": {
+      "parameterId": 1,
+      "uFieldId": 2,
+      "vFieldId": 3
+     },
+     "u": {
+      "source": "repeat",
+      "phase": 0,
+      "effectiveStep": 915,
+      "stepSource": "card"
+     },
+     "v": {
+      "source": "repeat",
+      "phase": 0,
+      "effectiveStep": 1830,
+      "stepSource": "card"
+     }
+    }
+   ],
+   "drafts": {
+    "n": 0,
+    "orphans": 0,
+    "ids": []
+   }
+  },
+  {
+   "name": "raw-draft",
+   "status": "來源／配置原始輸入會隨專案保存，未確認前不改場景。",
+   "note": "來源／配置原始輸入會隨專案保存，未確認前不改場景。",
+   "ruleReason": "",
+   "state": "有變更，尚未預覽",
+   "impactOpen": false,
+   "drafts": {
+    "n": 1,
+    "orphans": 0,
+    "ids": [
+     "9a13ca0c-0203-4b4c-86e4-b66ca22fec80::raw"
+    ]
+   }
+  },
+  {
+   "name": "raw-draft-unbind",
+   "status": "另有未套用的來源草稿。請先完成或還原該設定，再預覽這項操作。",
+   "note": "另有未套用的來源草稿。請先完成或還原該設定，再預覽這項操作。",
+   "ruleReason": "",
+   "state": "有變更，尚未預覽",
+   "impactOpen": false,
+   "zero": false,
+   "diff": {
+    "undo": [
+     7,
+     18
+    ],
+    "lastUndoSha": [
+     "d840cd766a989c0fccc57219ba24e1bba722d1e1e1b98d17be0fc0d2ab768dbd",
+     "cf53a92d542db8404fa91a26b3f3746b4201760cabff29c58c2635de5a15a69f"
+    ]
+   },
+   "grids": [
+    {
+     "id": 1,
+     "name": "無限網格",
+     "cardReference": {
+      "parameterId": 1,
+      "uFieldId": 2,
+      "vFieldId": 3
+     },
+     "u": {
+      "source": "repeat",
+      "phase": 0,
+      "effectiveStep": 915,
+      "stepSource": "card"
+     },
+     "v": {
+      "source": "repeat",
+      "phase": 0,
+      "effectiveStep": 1830,
+      "stepSource": "card"
+     }
+    }
+   ]
+  },
+  {
+   "name": "raw-draft-unbind-direct",
+   "status": "另有未套用的來源草稿。請先完成或還原該設定，再預覽這項操作。",
+   "note": "另有未套用的來源草稿。請先完成或還原該設定，再預覽這項操作。",
+   "ruleReason": "",
+   "state": "有變更，尚未預覽",
+   "impactOpen": false
+  },
+  {
+   "name": "closed-with-draft",
+   "drafts": {
+    "n": 1,
+    "orphans": 0,
+    "ids": [
+     "9a13ca0c-0203-4b4c-86e4-b66ca22fec80::raw"
+    ]
+   }
+  },
+  {
+   "name": "card-edit-with-draft",
+   "foot": {
+    "status": "全部欄位有效，可套用",
+    "result": "套用後的影響 板材.寬 915 mm → 900 mm 受影響物件：網格來源 1 直接使用處：網格 1 · 整卡來源",
+    "confirmDisabled": false
+   },
+   "oneHistory": true,
+   "grids": [
+    {
+     "id": 1,
+     "name": "無限網格",
+     "cardReference": {
+      "parameterId": 1,
+      "uFieldId": 2,
+      "vFieldId": 3
+     },
+     "u": {
+      "source": "repeat",
+      "phase": 0,
+      "effectiveStep": 900,
+      "stepSource": "card"
+     },
+     "v": {
+      "source": "repeat",
+      "phase": 0,
+      "effectiveStep": 1830,
+      "stepSource": "card"
+     }
+    }
+   ],
+   "drafts": {
+    "n": 1,
+    "orphans": 0,
+    "ids": [
+     "9a13ca0c-0203-4b4c-86e4-b66ca22fec80::raw"
+    ]
+   }
+  },
+  {
+   "name": "板材網格（改名未確認）",
+   "status": "草稿已過期；原始輸入保留，請明選重新取得基底或來源後再預覽。",
+   "note": "草稿已過期；原始輸入保留，請明選重新取得基底或來源後再預覽。",
+   "ruleReason": "",
+   "state": "有變更，尚未預覽",
+   "impactOpen": false,
+   "drafts": {
+    "n": 1,
+    "orphans": 0,
+    "ids": [
+     "9a13ca0c-0203-4b4c-86e4-b66ca22fec80::raw"
+    ]
+   }
+  },
+  {
+   "name": "stale-draft-unbind",
+   "status": "請先預覽並確認來源變更，或捨棄原始草稿，再解除整組引用。",
+   "note": "請先預覽並確認來源變更，或捨棄原始草稿，再解除整組引用。",
+   "ruleReason": "",
+   "state": "有變更，尚未預覽",
+   "impactOpen": false
+  },
+  {
+   "name": "discarded",
+   "editorOpen": false,
+   "drafts": {
+    "n": 0,
+    "orphans": 0,
+    "ids": []
+   }
+  },
+  {
+   "name": "無限網格",
+   "status": "來源／配置原始輸入會隨專案保存，未確認前不改場景。",
+   "note": "來源／配置原始輸入會隨專案保存，未確認前不改場景。",
+   "ruleReason": "",
+   "state": "已在目前場景",
+   "impactOpen": false,
+   "drafts": {
+    "n": 0,
+    "orphans": 0,
+    "ids": []
+   }
+  },
+  {
+   "name": "after-discard-unbind",
+   "status": "正在預覽整組解除，場景尚未改動…",
+   "note": "正在預覽整組解除，場景尚未改動…",
+   "ruleReason": "",
+   "state": "已在目前場景",
+   "impactOpen": true
+  },
+  {
+   "name": "after-discard-cancel",
+   "zero": true,
+   "diff": {}
+  },
+  {
+   "name": "rule-draft",
+   "status": "來源／配置原始輸入會隨專案保存，未確認前不改場景。",
+   "note": "來源／配置原始輸入會隨專案保存，未確認前不改場景。",
+   "ruleReason": "",
+   "state": "來源已在場景 · 規則輸入尚未確認",
+   "impactOpen": false,
+   "drafts": {
+    "n": 1,
+    "orphans": 0,
+    "ids": [
+     "07a7568c-3d4b-49e1-910a-ecf1b8751bb8::rule"
+    ]
+   }
+  },
+  {
+   "name": "rule-draft-unbind",
+   "status": "另有未套用的來源規則草稿。請先完成或還原該設定，再預覽這項操作。",
+   "note": "另有未套用的來源規則草稿。請先完成或還原該設定，再預覽這項操作。",
+   "ruleReason": "",
+   "state": "來源已在場景 · 規則輸入尚未確認",
+   "impactOpen": false,
+   "zero": false,
+   "diff": {
+    "undo": [
+     20,
+     27
+    ],
+    "lastUndoSha": [
+     "e8b7ce0802d0d7b5b64fdf720995e215b446559ff9f2a5b75e614eb17d1b85dc",
+     "feb186386afe37efc74265a6d0322f05a2536ebe76449ff8890a35f30bc77d94"
+    ]
+   },
+   "grids": [
+    {
+     "id": 1,
+     "name": "無限網格",
+     "cardReference": {
+      "parameterId": 1,
+      "uFieldId": 2,
+      "vFieldId": 3
+     },
+     "u": {
+      "source": "repeat",
+      "phase": 0,
+      "effectiveStep": 900,
+      "stepSource": "card"
+     },
+     "v": {
+      "source": "repeat",
+      "phase": 0,
+      "effectiveStep": 1830,
+      "stepSource": "card"
+     }
+    }
+   ]
+  },
+  {
+   "name": "n390-selected",
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   },
+   "openVisible": true
+  },
+  {
+   "name": "n390-preview",
+   "status": "正在預覽整組解除，場景尚未改動…",
+   "note": "正在預覽整組解除，場景尚未改動…",
+   "ruleReason": "",
+   "state": "已在目前場景",
+   "impactOpen": true,
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   },
+   "impact": "確認連動變更 目前場景尚未改動。以下核對兩軸長度來源、網格及其依賴的原／新結果；尺寸單位為 mm。確認後整組解除，可一次復原。 網格系統 1 · 整組解除 → 兩個逐欄參數引用 網格來源 · 1 網格系統 1 原：「無限網格」；主支方向未設定；u 無限重複：間距 915 mm（整張參數卡），第 0 線 0 mm；v 無限重複：間距 1830 mm（整張參數卡），第 0 線 0 mm；長度來自整張參數卡「板材」（卡 #1；u = 寬（欄 #2）、v = 長（欄 #3）） 新：「無限網格」；主支方向未設定；u 無限重複：間距 915 mm，第 0 線 0 mm；逐欄來源 間距 → 參數卡 #1／欄 #2；v 無限重複：間距 1830 mm，第 0 線 0 mm；逐欄來源 間距 → 參數卡 #1／欄 #3 原來源 1：下一 ruleKey 1；0 項來源規則。 候選來源 1：下一 ruleKey 1；0 項來源規則。 解除後，兩軸分別引用原本的參數欄位，仍隨該欄位更新。 本次解除的原生前後摘要中，網格幾何、參考線與角材幾何保持原狀。 取消，保留原狀 確認套用",
+   "confirmBox": {
+    "x": 282,
+    "y": 723.15625,
+    "width": 66,
+    "height": 32
+   }
+  },
+  {
+   "name": "n390-cancel",
+   "zero": true,
+   "diff": {}
+  },
+  {
+   "name": "n390-confirmed",
+   "grids": [
+    {
+     "id": 1,
+     "name": "無限網格",
+     "cardReference": null,
+     "u": {
+      "source": "repeat",
+      "phase": 0,
+      "step": 915,
+      "parameterRefs": {
+       "step": {
+        "kind": "parameter",
+        "parameterId": 1,
+        "fieldId": 2
+       }
+      }
+     },
+     "v": {
+      "source": "repeat",
+      "phase": 0,
+      "step": 1830,
+      "parameterRefs": {
+       "step": {
+        "kind": "parameter",
+        "parameterId": 1,
+        "fieldId": 3
+       }
+      }
+     }
+    }
+   ],
+   "undoDelta": 1,
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   },
+   "status": "變更已套用目前場景，可復原或重做；頂列保存完整專案。",
+   "note": "變更已套用目前場景，可復原或重做；頂列保存完整專案。",
+   "ruleReason": "",
+   "state": "已在目前場景",
+   "impactOpen": false
+  },
+  {
+   "name": "n390-undo",
+   "back": true,
+   "grids": [
+    {
+     "id": 1,
+     "name": "無限網格",
+     "cardReference": {
+      "parameterId": 1,
+      "uFieldId": 2,
+      "vFieldId": 3
+     },
+     "u": {
+      "source": "repeat",
+      "phase": 0,
+      "effectiveStep": 915,
+      "stepSource": "card"
+     },
+     "v": {
+      "source": "repeat",
+      "phase": 0,
+      "effectiveStep": 1830,
+      "stepSource": "card"
+     }
+    }
+   ]
+  },
+  {
+   "name": "n390-redo",
+   "same": true,
+   "grids": [
+    {
+     "id": 1,
+     "name": "無限網格",
+     "cardReference": null,
+     "u": {
+      "source": "repeat",
+      "phase": 0,
+      "step": 915,
+      "parameterRefs": {
+       "step": {
+        "kind": "parameter",
+        "parameterId": 1,
+        "fieldId": 2
+       }
+      }
+     },
+     "v": {
+      "source": "repeat",
+      "phase": 0,
+      "step": 1830,
+      "parameterRefs": {
+       "step": {
+        "kind": "parameter",
+        "parameterId": 1,
+        "fieldId": 3
+       }
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "shots": [
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified2/r01/R01d-01-raw-draft-unbind-blocked.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified2/r01/R01d-02-card-edit-preview.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified2/r01/R01d-03-reopen-draft-after-card-edit.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified2/r01/R01d-04-after-discard-unbind-preview.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified2/r01/R01d-05-rule-draft-unbind-blocked.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified2/r01/R01d-06-390-grid-editor.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified2/r01/R01d-07-390-unbind-preview.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified2/r01/R01d-08-390-unbound.png"
+ ],
+ "errsA": [],
+ "errsB": []
+}

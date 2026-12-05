@@ -1,0 +1,139 @@
+{
+ "viewport": [
+  1400,
+  900
+ ],
+ "steps": [
+  {
+   "name": "entered",
+   "overflow": {
+    "scrollW": 1400,
+    "innerW": 1400,
+    "overflowX": false
+   },
+   "rightToggle": false
+  },
+  {
+   "name": "calibrated",
+   "mmPerUnit": 10.000000944816751,
+   "clicks": [
+    {
+     "x": 333.21429443359375,
+     "y": 242.03570556640625
+    },
+    {
+     "x": 794.642822265625,
+     "y": 242.03570556640625
+    }
+   ]
+  },
+  {
+   "name": "candidate",
+   "candidate": "待核對候選 · 影像暗線內緣推估\n確認將替換目前面 #1 的外環；取消保留原面，確認後可復原。轉成整數 mm 最大座標偏差 0.0002 mm。圖上標註尺寸不會自動入值。\n影像暗線不是精確量測；薄線、文字與弧線可能被排除，需逐邊核對室內淨範圍。\n此區域可能包含連通的相鄰房間；請逐邊核對門洞、凹口及牆內緣。\n邊 1：擬提交 1960 mm\n邊 2：擬提交 1160 mm\n邊 3：擬提交 1960 mm\n邊 4：擬提交 1160 mm\n進階：指定單邊尺寸\n局部補點／凹口與頂點修正\n 已逐邊核對室內淨範圍、連通關係、尺寸及上述修整／警告\n確認替換外環，交核心驗證\n取消候選",
+   "vertices": "320,320\n2280,320\n2280,1480\n320,1480",
+   "overflow": {
+    "scrollW": 1400,
+    "innerW": 1400,
+    "overflowX": false
+   },
+   "clicked": {
+    "x": 425.5,
+    "y": 384.8214111328125
+   }
+  },
+  {
+   "name": "confirmed",
+   "before": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+   "whileImpact": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+   "after": "boundary 1 outline 320,320 2280,320 2280,1480 320,1480",
+   "reconstruction": "confirmed",
+   "overflow": {
+    "scrollW": 1400,
+    "innerW": 1400,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "undo-redo",
+   "undoBack": true,
+   "redoBack": true,
+   "panelConfirmed": {
+    "roomStatus": "已確認來源輪廓。",
+    "recon": "confirmed",
+    "sourceCard": "room.gif\n第 1 頁 · 1 張參考頁\n已校準",
+    "reconHtml": "房間輪廓候選與人工修正 已確認來源輪廓。 顯示取景範圍 已依此來源核對輪廓 取得方式 本地影像輔助 本地影像輔助 人工逐點描繪 線寬至少（原圖 px） 最短線（原圖 px） 在圖上選房間／框選重取 缺口與連通房間：明確分隔後重取"
+   },
+   "panelUndo": {
+    "roomStatus": "尚未核對來源輪廓。搜尋來源取景範圍，不受既有外環裁切。選房間取得候選，核對後替換目前面的外環；也可選人工描繪。",
+    "recon": "unreviewed",
+    "sourceCard": "room.gif\n第 1 頁 · 1 張參考頁\n已校準 · 幾何待核對",
+    "reconHtml": "房間輪廓候選與人工修正 尚未核對來源輪廓。搜尋來源取景範圍，不受既有外環裁切。選房間取得候選，核對後替換目前面的外環；也可選人工描繪。 顯示取景範圍 尚未依此來源核對輪廓（原有矩形不代表重建完成） 已逐邊核對室內淨輪廓與尺寸 取得方式 本地影像輔助 本地影像輔助 人工逐點描繪 線寬至少（原圖 px） 最短線（原圖 px） 在圖上選房間／框選重取 缺口與連通房間：明確分隔後重取"
+   },
+   "panelRedo": {
+    "roomStatus": "已確認來源輪廓。",
+    "recon": "confirmed",
+    "sourceCard": "room.gif\n第 1 頁 · 1 張參考頁\n已校準",
+    "reconHtml": "房間輪廓候選與人工修正 已確認來源輪廓。 顯示取景範圍 已依此來源核對輪廓 取得方式 本地影像輔助 本地影像輔助 人工逐點描繪 線寬至少（原圖 px） 最短線（原圖 px） 在圖上選房間／框選重取 缺口與連通房間：明確分隔後重取"
+   }
+  }
+ ],
+ "shots": [
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified3/r22t/R22t-gif-1400-0-entered.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified3/r22t/R22t-gif-1400-0b-import-form.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified3/r22t/R22t-gif-1400-1-pdf-applied.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified3/r22t/R22t-gif-1400-2-candidate.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified3/r22t/R22t-gif-1400-3-impact.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified3/r22t/R22t-gif-1400-4-confirmed.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified3/r22t/R22t-gif-1400-4b-undo.png",
+  "/tmp/claude-0/-home-user-geometry-axiom/0956dffb-6196-51b6-92f4-1795c1c4dacb/scratchpad/walk-unverified3/r22t/R22t-gif-1400-5-redo.png"
+ ],
+ "outlineBefore": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+ "importForm": null,
+ "source": {
+  "type": "image/gif",
+  "name": "room.gif",
+  "page": 1,
+  "size": null
+ },
+ "mmPerUnit": 10.000000944816751,
+ "candidate": "待核對候選 · 影像暗線內緣推估\n確認將替換目前面 #1 的外環；取消保留原面，確認後可復原。轉成整數 mm 最大座標偏差 0.0002 mm。圖上標註尺寸不會自動入值。\n影像暗線不是精確量測；薄線、文字與弧線可能被排除，需逐邊核對室內淨範圍。\n此區域可能包含連通的相鄰房間；請逐邊核對門洞、凹口及牆內緣。\n邊 1：擬提交 1960 mm\n邊 2：擬提交 1160 mm\n邊 3：擬提交 1960 mm\n邊 4：擬提交 1160 mm\n進階：指定單邊尺寸\n局部補點／凹口與頂點修正\n 已逐邊核對室內淨範圍、連通關係、尺寸及上述修整／警告\n確認替換外環，交核心驗證\n取消候選",
+ "vertices": "320,320\n2280,320\n2280,1480\n320,1480",
+ "clipped": [],
+ "impactOverflow": {
+  "scrollW": 1400,
+  "innerW": 1400,
+  "overflowX": false
+ },
+ "impactConfirmBox": {
+  "x": 1049,
+  "y": 774.109375,
+  "width": 66,
+  "height": 32
+ },
+ "outlineWhileImpact": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+ "outlineAfter": "boundary 1 outline 320,320 2280,320 2280,1480 320,1480",
+ "reconstruction": "confirmed",
+ "panelConfirmed": {
+  "roomStatus": "已確認來源輪廓。",
+  "recon": "confirmed",
+  "sourceCard": "room.gif\n第 1 頁 · 1 張參考頁\n已校準",
+  "reconHtml": "房間輪廓候選與人工修正 已確認來源輪廓。 顯示取景範圍 已依此來源核對輪廓 取得方式 本地影像輔助 本地影像輔助 人工逐點描繪 線寬至少（原圖 px） 最短線（原圖 px） 在圖上選房間／框選重取 缺口與連通房間：明確分隔後重取"
+ },
+ "afterUndo": "boundary 1 outline 0,0 4000,0 4000,3000 0,3000",
+ "panelUndo": {
+  "roomStatus": "尚未核對來源輪廓。搜尋來源取景範圍，不受既有外環裁切。選房間取得候選，核對後替換目前面的外環；也可選人工描繪。",
+  "recon": "unreviewed",
+  "sourceCard": "room.gif\n第 1 頁 · 1 張參考頁\n已校準 · 幾何待核對",
+  "reconHtml": "房間輪廓候選與人工修正 尚未核對來源輪廓。搜尋來源取景範圍，不受既有外環裁切。選房間取得候選，核對後替換目前面的外環；也可選人工描繪。 顯示取景範圍 尚未依此來源核對輪廓（原有矩形不代表重建完成） 已逐邊核對室內淨輪廓與尺寸 取得方式 本地影像輔助 本地影像輔助 人工逐點描繪 線寬至少（原圖 px） 最短線（原圖 px） 在圖上選房間／框選重取 缺口與連通房間：明確分隔後重取"
+ },
+ "afterRedo": "boundary 1 outline 320,320 2280,320 2280,1480 320,1480",
+ "panelRedo": {
+  "roomStatus": "已確認來源輪廓。",
+  "recon": "confirmed",
+  "sourceCard": "room.gif\n第 1 頁 · 1 張參考頁\n已校準",
+  "reconHtml": "房間輪廓候選與人工修正 已確認來源輪廓。 顯示取景範圍 已依此來源核對輪廓 取得方式 本地影像輔助 本地影像輔助 人工逐點描繪 線寬至少（原圖 px） 最短線（原圖 px） 在圖上選房間／框選重取 缺口與連通房間：明確分隔後重取"
+ },
+ "errs": [
+  "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+ ]
+}

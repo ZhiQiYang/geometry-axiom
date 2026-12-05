@@ -1,0 +1,158 @@
+{
+ "steps": [
+  {
+   "n": "opened",
+   "mid": "820039c2-ba5f-4ccf-94e1-abf24a906457",
+   "runs": [
+    [
+     0,
+     2000
+    ],
+    [
+     1,
+     1000
+    ],
+    [
+     2,
+     1000
+    ],
+    [
+     3,
+     2400
+    ]
+   ],
+   "hist": {
+    "undo": 2,
+    "redo": 0
+   }
+  },
+  {
+   "n": "b1-review",
+   "zero": true,
+   "ui": {
+    "phase": "review",
+    "profiles": [
+     {
+      "id": 0,
+      "checked": true
+     },
+     {
+      "id": 2,
+      "checked": false
+     },
+     {
+      "id": 3,
+      "checked": false
+     }
+    ],
+    "status": "隔離候選已驗證。請核對完整新舊差異，再勾選確認。",
+    "review": "來源與本次明選項目舊模型候選模型boundary_id11kind\"scene\"\"scene\"placement_id11projection{\"kind\":\"space-boundary-plan\",\"region\":\"interior\",\"view\":\"top\",\"wallSide\":\"outside\"}{\"kind\":\"space-boundary-plan\",\"region\":\"interior\",\"view\":\"top\",\"wallSide\":\"outside\"}scene_hash\"4472df9a58d11842167521d007dd3c8eb49063974c58f05ffc160014dbd6849d\"\"4472df9a58d11842167521d007dd3c8eb49063974c58f05ffc160014dbd6849d\"外環邊（從 1 起算）[1,2,3,4][1,2,3,4]角材[{\"id\":0,\"kind\":\"timber\"}][{\"id\":0,\"kind\":\"timber\"}]斷面拉伸件[{\"id\":3,\"kind\":\"profile-run\"}][{\"id\":0,\"kind\":\"profile-run\"}]柱樑[][]原設定與候選設定項目舊模型候選模型bottom00ceiling\"boundary\"\"boundary\"edges[0,1,2,3][0,1,2,3]floor\"boundary\"\"boundary\"height27002700holes\"none\"\"none\"wall_thickness100100完整結果摘要項目舊模型候",
+    "applyDisabled": true
+   }
+  },
+  {
+   "n": "b2-open",
+   "sameWorld": true,
+   "runs": [
+    [
+     0,
+     2000
+    ],
+    [
+     1,
+     1000
+    ],
+    [
+     2,
+     1000
+    ],
+    [
+     3,
+     2400
+    ]
+   ]
+  },
+  {
+   "n": "b2-edited",
+   "runs": [
+    [
+     0,
+     1500
+    ],
+    [
+     1,
+     1000
+    ],
+    [
+     2,
+     1000
+    ],
+    [
+     3,
+     2400
+    ]
+   ]
+  },
+  {
+   "n": "b1-apply",
+   "applyDisabled": false,
+   "ui": {
+    "phase": "failed",
+    "profiles": [
+     {
+      "id": 0,
+      "checked": true
+     },
+     {
+      "id": 2,
+      "checked": false
+     },
+     {
+      "id": 3,
+      "checked": false
+     }
+    ],
+    "status": "現行來源已變更，請關閉後重新明選來源。",
+    "review": "來源與本次明選項目舊模型候選模型boundary_id11kind\"scene\"\"scene\"placement_id11projection{\"kind\":\"space-boundary-plan\",\"region\":\"interior\",\"view\":\"top\",\"wallSide\":\"outside\"}{\"kind\":\"space-boundary-plan\",\"region\":\"interior\",\"view\":\"top\",\"wallSide\":\"outside\"}scene_hash\"4472df9a58d11842167521d007dd3c8eb49063974c58f05ffc160014dbd6849d\"\"4472df9a58d11842167521d007dd3c8eb49063974c58f05ffc160014dbd6849d\"外環邊（從 1 起算）[1,2,3,4][1,2,3,4]角材[{\"id\":0,\"kind\":\"timber\"}][{\"id\":0,\"kind\":\"timber\"}]斷面拉伸件[{\"id\":3,\"kind\":\"profile-run\"}][{\"id\":0,\"kind\":\"profile-run\"}]柱樑[][]原設定與候選設定項目舊模型候選模型bottom00ceiling\"boundary\"\"boundary\"edges[0,1,2,3][0,1,2,3]floor\"boundary\"\"boundary\"height27002700holes\"none\"\"none\"wall_thickness100100完整結果摘要項目舊模型候",
+    "applyDisabled": true
+   },
+   "worldSame": true,
+   "modelsSame": true,
+   "hist": [
+    {
+     "undo": 2,
+     "redo": 0
+    },
+    {
+     "undo": 2,
+     "redo": 0
+    }
+   ],
+   "status": [
+    "-: 已保存",
+    "muStatus: 現行來源已變更，請關閉後重新明選來源。"
+   ]
+  },
+  {
+   "n": "b1-models",
+   "models": [
+    {
+     "id": "820039c2-ba5f-4ccf-94e1-abf24a906457",
+     "runs": [
+      {
+       "id": 3,
+       "kind": "profile-run"
+      }
+     ],
+     "vol": "6415200"
+    }
+   ]
+  }
+ ],
+ "errs": [
+  [
+   "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ],
+  []
+ ]
+}

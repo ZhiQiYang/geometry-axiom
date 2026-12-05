@@ -1,0 +1,424 @@
+{
+ "steps": [
+  {
+   "name": "cardB-draft",
+   "bp": "=⟦A.x · #1:1⟧*2",
+   "foot": {
+    "status": "全部欄位有效，可建立卡片",
+    "result": "套用後的影響 新卡片還沒有被引用。套用後，網格和角材的來源選單就能選用它。",
+    "confirmDisabled": false,
+    "errors": []
+   }
+  },
+  {
+   "name": "after-cards",
+   "params": [
+    {
+     "id": 1,
+     "name": "A",
+     "fields": [
+      {
+       "id": 1,
+       "name": "x",
+       "type": "dimension",
+       "value": "100 mm"
+      },
+      {
+       "id": 2,
+       "name": "y",
+       "type": "dimension",
+       "value": "200 mm"
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "B",
+     "fields": [
+      {
+       "id": 1,
+       "name": "p",
+       "type": "dimension",
+       "value": "200 mm"
+      },
+      {
+       "id": 2,
+       "name": "r",
+       "type": "ratio",
+       "value": "-1/2 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "grid-sources",
+   "card": [
+    "逐軸設定（各軸自己的間距或面材）",
+    "A（#1，2 個尺寸欄）"
+   ],
+   "stepSource": [
+    "直接輸入",
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm",
+    "直接輸入",
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ],
+   "withParams": [
+    [
+     "igUStepSource",
+     [
+      "A.x · #1:1 · 100 mm",
+      "A.y · #1:2 · 200 mm",
+      "B.p · #2:1 · 200 mm"
+     ]
+    ],
+    [
+     "igUPhaseSource",
+     [
+      "A.x · #1:1 · 100 mm",
+      "A.y · #1:2 · 200 mm",
+      "B.p · #2:1 · 200 mm"
+     ]
+    ],
+    [
+     "igUPanelSource",
+     [
+      "A.x · #1:1 · 100 mm",
+      "A.y · #1:2 · 200 mm",
+      "B.p · #2:1 · 200 mm"
+     ]
+    ],
+    [
+     "igUGapSource",
+     [
+      "A.x · #1:1 · 100 mm",
+      "A.y · #1:2 · 200 mm",
+      "B.p · #2:1 · 200 mm"
+     ]
+    ],
+    [
+     "igUAnchorSource",
+     [
+      "A.x · #1:1 · 100 mm",
+      "A.y · #1:2 · 200 mm",
+      "B.p · #2:1 · 200 mm"
+     ]
+    ],
+    [
+     "igUStaggerSource",
+     [
+      "A.x · #1:1 · 100 mm",
+      "A.y · #1:2 · 200 mm",
+      "B.p · #2:1 · 200 mm"
+     ]
+    ],
+    [
+     "igVStepSource",
+     [
+      "A.x · #1:1 · 100 mm",
+      "A.y · #1:2 · 200 mm",
+      "B.p · #2:1 · 200 mm"
+     ]
+    ],
+    [
+     "igVPhaseSource",
+     [
+      "A.x · #1:1 · 100 mm",
+      "A.y · #1:2 · 200 mm",
+      "B.p · #2:1 · 200 mm"
+     ]
+    ],
+    [
+     "igVPanelSource",
+     [
+      "A.x · #1:1 · 100 mm",
+      "A.y · #1:2 · 200 mm",
+      "B.p · #2:1 · 200 mm"
+     ]
+    ],
+    [
+     "igVGapSource",
+     [
+      "A.x · #1:1 · 100 mm",
+      "A.y · #1:2 · 200 mm",
+      "B.p · #2:1 · 200 mm"
+     ]
+    ],
+    [
+     "igVAnchorSource",
+     [
+      "A.x · #1:1 · 100 mm",
+      "A.y · #1:2 · 200 mm",
+      "B.p · #2:1 · 200 mm"
+     ]
+    ],
+    [
+     "igVStaggerSource",
+     [
+      "A.x · #1:1 · 100 mm",
+      "A.y · #1:2 · 200 mm",
+      "B.p · #2:1 · 200 mm"
+     ]
+    ]
+   ]
+  },
+  {
+   "name": "A.y=B.p",
+   "input": "=⟦B.p · #2:1⟧",
+   "foot": {
+    "status": "全部欄位有效，可套用",
+    "result": "套用後的影響 A.y 200 mm → 200 mm 受影響物件：尚無幾何變更 直接使用處：B.p",
+    "confirmDisabled": false,
+    "errors": []
+   }
+  },
+  {
+   "name": "A.y=B.p-confirmed",
+   "oneHistory": true,
+   "params": [
+    {
+     "id": 1,
+     "name": "A",
+     "fields": [
+      {
+       "id": 1,
+       "name": "x",
+       "type": "dimension",
+       "value": "100 mm"
+      },
+      {
+       "id": 2,
+       "name": "y",
+       "type": "dimension",
+       "value": "200 mm"
+      }
+     ]
+    },
+    {
+     "id": 2,
+     "name": "B",
+     "fields": [
+      {
+       "id": 1,
+       "name": "p",
+       "type": "dimension",
+       "value": "200 mm"
+      },
+      {
+       "id": 2,
+       "name": "r",
+       "type": "ratio",
+       "value": "-1/2 1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "A.x=B.p-cycle",
+   "input": "=⟦B.p · #2:1⟧",
+   "foot": {
+    "status": "請修正標紅的欄位",
+    "result": "套用後的影響 有欄位無法試算，修正後才會列出影響。",
+    "confirmDisabled": true,
+    "errors": [
+     "尺寸 mm 數量 比例 無效 算式 循環引用 核心原始訊息 插入引用 B.r -0.5 上移 移除",
+     "循環引用 核心原始訊息"
+    ]
+   }
+  },
+  {
+   "name": "cycle-after",
+   "unchanged": true,
+   "histSame": true
+  },
+  {
+   "name": "A.x=A.x+1",
+   "input": "=⟦A.x · #1:1⟧+1",
+   "foot": {
+    "status": "請修正標紅的欄位",
+    "result": "套用後的影響 有欄位無法試算，修正後才會列出影響。",
+    "confirmDisabled": true,
+    "errors": [
+     "尺寸 mm 數量 比例 無效 算式 循環引用 核心原始訊息 插入引用 B.r -0.5 上移 移除",
+     "循環引用 核心原始訊息"
+    ]
+   }
+  }
+ ],
+ "shots": [
+  "../r20/R20x-01-cardB-ratio.png",
+  "../r20/R20x-05-grid-source-options.png",
+  "../r20/R20x-02-acyclic-cross.png",
+  "../r20/R20x-03-cycle.png",
+  "../r20/R20x-04-self-cycle.png"
+ ],
+ "chips": [
+  {
+   "row": 0,
+   "want": "A.x",
+   "chips": [
+    "A.x 100 mm",
+    "A.y 200 mm"
+   ]
+  },
+  {
+   "row": 1,
+   "want": "B.p",
+   "chips": [
+    "B.p 200 mm",
+    "B.r -0.5",
+    "A.x 100 mm"
+   ]
+  },
+  {
+   "row": 0,
+   "want": "B.p",
+   "chips": [
+    "B.r -0.5"
+   ],
+   "typed": "=⟦B.p · #2:1⟧"
+  },
+  {
+   "row": 0,
+   "want": "A.x",
+   "chips": [
+    "B.r -0.5"
+   ],
+   "typed": "=⟦A.x · #1:1⟧"
+  }
+ ],
+ "typeOptions": [
+  [
+   "dimension",
+   "尺寸 mm"
+  ],
+  [
+   "count",
+   "數量"
+  ],
+  [
+   "ratio",
+   "比例"
+  ]
+ ],
+ "gridCardOptions": [
+  "逐軸設定（各軸自己的間距或面材）",
+  "A（#1，2 個尺寸欄）"
+ ],
+ "gridStepSourceOptions": [
+  "直接輸入",
+  "A.x · #1:1 · 100 mm",
+  "A.y · #1:2 · 200 mm",
+  "B.p · #2:1 · 200 mm",
+  "直接輸入",
+  "A.x · #1:1 · 100 mm",
+  "A.y · #1:2 · 200 mm",
+  "B.p · #2:1 · 200 mm"
+ ],
+ "gridSelectsWithParams": [
+  [
+   "igUStepSource",
+   [
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ]
+  ],
+  [
+   "igUPhaseSource",
+   [
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ]
+  ],
+  [
+   "igUPanelSource",
+   [
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ]
+  ],
+  [
+   "igUGapSource",
+   [
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ]
+  ],
+  [
+   "igUAnchorSource",
+   [
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ]
+  ],
+  [
+   "igUStaggerSource",
+   [
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ]
+  ],
+  [
+   "igVStepSource",
+   [
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ]
+  ],
+  [
+   "igVPhaseSource",
+   [
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ]
+  ],
+  [
+   "igVPanelSource",
+   [
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ]
+  ],
+  [
+   "igVGapSource",
+   [
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ]
+  ],
+  [
+   "igVAnchorSource",
+   [
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ]
+  ],
+  [
+   "igVStaggerSource",
+   [
+    "A.x · #1:1 · 100 mm",
+    "A.y · #1:2 · 200 mm",
+    "B.p · #2:1 · 200 mm"
+   ]
+  ]
+ ],
+ "errs": [
+  "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+ ]
+}

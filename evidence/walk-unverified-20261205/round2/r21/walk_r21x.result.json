@@ -1,0 +1,621 @@
+{
+ "steps": [
+  {
+   "name": "pick-ortho-2members-error",
+   "e": "Error: pick #asmKind1: end-to-side != ortho-split"
+  },
+  {
+   "name": "ortho-with-2-members",
+   "kind": "end-to-side",
+   "status": "正交分段需要三個不同構件。",
+   "error": true,
+   "confirm": "hidden",
+   "world": {
+    "rules": [],
+    "bindings": 0
+   }
+  },
+  {
+   "name": "ortho-fields",
+   "kind": "ortho-split",
+   "cont": "1",
+   "first": "2",
+   "second": "3",
+   "caption": [
+    "這裡定義誰抵住誰；尺寸在材料配置，確認後才寫進場景。知道了",
+    "通長在此連續通過；分段一 分段的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。\n局部走向 u（箭頭）\n#1 連續\n+u\n-u\n+v\n-v\n終點\n起點\n#2\n起點\n終點\n#3\n右側 +u\n左側 -u\n下側 +v\n上側 -v",
+    "通長在此連續通過；分段一 分段的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。"
+   ]
+  },
+  {
+   "name": "ortho-same-split-preview",
+   "status": "尚不能套用，請依上列原因修正。",
+   "error": true,
+   "confirm": "disabled",
+   "text": "這次還不能套用 正式內容不會改變。 接合 #1（正交分段）要有一支連續構件和兩支不同的分段構件。",
+   "world": {
+    "rules": [],
+    "bindings": 0
+   }
+  },
+  {
+   "name": "ortho-valid-caption",
+   "caption": [
+    "這裡定義誰抵住誰；尺寸在材料配置，確認後才寫進場景。知道了",
+    "通長在此連續通過；分段一 分段的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。\n局部走向 u（箭頭）\n#1 連續\n+u\n-u\n+v\n-v\n終點\n起點\n#2\n起點\n終點\n#3\n右側 +u\n左側 -u\n下側 +v\n上側 -v",
+    "通長在此連續通過；分段一 分段的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。"
+   ]
+  },
+  {
+   "name": "ortho-valid-preview",
+   "status": "驗證通過，確認後才會套用。",
+   "error": false,
+   "confirm": "enabled",
+   "text": "這次會發布「正交分段測試」第 1 版 發布「正交分段測試」第 1 版 新增",
+   "world": {
+    "rules": [],
+    "bindings": 0
+   }
+  },
+  {
+   "name": "ortho-cancel",
+   "world": {
+    "rules": [],
+    "bindings": 0
+   },
+   "status": "已取消預覽；正式來源未變更。",
+   "error": false,
+   "confirm": "hidden"
+  },
+  {
+   "name": "ortho-published-v1",
+   "world": {
+    "rules": [
+     {
+      "id": 1,
+      "version": 1,
+      "name": "正交分段測試",
+      "fp": "2b8e5e739a17b9a429490abb7723ef26b04a84b9fe669d3f10cd2a3b4083b8a4",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":1,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[2,3]}"
+      ]
+     }
+    ],
+    "bindings": 0
+   },
+   "status": "已套用，可使用畫布復原；請保存專案。",
+   "error": false,
+   "confirm": "hidden",
+   "nav": [
+    "rule 1:1: 正交分段測試 · 第 1 版"
+   ]
+  },
+  {
+   "name": "v1-view",
+   "caption": [
+    "這裡定義誰抵住誰；尺寸在材料配置，確認後才寫進場景。知道了",
+    "通長在此連續通過；分段一 分段的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。\n局部走向 u（箭頭）\n#1 連續\n+u\n-u\n+v\n-v\n終點\n起點\n#2\n起點\n終點\n#3\n右側 +u\n左側 -u\n下側 +v\n上側 -v",
+    "通長在此連續通過；分段一 分段的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。"
+   ],
+   "actions": [
+    "asmEdit:編輯為下一版",
+    "asmCopy:複製成新規則",
+    "asmBind:建立材料配置",
+    "asmDeletePublished:刪除此版本"
+   ]
+  },
+  {
+   "name": "ortho-swap",
+   "title": "規則草稿 · 第 2 版",
+   "beforeSwap": {
+    "cont": "1",
+    "first": "2",
+    "second": "3",
+    "caption": [
+     "這裡定義誰抵住誰；尺寸在材料配置，確認後才寫進場景。知道了",
+     "通長在此連續通過；分段一 分段的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。\n局部走向 u（箭頭）\n#1 連續\n+u\n-u\n+v\n-v\n終點\n起點\n#2\n起點\n終點\n#3\n右側 +u\n左側 -u\n下側 +v\n上側 -v",
+     "通長在此連續通過；分段一 分段的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。"
+    ]
+   },
+   "afterSwap": {
+    "cont": "2",
+    "first": "1",
+    "second": "3",
+    "caption": [
+     "這裡定義誰抵住誰；尺寸在材料配置，確認後才寫進場景。知道了",
+     "分段在此連續通過；分段一 通長的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。\n局部走向 u（箭頭）\n#2 連續\n+u\n-u\n+v\n-v\n終點\n起點\n#1\n起點\n終點\n#3\n右側 +u\n左側 -u\n下側 +v\n上側 -v",
+     "分段在此連續通過；分段一 通長的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。"
+    ]
+   },
+   "world": {
+    "rules": [
+     {
+      "id": 1,
+      "version": 1,
+      "name": "正交分段測試",
+      "fp": "2b8e5e739a17b9a429490abb7723ef26b04a84b9fe669d3f10cd2a3b4083b8a4",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":1,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[2,3]}"
+      ]
+     }
+    ],
+    "bindings": 0
+   }
+  },
+  {
+   "name": "v2-preview",
+   "status": "驗證通過，確認後才會套用。",
+   "error": false,
+   "confirm": "enabled",
+   "text": "這次會發布「正交分段測試」第 2 版 發布「正交分段測試」第 2 版 新增"
+  },
+  {
+   "name": "v2-published",
+   "world": {
+    "rules": [
+     {
+      "id": 1,
+      "version": 1,
+      "name": "正交分段測試",
+      "fp": "2b8e5e739a17b9a429490abb7723ef26b04a84b9fe669d3f10cd2a3b4083b8a4",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":1,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[2,3]}"
+      ]
+     },
+     {
+      "id": 1,
+      "version": 2,
+      "name": "正交分段測試",
+      "fp": "94703684be2a5f456385b178e42be48b5a0ec9080c769b9bc8501662519e04e0",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":2,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[1,3]}"
+      ]
+     }
+    ],
+    "bindings": 0
+   },
+   "v1Unchanged": true,
+   "nav": [
+    "rule 1:1: 正交分段測試 · 第 1 版",
+    "rule 1:2: 正交分段測試 · 第 2 版"
+   ]
+  },
+  {
+   "name": "正交分段測試",
+   "title": "規則草稿 · 第 1 版",
+   "slots": [
+    "通長",
+    "分段"
+   ],
+   "kind": "ortho-split",
+   "caption": [
+    "這裡定義誰抵住誰；尺寸在材料配置，確認後才寫進場景。知道了",
+    "分段在此連續通過；分段一 通長的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。\n局部走向 u（箭頭）\n#2 連續\n+u\n-u\n+v\n-v\n終點\n起點\n#1\n起點\n終點\n#3\n右側 +u\n左側 -u\n下側 +v\n上側 -v",
+    "分段在此連續通過；分段一 通長的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。"
+   ],
+   "nav": [
+    "draft: 正交分段測試 · 規則",
+    "rule 1:1: 正交分段測試 · 第 1 版",
+    "rule 1:2: 正交分段測試 · 第 2 版"
+   ],
+   "world": {
+    "rules": [
+     {
+      "id": 1,
+      "version": 1,
+      "name": "正交分段測試",
+      "fp": "2b8e5e739a17b9a429490abb7723ef26b04a84b9fe669d3f10cd2a3b4083b8a4",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":1,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[2,3]}"
+      ]
+     },
+     {
+      "id": 1,
+      "version": 2,
+      "name": "正交分段測試",
+      "fp": "94703684be2a5f456385b178e42be48b5a0ec9080c769b9bc8501662519e04e0",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":2,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[1,3]}"
+      ]
+     }
+    ],
+    "bindings": 0
+   }
+  },
+  {
+   "name": "e2s-swap",
+   "e2sBefore": {
+    "term": "1",
+    "target": "2",
+    "end": "finish",
+    "caption": [
+     "這裡定義誰抵住誰；尺寸在材料配置，確認後才寫進場景。知道了",
+     "通長的終點抵住分段的右側；局部走向 u。規則示意，非施工尺寸。\n局部走向 u（箭頭）\n#2\n+u\n-u\n+v\n-v\n終點\n起點\n#1\n右側 +u\n左側 -u\n下側 +v\n上側 -v",
+     "通長的終點抵住分段的右側；局部走向 u。規則示意，非施工尺寸。"
+    ]
+   },
+   "e2sAfter": {
+    "term": "2",
+    "target": "1",
+    "end": "finish",
+    "caption": [
+     "這裡定義誰抵住誰；尺寸在材料配置，確認後才寫進場景。知道了",
+     "分段的終點抵住通長的右側；局部走向 u。規則示意，非施工尺寸。\n局部走向 u（箭頭）\n#1\n+u\n-u\n+v\n-v\n終點\n起點\n#2\n右側 +u\n左側 -u\n下側 +v\n上側 -v",
+     "分段的終點抵住通長的右側；局部走向 u。規則示意，非施工尺寸。"
+    ]
+   }
+  },
+  {
+   "name": "copy-preview",
+   "status": "驗證通過，確認後才會套用。",
+   "error": false,
+   "confirm": "enabled",
+   "text": "這次會發布「複製的端抵側」第 1 版 發布「複製的端抵側」第 1 版 新增"
+  },
+  {
+   "name": "copy-published",
+   "world": {
+    "rules": [
+     {
+      "id": 1,
+      "version": 1,
+      "name": "正交分段測試",
+      "fp": "2b8e5e739a17b9a429490abb7723ef26b04a84b9fe669d3f10cd2a3b4083b8a4",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":1,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[2,3]}"
+      ]
+     },
+     {
+      "id": 1,
+      "version": 2,
+      "name": "正交分段測試",
+      "fp": "94703684be2a5f456385b178e42be48b5a0ec9080c769b9bc8501662519e04e0",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":2,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[1,3]}"
+      ]
+     },
+     {
+      "id": 2,
+      "version": 1,
+      "name": "複製的端抵側",
+      "fp": "0271d5fd3c8835f9622027f8054125cb3fbfcc2be279194464f5864453b7231f",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"dir\":\"u\",\"end\":\"finish\",\"id\":1,\"kind\":\"end-to-side\",\"scope\":\"十字中央\",\"side\":\"+u\",\"targetMember\":1,\"terminatedMember\":2}"
+      ]
+     }
+    ],
+    "bindings": 0
+   },
+   "rule1Unchanged": true,
+   "nav": [
+    "rule 1:1: 正交分段測試 · 第 1 版",
+    "rule 1:2: 正交分段測試 · 第 2 版",
+    "rule 2:1: 複製的端抵側 · 第 1 版"
+   ]
+  },
+  {
+   "name": "undo",
+   "world": {
+    "rules": [
+     {
+      "id": 1,
+      "version": 1,
+      "name": "正交分段測試",
+      "fp": "2b8e5e739a17b9a429490abb7723ef26b04a84b9fe669d3f10cd2a3b4083b8a4",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":1,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[2,3]}"
+      ]
+     },
+     {
+      "id": 1,
+      "version": 2,
+      "name": "正交分段測試",
+      "fp": "94703684be2a5f456385b178e42be48b5a0ec9080c769b9bc8501662519e04e0",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":2,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[1,3]}"
+      ]
+     }
+    ],
+    "bindings": 0
+   }
+  },
+  {
+   "name": "redo",
+   "world": {
+    "rules": [
+     {
+      "id": 1,
+      "version": 1,
+      "name": "正交分段測試",
+      "fp": "2b8e5e739a17b9a429490abb7723ef26b04a84b9fe669d3f10cd2a3b4083b8a4",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":1,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[2,3]}"
+      ]
+     },
+     {
+      "id": 1,
+      "version": 2,
+      "name": "正交分段測試",
+      "fp": "94703684be2a5f456385b178e42be48b5a0ec9080c769b9bc8501662519e04e0",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":2,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[1,3]}"
+      ]
+     },
+     {
+      "id": 2,
+      "version": 1,
+      "name": "複製的端抵側",
+      "fp": "0271d5fd3c8835f9622027f8054125cb3fbfcc2be279194464f5864453b7231f",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"dir\":\"u\",\"end\":\"finish\",\"id\":1,\"kind\":\"end-to-side\",\"scope\":\"十字中央\",\"side\":\"+u\",\"targetMember\":1,\"terminatedMember\":2}"
+      ]
+     }
+    ],
+    "bindings": 0
+   }
+  },
+  {
+   "name": "cold-open",
+   "same": true,
+   "world": {
+    "rules": [
+     {
+      "id": 1,
+      "version": 1,
+      "name": "正交分段測試",
+      "fp": "2b8e5e739a17b9a429490abb7723ef26b04a84b9fe669d3f10cd2a3b4083b8a4",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":1,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[2,3]}"
+      ]
+     },
+     {
+      "id": 1,
+      "version": 2,
+      "name": "正交分段測試",
+      "fp": "94703684be2a5f456385b178e42be48b5a0ec9080c769b9bc8501662519e04e0",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"continuousMember\":2,\"dir\":\"u\",\"id\":1,\"kind\":\"ortho-split\",\"scope\":\"十字中央\",\"side\":\"+u\",\"splitMembers\":[1,3]}"
+      ]
+     },
+     {
+      "id": 2,
+      "version": 1,
+      "name": "複製的端抵側",
+      "fp": "0271d5fd3c8835f9622027f8054125cb3fbfcc2be279194464f5864453b7231f",
+      "slots": [
+       "1:通長",
+       "2:分段"
+      ],
+      "members": [
+       "1@1",
+       "2@2",
+       "3@2"
+      ],
+      "joints": [
+       "{\"dir\":\"u\",\"end\":\"finish\",\"id\":1,\"kind\":\"end-to-side\",\"scope\":\"十字中央\",\"side\":\"+u\",\"targetMember\":1,\"terminatedMember\":2}"
+      ]
+     }
+    ],
+    "bindings": 0
+   }
+  },
+  {
+   "name": "n390-open",
+   "width": {
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "bodyScroll": 390
+   },
+   "nav": [
+    "rule 1:1: 正交分段測試 · 第 1 版",
+    "rule 1:2: 正交分段測試 · 第 2 版",
+    "rule 2:1: 複製的端抵側 · 第 1 版"
+   ]
+  },
+  {
+   "name": "n390-swap",
+   "b390": {
+    "cont": "2",
+    "first": "1"
+   },
+   "a390": {
+    "cont": "1",
+    "first": "2",
+    "caption": [
+     "這裡定義誰抵住誰；尺寸在材料配置，確認後才寫進場景。知道了",
+     "通長在此連續通過；分段一 分段的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。\n局部走向 u（箭頭）\n#1 連續\n+u\n-u\n+v\n-v\n終點\n起點\n#2\n起點\n終點\n#3\n右側 +u\n左側 -u\n下側 +v\n上側 -v",
+     "通長在此連續通過；分段一 分段的終點抵住右側，分段二 另一根分段的起點抵住相反側；局部走向 u。規則示意，非施工尺寸。"
+    ]
+   },
+   "width": {
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "bodyScroll": 390
+   }
+  },
+  {
+   "name": "n390-preview",
+   "status": "驗證通過，確認後才會套用。",
+   "error": false,
+   "confirm": "enabled",
+   "text": "這次會發布「正交分段測試」第 3 版 發布「正交分段測試」第 3 版 新增",
+   "width": {
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "bodyScroll": 390
+   }
+  },
+  {
+   "name": "n390-zero-write",
+   "same": false,
+   "diff": {
+    "undo": [
+     2,
+     5
+    ],
+    "lastUndoSha": [
+     "9ecc5cb0314247ae34f5c7643b63229d244c88c4e44bca4f912fe8884facf637",
+     "30ba86784d13a60ebcbfae29bf953e48eafbc9fac73012b6ba3f5b0286e15711"
+    ],
+    "dirty": [
+     false,
+     true
+    ]
+   },
+   "width": {
+    "scrollWidth": 390,
+    "innerWidth": 390,
+    "bodyScroll": 390
+   }
+  }
+ ],
+ "browser": "158.0.8127.36",
+ "errsA": [],
+ "errsB": [],
+ "errsC": [],
+ "firstRunStoppedAt390": "TimeoutError: page.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#btnCreateObject')\u001b[22m\n\u001b[2m  (390 px 入口是 #mobileCreateObject；以 ONLY390=1 重跑 390 段)"
+}

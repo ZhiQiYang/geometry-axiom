@@ -1,0 +1,95 @@
+{
+ "steps": [
+  {
+   "name": "form",
+   "targets": [
+    [
+     "",
+     "請指定物件或參數欄位"
+    ],
+    [
+     "boundary:1",
+     "邊界 #1 · 邊界"
+    ]
+   ],
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   },
+   "panelOpenDuringSelect": false,
+   "panelOpenAfterSelect": true
+  },
+  {
+   "name": "saved",
+   "ev": {
+    "id": "335c3901-a7b0-4c23-b541-1b96f0248de7",
+    "status": "unchecked",
+    "statusText": "尚未核對",
+    "title": "邊界 #1 · 邊界",
+    "text": "邊界 #1 · 邊界 尚未核對 圖面標值 圖面 外框 4000 · 4000 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位",
+    "reviewEnabled": true,
+    "reviewed": false,
+    "rebind": false,
+    "rebindOptions": [],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標"
+    ]
+   },
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   }
+  },
+  {
+   "name": "reviewed",
+   "ev": {
+    "id": "335c3901-a7b0-4c23-b541-1b96f0248de7",
+    "status": "confirmed-content",
+    "statusText": "已核對內容",
+    "title": "邊界 #1 · 邊界",
+    "text": "邊界 #1 · 邊界 已核對內容 圖面標值 圖面 外框 4000 · 4000 mm 現場量測 未記錄 正式模型值 無現行正式值 定位原頁範圍定位目標 已核對圖面與欄位",
+    "reviewEnabled": true,
+    "reviewed": true,
+    "rebind": false,
+    "rebindOptions": [],
+    "buttons": [
+     "定位原頁範圍",
+     "定位目標"
+    ]
+   },
+   "overflow": {
+    "scrollW": 390,
+    "innerW": 390,
+    "overflowX": false
+   },
+   "articleBox": {
+    "x": 83,
+    "y": 429.34375,
+    "width": 295,
+    "height": 318.59375
+   }
+  }
+ ],
+ "shots": [
+  "../r10n/R10n-390-1-records.png",
+  "../r10n/R10n-390-2-form.png",
+  "../r10n/R10n-390-3-saved.png",
+  "../r10n/R10n-390-4-reviewed.png",
+  "../r10n/R10n-390-5-locate.png"
+ ],
+ "panelOpenDuringSelect": false,
+ "panelOpenAfterSelect": true,
+ "evBox": {
+  "x": 83,
+  "y": 429.34375,
+  "width": 295,
+  "height": 318.59375
+ },
+ "panelOpenAfterLocate": true,
+ "errs": [
+  "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+ ]
+}

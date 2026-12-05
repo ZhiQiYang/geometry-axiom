@@ -1,0 +1,84 @@
+{
+ "steps": [
+  {
+   "name": "0-ordinary-placed",
+   "timber": [
+    "timber 1 27 20 role boundary",
+    "place 1 on 1 at-face e4 +u +n"
+   ]
+  },
+  {
+   "name": "1-ctx-menu-while-pair-dirty",
+   "menuVisible": true,
+   "edit": {
+    "disabled": true,
+    "title": "互頂輸入或候選尚未保存；請先確認或取消，再修改或重用單支角材",
+    "text": "編輯欄位"
+   },
+   "menuText": "角材 127 × 20 · 長 1000編輯欄位顯示全部刪除重用角材 在右欄編輯↑ ↓ 選擇 · Enter 執行 · Esc 關閉"
+  },
+  {
+   "name": "1c-after",
+   "pairVisible": true,
+   "rawSame": true,
+   "r11Visible": false,
+   "zeroWrite": true,
+   "diff": {},
+   "status": "尚未提交；兩支角色固定為壁邊材。"
+  },
+  {
+   "name": "2-ctx-menu-after-pair-cancel",
+   "menuVisible": true,
+   "edit": {
+    "disabled": false,
+    "title": "",
+    "text": "編輯欄位"
+   },
+   "menuText": "角材 127 × 20 · 長 1000編輯欄位顯示全部刪除重用角材 在右欄編輯↑ ↓ 選擇 · Enter 執行 · Esc 關閉"
+  },
+  {
+   "name": "2a-r11-open",
+   "r11": true,
+   "mode": "batch"
+  },
+  {
+   "name": "2b-r11-preview",
+   "confirmVisible": true,
+   "modeSelectVisible": false,
+   "pairVisible": false,
+   "zeroWrite": true,
+   "diff": {},
+   "r11Text": "修改角材欄位 寬 A（沿面）原定義相同 · 保持原值定義方式明選定義方式直接值型別來源直接值（mm）來源明選來源物件覆寫沒有覆寫選擇覆寫來源明設覆寫值覆寫來源明選來源覆寫值（mm） 厚 B（出面）原定義相同 · 保持原值定義方式明選定義方式直接值型別來源直接值（mm）來源明選來源物件覆寫沒有覆寫選擇覆寫來源明設覆寫值覆寫來源明選來源覆寫值（mm） 角色原定義相同 · 保持原值明選角色邊界材主支副支自訂 自訂優先序原定義相同 · 保持原值 延伸方向原定義相同 · 保持原值明選方向沿輪廓圖向右沿輪廓圖向左沿輪廓圖向下沿輪廓圖向上所選角材的原定義與來源角材 1A：直接值 27 mmB：直接值 20 mm角色 boundary · 優先序 1 · +u放置 1 · at-face e4 · +n已驗證完整候選；核對逐支來源與連動後確認。角材 1原定義角材 1A：直接值 27 mmB：直接值 20 mm角色 boundary · 優先序 1 · +u放置 1 · at-face e4 · +n候選定義角材 1A：直接值 27 mmB：直接值 22 mm角色 boundary · 優先序 1 · +u放置 1 · at-face e4 · +n完整連動影響{ \"timbers\": [ { \"id\": 1, \"before\": { \"surface\": 1, \"centerline\": 986, \"length\": 1000, \"u\": 0, \"v\": 973, \"dir\": \"+u\", \"side\": \"+n\", \"A\": 27, \"B\": 20, \"origin\": [ 0, 973, 2500 ], \"axes\": [ [ 1, 0, 0 ], [ 0, 1, 0 ], [ 0, 0, 1 ] ] }, \"after\": { \"surface\": 1, \"centerline\": "
+  },
+  {
+   "name": "2c-pair-entry-while-r11",
+   "modeSelectVisible": false,
+   "r11Visible": true
+  },
+  {
+   "name": "3-r11-cancel",
+   "zeroWrite": true,
+   "diff": {},
+   "r11Visible": false
+  },
+  {
+   "name": "3b-pair-preview-after-handoff",
+   "open": true,
+   "title": "確認連動變更",
+   "confirmDisabled": false
+  },
+  {
+   "name": "3c-cancel",
+   "zeroWrite": true
+  }
+ ],
+ "shots": [
+  "../r17-iso/R17iso-01-ctx-menu-pair-dirty.png",
+  "../r17-iso/R17iso-02-pair-raw-kept.png",
+  "../r17-iso/R17iso-03-r11-preview-pending.png",
+  "../r17-iso/R17iso-04-pair-preview-after-handoff.png"
+ ],
+ "errs": [
+  "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+ ]
+}

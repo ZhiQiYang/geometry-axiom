@@ -1,0 +1,138 @@
+{
+ "cases": [
+  {
+   "key": "S39-A27",
+   "scene": "surface 1 origin 0 0 2500 u +x v +y outline 0,0 500,0 500,39 1000,39 1000,1000 0,1000",
+   "input": {
+    "key": "S39-A27",
+    "scene": "r19-step39.scene",
+    "a": "e0",
+    "b": "e2",
+    "A": 27
+   },
+   "anchorOptions": [
+    " | 請選一條固定外邊",
+    "e0 | 外邊 e0 · 沿 u",
+    "e1 | 外邊 e1 · 沿 v",
+    "e2 | 外邊 e2 · 沿 u",
+    "e3 | 外邊 e3 · 沿 v",
+    "e4 | 外邊 e4 · 沿 u",
+    "e5 | 外邊 e5 · 沿 v"
+   ],
+   "dialogOpen": true,
+   "preview": "變更無法套用\n目前場景尚未改動。以下列出來源、邊界、網格配置及其依賴的連動結果；尺寸單位為 mm。確認後整筆套用，取消則保留原狀。\nboundary-pair begin 1 2 timber 1 27 20 role boundary timber 2 27 20 role boundary place 1 on 1 at-face e0 +u +n place 2 on 1 at-face e2 +u +n boundary-pair end\n互頂組與下游的完整影響\n互頂組 1＋2 · 新增\n角材 1 原：不存在\n角材 1 新：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e0；承載面 1；方向 +u、深度側 +n；選段 完整固定段；長軸區間 [0,500]，寬向 [0,27]；中線 13，長度 500；世界原點 [0,0,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n角材 2 原：不存在\n角材 2 新：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e2；承載面 1；方向 +u、深度側 +n；選段 完整固定段；長軸區間 [500,1000]，寬向 [39,66]；中線 52，長度 500；世界原點 [500,39,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n原中央接觸：無接觸記錄\n新中央接觸：無接觸記錄\n角材 1 · 組員\n原：不存在\n新：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e0；承載面 1；方向 +u、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [0,500]，寬向 [0,27]；中線 13，長度 500；世界原點 [0,0,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n原端面接觸：無接觸記錄\n新端面接觸：START @ 0；外輪廓邊 e5；實際接觸 [0,27] mm；FIXED\n新端面接觸：END @ 500；外輪廓邊 e1；實際接觸 [0,27] mm；FIXED\n完整來源定義\n角材 2 · 組員\n原：不存在\n新：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e2；承載面 1；方向 +u、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [500,1000]，寬向 [39,66]；中線 52，長度 500；世界原點 [500,39,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n原端面接觸：無接觸記錄\n新端面接觸：END @ 1000；外輪廓邊 e3；實際接觸 [39,66] mm；FIXED\n完整來源定義\n角材／面／來源\t中線：原 → 新\t長度：原 → 新\t世界位置／方向\n1／面 1 · 新增身分\t尚未存在 → 13\t尚未存在 → 500\t不存在 → [0, 0, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1]\n2／面 1 · 新增身分\t尚未存在 → 52\t尚未存在 → 500\t不存在 → [500, 39, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1]\n角材 2 · R6(d)/I6\n預期：full-width FIXED stop or approved boundary fixed-end exception\n實際：end 0 at 500 mm, cross [39,66], legal stops=0; R6(d): 端面需要恰好一個涵蓋全寬的合法擋面\n返回修改\n確認套用",
+   "confirm": {
+    "disabled": true,
+    "text": "確認套用"
+   },
+   "status": "輸入尚未保存；預覽確認後才寫入場景。",
+   "previewZeroWrite": {
+    "same": true,
+    "diff": {}
+   },
+   "cancelZeroWrite": {
+    "same": true,
+    "diff": {}
+   },
+   "errs": []
+  },
+  {
+   "key": "S39-A45",
+   "scene": "surface 1 origin 0 0 2500 u +x v +y outline 0,0 500,0 500,39 1000,39 1000,1000 0,1000",
+   "input": {
+    "key": "S39-A45",
+    "scene": "r19-step39.scene",
+    "a": "e0",
+    "b": "e2",
+    "A": 45,
+    "confirm": true
+   },
+   "anchorOptions": [
+    " | 請選一條固定外邊",
+    "e0 | 外邊 e0 · 沿 u",
+    "e1 | 外邊 e1 · 沿 v",
+    "e2 | 外邊 e2 · 沿 u",
+    "e3 | 外邊 e3 · 沿 v",
+    "e4 | 外邊 e4 · 沿 u",
+    "e5 | 外邊 e5 · 沿 v"
+   ],
+   "dialogOpen": true,
+   "preview": "確認連動變更\n目前場景尚未改動。以下列出來源、邊界、網格配置及其依賴的連動結果；尺寸單位為 mm。確認後整筆套用，取消則保留原狀。\nboundary-pair begin 1 2 timber 1 45 20 role boundary timber 2 45 20 role boundary place 1 on 1 at-face e0 +u +n place 2 on 1 at-face e2 +u +n boundary-pair end\n互頂組與下游的完整影響\n互頂組 1＋2 · 新增\n角材 1 原：不存在\n角材 1 新：壁邊材（boundary）；截面 A 45 × B 20 mm；來源 at-face e0；承載面 1；方向 +u、深度側 +n；選段 完整固定段；長軸區間 [0,500]，寬向 [0,45]；中線 22，長度 500；世界原點 [0,0,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n角材 2 原：不存在\n角材 2 新：壁邊材（boundary）；截面 A 45 × B 20 mm；來源 at-face e2；承載面 1；方向 +u、深度側 +n；選段 完整固定段；長軸區間 [500,1000]，寬向 [39,84]；中線 61，長度 500；世界原點 [500,39,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n原中央接觸：無接觸記錄\n新中央接觸：角材 1 END ↔ 角材 2 START；平面 500；實際接觸 [39,45] mm\n角材 1 · 組員\n原：不存在\n新：壁邊材（boundary）；截面 A 45 × B 20 mm；來源 at-face e0；承載面 1；方向 +u、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":45},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [0,500]，寬向 [0,45]；中線 22，長度 500；世界原點 [0,0,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n原端面接觸：無接觸記錄\n新端面接觸：START @ 0；外輪廓邊 e5；實際接觸 [0,45] mm；FIXED\n新端面接觸：END @ 500；外輪廓邊 e1；實際接觸 [0,39] mm；FIXED\n新端面接觸：END @ 500；角材 2；實際接觸 [39,45] mm\n完整來源定義\n角材 2 · 組員\n原：不存在\n新：壁邊材（boundary）；截面 A 45 × B 20 mm；來源 at-face e2；承載面 1；方向 +u、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":45},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [500,1000]，寬向 [39,84]；中線 61，長度 500；世界原點 [500,39,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n原端面接觸：無接觸記錄\n新端面接觸：START @ 500；角材 1；實際接觸 [39,45] mm\n新端面接觸：END @ 1000；外輪廓邊 e3；實際接觸 [39,84] mm；FIXED\n完整來源定義\n角材／面／來源\t中線：原 → 新\t長度：原 → 新\t世界位置／方向\n1／面 1 · 新增身分\t尚未存在 → 22\t尚未存在 → 500\t不存在 → [0, 0, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1]\n2／面 1 · 新增身分\t尚未存在 → 61\t尚未存在 → 500\t不存在 → [500, 39, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1]\n取消，保留原狀\n確認套用",
+   "confirm": {
+    "disabled": false,
+    "text": "確認套用"
+   },
+   "status": "輸入尚未保存；預覽確認後才寫入場景。",
+   "previewZeroWrite": {
+    "same": true,
+    "diff": {}
+   },
+   "confirmed": {
+    "timber": [
+     "boundary-pair begin 1 2",
+     "timber 1 45 20 role boundary",
+     "timber 2 45 20 role boundary",
+     "place 1 on 1 at-face e0 +u +n",
+     "place 2 on 1 at-face e2 +u +n",
+     "boundary-pair end"
+    ],
+    "undoDelta": 1
+   },
+   "undo": {
+    "backToBefore": true,
+    "timber": []
+   },
+   "redo": {
+    "sameAsConfirmed": true,
+    "timber": [
+     "boundary-pair begin 1 2",
+     "timber 1 45 20 role boundary",
+     "timber 2 45 20 role boundary",
+     "place 1 on 1 at-face e0 +u +n",
+     "place 2 on 1 at-face e2 +u +n",
+     "boundary-pair end"
+    ]
+   },
+   "errs": []
+  },
+  {
+   "key": "MID-A27",
+   "scene": "surface 1 origin 0 0 2500 u +x v +y outline 0,0 400,0 400,13 600,13 600,0 1000,0 1000,1000 0,1000",
+   "input": {
+    "key": "MID-A27",
+    "scene": "r19-midcol.scene",
+    "a": "e0",
+    "b": "e2",
+    "A": 27
+   },
+   "anchorOptions": [
+    " | 請選一條固定外邊",
+    "e0 | 外邊 e0 · 沿 u",
+    "e1 | 外邊 e1 · 沿 v",
+    "e2 | 外邊 e2 · 沿 u",
+    "e3 | 外邊 e3 · 沿 v",
+    "e4 | 外邊 e4 · 沿 u",
+    "e5 | 外邊 e5 · 沿 v",
+    "e6 | 外邊 e6 · 沿 u",
+    "e7 | 外邊 e7 · 沿 v"
+   ],
+   "dialogOpen": true,
+   "preview": "變更無法套用\n目前場景尚未改動。以下列出來源、邊界、網格配置及其依賴的連動結果；尺寸單位為 mm。確認後整筆套用，取消則保留原狀。\nboundary-pair begin 1 2 timber 1 27 20 role boundary timber 2 27 20 role boundary place 1 on 1 at-face e0 +u +n place 2 on 1 at-face e2 +u +n boundary-pair end\n互頂組與下游的完整影響\n互頂組 1＋2 · 新增\n角材 1 原：不存在\n角材 1 新：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e0；承載面 1；方向 +u、深度側 +n；選段 完整固定段；長軸區間 [0,400]，寬向 [0,27]；中線 13，長度 400；世界原點 [0,0,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n角材 2 原：不存在\n角材 2 新：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e2；承載面 1；方向 +u、深度側 +n；選段 完整固定段；長軸區間 [400,600]，寬向 [13,40]；中線 26，長度 200；世界原點 [400,13,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n原中央接觸：無接觸記錄\n新中央接觸：角材 1 END ↔ 角材 2 START；平面 400；實際接觸 [13,27] mm\n角材 1 · 組員\n原：不存在\n新：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e0；承載面 1；方向 +u、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [0,400]，寬向 [0,27]；中線 13，長度 400；世界原點 [0,0,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n原端面接觸：無接觸記錄\n新端面接觸：START @ 0；外輪廓邊 e7；實際接觸 [0,27] mm；FIXED\n新端面接觸：END @ 400；外輪廓邊 e1；實際接觸 [0,13] mm；FIXED\n新端面接觸：END @ 400；角材 2；實際接觸 [13,27] mm\n完整來源定義\n角材 2 · 組員\n原：不存在\n新：壁邊材（boundary）；截面 A 27 × B 20 mm；來源 at-face e2；承載面 1；方向 +u、深度側 +n；選段 完整固定段；截面來源 {\"A\":{\"mode\":\"direct\",\"value\":27},\"B\":{\"mode\":\"direct\",\"value\":20}}；長軸區間 [400,600]，寬向 [13,40]；中線 26，長度 200；世界原點 [400,13,2500]，長／A／B 軸 [[1,0,0],[0,1,0],[0,0,1]]\n原端面接觸：無接觸記錄\n新端面接觸：START @ 400；角材 1；實際接觸 [13,27] mm\n完整來源定義\n角材／面／來源\t中線：原 → 新\t長度：原 → 新\t世界位置／方向\n1／面 1 · 新增身分\t尚未存在 → 13\t尚未存在 → 400\t不存在 → [0, 0, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1]\n2／面 1 · 新增身分\t尚未存在 → 26\t尚未存在 → 200\t不存在 → [400, 13, 2500] · 長/A/B軸 [1, 0, 0] / [0, 1, 0] / [0, 0, 1]\n角材 2 · R6(d)/I6\n預期：full-width FIXED stop or approved boundary fixed-end exception\n實際：end 1 at 600 mm, cross [13,40], legal stops=0; R6(d): 端面需要恰好一個涵蓋全寬的合法擋面\n返回修改\n確認套用",
+   "confirm": {
+    "disabled": true,
+    "text": "確認套用"
+   },
+   "status": "輸入尚未保存；預覽確認後才寫入場景。",
+   "previewZeroWrite": {
+    "same": true,
+    "diff": {}
+   },
+   "cancelZeroWrite": {
+    "same": true,
+    "diff": {}
+   },
+   "errs": []
+  }
+ ],
+ "browser": "158.0.8127.36"
+}
