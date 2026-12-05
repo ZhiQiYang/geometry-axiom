@@ -5,13 +5,15 @@
  *   GEOMETRY_TEST_URL=http://localhost:18877/ node tests/integration/r07_close_prompt_browser.cjs
  * 操作都走畫面控制項。保存用注入的 showSaveFilePicker 收下位元組（不代表 OS 檔案對話框）；
  * 開檔走既有 file chooser 後備路徑。底圖由頁內 canvas 自繪兩個矩形房間。
- * 關閉用 page.close({runBeforeUnload:true})：有提醒時按「取消」，頁面留下可續測；沒提醒時頁面關閉。
+ * 關閉用 page.close({runBeforeUnload:true})：有提醒時按「取消」，頁面留下；沒提醒時頁面關閉。
+ * 每個情境各開一個 context，只在最後關閉一次；某情境失敗或例外不影響其他情境，一次列出全部失敗。
+ * 前置專案（範例／加底圖／加校準／加暫停候選）在一個不做關閉測試的頁面依序保存成位元組，各情境從開檔起步。
  */
 const {chromium}=require('playwright');
 const URL_=process.env.GEOMETRY_TEST_URL;
 if(!URL_)throw Error('GEOMETRY_TEST_URL must identify an isolated service');
 const checks=[];
-let failed=0;
+let failed=0,fatal=0;
 function check(name,actual,expected){
   const ok=JSON.stringify(actual)===JSON.stringify(expected);
   checks.push({name,ok,actual});if(!ok)failed++;
@@ -83,70 +85,96 @@ async function calibrate(p){
 async function candidates(p){await p.selectOption('#roomNewMethod','candidates');await p.waitForTimeout(400);await p.click('#roomNew');await p.waitForTimeout(3500);}
 async function park(p){await p.click('#roomCandidatesPark');await p.waitForTimeout(1500);}
 
+async function scenario(browser,name,fn){
+  let context=null,page=null;
+  try{({context,page}=await openPage(browser));await fn(page);}
+  catch(e){fatal++;failed++;console.log('FAIL '+name+' 例外（本情境中止，其他情境照跑）'+String(e.stack||e).split('\n').slice(0,3).join(' | '));}
+  finally{if(page)check(name+' 頁面錯誤',page.__errors,[]);await context?.close().catch(()=>{});}
+}
+const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');return fx[key];};
+
 (async()=>{
   const browser=await chromium.launch();
-  let saved=null;
+  const fx={};
   try{
+    // 前置：依序保存四份專案位元組；本頁不做關閉測試。
+    await scenario(browser,'R07-0 前置專案',async page=>{
+      await example(page);fx.example=await save(page);
+      await enterFace(page);await underlay(page);fx.underlay=await save(page);
+      await calibrate(page);fx.calib=await save(page);
+      await candidates(page);await park(page);await leaveFace(page);fx.parked=await save(page);
+    });
     // 1. 空白：不提醒
-    {const {context,page}=await openPage(browser);
+    await scenario(browser,'R07-1',async page=>{
       check('R07-1 空白頁 dirty',(await state(page)).dirty,false);
-      check('R07-1 空白頁關閉不提醒',await closePrompts(page),false);await context.close();}
-    // 2. 依序加入未存內容；每段先存檔，只留這一段未存
-    {const {context,page}=await openPage(browser);
-      await example(page);await save(page);
-      await enterFace(page);await underlay(page);
+      check('R07-1 空白頁關閉不提醒',await closePrompts(page),false);});
+    // 2–6. 從前一段已存的專案開檔，只留這一段未存
+    await scenario(browser,'R07-2',async page=>{
+      await openFile(page,need(fx,'example'));await enterFace(page);await underlay(page);
       check('R07-2 未存底圖 dirty',(await state(page)).dirty,true);
-      check('R07-2 未存底圖關閉提醒',await closePrompts(page),true);
-      await save(page);await calibrate(page);
+      check('R07-2 未存底圖關閉提醒',await closePrompts(page),true);});
+    await scenario(browser,'R07-3',async page=>{
+      await openFile(page,need(fx,'underlay'));await enterFace(page);await calibrate(page);
       check('R07-3 未存校準 mmPerPx',(await state(page)).mmPerPx,10);
-      check('R07-3 未存校準關閉提醒',await closePrompts(page),true);
-      await save(page);await candidates(page);
+      check('R07-3 未存校準關閉提醒',await closePrompts(page),true);});
+    await scenario(browser,'R07-4',async page=>{
+      await openFile(page,need(fx,'calib'));await enterFace(page);await candidates(page);
       check('R07-4 未暫停候選列數',(await state(page)).candidates>0,true);
-      check('R07-4 未暫停候選關閉提醒',await closePrompts(page),true);
-      await park(page);
+      check('R07-4 未暫停候選關閉提醒',await closePrompts(page),true);});
+    await scenario(browser,'R07-5',async page=>{
+      await openFile(page,need(fx,'calib'));await enterFace(page);await candidates(page);await park(page);
       check('R07-5 暫停未存 dirty',(await state(page)).dirty,true);
-      check('R07-5 暫停未存關閉提醒',await closePrompts(page),true);
-      await leaveFace(page);saved=await save(page);
+      check('R07-5 暫停未存關閉提醒',await closePrompts(page),true);});
+    await scenario(browser,'R07-6',async page=>{
+      await openFile(page,need(fx,'calib'));await enterFace(page);await candidates(page);await park(page);
+      await leaveFace(page);await save(page);
       check('R07-6 已保存 dirty',(await state(page)).dirty,false);
-      check('R07-6 已保存（含暫停候選）關閉不提醒',await closePrompts(page),false);
-      check('R07-2..6 頁面錯誤',page.__errors,[]);await context.close();}
-    // 3. 新分頁開啟已保存專案：候選恢復、不提醒
-    {const {context,page}=await openPage(browser);
-      await openFile(page,saved);await enterFace(page);
+      check('R07-6 已保存（含暫停候選）關閉不提醒',await closePrompts(page),false);});
+    // 12–13. 未暫停候選由保存前同步寫入專案（I65）並存檔：不提醒；存檔後又在本分頁排除一列：要提醒
+    await scenario(browser,'R07-12',async page=>{
+      await openFile(page,need(fx,'calib'));await enterFace(page);await candidates(page);await save(page);
+      const s=await state(page);
+      check('R07-12 未暫停候選存檔後 dirty、有列',{dirty:s.dirty,rows:s.candidates>0},{dirty:false,rows:true});
+      check('R07-12 未暫停候選已存檔關閉不提醒',await closePrompts(page),false);});
+    await scenario(browser,'R07-13',async page=>{
+      await openFile(page,need(fx,'calib'));await enterFace(page);await candidates(page);await save(page);
+      await page.locator('[data-room-exclude]').first().click();await page.waitForTimeout(500);
+      check('R07-13 存檔後排除列 dirty（未寫入專案）',(await state(page)).dirty,false);
+      check('R07-13 未暫停、存檔後排除列關閉提醒',await closePrompts(page),true);});
+    // 7. 新分頁開啟已保存專案：候選恢復、不提醒
+    await scenario(browser,'R07-7',async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
       const s=await state(page);
       check('R07-7 開檔後 dirty',s.dirty,false);check('R07-7 開檔恢復候選',s.candidates>0,true);
-      check('R07-7 開檔未改關閉不提醒',await closePrompts(page),false);await context.close();}
-    // 4. 開檔後在暫停狀態排除一列（只在本分頁）：要提醒
-    {const {context,page}=await openPage(browser);
-      await openFile(page,saved);await enterFace(page);
+      check('R07-7 開檔未改關閉不提醒',await closePrompts(page),false);});
+    // 8. 開檔後在暫停狀態排除一列（只在本分頁）：要提醒
+    await scenario(browser,'R07-8',async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
       await page.locator('[data-room-exclude]').first().click();await page.waitForTimeout(500);
       check('R07-8 排除列後 dirty（未寫入專案）',(await state(page)).dirty,false);
-      check('R07-8 排除列未寫入專案關閉提醒',await closePrompts(page),true);
-      check('R07-7..8 頁面錯誤',page.__errors,[]);await context.close();}
-    // 5. 開檔後、候選仍暫停且與專案相同，但本分頁另有只在記憶體的草稿：要提醒（main 由候選順帶攔下，不可失去）
-    {const {context,page}=await openPage(browser);
-      await openFile(page,saved);await enterFace(page);
+      check('R07-8 排除列未寫入專案關閉提醒',await closePrompts(page),true);});
+    // 9–10. 候選與專案相同，但本分頁另有只在記憶體的草稿：要提醒（main 由候選順帶攔下，不可失去）。
+    // R07-9 即驗證回報的場景 M（人工房間草稿）。
+    await scenario(browser,'R07-9',async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
       await page.selectOption('#roomNewMethod','manual');await page.waitForTimeout(400);await page.click('#roomNew');await page.waitForTimeout(2000);
       const w=await page.evaluate(()=>({work:RoomCollectionWorkspace.hasWork,dirty:!!ReferenceWorkspace.context().dirty}));
       check('R07-9 人工房間草稿進行中、dirty',w,{work:true,dirty:false});
-      check('R07-9 人工房間草稿加已存暫停候選關閉提醒',await closePrompts(page),true);
-      check('R07-9 頁面錯誤',page.__errors,[]);await context.close();}
-    {const {context,page}=await openPage(browser);
-      await openFile(page,saved);await enterFace(page);
+      check('R07-9 人工房間草稿加已存暫停候選關閉提醒',await closePrompts(page),true);});
+    await scenario(browser,'R07-10',async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
       await page.click('#ulCalibStart');await page.waitForTimeout(300);await clickImgPx(page,30,30);
       const w=await page.evaluate(()=>({pts:fe.ulCalib?.pts?.length??0,dirty:!!ReferenceWorkspace.context().dirty}));
       check('R07-10 校準草稿點數、dirty',w,{pts:1,dirty:false});
-      check('R07-10 校準草稿加已存暫停候選關閉提醒',await closePrompts(page),true);
-      check('R07-10 頁面錯誤',page.__errors,[]);await context.close();}
-    // 6. 開檔後按候選列恢復核對（編輯器在用、不再是暫停）：要提醒
-    {const {context,page}=await openPage(browser);
-      await openFile(page,saved);await enterFace(page);
+      check('R07-10 校準草稿加已存暫停候選關閉提醒',await closePrompts(page),true);});
+    // 11. 開檔後按候選列恢復核對（編輯器在用）：要提醒。驗證回報的場景 V。
+    await scenario(browser,'R07-11',async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
       await page.locator('[data-room-candidate]').first().click();await page.waitForTimeout(1500);
       check('R07-11 恢復核對後 dirty',(await state(page)).dirty,false);
-      check('R07-11 恢復核對關閉提醒',await closePrompts(page),true);
-      check('R07-11 頁面錯誤',page.__errors,[]);await context.close();}
-  }catch(e){failed++;console.log('FAIL fatal '+(e.stack||e));}
+      check('R07-11 恢復核對關閉提醒',await closePrompts(page),true);});
+  }catch(e){failed++;fatal++;console.log('FAIL fatal '+(e.stack||e));}
   finally{await browser.close();}
-  console.log(JSON.stringify({passed:checks.filter(c=>c.ok).length,failed,total:checks.length}));
+  console.log(JSON.stringify({passed:checks.filter(c=>c.ok).length,failed,fatal,total:checks.length}));
   process.exitCode=failed?1:0;
 })();

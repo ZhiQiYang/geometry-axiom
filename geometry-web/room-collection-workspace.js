@@ -399,6 +399,10 @@ const RoomCollectionWorkspace = (() => {
   // it is judged again from storage (R51 fingerprints only) instead of keeping a runtime verdict.
   function mirrorsStoredDraft(s, bid) {
     if (!s.parked || (!s.stale && !s.nativePending) || s.expired || s.active !== null || s.committing || s.bid !== bid || !ownsSession(s)) return false;
+    return equalsStoredDraft(s);
+  }
+  // The session's rows, analysis and anchor are value-for-value the project's stored draft (I65).
+  function equalsStoredDraft(s) {
     try { return canonical(Drafts().persistValue(draftFromSession(s))) === canonical(W().readFeatureAttachment(Drafts().KIND, token())); }
     catch (_) { return false; }
   }
@@ -485,8 +489,8 @@ const RoomCollectionWorkspace = (() => {
     }
   }
   window.addEventListener('project-info-changed',()=>{ if(!writingCandidates) invalidateCandidates(); });
-  // R07（決策包第 7 題）：暫停後與專案草稿逐值相同的候選已寫入專案（I65），存沒存交給專案 dirty 的關閉提醒，
-  // 這裡不再另攔；只在本分頁的候選（未暫停、或暫停後又改了列狀態）照舊提醒。
+  // R07（決策包第 7 題）：沒有編輯中的列、且與專案草稿逐值相同的候選已寫入專案（I65 的暫停或保存前同步），
+  // 存沒存交給專案 dirty 的關閉提醒，這裡不再另攔；只在本分頁的候選（編輯中、或寫入後又改了列狀態）照舊提醒。
   // 本分頁另有只在記憶體的草稿（人工房間、輪廓、外環、校準）時也照舊提醒：main 由這裡順帶攔下，不可失去。
   window.addEventListener('beforeunload',event=>{if(hasUnacceptedCandidates()&&!candidatesWrittenToProject()){event.preventDefault();event.returnValue='';}});
   function tabHoldsOtherDraft() {
@@ -494,8 +498,8 @@ const RoomCollectionWorkspace = (() => {
   }
   function candidatesWrittenToProject() {
     const s=candidateSession;
-    if(!s||!s.parked||s.active!==null||s.committing||!ownsSession(s)||tabHoldsOtherDraft())return false;
-    try{return canonical(Drafts().persistValue(draftFromSession(s)))===canonical(W().readFeatureAttachment(Drafts().KIND,token()));}catch(_){return false;}
+    if(!s||s.active!==null||s.committing||!ownsSession(s)||tabHoldsOtherDraft())return false;
+    return equalsStoredDraft(s);
   }
   function hasUnacceptedCandidates() {
     const s=candidateSession;
