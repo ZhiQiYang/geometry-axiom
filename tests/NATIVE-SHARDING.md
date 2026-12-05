@@ -4,6 +4,37 @@
 
 完成片段遷移後，套件宣告／精確計數改讀 `suites.d/`，新成本改讀 `native-costs.d/` 與 `registry-evidence/native/`；下文四份歷史原件及其原值保留。正式六片拒絕缺成本，不以歷史 scalar replay 的 1000 ms 預設替新 suite 補值。新增流程、真 CI census／成本匯入、來源到期承繼、確定性遷移及與單次建置補丁的關係見 [FRAGMENTED-REGISTRIES.md](FRAGMENTED-REGISTRIES.md)。
 
+## 2026-12-05 收緊 7 個未釘值的 ci-report 上限
+
+PR #540 的 native 1/6 跑了 1214 秒（建置加執行），`native_shard_receipts.py` 的 `<1200` 檢查因此拒收。
+
+原因有兩層：
+
+- `py:test_geo318_reading_a_oracle` 與 `py:test_gdi_contract` 的 `historical-timings` 成本已經失真。模型分別是 0.8 s 與 0.2 s，2026-12-02 到 12-05 的 CI 實測是 101–151 s 與 50–71 s。main 的分配把兩者和 `py:test_geo261_timber_capacity_host`（實測 404–656 s）放在同一片。
+- 那份分配走的是 envelope 退路：scenario 計畫裡有一片的 envelope 達 1065 s，超過 1050 s，才退回 envelope 貪婪法。
+
+歷史成本不可改寫（`R386_NATIVE_NO_REWRITE_HISTORICAL_UNIVERSE`）。8 個值為 120 s 的佔位上限都被 `tests/test_unittest_runner.py` 釘住，改它們會讓 bridge 突變紀錄過期。
+
+本次只收緊沒有被測試釘值的 `ci-report` 上限。規則是取以下三者的最大值，再進位到 5 s：
+
+- 同期 CI 最大值 × 1.25
+- 收據秒數 + 1 s
+- 5 s
+
+| suite | 收據秒 | CI 次數 | CI 最大秒 | 舊上限 s | 新上限 s |
+| --- | --- | --- | --- | --- | --- |
+| `py:test_builder_token_owners` | 135.96 | 17 | 145.6 | 200 | 185 |
+| `py:test_panel_fill_builder` | 41.76 | 19 | 52.8 | 80 | 70 |
+| `py:test_source_timber_schedule` | 8.38 | 19 | 8.8 | 30 | 15 |
+| `py:test_w1_derived_host_projection` | 3.62 | 19 | 7.1 | 30 | 10 |
+| `node:source_schedule_app` | 0.13 | 18 | 0.2 | 10 | 5 |
+| `node:source_timber_schedule` | 0.14 | 19 | 0.2 | 10 | 5 |
+| `node:w1_skeleton_presentation` | 0.13 | 18 | 0.1 | 10 | 5 |
+
+改後每片 envelope 都低於 1050 s，planner 保留 scenario 計畫，三個重 suite 分在 1、2、4 片。下列項目都沒變：來源原件、`source_sha256`、收據條件（`seconds*1000 < upper < 1200000`）、planner 程式碼、六片、35 分鐘、`<1200`。
+
+這是重新平衡，不是根治。新增 suite 的 PR 會重新洗牌，兩個失真的歷史成本仍可能和重 suite 同片。要根治，得讓真 CI 收據只能「調高」歷史成本：這要改 planner 程式碼（突變裁判雜湊範圍），再由維護方跑 `Native suite measurement` 並匯入收據。
+
 ## R03 新 suite 的獨立工作樹量測（基底 fa83e6ad）
 
 R03 本片的完整基底是 `fa83e6ad8444c569b9f2f5e91f2de9a5622a92cb`。新增
