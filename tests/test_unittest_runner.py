@@ -994,10 +994,6 @@ class NativeShardCoverage(unittest.TestCase):
         # 318-suite history and the current 324-suite/six-shard plan.
         profiles = native_shards.measured_profiles()
         added = native_shards.added_suite_costs()
-        # New fragments must pass the original receipt/declaration/source
-        # validator before they leave this historical 321-suite scope.
-        # Merely inventing a new/ row and an added-cost dictionary is not proof.
-        verified = native_registry.timing_profile(run_all.ROOT)['added']
         fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
                               | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES
                               | H7_ADDED_SUITES)
@@ -1090,7 +1086,7 @@ class NativeShardCoverage(unittest.TestCase):
                          'H7_NEW_SUITES_EXACT_CENSUS')
         self.assertEqual(H7_ADDED_COSTS, {name: added.get(name) for name in H7_ADDED_SUITES},
                          'H7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
-        self.assertEqual(
+        self.assertSetEqual(
             R396_ADDED_SUITES,
             historical_additions
             - R380_ADDED_SUITES - R379_ADDED_SUITES - R17_ADDED_SUITES
@@ -1104,6 +1100,8 @@ class NativeShardCoverage(unittest.TestCase):
             - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES
             - R03_ADDED_SUITES,
             'Z2_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        # Validate the complete receipts before replaying the 321-suite history.
+        verified = native_registry.timing_profile(run_all.ROOT)['added']
         self.assertEqual(verified, added,
                          'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY')
         historical_names = set(profiles[0]) - set(added)
