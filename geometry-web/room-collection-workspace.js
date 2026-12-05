@@ -498,14 +498,18 @@ const RoomCollectionWorkspace = (() => {
   function tabHoldsOtherDraft() {
     try{return !!(instance?.intent||lease||RoomOutlineWorkspace.hasWork||fe.draft.pts.length||fe.ulCalib?.pts?.length);}catch(_){return true;}
   }
+  // 決策包第 7 題、I65（公理層.md:1977）：只有證明已寫入專案的候選才免提醒。判斷時發生例外就無法證明，
+  // 這兩個判斷與 equalsStoredDraft、tabHoldsOtherDraft 同一方向：當作未寫入、有未接受候選，照樣提醒。
   function candidatesWrittenToProject() {
     const s=candidateSession;
-    if(!s||s.active!==null||s.committing||!ownsSession(s)||tabHoldsOtherDraft())return false;
-    return equalsStoredDraft(s);
+    try{
+      if(!s||s.active!==null||s.committing||!ownsSession(s)||tabHoldsOtherDraft())return false;
+      return equalsStoredDraft(s);
+    }catch(_){return false;}
   }
   function hasUnacceptedCandidates() {
     const s=candidateSession;
-    try{return !!s&&ownsSession(s)&&!s.expired&&s.candidates.some(c=>c.status!=='accepted');}catch(_){return false;}
+    try{return !!s&&ownsSession(s)&&!s.expired&&s.candidates.some(c=>c.status!=='accepted');}catch(_){return true;}
   }
   function receiveCandidates(bid,result,request,expected) {
     const stamp=candidateStamp(bid),runId=crypto.randomUUID(),page=W().active(bid);
@@ -538,7 +542,18 @@ const RoomCollectionWorkspace = (() => {
     const raw={...value.rawInputs};
     for(const id of ['refRoomVertices','refRoomLength','refRoomEdge']){const el=document.getElementById(id);if(el)raw[id]=el.value;}
     if(Object.values(raw).some(v=>v.length>20000))throw Error('候選輸入超過容量；請縮短後再暫停。');
-    Object.assign(row,{points:value.points,dimensions:value.dimensions,rawInputs:raw,revision:value.revision,reviewed:false});
+    const next={points:value.points,dimensions:value.dimensions,rawInputs:raw};
+    Object.assign(row,next,{revision:revisionAfterEdit(row,next,value.revision),reviewed:false});
+  }
+  // I65（公理層.md:1977–1978）：修正後又改回專案草稿裡的值，列值與專案草稿逐值相同；修訂號跟著回到那一版，
+  // 不因中途的修正誤報未寫入，再暫停也不多一筆復原步驟。讀不到或不相同時照舊用編輯器的修訂號。
+  function revisionAfterEdit(row,next,edited) {
+    try{
+      const stored=W().readFeatureAttachment(Drafts().KIND,token())?.rows?.find(item=>item.rowKey===String(row.id));
+      if(!stored)return edited;
+      const mine=Drafts().rowFromLive({...row,...next,revision:stored.draftRevision},stored.ordinal);
+      return canonical(mine)===canonical(stored)?stored.draftRevision:edited;
+    }catch(_){return edited;}
   }
   async function releaseCandidateEditor(s) {
     if(lease||instance?.busy||currentDialog||W().history.group)throw Error('房間預覽或交易尚未結束，請先確認、取消或恢復結果。');

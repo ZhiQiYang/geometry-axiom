@@ -177,3 +177,46 @@ test('R07-V16 候選工作經回執恢復而過期（R52）：不攔',async()=>{
  assert.equal(f.workspace.candidateWorkOnlyInTab,false);
  assert.equal(f.prompts(),false);
 });
+
+// I65（公理層.md:1977–1978）：恢復核對後改了值、又改回專案草稿裡的值。列值與專案草稿逐值相同，
+// 暫停不得改寫專案草稿（值未變時不新增步驟）；修訂號跟著回到專案草稿那一版。
+// 編輯器的快照由測試給：內容與原列相同、修訂號因中途兩次修正已加二（真編輯器 room-outline-workspace.js:240 的行為）。
+// 快照在選取當下取一次固定值：暫停會先後兩次讀快照（parkCandidates 與 releaseCandidateEditor），兩次須相同。
+const editorSnapshot=(f,change)=>{const row=f.workspace.__r07.session().candidates[0];
+ const value=change({candidateId:row.id,points:structuredClone(row.points),dimensions:structuredClone(row.dimensions),rawInputs:structuredClone(row.rawInputs),revision:(row.revision||0)+2});
+ f.outline.snapshot=()=>structuredClone(value);};
+test('R07-V17 恢復核對、改值又改回原值、再暫停：專案草稿逐值不變、不攔',async()=>{
+ const f=await ready();await f.workspace.parkCandidates();
+ const before=f.stored();
+ await f.workspace.selectCandidate(0);editorSnapshot(f,v=>v);
+ await f.workspace.parkCandidates();
+ assert.equal(f.snapshot().active,null);
+ assert.deepEqual(f.stored(),before);
+ assert.equal(f.prompts(),false);
+});
+test('R07-V18 對照：恢復核對、改了值、再暫停：寫入新值，修訂號加一',async()=>{
+ const f=await ready();await f.workspace.parkCandidates();
+ const before=f.stored();
+ await f.workspace.selectCandidate(0);editorSnapshot(f,v=>({...v,rawInputs:{...v.rawInputs,refRoomLength:'1234'},revision:v.revision-1}));
+ await f.workspace.parkCandidates();
+ const after=f.stored();
+ assert.equal(after.rows[0].rawInputs.refRoomLength,'1234');
+ assert.equal(after.rows[0].draftRevision,before.rows[0].draftRevision+1);
+ assert.equal(f.prompts(),false,'已寫入專案');
+});
+// 決策包第 7 題、I65（公理層.md:1977）：只有證明已寫入專案的候選才免提醒。判斷時發生例外，無法證明，
+// 與 equalsStoredDraft、tabHoldsOtherDraft 同一方向：當作有只在本分頁的工作，攔。
+test('R07-V19 判斷有無未接受候選時發生例外：當作有，攔',async()=>{
+ const f=await ready();f.workspace.flushCandidates();
+ assert.equal(f.prompts(),false,'前提：只有候選時不攔');
+ Object.defineProperty(f.workspace.__r07.session(),'candidates',{configurable:true,get(){throw Error('broken');}});
+ assert.equal(f.workspace.candidateWorkOnlyInTab,true);
+ assert.equal(f.prompts(),true);
+});
+test('R07-V20 讀不到目前專案（token 例外）：不拋出、當作有，攔',async()=>{
+ const f=await ready();f.workspace.flushCandidates();
+ assert.equal(f.prompts(),false,'前提：只有候選時不攔');
+ f.W.getProjectState=()=>{throw Error('no project');};
+ assert.equal(f.workspace.candidateWorkOnlyInTab,true);
+ assert.equal(f.prompts(),true);
+});
