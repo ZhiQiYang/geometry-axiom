@@ -25,7 +25,7 @@ function harness(guides=[]){
   const sandbox={document,window:{},ReferenceWorkspace:{escape:x=>x,context:()=>context,getProjectState:()=>({contextToken:token})},oc:{edit:false},
     surfNormalLabel:()=>'+Z',appendParameterSourceLinks(){},refreshActive:async()=>{},feAfterChange:async()=>{},
     apiRequest:async command=>{calls.push(command);if(pause&&command===pause.command){const saved=pause;pause=null;saved.reached.resolve();await saved.gate.promise;}
-      if(command==='references')return referenceFailure?{ok:false,error:'read failed'}:structuredClone(refs);
+      if(command==='references'){if(referenceFailure==='throw')throw Error('read failed');return referenceFailure?{ok:false,error:'read failed'}:structuredClone(refs);}
       if(command==='surfaces')return {ok:true,surfaces:[{id:1},{id:2}]};
       if(command==='newid')return idFailure?{ok:false,error:'id unavailable'}:{ok:true,datum:2,guide:100+refs.guides.length};
       throw Error('unexpected read: '+command);},
@@ -35,7 +35,7 @@ function harness(guides=[]){
   return {nodes,calls,writes,open:()=>sandbox.openManager(),select:(surface,datum)=>{nodes.get('datum-surface').value=surface;nodes.get('datum-select').value=datum;},
     submit:()=>nodes.get('datum-attach-form').onsubmit({preventDefault(){}}),
     snapshot:()=>JSON.stringify(refs.guides),feedback:()=>nodes.get('datum-feedback').textContent,
-    add:g=>refs.guides.push(structuredClone(g)),failReferences:()=>{referenceFailure=true;},failIds:()=>{idFailure=true;},
+    add:g=>refs.guides.push(structuredClone(g)),failReferences:(mode=true)=>{referenceFailure=mode;},failIds:()=>{idFailure=true;},
     replaceProject:()=>{context={};token='project-b';},hold:command=>{const gate=deferred(),reached=deferred();pause={command,gate,reached};return {...gate,reached:reached.promise};}};
 }
 const datum=(id,surface=1,value=0)=>({id,surface,datum:value,source:'datum',segments:[]});
@@ -69,9 +69,16 @@ test('B188_D12_TYPED_PAIR: another face, another datum and a local line remain i
   assert.equal(h.writes.length,2,'B188_D12_TYPED_PAIR');assert.match(h.writes[0],/ 2 datum 0$/,'B188_D12_TYPED_PAIR');assert.match(h.writes[1],/ 1 datum 1$/,'B188_D12_TYPED_PAIR');
   assert.doesNotMatch(h.feedback(),/原已引用/,'B188_D12_TYPED_PAIR');
 });
-test('B188_D12_READ_FAILURE: failed current references must never fall through to a write',async()=>{
-  const h=harness();await h.open();h.select(1,0);h.failReferences();await h.submit();await settle();
-  assert.equal(h.writes.length,0,'B188_D12_READ_FAILURE');assert.match(h.feedback(),/無法|failed/,'B188_D12_READ_FAILURE');
+// The former zero-write on a failed references read existed only for the
+// withdrawn de-duplication. The read now only computes the hint, so a failed
+// read (ok:false or thrown) still writes once, without a hint.
+test('B188_D12_READ_FAILURE: a failed hint read still writes once and shows no hint',async()=>{
+  for(const mode of [true,'throw']){
+    const h=harness([datum(7)]);await h.open();h.select(1,0);h.failReferences(mode);await h.submit();await settle();
+    assert.deepEqual(h.writes,['line guide 101 1 datum 0'],'B188_D12_READ_FAILURE '+mode);
+    assert.equal(h.calls.includes('newid'),true,'B188_D12_READ_FAILURE '+mode);
+    assert.doesNotMatch(h.feedback(),/原已引用/,'B188_D12_READ_FAILURE '+mode);
+  }
 });
 test('B188_D12_FROZEN_SELECTION: changing selectors during a read cannot retarget the original click',async()=>{
   const h=harness();await h.open();h.select(1,0);const gate=h.hold('newid'),task=h.submit();await gate.reached;h.select(2,1);gate.resolve();await task;await settle();

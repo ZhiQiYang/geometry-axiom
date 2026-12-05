@@ -634,13 +634,15 @@ async function openDatumManager() {
     const context = ReferenceWorkspace.context(), token = ReferenceWorkspace.getProjectState().contextToken;
     const owned = () => dialog.isConnected && dialog.open && ReferenceWorkspace.context() === context && ReferenceWorkspace.getProjectState().contextToken === token;
     // 公理層未規定同一承載面不得重複引用同一 datum（D6／D6c／I7a），核心也接受；只提示，不阻擋（決策包 2026-12-05 第 6 題第 1 項）。
+    // 預讀 references 只為算提示：讀不到就不帶提示、照常寫入，不因提示算不出而拒絕。
     let notice = '';
     await submit(async () => {
       if (!/^\d+$/.test(surface) || !/^\d+$/.test(datum)) throw new Error('請選擇基準與承載面。');
-      const latest = await apiRequest('references');
+      let latest = null;
+      try { latest = await apiRequest('references'); } catch { latest = null; }
       if (!owned()) return null;
-      if (!latest.ok) throw new Error(latest.error || '無法核對目前共用參考線，未加入。');
-      const existing = latest.guides.find(g => g.source === 'datum' && String(g.surface) === surface && String(g.datum) === datum);
+      const existing = latest?.ok && Array.isArray(latest.guides)
+        ? latest.guides.find(g => g.source === 'datum' && String(g.surface) === surface && String(g.datum) === datum) : null;
       const ids = await apiRequest('newid');
       if (!owned()) return null;
       if (!ids.ok || ids.guide == null) throw new Error(ids.error || '無法取得參考線編號，未加入。');
