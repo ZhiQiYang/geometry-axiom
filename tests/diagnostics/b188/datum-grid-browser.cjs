@@ -26,13 +26,15 @@ async function scenarios({send,read,wait,click,exceptions}){
     await fill('#datum-spec-name','B188Height');await fill('#datum-spec-value',1000);await ctl('#datum-spec-form button');await idle();
     await fill('#datum-id',0);await choose('#datum-axis','Z');await fill('#datum-expression','spec:B188Height');await ctl('#datum-form button');await idle();
     await choose('#datum-select',0);await choose('#datum-surface',1);await ctl('#datum-attach-form button');await idle();
-    const before=await dump(),stamp=await history.capture(),project=await read(`JSON.stringify(ReferenceWorkspace.getProjectState())`);
+    // _ZERO_WRITE and _ONE_GUIDE are withdrawn: 公理層 D6/D6c/I7a do not forbid a
+    // repeated reference on one face, so the repeat reaches the core and is only hinted.
+    const before=await dump(),stamp=await history.capture();
     await ctl('#datum-attach-form button');await idle();
-    check(`B188_D12_BROWSER_${width}_ZERO_WRITE`,await dump()===before&&await history.unchanged(stamp)&&await read(`JSON.stringify(ReferenceWorkspace.getProjectState())`)===project);
-    check(`B188_D12_BROWSER_${width}_ONE_GUIDE`,await read(`apiRequest('references').then(r=>r.ok&&r.guides.filter(g=>g.source==='datum'&&g.datum===0&&g.surface===1).length===1)`));
-    check(`B188_D12_BROWSER_${width}_FEEDBACK`,await read(`/已引用基準 0/.test($('datum-feedback').textContent)`));await history.release(stamp);
+    check(`B188_D12_BROWSER_${width}_REPEAT_WRITES`,await dump()!==before&&await history.single(stamp));await history.release(stamp);
+    check(`B188_D12_BROWSER_${width}_TWO_GUIDES`,await read(`apiRequest('references').then(r=>r.ok&&r.guides.filter(g=>g.source==='datum'&&g.datum===0&&g.surface===1).length===2)`));
+    check(`B188_D12_BROWSER_${width}_FEEDBACK`,await read(`/原已引用基準 0（參考線 \\d+），已另加參考線 \\d+/.test($('datum-feedback').textContent)`));
     await choose('#datum-surface',2);await ctl('#datum-attach-form button');await idle();
-    check(`B188_D12_BROWSER_${width}_OTHER_FACE`,await read(`apiRequest('references').then(r=>r.ok&&r.guides.filter(g=>g.source==='datum'&&g.datum===0).length===2)`));await ctl('#datum-close');
+    check(`B188_D12_BROWSER_${width}_OTHER_FACE`,await read(`apiRequest('references').then(r=>r.ok&&r.guides.filter(g=>g.source==='datum'&&g.datum===0&&g.surface===2).length===1)`)&&!(await read(`/原已引用/.test($('datum-feedback').textContent)`)));await ctl('#datum-close');
     const gridBefore=await dump(),gridHistory=await history.capture(),gridProject=await read(`JSON.stringify(ReferenceWorkspace.getProjectState())`),draftBefore=await read(`JSON.stringify(ReferenceWorkspace.readGridDrafts())`);
     for(let i=0;i<20;i++){
       await ctl(width===390?'#btnQuickGrid':'#btnNewGridSystem');

@@ -40,23 +40,34 @@ function harness(guides=[]){
 }
 const datum=(id,surface=1,value=0)=>({id,surface,datum:value,source:'datum',segments:[]});
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
-test('B188_D12_EXISTING_ZERO_WRITE: repeating the same face and datum keeps the existing guide',async()=>{
-  const h=harness([datum(7)]);await h.open();h.select(1,0);const before=h.snapshot();h.calls.length=0;await h.submit();await settle();
-  assert.equal(h.writes.length,0,'B188_D12_EXISTING_ZERO_WRITE');assert.equal(h.snapshot(),before,'B188_D12_EXISTING_ZERO_WRITE');
-  assert.equal(h.calls.includes('newid'),false,'B188_D12_EXISTING_ZERO_WRITE');assert.match(h.feedback(),/已引用.*0.*7/,'B188_D12_EXISTING_ZERO_WRITE');
+// B188_D12_EXISTING_ZERO_WRITE is withdrawn: 公理層 D6/D6c/I7a do not forbid one
+// face referencing one datum twice and the core accepts it, so a zero-write
+// block cannot be derived. A repeat is sent to the core and only hinted.
+test('B188_D12_EXISTING_HINT: repeating the same face and datum is sent to the core with a hint',async()=>{
+  const h=harness([datum(7)]);await h.open();h.select(1,0);h.calls.length=0;await h.submit();await settle();
+  assert.deepEqual(h.writes,['line guide 101 1 datum 0'],'B188_D12_EXISTING_HINT');
+  assert.equal(h.calls.includes('references'),true,'B188_D12_EXISTING_HINT');assert.equal(h.calls.includes('newid'),true,'B188_D12_EXISTING_HINT');
+  assert.equal(JSON.parse(h.snapshot()).filter(g=>g.surface===1&&g.datum===0).length,2,'B188_D12_EXISTING_HINT');
+  assert.match(h.feedback(),/^已儲存。/,'B188_D12_EXISTING_HINT');assert.match(h.feedback(),/原已引用基準 0（參考線 7），已另加參考線 101/,'B188_D12_EXISTING_HINT');
 });
-test('B188_D12_DOUBLE_SUBMIT: concurrent clicks and a later click create exactly one guide',async()=>{
-  const h=harness();await h.open();h.select(1,0);const gate=h.hold('newid'),first=h.submit();await gate.reached;const second=h.submit();gate.resolve();await Promise.all([first,second]);await settle();await h.submit();await settle();
+test('B188_D12_DOUBLE_SUBMIT: concurrent clicks create one guide; a later click adds another with a hint',async()=>{
+  const h=harness();await h.open();h.select(1,0);const gate=h.hold('newid'),first=h.submit();await gate.reached;const second=h.submit();gate.resolve();await Promise.all([first,second]);await settle();
   assert.equal(h.writes.length,1,'B188_D12_DOUBLE_SUBMIT');assert.equal(JSON.parse(h.snapshot()).length,1,'B188_D12_DOUBLE_SUBMIT');
+  assert.doesNotMatch(h.feedback(),/原已引用/,'B188_D12_DOUBLE_SUBMIT');
+  await h.submit();await settle();
+  assert.equal(h.writes.length,2,'B188_D12_DOUBLE_SUBMIT');assert.equal(JSON.parse(h.snapshot()).length,2,'B188_D12_DOUBLE_SUBMIT');
+  assert.match(h.feedback(),/原已引用基準 0（參考線 100）/,'B188_D12_DOUBLE_SUBMIT');
 });
-test('B188_D12_LIVE_READ: a guide added after opening is found before any write',async()=>{
+test('B188_D12_LIVE_READ: a guide added after opening is named in the hint of the write',async()=>{
   const h=harness();await h.open();h.select(1,0);h.add(datum(9));h.calls.length=0;await h.submit();await settle();
-  assert.equal(h.writes.length,0,'B188_D12_LIVE_READ');assert.equal(h.calls.includes('references'),true,'B188_D12_LIVE_READ');
+  assert.equal(h.calls.indexOf('references')>=0&&h.calls.indexOf('references')<h.calls.indexOf('newid'),true,'B188_D12_LIVE_READ');
+  assert.equal(h.writes.length,1,'B188_D12_LIVE_READ');assert.match(h.feedback(),/原已引用基準 0（參考線 9）/,'B188_D12_LIVE_READ');
 });
 test('B188_D12_TYPED_PAIR: another face, another datum and a local line remain independent',async()=>{
   const h=harness([datum(7),{id:8,surface:2,source:'local',axis:'v',off:10,segments:[]}]);await h.open();
   h.select(2,0);await h.submit();await settle();h.select(1,1);await h.submit();await settle();
   assert.equal(h.writes.length,2,'B188_D12_TYPED_PAIR');assert.match(h.writes[0],/ 2 datum 0$/,'B188_D12_TYPED_PAIR');assert.match(h.writes[1],/ 1 datum 1$/,'B188_D12_TYPED_PAIR');
+  assert.doesNotMatch(h.feedback(),/原已引用/,'B188_D12_TYPED_PAIR');
 });
 test('B188_D12_READ_FAILURE: failed current references must never fall through to a write',async()=>{
   const h=harness();await h.open();h.select(1,0);h.failReferences();await h.submit();await settle();
