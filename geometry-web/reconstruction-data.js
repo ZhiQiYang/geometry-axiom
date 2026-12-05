@@ -176,6 +176,30 @@
     return {bottom,height,wallThickness,recordId:record.id,revision:record.revision,fields:uses,checks,omitted,
       completeness:omitted.length?'defined-subset':'selected-scope-reviewed'};
   }
+  // D51b（公理層.md:1006）已採用列記實際用途：供哪幾個模型欄位，可為空＝僅供人工核對來源。
+  // 不供值的已確認欄位只供人工核對；其餘逐欄列未納入原因。供值的那一列沿用 planRecord 的守門（D51c:1020 矛盾阻擋採用）。
+  // 寫入端仍只由 planRecord 產生一列；單列時本函式的結果與 planRecord 逐項相同。決策包第 13 題 549-25。
+  function adoptedRow(record,fields){
+    if(fields.length&&record.kind!=='room-height')fail('R13_ROOM_ONLY','RC 待補資料沒有正式採用或房間建模入口。');
+    if(fields.length){
+      relationCheck(record);
+      const wall=record.fields.wallThickness;
+      if((wall.raw!==''||wall.confirmation!==null)&&wall.confirmation?.kind!=='direct')fail('R13_PLAN_CONFIRMATION','有輸入的牆厚須先有效確認，或明確清空。');
+    }
+    const uses=[],checks=[],omitted=[];
+    for(const key of fieldsFor(record)){
+      const field=record.fields[key];
+      if(fields.includes(key)){
+        if(!field.confirmation)fail('R13_PLAN_CONFIRMATION','請先有效確認底標高與高度；不會代填舊的建模預設。');
+        assertDatum(field,key);uses.push({field:key,revision:field.revision,value:field.confirmation.value});continue;
+      }
+      let datum=true;try{assertDatum(field,key,record);}catch{datum=false;}
+      if(field.confirmation&&datum)checks.push({field:key,revision:field.revision,value:field.confirmation.value});
+      else omitted.push({field:key,reason:field.raw===''?'missing-value':'needs-review',
+        detail:field.raw===''?'empty':!datum?'world-basis-unconfirmed':'unconfirmed'});
+    }
+    return {uses,checks,omitted};
+  }
   function validateReview(review){
     jsonData(review);
     if(!exact(review,['schema','modelId','sourceSha256','inputSha256','resultSha256','completeness','scope'])||review.schema!==REVIEW_SCHEMA||
@@ -184,7 +208,7 @@
         !['defined-subset','selected-scope-reviewed'].includes(review.completeness)||!array(review.scope)||review.scope.length<1||review.scope.length>MAX_SCOPE)
       fail('R13_REVIEW','模型核對必須保存完整模型指紋與 1 至 256 筆明選紀錄。');
     // I63c（公理層.md:1951）範圍 1 至 256 筆且無重複；D51b（:1004）每筆恰列為已採用，或明列未納入及原因。
-    const listed=new Set(),supplied=new Set();let reviewed=true;
+    const listed=new Set(),supplied=new Map();let reviewed=true;
     for(const scope of review.scope){
       if(!plain(scope)||listed.has(scope.recordId))fail('R13_REVIEW_SCOPE','核對範圍不能重複列同一筆紀錄。');
       identifier(scope.recordId);listed.add(scope.recordId);
@@ -197,28 +221,31 @@
           !array(scope.uses)||!array(scope.checks)||!array(scope.omitted)||scope.recordId!==scope.snapshot?.id||scope.revision!==scope.snapshot?.revision)
         fail('R13_REVIEW_SCOPE','核對範圍、歷史缺失標記或快照不合法。');
       validateRecord(scope.snapshot);
-      const expected=planRecord(scope.snapshot);
+      const expected=adoptedRow(scope.snapshot,scope.uses.map(use=>plain(use)?use.field:null));
       if(!same(scope.omitted,expected.omitted))
         fail('R13_REVIEW_COMPLETENESS','核對範圍與逐欄未納入原因必須由保存確認重算，不能把已定子集冒稱全部已核對。');
-      if(expected.completeness!=='selected-scope-reviewed')reviewed=false;
-      if(scope.uses.length!==expected.fields.length)fail('R13_REVIEW_USE','供值欄位必須完整且恰好對應明選內容。');
+      if(expected.omitted.length)reviewed=false;
+      if(scope.uses.length!==expected.uses.length)fail('R13_REVIEW_USE','供值欄位必須完整且恰好對應明選內容。');
       for(let index=0;index<scope.uses.length;index++){
-        const use=scope.uses[index],wanted=expected.fields[index];
+        const use=scope.uses[index],wanted=expected.uses[index];
         if(!exact(use,['field','revision','value','setting','confirmationSha256'])||use.field!==wanted.field||use.revision!==wanted.revision||use.value!==wanted.value||
             use.setting!==SETTINGS[wanted.field]||typeof use.confirmationSha256!=='string'||!HASH.test(use.confirmationSha256))
           fail('R13_REVIEW_USE','模型供值用途、修訂或值與確認快照不一致。');
         // D51b（公理層.md:1006）同一欄位不得由兩筆紀錄宣稱供值。
         if(supplied.has(use.setting))fail('R13_REVIEW_USE','同一模型欄位不得由兩筆紀錄宣稱供值。');
-        supplied.add(use.setting);
+        supplied.set(use.setting,use.value);
       }
       if(scope.checks.length!==expected.checks.length)fail('R13_REVIEW_CHECK','人工核對欄位不能遺漏或假造。');
       for(let index=0;index<scope.checks.length;index++){
         const check=scope.checks[index],wanted=expected.checks[index];
         if(!exact(check,['field','revision','value','purpose','confirmationSha256'])||check.field!==wanted.field||check.revision!==wanted.revision||check.value!==wanted.value||
             check.purpose!=='human-review'||typeof check.confirmationSha256!=='string'||!HASH.test(check.confirmationSha256))
-          fail('R13_REVIEW_CHECK','頂高只供人工核對，不能假稱模型供值，並須保留精確值與確認版本。');
+          fail('R13_REVIEW_CHECK','人工核對欄位不能假稱模型供值，並須保留精確值與確認版本。');
       }
     }
+    // D51b（:1006）僅核對來源的列不能把尚缺的必要輸入算成已納入：底高與高度都有列供值，才可能是明選範圍已核對。
+    if(!supplied.has('bottom')||!supplied.has('height'))reviewed=false;
+    else{K.integer(supplied.get('bottom'));K.integer(supplied.get('height'),true);K.integer(supplied.get('bottom')+supplied.get('height'));}
     // D51b（公理層.md:1008）有未納入列或必要確認未完成時只能是已定子集。
     if(review.completeness!==(reviewed?'selected-scope-reviewed':'defined-subset'))
       fail('R13_REVIEW_COMPLETENESS','核對範圍與逐欄未納入原因必須由保存確認重算，不能把已定子集冒稱全部已核對。');
@@ -362,6 +389,12 @@
     if(settings.bottom!==expected.bottom||settings.height!==expected.height||settings.wall_thickness!==expected.wallThickness)
       fail('R13_MODEL_SUPPLY','保存模型的底標高、高度或選用牆厚不等於明選確認值。');
   }
+  // D51b（:1006）供值欄位必與該版本模型輸入相等；I63c（:1957）宣稱用途與保存模型矛盾時開啟前拒絕。只比對有列宣稱供值的欄位。
+  function matchReviewSupply(supply,model){
+    const settings=model.input.settings;
+    for(const [setting,value] of supply)if(settings[setting]!==value)
+      fail('R13_MODEL_SUPPLY','保存模型的底標高、高度或選用牆厚不等於明選確認值。');
+  }
   async function makeReview(value,id,model){
     validate(value);modelInput(model);
     const frozen=clone(value),saved=clone(model),snapshot=clone(find(frozen,id)),expected=planRecord(snapshot);matchSupply(expected,saved);
@@ -382,15 +415,17 @@
       const model=byId.get(review.modelId);if(!model)fail('R13_REVIEW_MODEL_MISSING','核對指向的保存模型缺失，未載入專案。');modelInput(model);
       if(review.sourceSha256!==await digest(sourceBasis(model))||review.inputSha256!==await digest(model.input)||review.resultSha256!==await digest(model.result))
         fail('R13_REVIEW_MODEL_PIN','核對與保存模型的完整來源、輸入或結果不相符，未載入專案。');
+      const supply=new Map();
       for(const scope of review.scope){
         if(!next.records.some(record=>record.id===scope.recordId))scope.missing=true;
         if(scope.disposition!=='adopted')continue;
-        const expected=planRecord(scope.snapshot);matchSupply(expected,model);
+        for(const use of scope.uses)supply.set(use.setting,use.value);
         for(const use of scope.uses)if(use.confirmationSha256!==await digest(scope.snapshot.fields[use.field].confirmation))
           fail('R13_REVIEW_CONFIRMATION_PIN','確認內容指紋不相符，不能視為有效核對。');
         for(const check of scope.checks)if(check.confirmationSha256!==await digest(scope.snapshot.fields[check.field].confirmation))
           fail('R13_REVIEW_CONFIRMATION_PIN','人工核對確認內容指紋不相符，不能視為有效核對。');
       }
+      matchReviewSupply(supply,model);
     }
     return validate(next);
   }

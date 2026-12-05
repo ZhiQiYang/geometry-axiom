@@ -486,8 +486,9 @@ test('R13_I63C_ADOPTED_ROWS several adopted rows may split supply or only check 
     assert.throws(()=>R.validate(bad),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_SOURCE_ONLY_NOT_FULL_REVIEW');}
   {const whole=review(full,[row(full,'rd-1',['bottom','height','wallThickness'],['top'],[])],'selected-scope-reviewed');
     assert.deepEqual(await R.verifyReviews(whole,[saved]),whole,'R13_I63C_FULL_SUPPLY_STILL_REVIEWED');}
-  // 已採用列的封閉形狀：供值欄位重複、次序顛倒、值不符、未確認都拒絕。
+  // 已採用列的封閉形狀：供值欄位重複、次序顛倒、值不符、頂高冒充供值、未確認都拒絕。
   for(const mutate of [s=>s.uses.push(clone(s.uses[0])),s=>s.uses.reverse(),s=>{s.uses[0].value++;},
+    s=>{const top=s.snapshot.fields.top;s.checks=[];s.uses.push({field:'top',revision:top.revision,value:top.confirmation.value,setting:'top',confirmationSha256:'0'.repeat(64)});},
     s=>{Object.assign(s.snapshot.fields.bottom,{raw:'',unit:null,confirmation:null});}]){
     const bad=clone(split);mutate(bad.reviews[0].scope[0]);rejection(()=>R.validate(bad),'R13_I63C_ADOPTED_ROW_CLOSED_SHAPE');
   }

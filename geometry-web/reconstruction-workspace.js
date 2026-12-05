@@ -226,12 +226,16 @@
     const label=key=>fields.find(item=>item[0]===key)?.[2]||key,count=review.scope.length;
     const adopted=review.scope.filter(item=>item.disposition==='adopted'),excluded=review.scope.filter(item=>item.disposition==='omitted');
     const reasons={'missing-value':'缺值','invalid-value':'非法值','needs-review':'需複核','source-missing':'來源缺失','not-selected':'本次明選不納入'};
-    const omitted=adopted.flatMap(scope=>scope.omitted).map(item=>`${label(item.field)}：${item.reason==='missing-value'?'缺值':'需複核'}`).join('；');
     const recordName=id=>value.records.find(item=>item.id===id)?.name||id;
+    // D51b（:1006）已採用列可只供部分欄位或僅供人工核對來源；多列供值時逐欄標出紀錄名稱。決策包第 13 題。
+    const supplying=adopted.filter(scope=>scope.uses.length),sourceOnly=adopted.filter(scope=>!scope.uses.length);
+    const prefix=scope=>supplying.length>1?recordName(scope.recordId)+' ':'';
+    const omitted=supplying.flatMap(scope=>scope.omitted.map(item=>`${prefix(scope)}${label(item.field)}：${item.reason==='missing-value'?'缺值':'需複核'}`)).join('；');
     const excludedText=excluded.map(item=>`${recordName(item.recordId)}：${reasons[item.reason]}`).join('；');
-    const checks=adopted.flatMap(scope=>scope.checks).map(item=>`${label(item.field)}：僅人工核對（${item.value} mm），未直接供值`).join('；');
+    const checks=supplying.flatMap(scope=>scope.checks.map(item=>`${prefix(scope)}${label(item.field)}：僅人工核對（${item.value} mm），未直接供值`)).join('；');
+    const sourceText=sourceOnly.map(scope=>`${recordName(scope.recordId)}：僅供人工核對來源，未供值`).join('；');
     const summary={current:review.completeness==='defined-subset'?`僅依本次已定資料的條件結果；明選 ${count} 筆仍有待補／待核對欄位`:`明選 ${count} 筆房間高度已核對；不代表整張圖完整`,stale:'房間高度核對已過期；模型保留原確認版本',missing:'房間高度來源資料缺失；模型保留原確認版本'}[status];
-    return summary+(omitted?'。未納入：'+omitted:'')+(excludedText?'。未納入紀錄：'+excludedText:'')+(checks?'。'+checks:'');
+    return summary+(omitted?'。未納入：'+omitted:'')+(excludedText?'。未納入紀錄：'+excludedText:'')+(checks?'。'+checks:'')+(sourceText?'。'+sourceText:'');
   }
   window.addEventListener('project-local-history',event=>{
     if(!binding||binding.context!==ReferenceWorkspace.context()||binding.writing)return;
