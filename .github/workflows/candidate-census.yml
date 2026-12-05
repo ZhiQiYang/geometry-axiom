@@ -1,0 +1,31 @@
+name: Preserve every original mutation candidate verdict on the unchanged pre-arbitration tree
+on:
+  push:
+    branches: [codex/line4-me-560-census-rows]
+permissions:
+  contents: read
+jobs:
+  rows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 8926f9e91795af5c1c7b2b4ee6f20c6abc46d0a7
+          path: product
+          persist-credentials: false
+      - working-directory: product
+        run: |
+          mkdir -p "$RUNNER_TEMP/rows"
+          python3 -B ../control/census.py "$RUNNER_TEMP/rows/candidates.json" > "$RUNNER_TEMP/rows/verdict.json"
+          cp ../control/census.py "$RUNNER_TEMP/rows/"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: original-candidate-verdicts
+          path: ${{ runner.temp }}/rows
+          if-no-files-found: error
