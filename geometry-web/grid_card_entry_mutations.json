@@ -443,6 +443,46 @@
         "before": "after.includes(capability)!==preview.after.gridSystems.some(row=>row.cardReference)",
         "after": "false"
       }]
+    },
+    {
+      "id": "p420_unbind_restore_draft_guard",
+      "case": "unbind_cancel",
+      "assertions": ["UNBIND_DIRTY_SOURCE_PREVIEW_OPENS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "if(unsaved)throw Error(unsaved);",
+        "after": "if(unsaved)throw Error(unsaved);requireOnlyDraft(s,null);if(s.orphaned||s.rawError||ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId)||JSON.stringify(rawForm(s))!==s.initialRaw)throw Error('請先預覽並確認來源變更，或捨棄原始草稿，再解除整組引用。');"
+      }]
+    },
+    {
+      "id": "p420_unbind_preview_discards_draft",
+      "case": "unbind_cancel",
+      "assertions": ["UNBIND_DIRTY_SOURCE_CANCEL_DRAFT_BYTES"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "try{flush(s);}catch(error){unsaved=error.message;}",
+        "after": "try{flush(s);if(ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId))ReferenceWorkspace.setGridDraft(s.draftId,null,s.contextToken);}catch(error){unsaved=error.message;}"
+      }]
+    },
+    {
+      "id": "p420_unbind_discards_draft",
+      "case": "unbind_cancel",
+      "assertions": ["UNBIND_DIRTY_SOURCE_CONFIRM_DRAFT_STALE", "UNBIND_DIRTY_SOURCE_UNDO_DRAFT_VALID"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "operation(s,()=>unbindCard(s,mode,unsaved))",
+        "after": "operation(s,()=>unbindCard(s,mode,unsaved)).then(async()=>{const o=await apiRequest('objects');if(o.ok&&!o.gridSystems.find(g=>g.id===s.source.id)?.cardReference&&ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId))ReferenceWorkspace.setGridDraft(s.draftId,null,s.contextToken);})"
+      }]
+    },
+    {
+      "id": "p420_unbind_reopen_new_draft",
+      "case": "unbind_cancel",
+      "assertions": ["UNBIND_DIRTY_SOURCE_CONFIRM_DRAFT_STALE"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "if(!draft){await reopen(s);return;}",
+        "after": "if(true){await reopen(s);return;}"
+      }]
     }
   ]
 }

@@ -649,7 +649,7 @@ module.exports = async function gridCardEntryTests({
   };
   const unbindIdle = "!document.getElementById('infiniteGridWorkspace')?.classList.contains('ig-busy')&&!oc.busy&&!ReferenceWorkspace.busy";
   const unbindOutcome = "!!document.querySelector('.reference-impact[open] #impact-confirm')||(" + unbindIdle + ')';
-  const unbindRequest = async mode => {
+  const unbindRequest = async (mode,code = null) => {
     await openUnbind();
     const before = await query('engineering-read');
     const cursor = await page(() => window.__p353EngineeringTrace.calls.length);
@@ -687,6 +687,10 @@ module.exports = async function gridCardEntryTests({
     }
     const calls = await page(start => window.__p353EngineeringTrace.calls.slice(start),cursor);
     for (const call of calls) if (call.result?.token) nativeTokens.push(call.result.token);
+    // A named caller fails on its own code first, with the visible refusal reason.
+    if (code) check(code + '_PREVIEW_OPENS', calls.length === 1 && calls[0].state === 'fulfilled' &&
+      calls[0].result?.valid === true,{calls,status:await page(() =>
+        (document.getElementById('igDraftNote') || document.getElementById('igStatus'))?.textContent)});
     check('UNBIND_ONE_EXPLICIT_OPERATION', calls.length === 1 && same(calls[0].request,{
       expectedRevision:before.revision,operations:[{op:'unbind-grid-card-reference',id:4,mode}]
     }),calls);
@@ -695,8 +699,8 @@ module.exports = async function gridCardEntryTests({
     check('UNBIND_VALID_CANDIDATE', calls[0].result?.valid === true,calls[0].result);
     return calls[0].result;
   };
-  const unbindPreview = async mode => {
-    const candidate = await unbindRequest(mode);
+  const unbindPreview = async (mode,code = null) => {
+    const candidate = await unbindRequest(mode,code);
     // A completed helper rejection is an observed result, not a timeout kill.
     await waitProduct('UNBIND_IMPACT_VISIBLE', unbindOutcome);
     check('UNBIND_IMPACT_VISIBLE', await visible('.reference-impact[open]'));
@@ -796,19 +800,38 @@ module.exports = async function gridCardEntryTests({
       await history.unchanged(pin));
     await releasePin(pin);
   };
-  const unbindGuard = async code => {
-    await openUnbind();
-    const before = await dump(), drafts = await allRaw(), revision = (await query('engineering-read')).revision;
-    const pin = await pinHistory(), cursor = await page(() => window.__p353EngineeringTrace.calls.length);
-    for (const mode of ['parameter','direct']) {
-      if (await page(selector => !document.querySelector(selector).disabled,unbindButton(mode))) await ctl(unbindButton(mode));
-      await settled();
-      check(code, !await visible('.reference-impact[open]') &&
-        await page(start => window.__p353EngineeringTrace.calls.length === start,cursor) &&
-        (await dump()) === before && (await query('engineering-read')).revision === revision &&
-        same(await allRaw(),drafts) && await history.unchanged(pin));
-    }
-    await releasePin(pin);
+  // D56: a draft never blocks the whole-card unbind. With a draft in place the
+  // real unbind previews, cancels, confirms and undoes; the draft collection
+  // keeps its exact bytes and only its D57 state follows the World (R54/D57).
+  const STALE_DRAFT_NOTE = '草稿已過期；原始輸入保留，請明選重新取得基底或來源後再預覽。';
+  const draftBytes = async () => JSON.stringify(await allRaw());
+  const draftView = () => page(() => {
+    const repin = document.getElementById('igRepinDraft');
+    return {repin:!!repin && !repin.hidden,note:document.getElementById('igDraftNote')?.textContent || ''};
+  });
+  const unbindWithDraft = async (code,mode) => {
+    const drafts = await draftBytes(), before = await dump(), revision = (await query('engineering-read')).revision,
+      metadata = await page(() => ReferenceWorkspace.manifest()), pin = await pinHistory();
+    need(code + '_DRAFT_FIXTURE', JSON.parse(drafts).drafts.length === 1,drafts);
+    await unbindPreview(mode,code);
+    await cancel();
+    check(code + '_CANCEL_DRAFT_BYTES', (await draftBytes()) === drafts && (await dump()) === before &&
+      (await query('engineering-read')).revision === revision &&
+      same(await page(() => ReferenceWorkspace.manifest()),metadata) && await history.unchanged(pin));
+    await unbindPreview(mode);
+    await confirm();
+    await waitProduct(code + '_CONFIRM_DRAFT_STALE',
+      'document.getElementById("igDraftNote")?.textContent===' + JSON.stringify(STALE_DRAFT_NOTE));
+    const stale = await draftView(), after = await draftBytes();
+    check(code + '_CONFIRM_DRAFT_STALE', unboundIdentity(await source(4),mode) && await history.single(pin) &&
+      after === drafts && stale.repin && stale.note === STALE_DRAFT_NOTE,
+      {drafts:JSON.parse(drafts),after:JSON.parse(after),stale});
+    await releasePin(pin); await leave();
+    await ctl('#btnUndo'); await settled();
+    await openSource(4);
+    const valid = await draftView();
+    check(code + '_UNDO_DRAFT_VALID', (await dump()) === before && identity(await source(4),10,3,8) &&
+      (await draftBytes()) === drafts && !valid.repin && valid.note !== STALE_DRAFT_NOTE,valid);
   };
   const unbindCommitRoundtrip = async mode => {
     const original = await unbindFixture(), before = await dump(), pin = await pinHistory();
@@ -881,14 +904,14 @@ module.exports = async function gridCardEntryTests({
           await history.unchanged(pin));
       }
       await releasePin(pin);
-      await fill('#igName','R01 pending source edit'); await unbindGuard('UNBIND_DIRTY_SOURCE_BLOCKED');
+      await fill('#igName','R01 pending source edit'); await unbindWithDraft('UNBIND_DIRTY_SOURCE','parameter');
       await fill('#igName','R01 existing 4');
-      check('UNBIND_RAW_GUARD_PRECONDITION', (await allRaw()).drafts.length === 1 &&
+      check('UNBIND_RETAINED_RAW_PRECONDITION', (await allRaw()).drafts.length === 1 &&
         await page(() => document.getElementById('igSaveSource').disabled));
-      await unbindGuard('UNBIND_RETAINED_RAW_BLOCKED');
+      await unbindWithDraft('UNBIND_RETAINED_RAW','direct');
       await discardRaw(); await openSource(4); await ctl('#igRuleAdd');
-      check('UNBIND_RULE_GUARD_PRECONDITION', !!(await raw())?.ruleDraft);
-      await unbindGuard('UNBIND_RULE_DRAFT_BLOCKED');
+      check('UNBIND_RULE_DRAFT_PRECONDITION', !!(await raw())?.ruleDraft);
+      await unbindWithDraft('UNBIND_RULE_DRAFT','parameter');
     },
     async unbind_parameter() { await unbindCommitRoundtrip('parameter'); },
     async unbind_direct() { await unbindCommitRoundtrip('direct'); },

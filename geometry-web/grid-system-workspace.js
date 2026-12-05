@@ -472,7 +472,7 @@
       unbind.innerHTML='<summary>解除整組引用</summary><div class="ig-rule-actions"><button id="igCardUnbindParameter" class="btn" type="button">改為逐欄引用</button><button id="igCardUnbindDirect" class="btn" type="button">改為當下直接值</button></div>';
       $('igCardRef').append(unbind);
       for(const [id,mode] of [['igCardUnbindParameter','parameter'],['igCardUnbindDirect','direct']])
-        $(id).onclick=()=>operation(s,()=>unbindCard(s,mode));
+        $(id).onclick=()=>{let unsaved=null;try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>unbindCard(s,mode,unsaved));};
     }
     placeStudioLesson(dialog.querySelector('#igWorkspaceLesson'), 'grid:infinite-first', '這裡定無限格線；要套到邊界時再建立配置。');
     const footer = dialog.querySelector('.ig-footer'), notes = document.createElement('div'), actions = document.createElement('div');
@@ -1170,12 +1170,13 @@
     const card=d.cardReference?` card-reference ${d.cardReference.parameterId} ${d.cardReference.uFieldId} ${d.cardReference.vFieldId}`:'';
     return `grid-system ${id} name-hex ${d.hex} main-along ${d.mainAlong}${card} ${parts.join(' ')}`;
   }
-  async function unbindCard(s,mode) {
+  async function unbindCard(s,mode,unsaved=null) {
     if(s.mode!=='source'||!s.source?.cardReference||!['parameter','direct'].includes(mode))throw Error('請重新開啟已引用整張參數卡的網格。');
     ReferenceWorkspace.assertEditable();
-    requireOnlyDraft(s,null);
-    if(s.orphaned||s.rawError||ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId)||JSON.stringify(rawForm(s))!==s.initialRaw)
-      throw Error('請先預覽並確認來源變更，或捨棄原始草稿，再解除整組引用。');
+    // D56: a draft never blocks a World change. The click flushed the visible
+    // raw input before this operation locked writes, so reopen loads the same
+    // draft (R54). Only input that could not be saved stops here, never a draft.
+    if(unsaved)throw Error(unsaved);
     const read=await apiRequest('engineering-read');
     if(!current(s))return;
     if(!read.ok)throw Error(read.error||'無法讀取目前來源。');
@@ -1191,7 +1192,11 @@
     const done=await confirmGridCardUnbindImpact(preview,{mode,gridSystemId:s.source.id,isCurrent:()=>current(s)&&!s.nativeChanged});
     if(!current(s))return;
     if(!done.ok)throw Error(done.error||'未套用');
-    await reopen(s);
+    // R54: reopen the same draft, never a second one for this target. D57 now
+    // judges it stale; it is not committed, rewritten or deleted here.
+    const draft=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
+    if(!draft){await reopen(s);return;}
+    await renderObjects();await open({draft,system:s.source.id},true);
   }
   async function saveSource(s) {
     if(s.orphaned)throw Error(ruleUnsupported(s));
