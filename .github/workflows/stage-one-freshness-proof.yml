@@ -1,0 +1,148 @@
+name: Stage-one five-minute freshness evidence
+on:
+  push:
+    branches: [codex/line4-560-five-minute-binding-1383e576]
+permissions:
+  contents: read
+jobs:
+  measure:
+    name: ${{ matrix.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mode: exact-merge
+            revision: 6543ef7d6458cc362780e0c3a4b83285eed87929
+          - mode: self-red
+            revision: 6543ef7d6458cc362780e0c3a4b83285eed87929
+          - mode: live-red
+            revision: 6543ef7d6458cc362780e0c3a4b83285eed87929
+          - mode: restored
+            revision: 6543ef7d6458cc362780e0c3a4b83285eed87929
+          - mode: candidate
+            revision: 161fc12e26066b3f56cd8e7ce236a5fc5b857738
+    env:
+      MODE: ${{ matrix.mode }}
+      HEAD_SHA: ${{ matrix.revision }}
+      BASE_SHA: 16f64b652bf9100c8db1d563dbba5b1c7f42a459
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ matrix.revision }}
+          persist-credentials: false
+          fetch-depth: 2
+          # 頂層 evidence/ 是歷史交付封存；正式原件在 .github/evidence/。
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: Record identity and prepare reversible controls
+        run: |
+          mkdir "$RUNNER_TEMP/report"
+          git rev-parse HEAD HEAD^{tree} > "$RUNNER_TEMP/report/checkout"
+          test "$(git rev-parse HEAD)" = "$HEAD_SHA"
+          cat > "$RUNNER_TEMP/observe.sh" <<'OBSERVE'
+          python3() {
+            local script=${2##*/} prefix start end rc=0
+            prefix="$RUNNER_TEMP/report/$script"
+            printf '%q ' python3 "$@" > "$prefix.command"
+            start=$(date +%s%N)
+            command python3 "$@" > "$prefix.stdout" 2> "$prefix.stderr" || rc=$?
+            end=$(date +%s%N)
+            printf '%s %s %s\n' "$start" "$end" "$rc" > "$prefix.timing"
+            cat "$prefix.stdout"
+            cat "$prefix.stderr" >&2
+            return "$rc"
+          }
+          OBSERVE
+
+          cat > "$RUNNER_TEMP/control.py" <<'PY'
+
+          from hashlib import sha256
+          from pathlib import Path
+          import os
+          import json
+          import subprocess
+          import sys
+
+          report = Path(os.environ["RUNNER_TEMP"]) / "report"
+          mode = os.environ["MODE"]
+          phase = sys.argv[1]
+          paths = {"self-red": ".gitattributes", "live-red": "geometry-core/domain-decoupling/product-architecture-receipt.json"}
+          targets = list(paths) if mode == "restored" else [mode] if mode in paths else []
+          for control in targets:
+              path = Path(paths[control])
+              record = report / (control + ".json")
+              backup = report.parent / (control + ".saved")
+              if phase == "prepare":
+                  original = path.read_bytes()
+                  gitbytes = subprocess.check_output(["git", "show", "HEAD:" + path.as_posix()])
+                  assert original == gitbytes
+                  backup.write_bytes(original)
+                  mutation = original + b"\n" if control == "live-red" else original.replace(b"tests/mutants_results.json -text diff\n", b"")
+                  assert original != mutation
+                  path.write_bytes(mutation)
+                  record.write_text(json.dumps({"path": str(path), "original": sha256(original).hexdigest(), "changed": sha256(path.read_bytes()).hexdigest()}))
+              if (phase == "restore" and mode != "restored") or (phase == "prepare" and mode == "restored"):
+                  path.write_bytes(backup.read_bytes())
+                  gitbytes = subprocess.check_output(["git", "show", "HEAD:" + path.as_posix()])
+                  assert path.read_bytes() == gitbytes == backup.read_bytes()
+                  info = json.loads(record.read_text())
+                  info["restored"] = sha256(path.read_bytes()).hexdigest()
+                  record.write_text(json.dumps(info))
+                  subprocess.run(["git", "diff", "--exit-code", "--", path], check=True)
+
+          PY
+          python3 "$RUNNER_TEMP/control.py" prepare
+      - name: Check immutable candidate ancestry
+        run: |
+          source "$RUNNER_TEMP/observe.sh"
+          case "$BASE_SHA" in
+            ''|0000000000000000000000000000000000000000) exit 0 ;;
+          esac
+          if ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE_SHA"
+          fi
+          python3 -B .github/scripts/evidence_candidate_monotonic.py \
+            --root . --base "$BASE_SHA" --head "$HEAD_SHA"
+      - name: Run both original gates and propagate both outcomes
+        run: |
+          source "$RUNNER_TEMP/observe.sh"
+          (
+            set -e
+            python3 -B .github/scripts/test_evidence_records.py
+            python3 -B .github/scripts/test_evidence_candidates.py
+            python3 -B .github/scripts/test_evidence_train.py
+            python3 -B .github/scripts/test_evidence_candidate_monotonic.py
+            python3 -B .github/scripts/test_evidence_architecture.py
+            python3 -B .github/scripts/test_evidence_workflow.py
+          ) &
+          selftest_pid=$!
+          (
+            set -e
+            python3 -B .github/scripts/evidence_records.py check --root .
+            python3 -B .github/scripts/evidence_architecture.py check --root .
+          ) &
+          freshness_pid=$!
+          selftest_rc=0
+          freshness_rc=0
+          wait "$selftest_pid" || selftest_rc=$?
+          wait "$freshness_pid" || freshness_rc=$?
+          printf 'evidence self-tests exit=%s; checkout freshness exit=%s\n' "$selftest_rc" "$freshness_rc"
+          printf '%s %s\n' "$selftest_rc" "$freshness_rc" > "$RUNNER_TEMP/report/gate-status"
+          (( selftest_rc == 0 && freshness_rc == 0 ))
+      - name: Verify byte-for-byte withdrawal
+        if: always()
+        run: |
+          python3 "$RUNNER_TEMP/control.py" restore
+      - name: Preserve all command outputs and timings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: freshness-${{ matrix.mode }}
+          path: ${{ runner.temp }}/report
+          if-no-files-found: error
+          retention-days: 14
