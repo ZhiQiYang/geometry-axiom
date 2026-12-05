@@ -91,11 +91,29 @@ elif lab=='candidate-regressions':
     run('disjoint-historical-cohorts-restored',affected,text=['Ran 1 test','\nOK\n'])
 elif lab=='eight-registered':
     groups={'adapter':13,'browser':8,'display':19,'fixture':10,'flow':44,'judge':20,'mesh':33,'runner':10}
+    groups['adapter']=int(os.environ.get('ADAPTER_COUNT','13'))
     for group,n in groups.items():
         name='node:h7-stage2-'+group
         assert decl(name)['expected']['count']==n
         node(group,ncmd(name),n)
-    assert sum(groups.values())==157
+    assert sum(groups.values())==144+groups['adapter']
+elif lab=='six-shard-budget':
+    os.chdir(repo)
+    sys.path.insert(0,str(repo/'tests'))
+    import native_shards,run_all
+    suites=run_all.build_suites()
+    profiles=native_shards.measured_profiles()
+    parts=native_shards.partition_suites(suites,6)
+    names=[s.name for p in parts for s in p]
+    assert len(parts)==6 and len(suites)==len(names)==len(set(names)) and set(names)=={s.name for s in suites}
+    upper={s.name:max(row[s.name] for row in profiles) for s in suites}
+    totals=[sum(upper[s.name] for s in part) for part in parts]
+    scenarios=[[sum(row[s.name] for s in part) for part in parts] for row in profiles]
+    budget={'head':rev,'suite_count':len(suites),'scenario_count':len(profiles),'shard_members':[[s.name for s in p] for p in parts],
+            'envelope_ms':totals,'scenarios_ms':scenarios,'maximum_with_overhead_and_margin_ms':max(totals)+120000+30000,'limit_ms':1200000}
+    assert len(suites)==366 and len(profiles)==4 and budget['maximum_with_overhead_and_margin_ms']<budget['limit_ms']
+    (out/'budget.json').write_text(json.dumps(budget,sort_keys=True,indent=2)+'\n')
+    summary['budget']=budget;save()
 else:raise ValueError(lab)
 assert not git(repo,'status','--porcelain','--untracked-files=normal'),git(repo,'status','--porcelain')
 summary['clean']=True;save()

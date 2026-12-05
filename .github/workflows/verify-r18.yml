@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"label": "candidate-ninth", "sha": "478113cdb126dd75045e4b7f82d1bb80faa9c160"}, {"label": "candidate-regressions", "sha": "478113cdb126dd75045e4b7f82d1bb80faa9c160"}, {"label": "eight-registered", "sha": "478113cdb126dd75045e4b7f82d1bb80faa9c160"}]
+        include: [{"label": "candidate-ninth", "sha": "9c5932d310dd0902f422eb2319599e39e010559b", "adapter_count": 17}, {"label": "candidate-regressions", "sha": "9c5932d310dd0902f422eb2319599e39e010559b", "adapter_count": 17}, {"label": "eight-registered", "sha": "9c5932d310dd0902f422eb2319599e39e010559b", "adapter_count": 17}, {"label": "six-shard-budget", "sha": "9c5932d310dd0902f422eb2319599e39e010559b", "adapter_count": 17}]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -46,6 +46,7 @@ jobs:
         env:
           CASE: ${{ matrix.label }}
           TESTED: ${{ matrix.sha }}
+          ADAPTER_COUNT: ${{ matrix.adapter_count }}
         run: python3 -B witness/native/h7_explicit.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
