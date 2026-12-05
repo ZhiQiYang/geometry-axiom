@@ -224,9 +224,10 @@ class SuspendedCeiling(unittest.TestCase):
             ("FACE_FRAME", lambda: FrameDef((0, 0, 0), (1, 1, 0), (0, 0, 1), (1, -1, 0))),
         )
         for code, action in cases:
-            with self.subTest(code=code), self.assertRaises(EvaluationError) as caught:
-                action()
-            self.assertEqual(("INVALID", code), (caught.exception.status, caught.exception.code), "Z6_CAPABILITY_GAP")
+            with self.subTest(code=code):
+                with self.assertRaises(EvaluationError) as caught:
+                    action()
+                self.assertEqual(("INVALID", code), (caught.exception.status, caught.exception.code), "Z6_CAPABILITY_GAP")
         print("Z6_GAPS fractional_profile=COORD_RANGE symmetric_2.5mm=COORD_RANGE diagonal_profile=REGION_EDGE diagonal_frame=FACE_FRAME")
 
     def test_input_rejection_and_original_limits(self):
@@ -247,10 +248,11 @@ class SuspendedCeiling(unittest.TestCase):
         cases.append((s, "Z6_INPUT_SCHEMA"))
         for spec, code in cases:
             before = deepcopy(spec)
-            with self.subTest(code=code), self.assertRaises(oracle.OracleError, msg=code) as caught:
-                oracle.construct(spec)
-            self.assertEqual(code, caught.exception.code)
-            self.assertEqual(before, spec, "Z6_REJECTION_ATOMIC")
+            with self.subTest(code=code):
+                with self.assertRaises(oracle.OracleError, msg=code) as caught:
+                    oracle.construct(spec)
+                self.assertEqual(code, caught.exception.code)
+                self.assertEqual(before, spec, "Z6_REJECTION_ATOMIC")
 
     def test_one_mm_sweep_both_modules_and_phases(self):
         oracle, checker = self.products()
