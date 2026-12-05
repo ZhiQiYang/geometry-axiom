@@ -22,6 +22,12 @@ module.exports=async ({send,eval_,click,dblclick,waitForUI,makeCheck,exceptionCo
   const read=async expression=>{const value=await eval_(expression);if(value?.__err)throw Error(value.__err);return value;};
   const call=(fn,...params)=>read('('+fn.toString()+')('+params.map(value=>JSON.stringify(value)).join(',')+')');
   const wait=expression=>waitForUI(expression,15000);
+  // Preserve the same bounded wait, but let the owning named assertion report
+  // an unmet UI condition. Transport/evaluation failures remain hard errors.
+  const observed=async expression=>{
+    try{await wait(expression);return {ready:true};}
+    catch(error){if(!String(error.message).startsWith('UI condition timed out at '))throw error;return {ready:false,error:error.message};}
+  };
   const frame=()=>read('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
   const field=name=>'[data-ft-field='+JSON.stringify(name)+']',action=name=>'[data-ft-action='+JSON.stringify(name)+']';
   const idle=()=>wait('!oc.busy&&!ReferenceWorkspace.busy&&connection.phase==="ready"');
@@ -169,7 +175,7 @@ module.exports=async ({send,eval_,click,dblclick,waitForUI,makeCheck,exceptionCo
       await click(spot.x,spot.y);
       await openDrawer('#toggleRight','right');
       const inspector='#inspectorContent [data-skeleton-inspector]';
-      await wait('!!document.querySelector('+JSON.stringify(inspector)+')');
+      const picked=await observed('!!document.querySelector('+JSON.stringify(inspector)+')');
       const readInspector=()=>call(function inspect(selector){
         const box=document.querySelector(selector),length=box?.querySelector('[data-skeleton-length]');
         const r=length?.getBoundingClientRect();
@@ -180,10 +186,11 @@ module.exports=async ({send,eval_,click,dblclick,waitForUI,makeCheck,exceptionCo
           visible:!!r&&r.width>0&&r.height>0&&length.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
       },inspector);
       const got=await readInspector(),want=expected.rows.find(row=>row.id===spot.id),host=expected.host;
-      check('W1_PICK_EXACT_LENGTH_FORMAL_SOURCE_READONLY '+width,got.id===want.id&&got.mm===want.length&&got.text===want.length+' mm'&&got.visible&&got.noBatch&&got.readonly&&
-        got.source==='timber:'+want.id+'>placement:'+host.id+'>panel-fill:'+host.fillId+'>finish-surface:'+host.finishId+'>boundary:1',{got,want});
-      const before=await dump();await key('Delete','Delete',46);await idle();
-      check('W1_DELETE_CANNOT_WRITE '+width,JSON.stringify(await dump())===JSON.stringify(before));
+      check('W1_PICK_EXACT_LENGTH_FORMAL_SOURCE_READONLY '+width,picked.ready&&got.id===want.id&&got.mm===want.length&&got.text===want.length+' mm'&&got.visible&&got.noBatch&&got.readonly&&
+        got.source==='timber:'+want.id+'>placement:'+host.id+'>panel-fill:'+host.fillId+'>finish-surface:'+host.finishId+'>boundary:1',{got,want,picked});
+      const before=await dump();await key('Delete','Delete',46);
+      const afterDelete=await observed('!oc.busy&&!ReferenceWorkspace.busy&&connection.phase==="ready"');
+      check('W1_DELETE_CANNOT_WRITE '+width,afterDelete.ready&&JSON.stringify(await dump())===JSON.stringify(before),afterDelete);
       const d='#mainFaceTechnicalDetails',list=d+' [data-skeleton-list]';
       check('W1_LIST_IN_EXISTING_DETAILS '+width,await read('!!document.querySelector('+JSON.stringify(list)+')'));
       if(!await read('document.querySelector('+JSON.stringify(d)+').open'))await ctl(d+' > summary');

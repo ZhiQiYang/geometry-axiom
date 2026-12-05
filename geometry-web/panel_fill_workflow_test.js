@@ -115,7 +115,7 @@ module.exports=async({send,eval_:evaluate,sleep,click,dblclick,waitForUI,expectN
   check('UI03_D44_SOURCE_8 真來源草稿預填8mm且沒有隱式寫入',await read(`document.querySelector('[data-param-field] [data-input]').value==='8'&&document.querySelector('[data-param-field] [data-type]').value==='dimension'`)&&same(await snapshot(),sourceBefore)&&await history.unchanged(sourceHistory));
   await ctl('#paramDiscard');await wait(phase('editing'));
   check('UI05_D44_SOURCE_CANCEL 捨棄來源草稿返回原面零變更',same(await snapshot(),sourceBefore)&&await history.unchanged(sourceHistory)&&await read(`oc.focus?.id===8&&document.querySelector('[data-pf-action="confirm"]').disabled`));
-  await ctl(field('fill'));await ctl(action('propose-threshold'));await wait(`!!document.querySelector('#paramReturnToPanelFill')`);
+  if(!await read(`document.querySelector('[data-pf-field="fill"]').checked`))await ctl(field('fill'));await ctl(action('propose-threshold'));await wait(`!!document.querySelector('#paramReturnToPanelFill')`);
   await ctl('#paramPreview');await wait(`!document.querySelector('#paramConfirm').disabled`);
   check('UI03_D44_PREVIEW_ZERO 原生來源試算仍不寫入',same(await snapshot(),sourceBefore)&&await history.unchanged(sourceHistory));
   await ctl('#paramConfirm');await wait(`!ParameterUI.pending&&!!document.querySelector('#paramReturnToPanelFill')`);

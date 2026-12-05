@@ -610,6 +610,8 @@ async function openDatumManager() {
     dialog.dataset.busy = 'true';
     const buttons = [...dialog.querySelectorAll('button')].map(b => [b, b.disabled]); buttons.forEach(([b]) => b.disabled = true);
     try {
+      if (typeof command === 'function') command = await command();
+      if (!command) return;
       const result = await api(`line ${command}`);
       feedback.textContent = result.ok ? '已儲存。所有引用已重新驗證。' : result.error || '變更未套用';
       if (result.ok) { await refreshActive(); if (oc.edit) await feAfterChange(); }
@@ -628,8 +630,24 @@ async function openDatumManager() {
   };
   find('datum-form').onsubmit = event => { event.preventDefault(); submit(`datum ${find('datum-id').value} ${find('datum-axis').value.toLowerCase()} ${find('datum-expression').value}`); };
   find('datum-attach-form').onsubmit = async event => { event.preventDefault();
-    const ids = await apiRequest('newid');
-    if (ids.ok) submit(`guide ${ids.guide} ${find('datum-surface').value} datum ${find('datum-select').value}`);
+    const surface = find('datum-surface').value, datum = find('datum-select').value;
+    const context = ReferenceWorkspace.context(), token = ReferenceWorkspace.getProjectState().contextToken;
+    const owned = () => dialog.isConnected && dialog.open && ReferenceWorkspace.context() === context && ReferenceWorkspace.getProjectState().contextToken === token;
+    await submit(async () => {
+      if (!/^\d+$/.test(surface) || !/^\d+$/.test(datum)) throw new Error('請選擇基準與承載面。');
+      const latest = await apiRequest('references');
+      if (!owned()) return null;
+      if (!latest.ok) throw new Error(latest.error || '無法核對目前共用參考線，未加入。');
+      const existing = latest.guides.find(g => g.source === 'datum' && String(g.surface) === surface && String(g.datum) === datum);
+      if (existing) {
+        find('datum-feedback').textContent = `此面已引用基準 ${datum}（參考線 ${existing.id}），不重複加入。`;
+        return null;
+      }
+      const ids = await apiRequest('newid');
+      if (!owned()) return null;
+      if (!ids.ok || ids.guide == null) throw new Error(ids.error || '無法取得參考線編號，未加入。');
+      return `guide ${ids.guide} ${surface} datum ${datum}`;
+    });
   };
   const close = () => { if (dialog.dataset.busy === 'true') return; dialog.close(); dialog.remove(); };
   find('datum-close').onclick = close;
