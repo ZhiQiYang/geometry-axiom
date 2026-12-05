@@ -485,7 +485,14 @@ const RoomCollectionWorkspace = (() => {
     }
   }
   window.addEventListener('project-info-changed',()=>{ if(!writingCandidates) invalidateCandidates(); });
-  window.addEventListener('beforeunload',event=>{if(hasUnacceptedCandidates()){event.preventDefault();event.returnValue='';}});
+  // R07（決策包第 7 題）：暫停後與專案草稿逐值相同的候選已寫入專案（I65），存沒存交給專案 dirty 的關閉提醒，
+  // 這裡不再另攔；只在本分頁的候選（未暫停、或暫停後又改了列狀態）照舊提醒。
+  window.addEventListener('beforeunload',event=>{if(hasUnacceptedCandidates()&&!candidatesWrittenToProject()){event.preventDefault();event.returnValue='';}});
+  function candidatesWrittenToProject() {
+    const s=candidateSession;
+    if(!s||!s.parked||s.active!==null||s.committing||!ownsSession(s))return false;
+    try{return canonical(Drafts().persistValue(draftFromSession(s)))===canonical(W().readFeatureAttachment(Drafts().KIND,token()));}catch(_){return false;}
+  }
   function hasUnacceptedCandidates() {
     const s=candidateSession;
     try{return !!s&&ownsSession(s)&&!s.expired&&s.candidates.some(c=>c.status!=='accepted');}catch(_){return false;}
