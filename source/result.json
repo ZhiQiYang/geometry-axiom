@@ -1,0 +1,40 @@
+{
+  "phase": "source",
+  "run": 47474959543,
+  "carrier": "ce3d5e49c05a69728b461cac2fcf88bb2c3c7564",
+  "jobs": {
+    "evidence": 145532114744
+  },
+  "artifacts": {
+    "v533-gate": {
+      "id": 15913094721,
+      "digest": "7649b6edf73b2b5245f3605566505f8564590bf6c51174ab302cf45de37deab6",
+      "bytes": 926,
+      "commands": {
+        "architecture": {
+          "command": [
+            "python3",
+            "-B",
+            ".github/scripts/evidence_architecture.py",
+            "check",
+            "--root",
+            "."
+          ],
+          "exit": 1,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "fee1e393b9d71a9c415e4152ae414648822c1b327c2c11a34a903222e2ad8d09"
+        }
+      },
+      "architecture": {
+        "exit": 1,
+        "result": {
+          "ok": false,
+          "error": "STALE",
+          "message": "no raw architecture bundle matches the complete current inputs: 88bf44d74d6228f0565e683e48a5d818b9ad6dd696ac1456fde22ea441b078c1"
+        }
+      }
+    }
+  },
+  "head": "93900fbc34f68d5bf2467e2e8ac1784f66fcefa2",
+  "tree": "ef4f86028d90fcce169467ab465051d15788e528"
+}

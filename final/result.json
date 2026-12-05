@@ -1,0 +1,416 @@
+{
+  "phase": "final",
+  "run": 47476652050,
+  "carrier": "02615caa95cb9036d4f040d4cad88303276de883",
+  "jobs": {
+    "browser (P5341)": 145537587444,
+    "browser (P89)": 145537587606,
+    "evidence": 145535704958
+  },
+  "artifacts": {
+    "v533-browser-P5341": {
+      "id": 15914545142,
+      "digest": "e413ce7f9e93a3baf606d1fa946b131f75d5896b55d49d2397f3e0e3ceb0baa0",
+      "bytes": 5739,
+      "run": 47476652050,
+      "result": {
+        "scope": {
+          "mode": "partial",
+          "filters": [
+            "GEOMETRY_CANVAS_MODULE_ONLY"
+          ],
+          "modifiers": [],
+          "module": "P5341",
+          "acceptance": false,
+          "url": "http://127.0.0.1:18839/",
+          "feedbackDirectory": "/tmp/geometry-v533-feedback-qBzHwfHZ",
+          "browserProfile": "/tmp/geometry-cdp-QnKt2z",
+          "cdpPort": 9333,
+          "browserPid": 2596
+        },
+        "sections": {
+          "P5341": 52
+        },
+        "sectionsFailed": null,
+        "passedAssertions": 52,
+        "failedAssertions": 0,
+        "skipped": [],
+        "unexpectedBrowserExceptions": 0,
+        "fatal": null
+      },
+      "tree": "c24a7c3d325b93d2bb6689242c9b47bf283f899d"
+    },
+    "v533-browser-P89": {
+      "id": 15913324727,
+      "digest": "922c89a33a3f556ba1210360cb9632c0a62c1c5c240c9e2a7149d36cc6bcf582",
+      "bytes": 7106,
+      "run": 47476652050,
+      "result": {
+        "scope": {
+          "mode": "partial",
+          "filters": [
+            "GEOMETRY_TIMBER_SCHEDULE_ONLY"
+          ],
+          "modifiers": [],
+          "url": "http://127.0.0.1:18839/",
+          "feedbackDirectory": "/tmp/geometry-v533-feedback-TY3GjdI5",
+          "browserProfile": "/tmp/geometry-cdp-rgRH3Q",
+          "cdpPort": 9333,
+          "browserPid": 2494
+        },
+        "sections": {
+          "P80": 23,
+          "P89": 19,
+          "P81": 14,
+          "P85": 31
+        },
+        "sectionsFailed": null,
+        "passedAssertions": 87,
+        "failedAssertions": 0,
+        "skipped": [],
+        "unexpectedBrowserExceptions": 0,
+        "fatal": null
+      },
+      "tree": "c24a7c3d325b93d2bb6689242c9b47bf283f899d"
+    },
+    "v533-gate": {
+      "id": 15914098763,
+      "digest": "26aa64974a7f4534f1ae3f5579f1f7124a7e621639d69f8b9272546b9b40c938",
+      "bytes": 9861,
+      "run": 47476067423,
+      "commands": {
+        "architecture": {
+          "command": [
+            "python3",
+            "-B",
+            ".github/scripts/evidence_architecture.py",
+            "check",
+            "--root",
+            "."
+          ],
+          "exit": 0,
+          "stdout_sha256": "b1644337c3df08c658e320cdb38e141fc8d905ef874b2184d7160784ec0248fe",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "monotonic-main": {
+          "command": [
+            "python3",
+            "-B",
+            ".github/scripts/evidence_candidate_monotonic.py",
+            "--root",
+            ".",
+            "--base",
+            "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+            "--head",
+            "39ec2d7eed5105b2a896a6444e96664283f1c7ff"
+          ],
+          "exit": 0,
+          "stdout_sha256": "529a86b5b1f06c3fa172181ba375e613ed03686637e4a8ced55a39e77023abe9",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "monotonic-public": {
+          "command": [
+            "python3",
+            "-B",
+            ".github/scripts/evidence_candidate_monotonic.py",
+            "--root",
+            ".",
+            "--base",
+            "9bd2aba2871ec0a6e22973527aa5e05c394b744b",
+            "--head",
+            "39ec2d7eed5105b2a896a6444e96664283f1c7ff"
+          ],
+          "exit": 0,
+          "stdout_sha256": "727177ef56d2fcd0607a7298c8f6690847c433d6191e9d1545e52bbea143e2d3",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "native-costs": {
+          "command": [
+            "python3",
+            "-B",
+            "-c",
+            "import json,sys;from pathlib import Path;sys.path.insert(0,'tests');import native_registry as n;root=Path.cwd();s=n.load_registry(root);profiles=n.timing_profile(root);r=n.verify_ci_sources(root,trusted_ref=sys.argv[1]);print(json.dumps({'declarations':len(s),'profiles':len(profiles['profiles']),'originals':r},sort_keys=True))",
+            "9bd2aba2871ec0a6e22973527aa5e05c394b744b"
+          ],
+          "exit": 0,
+          "stdout_sha256": "b8a12e7c9d0d5e129da7d8f4051d72448c15971d69a7b1926a290171c381e12f",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "canvas-costs": {
+          "command": [
+            "node",
+            "geometry-web/canvas_registry.js",
+            "check",
+            "--verify-ci",
+            "--trusted-ref",
+            "9bd2aba2871ec0a6e22973527aa5e05c394b744b"
+          ],
+          "exit": 0,
+          "stdout_sha256": "f05a970514b7ddcb7a932ffd6d6e29e15c257c129338ef9665763ffbb94f29bb",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "r205d": {
+          "command": [
+            "python3",
+            "-B",
+            "/home/runner/work/geometry-axiom/geometry-axiom/product/../control/v533-supervisor/r205d.py"
+          ],
+          "exit": 0,
+          "stdout_sha256": "ecacfb7eab8f8b610cc7a2730a8a96f6879033f28877aca3f3e2991665ff8759",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "mutation-plan": {
+          "command": [
+            "python3",
+            "-B",
+            ".github/scripts/evidence_records.py",
+            "plan",
+            "--root",
+            "."
+          ],
+          "exit": 1,
+          "stdout_sha256": "608a53187d7d0b341ed21460a31841161ebd80d01b53af30ba0fa7f95edb5ce5",
+          "stderr_sha256": "d7a3f63131d0544626842ea3884308e49e7e3738d1ab9bbed97733d10a84f6b9"
+        },
+        "mutation-check": {
+          "command": [
+            "python3",
+            "-B",
+            ".github/scripts/evidence_records.py",
+            "check",
+            "--root",
+            "."
+          ],
+          "exit": 1,
+          "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr_sha256": "d7a3f63131d0544626842ea3884308e49e7e3738d1ab9bbed97733d10a84f6b9"
+        }
+      },
+      "architecture": {
+        "exit": 0,
+        "result": {
+          "exclusionCount": 314,
+          "inputKey": "88bf44d74d6228f0565e683e48a5d818b9ad6dd696ac1456fde22ea441b078c1",
+          "ok": true,
+          "origins": [
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/product/.github/evidence/architecture/88bf44d74d6228f0565e683e48a5d818b9ad6dd696ac1456fde22ea441b078c1/fafe0a6f0a34874f4ca5a3cea429692297031ba187c1ec7a451dd654aca3c6c2",
+              "receiptSha256": "fafe0a6f0a34874f4ca5a3cea429692297031ba187c1ec7a451dd654aca3c6c2",
+              "runAttempt": "1",
+              "runId": "47475508000",
+              "sourceHead": "93900fbc34f68d5bf2467e2e8ac1784f66fcefa2"
+            }
+          ],
+          "ownedCount": 374,
+          "selected": "/home/runner/work/geometry-axiom/geometry-axiom/product/.github/evidence/architecture/88bf44d74d6228f0565e683e48a5d818b9ad6dd696ac1456fde22ea441b078c1/fafe0a6f0a34874f4ca5a3cea429692297031ba187c1ec7a451dd654aca3c6c2"
+        }
+      },
+      "monotonic-main": {
+        "exit": 0,
+        "result": {
+          "added_candidates": 376,
+          "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+          "base_candidates": 1497,
+          "base_is_subset": true,
+          "head": "39ec2d7eed5105b2a896a6444e96664283f1c7ff",
+          "head_candidates": 1873,
+          "schema": "geometry-mutation-candidate-monotonic/1"
+        }
+      },
+      "monotonic-public": {
+        "exit": 0,
+        "result": {
+          "added_candidates": 0,
+          "base": "9bd2aba2871ec0a6e22973527aa5e05c394b744b",
+          "base_candidates": 1873,
+          "base_is_subset": true,
+          "head": "39ec2d7eed5105b2a896a6444e96664283f1c7ff",
+          "head_candidates": 1873,
+          "schema": "geometry-mutation-candidate-monotonic/1"
+        }
+      },
+      "native-costs": {
+        "exit": 0,
+        "result": {
+          "declarations": 374,
+          "originals": {
+            "inherited_from_base": 46,
+            "legacy_anchor": {
+              "execution": {
+                "sha": "9bd2aba2871ec0a6e22973527aa5e05c394b744b",
+                "source": "trusted-base-catalog-blob",
+                "suites": 341
+              },
+              "sha": "9bd2aba2871ec0a6e22973527aa5e05c394b744b",
+              "source": "trusted-base-catalog-blob"
+            },
+            "legacy_inherited": 8,
+            "status": "verified",
+            "trusted_base": "9bd2aba2871ec0a6e22973527aa5e05c394b744b",
+            "verified_online": 0
+          },
+          "profiles": 4
+        }
+      },
+      "canvas-costs": {
+        "exit": 0,
+        "result": {
+          "schema": "geometry-canvas-registry/1",
+          "sections": 111,
+          "assertions": 7422,
+          "units": [
+            {
+              "index": 1,
+              "sections": 70
+            },
+            {
+              "index": 2,
+              "sections": 41
+            }
+          ],
+          "planSha256": "787d8e298c66290177cb474b9df8cb81c5a1a6ef4af78b79358e89d592dc9ba4",
+          "goldenSha256": "7b3a92810ebf043306640fe4c4385f1e43ec7e905e75855b680281fa08db8e91",
+          "declarations_complete": true,
+          "data_contract_verified": true,
+          "acceptance": false,
+          "planning": {
+            "mode": "fixed-proven-units",
+            "automaticBalanceAcceptance": false,
+            "reason": "No independent module has an adopted two-slot proof; the original two stateful units are not repartitioned."
+          },
+          "ciSources": {
+            "verified_online": [
+              {
+                "receipt": "geometry-web/canvas-registry/costs/P5341/15912823716/receipt.json",
+                "artifactId": 15912823716,
+                "sha256": "9720b9d223238e7900b092fb0dc4b2180af3afb8979370cc091514e901564cf6"
+              }
+            ],
+            "inherited_from_base": [
+              {
+                "receipt": "geometry-web/canvas-registry/costs/P2052/14737557625/receipt.json",
+                "artifactId": 14737557625,
+                "sha256": "53144873a22f38f817ce3b7dc37085396e3eee3b7e77a42dd4a6df2bdcd57666"
+              },
+              {
+                "receipt": "geometry-web/canvas-registry/costs/P2055/15318390986/receipt.json",
+                "artifactId": 15318390986,
+                "sha256": "bb81d72a027a870d740d27a88aeed738cb2d46ed6c00f0af7781110499eb5c66"
+              },
+              {
+                "receipt": "geometry-web/canvas-registry/costs/P20551/15318356938/receipt.json",
+                "artifactId": 15318356938,
+                "sha256": "89a10dbae2d26972ec18b440c5d00acb44743600e4a549669f4ad9a101dff207"
+              },
+              {
+                "receipt": "geometry-web/canvas-registry/costs/P1162/14986010926/receipt.json",
+                "artifactId": 14986010926,
+                "sha256": "0201caa56614eb8d03617926c6012aee35520ca18592a4095b3caf4ad7c88f5c"
+              },
+              {
+                "receipt": "geometry-web/canvas-registry/costs/P1231/14979994206/receipt.json",
+                "artifactId": 14979994206,
+                "sha256": "17f51659f706178e95ed51815c8e2f83b7d6a8a462870f377e567d1cf7375fd2"
+              },
+              {
+                "receipt": "geometry-web/canvas-registry/costs/P2057/15293439247/receipt.json",
+                "artifactId": 15293439247,
+                "sha256": "e6f8f8c2351af8204ddd92ee32a2873ed8c737016d6da7f5ab0d4308d1e3457d"
+              },
+              {
+                "receipt": "geometry-web/canvas-registry/costs/P4921/15286564180/receipt.json",
+                "artifactId": 15286564180,
+                "sha256": "8ab19d069a1e3edc6e617fb3ff8fd432de8dec2c9931fd0f5cf31d2a506a73a3"
+              },
+              {
+                "receipt": "geometry-web/canvas-registry/costs/P5121/15625036040/receipt.json",
+                "artifactId": 15625036040,
+                "sha256": "5bfc7ae490567f74f42bd5a13181ddce1fc26d8c6261099a7ff6562f2a08bc4e"
+              },
+              {
+                "receipt": "geometry-web/canvas-registry/costs/P5191/15712862014/receipt.json",
+                "artifactId": 15712862014,
+                "sha256": "c0575b7db50c1487999ad72af11a994b51299fec730e432135c410212f2dd481"
+              },
+              {
+                "receipt": "geometry-web/canvas-registry/costs/P5344/15630869064/receipt.json",
+                "artifactId": 15630869064,
+                "sha256": "602ca6f940264bc3b154eb399fdf96df785749ccb3da762d13903a2d29d3d828"
+              }
+            ],
+            "trusted_base": "9bd2aba2871ec0a6e22973527aa5e05c394b744b",
+            "status": "verified"
+          }
+        }
+      },
+      "r205d": {
+        "exit": 0,
+        "result": {
+          "head": "39ec2d7eed5105b2a896a6444e96664283f1c7ff",
+          "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+          "base_count": 358,
+          "current_count": 374,
+          "added": [
+            "node:b183-phone-layout",
+            "node:b183-walk-contract",
+            "node:b183_finish_form",
+            "node:b183_source_return",
+            "node:b187_draft_gate",
+            "node:b187_walk_regression",
+            "node:b188_datum_attach",
+            "node:b188_face_delete_key",
+            "node:b188_grid_pristine",
+            "node:b188_room_history_hint",
+            "node:g2_cutting_reopen",
+            "node:g2_w1_followup",
+            "node:space_model_loading",
+            "py:test_b183_surface_frame",
+            "py:test_g2_existing_host_timber",
+            "py:test_stage1_regression_native"
+          ],
+          "receipt": "8ae05d9e9ba524552b0ddb6cd28f36a4c081d94c39f496288c2ce2f8632f6fff",
+          "cases": [
+            {
+              "path": "tests/native-costs.d/node__derived_host_presentation.json",
+              "sha256": "73b6b315eed1d95192bd183dedda2846936cd17cfb9d079feea2d0b378646134",
+              "refusal": "R386_NATIVE_EXACT_COST_COVERAGE: missing=['node:derived_host_presentation'] extra=[]",
+              "restored": true
+            },
+            {
+              "path": "tests/registry-evidence/native/8ae05d9e9ba524552b0ddb6cd28f36a4c081d94c39f496288c2ce2f8632f6fff.json",
+              "sha256": "8ae05d9e9ba524552b0ddb6cd28f36a4c081d94c39f496288c2ce2f8632f6fff",
+              "refusal": "R386_NATIVE_COST_RECEIPT_REQUIRED: 8ae05d9e9ba524552b0ddb6cd28f36a4c081d94c39f496288c2ce2f8632f6fff",
+              "restored": true
+            }
+          ],
+          "official": {
+            "name": "node:derived_host_presentation",
+            "counted": true,
+            "total": 31,
+            "passed": 31,
+            "failed": 0,
+            "skipped": 0,
+            "seconds": 4.082374334335327,
+            "ran": true,
+            "process_exit_code": 0,
+            "allowed_skips": 0,
+            "env_problem": false,
+            "crashed": false,
+            "expected_problem": ""
+          }
+        }
+      },
+      "mutation-plan": {
+        "exit": 1,
+        "original": "EVIDENCE_RECORDS_REFUSED: ambiguous distinct fresh candidates: M01"
+      },
+      "mutation-check": {
+        "exit": 1,
+        "original": "EVIDENCE_RECORDS_REFUSED: ambiguous distinct fresh candidates: M01"
+      }
+    }
+  },
+  "head": "39ec2d7eed5105b2a896a6444e96664283f1c7ff",
+  "tree": "c24a7c3d325b93d2bb6689242c9b47bf283f899d"
+}
