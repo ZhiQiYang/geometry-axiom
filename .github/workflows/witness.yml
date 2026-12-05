@@ -1,0 +1,38 @@
+name: Adopt measured purchase workflow regressions
+on:
+  push:
+    branches: [codex/line4-555-cost-adopt-47473891055]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: f586b63c37b5b1d5cd6aa9b0436059e85cbfa29e
+          path: product
+          fetch-depth: 5
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: 'f586b63c37b5b1d5cd6aa9b0436059e85cbfa29e'
+          BASE: '9bd2aba2871ec0a6e22973527aa5e05c394b744b'
+          MEASURE_ID: '47473891055'
+        run: python3 -Bu ../control/import.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: adopted-purchase-regression-cost
+          path: ${{ runner.temp }}/adopted
+          if-no-files-found: error
