@@ -4,7 +4,7 @@
 白話核可頁見 [L2-PERMISSIONS.md](../.github/scripts/L2-PERMISSIONS.md)。本次修訂程序隔離、
 量測控制來源與一般手動 registry 相容規則；其餘行號及舊測試數屬原交付版本索引，
 不能冒充本次實跑。最終檔案、命令與原始輸出以本次 T／P／D 交付 manifest 為準。
-**待使用者核可權限設計，不得合併。**
+**權限設計已核可（2026-12-05，決策包 5b：選 A 並套 8 項上限；紀錄見[決策佇列.md「2026-12-05 決策包 14 題」](https://github.com/ZhiQiYang/geometry-axiom/blob/9c1c5643fe907e4a7c9e0ff8fe00d5443a43b744/%E6%B1%BA%E7%AD%96%E4%BD%87%E5%88%97.md?plain=1#L41-L49)第 5b 題與 L2-PERMISSIONS.md「核可紀錄」）；合併前的驗收條件仍未完成，不得合併。**
 
 對應 issue #536 工作包 L2。程序盤點基底：43d7e01f98515d894cbd3a539391efcb0cc51e7c。
 本文件的既有行號均指此基底；實作接線與具名裁判另見交付索引。
@@ -234,7 +234,7 @@ L2 不做 merge/rebase。可在原 head staging 以原工具 migrate，與本次
 遷移只換容器，輸出 freshness_recertified:false；不改 execution schema、不重新 seal、不以 metadata 遷移宣稱重跑。
 不允許刪除或改寫 base 已有的 candidates；既有 evidence_candidate_monotonic.py 守門不變。
 
-## 5. 權限與攻擊面（合併前需使用者核可）
+## 5. 權限與攻擊面（2026-12-05 已核可，見 5.6）
 
 這是將既有人工步驟自動化的權限設計，不是啟用新權限的批准。
 
@@ -286,7 +286,7 @@ native/canvas 的允許範圍同樣必須由本次 suite／section 計畫推導�
 writer 使用可信的資料式輸入驗證，拒絕 symlink/gitlink／路徑穿越／大小寫撞名／受保護路徑與不符原 head 的內容。
 沿用 openai-worker 的可信入口、執行與寫入分離、固定範圍及發布前再驗，但 L2 不含模型、不帶模型金鑰，且不建立新產品分支／PR。
 
-下列 5.3–5.6 說明 artifact 來源、CI 的實際歸屬、取消後的不確定狀態與待核可選項。
+下列 5.3–5.6 說明 artifact 來源、CI 的實際歸屬、取消後的不確定狀態與權限核可（已核可 A）。
 
 ### 5.3 每次 dispatch 與 artifact 的來源驗證
 
@@ -364,7 +364,8 @@ report 為 always() 的獨立 main job；它的四次可選 artifact 下載允�
 
 ### 5.6 權限核可 A／B
 
-這一項需使用者拍板，原因是 repo AGENTS.md 將 token／登入／權限列為安全授權；本工作包也要求合併前明列權限設計。
+這一項屬使用者拍板的安全授權（repo AGENTS.md 將 token／登入／權限列為安全授權；本工作包也要求合併前明列權限設計）。
+2026-12-05 已核可：使用者對決策包回覆「都照你的建議，推」，5b 的建議是選 A 並套 8 項上限，紀錄在[決策佇列.md 2026-12-05 決策包第 5b 題](https://github.com/ZhiQiYang/geometry-axiom/blob/9c1c5643fe907e4a7c9e0ff8fe00d5443a43b744/%E6%B1%BA%E7%AD%96%E4%BD%87%E5%88%97.md?plain=1#L83-L85)。下表保留核可前的兩個選項，核可的是 A。
 技術方案與可審閱補丁先備妥，這份文件不代替核可紀錄；核可紀錄在 [L2-PERMISSIONS.md](../.github/scripts/L2-PERMISSIONS.md)「核可紀錄」一節。
 
 | 選項 | 核可範圍與代價 | 建議 |
@@ -460,7 +461,7 @@ report 為 always() 的獨立 main job；它的四次可選 artifact 下載允�
 其中 API、producer 與原完整 registry／mutation／architecture gates 都明確為測試替身；native importer 真跑既有 import_ci_cost，只有 registry 枚舉與遠端傳輸以合成資料代入。
 這四案分別驗成功只多一個直接子提交、末端 gate 失敗零發布及 staging 清理、原子更新內的競態保留並行 head、發布後 CI 失敗不回退。
 合成通過只能關閉接線與失敗路徑的程式層疑問，不能把替身輸出當成本次正式量測證據。
-未執行的正式 workflow／權限設計使用者核可／真實發布與 CI 重跑均標「未驗」。
+未執行的正式 workflow／真實發布與 CI 重跑均標「未驗」；權限設計已於 2026-12-05 取得使用者核可（見 5.6）。
 不修改需求帳的產品完成層級；workflow 在經核可合併、真實操作驗收前，不宣稱已解決所有 PR 的落地等待。
 
 ## 9. 可重跑命令與驗證狀態
@@ -482,7 +483,7 @@ node .github/scripts/test_l2_canvas_import.cjs
 python3 -B .github/scripts/test_l2_integration_context.py
 ~~~
 
-現檔的案數依上述順序為 32、13、19、10、9、11、4、11、14，共 123 案。
+現檔的案數依上述順序為 32、16、19、10、9、11、4、11、14，共 126 案；actions 含 8 項上限的兩案（`test_plan_over_task_cap_rejects_before_any_dispatch`、`test_plan_at_task_cap_dispatches_every_task`，決策包 5b）。
 core 新增的兩案明確驗可信 Git tree 枚舉 migration IDs，以及 context 必須綁定 prepare job 的 PR／head／base；payload 的第 19 案驗「只發布 format 卻未保存全部舊 refs」必須拒絕。
 案數是測試清單，不是正式量測 count，也不是分片成本；每個入口是否通過仍看該次結束碼與原始輸出。
 
@@ -521,7 +522,8 @@ python3 -B .github/scripts/test_evidence_workflow.py
 **已有本地實跑：** 新測試的 T-only 具名紅、T+P 綠、六種撤回入口的原始輸出、真合成 Git pipeline，以及上述 scanner／205／18／5 回歸。
 受驗版本、個別入口 exit code 與實際 bytes/hash 以交付索引為準；本文件不把先前實跑擴張成後續版本的驗證。
 
-**未驗：** GitHub 真 runner 對產品 PR 的原 native／canvas／mutation／architecture 量測、真 artifact 傳輸與伺服器端發布、發布後正式 CI run 的結果、PR required checks 是否已就緒，以及本權限設計的使用者核可。
+**未驗：** GitHub 真 runner 對產品 PR 的原 native／canvas／mutation／architecture 量測、真 artifact 傳輸與伺服器端發布、發布後正式 CI run 的結果、PR required checks 是否已就緒。
+本權限設計的使用者核可已於 2026-12-05 取得（見 5.6），不屬未驗。
 合成 pipeline 的 API、producer 與完整原 gate 替身不列入這些正式結果；主張減少人工步驟也不等於已達成產品 L4 或可以合併。
 
 ### 9.5 2026-12-02 權限補強的重播入口

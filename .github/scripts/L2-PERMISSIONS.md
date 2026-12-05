@@ -37,7 +37,7 @@
 
 **隔離範圍要分清楚：** 上述無憑證容器用於總控的規劃、採入，以及 main 派發的整合檢查。原四種量測 producer 沿用原執行環境，仍有唯讀 GITHUB_TOKEN 與 artifact runtime 能力，沒有改成這套無憑證容器；它們也沒有取得總控的寫入權限。
 
-## 最壞情況與待核可限制
+## 最壞情況與核可時告知的限制
 
 在上述隔離步驟內執行的 PR 程式，可耗盡既定 job 時間、使測試失敗、產生被拒的資料；隔離正常時，不能因此取得主機 sudo、總控 token 或 main 快取寫權。這項保證不延伸到原四種 producer 的宿主執行環境。容器仍依賴 GitHub runner、Docker 與作業系統；不能宣稱排除所有核心漏洞。可信發布程式若另有缺陷，也可能誤用其倉庫寫權。
 
@@ -49,12 +49,12 @@ main dispatch 實際檢查 PR 的真實合流樹，但 check suite 仍掛在 mai
 
 ## 核可紀錄
 
-使用者 2026-12-05 對決策包 5b 回覆「都照你的建議，推」。決策包 5b 的建議是「選 A，並套 8 項上限補丁」，所以核可的是：
+使用者 2026-12-05 對整份決策包（14 題）回覆「都照你的建議，推」。決策包 5b 的建議是「選 A，並套 8 項上限補丁」，所以核可的是：
 
-- 方案 A：擁有者手動啟動、自動採入。上表各 job 的短效 GITHUB_TOKEN 權限，即 dispatch 的 `actions:write`、publish 的 `contents:write`、report 的 `issues:write`。
+- 方案 A：擁有者手動啟動、自動採入。上表各 job 的短效 GITHUB_TOKEN 權限，即 dispatch 與 dispatch-ci 兩個派發 job 的 `actions:write`、publish 的 `contents:write`、report 的 `issues:write`。
 - 單次派發上限 8 項（`MAX_PLAN_TASKS`）。超過就整批拒絕、改走人工；提高上限等同更改本頁權限範圍，要另行核可。
 
-出處：[#550 留言 7439230242](https://github.com/ZhiQiYang/geometry-axiom/issues/550#issuecomment-7439230242)。
+出處：[決策佇列.md「2026-12-05 決策包 14 題 🔒」第 5b 題](https://github.com/ZhiQiYang/geometry-axiom/blob/9c1c5643fe907e4a7c9e0ff8fe00d5443a43b744/%E6%B1%BA%E7%AD%96%E4%BD%87%E5%88%97.md?plain=1#L83-L85)（commit `9c1c5643f`；使用者原話在同節 L44）、[#550 留言 7439230242](https://github.com/ZhiQiYang/geometry-axiom/issues/550#issuecomment-7439230242)（雲端 Claude 以擁有者帳號寫的轉錄紀錄）。
 
 決策包 5b 同時告知、沒有因此消除的限制：可移動分支的派發競速（見上節），以及 main 沒有分支保護。核可權限不代表這兩項已排除。
 
