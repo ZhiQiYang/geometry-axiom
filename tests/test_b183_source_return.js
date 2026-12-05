@@ -166,3 +166,20 @@ test('S5_SOURCE_PROPOSAL_TEXT_MATCHES_RETURN: the threshold proposal text states
     else{assert.notDeepEqual(copy(s.draft),edited,tag+' behavior dropped');assert.match(text,/外部變更[^。]*不帶回/,tag+' text says dropped on external change');}
   }
 });
+// 驗證報告 verify-560c 程式鏡頭 nonblocking 1：ParameterUI.create 回 false，但本次門檻卡已確認。
+// 表單已帶入該門檻，狀態句不可再說「來源未開啟」；變更與未變更兩種都要和表單一致。
+test('S5_SOURCE_START_FAILED_CONFIRMED_THRESHOLD: a confirmed threshold after a falsy create is reported as applied, not as unopened',async()=>{
+  for(const label of ['changed','unchanged']){
+    const e=environment();e.state.finishSurfaces.push(officialFinish());await e.open();const edited=e.edit();
+    const card={id:91,name:'這一次的 X',fields:[{id:1,name:'X',type:'dimension',value:{num:'8',den:'1',unit:'mm'}}]};
+    e.c.ParameterUI.create=async function(options){this.options=options;e.sources.parameters.push(copy(card));options.onConfirmed(copy(card));
+      if(label==='changed')e.state.finishSurfaces[0].name='外部改名';return false;};
+    await e.action('propose-threshold');const s=e.current,tag='S5_SOURCE_START_FAILED_CONFIRMED_THRESHOLD '+label;
+    assert.equal(e.W.isOpen,true,tag);assert.equal(s.retired,false,tag+' not retired');assert.deepEqual(e.history.undo,[],tag+' zero write');
+    assert.deepEqual([s.draft.fill,s.draft.threshold],[true,'91:1'],tag+' threshold applied');
+    assert.doesNotMatch(s.reason,/來源未開啟/,tag+' no unopened claim: '+s.reason);
+    assert.match(s.reason,/已建立來源：這一次的 X／X（91:1）/,tag+' applied stated: '+s.reason);
+    if(label==='changed'){assert.equal(s.draft.name,'外部改名',tag+' current definition');assert.match(s.reason,/先前輸入未帶回/,tag+' dropped stated');}
+    else{assert.deepEqual(copy({...s.draft,threshold:edited.threshold}),edited,tag+' other input kept');assert.doesNotMatch(s.reason,/先前輸入未帶回/,tag);}
+  }
+});
