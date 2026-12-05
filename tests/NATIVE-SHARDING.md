@@ -35,6 +35,60 @@ PR #540 的 native 1/6 跑了 1214 秒（建置加執行），`native_shard_rece
 
 這是重新平衡，不是根治。新增 suite 的 PR 會重新洗牌，兩個失真的歷史成本仍可能和重 suite 同片。要根治，得讓真 CI 收據只能「調高」歷史成本：這要改 planner 程式碼（突變裁判雜湊範圍），再由維護方跑 `Native suite measurement` 並匯入收據。
 
+餘裕很薄：改後第 5 片的 scenario envelope 是 1049.905 s，離 1050 s 只差 95 ms。根因沒修：`historical-timings` 仍把 `py:test_geo318_reading_a_oracle` 記成 0.8 s、`py:test_gdi_contract` 記成 0.2 s。
+
+### 這 7 個值是手改，不是重新匯入
+
+[FRAGMENTED-REGISTRIES.md](FRAGMENTED-REGISTRIES.md)「首次計數與成本」第 5 步要求 stage 原樣採入、不手改任何 byte。這 7 個成本檔是事後手改 `planning_upper_ms`，沒有重跑 `--import-suite`。
+
+不重新線上匯入的理由：
+
+- 線上重抓會拿到新的 API JSON。2026-12-05 查，7 個中有 6 個的 run attempt JSON 的 `pull_requests` 已經變了。來源 bytes 和 `source_sha256` 會跟著變，成本指標會改指向一份新原件，結果不是逐位元組相同。
+- `py:test_builder_token_owners`、`py:test_panel_fill_builder` 的 artifact 在 2026-12-06 05:03–05:06 UTC 到期。
+
+等價性證據：
+
+- `import_ci_cost` 唯一由呼叫者選的值是 `planning_upper_ms`（`native_registry.py` 的 docstring）。`source_sha256` 只雜湊來源原件，不涵蓋這個值。
+- 把來源原件裡存的 API JSON 和 ZIP 當成 fetch，重播 `import_ci_cost`，用新上限匯入空 stage：7 個成本檔和 7 個來源檔都與 repo 逐位元組相同。
+- 用舊上限重播，7 個成本檔都不同。上限不大於收據秒數時（例如 builder 給 135000）會被 `R386_NATIVE_CI_OBSERVED_COST_AND_MARGIN` 拒絕。
+- `registry_migrate.py check --trusted-base <main 完整 SHA> --self-test` 與 `evidence_records.py plan`（stale 0）都過。
+
+離線重播指令（在 checkout 根目錄執行，只寫暫存目錄，不改 repo）：
+
+```bash
+python3 -I - "$PWD" <<'PY'
+import base64, json, sys, tempfile
+from pathlib import Path
+root = Path(sys.argv[1]); sys.path.insert(0, str(root / 'tests'))
+import native_registry as nr
+uppers = {'py:test_builder_token_owners': 185000, 'py:test_panel_fill_builder': 70000,
+          'py:test_source_timber_schedule': 15000, 'py:test_w1_derived_host_projection': 10000,
+          'node:source_schedule_app': 5000, 'node:source_timber_schedule': 5000,
+          'node:w1_skeleton_presentation': 5000}
+bad = 0
+for name, upper in uppers.items():
+    cost = json.loads((root / 'tests/native-costs.d' / (nr.key(name) + '.json')).read_text())
+    src = json.loads((root / 'tests/registry-evidence/native' / (cost['source_sha256'] + '.json')).read_text())
+    o, rep = src['api_originals'], src['report']
+    run, job, art = src['run']['id'], src['job']['id'], src['artifact']['id']
+    table = {'/actions/jobs/%d' % job: o['job'].encode(), '/actions/artifacts/%d' % art: o['artifact'].encode(),
+             '/actions/artifacts/%d/zip' % art: base64.b64decode(src['archive_base64']),
+             '/actions/runs/%d/attempts/%s' % (run, rep['ci_run_attempt']): o['run'].encode(),
+             '/git/commits/' + rep['commit_sha']: o['checkout'].encode()}
+    with tempfile.TemporaryDirectory() as stage:
+        for f in nr.import_ci_cost(root, stage, name=name, run_id=run, job_id=job, artifact_id=art,
+                                   member=src['member'], planning_upper_ms=upper, fetch=table.__getitem__):
+            same = (Path(stage) / f['path']).read_bytes() == (root / f['path']).read_bytes()
+            bad += not same
+            print('SAME' if same else 'DIFF', f['path'])
+sys.exit(bad)
+PY
+```
+
+預期 14 行 `SAME`、exit 0。這個重播只在 suite 來源與 execution 沒變時成立；變了會先被 `R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION` 拒絕。
+
+需要維護方：合併前在 PR 明示接受這 7 個手改值。
+
 ## R03 新 suite 的獨立工作樹量測（基底 fa83e6ad）
 
 R03 本片的完整基底是 `fa83e6ad8444c569b9f2f5e91f2de9a5622a92cb`。新增
