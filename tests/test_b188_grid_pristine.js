@@ -6,7 +6,7 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const P=require('../geometry-web/project-store.js'),F=P.Features;
 const source=fs.readFileSync(path.join(__dirname,'../geometry-web/grid-system-workspace.js'),'utf8');
 const boundary='window.InfiniteGridWorkspace={';assert.equal(source.split(boundary).length,2);
-const executable=source.replace(boundary,boundary+'__pristine:{rawForm,capture,sourceEditorKey,setState:s=>{state=s;}},');
+const executable=source.replace(boundary,boundary+'__pristine:{rawForm,capture,sourceEditorKey,validateDraftPins,setState:s=>{state=s;}},');
 function harness(initial=[]){
   const nodes=new Map(),writes=[],events=new Map();let drafts=structuredClone(initial),context={},contextToken='pristine-project';
   function node(tag){return {tagName:tag.toUpperCase(),value:'',children:[],dataset:{},open:false,
@@ -17,7 +17,9 @@ function harness(initial=[]){
   const sandbox={document,window:{addEventListener(){},ParamGridLesson:{place(){}},confirm:()=>{throw Error('pristine source must not need confirmation');}},
     GeometryProject:P,ReferenceWorkspace:{escape:x=>x,context:()=>context,getProjectState:()=>({contextToken}),
       readGridDrafts:()=>({drafts:structuredClone(drafts),orphans:[]}),setGridDraft:(id,value,token)=>{writes.push({id,value:structuredClone(value),token});drafts=drafts.filter(d=>d.draftId!==id);if(value)drafts.push(structuredClone(value));}},
-    WorkspaceShell:{detach(){}},oc:{gridBindings:[]},TextEncoder};
+    WorkspaceShell:{detach(){}},oc:{gridBindings:[]},TextEncoder,
+    // The draft check is the subject; the next native read is a fixed sentinel.
+    apiRequest:async()=>({ok:false,error:'sentinel'})};
   vm.runInNewContext(executable,sandbox,{filename:'grid-system-workspace.production.js'});
   const ui=sandbox.window.InfiniteGridWorkspace,seam=ui.__pristine,dialog=nodes.get('infiniteGridWorkspace');
   for(const id of new Set([...F.sourceFields,...F.bindingFields,'igSurface','igCard','igCardU','igCardV','igStatus','igDraftNote'])){const n=node('input');n.id=id;nodes.set(id,n);}
@@ -32,16 +34,23 @@ function harness(initial=[]){
   return {ui,seam,dialog,nodes,writes,state,mount,drafts:()=>structuredClone(drafts),resetProject:()=>{context={};contextToken='replacement';},
     seed:value=>{drafts=structuredClone(value);},cancel:()=>events.get('cancel')({preventDefault(){}})};
 }
-test('B188_D14_OPEN_ZERO_WRITE: capturing a new untouched form does not create a draft',()=>{
-  const h=harness();h.seam.capture(h.state);h.ui.flush();
-  assert.equal(h.writes.length,0,'B188_D14_OPEN_ZERO_WRITE');assert.equal(h.drafts().length,0,'B188_D14_OPEN_ZERO_WRITE');
+// 具名撤回（決策包第 6 題第 5 項）：OPEN_ZERO_WRITE、RETURN_ZERO_WRITE、CANCEL_ZERO_WRITE、FULL_EMPTY
+// 驗的是「未改動的新網格不寫草稿」，條文推不出：D56（公理層.md:1089）原始輸入「可為空」，
+// R54（:2737）對新建沒有「首次輸入才建立」。改驗 main 16f64b652：新建表單開啟即保存原始草稿。
+// 同時守住 #559 稽核的回歸：未改欄位的新來源仍可直接預覽建立（草稿檢查通過）。
+test('B188_D14_OPEN_WRITES_RAW_DRAFT: capturing a new untouched form saves its raw input as a draft',()=>{
+  const h=harness();h.seam.capture(h.state);
+  assert.equal(h.writes.length,1,'B188_D14_OPEN_WRITES_RAW_DRAFT');assert.equal(h.drafts().length,1,'B188_D14_OPEN_WRITES_RAW_DRAFT');
+  assert.deepEqual(h.drafts()[0].rawForm,JSON.parse(h.state.initialRaw),'B188_D14_OPEN_WRITES_RAW_DRAFT');
 });
-test('B188_D14_RETURN_ZERO_WRITE: twenty untouched open-return cycles leave no draft or history write',()=>{
-  const h=harness();for(let i=0;i<20;i++){h.mount('fresh-'+i);assert.equal(h.ui.close(),true,'B188_D14_RETURN_ZERO_WRITE');}
-  assert.equal(h.writes.length,0,'B188_D14_RETURN_ZERO_WRITE');assert.equal(h.drafts().length,0,'B188_D14_RETURN_ZERO_WRITE');
+test('B188_D14_UNTOUCHED_NEW_PUBLISHABLE: an untouched new source passes the draft check before its first preview',async()=>{
+  const h=harness();h.seam.capture(h.state);
+  await assert.rejects(h.seam.validateDraftPins(h.state),error=>/無法核對目前草稿來源/.test(error.message)&&!/草稿已變更/.test(error.message),
+    'B188_D14_UNTOUCHED_NEW_PUBLISHABLE');
 });
-test('B188_D14_CANCEL_ZERO_WRITE: native dialog cancel uses the same empty-form policy',()=>{
-  const h=harness();h.cancel();assert.equal(h.dialog.open,false,'B188_D14_CANCEL_ZERO_WRITE');assert.equal(h.writes.length,0,'B188_D14_CANCEL_ZERO_WRITE');
+test('B188_D14_CANCEL_KEEPS_RAW_DRAFT: native dialog cancel keeps the new form as a raw draft',()=>{
+  const h=harness();h.cancel();assert.equal(h.dialog.open,false,'B188_D14_CANCEL_KEEPS_RAW_DRAFT');
+  assert.equal(h.drafts().length,1,'B188_D14_CANCEL_KEEPS_RAW_DRAFT');
 });
 test('B188_D14_FIRST_INPUT: the first incomplete raw edit is kept unchanged on return',()=>{
   const h=harness();h.nodes.get('igName').value='  未完成  ';h.nodes.get('igUStep').value='-';h.ui.close();
@@ -55,9 +64,10 @@ test('B188_D14_OWNED_RETAINS: a previously saved draft is retained even if its f
 test('B188_D14_EXISTING_PRISTINE: untouched editing of an existing source still does not create a draft',()=>{
   const h=harness();h.state.source={id:7};h.ui.close();assert.equal(h.writes.length,0,'B188_D14_EXISTING_PRISTINE');
 });
-test('B188_D14_FULL_EMPTY: an untouched new form at the sixteen-draft limit neither writes nor reports overflow',()=>{
-  const prior=Array.from({length:16},(_,i)=>({draftId:'old-'+i,inputRefs:[]})),h=harness(prior);assert.doesNotThrow(()=>h.ui.flush(),'B188_D14_FULL_EMPTY');
-  assert.equal(h.writes.length,0,'B188_D14_FULL_EMPTY');assert.deepEqual(h.drafts(),prior,'B188_D14_FULL_EMPTY');
+test('B188_D14_FULL_NEW_OBEYS_LIMIT: a new form at the sixteen-draft limit reports overflow and writes nothing',()=>{
+  const prior=Array.from({length:16},(_,i)=>({draftId:'old-'+i,inputRefs:[]})),h=harness(prior);
+  assert.throws(()=>h.ui.flush(),/16 份（上限）/,'B188_D14_FULL_NEW_OBEYS_LIMIT');
+  assert.equal(h.writes.length,0,'B188_D14_FULL_NEW_OBEYS_LIMIT');assert.deepEqual(h.drafts(),prior,'B188_D14_FULL_NEW_OBEYS_LIMIT');
 });
 test('B188_D14_FULL_EDIT: actual new input still obeys the existing sixteen-draft limit',()=>{
   const prior=Array.from({length:16},(_,i)=>({draftId:'old-'+i,inputRefs:[]})),h=harness(prior);h.nodes.get('igName').value='changed';

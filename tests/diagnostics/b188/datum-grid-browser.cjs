@@ -35,14 +35,19 @@ async function scenarios({send,read,wait,click,exceptions}){
     check(`B188_D12_BROWSER_${width}_FEEDBACK`,await read(`/原已引用基準 0（參考線 \\d+），已另加參考線 \\d+/.test($('datum-feedback').textContent)`));
     await choose('#datum-surface',2);await ctl('#datum-attach-form button');await idle();
     check(`B188_D12_BROWSER_${width}_OTHER_FACE`,await read(`apiRequest('references').then(r=>r.ok&&r.guides.filter(g=>g.source==='datum'&&g.datum===0&&g.surface===2).length===1)`)&&!(await read(`/原已引用/.test($('datum-feedback').textContent)`)));await ctl('#datum-close');
-    const gridBefore=await dump(),gridHistory=await history.capture(),gridProject=await read(`JSON.stringify(ReferenceWorkspace.getProjectState())`),draftBefore=await read(`JSON.stringify(ReferenceWorkspace.readGridDrafts())`);
-    for(let i=0;i<20;i++){
-      await ctl(width===390?'#btnQuickGrid':'#btnNewGridSystem');
-      await wait(`!!$('infiniteGridWorkspace')?.open && !$('infiniteGridWorkspace').classList.contains('ig-busy') && !$('igClose').disabled`);
-      check(`B188_D14_BROWSER_${width}_OPEN_${i}_ZERO_DRAFT`,await read(`JSON.stringify(ReferenceWorkspace.readGridDrafts())`)===draftBefore);
-      await ctl('#igClose');await wait(`!$('infiniteGridWorkspace')?.open`);
-    }
-    check(`B188_D14_BROWSER_${width}_ZERO_WRITE`,await dump()===gridBefore&&await history.unchanged(gridHistory)&&await read(`JSON.stringify(ReferenceWorkspace.getProjectState())`)===gridProject);await history.release(gridHistory);
+    // _OPEN_i_ZERO_DRAFT and _ZERO_WRITE are withdrawn (決策包第 6 題第 5 項): D56（公理層.md:1089）
+    // allows an empty raw draft and R54（:2737）has no first-input rule for a new target, so main
+    // 16f64b652 keeps the new form as a raw draft. The untouched default still publishes (#559 regression).
+    const gridBefore=await dump(),draftCount=await read(`ReferenceWorkspace.readGridDrafts().drafts.length`);
+    await ctl(width===390?'#btnQuickGrid':'#btnNewGridSystem');
+    await wait(`!!$('infiniteGridWorkspace')?.open && !$('infiniteGridWorkspace').classList.contains('ig-busy') && !$('igClose').disabled`);
+    check(`B188_D14_BROWSER_${width}_OPEN_WRITES_RAW_DRAFT`,await read(`ReferenceWorkspace.readGridDrafts().drafts.length===${draftCount}+1&&ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.rawForm.igName===$('igName').value)`)&&await dump()===gridBefore);
+    const systems=await read(`apiRequest('objects').then(r=>r.gridSystems.length)`);
+    await ctl('#igSaveSource');await wait(`!!document.querySelector('.reference-impact[open]')`);
+    check(`B188_D14_BROWSER_${width}_UNTOUCHED_PREVIEW_ZERO_WORLD`,await dump()===gridBefore);
+    await ctl('#impact-confirm');await wait(`!document.querySelector('.reference-impact[open]')`);await idle();
+    check(`B188_D14_BROWSER_${width}_UNTOUCHED_PUBLISH`,await read(`apiRequest('objects').then(r=>r.gridSystems.length===${systems}+1)`));
+    await ctl('#igClose');await wait(`!$('infiniteGridWorkspace')?.open`);
     await ctl(width===390?'#btnQuickGrid':'#btnNewGridSystem');await wait(`!!$('infiniteGridWorkspace')?.open && !$('infiniteGridWorkspace').classList.contains('ig-busy')`);
     await fill('#igName','B188 incomplete');await ctl('#igClose');await idle();
     check(`B188_D14_BROWSER_${width}_INPUT_RETAINED`,await read(`ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.rawForm.igName==='B188 incomplete')`));

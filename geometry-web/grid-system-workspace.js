@@ -124,7 +124,9 @@
     const owned=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
     for(const ref of owned?.inputRefs||[])if(ref.lost && s.inputPins.has(pinKey(ref)))s.inputPins.get(pinKey(ref)).lost=true;
     const form=rawForm(s),hasDraft=!!owned;
-    if(!hasDraft&&!s.ruleDraft&&JSON.stringify(form)===s.initialRaw)return;
+    // 決策包第 6 題第 5 項：回 main 16f64b652。D56（公理層.md:1089）原始輸入「可為空」，
+    // R54（:2737）對新建沒有「首次輸入才建立」；只有已提交目標的未改編輯不建草稿。
+    if(!hasDraft&&!s.ruleDraft&&JSON.stringify(form)===s.initialRaw&&!!(s.mode==='source'?s.source:s.binding))return;
     const full=draftCapacityError(ReferenceWorkspace.readGridDrafts().drafts.length,hasDraft,F.MAX_GRID_DRAFTS);if(full)throw Error(full);
     const value=rawValue(s);ReferenceWorkspace.setGridDraft(s.draftId,value,s.contextToken);s.rawError=null;return value;
   }
@@ -143,12 +145,8 @@
     d.intent==='edit'?options.binding===d.baseRef.id:options.mode==='binding'&&String(options.system)===d.rawForm.igSystem;}
   async function validateDraftPins(s){
     if(!current(s))throw Error('草稿上下文已切換。');if(s.rawError)throw Error(s.rawError);
-    let value=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
-    if(!value&&!s.ruleDraft&&JSON.stringify(rawForm(s))===s.initialRaw){
-      if(s.mode==='source'?s.source:s.binding)return null;
-      // 新來源可用預設值明確發布。以目前表單核對引用，預覽前不寫原始草稿。
-      if(s.mode==='source'&&!s.restored)value=rawValue(s);
-    }
+    const value=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
+    if(!value&&!s.ruleDraft&&JSON.stringify(rawForm(s))===s.initialRaw&&!!(s.mode==='source'?s.source:s.binding))return null;
     if(value&&(ReferenceWorkspace.readGridDrafts().orphans.includes(value.draftId)||value.inputRefs.some(ref=>ref.lost)))throw Error('原物件或來源已刪除；保留草稿，或明選另一個來源。');
     if(!value||value.draftId!==s.draftId)throw Error('目前網格草稿已變更，請重新開啟。');
     const selectedPins=new Map(value.inputRefs.map(ref=>[pinKey(ref),ref]));
