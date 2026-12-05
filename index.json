@@ -1,0 +1,58 @@
+[
+  {
+    "mode": "after",
+    "width": 1400,
+    "run": 47477933382,
+    "sha": "83124ee1986de64e908d1921e7c12123c9d648e2",
+    "artifact": 15915610453,
+    "digest": "sha256:4c57964e429528713d3700ca46794c38d425c43200ab755dfb9d186387a89a54",
+    "errors": [],
+    "failed": [],
+    "count": 8,
+    "exit": 0,
+    "screens": 6
+  },
+  {
+    "mode": "after",
+    "width": 390,
+    "run": 47477933382,
+    "sha": "83124ee1986de64e908d1921e7c12123c9d648e2",
+    "artifact": 15915346480,
+    "digest": "sha256:e48339da44d6be6003b79c3738a8d8d5bb7535f9361668d1fb810f3a27076739",
+    "errors": [],
+    "failed": [],
+    "count": 8,
+    "exit": 0,
+    "screens": 6
+  },
+  {
+    "mode": "before",
+    "width": 390,
+    "run": 47477933382,
+    "sha": "8e82961a48d29661aa2ef04740b31485358070c6",
+    "artifact": 15914936829,
+    "digest": "sha256:02f34bfe8971b6b04628d318a232ac298010e34716f36056e4db2ff25f978456",
+    "errors": [],
+    "failed": [
+      "R18_LEGACY_EDIT_HUMAN_CODE_AND_REPAIR"
+    ],
+    "count": 8,
+    "exit": 1,
+    "screens": 5
+  },
+  {
+    "mode": "before",
+    "width": 1400,
+    "run": 47477933382,
+    "sha": "8e82961a48d29661aa2ef04740b31485358070c6",
+    "artifact": 15914492122,
+    "digest": "sha256:cca4aba99a26178a703d76575149f77d03d428309f14371a1366157058cb8cb0",
+    "errors": [],
+    "failed": [
+      "R18_LEGACY_EDIT_HUMAN_CODE_AND_REPAIR"
+    ],
+    "count": 8,
+    "exit": 1,
+    "screens": 5
+  }
+]

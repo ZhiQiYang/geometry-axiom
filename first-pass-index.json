@@ -1,0 +1,72 @@
+[
+  {
+    "mode": "before",
+    "width": 390,
+    "run": 47477362336,
+    "sha": "8e82961a48d29661aa2ef04740b31485358070c6",
+    "artifact": 15914665882,
+    "digest": "sha256:7946cc724d7cbc22fdc9b2ed4a05bd4754c34bd562bd89bc2a45cabd51c70f53",
+    "errors": [],
+    "failed": [
+      "R18_LEGACY_FILE_NATIVE_ID_AND_SOURCE",
+      "R18_LEGACY_EDIT_HUMAN_CODE_AND_REPAIR",
+      "R18_LEGACY_CORRECTED_PREVIEW_SAME_TRANSACTION",
+      "R18_LEGACY_COMMIT_SAME_ID_ONE_HISTORY"
+    ],
+    "count": 8,
+    "exit": 1,
+    "screens": 5
+  },
+  {
+    "mode": "after",
+    "width": 390,
+    "run": 47477362336,
+    "sha": "83124ee1986de64e908d1921e7c12123c9d648e2",
+    "artifact": 15914396828,
+    "digest": "sha256:1de29f54f65550b5cf29691da0dcce5945782ae2ca3b83bbf4b840716f505eb7",
+    "errors": [],
+    "failed": [
+      "R18_LEGACY_FILE_NATIVE_ID_AND_SOURCE",
+      "R18_LEGACY_CORRECTED_PREVIEW_SAME_TRANSACTION",
+      "R18_LEGACY_COMMIT_SAME_ID_ONE_HISTORY"
+    ],
+    "count": 8,
+    "exit": 1,
+    "screens": 6
+  },
+  {
+    "mode": "after",
+    "width": 1400,
+    "run": 47477362336,
+    "sha": "83124ee1986de64e908d1921e7c12123c9d648e2",
+    "artifact": 15913939601,
+    "digest": "sha256:2db7f32420646ffdc37b733fa0c586542a0f72f07562722434cf065e95280d65",
+    "errors": [],
+    "failed": [
+      "R18_LEGACY_FILE_NATIVE_ID_AND_SOURCE",
+      "R18_LEGACY_CORRECTED_PREVIEW_SAME_TRANSACTION",
+      "R18_LEGACY_COMMIT_SAME_ID_ONE_HISTORY"
+    ],
+    "count": 8,
+    "exit": 1,
+    "screens": 6
+  },
+  {
+    "mode": "before",
+    "width": 1400,
+    "run": 47477362336,
+    "sha": "8e82961a48d29661aa2ef04740b31485358070c6",
+    "artifact": 15913534585,
+    "digest": "sha256:c68ac7298bcea32b65f2ca7fbcd447c25a43e592e9c77303a0a5373f4b3610f9",
+    "errors": [],
+    "failed": [
+      "R18_LEGACY_FILE_NATIVE_ID_AND_SOURCE",
+      "R18_LEGACY_EDIT_HUMAN_CODE_AND_REPAIR",
+      "R18_LEGACY_CORRECTED_PREVIEW_SAME_TRANSACTION",
+      "R18_LEGACY_COMMIT_SAME_ID_ONE_HISTORY"
+    ],
+    "count": 8,
+    "exit": 1,
+    "screens": 5
+  }
+]

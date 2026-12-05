@@ -1,0 +1,520 @@
+{
+  "width": 1400,
+  "height": 900,
+  "mode": "after",
+  "sha": "83124ee1986de64e908d1921e7c12123c9d648e2",
+  "checks": [
+    {
+      "name": "R18_LEGACY_FILE_NATIVE_ID_AND_SOURCE",
+      "pass": false,
+      "observed": {
+        "loaded": {
+          "cp": {
+            "sceneSha": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "lines": 1,
+            "undo": 1,
+            "redo": 0,
+            "revision": "12"
+          },
+          "scene": "",
+          "grids": [
+            {
+              "kind": "grid-system",
+              "id": 0,
+              "name": "G",
+              "mode": "infinite",
+              "mainAlong": null,
+              "uDefinition": {
+                "source": "repeat",
+                "phase": 0,
+                "step": 2000,
+                "stagger": 400
+              },
+              "vDefinition": {
+                "source": "repeat",
+                "phase": 0,
+                "step": 1830,
+                "stagger": 300
+              },
+              "nextRuleKey": 1,
+              "rules": [],
+              "applications": [],
+              "bindings": [],
+              "cx": 0,
+              "cy": 0,
+              "hasPos": false
+            }
+          ]
+        },
+        "fileSha256": "0ba16ca2bf9c438038bdf510f7643c374fd1723af5fcfab5e7a4bdd8183c015c"
+      }
+    },
+    {
+      "name": "R18_LEGACY_EDITOR_OPENS_EXISTING_GRID",
+      "pass": true,
+      "observed": {
+        "id": 0,
+        "fields": {
+          "u": "400",
+          "v": "300"
+        }
+      }
+    },
+    {
+      "name": "R18_LEGACY_INPUT_CHANGES_ONLY_U",
+      "pass": true,
+      "observed": {
+        "input": {
+          "u": "500",
+          "v": "300"
+        },
+        "scene": "grid-system 0 name-hex 47 main-along none u repeat 0 2000 stagger 400 v repeat 0 1830 stagger 300\ncanvas-pos grid-system 0 60 60\n"
+      }
+    },
+    {
+      "name": "R18_LEGACY_REAL_I24_REJECTS_WITHOUT_WRITE",
+      "pass": true,
+      "observed": {
+        "id": 0,
+        "raw": "I24: 網格系統 0 提交前後都是兩軸錯開，但 u 軸相位差由 400 改成 500。要改請先在同一筆編輯裡移除一軸，再改剩下那軸（D10b）",
+        "refusal": {
+          "text": "變更無法套用\n\n更新無限網格「G」\n\n目前場景尚未改動。以下列出來源、邊界、網格配置及其依賴的連動結果；尺寸單位為 mm。確認後整筆套用，取消則保留原狀。\n\n進階：完整指令\n網格來源 · 1\n網格系統 0\n\n原：「G」；主支方向未設定；u 無限重複：間距 2000 mm，第 0 線 0 mm，相鄰格子相位差 400 mm；v 無限重複：間距 1830 mm，第 0 線 0 mm，相鄰格子相位差 300 mm\n\n新：「G」；主支方向未設定；u 無限重複：間距 2000 mm，第 0 線 0 mm，相鄰格子相位差 500 mm；v 無限重複：間距 1830 mm，第 0 線 0 mm，相鄰格子相位差 300 mm\n\n原來源 0：下一 ruleKey 1；0 項來源規則。\n\n候選來源 0：下一 ruleKey 1；0 項來源規則。\n\n位置：網格系統 0／u 軸相位差\n原因：這份舊資料原有兩軸相位差；這次將 u 軸由 400 改成 500，同時保留了另一軸的相位差。\n修改：返回網格設定，在同一筆編輯裡先移除另一軸的相位差，再改要保留的那一軸，最後重新預覽。\n\n診斷細節：STAGGER_LEGACY_EDIT · I24\n返回修改\n確認套用",
+          "primary": "位置：網格系統 0／u 軸相位差\n原因：這份舊資料原有兩軸相位差；這次將 u 軸由 400 改成 500，同時保留了另一軸的相位差。\n修改：返回網格設定，在同一筆編輯裡先移除另一軸的相位差，再改要保留的那一軸，最後重新預覽。",
+          "code": "STAGGER_LEGACY_EDIT",
+          "raw": "場景 · I8\n預期：all world invariants pass\n實際：line 2: I24: 網格系統 0 提交前後都是兩軸錯開，但 u 軸相位差由 400 改成 500。要改請先在同一筆編輯裡移除一軸，再改剩下那軸（D10b）",
+          "closed": true,
+          "cancel": "返回修改",
+          "disabled": true
+        }
+      }
+    },
+    {
+      "name": "R18_LEGACY_EDIT_HUMAN_CODE_AND_REPAIR",
+      "pass": true,
+      "observed": {
+        "text": "變更無法套用\n\n更新無限網格「G」\n\n目前場景尚未改動。以下列出來源、邊界、網格配置及其依賴的連動結果；尺寸單位為 mm。確認後整筆套用，取消則保留原狀。\n\n進階：完整指令\n網格來源 · 1\n網格系統 0\n\n原：「G」；主支方向未設定；u 無限重複：間距 2000 mm，第 0 線 0 mm，相鄰格子相位差 400 mm；v 無限重複：間距 1830 mm，第 0 線 0 mm，相鄰格子相位差 300 mm\n\n新：「G」；主支方向未設定；u 無限重複：間距 2000 mm，第 0 線 0 mm，相鄰格子相位差 500 mm；v 無限重複：間距 1830 mm，第 0 線 0 mm，相鄰格子相位差 300 mm\n\n原來源 0：下一 ruleKey 1；0 項來源規則。\n\n候選來源 0：下一 ruleKey 1；0 項來源規則。\n\n位置：網格系統 0／u 軸相位差\n原因：這份舊資料原有兩軸相位差；這次將 u 軸由 400 改成 500，同時保留了另一軸的相位差。\n修改：返回網格設定，在同一筆編輯裡先移除另一軸的相位差，再改要保留的那一軸，最後重新預覽。\n\n診斷細節：STAGGER_LEGACY_EDIT · I24\n返回修改\n確認套用",
+        "primary": "位置：網格系統 0／u 軸相位差\n原因：這份舊資料原有兩軸相位差；這次將 u 軸由 400 改成 500，同時保留了另一軸的相位差。\n修改：返回網格設定，在同一筆編輯裡先移除另一軸的相位差，再改要保留的那一軸，最後重新預覽。",
+        "code": "STAGGER_LEGACY_EDIT",
+        "raw": "場景 · I8\n預期：all world invariants pass\n實際：line 2: I24: 網格系統 0 提交前後都是兩軸錯開，但 u 軸相位差由 400 改成 500。要改請先在同一筆編輯裡移除一軸，再改剩下那軸（D10b）",
+        "closed": true,
+        "cancel": "返回修改",
+        "disabled": true
+      }
+    },
+    {
+      "name": "R18_LEGACY_RETURN_PRESERVES_INPUT_SCENE_HISTORY",
+      "pass": true,
+      "observed": {
+        "returned": {
+          "u": "500",
+          "v": "300"
+        },
+        "cancelled": {
+          "cp": {
+            "sceneSha": "7fa3a37dce276a003d716a4001d21f5b19cc4b3dce15f49ae602f2f502ceec44",
+            "lines": 3,
+            "undo": 5,
+            "redo": 0,
+            "revision": "12"
+          },
+          "scene": "grid-system 0 name-hex 47 main-along none u repeat 0 2000 stagger 400 v repeat 0 1830 stagger 300\ncanvas-pos grid-system 0 60 60\n",
+          "grids": [
+            {
+              "kind": "grid-system",
+              "id": 0,
+              "name": "G",
+              "mode": "infinite",
+              "mainAlong": null,
+              "uDefinition": {
+                "source": "repeat",
+                "phase": 0,
+                "step": 2000,
+                "stagger": 400
+              },
+              "vDefinition": {
+                "source": "repeat",
+                "phase": 0,
+                "step": 1830,
+                "stagger": 300
+              },
+              "nextRuleKey": 1,
+              "rules": [],
+              "applications": [],
+              "bindings": [],
+              "cx": 60,
+              "cy": 60,
+              "hasPos": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "R18_LEGACY_CORRECTED_PREVIEW_SAME_TRANSACTION",
+      "pass": false,
+      "observed": {
+        "corrected": {
+          "u": "500",
+          "v": ""
+        },
+        "allow": true
+      }
+    },
+    {
+      "name": "R18_LEGACY_COMMIT_SAME_ID_ONE_HISTORY",
+      "pass": false,
+      "observed": {
+        "id": 0,
+        "before": {
+          "sceneSha": "7fa3a37dce276a003d716a4001d21f5b19cc4b3dce15f49ae602f2f502ceec44",
+          "lines": 3,
+          "undo": 5,
+          "redo": 0,
+          "revision": "12"
+        },
+        "committed": {
+          "cp": {
+            "sceneSha": "05fd2f7747e8f9fefe3449622f84bb20ae3307543519ea57ff7d0f9a27076ee4",
+            "lines": 3,
+            "undo": 7,
+            "redo": 0,
+            "revision": "13"
+          },
+          "scene": "grid-system 0 name-hex 47 main-along none u repeat 0 2000 stagger 500 v repeat 0 1830\ncanvas-pos grid-system 0 60 60\n",
+          "grids": [
+            {
+              "kind": "grid-system",
+              "id": 0,
+              "name": "G",
+              "mode": "infinite",
+              "mainAlong": null,
+              "uDefinition": {
+                "source": "repeat",
+                "phase": 0,
+                "step": 2000,
+                "stagger": 500
+              },
+              "vDefinition": {
+                "source": "repeat",
+                "phase": 0,
+                "step": 1830
+              },
+              "nextRuleKey": 1,
+              "rules": [],
+              "applications": [],
+              "bindings": [],
+              "cx": 60,
+              "cy": 60,
+              "hasPos": true
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "screens/01-open-scene-command.png",
+      "sha256": "f9b68aca75f5f23fd91886e5acc5af9e831be678dbcb0fe9e833724d682b4611"
+    },
+    {
+      "file": "screens/02-edit-existing-u.png",
+      "sha256": "9d5c4fd6d8601a17292e72c8bfd8658cb0f4ef6622518d0c07e1e166aa533af8"
+    },
+    {
+      "file": "screens/03-legacy-refusal.png",
+      "sha256": "e3869f6be9e1b3244eb91a9ab5a54da345264c243d1de48d9ac8d1e62f51cd0c"
+    },
+    {
+      "file": "screens/04-native-diagnostic.png",
+      "sha256": "e80eaf9c63c9b5e3f12773f1f580a65410ef842cd4e5ff4a57823bf44032caa6"
+    },
+    {
+      "file": "screens/05-repair-preview.png",
+      "sha256": "9e8accad456217d6ae39572aef877c058be9924a72944e3272ae74756127a8bd"
+    },
+    {
+      "file": "screens/06-fixed-existing-grid.png",
+      "sha256": "a631315dba9db8d94c6529a1f88535095669794b21d0f46c98383a20b91d0cef"
+    }
+  ],
+  "errors": [],
+  "http": [
+    {
+      "path": "/upload",
+      "status": 200,
+      "result": {
+        "ok": true,
+        "revision": 11,
+        "boundary_pair_native": {
+          "schema": "boundary-pair-native/1",
+          "capability": "boundary-pair/1",
+          "complete": false,
+          "supported": [
+            "scene-package",
+            "joint-evaluation",
+            "preview-confirm-cancel",
+            "group-delete",
+            "dump-load-undo-redo",
+            "host-app-literal-entry"
+          ],
+          "memberDimensionSources": [
+            "literal"
+          ],
+          "unsupported": [
+            "engineering-dimension-source",
+            "parameter-dimension-source"
+          ]
+        },
+        "capabilities": [
+          "engineering-spec/1",
+          "parameters/1",
+          "assembly-rule-authoring/1",
+          "assembly-timber-generation/1",
+          "assembly-bay-repeat/1",
+          "grid-subdivision-rules/1",
+          "grid-subdivision-rules/2",
+          "section-profile/1",
+          "grid-card-reference/1",
+          "identity-ledger/1",
+          "definition-import/1"
+        ],
+        "required_capabilities": [],
+        "native_capabilities": [
+          "section-profile-native/1",
+          "panel-fill-native/1",
+          "grid-subdivision-native/2",
+          "panel-fill-builder-native/1"
+        ],
+        "panel_fill_reader": {
+          "schema": "panel-fill-definition-reader/1",
+          "capability": "panel-fill/1",
+          "supportedRecords": [
+            "finish-surface",
+            "panel-fill",
+            "derived-placement"
+          ],
+          "complete": false
+        },
+        "definition_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "path": "/home/runner/work/_temp/line4/tmpmzsdxltf.scene"
+      }
+    },
+    {
+      "path": "/upload",
+      "status": 200,
+      "result": {
+        "ok": true,
+        "revision": 12,
+        "boundary_pair_native": {
+          "schema": "boundary-pair-native/1",
+          "capability": "boundary-pair/1",
+          "complete": false,
+          "supported": [
+            "scene-package",
+            "joint-evaluation",
+            "preview-confirm-cancel",
+            "group-delete",
+            "dump-load-undo-redo",
+            "host-app-literal-entry"
+          ],
+          "memberDimensionSources": [
+            "literal"
+          ],
+          "unsupported": [
+            "engineering-dimension-source",
+            "parameter-dimension-source"
+          ]
+        },
+        "capabilities": [
+          "engineering-spec/1",
+          "parameters/1",
+          "assembly-rule-authoring/1",
+          "assembly-timber-generation/1",
+          "assembly-bay-repeat/1",
+          "grid-subdivision-rules/1",
+          "grid-subdivision-rules/2",
+          "section-profile/1",
+          "grid-card-reference/1",
+          "identity-ledger/1",
+          "definition-import/1"
+        ],
+        "required_capabilities": [],
+        "native_capabilities": [
+          "section-profile-native/1",
+          "panel-fill-native/1",
+          "grid-subdivision-native/2",
+          "panel-fill-builder-native/1"
+        ],
+        "panel_fill_reader": {
+          "schema": "panel-fill-definition-reader/1",
+          "capability": "panel-fill/1",
+          "supportedRecords": [
+            "finish-surface",
+            "panel-fill",
+            "derived-placement"
+          ],
+          "complete": false
+        },
+        "definition_sha256": "0ba16ca2bf9c438038bdf510f7643c374fd1723af5fcfab5e7a4bdd8183c015c",
+        "path": "/home/runner/work/_temp/line4/tmp3539vv5h.scene"
+      }
+    },
+    {
+      "path": "/api",
+      "status": 200,
+      "result": {
+        "ok": true,
+        "history_changed": false,
+        "revision": 12,
+        "before_revision": 12,
+        "preview": {
+          "token": 1,
+          "valid": false,
+          "command": "grid-system 0 name-hex 47 main-along none u repeat 0 2000 stagger 500 v repeat 0 1830 stagger 300",
+          "timbers": [],
+          "guides": [],
+          "grids": [],
+          "datums": [],
+          "gridSystems": [
+            {
+              "id": 0,
+              "before": {
+                "kind": "grid-system",
+                "id": 0,
+                "name": "G",
+                "mode": "infinite",
+                "mainAlong": null,
+                "uDefinition": {
+                  "source": "repeat",
+                  "phase": 0,
+                  "step": 2000,
+                  "stagger": 400
+                },
+                "vDefinition": {
+                  "source": "repeat",
+                  "phase": 0,
+                  "step": 1830,
+                  "stagger": 300
+                },
+                "nextRuleKey": 1,
+                "rules": [],
+                "applications": [],
+                "bindings": [],
+                "cx": 60,
+                "cy": 60,
+                "hasPos": true
+              },
+              "after": {
+                "kind": "grid-system",
+                "id": 0,
+                "name": "G",
+                "mode": "infinite",
+                "mainAlong": null,
+                "uDefinition": {
+                  "source": "repeat",
+                  "phase": 0,
+                  "step": 2000,
+                  "stagger": 500
+                },
+                "vDefinition": {
+                  "source": "repeat",
+                  "phase": 0,
+                  "step": 1830,
+                  "stagger": 300
+                },
+                "nextRuleKey": 1,
+                "rules": [],
+                "applications": [],
+                "bindings": [],
+                "cx": 60,
+                "cy": 60,
+                "hasPos": true
+              }
+            }
+          ],
+          "gridBindings": [],
+          "boundaries": [],
+          "boundaryPairs": [],
+          "assembly": {
+            "before": {
+              "capabilities": [
+                "assembly-rule-authoring/1",
+                "assembly-timber-generation/1",
+                "assembly-bay-repeat/1"
+              ],
+              "limits": {
+                "instances": 16,
+                "ownedTimbers": 512,
+                "worldTimbers": 512,
+                "instanceRecordBytes": 65535,
+                "bayPrimaries": 12,
+                "baySecondaryLines": 24,
+                "bayOmit": 24
+              },
+              "rules": [],
+              "bindings": [],
+              "instances": []
+            },
+            "after": {
+              "capabilities": [
+                "assembly-rule-authoring/1",
+                "assembly-timber-generation/1",
+                "assembly-bay-repeat/1"
+              ],
+              "limits": {
+                "instances": 16,
+                "ownedTimbers": 512,
+                "worldTimbers": 512,
+                "instanceRecordBytes": 65535,
+                "bayPrimaries": 12,
+                "baySecondaryLines": 24,
+                "bayOmit": 24
+              },
+              "rules": [],
+              "bindings": [],
+              "instances": []
+            }
+          },
+          "bayCells": [],
+          "sectionProfiles": {
+            "before": {
+              "profiles": [],
+              "members": [],
+              "runs": []
+            },
+            "after": {
+              "profiles": [],
+              "members": [],
+              "runs": []
+            },
+            "warnings": [],
+            "diagnosticsComplete": true,
+            "violations": [
+              {
+                "code": "SECTION_PROFILE_INVALID",
+                "clause": "I43-I49",
+                "message": "line 2: I24: 網格系統 0 提交前後都是兩軸錯開，但 u 軸相位差由 400 改成 500。要改請先在同一筆編輯裡移除一軸，再改剩下那軸（D10b）",
+                "expected": "valid atomic transaction",
+                "actual": "rejected input or upstream dependency"
+              }
+            ]
+          },
+          "violations": [
+            {
+              "timber": 0,
+              "clause": "I8",
+              "expected": "all world invariants pass",
+              "actual": "line 2: I24: 網格系統 0 提交前後都是兩軸錯開，但 u 軸相位差由 400 改成 500。要改請先在同一筆編輯裡移除一軸，再改剩下那軸（D10b）"
+            }
+          ]
+        },
+        "deletedObjects": []
+      }
+    }
+  ],
+  "browser": "158.0.8127.88",
+  "pageErrors": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}
