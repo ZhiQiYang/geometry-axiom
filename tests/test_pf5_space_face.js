@@ -49,6 +49,33 @@ test('H4_9_SPACE_FACE_ENTRY_DISABLED_UNTIL_D41A: the existing entry is disabled 
   for(const [owner,listener] of listeners)listener({target:owner==='faces'?forced:{closest:selector=>selector==='[data-sm-finish-copy]'?{}:null}});
   assert.deepEqual(calls,[],'H4_9_FORCED_CLICK_DOES_NOT_REACH_COPY');
 });
+// 562-2 (decision package item 10): the saved-model frame may reach a finish draft
+// only through s.spaceFace. Every producer of that value must sit behind the H4-9
+// gate above; no other product file or caller may pass a model frame to the form.
+test('H4_9_562_2_NO_OTHER_MODEL_FRAME_PREFILL_PATH: every spaceFace producer is behind the disabled H4-9 entry',()=>{
+  const product=fs.readdirSync(web).filter(name=>name.endsWith('.js')&&!/test|^cdp_/.test(name));
+  const users=product.filter(name=>/\bspaceFace\b/.test(fs.readFileSync(path.join(web,name),'utf8'))).sort();
+  assert.deepEqual(users,['panel-fill-workspace.js','space-workspace.js'],'562_2_ONLY_TWO_FILES_CARRY_SPACE_FACE');
+  const form=fs.readFileSync(path.join(web,'panel-fill-workspace.js'),'utf8');
+  assert.deepEqual(form.match(/\bs\.spaceFace=[^;]*;/g),['s.spaceFace=clone(options.spaceFace);'],'562_2_FORM_ONLY_FROM_OPEN_OPTIONS');
+  assert.deepEqual(form.match(/\bspaceFace:[^,}]*/g),['spaceFace:s.spaceFace?clone(s.spaceFace):null','spaceFace:bookmark.spaceFace'],'562_2_FORM_ONLY_CARRIES_ITS_OWN_VALUE');
+  const space=fs.readFileSync(path.join(web,'space-workspace.js'),'utf8');
+  const literals=[...space.matchAll(/\bspaceFace:/g)].map(m=>m.index);
+  const copyStart=space.indexOf('  async function openFinishFaceCopy('),copyEnd=space.indexOf('  function clearSnapshotNavigation(');
+  assert.equal(literals.length,1,'562_2_ONE_SPACE_PRODUCER');
+  assert.ok(literals[0]>copyStart&&literals[0]<copyEnd,'562_2_PRODUCER_IS_OPEN_FINISH_FACE_COPY');
+  assert.deepEqual([...space.matchAll(/openFinishFaceCopy/g)].length,2,'562_2_COPY_OPENER_ONLY_WIRED_TO_CONTROLLER');
+  assert.match(space,/openCopied:openFinishFaceCopy\}\);/,'562_2_COPY_OPENER_ONLY_AS_CONTROLLER_HOST');
+  const handlerStart=space.indexOf("  $('smGeneratedFaces').addEventListener('click'"),handlerEnd=space.indexOf("  dialog.addEventListener('close'",handlerStart);
+  const calls=[...space.matchAll(/(?<!function )finishFaceController\(\)/g)].map(m=>m.index);
+  assert.ok(calls.length>0&&calls.every(at=>at>handlerStart&&at<handlerEnd),'562_2_CONTROLLER_ONLY_FROM_GATED_HANDLERS');
+  assert.match(space,/^\s*const SPACE_FACE_COPY_ENABLED=false;/m,'562_2_GATE_CLOSED');
+  for(const name of product.filter(name=>name!=='panel-fill-workspace.js')){
+    const text=fs.readFileSync(path.join(web,name),'utf8');
+    for(const call of text.match(/PanelFillWorkspace\.open\([^)]*\)/g)||[])
+      assert.ok(name==='space-workspace.js'&&/spaceFace:source/.test(call)||!/,.*,/.test(call),'562_2_NO_OTHER_OPEN_WITH_OPTIONS '+name+': '+call);
+  }
+});
 const withProduct=(name,fn)=>test(name,{skip:!product&&'PF5 space source module is absent in T; renderer assertion above is the product red'},fn);
 withProduct('PF5_SPACE_EXACT_FRAME_AND_REGION: selected native face is copied without model-to-World identity inference',()=>{
   const f=fixture(),source=product.select(f.record,902,f.reply),command=product.surfaceCommand(source,{ok:true,surfaces:[71]});

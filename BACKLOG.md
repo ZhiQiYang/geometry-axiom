@@ -10,6 +10,7 @@
   - 871：使用者要明選新面名稱、邊界分類、各邊 fixity、結構側 s，以及必填的退縮距離 d（未填不得預設 0，也不得產生可確認候選）。現做法的 `surface` 命令不寫 fixity，所以全邊 FIXED；沒有 s 與 d 的明選。
   - 873：同一步新建 D3、D4、D41 三份定義，兩個面採相同目標框架 O_t=O_s−d·n。現做法只建 D3＋D4，另開完成面表單並把模型 frame 原樣預填（562-2），D41 不在同一步。
   - 877：同一歷史步驟保存取值說明（來源模型 id、指紋、生成面鍵、s、d、O_s、O_t、新建目標 id 等）。現做法沒有。
+- 562-2（模型 frame 預填進完成面草稿）隨入口停用一起處理。已查證沒有其他路徑：`geometry-web/*.js` 產品檔只有 `panel-fill-workspace.js` 與 `space-workspace.js` 帶 `spaceFace`；表單的 `s.spaceFace` 只由 `open()` 的 options 設定，書籤只轉帶自己的值；space 端唯一來源在 `openFinishFaceCopy`，它只接到複製控制器，控制器只在兩個已擋下的 handler 內呼叫；其他 `PanelFillWorkspace.open` 呼叫都不帶 options。測試 `H4_9_562_2_NO_OTHER_MODEL_FRAME_PREFILL_PATH` 鎖住這個閉包。
 - 文件：`geometry-web/docs/PF5-SPATIAL.md:7` 原寫「這是 D63 允許的明示值副本」，D63 沒有這句；重做時改引 D41a。
 - 另：B183 的 placement frame 預填（`panel-fill-workspace.js:62` `B183_FRAME_PREFILL`）是決策包第 6 題 #560 第 2 項，不在本筆範圍。
 
