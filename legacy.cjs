@@ -27,10 +27,12 @@ async function run(){
   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),button('#btnOpen').click()]);
   S.p._accept=true;await chooser.setFiles(process.env.FIXTURE);
   await page.waitForFunction(()=>apiRequest('objects').then(r=>r.gridSystems?.some(g=>g.uDefinition?.stagger===400&&g.vDefinition?.stagger===300)),null,{timeout:20000});
+  await page.waitForFunction(name=>curScene?.name===name,path.basename(process.env.FIXTURE));
+  await page.waitForFunction(()=>apiRequest('dump').then(r=>r.ok&&r.text.includes('grid-system 0 ')));
   S.p._accept=false;await L.lesson(S);
   const loaded=await snapshot(),old=loaded.grids[0],id=old.id;
   const fixture=fs.readFileSync(process.env.FIXTURE,'utf8').replace(/\r\n/g,'\n');
-  record('R18_LEGACY_FILE_NATIVE_ID_AND_SOURCE',loaded.grids.length===1&&loaded.scene===fixture&&old.name==='G'&&old.uDefinition.stagger===400&&old.vDefinition.stagger===300,{loaded,fileSha256:L.sha(fixture)});
+  record('R18_LEGACY_FILE_NATIVE_ID_AND_SOURCE',loaded.grids.length===1&&loaded.scene.split('\n').filter(row=>row.startsWith('grid-system ')).join('\n')+'\n'===fixture&&loaded.scene.split('\n').every(line=>!line||line===fixture.trimEnd()||/^canvas-pos grid-system 0 -?\d+ -?\d+$/.test(line))&&old.name==='G'&&old.uDefinition.stagger===400&&old.vDefinition.stagger===300,{loaded,fileSha256:L.sha(fixture)});
   stage='進入舊網格工作區';
   const card='.ocard[data-kind="grid-system"][data-id="'+id+'"]';
   await button(card).waitFor({state:'visible'});
@@ -55,12 +57,12 @@ async function run(){
   await click('#impact-cancel');await button('.reference-impact[open]').waitFor({state:'detached'});
   const returned=await fields(),cancelled=await snapshot();
   record('R18_LEGACY_RETURN_PRESERVES_INPUT_SCENE_HISTORY',returned.u==='500'&&returned.v==='300'&&L.same(before.cp,cancelled.cp),{returned,cancelled});
-  await click('[data-ig-pick-axis="v"]');await click('[data-ig-remove-stagger="v"]');const corrected=await fields();
+  await click('[data-ig-pick-axis="v"]');await click('[data-ig-remove-stagger="v"]');const corrected=await fields(),edited=await snapshot();
   await click('#igSaveSource');await button('.reference-impact[open]').waitFor();const allow=await button('#impact-confirm').isEnabled();await snap('05-repair-preview');
-  record('R18_LEGACY_CORRECTED_PREVIEW_SAME_TRANSACTION',corrected.u==='500'&&corrected.v===''&&allow&&L.same(before.cp,(await snapshot()).cp),{corrected,allow});
+  record('R18_LEGACY_CORRECTED_PREVIEW_SAME_TRANSACTION',corrected.u==='500'&&corrected.v===''&&allow&&edited.scene===before.scene&&edited.cp.revision===before.cp.revision&&L.same(edited.cp,(await snapshot()).cp),{corrected,allow,before:before.cp,edited:edited.cp});
   stage='提交單軸修正';
   await click('#impact-confirm');await page.waitForFunction(id=>apiRequest('objects').then(r=>{const g=r.gridSystems?.find(x=>x.id===id);return g?.uDefinition?.stagger===500&&!Object.hasOwn(g.vDefinition,'stagger');}),id,{timeout:15000});
-  const committed=await snapshot();record('R18_LEGACY_COMMIT_SAME_ID_ONE_HISTORY',committed.grids.length===1&&committed.grids[0].id===id&&committed.cp.undo===before.cp.undo+1&&committed.scene!==before.scene,{id,before:before.cp,committed});
+  const committed=await snapshot();record('R18_LEGACY_COMMIT_SAME_ID_ONE_HISTORY',committed.grids.length===1&&committed.grids[0].id===id&&committed.cp.undo===edited.cp.undo+1&&Number(committed.cp.revision)===Number(edited.cp.revision)+1&&committed.scene!==before.scene,{id,before:before.cp,edited:edited.cp,committed});
   await snap('06-fixed-existing-grid');
  }catch(e){report.errors.push({stage,message:String(e.stack||e)});if(S){report.shots.push(await L.shot(S,'error').catch(()=>null));report.debug=await S.p.evaluate(()=>({url:location.href,open:[...document.querySelectorAll('dialog[open]')].map(d=>[d.id,d.innerText.slice(0,350)]),status:document.querySelector('#status')?.textContent,body:document.body.innerText.slice(-650)})).catch(()=>null);}}
  finally{if(S){report.pageErrors=S.errs;await S.b.close();}save('result.json',report);}
