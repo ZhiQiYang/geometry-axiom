@@ -1,0 +1,26 @@
+name: H7 review navigation counterexamples
+on:
+  push:
+    branches: [codex/h7-review-selftest-32e5a197c25c]
+permissions:
+  contents: read
+jobs:
+  adapter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 32e5a197c25c30c255d0e24d195a0b82ab6c6076
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tests/diagnostics/stage2*.cjs
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Run all adapter cases on the selected source
+        run: |
+          test "$(git rev-parse HEAD)" = 32e5a197c25c30c255d0e24d195a0b82ab6c6076
+          node --test --test-reporter=spec tests/diagnostics/stage2_browser_adapter_selftest.cjs
