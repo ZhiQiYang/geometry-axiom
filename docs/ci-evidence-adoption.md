@@ -301,9 +301,9 @@ plan contract 另設單次上限 8 項（`evidence_adopt.py` 的 `MAX_PLAN_TASKS
 **尚未消除的權限競態：** 原 producer 接收的是 PR branch ref，並非不可移動的執行 ref。
 若分支恰在 preflight 後、GitHub 解析 dispatch 前前進，稍後的 run head 驗證能拒絕採入，卻不能阻止新 head 的 workflow 先開始執行。
 因此本片只能證明「接受的原件來自核過的 head」，不能把這個檢查宣稱為「任何競態下都不會執行變更後的 PR workflow」。
-若新 head 也改變了 workflow 權限，單靠事後拒絕結果不足以保障執行權限；此限制須列入核可，不能當作已排除的攻擊面。
+若新 head 也改變了 workflow 權限，單靠事後拒絕結果不足以保障執行權限；此限制已在 2026-12-05 核可時告知（決策包 5b；見 L2-PERMISSIONS.md「核可紀錄」）；核可不代表已排除，不能當作已排除的攻擊面。
 這是目前擁有者手動 dispatch 同一可移動分支也存在的 GitHub 執行範圍；本片沿用原四個 workflow，沒有新增能鎖住遠端 ref 的保護機制。
-擁有者須把接受這個既有分支執行範圍與「總控帶寫權限的 jobs 絕不執行 PR 程式」分開核可，後者由 job 分離保障。
+這兩件事分開看：接受這個既有分支執行範圍，是擁有者 2026-12-05 核可 A 時一併接受的已告知限制（決策包 5b）；「總控帶寫權限的 jobs 絕不執行 PR 程式」不靠核可，由 job 分離保障。
 
 每次 POST 前記下同 workflow／branch／workflow_dispatch 的既有 run IDs。
 REST API 固定 2022-11-28，POST 加 `return_run_details:true`，必須得到官方直接回傳的 workflow_run_id。

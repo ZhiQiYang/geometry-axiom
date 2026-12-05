@@ -1,6 +1,6 @@
 # L2：整合測試隔離補丁與驗證範圍
 
-**狀態：待使用者核可權限設計，不得合併。** 本補丁以 PR #544 的
+**狀態：權限設計已核可（2026-12-05，決策包 5b：選 A 並套 8 項上限；紀錄見 [L2-PERMISSIONS.md「核可紀錄」](L2-PERMISSIONS.md#核可紀錄)與[決策佇列.md 第 5b 題](https://github.com/ZhiQiYang/geometry-axiom/blob/9c1c5643fe907e4a7c9e0ff8fe00d5443a43b744/%E6%B1%BA%E7%AD%96%E4%BD%87%E5%88%97.md?plain=1#L83-L85)）；合併前的驗收條件仍未完成，不得合併。** 本補丁以 PR #544 的
 `d38eaa901748b81ba47ed849d533cb46356d9693` 為原始基線；文件中的綠燈是本機合成測試結果，
 不代表正式 GitHub runner、Docker 或完整產品 CI 已驗證。
 
