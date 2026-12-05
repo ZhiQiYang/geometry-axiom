@@ -456,6 +456,7 @@ NODE_NATIVE_TEST_FILES = {
 NODE_EXCLUDED = {
     'tests/bay_repeat_node_runner.cjs': 'R06 mutation-runner child adapter; invoked by bay_repeat_mutation_check.py with a selected Node oracle and output destination, not a standalone suite',
     'tests/_model_update_dom.js': 'Finite DOM/event fixture used by registered node:model_update_faces_app; registers no tests',
+    'tests/g2_cutting_reopen_probe.cjs': 'G2 stdin-driven probe child; spawned by tests/g2_cutting_reopen_native.py for the registered node:g2_cutting_reopen; registers no tests',
     'tests/pr353_legacy_reader.js': 'Immutable legacy-reader fixture/materialization helper; registers no tests; exercised by the PR353 compatibility and snapshot suites',
     'tests/cutting_legacy_cases.js': 'Fixed inputs for the independently pinned pre-layering cutting oracle; no tests registered',
     'tests/generate_cutting_legacy_fixture.js': 'Explicit regeneration/check of fixed cd4bc880 Git blobs in an isolated VM; never reads current product sources',
