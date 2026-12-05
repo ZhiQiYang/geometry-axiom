@@ -1,0 +1,38 @@
+diff --git a/geometry-web/web_bridge.c b/geometry-web/web_bridge.c
+index b804de352..6724ae5e0 100644
+--- a/geometry-web/web_bridge.c
++++ b/geometry-web/web_bridge.c
+@@ -1188,9 +1187,0 @@ static bool view_coord_in_range(Coord value)
+-static bool flush_response(void)
+-{
+-    if (fflush(stdout) != 0 || ferror(stdout)) {
+-        fputs("橋接回覆寫出失敗，已停止處理後續指令。\n", stderr);
+-        return false;
+-    }
+-    return true;
+-}
+-
+@@ -1219 +1210 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
+-            if (!flush_response()) return 1;
++            fflush(stdout);
+@@ -1225 +1216 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
+-            if (!flush_response()) return 1;
++            fflush(stdout);
+@@ -1418 +1409 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
+-        if (!flush_response()) return 1;
++        fflush(stdout);
+diff --git a/tests/test_atomic_output_contract.py b/tests/test_atomic_output_contract.py
+index 8b8778700..9c7002cb6 100644
+--- a/tests/test_atomic_output_contract.py
++++ b/tests/test_atomic_output_contract.py
+@@ -105,10 +104,0 @@ class AtomicOutputContract(unittest.TestCase):
+-    def test_bridge_output_failure_stops_before_next_command(self):
+-        for first in ('objects','','x'*4096):
+-            with self.subTest(first=first[:30]):
+-                run=subprocess.run([str(self.dump_exe)],input=first+'\nobjects\n',capture_output=True,
+-                                   text=True,encoding='utf-8',timeout=30,
+-                                   env=dict(os.environ,H6_STDOUT_FLUSH_ERROR='1'))
+-                self.assertEqual(1,run.returncode,'H6_STDOUT_ERROR_EXIT')
+-                self.assertIn('橋接回覆寫出失敗',run.stderr,'H6_STDOUT_ERROR_DIAGNOSTIC')
+-                self.assertEqual(1,len(run.stdout.splitlines()),'H6_STDOUT_STOP_BEFORE_NEXT_COMMAND')
+-

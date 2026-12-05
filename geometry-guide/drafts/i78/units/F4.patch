@@ -1,0 +1,122 @@
+diff --git a/geometry-web/app.js b/geometry-web/app.js
+index fa119d08f..a359743db 100644
+--- a/geometry-web/app.js
++++ b/geometry-web/app.js
+@@ -7801 +7800,0 @@ async function feExportTimberSchedule() {
+-  let url;
+@@ -7816 +7815 @@ async function feExportTimberSchedule() {
+-    const bytes=TimberSchedule.csv(snapshot,view.order);url=URL.createObjectURL(new Blob([bytes],{type:"text/csv;charset=utf-8"}));
++    const bytes=TimberSchedule.csv(snapshot,view.order),url=URL.createObjectURL(new Blob([bytes],{type:"text/csv;charset=utf-8"}));
+@@ -7818,3 +7817,2 @@ async function feExportTimberSchedule() {
+-    return true;
+-  } catch(error) {toast("料單匯出失敗："+error.message);return false;}
+-  finally {if(url)setTimeout(()=>URL.revokeObjectURL(url),1000);}
++    setTimeout(()=>URL.revokeObjectURL(url),1000);return true;
++  } catch(error) {toast(error.message);return false;}
+diff --git a/geometry-web/cutting-workspace.js b/geometry-web/cutting-workspace.js
+index a59302709..387262992 100644
+--- a/geometry-web/cutting-workspace.js
++++ b/geometry-web/cutting-workspace.js
+@@ -49 +49 @@
+-   download:csv=>{const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));try{const a=document.createElement('a');a.href=url;a.download='cutting-plan.csv';a.click();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}};
++   download:csv=>{const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='cutting-plan.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}};
+diff --git a/geometry-web/document-cases.js b/geometry-web/document-cases.js
+index 1ed8a149b..c6936f32f 100644
+--- a/geometry-web/document-cases.js
++++ b/geometry-web/document-cases.js
+@@ -505,10 +505,9 @@
+-      let url, a;
+-      try {
+-        const text = serializeNotes(bundle, currentNotes());
+-        url = URL.createObjectURL(new Blob([text], { type: 'application/json' })); downloads.add(url);
+-        a = el('a'); a.href = url; a.download = 'geometry-case-notes-' + new Date().toISOString().slice(0, 10) + '.json';
+-        root.append(a); a.click();
+-        // A download click cannot prove that the file was saved. Retain the unload warning.
+-        report('已準備本機筆記 JSON 下載。請確認下載完成；重新整理或關閉網頁後不保留工作階段筆記。');
+-      } catch (error) { report('無法匯出筆記：' + error.message, true); }
+-      finally { a?.remove();if(url)setTimeout(() => { URL.revokeObjectURL(url); downloads.delete(url); }, 1000); }
++      let text;
++      try { text = serializeNotes(bundle, currentNotes()); }
++      catch (error) { report('無法匯出筆記：' + error.message, true); return; }
++      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' })); downloads.add(url);
++      const a = el('a'); a.href = url; a.download = 'geometry-case-notes-' + new Date().toISOString().slice(0, 10) + '.json';
++      root.append(a); a.click(); a.remove();
++      // A download click cannot prove that the file was saved. Retain the unload warning.
++      setTimeout(() => { URL.revokeObjectURL(url); downloads.delete(url); }, 1000);
++      report('已準備本機筆記 JSON 下載。請確認下載完成；重新整理或關閉網頁後不保留工作階段筆記。');
+diff --git a/geometry-web/engineering-workspace.js b/geometry-web/engineering-workspace.js
+index 3bbb64885..fd08cb46e 100644
+--- a/geometry-web/engineering-workspace.js
++++ b/geometry-web/engineering-workspace.js
+@@ -925 +924,0 @@ window.EngineeringWorkspace = (() => {
+-    let url;
+@@ -929,4 +928,3 @@ window.EngineeringWorkspace = (() => {
+-      url=URL.createObjectURL(new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'}));const link=document.createElement('a');
+-      link.href=url;link.download='工程規格-做法包.json';link.click();message('做法包下載已開始，請確認檔案已存到電腦。');
+-    }catch(error){message('做法包匯出失敗：'+error.message,'error');}
+-    finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),1000);}
++      const url=URL.createObjectURL(new Blob([typeof value==='string'?value:JSON.stringify(value,null,2)],{type:'application/json'})),link=document.createElement('a');
++      link.href=url;link.download='工程規格-做法包.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message('做法包下載已開始，請確認檔案已存到電腦。');
++    }catch(error){message(error.message,'error');}
+diff --git a/geometry-web/parameters.js b/geometry-web/parameters.js
+index 05b41b83f..ce9eb091d 100644
+--- a/geometry-web/parameters.js
++++ b/geometry-web/parameters.js
+@@ -994 +994 @@ window.ParameterUI = (() => {
+-    let url;try{selected.forEach(visit);const blob=new Blob([JSON.stringify({schema:'geometry-parameters/1',cards:[...found.values()]},null,2)],{type:'application/json'});url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='參數包.json';a.click();}catch(e){toast('參數包匯出失敗：'+e.message,'error');}finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),30000);}
++    try{selected.forEach(visit);const blob=new Blob([JSON.stringify({schema:'geometry-parameters/1',cards:[...found.values()]},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='參數包.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}catch(e){toast(e.message,'error');}
+diff --git a/geometry-web/section-profile-workspace.js b/geometry-web/section-profile-workspace.js
+index 21d9770cc..4f88be98a 100644
+--- a/geometry-web/section-profile-workspace.js
++++ b/geometry-web/section-profile-workspace.js
+@@ -101 +101 @@ window.SectionProfileWorkspace = (() => {
+-  async function exportModel(){if(!model||!modelPin)return;const s=state,pin=modelPin,result=model,revision=await command('section-profile-read'),dump=await command('dump-deidentified');if(!live(s)||pin!==modelPin||result!==model||pin.generation!==s.generation||revision.revision!==pin.revision||dump.text!==pin.scene||JSON.stringify(ReferenceWorkspace.getModelOperationState())!==JSON.stringify(pin.history))throw Error('模型來源或專案已改變，請更新 3D 後再匯出。');const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));try{const a=document.createElement('a');a.href=url;a.download='profile-run-'+pin.runId+'.model.json';a.click();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}
++  async function exportModel(){if(!model||!modelPin)return;const s=state,pin=modelPin,result=model,revision=await command('section-profile-read'),dump=await command('dump-deidentified');if(!live(s)||pin!==modelPin||result!==model||pin.generation!==s.generation||revision.revision!==pin.revision||dump.text!==pin.scene||JSON.stringify(ReferenceWorkspace.getModelOperationState())!==JSON.stringify(pin.history))throw Error('模型來源或專案已改變，請更新 3D 後再匯出。');const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'})),a=document.createElement('a');a.href=url;a.download='profile-run-'+pin.runId+'.model.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+diff --git a/geometry-web/source-inspector-app.js b/geometry-web/source-inspector-app.js
+index ac6ca3419..0aa70e522 100644
+--- a/geometry-web/source-inspector-app.js
++++ b/geometry-web/source-inspector-app.js
+@@ -10,3 +10,3 @@
+-    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+-    try{const link=document.createElement('a');link.href=url;link.download=`model-snapshot-${snapshot.modelId}.csv`;link.click();}
+-    finally{setTimeout(()=>URL.revokeObjectURL(url),0);}
++    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
++    link.href=url;link.download=`model-snapshot-${snapshot.modelId}.csv`;
++    try{link.click();}finally{setTimeout(()=>URL.revokeObjectURL(url),0);}
+diff --git a/geometry-web/space-workspace.js b/geometry-web/space-workspace.js
+index 59018f48c..0c08955f0 100644
+--- a/geometry-web/space-workspace.js
++++ b/geometry-web/space-workspace.js
+@@ -1052 +1052 @@ window.SpaceModelWorkspace = (() => {
+-  function exportModel(){const pack=state.result?.[$("smExportKind").value];if(!pack){message("這個結果尚未確定，沒有可匯出的模型。","warning");return;}let url;try{url=URL.createObjectURL(new Blob([JSON.stringify(pack,null,2)],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download=($("smModelName").value.trim()||"空間").replace(/[\\/:*?"<>|]/g,"_")+"-"+$("smExportKind").value+".model.json";a.click();message("模型下載已開始；.model.json 保留完整定義與推導資料。","success");}catch(error){message('模型匯出失敗：'+error.message,'error');}finally{if(url)setTimeout(()=>URL.revokeObjectURL(url),1000);}}
++  function exportModel(){const pack=state.result?.[$("smExportKind").value];if(!pack){message("這個結果尚未確定，沒有可匯出的模型。","warning");return;}const a=document.createElement("a"),url=URL.createObjectURL(new Blob([JSON.stringify(pack,null,2)],{type:"application/json"}));a.href=url;a.download=($("smModelName").value.trim()||"空間").replace(/[\\/:*?"<>|]/g,"_")+"-"+$("smExportKind").value+".model.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);message("模型下載已開始；.model.json 保留完整定義與推導資料。","success");}
+diff --git a/tests/test_write_safety.js b/tests/test_write_safety.js
+index 3ceb83fb6..089b930b9 100644
+--- a/tests/test_write_safety.js
++++ b/tests/test_write_safety.js
+@@ -105,25 +104,0 @@ test('H6_RECOVERY_SUCCESS_PUBLISHES_ONE_COMPLETE_RECORD',async()=>{
+-const exportsUnderTest=[
+- {name:'TIMBER_CSV',file:'app.js',begin:'async function feExportTimberSchedule() {',end:'const faceProjectionDrafts',call:'feExportTimberSchedule()',
+-  setup(env){const view={ids:[1],includeDerived:true,unit:'mm',order:'id'},context={},snapshot={sourceFingerprint:'pin',surface:1};
+-   Object.assign(env,{oc:{edit:{}},fe:{scheduleView:view,timberReferenceData:{},guidesLoadSeq:1},feTimberScheduleSnapshot:()=>snapshot,
+-    ReferenceWorkspace:{context:()=>context,getProjectState:()=>({revision:1})},apiRequest:async()=>({ok:true,sourceFingerprint:'pin'}),TimberSchedule:{csv:()=> 'id,length\n1,100\n'}});}},
+- {name:'CUTTING_CSV',file:'cutting-workspace.js',begin:'   download:csv=>{',end:'\n  if(!activeSession)',call:'exportCutting("csv")',rejects:true,
+-  transform:fragment=>'const exportCutting='+fragment.trim().slice('download:'.length,-2)+';'},
+- {name:'PARAMETER',file:'parameters.js',begin:'  function exportPackage(selected) {',end:'  function relations(',call:'exportPackage([])',extras:{cards:()=>[]}},
+- {name:'ENGINEERING',file:'engineering-workspace.js',begin:'  async function exportPackage() {',end:'  return {configure,open,close',call:'exportPackage()',extras:{state:{snapshot:{materials:[],methods:[]}},packageRecords:x=>x,validatePackage:()=>{}}},
+- {name:'SOURCE_CSV',file:'source-inspector-app.js',begin:'  function exportSnapshotCSV(',end:'  async function navigate(',call:'exportSnapshotCSV("csv",{modelId:"m"})',rejects:true},
+- {name:'NOTES',file:'document-cases.js',begin:'    function exportNotes() {',end:'    function showCase(',call:'exportNotes()',extras:{bundle:{},currentNotes:()=>({}),serializeNotes:()=>'{"notes":[]}',downloads:new Set(),root:{append(){}}}},
+- {name:'SPACE_MODEL',file:'space-workspace.js',begin:'  function exportModel(){',line:true,call:'exportModel()',extras:{state:{result:{space:{schema:'model/3'}}},$:id=>({value:id==='smExportKind'?'space':'room'})}},
+- {name:'SECTION_MODEL',file:'section-profile-workspace.js',begin:'  async function exportModel(){',line:true,call:'exportModel()',rejects:true,
+-  extras:{model:{schema:'model/3'},modelPin:{generation:1,revision:1,scene:'scene',history:[],runId:1},state:{generation:1},live:()=>true,command:async name=>name==='section-profile-read'?{revision:1}:{text:'scene'},ReferenceWorkspace:{getModelOperationState:()=>[]}}}
+-];
+-for(const spec of exportsUnderTest)for(const stage of ['element','click'])test('H6_'+spec.name+'_'+stage.toUpperCase()+'_FAILURE',async()=>{
+- const d=downloadEnv(stage),text=source(spec.file),begin=text.indexOf(spec.begin);assert.ok(begin>=0,'H6_EXPORT_ANCHOR');
+- let fragment=spec.line?text.slice(begin,text.indexOf('\n',begin)):between(text,spec.begin,spec.end);if(spec.transform)fragment=spec.transform(fragment);
+- Object.assign(d.env,spec.extras||{});d.env.el=()=>d.env.document.createElement('a');
+- spec.setup?.(d.env);
+- vm.runInNewContext(fragment+'\nglobalThis.invoke=()=>'+spec.call+';',d.env);
+- if(spec.rejects)await assert.rejects(async()=>d.env.invoke(),error=>error===d.fault);
+- else {await assert.doesNotReject(async()=>d.env.invoke(),'H6_EXPORT_FAILURE_REPORTED');assert.ok(d.messages.length,'H6_EXPORT_VISIBLE_FAILURE');}
+- d.release();assert.equal(d.revoked.length,d.urls,'H6_EXPORT_OWNED_URL_RELEASED');assert.equal(d.clicks,0);
+-});

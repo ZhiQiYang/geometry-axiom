@@ -1,0 +1,39 @@
+diff --git a/geometry-web/reference-workspace.js b/geometry-web/reference-workspace.js
+index ec87a197a..d44d1ee3e 100644
+--- a/geometry-web/reference-workspace.js
++++ b/geometry-web/reference-workspace.js
+@@ -232 +232 @@ const ReferenceWorkspace = (() => {
+-      const transaction=recoveryDB.transaction("projects",mode);let request;
++      const transaction=recoveryDB.transaction("projects",mode),request=operation(transaction.objectStore("projects"));
+@@ -235,2 +234,0 @@ const ReferenceWorkspace = (() => {
+-      try { request=operation(transaction.objectStore("projects")); }
+-      catch(error) { try { transaction.abort(); } catch(_) {} reject(error); }
+diff --git a/tests/test_write_safety.js b/tests/test_write_safety.js
+index 3ceb83fb6..b14d23680 100644
+--- a/tests/test_write_safety.js
++++ b/tests/test_write_safety.js
+@@ -80,24 +79,0 @@ test('H6_SCENE_MISSING_TEXT_REFUSED',async()=>{
+-function recoveryWriter(failCommit=false){
+- const old={bytes:Uint8Array.of(3,1,4),updatedAt:'old'},records=new Map([['project',old]]);let aborted=0;
+- const db={transaction(){let stopped=false,staged=new Map(records);const tx={error:null,
+-  objectStore:()=>({put(value,key){staged.set(key,value);return {result:key};}}),
+-  abort(){aborted++;stopped=true;queueMicrotask(()=>tx.onabort?.());}};
+-  setImmediate(()=>{if(stopped)return;if(failCommit){tx.error=Error('quota refused');tx.onabort?.();return;}
+-   records.clear();for(const [k,v] of staged)records.set(k,v);tx.oncomplete?.();});return tx;}};
+- const env={recoveryDB:db};vm.runInNewContext(between(source('reference-workspace.js'),'  function recoveryStore(mode,operation) {','  const sceneFingerprint'),env);
+- return {write:env.recoveryStore,records,old,get aborted(){return aborted;}};
+-}
+-test('H6_RECOVERY_OPERATION_FAILURE_ABORTS_TRANSACTION',async()=>{
+- const r=recoveryWriter(),fault=Error('operation failed after staged put');
+- await assert.rejects(r.write('readwrite',store=>{store.put({bytes:Uint8Array.of(9)},'project');throw fault;}),error=>error===fault);
+- await turn();assert.equal(r.aborted,1,'H6_RECOVERY_ABORT_OWNED_TRANSACTION');
+- assert.equal(r.records.get('project'),r.old,'H6_RECOVERY_OLD_BYTES_AFTER_OPERATION_FAILURE');
+-});
+-test('H6_RECOVERY_COMMIT_FAILURE_PRESERVES_PREVIOUS_RECORD',async()=>{
+- const r=recoveryWriter(true);await assert.rejects(r.write('readwrite',store=>store.put({bytes:Uint8Array.of(9)},'project')),/quota refused/);
+- assert.equal(r.records.get('project'),r.old,'H6_RECOVERY_OLD_BYTES_AFTER_COMMIT_FAILURE');
+-});
+-test('H6_RECOVERY_SUCCESS_PUBLISHES_ONE_COMPLETE_RECORD',async()=>{
+- const r=recoveryWriter(),record={bytes:Uint8Array.of(8,6,7),updatedAt:'new'},pending=r.write('readwrite',store=>store.put(record,'project'));
+- assert.equal(r.records.get('project'),r.old);await pending;assert.equal(r.records.get('project'),record);
+-});

@@ -1,0 +1,67 @@
+diff --git a/geometry-web/app.js b/geometry-web/app.js
+index fa119d08f..78dd7dff1 100644
+--- a/geometry-web/app.js
++++ b/geometry-web/app.js
+@@ -1819,10 +1819,9 @@ $("btnExport").onclick = async () => {
+-  let url;
+-  try {
+-    const r = await api("dump-deidentified");
+-    if (!r.ok) throw new Error(r.error || "場景文字寫出失敗，未建立下載");
+-    if (typeof r.text !== "string") throw new Error("場景文字不完整，未建立下載");
+-    url = URL.createObjectURL(new Blob([r.text], { type: "text/plain;charset=utf-8" }));
+-    const a = document.createElement("a");a.href=url;a.download="canvas_export.scene";a.click();
+-    setStatus("已產生 canvas_export.scene 下載；請確認下載完成。");
+-  } catch(error) { setStatus("✗ 匯出失敗："+(error?.message || "無法建立下載")); }
+-  finally { if(url)URL.revokeObjectURL(url); }
++  const r = await api("dump-deidentified");
++  if (!r.ok) { setStatus("✗ " + (r.error || "")); return; }
++  const blob = new Blob([r.text], { type: "text/plain;charset=utf-8" });
++  const a = document.createElement("a");
++  a.href = URL.createObjectURL(blob);
++  a.download = "canvas_export.scene";
++  a.click();
++  URL.revokeObjectURL(a.href);
++  setStatus("✓ 已匯出 canvas_export.scene");
+diff --git a/geometry-web/canvas_sections/P5356.js b/geometry-web/canvas_sections/P5356.js
+index ad6034382..6bac175ea 100644
+--- a/geometry-web/canvas_sections/P5356.js
++++ b/geometry-web/canvas_sections/P5356.js
+@@ -41,11 +40,0 @@ module.exports=async({send,eval_,click,waitForUI,makeCheck,exceptionCount})=>{
+-   await read("__h6WriteIO.mode='download';__h6WriteIO.attempts=0;__h6WriteIO.created=0;__h6WriteIO.revoked=0");
+-   if(await read("document.getElementById('fileMenuPop').hidden"))await press('#fileMenuBtn');
+-   await press('#btnExport');await waitForUI('__h6WriteIO.attempts===1',15000);await frame();
+-   check('SCENE_DOWNLOAD_FAILURE_VISIBLE '+width,await read("document.getElementById('status').textContent.includes('匯出失敗')&&document.getElementById('status').textContent.includes('H6下載寫入層拒絕')"));
+-   check('SCENE_DOWNLOAD_FAILURE_URL_RELEASED '+width,await read('__h6WriteIO.created===1&&__h6WriteIO.revoked===1'));
+-   check('SCENE_DOWNLOAD_FAILURE_ZERO_WRITE '+width,(await snapshot())===before);
+-   await read("__h6WriteIO.mode='none';__h6WriteIO.attempts=0");
+-   if(await read("document.getElementById('fileMenuPop').hidden"))await press('#fileMenuBtn');
+-   await press('#btnExport');await waitForUI('__h6WriteIO.attempts===1',15000);await frame();
+-   check('DOWNLOAD_IS_NOT_DISK_ACK '+width,await read("(()=>{const text=document.getElementById('status').textContent;return text.includes('下載')&&text.includes('確認')&&!text.includes('已保存')&&!text.includes('已匯出');})()"));
+-   check('DOWNLOAD_HANDOFF_ZERO_WRITE '+width,(await snapshot())===before);
+diff --git a/tests/test_write_safety.js b/tests/test_write_safety.js
+index 3ceb83fb6..70ae9029d 100644
+--- a/tests/test_write_safety.js
++++ b/tests/test_write_safety.js
+@@ -57,22 +56,0 @@ for(const stage of ['blob','url','element','click'])test('H6_PROJECT_DOWNLOAD_'+
+-function sceneExporter(d,reply){const button={};Object.assign(d.env,{$:()=>button,api:async()=>reply});
+- vm.runInNewContext(between(source('app.js'),'$("btnExport").onclick = async () => {','window.addEventListener("keydown", async e => {'),d.env);return button.onclick;}
+-for(const stage of ['blob','url','element','click'])test('H6_SCENE_DOWNLOAD_'+stage.toUpperCase(),async()=>{
+- const d=downloadEnv(stage),invoke=sceneExporter(d,{ok:true,text:'placement 1\n'});
+- await assert.doesNotReject(invoke,'H6_SCENE_DOWNLOAD_REPORTS_FAILURE');d.release();
+- assert.ok(d.messages.some(s=>/匯出失敗/.test(s)),'H6_SCENE_FAILURE_VISIBLE');
+- assert.equal(d.revoked.length,d.urls,'H6_SCENE_DOWNLOAD_URL_RELEASED');assert.equal(d.clicks,0);
+-});
+-test('H6_SCENE_DOWNLOAD_IS_NOT_DISK_ACK',async()=>{
+- const d=downloadEnv('none');await sceneExporter(d,{ok:true,text:'placement 1\n'})();d.release();
+- assert.equal(d.clicks,1);assert.ok(d.messages.some(s=>/下載/.test(s)&&/確認/.test(s)),'H6_SCENE_DOWNLOAD_NOT_SAVED');
+- assert.equal(d.revoked.length,1);
+-});
+-test('H6_SCENE_NATIVE_IO_REFUSAL_NEVER_CREATES_BLOB',async()=>{
+- const d=downloadEnv('none');await sceneExporter(d,{ok:false,code:'IO',error:''})();
+- assert.equal(d.urls,0);assert.equal(d.clicks,0);assert.ok(d.messages.some(s=>/匯出失敗/.test(s)),'H6_SCENE_IO_FALLBACK_MESSAGE');
+-});
+-test('H6_SCENE_MISSING_TEXT_REFUSED',async()=>{
+- const d=downloadEnv('none');await sceneExporter(d,{ok:true})();
+- assert.equal(d.urls,0,'H6_SCENE_NO_UNDEFINED_OUTPUT');assert.equal(d.clicks,0);
+- assert.ok(d.messages.some(s=>/匯出失敗/.test(s)),'H6_SCENE_MISSING_TEXT_MESSAGE');
+-});

@@ -1,0 +1,73 @@
+diff --git a/geometry-core/model_base.c b/geometry-core/model_base.c
+index 01719e9f4..0d7342b9a 100644
+--- a/geometry-core/model_base.c
++++ b/geometry-core/model_base.c
+@@ -516,3 +516 @@ int main(int argc, char **argv)
+-    if (fclose(dump) != 0) {
+-        free(canonical); return model_error("UNSUPPORTED", "BASE_IO", "I32", "Could not close canonical scene.");
+-    }
++    fclose(dump);
+diff --git a/geometry-web/web_bridge.c b/geometry-web/web_bridge.c
+index b804de352..5aadf81b7 100644
+--- a/geometry-web/web_bridge.c
++++ b/geometry-web/web_bridge.c
+@@ -1049,2 +1049 @@ static void emit_dump_text(bool deidentified)
+-        /* 與下方寫出／讀回失敗同一份 IO 拒絕契約。 */
+-        fputs("{\"ok\":false,\"code\":\"IO\",\"error\":\"暫存檔失敗，未存檔\"}\n", stdout);
++        fputs("{\"ok\":false,\"error\":\"暫存檔失敗\"}\n", stdout);
+@@ -1078,4 +1077 @@ static void emit_dump_text(bool deidentified)
+-    if (fclose(tmp) != 0) {
+-        free(text);
+-        text = NULL;
+-    }
++    fclose(tmp);
+@@ -1083 +1079 @@ static void emit_dump_text(bool deidentified)
+-        fputs("{\"ok\":false,\"code\":\"IO\",\"error\":\"場景文字寫出失敗，未存檔\"}\n", stdout);
++        fputs("{\"ok\":false,\"error\":\"場景文字寫出失敗\"}\n", stdout);
+diff --git a/tests/test_atomic_output_contract.py b/tests/test_atomic_output_contract.py
+index 8b8778700..9ee766530 100644
+--- a/tests/test_atomic_output_contract.py
++++ b/tests/test_atomic_output_contract.py
+@@ -89,16 +88,0 @@ class AtomicOutputContract(unittest.TestCase):
+-    def test_dump_close_failure_has_no_success_text_and_preserves_world(self):
+-        commands = ['reset', 'line placement 1 origin 0 0 0 u +x v +y rect 0 0 100 100',
+-                    'objects', 'dump', 'dump-deidentified', 'objects']
+-        run = subprocess.run([str(self.dump_exe)], input='\n'.join(commands)+'\n', capture_output=True,
+-                             text=True, encoding='utf-8', timeout=30)
+-        self.assertEqual(0, run.returncode, run.stderr)
+-        rows = [json.loads(line) for line in run.stdout.splitlines() if line.startswith('{')]
+-        self.assertEqual(len(commands), len(rows), 'H6_DUMP_PROTOCOL_COMPLETE')
+-        self.assertTrue(rows[1]['ok'], 'H6_DUMP_SEEDED_WORLD')
+-        for row in rows[3:5]:
+-            self.assertFalse(row['ok'], 'H6_DUMP_CLOSE_FAIL_CLOSED')
+-            self.assertEqual('IO', row.get('code'), 'H6_DUMP_CLOSE_IO_CODE')
+-            self.assertNotIn('text', row, 'H6_DUMP_CLOSE_NO_TEXT')
+-            self.assertTrue(row.get('error'), 'H6_DUMP_CLOSE_VISIBLE_ERROR')
+-        self.assertEqual(rows[2], rows[5], 'H6_DUMP_CLOSE_WORLD_UNCHANGED')
+-
+diff --git a/tests/test_dump_io_contract.py b/tests/test_dump_io_contract.py
+index eedc47dd2..7a63a837e 100644
+--- a/tests/test_dump_io_contract.py
++++ b/tests/test_dump_io_contract.py
+@@ -6 +6 @@ Companion of tests/test_y7_io_failures.py (Y7 seed 7002 case 11).  That file pin
+-I/O failure of that routine: `ok:false`, `code:"IO"`, a non-empty error and no `text`
++I/O failure of that routine: `ok:false`, a non-empty error and no `text`
+@@ -109 +108,0 @@ class DumpIOContract(unittest.TestCase):
+-        self.assertEqual("IO", reply.get("code"), "DUMP_IO_REFUSAL_CODE_IS_IO: " + json.dumps(reply, ensure_ascii=False))
+diff --git a/tests/test_model_output_contract.py b/tests/test_model_output_contract.py
+index 532267f1a..79540ad0f 100644
+--- a/tests/test_model_output_contract.py
++++ b/tests/test_model_output_contract.py
+@@ -36,12 +35,0 @@ class ModelOutputContract(unittest.TestCase):
+-    def test_canonical_close_failure_refuses_success(self):
+-        for neutral in (False, True):
+-            with self.subTest(neutral=neutral):
+-                run = self.run_output('close', neutral)
+-                self.assertEqual(1, run.returncode, 'H6_MODEL_CANONICAL_CLOSE_EXIT')
+-                value = json.loads(run.stdout)
+-                self.assertFalse(value['ok'], 'H6_MODEL_CANONICAL_CLOSE_NOT_SUCCESS')
+-                self.assertEqual('BASE_IO', value.get('code'), 'H6_MODEL_CANONICAL_CLOSE_IO')
+-                self.assertTrue(value.get('message'), 'H6_MODEL_CANONICAL_CLOSE_MESSAGE')
+-                self.assertNotIn('base_scene', value, 'H6_MODEL_CANONICAL_CLOSE_NO_SCENE')
+-                self.assertNotIn('legacySnapshot', value, 'H6_MODEL_CANONICAL_CLOSE_NO_SNAPSHOT')
+-

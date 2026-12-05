@@ -1,0 +1,34 @@
+diff --git a/geometry-web/canvas_sections/P5356.js b/geometry-web/canvas_sections/P5356.js
+index ad6034382..cb526d309 100644
+--- a/geometry-web/canvas_sections/P5356.js
++++ b/geometry-web/canvas_sections/P5356.js
+@@ -37 +36,0 @@ module.exports=async({send,eval_,click,waitForUI,makeCheck,exceptionCount})=>{
+-    check('PROJECT_FAILURE_VISIBLE '+mode+' '+width,await read(`ReferenceWorkspace.saveOutcome.ok===false&&document.getElementById('status').textContent.includes('專案未保存')`));
+diff --git a/geometry-web/reference-workspace.js b/geometry-web/reference-workspace.js
+index ec87a197a..5977cdf97 100644
+--- a/geometry-web/reference-workspace.js
++++ b/geometry-web/reference-workspace.js
+@@ -1904,3 +1904,2 @@ const ReferenceWorkspace = (() => {
+-    const url=URL.createObjectURL(new Blob([bytes],{type:"application/zip"}));
+-    try { const a=document.createElement("a");a.href=url;a.download=name;a.click(); }
+-    finally { setTimeout(()=>URL.revokeObjectURL(url),30000); }
++    const url=URL.createObjectURL(new Blob([bytes],{type:"application/zip"})),a=document.createElement("a");
++    a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+@@ -1916 +1915 @@ const ReferenceWorkspace = (() => {
+-    catch (error) { const message=error?.message||"保存失敗";noteSaveOutcome(false,message);setStatus("✗ 專案未保存："+message);throw error; }
++    catch (error) { noteSaveOutcome(false,error?.message||"保存失敗"); throw error; }
+diff --git a/tests/test_write_safety.js b/tests/test_write_safety.js
+index 3ceb83fb6..d29b9ed3f 100644
+--- a/tests/test_write_safety.js
++++ b/tests/test_write_safety.js
+@@ -23 +22,0 @@ for(const stage of ['create','write','close'])test('H6_PROJECT_'+stage.toUpperCa
+- assert.ok(f.statuses.some(s=>/專案未保存/.test(s)),'H6_PROJECT_FAILURE_VISIBLE');
+@@ -48,8 +46,0 @@ function downloadEnv(stage){
+-for(const stage of ['blob','url','element','click'])test('H6_PROJECT_DOWNLOAD_'+stage.toUpperCase(),async()=>{
+- const f=await fixture(),d=downloadEnv(stage),document={...f.env.document,...d.env.document};Object.assign(f.env,d.env,{document});delete f.env.window.showSaveFilePicker;
+- await assert.rejects(f.w.save(),error=>error===d.fault);
+- d.release();assert.equal(d.revoked.length,d.urls,'H6_PROJECT_DOWNLOAD_URL_RELEASED');
+- assert.equal(f.w.getProjectState().saved,false);assert.equal(f.w.context().downloaded,false);
+- assert.equal(f.w.context().provenance.lastDownloadAt,null);
+- assert.ok(d.messages.some(s=>/專案未保存/.test(s)),'H6_PROJECT_DOWNLOAD_FAILURE_VISIBLE');
+-});

@@ -1,0 +1,334 @@
+diff --git a/current_geometry.c b/current_geometry.c
+index ed19b452a..6461a829d 100644
+--- a/current_geometry.c
++++ b/current_geometry.c
+@@ -2629,3 +2628,0 @@ static const DrawTarget SVG_TARGET = {
+-#include "geometry-app/native/atomic_output.inc"
+-static bool emit_scene_file(const char *path, const struct World *world);
+-
+@@ -2640,3 +2637,5 @@ static bool emit_svg_three_views(const char *path, const Scene *scene, const Sce
+-    AtomicOutput output;
+-    if (!atomic_output_begin(&output, path)) return false;
+-    FILE *out = output.stream;
++    FILE *out = fopen(path, "wb");
++
++    if (out == NULL) {
++        return false;
++    }
+@@ -2689 +2688,15 @@ static bool emit_svg_three_views(const char *path, const Scene *scene, const Sce
+-    return atomic_output_finish(&output);
++    /* A previous buffered write can fail even when fclose itself succeeds. */
++    bool failed = ferror(out) != 0;
++    if (fclose(out) != 0) failed = true;
++    if (failed) {
++        /* Remove an incomplete regular output only; never unlink a device such as /dev/full. */
++        struct stat output_stat;
++        if (stat(path, &output_stat) == 0) {
++#if defined(_WIN32) || defined(_MSC_VER)
++            if ((output_stat.st_mode & _S_IFMT) == _S_IFREG) remove(path);
++#else
++            if (S_ISREG(output_stat.st_mode)) remove(path);
++#endif
++        }
++    }
++    return !failed;
+@@ -4738 +4751,7 @@ static LRESULT CALLBACK gdi_window_proc(HWND window, UINT message, WPARAM wparam
+-                    if (emit_scene_file(path, app->world)) {
++                    FILE *f = fopen(path, "wb");
++                    if (f != NULL) {
++                        bool saved_marks = g_identity_include_marks;
++                        g_identity_include_marks = false;
++                        world_dump_dsl(app->world, f);
++                        g_identity_include_marks = saved_marks;
++                        fclose(f);
+@@ -4741 +4760 @@ static LRESULT CALLBACK gdi_window_proc(HWND window, UINT message, WPARAM wparam
+-                        gdi_set_status(app, "✗ 匯出失敗，原檔未變更；請檢查空間與寫入權限後重試");
++                        gdi_set_status(app, "✗ 無法寫入檔案");
+@@ -10895,12 +10913,0 @@ int main(int argc, char **argv)
+-
+-/* The GDI export and native write-failure witness share this exact boundary. */
+-static bool emit_scene_file(const char *path, const World *world)
+-{
+-    AtomicOutput output;
+-    if (!world || !atomic_output_begin(&output, path)) return false;
+-    bool saved_marks = g_identity_include_marks;
+-    g_identity_include_marks = false;
+-    world_dump_dsl(world, output.stream);
+-    g_identity_include_marks = saved_marks;
+-    return atomic_output_finish(&output);
+-}
+diff --git a/geometry-app/native/atomic_output.inc b/geometry-app/native/atomic_output.inc
+deleted file mode 100644
+index 148d846e1..000000000
+--- a/geometry-app/native/atomic_output.inc
++++ /dev/null
+@@ -1,100 +0,0 @@
+-/* Complete a same-directory temporary file before replacing the destination.
+- * A failed write/flush/close/rename leaves the old directory entry intact.
+- * This is an atomic replacement boundary, not a power-loss durability claim. */
+-#define GEOMETRY_ATOMIC_OUTPUT_CONTRACT 1
+-#if defined(_WIN32) || defined(_MSC_VER)
+-#ifndef WIN32_LEAN_AND_MEAN
+-#define WIN32_LEAN_AND_MEAN
+-#endif
+-#ifndef NOMINMAX
+-#define NOMINMAX
+-#endif
+-#include <windows.h>
+-#else
+-#include <unistd.h>
+-#endif
+-typedef struct { FILE *stream; char *temporary; const char *destination; } AtomicOutput;
+-
+-#if defined(_WIN32) || defined(_MSC_VER)
+-static bool atomic_output_wide(const char *path, WCHAR *wide, size_t capacity)
+-{return MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,path,-1,wide,(int)capacity)>0;}
+-#endif
+-static bool atomic_output_regular_destination(const char *path)
+-{
+-#if defined(_WIN32) || defined(_MSC_VER)
+-    WCHAR wide[32768];struct _stat64 info;
+-    if(!atomic_output_wide(path,wide,sizeof wide/sizeof *wide))return false;
+-    if(_wstat64(wide,&info)!=0)return errno==ENOENT;
+-    return (info.st_mode&_S_IFMT)==_S_IFREG;
+-#else
+-    struct stat info;if(stat(path,&info)!=0)return errno==ENOENT;
+-    return S_ISREG(info.st_mode);
+-#endif
+-}
+-static FILE *atomic_output_create(const char *path)
+-{
+-#if defined(_WIN32) || defined(_MSC_VER)
+-    WCHAR wide[32768];if(!atomic_output_wide(path,wide,sizeof wide/sizeof *wide))return NULL;
+-    return _wfopen(wide,L"wbx");
+-#else
+-    return fopen(path,"wbx");
+-#endif
+-}
+-static void atomic_output_remove(const char *path)
+-{
+-#if defined(_WIN32) || defined(_MSC_VER)
+-    WCHAR wide[32768];if(atomic_output_wide(path,wide,sizeof wide/sizeof *wide))_wremove(wide);
+-#else
+-    remove(path);
+-#endif
+-}
+-static bool atomic_output_replace(const char *from,const char *to)
+-{
+-#if defined(_WIN32) || defined(_MSC_VER)
+-    WCHAR source[32768],destination[32768];
+-    if(!atomic_output_wide(from,source,sizeof source/sizeof *source)||
+-       !atomic_output_wide(to,destination,sizeof destination/sizeof *destination))return false;
+-    return MoveFileExW(source,destination,MOVEFILE_REPLACE_EXISTING|MOVEFILE_WRITE_THROUGH)!=0;
+-#else
+-    return rename(from,to)==0;
+-#endif
+-}
+-static void atomic_output_discard(AtomicOutput *output)
+-{
+-    if(output->stream){fclose(output->stream);output->stream=NULL;}
+-    if(output->temporary){atomic_output_remove(output->temporary);free(output->temporary);output->temporary=NULL;}
+-}
+-static bool atomic_output_begin(AtomicOutput *output,const char *path)
+-{
+-    static unsigned long serial;
+-    memset(output,0,sizeof *output);
+-    if(!path||!*path||!atomic_output_regular_destination(path))return false;
+-    size_t size=strlen(path)+80;char *temporary=malloc(size);if(!temporary)return false;
+-#if defined(_WIN32) || defined(_MSC_VER)
+-    unsigned long process=(unsigned long)GetCurrentProcessId();
+-#else
+-    unsigned long process=(unsigned long)getpid();
+-#endif
+-    for(unsigned attempt=0;attempt<128;++attempt){
+-        snprintf(temporary,size,"%s.tmp-%lu-%lu",path,process,++serial);
+-        FILE *out=atomic_output_create(temporary);
+-        if(out){output->stream=out;output->temporary=temporary;output->destination=path;return true;}
+-        if(errno!=EEXIST)break;
+-    }
+-    free(temporary);return false;
+-}
+-static bool atomic_output_finish(AtomicOutput *output)
+-{
+-    bool failed=!output->stream||ferror(output->stream)!=0;
+-    if(output->stream){
+-        if(fflush(output->stream)!=0||ferror(output->stream)!=0)failed=true;
+-        if(fclose(output->stream)!=0)failed=true;
+-        output->stream=NULL;
+-    }
+-    if(!failed){
+-        if(!atomic_output_regular_destination(output->destination)||
+-           !atomic_output_replace(output->temporary,output->destination))failed=true;
+-        else {free(output->temporary);output->temporary=NULL;}
+-    }
+-    atomic_output_discard(output);return !failed;
+-}
+diff --git a/tests/atomic_output_harness.c b/tests/atomic_output_harness.c
+deleted file mode 100644
+index 06dff3244..000000000
+--- a/tests/atomic_output_harness.c
++++ /dev/null
+@@ -1,91 +0,0 @@
+-/* H6: fault the real native output stream, never the expected file bytes. */
+-#ifdef _WIN32
+-#undef _WIN32
+-#endif
+-#include <stdio.h>
+-#include <stdlib.h>
+-#include <stdarg.h>
+-#include <string.h>
+-#include <errno.h>
+-#if defined(_MSC_VER)
+-#define WIN32_LEAN_AND_MEAN
+-#define NOMINMAX
+-#include <windows.h>
+-#endif
+-static int fault, fired, stream_error;
+-static FILE *watched;
+-static FILE *fault_fopen(const char *path,const char *mode)
+-{
+-    if(strchr(mode,'w')&&fault==1){fired=1;errno=ENOSPC;return NULL;}
+-    FILE *out=fopen(path,mode);if(strchr(mode,'w'))watched=out;return out;
+-}
+-#if defined(_MSC_VER)
+-static FILE *fault_wfopen(const wchar_t *path,const wchar_t *mode)
+-{
+-    if(wcschr(mode,L'w')&&fault==1){fired=1;errno=ENOSPC;return NULL;}
+-    FILE *out=_wfopen(path,mode);if(wcschr(mode,L'w'))watched=out;return out;
+-}
+-static BOOL fault_replace(LPCWSTR from,LPCWSTR to,DWORD flags)
+-{
+-    if(fault==5){fired=1;SetLastError(ERROR_ACCESS_DENIED);return FALSE;}
+-    BOOL result=MoveFileExW(from,to,flags);
+-    if(result&&fault==6){FILE *other=_wfopen(from,L"wb");if(other){fputs("OTHER OWNER",other);fclose(other);fired=1;}}
+-    return result;
+-}
+-#define _wfopen fault_wfopen
+-#define MoveFileExW fault_replace
+-#endif
+-static int fault_fprintf(FILE *out,const char *format,...)
+-{
+-    if(out==watched&&fault==2){fired=stream_error=1;errno=ENOSPC;return -1;}
+-    va_list args;va_start(args,format);int n=vfprintf(out,format,args);va_end(args);return n;
+-}
+-static int fault_ferror(FILE *out){return (out==watched&&stream_error)||ferror(out);}
+-static int fault_fflush(FILE *out)
+-{if(out==watched&&fault==3){fired=1;errno=ENOSPC;return EOF;}return fflush(out);}
+-static int fault_fclose(FILE *out)
+-{int tracked=out==watched;int result=fclose(out);if(tracked&&fault==4){fired=1;errno=ENOSPC;return EOF;}return result;}
+-static int fault_rename(const char *from,const char *to)
+-{
+-    if(fault==5){fired=1;errno=EACCES;return -1;}
+-    int result=rename(from,to);
+-    if(!result&&fault==6){FILE *other=fopen(from,"wb");if(other){fputs("OTHER OWNER",other);fclose(other);fired=1;}}
+-    return result;
+-}
+-#define fopen fault_fopen
+-#define fprintf fault_fprintf
+-#define ferror fault_ferror
+-#define fflush fault_fflush
+-#define fclose fault_fclose
+-#define rename fault_rename
+-#define main geometry_cli_main
+-#include "../current_geometry.c"
+-#undef main
+-#undef fopen
+-#undef fprintf
+-#undef ferror
+-#undef fflush
+-#undef fclose
+-#undef rename
+-int main(int argc,char **argv)
+-{
+-    if(argc!=4)return 2;
+-    fault=atoi(argv[2]);int ok=0;
+-    if(!strcmp(argv[3],"svg")){
+-        Scene scene={0};SceneLayout layout={0};layout.total_w=100;layout.total_h=100;
+-        ok=emit_svg_three_views(argv[1],&scene,&layout);
+-    }else if(!strcmp(argv[3],"scene")){
+-#ifdef GEOMETRY_ATOMIC_OUTPUT_CONTRACT
+-        World *world=calloc(1,sizeof *world);if(!world)return 2;
+-        PlacementSurface p={.id=1,.frame={{0,0,0},{1,0,0},{0,1,0},{0,0,1}},.rect={0,0,100,100}};
+-        if(!app_placement_stage(world,&p)){free(world);return 2;}
+-        bool marks=g_identity_include_marks;ok=emit_scene_file(argv[1],world);
+-        if(g_identity_include_marks!=marks){free(world);return 3;}
+-        free(world);
+-#else
+-        /* The pre-fix GDI writer has no portable checked commit boundary. */
+-        fprintf(stderr,"ASSERT:H6_SCENE_CHECKED_COMMIT_BOUNDARY\n");return 1;
+-#endif
+-    }else return 2;
+-    printf("%d %d\n",ok,fired);return 0;
+-}
+diff --git a/tests/test_atomic_output_contract.py b/tests/test_atomic_output_contract.py
+index 8b8778700..efb0cca2b 100644
+--- a/tests/test_atomic_output_contract.py
++++ b/tests/test_atomic_output_contract.py
+@@ -20,2 +19,0 @@ class AtomicOutputContract(unittest.TestCase):
+-        obj = build.compile(ROOT / 'tests/atomic_output_harness.c', 'atomic-output')
+-        cls.exe = build.link('atomic-output', [obj])
+@@ -25,64 +22,0 @@ class AtomicOutputContract(unittest.TestCase):
+-    def output(self, kind, stage=0, path=None):
+-        run = subprocess.run([str(self.exe), str(path), str(stage), kind], capture_output=True,
+-                             text=True, encoding='utf-8', timeout=30)
+-        self.assertEqual(0, run.returncode, 'H6_NATIVE_OUTPUT_RUN: ' + run.stdout + run.stderr)
+-        self.assertEqual('', run.stderr, 'H6_NATIVE_OUTPUT_NO_UNEXPECTED_DIAGNOSTIC')
+-        return tuple(map(int, run.stdout.split()))
+-
+-    def failed_stage(self, stage, name):
+-        for kind in ('svg', 'scene'):
+-            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+-                path = Path(directory) / ('使用者原檔.' + kind)
+-                original = b'USER ORIGINAL\x00\r\ncomplete bytes\xff\n'
+-                path.write_bytes(original)
+-                self.assertEqual((0, 1), self.output(kind, stage, path), 'H6_' + name + '_FAIL_CLOSED')
+-                self.assertTrue(path.is_file(), 'H6_' + name + '_ORIGINAL_EXISTS')
+-                self.assertEqual(original, path.read_bytes(), 'H6_' + name + '_ORIGINAL_BYTES')
+-                self.assertEqual([path.name], sorted(p.name for p in Path(directory).iterdir()),
+-                                 'H6_' + name + '_NO_OWNED_TEMP_LEAK')
+-
+-    def test_create_failure_preserves_original(self): self.failed_stage(1, 'CREATE')
+-    def test_write_failure_preserves_original(self): self.failed_stage(2, 'WRITE')
+-    def test_flush_failure_preserves_original(self): self.failed_stage(3, 'FLUSH')
+-    def test_close_failure_preserves_original(self): self.failed_stage(4, 'CLOSE')
+-    def test_replace_failure_preserves_original(self): self.failed_stage(5, 'REPLACE')
+-
+-    def test_complete_file_is_replaced_only_on_success(self):
+-        for kind in ('svg', 'scene'):
+-            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
+-                path = Path(directory) / ('完整輸出.' + kind)
+-                self.assertEqual((1, 0), self.output(kind, path=path), 'H6_CREATE_SUCCESS')
+-                expected = path.read_bytes()
+-                self.assertTrue(expected, 'H6_SUCCESS_NONEMPTY')
+-                path.write_bytes(b'previous user file')
+-                self.assertEqual((1, 0), self.output(kind, path=path), 'H6_REPLACE_SUCCESS')
+-                self.assertEqual(expected, path.read_bytes(), 'H6_REPLACE_EXACT_BYTES')
+-                self.assertEqual([path.name], sorted(p.name for p in Path(directory).iterdir()))
+-
+-    def test_nonregular_destination_is_not_replaced(self):
+-        with tempfile.TemporaryDirectory() as directory:
+-            path = Path(directory) / 'directory';path.mkdir()
+-            self.assertEqual((0, 0), self.output('svg', path=path), 'H6_DIRECTORY_REFUSAL')
+-            self.assertTrue(path.is_dir())
+-        if os.name != 'nt' and Path('/dev/full').exists():
+-            before = Path('/dev/full').stat()
+-            self.assertEqual((0, 0), self.output('svg', path='/dev/full'), 'H6_DEVICE_REFUSAL')
+-            self.assertEqual((before.st_dev, before.st_ino),
+-                             (Path('/dev/full').stat().st_dev, Path('/dev/full').stat().st_ino))
+-
+-    def test_success_retires_temporary_name_before_cleanup(self):
+-        with tempfile.TemporaryDirectory() as directory:
+-            path=Path(directory)/'output.svg'
+-            self.assertEqual((1,1),self.output('svg',6,path),'H6_RENAME_RETIRES_OWNERSHIP')
+-            others=[p for p in Path(directory).iterdir() if p!=path]
+-            self.assertEqual(1,len(others),'H6_RENAME_KEEP_OTHER_OWNER')
+-            self.assertEqual(b'OTHER OWNER',others[0].read_bytes(),'H6_RENAME_OTHER_OWNER_BYTES')
+-
+-    def test_windows_export_uses_the_same_checked_commit_boundary(self):
+-        text = (ROOT / 'current_geometry.c').read_bytes().decode('utf-8')
+-        begin = text.index('if (LOWORD(wparam) == IDM_EXPORT_SCENE)')
+-        block = text[begin:text.index('case WM_MOUSEMOVE:', begin)]
+-        self.assertIn('emit_scene_file(path, app->world)', block, 'H6_GDI_CHECKED_COMMIT_BOUNDARY')
+-        self.assertIn('原檔未變更', block, 'H6_GDI_FAILED_SAVE_MESSAGE')
+-        self.assertNotIn('fopen(path, "wb")', block, 'H6_GDI_NO_DIRECT_TRUNCATE')
+-

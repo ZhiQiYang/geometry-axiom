@@ -1,0 +1,29 @@
+diff --git a/geometry-core/domain-decoupling/product-architecture.d/sources/geometry-app/native/atomic_output.inc.json b/geometry-core/domain-decoupling/product-architecture.d/sources/geometry-app/native/atomic_output.inc.json
+deleted file mode 100644
+index 81e5cc9e0..000000000
+--- a/geometry-core/domain-decoupling/product-architecture.d/sources/geometry-app/native/atomic_output.inc.json
++++ /dev/null
+@@ -1,10 +0,0 @@
+-{
+-  "collection": "sources",
+-  "entry": {
+-    "language": "c",
+-    "layer": "H",
+-    "path": "geometry-app/native/atomic_output.inc",
+-    "purpose": "H6 host atomic file replacement for native outputs: same-directory temporary file, checked write/flush/close/rename, original destination untouched on failure; included only by current_geometry.c"
+-  },
+-  "schema": "geometry-architecture-entry/1"
+-}
+diff --git a/geometry-core/domain-decoupling/product-architecture.json b/geometry-core/domain-decoupling/product-architecture.json
+index 1cbd9eae9..2637789f2 100644
+--- a/geometry-core/domain-decoupling/product-architecture.json
++++ b/geometry-core/domain-decoupling/product-architecture.json
+@@ -59,8 +58,0 @@
+-        {
+-          "language": "c",
+-          "layers": [
+-            "H"
+-          ],
+-          "name": "unistd.h",
+-          "purpose": "POSIX getpid() for the H6 atomic_output.inc same-directory temporary output name; exact platform header, not available to K/W"
+-        },

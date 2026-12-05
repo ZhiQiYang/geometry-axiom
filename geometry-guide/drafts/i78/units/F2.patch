@@ -1,0 +1,26 @@
+diff --git a/geometry-web/canvas_sections/P5356.js b/geometry-web/canvas_sections/P5356.js
+index ad6034382..87e847fc0 100644
+--- a/geometry-web/canvas_sections/P5356.js
++++ b/geometry-web/canvas_sections/P5356.js
+@@ -39 +38,0 @@ module.exports=async({send,eval_,click,waitForUI,makeCheck,exceptionCount})=>{
+-    check('PROJECT_OWNED_ABORT '+mode+' '+width,await read('__h6WriteIO.aborts')===(mode==='create'?0:1));
+diff --git a/geometry-web/reference-workspace.js b/geometry-web/reference-workspace.js
+index ec87a197a..5d7da537f 100644
+--- a/geometry-web/reference-workspace.js
++++ b/geometry-web/reference-workspace.js
+@@ -1940 +1940 @@ const ReferenceWorkspace = (() => {
+-      if(handle){const writable=await handle.createWritable();try{await writable.write(bytes);await writable.close();}catch(e){try{await writable.abort();}catch(_){}throw e;}
++      if(handle){const writable=await handle.createWritable();try{await writable.write(bytes);await writable.close();}catch(e){await writable.abort().catch(()=>{});throw e;}
+diff --git a/tests/test_write_safety.js b/tests/test_write_safety.js
+index 3ceb83fb6..5b3f18e34 100644
+--- a/tests/test_write_safety.js
++++ b/tests/test_write_safety.js
+@@ -20 +19,0 @@ for(const stage of ['create','write','close'])test('H6_PROJECT_'+stage.toUpperCa
+- assert.equal(aborts,stage==='create'?0:1,'H6_PROJECT_OWNED_WRITER_ABORTED');
+@@ -25,6 +23,0 @@ for(const stage of ['create','write','close'])test('H6_PROJECT_'+stage.toUpperCa
+-test('H6_PROJECT_ABORT_FAILURE_PRESERVES_PRIMARY_ERROR',async()=>{
+- const f=await fixture(),fault=Error('write refused');
+- f.env.window.showSaveFilePicker=async()=>({createWritable:async()=>({write:async()=>{throw fault;},close:async()=>{},abort(){throw Error('abort refused');}})});
+- await assert.rejects(f.w.save(),error=>error===fault,'H6_PROJECT_PRIMARY_ERROR');
+- assert.equal(f.w.getProjectState().saved,false);
+-});
