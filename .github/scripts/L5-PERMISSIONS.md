@@ -7,17 +7,20 @@
 
 ## 寫入工作預設關閉（程式強制）
 
-- publish 工作的 `if` 第一條是 `vars.L5_PUBLISH_APPROVED == 'true'`（`l5-continuation.yml:130`）。
+- publish 工作的 `if` 第一條是 `vars.L5_PUBLISH_APPROVED == 'true'`（`l5-continuation.yml:133`）。
 - 這個 repo 變數沒設時是空字串，publish 工作直接略過，不配發寫入票；
   勾 `publish=true`、選 `resume`／`train` 都一樣。
 - 只有使用者另准 publish 後，才由擁有者在 Settings → Secrets and variables → Actions → Variables
   設 `L5_PUBLISH_APPROVED=true`。這屬安全授權（`AGENTS.md`「只問五類」），agent 不得自行設定。
 - 另准前要先做：`l5-publication` 設審批人，並考慮替 main 開分支保護（目前沒有，見下節）。
-- 測試：`test_l5_permissions_hardening.py:78`
+- 測試：`test_l5_permissions_hardening.py:96`
   `test_publish_stays_off_until_repository_variable_explicitly_approves`；
   撤回 `l5_permissions_withdrawal.py` 的 `publish-report-only-gate`。
-- `resume`／`train` 的 prepare 仍可執行：只在隔離容器產生審查候選，不寫入。
-  它不在本次核可範圍，程式未另設守門。
+- `resume`／`train` 的 prepare 用同一個變數守門（`l5-continuation.yml:30`）：
+  它只為 publish 產生候選，不在本次核可範圍。變數未設時整個工作略過，只剩 `mode=report` 會執行。
+  測試：`test_l5_permissions_hardening.py:122`
+  `test_resume_and_train_prepare_stay_off_until_publish_is_approved`；
+  撤回 `l5_permissions_withdrawal.py` 的 `prepare-report-only-gate`。
 
 ## 誰能啟動，會得到什麼
 
@@ -57,7 +60,7 @@ PR 程式在隔離正常運作時可以破壞自己的暫存輸出、讓這次�
 另外，發布已送出但回覆遺失時，分支可能已更新；此時必須先核對結果，不能當作零寫入重跑。
 main 目前沒有分支保護（2026-12-05 查：`branches/main` 回 `protected:false`，rulesets 為空）。
 
-## 這次核可前還要知道
+## 已知未驗與後續
 
 已驗的是合成 Git repository、假 API／APT 及具名撤回；正式 GitHub dispatch、實際 Docker 建置與隔離、
 真 GitHub 原子更新、environment 審批人設定及新 head 正式 CI 均**未驗**。

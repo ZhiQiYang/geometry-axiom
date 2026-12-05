@@ -6,7 +6,8 @@
 [EVIDENCE-CANDIDATES.md](EVIDENCE-CANDIDATES.md) 與原工具的完整性契約。
 這是準備／報告工具；`merge_ready` 永遠為 false，不能取代正式 CI 或同 head 終審。
 權限與攻擊面見 [L5-PERMISSIONS.md](L5-PERMISSIONS.md)。核可範圍只到報告模式（決策包 5a）；
-publish 預設關閉，要使用者另准後設 repo 變數 `L5_PUBLISH_APPROVED=true` 才會執行。
+publish 與 `resume`／`train` 的準備都預設關閉，要使用者另准後設 repo 變數
+`L5_PUBLISH_APPROVED=true` 才會執行；未設時只有 `mode=report` 會跑。
 
 ## 入口與輸出
 
@@ -269,6 +270,7 @@ L5 本身不取代產品 PR，故它落地的自動關閉清單為空。
 | 聯集重複鍵／項 | [l5_union_suggestion.py:36](l5_union_suggestion.py#L36) | [test_l5_union_suggestion.py:136](test_l5_union_suggestion.py#L136) `test_duplicate_mapping_keys_block` |
 | 聯集吞內嵌註解 | [l5_union_suggestion.py:108](l5_union_suggestion.py#L108) | [test_l5_union_suggestion.py:129](test_l5_union_suggestion.py#L129) `test_comments_are_not_dropped` |
 | 聯集自動套用／執行來源碼 | [l5_union_suggestion.py:177](l5_union_suggestion.py#L177) | [test_l5_union_suggestion.py:186](test_l5_union_suggestion.py#L186) `test_cli_does_not_change_any_input_and_emits_only_manual_proposal` |
-| 未另准就啟動 publish 寫入工作 | `l5-continuation.yml:130` | [test_l5_permissions_hardening.py:78](test_l5_permissions_hardening.py#L78) `test_publish_stays_off_until_repository_variable_explicitly_approves` |
-| 無網路／非 root／唯讀隔離接線被移除 | `l5-continuation.yml:83` | [test_l5_continuation.py:542](test_l5_continuation.py#L542)；只驗接線，runner 未驗 |
+| 未另准就啟動 publish 寫入工作 | `l5-continuation.yml:133` | [test_l5_permissions_hardening.py:96](test_l5_permissions_hardening.py#L96) `test_publish_stays_off_until_repository_variable_explicitly_approves` |
+| 未另准就跑 resume／train 準備 | `l5-continuation.yml:30` | [test_l5_permissions_hardening.py:122](test_l5_permissions_hardening.py#L122) `test_resume_and_train_prepare_stay_off_until_publish_is_approved` |
+| 無網路／非 root／唯讀隔離接線被移除 | `l5-continuation.yml:86` | [test_l5_continuation.py:542](test_l5_continuation.py#L542)；只驗接線，runner 未驗 |
 

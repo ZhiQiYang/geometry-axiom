@@ -26,22 +26,40 @@ def job_guard(source, job):
     return (match.group(2) if match.group(1) == ">-" else match.group(1)).strip()
 
 
+def atom(term, context):
+    if term == "inputs.publish":
+        return context.get(term) is True
+    match = re.fullmatch(r"((?:github|inputs)\.[a-z_]+|vars\.[A-Z0-9_]+)\s*(==|!=)\s*'([^']*)'", term)
+    if not match:
+        raise AssertionError("L5H_JOB_GUARD_GRAMMAR: " + term)
+    key, operator, value = match.groups()
+    return (context.get(key) == value) == (operator == "==")
+
+
 def permits(condition, context):
-    # The workflow's conjunction-only grammar is intentionally small. Unknown
+    # The workflow's grammar is intentionally small: a conjunction whose terms
+    # are comparisons or one parenthesised disjunction of comparisons. Unknown
     # syntax fails the contract instead of being evaluated as Python or shell.
     for term in condition.split("&&"):
         term = term.strip()
-        if term == "inputs.publish":
-            if context.get(term) is not True:
+        if term.startswith("(") and term.endswith(")"):
+            if not any(atom(part.strip(), context) for part in term[1:-1].split("||")):
                 return False
-            continue
-        match = re.fullmatch(r"((?:github|inputs)\.[a-z_]+|vars\.[A-Z0-9_]+)\s*(==|!=)\s*'([^']*)'", term)
-        if not match:
-            raise AssertionError("L5H_JOB_GUARD_GRAMMAR: " + term)
-        key, operator, value = match.groups()
-        if (context.get(key) == value) != (operator == "=="):
+        elif not atom(term, context):
             return False
     return True
+
+
+def parsed_guards(source, job):
+    # The regex reader above is what CI always runs. When PyYAML is installed,
+    # also read the job through a real YAML parser so the two cannot diverge.
+    guards = [job_guard(source, job)]
+    try:
+        import yaml
+    except ImportError:
+        return guards
+    guards.append(yaml.safe_load(source)["jobs"][job]["if"])
+    return guards
 
 
 class PermissionHardeningTests(unittest.TestCase):
@@ -100,6 +118,30 @@ class PermissionHardeningTests(unittest.TestCase):
             if re.search(r"(?m)^\s+contents:\s*write\s*$", block):
                 with self.subTest(write_job=job):
                     self.assertFalse(permits(job_guard(source, job), unapproved), "L5H_PUBLISH_REPORT_ONLY: write job " + job)
+
+    def test_resume_and_train_prepare_stay_off_until_publish_is_approved(self):
+        # 決策包 5a（2026-12-05）：「准合併但只用報告模式」。resume／train 的準備只為 publish
+        # 產生候選，因此和 publish 一樣，要等 repo 變數 L5_PUBLISH_APPROVED 為 true 才執行。
+        source = WORKFLOW.read_text()
+        approved = {**self.valid_context(), "inputs.publish": False}
+        unapproved = {key: value for key, value in approved.items() if not key.startswith("vars.")}
+        for guard in parsed_guards(source, "prepare"):
+            self.assertTrue(permits(guard, {**unapproved, "inputs.mode": "report"}),
+                            "L5H_PREPARE_REPORT_ONLY: report needs no approval")
+            for mode in ("resume", "train"):
+                self.assertTrue(permits(guard, {**approved, "inputs.mode": mode}),
+                                "L5H_PREPARE_REPORT_ONLY: approved " + mode + " control")
+                for value in (None, "", "false", "0", "1", "yes"):
+                    context = {**approved, "inputs.mode": mode}
+                    if value is None:
+                        context.pop("vars.L5_PUBLISH_APPROVED")
+                    else:
+                        context["vars.L5_PUBLISH_APPROVED"] = value
+                    with self.subTest(mode=mode, value=value):
+                        self.assertFalse(permits(guard, context),
+                                         "L5H_PREPARE_REPORT_ONLY: " + mode + ":" + repr(value))
+                        self.assertFalse(permits(guard, {**context, "inputs.publish": True}),
+                                         "L5H_PREPARE_REPORT_ONLY: " + mode + ":" + repr(value) + ":publish")
 
     def test_container_base_is_immutable_and_not_build_arg_overrideable(self):
         source = (HERE / "l5-preparation.Dockerfile").read_text()

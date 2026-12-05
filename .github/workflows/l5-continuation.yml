@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: report, resume PR branches, or build an ordered train
+        description: report, resume PR branches, or build an ordered train (resume/train skipped until repository variable L5_PUBLISH_APPROVED is true, decision 5a)
         required: true
         default: report
         type: choice
@@ -24,7 +24,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   prepare:
+    # 決策包 5a（2026-12-05）：只核可報告模式。resume／train 的準備只為 publish 產生候選，
+    # 和 publish 一樣等 L5_PUBLISH_APPROVED=true 才執行；未設時整個 run 的工作都略過。
     if: >-
+      (inputs.mode == 'report' || vars.L5_PUBLISH_APPROVED == 'true') &&
       github.repository == 'ZhiQiYang/geometry-axiom' &&
       github.repository_owner_id == '59477728' &&
       github.actor == 'ZhiQiYang' && github.triggering_actor == 'ZhiQiYang' &&
