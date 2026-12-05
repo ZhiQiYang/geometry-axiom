@@ -197,8 +197,17 @@ function appFunction(name) {
   assert.equal(found.length,1,'app.js declares '+name+' exactly once at top level');
   return text.slice(found[0].start,found[0].end);
 }
+// Minimal element: attribute writes land on the same fields the properties use, so a
+// tag.setAttribute("title",…) overwrite is judged by content, not by a missing method.
+function headingNode() {
+  const props={class:'className'};
+  return {hidden:true,className:'',textContent:'',title:'',
+    setAttribute(name,value){ if (name==='hidden') this.hidden=true; else this[props[name]??name]=String(value); },
+    getAttribute(name){ return name==='hidden'?(this.hidden?'':null):(this[props[name]??name]??null); },
+    removeAttribute(name){ if (name==='hidden') this.hidden=false; else this[props[name]??name]=''; }};
+}
 function derivedHeading() {
-  const nodes=new Map(['workspaceTitle','workspaceEyebrow','workspacePlaceTag'].map(id=>[id,{hidden:true,className:'',textContent:'',title:''}]));
+  const nodes=new Map(['workspaceTitle','workspaceEyebrow','workspacePlaceTag'].map(id=>[id,headingNode()]));
   const sandbox={$:id=>nodes.get(id)??null,feReadonly:()=>true,
     oc:{edit:{bid:12,readonly:true,derivedHost:51},spaces:[]},
     feSurf:()=>{throw new Error('derived heading must not read ordinary placement');},
@@ -207,14 +216,19 @@ function derivedHeading() {
   return nodes.get('workspacePlaceTag');
 }
 // Wider than ruleText: any wording that sends the user to the source face to change
-// something, or states read-only as a rule ("為唯讀").
+// something, or states read-only as a rule ("為唯讀"). Kept as a second net: the exact
+// title below is the real lock, so a rule clause inserted anywhere fails even when it
+// avoids these words.
 const tagRuleText=new RegExp(ruleText.source+'|為唯讀|(?:返|回|至|到|去)(?:到)?來源面|來源面(?:上)?(?:修改|編輯|改)');
+const derivedOutlineClause='輪廓由來源推得，不可直接編輯；';
+const derivedScopeSentence='這一版還沒開放在派生承載面上編輯角材或參考資料；此頁僅供查看。';
 test('U3_DERIVED_TAG_SCOPE_NOT_RULE: derived page tag tooltip states scope, not a source-face rule',()=>{
   const tag=derivedHeading();
   assert.equal(tag.hidden,false);
   assert.equal(tag.textContent,'唯讀 · 原生輪廓與尺寸');
   assert.doesNotMatch(tag.title,tagRuleText);
-  assert.match(tag.title,/^輪廓由來源推得，不可直接編輯；/);
-  assert.ok(tag.title.endsWith('這一版還沒開放在派生承載面上編輯角材或參考資料；此頁僅供查看。'),
-    'member clause uses the shared scope sentence (same punctuation as app.js 1483/2024/4393/5640/11187): '+tag.title);
+  assert.equal(tag.title,derivedOutlineClause+derivedScopeSentence,
+    'tooltip is exactly the D4 outline clause plus the shared scope sentence, nothing in between or after');
+  assert.ok(source('app.js').split(derivedScopeSentence).length>2,
+    'the scope sentence is the same text app.js uses for its other derived-host refusals');
 });
