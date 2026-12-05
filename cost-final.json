@@ -1,0 +1,55 @@
+{
+  "head": "41438a8d25006e3969932814dd1dfe75561a7d92",
+  "parent": "f586b63c37b5b1d5cd6aa9b0436059e85cbfa29e",
+  "branch": "codex/line4-555-measured-f586b63c3",
+  "sourceRun": 47473891055,
+  "importRun": 47474382233,
+  "original": {
+    "id": 15912823716,
+    "node_id": "MDg6QXJ0aWZhY3QxNTkxMjgyMzcxNg==",
+    "name": "canvas-section-P5341",
+    "size_in_bytes": 4183,
+    "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15912823716",
+    "archive_download_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/15912823716/zip",
+    "expired": false,
+    "digest": "sha256:9720b9d223238e7900b092fb0dc4b2180af3afb8979370cc091514e901564cf6",
+    "created_at": "2026-12-05T03:35:41Z",
+    "updated_at": "2026-12-05T03:35:41Z",
+    "expires_at": "2026-12-19T03:35:40Z",
+    "workflow_run": {
+      "id": 47473891055,
+      "repository_id": 1375165580,
+      "head_repository_id": 1375165580,
+      "head_branch": "codex/line4-555-regression-combined-v3",
+      "head_sha": "f586b63c37b5b1d5cd6aa9b0436059e85cbfa29e"
+    }
+  },
+  "entries": [
+    {
+      "path": "geometry-web/cdp_sections.d/P5341.json",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "8a81879dd765cb52f49b5d2d04c6cf35584314d7"
+    },
+    {
+      "path": "geometry-web/canvas-registry/costs/P5341/15912823716/receipt.json",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "0c502bfcec4a493bf1e4133f46e04be2a38dc055"
+    },
+    {
+      "path": "geometry-web/canvas-registry/costs/P5341/15912823716/artifact.zip",
+      "type": "blob",
+      "mode": "100644",
+      "sha": "d7ce037f2b0878d38eb1bfbad80f66c8ea2db67b"
+    }
+  ],
+  "measured": {
+    "assertions": 52,
+    "milliseconds": 19221.594421,
+    "runId": "47473891055",
+    "attempt": "1",
+    "executionSha": "f586b63c37b5b1d5cd6aa9b0436059e85cbfa29e",
+    "headSha": "f586b63c37b5b1d5cd6aa9b0436059e85cbfa29e"
+  }
+}
