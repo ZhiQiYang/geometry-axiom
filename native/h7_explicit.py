@@ -52,6 +52,9 @@ elif lab=='candidate-regressions':
     run('all19',[py,'-B','-m','unittest','-v','tests.test_unittest_runner'],text=['Ran 19 tests','\nOK\n'])
     node('derived-host31',ncmd('node:derived_host_presentation'),31)
     run('R447-original',[py,'-B','tests/diagnostics/r447_pf6_historical_budget.py'],text=['Ran 6 tests','\nOK\n'])
+    withdrawals=run('R447-original-withdrawals',[py,'-B','tests/diagnostics/r447_pf6_historical_budget.py','--withdraw-checks'])
+    observed=json.loads(withdrawals)['withdrawals']
+    assert len(observed)==5 and all(row['exits']==[0,1,0] for row in observed)
     # This main adversary hides a real member of the active registry only during the targeted check.
     run('live-original-adversary',[py,'-B','tests/diagnostics/derived_host_registry_adversary.py'],1,[
         "R205D_TARGET_NATIVE_RECEIPT: R386_NATIVE_EXACT_COST_COVERAGE: missing=['node:derived_host_presentation'] extra=[]"])
@@ -65,6 +68,19 @@ elif lab=='candidate-regressions':
         run('physical-live-cost-withdrawn',target,1,["R386_NATIVE_EXACT_COST_COVERAGE: missing=['node:derived_host_presentation'] extra=[]"])
     finally:path.write_bytes(b)
     single('physical-live-cost-restored')
+    h7cost=repo/'tests/native-costs.d/node__h7-stage2-adapter.json'
+    stored=h7cost.read_bytes();one=json.loads(stored)
+    assert one['planning_upper_ms']==2000
+    original_profile=[py,'-B','-c',"from pathlib import Path;import sys;sys.path.insert(0,'tests');import native_registry as r;print(r.timing_profile(Path.cwd())['added']['node:h7-stage2-adapter'])"]
+    run('listed-h7-cost-before',original_profile,text=['2000'])
+    try:
+        assert stored.count(b'"planning_upper_ms": 2000')==1
+        h7cost.write_bytes(stored.replace(b'"planning_upper_ms": 2000',b'"planning_upper_ms": 1'))
+        run('listed-h7-invalid-cost-profile',original_profile,1,['R386_NATIVE_CI_OBSERVED_COST_AND_MARGIN','timing_profile'])
+        run('listed-h7-invalid-cost-replay',target,1,['R386_NATIVE_CI_OBSERVED_COST_AND_MARGIN','timing_profile'])
+    finally:h7cost.write_bytes(stored)
+    run('listed-h7-cost-restored',original_profile,text=['2000'])
+    single('listed-h7-replay-restored')
     p=repo/'tests/test_unittest_runner.py'
     old=p.read_bytes();token=b"'node:r14_app', 'node:r14_host', 'py:test_r14_browser_receipt'";assert old.count(token)==1
     try:

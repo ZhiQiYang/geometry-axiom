@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: [{"label": "public-ninth", "sha": "456ea974bfab2f812ec7db867ab809811390c794"}, {"label": "candidate-ninth", "sha": "9b8232f739640e0b40d0e6aa4a9cf84f638abcb6"}, {"label": "candidate-regressions", "sha": "9b8232f739640e0b40d0e6aa4a9cf84f638abcb6"}, {"label": "eight-registered", "sha": "9b8232f739640e0b40d0e6aa4a9cf84f638abcb6"}]
+        include: [{"label": "candidate-ninth", "sha": "478113cdb126dd75045e4b7f82d1bb80faa9c160"}, {"label": "candidate-regressions", "sha": "478113cdb126dd75045e4b7f82d1bb80faa9c160"}, {"label": "eight-registered", "sha": "478113cdb126dd75045e4b7f82d1bb80faa9c160"}]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
