@@ -2,8 +2,9 @@
 
 After the official census/cost import, node:r03_preview_length has a counted
 declaration and a cost record. The R2054_NATIVE_HISTORY probe must then still
-fail *at the guard* in test_workspace_historical_budget, and must pass once
-that guard is withdrawn; otherwise the named test is vacuous after adoption.
+fail *at the guard* that test_workspace_historical_budget reaches through
+historical_native_registry.classify (#560 194fd5225), and must pass once that
+guard is withdrawn; otherwise the named test is vacuous after adoption.
 
 Only in memory: the counted declaration and one ci-report cost record (whose
 source hash deliberately names no receipt) are injected through mocks. Nothing
@@ -24,11 +25,12 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tests'))
+import historical_native_registry
 import native_registry
 import test_unittest_runner as runner
 
 NAME = 'node:r03_preview_length'
-GUARD = "verified = native_registry.timing_profile(run_all.ROOT)['added']"
+GUARD = "verified = native_registry.timing_profile(root)['added']"
 mode = sys.argv[1] if len(sys.argv) > 1 else ''
 if mode not in ('guard', 'withdrawn'):
     raise SystemExit('usage: r03_preview_length_adopted_probe.py guard|withdrawn')
@@ -47,12 +49,12 @@ def adopted_load(root, *, allow_pending=False):
 
 
 if mode == 'withdrawn':
-    method = runner.NativeShardCoverage.test_workspace_historical_budget
+    method = historical_native_registry.classify
     source = textwrap.dedent(inspect.getsource(method))
     assert source.count(GUARD) == 1, 'R2054_ADOPTED_SIM_GUARD_SITE'
-    namespace = dict(vars(runner))
+    namespace = dict(vars(historical_native_registry))
     exec(compile(source.replace(GUARD, 'verified = added', 1), '<withdrawn-R396-guard>', 'exec'), namespace)
-    runner.NativeShardCoverage.test_workspace_historical_budget = namespace[method.__name__]
+    historical_native_registry.classify = namespace[method.__name__]
 
 with tempfile.TemporaryDirectory(prefix='r2054-adopted-') as directory:
     cost = Path(directory) / (native_registry.key(NAME) + '.json')

@@ -59,7 +59,8 @@ async function environment(input){
   };
   env.apiRequest=async command=>{
     calls.push({command});
-    const replies={'panel-fill-read':state.read,'engineering-read':input.engineering,objects:input.objects,newid:input.newid};
+    // #560 PanelFillAdapter.read() also reads the native surfaces list.
+    const replies={'panel-fill-read':state.read,'engineering-read':input.engineering,objects:input.objects,newid:input.newid,surfaces:input.surfaces};
     if(Object.hasOwn(replies,command))return copy(replies[command]);
     if(/^(framing-template|panel-fill)-cancel /.test(command))return {ok:true,history_changed:false};
     throw Error('Y6_UNEXPECTED_COMMAND '+command);

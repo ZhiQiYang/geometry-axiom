@@ -277,7 +277,7 @@ class Y6NativeRefusals(unittest.TestCase):
                     history_before = public_history(session) if label == 'official' else None
                     read, request = make_request(session, case, stale_read)
                     extra = {name: session.command(name) for name in
-                             ('engineering-read', 'objects', 'newid', 'references')}
+                             ('engineering-read', 'objects', 'newid', 'references', 'surfaces')}
                     before = snapshot(session)
                     pin = session.command('__z4_capture') if label == 'observer' else None
                     if pin:
@@ -347,7 +347,8 @@ class Y6NativeRefusals(unittest.TestCase):
                             recoveryRequest=recovery_request,
                             recoveryOperations=recovery_request.get('operations'),
                             engineering=extra['engineering-read'], objects=extra['objects'],
-                            newid=extra['newid'], references=extra['references'])
+                            newid=extra['newid'], references=extra['references'],
+                            surfaces=extra['surfaces'])
                 finally:
                     session.stop()
         self.assertEqual(observations['official']['raw'], observations['observer']['raw'],
