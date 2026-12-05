@@ -2215,7 +2215,8 @@ const ReferenceWorkspace = (() => {
     if (window.PanelFillWorkspace?.pending) {toast("請先確認或取消完成面與鋪排草稿，再切換專案。"); return false;}
     if (window.FramingWorkspace?.pending) {toast("請先確認或取消平釘天花骨架草稿，再切換專案。"); return false;}
     if (window.RoomCollectionWorkspace?.hasWork) {toast("請先完成、取消或恢復目前房間草稿，再切換專案。"); return false;}
-    if (window.RoomCollectionWorkspace?.hasUnacceptedCandidates && !window.confirm("未接受的房間候選只留在本分頁，離開後無法恢復。要離開嗎？")) return false;
+    // R07（決策包第 7 題）：與關閉提醒同一判斷。已寫入專案（I65：暫停或保存前同步）的候選不在此問，存沒存交給下方 dirty 的確認。
+    if (window.RoomCollectionWorkspace?.candidateWorkOnlyInTab && !window.confirm("房間候選有尚未寫入專案的變更，或本分頁另有未完成的草稿，離開後無法恢復。要離開嗎？")) return false;
     if (window.SectionProfileWorkspace?.hasWork) {toast("請先確認或取消斷面修改，再切換專案。"); return false;}
     if(window.DraftGate && !window.DraftGate.ask())return false;
     if (Object.values(fe.feats || {}).some(items => items.length) &&

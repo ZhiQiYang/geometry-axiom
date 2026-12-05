@@ -8,6 +8,8 @@
  * 關閉用 page.close({runBeforeUnload:true})：有提醒時按「取消」，頁面留下；沒提醒時頁面關閉。
  * 每個情境各開一個 context，只在最後關閉一次；某情境失敗或例外不影響其他情境，一次列出全部失敗。
  * 前置專案（範例／加底圖／加校準／加暫停候選）在一個不做關閉測試的頁面依序保存成位元組，各情境從開檔起步。
+ * R07-14..18：切換專案前的 ReferenceWorkspace.mayLeave() 與關閉提醒同一判斷；直接呼叫函式，
+ * window.confirm 暫時換成只記錄問句並回答「是」，看完整的提問順序（不真的離開）。
  */
 const {chromium}=require('playwright');
 const URL_=process.env.GEOMETRY_TEST_URL;
@@ -42,6 +44,10 @@ async function closePrompts(page){
   if(prompted)await page.waitForTimeout(300);
   return prompted;
 }
+const CANDIDATE_ASK='房間候選有尚未寫入專案的變更，或本分頁另有未完成的草稿，離開後無法恢復。要離開嗎？';
+const DIRTY_ASK='目前專案有尚未保存的變更。要離開目前專案嗎？';
+const leaveAsks=p=>p.evaluate(()=>{const old=window.confirm,asked=[];window.confirm=q=>{asked.push(q);return true;};
+  try{return {allowed:ReferenceWorkspace.mayLeave(),asked};}finally{window.confirm=old;}});
 const state=p=>p.evaluate(()=>({dirty:!!ReferenceWorkspace.context().dirty,mmPerPx:ReferenceWorkspace.active(1)?.mmPerPx??null,
   candidates:document.querySelectorAll('[data-room-candidate]').length}));
 async function menu(p,id){await p.click('#fileMenuBtn');await p.waitForTimeout(250);await p.click(id);}
@@ -173,6 +179,24 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       await page.locator('[data-room-candidate]').first().click();await page.waitForTimeout(1500);
       check('R07-11 恢復核對後 dirty',(await state(page)).dirty,false);
       check('R07-11 恢復核對關閉提醒',await closePrompts(page),true);});
+    // 14–18. 切換專案（mayLeave）：已寫入專案的候選不問候選問句；只在本分頁的候選或其他草稿才問（決策包第 7 題、I65）。
+    await scenario(browser,'R07-14',async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
+      check('R07-14 開啟已存暫停候選，切換專案不問',await leaveAsks(page),{allowed:true,asked:[]});});
+    await scenario(browser,'R07-15',async page=>{
+      await openFile(page,need(fx,'calib'));await enterFace(page);await candidates(page);await save(page);
+      check('R07-15 未暫停候選已存檔，切換專案不問',await leaveAsks(page),{allowed:true,asked:[]});});
+    await scenario(browser,'R07-16',async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
+      await page.locator('[data-room-exclude]').first().click();await page.waitForTimeout(500);
+      check('R07-16 排除列未寫入專案，切換專案問候選',await leaveAsks(page),{allowed:true,asked:[CANDIDATE_ASK]});});
+    await scenario(browser,'R07-17',async page=>{
+      await openFile(page,need(fx,'calib'));await enterFace(page);await candidates(page);await park(page);
+      check('R07-17 暫停未存，切換專案只問未保存',await leaveAsks(page),{allowed:true,asked:[DIRTY_ASK]});});
+    await scenario(browser,'R07-18',async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
+      await page.click('#ulCalibStart');await page.waitForTimeout(300);await clickImgPx(page,30,30);
+      check('R07-18 校準草稿加已存暫停候選，切換專案問候選',await leaveAsks(page),{allowed:true,asked:[CANDIDATE_ASK]});});
   }catch(e){failed++;fatal++;console.log('FAIL fatal '+(e.stack||e));}
   finally{await browser.close();}
   console.log(JSON.stringify({passed:checks.filter(c=>c.ok).length,failed,fatal,total:checks.length}));

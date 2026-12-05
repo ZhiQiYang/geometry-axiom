@@ -492,7 +492,9 @@ const RoomCollectionWorkspace = (() => {
   // R07（決策包第 7 題）：沒有編輯中的列、且與專案草稿逐值相同的候選已寫入專案（I65 的暫停或保存前同步），
   // 存沒存交給專案 dirty 的關閉提醒，這裡不再另攔；只在本分頁的候選（編輯中、或寫入後又改了列狀態）照舊提醒。
   // 本分頁另有只在記憶體的草稿（人工房間、輪廓、外環、校準）時也照舊提醒：main 由這裡順帶攔下，不可失去。
-  window.addEventListener('beforeunload',event=>{if(hasUnacceptedCandidates()&&!candidatesWrittenToProject()){event.preventDefault();event.returnValue='';}});
+  // 切換專案的 mayLeave（reference-workspace.js）用同一判斷，兩處提醒一致。
+  window.addEventListener('beforeunload',event=>{if(candidateWorkOnlyInTab()){event.preventDefault();event.returnValue='';}});
+  function candidateWorkOnlyInTab() { return hasUnacceptedCandidates()&&!candidatesWrittenToProject(); }
   function tabHoldsOtherDraft() {
     try{return !!(instance?.intent||lease||RoomOutlineWorkspace.hasWork||fe.draft.pts.length||fe.ulCalib?.pts?.length);}catch(_){return true;}
   }
@@ -1030,6 +1032,7 @@ const RoomCollectionWorkspace = (() => {
   return {configure, beginNativeRequest, assertTransaction, paneHTML, bindPane, overviewHTML, bindOverview, sourcePage, prepareSharedPages, roomForBoundary, beginNew, beginEdit, commitDraft, cancel, changeView, changeBasis, observeNativeResult, settleRecoveredTransaction, recoveredTransaction,
     receiveCandidates,captureCandidateStamp:candidateStamp,parkCandidates,selectCandidate,drawCandidates,flushCandidates,
     get hasUnacceptedCandidates(){return hasUnacceptedCandidates();},
+    get candidateWorkOnlyInTab(){return candidateWorkOnlyInTab();},
     candidateSnapshot:()=>candidateSession?structuredClone(candidateSession):null,
     get cleaningUI() {return cleaningUI;}, get dialogOpen() {return !!currentDialog?.open;},
     get hasWork() {return !!instance?.intent || !!lease;}, get busy() {return !!instance?.busy || !!lease;}, get transactionLease() {return lease;}, get controller() {return controller();}};

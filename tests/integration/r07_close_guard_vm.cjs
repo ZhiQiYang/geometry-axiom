@@ -1,7 +1,9 @@
 'use strict';
 /* R07（決策包第 7 題）房間候選的關閉前提醒守門，逐條件隔離。
- * 在 Node VM 載入未修改的 room-collection-workspace.js 與真的房間控制器（room-collection.js）；
+ * 在 Node VM 載入 room-collection-workspace.js 與真的房間控制器（room-collection.js）；
  * 原生回覆與 DOM 由測試控制，不是瀏覽器。瀏覽器端到端見 r07_close_prompt_browser.cjs。
+ * 產品碼不改；只在載入時於回傳物件前插入唯讀的測試入口 __r07（取得候選工作階段、直接呼叫判斷函式），
+ * 用來隔離 App 內與其他守門重疊、從關閉事件看不出差別的守門（!s、committing、ownsSession）。
  *   node --test tests/integration/r07_close_guard_vm.cjs
  * 獨立腳本，不是 CI suite；不在 tests/ 頂層，不影響 run_all 未登記檢查與 oracle_hash。
  * 判準（I65，公理層.md:1977）：寫入專案只發生於明選暫停、保存前同步、捨棄、接受。候選沒有編輯中的列、
@@ -16,7 +18,10 @@ const D=require(path.join(root,'geometry-web/room-candidate-draft.js'));
 const S=require(path.join(root,'geometry-web/source-plane.js'));
 const R=require(path.join(root,'geometry-web/room-collection.js'));
 const P=require(path.join(root,'geometry-web/project-store.js'));
-const source=fs.readFileSync(path.join(root,'geometry-web/room-collection-workspace.js'),'utf8');
+const product=fs.readFileSync(path.join(root,'geometry-web/room-collection-workspace.js'),'utf8');
+const hookAt='  return {configure, ';
+assert.equal(product.split(hookAt).length,2,'測試入口的插入點必須唯一');
+const source=product.replace(hookAt,'  return {__r07:{session:()=>candidateSession,written:()=>candidatesWrittenToProject()}, configure, ');
 const app=fs.readFileSync(path.join(root,'geometry-web/app.js'),'utf8');
 const apiSource=app.slice(app.indexOf('async function apiRequest('),app.indexOf('\nfunction setStatus(',app.indexOf('async function apiRequest(')));
 const rect=[[0,0],[1000,0],[1000,1000],[0,1000]],other=[[2000,0],[3000,0],[3000,1000],[2000,1000]],sourceId='ab'.repeat(32);
@@ -53,7 +58,7 @@ function fixture(){
    return {ok:true,headers:{get:()=>null},json:async()=>result};
   }};
  vm.runInNewContext(apiSource+'\n'+source,sandbox,{filename:'real-app-api-and-room-workspace.js'});workspace=window.RoomCollectionWorkspace;
- workspace.configure({readSource:()=>({meta:{type:'image/png'}}),readIncarnation:(id,t)=>{assert.equal(t,scope());return history.frame.ids.get(id)||null;},beginTransaction(){},assertTransaction(){},endTransaction(){},preflightAttachment(){},groupOpen(){},labelTransaction(){},adoptLegacySource(){}});
+ workspace.configure({readSource:()=>({meta:{type:'image/png'}}),readIncarnation:(id,t)=>{assert.equal(t,scope());return history.frame.ids.get(id)||null;},beginTransaction:t=>({contextToken:t}),assertTransaction(){},endTransaction(){},preflightAttachment(){},groupOpen(){},labelTransaction(){},adoptLegacySource(){}});
  const receive=()=>workspace.receiveCandidates(1,{candidates:[{key:'row-1',points:other,method:'image-lines',warnings:[]}],total:1,complete:true,ignoredNested:0},{mode:'image',minWidth:1,minLength:8,barriers:[]},workspace.captureCandidateStamp(1));
  // 關閉時是否攔下：與瀏覽器相同，由 beforeunload 監聽器 preventDefault 決定。
  const prompts=()=>{const event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);return event.defaultPrevented;};
@@ -108,4 +113,44 @@ test('R07-V8 專案草稿與本分頁候選不再逐值相同（例如保存前�
  const changed=f.stored();changed.rows[0].rawInputs.refRoomLength='1';
  f.W.setFeatureAttachment(D.KIND,changed,f.scope());
  assert.equal(f.prompts(),true);
+});
+// 冗餘守門：App 內與其他守門重疊，以下各自只留一個訊號，拿掉該守門就會紅。
+test('R07-V9 沒有候選工作階段時直接判斷「已寫入專案」：否（!s 守門）',()=>{
+ const f=fixture();assert.equal(f.workspace.__r07.session(),null);
+ assert.equal(f.workspace.__r07.written(),false);
+});
+test('R07-V10 與專案相同但正在提交（committing）：攔',async()=>{
+ const f=await ready();f.workspace.flushCandidates();
+ assert.equal(f.prompts(),false,'前提：只有候選時不攔');
+ const s=f.workspace.__r07.session();s.committing=true;
+ assert.equal(s.active,null);assert.equal(f.workspace.hasWork,false);
+ assert.equal(f.prompts(),true);
+});
+test('R07-V11 工作階段屬於先前的專案或復原前的狀態：不算已寫入目前專案（ownsSession 守門）',async()=>{
+ const f=await ready();f.workspace.flushCandidates();
+ assert.equal(f.workspace.__r07.written(),true,'前提：本專案的候選已寫入');
+ f.workspace.__r07.session().ownerToken='frame-earlier';
+ assert.equal(f.workspace.__r07.written(),false);
+});
+test('R07-V12 只剩交易租約（lease）這一個訊號：攔',async()=>{
+ const f=await ready();f.workspace.flushCandidates();
+ assert.equal(f.prompts(),false,'前提：只有候選時不攔');
+ await f.workspace.controller.a.previewBoundary('1 0 0 1 0 1 1 0 1');
+ assert.equal(f.workspace.controller.intent,null);assert.ok(f.workspace.transactionLease);
+ assert.equal(f.prompts(),true);
+});
+test('R07-V13 判斷其他草稿時發生例外：當作有草稿，攔',async()=>{
+ const f=await ready();f.workspace.flushCandidates();
+ assert.equal(f.prompts(),false,'前提：只有候選時不攔');
+ f.fe.draft=null;
+ assert.equal(f.prompts(),true);
+});
+// 切換專案的 mayLeave 讀這個屬性；它必須與關閉提醒同一判斷。
+test('R07-V14 candidateWorkOnlyInTab 與關閉提醒一致',async()=>{
+ const f=await ready();
+ assert.equal(f.workspace.candidateWorkOnlyInTab,true);assert.equal(f.prompts(),true);
+ f.workspace.flushCandidates();
+ assert.equal(f.workspace.candidateWorkOnlyInTab,false);assert.equal(f.prompts(),false);
+ f.fe.draft.pts.push([0,0]);
+ assert.equal(f.workspace.candidateWorkOnlyInTab,true);assert.equal(f.prompts(),true);
 });
