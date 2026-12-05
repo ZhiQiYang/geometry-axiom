@@ -20,13 +20,17 @@
  *                                 same source is another target, R54 :2737).
  *   r54v_prefer_other             `d.draftId===s.draftId` -> `!==`; killed by
  *                                 APPLY_SELF_PREFERRED.
+ *   r54v_pick_last                `live.find(d=>d.draftId===s.draftId)||live[0]`
+ *                                 -> `live.at(-1)`; killed by
+ *                                 APPLY_SELF_PREFERRED.
  *   r54v_orphan                   drop `!c.orphans.includes(d.draftId)&&`;
  *                                 killed by ORPHAN_NOT_REOPENED (R54 :2737).
  * Line numbers are 公理層.md after CRLF->LF.
  * D57 :1108 allows at most one live draft per target, so no reachable state
  * holds two. APPLY_SELF_PREFERRED therefore wraps readGridDrafts for the one
  * call made directly by reopen() and puts a same-target copy of the own draft
- * first; every other caller sees the real collection.
+ * first and another last, so picking a row by position fails either way;
+ * every other caller sees the real collection.
  */
 'use strict';
 module.exports=async helpers=>{
@@ -94,14 +98,15 @@ module.exports=async helpers=>{
     if(strict)await wait(committed+form);else{await wait(committed);await holds(committed+form);}
     await sleep(300);
   }
-  // Only the readGridDrafts call made directly by reopen() sees a same-target
-  // copy of the own draft placed first (see the header).
+  // Only the readGridDrafts call made directly by reopen() sees same-target
+  // copies of the own draft placed first and last (see the header).
   const armSelfDecoy=own=>read(`(()=>{const original=ReferenceWorkspace.readGridDrafts,own=${JSON.stringify(own)};window.__p5454Self={hits:0,decoy:null};
     window.__p5454Restore=()=>{ReferenceWorkspace.readGridDrafts=original;delete window.__p5454Restore;};
     ReferenceWorkspace.readGridDrafts=function(...args){const c=original.apply(this,args),caller=String(new Error().stack).split('\\n').at(2)||'';
       if(!/^\\s*at reopen \\(/.test(caller))return c;const mine=c.drafts.find(d=>d.draftId===own);if(!mine)return c;
-      const decoy=JSON.parse(JSON.stringify(mine));decoy.draftId=crypto.randomUUID();window.__p5454Self.hits++;window.__p5454Self.decoy=decoy.draftId;
-      return {...c,drafts:[decoy,...c.drafts]};};return true;})()`);
+      const copy=()=>{const d=JSON.parse(JSON.stringify(mine));d.draftId=crypto.randomUUID();return d;},decoy=copy(),last=copy();
+      window.__p5454Self.hits++;window.__p5454Self.decoy=decoy.draftId;window.__p5454Self.last=last.draftId;
+      return {...c,drafts:[decoy,...c.drafts,last]};};return true;})()`);
   async function reopenCase(label,act){
     const f=await fixture(label==='DETACH'),base='grid-binding:'+f.binding;
     await openBinding(f.binding);
