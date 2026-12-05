@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Repo invariants that used to live only as prose in AGENTS.md.
 
-Each test replaces a paragraph an agent had to remember.  A failure names the
+Each test replaces a paragraph an agent had to remember.  It lives in tests/agent_text/, not
+tests/*.py: the bridge mutation oracle hashes every tests/*.py, so a top-level file here would
+expire every stored bridge mutation record although it judges no mutant.  CI runs it in the
+`agent-text` job of integration-tests.yml.  A failure names the
 rule, why it exists and what to do, so the prose does not need to be loaded
 into every session.  Standard library only; reads files in binary mode.
 """
@@ -10,7 +13,7 @@ import re
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 CANONICAL_READER = "geometry-guide/公理層-閱讀器.html"
 # Evidence trees keep historical snapshots byte-for-byte; they are records, not products.
 RECORD_DIRS = ("evidence/", "tests/evidence/", "tests/release-evidence/", ".github/evidence/",
@@ -140,11 +143,11 @@ class RequirementLedgerKeepsItsShape(unittest.TestCase):
 
 
 class NewRequirementIsNotImplementedInTheSameChange(unittest.TestCase):
-    """tests/check_requirement_scope.py on throwaway git repos (the observed ablation failure)."""
+    """tests/agent_text/check_requirement_scope.py on throwaway git repos (the observed ablation failure)."""
 
     def setUp(self):
         import importlib.util, subprocess, tempfile
-        spec = importlib.util.spec_from_file_location("scope", ROOT / "tests" / "check_requirement_scope.py")
+        spec = importlib.util.spec_from_file_location("scope", Path(__file__).with_name("check_requirement_scope.py"))
         self.scope = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.scope)
         self.tmp = tempfile.TemporaryDirectory()

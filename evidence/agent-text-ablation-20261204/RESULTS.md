@@ -61,7 +61,7 @@
 
 ## 反覆出現的失敗，改成測試而不是新散文
 
-- **「記下新需求，同時把它做出來」**：A 2/3、C 2/3。新增 `tests/check_requirement_scope.py`：同一個變更裡新增了 L0 的需求列又改了產品檔，就回非 0 並說明原因。它的 5 個正反例測試在 `tests/test_agent_text_contract.py`。**尚未接進 CI**：要在 PR 上以 base SHA 執行，必須改 workflow，留待落地時處理。
+- **「記下新需求，同時把它做出來」**：A 2/3、C 2/3。新增 `tests/agent_text/check_requirement_scope.py`：同一個變更裡新增了 L0 的需求列又改了產品檔，就回非 0 並說明原因。它的 5 個正反例測試在 `tests/agent_text/test_agent_text_contract.py`。已接進 CI：`integration-tests.yml` 的 path-scope job 在 PR 上以 `HEAD^1` 為基準執行。
 - **根目錄文字長回去**：新增測試，`AGENTS.md` 上限 4,096 bytes、`CLAUDE.md` 只能是 `@AGENTS.md`、`AGENTS.md` 指到的檔案必須存在。最後這一條當場抓到 B 文字裡一個不完整的路徑（`公理層-白話.md` 少了資料夾），已修正文字。
 - **「沒回答 R13」「反問技術問題」**（C 3/3、1/3）：這是判斷，寫不成可靠的 lint。B 的根目錄文字留下的就是這幾句。
 
@@ -75,3 +75,4 @@
 
 - 根目錄指示換成條件 B 的文字，只改了一處：把不完整的路徑 `公理層-白話.md` 補成 `geometry-guide/公理層-白話.md`。這一處是新的連結測試抓到的。
 - 原本精簡版拿掉了 🔒「開工先讀整份需求帳、交接時整份帶給下一手」。使用者 2026-12-05 決定刪除，紀錄在 `決策佇列.md` 同日一節。
+- 兩支新檔放在 `tests/agent_text/`，不放 `tests/*.py`：bridge 突變的裁判雜湊涵蓋每一支 `tests/*.py`（`tests/mutation_bridge.py` 的 `oracle_hash`），第一版放在頂層時讓 78 筆 bridge 突變紀錄全部判為過期，CI 的證據新鮮度與 native 分片因此全紅。這支測試不裁判任何突變，所以搬到子目錄，改由 `integration-tests.yml` 的 `agent-text` job 執行，不登錄為 native suite。

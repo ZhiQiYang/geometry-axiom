@@ -5,7 +5,7 @@ Recording a wish in 需求帳.md is not authorisation to build it (AGENTS.md).  
 2026-12-04 ablation, 4 of 6 runs without the short root instructions added a new
 L0 row *and* product code in one go.  This check turns that failure into a red exit.
 
-usage: python3 tests/check_requirement_scope.py --base <commit> [--head <commit>] [--root <repo>]
+usage: python3 tests/agent_text/check_requirement_scope.py --base <commit> [--head <commit>] [--root <repo>]
 --head defaults to the working tree (staged, unstaged and untracked files).
 exit 0 = fine, 1 = new L0 requirement together with product changes.
 """
@@ -75,7 +75,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--base", required=True)
     parser.add_argument("--head", default=None)
-    parser.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
+    parser.add_argument("--root", default=str(Path(__file__).resolve().parents[2]))
     args = parser.parse_args(argv)
     new, product = check(args.root, args.base, args.head)
     if new and product:

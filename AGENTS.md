@@ -1,6 +1,6 @@
 # 給進到這個 repo 的 agent
 
-機械規則已經寫成測試（`tests/test_agent_text_contract.py`、`tests/test_axiom_reader.py`、CI 守門），違反時測試會說明原因。這裡只留測試抓不到的判斷。
+機械規則已經寫成測試（`tests/agent_text/test_agent_text_contract.py`、`tests/test_axiom_reader.py`、CI 守門），違反時測試會說明原因。這裡只留測試抓不到的判斷。
 
 ## 條文是驗收基準
 

@@ -168,6 +168,27 @@ jobs:
   # 或與瀏覽器 job 無關的測試檔時略過 browser 系列；native 一律照跑。分類規則與
   # 例外（公理層.md、白話、正典閱讀器、App 直接提供的文件、瀏覽器 job 參照的
   # tests/ 檔）見 .github/scripts/ci_path_scope.py。push 到 main 與任何判不準一律全跑。
+  agent-text:
+    # Repo invariants that replaced prose in AGENTS.md. Kept out of tests/*.py and the native registry on
+    # purpose: the bridge mutation oracle hashes every tests/*.py, so a suite there would expire stored
+    # bridge mutation records although it judges no mutant.
+    name: agent text contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+            !/tests/evidence/
+            !/tests/release-evidence/
+      - name: AGENTS.md stays lean, one axiom reader, ledgers keep their shape
+        run: python3 -B tests/agent_text/test_agent_text_contract.py -v
+
   path-scope:
     name: path scope (文件／測試類 PR 只跑 native)
     runs-on: ubuntu-latest
@@ -196,7 +217,7 @@ jobs:
         run: python3 -B .github/scripts/ci_path_scope.py --selftest
       - name: A newly recorded L0 requirement is not implemented in the same change
         if: github.event_name == 'pull_request'
-        run: python3 -B tests/check_requirement_scope.py --base HEAD^1 --head HEAD
+        run: python3 -B tests/agent_text/check_requirement_scope.py --base HEAD^1 --head HEAD
       - name: Classify this change
         id: scope
         env:
