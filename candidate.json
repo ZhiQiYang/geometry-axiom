@@ -1,0 +1,58 @@
+{
+  "head": "478113cdb126dd75045e4b7f82d1bb80faa9c160",
+  "base": "456ea974bfab2f812ec7db867ab809811390c794",
+  "main": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "branch": "codex/line4-h7-explicit-registry-20261205",
+  "tree": "0e34f2aa128a1a5182e2fa7ecda35062db8d2115",
+  "entries": [
+    {
+      "path": "tests/test_unittest_runner.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7a931fd63ac12390aa874f2c679dabb733edcdb3"
+    },
+    {
+      "path": "tests/test_derived_host_presentation.js",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "37a69d5e49cf1f2ea98ca76f661bb4f59cdc19a6"
+    },
+    {
+      "path": "tests/diagnostics/derived_host_registry_adversary.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "858b6fb81acff2fb59f13a2e290042602714d494"
+    },
+    {
+      "path": "tests/native-costs.d/node__derived_host_presentation.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "73a9ded3bdf4ca9a67e79cbc541715fe0e49c43c"
+    },
+    {
+      "path": "tests/fixtures/l4_native_history.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": null
+    },
+    {
+      "path": "tests/fixtures/l4_native_main_16f64b65_overlay.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": null
+    },
+    {
+      "path": "tests/historical_native_registry.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": null
+    },
+    {
+      "path": "tests/l4_main_fixture_overlay.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": null
+    }
+  ],
+  "correction_parent": "9b8232f739640e0b40d0e6aa4a9cf84f638abcb6"
+}
