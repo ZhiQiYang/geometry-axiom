@@ -166,14 +166,15 @@ test('H7_BROWSER_RECHECKS_A_VISIBLE_LESSON_AFTER_A_BODY_HIT',opt,async()=>{
     'H7_BROWSER_RECHECKS_A_VISIBLE_LESSON_AFTER_A_BODY_HIT');
   assert.equal(reads,2);
   reads=0;
-  await assert.rejects(()=>target.call(ui,'#someOtherControl'),error=>{
+  const sameObstruction=error=>{
     assert.equal(error.marker,'H7_UI_INTERACTION_UNVERIFIED');
     assert.deepEqual(error.detail.state,obscured);
     return true;
-  });
+  };
+  await assert.rejects(()=>target.call(ui,'#someOtherControl'),sameObstruction);
   assert.equal(reads,1);
   reads=0;ui.page.evaluate=async()=>{reads++;return obscured;};
-  await assert.rejects(()=>target.call(ui,'.guidance-dismiss'),error=>error.detail?.state===obscured);
+  await assert.rejects(()=>target.call(ui,'.guidance-dismiss'),sameObstruction);
   assert.ok(reads>1&&reads<=60,'教學一直被擋仍應在原嘗試次數內具名失敗');
 });
 
