@@ -56,7 +56,6 @@ jobs:
           selftest_pid=$!
           (
             set -e
-            # Strict materializes the ledger before the architecture check.
             python3 -B .github/scripts/evidence_records.py check --root .
             python3 -B .github/scripts/evidence_architecture.py check --root .
           ) &
