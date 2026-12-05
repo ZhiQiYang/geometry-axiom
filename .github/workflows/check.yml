@@ -1,0 +1,44 @@
+name: Verify the original architecture and PF5 measurement on the copied-face return source
+on:
+  push:
+    branches: ['codex/line4-562-reauth-intake-c83e3800d8']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  originals:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 1d8030e134ef9112910742849fa9dce2432e3f29
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: measure
+          ref: 086f646a723f059613c2fcd1af9c8e65f3a2f02a
+          persist-credentials: false
+      - name: 下載已釘住的官方原件
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/official-562"
+          gh api repos/ZhiQiYang/geometry-axiom/actions/artifacts/15911434819/zip > "$RUNNER_TEMP/official-562/ae.zip"
+          gh api repos/ZhiQiYang/geometry-axiom/actions/artifacts/15911599359/zip > "$RUNNER_TEMP/official-562/raw.zip"
+      - name: 原 importer 及預設證據驗證
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B ../witness/intake.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-562-intake
+          path: ${{ runner.temp }}/562-adopt
+          if-no-files-found: error
