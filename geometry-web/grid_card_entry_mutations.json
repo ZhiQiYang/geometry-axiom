@@ -450,8 +450,8 @@
       "assertions": ["UNBIND_DIRTY_SOURCE_PREVIEW_OPENS"],
       "changes": [{
         "file": "geometry-web/grid-system-workspace.js",
-        "before": "if(unsaved)throw Error(unsaved);",
-        "after": "if(unsaved)throw Error(unsaved);requireOnlyDraft(s,null);if(s.orphaned||s.rawError||ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId)||JSON.stringify(rawForm(s))!==s.initialRaw)throw Error('請先預覽並確認來源變更，或捨棄原始草稿，再解除整組引用。');"
+        "before": "if(unsaved)throw Error(unsaved);\n    const read=",
+        "after": "if(unsaved)throw Error(unsaved);requireOnlyDraft(s,null);if(s.orphaned||s.rawError||ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId)||JSON.stringify(rawForm(s))!==s.initialRaw)throw Error('請先預覽並確認來源變更，或捨棄原始草稿，再解除整組引用。');\n    const read="
       }]
     },
     {
@@ -460,8 +460,8 @@
       "assertions": ["UNBIND_DIRTY_SOURCE_CANCEL_DRAFT_BYTES"],
       "changes": [{
         "file": "geometry-web/grid-system-workspace.js",
-        "before": "try{flush(s);}catch(error){unsaved=error.message;}",
-        "after": "try{flush(s);if(ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId))ReferenceWorkspace.setGridDraft(s.draftId,null,s.contextToken);}catch(error){unsaved=error.message;}"
+        "before": "try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>unbindCard(",
+        "after": "try{flush(s);if(ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId))ReferenceWorkspace.setGridDraft(s.draftId,null,s.contextToken);}catch(error){unsaved=error.message;}operation(s,()=>unbindCard("
       }]
     },
     {
@@ -480,8 +480,58 @@
       "assertions": ["UNBIND_DIRTY_SOURCE_CONFIRM_DRAFT_STALE"],
       "changes": [{
         "file": "geometry-web/grid-system-workspace.js",
-        "before": "if(!draft){await reopen(s);return;}",
-        "after": "if(true){await reopen(s);return;}"
+        "before": "if(!draft){await reopen(s);return;}\n    await renderObjects();await open({draft,system:",
+        "after": "if(true){await reopen(s);return;}\n    await renderObjects();await open({draft,system:"
+      }]
+    },
+    {
+      "id": "p420_unbind_no_click_flush",
+      "case": "unbind_cancel",
+      "assertions": ["UNBIND_UNSAVED_INPUT_REJECTED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "let unsaved=null;try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>unbindCard(",
+        "after": "let unsaved=null;operation(s,()=>unbindCard("
+      }]
+    },
+    {
+      "id": "p420_unbind_no_reopen",
+      "case": "unbind_cancel",
+      "assertions": ["UNBIND_DIRTY_SOURCE_CONFIRM_DRAFT_STALE"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await renderObjects();await open({draft,system:s.source.id},true);",
+        "after": "await renderObjects();await open({system:s.source.id},false);"
+      }]
+    },
+    {
+      "id": "p420_detach_restore_draft_guard",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_BINDING_DRAFT_PREVIEW_OPENS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s,'binding');",
+        "after": "requireOnlyDraft(s,null);"
+      }]
+    },
+    {
+      "id": "p420_detach_reopen_new_draft",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_BINDING_DRAFT_CONFIRM_SAME_DRAFT"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "if(!draft){await reopen(s);return;}\n    await renderObjects();await open({draft,binding:",
+        "after": "if(true){await reopen(s);return;}\n    await renderObjects();await open({draft,binding:"
+      }]
+    },
+    {
+      "id": "p420_detach_no_click_flush",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_UNSAVED_INPUT_REJECTED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "let unsaved=null;try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>detachGrid(",
+        "after": "let unsaved=null;operation(s,()=>detachGrid("
       }]
     }
   ]

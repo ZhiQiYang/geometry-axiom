@@ -667,7 +667,7 @@
       else if (!dimension(fu) || !dimension(fv)) { text = '只有尺寸欄位能當長度。'; tone = 'error'; }
       else if (!cardLength('u') || !cardLength('v')) { text = '所選欄位不是整數，不能當長度。'; tone = 'error'; }
       else text = `兩軸長度由「${card.name}」（#${card.id}）提供：u = ${fu.name}（#${fu.id}，${fieldText(fu)}）、v = ${fv.name}（#${fv.id}，${fieldText(fv)}）。第 0 線、縫寬、面材起點與相鄰格錯開仍逐軸設定。`;
-    } else if (s?.source?.cardReference) { text = '這個網格仍引用整張參數卡；請先處理原始草稿，再由「解除整組引用」明選轉換方式。'; tone = 'error'; }
+    } else if (s?.source?.cardReference) { text = '這個網格仍引用整張參數卡；請由「解除整組引用」明選轉換方式。'; tone = 'error'; }
     note.textContent = text; note.dataset.tone = tone;
   }
   const cardKey = id => `parameter-field:${$('igCard').value}:${$(id).value}`;
@@ -875,7 +875,7 @@
     const result = {name, mainAlong, hex: Array.from(bytes, b => b.toString(16).padStart(2,'0')).join('')};
     const card = cardOn() ? {parameterId:Number($('igCard').value), uFieldId:Number($('igCardU').value), vFieldId:Number($('igCardV').value)} : null;
     if (card && ![card.parameterId, card.uFieldId, card.vFieldId].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 4294967295)) throw Error('請重新選取整張參數卡與兩軸欄位。');
-    if (!card && s.source?.cardReference) throw Error('這個網格仍引用整張參數卡；請先處理原始草稿，再由「解除整組引用」明選轉換方式。');
+    if (!card && s.source?.cardReference) throw Error('這個網格仍引用整張參數卡；請由「解除整組引用」明選轉換方式。');
     if (card && ($('igCardU').value === '' || $('igCardV').value === '')) throw Error('請分別選 u 與 v 各用卡片上的哪一個尺寸欄位。');
     if (card && (!cardField('u') || !cardField('v'))) throw Error('所選參數卡或欄位已不存在，請重新選取。');
     if (card && (!dimension(cardField('u')) || !dimension(cardField('v')))) throw Error('只有尺寸欄位能當長度。');
@@ -1145,8 +1145,22 @@
     const surfaces=s.surfaces.filter(p=>p.boundary===s.binding.boundary);
     $('igSurface').innerHTML='<option value="">'+(surfaces.length?'選擇承載面':'此邊界尚未放置')+'</option>'+surfaces.map(p=>`<option value="${p.id}">承載面 ${p.id}</option>`).join('');
     $('igApplications').innerHTML=(s.binding.applications||[]).map(a=>`<p>主網格 ${a.grid} · 承載面 ${a.surface} <button type="button" class="btn danger" data-ig-detach="${a.grid}">解除套用</button></p>`).join('');
-    for(const b of dialog.querySelectorAll('[data-ig-detach]'))b.onclick=()=>operation(s,async()=>{requireOnlyDraft(s, null);await stillSame(s);const refs=await apiRequest('references');if(!refs.ok||!refs.grids.some(g=>g.id===Number(b.dataset.igDetach)&&g.bindingId===s.binding.id))throw Error('這次套用已改變，請重新開啟配置。');if(await commit(s,`delete grid ${b.dataset.igDetach}`,`解除主網格 ${b.dataset.igDetach} 的套用`))await reopen(s);});
+    for(const b of dialog.querySelectorAll('[data-ig-detach]'))b.onclick=()=>{let unsaved=null;try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>detachGrid(s,Number(b.dataset.igDetach),unsaved));};
     applicationState(s);
+  }
+  // 決策包第 8 題／D56：配置原始草稿（D57）不阻擋解除套用。按下時已先把畫面原始輸入
+  // 存進同一份草稿；存不進去才拒絕。邊界頂點與承載面選擇不隨專案保存，第 11 題定案前照舊先處理。
+  async function detachGrid(s,grid,unsaved=null) {
+    requireOnlyDraft(s,'binding');
+    if(unsaved)throw Error(unsaved);
+    await stillSame(s);
+    const refs=await apiRequest('references');
+    if(!refs.ok||!refs.grids.some(g=>g.id===grid&&g.bindingId===s.binding.id))throw Error('這次套用已改變，請重新開啟配置。');
+    if(!await commit(s,`delete grid ${grid}`,`解除主網格 ${grid} 的套用`))return;
+    // R54：重開同一份草稿，不為同一目標開第二份；不提交、改寫或刪除草稿，狀態由 D57 判定。
+    const draft=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
+    if(!draft){await reopen(s);return;}
+    await renderObjects();await open({draft,binding:s.binding.id},true);
   }
   function applicationState(s) {
     const id=$('igSurface').value,existing=id===''?null:s.references.grids?.find(g=>g.surface===Number(id)&&g.kind!=='subgrid');
