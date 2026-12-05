@@ -25,7 +25,7 @@ def execute(label,app_bytes,test_bytes,expect=None):
     tap=cp.stdout.decode()
     def count(k):return int(re.search(r'^# '+k+r' (\d+)$',tap,re.M)[1])
     assert (count('tests'),count('pass'),count('fail'),count('skipped'),cp.returncode)==((16,15,1,0,1) if expect else (16,16,0,0,0)),(label,tap[-3500:])
-    if expect:assert re.search(r"^ +error: .?"+expect,tap,re.M),(label,expect,tap)
+    if expect:assert re.search(r"^ +error: (?:\|-\n +|[\x27\x22]?)"+re.escape(expect),tap,re.M),(label,expect,tap)
     results.append(dict(label=label,app=oid(app_bytes),test=oid(test_bytes),exit=cp.returncode,passed=count('pass'),failed=count('fail'),expected=expect))
     print(label,cp.returncode,count('pass'),count('fail'),expect,flush=True)
 try:

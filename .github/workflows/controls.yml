@@ -2,7 +2,7 @@ name: 核對 H3 角材入口兩項撤回
 on:
   push:
     branches: [codex/line4-h3-schedule-proof-20261205]
-    paths: ['.github/workflows/controls.yml', 'controls.py']
+    paths: ['.github/workflows/controls.yml', 'controls.py', 'scope-handoff.py']
 permissions:
   contents: read
 jobs:
@@ -28,6 +28,7 @@ jobs:
             /geometry-app/**
             /geometry-templates/**
       - run: python3 -B carrier/controls.py
+      - run: python3 -B carrier/scope-handoff.py
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
