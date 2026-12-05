@@ -2,6 +2,8 @@
 
 此工具讓缺口可見，不產生產品驗收或突變收據。`公理層.md` 仍是唯一條文來源。
 基底盤點：`4c4028f8f80f09963f14a46062cbfcf8db76637b`，issue #487 工作包 X4。
+J3 整合基底：`bbaf1df5abb66883f0e6b9417423b2a451290974`。原人工狀態來源保留其
+歷史內容；合流後來源失效的狀態由工具退回待審，不機械重填雜湊續綠。
 
 ## 產生與守門
 
@@ -108,6 +110,10 @@ geometry-templates、geometry-web、tests 的 C／header／inc／Python／JS／H
 
 Git checkout 取 tracked 加未忽略的新來源；稀疏 checkout 缺了應掃的來源會紅，
 不把缺檔當「沒有實作」。匯出樹按實體檔掃描，報告明寫 `filesystem-export`。
+只有 `git rev-parse --show-toplevel` 指向 `--root` 本身時才使用 Git inventory。
+匯出樹即使位於祖先 repository 的忽略目錄內，仍以該匯出樹的實體來源為準；
+祖先的忽略規則不會把它誤判為空 checkout。真正 checkout 仍保留原 tracked／
+未忽略新檔的掃描範圍，未擴大成忽略檔也自動採用。
 Python 方法名取 AST，JS 名稱只保守辨識字面 test/it 與 braced callback；不明確時
 只保留檔案／行號。場景與 `run_tests.TESTS` 的登錄連結由靜態語法解析得到。
 

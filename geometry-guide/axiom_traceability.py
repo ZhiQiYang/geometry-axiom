@@ -167,11 +167,18 @@ def selected_path(relative):
 def inventory(root):
     """Include new unstaged source files too; sparse missing sources are errors."""
     try:
-        proc = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--cached",
-                               "--others", "--exclude-standard"], capture_output=True, timeout=30)
+        top = subprocess.run(["git", "-C", str(root), "rev-parse", "--show-toplevel"],
+                             capture_output=True, timeout=30)
+        checkout_root = (Path(top.stdout.decode("utf-8").rstrip("\r\n")).resolve()
+                         if top.returncode == 0 else None)
+        proc = None
+        # Git 會沿祖先找 repository；只有 root 自己的 checkout 才能採用其 inventory。
+        if top.returncode == 0 and checkout_root == root.resolve():
+            proc = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--cached",
+                                   "--others", "--exclude-standard"], capture_output=True, timeout=30)
     except (OSError, subprocess.TimeoutExpired) as exc:
         reject("X4_INVENTORY_FAILED", str(exc))
-    if proc.returncode == 0:
+    if proc is not None and proc.returncode == 0:
         paths = proc.stdout.decode("utf-8").split("\0")
         method = "git-tracked-and-unignored-new-files"
     else:
