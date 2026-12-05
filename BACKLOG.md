@@ -201,9 +201,9 @@
 
 - 使用者核可「至少加一句提示；保留與否待定」。基底 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459`。只動提示，不改保存與恢復機制（恢復資料仍在 sessionStorage 指向的本分頁那份）。
 - 選關閉前的瀏覽器原生 beforeunload 確認，不做重開提示。main 已有：未存的底圖、校準（專案 dirty，`reference-workspace.js` 的 beforeunload）與未暫停候選（`room-collection-workspace.js`）關閉時都會跳原生確認；2026-12-05 走查用 Playwright `ctx.close()`，它預設不跑 beforeunload，才記成「無提示」。
-- 缺口是誤報：暫停後已寫入專案（I65）的候選，存檔後關閉、或開啟已保存的專案後不改就關閉，仍跳確認。本次讓與專案草稿逐值相同的暫停候選改由專案 dirty 決定；未暫停、或暫停後又在本分頁改了列狀態，照舊提醒。
+- 缺口是誤報：暫停後已寫入專案（I65）的候選，存檔後關閉、或開啟已保存的專案後不改就關閉，仍跳確認。本次讓與專案草稿逐值相同的暫停候選改由專案 dirty 決定；未暫停、或暫停後又在本分頁改了列狀態，照舊提醒。本分頁另有只在記憶體的草稿（人工房間、輪廓、外環、校準）時也照舊提醒：main 原本由候選這條順帶攔下，不可因本次失去（驗證回報的回歸）。
 - **拿掉／合併（GEO-219）**：無新增常駐元素、按鈕或說明文字；原生對話框文字由瀏覽器決定。
-- 驗證：`tests/integration/r07_close_prompt_browser.cjs`（獨立 Playwright，不是 CI suite），19 項。
+- 驗證：`tests/integration/r07_close_prompt_browser.cjs`（獨立 Playwright，不是 CI suite），28 項。
 - 未做：重開時提示上一個分頁有未存內容（要掃描 IndexedDB 裡不會清的舊恢復資料，另案）；切換專案的 `mayLeave` 仍用舊判斷，暫停且已存的候選照舊問「只留在本分頁」（另案）。
 
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
