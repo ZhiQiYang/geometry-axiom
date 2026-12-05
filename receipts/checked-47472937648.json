@@ -1,0 +1,352 @@
+[
+  {
+    "name": "space11-seam-after-1400-1d8030e134ef9112910742849fa9dce2432e3f29",
+    "id": 15913160000,
+    "digest": "sha256:b0711aabda8078d162c41ed221abdb97ee3deb6ee6ff8b3b303254db549109a0",
+    "head": "1d8030e134ef9112910742849fa9dce2432e3f29",
+    "width": 1400,
+    "mode": "after",
+    "total": 8,
+    "red": [],
+    "errors": [],
+    "shots": {
+      "screens/11-finish-on-independent-copy.png": [
+        1400,
+        900
+      ],
+      "screens/11-material-source-return.png": [
+        1400,
+        900
+      ],
+      "screens/11-native-copied-frame.png": [
+        1400,
+        900
+      ],
+      "screens/11-saved-ceiling-list.png": [
+        1400,
+        900
+      ],
+      "screens/11-source-identity-after-material-return.png": [
+        1400,
+        900
+      ],
+      "screens/11-unsubmitted-form-returned.png": [
+        1400,
+        900
+      ]
+    }
+  },
+  {
+    "name": "space11-seam-before-390-065dacd52a1c34cdcea250b8a7ed4e8e10aaaec3",
+    "id": 15913145815,
+    "digest": "sha256:7185cf3f3e43f9d18aac85db6b4b1f9a1c2882b1de26b4cb869519ced17bdaa7",
+    "head": "065dacd52a1c34cdcea250b8a7ed4e8e10aaaec3",
+    "width": 390,
+    "mode": "before",
+    "total": 8,
+    "red": [
+      "SPACE11_UI_RETURN_REAUTHENTICATES_AND_PRESERVES_COPY_SOURCE"
+    ],
+    "errors": [],
+    "shots": {
+      "screens/11-finish-on-independent-copy.png": [
+        390,
+        844
+      ],
+      "screens/11-material-source-return.png": [
+        390,
+        844
+      ],
+      "screens/11-native-copied-frame.png": [
+        390,
+        844
+      ],
+      "screens/11-phone-open-face-inspector.png": [
+        390,
+        844
+      ],
+      "screens/11-saved-ceiling-list.png": [
+        390,
+        844
+      ],
+      "screens/11-source-identity-after-material-return.png": [
+        390,
+        844
+      ],
+      "screens/11-unsubmitted-form-returned.png": [
+        390,
+        844
+      ]
+    }
+  },
+  {
+    "name": "original-units-before",
+    "stage": "before",
+    "id": 15913055720,
+    "digest": "sha256:f92b17f53c9f15109345f3ade646196ce0abf81348b5d6381051094a3dd1cea9",
+    "commands": {
+      "pf5-original-and-new": {
+        "exit": 1,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_pf5_space_face.js"
+        ]
+      },
+      "pf5-intake": {
+        "exit": 0,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_pf5_space_face_intake.js"
+        ]
+      },
+      "pf6-parent": {
+        "exit": 0,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_panel_fill_builder_ui.js"
+        ]
+      }
+    }
+  },
+  {
+    "name": "space11-seam-after-390-1d8030e134ef9112910742849fa9dce2432e3f29",
+    "id": 15912925617,
+    "digest": "sha256:9146061f5e109e01074ed328d09bd2965854ef2a64fc29893bf7209a5f0a84d0",
+    "head": "1d8030e134ef9112910742849fa9dce2432e3f29",
+    "width": 390,
+    "mode": "after",
+    "total": 8,
+    "red": [],
+    "errors": [],
+    "shots": {
+      "screens/11-finish-on-independent-copy.png": [
+        390,
+        844
+      ],
+      "screens/11-material-source-return.png": [
+        390,
+        844
+      ],
+      "screens/11-native-copied-frame.png": [
+        390,
+        844
+      ],
+      "screens/11-phone-open-face-inspector.png": [
+        390,
+        844
+      ],
+      "screens/11-saved-ceiling-list.png": [
+        390,
+        844
+      ],
+      "screens/11-source-identity-after-material-return.png": [
+        390,
+        844
+      ],
+      "screens/11-unsubmitted-form-returned.png": [
+        390,
+        844
+      ]
+    }
+  },
+  {
+    "name": "original-units-fixed",
+    "stage": "fixed",
+    "id": 15912875668,
+    "digest": "sha256:a2d89102c0dcb3b023a3eefbe3da1f634253443edbd709e9cf3db513f20119d1",
+    "commands": {
+      "pf5-original-and-new": {
+        "exit": 0,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_pf5_space_face.js"
+        ]
+      },
+      "pf5-intake": {
+        "exit": 0,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_pf5_space_face_intake.js"
+        ]
+      },
+      "pf6-parent": {
+        "exit": 0,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_panel_fill_builder_ui.js"
+        ]
+      },
+      "ordinary-fallback-guard-withdrawn": {
+        "exit": 1,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_pf5_space_face.js"
+        ]
+      },
+      "ordinary-fallback-guard-restored": {
+        "exit": 0,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_pf5_space_face.js"
+        ]
+      },
+      "h4-original-six": {
+        "exit": 0,
+        "cmd": [
+          "python3",
+          "-B",
+          "tests/pf5_space_face_withdrawals.py",
+          "--out",
+          "/home/runner/work/_temp/562-unit/original-six"
+        ]
+      },
+      "me-original-store": {
+        "exit": 0,
+        "cmd": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_records.py",
+          "check",
+          "--root",
+          "."
+        ]
+      },
+      "ae-before": {
+        "exit": 1,
+        "cmd": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_architecture.py",
+          "check",
+          "--root",
+          "."
+        ]
+      }
+    }
+  },
+  {
+    "name": "original-units-restored",
+    "stage": "restored",
+    "id": 15912696913,
+    "digest": "sha256:84390f0b1c0451b90b10d2bcb55b8572d9ec0479335a8946fd6aee3213e642f7",
+    "commands": {
+      "pf5-original-and-new": {
+        "exit": 0,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_pf5_space_face.js"
+        ]
+      },
+      "pf5-intake": {
+        "exit": 0,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_pf5_space_face_intake.js"
+        ]
+      },
+      "pf6-parent": {
+        "exit": 0,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_panel_fill_builder_ui.js"
+        ]
+      }
+    }
+  },
+  {
+    "name": "space11-seam-before-1400-065dacd52a1c34cdcea250b8a7ed4e8e10aaaec3",
+    "id": 15912457714,
+    "digest": "sha256:16b3ebc7b542f629f11ecea94ce56e367fa5c2ef34961126a682b798fd6d88ff",
+    "head": "065dacd52a1c34cdcea250b8a7ed4e8e10aaaec3",
+    "width": 1400,
+    "mode": "before",
+    "total": 8,
+    "red": [
+      "SPACE11_UI_RETURN_REAUTHENTICATES_AND_PRESERVES_COPY_SOURCE"
+    ],
+    "errors": [],
+    "shots": {
+      "screens/11-finish-on-independent-copy.png": [
+        1400,
+        900
+      ],
+      "screens/11-material-source-return.png": [
+        1400,
+        900
+      ],
+      "screens/11-native-copied-frame.png": [
+        1400,
+        900
+      ],
+      "screens/11-saved-ceiling-list.png": [
+        1400,
+        900
+      ],
+      "screens/11-source-identity-after-material-return.png": [
+        1400,
+        900
+      ],
+      "screens/11-unsubmitted-form-returned.png": [
+        1400,
+        900
+      ]
+    }
+  },
+  {
+    "name": "original-units-withdrawn",
+    "stage": "withdrawn",
+    "id": 15911419814,
+    "digest": "sha256:a7a798f7d9a15d897900fe4417d63b21fb3feed3df941838c4076de790f168d5",
+    "commands": {
+      "pf5-original-and-new": {
+        "exit": 1,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_pf5_space_face.js"
+        ]
+      },
+      "pf5-intake": {
+        "exit": 0,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_pf5_space_face_intake.js"
+        ]
+      },
+      "pf6-parent": {
+        "exit": 0,
+        "cmd": [
+          "node",
+          "--test",
+          "--test-reporter=tap",
+          "tests/test_panel_fill_builder_ui.js"
+        ]
+      }
+    }
+  }
+]

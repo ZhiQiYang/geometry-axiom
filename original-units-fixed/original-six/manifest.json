@@ -1,0 +1,606 @@
+{
+  "childTimeoutSeconds": 60,
+  "inputs": {
+    "geometry-web/panel-fill-space-face.js": {
+      "bytes": 7939,
+      "sha256": "e3c1fff19a78e7d651e89f010e65310614f504a721fde7c5c31c53587550a3a8"
+    },
+    "geometry-web/panel-fill-workspace.js": {
+      "bytes": 58625,
+      "sha256": "5606b7673317da4bc8ddddaf33ba4f4688ac93ee97192a3f3b4d2e8378a2210d"
+    },
+    "geometry-web/space-workspace.js": {
+      "bytes": 121264,
+      "sha256": "db1fe69fc4fb950e1565592fc01e7df9a00fe8dfa0d60d71bce0b5c5f70f48d0"
+    },
+    "tests/test_pf5_space_face.js": {
+      "bytes": 24352,
+      "sha256": "3c9d4cd15937a72c1d90528fc2e6de7e01abc33fba322647a9be22d25e1aa2b2"
+    }
+  },
+  "invokingSourcesUnchanged": true,
+  "mutations": [
+    {
+      "after": "data-sm-finish-removed=\"${f.placement_id}\"",
+      "assertionLocation": {
+        "column": 10,
+        "file": "/tmp/pf5-space-withdrawal-9snaffib/tests/test_pf5_space_face.js",
+        "line": 23,
+        "marker": "PF5_SPACE_CEILING_ENTRY_REQUIRED",
+        "source": "assert.match(html,/data-sm-finish-face=\"902\"/,'PF5_SPACE_CEILING_ENTRY_REQUIRED')"
+      },
+      "assertion_source": "assert.match(html,/data-sm-finish-face=\"902\"/,'PF5_SPACE_CEILING_ENTRY_REQUIRED')",
+      "baseline": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_CEILING_IS_ENTERABLE_FACE:\\ the\\ real\\ saved\\-model\\ renderer\\ exposes\\ the\\ selected\\ actual\\ ceiling$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.075701,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_CEILING_ENTRY-baseline.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_CEILING_ENTRY-baseline.stdout.txt",
+        "stdout_sha256": "5a11ef229ee7812d8427d7a0ea1bd5b5d32c5f4ff31edad8584ab86bf514b66f",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "before": "data-sm-finish-face=\"${f.placement_id}\"",
+      "expected": {
+        "flags": "",
+        "kind": "regexp",
+        "source": "data-sm-finish-face=\"902\""
+      },
+      "id": "PF5_SPACE_WITHDRAW_CEILING_ENTRY",
+      "marker": "PF5_SPACE_CEILING_ENTRY_REQUIRED",
+      "mutantSha256": "118cba1ea5daf55058d856e8763068d15c445bad15317d19b8bd2b8fe3fc321f",
+      "operator": "match",
+      "originalSha256": "db1fe69fc4fb950e1565592fc01e7df9a00fe8dfa0d60d71bce0b5c5f70f48d0",
+      "path": "geometry-web/space-workspace.js",
+      "restored": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_CEILING_IS_ENTERABLE_FACE:\\ the\\ real\\ saved\\-model\\ renderer\\ exposes\\ the\\ selected\\ actual\\ ceiling$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.069756,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_CEILING_ENTRY-restored.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_CEILING_ENTRY-restored.stdout.txt",
+        "stdout_sha256": "3eb47ea60f8052076a644512590fcf27a6b7ea983262cc0ef39a426a8e11db3f",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "restoredBytesMatch": true,
+      "test": "PF5_SPACE_CEILING_IS_ENTERABLE_FACE: the real saved-model renderer exposes the selected actual ceiling",
+      "withdrawn": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_CEILING_IS_ENTERABLE_FACE:\\ the\\ real\\ saved\\-model\\ renderer\\ exposes\\ the\\ selected\\ actual\\ ceiling$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 1,
+        "judged": {
+          "assertion_marker": "PF5_SPACE_CEILING_ENTRY_REQUIRED",
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.071938,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_CEILING_ENTRY-withdrawn.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_CEILING_ENTRY-withdrawn.stdout.txt",
+        "stdout_sha256": "c7e566f33df133ae473cd77361b794b5db08542b3398151c8bdc28b5b26b23d6",
+        "timed_out": false,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "actual": {
+        "kind": "number",
+        "value": 0
+      },
+      "after": "frame:checkedFrame({...host.frame,origin:[0,0,0]})",
+      "assertionLocation": {
+        "column": 10,
+        "file": "/tmp/pf5-space-withdrawal-9snaffib/tests/test_pf5_space_face.js",
+        "line": 29,
+        "marker": "PF5_SPACE_EXACT_CEILING_HEIGHT",
+        "source": "assert.equal(source.frame.origin[2],2800,'PF5_SPACE_EXACT_CEILING_HEIGHT')"
+      },
+      "assertion_source": "assert.equal(source.frame.origin[2],2800,'PF5_SPACE_EXACT_CEILING_HEIGHT')",
+      "baseline": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_EXACT_FRAME_AND_REGION:\\ selected\\ native\\ face\\ is\\ copied\\ without\\ model\\-to\\-World\\ identity\\ inference$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.06738,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME-baseline.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME-baseline.stdout.txt",
+        "stdout_sha256": "c2b35c5d9ca583a14d0830d25b155073908b7105506d10052e3f2e8e8a1ec97f",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "before": "frame:checkedFrame(host.frame)",
+      "expected": {
+        "kind": "number",
+        "value": 2800
+      },
+      "id": "PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME",
+      "marker": "PF5_SPACE_EXACT_CEILING_HEIGHT",
+      "mutantSha256": "9bb30fac04e9e2939a7a88c254fc7a27dafecda60b9bd50ea291549e0b93921a",
+      "operator": "strictEqual",
+      "originalSha256": "e3c1fff19a78e7d651e89f010e65310614f504a721fde7c5c31c53587550a3a8",
+      "path": "geometry-web/panel-fill-space-face.js",
+      "restored": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_EXACT_FRAME_AND_REGION:\\ selected\\ native\\ face\\ is\\ copied\\ without\\ model\\-to\\-World\\ identity\\ inference$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.07236,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME-restored.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME-restored.stdout.txt",
+        "stdout_sha256": "c5d40efa3cd53a567f3b3d480ca8500d8d1d293b94f28353c3a471605047254a",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "restoredBytesMatch": true,
+      "test": "PF5_SPACE_EXACT_FRAME_AND_REGION: selected native face is copied without model-to-World identity inference",
+      "withdrawn": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_EXACT_FRAME_AND_REGION:\\ selected\\ native\\ face\\ is\\ copied\\ without\\ model\\-to\\-World\\ identity\\ inference$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 1,
+        "judged": {
+          "assertion_marker": "PF5_SPACE_EXACT_CEILING_HEIGHT",
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.072244,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME-withdrawn.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME-withdrawn.stdout.txt",
+        "stdout_sha256": "224aae0f557be16bdc7d2fef30e4ef5afcf9d593090b6fe0692251cce4b01ed2",
+        "timed_out": false,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "actual": {
+        "kind": "string",
+        "value": "surface 71 origin 17 -23 2800 u +x v +y outline 0,0 120,0 120,100 0,100"
+      },
+      "after": "region.holes.slice(0,0).map(hole=>' hole '+ring(hole)).join('')",
+      "assertionLocation": {
+        "column": 10,
+        "file": "/tmp/pf5-space-withdrawal-9snaffib/tests/test_pf5_space_face.js",
+        "line": 33,
+        "marker": "PF5_SPACE_ALL_LOOPS_IN_SINGLE_SURFACE",
+        "source": "assert.equal(command.command,'surface 71 origin 17 -23 2800 u +x v +y outline 0,0 120,0 120,100 0,100 hole 20,20 20,40 40,40 40,20','PF5_SPACE_ALL_LOOPS_IN_SINGLE_SURFACE')"
+      },
+      "assertion_source": "assert.equal(command.command,'surface 71 origin 17 -23 2800 u +x v +y outline 0,0 120,0 120,100 0,100 hole 20,20 20,40 40,40 40,20','PF5_SPACE_ALL_LOOPS_IN_SINGLE_SURFACE')",
+      "baseline": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_EXACT_FRAME_AND_REGION:\\ selected\\ native\\ face\\ is\\ copied\\ without\\ model\\-to\\-World\\ identity\\ inference$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.072455,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES-baseline.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES-baseline.stdout.txt",
+        "stdout_sha256": "7a50f6e6e18536b3dfd2ed5d32c89a9a3e4b6d28fbcd6e2d64c28bb257610e71",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "before": "region.holes.map(hole=>' hole '+ring(hole)).join('')",
+      "expected": {
+        "kind": "string",
+        "value": "surface 71 origin 17 -23 2800 u +x v +y outline 0,0 120,0 120,100 0,100 hole 20,20 20,40 40,40 40,20"
+      },
+      "id": "PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES",
+      "marker": "PF5_SPACE_ALL_LOOPS_IN_SINGLE_SURFACE",
+      "mutantSha256": "32f27401dabef04210561d17a1990194ca8f17c2063dfb3743b9b6b7c5ca5701",
+      "operator": "strictEqual",
+      "originalSha256": "e3c1fff19a78e7d651e89f010e65310614f504a721fde7c5c31c53587550a3a8",
+      "path": "geometry-web/panel-fill-space-face.js",
+      "restored": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_EXACT_FRAME_AND_REGION:\\ selected\\ native\\ face\\ is\\ copied\\ without\\ model\\-to\\-World\\ identity\\ inference$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.070269,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES-restored.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES-restored.stdout.txt",
+        "stdout_sha256": "b1111e68ae3ff2e6c0684c4f4470c03645f91236b50462a0884b673e42d1b673",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "restoredBytesMatch": true,
+      "test": "PF5_SPACE_EXACT_FRAME_AND_REGION: selected native face is copied without model-to-World identity inference",
+      "withdrawn": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_EXACT_FRAME_AND_REGION:\\ selected\\ native\\ face\\ is\\ copied\\ without\\ model\\-to\\-World\\ identity\\ inference$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 1,
+        "judged": {
+          "assertion_marker": "PF5_SPACE_ALL_LOOPS_IN_SINGLE_SURFACE",
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.071012,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES-withdrawn.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_ALL_NATIVE_HOLES-withdrawn.stdout.txt",
+        "stdout_sha256": "598063ee388a7daab1315ca786b344d46f27fb4cc6f541fd9744f9cbfebe52eb",
+        "timed_out": false,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "actual": {
+        "kind": "number",
+        "value": 1
+      },
+      "after": "assert(run===generation); // PF5_SPACE_RECHECK_BEFORE_WRITE withdrawn",
+      "assertionLocation": {
+        "column": 10,
+        "file": "/tmp/pf5-space-withdrawal-9snaffib/tests/test_pf5_space_face.js",
+        "line": 86,
+        "marker": "PF5_SPACE_STALE_ALLOCATION_ZERO_DISPATCH",
+        "source": "assert.equal(dispatched,0,'PF5_SPACE_STALE_ALLOCATION_ZERO_DISPATCH')"
+      },
+      "assertion_source": "assert.equal(dispatched,0,'PF5_SPACE_STALE_ALLOCATION_ZERO_DISPATCH')",
+      "baseline": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_STALE_ALLOCATION_NEVER_DISPATCHES_SURFACE$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.07022,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_SOURCE_RECHECK-baseline.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_SOURCE_RECHECK-baseline.stdout.txt",
+        "stdout_sha256": "28fc3520eb163a6180ee3fb35bafcc117977410e1b525bee37de8c25368a5694",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "before": "assert(run===generation&&owner.current()); // PF5_SPACE_RECHECK_BEFORE_WRITE",
+      "expected": {
+        "kind": "number",
+        "value": 0
+      },
+      "id": "PF5_SPACE_WITHDRAW_SOURCE_RECHECK",
+      "marker": "PF5_SPACE_STALE_ALLOCATION_ZERO_DISPATCH",
+      "mutantSha256": "0766db6ae524dff1dcb52c66f6837339425ca38d75818743f3367fef6dc3ff50",
+      "operator": "strictEqual",
+      "originalSha256": "e3c1fff19a78e7d651e89f010e65310614f504a721fde7c5c31c53587550a3a8",
+      "path": "geometry-web/panel-fill-space-face.js",
+      "restored": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_STALE_ALLOCATION_NEVER_DISPATCHES_SURFACE$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.072417,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_SOURCE_RECHECK-restored.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_SOURCE_RECHECK-restored.stdout.txt",
+        "stdout_sha256": "4b26908c195409f2d50b591da3950dcda6e3ab7be367a14bc293d8349b0f507e",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "restoredBytesMatch": true,
+      "test": "PF5_SPACE_STALE_ALLOCATION_NEVER_DISPATCHES_SURFACE",
+      "withdrawn": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_STALE_ALLOCATION_NEVER_DISPATCHES_SURFACE$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 1,
+        "judged": {
+          "assertion_marker": "PF5_SPACE_STALE_ALLOCATION_ZERO_DISPATCH",
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.069686,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_SOURCE_RECHECK-withdrawn.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_SOURCE_RECHECK-withdrawn.stdout.txt",
+        "stdout_sha256": "84cf04c5630a8c06ea5e5cea27ffb964d6379031d115aee0f7db5863d420a43e",
+        "timed_out": false,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "actual": {
+        "kind": "string",
+        "value": ""
+      },
+      "after": "const frame=value?.frame;",
+      "assertionLocation": {
+        "column": 10,
+        "file": "/tmp/pf5-space-withdrawal-9snaffib/tests/test_pf5_space_face.js",
+        "line": 119,
+        "marker": "PF5_SPACE_FORM_EXACT_CEILING_HEIGHT",
+        "source": "assert.equal(s.draft.origin[2],'2800','PF5_SPACE_FORM_EXACT_CEILING_HEIGHT')"
+      },
+      "assertion_source": "assert.equal(s.draft.origin[2],'2800','PF5_SPACE_FORM_EXACT_CEILING_HEIGHT')",
+      "baseline": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_FORM_PREFILL:\\ the\\ real\\ finish\\ selector\\ keeps\\ exact\\ copied\\ frame\\ and\\ leaves\\ side\\ and\\ obstacles\\ explicit$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.072881,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_FORM_FRAME-baseline.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_FORM_FRAME-baseline.stdout.txt",
+        "stdout_sha256": "91b033cb09f0af0061ba3b1c7e3853abe9b9e99f322b0a144300e9b93e81281f",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "before": "const frame=value?.frame||s.spaceFace?.frame;",
+      "expected": {
+        "kind": "string",
+        "value": "2800"
+      },
+      "id": "PF5_SPACE_WITHDRAW_FORM_FRAME",
+      "marker": "PF5_SPACE_FORM_EXACT_CEILING_HEIGHT",
+      "mutantSha256": "b8dccc8d84ccc2bcdf1c4671205786400b9974eab631d2d4076744b3cffaf284",
+      "operator": "strictEqual",
+      "originalSha256": "5606b7673317da4bc8ddddaf33ba4f4688ac93ee97192a3f3b4d2e8378a2210d",
+      "path": "geometry-web/panel-fill-workspace.js",
+      "restored": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_FORM_PREFILL:\\ the\\ real\\ finish\\ selector\\ keeps\\ exact\\ copied\\ frame\\ and\\ leaves\\ side\\ and\\ obstacles\\ explicit$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.071057,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_FORM_FRAME-restored.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_FORM_FRAME-restored.stdout.txt",
+        "stdout_sha256": "9e816b0bbbcb0219ca2b12c582821a3d5c64814433b5657ff26fe276ab4f8324",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "restoredBytesMatch": true,
+      "test": "PF5_SPACE_FORM_PREFILL: the real finish selector keeps exact copied frame and leaves side and obstacles explicit",
+      "withdrawn": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_FORM_PREFILL:\\ the\\ real\\ finish\\ selector\\ keeps\\ exact\\ copied\\ frame\\ and\\ leaves\\ side\\ and\\ obstacles\\ explicit$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 1,
+        "judged": {
+          "assertion_marker": "PF5_SPACE_FORM_EXACT_CEILING_HEIGHT",
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.07346,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_FORM_FRAME-withdrawn.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_FORM_FRAME-withdrawn.stdout.txt",
+        "stdout_sha256": "e4d371b7ec8c12b7561ec93d3c96db369caf1d40ff64aabc9b08f020e4c0154b",
+        "timed_out": false,
+        "timeout_seconds": 60
+      }
+    },
+    {
+      "actual": {
+        "kind": "boolean",
+        "value": true
+      },
+      "after": "now.context===pin.context&&now.phase==='ready'&&now.frame===pin.frame&&",
+      "assertionLocation": {
+        "column": 12,
+        "file": "/tmp/pf5-space-withdrawal-9snaffib/tests/test_pf5_space_face.js",
+        "line": 137,
+        "marker": "PF5_SPACE_STALE_NAVIGATION_REJECTED_form",
+        "source": "assert.equal(result,changeAt==='none','PF5_SPACE_STALE_NAVIGATION_REJECTED_'+changeAt)"
+      },
+      "assertion_source": "assert.equal(result,changeAt==='none','PF5_SPACE_STALE_NAVIGATION_REJECTED_'+changeAt)",
+      "baseline": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT:\\ late\\ render,\\ focus\\ or\\ form\\ reads\\ cannot\\ navigate\\ a\\ different\\ session$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.072001,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_NAVIGATION_SESSION-baseline.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_NAVIGATION_SESSION-baseline.stdout.txt",
+        "stdout_sha256": "6cbb66e2363340a1eae878c1c8ff91a61c170119e9794d174a8e9b760703073e",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "before": "now.context===pin.context&&now.session===pin.session&&now.phase==='ready'&&now.frame===pin.frame&&",
+      "expected": {
+        "kind": "boolean",
+        "value": false
+      },
+      "id": "PF5_SPACE_WITHDRAW_NAVIGATION_SESSION",
+      "marker": "PF5_SPACE_STALE_NAVIGATION_REJECTED_form",
+      "mutantSha256": "a20fe4a07a3a3b17790d603c82dc08b81b82752343fd26544a90e4cc03684148",
+      "operator": "strictEqual",
+      "originalSha256": "db1fe69fc4fb950e1565592fc01e7df9a00fe8dfa0d60d71bce0b5c5f70f48d0",
+      "path": "geometry-web/space-workspace.js",
+      "restored": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT:\\ late\\ render,\\ focus\\ or\\ form\\ reads\\ cannot\\ navigate\\ a\\ different\\ session$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 0,
+        "judged": {
+          "assertion_marker": null,
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.075456,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_NAVIGATION_SESSION-restored.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_NAVIGATION_SESSION-restored.stdout.txt",
+        "stdout_sha256": "dc5a6a1e3ec8d3da86861262a9b03aca11eed71d36a8dfc30d258d6cd0eb8107",
+        "timed_out": false,
+        "timeout_seconds": 60
+      },
+      "restoredBytesMatch": true,
+      "test": "PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT: late render, focus or form reads cannot navigate a different session",
+      "withdrawn": {
+        "command": [
+          "/opt/hostedtoolcache/node/24.22.3/x64/bin/node",
+          "--test",
+          "--test-reporter=./withdrawal-reporter.cjs",
+          "--test-name-pattern=^PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT:\\ late\\ render,\\ focus\\ or\\ form\\ reads\\ cannot\\ navigate\\ a\\ different\\ session$",
+          "tests/test_pf5_space_face.js"
+        ],
+        "cwd": "/tmp/pf5-space-withdrawal-9snaffib",
+        "exit": 1,
+        "judged": {
+          "assertion_marker": "PF5_SPACE_STALE_NAVIGATION_REJECTED_form",
+          "filtered_skips": 0,
+          "selected_tests": 1
+        },
+        "seconds": 0.07343,
+        "stderr": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_NAVIGATION_SESSION-withdrawn.stderr.txt",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout": "/home/runner/work/_temp/562-unit/original-six/PF5_SPACE_WITHDRAW_NAVIGATION_SESSION-withdrawn.stdout.txt",
+        "stdout_sha256": "31a6fd599c145d998d48bcaea1eff22900a2b1aa74e72e3f03d20c937232c716",
+        "timed_out": false,
+        "timeout_seconds": 60
+      }
+    }
+  ],
+  "ok": true,
+  "schema": "pf5-space-face-withdrawals/1",
+  "scope": "local Node; Chromium and official ME unverified"
+}

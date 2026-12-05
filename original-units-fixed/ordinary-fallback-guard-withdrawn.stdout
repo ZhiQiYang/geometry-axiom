@@ -1,0 +1,152 @@
+TAP version 13
+# Subtest: PF5_SPACE_CEILING_IS_ENTERABLE_FACE: the real saved-model renderer exposes the selected actual ceiling
+ok 1 - PF5_SPACE_CEILING_IS_ENTERABLE_FACE: the real saved-model renderer exposes the selected actual ceiling
+  ---
+  duration_ms: 2.177025
+  type: 'test'
+  ...
+# Subtest: PF5_SPACE_EXACT_FRAME_AND_REGION: selected native face is copied without model-to-World identity inference
+ok 2 - PF5_SPACE_EXACT_FRAME_AND_REGION: selected native face is copied without model-to-World identity inference
+  ---
+  duration_ms: 0.752603
+  type: 'test'
+  ...
+# Subtest: PF5_SPACE_NATIVE_ZERO_PLACEMENT_ID_IS_LEGAL_BUT_SURFACE_ALLOCATION_MUST_BE_NONZERO
+ok 3 - PF5_SPACE_NATIVE_ZERO_PLACEMENT_ID_IS_LEGAL_BUT_SURFACE_ALLOCATION_MUST_BE_NONZERO
+  ---
+  duration_ms: 0.264382
+  type: 'test'
+  ...
+# Subtest: PF5_SPACE_REJECTS_CAP_DUPLICATE_WRONG_FACE_AND_MALFORMED_NATIVE_VALUES
+ok 4 - PF5_SPACE_REJECTS_CAP_DUPLICATE_WRONG_FACE_AND_MALFORMED_NATIVE_VALUES
+  ---
+  duration_ms: 0.352986
+  type: 'test'
+  ...
+# Subtest: PF5_SPACE_PREPARE_CANCEL_ZERO_WRITE_AND_COPY_ONE_EXPLICIT_HISTORY_OPERATION
+ok 5 - PF5_SPACE_PREPARE_CANCEL_ZERO_WRITE_AND_COPY_ONE_EXPLICIT_HISTORY_OPERATION
+  ---
+  duration_ms: 0.857041
+  type: 'test'
+  ...
+# Subtest: PF5_SPACE_RECHECK_BEFORE_WRITE: changing the model during native id allocation dispatches zero mutation
+ok 6 - PF5_SPACE_RECHECK_BEFORE_WRITE: changing the model during native id allocation dispatches zero mutation
+  ---
+  duration_ms: 0.405225
+  type: 'test'
+  ...
+# Subtest: PF5_SPACE_STALE_ALLOCATION_NEVER_DISPATCHES_SURFACE
+ok 7 - PF5_SPACE_STALE_ALLOCATION_NEVER_DISPATCHES_SURFACE
+  ---
+  duration_ms: 0.250179
+  type: 'test'
+  ...
+# Subtest: PF5_SPACE_CANCEL_OR_CONTEXT_CHANGE_DURING_VERIFIED_HOST_READ_NEVER_OPENS_STALE_FACE
+ok 8 - PF5_SPACE_CANCEL_OR_CONTEXT_CHANGE_DURING_VERIFIED_HOST_READ_NEVER_OPENS_STALE_FACE
+  ---
+  duration_ms: 1.06068
+  type: 'test'
+  ...
+# Subtest: PF5_SPACE_COPY_FAILURE_DOES_NOT_OPEN_AND_UNKNOWN_RESULT_CANNOT_BE_RETRIED
+ok 9 - PF5_SPACE_COPY_FAILURE_DOES_NOT_OPEN_AND_UNKNOWN_RESULT_CANNOT_BE_RETRIED
+  ---
+  duration_ms: 0.65221
+  type: 'test'
+  ...
+# Subtest: PF5_SPACE_OPEN_RETRY_REUSES_COMMITTED_COPY_AND_NEVER_ALLOCATES_SECOND_COPY
+ok 10 - PF5_SPACE_OPEN_RETRY_REUSES_COMMITTED_COPY_AND_NEVER_ALLOCATES_SECOND_COPY
+  ---
+  duration_ms: 0.444665
+  type: 'test'
+  ...
+# Subtest: PF5_SPACE_TRANSACTION_OWNER: a changed view rolls back only its exact native history group
+ok 11 - PF5_SPACE_TRANSACTION_OWNER: a changed view rolls back only its exact native history group
+  ---
+  duration_ms: 0.177199
+  type: 'test'
+  ...
+# Subtest: PF5_SPACE_FORM_PREFILL: the real finish selector keeps exact copied frame and leaves side and obstacles explicit
+ok 12 - PF5_SPACE_FORM_PREFILL: the real finish selector keeps exact copied frame and leaves side and obstacles explicit
+  ---
+  duration_ms: 0.865144
+  type: 'test'
+  ...
+# Subtest: PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT: late render, focus or form reads cannot navigate a different session
+ok 13 - PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT: late render, focus or form reads cannot navigate a different session
+  ---
+  duration_ms: 2.362737
+  type: 'test'
+  ...
+# Subtest: SPACE11_H4_CURRENT_COPY_REACHES_REAL_FORM
+ok 14 - SPACE11_H4_CURRENT_COPY_REACHES_REAL_FORM
+  ---
+  duration_ms: 2.916127
+  type: 'test'
+  ...
+# Subtest: SPACE11_SPACE_COPY_SURVIVES_MATERIAL_RETURN
+ok 15 - SPACE11_SPACE_COPY_SURVIVES_MATERIAL_RETURN
+  ---
+  duration_ms: 2.24648
+  type: 'test'
+  ...
+# Subtest: SPACE11_COPY_RETURN_REAUTHENTICATES_NATIVE_FRAME_BEFORE_RESTORING_DRAFT
+ok 16 - SPACE11_COPY_RETURN_REAUTHENTICATES_NATIVE_FRAME_BEFORE_RESTORING_DRAFT
+  ---
+  duration_ms: 1.701903
+  type: 'test'
+  ...
+# Subtest: SPACE11_VALIDATED_COPY_DOES_NOT_QUERY_THE_ORDINARY_PLACEMENT_FALLBACK
+not ok 17 - SPACE11_VALIDATED_COPY_DOES_NOT_QUERY_THE_ORDINARY_PLACEMENT_FALLBACK
+  ---
+  duration_ms: 2.571914
+  type: 'test'
+  location: '/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_pf5_space_face.js:264:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    SPACE11_AUTHENTICATED_COPY_BYPASSES_ORDINARY_FRAME_PREFILL
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/product/tests/test_pf5_space_face.js:276:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: SPACE11_B183_GENUINE_BOOKMARK_SURVIVES_FOREIGN_CONTINUATION
+ok 18 - SPACE11_B183_GENUINE_BOOKMARK_SURVIVES_FOREIGN_CONTINUATION
+  ---
+  duration_ms: 1.581551
+  type: 'test'
+  ...
+# Subtest: SPACE11_B183_STALE_SOURCE_RETURN_CANNOT_OPEN_ANOTHER_SESSION
+ok 19 - SPACE11_B183_STALE_SOURCE_RETURN_CANNOT_OPEN_ANOTHER_SESSION
+  ---
+  duration_ms: 1.516422
+  type: 'test'
+  ...
+# Subtest: SPACE11_H4_EXPIRED_WHILE_READING_CANNOT_ENTER_OR_OPEN_DRAWER
+ok 20 - SPACE11_H4_EXPIRED_WHILE_READING_CANNOT_ENTER_OR_OPEN_DRAWER
+  ---
+  duration_ms: 3.232037
+  type: 'test'
+  ...
+# Subtest: SPACE11_H4_FOREIGN_NATIVE_FRAME_REFUSED_WITHOUT_DRAFT
+ok 21 - SPACE11_H4_FOREIGN_NATIVE_FRAME_REFUSED_WITHOUT_DRAFT
+  ---
+  duration_ms: 1.39035
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 20
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 82.408993

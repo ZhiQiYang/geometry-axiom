@@ -1,0 +1,33 @@
+{
+  "stage": "restored",
+  "head": "e7868cfde955ccbd82820e58856c536f4ba14b5c",
+  "commands": {
+    "pf5-original-and-new": {
+      "exit": 0,
+      "cmd": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/test_pf5_space_face.js"
+      ]
+    },
+    "pf5-intake": {
+      "exit": 0,
+      "cmd": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/test_pf5_space_face_intake.js"
+      ]
+    },
+    "pf6-parent": {
+      "exit": 0,
+      "cmd": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/test_panel_fill_builder_ui.js"
+      ]
+    }
+  }
+}

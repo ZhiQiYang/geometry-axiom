@@ -1,0 +1,24 @@
+diff --git a/tests/test_pf5_space_face.js b/tests/test_pf5_space_face.js
+index 4e635410..7ae080bf 100644
+--- a/tests/test_pf5_space_face.js
++++ b/tests/test_pf5_space_face.js
+@@ -225,6 +225,19 @@ test('SPACE11_H4_CURRENT_COPY_REACHES_REAL_FORM',async()=>{
+   assert.deepEqual(f.drawer,['right']);
+ });
+ 
++test('SPACE11_SPACE_COPY_SURVIVES_MATERIAL_RETURN',async()=>{
++  const f=fixture();
++  assert.equal(await f.copy(),true);
++  const before=f.sessions.at(-1);assert.ok(before.spaceFace,'SPACE11_COPY_HAS_SPACE_SOURCE');
++  before.draft.name='副本未提交的草稿';await f.window.materialAction();
++  assert.equal(f.panel.isOpen,false);
++  const resumed=await f.returned();
++  assert.ok(resumed,'SPACE11_COPY_RETURN_REOPENED');
++  assert.equal(resumed.draft.name,'副本未提交的草稿');
++  assert.ok(resumed.spaceFace,'SPACE11_COPY_RETURN_KEEPS_SPACE_SOURCE');
++  assert.deepEqual(clone(resumed.spaceFace.frame),frame,'SPACE11_COPY_RETURN_KEEPS_SPACE_FRAME');
++});
++
+ test('SPACE11_B183_GENUINE_BOOKMARK_SURVIVES_FOREIGN_CONTINUATION',async()=>{
+   const f=fixture({placements:[placement]});f.oc.focus={t:'face',id:71,placementId:71};
+   assert.equal(await f.panel.open(71,null),true);

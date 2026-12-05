@@ -1,0 +1,33 @@
+{
+  "stage": "before",
+  "head": "065dacd52a1c34cdcea250b8a7ed4e8e10aaaec3",
+  "commands": {
+    "pf5-original-and-new": {
+      "exit": 1,
+      "cmd": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/test_pf5_space_face.js"
+      ]
+    },
+    "pf5-intake": {
+      "exit": 0,
+      "cmd": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/test_pf5_space_face_intake.js"
+      ]
+    },
+    "pf6-parent": {
+      "exit": 0,
+      "cmd": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/test_panel_fill_builder_ui.js"
+      ]
+    }
+  }
+}

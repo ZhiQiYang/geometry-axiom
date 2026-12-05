@@ -1,0 +1,349 @@
+{
+  "sha": "065dacd52a1c34cdcea250b8a7ed4e8e10aaaec3",
+  "group": "space11-seam",
+  "mode": "before",
+  "width": 390,
+  "checks": [
+    {
+      "name": "V533_11_SAVED_CEILING_ROW_IN_VIEW",
+      "pass": true,
+      "observation": {
+        "visibleRow": "頂面#7 · +1 · 實際邊界完成面與鋪排…"
+      }
+    },
+    {
+      "name": "V533_11_SAVED_CEILING_ENTRY",
+      "pass": true,
+      "observation": {
+        "row": "頂面#7 · +1 · 實際邊界完成面與鋪排…"
+      }
+    },
+    {
+      "name": "V533_11_SELECT_ZERO_WRITE",
+      "pass": true,
+      "observation": {
+        "id": "7"
+      }
+    },
+    {
+      "name": "V533_11_COPY_ENTERS_FINISH",
+      "pass": true,
+      "observation": {
+        "id": 3,
+        "undo": [
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "SPACE11_UI_H4_CURRENT_COPY_REACHES_FORM",
+      "pass": true,
+      "observation": {
+        "id": 3,
+        "kind": "face",
+        "visible": true,
+        "status": "editing",
+        "note": "獨立副本來源：面 1空間／頂面。框架已核對；副本不跟隨空間模型，結構側與物理來源仍需明選。",
+        "placements": [
+          {
+            "id": 3,
+            "boundary": 3,
+            "origin": [
+              0,
+              0,
+              3000
+            ],
+            "u": [
+              1,
+              0,
+              0
+            ],
+            "v": [
+              0,
+              1,
+              0
+            ],
+            "normal": [
+              0,
+              0,
+              1
+            ],
+            "outerEdges": [
+              {
+                "edge": 0,
+                "axis": "u"
+              },
+              {
+                "edge": 1,
+                "axis": "v"
+              },
+              {
+                "edge": 2,
+                "axis": "u"
+              },
+              {
+                "edge": 3,
+                "axis": "v"
+              }
+            ]
+          }
+        ],
+        "savedModels": 1,
+        "fields": {
+          "name": "",
+          "origin.0": "0",
+          "origin.1": "0",
+          "origin.2": "3000",
+          "U": "+X",
+          "V": "+Y",
+          "N": "+Z",
+          "side": ""
+        },
+        "confirmDisabled": true
+      }
+    },
+    {
+      "name": "SPACE11_UI_B183_MATERIAL_HAS_OWNED_RETURN",
+      "pass": true,
+      "observation": {
+        "label": "返回原面鋪排",
+        "wasOpen": false,
+        "disclosure": {
+          "trusted": true,
+          "own": true,
+          "x": 230,
+          "y": 470,
+          "text": "來源與本片能力",
+          "target": "SUMMARY"
+        },
+        "entered": {
+          "trusted": true,
+          "own": true,
+          "x": 156,
+          "y": 577,
+          "text": "前往既有工程規格準備來源",
+          "target": "BUTTON"
+        }
+      }
+    },
+    {
+      "name": "SPACE11_UI_B183_MATERIAL_RETURNS_TO_SAME_COPIED_FACE",
+      "pass": true,
+      "observation": {
+        "fields": {
+          "name": "V533 原頂面材料回程 390",
+          "origin.0": "0",
+          "origin.1": "0",
+          "origin.2": "3000",
+          "U": "+X",
+          "V": "+Y",
+          "N": "+Z",
+          "side": ""
+        },
+        "after": {
+          "id": 3,
+          "kind": "face",
+          "visible": true,
+          "status": "editing",
+          "placements": [
+            {
+              "id": 3,
+              "boundary": 3,
+              "origin": [
+                0,
+                0,
+                3000
+              ],
+              "u": [
+                1,
+                0,
+                0
+              ],
+              "v": [
+                0,
+                1,
+                0
+              ],
+              "normal": [
+                0,
+                0,
+                1
+              ],
+              "outerEdges": [
+                {
+                  "edge": 0,
+                  "axis": "u"
+                },
+                {
+                  "edge": 1,
+                  "axis": "v"
+                },
+                {
+                  "edge": 2,
+                  "axis": "u"
+                },
+                {
+                  "edge": 3,
+                  "axis": "v"
+                }
+              ]
+            }
+          ],
+          "savedModels": 1,
+          "fields": {
+            "name": "V533 原頂面材料回程 390",
+            "origin.0": "0",
+            "origin.1": "0",
+            "origin.2": "3000",
+            "U": "+X",
+            "V": "+Y",
+            "N": "+Z",
+            "side": ""
+          },
+          "confirmDisabled": true
+        },
+        "returned": {
+          "trusted": true,
+          "own": true,
+          "x": 134,
+          "y": 23,
+          "text": "返回原面鋪排",
+          "target": "BUTTON"
+        },
+        "before": {
+          "sceneSha": "38d6a2a66a45969410524e409d877938495bdb42cf2d99614e4b566c25f02074",
+          "lines": 71,
+          "undo": 4,
+          "redo": 0,
+          "revision": "14"
+        },
+        "afterReturn": {
+          "sceneSha": "38d6a2a66a45969410524e409d877938495bdb42cf2d99614e4b566c25f02074",
+          "lines": 71,
+          "undo": 4,
+          "redo": 0,
+          "revision": "14"
+        }
+      }
+    },
+    {
+      "name": "SPACE11_UI_RETURN_REAUTHENTICATES_AND_PRESERVES_COPY_SOURCE",
+      "pass": false,
+      "observation": {
+        "noteBefore": "獨立副本來源：面 1空間／頂面。框架已核對；副本不跟隨空間模型，結構側與物理來源仍需明選。",
+        "noteAfter": null,
+        "displayed": false,
+        "onScreen": true,
+        "box": {
+          "x": 72.59375,
+          "y": 254.59375,
+          "width": 100.703125,
+          "height": 24.34375
+        },
+        "responses": [
+          {
+            "cmd": "panel-fill-read"
+          },
+          {
+            "cmd": "engineering-read"
+          },
+          {
+            "cmd": "objects"
+          },
+          {
+            "cmd": "newid"
+          },
+          {
+            "cmd": "surfaces",
+            "status": 200,
+            "ok": true,
+            "copy": [
+              {
+                "id": 3,
+                "boundary": 3,
+                "origin": [
+                  0,
+                  0,
+                  3000
+                ],
+                "u": [
+                  1,
+                  0,
+                  0
+                ],
+                "v": [
+                  0,
+                  1,
+                  0
+                ],
+                "normal": [
+                  0,
+                  0,
+                  1
+                ],
+                "outerEdges": [
+                  {
+                    "edge": 0,
+                    "axis": "u"
+                  },
+                  {
+                    "edge": 1,
+                    "axis": "v"
+                  },
+                  {
+                    "edge": 2,
+                    "axis": "u"
+                  },
+                  {
+                    "edge": 3,
+                    "axis": "v"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "cmd": "panel-fill-read"
+          }
+        ],
+        "lastRead": 5
+      }
+    }
+  ],
+  "shots": [
+    {
+      "file": "screens/11-phone-open-face-inspector.png",
+      "sha256": "c318a3fcbf664aa263df1dc20ae701fc5f7ff65a89200b8e0773cbda94d8f194"
+    },
+    {
+      "file": "screens/11-saved-ceiling-list.png",
+      "sha256": "2ad3017c05b75611f57d4bef24b38763885a3a84dfdf694e9427f2cab3d9be98"
+    },
+    {
+      "file": "screens/11-finish-on-independent-copy.png",
+      "sha256": "7d3a3cf0d39215f8e90d5d0eea3d59856ceee03ae972e382040957c2c58fe95e"
+    },
+    {
+      "file": "screens/11-native-copied-frame.png",
+      "sha256": "7d3a3cf0d39215f8e90d5d0eea3d59856ceee03ae972e382040957c2c58fe95e"
+    },
+    {
+      "file": "screens/11-material-source-return.png",
+      "sha256": "81598f78cc45cdb34a6e51b2e39c262d5f0b74232edb76ae6df44c8c0c1bbf3f"
+    },
+    {
+      "file": "screens/11-unsubmitted-form-returned.png",
+      "sha256": "7940d918eacc45f75e29a7be7bf2718238df7a7fc9432f60aa7d8c49bdf2aebf"
+    },
+    {
+      "file": "screens/11-source-identity-after-material-return.png",
+      "sha256": "7940d918eacc45f75e29a7be7bf2718238df7a7fc9432f60aa7d8c49bdf2aebf"
+    }
+  ],
+  "errors": [],
+  "browser": "158.0.8127.88",
+  "console": [
+    "DIALOG 建立一份空白新專案，切換為新的專案識別及「未命名專案」。本次切換可一步復原；僅保存在本頁的形狀特徵參數不會恢復。確定繼續嗎？"
+  ]
+}

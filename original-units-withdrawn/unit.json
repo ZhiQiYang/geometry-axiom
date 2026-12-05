@@ -1,0 +1,33 @@
+{
+  "stage": "withdrawn",
+  "head": "194db344b3b57851cda39d35af41ef6dc2d77899",
+  "commands": {
+    "pf5-original-and-new": {
+      "exit": 1,
+      "cmd": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/test_pf5_space_face.js"
+      ]
+    },
+    "pf5-intake": {
+      "exit": 0,
+      "cmd": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/test_pf5_space_face_intake.js"
+      ]
+    },
+    "pf6-parent": {
+      "exit": 0,
+      "cmd": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/test_panel_fill_builder_ui.js"
+      ]
+    }
+  }
+}
