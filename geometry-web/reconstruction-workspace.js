@@ -121,6 +121,13 @@
     } catch(error){if(ui)ui.draft={id:action.id,action:clone(action),base:originalBinding.snapshot};message(error.message,true);update();throw error;}
     finally{originalBinding.writing=false;}
   }
+  // I63a（公理層.md:1937）衝突必列出涉及欄位、各自來源、預期關係與實際差異。編輯區與模型核對摘要共用這一句。
+  function relationText(record){
+    const middle=record.kind==='rc-beam'?'depth':'height',labels=record.kind==='rc-beam'?['樑底','樑深','樑頂']:['底高','高度','頂高'];
+    const number=key=>{const field=record.fields[key];return field.raw===''?field.confirmation.value:K.decimal(field.raw,field.unit,key===middle);};
+    const bottom=number('bottom'),height=number(middle),top=number('top'),expected=bottom+height;
+    return `關係：${labels[0]}＋${labels[1]}＝${labels[2]}。${labels[0]} ${bottom} mm（人工輸入）＋${labels[1]} ${height} mm（人工輸入）＝${expected} mm，與${labels[2]} ${top} mm（人工輸入）不符；${labels[2]}－（${labels[0]}＋${labels[1]}）的實際差值為 ${top-expected} mm`;
+  }
   function update(){
     if(!binding||binding.context!==ReferenceWorkspace.context())return;
     const value=data(),record=selected(value),q=id=>binding.panel.querySelector('#'+id);
@@ -142,12 +149,7 @@
     try{if(record.kind!=='room-height'){R.rcValues(record);planStatus='RC 尺寸與位置基準已核對；目前只保存資料，尚未建立柱樑模型。';}
       else {const plan=R.plan(value,record.id);ready=true;if(plan.completeness==='defined-subset')planStatus='本筆仍有待補或待核對欄位；在建模頁明選「只建立已定資料」後，才能建立條件結果。';}}catch(error){
       planStatus=readable(error.message);
-      if(error.code==='SUM_CONFLICT'){
-        const middle=record.kind==='rc-beam'?'depth':'height',labels=record.kind==='rc-beam'?['樑底','樑深','樑頂']:['底高','高度','頂高'];
-        const number=key=>{const field=record.fields[key];return field.raw===''?field.confirmation.value:K.decimal(field.raw,field.unit,key===middle);};
-        const bottom=number('bottom'),height=number(middle),top=number('top'),expected=bottom+height;
-        planStatus=`關係：${labels[0]}＋${labels[1]}＝${labels[2]}。${labels[0]} ${bottom} mm（人工輸入）＋${labels[1]} ${height} mm（人工輸入）＝${expected} mm，與${labels[2]} ${top} mm（人工輸入）不符；${labels[2]}－（${labels[0]}＋${labels[1]}）的實際差值為 ${top-expected} mm。請核對三欄原件；不自動選擇或覆蓋任何一欄。`;
-      }
+      if(error.code==='SUM_CONFLICT')planStatus=relationText(record)+'。請核對三欄原件；不自動選擇或覆蓋任何一欄。';
     }
     q('rdPlanStatus').textContent=planStatus;
     q('rdAdopt').disabled=blocked||binding.composing||!ready||!!state().draft;
@@ -238,8 +240,10 @@
     const checks=supplying.flatMap(scope=>scope.checks.map(item=>`${prefix(scope)}${label(scope,item.field)}：僅人工核對（${item.value} mm），未直接供值`)).join('；');
     // R58b（:2819）僅核對來源的列也逐列寫出待補、矛盾、需複核，寫在該列名稱之後，不混進供值列的「未納入」。
     const sourceText=sourceOnly.map(scope=>`${recordName(scope.recordId)}：僅供人工核對來源，未供值${scope.omitted.length?'（'+scope.omitted.map(item=>`${label(scope,item.field)}：${why(item)}`).join('、')+'）':''}`).join('；');
+    // I63a（:1937）矛盾列另寫預期關係與實際差值，取自核對當時的快照；過期或來源已刪時編輯區已看不到這個衝突。
+    const clashText=adopted.filter(scope=>scope.omitted.some(item=>item.detail==='contradiction')).map(scope=>`${recordName(scope.recordId)}矛盾，${relationText(scope.snapshot)}`).join('。');
     const summary={current:review.completeness==='defined-subset'?`僅依本次已定資料的條件結果；明選 ${count} 筆仍有待補／待核對欄位`:`明選 ${count} 筆${noun}已核對；不代表整張圖完整`,stale:`${noun}核對已過期；模型保留原確認版本`,missing:`${noun}來源資料缺失；模型保留原確認版本`}[status];
-    return summary+(omitted?'。未納入：'+omitted:'')+(excludedText?'。未納入紀錄：'+excludedText:'')+(checks?'。'+checks:'')+(sourceText?'。'+sourceText:'');
+    return summary+(omitted?'。未納入：'+omitted:'')+(excludedText?'。未納入紀錄：'+excludedText:'')+(checks?'。'+checks:'')+(sourceText?'。'+sourceText:'')+(clashText?'。'+clashText:'');
   }
   window.addEventListener('project-local-history',event=>{
     if(!binding||binding.context!==ReferenceWorkspace.context()||binding.writing)return;
