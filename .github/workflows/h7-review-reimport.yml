@@ -1,0 +1,105 @@
+name: Replay the original H7 native cost imports
+on:
+  push:
+    branches: [codex/h7-review-reimport-1205]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        rev: [e46e0e887a6f5be5bdec1641bae495128aaced09, 456ea974bfab2f812ec7db867ab809811390c794]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ matrix.rev }}
+          fetch-depth: 2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: Authenticate original archives and reproduce the committed bytes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_REV: ${{ matrix.rev }}
+        shell: python
+        run: |
+          import base64, hashlib, io, json, math, os, subprocess, sys, tempfile, zipfile
+          from pathlib import Path
+          root = Path.cwd()
+          sys.path.insert(0, str(root / 'tests'))
+          import native_registry as registry
+          def git(*args):
+              return subprocess.check_output(['git', *args])
+          def sha(data):
+              return hashlib.sha256(data).hexdigest()
+          def cost_path(group):
+              return 'tests/native-costs.d/node__h7-stage2-' + group + '.json'
+          head = os.environ['TARGET_REV']
+          assert git('rev-parse', 'HEAD').decode().strip() == head
+          historical = head.startswith('e46e0e88')
+          groups = 'adapter browser fixture flow judge mesh runner'.split() if historical else ['display']
+          if historical:
+              changed = set(git('diff', '--name-only', 'HEAD^', 'HEAD').decode().splitlines())
+              assert changed == {cost_path(group) for group in groups}, changed
+              assert json.loads((root / cost_path('display')).read_bytes())['planning_upper_ms'] == 30000
+          results = []
+          for group in groups:
+              cost_file = cost_path(group)
+              expected_bytes = (root / cost_file).read_bytes()
+              expected = json.loads(expected_bytes)
+              digest = expected['source_sha256']
+              receipt_file = 'tests/registry-evidence/native/' + digest + '.json'
+              receipt_bytes = (root / receipt_file).read_bytes()
+              assert sha(receipt_bytes) == digest
+              record = json.loads(receipt_bytes)
+              job, run, artifact = (record[k]['id'] for k in ('job', 'run', 'artifact'))
+              origin = record['report']['commit_sha']
+              attempt = record['report']['ci_run_attempt']
+              endpoints = {'/actions/jobs/%d' % job:'job', '/actions/artifacts/%d' % artifact:'artifact',
+                  '/actions/runs/%d/attempts/%s' % (run,attempt):'run','/git/commits/'+origin:'checkout'}
+              for endpoint, key in endpoints.items():
+                  live = json.loads(registry._github_bytes(endpoint))
+                  if key == 'checkout':
+                      assert live['sha'] == origin == record[key]['sha']
+                  else:
+                      assert live['id'] == record[key]['id']
+                  if key in ('job','run'):
+                      assert live['conclusion'] == record[key]['conclusion'] == 'success'
+                  if key == 'artifact':
+                      assert live['digest'] == record[key]['digest'] and not live['expired']
+              zip_path = '/actions/artifacts/%d/zip' % artifact
+              raw = registry._github_bytes(zip_path)
+              assert raw == base64.b64decode(record['archive_base64'], validate=True)
+              assert 'sha256:'+sha(raw) == record['artifact']['digest']
+              with zipfile.ZipFile(io.BytesIO(raw)) as bundle:
+                  report = json.loads(bundle.read(record['member']))
+              assert report == record['report']
+              row, = report['rows']
+              assert row['name'] == expected['name'] and row['seconds'] > 0
+              upper = math.ceil(1.5 * row['seconds'] + 1) * 1000
+              def original(endpoint):
+                  return raw if endpoint == zip_path else record['api_originals'][endpoints[endpoint]].encode('utf-8')
+              with tempfile.TemporaryDirectory() as temp:
+                  outputs = registry.import_ci_cost(root, temp, name=row['name'], run_id=run, job_id=job,
+                      artifact_id=artifact, member=record['member'], planning_upper_ms=upper, fetch=original)
+                  assert (Path(temp) / cost_file).read_bytes() == expected_bytes
+                  assert (Path(temp) / receipt_file).read_bytes() == receipt_bytes
+              if historical:
+                  assert json.loads(git('show', 'HEAD^:'+cost_file)) == dict(expected, planning_upper_ms=30000)
+                  assert git('show','HEAD^:'+receipt_file) == receipt_bytes
+              results.append(dict(name=row['name'], seconds=row['seconds'], upper_ms=upper, run_id=run,
+                  job_id=job, artifact_id=artifact, archive_sha256=sha(raw), cost_sha256=sha(expected_bytes),
+                  receipt_sha256=digest, outputs=outputs))
+              print('IMPORTER_BYTES_MATCH', row['name'], upper, artifact, flush=True)
+          Path('h7-reviewed-imports.json').write_text(json.dumps(dict(head=head,rows=results),indent=2))
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h7-reviewed-imports-${{ matrix.rev }}
+          path: h7-reviewed-imports.json
+          if-no-files-found: error
