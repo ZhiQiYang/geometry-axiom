@@ -1,0 +1,33 @@
+name: Verify the reviewed ceiling return with exact stored receipts
+on:
+  push:
+    branches: ['codex/line4-562-reauth-final-3f4b1072ed']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: e2066fad63bfd225f5dbf20bdfc749cdcc419187
+          fetch-depth: 20
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: 驗精確候選的原套件、成本、單調與證據守門
+        working-directory: product
+        run: python3 -B ../witness/final-gates.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: verified-562-final
+          path: ${{ runner.temp }}/562-final
+          if-no-files-found: error
