@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/canvas_sections/P5356.js",
+    "reason": "H6 P5356 獨立 canvas 測試模組：以注入的寫入層驗證專案保存與場景匯出失敗可見、零寫入，且下載交付不冒充磁碟確認（1280／390 兩寬）；只由 canvas_registry.js 派送，不由產品頁面或服務載入。",
+    "sha256": "8b832fa9778ab42b513340e2f47687719b788629af2aad16311698246db0630e"
+  },
+  "schema": "geometry-architecture-entry/1"
+}
