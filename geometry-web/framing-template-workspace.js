@@ -4,6 +4,15 @@ window.FramingWorkspace=(()=>{
   const F=window.GeometryFramingRecipes,S=window.GeometryFramingSession,Session=S.Session;
   const clone=v=>JSON.parse(JSON.stringify(v)),esc=v=>ReferenceWorkspace.escape(String(v??''));
   const memberName=kind=>({'boundary':'邊界材','rc_parallel':'平行邊界材','main':'主支','secondary:mark':'記號副支','secondary:seam':'板縫副支'}[kind]||kind);
+  function refusal(s){
+    const reason=s.reason,at=typeof reason==='string'?reason.indexOf('：'):-1;
+    if(at<0)return null;
+    const code=reason.slice(0,at),raw=reason.slice(at+1),explanation=window.NativeWorkflowRefusals?.explain(raw,
+      {flow:'framing',boundaryId:s.boundaryId,on:s.selectedSource?.on,template:s.template});
+    const codes={SOURCE_STALE:'STALE',PANEL_VERSION:'SCHEMA',THRESHOLD_REF:'SCHEMA',
+      SCOPE_SHAPE:'UNSUPPORTED_SCOPE',FRAME_UP:'UNSUPPORTED_SCOPE',EXISTING_GRID:'UNSUPPORTED_SCOPE'};
+    return explanation&&codes[explanation.id]===code?{...explanation,code}:null;
+  }
   let active=null;const retired=new Set();
   const emptySources=()=>({on:'',panel:'',threshold:'',obstacles:'',materials:false});
   /* L511-2 W7_EXPLICIT_TEMPLATE_DISPATCH: mode ↔ (id, version) is listed; no default mode, version or name. */
@@ -45,7 +54,7 @@ window.FramingWorkspace=(()=>{
     const outer=v.session.readResult?.source.outer||[],xs=outer.map(q=>q[0]),ys=outer.map(q=>q[1]),minX=Math.min(...xs),minY=Math.min(...ys),width=Math.max(...xs)-minX,height=Math.max(...ys)-minY;
     const b=p.beam,beamSummary=b?`<p data-ft-beam-result><strong>${esc(b.ref)} · ${b.mode==='split'?'樑將本完成面分成兩跨':'本完成面的板層與木層均不侵入樑'}</strong>；原生判定：板層${b.panelIntersects?'相交':'不相交'}、木層${b.timberIntersects?'相交':'不相交'}。${b.mode==='split'?'每跨保留原板縫與治具來源，先貼 RC 邊材，再承接跨內主支。':'原骨架逐支保留。'}</p>`:'';
     const beamRect=b?.projectedRect,beamOverlay=beamRect?`<rect data-ft-beam="${esc(b.ref)}" data-ft-beam-mode="${b.mode}" x="${beamRect[0]}" y="${beamRect[1]}" width="${beamRect[2]-beamRect[0]}" height="${beamRect[3]-beamRect[1]}"><title>${esc(b.ref)} · ${b.mode==='split'?'樑切邊':'樑投影，未裁切此完成面'}</title></rect>`:'';
-    return `<section class="ft-results" aria-label="整組骨架候選"><h3>候選 ${p.members.length} 支 · 確認前未寫入</h3><p>圖與表逐項來自本次原生候選，尺寸單位為 mm。</p>${beamSummary}<svg role="img" aria-label="邊界材、主支與副支候選" viewBox="${minX} ${minY} ${width} ${height}"><polygon points="${outer.map(q=>q.join(',')).join(' ')}"/>${beamOverlay}${p.members.map((m,i)=>`<rect data-ft-member="${i}" data-ft-kind="${esc(m.kind)}" x="${m.rect[0]}" y="${m.rect[1]}" width="${m.rect[2]-m.rect[0]}" height="${m.rect[3]-m.rect[1]}"><title>${esc(memberName(m.kind))} · ${m.length} mm</title></rect>`).join('')}</svg><div class="pf-table-scroll"><table><thead><tr><th>角色</th><th>位置矩形</th><th>長度</th><th>寬×厚</th></tr></thead><tbody>${p.members.map((m,i)=>`<tr data-ft-member-row="${i}"><td>${esc(memberName(m.kind))}</td><td>${m.rect.join(', ')}</td><td>${m.length}</td><td>${m.A} × ${m.B}</td></tr>`).join('')}</tbody></table></div></section>`;
+    return `<section class="ft-results" aria-label="整組骨架候選"><h3>候選 ${p.members.length} 支 · 確認前未寫入</h3><p>圖與表逐項來自本次原生候選，尺寸單位為 mm。</p>${beamSummary}<svg role="img" aria-label="邊界材、主支與副支候選" viewBox="${minX} ${minY} ${width} ${height}"><polygon points="${outer.map(q=>q.join(',')).join(' ')}"/>${beamOverlay}${p.members.map((m,i)=>`<rect data-ft-member="${i}" data-ft-kind="${esc(m.kind)}" x="${m.rect[0]}" y="${m.rect[1]}" width="${m.rect[2]-m.rect[0]}" height="${m.rect[3]-m.rect[1]}"><title>${esc(memberName(m.kind))} · ${m.length} mm</title></rect>`).join('')}</svg><div class="pf-table-scroll"><table><thead><tr><th>角色</th><th>位置矩形</th><th data-ft-length>長度</th><th>寬×厚</th></tr></thead><tbody>${p.members.map((m,i)=>`<tr data-ft-member-row="${i}"><td>${esc(memberName(m.kind))}</td><td>${m.rect.join(', ')}</td><td data-ft-length>${m.length}</td><td>${m.A} × ${m.B}</td></tr>`).join('')}</tbody></table></div></section>`;
   }
   function render(pane,bid,force=false){
     const v=active;if(!v||v.session.boundaryId!==Number(bid))return false;
@@ -53,11 +62,13 @@ window.FramingWorkspace=(()=>{
     const previous=pane.querySelector('[data-ft-workspace]');if(!force&&previous===v.region)return true;
     const focused=previous?.contains(document.activeElement)?document.activeElement:null,focusKey=focused?.dataset.ftField||focused?.dataset.ftAction,focusAction=!!focused?.dataset.ftAction,selection=focused?.tagName==='INPUT'?[focused.selectionStart,focused.selectionEnd]:null;
     const s=v.session,mode=modeFor(s.template),beamMode=S.profile(s.template).beam,r=v.recipe,readonly=!F.availability(r).canGenerate,busy=s.pending,locked=busy||readonly||s.retired,available=!!s.readResult&&!s.retired&&!['stale','unknown'].includes(s.phase);
+    const explanation=readonly?null:refusal(s);
     const numeric=[['panelWidth','板寬 width'],['panelLength','板長 length'],['gap','板縫'],['timberWidth','角材寬 A'],['timberDepth','角材厚 B'],['maxSecondarySpacing',mode==='framing'?'副支最大間距 M':'固定治具步距 M']];
     pane.innerHTML=`<section class="pf-workspace ft-workspace" data-ft-workspace="${bid}" aria-labelledby="ftTitle"><div class="pf-heading"><h2 id="ftTitle" tabindex="-1">平釘天花骨架</h2><button type="button" data-ft-action="close"${['previewing','confirming','cancelling','unknown'].includes(s.phase)?' disabled':''}>返回面設定</button></div>
       <label>面內工作<select data-face-product-mode${busy||v.dirty?' disabled':''}><option value="finish">完成面與鋪排</option>${framingModes.map(([value,label])=>option(value,label,mode)).join('')}</select></label>
       ${mode==='framing-beam'?'<section class="ft-scope" aria-label="單一直樑範圍"><strong>單一直 RC 樑：與牆平行、貫穿無孔矩形。</strong><p>依明選的完成面高度，原生分別檢查板層與木層；樑切分的各跨先有沿 RC 貼料，主支跨內通長。保留原起鋪與固定治具，不自動降高、挪縫或建立樑底／側封；孔柱組合、交叉樑與僅一層相交明確拒絕。</p></section>':mode==='framing-fixed'?'<section class="ft-scope" aria-label="第二片範圍"><strong>政策 A 固定治具：矩形、無孔、無柱樑，邊界明設 RC。</strong><p>副支沿用同一治具的固定 M 步距；不足一格仍沿用治具，末兩步重疊時依既定規則合併或分段。主支整支連續，裁切只在對牆。</p><p>需退縫或貼邊移主支的排法仍明確拒絕；不自動換角、換方向或改舊配方版本。確認前仍須整組通過原生合法性與逐側承接。</p></section>':'<section class="ft-scope" aria-label="第一片範圍"><strong>矩形第一片：無孔、無柱，邊界明設 RC。</strong><p>從起鋪牆整片開始，裁切只在對牆；主支整支連續。副支每條板端縫重新起算，採上界公式。與既有模板規則不相容的尺寸或排法會明確拒絕，不能確認。</p><p>例如既有 3700 mm 案例需要退縫，本片回報規則衝突。現在不搜尋其他角或方向；請自行明選後重新預覽。</p></section>'}
-      <p class="pf-status" data-ft-status="${s.phase}" role="status" aria-live="polite">${esc(readonly?F.availability(r).reason:s.reason)}</p>
+      <p class="pf-status" data-ft-status="${s.phase}" role="status" aria-live="polite">${esc(readonly?F.availability(r).reason:explanation?.text??s.reason)}</p>
+      ${explanation?`<details data-y6-native-diagnostic><summary>原始診斷 · ${esc(explanation.code)}</summary><pre data-y6-native-raw>${esc(explanation.raw)}</pre></details>`:''}
       <fieldset${busy?' disabled':''}><legend>1 · 保存配方意圖（獨立一筆歷史）</legend>${sourceSelect('recipe','專案配方',s.recipes.map(r=>[r.id,r.name+' · '+r.template.id+'/'+r.template.version]),s.currentRecipe?.id||'')}<div class="ft-recipe-actions"><button type="button" data-ft-action="new">新增配方</button><button type="button" data-ft-action="copy"${readonly?' disabled':''}>複製為新配方</button><button type="button" data-ft-action="delete"${!s.currentRecipe?' disabled':''}>刪除所選配方</button></div>
       <fieldset${readonly?' disabled':''}><legend>配方預設</legend><label>配方名稱<input data-ft-field="name" maxlength="160" value="${esc(r.name)}"></label><div class="pf-fields">${numeric.map(([key,label])=>`<label>${label}（mm）<input data-ft-field="defaults.${key}" type="number" step="1" min="${key==='gap'?0:1}" value="${esc(r.defaults[key])}"></label>`).join('')}
       <label>起鋪角<select data-ft-field="corner">${[['min-min','預覽圖左上'],['max-min','預覽圖右上'],['min-max','預覽圖左下'],['max-max','預覽圖右下']].map(([key,label])=>option(key,label,r.preference.corner)).join('')}</select></label><label>板長欄位沿<select data-ft-field="lengthAlong">${[['u','面 u 軸'],['v','面 v 軸']].map(([key,label])=>option(key,label,r.preference.lengthAlong)).join('')}</select></label></div><button type="button" data-ft-action="save">保存配方</button></fieldset><p class="ft-source-note">固定模板 ${esc(r.template.id)}/${r.template.version}；保存配方不生成骨架。保存重開不升版，也不重新搜尋。</p></fieldset>
@@ -80,6 +91,7 @@ window.FramingWorkspace=(()=>{
     if(!F.availability(v.recipe).canGenerate)return;
     if(key.startsWith('defaults.'))v.recipe.defaults[key.slice(9)]=el.value;else if(key==='corner'||key==='lengthAlong')v.recipe.preference[key]=el.value;else v.recipe.name=el.value;
     v.dirty=true;v.session.reason='配方預設尚未保存；先保存配方，再預覽本次骨架。';
+    v.region?.querySelector('[data-y6-native-diagnostic]')?.remove();
     const status=v.region?.querySelector('[data-ft-status]');if(status)status.textContent=v.session.reason;v.region?.querySelector('[data-ft-action="preview"]')?.setAttribute('disabled','');
   }
   async function selectRecipe(v,id){

@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_y6_native_refusals.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_y6_native_refusals.py",
+    "needs": [
+      "bridge"
+    ],
+    "needs_node": true,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_y6_native_refusals.py"
+  ],
+  "name": "py:test_y6_native_refusals",
+  "order": "new/py__test_y6_native_refusals",
+  "schema": "geometry-native-suite/1"
+}

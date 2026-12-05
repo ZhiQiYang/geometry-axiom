@@ -1,0 +1,312 @@
+{
+  "schema": "y6-native-refusals/1",
+  "base": "1f0716dfaa74ca86ad607e08e6e6a1016c7284cf",
+  "cases": [
+    {
+      "id": "Y6_N01_SOURCE_STALE",
+      "key": "SOURCE_STALE",
+      "kind": "framing",
+      "raw": "來源或 World 指紋已變更，請重新讀取",
+      "caller": "framing-template-preview → framing_template_parse",
+      "source": "geometry-web/framing_template_bridge.inc",
+      "context": {
+        "boundaryId": 1,
+        "on": 1,
+        "template": {
+          "id": "flat-ceiling",
+          "version": 1
+        }
+      },
+      "trigger": "保留合法來源讀取結果，再提交具名規格並復原一筆；以舊 revision／fingerprint 預覽。",
+      "repair": "重新讀取相同邊界，使用新 revision／fingerprint 再預覽並確認。",
+      "where": [
+        "下角材",
+        "邊界 #1",
+        "承載面 #1",
+        "來源"
+      ],
+      "why": [
+        "變更",
+        "舊"
+      ],
+      "fix": [
+        "重新讀取來源",
+        "重新預覽"
+      ]
+    },
+    {
+      "id": "Y6_N02_PANEL_VERSION",
+      "key": "PANEL_VERSION",
+      "kind": "framing",
+      "raw": "板寬、板長及板厚必須來自同一明選的固定 panel 版本",
+      "caller": "framing-template-preview → framing_template_parse",
+      "source": "geometry-web/framing_template_bridge.inc",
+      "context": {
+        "boundaryId": 1,
+        "on": 1,
+        "template": {
+          "id": "flat-ceiling",
+          "version": 1
+        }
+      },
+      "trigger": "已發布 r03-board/1 為 915×1830×6；候選板寬單改 916，仍引用原固定版本。",
+      "repair": "板寬改回明選版本的 915，其他來源不變，再預覽並確認。",
+      "where": [
+        "下角材",
+        "邊界 #1",
+        "板材"
+      ],
+      "why": [
+        "板寬",
+        "板長",
+        "板厚",
+        "同一",
+        "固定版本"
+      ],
+      "fix": [
+        "選擇",
+        "板寬",
+        "板長",
+        "重新預覽"
+      ]
+    },
+    {
+      "id": "Y6_N03_THRESHOLD_REF",
+      "key": "THRESHOLD_REF",
+      "kind": "framing",
+      "raw": "X 必須明選現存正 dimension ParameterRef；不可補隱藏預設",
+      "caller": "framing-template-preview → framing_template_parse",
+      "source": "geometry-web/framing_template_bridge.inc",
+      "context": {
+        "boundaryId": 1,
+        "on": 1,
+        "template": {
+          "id": "flat-ceiling",
+          "version": 1
+        }
+      },
+      "trigger": "明選卡片 90 欄位 1 的尺寸門檻 X，該合法參數值為 0。",
+      "repair": "在工程交易把同一尺寸欄位改為 8 並確認，再重讀來源、預覽並確認骨架。",
+      "where": [
+        "下角材",
+        "邊界 #1",
+        "門檻 X"
+      ],
+      "why": [
+        "大於 0",
+        "尺寸欄位"
+      ],
+      "fix": [
+        "尺寸欄位",
+        "正值",
+        "重新讀取來源"
+      ]
+    },
+    {
+      "id": "Y6_N04_SCOPE_SHAPE",
+      "key": "SCOPE_SHAPE",
+      "kind": "framing",
+      "raw": "第一片只接受無孔矩形、且 World 無柱樑；主支不因障礙被切成多段",
+      "caller": "framing-template-preview → framing_template_scope",
+      "source": "geometry-web/framing_template_bridge.inc",
+      "context": {
+        "boundaryId": 1,
+        "on": 1,
+        "template": {
+          "id": "flat-ceiling",
+          "version": 1
+        }
+      },
+      "trigger": "合法 3740×2000 矩形及來源，World 另有柱 #1；並非偽造非矩形 read 回應。",
+      "repair": "明確刪除測試柱 #1，重新讀取來源、預覽並確認。",
+      "where": [
+        "下角材",
+        "邊界 #1",
+        "適用範圍"
+      ],
+      "why": [
+        "無孔矩形",
+        "柱",
+        "樑",
+        "主支"
+      ],
+      "fix": [
+        "檢查",
+        "柱樑",
+        "重新預覽"
+      ]
+    },
+    {
+      "id": "Y6_N05_FRAME_UP",
+      "key": "FRAME_UP",
+      "kind": "framing",
+      "raw": "平釘天花首片只接受結構側朝上的水平框架",
+      "caller": "framing-template-preview → framing_template_scope",
+      "source": "geometry-web/framing_template_bridge.inc",
+      "context": {
+        "boundaryId": 1,
+        "on": 1,
+        "template": {
+          "id": "flat-ceiling",
+          "version": 1
+        }
+      },
+      "trigger": "矩形承載面 #1 使用 u=+x、v=-y，因此結構側法向為 -z。",
+      "repair": "明確把承載面框架改為 u=+x、v=+y；重新讀取來源、預覽並確認。",
+      "where": [
+        "下角材",
+        "承載面 #1",
+        "框架"
+      ],
+      "why": [
+        "水平",
+        "朝上"
+      ],
+      "fix": [
+        "框架",
+        "朝上",
+        "重新讀取來源"
+      ]
+    },
+    {
+      "id": "Y6_N06_EXISTING_GRID",
+      "key": "EXISTING_GRID",
+      "kind": "framing",
+      "raw": "來源面已有主格；不覆寫或猜測替換",
+      "caller": "framing-template-preview → framing_template_scope",
+      "source": "geometry-web/framing_template_bridge.inc",
+      "context": {
+        "boundaryId": 1,
+        "on": 1,
+        "template": {
+          "id": "flat-ceiling",
+          "version": 1
+        }
+      },
+      "trigger": "承載面 #1 先建立無依賴的普通主格 #0。",
+      "repair": "明確刪除測試主格 #0；重新讀取來源、預覽並確認。",
+      "where": [
+        "下角材",
+        "承載面 #1",
+        "主格"
+      ],
+      "why": [
+        "已有主格",
+        "覆寫"
+      ],
+      "fix": [
+        "未建立主格",
+        "明確刪除",
+        "重新預覽"
+      ]
+    },
+    {
+      "id": "Y6_N07_MISSING_FINISH",
+      "key": "MISSING_FINISH",
+      "kind": "panel-fill",
+      "raw": "I55: panel-fill 1 references missing finish surface 99",
+      "caller": "panel-fill-preview → wood_pf_values_direct",
+      "source": "geometry-templates/woodworking/native/finish.c",
+      "context": {
+        "fillId": 1,
+        "finishSurfaceId": 99
+      },
+      "trigger": "已存在完成面 #1；新鋪排 #1 單改 finishSurfaceId=99。",
+      "repair": "重新選擇現有完成面 #1，其餘設定不變，預覽並確認。",
+      "where": [
+        "面材鋪排 #1",
+        "完成面 #99"
+      ],
+      "why": [
+        "不存在"
+      ],
+      "fix": [
+        "現有完成面",
+        "重新預覽"
+      ]
+    },
+    {
+      "id": "Y6_N08_PANEL_FIXED_VERSION",
+      "key": "PANEL_FIXED_VERSION",
+      "kind": "panel-fill",
+      "raw": "I52: panel-fill 1 needs an existing fixed panel material version",
+      "caller": "panel-fill-preview → wood_pf_values_direct",
+      "source": "geometry-templates/woodworking/native/finish.c",
+      "context": {
+        "fillId": 1,
+        "finishSurfaceId": 1
+      },
+      "trigger": "已發布 pf-board/1；新鋪排 #1 單改材料引用為 pf-board/99。",
+      "repair": "重新選擇現有 panel 固定版本 pf-board/1，預覽並確認。",
+      "where": [
+        "面材鋪排 #1",
+        "板材固定版本"
+      ],
+      "why": [
+        "不存在",
+        "panel"
+      ],
+      "fix": [
+        "已發布",
+        "固定版本",
+        "重新預覽"
+      ]
+    },
+    {
+      "id": "Y6_N09_GAP_NEGATIVE",
+      "key": "GAP_NEGATIVE",
+      "kind": "panel-fill",
+      "raw": "I52: panel-fill gap must be nonnegative integer mm",
+      "caller": "panel-fill-preview → wood_pf_values_direct",
+      "source": "geometry-templates/woodworking/native/finish.c",
+      "context": {
+        "fillId": 1,
+        "finishSurfaceId": 1
+      },
+      "trigger": "合法正排鋪排，縫寬單改 -1 mm。",
+      "repair": "縫寬改回 3 mm，預覽並確認；零縫寬同樣不受此規則禁止。",
+      "where": [
+        "面材鋪排 #1",
+        "縫寬"
+      ],
+      "why": [
+        "非負整數",
+        "mm"
+      ],
+      "fix": [
+        "0 或正整數",
+        "重新預覽"
+      ]
+    },
+    {
+      "id": "Y6_N10_STAGGER_COINCIDES",
+      "key": "STAGGER_COINCIDES",
+      "kind": "panel-fill",
+      "raw": "I52: stagger is zero or a whole pitch; odd and even rows coincide",
+      "caller": "panel-fill-preview → wood_pf_values_direct",
+      "source": "geometry-templates/woodworking/native/finish.c",
+      "context": {
+        "fillId": 1,
+        "finishSurfaceId": 1
+      },
+      "trigger": "板寬 100、縫寬 3；交丁 u 軸相位差 103 mm，恰等一個節距。",
+      "repair": "相位差改為 20 mm，保留交丁 u 軸，預覽並確認。",
+      "where": [
+        "面材鋪排 #1",
+        "交丁",
+        "相位差"
+      ],
+      "why": [
+        "0",
+        "節距",
+        "奇偶列",
+        "重合"
+      ],
+      "fix": [
+        "非零",
+        "整數倍",
+        "重新預覽"
+      ]
+    }
+  ]
+}

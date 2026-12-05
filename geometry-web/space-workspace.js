@@ -731,7 +731,7 @@ window.SpaceModelWorkspace = (() => {
       if(validProjection(source.projection)){const next=$("smBottom").value.trim()?$("smPreview"):$("smBottom");next.scrollIntoView({block:"center"});next.focus();message("平面投影已設定。請填寫牆底標高（若從 z=0 起請填 0），再按「更新預覽」。");}
     }});}catch(e){message(e.message,"error");}
   }
-  function readInteger(id, label, positive = false) { const raw=$(id).value.trim(),number=Number(raw); if(!raw||!Number.isSafeInteger(number)||(positive&&number<=0)){setTab("setup");$(id).scrollIntoView({block:"center"});$(id).focus();throw new Error(id==="smBottom"?"請明確填寫牆底標高；若從 z=0 起請填 0。圖面 z 是位置，不能代替牆底。":`請填寫${label}${positive?"（大於 0 的整數 mm）":"（整數 mm）"}。`);} return number; }
+  function readInteger(id, label, positive = false) { const raw=$(id).value.trim(),number=Number(raw); if(!raw||!Number.isSafeInteger(number)||(positive&&number<=0)){setTab("setup");$(id).scrollIntoView({block:"center"});$(id).focus();throw new Error(id==="smBottom"?"位置：建立空間／牆底標高。\n原因：尚未填入可用的整數 mm；圖面 z 只表示來源位置。\n修改：在「牆底標高」明填整數 mm，從 z=0 起請填 0，再按「更新預覽」。\n診斷：請明確填寫牆底標高；若從 z=0 起請填 0。圖面 z 是位置，不能代替牆底。":`位置：空間設定／${label}。\n原因：目前輸入不符合${positive?"大於 0 的整數 mm":"整數 mm"}要求。\n修改：在「${label}」填入${positive?"大於 0 的":"可用的"}整數 mm，再按「更新預覽」。\n診斷：請填寫${label}${positive?"（大於 0 的整數 mm）":"（整數 mm）"}。`);} return number; }
   function makeInput() {
     if(!state.source)throw new Error("請先選擇來源。");
     if(state.editing) { assertEditableRecord(); const input=copy(state.editing.record.input); input.settings.height=readInteger("smEditHeight","新牆高",true); return input; }
@@ -921,7 +921,7 @@ window.SpaceModelWorkspace = (() => {
     const editing=state.editing;
     if(!editing||editing.context_id!==contextId())throw new Error("專案已切換，這次修改已失效。請重新開啟要修改的模型。");
     const current=ReferenceWorkspace.getSpaceModels().find(m=>m.id===editing.record.id);
-    if(!current||JSON.stringify(current)!==JSON.stringify(editing.record))throw new Error("原模型已被修改、移除或復原。請重新開啟模型後再修改牆高。");
+    if(!current||JSON.stringify(current)!==JSON.stringify(editing.record))throw new Error("位置：已建立空間／修改牆高。\n原因：原記錄與開始修改時不一致，或已不存在，這次設定無法套用。\n修改：從「已建立空間」重新開啟要修改的模型，核對目前牆高後重新輸入，再按「更新預覽」。\n診斷：原模型已被修改、移除或復原。請重新開啟模型後再修改牆高。");
   }
   function beginHeightEdit(id = state.createdId) {
     const record=ReferenceWorkspace.getSpaceModels().find(m=>m.id===id);

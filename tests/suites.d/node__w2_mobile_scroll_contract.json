@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_w2_mobile_scroll_contract.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_w2_mobile_scroll_contract.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_w2_mobile_scroll_contract.js"
+  ],
+  "name": "node:w2_mobile_scroll_contract",
+  "order": "new/node__w2_mobile_scroll_contract",
+  "schema": "geometry-native-suite/1"
+}
