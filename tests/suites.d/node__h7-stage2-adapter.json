@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/diagnostics/stage2_browser_adapter_selftest.cjs"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/diagnostics/stage2_browser_adapter_selftest.cjs",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "count": 17,
+    "mode": "count",
+    "unit": "node test"
+  },
+  "files": [
+    "tests/diagnostics/stage2_browser_adapter_selftest.cjs"
+  ],
+  "name": "node:h7-stage2-adapter",
+  "order": "new/node__h7-stage2-adapter",
+  "schema": "geometry-native-suite/1"
+}
