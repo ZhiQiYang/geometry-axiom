@@ -1,6 +1,6 @@
 """G2-1 local named withdrawals. Preserves every product byte in finally.
 
-Run after T+P with GEOMETRY_TEST_BRIDGE set to the freshly built base bridge.
+Run with GEOMETRY_TEST_BRIDGE set to the freshly built base bridge.
 These are local diagnostic raw outputs, not mutation-ledger/CI receipts.
 """
 import argparse
@@ -23,22 +23,17 @@ def main():
     out = Path(args.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     originals = {path: path.read_bytes() for path in (SESSION, APP)}
-    text = originals[SESSION].decode('utf-8')
-    begin = text.index('   replaceSourceScopes(sourceSurface,selected){')
-    end = text.index('   removeScope(index)', begin)
+    # 決策包第 6 題第 4 項：同源替換已撤回，回 main 的累加；過期範圍依 I59(b) 回 SCOPE_STALE。
     mutants = [
-        ('G2_REPLACE_REMOVED', SESSION, text[begin:end],
-         '   replaceSourceScopes(sourceSurface,selected){for(const scope of selected)this.addScope(scope);},\n',
-         'G2_REOPEN_AFTER_DELETE_COMPLETE'),
-        ('G2_MANUAL_OWNER_REMOVED', SESSION, 'else owners[index].add(owner);',
-         'else if(owner!==null)owners[index].add(owner);',
-         'G2_IDENTICAL_MANUAL_SCOPE_OWNERSHIP_PRESERVED'),
-        ('G2_DIALOG_OWNER_REMOVED', SESSION,
-         'else session.replaceSourceScopes(sourceSurface,scopes||[scope]);',
-         'else {for(const selected of scopes||[scope])session.addScope(selected);}',
-         'G2_DIALOG_OPEN_REPLACES_SOURCE_SCOPES'),
-        ('G2_APP_OWNER_REMOVED', APP, 'scopes,sourceSurface:snapshot.surface,', 'scopes,',
-         'G2_APP_PASSES_SOURCE_SURFACE_OWNER'),
+        ('G2_REOPEN_REPLACES_ALL', SESSION,
+         'const session=activeSession;for(const selected of scopes||[scope])session.addScope(selected);',
+         'const session=activeSession;while(session.scopes.length)session.removeScope(0);for(const selected of scopes||[scope])session.addScope(selected);',
+         'G2_DIALOG_REOPEN_REPORTS_SCOPE_STALE'),
+        ('G2_DUPLICATE_SCOPE_APPENDED', SESSION, 'if(!duplicate)scopes.push(copy(scope));', 'scopes.push(copy(scope));',
+         'G2_IDENTICAL_SCOPE_NOT_DUPLICATED'),
+        ('G2_APP_SOURCE_OWNER_RESTORED', APP, "references:()=>apiRequest('references'),scopes,\n",
+         "references:()=>apiRequest('references'),scopes,sourceSurface:snapshot.surface,\n",
+         'G2_APP_NO_SOURCE_OWNER'),
     ]
     command = ['node', '--test', '--test-reporter=spec', 'tests/test_g2_cutting_reopen.js']
     results = []

@@ -14,17 +14,8 @@
   return text;
  }
  function createSession(host){
-  let identity=host.state().context??host.state().contextToken,scopes=[],scopeOwners=[],plan=null,receipt=null,generation=0,exporting=false;
-  function current(){const state=host.state(),context=state.context??state.contextToken;if(context!==identity){identity=context;scopes=[];scopeOwners=[];plan=receipt=null;generation++;}return state;}
-  const sameScope=(saved,scope)=>saved.surface===scope.surface&&(
-    saved.ids===null&&scope.ids===null||
-    Array.isArray(saved.ids)&&Array.isArray(scope.ids)&&saved.ids.length===scope.ids.length&&
-      saved.ids.every((id,index)=>id===scope.ids[index]));
-  function addOwned(target,owners,scope,owner){
-   const index=target.findIndex(saved=>sameScope(saved,scope));
-   if(index<0){target.push(copy(scope));owners.push(new Set([owner]));}
-   else owners[index].add(owner);
-  }
+  let identity=host.state().context??host.state().contextToken,scopes=[],plan=null,receipt=null,generation=0,exporting=false;
+  function current(){const state=host.state(),context=state.context??state.contextToken;if(context!==identity){identity=context;scopes=[];plan=receipt=null;generation++;}return state;}
   const scopeKey=()=>JSON.stringify(scopes);
   function capture(){const state=current();return {contextToken:state.contextToken,revision:state.revision,scopes:scopeKey(),settings:Settings.canonical(host.settings()||Settings.empty()),generation};}
   function guard(before){if(JSON.stringify(capture())!==JSON.stringify(before))throw Error('裁切來源、設定或範圍已變更，請重新求方案。');}
@@ -32,24 +23,14 @@
    invalidate(){plan=receipt=null;generation++;},
    addScope(scope){
     current();
-    addOwned(scopes,scopeOwners,scope,null);
+    const duplicate=scopes.some(saved=>saved.surface===scope.surface&&(
+      saved.ids===null&&scope.ids===null||
+      Array.isArray(saved.ids)&&Array.isArray(scope.ids)&&saved.ids.length===scope.ids.length&&
+        saved.ids.every((id,index)=>id===scope.ids[index])));
+    if(!duplicate)scopes.push(copy(scope));
     this.invalidate();
    },
-   replaceSourceScopes(sourceSurface,selected){
-    current();
-    if(!Number.isSafeInteger(sourceSurface)||sourceSurface<0||sourceSurface>4294967295||!Array.isArray(selected))
-      throw Error('裁切來源面或範圍無法核對。');
-    // Session-only ownership: a fresh opening replaces only this source face,
-    // even when an old host disappeared. Manual/other-source owners survive.
-    const incoming=copy(selected),next=[],owners=[];
-    scopes.forEach((scope,index)=>{
-      const remaining=new Set([...scopeOwners[index]].filter(owner=>owner!==sourceSurface));
-      if(remaining.size){next.push(scope);owners.push(remaining);}
-    });
-    for(const scope of incoming)addOwned(next,owners,scope,sourceSurface);
-    scopes=next;scopeOwners=owners;this.invalidate();
-   },
-   removeScope(index){current();scopes.splice(index,1);scopeOwners.splice(index,1);this.invalidate();},
+   removeScope(index){current();scopes.splice(index,1);this.invalidate();},
    async calculate(){const before=capture(),request={world:{kind:'live'},scopes:copy(scopes)},settings=copy(host.settings()||Settings.empty());
     const references=await host.references();guard(before);const candidate=await Plan.evaluate(references,settings,request);guard(before);plan=candidate;receipt=before;return candidate;},
    async exportCSV(){if(exporting)return false;exporting=true;try{
@@ -62,15 +43,12 @@
   };return session;
  }
  let activeSession=null,activeDialog=null;
- function open({workspace,references,scope,scopes,sourceSurface,locate}){
+ function open({workspace,references,scope,scopes,locate}){
   activeDialog?.remove();
   const host={state:()=>({...workspace.getProjectState(),context:workspace.context()}),settings:()=>workspace.readFeatureAttachment(Settings.KIND),references,
    download:csv=>{const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='cutting-plan.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}};
   if(!activeSession)activeSession=createSession(host);else Object.assign(activeSession.host,host);
-  const session=activeSession;
-  if(sourceSurface===undefined){for(const selected of scopes||[scope])session.addScope(selected);}
-  else session.replaceSourceScopes(sourceSurface,scopes||[scope]);
-  const contextToken=workspace.getProjectState().contextToken;
+  const session=activeSession;for(const selected of scopes||[scope])session.addScope(selected);const contextToken=workspace.getProjectState().contextToken;
   let draft=copy(host.settings()||Settings.empty()),baseSettings=Settings.canonical(draft),edited=false,calculating=false;
   const dialog=document.createElement('dialog');dialog.id='cuttingDialog';dialog.className='cutting-dialog';activeDialog=dialog;
   dialog.innerHTML='<form method="dialog" class="cutting-heading"><h2>裁切與採購</h2><button class="btn" aria-label="關閉裁切與採購">關閉</button></form><div class="cutting-body"><p class="fi-note">尺寸一律宣告為整數 mm。未填的鋸縫、加工餘量與留用下限保持未設定；剩料須由使用者另行宣告。</p><section><h3>裁切設定</h3><div id="cuttingGlobals" class="cutting-fields"></div><h4>原材種類</h4><div id="cuttingStocks"></div><button type="button" id="cuttingAddStock" class="btn">新增原材種類</button><h4>宣告餘料</h4><div id="cuttingRemnants"></div><button type="button" id="cuttingAddRemnant" class="btn">新增宣告餘料</button><button type="button" id="cuttingSave" class="btn">保存設定</button></section><section><h3>本次需求範圍</h3><ol id="cuttingScopes"></ol></section><div class="cutting-actions"><button type="button" id="cuttingCalculate" class="btn">求本次方案</button><button type="button" id="cuttingExport" class="btn" disabled>匯出採購裁切表（精確 mm CSV）</button><label>顯示單位<select id="cuttingUnit"><option>mm</option><option>cm</option></select></label><label>件的排序<select id="cuttingOrder"><option value="id">構件身分</option><option value="length">完成長度</option></select></label></div><p id="cuttingStatus" role="status"></p><div id="cuttingPlan"></div></div>';

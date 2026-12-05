@@ -151,8 +151,7 @@ module.exports=async helpers=>{
   async function calculateExact(width,phase,expected,before){
     const previous=await read("document.getElementById('cuttingStatus').textContent");await ctl('#cuttingCalculate');
     // Accept ANY changed terminal message for observation, then require
-    // COMPLETE at a named assertion. With P withdrawn this reaches INVALID /
-    // SCOPE_STALE, rather than timing out waiting only for COMPLETE.
+    // COMPLETE at a named assertion, rather than timing out waiting only for COMPLETE.
     await wait(`document.getElementById('cuttingStatus').textContent!==${JSON.stringify(previous)}`);
     const result=await read(`({status:document.getElementById('cuttingStatus').textContent,scopes:document.getElementById('cuttingScopes').innerText,rows:[...document.querySelectorAll('[data-cutting-timber]')].map(r=>[...r.cells].map(c=>c.textContent))})`);
     check('G2_F1_'+phase+'_COMPLETE '+width,result.status.startsWith('COMPLETE'),result);
@@ -171,6 +170,23 @@ module.exports=async helpers=>{
       result.rows.every(row=>{const t=expected.find(item=>item.id===Number(row.at(0)));return t&&Number(row.at(1))===t.geometry.surface&&Number(row.at(2))===t.geometry.length&&Number(row.at(3))===t.geometry.length;}),result);
     check('G2_F1_'+phase+'_ZERO_WRITE '+width,same(await state(),before));
     await ctl('#cuttingDialog [aria-label="關閉裁切與採購"]');
+  }
+  // 決策包第 6 題第 4 項：重開裁切沿用 main 的範圍累加。舊範圍仍列在「本次需求範圍」，
+  // 過期 id 依 I59(b)（公理層.md:1870）回 SCOPE_STALE；使用者按「移除此範圍」明示重選。
+  async function staleThenReselect(width,removed){
+    const previous=await read("document.getElementById('cuttingStatus').textContent");await ctl('#cuttingCalculate');
+    await wait(`document.getElementById('cuttingStatus').textContent!==${JSON.stringify(previous)}`);
+    const listed=`[...document.querySelectorAll('#cuttingScopes li')].map(li=>li.firstChild.textContent)`;
+    const names=new RegExp('(?:構件 |、)'+removed+'(?:、|$)');
+    const stale=await read(`({status:document.getElementById('cuttingStatus').textContent,plan:document.getElementById('cuttingPlan').innerText,scopes:${listed}})`);
+    check('G2_F1_REOPEN_AFTER_DELETE_SCOPE_STALE '+width,stale.status.startsWith('INVALID')&&/需求範圍已失效/.test(stale.plan)&&
+      stale.scopes.some(text=>names.test(text)),stale);
+    for(let guard=0;guard<4;guard++){
+      const index=(await read(listed)).findIndex(text=>names.test(text));if(index<0)break;
+      await ctl(`#cuttingScopes li:nth-child(${index+1}) button`);
+    }
+    const left=await read(listed);
+    check('G2_F1_STALE_SCOPE_REMOVED_BY_USER '+width,left.length>0&&!left.some(text=>names.test(text)),left);
   }
   try{
     for(const width of [1400,390]){
@@ -196,6 +212,7 @@ module.exports=async helpers=>{
       const deleted=(await native()).timbers;
       check('G2_F1_UI_DELETE_REMOVES_ONLY_DIRECT_MEMBER '+width,same(values(deleted),values(derived))&&same(await scheduleIds(),ids(derived)));
       const deleteReadOnly=await state();await sourceScheduleControls(width,deleted);
+      await staleThenReselect(width,1000);
       await calculateExact(width,'REOPEN_AFTER_DELETE',deleted,deleteReadOnly);
 
       // The normal source-face placement form creates a fresh direct member.
