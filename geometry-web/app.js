@@ -3679,7 +3679,9 @@ function updateFaceWorkspaceHeading(bid) {
     $("workspaceTitle").textContent = `派生承載面 ${oc.edit.derivedHost}`;
     $("workspaceEyebrow").textContent = `來源面 ${bid} ›`;
     const tag = $("workspacePlaceTag");
-    if (tag) { tag.hidden=false; tag.className="place-capsule placed"; tag.textContent="唯讀 · 原生輪廓與尺寸"; tag.title="由來源推得；請返回來源面修改。"; }
+    /* 決策包第 10 題 H3-3 後續：標籤掛在整頁，不叫人回來源面改角材（來源面骨架同樣僅供查看）。
+       輪廓：D4（公理層.md 127）派生 frame 與有效範圍不可直接編輯；角材：這一版的範圍限制（D45 921、R41 2597）。 */
+    if (tag) { tag.hidden=false; tag.className="place-capsule placed"; tag.textContent="唯讀 · 原生輪廓與尺寸"; tag.title="輪廓由來源推得，不可直接編輯；這一版還沒開放在派生承載面上編輯角材或參考資料，此頁僅供查看。"; }
     return;
   }
   const owner = oc.spaces.find(s => s.members.includes(bid));

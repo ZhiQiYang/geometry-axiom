@@ -16,7 +16,7 @@ function boxCorners(row) {
   return corners;
 }
 // R29（公理層.md 2412／2413／2416）：同一請求的全部選定根共用一套 X/Y/Z 切分網格，
-// 各箱仍獨立求值；箱面依網格切成矩形片（2414），每片固定分成兩個三角形（2418）。
+// 各箱仍獨立求值；箱面依網格切成矩形片（2415），每片固定分成兩個三角形（2418）。
 function sharedGridBox(corners, cuts) {
   const lo = [0, 1, 2].map(axis => Math.min(...corners.map(point => point.at(axis))));
   const hi = [0, 1, 2].map(axis => Math.max(...corners.map(point => point.at(axis))));

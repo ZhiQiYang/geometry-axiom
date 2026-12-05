@@ -181,3 +181,16 @@ test('U3_SCOPE_TEXT_NOT_RULE: derived-host and skeleton refusals state this vers
   assert.equal(guards.length,5,'emitLine, command line, feSetTool, feUnderlayEditable and mutate keep their guard');
   for (const text of guards) { assert.match(text,scopeText); assert.doesNotMatch(text,ruleText); }
 });
+
+// Same item, follow-up: the derived page's status tag hangs over the whole page,
+// so its tooltip must not tell users to fix members on the source face (the source
+// face's skeleton overlay is view-only too). The outline part keeps its D4 basis
+// (公理層.md 127: frame and range are derived, never edited directly).
+test('U3_DERIVED_TAG_SCOPE_NOT_RULE: derived page tag tooltip states scope, not a source-face rule',()=>{
+  const app=source('app.js');
+  const tags=[...app.matchAll(/tag\.textContent="唯讀 · 原生輪廓與尺寸"; tag\.title="([^"]+)"/g)].map(match=>match[1]);
+  assert.equal(tags.length,1,'the derived workspace heading keeps exactly one read-only tag');
+  assert.doesNotMatch(tags[0],ruleText);
+  assert.match(tags[0],/這一版還沒開放在派生承載面上編輯角材或參考資料/);
+  assert.match(tags[0],/輪廓由來源推得，不可直接編輯/);
+});

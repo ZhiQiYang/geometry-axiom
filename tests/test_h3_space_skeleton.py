@@ -48,7 +48,7 @@ def r29_box_mesh(geometry, selected):
 
     R29 (公理層.md 2412/2413/2416): one request shares one X/Y/Z cut grid taken
     from every vertex of the selected closure; each root is still evaluated on
-    its own. A box surface is cut into the grid-aligned rectangles (2414), each
+    its own. A box surface is cut into the grid-aligned rectangles (2415), each
     split into two triangles (2418). Returns (sorted surface grid points,
     triangle count). The selected timber roots here carry no other geometry in
     their closure; the single-root case in the caller pins that down.

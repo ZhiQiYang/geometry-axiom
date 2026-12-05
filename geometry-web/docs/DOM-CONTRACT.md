@@ -4,6 +4,10 @@
 
 基底是 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459`。本片整合 U3 與 G2-45 的 UI 收尾；套用本片後不再另套 G2-45 重疊補丁。來源契約、作者端實跑與正式 census／Chromium 分開，不提升需求完成層級。
 
+> 註（決策包第 10 題 H3-3）：本節的「唯讀」是這一版的範圍限制，不是條文規則。
+> 條文允許在派生承載面上放一般 D7（R41，`公理層.md:2597`），確認後的骨架也是一般 D7 角材（D45，`:921`）。
+> 只有派生輪廓「不可直接編輯」有條文依據（D4，`:127`）。拒絕與提示文字一律寫「這一版還沒開放……」，不寫成規則，也不叫人回來源面修改角材。
+
 - 來源面的面內工作區讀 `surfaces` 的派生 host `timbers[].sourceRect`；派生工作區讀 `timbers[].rect`。
   兩者均由原生求值。JS 不依第一個 ordinary placement 或 frame 重算座標、不從 SVG 長寬推角材長度。
   `timbers[].length/A/B` 是尺寸；`measureEdges[]` 是原生邊識別、端點與邊長；`components[]` 保留全部分量、孔與合法空範圍。
@@ -23,7 +27,7 @@
   派生輪廓逐 component 依 native outline／holes 畫 `evenodd` path；空域不以外接矩形代替。
 - `[data-derived-edge]` 使用 native `measureEdges[].key` 的 JSON 序列化身分；選中後 `[data-derived-edge-length]` 顯示原生長度。
   「量測」限於輪廓邊長及角材 L/A/B，不宣稱任意兩點量尺。
-  派生頁可選取、平移、縮放、全圖；編輯工具、表單、快捷鍵、右鍵及底圖來源修改入口均受唯讀限制。
+  派生頁可選取、平移、縮放、全圖；編輯工具、表單、快捷鍵、右鍵及底圖來源修改入口均受唯讀限制（本版範圍限制，見本節開頭的註）。
   全域復原／重做維持既有歷史；host 消失時清掉選取與舊快照，返回來源面。
 - `feLoadGuides` 的既有讀取世代保護涵蓋 U3：來源變更、歷史、導航與連線切換後不得發佈舊資料。
   來源面沒有 ordinary placement 時仍可顯示由 finish frame 推得的疊圖。
