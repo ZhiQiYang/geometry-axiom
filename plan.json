@@ -1,0 +1,163 @@
+{
+  "base": "9bd2aba2871ec0a6e22973527aa5e05c394b744b",
+  "test": "0c5aa0d25f85db070c028e75b83ebb0bbadbf221",
+  "product": "f586b63c37b5b1d5cd6aa9b0436059e85cbfa29e",
+  "scopeParent": "a9b19e7239b7da56f73d69f2b71588d833acb49e",
+  "pins": {
+    "geometry-web/app.js": {
+      "gitBlob": "9db3121ffdc6d155bf2837929e738a3d7bd6a85e",
+      "sha256": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8"
+    },
+    "geometry-web/cutting-workspace.js": {
+      "gitBlob": "93fe5a8d23dac844266c67a1ddff78e8c5532ee6",
+      "sha256": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2"
+    },
+    "geometry-web/canvas_sections/P5341.js": {
+      "gitBlob": "e83c8511eb080fd97e51d121142741a747364ccc",
+      "sha256": "dbbe74d108e2eab55410a7707d0febce161518818d9877ebd8d1aa4d70051205"
+    }
+  },
+  "cases": [
+    {
+      "slug": "bom-name",
+      "marker": "V533_BOM_CSV_NAME 1400",
+      "path": "geometry-web/app.js",
+      "beforeSha256": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+      "afterSha256": "8348ca33a75466afa1c1713bfc43168f717841ffc9defd90a3f16366a7c789db",
+      "afterGitBlob": "fb90e425db8985e17ca255a7abc0dda308928796",
+      "patchSha256": "c6efd563d2ceeb11ef18d9f2a074b46529d42028e1337689bbeeee7b9634c0cd",
+      "replacements": [
+        [
+          "匯出角材料單（精確 mm CSV）",
+          "匯出精確 mm CSV"
+        ]
+      ]
+    },
+    {
+      "slug": "row-source",
+      "marker": "V533_DERIVED_SOURCE_ROWS 1400",
+      "path": "geometry-web/app.js",
+      "beforeSha256": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+      "afterSha256": "4f66fec0d460c27db404cc0fd0ec52be121d1e399ff30cdaf0c572132da9db58",
+      "afterGitBlob": "5842f4960ab446845fb0b0ec55ad3ebd33654cc5",
+      "patchSha256": "be57f8ffbc3730b6e897d6f895e3c70d84ba7f64defad5f8929ed6ae019501bc",
+      "replacements": [
+        [
+          "      name.textContent = derivedHosts.has(item.surface)\n        ? `角材 ${item.id} · 面 ${e.bid} 的鋪排（承載面 ${item.surface}）`\n        : `角材 ${item.id} · 承載面 ${item.surface}`;",
+          "      name.textContent=`角材 ${item.id} · 承載面 ${item.surface}`;"
+        ]
+      ]
+    },
+    {
+      "slug": "left-count",
+      "marker": "V533_DERIVED_ACTION_NATIVE_COUNT 1400",
+      "path": "geometry-web/app.js",
+      "beforeSha256": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+      "afterSha256": "3d748be1dd4b8a2ec2afa14d69f1cd319ea3d7daf6701a5a54250e0dde508fff",
+      "afterGitBlob": "e463a84d6f73d0b5590f0d9687ad8a6c50cfc27a",
+      "patchSha256": "b47eb32b13910c68ce747862884ca96469f4cd42b54704a232b37278ea38e726",
+      "replacements": [
+        [
+          ".filter(timber => derivedHosts.has(timber.geometry?.surface)).length;",
+          ".filter(timber => timber.geometry?.surface === e.bid).length;"
+        ]
+      ]
+    },
+    {
+      "slug": "action-scope",
+      "marker": "V533_DERIVED_ACTION_OPENS_SOURCE_SCOPE 1400",
+      "path": "geometry-web/app.js",
+      "beforeSha256": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+      "afterSha256": "e8a8457b2c9f906f8be03997f54e9c6f8d42e3981dbd5dc5fc44454bab720627",
+      "afterGitBlob": "cafcb0a49601fee783adf21f3bff0c61ac09d77b",
+      "patchSha256": "60123c8a0415a64ce3c5c37f9ee0999a398c19ab233faa56a2d3bc17636a4734",
+      "replacements": [
+        [
+          "    list.appendChild(b);\n    return b;\n  };\n  const row = ",
+          "    list.appendChild(b);\n  };\n  const row = "
+        ],
+        [
+          "    const link = emptyGroup(\"角材\", copy, \"timber\");\n    if (derivedCount) link.addEventListener(\"click\", () => {\n      if (fe.fiTab !== \"timber\") return;\n      const view = fe.scheduleView;\n      if (view.includeDerived !== false && view.ids === null) return;\n      view.includeDerived = true;\n      view.ids = null;\n      renderFaceLayers();\n    });",
+          "    emptyGroup(\"角材\", copy, \"timber\");"
+        ]
+      ]
+    },
+    {
+      "slug": "purchase-button",
+      "marker": "V533_PURCHASE_BUTTON 1400",
+      "path": "geometry-web/app.js",
+      "beforeSha256": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+      "afterSha256": "d0d0a49fe21db417953f7c749320fe214acede4a03b19f8ed12e4355a8b308a9",
+      "afterGitBlob": "732ae4d631a702e670fe8cb064f2368038ebc106",
+      "patchSha256": "0e25d0ad0003bc0316fa4255bac211fdba652de41a6686e8f4728092fac4fccc",
+      "replacements": [
+        [
+          "<button class=\"btn\" type=\"button\" id=\"timberScheduleCutting\">裁切與採購…</button>",
+          "<h2 class=\"component-heading\">角材</h2>"
+        ],
+        [
+          "  pane.querySelector(\"#timberScheduleCutting\").addEventListener(\"click\", feOpenScheduleCutting);\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "slug": "purchase-handler",
+      "marker": "V533_PURCHASE_BUTTON_OPENS_DIALOG 1400",
+      "path": "geometry-web/app.js",
+      "beforeSha256": "9ba56760074a0e62c64adf50aff039ad0d43039c5b21134e31e69b0de0c811d8",
+      "afterSha256": "1f0020369e1a3cf2702444fa56eb7472fb54e30047b82dd40295085a47f7f4a1",
+      "afterGitBlob": "4c0d9bb06b29d6f9e3f397a28c1e6f2cf8b1207b",
+      "patchSha256": "f2fac8ab1c899ec3a8c1aa1fcddd11f1559adbbffb3e290a0295f187a10cb8bd",
+      "replacements": [
+        [
+          "  pane.querySelector(\"#timberScheduleCutting\").addEventListener(\"click\", feOpenScheduleCutting);\n",
+          ""
+        ]
+      ]
+    },
+    {
+      "slug": "purchase-name",
+      "marker": "V533_PURCHASE_CSV_NAME 1400",
+      "path": "geometry-web/cutting-workspace.js",
+      "beforeSha256": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2",
+      "afterSha256": "68ef1ee40cb89947bfcb9e37037e2be8b0ecf4c5d617f803846efc4b38fa1fa4",
+      "afterGitBlob": "cb7ca2998ba1b1b2b39144d7120b18612b26f4e3",
+      "patchSha256": "bca77c063075e1e03bb0a0ed38143e178e4c507f2d62bb3edbaa5591c3e6eebd",
+      "replacements": [
+        [
+          "匯出採購裁切表（精確 mm CSV）",
+          "匯出精確 mm CSV"
+        ]
+      ]
+    },
+    {
+      "slug": "result-scroll",
+      "marker": "V533_PURCHASE_RESULT_IN_VIEW_390",
+      "path": "geometry-web/cutting-workspace.js",
+      "beforeSha256": "b3cb93f401298c85a8f296d6dcf2640a5ac2d62b909b6da8cd9bfcd5d7d85ec2",
+      "afterSha256": "c83fbd10191c5ebb2412ee979678d9b437de1cbf4ffee3d8459ee2946b3f1a04",
+      "afterGitBlob": "302f0d1c9c970a3c8f0970c5b74491ff49447547",
+      "patchSha256": "426b2e51f690bed78c72de5045233a57cf309fffa3fa9104615dccce5651f929",
+      "replacements": [
+        [
+          "   if (dialog.open && session.plan?.status === 'COMPLETE' && window.matchMedia('(max-width: 680px)').matches)\n     $('cuttingPlan').querySelector('h3')?.scrollIntoView({block:'start'});\n",
+          ""
+        ]
+      ]
+    }
+  ],
+  "officialScopeTest": {
+    "run": 47473347255,
+    "artifact": 15912488445,
+    "zipSha256": "5a67c29f53e097a73a7bf3709a794463353d768ad642e68e56b21a1ac632c125",
+    "test": "0c5aa0d25f85db070c028e75b83ebb0bbadbf221",
+    "appGitBlob": "cafcb0a49601fee783adf21f3bff0c61ac09d77b",
+    "suiteGitBlob": "e83c8511eb080fd97e51d121142741a747364ccc",
+    "stdoutSha256": "5eb5af351c1372feba70d6af37a527d06d4f121a9710b72dd503aa2cd60a3da8",
+    "firstRed": "V533_DERIVED_ACTION_OPENS_SOURCE_SCOPE 1400",
+    "passedBefore": 12,
+    "fatal": "P5341 assertion failed: V533_DERIVED_ACTION_OPENS_SOURCE_SCOPE 1400 {\"scope\":\"surface\",\"ids\":[]}",
+    "exit": 1
+  }
+}

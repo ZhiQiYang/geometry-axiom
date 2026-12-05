@@ -1,0 +1,42 @@
+name: Witness P5341 presentation withdrawals
+on:
+  push:
+    branches: ['codex/line4-v533-p5341-withdraw-f586b63c3-a']
+permissions:
+  contents: read
+jobs:
+  exercise:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 38
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: f586b63c37b5b1d5cd6aa9b0436059e85cbfa29e
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - working-directory: product
+        run: npm run build
+      - uses: ./product/.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Verify fixed, withdrawn and restored sources with original P5341
+        working-directory: product
+        shell: bash
+        run: |
+          ulimit -s 16384
+          python3 -Bu ../control/exercise.py
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: p5341-presentation-withdrawals
+          path: ${{ runner.temp }}/withdrawal-raw/
+          if-no-files-found: error
+          retention-days: 30
