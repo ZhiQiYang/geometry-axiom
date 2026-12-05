@@ -1,0 +1,10 @@
+{
+  "schema": "suspended-ceiling-research/1",
+  "room": {"width": 3600, "depth": 2400, "origin": [130, -70, 2400]},
+  "module": [600, 600],
+  "grid_origin": [600, 600],
+  "tee": {"flange": 24, "web": 2, "height": 38, "flange_thickness": 1},
+  "trim": {"leg": 24, "height": 24, "thickness": 1},
+  "panel": {"size": [595, 595], "inset": [2, 2], "thickness": 15, "min_bearing": 8},
+  "suspension": {"first": 400, "max_spacing": 1200, "max_end": 450, "drop": 400}
+}
