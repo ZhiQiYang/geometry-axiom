@@ -402,6 +402,9 @@ const RoomCollectionWorkspace = (() => {
     return equalsStoredDraft(s);
   }
   // The session's rows, analysis and anchor are value-for-value the project's stored draft (I65).
+  // 整份比對含每列 draftRevision（room-candidate-draft.js rowFromLive 由 revision 序列化）。D53（公理層.md:1057–1058）
+  // 列舉的列欄位沒有修訂號，但這裡只差修訂號也算不相同：關閉提醒、切換專案的 mayLeave 與開檔恢復都經這裡。
+  // revisionAfterEdit 讓改回專案草稿的值時修訂號回到專案版。修訂號是否屬於草稿值是條文層級待決（BACKLOG R07 後續第四輪）。
   function equalsStoredDraft(s) {
     try { return canonical(Drafts().persistValue(draftFromSession(s))) === canonical(W().readFeatureAttachment(Drafts().KIND, token())); }
     catch (_) { return false; }
