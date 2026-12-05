@@ -123,6 +123,28 @@ async function park(p){await p.click('#roomCandidatesPark');await p.waitForTimeo
       check('R07-8 排除列後 dirty（未寫入專案）',(await state(page)).dirty,false);
       check('R07-8 排除列未寫入專案關閉提醒',await closePrompts(page),true);
       check('R07-7..8 頁面錯誤',page.__errors,[]);await context.close();}
+    // 5. 開檔後、候選仍暫停且與專案相同，但本分頁另有只在記憶體的草稿：要提醒（main 由候選順帶攔下，不可失去）
+    {const {context,page}=await openPage(browser);
+      await openFile(page,saved);await enterFace(page);
+      await page.selectOption('#roomNewMethod','manual');await page.waitForTimeout(400);await page.click('#roomNew');await page.waitForTimeout(2000);
+      const w=await page.evaluate(()=>({work:RoomCollectionWorkspace.hasWork,dirty:!!ReferenceWorkspace.context().dirty}));
+      check('R07-9 人工房間草稿進行中、dirty',w,{work:true,dirty:false});
+      check('R07-9 人工房間草稿加已存暫停候選關閉提醒',await closePrompts(page),true);
+      check('R07-9 頁面錯誤',page.__errors,[]);await context.close();}
+    {const {context,page}=await openPage(browser);
+      await openFile(page,saved);await enterFace(page);
+      await page.click('#ulCalibStart');await page.waitForTimeout(300);await clickImgPx(page,30,30);
+      const w=await page.evaluate(()=>({pts:fe.ulCalib?.pts?.length??0,dirty:!!ReferenceWorkspace.context().dirty}));
+      check('R07-10 校準草稿點數、dirty',w,{pts:1,dirty:false});
+      check('R07-10 校準草稿加已存暫停候選關閉提醒',await closePrompts(page),true);
+      check('R07-10 頁面錯誤',page.__errors,[]);await context.close();}
+    // 6. 開檔後按候選列恢復核對（編輯器在用、不再是暫停）：要提醒
+    {const {context,page}=await openPage(browser);
+      await openFile(page,saved);await enterFace(page);
+      await page.locator('[data-room-candidate]').first().click();await page.waitForTimeout(1500);
+      check('R07-11 恢復核對後 dirty',(await state(page)).dirty,false);
+      check('R07-11 恢復核對關閉提醒',await closePrompts(page),true);
+      check('R07-11 頁面錯誤',page.__errors,[]);await context.close();}
   }catch(e){failed++;console.log('FAIL fatal '+(e.stack||e));}
   finally{await browser.close();}
   console.log(JSON.stringify({passed:checks.filter(c=>c.ok).length,failed,total:checks.length}));

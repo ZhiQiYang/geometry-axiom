@@ -487,10 +487,14 @@ const RoomCollectionWorkspace = (() => {
   window.addEventListener('project-info-changed',()=>{ if(!writingCandidates) invalidateCandidates(); });
   // R07（決策包第 7 題）：暫停後與專案草稿逐值相同的候選已寫入專案（I65），存沒存交給專案 dirty 的關閉提醒，
   // 這裡不再另攔；只在本分頁的候選（未暫停、或暫停後又改了列狀態）照舊提醒。
+  // 本分頁另有只在記憶體的草稿（人工房間、輪廓、外環、校準）時也照舊提醒：main 由這裡順帶攔下，不可失去。
   window.addEventListener('beforeunload',event=>{if(hasUnacceptedCandidates()&&!candidatesWrittenToProject()){event.preventDefault();event.returnValue='';}});
+  function tabHoldsOtherDraft() {
+    try{return !!(instance?.intent||lease||RoomOutlineWorkspace.hasWork||fe.draft.pts.length||fe.ulCalib?.pts?.length);}catch(_){return true;}
+  }
   function candidatesWrittenToProject() {
     const s=candidateSession;
-    if(!s||!s.parked||s.active!==null||s.committing||!ownsSession(s))return false;
+    if(!s||!s.parked||s.active!==null||s.committing||!ownsSession(s)||tabHoldsOtherDraft())return false;
     try{return canonical(Drafts().persistValue(draftFromSession(s)))===canonical(W().readFeatureAttachment(Drafts().KIND,token()));}catch(_){return false;}
   }
   function hasUnacceptedCandidates() {
