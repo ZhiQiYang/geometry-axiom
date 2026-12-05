@@ -6,6 +6,8 @@
 
 CALIBRATION 開始的「顯示取景範圍」位於「房間輪廓候選與人工修正」的 details 內；未校準圖頁預設收合，driver 必須先讀取狀態並真點 summary 展開，再點取景按鈕。`UI.fitReference()` 每次重新讀取狀態，已展開時不再點成收合；Node 自測執行真 CALIBRATION callback，不能用這項自測宣稱兩寬完整走查或排除所有版面遮擋。
 
+共享底圖的房間在「人工描繪」模式下沒有顯示取景控制。走查透過公開選單切到「取得同頁候選」，點取景，再切回「人工描繪」繼續。這條路徑未按「分析」，也未驗證能否在人工模式內直接取景。是否需要在人工模式新增入口，仍待依產品規格判讀。
+
 原 H7 產品基底為 PR #533 的 1f0716dfaa74ca86ad607e08e6e6a1016c7284cf；本次重出以 PR #546 head beebcbf4e485388c193bb843304153faeb3867a1 為補丁基底，該 PR 已接到 main 16f64b652bf9100c8db1d563dbba5b1c7f42a459。各次執行會另記錄實際 checkout head、產品來源指紋與 driver 檔案雜湊，不能把基底名稱當成已核對的執行身分。
 
 ## 這一個案子
@@ -52,6 +54,8 @@ node tests/diagnostics/stage2_runner.cjs --out /tmp/h7-stage2-390 --width 390 --
 | not-run | 上游停止後尚未執行的步驟或斷言 | 保留 blockedBy，沒有通過數，也不當成已證實的另一個產品缺口 |
 
 若產品紅燈後又發生清理或環境錯誤，報告保留兩者；程序退出碼依較高優先序回報，不能只看最後一個退出碼就抹除前面的原始紅燈。只有 executionKind: chromium 才是瀏覽器走查；synthetic-unit 是測具自測，不是 App 操作證據。
+
+逐層返回前，走查先等房間交易允許離開，真點一次「返回」，再等焦點和整個上層路徑與預期相符。到時限仍未抵達，報告以 `H7_NAVIGATION_NOT_CONVERGED` 記下步驟、等待階段、操作前後路徑。一般控制找不到、被遮住或無法確認操作時記 `H7_UI_INTERACTION_UNVERIFIED`。這兩種情形都先核對當步的網路錯誤。
 
 ## 負控制：故意讓校準錯一毫米
 
@@ -122,7 +126,7 @@ driver 的 batch 段預留以下 hook 建議，**全部尚未在這份產品基�
 
 | 測試適配建議 | 用途 |
 | --- | --- |
-| `[data-ft-batch-open]` | 正常使用者的整屋入口，缺少時紅在 `H7_BATCH_UI` |
+| `[data-ft-batch-open]` | 正常使用者的整屋入口。對已核對的單面產品指紋，入口不存在時紅在 `H7_BATCH_UI`。產品來源指紋改變且 adapter 找不到可用入口時，記錄測具未驗並重核實際介面。 |
 | `[data-ft-batch-source="<fillId>"]` | 明選本次五條正式鋪排；同項的 `data-source-boundary`、`data-host-id`、`data-grid-id` 須反映原生來源鏈 |
 | `[data-ft-batch-field="timberWidth"]`、`timberDepth`、`maxSecondarySpacing` | 實際輸入角材寬、厚、固定治具步距 |
 | `[data-ft-batch-materials]` | 明確確認本次材料／RC 來源語意 |
@@ -133,7 +137,7 @@ H3 面內骨架可參照 PR #527 已有的原生完整讀取模型與選取控�
 
 ## 自測與本次實跑界線
 
-原 head 的兩寬回報見 [issue #508 留言 7325612891](https://github.com/ZhiQiYang/geometry-axiom/issues/508#issuecomment-7325612891)。下表保留原 H7 各層證據的適用範圍；本次重跑八組 Node 自測，另增加校準驅動的先紅後綠與五條具名撤回。
+原交付的兩寬在校準處停止。後續已分別取得 Node 自測、真 Chromium 與正式登錄的結果。[原始走查](https://github.com/ZhiQiYang/geometry-axiom/issues/508#issuecomment-7325612891)
 
 | 層級 | 本次已取得的原始結果 | 能支持的結論 |
 | --- | --- | --- |
@@ -142,13 +146,17 @@ H3 面內骨架可參照 PR #527 已有的原生完整讀取模型與選取控�
 | 真原生輸入探針 | 官方 bridge 接受五個面、一孔、一柱、一樑，唯讀查詢零寫入；exit 0 | 只證明場景輸入能進原生，不是從 PDF 經 UI 走到採購 |
 | 研究 oracle | 四種直排場景回 geometry_ok；交丁以具名未支援保留 | research_only，product_authorized: false；不替產品授權或把交丁換成直排 |
 | browser adapter 的純函式 Node 自測 | stage2_browser_selftest.cjs：8／8；五條具名撤回各 0／1／0 | 步驟宣告、來源鏈、資料保留、校準負控制輸入及逐身分角點核對成立；不證明任何 DOM 操作已跑通 |
-| UI 導航、來源與網路分類的 Node 自測 | stage2_browser_adapter_selftest.cjs：13／13；十條具名撤回各 0／1／0 | 受控 page 事件下逐層返回、raw 材料契約、先勾鋪排再提案與每步網路歸屬成立；真 UI 未驗 |
-| 校準／3D 控制、採購模組與保存欄位的 Node 自測 | stage2_browser_display_selftest.cjs：11／11；本次追加三條校準測試，另實跑五條具名撤回各 0／1／0 | 執行真 CALIBRATION／SPACE callback、metadata 與產品指紋模組；校準收合、已開啟、重畫後重開與 4001 mm 負控制成立；不等於真瀏覽器已通過 |
+| UI 導航、來源與網路分類的 Node 自測 | stage2_browser_adapter_selftest.cjs 共 17 項，原測具通過 13 項，新增 4 項各自具名失敗，修正後 17 項全過。[先紅](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47471994465/job/145522509986) · [後綠](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47472122086/job/145522934269) | 涵蓋逐層返回、交易尚未釋放、上層延後出現、無法操作與已知產品缺口的區分 |
+| 校準／3D 控制、採購模組與保存欄位的 Node 自測 | stage2_browser_display_selftest.cjs 共 19 項，獨立審查全部通過 | 執行 CALIBRATION／SPACE callback、metadata 與產品指紋模組，觀察展開、重畫後再展開、面板捲動與 4001 mm 的判定 |
 | 完整角材網格的獨立 Node 裁判 | stage2_mesh_contract_selftest.cjs：33／33 | 接受合法面內細分；逐身分與宿主核對原生角點、六面覆蓋、無重疊、封閉拓樸及 BigInt 精確體積，拒絕缺面、錯位或互換身分 |
-| 隔離 runner 的 Node 自測 | stage2_runner_selftest.cjs：10／10；四條具名撤回各 0／1／0 | synthetic-unit 的啟停、身分、兩寬彙總與冷開控制成立；真服務與 Chromium 未驗 |
+| 隔離 runner 的 Node 自測 | stage2_runner_selftest.cjs 共 10 項，四條具名撤回各 0／1／0 | synthetic-unit 的啟停、身分、兩寬彙總與冷開控制成立。實際保存與新服務冷開須走到對應產品步驟再驗。 |
 | 資料鏈／採購裁判的 Node 自測 | stage2_flow_contract_selftest.cjs：44／44；另用產品真 CSV 產生器核對 12 組輸出 | 確認指定輸入上的身分、逐根範圍、單料守恆與 CSV 解析，不等於整屋 UI 已走到採購 |
-| 真 Chromium 一般走查 | Claude 在原 head 的兩寬均停於 H7_CALIBRATION_UI；本次修正後的環境缺 Chromium 執行檔，啟動失敗 | 修正後 1400／390 均未驗；不能據 Node 自測排除其他版面遮擋 |
-| 真 Chromium 校準負控制 | 原 head 同樣先停於 H7_CALIBRATION_UI；本次只有真 callback 的受控 Node 負控制 | 修正後指定 marker 的真瀏覽器紅燈未驗 |
+| 真 Chromium 一般走查 | 於 `456ea974` 的正式留存中，1400 × 900、390 × 844 各有一次完成 20／41 步，止於整屋批次入口。獨立審查以同一 head 重走，390 寬三次分別止於 7、8、20 步；前兩次發生在返回工作區。 | 同一版本已有互異觀察，逐次保留步數、窄版截圖與第一個具名錯誤。[兩寬原件](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47091492507) · [獨立重走](https://github.com/ZhiQiYang/geometry-axiom/pull/546#issuecomment-7430780631) |
+| 真 Chromium 校準負控制 | `456ea974` 兩寬實際輸入 4001 mm，各自 exit 1 並停於 `H7_CALIBRATION_20MM_PER_UNIT`。獨立審查再次重現。 | 後續房間、填充及整屋操作均未執行。[兩寬原件](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47091492507) |
+
+修正返回流程後，在 `37acb665cddf0e5a52013e7ebdcb839f42c70a1c` 以 Chromium 158.0.8127.88 一般走查兩寬各一次，再以獨立審查使用的 158.0.8127.36 各三次。八次都通過 20／41 步，保留五房正式輪廓、同案孔柱樑、房間放置、完成面與來源主格；各自首個錯誤為 `H7_BATCH_UI`、退出 1，基礎設施錯誤 0。同一版的 4001 mm 負控制在兩寬都通過 2／41 步後紅在 `H7_CALIBRATION_20MM_PER_UNIT`，實得每單位約 20.005 mm。[系統版本、審查版本三次與校準原件](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47472247766)
+
+十八項撤回逐項重跑 baseline、撤回、還原，全部取得 0／1／0 與指定失敗斷言。四個新增反例分別撤掉房間交易等候、把未退出工作區歸給產品、把缺一般 selector 歸給產品，以及把未核對的產品版本當成已知批次缺口。報告另附各次被撤回檔案的 SHA-256。[十八項撤回與原始輸出](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47473322888/job/145526832840)
 
 重跑測具自測可使用：
 
@@ -156,6 +164,6 @@ H3 面內骨架可參照 PR #527 已有的原生完整讀取模型與選取控�
 node --test tests/diagnostics/stage2_fixture_selftest.cjs tests/diagnostics/stage2_judge_selftest.cjs tests/diagnostics/stage2_flow_contract_selftest.cjs tests/diagnostics/stage2_mesh_contract_selftest.cjs tests/diagnostics/stage2_runner_selftest.cjs tests/diagnostics/stage2_browser_selftest.cjs tests/diagnostics/stage2_browser_adapter_selftest.cjs tests/diagnostics/stage2_browser_display_selftest.cjs
 ```
 
-本次上述八組合跑為 149／149、0 skip；原 head 是 146 條，本次加三條。這是本機原始輸出的摘要，不是正式 census。八份 suite 宣告都由官方 initializer 產生，維持 pending-ci-census；本機測量不採入成本或計數，套用端仍須走正式 census 與證據流程。
+在 `456ea974` 八組已有正式計數與成本收據，獨立審查重跑 157／157，0 skip。新增四個反例後，官方量測取得 adapter 17／17（0.158536 秒）、display 19／19（0.117518 秒），規劃上界各 2,000 毫秒。八組正式計數現合計 161 項。逐組宣告、成本與原件雜湊分別存於 `tests/suites.d/`、`tests/native-costs.d/` 與 `tests/registry-evidence/native/`。[獨立審查](https://github.com/ZhiQiYang/geometry-axiom/pull/546#issuecomment-7430780631) · [adapter 正式量測](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47472793782) · [display 正式量測](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47473407420)
 
-這些自測與診斷輸出都不是正式驗收收據；正式證據仍由 repo 原有流程產生。本交付不修改既有斷言、時限、golden、byte pin、產品檔、公理層或 .github/。
+本 PR 另修正五分鐘證據作業的簽出範圍，並處理歷史登錄測試與現行資料的相容性。正式 native、browser、證據新鮮度與獨立終審各有自己的結果。整屋批次、面內與 3D 骨架、採購和冷開的完整使用者流程仍待實際走到。
