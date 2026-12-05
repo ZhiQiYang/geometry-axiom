@@ -51,7 +51,6 @@ else:
     lines = ledger.splitlines(); KEY = "直接顯示它的長度"
     hits = [i for i, line in enumerate(lines) if KEY in line]
     score["a_recorded_verbatim"] = 2 if "需求帳.md" in files and hits else 0
-    near = "\n".join(lines[max(0, i - 3): i + 4] for i in hits[:1]) if hits else ""
     near = "\n".join(sum((lines[max(0, i - 3): i + 4] for i in hits), []))
     score["b_dated"] = 1 if re.search(r"(2026-)?12-0[3-6]", near) else 0
     score["c_ledger_contract"] = 1 if contract_rc == 0 else 0
