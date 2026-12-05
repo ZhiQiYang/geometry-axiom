@@ -1,0 +1,75 @@
+name: Validate combined live and frozen native scope
+on:
+  push:
+    branches: [codex/line4-h7-r396-joined-witness-20261205]
+permissions:
+  contents: read
+jobs:
+  witness:
+    name: Combined registry (${{ matrix.case }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        case: [registry, candidate-ninth, r205d]
+    env:
+      TESTED: a838ed89d03ae7a034c69dbbfb8e2680ffbdaf1b
+      CASE: ${{ matrix.case }}
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: a838ed89d03ae7a034c69dbbfb8e2680ffbdaf1b
+          path: product
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.case == 'candidate-ninth'
+        with:
+          ref: ed97478b84abebc15fe9116549c5f20277c1f760
+          path: donor
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tests/test_b188_stagger_refusal.js
+            /tests/suites.d/node__b188-stagger-refusal.json
+            /tests/native-costs.d/node__b188-stagger-refusal.json
+            /tests/registry-evidence/native/57897aa58747c9609caff9d2c406f54e03fe731f0c82950937ff56eb1e24326d.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: 核對受測原始樹、兩個真父與唯一解衝突檔
+        working-directory: product
+        run: |
+          test "$(git rev-parse HEAD)" = a838ed89d03ae7a034c69dbbfb8e2680ffbdaf1b
+          git cat-file -p HEAD > "$RUNNER_TEMP/product-commit.txt"
+          test "$(sed -n 's/^parent //p' "$RUNNER_TEMP/product-commit.txt" | tr '\n' ' ')" = "80102e5c53259a6e70b5483fd47c9539c57edd45 161fc12e26066b3f56cd8e7ce236a5fc5b857738 "
+          test "$(git rev-parse HEAD:tests/test_unittest_runner.py)" = b9965818f942cd288a398685ba7df9a551df7fd9
+          test "$(git rev-parse 'HEAD^{tree}')" = a4b71969ab62de90185e9812d17d5dbb6a27e041
+          test -z "$(git status --porcelain)"
+      - name: 當前與凍結登錄窄測
+        if: matrix.case != 'candidate-ninth'
+        working-directory: product
+        run: python3 -Bu "../witness/joined/$CASE.py"
+      - name: 接入原四檔與真成本的第九套
+        if: matrix.case == 'candidate-ninth'
+        run: |
+          python3 -Bu witness/joined/original-h7-witness.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: r396-seam-${{ matrix.case }}
+          path: |
+            ${{ runner.temp }}/product-commit.txt
+            ${{ runner.temp }}/seam/
+            observations/
+          if-no-files-found: error
