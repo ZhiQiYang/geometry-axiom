@@ -1,0 +1,1026 @@
+{
+  "live-red": {
+    "job": 145547428879,
+    "conclusion": "failure",
+    "seconds": 204.0,
+    "steps": {
+      "Set up job": [
+        "success",
+        0.0
+      ],
+      "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683": [
+        "success",
+        24.0
+      ],
+      "Record identity and prepare reversible controls": [
+        "success",
+        1.0
+      ],
+      "Check immutable candidate ancestry": [
+        "success",
+        0.0
+      ],
+      "Run both original gates and propagate both outcomes": [
+        "failure",
+        175.0
+      ],
+      "Verify byte-for-byte withdrawal": [
+        "success",
+        1.0
+      ],
+      "Preserve all command outputs and timings": [
+        "success",
+        1.0
+      ],
+      "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683": [
+        "success",
+        0.0
+      ],
+      "Complete job": [
+        "success",
+        0.0
+      ]
+    },
+    "log_flags": [
+      "2026-12-05T04:39:25.1810903Z {\"ok\": false, \"error\": \"FROZEN_BASELINE\", \"message\": \"geometry-core/domain-decoupling/product-architecture-receipt.json: frozen working-tree bytes differ from fd96b8bf7094bd57e74e3226aeba1f24a73b74fc\"}",
+      "2026-12-05T04:41:10.7268212Z Ran 25 tests in 157.231s",
+      "2026-12-05T04:41:12.8485892Z Ran 39 tests in 2.020s",
+      "2026-12-05T04:41:19.5863641Z Ran 24 tests in 6.653s",
+      "2026-12-05T04:41:20.1730034Z Ran 5 tests in 0.527s",
+      "2026-12-05T04:41:28.6943115Z Ran 22 tests in 8.423s",
+      "2026-12-05T04:41:28.7685172Z Ran 5 tests in 0.017s",
+      "2026-12-05T04:41:28.7686743Z evidence self-tests exit=0; checkout freshness exit=1",
+      "2026-12-05T04:41:28.7701881Z ##[error]Process completed with exit code 1."
+    ],
+    "artifact": [
+      15915562945,
+      "sha256:9433eca98d065f6623cd59fb20c47b4788730bda19cc1dde5d37346790ef8847"
+    ],
+    "checkout": [
+      "99d4eb0f1dde5f8015f3c49945c3554662410623",
+      "8e81f7c5ea0fc5ef422209eb30965b2d4ec19942"
+    ],
+    "groups": [
+      0,
+      1
+    ],
+    "commands": {
+      "evidence_architecture.py": {
+        "argv": "python3 -B .github/scripts/evidence_architecture.py check --root . ",
+        "duration": 0.054,
+        "start_ns": 1796445565121540003,
+        "end_ns": 1796445565175486255,
+        "rc": 1,
+        "failure": [
+          "{\"ok\": false, \"error\": \"FROZEN_BASELINE\", \"message\": \"geometry-core/domain-decoupling/product-architecture-receipt.json: frozen working-tree bytes differ from fd96b8bf7094bd57e74e3226aeba1f24a73b74fc\"}"
+        ]
+      },
+      "evidence_candidate_monotonic.py": {
+        "argv": "python3 -B .github/scripts/evidence_candidate_monotonic.py --root . --base 16f64b652bf9100c8db1d563dbba5b1c7f42a459 --head 99d4eb0f1dde5f8015f3c49945c3554662410623 ",
+        "duration": 0.065,
+        "start_ns": 1796445513164063854,
+        "end_ns": 1796445513229342813,
+        "rc": 0,
+        "result": {
+          "added_candidates": 156,
+          "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+          "base_candidates": 1497,
+          "base_is_subset": true,
+          "head": "99d4eb0f1dde5f8015f3c49945c3554662410623",
+          "head_candidates": 1653,
+          "schema": "geometry-mutation-candidate-monotonic/1"
+        }
+      },
+      "evidence_records.py": {
+        "argv": "python3 -B .github/scripts/evidence_records.py check --root . ",
+        "duration": 51.818,
+        "start_ns": 1796445513295359376,
+        "end_ns": 1796445565113157762,
+        "rc": 0,
+        "result": {
+          "binary_bytes_reverified": false,
+          "counts": {
+            "blocked": 0,
+            "crashed": 1,
+            "equivalent": 5,
+            "invalid": 0,
+            "killed": 143,
+            "retired": 3,
+            "stale": 0,
+            "survived": 0,
+            "unrun": 0
+          },
+          "records": 152,
+          "strict_exit": 0
+        }
+      },
+      "test_evidence_architecture.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_architecture.py ",
+        "duration": 8.514,
+        "start_ns": 1796445680174966757,
+        "end_ns": 1796445688688662616,
+        "rc": 0,
+        "count": 22,
+        "skipped": []
+      },
+      "test_evidence_candidate_monotonic.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_candidate_monotonic.py ",
+        "duration": 0.578,
+        "start_ns": 1796445679588657726,
+        "end_ns": 1796445680167026477,
+        "rc": 0,
+        "count": 5,
+        "skipped": []
+      },
+      "test_evidence_candidates.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_candidates.py ",
+        "duration": 2.11,
+        "start_ns": 1796445670729178697,
+        "end_ns": 1796445672838856501,
+        "rc": 0,
+        "count": 39,
+        "skipped": []
+      },
+      "test_evidence_records.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_records.py ",
+        "duration": 157.426,
+        "start_ns": 1796445513295724969,
+        "end_ns": 1796445670721231314,
+        "rc": 0,
+        "count": 25,
+        "skipped": []
+      },
+      "test_evidence_train.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_train.py ",
+        "duration": 6.733,
+        "start_ns": 1796445672847617592,
+        "end_ns": 1796445679580925253,
+        "rc": 0,
+        "count": 24,
+        "skipped": []
+      },
+      "test_evidence_workflow.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_workflow.py ",
+        "duration": 0.066,
+        "start_ns": 1796445688696719254,
+        "end_ns": 1796445688762469703,
+        "rc": 0,
+        "count": 5,
+        "skipped": []
+      }
+    },
+    "mutations": {
+      "live-red.json": {
+        "path": "geometry-core/domain-decoupling/product-architecture-receipt.json",
+        "original": "e797bc2a2c4690e9fba8e445661d01acbaaa2cfdbbb5b4399515d609298b0fb5",
+        "changed": "f049247873c0f3429b2b712c91de8572fc9d0ffe43630c39f42aa7194377a5e8",
+        "restored": "e797bc2a2c4690e9fba8e445661d01acbaaa2cfdbbb5b4399515d609298b0fb5"
+      }
+    }
+  },
+  "exact-merge": {
+    "job": 145547429100,
+    "conclusion": "success",
+    "seconds": 206.0,
+    "steps": {
+      "Set up job": [
+        "success",
+        0.0
+      ],
+      "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683": [
+        "success",
+        25.0
+      ],
+      "Record identity and prepare reversible controls": [
+        "success",
+        0.0
+      ],
+      "Check immutable candidate ancestry": [
+        "success",
+        0.0
+      ],
+      "Run both original gates and propagate both outcomes": [
+        "success",
+        178.0
+      ],
+      "Verify byte-for-byte withdrawal": [
+        "success",
+        0.0
+      ],
+      "Preserve all command outputs and timings": [
+        "success",
+        1.0
+      ],
+      "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683": [
+        "success",
+        0.0
+      ],
+      "Complete job": [
+        "success",
+        0.0
+      ]
+    },
+    "log_flags": [
+      "2026-12-05T04:41:13.6430117Z Ran 25 tests in 159.943s",
+      "2026-12-05T04:41:15.8047515Z Ran 39 tests in 2.056s",
+      "2026-12-05T04:41:22.4352619Z Ran 24 tests in 6.546s",
+      "2026-12-05T04:41:22.9922463Z Ran 5 tests in 0.498s",
+      "2026-12-05T04:41:31.3553689Z Ran 22 tests in 8.264s",
+      "2026-12-05T04:41:31.4314030Z Ran 5 tests in 0.017s",
+      "2026-12-05T04:41:31.4316465Z evidence self-tests exit=0; checkout freshness exit=0"
+    ],
+    "artifact": [
+      15915138456,
+      "sha256:3566cbda73b8a8e1c7e2c7f1b6df02e459469944faf2c41eba306b3725bf3b63"
+    ],
+    "checkout": [
+      "99d4eb0f1dde5f8015f3c49945c3554662410623",
+      "8e81f7c5ea0fc5ef422209eb30965b2d4ec19942"
+    ],
+    "groups": [
+      0,
+      0
+    ],
+    "commands": {
+      "evidence_architecture.py": {
+        "argv": "python3 -B .github/scripts/evidence_architecture.py check --root . ",
+        "duration": 1.015,
+        "start_ns": 1796445566189725431,
+        "end_ns": 1796445567204268729,
+        "rc": 0,
+        "result": {
+          "exclusionCount": 312,
+          "inputKey": "bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496",
+          "ok": true,
+          "origins": [
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd",
+              "receiptSha256": "3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd",
+              "runAttempt": "1",
+              "runId": "46705962368",
+              "sourceHead": "1f0716dfaa74ca86ad607e08e6e6a1016c7284cf"
+            },
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/411041fc65ad30f950419f0ff4ff228bb037f956046f17278eb71d0f81091ffd",
+              "receiptSha256": "411041fc65ad30f950419f0ff4ff228bb037f956046f17278eb71d0f81091ffd",
+              "runAttempt": "1",
+              "runId": "47073636070",
+              "sourceHead": "3d0bfd69c9d6925fd96d20c880d1636df0c048d3"
+            },
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/f4b06a71db7e0f0fcf93c6bded02e4f8cabfd080f54c64d8f2942490c56c0f91",
+              "receiptSha256": "f4b06a71db7e0f0fcf93c6bded02e4f8cabfd080f54c64d8f2942490c56c0f91",
+              "runAttempt": "1",
+              "runId": "47062006261",
+              "sourceHead": "eebc555cc0768a63bf5b7e98878fa8cdeacdb7a0"
+            }
+          ],
+          "ownedCount": 374,
+          "selected": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd"
+        }
+      },
+      "evidence_candidate_monotonic.py": {
+        "argv": "python3 -B .github/scripts/evidence_candidate_monotonic.py --root . --base 16f64b652bf9100c8db1d563dbba5b1c7f42a459 --head 99d4eb0f1dde5f8015f3c49945c3554662410623 ",
+        "duration": 0.069,
+        "start_ns": 1796445513446508253,
+        "end_ns": 1796445513515890743,
+        "rc": 0,
+        "result": {
+          "added_candidates": 156,
+          "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+          "base_candidates": 1497,
+          "base_is_subset": true,
+          "head": "99d4eb0f1dde5f8015f3c49945c3554662410623",
+          "head_candidates": 1653,
+          "schema": "geometry-mutation-candidate-monotonic/1"
+        }
+      },
+      "evidence_records.py": {
+        "argv": "python3 -B .github/scripts/evidence_records.py check --root . ",
+        "duration": 52.62,
+        "start_ns": 1796445513561089941,
+        "end_ns": 1796445566181125470,
+        "rc": 0,
+        "result": {
+          "binary_bytes_reverified": false,
+          "counts": {
+            "blocked": 0,
+            "crashed": 1,
+            "equivalent": 5,
+            "invalid": 0,
+            "killed": 143,
+            "retired": 3,
+            "stale": 0,
+            "survived": 0,
+            "unrun": 0
+          },
+          "records": 152,
+          "strict_exit": 0
+        }
+      },
+      "test_evidence_architecture.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_architecture.py ",
+        "duration": 8.356,
+        "start_ns": 1796445682994056292,
+        "end_ns": 1796445691349813049,
+        "rc": 0,
+        "count": 22,
+        "skipped": []
+      },
+      "test_evidence_candidate_monotonic.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_candidate_monotonic.py ",
+        "duration": 0.549,
+        "start_ns": 1796445682437500761,
+        "end_ns": 1796445682986420978,
+        "rc": 0,
+        "count": 5,
+        "skipped": []
+      },
+      "test_evidence_candidates.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_candidates.py ",
+        "duration": 2.148,
+        "start_ns": 1796445673645487216,
+        "end_ns": 1796445675793892577,
+        "rc": 0,
+        "count": 39,
+        "skipped": []
+      },
+      "test_evidence_records.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_records.py ",
+        "duration": 160.076,
+        "start_ns": 1796445513561089897,
+        "end_ns": 1796445673637419308,
+        "rc": 0,
+        "count": 25,
+        "skipped": []
+      },
+      "test_evidence_train.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_train.py ",
+        "duration": 6.626,
+        "start_ns": 1796445675803685567,
+        "end_ns": 1796445682429677715,
+        "rc": 0,
+        "count": 24,
+        "skipped": []
+      },
+      "test_evidence_workflow.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_workflow.py ",
+        "duration": 0.068,
+        "start_ns": 1796445691357803376,
+        "end_ns": 1796445691425374684,
+        "rc": 0,
+        "count": 5,
+        "skipped": []
+      }
+    },
+    "mutations": {}
+  },
+  "restored": {
+    "job": 145547429102,
+    "conclusion": "success",
+    "seconds": 166.0,
+    "steps": {
+      "Set up job": [
+        "success",
+        1.0
+      ],
+      "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683": [
+        "success",
+        26.0
+      ],
+      "Record identity and prepare reversible controls": [
+        "success",
+        1.0
+      ],
+      "Check immutable candidate ancestry": [
+        "success",
+        0.0
+      ],
+      "Run both original gates and propagate both outcomes": [
+        "success",
+        135.0
+      ],
+      "Verify byte-for-byte withdrawal": [
+        "success",
+        0.0
+      ],
+      "Preserve all command outputs and timings": [
+        "success",
+        1.0
+      ],
+      "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683": [
+        "success",
+        0.0
+      ],
+      "Complete job": [
+        "success",
+        0.0
+      ]
+    },
+    "log_flags": [
+      "2026-12-05T04:40:34.9929709Z Ran 25 tests in 118.042s",
+      "2026-12-05T04:40:37.0634263Z Ran 39 tests in 1.978s",
+      "2026-12-05T04:40:43.1707551Z Ran 24 tests in 6.026s",
+      "2026-12-05T04:40:43.5796881Z Ran 5 tests in 0.355s",
+      "2026-12-05T04:40:51.2979950Z Ran 22 tests in 7.582s",
+      "2026-12-05T04:40:51.3785472Z Ran 5 tests in 0.018s",
+      "2026-12-05T04:40:51.3788874Z evidence self-tests exit=0; checkout freshness exit=0"
+    ],
+    "artifact": [
+      15915810319,
+      "sha256:e24cb2d58ef0d36242e7268ecf6d48f5754bfed171b95747cf4265014b75575b"
+    ],
+    "checkout": [
+      "99d4eb0f1dde5f8015f3c49945c3554662410623",
+      "8e81f7c5ea0fc5ef422209eb30965b2d4ec19942"
+    ],
+    "groups": [
+      0,
+      0
+    ],
+    "commands": {
+      "evidence_architecture.py": {
+        "argv": "python3 -B .github/scripts/evidence_architecture.py check --root . ",
+        "duration": 0.813,
+        "start_ns": 1796445555305433321,
+        "end_ns": 1796445556118060010,
+        "rc": 0,
+        "result": {
+          "exclusionCount": 312,
+          "inputKey": "bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496",
+          "ok": true,
+          "origins": [
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd",
+              "receiptSha256": "3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd",
+              "runAttempt": "1",
+              "runId": "46705962368",
+              "sourceHead": "1f0716dfaa74ca86ad607e08e6e6a1016c7284cf"
+            },
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/411041fc65ad30f950419f0ff4ff228bb037f956046f17278eb71d0f81091ffd",
+              "receiptSha256": "411041fc65ad30f950419f0ff4ff228bb037f956046f17278eb71d0f81091ffd",
+              "runAttempt": "1",
+              "runId": "47073636070",
+              "sourceHead": "3d0bfd69c9d6925fd96d20c880d1636df0c048d3"
+            },
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/f4b06a71db7e0f0fcf93c6bded02e4f8cabfd080f54c64d8f2942490c56c0f91",
+              "receiptSha256": "f4b06a71db7e0f0fcf93c6bded02e4f8cabfd080f54c64d8f2942490c56c0f91",
+              "runAttempt": "1",
+              "runId": "47062006261",
+              "sourceHead": "eebc555cc0768a63bf5b7e98878fa8cdeacdb7a0"
+            }
+          ],
+          "ownedCount": 374,
+          "selected": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd"
+        }
+      },
+      "evidence_candidate_monotonic.py": {
+        "argv": "python3 -B .github/scripts/evidence_candidate_monotonic.py --root . --base 16f64b652bf9100c8db1d563dbba5b1c7f42a459 --head 99d4eb0f1dde5f8015f3c49945c3554662410623 ",
+        "duration": 0.07,
+        "start_ns": 1796445516677248110,
+        "end_ns": 1796445516746789979,
+        "rc": 0,
+        "result": {
+          "added_candidates": 156,
+          "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+          "base_candidates": 1497,
+          "base_is_subset": true,
+          "head": "99d4eb0f1dde5f8015f3c49945c3554662410623",
+          "head_candidates": 1653,
+          "schema": "geometry-mutation-candidate-monotonic/1"
+        }
+      },
+      "evidence_records.py": {
+        "argv": "python3 -B .github/scripts/evidence_records.py check --root . ",
+        "duration": 38.509,
+        "start_ns": 1796445516785481682,
+        "end_ns": 1796445555294901111,
+        "rc": 0,
+        "result": {
+          "binary_bytes_reverified": false,
+          "counts": {
+            "blocked": 0,
+            "crashed": 1,
+            "equivalent": 5,
+            "invalid": 0,
+            "killed": 143,
+            "retired": 3,
+            "stale": 0,
+            "survived": 0,
+            "unrun": 0
+          },
+          "records": 152,
+          "strict_exit": 0
+        }
+      },
+      "test_evidence_architecture.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_architecture.py ",
+        "duration": 7.709,
+        "start_ns": 1796445643582256598,
+        "end_ns": 1796445651291663488,
+        "rc": 0,
+        "count": 22,
+        "skipped": []
+      },
+      "test_evidence_candidate_monotonic.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_candidate_monotonic.py ",
+        "duration": 0.401,
+        "start_ns": 1796445643173076284,
+        "end_ns": 1796445643574318558,
+        "rc": 0,
+        "count": 5,
+        "skipped": []
+      },
+      "test_evidence_candidates.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_candidates.py ",
+        "duration": 2.058,
+        "start_ns": 1796445634995563079,
+        "end_ns": 1796445637053960817,
+        "rc": 0,
+        "count": 39,
+        "skipped": []
+      },
+      "test_evidence_records.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_records.py ",
+        "duration": 118.201,
+        "start_ns": 1796445516785302903,
+        "end_ns": 1796445634986522485,
+        "rc": 0,
+        "count": 25,
+        "skipped": []
+      },
+      "test_evidence_train.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_train.py ",
+        "duration": 6.102,
+        "start_ns": 1796445637063234867,
+        "end_ns": 1796445643165194847,
+        "rc": 0,
+        "count": 24,
+        "skipped": []
+      },
+      "test_evidence_workflow.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_workflow.py ",
+        "duration": 0.071,
+        "start_ns": 1796445651300607375,
+        "end_ns": 1796445651371660332,
+        "rc": 0,
+        "count": 5,
+        "skipped": []
+      }
+    },
+    "mutations": {
+      "live-red.json": {
+        "path": "geometry-core/domain-decoupling/product-architecture-receipt.json",
+        "original": "e797bc2a2c4690e9fba8e445661d01acbaaa2cfdbbb5b4399515d609298b0fb5",
+        "changed": "f049247873c0f3429b2b712c91de8572fc9d0ffe43630c39f42aa7194377a5e8",
+        "restored": "e797bc2a2c4690e9fba8e445661d01acbaaa2cfdbbb5b4399515d609298b0fb5"
+      },
+      "self-red.json": {
+        "path": ".gitattributes",
+        "original": "a5f4dc4aef71de6ec625e677ea7550208283a740bd38d60f79babfdf8f43c082",
+        "changed": "d05fed6fd555a0cdfe9b434b05386f404564fa49fa25ec20c65e4d3e7dfbc028",
+        "restored": "a5f4dc4aef71de6ec625e677ea7550208283a740bd38d60f79babfdf8f43c082"
+      }
+    }
+  },
+  "candidate": {
+    "job": 145547429141,
+    "conclusion": "success",
+    "seconds": 201.0,
+    "steps": {
+      "Set up job": [
+        "success",
+        1.0
+      ],
+      "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683": [
+        "success",
+        24.0
+      ],
+      "Record identity and prepare reversible controls": [
+        "success",
+        0.0
+      ],
+      "Check immutable candidate ancestry": [
+        "success",
+        1.0
+      ],
+      "Run both original gates and propagate both outcomes": [
+        "success",
+        173.0
+      ],
+      "Verify byte-for-byte withdrawal": [
+        "success",
+        0.0
+      ],
+      "Preserve all command outputs and timings": [
+        "success",
+        1.0
+      ],
+      "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683": [
+        "success",
+        0.0
+      ],
+      "Complete job": [
+        "success",
+        0.0
+      ]
+    },
+    "log_flags": [
+      "2026-12-05T04:41:10.5592161Z Ran 25 tests in 155.760s",
+      "2026-12-05T04:41:12.5023218Z Ran 39 tests in 1.844s",
+      "2026-12-05T04:41:18.3314537Z Ran 24 tests in 5.745s",
+      "2026-12-05T04:41:18.7277605Z Ran 5 tests in 0.336s",
+      "2026-12-05T04:41:26.9981769Z Ran 22 tests in 8.173s",
+      "2026-12-05T04:41:27.0730090Z Ran 5 tests in 0.017s",
+      "2026-12-05T04:41:27.0732428Z evidence self-tests exit=0; checkout freshness exit=0"
+    ],
+    "artifact": [
+      15916070357,
+      "sha256:d6f80aa3c1ed7e81028534b8f444334cc19857e2387caf3146383885729139d9"
+    ],
+    "checkout": [
+      "8292aefdc48691951fc3a10592abb29035493089",
+      "63f47375b072fb07f9f4a0416c7a503d5d6ed662"
+    ],
+    "groups": [
+      0,
+      0
+    ],
+    "commands": {
+      "evidence_architecture.py": {
+        "argv": "python3 -B .github/scripts/evidence_architecture.py check --root . ",
+        "duration": 1.008,
+        "start_ns": 1796445565881023446,
+        "end_ns": 1796445566889493765,
+        "rc": 0,
+        "result": {
+          "exclusionCount": 312,
+          "inputKey": "bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496",
+          "ok": true,
+          "origins": [
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd",
+              "receiptSha256": "3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd",
+              "runAttempt": "1",
+              "runId": "46705962368",
+              "sourceHead": "1f0716dfaa74ca86ad607e08e6e6a1016c7284cf"
+            },
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/411041fc65ad30f950419f0ff4ff228bb037f956046f17278eb71d0f81091ffd",
+              "receiptSha256": "411041fc65ad30f950419f0ff4ff228bb037f956046f17278eb71d0f81091ffd",
+              "runAttempt": "1",
+              "runId": "47073636070",
+              "sourceHead": "3d0bfd69c9d6925fd96d20c880d1636df0c048d3"
+            },
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/f4b06a71db7e0f0fcf93c6bded02e4f8cabfd080f54c64d8f2942490c56c0f91",
+              "receiptSha256": "f4b06a71db7e0f0fcf93c6bded02e4f8cabfd080f54c64d8f2942490c56c0f91",
+              "runAttempt": "1",
+              "runId": "47062006261",
+              "sourceHead": "eebc555cc0768a63bf5b7e98878fa8cdeacdb7a0"
+            }
+          ],
+          "ownedCount": 374,
+          "selected": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd"
+        }
+      },
+      "evidence_candidate_monotonic.py": {
+        "argv": "python3 -B .github/scripts/evidence_candidate_monotonic.py --root . --base 16f64b652bf9100c8db1d563dbba5b1c7f42a459 --head 8292aefdc48691951fc3a10592abb29035493089 ",
+        "duration": 0.066,
+        "start_ns": 1796445514519493642,
+        "end_ns": 1796445514585346057,
+        "rc": 0,
+        "result": {
+          "added_candidates": 156,
+          "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+          "base_candidates": 1497,
+          "base_is_subset": true,
+          "head": "8292aefdc48691951fc3a10592abb29035493089",
+          "head_candidates": 1653,
+          "schema": "geometry-mutation-candidate-monotonic/1"
+        }
+      },
+      "evidence_records.py": {
+        "argv": "python3 -B .github/scripts/evidence_records.py check --root . ",
+        "duration": 51.231,
+        "start_ns": 1796445514642358044,
+        "end_ns": 1796445565872894842,
+        "rc": 0,
+        "result": {
+          "binary_bytes_reverified": false,
+          "counts": {
+            "blocked": 0,
+            "crashed": 1,
+            "equivalent": 5,
+            "invalid": 0,
+            "killed": 143,
+            "retired": 3,
+            "stale": 0,
+            "survived": 0,
+            "unrun": 0
+          },
+          "records": 152,
+          "strict_exit": 0
+        }
+      },
+      "test_evidence_architecture.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_architecture.py ",
+        "duration": 8.263,
+        "start_ns": 1796445678729911436,
+        "end_ns": 1796445686992609428,
+        "rc": 0,
+        "count": 22,
+        "skipped": []
+      },
+      "test_evidence_candidate_monotonic.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_candidate_monotonic.py ",
+        "duration": 0.388,
+        "start_ns": 1796445678333768136,
+        "end_ns": 1796445678721555316,
+        "rc": 0,
+        "count": 5,
+        "skipped": []
+      },
+      "test_evidence_candidates.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_candidates.py ",
+        "duration": 1.932,
+        "start_ns": 1796445670561679691,
+        "end_ns": 1796445672493216225,
+        "rc": 0,
+        "count": 39,
+        "skipped": []
+      },
+      "test_evidence_records.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_records.py ",
+        "duration": 155.911,
+        "start_ns": 1796445514642358625,
+        "end_ns": 1796445670553818200,
+        "rc": 0,
+        "count": 25,
+        "skipped": []
+      },
+      "test_evidence_train.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_train.py ",
+        "duration": 5.824,
+        "start_ns": 1796445672502559741,
+        "end_ns": 1796445678326075237,
+        "rc": 0,
+        "count": 24,
+        "skipped": []
+      },
+      "test_evidence_workflow.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_workflow.py ",
+        "duration": 0.066,
+        "start_ns": 1796445687000652758,
+        "end_ns": 1796445687067056444,
+        "rc": 0,
+        "count": 5,
+        "skipped": []
+      }
+    },
+    "mutations": {}
+  },
+  "self-red": {
+    "job": 145547429182,
+    "conclusion": "failure",
+    "seconds": 157.0,
+    "steps": {
+      "Set up job": [
+        "success",
+        1.0
+      ],
+      "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683": [
+        "success",
+        23.0
+      ],
+      "Record identity and prepare reversible controls": [
+        "success",
+        0.0
+      ],
+      "Check immutable candidate ancestry": [
+        "success",
+        0.0
+      ],
+      "Run both original gates and propagate both outcomes": [
+        "failure",
+        129.0
+      ],
+      "Verify byte-for-byte withdrawal": [
+        "success",
+        0.0
+      ],
+      "Preserve all command outputs and timings": [
+        "success",
+        1.0
+      ],
+      "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683": [
+        "success",
+        1.0
+      ],
+      "Complete job": [
+        "success",
+        0.0
+      ]
+    },
+    "log_flags": [
+      "2026-12-05T04:40:28.0780472Z Ran 25 tests in 114.936s",
+      "2026-12-05T04:40:29.6602480Z Ran 39 tests in 1.505s",
+      "2026-12-05T04:40:34.4010886Z Ran 24 tests in 4.676s",
+      "2026-12-05T04:40:34.7146856Z Ran 5 tests in 0.266s",
+      "2026-12-05T04:40:41.1741067Z Ran 22 tests in 6.382s",
+      "2026-12-05T04:40:41.2334146Z Ran 5 tests in 0.014s",
+      "2026-12-05T04:40:41.2334429Z evidence self-tests exit=1; checkout freshness exit=0",
+      "2026-12-05T04:40:41.2344880Z ##[error]Process completed with exit code 1."
+    ],
+    "artifact": [
+      15915678142,
+      "sha256:78d0401c3860adc56c55b4dcc687a1a884051c0fb52f26fc7f85724a0fd7f6fb"
+    ],
+    "checkout": [
+      "99d4eb0f1dde5f8015f3c49945c3554662410623",
+      "8e81f7c5ea0fc5ef422209eb30965b2d4ec19942"
+    ],
+    "groups": [
+      1,
+      0
+    ],
+    "commands": {
+      "evidence_architecture.py": {
+        "argv": "python3 -B .github/scripts/evidence_architecture.py check --root . ",
+        "duration": 0.795,
+        "start_ns": 1796445551028084566,
+        "end_ns": 1796445551823140226,
+        "rc": 0,
+        "result": {
+          "exclusionCount": 312,
+          "inputKey": "bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496",
+          "ok": true,
+          "origins": [
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd",
+              "receiptSha256": "3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd",
+              "runAttempt": "1",
+              "runId": "46705962368",
+              "sourceHead": "1f0716dfaa74ca86ad607e08e6e6a1016c7284cf"
+            },
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/411041fc65ad30f950419f0ff4ff228bb037f956046f17278eb71d0f81091ffd",
+              "receiptSha256": "411041fc65ad30f950419f0ff4ff228bb037f956046f17278eb71d0f81091ffd",
+              "runAttempt": "1",
+              "runId": "47073636070",
+              "sourceHead": "3d0bfd69c9d6925fd96d20c880d1636df0c048d3"
+            },
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/f4b06a71db7e0f0fcf93c6bded02e4f8cabfd080f54c64d8f2942490c56c0f91",
+              "receiptSha256": "f4b06a71db7e0f0fcf93c6bded02e4f8cabfd080f54c64d8f2942490c56c0f91",
+              "runAttempt": "1",
+              "runId": "47062006261",
+              "sourceHead": "eebc555cc0768a63bf5b7e98878fa8cdeacdb7a0"
+            }
+          ],
+          "ownedCount": 374,
+          "selected": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/bf7adfc96ad65cb059f5c109a0f362ff78627d64a0cbe2bc1ac358fb9e2d2496/3c7edf51d0282b88af0ec43abc6d54deefc27d19aa61461b761a18f4438f12dd"
+        }
+      },
+      "evidence_candidate_monotonic.py": {
+        "argv": "python3 -B .github/scripts/evidence_candidate_monotonic.py --root . --base 16f64b652bf9100c8db1d563dbba5b1c7f42a459 --head 99d4eb0f1dde5f8015f3c49945c3554662410623 ",
+        "duration": 0.051,
+        "start_ns": 1796445512897925342,
+        "end_ns": 1796445512949012800,
+        "rc": 0,
+        "result": {
+          "added_candidates": 156,
+          "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+          "base_candidates": 1497,
+          "base_is_subset": true,
+          "head": "99d4eb0f1dde5f8015f3c49945c3554662410623",
+          "head_candidates": 1653,
+          "schema": "geometry-mutation-candidate-monotonic/1"
+        }
+      },
+      "evidence_records.py": {
+        "argv": "python3 -B .github/scripts/evidence_records.py check --root . ",
+        "duration": 38.024,
+        "start_ns": 1796445512997241237,
+        "end_ns": 1796445551021015461,
+        "rc": 0,
+        "result": {
+          "binary_bytes_reverified": false,
+          "counts": {
+            "blocked": 0,
+            "crashed": 1,
+            "equivalent": 5,
+            "invalid": 0,
+            "killed": 143,
+            "retired": 3,
+            "stale": 0,
+            "survived": 0,
+            "unrun": 0
+          },
+          "records": 152,
+          "strict_exit": 0
+        }
+      },
+      "test_evidence_architecture.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_architecture.py ",
+        "duration": 6.453,
+        "start_ns": 1796445634716340839,
+        "end_ns": 1796445641169489052,
+        "rc": 0,
+        "count": 22,
+        "skipped": []
+      },
+      "test_evidence_candidate_monotonic.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_candidate_monotonic.py ",
+        "duration": 0.307,
+        "start_ns": 1796445634403060064,
+        "end_ns": 1796445634709784182,
+        "rc": 0,
+        "count": 5,
+        "skipped": []
+      },
+      "test_evidence_candidates.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_candidates.py ",
+        "duration": 1.573,
+        "start_ns": 1796445628080054465,
+        "end_ns": 1796445629653261171,
+        "rc": 0,
+        "count": 39,
+        "skipped": []
+      },
+      "test_evidence_records.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_records.py ",
+        "duration": 115.076,
+        "start_ns": 1796445512997150070,
+        "end_ns": 1796445628073392261,
+        "rc": 0,
+        "count": 25,
+        "skipped": []
+      },
+      "test_evidence_train.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_train.py ",
+        "duration": 4.737,
+        "start_ns": 1796445629659723616,
+        "end_ns": 1796445634396529876,
+        "rc": 0,
+        "count": 24,
+        "skipped": []
+      },
+      "test_evidence_workflow.py": {
+        "argv": "python3 -B .github/scripts/test_evidence_workflow.py ",
+        "duration": 0.052,
+        "start_ns": 1796445641176068848,
+        "end_ns": 1796445641228232754,
+        "rc": 1,
+        "count": 5,
+        "skipped": [],
+        "failure": [
+          "test_architecture_refresh_does_not_dispatch_mutants (__main__.EvidenceWorkflowTests.test_architecture_refresh_does_not_dispatch_mutants) ... ok",
+          "test_evidence_bytes_survive_an_autocrlf_checkout (__main__.EvidenceWorkflowTests.test_evidence_bytes_survive_an_autocrlf_checkout) ... ",
+          "  test_evidence_bytes_survive_an_autocrlf_checkout (__main__.EvidenceWorkflowTests.test_evidence_bytes_survive_an_autocrlf_checkout) (path='tests/mutants_results.json') ... FAIL",
+          "test_full_mutation_workflow_keeps_original_execution_and_packages_architecture (__main__.EvidenceWorkflowTests.test_full_mutation_workflow_keeps_original_execution_and_packages_architecture) ... ok",
+          "test_native_materializes_before_original_pinned_ledger_check (__main__.EvidenceWorkflowTests.test_native_materializes_before_original_pinned_ledger_check) ... ok",
+          "test_repo_store_is_a_required_unconditional_check (__main__.EvidenceWorkflowTests.test_repo_store_is_a_required_unconditional_check) ... ok",
+          "",
+          "======================================================================",
+          "FAIL: test_evidence_bytes_survive_an_autocrlf_checkout (__main__.EvidenceWorkflowTests.test_evidence_bytes_survive_an_autocrlf_checkout) (path='tests/mutants_results.json')",
+          "----------------------------------------------------------------------",
+          "Traceback (most recent call last):",
+          "  File \"/home/runner/work/geometry-axiom/geometry-axiom/.github/scripts/test_evidence_workflow.py\", line 112, in test_evidence_bytes_survive_an_autocrlf_checkout",
+          "    self.assertEqual((root / relative).read_bytes(), raw,",
+          "    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "                     \"checkout must preserve the bytes committed by the evidence producer\")",
+          "                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+          "AssertionError: b'original evidence bytes\\r\\nsecond line\\r\\n' != b'original evidence bytes\\nsecond line\\n' : checkout must preserve the bytes committed by the evidence producer",
+          "",
+          "----------------------------------------------------------------------",
+          "Ran 5 tests in 0.014s",
+          "",
+          "FAILED (failures=1)"
+        ]
+      }
+    },
+    "mutations": {
+      "self-red.json": {
+        "path": ".gitattributes",
+        "original": "a5f4dc4aef71de6ec625e677ea7550208283a740bd38d60f79babfdf8f43c082",
+        "changed": "d05fed6fd555a0cdfe9b434b05386f404564fa49fa25ec20c65e4d3e7dfbc028",
+        "restored": "a5f4dc4aef71de6ec625e677ea7550208283a740bd38d60f79babfdf8f43c082"
+      }
+    }
+  }
+}
