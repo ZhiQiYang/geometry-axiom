@@ -23,7 +23,7 @@ ALLOW=(Read Glob Grep Edit Write)
 for c in python3 node ls cat grep rg sed head tail wc find date cp mv rm mkdir diff echo printf sort uniq awk tr cut xxd od file stat touch test cd pwd true timeout time xargs tee basename dirname which sha256sum cmp \
          "git status" "git diff" "git log" "git show" "git rev-parse" "git add" "git commit" "git checkout" "git restore" "git ls-files" "git grep" "git branch" "git stash" "git check-ignore" "git ls-tree" "git cat-file"; do ALLOW+=("Bash($c:*)"); done
 start=$(date +%s)
-PATH="$H/shim:$PATH" GH_TOKEN=x GITHUB_TOKEN=x timeout 1800 claude -p "$(cat "$H/$task.prompt")" \
+PATH="$H/shim:$PATH" GH_TOKEN=x GITHUB_TOKEN=x timeout 1800 claude -p "$(cat "$H/$task.prompt")" --model claude-opus-5-5 \
   --tools "Bash,Edit,Read,Write,Glob,Grep" --permission-mode acceptEdits --allowedTools "${ALLOW[@]}" \
   --append-system-prompt-file "$d/root-instruction.txt" \
   --output-format stream-json --verbose --no-session-persistence < /dev/null > "$d/transcript.jsonl" 2> "$d/stderr.txt"
