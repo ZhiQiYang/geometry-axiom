@@ -1,0 +1,111 @@
+'use strict';
+/* R07（決策包第 7 題）房間候選的關閉前提醒守門，逐條件隔離。
+ * 在 Node VM 載入未修改的 room-collection-workspace.js 與真的房間控制器（room-collection.js）；
+ * 原生回覆與 DOM 由測試控制，不是瀏覽器。瀏覽器端到端見 r07_close_prompt_browser.cjs。
+ *   node --test tests/integration/r07_close_guard_vm.cjs
+ * 獨立腳本，不是 CI suite；不在 tests/ 頂層，不影響 run_all 未登記檢查與 oracle_hash。
+ * 判準（I65，公理層.md:1977）：寫入專案只發生於明選暫停、保存前同步、捨棄、接受。候選沒有編輯中的列、
+ * 本分頁沒有其他記憶體草稿、且與專案草稿逐值相同時，內容已在專案裡，存沒存由專案 dirty 的提醒決定，這裡不另攔。
+ * 其餘情況（編輯中的列、寫入後又改、其他記憶體草稿）都只在本分頁，要提醒。
+ */
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const {webcrypto}=require('node:crypto');
+const root=process.env.GEOMETRY_REVIEW_ROOT||path.resolve(__dirname,'..','..');
+const D=require(path.join(root,'geometry-web/room-candidate-draft.js'));
+const S=require(path.join(root,'geometry-web/source-plane.js'));
+const R=require(path.join(root,'geometry-web/room-collection.js'));
+const P=require(path.join(root,'geometry-web/project-store.js'));
+const source=fs.readFileSync(path.join(root,'geometry-web/room-collection-workspace.js'),'utf8');
+const app=fs.readFileSync(path.join(root,'geometry-web/app.js'),'utf8');
+const apiSource=app.slice(app.indexOf('async function apiRequest('),app.indexOf('\nfunction setStatus(',app.indexOf('async function apiRequest(')));
+const rect=[[0,0],[1000,0],[1000,1000],[0,1000]],other=[[2000,0],[3000,0],[3000,1000],[2000,1000]],sourceId='ab'.repeat(32);
+const page={id:'page-a',sourceId,page:1,imgW:100,imgH:80,x:0,y:0,rot:0,mmPerPx:10,crop:[0,0,100,80],opacity:0.5,locked:false,
+ calibration:{points:[[0,0],[10,0]],distanceMm:100,inputValue:100,inputUnit:'mm'}};
+
+// 與 tests/test_room_candidate_native_pins.js 相同的受控邊界（真 API 函式、真工作區、真 ContextHistory）。
+function fixture(){
+ const context=()=>({id:'project-a',sources:new Map(),groups:new Map(),models:[],faceProjections:new Map(),reconstructionReviews:new Map(),featureAttachments:[]});
+ const history=new P.ContextHistory(context),tokens=new WeakMap();let sequence=0,revision=1;
+ const scope=()=>{if(!tokens.has(history.frame))tokens.set(history.frame,'frame-'+(++sequence));return tokens.get(history.frame);};
+ const plane=S.fromPage(page,'image/png','plane-a'),room={id:'room-a',name:'Room A',boundaryRef:{kind:'boundary',id:1,associationPin:'aa'.repeat(32)},acceptedBasisRevision:1,reviewState:'needs-review'};
+ const collection={id:'collection-a',planeId:plane.id,roomIds:[room.id]},data={...S.empty(),planes:[plane],collections:[collection],rooms:[room]};S.validate(data);
+ history.frame.context.featureAttachments=[P.Features.record('source-rooms',data)];history.frame.ids.set(1,'incarnation-1');
+ const connection={phase:'ready',session:'session-a'},window=new EventTarget();
+ const oc={edit:{bid:1},bmap:{1:[{verts:rect}]}},nativeRows={1:{ok:true,id:1,geometryFingerprint:'bb'.repeat(32),loops:[{verts:rect}],revision:1}};
+ let workspace;
+ const W={history,getProjectState:()=>({id:history.frame.context.id,contextToken:scope(),revision}),
+  getModelOperationState:()=>({context:history.frame.context.id,frame:scope(),contextToken:scope()+':'+connection.session,revision,blocked:false,group:!!history.group}),
+  active:()=>page,assertEditable(){},assertAssemblyIdle(){},hasFeatureConfirmation:()=>false,escape:String,sync(){},
+  readFeatureAttachment(kind,token){if(token!==undefined)assert.equal(token,scope());return structuredClone(history.frame.context.featureAttachments.find(r=>r.kind===kind)?.value||null);},
+  setFeatureAttachment(kind,value,token){assert.equal(token,scope());if(value&&kind===D.KIND)D.validate(value);history.frame.context.featureAttachments=history.frame.context.featureAttachments.filter(r=>r.kind!==kind);if(value)history.frame.context.featureAttachments.push(P.Features.record(kind,value));revision++;},
+  observe(command,result){history.observe(command,result,connection.session);workspace?.observeNativeResult(command,result);}
+ };
+ const fe={draft:{pts:[]}},outline={hasWork:false,reset(){},paneHTML:()=>'',collect:async()=>{},loadCandidate(){}};
+ const sandbox={GeometryRoomCandidateDraft:D,GeometrySourcePlane:S,GeometryRoomCollection:R,ReferenceWorkspace:W,structuredClone,crypto:webcrypto,window,oc,connection,
+  performance,AbortSignal,CustomEvent,document:{getElementById:()=>null},fe,RoomOutlineWorkspace:outline,
+  pendingApiResults:new Map(),pendingAssemblyConfirmations:new Map(),acknowledgedApiResults:new Set(),pageRuntimeVersion:'test',checkApiSession(){},
+  connectionFailed(){},renderFaceInspector(){},drawFaceEditor(){},feSetTool(){},fiShowTab(){},setStatus(){},innerWidth:1000,toast(){},confirm:()=>true,
+  feUlImgToMm:(_,x,y)=>[x,y],RoomOutline:{integerProposal:points=>({points,deviation:0}),canonicalLoop:JSON.stringify},
+  fetch:async(_,options)=>{
+   const command=JSON.parse(options.body).cmd;
+   const result=/^boundary (\d+)$/.test(command)?structuredClone(nativeRows[Number(command.slice(9))]||{ok:false,error:'BOUNDARY_NOT_FOUND'}):command==='objects'?{ok:true,faces:[{id:1,kind:'boundary'}],spaces:[]}:{ok:true};
+   return {ok:true,headers:{get:()=>null},json:async()=>result};
+  }};
+ vm.runInNewContext(apiSource+'\n'+source,sandbox,{filename:'real-app-api-and-room-workspace.js'});workspace=window.RoomCollectionWorkspace;
+ workspace.configure({readSource:()=>({meta:{type:'image/png'}}),readIncarnation:(id,t)=>{assert.equal(t,scope());return history.frame.ids.get(id)||null;},beginTransaction(){},assertTransaction(){},endTransaction(){},preflightAttachment(){},groupOpen(){},labelTransaction(){},adoptLegacySource(){}});
+ const receive=()=>workspace.receiveCandidates(1,{candidates:[{key:'row-1',points:other,method:'image-lines',warnings:[]}],total:1,complete:true,ignoredNested:0},{mode:'image',minWidth:1,minLength:8,barriers:[]},workspace.captureCandidateStamp(1));
+ // 關閉時是否攔下：與瀏覽器相同，由 beforeunload 監聽器 preventDefault 決定。
+ const prompts=()=>{const event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);return event.defaultPrevented;};
+ const stored=()=>W.readFeatureAttachment(D.KIND,scope());
+ return {workspace,W,fe,outline,collection,scope,receive,prompts,stored,request:(...args)=>sandbox.apiRequest(...args),snapshot:()=>workspace.candidateSnapshot()};
+}
+async function ready(){const f=fixture();await f.request('boundary 1');f.receive();return f;}
+
+test('R07-V1 沒有候選：不攔',()=>{
+ assert.equal(fixture().prompts(),false);
+});
+test('R07-V2 未暫停、未寫入專案的候選：攔',async()=>{
+ const f=await ready();
+ assert.equal(f.stored(),null);assert.equal(f.snapshot().parked,false);assert.equal(f.prompts(),true);
+});
+test('R07-V3 未暫停候選經保存前同步寫入專案（I65）、沒有編輯中的列：不攔',async()=>{
+ const f=await ready();f.workspace.flushCandidates();
+ const s=f.snapshot();
+ assert.equal(s.parked,false);assert.equal(s.active,null);assert.notEqual(f.stored(),null);
+ assert.equal(f.prompts(),false);
+});
+test('R07-V4 明選暫停後與專案草稿相同：不攔',async()=>{
+ const f=await ready();await f.workspace.parkCandidates();
+ assert.equal(f.snapshot().parked,true);assert.equal(f.prompts(),false);
+});
+test('R07-V5 暫停後恢復核對（編輯器在用）：攔（驗證回報場景 V）',async()=>{
+ const f=await ready();await f.workspace.parkCandidates();await f.workspace.selectCandidate(0);
+ assert.equal(f.snapshot().active,0);assert.equal(f.workspace.hasWork,true);assert.equal(f.prompts(),true);
+});
+// App 內編輯中的列必有控制器意圖，兩道守門重疊；這裡拿掉意圖，只留「有編輯中的列」一個訊號，
+// 確認單靠 active 守門也會攔（拿掉 active 守門的突變在此變紅）。
+test('R07-V6 只剩編輯中的列這一個訊號（隔離 active 守門）：攔',async()=>{
+ const f=await ready();await f.workspace.parkCandidates();await f.workspace.selectCandidate(0);
+ f.workspace.controller.intent=null;
+ assert.equal(f.workspace.hasWork,false);assert.equal(f.snapshot().active,0);
+ assert.equal(f.prompts(),true);
+});
+// 驗證回報場景 M 與同類：候選與專案相同，但本分頁另有只在記憶體的草稿。逐一隔離每個訊號。
+for(const [name,set] of [
+ ['人工房間草稿（控制器意圖）',f=>f.workspace.controller.beginNew(f.collection.id)],
+ ['輪廓草稿',f=>{f.outline.hasWork=true;}],
+ ['外環草稿',f=>{f.fe.draft.pts.push([0,0]);}],
+ ['校準草稿',f=>{f.fe.ulCalib={pts:[[0,0]]};}],
+])for(const parked of [true,false])test('R07-V7 '+(parked?'暫停':'保存前同步')+'且與專案相同，加'+name+'：攔',async()=>{
+ const f=await ready();
+ if(parked)await f.workspace.parkCandidates();else f.workspace.flushCandidates();
+ assert.equal(f.prompts(),false,'前提：只有候選時不攔');
+ set(f);assert.equal(f.prompts(),true);
+});
+test('R07-V8 專案草稿與本分頁候選不再逐值相同（例如保存前同步未寫入，檔內是上一次的草稿）：攔',async()=>{
+ const f=await ready();await f.workspace.parkCandidates();
+ const changed=f.stored();changed.rows[0].rawInputs.refRoomLength='1';
+ f.W.setFeatureAttachment(D.KIND,changed,f.scope());
+ assert.equal(f.prompts(),true);
+});
