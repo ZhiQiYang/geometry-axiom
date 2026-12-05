@@ -1,0 +1,90 @@
+{
+  "artifact": 15912232579,
+  "digest": "sha256:6ba5730660e368c42553b03d9a23ea41c96fc3c81e57cd8b9d112ee6d9669602",
+  "results": [
+    {
+      "label": "original",
+      "app": "be472ee44686c22140b163464a0fe644183e7f35",
+      "test": "29afbbdc8631aacc5fec82884d9a84237824a93f",
+      "exit": 0,
+      "passed": 16,
+      "failed": 0,
+      "expected": null
+    },
+    {
+      "label": "original-M1",
+      "app": "4efce48d0c77db8c346891f077548d1f672cd60a",
+      "test": "29afbbdc8631aacc5fec82884d9a84237824a93f",
+      "exit": 0,
+      "passed": 16,
+      "failed": 0,
+      "expected": null
+    },
+    {
+      "label": "original-M4",
+      "app": "b1b72c8cf0444808fd770719d83cd5c01d446e84",
+      "test": "29afbbdc8631aacc5fec82884d9a84237824a93f",
+      "exit": 0,
+      "passed": 16,
+      "failed": 0,
+      "expected": null
+    },
+    {
+      "label": "protected",
+      "app": "be472ee44686c22140b163464a0fe644183e7f35",
+      "test": "fff5350b7c545e4237ef94f2d1db9a22b3ccd137",
+      "exit": 0,
+      "passed": 16,
+      "failed": 0,
+      "expected": null
+    },
+    {
+      "label": "protected-M1",
+      "app": "4efce48d0c77db8c346891f077548d1f672cd60a",
+      "test": "fff5350b7c545e4237ef94f2d1db9a22b3ccd137",
+      "exit": 1,
+      "passed": 15,
+      "failed": 1,
+      "expected": "H3_G2_EMPTY_SOURCE_AND_SKELETON_SHOW_PLACEMENT_ACTION"
+    },
+    {
+      "label": "restored-M1",
+      "app": "be472ee44686c22140b163464a0fe644183e7f35",
+      "test": "fff5350b7c545e4237ef94f2d1db9a22b3ccd137",
+      "exit": 0,
+      "passed": 16,
+      "failed": 0,
+      "expected": null
+    },
+    {
+      "label": "protected-M4",
+      "app": "b1b72c8cf0444808fd770719d83cd5c01d446e84",
+      "test": "fff5350b7c545e4237ef94f2d1db9a22b3ccd137",
+      "exit": 1,
+      "passed": 15,
+      "failed": 1,
+      "expected": "H3_G2_DERIVED_ACTION_OPENS_TIMBER_TAB"
+    },
+    {
+      "label": "restored-M4",
+      "app": "be472ee44686c22140b163464a0fe644183e7f35",
+      "test": "fff5350b7c545e4237ef94f2d1db9a22b3ccd137",
+      "exit": 0,
+      "passed": 16,
+      "failed": 0,
+      "expected": null
+    }
+  ],
+  "handoff": {
+    "direct": {
+      "scope": "surface",
+      "ids": []
+    },
+    "reached": {
+      "scope": "surface",
+      "ids": []
+    },
+    "label": "面 9 的鋪排承載面上有 2 支角材 · 前往角材",
+    "tab": "timber"
+  }
+}

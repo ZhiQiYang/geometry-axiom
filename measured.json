@@ -1,0 +1,42 @@
+{
+  "sha": "d74334e2f557b25bf6314b0ccc8e63df476e0e38",
+  "base": "ab4517f8f80db5f0160969afcfa9d62783c7d774",
+  "tree": "77d5f9be4da39e5a158dea4042ae4f712ee8a16c",
+  "branch": "codex/line4-h3-schedule-measured-20261205",
+  "run": 47473146680,
+  "artifact": 15912387664,
+  "digest": "sha256:99140bb7cfbc06eed9a27e4f7ed1be32e0b19c6a3b15f91867855f44d6dc257b",
+  "measure_run": 47472394552,
+  "measure_job": 145523826092,
+  "measure_artifact": 15912089910,
+  "report": {
+    "allowed_skips": 0,
+    "counted": true,
+    "crashed": false,
+    "env_problem": false,
+    "expected_problem": "",
+    "failed": 0,
+    "name": "node:source_schedule_app",
+    "passed": 16,
+    "process_exit_code": 0,
+    "ran": true,
+    "seconds": 0.2328810691833496,
+    "skipped": 0,
+    "total": 16
+  },
+  "source_sha256": "cc2fd11b3f0d8b1d5a2747a86966d57990ff442ebc2d7dabed8f31c48a6fb082",
+  "files": [
+    {
+      "path": "tests/native-costs.d/node__source_schedule_app.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2d955381f49224b855b77eeec262efa02bc07632"
+    },
+    {
+      "path": "tests/registry-evidence/native/cc2fd11b3f0d8b1d5a2747a86966d57990ff442ebc2d7dabed8f31c48a6fb082.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6d3e9a5bbf8b57eef64016ffcd844ab1a56faae"
+    }
+  ]
+}
