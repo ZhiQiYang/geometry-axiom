@@ -113,7 +113,9 @@ withProduct('PF5_SPACE_FORM_PREFILL: the real finish selector keeps exact copied
   const code=fs.readFileSync(path.join(web,'panel-fill-workspace.js'),'utf8'),start=code.indexOf('  function selectFinish('),end=code.indexOf('  function selectFill(',start);
   assert.ok(start>=0&&end>start);
   const s={snapshot:{finishSurfaces:[]},ids:{finishSurface:7},spaceFace:{frame:fixture().reply.hosts[0].frame}};
-  vm.runInNewContext(code.slice(start,end)+'\nselectFinish(s,"new");',{s,A:{definition:r=>r},clone,finishRecords:s=>s.snapshot.finishSurfaces,selectFill(){}});
+  const axes=code.indexOf('  const axisWord='),afterAxes=code.indexOf('  const parameters=',axes);
+  assert.ok(axes>=0&&afterAxes>axes,'SPACE11_REAL_NATIVE_PLACEMENT_HELPERS');
+  vm.runInNewContext(code.slice(axes,afterAxes)+code.slice(start,end)+'\nselectFinish(s,"new");',{s,list:v=>Array.isArray(v)?v:[],A:{definition:r=>r},clone,finishRecords:s=>s.snapshot.finishSurfaces,selectFill(){}});
   assert.equal(s.draft.origin[2],'2800','PF5_SPACE_FORM_EXACT_CEILING_HEIGHT');
   assert.deepEqual(clone([s.draft.origin,s.draft.U,s.draft.V,s.draft.N]),[['17','-23','2800'],'+X','+Y','+Z'],'PF5_SPACE_FORM_COPIES_EXACT_FRAME');
   assert.equal(s.draft.side,'','PF5_SPACE_SIDE_HAS_NO_DEFAULT');assert.deepEqual(clone(s.draft.obstacles),[],'PF5_SPACE_NO_AUTO_OBSTACLE');
@@ -128,7 +130,7 @@ withProduct('PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT: late render, focus or form r
     const context={state,oc,finishFaceOperationState:snapshot,finishFaceRecord:()=>record,ReferenceWorkspace:{getSpaceModels:()=>[record]},
       renderObjects:async options=>{calls.push('render');assert.equal(options.persistPositions,false);assert.ok(options.current());if(changeAt==='render')pin.session='changed';},
       close:()=>{calls.push('close');opened=false;},enterFocus:async(type,id)=>{calls.push('focus');oc.navigationSequence++;oc.focus={t:type,id};oc.edit={bid:id};if(changeAt==='focus')oc.navigationSequence++;},
-      fiShowTab:()=>calls.push('tab'),PanelFillWorkspace:{open:async(id,trigger,options)=>{calls.push('form');assert.ok(options.isCurrent());if(changeAt==='form')pin.session='changed';return true;}},
+      fiShowTab:()=>calls.push('tab'),PanelFillWorkspace:{open:async(id,trigger,third,fourth)=>{const options=fourth===undefined?third:fourth;if(fourth!==undefined)assert.equal(third,null);calls.push('form');assert.ok(options.isCurrent());if(changeAt==='form')pin.session='changed';return true;}},
       innerWidth:390,openPanel:()=>calls.push('drawer'),$:()=>null};
     vm.runInNewContext(code.slice(start,end)+'\nglobalThis.run=openFinishFaceCopy;',context);
     const result=await context.run({frame:fixture().reply.hosts[0].frame},71,{ownsPresentation:()=>opened&&pin.session==='service'});
@@ -138,3 +140,187 @@ withProduct('PF5_SPACE_NAVIGATION_OWNS_EVERY_AWAIT: late render, focus or form r
     if(changeAt==='form')assert.ok(!calls.includes('drawer'),'PF5_SPACE_LATE_FORM_ZERO_PRESENTATION');
   }
 });
+
+// Cross-check the existing source-return route and the native space-face route in the same workspace.
+{
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const siblingRoot = path.resolve(__dirname, '..');
+const root = fs.existsSync(path.join(siblingRoot,'geometry-web','panel-fill-workspace.js')) ? siblingRoot : process.env.TESTED_ROOT || process.cwd();
+const source = name => fs.readFileSync(path.join(root, 'geometry-web', name), 'utf8');
+const frame = {origin: [17, -23, 2800], U: '+X', V: '+Y', N: '+Z'};
+const placement = {id: 71, boundary: 71, origin: frame.origin, u: [1,0,0], v: [0,1,0], normal: [0,0,1]};
+const clone = value => JSON.parse(JSON.stringify(value));
+
+function fixture({placements=[]}={}) {
+  const record = {id: 'saved-model', label: '頂面'};
+  const state = {sequence: 3};
+  const oc = {focus: null, edit: null, navigationSequence: 5};
+  const pin = {context: {}, projectId: 'project', contextToken: 'context', session: 'bridge',
+    phase: 'ready', frame: {}, view: state.sequence, undo: {}, redo: null, group: null,
+    projectRevision: 4, nativeRevision: 8};
+  const sessions = [], requests = [], drawer = [];
+  const hooks = {afterRead: null, afterSurfaces: null};
+  const incarnations = new Map([[71, {id:'first'}]]);
+  let modelVisible = true, returned, livePlacement = placement;
+  const projectState = () => ({id:pin.projectId,contextToken:pin.contextToken});
+  const api = {
+    context: () => pin.context,
+    getProjectState: projectState,
+    getSpaceModels: () => [record],
+    history: {frame:{ids:incarnations}}
+  };
+  class Session {
+    constructor(boundaryId) {
+      this.boundaryId=boundaryId;this.owner={...pin,incarnation:incarnations.get(boundaryId)};
+      this.phase='loading';this.ids={finishSurface:1,panelFill:2,placement:3};
+      this.snapshot={finishSurfaces:[],panelFills:[],derivedPlacements:[]};
+      this.placements=clone(placements);this.sources={parameters:[]};this.objects={};this.contract={};sessions.push(this);
+    }
+    async read() { if(hooks.afterRead)await hooks.afterRead();this.phase='editing'; }
+    close() { this.retired=true;return true; }
+    invalidate(reason) {this.retired=true;this.phase='invalid';this.reason=reason;}
+    assertCurrent() {assert.equal(this.owner.context,pin.context);}
+    changed() {this.dirty=true;this.phase='editing';}
+  }
+  const window = {addEventListener(){},PanelFillAdapter:{clone,Session,canonical:JSON.stringify,
+    definition: r => r || null,isCurrent: owner => owner.context===pin.context && owner.session===pin.session},
+    EngineeringWorkspace:{open:async options=>{returned=options.onReturn;return true;}}};
+  const common = {window,oc,ReferenceWorkspace:api,document:{querySelector:()=>null,getElementById:()=>null},
+    connection:pin,innerWidth:390,fiShowTab(){},openPanel:name=>drawer.push(name),
+    async apiRequest(cmd){requests.push(cmd);assert.equal(cmd,'surfaces');if(hooks.afterSurfaces)await hooks.afterSurfaces();return {ok:true,surfaces:[livePlacement]};}};
+  const faceCode=source('panel-fill-workspace.js');
+  // Expose only the private material button action so this Node case can use its real
+  // callback. The owning bookmark and the open/suspend/resume functions remain private.
+  const anchor='  return {open,render,close,';
+  assert.equal(faceCode.split(anchor).length,2,'SPACE11_ORIGINAL_PANEL_PUBLIC_API');
+  assert.match(faceCode,/if\(action==='sources'\)\{[\s\S]*?onReturn:\(\)=>resumeFromSource\(bookmark\)/,'SPACE11_EXISTING_MATERIAL_RETURN_CALLBACK');
+  vm.runInNewContext(faceCode.replace(anchor,'globalThis.window.materialAction = () => act(active, "sources");\n  '+anchor),common);
+  const panel=window.PanelFillWorkspace;
+  const spaceCode=source('space-workspace.js');
+  const start=spaceCode.indexOf('  async function openFinishFaceCopy(');
+  const end=spaceCode.indexOf('  function clearSnapshotNavigation(',start);
+  assert.ok(start>=0 && end>start,'SPACE11_ORIGINAL_SPACE_CALLER');
+  const space={...common,state,PanelFillWorkspace:panel,$:()=>null,finishFaceRecord:()=>record,
+    finishFaceOperationState:()=>({...pin,navigation:oc.navigationSequence}),
+    renderObjects:async options=>{assert.ok(options.current());},
+    close:()=>{modelVisible=false;},enterFocus:async(type,id)=>{oc.navigationSequence++;oc.focus={t:type,id};oc.edit={bid:id};}};
+  vm.runInNewContext(spaceCode.slice(start,end)+'\nglobalThis.openCopied=openFinishFaceCopy;',space);
+  return {oc,pin,window,panel,sessions,requests,drawer,hooks,
+    setPlacement:v=>{livePlacement=v;},returned:()=>returned(),
+    copy:()=>space.openCopied({frame,sourcePlacementId:902},71,{ownsPresentation:()=>modelVisible})};
+}
+
+test('SPACE11_H4_CURRENT_COPY_REACHES_REAL_FORM',async()=>{
+  const f=fixture();
+  assert.equal(await f.copy(),true,'SPACE11_H4_CURRENT_COPY_REJECTED_AS_FOREIGN_CONTINUATION');
+  assert.equal(f.panel.activeFor(71),true);assert.deepEqual(f.requests,['surfaces']);
+  const s=f.sessions.at(-1);assert.deepEqual(clone(s.spaceFace.frame),frame,'SPACE11_H4_VALIDATED_NATIVE_FRAME');
+  assert.deepEqual(clone(s.draft.origin),['17','-23','2800']);
+  assert.deepEqual([s.draft.U,s.draft.V,s.draft.N,s.draft.side],['+X','+Y','+Z','']);
+  assert.deepEqual(f.drawer,['right']);
+});
+
+test('SPACE11_SPACE_COPY_SURVIVES_MATERIAL_RETURN',async()=>{
+  const f=fixture();
+  assert.equal(await f.copy(),true);
+  const before=f.sessions.at(-1);assert.ok(before.spaceFace,'SPACE11_COPY_HAS_SPACE_SOURCE');
+  before.draft.name='副本未提交的草稿';await f.window.materialAction();
+  assert.equal(f.panel.isOpen,false);
+  const resumed=await f.returned();
+  assert.ok(resumed,'SPACE11_COPY_RETURN_REOPENED');
+  assert.equal(resumed.draft.name,'副本未提交的草稿');
+  assert.ok(resumed.spaceFace,'SPACE11_COPY_RETURN_KEEPS_SPACE_SOURCE');
+  assert.deepEqual(clone(resumed.spaceFace.frame),frame,'SPACE11_COPY_RETURN_KEEPS_SPACE_FRAME');
+});
+
+test('SPACE11_COPY_RETURN_REAUTHENTICATES_NATIVE_FRAME_BEFORE_RESTORING_DRAFT',async()=>{
+  const f=fixture();
+  assert.equal(await f.copy(),true);
+  const first=f.sessions.at(-1),source=clone(first.spaceFace);
+  first.draft.name='已變更的副本框架待核對';
+  await f.window.materialAction();
+  f.setPlacement({...placement,origin:[17,-23,2801]});
+  assert.equal(await f.returned(),null,'SPACE11_CHANGED_NATIVE_COPY_CANNOT_RESUME');
+  assert.deepEqual(f.requests,['surfaces','surfaces'],'SPACE11_COPY_RETURN_REREADS_NATIVE_PLACEMENT');
+  const refused=f.sessions.at(-1);
+  assert.equal(refused.phase,'invalid');
+  assert.equal(refused.retired,true);
+  assert.equal(refused.draft.name,'已變更的副本框架待核對');
+  assert.match(refused.reason,/已複製面的原生框架已改變/);
+  assert.ok(!refused.spaceFace,'SPACE11_CHANGED_NATIVE_COPY_NEVER_MARKED_VERIFIED');
+  f.setPlacement(placement);
+  const retried=await f.returned();
+  assert.deepEqual(f.requests,['surfaces','surfaces','surfaces']);
+  assert.deepEqual(clone(retried.spaceFace),source,'SPACE11_NATIVE_FRAME_RESTORATION_REOPENS_AUTHENTIC_COPY');
+  assert.equal(retried.draft.name,first.draft.name);
+  assert.equal(await f.returned(),null,'SPACE11_COPY_RETURN_BOOKMARK_CONSUMED_ONCE');
+});
+
+test('SPACE11_VALIDATED_COPY_DOES_NOT_QUERY_THE_ORDINARY_PLACEMENT_FALLBACK',async()=>{
+  // Both paths have the same genuine frame values. Record which source supplies the draft.
+  function observeOrdinaryPlacementReads(f){
+    let reads=0;
+    f.hooks.afterRead=()=>{
+      const session=f.sessions.at(-1),placements=session.placements;
+      Object.defineProperty(session,'placements',{get(){reads++;return placements;}});
+    };
+    return ()=>reads;
+  }
+  const copied=fixture({placements:[placement]}),copyReads=observeOrdinaryPlacementReads(copied);
+  assert.equal(await copied.copy(),true);
+  assert.equal(copyReads(),0,'SPACE11_AUTHENTICATED_COPY_BYPASSES_ORDINARY_FRAME_PREFILL');
+  const ordinary=fixture({placements:[placement]}),ordinaryReads=observeOrdinaryPlacementReads(ordinary);
+  ordinary.oc.focus={t:'face',id:71,placementId:71};
+  assert.equal(await ordinary.panel.open(71,null),true);
+  assert.ok(ordinaryReads()>0,'SPACE11_ORDINARY_FACE_STILL_READS_PLACEMENT_PREFILL');
+  const draft=s=>[s.draft.origin,s.draft.U,s.draft.V,s.draft.N,s.draft.side];
+  assert.deepEqual(clone(draft(copied.sessions.at(-1))),[['17','-23','2800'],'+X','+Y','+Z','']);
+  assert.deepEqual(clone(draft(ordinary.sessions.at(-1))),clone(draft(copied.sessions.at(-1))));
+});
+
+test('SPACE11_B183_GENUINE_BOOKMARK_SURVIVES_FOREIGN_CONTINUATION',async()=>{
+  const f=fixture({placements:[placement]});f.oc.focus={t:'face',id:71,placementId:71};
+  assert.equal(await f.panel.open(71,null),true);
+  const draft=f.sessions.at(-1).draft;
+  assert.deepEqual(clone(draft.origin),['17','-23','2800'],'SPACE11_B183_ORDINARY_PLACEMENT_FALLBACK');
+  assert.deepEqual([draft.U,draft.V,draft.N,draft.side],['+X','+Y','+Z','']);
+  f.sessions.at(-1).draft.name='未提交的原草稿';await f.window.materialAction();
+  assert.equal(f.panel.isOpen,false);assert.equal(f.sessions.length,1);
+  const impostor={boundaryId:71,spaceFace:{frame},isCurrent:()=>true};
+  assert.equal(await f.panel.open(71,null,impostor),false,'SPACE11_FOREIGN_BOOKMARK_REJECTED');
+  assert.equal(f.sessions.length,1,'SPACE11_FOREIGN_BOOKMARK_CANNOT_START_SESSION');
+  const resumed=await f.returned();assert.equal(resumed,f.sessions.at(-1));assert.equal(f.sessions.length,2);
+  assert.equal(resumed.draft.name,'未提交的原草稿','SPACE11_AUTHENTIC_RETURN_PRESERVES_DRAFT');
+  assert.equal(f.panel.activeFor(71),true);assert.equal(resumed.phase,'editing');
+  assert.equal(await f.returned(),null,'SPACE11_USED_BOOKMARK_CANNOT_REPLAY');
+});
+
+test('SPACE11_B183_STALE_SOURCE_RETURN_CANNOT_OPEN_ANOTHER_SESSION',async()=>{
+  const f=fixture();f.oc.focus={t:'face',id:71};
+  assert.equal(await f.panel.open(71,null),true);await f.window.materialAction();
+  f.pin.session='different-bridge';await assert.rejects(f.returned(),/原專案或來源面已變更/);
+  assert.equal(f.panel.isOpen,false);assert.equal(f.sessions.length,1);
+});
+
+test('SPACE11_H4_EXPIRED_WHILE_READING_CANNOT_ENTER_OR_OPEN_DRAWER',async()=>{
+  for(const boundary of ['afterRead','afterSurfaces']) {
+    const f=fixture();let observed=false;
+    f.hooks[boundary]=()=>{observed=true;f.pin.session='different-bridge';};
+    assert.equal(await f.copy(),false);assert.ok(observed,'SPACE11_REACHED_REAL_'+boundary);
+    assert.equal(f.panel.isOpen,false,'SPACE11_EXPIRED_FORM_RETIRED');assert.deepEqual(f.drawer,[]);
+    assert.deepEqual(f.requests,boundary==='afterRead'?[]:['surfaces']);
+  }
+});
+
+test('SPACE11_H4_FOREIGN_NATIVE_FRAME_REFUSED_WITHOUT_DRAFT',async()=>{
+  const f=fixture();f.setPlacement({...placement,origin:[17,-23,2801]});
+  assert.equal(await f.copy(),false);assert.deepEqual(f.requests,['surfaces']);
+  const s=f.sessions.at(-1);assert.equal(s.phase,'invalid');assert.match(s.reason,/原生框架已改變/);
+  assert.ok(!s.draft && !s.spaceFace);assert.deepEqual(f.drawer,[]);
+});
+}

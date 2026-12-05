@@ -269,6 +269,7 @@ async function openedWorkspace(actions) {
       reply.uiContract.scope={finishSurfaceIds:[1],fillIds:[1],fillGridIds:[]};return reply;}
     if(command==='engineering-read')return {ok:true,state:{materials:[],parameters:[],specs:[]}};
     if(command==='objects')return {ok:true,columns:[],beams:[]};
+    if(command==='surfaces')return {ok:true,surfaces:[]};
     if(command==='newid')return {ok:true,finishSurface:2,panelFill:2,placement:0};
     throw Error('Unexpected command '+command);
   };

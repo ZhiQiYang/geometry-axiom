@@ -59,7 +59,7 @@ window.PanelFillWorkspace = (() => {
     s.draft={finishId:value?.id??s.ids.finishSurface,name:value?.name??'',origin:frame?.origin.map(String)??['','',''],
       U:frame?.U??'',V:frame?.V??'',N:frame?.N??'',side:value?String(value.structureSide):'',
       obstacles:value?clone(value.obstacles):[],fill:false,host:false,remove:null};
-    if(!value){const frame=placementFrame(s);if(frame)Object.assign(s.draft,frame);} // B183_FRAME_PREFILL
+    if(!value&&!s.spaceFace){const frame=placementFrame(s);if(frame)Object.assign(s.draft,frame);} // B183_FRAME_PREFILL
     selectFill(s,record?String(fillRecords(s,record.id)[0]?.definition.id??'new'):'new');
   }
   function selectFill(s,idValue) {
@@ -401,7 +401,7 @@ window.PanelFillWorkspace = (() => {
   }
   function suspendForSource(s) {
     if(s.retired||!A.isCurrent(s.owner)||!s.draft)return null;
-    const pin=s.owner,bookmark={boundaryId:s.boundaryId,placementId:s.sourcePlacementId,draft:clone(s.draft),selection:clone(s.selection),definitions:selectedDefinitions(s),
+    const pin=s.owner,bookmark={boundaryId:s.boundaryId,placementId:s.sourcePlacementId,draft:clone(s.draft),selection:clone(s.selection),definitions:selectedDefinitions(s),spaceFace:s.spaceFace?clone(s.spaceFace):null,
       navigation:navigationOwner(),view:{snapshot:s.snapshot,sources:s.sources,objects:s.objects,ids:s.ids,placements:s.placements,contract:s.contract}};
     bookmark.sameSource=()=>{
       const p=ReferenceWorkspace.getProjectState();
@@ -426,7 +426,7 @@ window.PanelFillWorkspace = (() => {
     await pending;if(!ownsReturn())return null;
     bookmark.navigation=navigationOwner();
     fiShowTab('prop');if(innerWidth<=900)openPanel('right',document.getElementById('workspaceToggleRight'));
-    const opening=open(bookmark.boundaryId,null,bookmark),next=active,opened=await opening;
+    const opening=open(bookmark.boundaryId,null,bookmark,bookmark.spaceFace?{spaceFace:bookmark.spaceFace}:{}),next=active,opened=await opening;
     if(!ownsReturn()||active!==next){if(active===next)close();return null;}
     if(!opened){
       const failure=next.reason;
@@ -518,8 +518,7 @@ window.PanelFillWorkspace = (() => {
       }
     }catch(error){if(active===s){s.reason=error.message;display();}}
   }
-  async function open(boundaryId,trigger,continuation=null) {
-    const options=continuation||{};
+  async function open(boundaryId,trigger,continuation=null,options={}) {
     if(options.isCurrent&&!options.isCurrent())return false;
     if(continuation){if(sourceReturn!==continuation)return false;}else sourceReturn=null;
     if(active&&!close(continuation))return false;
