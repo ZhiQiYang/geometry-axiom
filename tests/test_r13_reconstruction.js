@@ -710,4 +710,9 @@ test('R13_I63C_ROW_RELATIONS every adopted row lists contradictions; only relate
   //     不能是 SUM_CONFLICT（那代表已把兩個基準未知的位置相減；I63a :1931 相減的位置須可比較）。
   {let v=R.edit(R.empty(),{type:'create',name:'甲'});v=fill(v,'rd-1',{bottom:0,height:2700,top:9999},undefined,{bottom:'unknown',top:'unknown'});
     await assert.rejects(()=>R.makeReview(v,'rd-1',modelOf(null)),error=>error.code==='R13_DATUM_ADOPTION','R13_I63C_WRITER_BOTH_UNKNOWN_MISMATCH_IS_BASIS_ERROR');}
+  // 7o. 補驗證 fu549p 兩鏡頭非阻擋（撤回「寫入端守門只看頂高」新舊測試都綠）。7n 的另一側：寫入端只有底高基準未知（頂高為世界 Z）且數值不合。
+  //     底高基準未知不得採用、不同基準不得相減（D51c :1018），寫入端拒絕，且不能是 SUM_CONFLICT（那代表已相減）。
+  //     條文只規定「不得採用、不得相減」，不指定錯誤碼名；這裡沿用 7n 寫法釘現行的基準錯誤碼 R13_DATUM_ADOPTION。
+  {let v=R.edit(R.empty(),{type:'create',name:'甲'});v=fill(v,'rd-1',{bottom:0,height:2700,top:9999},undefined,{bottom:'unknown'});
+    await assert.rejects(()=>R.makeReview(v,'rd-1',modelOf(null)),error=>error.code==='R13_DATUM_ADOPTION','R13_I63C_WRITER_UNKNOWN_BOTTOM_MISMATCH_IS_BASIS_ERROR');}
 });

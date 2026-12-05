@@ -53,8 +53,10 @@ for(const kind of ['rc-column','rc-beam']){
   const extra=clone(value);extra.records[0].fields.top.confirmation=null;
   assert.throws(()=>R.rcValues(record(extra)),undefined,'R13_N1_UNCONFIRMED_CONFLICT_NOT_ADOPTED');
   // D51c（公理層.md:1018）基準尚未知不得採用、不同基準不得相減；I63a（:1931）相減的位置須可比較。
-  // 頂高基準未知、或底高頂高基準都未知（「同為未知」不是同一基準）時，數值不合也不相減：拒絕是基準錯誤，不是 SUM_CONFLICT。
-  for(const unknown of [['top'],['bottom','top']]){
+  // 底高或頂高基準未知、或兩者都未知（「同為未知」不是同一基準）時，數值不合也不相減：拒絕是基準錯誤，不是 SUM_CONFLICT。
+  // 條文只規定「不得採用、不得相減」，不指定錯誤碼名；這裡釘現行的基準錯誤碼 R13_DATUM_ADOPTION（自然排除 SUM_CONFLICT）。
+  // ['bottom'] 補驗證 fu549p 兩鏡頭非阻擋（撤回「rcValues 守門只看頂高」新舊測試都綠）。
+  for(const unknown of [['bottom'],['top'],['bottom','top']]){
    let v=change(value,Object.fromEntries(unknown.map(key=>[key,{raw:record(value).fields[key].raw,unit:'mm',basis:{kind:'unknown',note:''}}])));
    for(const key of unknown)v=R.edit(v,{type:'confirm',id:record(v).id,field:key});
    assert.throws(()=>R.rcValues(record(v)),e=>e.code==='R13_DATUM_ADOPTION','R13_N1_UNKNOWN_'+unknown.join('_').toUpperCase()+'_BASIS_CONFLICT_NOT_SUBTRACTED');
