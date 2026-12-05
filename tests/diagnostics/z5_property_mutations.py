@@ -190,7 +190,7 @@ def run(output, name=NAME):
 
     judge_paths = [Path(__file__).resolve()] + [
         ROOT / "tests/property_geometry" / (module + ".py")
-        for module in ("differential", "driver", "predicates", "rejections", "runner", "scenarios")]
+        for module in ("differential", "driver", "predicates", "probes", "rejections", "runner", "scenarios", "witnesses")]
     judges = {str(p.relative_to(ROOT)): sha(p.read_bytes()) for p in judge_paths}
     records = []
     for stage, data, expected_exit in (

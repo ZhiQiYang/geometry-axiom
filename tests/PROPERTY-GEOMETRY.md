@@ -35,7 +35,11 @@ Python 部分只用標準函式庫。述詞不匯入產品建構器或產品驗�
 
 裁判不採信產品的說法：被拒絕時以 I8 核對完整 dump、revision、身分帳零寫入；若產品接受（含先給合法預覽再確認），先對新 World 執行全部獨立述詞，讓違反的條號以 `Z5_Ixx` 具名失敗，述詞都沒抓到時才以 `Z5_ILLEGAL_ATTEMPT_ACCEPTED` 失敗。結果的 `events` 以 `illegal-attempt` 記錄實際送出的行數。
 
-這 21 行是固定的規則邊界探針，不是對所有非法輸入的搜尋；I8、I13、I23、I70、I72 沒有對應的違規嘗試（I70 由原有的重複啟用拒絕涵蓋一種情形）。產品對同一條規則常有多層檢查，只拿掉其中一層時下一層仍會拒絕，這種單點突變不會、也不應該被這些嘗試判為失敗。
+這 21 行原樣保留。`probes.py` 保存 probe-id、輸入 oracle、已知違規集合、完整回應／nested violations／首錯及 confirm/cancel；語法拒絕、複合 guard、無法重建與容量分列。原 I9 刪除探針是依賴保護，原 I33 數值探針是 D1 越界，不冒稱 I9／I33 獨立殺傷力。preview 先核零寫入，再實試非法 token 確認；confirm 拒絕也不能洗掉假 valid，另以 `Z5_INVALID_PREVIEW_OFFERED` 報錯，並取消測試自己產生的候選。三條獨立裁判負控制在 `test_z5_probe_contracts.py`，另以官方 initializer 宣告待量測、90 秒 suite。
+
+`rejections.py` 補 I3、I8、I13、I23、I70、I72 獨立輸入契約；`witnesses.py` 的九個隔離輸入補 I7 缺 spec／成環與面外零可見段正例、I9 EOF 未放置／前向引用、無子格 I10 反序／越界、I18 省略 role、I25 160 跨度除以 3、I33 合法查詢需要 65 線但 limit=64（QUERY_CAPACITY 且沒有部分 axes）。I5／I11 從相鄰合法場景只改一個 spec，造成完整支跨孔／平行材重疊。這些是固定輸入，未宣稱完成每 seed 八個新非法隨機擾動方案。
+
+原 CI seeds 49205、20261128、71 保留，另加 seed 0，矩形、缺角、孔三形都進操作 corpus。載入後對直接 boundary 1／3／8 的環數、環索引、逐頂點及逐 fixity 比對作者輸入，先驗集合長度，不用 zip 漏環，也不從 dump 省略形式自行補 F 冒稱原生證據。派生環與任意多孔的原生全覆蓋未主張。35 秒 scene、12 秒單場、25 秒 differential 與 90 秒 suite 限制不變。
 
 這個域沒有任意多孔拓撲、任意所有權組構、全部 D6a 來源式、所有錯縫來源或全部容量邊界。測試若碰到述詞未支援的來源模式，必須回報 `domain_gaps`，不能把沒檢查的物件記為通過。
 
@@ -188,12 +192,21 @@ python3 -B tests/diagnostics/z5_property_mutations.py \
 | `--mutation` | 產品改動 | 重播案例 | 唯一接受的紅 |
 |---|---|---|---|
 | `Z5_M01_SUBDIVISION_PLUS_ONE` | `geometry-core/kernel/grid.c` 的細分座標 `+1` | grid 差分（種子 49205） | `Z5_GRID_ALL_VALUES` |
-| `Z5_M02_FREE_EDGE_END_ACCEPTED` | 木工模板中每一層「FREE 邊不算合法擋面」的判斷全部拿掉（`member_reference.c`、`supports.c`、`contact_world.c` 共 8 處） | 場景（種子 49205、10 個事件） | `Z5_I6` |
+| `Z5_M02_FREE_EDGE_END_ACCEPTED` | 原 6 替換式、8 occurrences 集合；contact 的兩處是候選過濾，並非直接拒絕 guard | 場景（種子 49205、10 個事件） | `Z5_I6` |
 | `Z5_M03_PARALLEL_SECONDARY_ACCEPTED` | `member_reference.c` 不再拒絕與主支平行的 boundary／secondary | 同上 | `Z5_I21` |
+| `Z5_M04_FAILED_LOAD_ADVANCES_REVISION` | 失敗載入仍推進 revision | I8 保全 redo／undo | `Z5_I8` |
+| `Z5_M05_WRONG_GUIDE_AXIS_ACCEPTED` | 移除 guide 軸檢查 | I13 同數值錯軸 | `Z5_I13` |
+| `Z5_M06_PARENT_CARDINALITY_CHANGE_ACCEPTED` | 仍有 child 卻改父線數 | I23 不動既有兩界 | `Z5_I23` |
+| `Z5_M07_DUPLICATE_INCARNATION_ACCEPTED` | 不同 key 接受相同記號 | I70 active dump 單處重複 | `Z5_I70` |
+| `Z5_M08_INFER_MISSING_IDENTITY_CAPABILITY` | 靜默推斷缺少能力宣告 | I72 只刪 requires | `Z5_I72` |
+| `Z5_M09_HOLE_CROSSING_ACCEPTED` | 共用包含原語略過孔 | I5 between 上下支撐跨孔 | `Z5_I5` |
+| `Z5_M10_PARALLEL_OVERLAP_ACCEPTED` | 保留橫向支撐，略過同向障礙及兩個 pair 檢查 | I11 中線 200／210、寬 20 | `Z5_I11` |
 
 M02、M03 是「拿掉拒絕規則」的突變：只有在生成器送出違規嘗試時，述詞才有東西可抓。加入違規嘗試之前，這兩個突變的場景 probe 以 exit 0 通過（工具回報 blocked）。
 
 其 `report.json` 明示 `acceptance: false`，保留 compile／probe 命令、輸出、來源與 binary 指紋。它是手動敏感度證據，不能填入或冒充既有正式 mutation 收據。20 個觀測竄改與這些 C 突變的數量、失敗碼與退出碼必須分表呈現。
+
+`tests/diagnostics/z5_free_edge_ablation.py --out /tmp/z5-free-ablation` 保留八處全撤，再逐次只恢復一處，另試 u 終端三處候選集合。四個 fixture 分開 u 終端、u 起端、v 終端、between；全撤 bytes 必須等於原 M02。每輪保留完整命令、首錯、來源與 binary hash。此 witness 未用到某處不等於產品死碼。以上是宣告，實際殺傷以 raw 輸出為準；編譯、逾時、錯 marker 都是 blocked。
 
 ## 正式 CI 計數與成本
 

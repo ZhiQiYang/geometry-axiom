@@ -263,6 +263,8 @@ def evaluate_case(executable, case, directory, *, seconds=25, transcript=None):
         source.write_bytes(scene_text(case).encode())
         result = bridge.command("loadfile " + str(source))
         require(result.get("ok"), "Z5_SETUP_SCENE", result)
+        from .rejections import _assert_fixities
+        _assert_fixities(bridge, case)
         first = inspect()
         require("boundary 1 " in first["dump"]["text"], "Z5_SETUP_NOT_SERIALIZED", first["dump"])
         seed_derived(bridge)

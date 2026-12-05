@@ -69,19 +69,35 @@ def _fixity(value):
     require(False, "Z5_I3", {"unknown_native_fixity": value})
 
 
-def _assert_fixities(bridge):
+def _assert_fixities(bridge, case):
     # Expected values come from the authored input, never from the dump parser.
-    for bid, expected in ((1, ["F"] * 4), (3, ["F", "F", "X", "F"])):
+    p = case["parameters"]
+    x, y, w, h = (p[k] for k in ("x", "y", "width", "height"))
+    other = [[0, 0], [800, 0], [800, 640], [0, 640]]
+    if p["shape"] == "notch":
+        other = [[0, 0], [800, 0], [800, 320], [400, 320], [400, 640], [0, 640]]
+    expected = {
+        1: [([[x, y], [x+w, y], [x+w, y+h], [x, y+h]], ["F"]*4)],
+        3: [([[0, 0], [400, 0], [400, 400], [0, 400]], ["F", "F", "X", "F"])],
+        8: [(other, ["F"]*len(other))],
+    }
+    if p["shape"] == "hole":
+        expected[8].append(([[300, 240], [500, 240], [500, 400], [300, 400]], ["F"]*4))
+    for bid, rings in expected.items():
         result = bridge.command("boundary " + str(bid))
         require(result.get("ok") is True and isinstance(result.get("loops"), list),
                 "Z5_SETUP_BOUNDARY_READ", result)
         loops = result["loops"]
-        require(len(loops) == 1, "Z5_I3", result)
-        ring = loops[0]
-        actual = ring.get("fixity")
-        require(isinstance(actual, list) and len(actual) == len(ring["verts"]) == len(expected),
-                "Z5_I3", {"boundary": bid, "loop": ring})
-        require([_fixity(v) for v in actual] == expected, "Z5_I3", ring)
+        require(len(loops) == len(rings), "Z5_I3", result)
+        for index in range(len(rings)):
+            verts, fixity = rings[index]
+            ring = loops[index]
+            actual = ring.get("fixity")
+            require(ring.get("loop") == index-1 and ring.get("verts") == verts,
+                    "Z5_I3", {"boundary": bid, "loop": ring, "expected_vertices": verts})
+            require(isinstance(actual, list) and len(actual) == len(verts) == len(fixity),
+                    "Z5_I3", {"boundary": bid, "loop": ring})
+            require([_fixity(v) for v in actual] == fixity, "Z5_I3", ring)
 
 
 def _run(bridge, directory, seed, clauses):
@@ -102,7 +118,7 @@ def _run(bridge, directory, seed, clauses):
             "Z5_SETUP_REJECTION_LEDGER", seed)
     baseline = bridge.snapshot()
     if "I3" in clauses:
-        _assert_fixities(bridge)
+        _assert_fixities(bridge, case)
         _reject(bridge, "line boundary 99 outline 0,0 80,0 80,80 0,80 fixity F X F", "I3")
     if "I8" in clauses:
         # Failed whole-file replacement must preserve bytes, marks, revision
@@ -163,12 +179,23 @@ def run_case(executable, case=None, *, seconds=12):
     if case is None:
         seed, clauses = 49205, ALL
     else:
-        require(case.get("schema") == SCHEMA and case.get("clause") in ALL,
+        require(case.get("schema") == SCHEMA and case.get("clause") in ALL + ("I5", "I11"),
                 "Z5_SETUP_REJECTION_CASE", case)
         seed, clauses = case["seed"], (case["clause"],)
     with tempfile.TemporaryDirectory(prefix="z5-rejection-contract-") as directory:
         with Bridge(executable, directory, seconds=seconds) as bridge:
-            return _run(bridge, Path(directory), seed, clauses)
+            from .witnesses import free_edge_witness, geometry_witness, isolated_inputs
+            if clauses[0] in ("I5", "I11"):
+                row = geometry_witness(bridge, Path(directory), clauses[0])
+                return {"rejection_contracts": list(clauses), "domain_gaps": [], "witnesses": [row]}
+            result = _run(bridge, Path(directory), seed, clauses)
+            if case is None:
+                result["isolated_inputs"] = isolated_inputs(bridge, Path(directory))
+                result["witnesses"] = [geometry_witness(bridge, Path(directory), clause)
+                                       for clause in ("I5", "I11")]
+                result["free_branches"] = [free_edge_witness(bridge, Path(directory), branch)
+                                           for branch in ("u-end", "u-start", "v-end", "between")]
+            return result
 
 
 # Actual product-source anchors, not checker corruptions. These are manual
@@ -177,6 +204,24 @@ _WOOD = "geometry-templates/woodworking/native/"
 _ID = "geometry-app/native/identity_ledger.inc"
 _BRIDGE = "geometry-web/web_bridge.c"
 MUTATIONS = {
+    "Z5_M09_HOLE_CROSSING_ACCEPTED": {
+        "code": "Z5_I5", "case": lambda: case_for("I5"),
+        "edits": [("geometry-core/kernel/geometry.c",
+                   b'!geo_loop_contains_rect(&b->outline, min_u, min_v, max_u, max_v)) {\n        return false;\n    }\n\n    for (size_t h = 0; h < b->hole_count; ++h)',
+                   b'!geo_loop_contains_rect(&b->outline, min_u, min_v, max_u, max_v)) {\n        return false;\n    }\n\n    for (size_t h = 0; h < 0; ++h)', 1)]},
+    "Z5_M10_PARALLEL_OVERLAP_ACCEPTED": {
+        "code": "Z5_I11", "case": lambda: case_for("I11"),
+        # Preserve cross-axis boundary obstacles; only the parallel obstacle
+        # and the two independent final pair checks are neutralised.
+        "edits": [("geometry-core/kernel/geometry.c",
+                   b'if(geo_rect_overlap_positive(&cell,&obstacles[k]))ok=false;',
+                   b'if(geo_rect_overlap_positive(&cell,&obstacles[k])&&(along_v?obstacles[k].max_u-obstacles[k].min_u>=obstacles[k].max_v-obstacles[k].min_v:obstacles[k].max_v-obstacles[k].min_v>=obstacles[k].max_u-obstacles[k].min_u))ok=false;', 1),
+                  (_WOOD+"world_validation.c",
+                   b'host_confirmed=true;\n            if(geo_rect_overlap_positive(&left,&right))return false;',
+                   b'host_confirmed=true;\n            if(0)return false;', 1),
+                  ("geometry-core/references.inc",
+                   b'if (uv_rects_overlap(f.min_u,f.min_v,f.max_u,f.max_v,other.min_u,other.min_v,other.max_u,other.max_v)) {',
+                   b'if (0) {', 1)]},
     "Z5_M04_FAILED_LOAD_ADVANCES_REVISION": {
         "code": "Z5_I8", "case": lambda: case_for("I8"),
         "edits": [(_BRIDGE,
