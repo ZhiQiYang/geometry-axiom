@@ -3,6 +3,7 @@
  * Native and Node are exercised separately. Chromium execution is pending. */
 'use strict';
 module.exports=async({send,eval_,click,waitForUI,makeCheck,exceptionCount})=>{
+ console.log('=== P5356. H6 專案保存與場景匯出寫入失敗可見、下載不冒充磁碟確認 ===');
  const check=makeCheck({prefix:'P5356 ',throwOnFail:true}),initialExceptions=exceptionCount();
  const read=async code=>{const result=await eval_(code);if(result?.__err)throw Error(result.__err);return result;};
  const frame=()=>read('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve(true))))');
