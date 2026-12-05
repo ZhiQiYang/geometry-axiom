@@ -116,7 +116,6 @@
     if(others.some(key=>record.fields[key].confirmation?.kind!=='direct'))return null;
     const targetField=record.fields[field];assertDatum(targetField,field);
     for(const key of others)assertDatum(record.fields[key],key);
-    if(targetField.unit===null)fail('R13_DERIVED_UNIT','推導目標仍須明選 mm 或 cm；精確結果以整數 mm 保存。');
     const inputs=others.map(key=>({field:key,revision:record.fields[key].revision,value:directValue(record.fields[key],key)}));
     const values=names.map(key=>key===field?null:directValue(record.fields[key],key)),result=K.solve(...values);
     if(!result||names[result.index]!==field)return null;
