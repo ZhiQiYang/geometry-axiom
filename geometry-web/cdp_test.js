@@ -7333,7 +7333,7 @@ async function main() {
     check('P65-1b 點擊前建模工作區關閉,模型庫入口顯示「3D 模型 <數量>」',p65Entry.open!==true && /^\d+$/.test(p65Entry.count||'') && /^3D 模型\s*\d+$/.test((p65Entry.library||'').trim()),p65Entry);
     await clickControl('#btnSpaceModelTrial');await sleep(200);
     check('P65-2 三步操作、範例與明示高度欄位皆在正式工作區',await eval_(`$('smWorkspace').open && !!$('smTryRectangle') && !!$('smTryLShape') && !!$('smBottom') && !!$('smHeight') && !!$('smPreview') && !!$('smConfirmFaces') && !!$('smCreate')`));
-    /* 牙齒:點「現成範例」的可觀察結果(DOM-CONTRACT:96-100)——載入矩形範例並自動預覽:來源 example、牆高預設 3000、
+    /* 牙齒:點「現成範例」的可觀察結果(DOM-CONTRACT.md「GEO-205 從面建立空間」:405-411)——載入矩形範例並自動預覽:來源 example、牆高預設 3000、
        厚度 100、核心回傳閉合 6 面體(4 外環邊+底+頂)且面清單同步列出 6 面。 */
     await waitForUI(`SpaceModelWorkspace.snapshot().phase==='preview'`,15000);
     const p65Example=await eval_(`(()=>{const s=SpaceModelWorkspace.snapshot(),r=s.resultSummary||{};return {sourceKind:s.sourceKind,stale:s.stale,height:$('smHeight').value,thickness:$('smThickness').value,closed:r.closed,faceCount:r.face_count,top:r.top,listed:document.querySelectorAll('#smGeneratedFaces li').length};})()`);

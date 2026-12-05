@@ -185,12 +185,36 @@ test('U3_SCOPE_TEXT_NOT_RULE: derived-host and skeleton refusals state this vers
 // Same item, follow-up: the derived page's status tag hangs over the whole page,
 // so its tooltip must not tell users to fix members on the source face (the source
 // face's skeleton overlay is view-only too). The outline part keeps its D4 basis
-// (公理層.md 127: frame and range are derived, never edited directly).
+// (公理層.md 127: frame and range are derived, never edited directly); the member
+// part is this version's scope (D45 921, R41 2597), worded like the other scope texts.
+// The heading function is parsed out of app.js and executed, so a reworded clause or a
+// later statement that overwrites tag.title is judged by the title the page really gets.
+function appFunction(name) {
+  const text=source('app.js'), acorn={};
+  vm.runInNewContext(process.binding('natives')['internal/deps/acorn/acorn/dist/acorn'],{exports:acorn,module:{exports:acorn}});
+  const found=acorn.parse(text,{ecmaVersion:'latest',sourceType:'script'}).body
+    .filter(node=>node.type==='FunctionDeclaration'&&node.id?.name===name);
+  assert.equal(found.length,1,'app.js declares '+name+' exactly once at top level');
+  return text.slice(found[0].start,found[0].end);
+}
+function derivedHeading() {
+  const nodes=new Map(['workspaceTitle','workspaceEyebrow','workspacePlaceTag'].map(id=>[id,{hidden:true,className:'',textContent:'',title:''}]));
+  const sandbox={$:id=>nodes.get(id)??null,feReadonly:()=>true,
+    oc:{edit:{bid:12,readonly:true,derivedHost:51},spaces:[]},
+    feSurf:()=>{throw new Error('derived heading must not read ordinary placement');},
+    FaceProjection:{get(){throw new Error('derived heading must not read projections');}}};
+  vm.runInNewContext(appFunction('updateFaceWorkspaceHeading')+'\nupdateFaceWorkspaceHeading(12);',sandbox,{filename:'app.js:updateFaceWorkspaceHeading'});
+  return nodes.get('workspacePlaceTag');
+}
+// Wider than ruleText: any wording that sends the user to the source face to change
+// something, or states read-only as a rule ("為唯讀").
+const tagRuleText=new RegExp(ruleText.source+'|為唯讀|(?:返|回|至|到|去)(?:到)?來源面|來源面(?:上)?(?:修改|編輯|改)');
 test('U3_DERIVED_TAG_SCOPE_NOT_RULE: derived page tag tooltip states scope, not a source-face rule',()=>{
-  const app=source('app.js');
-  const tags=[...app.matchAll(/tag\.textContent="唯讀 · 原生輪廓與尺寸"; tag\.title="([^"]+)"/g)].map(match=>match[1]);
-  assert.equal(tags.length,1,'the derived workspace heading keeps exactly one read-only tag');
-  assert.doesNotMatch(tags[0],ruleText);
-  assert.match(tags[0],/這一版還沒開放在派生承載面上編輯角材或參考資料/);
-  assert.match(tags[0],/輪廓由來源推得，不可直接編輯/);
+  const tag=derivedHeading();
+  assert.equal(tag.hidden,false);
+  assert.equal(tag.textContent,'唯讀 · 原生輪廓與尺寸');
+  assert.doesNotMatch(tag.title,tagRuleText);
+  assert.match(tag.title,/^輪廓由來源推得，不可直接編輯；/);
+  assert.ok(tag.title.endsWith('這一版還沒開放在派生承載面上編輯角材或參考資料；此頁僅供查看。'),
+    'member clause uses the shared scope sentence (same punctuation as app.js 1483/2024/4393/5640/11187): '+tag.title);
 });
