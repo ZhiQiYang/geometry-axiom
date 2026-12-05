@@ -366,3 +366,19 @@ test('R13_I63C_SCOPE saved-model status counts every selected record and names o
   assert.match(text,/未量柱：本次明選不納入/,'R13_I63C_OMITTED_RECORD_REASON_VISIBLE');
   assert.match(text,/頂高：缺值/,'R13_I63C_ADOPTED_FIELD_REASON_STILL_VISIBLE');
 });
+
+test('R13_I63C_ADOPTED_ROWS saved-model status names source-only rows apart from supplied fields',async()=>{
+  // D51b（公理層.md:1006）已採用列記實際用途；僅核對來源的列不證明其數值已用於幾何。R58b（:2829）呈現可展開其範圍。決策包第 13 題 549-25。
+  const f=fixture();f.click('rdAdd');const R=f.R,id=f.value.records[0].id;
+  let value=R.edit(f.value,{type:'edit',id,fields:{bottom:{raw:'0',unit:'mm',basis:{kind:'world-z',note:''}},height:{raw:'2531',unit:'mm'}}});
+  for(const field of ['bottom','height'])value=R.edit(value,{type:'confirm',id,field});
+  const model={id:'display-model',source:{},input:{mode:'plan',base_scene:'',settings:{bottom:0,height:2531,wall_thickness:null}},result:{}};
+  value.reviews.push(await R.makeReview(value,id,model));value=R.edit(value,{type:'create',kind:'rc-column',name:'核對柱'});
+  const rc=value.records[1];
+  value.reviews[0].scope.push({recordId:rc.id,revision:rc.revision,snapshot:structuredClone(rc),uses:[],checks:[],
+    omitted:['x','y','width','depth','bottom','top','height'].map(field=>({field,reason:'missing-value',detail:'empty'})),missing:false,disposition:'adopted'});
+  f.value=value;let text='';assert.doesNotThrow(()=>{text=f.UI.reviewSummary('display-model');},'R13_I63C_ADOPTED_ROWS_SUMMARY_OPENS');
+  assert.match(text,/明選 2 筆/,'R13_I63C_ADOPTED_ROWS_COUNT');
+  assert.match(text,/核對柱：僅供人工核對來源，未供值/,'R13_I63C_SOURCE_ONLY_VISIBLE');
+  assert.doesNotMatch(text,/核對柱：.*已核對/,'R13_I63C_SOURCE_ONLY_NOT_CLAIMED_REVIEWED');
+});

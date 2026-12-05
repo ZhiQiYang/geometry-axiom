@@ -431,3 +431,68 @@ test('R13_I63C_SCOPE model review scope holds 1 to 256 unique records, each adop
   const gone=R.edit(two,{type:'delete',id:others[0].id});
   assert.equal(gone.reviews[0].scope[1].missing,true,'R13_I63C_OMITTED_ROW_MISSING_MARK');assert.equal(R.reviewStatus(gone,gone.reviews[0]),'missing');
 });
+
+test('R13_I63C_ADOPTED_ROWS several adopted rows may split supply or only check the source',async()=>{
+  // D51b（公理層.md:1006）已採用列記實際用途：模型設定的哪幾個欄位，或僅供人工核對來源；同一欄位不得由兩筆紀錄宣稱供值；
+  // 僅核對來源的列不能把尚缺的必要輸入算成已納入。D51b（:1008）必要確認未完成只能是已定子集。
+  // I63c（:1957）宣稱用途與保存模型矛盾時開啟前拒絕。決策包第 13 題 549-25。
+  const R=owner(),sha=v=>require('node:crypto').createHash('sha256').update(R.canonical(v)).digest('hex');
+  const fill=(value,id,fields)=>{
+    if(!Object.keys(fields).length)return value;
+    value=R.edit(value,{type:'edit',id,fields:Object.fromEntries(Object.entries(fields).map(([key,raw])=>[key,{raw:String(raw),unit:'mm',basis:basis(key)}]))});
+    for(const field of Object.keys(fields))value=R.edit(value,{type:'confirm',id,field});return value;
+  };
+  const two=(first,second)=>{let v=R.edit(R.empty(),{type:'create',name:'甲'});v=R.edit(v,{type:'create',name:'乙'});return fill(fill(v,'rd-1',first),'rd-2',second);};
+  const settings=wall=>({bottom:0,height:2700,wall_thickness:wall,edges:[0,1,2,3],floor:'boundary',ceiling:'boundary',holes:'none'});
+  const modelOf=wall=>({id:'split-model',name:'分列供值',source:{kind:'scene',placement_id:1,boundary_id:1,scene_hash:'a'.repeat(64)},
+    input:{mode:'plan',placement_id:1,base_scene:'',settings:settings(wall),obstacles:[]},result:{source_sha256:'a'.repeat(64),summary:{bottom:0,top:2700}}});
+  // 模型三個指紋由寫入端對同一模型算出，再換上要測的列。
+  const pinned=async model=>R.makeReview(fill(R.edit(R.empty(),{type:'create',name:'釘'}),'rd-1',{bottom:0,height:2700,wallThickness:model.input.settings.wall_thickness}),'rd-1',model);
+  const saved=modelOf(120),base=await pinned(saved);
+  const row=(value,id,uses,checks,omitted)=>{
+    const snapshot=clone(value.records.find(item=>item.id===id)),pinOf=key=>sha(snapshot.fields[key].confirmation);
+    const entry=key=>({field:key,revision:snapshot.fields[key].revision,value:snapshot.fields[key].confirmation.value});
+    return {recordId:id,revision:snapshot.revision,snapshot,
+      uses:uses.map(key=>({...entry(key),setting:{bottom:'bottom',height:'height',wallThickness:'wall_thickness'}[key],confirmationSha256:pinOf(key)})),
+      checks:checks.map(key=>({...entry(key),purpose:'human-review',confirmationSha256:pinOf(key)})),
+      omitted:omitted.map(field=>({field,reason:'missing-value',detail:'empty'})),missing:false,disposition:'adopted'};
+  };
+  const review=(value,rows,completeness='defined-subset')=>{const next=clone(value);next.reviews.push({...clone(base),completeness,scope:rows});return next;};
+  // 甲供底高與高度，乙只供牆厚。
+  const value=two({bottom:0,height:2700,top:2700},{wallThickness:120,top:2700});
+  const split=review(value,[row(value,'rd-1',['bottom','height'],['top'],['wallThickness']),row(value,'rd-2',['wallThickness'],['top'],['bottom','height'])]);
+  assert.doesNotThrow(()=>R.validate(clone(split)),'R13_I63C_SPLIT_SUPPLY_ACCEPTED');
+  assert.deepEqual(await R.verifyReviews(split,[saved]),split,'R13_I63C_SPLIT_SUPPLY_OPENS');
+  assert.equal(R.reviewStatus(split,split.reviews[0]),'current','R13_I63C_SPLIT_SUPPLY_CURRENT');
+  {const bad=clone(split);bad.reviews[0].completeness='selected-scope-reviewed';rejection(()=>R.validate(bad),'R13_I63C_SPLIT_ROW_FIELDS_STAY_SUBSET');}
+  {const wrong=modelOf(150),bad=clone(split);bad.reviews[0]={...await pinned(wrong),completeness:'defined-subset',scope:clone(split.reviews[0].scope)};
+    await assert.rejects(()=>R.verifyReviews(bad,[wrong]),error=>error.code==='R13_MODEL_SUPPLY','R13_I63C_SPLIT_SUPPLY_MUST_EQUAL_MODEL');}
+  // 底高、高度也可以分由兩列供值。
+  const crossed=two({bottom:0,top:2700},{height:2700,wallThickness:120});
+  const cross=review(crossed,[row(crossed,'rd-1',['bottom'],['top'],['height','wallThickness']),row(crossed,'rd-2',['height','wallThickness'],[],['bottom','top'])]);
+  assert.deepEqual(await R.verifyReviews(cross,[saved]),cross,'R13_I63C_BOTTOM_HEIGHT_SPLIT_OPENS');
+  // 僅核對來源的已採用列不供值；可以是 RC 紀錄，但 RC 列不能供模型值。
+  const withRc=R.edit(clone(value),{type:'create',kind:'rc-column',name:'核對柱'}),rc=withRc.records[2];
+  const rcRow=row(withRc,rc.id,[],[],['x','y','width','depth','bottom','top','height']);
+  const checked=review(withRc,[...clone(split.reviews[0].scope),rcRow]);
+  assert.deepEqual(await R.verifyReviews(checked,[saved]),checked,'R13_I63C_SOURCE_ONLY_ROW_OPENS');
+  {const bad=clone(checked);bad.reviews[0].scope[2].uses=[{field:'height',revision:1,value:2700,setting:'height',confirmationSha256:'0'.repeat(64)}];
+    assert.throws(()=>R.validate(bad),error=>error.code==='R13_ROOM_ONLY','R13_I63C_RC_ROW_DOES_NOT_SUPPLY');}
+  // 只有僅核對來源的列：欄位全部已確認也不能把尚缺的底高與高度算成已納入。
+  const full=two({bottom:0,height:2700,top:2700,wallThickness:120},{});
+  const lone=review(full,[row(full,'rd-1',[],['bottom','top','height','wallThickness'],[])]);
+  assert.deepEqual(await R.verifyReviews(lone,[saved]),lone,'R13_I63C_SOURCE_ONLY_ACCEPTED');
+  {const bad=clone(lone);bad.reviews[0].completeness='selected-scope-reviewed';
+    assert.throws(()=>R.validate(bad),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_SOURCE_ONLY_NOT_FULL_REVIEW');}
+  {const whole=review(full,[row(full,'rd-1',['bottom','height','wallThickness'],['top'],[])],'selected-scope-reviewed');
+    assert.deepEqual(await R.verifyReviews(whole,[saved]),whole,'R13_I63C_FULL_SUPPLY_STILL_REVIEWED');}
+  // 已採用列的封閉形狀：供值欄位重複、次序顛倒、值不符、未確認都拒絕。
+  for(const mutate of [s=>s.uses.push(clone(s.uses[0])),s=>s.uses.reverse(),s=>{s.uses[0].value++;},
+    s=>{Object.assign(s.snapshot.fields.bottom,{raw:'',unit:null,confirmation:null});}]){
+    const bad=clone(split);mutate(bad.reviews[0].scope[0]);rejection(()=>R.validate(bad),'R13_I63C_ADOPTED_ROW_CLOSED_SHAPE');
+  }
+  // 範圍內未納入列的紀錄不存在、檔內未標記時，開檔在隔離候選中補缺失標記（I63c:1959）。
+  const ghost=clone(split);ghost.nextId=100;ghost.reviews[0].scope.push({recordId:'rd-99',revision:1,reason:'not-selected',missing:false,disposition:'omitted'});
+  const marked=await R.verifyReviews(ghost,[saved]);
+  assert.equal(marked.reviews[0].scope[2].missing,true,'R13_I63C_OMITTED_ROW_LOAD_MARK');assert.equal(ghost.reviews[0].scope[2].missing,false);
+});
