@@ -8189,7 +8189,15 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
         fe.panX=vp.clientWidth/2-(box[0]+box[2])/2*fe.zoom;fe.panY=vp.clientHeight/2-(box[1]+box[3])/2*fe.zoom;feApplyZoom();};
       r.onmouseenter=()=>{fe.hoverTimber=timber.id;drawFaceEditor();};r.onmouseleave=()=>{fe.hoverTimber=null;drawFaceEditor();};
     }
-  } else if (!fe.skeleton.members.length) emptyGroup("角材", "此承載面沒有直屬角材 · 設定並放置", "timber");
+  } else {
+    const derivedCount = (fe.timberReferenceData?.timbers || [])
+      .filter(timber => derivedHosts.has(timber.geometry?.surface)).length;
+    if (derivedCount) {
+      emptyGroup("角材", `面 ${e.bid} 的鋪排承載面上有 ${derivedCount} 支角材 · 前往角材`, "timber");
+    } else if (!fe.skeleton.members.length) {
+      emptyGroup("角材", "此承載面沒有直屬角材 · 設定並放置", "timber");
+    }
+  }
   {
     const view=fe.scheduleView;
     const controls=document.createElement("div");controls.className="timber-schedule-controls";
