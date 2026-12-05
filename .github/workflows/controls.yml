@@ -24,6 +24,7 @@ jobs:
             /tests/test_source_schedule_app.js
             /tests/_model_update_dom.js
             /geometry-web/*.js
+            /geometry-core/**
             /geometry-app/**
             /geometry-templates/**
       - run: python3 -B carrier/controls.py
