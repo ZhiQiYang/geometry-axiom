@@ -1,7 +1,8 @@
 /* R54: a committed change made from the grid binding workspace reopens the
  * target's existing non-orphan draft as the same draft. It never mints a fresh
- * draftId beside it (D57: at most one per committed target; the collection
- * then refuses the new editor's input). Three commit paths reach reopen():
+ * draftId beside it (D57 :1108: at most one per committed target; the
+ * collection then refuses the new editor's input). Three commit paths reach
+ * reopen():
  * keyed boundary edit, apply to a bearing surface, and detach a main grid.
  * Native declarations build the empty fixture only. Every tested action uses
  * trusted Chromium input. Named retractions (geometry-web/grid-system-workspace.js
@@ -116,14 +117,15 @@ module.exports=async helpers=>{
     check(label+'_REOPEN_SAME_DRAFT',after.editor===saved.draftId&&after.rows.length===1&&after.rows.at(0).draftId===saved.draftId&&after.rows.at(0).igCellI==='0',{saved,after});
     // R54 :2736 "開啟同一份": the own draft wins over any other same-target row.
     if(label==='APPLY'){const self=await read('window.__p5454Self');check('APPLY_SELF_PREFERRED',self.hits===1&&!!self.decoy&&after.editor===saved.draftId&&after.editor!==self.decoy,{self,after});}
-    // D57: the keyed edit changed the draft's boundary source, so it is stale.
+    // D57 :1101: the keyed edit changed the draft's boundary source, so it is stale.
     if(label==='BOUNDARY')check('BOUNDARY_STALE_SHOWN',await holds('!document.getElementById("igRepinDraft")?.hidden&&document.getElementById("igDraftNote")?.textContent==="草稿已過期；原始輸入保留，請明選重新取得基底或來源後再預覽。"'),await drafts(base));
     await fill('#igCellJ','3');
     const typed=await drafts(base);
     check(label+'_INPUT_SAVED',typed.rows.length===1&&typed.rows.at(0).draftId===saved.draftId&&typed.editor===saved.draftId&&typed.rows.at(0).igCellJ==='3'&&typed.note!=='同目標已有非孤兒網格草稿。',typed);
     await closeWorkspace();
   }
-  // R54 :2736/:2738: another target's draft never opens for this target. Two
+  // R54 :2736/:2737: another target's draft never opens for this target, and
+  // R54 :2738: input to this target's draft leaves the other drafts alone. Two
   // other targets carry drafts: binding A (edit) and a new binding of B's own
   // source (create). B itself has none, so the reopen starts a new editor and
   // the first input creates B's own draft.
@@ -153,7 +155,8 @@ module.exports=async helpers=>{
   }
   // R54 :2737: an orphan draft does not open for a new object with the same
   // id. Native declarations build the fixture: delete the binding (the draft
-  // becomes an orphan, D57) and declare a new binding under the same id.
+  // becomes an orphan, D57 :1102) and declare a new binding under the same id
+  // (D57 :1103: the orphan does not belong to that new object).
   async function orphanCase(){
     const f=await fixture(false),base='grid-binding:'+f.binding;
     await openBinding(f.binding);await fill('#igCellI','5');await fill('#igCellI','0');
