@@ -1,0 +1,51 @@
+name: Adopt the review-corrected H7 measurements
+on:
+  push:
+    branches: [codex/h7-review-official-import-b3bd30f3f729]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b3bd30f3f7291963bfa4cc2c2e95bcaa3ba8c0d9
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: Authenticate original reports with the repository importer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import functools,io,json,math,os,pathlib,subprocess,sys,zipfile
+          sys.path.insert(0,'tests')
+          import native_registry
+          from pathlib import Path
+          root=Path.cwd(); dst=Path(os.environ['RUNNER_TEMP'])/'adopt'
+          @functools.cache
+          def fetch(endpoint):
+              return subprocess.check_output(['gh','api','repos/ZhiQiYang/geometry-axiom'+endpoint])
+          for name,run,count in [('node:h7-stage2-adapter',47472793782,17),('node:h7-stage2-display',47473407420,19)]:
+              job,=json.loads(fetch(f'/actions/runs/{run}/jobs'))['jobs']
+              a,=json.loads(fetch(f'/actions/runs/{run}/artifacts'))['artifacts']
+              assert job['conclusion']=='success' and a['name']=='native-suite-measurement'
+              with zipfile.ZipFile(io.BytesIO(fetch(f"/actions/artifacts/{a['id']}/zip"))) as z:
+                  report=json.loads(z.read('report.json'))
+              row,=report['rows']
+              assert row['name']==name and row['total']==count and row['seconds']>0
+              upper=math.ceil(1.5*row['seconds']+1)*1000
+              paths=native_registry.import_ci_cost(root,dst,name=name,run_id=run,job_id=job['id'],artifact_id=a['id'],member='report.json',planning_upper_ms=upper,fetch=fetch)
+              print(json.dumps({'suite':name,'run':run,'count':count,'seconds':row['seconds'],'upper':upper,'paths':paths}))
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h7-review-registry-adoption
+          path: ${{ runner.temp }}/adopt
+          if-no-files-found: error
+          retention-days: 14
