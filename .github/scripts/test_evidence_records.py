@@ -447,6 +447,43 @@ class EvidenceRecordsTests(unittest.TestCase):
             self.assertEqual(value.init_store(self.root, self.store), self.pin)
 
 
+class BridgeOracleMemo(unittest.TestCase):
+    """The memo returns the original's own value and misses on any closure change."""
+
+    def test_memo_reuses_only_identical_inputs_and_restores_the_original(self):
+        value = module()
+        with tempfile.TemporaryDirectory(prefix="r214-oracle-memo-") as temp:
+            root = Path(temp).resolve()
+            (root / "judge.py").write_bytes(b"v1")
+            calls = []
+
+            def original(m, given_root):
+                calls.append(m["tests"])
+                return digest(json.dumps([m["tests"], (Path(given_root) / "judge.py").read_text()]).encode())
+
+            bridge = type("Bridge", (), {})()
+            bridge.oracle_hash = original
+            first, second = {"id": "B1", "tests": ["t.a"]}, {"id": "B2", "tests": ["t.a"]}
+            with value._memoized_bridge_oracle(bridge, root):
+                self.assertEqual(bridge.oracle_hash(first, root), original(first, root))
+                calls.clear()
+                for _ in range(3):
+                    self.assertEqual(bridge.oracle_hash(first, root), original(first, root))
+                self.assertEqual(len(calls), 3)  # only the direct reference calls above
+                calls.clear()
+                bridge.oracle_hash(second, root)  # another definition is never shared
+                other = Path(temp) / "other"
+                other.mkdir()
+                (other / "judge.py").write_bytes(b"other")
+                self.assertEqual(bridge.oracle_hash(first, other), original(first, other))
+                self.assertEqual(len(calls), 3)
+            self.assertIs(bridge.oracle_hash, original)
+            (root / "judge.py").write_bytes(b"v2")  # judge change between batches
+            with value._memoized_bridge_oracle(bridge, root):
+                self.assertEqual(bridge.oracle_hash(first, root), original(first, root))
+            self.assertIs(bridge.oracle_hash, original)
+
+
 class OriginalJudgeRoundTrip(unittest.TestCase):
     def test_current_store_round_trip_uses_unchanged_strict_judge(self):
         """Historical real receipts only: this does not execute product mutations."""

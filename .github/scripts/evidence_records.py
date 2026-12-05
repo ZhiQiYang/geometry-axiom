@@ -278,6 +278,46 @@ def recover(root=ROOT, store=None):
     return {"schema": "geometry-mutation-store-recovery/1", "rolled_back": True}
 
 
+# Process-local memo of the UNCHANGED tests/mutation_bridge.py oracle_hash.
+# Key: (checkout root, closure fingerprint, the complete mutant definition).
+# The fingerprint is that same original function applied to a sentinel
+# definition, i.e. sha256 over [None, RESTORED, every judge file's LF bytes]
+# using whatever closure the original currently reads. It is recomputed for
+# every evaluate() batch, so a judge or fixture change between batches misses
+# the memo and the original recomputes. Nothing is persisted or narrowed.
+_BRIDGE_ORACLE_MEMO = {}
+
+
+@contextlib.contextmanager
+def _memoized_bridge_oracle(bridge, root):
+    original = bridge.oracle_hash
+    root = Path(root).resolve()
+    try:
+        closure = original({"tests": None}, root)
+    except Exception:  # The original's own calls still decide; no memo then.
+        yield
+        return
+
+    def oracle_hash(m, given_root):
+        try:
+            same_root = Path(given_root).resolve() == root
+            definition = json.dumps(m, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+        except (TypeError, ValueError, OSError):
+            same_root = False
+        if not same_root:
+            return original(m, given_root)
+        key = (str(root), closure, definition)
+        if key not in _BRIDGE_ORACLE_MEMO:
+            _BRIDGE_ORACLE_MEMO[key] = original(m, given_root)
+        return _BRIDGE_ORACLE_MEMO[key]
+
+    bridge.oracle_hash = oracle_hash
+    try:
+        yield
+    finally:
+        bridge.oracle_hash = original
+
+
 class OriginalJudge:
     """Use the original evaluator, including its existing binary-cache checks."""
 
@@ -318,8 +358,17 @@ class OriginalJudge:
         old_path = sys.path[:]
         try:
             sys.path.insert(0, str(self.root / "tests"))
-            table = self.mt.evaluate_table(self.mt.MUTANTS, records, self.mt.Sources(self.root),
-                                          "", self.mt.oracle_hash(), require_execution=True)
+            # The same module effective_record() imports; only when it is this checkout's.
+            try:
+                bridge = importlib.import_module("mutation_bridge")
+            except ImportError:
+                bridge = None
+            memo = (_memoized_bridge_oracle(bridge, self.root)
+                    if bridge is not None and Path(bridge.__file__).resolve().parent == self.root / "tests"
+                    else contextlib.nullcontext())
+            with memo:
+                table = self.mt.evaluate_table(self.mt.MUTANTS, records, self.mt.Sources(self.root),
+                                              "", self.mt.oracle_hash(), require_execution=True)
             counts = self.mt.tally(table)
             return {"exit_code": self.mt.exit_code(counts, strict=True), "counts": counts, "table": table}
         finally:
