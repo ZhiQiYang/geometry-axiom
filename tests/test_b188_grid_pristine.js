@@ -81,3 +81,11 @@ test('B188_D14_RULE_INPUT: an explicitly started rule draft is not mistaken for 
   const h=harness();h.state.draftSchema=F.GRID_RULE_SCHEMA;h.state.ruleDraft={intent:'create',ruleKey:null};h.ui.flush();
   assert.equal(h.writes.length,1,'B188_D14_RULE_INPUT');assert.equal(h.drafts()[0].ruleDraft.intent,'create','B188_D14_RULE_INPUT');
 });
+// 驗證報告撤回 W5：上面只測 source 模式。新的「套用」（binding）表單同樣照 main 16f64b652 開啟即存原始草稿
+// （D56 公理層.md:1089「可為空」；R54 :2737 對新建沒有首次輸入規則）。
+test('B188_D14_BINDING_OPEN_WRITES_RAW_DRAFT: a new untouched binding form also saves its raw input as a draft',()=>{
+  const h=harness(),s=h.mount('fresh-binding',{mode:'binding',systemRaw:''});h.seam.capture(s);
+  assert.equal(h.writes.length,1,'B188_D14_BINDING_OPEN_WRITES_RAW_DRAFT');const saved=h.drafts().find(d=>d.draftId==='fresh-binding');
+  assert.equal(saved?.kind,'binding','B188_D14_BINDING_OPEN_WRITES_RAW_DRAFT');assert.equal(saved.intent,'create','B188_D14_BINDING_OPEN_WRITES_RAW_DRAFT');
+  assert.deepEqual(saved.rawForm,JSON.parse(s.initialRaw),'B188_D14_BINDING_OPEN_WRITES_RAW_DRAFT');
+});

@@ -56,7 +56,8 @@ test('S5_SOURCE_CHANGED_TARGET_REREAD: an externally changed or removed target r
       assert.notDeepEqual(copy(s.draft),edited,tag+' old input not reapplied');
       if(label==='removed')assert.deepEqual(copy([s.selection.finish,s.draft.name,s.draft.origin]),[null,'',['','','']],tag+' fresh new finish');
       else assert.deepEqual(copy([s.selection.finish,s.draft.name,s.draft.origin]),[7,'外部改名',['10','20','2490']],tag+' current definition');
-      assert.match(s.reason,/第 6 題第 3 項/,tag+' reason');assert.deepEqual(e.history.undo,[],tag+' zero write');
+      assert.match(s.reason,/先前輸入未帶回/,tag+' reason');assert.doesNotMatch(s.reason,/決策包/,tag+' no internal ticket in visible text');
+      assert.deepEqual(e.history.undo,[],tag+' zero write');
       assert.match(e.html,/data-pf-action="preview">預覽</,tag+' preview enabled');
     }
   }
@@ -103,4 +104,51 @@ test('S5_SOURCE_BUTTON_UNRESUMABLE_OPENS_ENGINEERING: retired or unread forms st
     assert.equal(e.c.EngineeringWorkspace.isOpen,true,tag);assert.equal(e.W.isOpen,false,tag+' form closed');
     assert.equal(typeof e.c.EngineeringWorkspace.options?.onReturn,'undefined',tag+' no resume ticket');assert.deepEqual(e.history.undo,[],tag+' zero write');
   }
+});
+// 決策包第 6 題第 3 項的後續（驗證 nonblocking 2、3）：來源沒開啟時，只有真的保留了原輸入才可說
+// 「已保留原輸入」；外部變更走 main 的重讀，舊輸入已丟，狀態句要和表單一致。
+test('S5_SOURCE_START_FAILED_REASON_MATCHES_FORM: a failed source start only claims kept input when the input was kept',async()=>{
+  for(const action of ['sources','propose-threshold']){
+    for(const label of ['changed','unchanged']){
+      const e=environment();e.state.finishSurfaces.push(officialFinish());await e.open();const edited=e.edit();
+      const fail=()=>{if(label==='changed')e.state.finishSurfaces[0].name='外部改名';};
+      if(action==='sources')e.c.EngineeringWorkspace.open=async function(){fail();throw new Error('模擬開啟失敗');};
+      else e.c.ParameterUI.create=async function(options){this.options=options;fail();return false;};
+      await e.action(action);const s=e.current,tag='S5_SOURCE_START_FAILED_REASON_MATCHES_FORM '+action+' '+label;
+      assert.equal(e.W.isOpen,true,tag);assert.equal(s.retired,false,tag+' not retired');assert.deepEqual(e.history.undo,[],tag+' zero write');
+      assert.ok(s.reason.startsWith(action==='sources'?'來源未開啟：模擬開啟失敗。':'來源未開啟。'),tag+' failure reported');
+      if(label==='changed'){
+        assert.equal(s.draft.name,'外部改名',tag+' current definition');assert.notDeepEqual(copy(s.draft),edited,tag+' old input dropped');
+        assert.doesNotMatch(s.reason,/已保留/,tag+' no kept claim');assert.match(s.reason,/先前輸入未帶回/,tag+' dropped stated');
+      }else{assert.deepEqual(copy(s.draft),edited,tag+' input kept');assert.match(s.reason,/已保留原輸入/,tag+' kept stated');}
+    }
+  }
+});
+test('S5_SOURCE_CHANGED_THRESHOLD_REASON_ONCE: the external-change threshold return says it reread only once',async()=>{
+  const e=environment();e.state.finishSurfaces.push(officialFinish());await e.open();e.edit();await e.action('propose-threshold');
+  e.state.finishSurfaces[0].name='外部改名';await e.c.ParameterUI.options.onReturn();const reason=e.current.reason;
+  assert.equal(reason.split('重新讀取').length-1,1,'S5_SOURCE_CHANGED_THRESHOLD_REASON_ONCE: '+reason);
+  assert.match(reason,/先前輸入未帶回/);assert.match(reason,/未帶入未確認或已變更的來源。請明選有效尺寸欄位。$/);
+});
+// 驗證報告撤回 W1：變更時不重選原完成面。兩個完成面時 open() 不會自己選回第二個。
+test('S5_SOURCE_CHANGED_RESELECTS_ORIGINAL_FINISH: after an external change the originally selected finish is reselected like main',async()=>{
+  for(const action of ['sources','propose-threshold']){
+    const e=environment();e.state.finishSurfaces.push(officialFinish(),{...officialFinish(),id:8,name:'第二完成面'});await e.open();
+    const region=e.c.document.querySelector('#faceInspectorContent [data-fi-pane="prop"]').querySelector('[data-pf-workspace]');
+    region.handlers.change({type:'change',target:{dataset:{pfField:'selectFinish'},tagName:'SELECT',value:'8',closest:()=>region}});
+    const tag='S5_SOURCE_CHANGED_RESELECTS_ORIGINAL_FINISH '+action;assert.equal(e.current.selection.finish,8,tag+' setup');
+    e.edit();await e.action(action);e.state.finishSurfaces[1].name='外部改名';await sourceCallback(e,action)();
+    assert.equal(e.current.retired,false,tag);assert.equal(e.current.selection.finish,8,tag);assert.equal(e.current.draft.name,'外部改名',tag+' current definition');
+    assert.deepEqual(e.history.undo,[],tag+' zero write');
+  }
+});
+// 驗證報告撤回 W3：變更時仍帶入本次已確認且未變的門檻（main 16f64b652 的門檻返回同樣如此）。
+test('S5_SOURCE_CHANGED_KEEPS_CONFIRMED_THRESHOLD: an external change still applies the exact confirmed threshold',async()=>{
+  const e=environment();e.state.finishSurfaces.push(officialFinish());await e.open();e.edit();await e.action('propose-threshold');
+  const card={id:91,name:'這一次的 X',fields:[{id:1,name:'X',type:'dimension',value:{num:'8',den:'1',unit:'mm'}}]};
+  e.sources.parameters.push(copy(card));e.c.ParameterUI.options.onConfirmed(card);e.state.finishSurfaces[0].name='外部改名';
+  await e.c.ParameterUI.options.onReturn();const s=e.current,tag='S5_SOURCE_CHANGED_KEEPS_CONFIRMED_THRESHOLD';
+  assert.equal(s.retired,false,tag);assert.equal(s.draft.name,'外部改名',tag+' current definition');
+  assert.deepEqual([s.draft.fill,s.draft.threshold],[true,'91:1'],tag);assert.match(s.reason,/已建立來源：這一次的 X／X（91:1）/,tag+' reason');
+  assert.equal(s.candidate,null);assert.deepEqual(e.history.undo,[],tag+' zero write');
 });

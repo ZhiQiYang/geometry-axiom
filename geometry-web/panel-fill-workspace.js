@@ -373,7 +373,7 @@ window.PanelFillWorkspace = (() => {
     if(!close())return null;
     sourceReturn=bookmark;return bookmark;
   }
-  async function resumeFromSource(bookmark) {
+  async function resumeFromSource(bookmark,outcome={}) {
     if(sourceReturn!==bookmark)return null; // B183_SOURCE_RETURN_OWNER
     if(!bookmark.sameSource())throw new Error('原專案或來源面已變更，請重新從面設定開啟。');
     if(!sameNavigation(bookmark.navigation))return null; // B183_SOURCE_NAVIGATION_OWNER
@@ -400,10 +400,11 @@ window.PanelFillWorkspace = (() => {
     if(!unchanged){
       // 決策包第 6 題第 3 項：I8a（公理層.md:1313-1326）只要求重新預覽，推不出「禁止套回」。
       // 回到 main 16f64b652 的返回行為：依目前定義重讀，原完成面仍在就重選，不帶回舊輸入，也不退役表單。
-      sourceReturn=null;const finish=bookmark.selection.finish;
+      // 下面的狀態句只陳述這個事實；題號留在註解，不放進使用者可見文字。
+      sourceReturn=null;outcome.kept=false;const finish=bookmark.selection.finish;
       if(finish!==null&&finishRecords(next).some(r=>r.id===finish))selectFinish(next,String(finish));
       bookmark.afterResume?.(next,false);
-      next.reason='原完成面、鋪排或宿主定義已在外部變更；已依目前定義重新讀取，先前輸入未帶回（決策包第 6 題第 3 項）。'+
+      next.reason='原完成面、鋪排或宿主定義已在外部變更；已依目前定義重新讀取，先前輸入未帶回。'+
         (bookmark.afterResume?next.reason:'');
       display();return next;
     }
@@ -412,7 +413,7 @@ window.PanelFillWorkspace = (() => {
     if(next.selection.finish===null)next.draft.finishId=next.ids.finishSurface;
     if(next.selection.fill===null)next.draft.fillId=next.ids.panelFill;
     if(next.selection.host===null)next.draft.hostId=next.ids.placement;
-    next.changed();sourceReturn=null;
+    next.changed();sourceReturn=null;outcome.kept=true;
     next.reason='已保留輸入並重讀來源；請重新預覽，舊候選不可確認。';
     bookmark.afterResume?.(next,true); // B183_SOURCE_RETRY_CONTINUATION
     display();return next;
@@ -427,8 +428,10 @@ window.PanelFillWorkspace = (() => {
       if(started||opened())return;
     }catch(error){if(opened())return;failure=error.message;}
     if(sourceReturn!==bookmark||!bookmark.sameSource()||oc.navigationSequence!==navigation||oc.focus!==focus)return;
-    const next=await resumeFromSource(bookmark);if(!next)return;
-    next.reason=`來源未開啟${failure?'：'+failure:''}。已保留原輸入；請重新開啟來源或繼續編輯。`;display();
+    const outcome={},next=await resumeFromSource(bookmark,outcome);if(!next)return;
+    // 只有真的保留了原輸入才說「已保留原輸入」；外部變更時舊輸入已丟，沿用 resumeFromSource 的狀態句。
+    const failed=`來源未開啟${failure?'：'+failure:''}。`;
+    next.reason=outcome.kept?failed+'已保留原輸入；請重新開啟來源或繼續編輯。':failed+next.reason;display();
   }
   async function act(s,action) {
     if(active!==s)return;
@@ -450,7 +453,7 @@ window.PanelFillWorkspace = (() => {
           const valid=confirmedOwner&&A.isCurrent(confirmedOwner)&&A.canonical(card)===A.canonical(confirmed)&&field?.type==='dimension'&&BigInt(field.value?.num??'0')>0n&&BigInt(field.value?.den??'0')>0n;
           if(valid){next.draft.fill=true;next.draft.threshold=card.id+':'+field.id;
             next.reason=`已建立來源：${card.name}／${field.name}（${card.id}:${field.id}）。來源獨立保存，可復原；本次鋪排尚未提交。`;}
-          else next.reason=kept?'已保留輸入並重讀原面；未帶入未確認或已變更的來源。請明選有效尺寸欄位並重新預覽。':'已重新讀取原面；未帶入未確認或已變更的來源。請明選有效尺寸欄位。';
+          else next.reason=kept?'已保留輸入並重讀原面；未帶入未確認或已變更的來源。請明選有效尺寸欄位並重新預覽。':'未帶入未確認或已變更的來源。請明選有效尺寸欄位。'; // kept=false 只接在外部變更的「已依目前定義重新讀取」之後
         };
         await startSource(bookmark,()=>window.ParameterUI.create({proposal:'panel-fill-threshold',isCurrent:()=>sourceReturn===bookmark&&bookmark.sameSource(),
           onConfirmed:card=>{confirmed=clone(card);confirmedOwner=A.owner(s.boundaryId);},
