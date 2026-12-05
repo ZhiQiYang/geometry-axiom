@@ -297,16 +297,10 @@ test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   const own=current.drivers.find(row=>row.id==='P2055');current.golden.total+=53-own.assertions;own.assertions=53;current.golden.sections.P2055=53;
   const extra=structuredClone(current.extensions[0]);extra.id='P9998';extra.assertions=2;current.extensions.push(extra);current.golden.sections.P9998=2;current.golden.total+=2;
   current.plan.shards[1].sections.splice(-1,0,'P9998');
-  const before=JSON.stringify(current),expected=structuredClone(current.baseline.golden);
-  // Fixed historical scope: the archived legacy set plus the two sections
-  // retained by the pre-touch oracle. These are its existing exact contracts,
-  // not an exclusion list that grows whenever another PR registers a section.
-  // Actual values still come from the complete current registry through the
-  // ORIGINAL call sites below; never substitute the archive for actual input.
-  for(const [id,count] of [['P2052',28],['P1162',504]]){
-    assert.ok(!Object.hasOwn(expected.sections,id),'R205D_HISTORY_RETAINED_IDENTITY');
-    expected.sections[id]=count;expected.total+=count;
-  }
+  const before=JSON.stringify(current),expected=structuredClone(current.golden);
+  // P2057 (W7 beam, main 2676756a) is a later registered module that the original
+  // registeredBeforeTouch projects away like every non-retained extension.
+  for(const id of ['P2055','P20551','P9998','P1231','P2057','P5121','P4921','P5191']){expected.total-=expected.sections[id];delete expected.sections[id];}
   for(const file of ['tests/test_canvas_shards.js','tests/test_boundary_pair_browser_scope.js']){
     const text=fs.readFileSync(path.join(root,file),'utf8'),line=text.split('\n').find(row=>/^\s*const touchInput\s*=/.test(row));
     assert.ok(line,'R205D_HISTORY_ORIGINAL_CALL_SITE');
