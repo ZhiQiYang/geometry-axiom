@@ -51,7 +51,7 @@ window.SpaceModelWorkspace = (() => {
     const pending=enterFocus('face',id),focus=oc.focus,navigation=oc.navigationSequence;
     const current=()=>sourceCurrent()&&navigation===pin.navigation+1&&oc.navigationSequence===navigation&&oc.focus===focus&&focus?.t==='face'&&focus.id===id;
     await pending;if(!current()||oc.edit?.bid!==id)return false;
-    fiShowTab('prop');const opened=await PanelFillWorkspace.open(id,null,{spaceFace:source,isCurrent:current});
+    fiShowTab('prop');const opened=await PanelFillWorkspace.open(id,null,null,{spaceFace:source,isCurrent:current});
     if(!current()||!opened)return false;
     if(innerWidth<=680)openPanel('right',$('workspaceToggleRight'));return true;
   }
