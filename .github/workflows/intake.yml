@@ -1,0 +1,37 @@
+name: 採入 H3 角材料單測試的正式成本
+on:
+  push:
+    branches: [codex/line4-h3-schedule-proof-20261205]
+    paths: ['.github/workflows/intake.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  intake:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ab4517f8f80db5f0160969afcfa9d62783c7d774
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: 以原 importer 讀取具名量測的 GitHub 收據與 ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git hash-object tests/native_registry.py)" = 33c7af2bee50cb26a70b49f579c9de54dd33f817
+          test "$(git hash-object tests/native_shard_receipts.py)" = 19594ed3cb7b52cdded4db16dec608783625dc26
+          gh api repos/ZhiQiYang/geometry-axiom/actions/runs/47472394552/artifacts > "$RUNNER_TEMP/list.json"
+          artifact=$(python3 -c 'import sys,json; a,=json.load(open(sys.argv[1]))["artifacts"]; assert a["name"]=="native-suite-measurement" and a["workflow_run"]["head_sha"]=="ab4517f8f80db5f0160969afcfa9d62783c7d774"; print(a["id"])' "$RUNNER_TEMP/list.json")
+          test "$artifact" = 15912089910
+          python3 -B tests/native_registry.py --root "$GITHUB_WORKSPACE" --import-suite node:source_schedule_app --run-id 47472394552 --job-id 145523826092 --artifact-id "$artifact" --member report.json --planning-upper-ms 10000 --out "$RUNNER_TEMP/intake"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h3-source-schedule-cost-intake
+          path: ${{ runner.temp }}/intake/
+          if-no-files-found: error
