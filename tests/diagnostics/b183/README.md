@@ -90,3 +90,20 @@ source 圖使用 repo 的既有 issue54 PDF。wrapper 沒有放寬原 timeout。
 display/visibility 隱藏與透明均不能成功；檔案鈕初次被回報攔截仍為否，後續
 捲動或重試不能回填原結果。這些是測具判定邏輯，不是 Chromium 排版證據。
 兩個寬度的真 Chromium、文字可讀性與整個冷開流程仍須在可執行環境實跑。
+
+## 390 px 動作列可達性（決策包 2026-12-05 第 9 題 A）
+
+使用者選 A：維持 #560 在 390 px 的動作列順序（檔案群 `order:-1` 在前，E2E-11），
+左右面板開關、重做、全圖因此不在首屏。`narrow-toggle-reach-browser.cjs` 守住這個取捨：
+
+- `B183_NARROW_390_FIRST_SCREEN_FILE`：不捲動時「檔案」中心點命中本身。
+- `B183_NARROW_390_TOUCH_<id>`：以原始 CDP 觸控事件在動作列橫滑，目標捲進可視範圍且中心點命中本身。
+- `B183_NARROW_390_TAB_<id>`：從頁首按 Tab，目標取得焦點，且在動作列內露出、露出部分命中本身。
+
+不直接設定 scrollLeft，不用元素 `click()`。只跑 390×844（`isMobile`、`hasTouch`）；
+1400 px 兩欄常駐、開關本來就隱藏。滑鼠直向滾輪捲不動這一列，本測具不把它算成可達。
+這是作者診斷，不是已採入的 canvas 成本收據；需要獨立的 serve.py／bridge：
+
+```bash
+GEOMETRY_TEST_URL=http://127.0.0.1:18961/ node tests/diagnostics/b183/narrow-toggle-reach-browser.cjs
+```
