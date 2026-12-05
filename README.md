@@ -49,3 +49,7 @@
 ## 重算
 
 在乾淨的 Linux 產品簽出樹根目錄執行 `python3 -B /path/to/census.py /outside/product/census.json`。對應受審樹的 71、78、3 來自實際 evaluate 回傳值。程式記錄每個 ID 的候選、完整性與來源後驗證數目，遇到新的輸入結果會保留差異並傳回非零退出碼。
+
+## 最終正式原件
+
+合流候選的完整突變與採入後守門已另行固定。[新正式量測、採入與原裁判的 ZIP](https://github.com/ZhiQiYang/geometry-axiom/blob/b92a51f78964ea3db82df6b689db8f5b71b45080/README.md)
