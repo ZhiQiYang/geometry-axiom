@@ -435,7 +435,9 @@ window.PanelFillWorkspace = (() => {
     try {
       if(action==='close'||action==='cancel'){close();return;}
       if(action==='sources'){
-        const bookmark=suspendForSource(s);if(!bookmark)return;
+        const bookmark=suspendForSource(s);
+        // 決策包第 6 題第 6 項：退役或未讀到的表單沒有可保存的輸入，照 main 16f64b652 關表單並開工程規格。
+        if(!bookmark){if(active===s&&close())await window.EngineeringWorkspace.open();return;}
         await startSource(bookmark,()=>window.EngineeringWorkspace.open({section:'materials',returnLabel:'返回原面鋪排',
           onReturn:()=>resumeFromSource(bookmark)}),()=>window.EngineeringWorkspace.isOpen);return; // B183_MATERIAL_RETURN
       }

@@ -92,3 +92,15 @@ test('S5_SOURCE_CANCEL_RETRY_TICKET: cancelling a failed reread invalidates the 
   await callback();assert.equal(e.current.retired,true,'S5_SOURCE_CANCEL_RETRY_SETUP');e.c.apiRequest=call;await e.action('cancel');const count=e.sessions.length;
   await callback();assert.equal(e.W.isOpen,false,'S5_SOURCE_CANCEL_RETRY_TICKET');assert.equal(e.sessions.length,count);assert.deepEqual(e.history.undo,[]);
 });
+// 決策包第 6 題第 6 項（回歸）：表單已退役或讀取失敗時，main 16f64b652 仍會關表單並開工程規格。
+// #560 的 suspendForSource 拒絕保存書籤後直接 return，按鈕沒有停用、按了也沒反應。
+test('S5_SOURCE_BUTTON_UNRESUMABLE_OPENS_ENGINEERING: retired or unread forms still open the engineering spec like main',async()=>{
+  for(const label of ['read-failed','retired']){
+    const e=environment(),call=e.c.apiRequest;
+    if(label==='read-failed'){e.c.apiRequest=async command=>command==='panel-fill-read'?{ok:false,error:'暫時不可讀'}:call(command);assert.equal(await e.W.open(4),false);}
+    else{await e.open();e.edit();e.W.invalidate('外部變更');assert.equal(e.current.retired,true);}
+    await e.action('sources');const tag='S5_SOURCE_BUTTON_UNRESUMABLE_OPENS_ENGINEERING '+label;
+    assert.equal(e.c.EngineeringWorkspace.isOpen,true,tag);assert.equal(e.W.isOpen,false,tag+' form closed');
+    assert.equal(typeof e.c.EngineeringWorkspace.options?.onReturn,'undefined',tag+' no resume ticket');assert.deepEqual(e.history.undo,[],tag+' zero write');
+  }
+});
