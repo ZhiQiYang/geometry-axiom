@@ -13,6 +13,11 @@
   const panelHome=document.createComment('#116 existing operation panel home');
   panel.before(panelHome);document.body.append(menu);
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(n, Math.max(lo, hi)));
+  function readonlyReason() {
+    if (oc.edit?.readonly) return '派生承載面僅供查看，請回來源面修改。';
+    if (fe.sel?.kind === 'skeleton') return '骨架疊圖僅供查看，不能作為普通角材修改或重用。';
+    return '';
+  }
   function stamp() {
     const p=ReferenceWorkspace.getProjectState(),h=ReferenceWorkspace.history;
     return {edit:oc.edit, focus:oc.focus, context:ReferenceWorkspace.context(),
@@ -21,7 +26,7 @@
       frame:h.frame, undo:h.undo.at(-1), redo:h.redo.at(-1), group:h.group,
       session:connection.session, phase:connection.phase, navigation:oc.navigationSequence,
       loops:JSON.stringify(oc.bmap[oc.edit?.bid]), selection:JSON.stringify(fe.sel),
-      timbers:[...fe.timberSelection].sort().join(','), tool:fe.tool};
+      timbers:[...fe.timberSelection].sort().join(','), tool:fe.tool, readonly:readonlyReason()};
   }
   function current(s) {
     const p=ReferenceWorkspace.getProjectState(),h=ReferenceWorkspace.history;
@@ -33,9 +38,10 @@
       s.session === connection.session && s.phase === connection.phase && s.navigation === oc.navigationSequence &&
       s.loops === JSON.stringify(oc.bmap[oc.edit?.bid]) &&
       s.selection === JSON.stringify(fe.sel) && s.timbers === [...fe.timberSelection].sort().join(',') &&
-      s.tool === fe.tool && oc.focus?.t === 'face';
+      s.tool === fe.tool && s.readonly === readonlyReason() && oc.focus?.t === 'face';
   }
   function writable() {
+    if (readonlyReason()) return readonlyReason();
     if (oc.busy || connection.phase !== 'ready') return '正在等待目前操作完成';
     try { ReferenceWorkspace.assertEditable?.(); ReferenceWorkspace.assertAssemblyIdle(); }
     catch (error) { return error.message; }
@@ -45,10 +51,18 @@
   }
   // View-level items (zoom / grid / snap / open the right panel) never change the world, so the
   // shell exempts them from the write guard; every other item is world-level (DP-33).
-  const VIEW_ACTS = ['fit','z100','grid','snap','props','reuse','timber-copy'];
+  const READONLY_ACTS = ['view','fit','z100','grid','snap','props'];
+  const VIEW_ACTS = [...READONLY_ACTS,'reuse','timber-copy'];
   const item = (act, label, iconName, reason = '', extra = {}) => ({act,label,iconName,reason,...(VIEW_ACTS.includes(act)?{level:'view'}:{}),...extra});
   const guidePrerequisite = () => !feSid(oc.edit?.bid) ? '游離面不能放參考線（先在檢視器「放置」）' : '';
   function model(target) {
+    const views = [item('fit','顯示全部','fit'),item('z100','回到 100%',null),item('grid','顯示格點','grid','',{checked:$('faceGridToggle').checked}),item('snap','吸附格點',null,'',{checked:$('faceSnapToggle').checked})];
+    if (readonlyReason()) {
+      const skeleton = fe.sel?.kind === 'skeleton';
+      return {title:skeleton ? `骨架角材 ${fe.sel.id}` : '派生承載面',meta:'唯讀 · 尺寸請於右欄查看',chip:'',typeIcon:skeleton?'timber':'inspect',
+        tiles:[item('fit','顯示全部','fit'),item('props','在右欄查看','inspect')],
+        groups:[[item('view','檢視','fit','',{sub:true})]],submenus:{view:views}};
+    }
     const sel = fe.sel, loops = feCurLoops();
     const blocked = writable();
     const anchorReason = target.point ? '' : '請先在面內指定位置';
@@ -107,12 +121,13 @@
     }
     const creations = [item('guide-u','u 線（水平）','guide',guideBlocked),item('guide-v','v 線（垂直）','guide',guideBlocked),
       item('op:hole','在此開口…','hole',blocked || (sel?.kind === 'point'?'':'開口要點在面內'))];
-    const views = [item('fit','顯示全部','fit'),item('z100','回到 100%',null),item('grid','顯示格點','grid','',{checked:$('faceGridToggle').checked}),item('snap','吸附格點',null,'',{checked:$('faceSnapToggle').checked})];
     return {title,meta,chip,typeIcon,tiles,groups,submenus:{create:creations,view:views,reuse}};
   }
   // The effect of one item. The shell has already re-checked that the menu is still current,
   // applied the level guard and the guide prerequisite before calling this.
   async function execute(a, node, state) {
+    const reason = readonlyReason();
+    if (reason && !READONLY_ACTS.includes(a.act)) {shell.hide();toast(reason);return;}
     if (a.act.startsWith('op:')) {
       const t = a.act.slice(3); if (!FE_OPS[t] || !feActionsFor(fe.sel).some(x=>x.act===a.act)) return;
       feStartOp(t,FE_OPS[t].target,fe.sel.kind==='point'?[fe.sel.x,fe.sel.y]:fe.sel.i);
@@ -197,8 +212,8 @@
         : feSnap(fePoint({clientX:x,clientY:y}));
       return {x,y,...target,point:openPoint ? {x:Math.round(openPoint.x),y:Math.round(openPoint.y)} : null};
     },
-    beforeShow(){document.body.append(panel);vp.classList.add('fcm-active');},
-    afterShow(){if(openPoint){const p=cxFeSceneToVp(openPoint.x,openPoint.y);anchor.style.left=p.x+'px';anchor.style.top=p.y+'px';anchor.style.display='block';}window.TimberEdit?.prepareMenu();},
+    beforeShow(){if(readonlyReason() && fe.op)feCancelOp();document.body.append(panel);vp.classList.add('fcm-active');},
+    afterShow(){if(openPoint){const p=cxFeSceneToVp(openPoint.x,openPoint.y);anchor.style.left=p.x+'px';anchor.style.top=p.y+'px';anchor.style.display='block';}if(!readonlyReason())window.TimberEdit?.prepareMenu();},
     onSync(){if(menu.hidden && !fe.op)menu.hidden=false;decoratePanel();},
     onEscape(){if(fe.op){cancelForm();return true;}return false;},
     related:node=>panel.contains(node),

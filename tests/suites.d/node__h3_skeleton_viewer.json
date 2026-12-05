@@ -1,0 +1,27 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_h3_skeleton_viewer.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_h3_skeleton_viewer.js",
+    "needs": [
+      "bridge",
+      "model-base"
+    ],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_h3_skeleton_viewer.js"
+  ],
+  "name": "node:h3_skeleton_viewer",
+  "order": "new/node__h3_skeleton_viewer",
+  "schema": "geometry-native-suite/1"
+}
