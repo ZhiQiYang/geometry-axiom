@@ -96,6 +96,58 @@ module.exports=async helpers=>{
     })()`);
     return generated.timbers;
   }
+  async function sourceScheduleControls(width, timbers) {
+    const label = await read("document.querySelector('#timberScheduleCSV').textContent.trim()");
+    check('V533_BOM_CSV_NAME '+width, label === '匯出角材料單（精確 mm CSV）', label);
+    const rows = await read(`[...document.querySelectorAll('#faceTimberSchedule .timber-schedule-row')].map(row => ({
+      id:Number(row.dataset.timberId), text:row.querySelector('.timber-schedule-pick strong')?.textContent,
+    }))`);
+    check('V533_DERIVED_SOURCE_ROWS '+width, rows.length===15 && same(rows.map(r=>r.id).sort((a,b)=>a-b),ids(timbers)) &&
+      rows.every(row => {
+        const host=timbers.find(t=>t.id===row.id)?.geometry.surface;
+        return host!==1 && row.text===`角材 ${row.id} · 面 1 的鋪排（承載面 ${host}）`;
+      }), rows);
+    const action = await read(`(() => {
+      const list=document.querySelector('#faceLayerList');
+      const group=[...list.children].find(node=>node.classList.contains('fl-group') && node.textContent==='角材');
+      const button=group?.nextElementSibling;
+      return button?.matches('button.fl-empty') ? {
+        text:button.textContent, selector:'#faceLayerList > :nth-child('+([...list.children].indexOf(button)+1)+')',
+      } : null;
+    })()`);
+    check('V533_DERIVED_ACTION_NATIVE_COUNT '+width,
+      action?.text===`面 1 的鋪排承載面上有 ${timbers.length} 支角材 · 前往角材`, action);
+    await choose('#timberScheduleScope','surface');
+    check('V533_DIRECT_SCOPE_EXCLUDES_DERIVED '+width, (await scheduleIds()).length===0);
+    if (width===390) {
+      const wheel=await read(`(() => {
+        const node=document.querySelector('#workspaceToggleLeft'), strip=node.closest('.object-workspace-actions');
+        const r=node.getBoundingClientRect(), b=strip.getBoundingClientRect();
+        const left=Math.max(0,b.left), right=Math.min(innerWidth,b.right);
+        return {x:left+12,y:b.top+b.height/2,deltaX:r.left<left ? Math.floor(r.left-left)-4 :
+          r.right>right ? Math.ceil(r.right-right)+4 : 0};
+      })()`);
+      if(wheel.deltaX) {
+        await send('Input.dispatchMouseEvent',{type:'mouseWheel',...wheel,deltaY:0});
+        await frame();
+      }
+      await ctl('#workspaceToggleLeft');
+    }
+    await ctl(action.selector);
+    const nav=await read("({scope:document.querySelector('#timberScheduleScope').value,ids:[...document.querySelectorAll('#faceTimberSchedule .timber-schedule-row')].map(r=>Number(r.dataset.timberId)).sort((a,b)=>a-b)})");
+    check('V533_DERIVED_ACTION_OPENS_SOURCE_SCOPE '+width,nav.scope==='source' && same(nav.ids,ids(timbers)),nav);
+    await choose('#timberScheduleScope','surface');
+    check('V533_DIRECT_SCOPE_CAN_BE_RESELECTED '+width,(await scheduleIds()).length===0);
+    await choose('#timberScheduleScope','source');
+    const button=await read("document.querySelector('#timberScheduleCutting')?.textContent.trim()");
+    check('V533_PURCHASE_BUTTON '+width,button==='裁切與採購…',button);
+    await ctl('#timberScheduleCutting');
+    const ready="!!document.querySelector('#cuttingDialog[open] #cuttingCalculate:enabled')";
+    try { await wait(ready); } catch { /* The named assertion reports an inert button. */ }
+    check('V533_PURCHASE_BUTTON_OPENS_DIALOG '+width,await read(ready));
+    const purchase=await read("document.querySelector('#cuttingExport').textContent.trim()");
+    check('V533_PURCHASE_CSV_NAME '+width,purchase==='匯出採購裁切表（精確 mm CSV）',purchase);
+  }
   async function calculateExact(width,phase,expected,before){
     const previous=await read("document.getElementById('cuttingStatus').textContent");await ctl('#cuttingCalculate');
     // Accept ANY changed terminal message for observation, then require
@@ -104,6 +156,16 @@ module.exports=async helpers=>{
     await wait(`document.getElementById('cuttingStatus').textContent!==${JSON.stringify(previous)}`);
     const result=await read(`({status:document.getElementById('cuttingStatus').textContent,scopes:document.getElementById('cuttingScopes').innerText,rows:[...document.querySelectorAll('[data-cutting-timber]')].map(r=>[...r.cells].map(c=>c.textContent))})`);
     check('G2_F1_'+phase+'_COMPLETE '+width,result.status.startsWith('COMPLETE'),result);
+    if (width===390 && phase==='REOPEN_AFTER_DELETE') {
+      // Observe the first purchase heading before another test action can scroll it.
+      const heading=await read(`(() => {
+        const el=document.querySelector('#cuttingPlan h3'), r=el?.getBoundingClientRect();
+        if(!r) return null;
+        const x=r.left+r.width/2,y=r.top+r.height/2;
+        return {text:el.textContent,x,y,inView:r.top>=0 && r.bottom<=innerHeight && el.contains(document.elementFromPoint(x,y))};
+      })()`);
+      check('V533_PURCHASE_RESULT_IN_VIEW_390',heading?.inView && /新料需購入 [1-9][0-9]* 支/.test(heading.text),heading);
+    }
     check('G2_F1_'+phase+'_EXACT_NATIVE_IDS_HOSTS_LENGTHS '+width,
       same(result.rows.map(row=>Number(row.at(0))).sort((a,b)=>a-b),ids(expected))&&
       result.rows.every(row=>{const t=expected.find(item=>item.id===Number(row.at(0)));return t&&Number(row.at(1))===t.geometry.surface&&Number(row.at(2))===t.geometry.length&&Number(row.at(3))===t.geometry.length;}),result);
@@ -133,7 +195,7 @@ module.exports=async helpers=>{
       await ctl('#impact-confirm');await wait("!oc.busy&&!ReferenceWorkspace.busy&&!document.querySelector('dialog.reference-impact[open]')");await schedule();
       const deleted=(await native()).timbers;
       check('G2_F1_UI_DELETE_REMOVES_ONLY_DIRECT_MEMBER '+width,same(values(deleted),values(derived))&&same(await scheduleIds(),ids(derived)));
-      const deleteReadOnly=await state();await choose('#timberScheduleOrder','cutting','#cuttingDialog');
+      const deleteReadOnly=await state();await sourceScheduleControls(width,deleted);
       await calculateExact(width,'REOPEN_AFTER_DELETE',deleted,deleteReadOnly);
 
       // The normal source-face placement form creates a fresh direct member.
