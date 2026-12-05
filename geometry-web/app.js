@@ -8115,6 +8115,7 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
     const b = document.createElement("button"); b.type = "button"; b.className = "fl-empty"; b.textContent = copy;
     b.addEventListener("click", () => { if (tab === "grid") GridEditor.open(); else fiShowTab(tab); if (innerWidth <= 680) openPanel("right", $("workspaceToggleRight")); });
     list.appendChild(b);
+    return b;
   };
   const row = (iconTxt, name, sub, onDel) => {
     const r = document.createElement("div");
@@ -8193,7 +8194,15 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
     const derivedCount = (fe.timberReferenceData?.timbers || [])
       .filter(timber => derivedHosts.has(timber.geometry?.surface)).length;
     if (derivedCount) {
-      emptyGroup("角材", `面 ${e.bid} 的鋪排承載面上有 ${derivedCount} 支角材 · 前往角材`, "timber");
+      const link = emptyGroup("角材", `面 ${e.bid} 的鋪排承載面上有 ${derivedCount} 支角材 · 前往角材`, "timber");
+      link.addEventListener("click", () => {
+        if (fe.fiTab !== "timber") return;
+        const view = fe.scheduleView;
+        if (view.includeDerived !== false && view.ids === null) return;
+        view.includeDerived = true;
+        view.ids = null;
+        renderFaceLayers();
+      });
     } else if (!fe.skeleton.members.length) {
       emptyGroup("角材", "此承載面沒有直屬角材 · 設定並放置", "timber");
     }
