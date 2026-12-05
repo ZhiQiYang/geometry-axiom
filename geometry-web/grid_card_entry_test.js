@@ -916,16 +916,120 @@ module.exports = async function gridCardEntryTests({
       'document.getElementById("infiniteGridWorkspace")?.open&&document.getElementById("infiniteGridWorkspace").dataset.draftId===' +
       JSON.stringify(id) + '&&!!document.getElementById("igCellI")&&!document.getElementById("igCellI").disabled');
     const view = await draftView(), after = await draftBytes();
+    // R54: the confirmed detach reopens the binding, so its application list is
+    // redrawn from the new World and no longer offers「解除套用」for the removed
+    // grid. A workspace left unreopened keeps the old screen and that button.
+    const stale = await page(g => !!document.querySelector('[data-ig-detach="' + g + '"]'),grid);
     check('DETACH_BINDING_DRAFT_CONFIRM_SAME_DRAFT', !(await gridIds()).includes(grid) && await history.single(pin) &&
-      after === drafts && view.draftId === id && !view.repin &&
+      after === drafts && view.draftId === id && !view.repin && !stale &&
       await page(() => document.getElementById('igCellI').value === '1' && document.documentElement.scrollWidth <= innerWidth),
-      {drafts:JSON.parse(drafts),after:JSON.parse(after),view});
+      {drafts:JSON.parse(drafts),after:JSON.parse(after),view,stale});
     await releasePin(pin);
     await send('Emulation.setDeviceMetricsOverride',{width:1400,height:1000,deviceScaleFactor:1,mobile:false});
     await leave();
     await ctl('#btnUndo'); await settled();
     check('DETACH_BINDING_DRAFT_UNDO', (await dump()) === before && (await gridIds()).includes(grid) &&
       (await draftBytes()) === drafts);
+  };
+  // R54, the other branch: with no draft the confirmed detach reopens the
+  // committed binding (reopen). The redrawn list no longer offers the removed grid.
+  const detachWithoutDraft = async ({grid,binding}) => {
+    await openBinding(binding);
+    const before = await dump(), pin = await pinHistory();
+    need('DETACH_NO_DRAFT_FIXTURE', (await allRaw()).drafts.length === 0,await allRaw());
+    const attempt = await detachAttempt(grid);
+    need('DETACH_NO_DRAFT_PREVIEW', attempt.impact && attempt.calls.length === 1,attempt);
+    await confirm();
+    await waitProduct('DETACH_NO_DRAFT_REOPENED',
+      'document.getElementById("infiniteGridWorkspace")?.open&&!!document.getElementById("igCellI")&&!document.getElementById("igCellI").disabled&&' +
+      '!document.querySelector(\'[data-ig-detach="' + grid + '"]\')');
+    const view = await page(g => ({open:!!document.getElementById('infiniteGridWorkspace')?.open,
+      detach:!!document.querySelector('[data-ig-detach="' + g + '"]')}),grid);
+    check('DETACH_NO_DRAFT_REOPENED', !(await gridIds()).includes(grid) && await history.single(pin) &&
+      view.open && !view.detach && (await allRaw()).drafts.length === 0,view);
+    await releasePin(pin); await leave();
+    await ctl('#btnUndo'); await settled();
+    check('DETACH_NO_DRAFT_UNDO', (await dump()) === before && (await gridIds()).includes(grid) &&
+      (await allRaw()).drafts.length === 0);
+  };
+  // 決策包第 11 題：邊界頂點編輯（#igKey*、#igGrow*）與承載面選擇只在畫面上、
+  // 不隨專案保存；條文定案前「解除套用」照舊先擋，免得確認後的重開悄悄丟掉它們。
+  // 這三條鎖的是現狀，第 11 題定案後要依條文改寫。
+  const detachGuardNote = kind => '另有未套用的' + kind + '草稿。請先完成或還原該設定，再預覽這項操作。';
+  const detachGuarded = async (code,{grid,binding},kind,{edit,kept,restore,clean}) => {
+    await openBinding(binding);
+    const preview = await edit(); await settled();
+    const drafts = await draftBytes(), before = await dump(), revision = (await query('engineering-read')).revision,
+      pin = await pinHistory();
+    need(code + '_PRECONDITION', JSON.parse(drafts).drafts.length === 0 && (await draftView()).note === preview,
+      {drafts:JSON.parse(drafts),view:await draftView(),preview});
+    const attempt = await detachAttempt(grid);
+    const blocked = !attempt.impact && attempt.calls.length === 0 && attempt.note === detachGuardNote(kind) &&
+      (await dump()) === before && (await query('engineering-read')).revision === revision &&
+      (await gridIds()).includes(grid) && (await draftBytes()) === drafts && await history.unchanged(pin) && await kept();
+    // Observe everything first, then put the screen back before judging: a
+    // missing guard leaves an open preview and a pending vertex/surface edit,
+    // whose leave-confirmation would otherwise end the run as a native dialog
+    // instead of this named assertion.
+    if (await page(() => !!document.querySelector('.reference-impact[open]'))) await cancel();
+    await restore(); await settled();
+    need(code + '_RESTORED', await clean());
+    check(code + '_BLOCKED', blocked,attempt);
+    await releasePin(pin);
+    await leave();
+  };
+  const openKeyedEditor = async () => {
+    if (!await page(() => document.getElementById('igKeyedEditor')?.open)) await ctl('#igKeyedEditor > summary');
+  };
+  const BOUNDARY_VERTEX_NOTE = '邊界有未套用的頂點草稿。請先「預覽邊界變更」並確認。';
+  const BOUNDARY_GROWTH_NOTE = '擴大量尚未填入頂點草稿。請先按「將四側擴大填入頂點草稿」，再預覽並確認邊界變更。';
+  const SURFACE_PENDING_NOTE = '承載面已選取但尚未套用。請先「預覽套用」並確認，或清除選擇。';
+  const detachDecision11 = async detach => {
+    let vertex = null;
+    await detachGuarded('DETACH_VERTEX_DRAFT',detach,'邊界頂點',{
+      edit:async () => {
+        await openKeyedEditor();
+        vertex = await page(() => {
+          const node = document.querySelector('#igKeyedVertices [data-ig-key]');
+          if (!node) return null;
+          const key = node.dataset.igKey;
+          return {key,u:document.getElementById('igKey' + key + 'U').value};
+        });
+        need('DETACH_VERTEX_KEY_FIXTURE', !!vertex && /^-?\d+$/.test(vertex.u),vertex);
+        await fill('#igKey' + vertex.key + 'U',String(Number(vertex.u) + 10));
+        return BOUNDARY_VERTEX_NOTE;
+      },
+      kept:() => page(v => document.getElementById('igKey' + v.key + 'U')?.value === String(Number(v.u) + 10),vertex),
+      restore:() => fill('#igKey' + vertex.key + 'U',vertex.u),
+      clean:() => page(v => document.getElementById('igKey' + v.key + 'U')?.value === v.u,vertex)
+    });
+    await detachGuarded('DETACH_GROWTH_DRAFT',detach,'邊界頂點',{
+      edit:async () => { await openKeyedEditor(); await fill('#igGrowLeft','10'); return BOUNDARY_GROWTH_NOTE; },
+      kept:() => page(() => document.getElementById('igGrowLeft')?.value === '10'),
+      restore:() => fill('#igGrowLeft','0'),
+      clean:() => page(() => ['Left','Right','Top','Bottom'].every(a => document.getElementById('igGrow' + a)?.value === '0'))
+    });
+    // A second placement of the same boundary, without a grid, is the only kind
+    // of carrier surface the selection can name (native fixture; id from newid).
+    const placement = await page(async surface => {
+      const ids = await apiRequest('newid');
+      if (!ids.ok) throw Error(JSON.stringify(ids));
+      const id = ids.surfaces[0];
+      let r = await apiRequest('line placement ' + id + ' on boundary ' + surface + ' origin 5000 0 0 u +x v +y');
+      if (r.preview) {
+        if (!r.preview.valid) throw Error(JSON.stringify(r.preview));
+        r = await apiRequest('line confirm ' + r.preview.token);
+      }
+      if (!r.ok) throw Error(JSON.stringify(r));
+      if (!await renderObjects()) throw Error('render failed');
+      return id;
+    },detach.surface);
+    await detachGuarded('DETACH_SURFACE_SELECTION',detach,'承載面套用',{
+      edit:async () => { await choose('#igSurface',placement); return SURFACE_PENDING_NOTE; },
+      kept:() => page(p => document.getElementById('igSurface')?.value === String(p),placement),
+      restore:() => choose('#igSurface',''),
+      clean:() => page(() => document.getElementById('igSurface')?.value === '')
+    });
   };
   // Input that cannot be saved (here: the D57 draft collection is full) is never
   // silently dropped by the R54 reopen: the click saves first and only that failure stops.
@@ -1042,6 +1146,8 @@ module.exports = async function gridCardEntryTests({
       const detach = await detachFixture();
       await detachWithDraft(detach);
       await openBinding(detach.binding); await discardRaw();
+      await detachWithoutDraft(detach);
+      await detachDecision11(detach);
       await fillDraftCollection();
       await openSource(4); await fill('#igName','R01 capacity edit'); await settled();
       await unsavedRejected('UNBIND_UNSAVED_INPUT',async () => {

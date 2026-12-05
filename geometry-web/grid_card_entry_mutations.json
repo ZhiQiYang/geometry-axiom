@@ -533,6 +533,76 @@
         "before": "let unsaved=null;try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>detachGrid(",
         "after": "let unsaved=null;operation(s,()=>detachGrid("
       }]
+    },
+    {
+      "id": "p420_detach_drop_decision11_guard",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_VERTEX_DRAFT_BLOCKED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s,'binding');\n    if(unsaved)throw",
+        "after": "\n    if(unsaved)throw"
+      }]
+    },
+    {
+      "id": "p420_detach_guard_skips_vertex",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_VERTEX_DRAFT_BLOCKED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s,'binding');\n    if(unsaved)throw",
+        "after": "if(draftState(s).application||growthDraftChanged(s))requireOnlyDraft(s,'binding');\n    if(unsaved)throw"
+      }]
+    },
+    {
+      "id": "p420_detach_guard_skips_growth",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_GROWTH_DRAFT_BLOCKED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s,'binding');\n    if(unsaved)throw",
+        "after": "if(draftState(s).application||!growthDraftChanged(s))requireOnlyDraft(s,'binding');\n    if(unsaved)throw"
+      }]
+    },
+    {
+      "id": "p420_detach_guard_skips_surface",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_SURFACE_SELECTION_BLOCKED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s,'binding');\n    if(unsaved)throw",
+        "after": "if(draftState(s).boundary)requireOnlyDraft(s,'binding');\n    if(unsaved)throw"
+      }]
+    },
+    {
+      "id": "p420_detach_draft_no_reopen",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_BINDING_DRAFT_CONFIRM_SAME_DRAFT"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await renderObjects();await open({draft,binding:s.binding.id},true);",
+        "after": "return;"
+      }]
+    },
+    {
+      "id": "p420_detach_draft_reopen_uncommitted",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_BINDING_DRAFT_CONFIRM_SAME_DRAFT"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await renderObjects();await open({draft,binding:s.binding.id},true);",
+        "after": "await renderObjects();await open({draft,binding:s.binding.id},false);"
+      }]
+    },
+    {
+      "id": "p420_detach_no_draft_no_reopen",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_NO_DRAFT_REOPENED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "if(!draft){await reopen(s);return;}\n    await renderObjects();await open({draft,binding:",
+        "after": "if(!draft){return;}\n    await renderObjects();await open({draft,binding:"
+      }]
     }
   ]
 }
