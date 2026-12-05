@@ -223,18 +223,22 @@
     const value=data(),review=value.reviews.find(item=>item.modelId===modelId);if(!review)return '';
     const status=R.reviewStatus(value,review);
     // I63c（公理層.md:1951）範圍 1 至 256 筆；D51b（:1004）已採用列與未納入列及原因分開呈現。決策包第 13 題。
-    const label=key=>fields.find(item=>item[0]===key)?.[2]||key,count=review.scope.length;
+    const count=review.scope.length,label=(scope,key)=>templates[scope.snapshot.kind].find(item=>item[0]===key)?.[2]||key;
     const adopted=review.scope.filter(item=>item.disposition==='adopted'),excluded=review.scope.filter(item=>item.disposition==='omitted');
     const reasons={'missing-value':'缺值','invalid-value':'非法值','needs-review':'需複核','source-missing':'來源缺失','not-selected':'本次明選不納入'};
     const recordName=id=>value.records.find(item=>item.id===id)?.name||id;
+    // D51c（:1012）同一附件有房間高度與 RC 紀錄；範圍不全是房間高度時改稱「補資料」（面板名稱）。D51c（:1020）矛盾逐欄寫明。
+    const noun=review.scope.every(scope=>(scope.snapshot?.kind||value.records.find(item=>item.id===scope.recordId)?.kind)==='room-height')?'房間高度':'補資料';
+    const why=item=>item.reason==='missing-value'?'缺值':item.detail==='contradiction'?'矛盾':'需複核';
     // D51b（:1006）已採用列可只供部分欄位或僅供人工核對來源；多列供值時逐欄標出紀錄名稱。決策包第 13 題。
     const supplying=adopted.filter(scope=>scope.uses.length),sourceOnly=adopted.filter(scope=>!scope.uses.length);
     const prefix=scope=>supplying.length>1?recordName(scope.recordId)+' ':'';
-    const omitted=supplying.flatMap(scope=>scope.omitted.map(item=>`${prefix(scope)}${label(item.field)}：${item.reason==='missing-value'?'缺值':'需複核'}`)).join('；');
+    const omitted=supplying.flatMap(scope=>scope.omitted.map(item=>`${prefix(scope)}${label(scope,item.field)}：${why(item)}`)).join('；');
     const excludedText=excluded.map(item=>`${recordName(item.recordId)}：${reasons[item.reason]}`).join('；');
-    const checks=supplying.flatMap(scope=>scope.checks.map(item=>`${prefix(scope)}${label(item.field)}：僅人工核對（${item.value} mm），未直接供值`)).join('；');
-    const sourceText=sourceOnly.map(scope=>`${recordName(scope.recordId)}：僅供人工核對來源，未供值`).join('；');
-    const summary={current:review.completeness==='defined-subset'?`僅依本次已定資料的條件結果；明選 ${count} 筆仍有待補／待核對欄位`:`明選 ${count} 筆房間高度已核對；不代表整張圖完整`,stale:'房間高度核對已過期；模型保留原確認版本',missing:'房間高度來源資料缺失；模型保留原確認版本'}[status];
+    const checks=supplying.flatMap(scope=>scope.checks.map(item=>`${prefix(scope)}${label(scope,item.field)}：僅人工核對（${item.value} mm），未直接供值`)).join('；');
+    // R58b（:2819）僅核對來源的列也逐列寫出待補、矛盾、需複核，寫在該列名稱之後，不混進供值列的「未納入」。
+    const sourceText=sourceOnly.map(scope=>`${recordName(scope.recordId)}：僅供人工核對來源，未供值${scope.omitted.length?'（'+scope.omitted.map(item=>`${label(scope,item.field)}：${why(item)}`).join('、')+'）':''}`).join('；');
+    const summary={current:review.completeness==='defined-subset'?`僅依本次已定資料的條件結果；明選 ${count} 筆仍有待補／待核對欄位`:`明選 ${count} 筆${noun}已核對；不代表整張圖完整`,stale:`${noun}核對已過期；模型保留原確認版本`,missing:`${noun}來源資料缺失；模型保留原確認版本`}[status];
     return summary+(omitted?'。未納入：'+omitted:'')+(excludedText?'。未納入紀錄：'+excludedText:'')+(checks?'。'+checks:'')+(sourceText?'。'+sourceText:'');
   }
   window.addEventListener('project-local-history',event=>{

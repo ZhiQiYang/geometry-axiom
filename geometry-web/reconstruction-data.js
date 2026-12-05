@@ -152,6 +152,19 @@
     // A valid unknown-basis top remains explicit omitted evidence, never a guessed coordinate.
     if(values.every(value=>value!==null)&&['bottom','top'].every(key=>record.fields[key].basis.kind==='world-z'))K.solve(...values);
   }
+  // D51c（公理層.md:1020）三個已提供值矛盾：只判斷，不拋錯。不能解析或基準不是世界 Z 的值無從比較（D51c :1016、:1018）。
+  function relationConflict(record){
+    if(!['bottom','top'].every(key=>record.fields[key].basis.kind==='world-z'))return false;
+    const values=[];
+    for(const key of relationFor(record)){
+      const field=record.fields[key];let value=null;
+      if(field.raw!==''){try{value=directValue(field,key);}catch{return false;}}
+      else if(field.confirmation?.kind==='derived')value=field.confirmation.value;
+      if(value===null)return false;
+      values.push(BigInt(value));
+    }
+    return values[0]+values[1]!==values[2];
+  }
   function planRecord(record){
     if(record.kind!=='room-height')fail('R13_ROOM_ONLY','RC 待補資料沒有正式採用或房間建模入口。');
     relationCheck(record);
@@ -177,15 +190,17 @@
       completeness:omitted.length?'defined-subset':'selected-scope-reviewed'};
   }
   // D51b（公理層.md:1006）已採用列記實際用途：供哪幾個模型欄位，可為空＝僅供人工核對來源。
-  // 不供值的已確認欄位只供人工核對；其餘逐欄列未納入原因。供值的那一列沿用 planRecord 的守門（D51c:1020 矛盾阻擋採用）。
-  // 寫入端仍只由 planRecord 產生一列；單列時本函式的結果與 planRecord 逐項相同。決策包第 13 題 549-25。
+  // 不供值的已確認欄位只供人工核對；其餘逐欄列未納入原因。決策包第 13 題 549-25。
+  // D51c（:1020）矛盾只「阻擋相關採用」：供底高或高度的列沿用 planRecord 的 relationCheck，矛盾或無法解析即拒絕；
+  // 其餘列（僅核對來源、只供牆厚）保留三者，三欄逐欄列為需複核（矛盾），不算已核對（D51b :1008；R58b :2819）。
+  // 牆厚只在該列供牆厚時必須已確認；不供時未確認的牆厚逐欄列為需複核（D51b :1004）。
+  // 寫入端仍只由 planRecord 產生一列（必供底高與高度）；planRecord 接受的紀錄，本函式結果與它逐項相同，所以寫入端產出的檔都能開。
+  // 讀取端比寫入端寬：寫入端仍拒絕「牆厚有輸入但未確認」（R58b :2823 只帶入有效確認值），讀取端把它當需複核開啟。
   function adoptedRow(record,fields){
     if(fields.length&&record.kind!=='room-height')fail('R13_ROOM_ONLY','RC 待補資料沒有正式採用或房間建模入口。');
-    if(fields.length){
-      relationCheck(record);
-      const wall=record.fields.wallThickness;
-      if((wall.raw!==''||wall.confirmation!==null)&&wall.confirmation?.kind!=='direct')fail('R13_PLAN_CONFIRMATION','有輸入的牆厚須先有效確認，或明確清空。');
-    }
+    const related=fields.some(key=>relationFor(record).includes(key));
+    if(related)relationCheck(record);
+    const conflict=!related&&relationConflict(record);
     const uses=[],checks=[],omitted=[];
     for(const key of fieldsFor(record)){
       const field=record.fields[key];
@@ -193,6 +208,7 @@
         if(!field.confirmation)fail('R13_PLAN_CONFIRMATION','請先有效確認底標高與高度；不會代填舊的建模預設。');
         assertDatum(field,key);uses.push({field:key,revision:field.revision,value:field.confirmation.value});continue;
       }
+      if(conflict&&relationFor(record).includes(key)){omitted.push({field:key,reason:'needs-review',detail:'contradiction'});continue;}
       let datum=true;try{assertDatum(field,key,record);}catch{datum=false;}
       if(field.confirmation&&datum)checks.push({field:key,revision:field.revision,value:field.confirmation.value});
       else omitted.push({field:key,reason:field.raw===''?'missing-value':'needs-review',
@@ -384,12 +400,8 @@
     return model;
   }
   const sourceBasis=model=>({source:model.source,baseScene:model.input.base_scene,sourceSnapshot:model.result.source_snapshot??null,sourceIdentity:model.sourceIdentity??null});
-  function matchSupply(expected,model){
-    const settings=model.input.settings;
-    if(settings.bottom!==expected.bottom||settings.height!==expected.height||settings.wall_thickness!==expected.wallThickness)
-      fail('R13_MODEL_SUPPLY','保存模型的底標高、高度或選用牆厚不等於明選確認值。');
-  }
-  // D51b（:1006）供值欄位必與該版本模型輸入相等；I63c（:1957）宣稱用途與保存模型矛盾時開啟前拒絕。只比對有列宣稱供值的欄位。
+  // D51b（:1006）供值欄位必與該版本模型輸入相等；I63c（:1955）宣稱用途與保存模型矛盾時開啟前拒絕。只比對有列宣稱供值的欄位。
+  // 寫入端與讀取端共用：未宣稱供值的模型欄位（例如紀錄沒有牆厚）不比對，逐欄列為未納入。
   function matchReviewSupply(supply,model){
     const settings=model.input.settings;
     for(const [setting,value] of supply)if(settings[setting]!==value)
@@ -397,7 +409,8 @@
   }
   async function makeReview(value,id,model){
     validate(value);modelInput(model);
-    const frozen=clone(value),saved=clone(model),snapshot=clone(find(frozen,id)),expected=planRecord(snapshot);matchSupply(expected,saved);
+    const frozen=clone(value),saved=clone(model),snapshot=clone(find(frozen,id)),expected=planRecord(snapshot);
+    matchReviewSupply(new Map(expected.fields.map(field=>[SETTINGS[field.field],field.value])),saved);
     const uses=[];
     for(const field of expected.fields)uses.push({...field,setting:SETTINGS[field.field],confirmationSha256:await digest(snapshot.fields[field.field].confirmation)});
     const checks=[];
