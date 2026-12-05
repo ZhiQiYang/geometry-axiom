@@ -1,0 +1,35 @@
+{
+  "ninth": {
+    "before-ninth": 0,
+    "actual-ninth-cost": 0,
+    "unlisted-with-valid-receipt": 1,
+    "restored-ninth": 0
+  },
+  "guards": {
+    "all19": 0,
+    "derived-host31": 0,
+    "R447-original": 0,
+    "R447-original-withdrawals": 0,
+    "live-original-adversary": 1,
+    "original-adversary-restored": 0,
+    "physical-live-cost-withdrawn": 1,
+    "physical-live-cost-restored": 0,
+    "listed-h7-cost-before": 0,
+    "listed-h7-invalid-cost-profile": 1,
+    "listed-h7-invalid-cost-replay": 1,
+    "listed-h7-cost-restored": 0,
+    "listed-h7-replay-restored": 0,
+    "overlapping-historical-cohorts": 1,
+    "disjoint-historical-cohorts-restored": 0
+  },
+  "h7": {
+    "adapter": 17,
+    "browser": 8,
+    "display": 19,
+    "fixture": 10,
+    "flow": 44,
+    "judge": 20,
+    "mesh": 33,
+    "runner": 10
+  }
+}

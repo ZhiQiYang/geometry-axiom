@@ -1,0 +1,60 @@
+{
+  "head": "9c5932d310dd0902f422eb2319599e39e010559b",
+  "tree": "3145ef7d0a0694eaba8fdb8c62dfeadac3dbae4e",
+  "merge": "3d694264f2d1431a91df0f64ee4cc8f8e4f7cff6",
+  "merge_tree": "71275cd6035db3fba04f669139f2cc2439539fc1",
+  "parents": [
+    "ad0a725d6bac25a06a6e6dc7f44ccaf62fae78d1",
+    "478113cdb126dd75045e4b7f82d1bb80faa9c160"
+  ],
+  "base": "456ea974bfab2f812ec7db867ab809811390c794",
+  "branch": "codex/line4-h7-reviewed-join-20261205",
+  "measured": "2f9d4b5262f50302fdc8e7a431e8ebe99d6c82a1",
+  "measurement_run": 47472793782,
+  "adapter_count": 17,
+  "adapter_cost": 2000,
+  "receipt": "bbe811bd0f9e5c29cb077abe57b8f885ad865e3c186a89aa99d1c3147e833bc8",
+  "measurements": {
+    "adapter": {
+      "measured": "2f9d4b5262f50302fdc8e7a431e8ebe99d6c82a1",
+      "run": 47472793782,
+      "artifact": 15912731815,
+      "digest": "sha256:60ed9599649ef736f8924e9cbb87fef07d6def5b7b2149ee95cf80622d3f98a1",
+      "receipt": "bbe811bd0f9e5c29cb077abe57b8f885ad865e3c186a89aa99d1c3147e833bc8",
+      "upper": 2000,
+      "seconds": 0.15853619575500488,
+      "count": 17
+    },
+    "display": {
+      "measured": "b3bd30f3f7291963bfa4cc2c2e95bcaa3ba8c0d9",
+      "run": 47473407420,
+      "artifact": 15911974413,
+      "digest": "sha256:a1fb59256a8f23997519f0ce97c094fe1db9cd3df55f1b153be0ca811a079de5",
+      "receipt": "5312f85e0147aa93d04ed00a5b71324426790801b346cb97244d2b5f6acb56d7",
+      "upper": 2000,
+      "seconds": 0.11751794815063477,
+      "count": 19
+    }
+  },
+  "guard_paths": [
+    "tests/diagnostics/derived_host_registry_adversary.py",
+    "tests/fixtures/l4_native_history.json",
+    "tests/fixtures/l4_native_main_16f64b65_overlay.json",
+    "tests/historical_native_registry.py",
+    "tests/l4_main_fixture_overlay.py",
+    "tests/native-costs.d/node__derived_host_presentation.json",
+    "tests/test_derived_host_presentation.js",
+    "tests/test_unittest_runner.py"
+  ],
+  "browser_paths": [
+    "tests/diagnostics/STAGE2-WALKTHROUGH.md",
+    "tests/diagnostics/stage2_browser.cjs",
+    "tests/diagnostics/stage2_browser_adapter_selftest.cjs",
+    "tests/diagnostics/stage2_browser_display_selftest.cjs",
+    "tests/native-costs.d/node__h7-stage2-adapter.json",
+    "tests/native-costs.d/node__h7-stage2-display.json",
+    "tests/registry-evidence/native/5312f85e0147aa93d04ed00a5b71324426790801b346cb97244d2b5f6acb56d7.json",
+    "tests/registry-evidence/native/bbe811bd0f9e5c29cb077abe57b8f885ad865e3c186a89aa99d1c3147e833bc8.json",
+    "tests/suites.d/node__h7-stage2-adapter.json"
+  ]
+}
