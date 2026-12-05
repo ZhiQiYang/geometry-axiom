@@ -1,0 +1,130 @@
+'use strict';
+/* R07（決策包第 7 題）關閉前提醒：有未存的底圖／校準／房間候選時，關閉分頁觸發瀏覽器原生
+ * beforeunload 確認；空白專案、已保存的專案、開啟已保存且含暫停候選的專案時不觸發。
+ * 獨立 Playwright 驗證，不是 CI suite；只對專用服務跑（會換掉服務上的專案）。
+ *   GEOMETRY_TEST_URL=http://localhost:18877/ node tests/integration/r07_close_prompt_browser.cjs
+ * 操作都走畫面控制項。保存用注入的 showSaveFilePicker 收下位元組（不代表 OS 檔案對話框）；
+ * 開檔走既有 file chooser 後備路徑。底圖由頁內 canvas 自繪兩個矩形房間。
+ * 關閉用 page.close({runBeforeUnload:true})：有提醒時按「取消」，頁面留下可續測；沒提醒時頁面關閉。
+ */
+const {chromium}=require('playwright');
+const URL_=process.env.GEOMETRY_TEST_URL;
+if(!URL_)throw Error('GEOMETRY_TEST_URL must identify an isolated service');
+const checks=[];
+let failed=0;
+function check(name,actual,expected){
+  const ok=JSON.stringify(actual)===JSON.stringify(expected);
+  checks.push({name,ok,actual});if(!ok)failed++;
+  console.log((ok?'PASS ':'FAIL ')+name+(ok?'':' actual='+JSON.stringify(actual)+' expected='+JSON.stringify(expected)));
+}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function openPage(browser){
+  const context=await browser.newContext({viewport:{width:1400,height:900},acceptDownloads:true});
+  const page=await context.newPage();
+  page.__dialogs=[];page.__errors=[];
+  page.on('pageerror',e=>page.__errors.push(String(e)));
+  page.on('dialog',d=>{page.__dialogs.push(d.type());d.type()==='beforeunload'?d.dismiss():d.accept();});
+  await page.goto(URL_,{waitUntil:'networkidle'});await page.waitForTimeout(1200);await lesson(page);
+  return {context,page};
+}
+async function lesson(p){
+  for(const k of [p.getByRole('button',{name:'知道了'}),p.locator('.guidance-dismiss:visible')])
+    for(let i=0;i<3;i++)if(await k.first().isVisible().catch(()=>false)){await k.first().click().catch(()=>{});await p.waitForTimeout(150);}
+}
+// 嘗試關閉：回傳是否出現 beforeunload。出現時已按取消，頁面仍在。
+async function closePrompts(page){
+  const before=page.__dialogs.length;
+  await page.close({runBeforeUnload:true});
+  for(let i=0;i<20&&!page.isClosed()&&page.__dialogs.length===before;i++)await pause(100);
+  const prompted=page.__dialogs.slice(before).includes('beforeunload');
+  if(prompted)await page.waitForTimeout(300);
+  return prompted;
+}
+const state=p=>p.evaluate(()=>({dirty:!!ReferenceWorkspace.context().dirty,mmPerPx:ReferenceWorkspace.active(1)?.mmPerPx??null,
+  candidates:document.querySelectorAll('[data-room-candidate]').length}));
+async function menu(p,id){await p.click('#fileMenuBtn');await p.waitForTimeout(250);await p.click(id);}
+async function example(p){await p.click('#fileMenuBtn');await p.waitForTimeout(200);await p.click('#exampleMenuBtn');await p.waitForTimeout(200);await p.click('#btnEx');await p.waitForTimeout(1800);}
+async function save(p){
+  await p.evaluate(()=>{window.__r07Saved=null;window.showSaveFilePicker=async()=>({name:'r07.gcanvas',createWritable:async()=>({
+    write:async d=>{const u=new Uint8Array(d instanceof Blob?await d.arrayBuffer():d instanceof ArrayBuffer?d:d.buffer);let s='';for(const x of u)s+=String.fromCharCode(x);window.__r07Saved=btoa(s);},close:async()=>{}})});});
+  await menu(p,'#btnSaveProject');await p.waitForFunction(()=>!!window.__r07Saved&&!ReferenceWorkspace.context().dirty,null,{timeout:20000});
+  return Buffer.from(await p.evaluate(()=>window.__r07Saved),'base64');
+}
+async function openFile(p,bytes){
+  await p.evaluate(()=>{for(const k of ['showSaveFilePicker','showOpenFilePicker'])Object.defineProperty(window,k,{configurable:true,writable:true,value:undefined});});
+  await p.click('#fileMenuBtn');await p.waitForTimeout(250);
+  const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:20000}),p.click('#btnOpenProject')]);
+  await fc.setFiles({name:'r07.gcanvas',mimeType:'application/zip',buffer:bytes});await p.waitForTimeout(3000);await lesson(p);
+}
+async function enterFace(p){
+  await p.click('.ocard[data-kind="boundary"][data-id="1"]');await p.waitForTimeout(300);
+  await p.click('.ocard[data-kind="boundary"][data-id="1"] .card-enter');await p.waitForTimeout(1500);await lesson(p);
+  await p.click('[data-fi-tab="underlay"]');await p.waitForTimeout(700);
+}
+async function leaveFace(p){await p.locator('button:visible',{hasText:'物件畫布'}).first().click();await p.waitForTimeout(800);}
+async function underlay(p){
+  const png=await p.evaluate(async()=>{const c=new OffscreenCanvas(320,200),g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,320,200);
+    g.strokeStyle='#000';g.lineWidth=3;g.strokeRect(30,30,110,130);g.strokeRect(180,30,110,130);
+    const u=new Uint8Array(await (await c.convertToBlob({type:'image/png'})).arrayBuffer());let s='';for(const x of u)s+=String.fromCharCode(x);return btoa(s);});
+  await p.evaluate(()=>{for(const k of ['showSaveFilePicker','showOpenFilePicker'])Object.defineProperty(window,k,{configurable:true,writable:true,value:undefined});});
+  const [fc]=await Promise.all([p.waitForEvent('filechooser',{timeout:15000}),p.click('#refImport')]);
+  await fc.setFiles({name:'two-room.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await p.waitForTimeout(1500);
+  await p.click('#refApply');await p.waitForTimeout(1500);
+}
+async function clickImgPx(p,x,y){
+  const pt=await p.evaluate(([x,y])=>{const q=feUlImgToMm(ReferenceWorkspace.active(1),x,y),r=document.getElementById('faceEditorSvg').getBoundingClientRect();
+    return {x:r.left+fe.panX+q[0]*fe.zoom,y:r.top+fe.panY+q[1]*fe.zoom};},[x,y]);
+  await p.mouse.click(pt.x,pt.y);await p.waitForTimeout(150);
+}
+async function calibrate(p){
+  await p.click('#ulCalibStart');await p.waitForTimeout(300);await clickImgPx(p,30,30);await clickImgPx(p,290,30);
+  await p.fill('#ulCalibDist','2600');await p.click('#ulCalibApply');await p.waitForTimeout(1000);
+}
+async function candidates(p){await p.selectOption('#roomNewMethod','candidates');await p.waitForTimeout(400);await p.click('#roomNew');await p.waitForTimeout(3500);}
+async function park(p){await p.click('#roomCandidatesPark');await p.waitForTimeout(1500);}
+
+(async()=>{
+  const browser=await chromium.launch();
+  let saved=null;
+  try{
+    // 1. 空白：不提醒
+    {const {context,page}=await openPage(browser);
+      check('R07-1 空白頁 dirty',(await state(page)).dirty,false);
+      check('R07-1 空白頁關閉不提醒',await closePrompts(page),false);await context.close();}
+    // 2. 依序加入未存內容；每段先存檔，只留這一段未存
+    {const {context,page}=await openPage(browser);
+      await example(page);await save(page);
+      await enterFace(page);await underlay(page);
+      check('R07-2 未存底圖 dirty',(await state(page)).dirty,true);
+      check('R07-2 未存底圖關閉提醒',await closePrompts(page),true);
+      await save(page);await calibrate(page);
+      check('R07-3 未存校準 mmPerPx',(await state(page)).mmPerPx,10);
+      check('R07-3 未存校準關閉提醒',await closePrompts(page),true);
+      await save(page);await candidates(page);
+      check('R07-4 未暫停候選列數',(await state(page)).candidates>0,true);
+      check('R07-4 未暫停候選關閉提醒',await closePrompts(page),true);
+      await park(page);
+      check('R07-5 暫停未存 dirty',(await state(page)).dirty,true);
+      check('R07-5 暫停未存關閉提醒',await closePrompts(page),true);
+      await leaveFace(page);saved=await save(page);
+      check('R07-6 已保存 dirty',(await state(page)).dirty,false);
+      check('R07-6 已保存（含暫停候選）關閉不提醒',await closePrompts(page),false);
+      check('R07-2..6 頁面錯誤',page.__errors,[]);await context.close();}
+    // 3. 新分頁開啟已保存專案：候選恢復、不提醒
+    {const {context,page}=await openPage(browser);
+      await openFile(page,saved);await enterFace(page);
+      const s=await state(page);
+      check('R07-7 開檔後 dirty',s.dirty,false);check('R07-7 開檔恢復候選',s.candidates>0,true);
+      check('R07-7 開檔未改關閉不提醒',await closePrompts(page),false);await context.close();}
+    // 4. 開檔後在暫停狀態排除一列（只在本分頁）：要提醒
+    {const {context,page}=await openPage(browser);
+      await openFile(page,saved);await enterFace(page);
+      await page.locator('[data-room-exclude]').first().click();await page.waitForTimeout(500);
+      check('R07-8 排除列後 dirty（未寫入專案）',(await state(page)).dirty,false);
+      check('R07-8 排除列未寫入專案關閉提醒',await closePrompts(page),true);
+      check('R07-7..8 頁面錯誤',page.__errors,[]);await context.close();}
+  }catch(e){failed++;console.log('FAIL fatal '+(e.stack||e));}
+  finally{await browser.close();}
+  console.log(JSON.stringify({passed:checks.filter(c=>c.ok).length,failed,total:checks.length}));
+  process.exitCode=failed?1:0;
+})();
