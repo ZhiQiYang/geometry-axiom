@@ -1262,7 +1262,16 @@
       applicationState(s);syncDraftState(s);status('已確認操作結果；未發布的原始草稿仍保留。');}}
     catch(error){if(current(s))status(error.message,true);}finally{s.releasing=false;}
   }
-  async function reopen(s) { await renderObjects();await open({system:s.source?.id,binding:s.binding?.id,mode:s.mode}, true);status('變更已套用目前場景，可復原或重做；頂列保存完整專案。'); }
+  async function reopen(s) {
+    await renderObjects();
+    // R54: the target's existing non-orphan draft reopens as the same draft,
+    // never a fresh draftId beside it. Its own note stays visible, so a stale
+    // draft shows its reason (D57) instead of the generic applied message.
+    const target={system:s.source?.id,binding:s.binding?.id,mode:s.mode},c=ReferenceWorkspace.readGridDrafts();
+    const live=c.drafts.filter(d=>d.intent==='edit'&&!c.orphans.includes(d.draftId)&&matchesDraft(d,target));
+    const draft=live.find(d=>d.draftId===s.draftId)||live[0];
+    await open(draft?{...target,draft}:target, true);if(!draft)status('變更已套用目前場景，可復原或重做；頂列保存完整專案。');
+  }
   function reveal(kind,id) { pressObjectGroup(kind==='grid-binding'?'bindings':'sources');oc.search='';$('searchInput').value='';selectObject(kind,id);centerOnNode(kind,id); }
   async function open(options={}, committed=false) {
     if (!window.GridTrial?.mount) {
