@@ -32,6 +32,7 @@ class ControlledPage extends EventEmitter {
   constructor(){
     super();this.phase='invalid';this.message='受控原生拒絕';this.timeouts=[];
     this.oc={focus:null,stack:[],busy:false,navigationSequence:0,edit:null};
+    this.rooms={busy:false,hasWork:false,dialogOpen:false};
   }
   async evaluate(fn,arg){
     const page=this;
@@ -40,7 +41,7 @@ class ControlledPage extends EventEmitter {
     return vm.runInNewContext('('+fn.toString()+')(__arg)',{
       __arg:arg,oc:this.oc,document,connection:{phase:'ready',known:true},
       ReferenceWorkspace:{getModelOperationState:()=>({blocked:false})},
-      RoomCollectionWorkspace:{busy:false,hasWork:false,dialogOpen:false},
+      RoomCollectionWorkspace:this.rooms,
     });
   }
   async waitForFunction(fn,arg,options){
@@ -199,4 +200,58 @@ test('H7_ADAPTER_NETWORK_FAILURE_PRECEDES_MISSING_CONTROL',()=>{
     assert.ok(error instanceof J.EnvironmentBlocked,marker+'：有明確本步 transport failure 時，缺控制不能先記產品缺口');
     return true;
   },marker);
+});
+
+test('H7_ADAPTER_BACK_WAITS_FOR_COMMIT_AND_THE_EXPECTED_PARENT',async()=>{
+  const {ui,page}=makeUI('H7_ROOM_DINING_UI');
+  page.oc.focus={t:'face',id:5};page.oc.stack=[{t:'face',id:3}];
+  page.rooms.hasWork=true;page.rooms.busy=true;
+  const clicks=[];let pending=false;
+  ui.visible=async()=>true;ui.lessons=async()=>{};
+  ui.click=async selector=>{
+    assert.equal(selector,'#workspaceBackButton');
+    assert.equal(page.rooms.busy,false,'H7_ADAPTER_BACK_WAITS_FOR_COMMIT_AND_THE_EXPECTED_PARENT');
+    assert.equal(pending,false,'每層只點一次');
+    clicks.push(page.oc.focus.id);pending=true;
+  };
+  page.waitForFunction=async(fn,arg)=>{
+    if(await page.evaluate(fn,arg))return;
+    if(page.rooms.busy){page.rooms.busy=false;page.rooms.hasWork=false;}
+    else if(pending){page.oc.focus=page.oc.stack.pop()||null;pending=false;}
+    assert.ok(await page.evaluate(fn,arg),'須等至可退出或進入預期上層');
+  };
+  await ui.general();
+  assert.deepEqual(clicks,[5,3]);assert.equal(page.oc.focus,null);
+});
+
+test('H7_ADAPTER_STALLED_BACK_IS_HARNESS_FAILURE',async()=>{
+  const marker='H7_FEATURES_UI',{ui,page}=makeUI(marker);
+  page.oc.focus={t:'face',id:8};ui.visible=async()=>true;
+  let clicks=0;ui.click=async()=>{clicks++;};
+  await assert.rejects(()=>ui.general(),error=>
+    error instanceof Judge.HarnessFailure && error.marker==='H7_NAVIGATION_NOT_CONVERGED' &&
+    error.detail.step===marker && error.detail.before.focus.id===8 && error.detail.after.focus.id===8);
+  assert.equal(clicks,1);
+});
+
+test('H7_ADAPTER_MISSING_GENERIC_SELECTOR_IS_HARNESS_FAILURE',async()=>{
+  const marker='H7_ROOM_DINING_UI',{ui,page}=makeUI(marker);
+  page.evaluate=async()=>null;
+  await assert.rejects(()=>ui.target('#observation-hook'),error=>
+    error instanceof Judge.HarnessFailure && error.marker==='H7_UI_INTERACTION_UNVERIFIED' &&
+    error.detail.step===marker && error.detail.selector==='#observation-hook');
+});
+
+test('H7_ADAPTER_BATCH_GAP_REQUIRES_AUDITED_PRODUCT_AND_ABSENT_ENTRY',async()=>{
+  const marker='H7_BATCH_UI',{ui}=makeUI(marker);
+  const audited='8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b';
+  assert.equal(typeof ui.openBatch,'function','H7_ADAPTER_BATCH_GAP_REQUIRES_AUDITED_PRODUCT_AND_ABSENT_ENTRY');
+  ui.visible=async()=>false;ui.read=async()=>null;
+  await assert.rejects(()=>ui.openBatch(audited),e=>e instanceof Judge.ProductGap && e.marker===marker);
+  await assert.rejects(()=>ui.openBatch('a'.repeat(64)),e=>e instanceof Judge.HarnessFailure);
+  ui.read=async()=>'BUTTON';
+  await assert.rejects(()=>ui.openBatch(audited),e=>e instanceof Judge.HarnessFailure);
+  ui.visible=async()=>true;
+  let selected=null;ui.click=async selector=>{selected=selector;};
+  await ui.openBatch('a'.repeat(64));assert.equal(selected,'[data-ft-batch-open]');
 });
