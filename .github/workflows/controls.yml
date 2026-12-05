@@ -1,0 +1,35 @@
+name: 核對 H3 角材入口兩項撤回
+on:
+  push:
+    branches: [codex/line4-h3-schedule-proof-20261205]
+    paths: ['.github/workflows/controls.yml', 'controls.py']
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: carrier
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ab4517f8f80db5f0160969afcfa9d62783c7d774
+          path: product
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tests/test_source_schedule_app.js
+            /tests/_model_update_dom.js
+            /geometry-web/*.js
+            /geometry-app/**
+            /geometry-templates/**
+      - run: python3 -B carrier/controls.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: h3-schedule-m1-m4
+          path: out/
+          if-no-files-found: error
