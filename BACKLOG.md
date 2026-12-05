@@ -1,5 +1,18 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-05 H4-9 待 D41a 落地後重做（決策包第 10 題）
+
+- 使用者 2026-12-05 對決策包回「都照你的建議，推」。第 10 題：H4-9「從保存空間模型的 boundary 面複製為獨立面並開啟鋪排」與 562-2「模型 frame 預填進完成面草稿」條文推不出（D63:1186「不回寫 World」、:1190；D41:853「沒有高度預設」）。#540 的候選 D41a（head `b3b21eb8`，`公理層.md:865–877`）正是這條的條文，等它合併後照 D41a 重做。
+- 現況：`space-workspace.js` 的 `SPACE_FACE_COPY_ENABLED=false`。面清單上既有的「完成面與鋪排…」入口改為停用狀態，文字「完成面與鋪排（這一版未開放）」，title 寫範圍說明。兩個 click handler 都不再進到複製控制器，所以 `openFinishFaceCopy` → `PanelFillWorkspace.open(…,{spaceFace})` 與返回書籤帶 `spaceFace` 的預填都走不到。`panel-fill-space-face.js` 與工作區內的 `spaceFace` 程式碼保留未刪，重做時依下列差異改寫，不是直接打開開關。
+- **拿掉／合併**：沒有新增入口、按鈕或常駐說明；既有入口改成停用，選面後的來源說明窗格因此不再出現。
+- 現做法不符 D41a（#540 head `b3b21eb8` 行號）：
+  - 867：要支援 `saved-space-finish-copy/1`，來源要有完整模型輸入、來源快照與具型別鍵。現做法沒有這個能力標記，也沒有具型別鍵。
+  - 871：使用者要明選新面名稱、邊界分類、各邊 fixity、結構側 s，以及必填的退縮距離 d（未填不得預設 0，也不得產生可確認候選）。現做法的 `surface` 命令不寫 fixity，所以全邊 FIXED；沒有 s 與 d 的明選。
+  - 873：同一步新建 D3、D4、D41 三份定義，兩個面採相同目標框架 O_t=O_s−d·n。現做法只建 D3＋D4，另開完成面表單並把模型 frame 原樣預填（562-2），D41 不在同一步。
+  - 877：同一歷史步驟保存取值說明（來源模型 id、指紋、生成面鍵、s、d、O_s、O_t、新建目標 id 等）。現做法沒有。
+- 文件：`geometry-web/docs/PF5-SPATIAL.md:7` 原寫「這是 D63 允許的明示值副本」，D63 沒有這句；重做時改引 D41a。
+- 另：B183 的 placement frame 預填（`panel-fill-workspace.js:62` `B183_FRAME_PREFILL`）是決策包第 6 題 #560 第 2 項，不在本筆範圍。
+
 ## 2026-12-05 H4-10 只留單一 fill 診斷（決策包第 10 題）
 
 - 兩份 fill 之間的共同邊、接觸維度、`minimumL1Gap`、四種層組合交疊體積在條文推不出（R41:2573、I53:1799 只定義單一 fill；D13:393、D41:847、R43:2624、§四:2889 反向），已從原生、前端、獨立 constructor／checker 拿掉。

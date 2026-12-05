@@ -23,6 +23,32 @@ test('PF5_SPACE_CEILING_IS_ENTERABLE_FACE: the real saved-model renderer exposes
   assert.match(html,/data-sm-finish-face="902"/,'PF5_SPACE_CEILING_ENTRY_REQUIRED');
   assert.doesNotMatch(html,/data-sm-finish-face="903"/,'PF5_SPACE_CALCULATION_CAP_HAS_NO_ENTRY');
 });
+// Decision package item 10 (H4-9 with 562-2): copying a saved-model face into a
+// new D3/D4 and prefilling the model frame into the finish draft is not derivable
+// before D41a lands. The existing entry stays visible only as a disabled scope
+// statement, and no click path may reach the copy controller.
+test('H4_9_SPACE_FACE_ENTRY_DISABLED_UNTIL_D41A: the existing entry is disabled and no click reaches the copy controller',()=>{
+  const html=renderFaces();
+  const button=html.match(/<button[^>]*data-sm-finish-face="902"[^>]*>([^<]*)<\/button>/);
+  assert.ok(button,'H4_9_EXISTING_ENTRY_STILL_LOCATED');
+  assert.match(button[0],/\sdisabled(\s|>|=)/,'H4_9_ENTRY_DISABLED');
+  assert.match(button[1],/這一版未開放/,'H4_9_ENTRY_TEXT_IS_SCOPE');
+  assert.match(button[0],/title="[^"]*D41a[^"]*決策包第 10 題[^"]*"/,'H4_9_SCOPE_CITES_DECISION');
+  assert.doesNotMatch(html,/複製為獨立面/,'H4_9_NO_COPY_WORDING');
+  const source=fs.readFileSync(path.join(web,'space-workspace.js'),'utf8');
+  const gate=source.match(/^\s*const SPACE_FACE_COPY_ENABLED=(true|false);/m);
+  assert.ok(gate,'H4_9_SINGLE_NAMED_GATE');
+  const start=source.indexOf("  $('smGeneratedFaces').addEventListener('click'"),end=source.indexOf("  dialog.addEventListener('close'",start);
+  assert.ok(start>=0&&end>start,'H4_9_REAL_HANDLERS_EXTRACTED');
+  const listeners=[],calls=[];const pane={addEventListener:(type,fn)=>listeners.push(['pane',fn])};
+  const forced={disabled:false,dataset:{smFinishFace:'902'},closest:selector=>selector==='[data-sm-finish-face]'?forced:null};
+  const controller={prepare:async id=>{calls.push(['prepare',id]);},copy:async()=>{calls.push(['copy']);},cancel:()=>calls.push(['cancel'])};
+  vm.runInNewContext(gate[0]+'\n'+source.slice(start,end),{finishFacePane:pane,$:()=>({addEventListener:(type,fn)=>listeners.push(['faces',fn])}),
+    finishFaceController:()=>{calls.push(['controller']);return controller;},message(){},Number});
+  assert.equal(listeners.length,2,'H4_9_BOTH_LISTENERS_PRESENT');
+  for(const [owner,listener] of listeners)listener({target:owner==='faces'?forced:{closest:selector=>selector==='[data-sm-finish-copy]'?{}:null}});
+  assert.deepEqual(calls,[],'H4_9_FORCED_CLICK_DOES_NOT_REACH_COPY');
+});
 const withProduct=(name,fn)=>test(name,{skip:!product&&'PF5 space source module is absent in T; renderer assertion above is the product red'},fn);
 withProduct('PF5_SPACE_EXACT_FRAME_AND_REGION: selected native face is copied without model-to-World identity inference',()=>{
   const f=fixture(),source=product.select(f.record,902,f.reply),command=product.surfaceCommand(source,{ok:true,surfaces:[71]});
