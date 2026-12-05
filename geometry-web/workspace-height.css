@@ -349,6 +349,12 @@ body #fbRoot > #fbButton:not([hidden]) {
     overflow-x: auto;
     scrollbar-width: none;
   }
+  /* 原檔案／保存群排在同一捲動列前端，避免首次呈現就落在回報鈕下。
+     歷史及面板控制仍沿原橫向捲動列可達，不新增入口或縮小命中範圍。 */
+  #objectWorkspace:has(#faceWorkspaceLayout:not([hidden])) #workspaceProjectActions {
+    order: -1;
+    flex-shrink: 0;
+  }
   #objectWorkspace:has(#faceWorkspaceLayout:not([hidden])) .workspace-history-tools { position: static; }
   #objectWorkspace:has(#faceWorkspaceLayout:not([hidden])) .workspace-tools-row {
     padding-inline-end: 0;

@@ -5,6 +5,7 @@
  * actual .gcanvas file. This is same-process reopen, NOT a cold-process claim.
  */
 'use strict';
+const {openSourceInspector}=require('../../tests/diagnostics/source_face_inspector.cjs');
 const {randomUUID,createHash}=require('node:crypto');
 const {tmpdir}=require('node:os');
 const {join}=require('node:path');
@@ -165,8 +166,7 @@ module.exports=async helpers=>{
   }
   async function rightPanel(){
     await wait("!document.getElementById('objectWorkspace').hidden&&!document.getElementById('faceWorkspaceLayout').hidden");
-    if(await visible('#workspaceToggleRight')&&!await read("document.body.classList.contains('drawer-right-open')"))
-      await ctl('#workspaceToggleRight');
+    await openSourceInspector({read,wait,send,click,sleep,frame});
     await wait("document.querySelector('#faceInspectorTabs').getBoundingClientRect().width>0");
   }
   async function sourceFace(){
