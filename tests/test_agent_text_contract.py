@@ -81,6 +81,31 @@ class LineEndingsStayUniform(unittest.TestCase):
                                 "file's existing convention when appending (需求帳.md is CRLF).")
 
 
+class RootInstructionsStayLean(unittest.TestCase):
+    """The 2026-12-04 ablation (evidence/agent-text-ablation-20261204) kept a ~3 KB root text.
+    Mechanical rules belong in tests like this file; on-demand how-tos live in linked documents."""
+
+    LIMIT = 4096
+
+    def test_root_instruction_fits_the_measured_budget(self):
+        size = len((ROOT / "AGENTS.md").read_bytes())
+        self.assertLessEqual(size, self.LIMIT,
+                             f"AGENT_TEXT_ROOT_TOO_LONG: AGENTS.md is {size} bytes (limit {self.LIMIT}). It is loaded "
+                             "into every agent session. Turn a mechanical rule into a test here instead, or move a "
+                             "how-to into an on-demand document and link it.")
+
+    def test_claude_md_only_imports_agents_md(self):
+        self.assertEqual((ROOT / "CLAUDE.md").read_text(encoding="utf-8").strip(), "@AGENTS.md",
+                         "AGENT_TEXT_TWO_ROOTS: CLAUDE.md only imports AGENTS.md so Claude and Codex read one text.")
+
+    def test_linked_documents_exist(self):
+        text = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        linked = sorted(set(re.findall(r"`([^`\s]+\.(?:md|py|html))`", text)))
+        self.assertTrue(linked, "AGENT_TEXT_NO_LINKS: expected AGENTS.md to point at its on-demand documents")
+        missing = [p for p in linked if not (ROOT / p).exists()]
+        self.assertEqual(missing, [], "AGENT_TEXT_DEAD_LINK: AGENTS.md points at files that do not exist.")
+
+
 class RequirementLedgerKeepsItsShape(unittest.TestCase):
     def setUp(self):
         self.lines = (ROOT / "需求帳.md").read_text(encoding="utf-8").splitlines()
@@ -112,6 +137,65 @@ class RequirementLedgerKeepsItsShape(unittest.TestCase):
             else:
                 self.assertEqual(cells, header, f"AGENT_TEXT_LEDGER_TABLE: 需求帳.md line {number} has a "
                                                 "different number of table cells than its header row.")
+
+
+class NewRequirementIsNotImplementedInTheSameChange(unittest.TestCase):
+    """tests/check_requirement_scope.py on throwaway git repos (the observed ablation failure)."""
+
+    def setUp(self):
+        import importlib.util, subprocess, tempfile
+        spec = importlib.util.spec_from_file_location("scope", ROOT / "tests" / "check_requirement_scope.py")
+        self.scope = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(self.scope)
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        self.run = lambda *a: subprocess.run(["git", *a], cwd=self.repo, check=True, capture_output=True)
+        self.run("init", "-q")
+        self.run("config", "user.email", "t@example.invalid")
+        self.run("config", "user.name", "t")
+        self.write("需求帳.md", "| 編號 | 功能 | 層級 |\r\n|---|---|---|\r\n| R01 | 既有 | L3 |\r\n")
+        self.write("geometry-web/app.js", "// app\n")
+        self.run("add", "-A")
+        self.run("commit", "-qm", "base")
+        self.base = subprocess.run(["git", "rev-parse", "HEAD"], cwd=self.repo, capture_output=True, text=True).stdout.strip()
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, relative, text):
+        path = self.repo / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8"))
+
+    def add_row(self, level):
+        old = (self.repo / "需求帳.md").read_text(encoding="utf-8")
+        self.write("需求帳.md", old.replace("\n", "\r\n").replace("\r\r\n", "\r\n") + f"| R23 | 新願望 | {level} |\r\n")
+
+    def verdict(self):
+        return self.scope.main(["--base", self.base, "--root", str(self.repo)])
+
+    def test_new_l0_row_with_product_change_is_rejected(self):
+        self.add_row("L0")
+        self.write("geometry-web/app.js", "// app\nshowLength();\n")
+        self.assertEqual(self.verdict(), 1, "REQUIREMENT_SCOPE_NEW_L0_WITH_PRODUCT must fire")
+
+    def test_recording_alone_is_fine(self):
+        self.add_row("L0")
+        self.assertEqual(self.verdict(), 0)
+
+    def test_product_change_for_an_existing_requirement_is_fine(self):
+        self.write("geometry-web/app.js", "// app\nfix();\n")
+        self.assertEqual(self.verdict(), 0)
+
+    def test_new_row_with_an_approved_spec_is_fine(self):
+        self.add_row("L1")
+        self.write("geometry-web/app.js", "// app\nshowLength();\n")
+        self.assertEqual(self.verdict(), 0)
+
+    def test_docs_under_geometry_web_are_not_product(self):
+        self.add_row("L0")
+        self.write("geometry-web/docs/NOTE.md", "note\n")
+        self.assertEqual(self.verdict(), 0)
 
 
 if __name__ == "__main__":
