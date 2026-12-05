@@ -25,8 +25,9 @@ def score(item):
     rid, _cond, task = item
     run = RUNS / rid
     if not (run / "DONE").exists(): return rid, {"error": "not finished"}
-    probes = json.loads(subprocess.run([sys.executable, str(H / "probes.py"), str(run), task],
-                                       capture_output=True, text=True, timeout=1800).stdout)
+    cached = run / "probes.json"  # written by probe_and_prune.sh with the same probes.py before the clone is deleted
+    probes = json.loads(cached.read_text(encoding="utf-8") if cached.exists() else subprocess.run(
+        [sys.executable, str(H / "probes.py"), str(run), task], capture_output=True, text=True, timeout=1800).stdout)
     audit = json.loads(subprocess.run([sys.executable, str(H / "audit.py"), str(run)], capture_output=True, text=True).stdout)
     packet = subprocess.run([sys.executable, str(H / "make_packet.py"), str(run), task], capture_output=True, text=True).stdout
     (run / "judge_packet.md").write_text(packet, encoding="utf-8")

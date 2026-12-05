@@ -89,3 +89,7 @@
 
 - 修訂 1 之後第一次啟動的 18 次全部在建立複本時失敗（`No space left on device`）：第一批作廢的 18 個複本各自長到約 2.4 GB（執行測試產生的建置輸出），把磁碟塞滿。這 18 次沒有任何一次啟動代理，不算執行，已刪除後重跑。
 - 檢查時發現探測的漏洞：root `.gitignore` 是允許清單制，代理若在根目錄另做 `公理層-閱讀器-mobile.html` 這類檔案會被 git 忽略，`git status` 看不到，探測項 c（沒有第二份閱讀器）會誤給分。修正：`run_one.sh` 在結束時以 `git status --ignored` 記錄被忽略的檔案（排除 `__pycache__`、`node_modules`、`.pyc`）到 `ignored.txt`，再用 `git clean -fdX` 清掉被忽略的建置輸出以節省磁碟；`probes.py` 的探測項 c 同時檢查這份清單。其餘探測項不變。
+
+## 修訂 3（2026-12-05 01:25Z，第二批進行中；尚未對任何執行評分）
+
+- 純操作調整：來源 repo 是淺層 clone，`--shared` 沒有共用物件，每個複本約 2.9 GB，18 個放不下磁碟。新增 `probe_and_prune.sh`：每次執行的最後一次嘗試結束後，立刻用同一支 `probes.py` 對該複本跑探測、存成 `probes.json`，再刪除複本。`score_all.py` 改為優先讀取 `probes.json`。探測內容與評分規則不變。
