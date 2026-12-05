@@ -215,7 +215,7 @@ X1_ADDED_COUNTS = {
 
 # H7 (#546): approved stage-two suites and their adopted formal census.
 H7_ADDED_COUNTS = {
-    'node:h7-stage2-adapter': 13,
+    'node:h7-stage2-adapter': 17,
     'node:h7-stage2-browser': 8,
     'node:h7-stage2-display': 19,
     'node:h7-stage2-fixture': 10,
