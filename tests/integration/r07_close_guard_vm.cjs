@@ -50,7 +50,7 @@ function fixture(){
  const sandbox={GeometryRoomCandidateDraft:D,GeometrySourcePlane:S,GeometryRoomCollection:R,ReferenceWorkspace:W,structuredClone,crypto:webcrypto,window,oc,connection,
   performance,AbortSignal,CustomEvent,document:{getElementById:()=>null},fe,RoomOutlineWorkspace:outline,
   pendingApiResults:new Map(),pendingAssemblyConfirmations:new Map(),acknowledgedApiResults:new Set(),pageRuntimeVersion:'test',checkApiSession(){},
-  connectionFailed(){},renderFaceInspector(){},drawFaceEditor(){},feSetTool(){},fiShowTab(){},setStatus(){},innerWidth:1000,toast(){},confirm:()=>true,
+  connectionFailed(){},renderFaceInspector(){},PolyDraft:{createState:()=>({pts:[]})},feSyncDraftMirror(){},feLenShow(){},drawFaceEditor(){},feSetTool(){},fiShowTab(){},setStatus(){},innerWidth:1000,toast(){},confirm:()=>true,
   feUlImgToMm:(_,x,y)=>[x,y],RoomOutline:{integerProposal:points=>({points,deviation:0}),canonicalLoop:JSON.stringify},
   fetch:async(_,options)=>{
    const command=JSON.parse(options.body).cmd;
@@ -153,4 +153,27 @@ test('R07-V14 candidateWorkOnlyInTab 與關閉提醒一致',async()=>{
  assert.equal(f.workspace.candidateWorkOnlyInTab,false);assert.equal(f.prompts(),false);
  f.fe.draft.pts.push([0,0]);
  assert.equal(f.workspace.candidateWorkOnlyInTab,true);assert.equal(f.prompts(),true);
+});
+// 保存前同步不通過（I65，公理層.md:1979–1980：本次不寫草稿，檔內是上一次的草稿）。
+// 本分頁的值無法通過容量驗證，逐值比對時拋例外；例外必須當作「未寫入專案」，照樣攔。
+test('R07-V15 保存前同步因容量不通過、檔內仍是上一次的草稿：攔（逐值比對拋例外不算已寫入）',async()=>{
+ const f=await ready();f.workspace.flushCandidates();
+ assert.equal(f.prompts(),false,'前提：只有候選時不攔');
+ const before=f.stored();
+ f.workspace.__r07.session().candidates[0].rawInputs.refRoomLength='1'.repeat(D.MAX_RAW+1);
+ assert.throws(()=>f.workspace.flushCandidates());
+ assert.deepEqual(f.stored(),before,'前提：同步不通過，專案草稿不變');
+ assert.equal(f.workspace.__r07.written(),false);
+ assert.equal(f.prompts(),true);
+});
+// R52（公理層.md:2720–2722）：接受交易的結果不能證明時，剩餘列的候選工作過期，
+// 記憶中的分析結果與修正不再可用、須重新分析；過期的工作也不再寫入專案（flushCandidates）。沒有可保住的工作，不攔。
+test('R07-V16 候選工作經回執恢復而過期（R52）：不攔',async()=>{
+ const f=await ready();
+ assert.equal(f.stored(),null);assert.equal(f.prompts(),true,'前提：未寫入專案的候選要攔');
+ const s=f.workspace.__r07.session();s.pendingAcceptance={index:0};
+ f.workspace.recoveredTransaction();
+ assert.equal(s.expired,true,'前提：未確認的接受寫入使候選工作過期');
+ assert.equal(f.workspace.candidateWorkOnlyInTab,false);
+ assert.equal(f.prompts(),false);
 });

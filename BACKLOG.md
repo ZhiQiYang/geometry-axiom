@@ -203,10 +203,12 @@
 - 選關閉前的瀏覽器原生 beforeunload 確認，不做重開提示。main 已有：未存的底圖、校準（專案 dirty，`reference-workspace.js` 的 beforeunload）與未暫停候選（`room-collection-workspace.js`）關閉時都會跳原生確認；2026-12-05 走查用 Playwright `ctx.close()`，它預設不跑 beforeunload，才記成「無提示」。
 - 缺口是誤報：已寫入專案（I65 的明選暫停或保存前同步，`公理層.md:1977`）的候選，存檔後關閉、或開啟已保存的專案後不改就關閉，仍跳確認。本次讓沒有編輯中的列、且與專案草稿逐值相同的候選（不論是否暫停）改由專案 dirty 決定；編輯中的列、或寫入後又在本分頁改了列狀態，照舊提醒。本分頁另有只在記憶體的草稿（人工房間、輪廓、外環、校準）時也照舊提醒：main 原本由候選這條順帶攔下，不可因本次失去（驗證回報的回歸）。逐值比對與既有 `mirrorsStoredDraft` 共用 `equalsStoredDraft`。
 - **拿掉／合併（GEO-219）**：無新增常駐元素、按鈕或說明文字；原生對話框文字由瀏覽器決定。
-- 驗證：`tests/integration/r07_close_prompt_browser.cjs`（獨立 Playwright，不是 CI suite，51 項；每個情境各自一頁，失敗不中止其他情境；R07-14..18 測 `mayLeave`）；`tests/integration/r07_close_guard_vm.cjs`（Node VM，21 項，逐一隔離守門條件；App 內與其他守門重疊的守門：編輯中的列、`committing`、`ownsSession`、`!s`、交易租約、例外時當作有草稿，只在這裡測得到，拿掉任一條都有一項會紅）。
+- 驗證：`tests/integration/r07_close_prompt_browser.cjs`（獨立 Playwright，不是 CI suite，65 項；每個情境各自一頁，失敗不中止其他情境；R07-14..18 測 `mayLeave`；R07-19..23 見第二輪）；`tests/integration/r07_close_guard_vm.cjs`（Node VM，23 項，逐一隔離守門條件；App 內與其他守門重疊的守門：編輯中的列、`committing`、`ownsSession`、`!s`、交易租約、例外時當作有草稿，只在這裡測得到，拿掉任一條都有一項會紅）。
 - 未做：重開時提示上一個分頁有未存內容（要掃描 IndexedDB 裡不會清的舊恢復資料，另案）。
 - 後續（同日）：切換專案的 `mayLeave`（`geometry-web/reference-workspace.js`）原本只看 `hasUnacceptedCandidates`，對已寫入專案而且已保存的候選仍問「未接受的房間候選只留在本分頁，離開後無法恢復」，與 I65（`公理層.md:1977`）不符。改用與關閉提醒同一判斷 `RoomCollectionWorkspace.candidateWorkOnlyInTab`；問句改成「房間候選有尚未寫入專案的變更，或本分頁另有未完成的草稿，離開後無法恢復。要離開嗎？」（依據 I65 `公理層.md:1977`、決策包第 7 題）。已寫入專案的候選不再問這句，存沒存由同函式既有的「目前專案有尚未保存的變更」確認接手。
 - **拿掉／合併（GEO-219，後續）**：舊問句整句換掉，沒有新增問句、入口或常駐說明。
+- 後續第二輪（同日）：開啟已存暫停候選 → 恢復核對 → 不改 → 取消候選，關閉與切換專案仍提醒「房間候選有尚未寫入專案的變更」（既有缺陷，舊碼也會問）。根因：`RoomOutlineWorkspace.loadCandidate`（`geometry-web/room-outline-workspace.js`）載入編輯器時就把列的修訂號加一，取消時 `snapshotActive` 回存，列與專案草稿不再逐值相同；同一原因使之後再暫停多一筆「編輯房間候選草稿」復原步驟並把專案標成未保存。依 I65（`公理層.md:1977–1978`：寫入只發生於暫停、保存前同步、捨棄、接受；值未變時不新增步驟），只選取核對不是修正：載入時沿用原列修訂號，實際修正（`editPoints`、輸入事件）才加一。瀏覽器 R07-19、R07-20 舊碼紅、新碼綠；R07-23 對照（改了輸入再取消照樣提醒）兩邊皆綠。另補：VM V15（保存前同步因容量不通過時逐值比對拋例外，不算已寫入，`公理層.md:1979–1980`）、V16（R52 `公理層.md:2720–2722` 過期的候選工作不攔）；瀏覽器 R07-21、R07-22（問句答「否」不離開，含「範例」真入口）。
+- **拿掉／合併（GEO-219，第二輪）**：沒有新增或改動任何可見文字、入口或常駐說明；只少一種誤報與一筆多餘的復原步驟。
 
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
 
