@@ -1,0 +1,87 @@
+name: H3 骨架與派生料單的雙寬走查
+on:
+  push:
+    branches: [codex/line4-h3-joined-check-20261205]
+    paths: ['.github/workflows/scope.yml', 'run.sh', 'run.cjs', 'bom-scope.cjs']
+permissions:
+  contents: read
+jobs:
+  witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        width: [1400,390]
+        target:
+          - {group: bom-scope, mode: after, sha: e83a2932af0a83a3d6dbff3f27e5cec475c30ea2}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: ${{ matrix.target.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: 啟動私人服務並執行走查
+        env:
+          WIDTH: ${{ matrix.width }}
+          MODE: ${{ matrix.target.mode }}
+          GROUP: ${{ matrix.target.group }}
+          TESTED_SHA: ${{ matrix.target.sha }}
+        run: bash witness/run.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ${{ matrix.target.group }}-${{ matrix.target.mode }}-${{ matrix.width }}-${{ matrix.target.sha }}
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
+
+  node-suite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e83a2932af0a83a3d6dbff3f27e5cec475c30ea2
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Run the current source schedule suite
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/node-evidence"
+          out="$RUNNER_TEMP/node-evidence"
+          git rev-parse HEAD > "$out/source.txt"
+          test "$(cat "$out/source.txt")" = "e83a2932af0a83a3d6dbff3f27e5cec475c30ea2"
+          node -v >> "$out/source.txt"
+          node --test --test-reporter=tap tests/test_source_schedule_app.js > "$out/node.tap" 2>&1 && rc=0 || rc=$?
+          echo "$rc" > "$out/exit.txt"
+          cat "$out/node.tap"
+          test "$rc" -eq 0
+          grep -x '# tests 16' "$out/node.tap"
+          grep -x '# pass 16' "$out/node.tap"
+          grep -x '# fail 0' "$out/node.tap"
+          grep -x '# skipped 0' "$out/node.tap"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: source-schedule-node-e83a2932af0a83a3d6dbff3f27e5cec475c30ea2
+          path: ${{ runner.temp }}/node-evidence/
+          if-no-files-found: error
+          retention-days: 30
