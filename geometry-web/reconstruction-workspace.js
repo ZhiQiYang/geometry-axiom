@@ -228,8 +228,9 @@
     const count=review.scope.length,label=(scope,key)=>templates[scope.snapshot.kind].find(item=>item[0]===key)?.[2]||key;
     const adopted=review.scope.filter(item=>item.disposition==='adopted'),excluded=review.scope.filter(item=>item.disposition==='omitted');
     const reasons={'missing-value':'缺值','invalid-value':'非法值','needs-review':'需複核','source-missing':'來源缺失','not-selected':'本次明選不納入'};
+    // 紀錄仍在時用現行名稱，空名稱寫紀錄 id（同編輯區清單 item.name||item.id）。
     // I63c（:1955）來源紀錄已刪時保留原資料：已採用列取快照名稱；未納入列沒有快照，仍只能寫紀錄 id。
-    const recordName=scope=>value.records.find(item=>item.id===scope.recordId)?.name||scope.snapshot?.name||scope.recordId;
+    const recordName=scope=>{const record=value.records.find(item=>item.id===scope.recordId);return record?(record.name||record.id):(scope.snapshot?.name||scope.recordId);};
     // D51c（:1012）同一附件有房間高度與 RC 紀錄；範圍不全是房間高度時改稱「補資料」（面板名稱）。D51c（:1020）矛盾逐欄寫明。
     const noun=review.scope.every(scope=>(scope.snapshot?.kind||value.records.find(item=>item.id===scope.recordId)?.kind)==='room-height')?'房間高度':'補資料';
     const why=item=>item.reason==='missing-value'?'缺值':item.detail==='contradiction'?'矛盾':'需複核';

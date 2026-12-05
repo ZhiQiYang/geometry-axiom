@@ -413,6 +413,14 @@ test('R13_I63C_ROW_RELATIONS saved-model status lists each row\'s pending and co
     '核對柱：僅供人工核對來源，未供值（X 起點：缺值、Y 起點：缺值、寬：缺值、深：缺值、底高：矛盾、頂高：矛盾、高度：矛盾）。'+
     // I63a（公理層.md:1937）衝突必列出涉及欄位、各自來源、預期關係與實際差異；用詞沿用編輯區（R13_CONFLICT_VISIBLE_*）。
     '核對柱矛盾，關係：底高＋高度＝頂高。底高 0 mm（人工輸入）＋高度 2531 mm（人工輸入）＝2531 mm，與頂高 9999 mm（人工輸入）不符；頂高－（底高＋高度）的實際差值為 7468 mm','R13_I63C_SOURCE_ONLY_ROW_FIELDS_VISIBLE');
+  // 紀錄仍在時照舊用現行名稱，空名稱退回紀錄 id（同編輯區清單 item.name||item.id）；快照名稱只在紀錄已刪時用（I63c :1955 限失聯或改版）。
+  // I63b（:1941）改名不推進修訂，狀態仍是目前有效。驗證 fu549t 阻擋項與撤回 D。
+  for(const [title,shown] of [['丙','丙'],['','rd-2']]){
+    const renamed=R.edit(structuredClone(odd),{type:'edit',id:'rd-2',name:title});f.value=renamed;
+    assert.equal(f.R.reviewStatus(renamed,renamed.reviews[0]),'current');
+    assert.match(f.UI.reviewSummary('display-model'),new RegExp(`。${shown}：僅供人工核對來源，未供值（[^）]*）。${shown}矛盾，關係：底高＋高度＝頂高。[^。]*實際差值為 7468 mm$`),'R13_I63C_PRESENT_RECORD_USES_CURRENT_NAME');
+    assert.doesNotMatch(f.UI.reviewSummary('display-model'),/核對柱/,'R13_I63C_PRESENT_RECORD_IGNORES_SNAPSHOT_NAME');}
+  f.value=odd;
   // 分列供值：未納入與人工核對逐欄標出紀錄名稱。
   let split=fill(R.edit(R.edit(R.empty(),{type:'create',name:'甲'}),{type:'create',name:'乙'}),'rd-1',{bottom:0,height:2531,top:2531});split=fill(split,'rd-2',{wallThickness:137});
   split.reviews.push({...structuredClone(room.reviews[0]),completeness:'defined-subset',scope:[row(split,'rd-1',['bottom','height'],['top'],[['wallThickness']]),
