@@ -1,0 +1,536 @@
+{
+  "inputs": {
+    "main": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "members": [
+      [
+        555,
+        "e1581aeff4632c503eef9f4d8b56799b303aa790"
+      ],
+      [
+        545,
+        "a6a756a4acd1080452772220d64401f239f8d7d5"
+      ],
+      [
+        556,
+        "5bb1c17db3148fe7cb8e7602306db544fc663afc"
+      ],
+      [
+        552,
+        "1c081d80ae1a448766acf5952c709af2f28ef639"
+      ],
+      [
+        559,
+        "f3133d8494d9241532557c803cb3e14b44455c9e"
+      ]
+    ],
+    "public": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+    "stage_adoption": "258a35d2367ae48dd3b465160346996671e76545",
+    "reference_run": 47083329925,
+    "reference_prefix_trees": [
+      "55f6f0bfda4c722391bbc9ba29be8be7aa65498b",
+      "fd3a242839c66516d33daff216b9c18a627d2201",
+      "281cc197db237bd29551426234dbdbd9549a0286",
+      "c16c63119127f4a7864022637898b73bdf4e445d",
+      "e26f608b328a30149c026f6dcbe85a40fb651aa2"
+    ],
+    "initial_free_bytes": 93068197888
+  },
+  "proof": {
+    "pure_head": "f78d6e9563f4b9d464f98802d444c37938be51ab",
+    "pure_tree": "e26f608b328a30149c026f6dcbe85a40fb651aa2",
+    "diagnostic_head": "6b6852ef95d90172c7757e5422686b5d2c13bbd9",
+    "diagnostic_tree": "08ead3352eec5f09855508322ebe515058d5db9e",
+    "public": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+    "public_tree": "81816d11e5bee88553d46fa808c8304a9fa0d1b3",
+    "nonmutation_equal_paths": 44491,
+    "sha256_verified_distinct_public_blobs": 34043,
+    "changed_nonmutation_paths": 65,
+    "member_paths": {
+      "main": {
+        "candidates": 1497,
+        "ledgers": 44,
+        "objects": 4521,
+        "origins": 44,
+        "refs": 150,
+        "seed.json": 1
+      },
+      "555": {
+        "candidates": 1497,
+        "ledgers": 44,
+        "objects": 4521,
+        "origins": 44,
+        "refs": 150,
+        "seed.json": 1
+      },
+      "545": {
+        "candidates": 1575,
+        "ledgers": 45,
+        "objects": 4599,
+        "origins": 45,
+        "refs": 150,
+        "seed.json": 1
+      },
+      "556": {
+        "candidates": 1497,
+        "ledgers": 44,
+        "objects": 4521,
+        "origins": 44,
+        "refs": 150,
+        "seed.json": 1
+      },
+      "552": {
+        "candidates": 1646,
+        "ledgers": 45,
+        "objects": 4670,
+        "origins": 45,
+        "refs": 150,
+        "seed.json": 1
+      },
+      "559": {
+        "candidates": 1497,
+        "ledgers": 44,
+        "objects": 4521,
+        "origins": 44,
+        "refs": 150,
+        "seed.json": 1
+      }
+    },
+    "union": {
+      "candidates": 1724,
+      "ledgers": 46,
+      "objects": 4748,
+      "origins": 46,
+      "refs": 150,
+      "seed.json": 1
+    },
+    "public_extra": {
+      "candidates": 149,
+      "ledgers": 1,
+      "objects": 149,
+      "origins": 1
+    },
+    "all_member_bytes_and_modes_preserved_in_both": true,
+    "public_extra_equals_adoption_change": true
+  },
+  "outcomes": {
+    "members-product": {
+      "plan": {
+        "exit": 0,
+        "schema": "geometry-mutation-record-plan/2",
+        "integrity_ok": true,
+        "counts": {
+          "blocked": 0,
+          "crashed": 1,
+          "equivalent": 4,
+          "invalid": 0,
+          "killed": 66,
+          "retired": 3,
+          "stale": 78,
+          "survived": 0,
+          "unrun": 0
+        },
+        "strict_exit": 1,
+        "blocking_ids": [],
+        "rerun_ids": [
+          "M100",
+          "M101",
+          "M102",
+          "M103",
+          "M104",
+          "M105",
+          "M106",
+          "M107",
+          "M108",
+          "M109",
+          "M110",
+          "M111",
+          "M112",
+          "M113",
+          "M114",
+          "M115",
+          "M116",
+          "M117",
+          "M118",
+          "M119",
+          "M120",
+          "M121",
+          "M140",
+          "M141",
+          "M142",
+          "M143",
+          "M144",
+          "M145",
+          "M146",
+          "M147",
+          "M148",
+          "M149",
+          "M150",
+          "M151",
+          "M61",
+          "M62",
+          "M63",
+          "M64",
+          "M65",
+          "M66",
+          "M67",
+          "M68",
+          "M69",
+          "M70",
+          "M78",
+          "M79",
+          "M80",
+          "M81",
+          "M82",
+          "M83",
+          "M84",
+          "M85",
+          "M99",
+          "PF6_OMIT_DEPENDENT_REVALIDATION",
+          "PF6_OWNER_FRAMING_TEMPLATE_REJECTS_ENGINEERING_CONFIRM",
+          "PF6_OWNER_FRAMING_TEMPLATE_REJECTS_LINE_CANCEL",
+          "PF6_OWNER_LOAD_CAPACITY_RETAINS_CANDIDATE",
+          "PF6_OWNER_LOAD_COUNTER_CAPACITY",
+          "PF6_OWNER_PF6_REJECTS_ENGINEERING_CONFIRM",
+          "PF6_OWNER_PREVIEW_COUNTER_CAPACITY",
+          "PF6_OWNER_SHARED_LOAD_TOKEN",
+          "PF6_PARTIAL_SUCCESS_WRITES",
+          "PF6_UNSELECTED_CREATES",
+          "R09A_N01_ZERO_ID_REOPEN",
+          "R09A_N02_EXPLICIT_DELETE",
+          "R09A_N03_COUNT_REBIRTH",
+          "R09A_N04_PREVIEW_DELETIONS",
+          "R09A_N05_PARAMETER_DELETE",
+          "R09A_N06_FIELD_DELETE",
+          "R09A_N07_BATCH_SETTLEMENT",
+          "R09A_N08_LINE_NOOP_RECEIPT",
+          "R09A_N09_DRAG_NOOP_RECEIPT",
+          "R09A_N10_REPLACEMENT_EPOCH",
+          "R09A_N11_DERIVED_COVERAGE",
+          "R09A_N12_DERIVED_DELETE",
+          "R09A_N13_CHANGED_INCLUDES_MARKS",
+          "R09A_N14_CONTINUED_MARKS",
+          "R09A_N17_DEFINITION_IMPORT_SERIAL_COMMIT"
+        ],
+        "binary_bytes_reverified": false,
+        "M01": {
+          "candidates": [
+            {
+              "candidate_sha256": "c0b9946c2eb6ae22bbf765ceea9d64f5f5cd2cc2b306d7dbbf06969ebba67a25",
+              "execution_head": "65397284be671f6b065d631550a5a930053217d2",
+              "input_key": "22062c651b5278afc76236d870dee30eaddf7f014119928862f2380fa132561e",
+              "object_sha256": "88bff79adbcdb5adb8edc71daa54339219cdebdf693f078f40e39b99e3d7dd79",
+              "origin_ledger_sha256": "e2fb7b61cbdf90ea5f8c546be0e965d9fe67c409983c607c3c3b2a8d5a3a8e16",
+              "origin_summary_sha256": "b9b5efd0ce0d893e6f1b4ce13d6709ac279e8d729225a88738bed9cdfe5d1272",
+              "reason": "#include 閉包內有檔案已變",
+              "run_attempt": "1",
+              "run_id": "46578838967",
+              "verdict": "stale"
+            },
+            {
+              "candidate_sha256": "96b6a9cc793e39c4c4b85a322ffa90f84a23ad10976a22760ecbcbf3b6c02316",
+              "execution_head": "bc4088bcf54f804b67babc7f1e56f13ba8137ddf",
+              "input_key": "4a40e7b976e61bf11c2b3070f30cdb14d2ab79f3159aeacf932bbefb14c15348",
+              "object_sha256": "89e7148f24909e102feb4038053d02d8fb88b6894bb959c5af15506941aa8268",
+              "origin_ledger_sha256": "8a94a721aa9e7331eae2c8ae38d96f2a40bb0ad82a31b40f805221ba2650948a",
+              "origin_summary_sha256": "0d73d4f0b833cdef6244ddf9d0d4313e17c2f3e4953b8418837faaf9f6d4e82f",
+              "reason": "#include 閉包內有檔案已變",
+              "run_attempt": "1",
+              "run_id": "46567415439",
+              "verdict": "stale"
+            },
+            {
+              "candidate_sha256": "9e3fefbb04582c1a92bffb29b35f6252d94d7be243eecf2e245bde5e05dd4104",
+              "execution_head": "7f42ea0a068c74837ed0445e0e548886f8f50e0c",
+              "input_key": "4b79070a8bbd29e102e50ff73f304579e63e6aca59eb283451d097c518694787",
+              "object_sha256": "69de33785826aa0bec74e7619cf4bb40ee5dd5de619e30028c85fbe9ec3b8298",
+              "origin_ledger_sha256": "e5472f5581fde87c7a0c64cb7b98b269532ce14e0581e55b45e82ccb563aba10",
+              "origin_summary_sha256": "3494ca1eac70bbc47b8bbb5b0fb94cc43ad05ce618f4bb5466ca98f2d8584fdd",
+              "reason": "#include 閉包內有檔案已變",
+              "run_attempt": "1",
+              "run_id": "46563144861",
+              "verdict": "stale"
+            },
+            {
+              "candidate_sha256": "f62ba5751861104c04d718daf2323c0208da32015b0d341dcad5a8b10465e3ab",
+              "execution_head": "6050e5cd94010e02ee104c9b86a3a62435643c20",
+              "input_key": "53ba67ff65db62f76e4f8d85bebfb5d511a9a923a4d7d73bf01b44595506c52f",
+              "object_sha256": "e4f3243c8538462d7321a3b60e026b1ccb440e53a7d3be909c34e0c6764773ff",
+              "origin_ledger_sha256": "9ab9dedf1fc28ae448148c85a4f1055a578faf21ab43c057bcde2e6340173568",
+              "origin_summary_sha256": "ac18ec68c6f61a1a38a92c82777fa2bded79705e644b8b14cef2900b434ca1fb",
+              "reason": "#include 閉包內有檔案已變",
+              "run_attempt": "1",
+              "run_id": "46242841582",
+              "verdict": "stale"
+            },
+            {
+              "candidate_sha256": "5fbedcbf547ba00c25ea77c73a26f5dfdbd5ff555dd8c33ddd285756c20a150e",
+              "execution_head": "081fa731fa75943192ab0ef7576dcbb28886a857",
+              "input_key": "66b90c7fe39a7c0efcf14f8548308e1ce27000c0974081d193ab25fe3ee4d51d",
+              "object_sha256": "2718837797b8bf65d2fe6b90feb989707c68416b3167d063d71f024951d74929",
+              "origin_ledger_sha256": "93ecc82693757788121acc927839a193d5219a8c1f458ad0ebadaae5a516fa91",
+              "origin_summary_sha256": "5e3804904f19582e4b07fd0a4af60af363a5221021eb3295a6043b7b6c41d168",
+              "reason": "#include 閉包內有檔案已變",
+              "run_attempt": "1",
+              "run_id": "44999884404",
+              "verdict": "stale"
+            },
+            {
+              "candidate_sha256": "f0d9cf8da8ac88eb745ea1b72336333d09c9fb6f15e92332a193b8cf86f8b789",
+              "execution_head": "1f0716dfaa74ca86ad607e08e6e6a1016c7284cf",
+              "input_key": "6f6c4e41e6cd96df17be9d95af055045448a2f55e77adb82a3a2d54e49bc2652",
+              "object_sha256": "36420b219b7b185f59704a116aa171b72cf75d6ca6960b5ced3f493bf1e9415a",
+              "origin_ledger_sha256": "6384289b60fa50bd4bac50efa370d58391957efd2d879c15cb6c2580f9e26e0f",
+              "origin_summary_sha256": "1d4d63c486f0c46a49e5f39ddb1d5a13d79ba3b213f8c74ada2b5bfc474a6de8",
+              "reason": "#include 閉包內有檔案已變",
+              "run_attempt": "1",
+              "run_id": "46703209761",
+              "verdict": "stale"
+            },
+            {
+              "candidate_sha256": "36205ae1b3b2bcc9c40028294ecd6ca6d3df7fe2e4f84459a64253748b609fd4",
+              "execution_head": "2cbbb3d2221369173896e8ccfe7527e18f7225a7",
+              "input_key": "7ba979be2e741c4217fd666efaf2b97cffeb6ae89c29a23539ac2ef1c53c1286",
+              "object_sha256": "1a9e492f35a1dfac0880d59f9ee755ce99669d5c29c08838521717ec42abbd38",
+              "origin_ledger_sha256": "eccf1e4bc9140f1334b8d07f18f04072bbae0f881c38a021a80b88580490ed3b",
+              "origin_summary_sha256": "73f987be54b49e2904485a8ac736c93a461c21db9b42e0df41c2fb40ac0f9bd3",
+              "reason": "_ax_i5_collinear_vertex_rect_corner.scene: FAIL 應接受但拒絕: <repo>/_ax_i5_collinear_vertex_rect_corner.scene:7: R6/I5/I6 timber 1: 有合法跨距但都不接觸引用的邊",
+              "run_attempt": "1",
+              "run_id": "46934480808",
+              "verdict": "killed"
+            },
+            {
+              "candidate_sha256": "56c97ca51ff048bd3b06fe26c6c6b3ab4d1ac14b9334fa026897356c5bd6663e",
+              "execution_head": "b0d5a14d6faeba7eea02db7befd3e20a4eaf534d",
+              "input_key": "7e3ffdfeffc9fbe1efb7adf1e63ea81cf33ca62c27a3149daef242d6bbd267d1",
+              "object_sha256": "4fb0893b38d75622e418bf131d6c7ebb1267d3873b07941f34bc4a1f418ac762",
+              "origin_ledger_sha256": "71ea6ad12d3c0e920e447d05da59f6e63ab8841d3c93f73d893c25e5ab32536d",
+              "origin_summary_sha256": "a3bfb2c33ffd1a8a06f7884f29c853e8d1638fd80c90f31a82a99ed891853b3a",
+              "reason": "#include 閉包內有檔案已變",
+              "run_attempt": "1",
+              "run_id": "46204612410",
+              "verdict": "stale"
+            },
+            {
+              "candidate_sha256": "a47966debb049f323c6e0a9669c6c9bda2d00a72fbee26932512accf746057cc",
+              "execution_head": "2296dc69f99bab50b32006d40e749e7ac07967aa",
+              "input_key": "7f1fcf93f1cfa6204f90c307ac79820a5303fbe97533c9a5ceebbf4f02ce7382",
+              "object_sha256": "bf8d3eb010aca06b923e02098663cba927c4c25f2f2b8e74d9233008f79546ef",
+              "origin_ledger_sha256": "50be81bf7956c2294e82b8dc072af51aa08f0758588569506498aba96a289f5a",
+              "origin_summary_sha256": "3b6bb5959b1dc463957a8ced4b4ebe78aa8de62bec67ce1065b1304cf876c353",
+              "reason": "#include 閉包內有檔案已變",
+              "run_attempt": "1",
+              "run_id": "46279645067",
+              "verdict": "stale"
+            },
+            {
+              "candidate_sha256": "675d264749ce82dc0cb343f8832c97aac2fb059ec0729f9354b8a36d0d8dd88e",
+              "execution_head": "231ce9d1e7f2097827d760d8f309345a77a07442",
+              "input_key": "bb06fed7cad364fb8f93ddcd1016d95e1e6ca816f0a4cabb9d5635eb42a20d83",
+              "object_sha256": "9ca391693ab6efbbd37738596fd420a531c4ce5844ecce5f10b3df55bc8df9eb",
+              "origin_ledger_sha256": "caed87d2e3e36af7fb660ef97c8534bc5f9913e29e412b2f460ac7fc6c2bc8ca",
+              "origin_summary_sha256": "a5c56625e439d71c94c82ed61f9d90ffc1ab2b91393e2782f4200796004bf6fa",
+              "reason": "#include 閉包內有檔案已變",
+              "run_attempt": "1",
+              "run_id": "46567427113",
+              "verdict": "stale"
+            }
+          ],
+          "expected_input_key": "7ba979be2e741c4217fd666efaf2b97cffeb6ae89c29a23539ac2ef1c53c1286",
+          "id": "M01",
+          "selected": {
+            "candidate_sha256": "36205ae1b3b2bcc9c40028294ecd6ca6d3df7fe2e4f84459a64253748b609fd4",
+            "execution_head": "2cbbb3d2221369173896e8ccfe7527e18f7225a7",
+            "input_key": "7ba979be2e741c4217fd666efaf2b97cffeb6ae89c29a23539ac2ef1c53c1286",
+            "object_sha256": "1a9e492f35a1dfac0880d59f9ee755ce99669d5c29c08838521717ec42abbd38",
+            "origin_ledger_sha256": "eccf1e4bc9140f1334b8d07f18f04072bbae0f881c38a021a80b88580490ed3b",
+            "origin_summary_sha256": "73f987be54b49e2904485a8ac736c93a461c21db9b42e0df41c2fb40ac0f9bd3",
+            "run_attempt": "1",
+            "run_id": "46934480808"
+          },
+          "stale_why": "_ax_i5_collinear_vertex_rect_corner.scene: FAIL 應接受但拒絕: <repo>/_ax_i5_collinear_vertex_rect_corner.scene:7: R6/I5/I6 timber 1: 有合法跨距但都不接觸引用的邊",
+          "verdict": "killed"
+        }
+      },
+      "strict": {
+        "exit": 1,
+        "stdout": null,
+        "stderr": "EVIDENCE_RECORDS_REFUSED: original strict mutation check failed: {'killed': 66, 'crashed': 1, 'survived': 0, 'equivalent': 4, 'invalid': 0, 'stale': 78, 'blocked': 0, 'retired': 3, 'unrun': 0}; M61: geometry-core/parameters.inc 已變(紀錄 e4a734bcf0 / 現行 25fb76c795);#include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M62: #include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M63: geometry-core/parameters.inc 已變(紀錄 e4a734bcf0 / 現行 25fb76c795);#include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M64: geometry-core/parameters.inc 已變(紀錄 e4a734bcf0 / 現行 25fb76c795);#include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M65: geometry-core/parameters.inc 已變(紀錄 e4a734bcf0 / 現行 25fb76c795);#include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M66: #include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline"
+      },
+      "architecture": {
+        "exit": 0,
+        "stdout": {
+          "exclusionCount": 314,
+          "inputKey": "d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90",
+          "ok": true,
+          "origins": [
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/_temp/registered-train/repo/.github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae",
+              "receiptSha256": "667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae",
+              "runAttempt": "1",
+              "runId": "47091971222",
+              "sourceHead": "879e07b05c1f3e16145ae71ccada10a458584b40"
+            }
+          ],
+          "ownedCount": 374,
+          "selected": "/home/runner/work/_temp/registered-train/repo/.github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae"
+        },
+        "stderr": ""
+      },
+      "monotonic-main": {
+        "added_candidates": 227,
+        "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+        "base_candidates": 1497,
+        "base_is_subset": true,
+        "head": "6b6852ef95d90172c7757e5422686b5d2c13bbd9",
+        "head_candidates": 1724,
+        "schema": "geometry-mutation-candidate-monotonic/1"
+      },
+      "monotonic-555": {
+        "added_candidates": 227,
+        "base": "e1581aeff4632c503eef9f4d8b56799b303aa790",
+        "base_candidates": 1497,
+        "base_is_subset": true,
+        "head": "6b6852ef95d90172c7757e5422686b5d2c13bbd9",
+        "head_candidates": 1724,
+        "schema": "geometry-mutation-candidate-monotonic/1"
+      },
+      "monotonic-545": {
+        "added_candidates": 149,
+        "base": "a6a756a4acd1080452772220d64401f239f8d7d5",
+        "base_candidates": 1575,
+        "base_is_subset": true,
+        "head": "6b6852ef95d90172c7757e5422686b5d2c13bbd9",
+        "head_candidates": 1724,
+        "schema": "geometry-mutation-candidate-monotonic/1"
+      },
+      "monotonic-556": {
+        "added_candidates": 227,
+        "base": "5bb1c17db3148fe7cb8e7602306db544fc663afc",
+        "base_candidates": 1497,
+        "base_is_subset": true,
+        "head": "6b6852ef95d90172c7757e5422686b5d2c13bbd9",
+        "head_candidates": 1724,
+        "schema": "geometry-mutation-candidate-monotonic/1"
+      },
+      "monotonic-552": {
+        "added_candidates": 78,
+        "base": "1c081d80ae1a448766acf5952c709af2f28ef639",
+        "base_candidates": 1646,
+        "base_is_subset": true,
+        "head": "6b6852ef95d90172c7757e5422686b5d2c13bbd9",
+        "head_candidates": 1724,
+        "schema": "geometry-mutation-candidate-monotonic/1"
+      },
+      "monotonic-559": {
+        "added_candidates": 227,
+        "base": "f3133d8494d9241532557c803cb3e14b44455c9e",
+        "base_candidates": 1497,
+        "base_is_subset": true,
+        "head": "6b6852ef95d90172c7757e5422686b5d2c13bbd9",
+        "head_candidates": 1724,
+        "schema": "geometry-mutation-candidate-monotonic/1"
+      }
+    },
+    "public": {
+      "plan": {
+        "exit": 1,
+        "stdout": {
+          "binary_bytes_reverified": false,
+          "error": "ambiguous distinct fresh candidates: M01",
+          "integrity_ok": false,
+          "schema": "geometry-mutation-record-plan/2"
+        },
+        "stderr": "EVIDENCE_RECORDS_REFUSED: ambiguous distinct fresh candidates: M01"
+      },
+      "strict": {
+        "exit": 1,
+        "stdout": null,
+        "stderr": "EVIDENCE_RECORDS_REFUSED: ambiguous distinct fresh candidates: M01"
+      },
+      "architecture": {
+        "exit": 0,
+        "stdout": {
+          "exclusionCount": 314,
+          "inputKey": "d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90",
+          "ok": true,
+          "origins": [
+            {
+              "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+              "bundle": "/home/runner/work/_temp/registered-train/repo/.github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae",
+              "receiptSha256": "667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae",
+              "runAttempt": "1",
+              "runId": "47091971222",
+              "sourceHead": "879e07b05c1f3e16145ae71ccada10a458584b40"
+            }
+          ],
+          "ownedCount": 374,
+          "selected": "/home/runner/work/_temp/registered-train/repo/.github/evidence/architecture/d07af5c7704d05c1f0f7825d450032c95b617790688d9e173bb02c4575dacd90/667af81566372be6ce6adb032ffe715f99780dd7c32af58d9a996067221877ae"
+        },
+        "stderr": ""
+      },
+      "monotonic-main": {
+        "added_candidates": 376,
+        "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+        "base_candidates": 1497,
+        "base_is_subset": true,
+        "head": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+        "head_candidates": 1873,
+        "schema": "geometry-mutation-candidate-monotonic/1"
+      },
+      "monotonic-555": {
+        "added_candidates": 376,
+        "base": "e1581aeff4632c503eef9f4d8b56799b303aa790",
+        "base_candidates": 1497,
+        "base_is_subset": true,
+        "head": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+        "head_candidates": 1873,
+        "schema": "geometry-mutation-candidate-monotonic/1"
+      },
+      "monotonic-545": {
+        "added_candidates": 298,
+        "base": "a6a756a4acd1080452772220d64401f239f8d7d5",
+        "base_candidates": 1575,
+        "base_is_subset": true,
+        "head": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+        "head_candidates": 1873,
+        "schema": "geometry-mutation-candidate-monotonic/1"
+      },
+      "monotonic-556": {
+        "added_candidates": 376,
+        "base": "5bb1c17db3148fe7cb8e7602306db544fc663afc",
+        "base_candidates": 1497,
+        "base_is_subset": true,
+        "head": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+        "head_candidates": 1873,
+        "schema": "geometry-mutation-candidate-monotonic/1"
+      },
+      "monotonic-552": {
+        "added_candidates": 227,
+        "base": "1c081d80ae1a448766acf5952c709af2f28ef639",
+        "base_candidates": 1646,
+        "base_is_subset": true,
+        "head": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+        "head_candidates": 1873,
+        "schema": "geometry-mutation-candidate-monotonic/1"
+      },
+      "monotonic-559": {
+        "added_candidates": 376,
+        "base": "f3133d8494d9241532557c803cb3e14b44455c9e",
+        "base_candidates": 1497,
+        "base_is_subset": true,
+        "head": "0e7ec367fcf4aa12183646bc3770261f10ca81d5",
+        "head_candidates": 1873,
+        "schema": "geometry-mutation-candidate-monotonic/1"
+      }
+    }
+  },
+  "artifact": {
+    "run": 47097680280,
+    "job": 144222882141,
+    "carrier": "7f5febe986df498f9784e81eecb1e95f69e5ded4",
+    "id": 15715552054,
+    "zip_bytes": 6413901,
+    "zip_sha256": "942e80bb24a80a48cf243bb5d12d2ba6e0007a0492b373a672ce3fa39c2e173f"
+  }
+}
