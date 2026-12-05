@@ -442,6 +442,9 @@ test('R13_I63C_ROW_RELATIONS saved-model status lists each row\'s pending and co
   {let rooms=R.edit(structuredClone(room),{type:'create',name:'未量房'});
     rooms.reviews[0].completeness='defined-subset';
     rooms.reviews[0].scope.push({recordId:'rd-2',revision:rooms.records[1].revision,reason:'not-selected',missing:false,disposition:'omitted'});
+    // 前置核對：手改的測資是合法、目前有效的核對（與上方 excluded 段同寫法），不是釘在不可能出現的狀態。
+    assert.doesNotThrow(()=>f.R.validate(rooms),'R13_I63C_OMITTED_ROOM_ROW_FIXTURE_VALID');
+    f.value=rooms;assert.equal(f.R.reviewStatus(rooms,rooms.reviews[0]),'current','R13_I63C_OMITTED_ROOM_ROW_FIXTURE_CURRENT');
     rooms=R.edit(rooms,{type:'edit',id:'rd-2',fields:{height:{raw:'2400',unit:'mm',basis:basis('height')}}});f.value=rooms;
     assert.equal(f.R.reviewStatus(rooms,rooms.reviews[0]),'stale');
     assert.equal(f.UI.reviewSummary('display-model'),'房間高度核對已過期；模型保留原確認版本。未納入紀錄：未量房：本次明選不納入。頂高：僅人工核對（2531 mm），未直接供值','R13_I63C_STALE_NOUN_OMITTED_ROOM_ROW');

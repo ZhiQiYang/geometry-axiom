@@ -647,4 +647,31 @@ test('R13_I63C_ROW_RELATIONS every adopted row lists contradictions; only relate
     const forced=review(value,[row(value,'rd-1',['bottom','height','wallThickness'],['top'],[]),
       row(value,'rd-2',[],[],[clash('bottom'),clash('top'),clash('height'),miss('wallThickness')])]);
     assert.throws(()=>R.validate(forced),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_UNKNOWN_BOTTOM_BASIS_NOT_LISTED_AS_CONTRADICTION');}
+  // 以下 7g–7i 補驗證 fu549m 程式鏡頭撤回 A、C、D。決策包第 13 題 549-25。
+  // 7g. D51c（:1018）基準尚未知時不得採用；I63a（:1931）相減的位置須可比較：底高、頂高基準都未知，兩者「同為未知」也不可相減，不列矛盾。
+  {let value=R.edit(R.edit(R.empty(),{type:'create',name:'甲'}),{type:'create',name:'乙'});
+    value=fill(fill(value,'rd-1',{bottom:0,height:2700,top:2700,wallThickness:120}),'rd-2',{bottom:0,height:2700,top:9999},undefined,{bottom:'unknown',top:'unknown'});
+    const unconfirmed=field=>({field,reason:'needs-review',detail:'world-basis-unconfirmed'});
+    const listed=review(value,[row(value,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(value,'rd-2',[],['height'],[unconfirmed('bottom'),unconfirmed('top'),miss('wallThickness')])]);
+    await opens(listed,saved,'R13_I63C_BOTH_UNKNOWN_BASES_NOT_SUBTRACTED');
+    const forced=review(value,[row(value,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(value,'rd-2',[],[],[clash('bottom'),clash('top'),clash('height'),miss('wallThickness')])]);
+    assert.throws(()=>R.validate(forced),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_BOTH_UNKNOWN_BASES_NOT_LISTED_AS_CONTRADICTION');}
+  // 7h. D51c（:1016）可確認值為整數 mm，不能以誤差通過；（:1020）三個已提供值矛盾。差 1 mm（兩個方向）也是矛盾，逐欄列出，不能冒稱已核對（D51b :1008）。
+  for(const top of [2701,2699]){
+    const near=two({bottom:0,height:2700,top:2700,wallThickness:120},{bottom:0,height:2700,top,wallThickness:120});
+    const listed=review(near,[row(near,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(near,'rd-2',[],['wallThickness'],[clash('bottom'),clash('top'),clash('height')])]);
+    await opens(listed,saved,`R13_I63C_ONE_MM_CONTRADICTION_LISTED_${top}`);
+    const hidden=review(near,[row(near,'rd-1',['bottom','height','wallThickness'],['top'],[]),
+      row(near,'rd-2',[],['bottom','top','height','wallThickness'],[])],'selected-scope-reviewed');
+    assert.throws(()=>R.validate(hidden),error=>error.code==='R13_REVIEW_COMPLETENESS',`R13_I63C_ONE_MM_CONTRADICTION_NOT_CHECKED_AWAY_${top}`);}
+  // 7i. D51c（:1018）不同基準不得相減，供值列同樣適用：只供高度的列，底高基準未知（頂高為世界 Z）時不相減、不以 SUM_CONFLICT 整份拒絕；
+  //     底高列為基準未確認，頂高僅人工核對。對照 7a（同一組數值、底高為世界 Z 時整份拒絕）。
+  {let value=R.edit(R.edit(R.empty(),{type:'create',name:'甲'}),{type:'create',name:'乙'});
+    value=fill(fill(value,'rd-1',{bottom:0,wallThickness:120}),'rd-2',{bottom:0,height:2700,top:9999},undefined,{bottom:'unknown'});
+    const heightOnly=review(value,[row(value,'rd-1',['bottom','wallThickness'],[],[miss('top'),miss('height')]),
+      row(value,'rd-2',['height'],['top'],[{field:'bottom',reason:'needs-review',detail:'world-basis-unconfirmed'},miss('wallThickness')])]);
+    await opens(heightOnly,saved,'R13_I63C_HEIGHT_SUPPLY_UNKNOWN_BOTTOM_BASIS_NOT_SUBTRACTED');}
 });
