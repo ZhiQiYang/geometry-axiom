@@ -1,0 +1,35 @@
+name: H3 source schedule handler controls
+on:
+  push:
+    branches: [codex/h3-vm-handler-v2-before-d74334e2f557]
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: witness
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: d74334e2f557b25bf6314b0ccc8e63df476e0e38
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - run: python3 -B witness/proof.py before d74334e2f557b25bf6314b0ccc8e63df476e0e38
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: h3-vm-before-d74334e2f557b25bf6314b0ccc8e63df476e0e38
+          path: out/
+          if-no-files-found: error
+          retention-days: 30
