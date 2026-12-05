@@ -1,0 +1,347 @@
+{
+  "run": 47483385704,
+  "state": {
+    "head": "1383e576def68bcab87d021375a9c2827de654ef",
+    "main": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "merge": "6543ef7d6458cc362780e0c3a4b83285eed87929",
+    "donor": "80102e5c53259a6e70b5483fd47c9539c57edd45",
+    "workflow": ".github/workflows/integration-tests.yml",
+    "previous_workflow": "5cfbbd7b5cfef5b24f0981efe9e54a9167897578",
+    "workflow_sha": "412d9c8ea1231dbec47764b02def1d0187cd9e74",
+    "candidate": "161fc12e26066b3f56cd8e7ce236a5fc5b857738",
+    "tree": "eb41b92f6be56fab5bd7729166a55bc7ece52c7a",
+    "branch": "codex/line4-560-five-minute-freshness-1383e576",
+    "measure": "codex/line4-560-five-minute-binding-1383e576",
+    "carrier": "f2253d96530dd01a2df6ecf674b06a3e00824cd6",
+    "path": ".github/workflows/stage-one-freshness-proof.yml"
+  },
+  "jobs": {
+    "candidate": {
+      "head": "161fc12e26066b3f56cd8e7ce236a5fc5b857738",
+      "tree": "eb41b92f6be56fab5bd7729166a55bc7ece52c7a",
+      "artifact": 15917690605,
+      "digest": "a47c6cfd3be10d076273413dbd2c35babbae017e5890a0827ad97af4b7e23ffc",
+      "job": 145559294926,
+      "conclusion": "success",
+      "job_seconds": 249.0,
+      "rc": [
+        0,
+        0
+      ],
+      "tests": {
+        "test_evidence_architecture.py": 22,
+        "test_evidence_candidate_monotonic.py": 5,
+        "test_evidence_candidates.py": 39,
+        "test_evidence_records.py": 25,
+        "test_evidence_train.py": 24,
+        "test_evidence_workflow.py": 5
+      },
+      "times": {
+        "evidence_architecture.py": {
+          "seconds": 1.397893583,
+          "exit": 0
+        },
+        "evidence_candidate_monotonic.py": {
+          "seconds": 0.079442591,
+          "exit": 0
+        },
+        "evidence_records.py": {
+          "seconds": 66.565539267,
+          "exit": 0
+        },
+        "test_evidence_architecture.py": {
+          "seconds": 10.264704084,
+          "exit": 0
+        },
+        "test_evidence_candidate_monotonic.py": {
+          "seconds": 0.474512577,
+          "exit": 0
+        },
+        "test_evidence_candidates.py": {
+          "seconds": 2.292072573,
+          "exit": 0
+        },
+        "test_evidence_records.py": {
+          "seconds": 197.823768702,
+          "exit": 0
+        },
+        "test_evidence_train.py": {
+          "seconds": 6.838989023,
+          "exit": 0
+        },
+        "test_evidence_workflow.py": {
+          "seconds": 0.078644298,
+          "exit": 0
+        }
+      },
+      "controls": {}
+    },
+    "exact-merge": {
+      "head": "6543ef7d6458cc362780e0c3a4b83285eed87929",
+      "tree": "a6c01683525e82b6c12dcafa12f0075829fb5981",
+      "artifact": 15917566322,
+      "digest": "aa7142baa5591eb19d12a2f91883e558c0aafe238cf1110378ea36e5f6d0ecfc",
+      "job": 145559295042,
+      "conclusion": "success",
+      "job_seconds": 211.0,
+      "rc": [
+        0,
+        0
+      ],
+      "tests": {
+        "test_evidence_architecture.py": 22,
+        "test_evidence_candidate_monotonic.py": 5,
+        "test_evidence_candidates.py": 39,
+        "test_evidence_records.py": 25,
+        "test_evidence_train.py": 24,
+        "test_evidence_workflow.py": 5
+      },
+      "times": {
+        "evidence_architecture.py": {
+          "seconds": 0.983740899,
+          "exit": 0
+        },
+        "evidence_candidate_monotonic.py": {
+          "seconds": 0.069462188,
+          "exit": 0
+        },
+        "evidence_records.py": {
+          "seconds": 51.42915619,
+          "exit": 0
+        },
+        "test_evidence_architecture.py": {
+          "seconds": 8.892447226,
+          "exit": 0
+        },
+        "test_evidence_candidate_monotonic.py": {
+          "seconds": 0.517489192,
+          "exit": 0
+        },
+        "test_evidence_candidates.py": {
+          "seconds": 4.045591841,
+          "exit": 0
+        },
+        "test_evidence_records.py": {
+          "seconds": 158.156333623,
+          "exit": 0
+        },
+        "test_evidence_train.py": {
+          "seconds": 8.022897776,
+          "exit": 0
+        },
+        "test_evidence_workflow.py": {
+          "seconds": 0.065400148,
+          "exit": 0
+        }
+      },
+      "controls": {}
+    },
+    "self-red": {
+      "head": "6543ef7d6458cc362780e0c3a4b83285eed87929",
+      "tree": "a6c01683525e82b6c12dcafa12f0075829fb5981",
+      "artifact": 15917332522,
+      "digest": "22eb0ccd9c9905a2eeb33caf218e006f511e1cb128bfa7980c318dc1896f517d",
+      "job": 145559295032,
+      "conclusion": "failure",
+      "job_seconds": 162.0,
+      "rc": [
+        1,
+        0
+      ],
+      "tests": {
+        "test_evidence_architecture.py": 22,
+        "test_evidence_candidate_monotonic.py": 5,
+        "test_evidence_candidates.py": 39,
+        "test_evidence_records.py": 25,
+        "test_evidence_train.py": 24,
+        "test_evidence_workflow.py": 5
+      },
+      "times": {
+        "evidence_architecture.py": {
+          "seconds": 0.805742843,
+          "exit": 0
+        },
+        "evidence_candidate_monotonic.py": {
+          "seconds": 0.056418244,
+          "exit": 0
+        },
+        "evidence_records.py": {
+          "seconds": 40.024983272,
+          "exit": 0
+        },
+        "test_evidence_architecture.py": {
+          "seconds": 6.859304249,
+          "exit": 0
+        },
+        "test_evidence_candidate_monotonic.py": {
+          "seconds": 0.335938558,
+          "exit": 0
+        },
+        "test_evidence_candidates.py": {
+          "seconds": 1.705066855,
+          "exit": 0
+        },
+        "test_evidence_records.py": {
+          "seconds": 121.464041176,
+          "exit": 0
+        },
+        "test_evidence_train.py": {
+          "seconds": 5.03517598,
+          "exit": 0
+        },
+        "test_evidence_workflow.py": {
+          "seconds": 0.056016837,
+          "exit": 1
+        }
+      },
+      "controls": {
+        "self-red": {
+          "path": ".gitattributes",
+          "original": "a5f4dc4aef71de6ec625e677ea7550208283a740bd38d60f79babfdf8f43c082",
+          "changed": "d05fed6fd555a0cdfe9b434b05386f404564fa49fa25ec20c65e4d3e7dfbc028",
+          "restored": "a5f4dc4aef71de6ec625e677ea7550208283a740bd38d60f79babfdf8f43c082"
+        }
+      }
+    },
+    "restored": {
+      "head": "6543ef7d6458cc362780e0c3a4b83285eed87929",
+      "tree": "a6c01683525e82b6c12dcafa12f0075829fb5981",
+      "artifact": 15917058878,
+      "digest": "6bba7a00d4200e536acd5a9e234b468da34b505e0142be15c6d794571181920c",
+      "job": 145559294792,
+      "conclusion": "success",
+      "job_seconds": 247.0,
+      "rc": [
+        0,
+        0
+      ],
+      "tests": {
+        "test_evidence_architecture.py": 22,
+        "test_evidence_candidate_monotonic.py": 5,
+        "test_evidence_candidates.py": 39,
+        "test_evidence_records.py": 25,
+        "test_evidence_train.py": 24,
+        "test_evidence_workflow.py": 5
+      },
+      "times": {
+        "evidence_architecture.py": {
+          "seconds": 1.398428003,
+          "exit": 0
+        },
+        "evidence_candidate_monotonic.py": {
+          "seconds": 0.080672342,
+          "exit": 0
+        },
+        "evidence_records.py": {
+          "seconds": 66.428596547,
+          "exit": 0
+        },
+        "test_evidence_architecture.py": {
+          "seconds": 10.239603673,
+          "exit": 0
+        },
+        "test_evidence_candidate_monotonic.py": {
+          "seconds": 0.466963908,
+          "exit": 0
+        },
+        "test_evidence_candidates.py": {
+          "seconds": 2.3515906,
+          "exit": 0
+        },
+        "test_evidence_records.py": {
+          "seconds": 197.079685506,
+          "exit": 0
+        },
+        "test_evidence_train.py": {
+          "seconds": 7.017683502,
+          "exit": 0
+        },
+        "test_evidence_workflow.py": {
+          "seconds": 0.079124524,
+          "exit": 0
+        }
+      },
+      "controls": {
+        "live-red": {
+          "path": "geometry-core/domain-decoupling/product-architecture-receipt.json",
+          "original": "e797bc2a2c4690e9fba8e445661d01acbaaa2cfdbbb5b4399515d609298b0fb5",
+          "changed": "f049247873c0f3429b2b712c91de8572fc9d0ffe43630c39f42aa7194377a5e8",
+          "restored": "e797bc2a2c4690e9fba8e445661d01acbaaa2cfdbbb5b4399515d609298b0fb5"
+        },
+        "self-red": {
+          "path": ".gitattributes",
+          "original": "a5f4dc4aef71de6ec625e677ea7550208283a740bd38d60f79babfdf8f43c082",
+          "changed": "d05fed6fd555a0cdfe9b434b05386f404564fa49fa25ec20c65e4d3e7dfbc028",
+          "restored": "a5f4dc4aef71de6ec625e677ea7550208283a740bd38d60f79babfdf8f43c082"
+        }
+      }
+    },
+    "live-red": {
+      "head": "6543ef7d6458cc362780e0c3a4b83285eed87929",
+      "tree": "a6c01683525e82b6c12dcafa12f0075829fb5981",
+      "artifact": 15916624049,
+      "digest": "894342246c69d1de3366660eb1a563b9e8152e06f5c8f48d5d88edbf869727c8",
+      "job": 145559295023,
+      "conclusion": "failure",
+      "job_seconds": 154.0,
+      "rc": [
+        0,
+        1
+      ],
+      "tests": {
+        "test_evidence_architecture.py": 22,
+        "test_evidence_candidate_monotonic.py": 5,
+        "test_evidence_candidates.py": 39,
+        "test_evidence_records.py": 25,
+        "test_evidence_train.py": 24,
+        "test_evidence_workflow.py": 5
+      },
+      "times": {
+        "evidence_architecture.py": {
+          "seconds": 0.043035725,
+          "exit": 1
+        },
+        "evidence_candidate_monotonic.py": {
+          "seconds": 0.052373148,
+          "exit": 0
+        },
+        "evidence_records.py": {
+          "seconds": 37.114787644,
+          "exit": 0
+        },
+        "test_evidence_architecture.py": {
+          "seconds": 6.435139434,
+          "exit": 0
+        },
+        "test_evidence_candidate_monotonic.py": {
+          "seconds": 0.310382364,
+          "exit": 0
+        },
+        "test_evidence_candidates.py": {
+          "seconds": 1.564056311,
+          "exit": 0
+        },
+        "test_evidence_records.py": {
+          "seconds": 113.69263512,
+          "exit": 0
+        },
+        "test_evidence_train.py": {
+          "seconds": 4.722344761,
+          "exit": 0
+        },
+        "test_evidence_workflow.py": {
+          "seconds": 0.051975668,
+          "exit": 0
+        }
+      },
+      "controls": {
+        "live-red": {
+          "path": "geometry-core/domain-decoupling/product-architecture-receipt.json",
+          "original": "e797bc2a2c4690e9fba8e445661d01acbaaa2cfdbbb5b4399515d609298b0fb5",
+          "changed": "f049247873c0f3429b2b712c91de8572fc9d0ffe43630c39f42aa7194377a5e8",
+          "restored": "e797bc2a2c4690e9fba8e445661d01acbaaa2cfdbbb5b4399515d609298b0fb5"
+        }
+      }
+    }
+  }
+}
