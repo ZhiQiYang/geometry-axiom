@@ -1,0 +1,69 @@
+name: Compare original evidence in full and sparse checkouts
+on:
+  push:
+    branches: ['codex/560-freshness-equivalence-6543ef7d-b']
+permissions:
+  contents: read
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        checkout: [full, sparse]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          persist-credentials: false
+      - if: matrix.checkout == 'full'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6543ef7d6458cc362780e0c3a4b83285eed87929
+          path: product
+          fetch-depth: 2
+          persist-credentials: false
+      - if: matrix.checkout == 'sparse'
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6543ef7d6458cc362780e0c3a4b83285eed87929
+          path: product
+          fetch-depth: 2
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: Run original evidence commands and hash every retained working file
+        working-directory: product
+        env:
+          CHECKOUT: ${{ matrix.checkout }}
+        run: python3 -Bu ../control/supervisor/measure.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ${{ matrix.checkout }}
+          path: ${{ runner.temp }}/proof/
+          if-no-files-found: error
+  compare:
+    needs: measure
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: '*'
+          path: reports
+      - run: python3 -B supervisor/compare.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: comparison
+          path: comparison/
+          if-no-files-found: error
+

@@ -1,1 +1,0 @@
-Synthetic metadata fixture only.
