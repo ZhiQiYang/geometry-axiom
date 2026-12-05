@@ -162,4 +162,7 @@ test('PF5_UI_EXISTING_ENTRY: the shipped workspace combines native spatial outpu
   // H4-10 (decision package item 10): the workspace frame must not claim a pair
   // diagnostic or an unselected joint policy that the native wire no longer carries.
   assert.doesNotMatch(rendered,/交界|共同邊|接法|joinPolicy|minimumL1Gap/,'PF5_UI_ENTRY_NO_PAIR_CLAIM');
+  // H4-9 (decision package item 10): the saved-space copy entry is disabled until
+  // D41a lands, so the capability disclosure must not advertise it.
+  assert.match(rendered,/來源與本片能力/);assert.doesNotMatch(rendered,/複製為獨立完成面/,'H4_9_DISCLOSURE_NO_COPY_CLAIM');
 });

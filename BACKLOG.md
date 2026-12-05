@@ -5,6 +5,7 @@
 - 使用者 2026-12-05 對決策包回「都照你的建議，推」。第 10 題：H4-9「從保存空間模型的 boundary 面複製為獨立面並開啟鋪排」與 562-2「模型 frame 預填進完成面草稿」條文推不出（D63:1186「不回寫 World」、:1190；D41:853「沒有高度預設」）。#540 的候選 D41a（head `b3b21eb8`，`公理層.md:865–877`）正是這條的條文，等它合併後照 D41a 重做。
 - 現況：`space-workspace.js` 的 `SPACE_FACE_COPY_ENABLED=false`。面清單上既有的「完成面與鋪排…」入口改為停用狀態，文字「完成面與鋪排（這一版未開放）」，title 寫範圍說明。兩個 click handler 都不再進到複製控制器，所以 `openFinishFaceCopy` → `PanelFillWorkspace.open(…,{spaceFace})` 與返回書籤帶 `spaceFace` 的預填都走不到。`panel-fill-space-face.js` 與工作區內的 `spaceFace` 程式碼保留未刪，重做時依下列差異改寫，不是直接打開開關。
 - **拿掉／合併**：沒有新增入口、按鈕或常駐說明；既有入口改成停用，選面後的來源說明窗格因此不再出現。
+- **拿掉（驗證補修）**：PF 工作區「來源與本片能力」展開區原有一句「保存空間的實際邊界面可明示複製為獨立完成面來源。」，入口停用後是假宣稱，整句拿掉，不換新句。守門 `H4_9_DISCLOSURE_NO_COPY_CLAIM`（`tests/test_panel_fill_spatial_ui.js` 的 `PF5_UI_EXISTING_ENTRY`）。
 - 現做法不符 D41a（#540 head `b3b21eb8` 行號）：
   - 867：要支援 `saved-space-finish-copy/1`，來源要有完整模型輸入、來源快照與具型別鍵。現做法沒有這個能力標記，也沒有具型別鍵。
   - 871：使用者要明選新面名稱、邊界分類、各邊 fixity、結構側 s，以及必填的退縮距離 d（未填不得預設 0，也不得產生可確認候選）。現做法的 `surface` 命令不寫 fixity，所以全邊 FIXED；沒有 s 與 d 的明選。
