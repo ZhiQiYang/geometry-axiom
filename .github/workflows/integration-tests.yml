@@ -194,6 +194,9 @@ jobs:
             !/tests/evidence/
       - name: Prove the path classifier on fixed cases
         run: python3 -B .github/scripts/ci_path_scope.py --selftest
+      - name: A newly recorded L0 requirement is not implemented in the same change
+        if: github.event_name == 'pull_request'
+        run: python3 -B tests/check_requirement_scope.py --base HEAD^1 --head HEAD
       - name: Classify this change
         id: scope
         env:
