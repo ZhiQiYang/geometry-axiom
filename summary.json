@@ -1,0 +1,36 @@
+{
+  "head": "161fc12e26066b3f56cd8e7ce236a5fc5b857738",
+  "synthetic_merge": "0aaee1cdc09a627a3bfe32f33c8131d8844bbb5a",
+  "workflows": {
+    "Geometry integration": {
+      "run": 47484496494,
+      "jobs": 19
+    },
+    "Win32 build (mingw-w64)": {
+      "run": 47484496468,
+      "jobs": 1
+    },
+    "R06 browser mutation evidence": {
+      "run": 47484496534,
+      "jobs": 2
+    }
+  },
+  "native": {
+    "parts": 6,
+    "suite_count": 374,
+    "executed_suites": 374,
+    "counted_tests": 7066,
+    "counted_passed": 7064,
+    "allowed_skips": 2
+  },
+  "canvas": {
+    "1/2": {
+      "sections": 70,
+      "assertions": 1547
+    },
+    "2/2": {
+      "sections": 41,
+      "assertions": 5875
+    }
+  }
+}

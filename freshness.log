@@ -1,0 +1,375 @@
+﻿2026-12-05T05:35:59.0340566Z Current runner version: '2.338.2'
+2026-12-05T05:35:59.0372652Z ##[group]Runner Image Provisioner
+2026-12-05T05:35:59.0374209Z Hosted Compute Agent
+2026-12-05T05:35:59.0375361Z Version: 20261111.635
+2026-12-05T05:35:59.0376568Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-05T05:35:59.0377980Z Build Date: 2026-11-11T01:49:01Z
+2026-12-05T05:35:59.0379286Z Worker ID: {5ae99ca7-7c1b-4932-8595-180b939d52f1}
+2026-12-05T05:35:59.0380563Z Region: centralus
+2026-12-05T05:35:59.0381654Z Cloud: Azure
+2026-12-05T05:35:59.0382672Z ##[endgroup]
+2026-12-05T05:35:59.0385713Z ##[group]Operating System
+2026-12-05T05:35:59.0386827Z Ubuntu
+2026-12-05T05:35:59.0387781Z 26.04.1
+2026-12-05T05:35:59.0388875Z LTS
+2026-12-05T05:35:59.0389822Z ##[endgroup]
+2026-12-05T05:35:59.0390722Z ##[group]Runner Image
+2026-12-05T05:35:59.0391856Z Image: ubuntu-26.04
+2026-12-05T05:35:59.0392944Z Version: 20261129.15.1
+2026-12-05T05:35:59.0395517Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-05T05:35:59.0398444Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-05T05:35:59.0400214Z ##[endgroup]
+2026-12-05T05:35:59.0402359Z ##[group]GITHUB_TOKEN Permissions
+2026-12-05T05:35:59.0405766Z Actions: write
+2026-12-05T05:35:59.0406832Z Contents: read
+2026-12-05T05:35:59.0407965Z Metadata: read
+2026-12-05T05:35:59.0408932Z ##[endgroup]
+2026-12-05T05:35:59.0411752Z Secret source: Actions
+2026-12-05T05:35:59.0413246Z Cache mode: write
+2026-12-05T05:35:59.0414849Z Prepare workflow directory
+2026-12-05T05:35:59.0775181Z Prepare all required actions
+2026-12-05T05:35:59.0829702Z Getting action download info
+2026-12-05T05:35:59.3269047Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-05T05:35:59.5468973Z Complete job name: repo evidence freshness
+2026-12-05T05:35:59.6353961Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-05T05:35:59.6355193Z with:
+2026-12-05T05:35:59.6355660Z   persist-credentials: false
+2026-12-05T05:35:59.6356182Z   fetch-depth: 2
+2026-12-05T05:35:59.6356624Z   filter: blob:none
+2026-12-05T05:35:59.6357103Z   sparse-checkout-cone-mode: false
+2026-12-05T05:35:59.6357674Z   sparse-checkout: /*
+!/evidence/
+
+2026-12-05T05:35:59.6358243Z   repository: ZhiQiYang/geometry-axiom
+2026-12-05T05:35:59.6362279Z   token: ***
+2026-12-05T05:35:59.6362724Z   ssh-strict: true
+2026-12-05T05:35:59.6363175Z   ssh-user: git
+2026-12-05T05:35:59.6363757Z   clean: true
+2026-12-05T05:35:59.6364183Z   fetch-tags: false
+2026-12-05T05:35:59.6364638Z   show-progress: true
+2026-12-05T05:35:59.6365097Z   lfs: false
+2026-12-05T05:35:59.6365522Z   submodules: false
+2026-12-05T05:35:59.6365990Z   set-safe-directory: true
+2026-12-05T05:35:59.6366759Z ##[endgroup]
+2026-12-05T05:35:59.9067584Z Syncing repository: ZhiQiYang/geometry-axiom
+2026-12-05T05:35:59.9070959Z ##[group]Getting Git version info
+2026-12-05T05:35:59.9072659Z Working directory is '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-05T05:35:59.9075341Z [command]/usr/bin/git version
+2026-12-05T05:35:59.9085277Z git version 2.56.1
+2026-12-05T05:35:59.9110143Z ##[endgroup]
+2026-12-05T05:35:59.9135399Z Temporarily overriding HOME='/home/runner/work/_temp/7266dccd-c5fd-4af7-a93b-daceb175b224' before making global git config changes
+2026-12-05T05:35:59.9145310Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T05:35:59.9165394Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-05T05:35:59.9202733Z Deleting the contents of '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-05T05:35:59.9206974Z ##[group]Initializing the repository
+2026-12-05T05:35:59.9212424Z [command]/usr/bin/git init /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-05T05:35:59.9330837Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-05T05:35:59.9333615Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-05T05:35:59.9335778Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-05T05:35:59.9337391Z hint: call:
+2026-12-05T05:35:59.9338462Z hint:
+2026-12-05T05:35:59.9339560Z hint: 	git config --global init.defaultBranch <name>
+2026-12-05T05:35:59.9340989Z hint:
+2026-12-05T05:35:59.9342203Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-05T05:35:59.9344258Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-05T05:35:59.9345816Z hint:
+2026-12-05T05:35:59.9346798Z hint: 	git branch -m <name>
+2026-12-05T05:35:59.9347976Z hint:
+2026-12-05T05:35:59.9349436Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-05T05:35:59.9351890Z Initialized empty Git repository in /home/runner/work/geometry-axiom/geometry-axiom/.git/
+2026-12-05T05:35:59.9355984Z [command]/usr/bin/git remote add origin https://github.com/ZhiQiYang/geometry-axiom
+2026-12-05T05:35:59.9420275Z ##[endgroup]
+2026-12-05T05:35:59.9422165Z ##[group]Disabling automatic garbage collection
+2026-12-05T05:35:59.9424161Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-05T05:35:59.9470095Z ##[endgroup]
+2026-12-05T05:35:59.9471671Z ##[group]Setting up auth
+2026-12-05T05:35:59.9479903Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T05:35:59.9538199Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T05:36:00.0069382Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T05:36:00.0109208Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T05:36:00.0421748Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-05T05:36:00.0462360Z ##[endgroup]
+2026-12-05T05:36:00.0463270Z ##[group]Fetching the repository
+2026-12-05T05:36:00.0472768Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none --depth=2 origin +0aaee1cdc09a627a3bfe32f33c8131d8844bbb5a:refs/remotes/pull/560/merge
+2026-12-05T05:36:00.5691333Z From https://github.com/ZhiQiYang/geometry-axiom
+2026-12-05T05:36:00.5693040Z  * [new ref]         0aaee1cdc09a627a3bfe32f33c8131d8844bbb5a -> pull/560/merge
+2026-12-05T05:36:00.5697735Z ##[endgroup]
+2026-12-05T05:36:00.5699507Z ##[group]Determining the checkout info
+2026-12-05T05:36:00.5701362Z ##[endgroup]
+2026-12-05T05:36:00.5703480Z ##[group]Setting up sparse checkout
+2026-12-05T05:36:00.5704828Z [command]/usr/bin/git config core.sparseCheckout true
+2026-12-05T05:36:00.5748534Z [command]/usr/bin/git rev-parse --git-path info/sparse-checkout
+2026-12-05T05:36:00.5771300Z .git/info/sparse-checkout
+2026-12-05T05:36:00.5780105Z ##[endgroup]
+2026-12-05T05:36:00.5782336Z ##[group]Checking out the ref
+2026-12-05T05:36:00.5785060Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/560/merge
+2026-12-05T05:36:20.2805305Z Updating files:   0% (1/31030)
+2026-12-05T05:36:20.3058868Z Updating files:   1% (311/31030)
+2026-12-05T05:36:20.3290186Z Updating files:   2% (621/31030)
+2026-12-05T05:36:20.3508577Z Updating files:   3% (931/31030)
+2026-12-05T05:36:20.3726285Z Updating files:   4% (1242/31030)
+2026-12-05T05:36:20.3942210Z Updating files:   5% (1552/31030)
+2026-12-05T05:36:20.4177085Z Updating files:   6% (1862/31030)
+2026-12-05T05:36:20.4388498Z Updating files:   7% (2173/31030)
+2026-12-05T05:36:20.6909348Z Updating files:   8% (2483/31030)
+2026-12-05T05:36:20.9622709Z Updating files:   8% (2617/31030)
+2026-12-05T05:36:21.0199259Z Updating files:   9% (2793/31030)
+2026-12-05T05:36:21.0655540Z Updating files:  10% (3103/31030)
+2026-12-05T05:36:21.1084797Z Updating files:  11% (3414/31030)
+2026-12-05T05:36:21.1497246Z Updating files:  12% (3724/31030)
+2026-12-05T05:36:21.1924405Z Updating files:  13% (4034/31030)
+2026-12-05T05:36:21.2363189Z Updating files:  14% (4345/31030)
+2026-12-05T05:36:21.2832707Z Updating files:  15% (4655/31030)
+2026-12-05T05:36:21.3256925Z Updating files:  16% (4965/31030)
+2026-12-05T05:36:21.3662761Z Updating files:  17% (5276/31030)
+2026-12-05T05:36:21.4092358Z Updating files:  18% (5586/31030)
+2026-12-05T05:36:21.4529856Z Updating files:  19% (5896/31030)
+2026-12-05T05:36:21.4946226Z Updating files:  20% (6206/31030)
+2026-12-05T05:36:21.5347161Z Updating files:  21% (6517/31030)
+2026-12-05T05:36:21.5762370Z Updating files:  22% (6827/31030)
+2026-12-05T05:36:21.6195116Z Updating files:  23% (7137/31030)
+2026-12-05T05:36:21.6417192Z Updating files:  24% (7448/31030)
+2026-12-05T05:36:21.6737696Z Updating files:  25% (7758/31030)
+2026-12-05T05:36:21.6880440Z Updating files:  26% (8068/31030)
+2026-12-05T05:36:21.7020017Z Updating files:  26% (8140/31030)
+2026-12-05T05:36:21.7332953Z Updating files:  27% (8379/31030)
+2026-12-05T05:36:21.7473816Z Updating files:  28% (8689/31030)
+2026-12-05T05:36:21.7602308Z Updating files:  29% (8999/31030)
+2026-12-05T05:36:21.7707845Z Updating files:  30% (9309/31030)
+2026-12-05T05:36:21.7942649Z Updating files:  31% (9620/31030)
+2026-12-05T05:36:21.8512917Z Updating files:  32% (9930/31030)
+2026-12-05T05:36:21.8782699Z Updating files:  33% (10240/31030)
+2026-12-05T05:36:21.9328546Z Updating files:  34% (10551/31030)
+2026-12-05T05:36:22.0348310Z Updating files:  35% (10861/31030)
+2026-12-05T05:36:22.1021755Z Updating files:  36% (11171/31030)
+2026-12-05T05:36:22.1725434Z Updating files:  37% (11482/31030)
+2026-12-05T05:36:22.2093778Z Updating files:  38% (11792/31030)
+2026-12-05T05:36:22.2956091Z Updating files:  39% (12102/31030)
+2026-12-05T05:36:22.3275338Z Updating files:  40% (12412/31030)
+2026-12-05T05:36:22.3736603Z Updating files:  41% (12723/31030)
+2026-12-05T05:36:22.4138842Z Updating files:  42% (13033/31030)
+2026-12-05T05:36:22.4549983Z Updating files:  43% (13343/31030)
+2026-12-05T05:36:22.4917521Z Updating files:  44% (13654/31030)
+2026-12-05T05:36:22.5528962Z Updating files:  45% (13964/31030)
+2026-12-05T05:36:22.5823707Z Updating files:  46% (14274/31030)
+2026-12-05T05:36:22.5987819Z Updating files:  47% (14585/31030)
+2026-12-05T05:36:22.6330313Z Updating files:  48% (14895/31030)
+2026-12-05T05:36:22.6693232Z Updating files:  49% (15205/31030)
+2026-12-05T05:36:22.6880652Z Updating files:  50% (15515/31030)
+2026-12-05T05:36:22.7039644Z Updating files:  50% (15667/31030)
+2026-12-05T05:36:22.7398826Z Updating files:  51% (15826/31030)
+2026-12-05T05:36:22.7874404Z Updating files:  52% (16136/31030)
+2026-12-05T05:36:22.8255295Z Updating files:  53% (16446/31030)
+2026-12-05T05:36:22.8851989Z Updating files:  54% (16757/31030)
+2026-12-05T05:36:22.9499854Z Updating files:  55% (17067/31030)
+2026-12-05T05:36:22.9937592Z Updating files:  56% (17377/31030)
+2026-12-05T05:36:23.0828901Z Updating files:  57% (17688/31030)
+2026-12-05T05:36:23.1514066Z Updating files:  58% (17998/31030)
+2026-12-05T05:36:23.2013296Z Updating files:  59% (18308/31030)
+2026-12-05T05:36:23.2590867Z Updating files:  60% (18618/31030)
+2026-12-05T05:36:23.3400115Z Updating files:  61% (18929/31030)
+2026-12-05T05:36:23.3747665Z Updating files:  62% (19239/31030)
+2026-12-05T05:36:23.3942980Z Updating files:  63% (19549/31030)
+2026-12-05T05:36:23.4269903Z Updating files:  64% (19860/31030)
+2026-12-05T05:36:23.4732139Z Updating files:  65% (20170/31030)
+2026-12-05T05:36:23.5208926Z Updating files:  66% (20480/31030)
+2026-12-05T05:36:23.5548719Z Updating files:  67% (20791/31030)
+2026-12-05T05:36:23.5742757Z Updating files:  68% (21101/31030)
+2026-12-05T05:36:23.5942029Z Updating files:  69% (21411/31030)
+2026-12-05T05:36:23.6052527Z Updating files:  70% (21721/31030)
+2026-12-05T05:36:23.6156133Z Updating files:  71% (22032/31030)
+2026-12-05T05:36:23.6892267Z Updating files:  72% (22342/31030)
+2026-12-05T05:36:23.8232974Z Updating files:  72% (22525/31030)
+2026-12-05T05:36:23.9496257Z Updating files:  73% (22652/31030)
+2026-12-05T05:36:23.9639616Z Updating files:  74% (22963/31030)
+2026-12-05T05:36:23.9834219Z Updating files:  75% (23273/31030)
+2026-12-05T05:36:24.0103745Z Updating files:  76% (23583/31030)
+2026-12-05T05:36:24.0294662Z Updating files:  77% (23894/31030)
+2026-12-05T05:36:24.0655864Z Updating files:  78% (24204/31030)
+2026-12-05T05:36:24.1573305Z Updating files:  79% (24514/31030)
+2026-12-05T05:36:24.1857303Z Updating files:  80% (24824/31030)
+2026-12-05T05:36:24.2294152Z Updating files:  81% (25135/31030)
+2026-12-05T05:36:24.2804583Z Updating files:  82% (25445/31030)
+2026-12-05T05:36:24.3000306Z Updating files:  83% (25755/31030)
+2026-12-05T05:36:24.3299926Z Updating files:  84% (26066/31030)
+2026-12-05T05:36:24.3761018Z Updating files:  85% (26376/31030)
+2026-12-05T05:36:24.4157468Z Updating files:  86% (26686/31030)
+2026-12-05T05:36:24.4414948Z Updating files:  87% (26997/31030)
+2026-12-05T05:36:24.4824997Z Updating files:  88% (27307/31030)
+2026-12-05T05:36:24.5190600Z Updating files:  89% (27617/31030)
+2026-12-05T05:36:24.5485681Z Updating files:  90% (27927/31030)
+2026-12-05T05:36:24.5743556Z Updating files:  91% (28238/31030)
+2026-12-05T05:36:24.5990713Z Updating files:  92% (28548/31030)
+2026-12-05T05:36:24.6363036Z Updating files:  93% (28858/31030)
+2026-12-05T05:36:24.6979314Z Updating files:  94% (29169/31030)
+2026-12-05T05:36:24.7810288Z Updating files:  94% (29376/31030)
+2026-12-05T05:36:24.7971971Z Updating files:  95% (29479/31030)
+2026-12-05T05:36:24.8115375Z Updating files:  96% (29789/31030)
+2026-12-05T05:36:24.8242071Z Updating files:  97% (30100/31030)
+2026-12-05T05:36:24.8427705Z Updating files:  98% (30410/31030)
+2026-12-05T05:36:24.8758754Z Updating files:  99% (30720/31030)
+2026-12-05T05:36:24.8759193Z Updating files: 100% (31030/31030)
+2026-12-05T05:36:24.8759909Z Updating files: 100% (31030/31030), done.
+2026-12-05T05:36:24.9444825Z Note: switching to 'refs/remotes/pull/560/merge'.
+2026-12-05T05:36:24.9445497Z 
+2026-12-05T05:36:24.9445992Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-05T05:36:24.9446877Z changes and commit them, and you can discard any commits you make in this
+2026-12-05T05:36:24.9447701Z state without impacting any branches by switching back to a branch.
+2026-12-05T05:36:24.9448181Z 
+2026-12-05T05:36:24.9448512Z If you want to create a new branch to retain commits you create, you may
+2026-12-05T05:36:24.9449254Z do so (now or later) by using -c with the switch command. Example:
+2026-12-05T05:36:24.9449670Z 
+2026-12-05T05:36:24.9449836Z   git switch -c <new-branch-name>
+2026-12-05T05:36:24.9450124Z 
+2026-12-05T05:36:24.9450278Z Or undo this operation with:
+2026-12-05T05:36:24.9450542Z 
+2026-12-05T05:36:24.9450677Z   git switch -
+2026-12-05T05:36:24.9450865Z 
+2026-12-05T05:36:24.9451210Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-05T05:36:24.9451721Z 
+2026-12-05T05:36:24.9452324Z HEAD is now at 0aaee1cd Merge 161fc12e26066b3f56cd8e7ce236a5fc5b857738 into 16f64b652bf9100c8db1d563dbba5b1c7f42a459
+2026-12-05T05:36:24.9695608Z ##[endgroup]
+2026-12-05T05:36:24.9749754Z [command]/usr/bin/git log -1 --format=%H
+2026-12-05T05:36:24.9774931Z 0aaee1cdc09a627a3bfe32f33c8131d8844bbb5a
+2026-12-05T05:36:24.9785413Z ##[group]Removing auth
+2026-12-05T05:36:24.9788805Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T05:36:24.9823041Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T05:36:25.0196907Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T05:36:25.0222129Z http.https://github.com/.extraheader
+2026-12-05T05:36:25.0231766Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-05T05:36:25.0266851Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T05:36:25.0632461Z ##[endgroup]
+2026-12-05T05:36:25.0951397Z ##[group]Run case "$BASE_SHA" in
+2026-12-05T05:36:25.0951777Z [36;1mcase "$BASE_SHA" in[0m
+2026-12-05T05:36:25.0952090Z [36;1m  ''|0000000000000000000000000000000000000000) exit 0 ;;[0m
+2026-12-05T05:36:25.0952409Z [36;1mesac[0m
+2026-12-05T05:36:25.0952684Z [36;1mif ! git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then[0m
+2026-12-05T05:36:25.0953164Z [36;1m  git fetch --no-tags --depth=1 --filter=blob:none origin "$BASE_SHA"[0m
+2026-12-05T05:36:25.0953864Z [36;1mfi[0m
+2026-12-05T05:36:25.0954165Z [36;1mpython3 -B .github/scripts/evidence_candidate_monotonic.py \[0m
+2026-12-05T05:36:25.0954603Z [36;1m  --root . --base "$BASE_SHA" --head "$HEAD_SHA"[0m
+2026-12-05T05:36:25.0991035Z shell: /usr/bin/bash -e {0}
+2026-12-05T05:36:25.0991312Z env:
+2026-12-05T05:36:25.0991558Z   BASE_SHA: 16f64b652bf9100c8db1d563dbba5b1c7f42a459
+2026-12-05T05:36:25.0991923Z   HEAD_SHA: 0aaee1cdc09a627a3bfe32f33c8131d8844bbb5a
+2026-12-05T05:36:25.0992217Z ##[endgroup]
+2026-12-05T05:36:25.1774664Z {"added_candidates": 383, "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459", "base_candidates": 1497, "base_is_subset": true, "head": "0aaee1cdc09a627a3bfe32f33c8131d8844bbb5a", "head_candidates": 1880, "schema": "geometry-mutation-candidate-monotonic/1"}
+2026-12-05T05:36:25.1883092Z ##[group]Run (
+2026-12-05T05:36:25.1883675Z [36;1m([0m
+2026-12-05T05:36:25.1883889Z [36;1m  set -e[0m
+2026-12-05T05:36:25.1884178Z [36;1m  python3 -B .github/scripts/test_evidence_records.py[0m
+2026-12-05T05:36:25.1884609Z [36;1m  python3 -B .github/scripts/test_evidence_candidates.py[0m
+2026-12-05T05:36:25.1885030Z [36;1m  python3 -B .github/scripts/test_evidence_train.py[0m
+2026-12-05T05:36:25.1885476Z [36;1m  python3 -B .github/scripts/test_evidence_candidate_monotonic.py[0m
+2026-12-05T05:36:25.1885948Z [36;1m  python3 -B .github/scripts/test_evidence_architecture.py[0m
+2026-12-05T05:36:25.1886356Z [36;1m  python3 -B .github/scripts/test_evidence_workflow.py[0m
+2026-12-05T05:36:25.1886670Z [36;1m) &[0m
+2026-12-05T05:36:25.1886865Z [36;1mselftest_pid=$![0m
+2026-12-05T05:36:25.1887078Z [36;1m([0m
+2026-12-05T05:36:25.1887263Z [36;1m  set -e[0m
+2026-12-05T05:36:25.1887563Z [36;1m  python3 -B .github/scripts/evidence_records.py check --root .[0m
+2026-12-05T05:36:25.1888066Z [36;1m  python3 -B .github/scripts/evidence_architecture.py check --root .[0m
+2026-12-05T05:36:25.1888435Z [36;1m) &[0m
+2026-12-05T05:36:25.1888624Z [36;1mfreshness_pid=$![0m
+2026-12-05T05:36:25.1888849Z [36;1mselftest_rc=0[0m
+2026-12-05T05:36:25.1889068Z [36;1mfreshness_rc=0[0m
+2026-12-05T05:36:25.1889317Z [36;1mwait "$selftest_pid" || selftest_rc=$?[0m
+2026-12-05T05:36:25.1889636Z [36;1mwait "$freshness_pid" || freshness_rc=$?[0m
+2026-12-05T05:36:25.1890158Z [36;1mprintf 'evidence self-tests exit=%s; checkout freshness exit=%s\n' "$selftest_rc" "$freshness_rc"[0m
+2026-12-05T05:36:25.1890671Z [36;1m(( selftest_rc == 0 && freshness_rc == 0 ))[0m
+2026-12-05T05:36:25.1923052Z shell: /usr/bin/bash -e {0}
+2026-12-05T05:36:25.1923515Z ##[endgroup]
+2026-12-05T05:37:29.7418424Z {"binary_bytes_reverified": false, "counts": {"blocked": 0, "crashed": 1, "equivalent": 5, "invalid": 0, "killed": 143, "retired": 3, "stale": 0, "survived": 0, "unrun": 0}, "records": 152, "strict_exit": 0}
+2026-12-05T05:37:31.1359956Z {"exclusionCount": 314, "inputKey": "88bf44d74d6228f0565e683e48a5d818b9ad6dd696ac1456fde22ea441b078c1", "ok": true, "origins": [{"adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf", "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/88bf44d74d6228f0565e683e48a5d818b9ad6dd696ac1456fde22ea441b078c1/fafe0a6f0a34874f4ca5a3cea429692297031ba187c1ec7a451dd654aca3c6c2", "receiptSha256": "fafe0a6f0a34874f4ca5a3cea429692297031ba187c1ec7a451dd654aca3c6c2", "runAttempt": "1", "runId": "47475508000", "sourceHead": "93900fbc34f68d5bf2467e2e8ac1784f66fcefa2"}], "ownedCount": 374, "selected": "/home/runner/work/geometry-axiom/geometry-axiom/.github/evidence/architecture/88bf44d74d6228f0565e683e48a5d818b9ad6dd696ac1456fde22ea441b078c1/fafe0a6f0a34874f4ca5a3cea429692297031ba187c1ec7a451dd654aca3c6c2"}
+2026-12-05T05:39:37.5536511Z .........................
+2026-12-05T05:39:37.5538775Z ----------------------------------------------------------------------
+2026-12-05T05:39:37.5539607Z Ran 25 tests in 192.216s
+2026-12-05T05:39:37.5539938Z 
+2026-12-05T05:39:37.5540068Z OK
+2026-12-05T05:39:37.7729404Z test_adoption_publication_failure_rolls_back_without_half_selected_store (__main__.EvidenceCandidateTests.test_adoption_publication_failure_rolls_back_without_half_selected_store) ... ok
+2026-12-05T05:39:37.8375389Z test_applicable_bad_candidate_cannot_hide_behind_fresh_green (__main__.EvidenceCandidateTests.test_applicable_bad_candidate_cannot_hide_behind_fresh_green) ... ok
+2026-12-05T05:39:37.8881836Z test_candidate_under_forged_input_key_is_rejected_before_filtering (__main__.EvidenceCandidateTests.test_candidate_under_forged_input_key_is_rejected_before_filtering) ... ok
+2026-12-05T05:39:37.9349043Z test_complete_original_ledger_cannot_be_truncated_to_one_member (__main__.EvidenceCandidateTests.test_complete_original_ledger_cannot_be_truncated_to_one_member) ... ok
+2026-12-05T05:39:37.9802358Z test_complete_summary_cannot_mix_runs_or_attempts (__main__.EvidenceCandidateTests.test_complete_summary_cannot_mix_runs_or_attempts) ... ok
+2026-12-05T05:39:38.0247267Z test_complete_summary_requires_actual_binary_and_strict_verification_flags (__main__.EvidenceCandidateTests.test_complete_summary_requires_actual_binary_and_strict_verification_flags) ... ok
+2026-12-05T05:39:38.0583940Z test_current_bad_record_cannot_be_silently_replaced_by_green (__main__.EvidenceCandidateTests.test_current_bad_record_cannot_be_silently_replaced_by_green) ... ok
+2026-12-05T05:39:38.0948858Z test_dangling_candidate_without_ref_keeps_corruption_diagnostic (__main__.EvidenceCandidateTests.test_dangling_candidate_without_ref_keeps_corruption_diagnostic) ... ok
+2026-12-05T05:39:38.1242882Z test_dangling_candidates_directory_cannot_fall_back_to_seed (__main__.EvidenceCandidateTests.test_dangling_candidates_directory_cannot_fall_back_to_seed) ... ok
+2026-12-05T05:39:38.1535750Z test_dangling_refs_directory_cannot_fall_back_to_seed (__main__.EvidenceCandidateTests.test_dangling_refs_directory_cannot_fall_back_to_seed) ... ok
+2026-12-05T05:39:38.1808110Z test_dangling_transaction_journal_cannot_be_ignored (__main__.EvidenceCandidateTests.test_dangling_transaction_journal_cannot_be_ignored) ... ok
+2026-12-05T05:39:38.2284695Z test_distinct_fresh_records_are_ambiguous_even_when_both_killed (__main__.EvidenceCandidateTests.test_distinct_fresh_records_are_ambiguous_even_when_both_killed) ... ok
+2026-12-05T05:39:38.2743900Z test_duplicate_json_key_is_rejected_even_with_correct_candidate_hash (__main__.EvidenceCandidateTests.test_duplicate_json_key_is_rejected_even_with_correct_candidate_hash) ... ok
+2026-12-05T05:39:38.3223846Z test_execution_head_must_match_its_own_complete_origin (__main__.EvidenceCandidateTests.test_execution_head_must_match_its_own_complete_origin) ... ok
+2026-12-05T05:39:38.3692797Z test_identical_records_from_two_origins_coalesce_without_rewriting_execution (__main__.EvidenceCandidateTests.test_identical_records_from_two_origins_coalesce_without_rewriting_execution) ... ok
+2026-12-05T05:39:38.5569708Z test_in_flight_v1_pr_must_migrate_before_merging_migrated_main (__main__.EvidenceCandidateTests.test_in_flight_v1_pr_must_migrate_before_merging_migrated_main) ... ok
+2026-12-05T05:39:38.6080034Z test_incoming_bad_is_strictly_checked_before_retaining_old_green (__main__.EvidenceCandidateTests.test_incoming_bad_is_strictly_checked_before_retaining_old_green) ... ok
+2026-12-05T05:39:38.6542897Z test_linked_candidate_cannot_be_hidden_behind_valid_green (__main__.EvidenceCandidateTests.test_linked_candidate_cannot_be_hidden_behind_valid_green) ... ok
+2026-12-05T05:39:38.7011298Z test_materialized_mixed_history_never_claims_binary_bytes_reverified (__main__.EvidenceCandidateTests.test_materialized_mixed_history_never_claims_binary_bytes_reverified) ... ok
+2026-12-05T05:39:38.7514377Z test_migration_preserves_exact_selected_ref_and_original_record (__main__.EvidenceCandidateTests.test_migration_preserves_exact_selected_ref_and_original_record) ... ok
+2026-12-05T05:39:38.7916198Z test_migration_preserves_stale_original_without_recertifying (__main__.EvidenceCandidateTests.test_migration_preserves_stale_original_without_recertifying) ... ok
+2026-12-05T05:39:38.8397939Z test_migration_publication_failure_rolls_back_original_selectors (__main__.EvidenceCandidateTests.test_migration_publication_failure_rolls_back_original_selectors) ... ok
+2026-12-05T05:39:38.8845574Z test_missing_candidate_cannot_fall_back_to_seed (__main__.EvidenceCandidateTests.test_missing_candidate_cannot_fall_back_to_seed) ... ok
+2026-12-05T05:39:38.9310954Z test_missing_origin_for_an_explicit_candidate_never_falls_back (__main__.EvidenceCandidateTests.test_missing_origin_for_an_explicit_candidate_never_falls_back) ... ok
+2026-12-05T05:39:38.9765546Z test_new_reader_accepts_legacy_then_preserves_all_original_bytes (__main__.EvidenceCandidateTests.test_new_reader_accepts_legacy_then_preserves_all_original_bytes) ... ok
+2026-12-05T05:39:39.0234801Z test_original_ledger_valid_gzip_bytes_still_require_the_original_hash (__main__.EvidenceCandidateTests.test_original_ledger_valid_gzip_bytes_still_require_the_original_hash) ... ok
+2026-12-05T05:39:39.0664657Z test_original_v1_reader_explicitly_rejects_new_descriptor (__main__.EvidenceCandidateTests.test_original_v1_reader_explicitly_rejects_new_descriptor) ... ok
+2026-12-05T05:39:39.1127906Z test_ref_for_other_id_cannot_be_transplanted_into_candidate_directory (__main__.EvidenceCandidateTests.test_ref_for_other_id_cannot_be_transplanted_into_candidate_directory) ... ok
+2026-12-05T05:39:39.1588998Z test_resealed_head_change_cannot_rewrite_original_execution (__main__.EvidenceCandidateTests.test_resealed_head_change_cannot_rewrite_original_execution) ... ok
+2026-12-05T05:39:39.2056512Z test_same_head_record_cannot_borrow_different_run_original (__main__.EvidenceCandidateTests.test_same_head_record_cannot_borrow_different_run_original) ... ok
+2026-12-05T05:39:39.2855708Z test_same_id_distinct_inputs_add_disjoint_immutable_paths (__main__.EvidenceCandidateTests.test_same_id_distinct_inputs_add_disjoint_immutable_paths) ... ok
+2026-12-05T05:39:39.3409109Z test_selected_object_and_original_ledger_tampering_still_reject (__main__.EvidenceCandidateTests.test_selected_object_and_original_ledger_tampering_still_reject) ... ok
+2026-12-05T05:39:39.4936340Z test_shared_input_change_invalidates_both_after_merge_and_publishes_no_view (__main__.EvidenceCandidateTests.test_shared_input_change_invalidates_both_after_merge_and_publishes_no_view) ... ok
+2026-12-05T05:39:39.5403635Z test_source_hash_mismatch_cannot_be_hidden_by_a_valid_candidate (__main__.EvidenceCandidateTests.test_source_hash_mismatch_cannot_be_hidden_by_a_valid_candidate) ... ok
+2026-12-05T05:39:39.5946087Z test_store_locks_do_not_pollute_a_clean_source_checkout (__main__.EvidenceCandidateTests.test_store_locks_do_not_pollute_a_clean_source_checkout) ... ok
+2026-12-05T05:39:39.6407638Z test_truncated_explicit_candidate_is_not_ignored (__main__.EvidenceCandidateTests.test_truncated_explicit_candidate_is_not_ignored) ... ok
+2026-12-05T05:39:39.7863089Z test_two_independent_prs_real_git_merge_stays_fresh_without_rewriting_selectors (__main__.EvidenceCandidateTests.test_two_independent_prs_real_git_merge_stays_fresh_without_rewriting_selectors) ... ok
+2026-12-05T05:39:39.8303171Z test_unreferenced_green_object_never_participates_in_selection (__main__.EvidenceCandidateTests.test_unreferenced_green_object_never_participates_in_selection) ... ok
+2026-12-05T05:39:39.8764665Z test_valid_json_candidate_bytes_must_match_its_content_address (__main__.EvidenceCandidateTests.test_valid_json_candidate_bytes_must_match_its_content_address) ... ok
+2026-12-05T05:39:39.8766110Z 
+2026-12-05T05:39:39.8766374Z ----------------------------------------------------------------------
+2026-12-05T05:39:39.8766892Z Ran 39 tests in 2.174s
+2026-12-05T05:39:39.8767072Z 
+2026-12-05T05:39:39.8767178Z OK
+2026-12-05T05:39:46.6487616Z ........................
+2026-12-05T05:39:46.6488202Z ----------------------------------------------------------------------
+2026-12-05T05:39:46.6488624Z Ran 24 tests in 6.682s
+2026-12-05T05:39:46.6488779Z 
+2026-12-05T05:39:46.6488878Z OK
+2026-12-05T05:39:46.7929965Z test_pr_deleting_main_candidate_is_rejected (__main__.EvidenceCandidateMonotonicTests.test_pr_deleting_main_candidate_is_rejected) ... ok
+2026-12-05T05:39:46.8749926Z test_pr_only_adding_candidate_is_accepted (__main__.EvidenceCandidateMonotonicTests.test_pr_only_adding_candidate_is_accepted) ... ok
+2026-12-05T05:39:46.9589436Z test_pr_rewriting_main_candidate_is_rejected (__main__.EvidenceCandidateMonotonicTests.test_pr_rewriting_main_candidate_is_rejected) ... ok
+2026-12-05T05:39:47.0265989Z test_unavailable_base_is_a_named_refusal (__main__.EvidenceCandidateMonotonicTests.test_unavailable_base_is_a_named_refusal) ... ok
+2026-12-05T05:39:47.1086726Z test_unrelated_deletion_does_not_fake_candidate_loss (__main__.EvidenceCandidateMonotonicTests.test_unrelated_deletion_does_not_fake_candidate_loss) ... ok
+2026-12-05T05:39:47.1087425Z 
+2026-12-05T05:39:47.1087857Z ----------------------------------------------------------------------
+2026-12-05T05:39:47.1088234Z Ran 5 tests in 0.397s
+2026-12-05T05:39:47.1088372Z 
+2026-12-05T05:39:47.1104512Z OK
+2026-12-05T05:39:56.9664293Z ......................
+2026-12-05T05:39:56.9665312Z ----------------------------------------------------------------------
+2026-12-05T05:39:56.9666000Z Ran 22 tests in 9.772s
+2026-12-05T05:39:56.9666238Z 
+2026-12-05T05:39:56.9666369Z OK
+2026-12-05T05:39:57.0380463Z test_architecture_refresh_does_not_dispatch_mutants (__main__.EvidenceWorkflowTests.test_architecture_refresh_does_not_dispatch_mutants) ... ok
+2026-12-05T05:39:57.0564063Z test_evidence_bytes_survive_an_autocrlf_checkout (__main__.EvidenceWorkflowTests.test_evidence_bytes_survive_an_autocrlf_checkout) ... ok
+2026-12-05T05:39:57.0567736Z test_full_mutation_workflow_keeps_original_execution_and_packages_architecture (__main__.EvidenceWorkflowTests.test_full_mutation_workflow_keeps_original_execution_and_packages_architecture) ... ok
+2026-12-05T05:39:57.0571712Z test_native_materializes_before_original_pinned_ledger_check (__main__.EvidenceWorkflowTests.test_native_materializes_before_original_pinned_ledger_check) ... ok
+2026-12-05T05:39:57.0574938Z test_repo_store_is_a_required_unconditional_check (__main__.EvidenceWorkflowTests.test_repo_store_is_a_required_unconditional_check) ... ok
+2026-12-05T05:39:57.0575522Z 
+2026-12-05T05:39:57.0575674Z ----------------------------------------------------------------------
+2026-12-05T05:39:57.0576018Z Ran 5 tests in 0.020s
+2026-12-05T05:39:57.0576175Z 
+2026-12-05T05:39:57.0576250Z OK
+2026-12-05T05:39:57.0653292Z evidence self-tests exit=0; checkout freshness exit=0
+2026-12-05T05:39:57.0779646Z Post job cleanup.
+2026-12-05T05:39:57.1651069Z [command]/usr/bin/git version
+2026-12-05T05:39:57.1697509Z git version 2.56.1
+2026-12-05T05:39:57.1767785Z Temporarily overriding HOME='/home/runner/work/_temp/2a2aacc5-2e27-496a-8594-5c5194e0b8fc' before making global git config changes
+2026-12-05T05:39:57.1769047Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-05T05:39:57.1772872Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-05T05:39:57.1814051Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-05T05:39:57.1851287Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-05T05:39:57.2324148Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-05T05:39:57.2382236Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-05T05:39:57.3010023Z Cleaning up orphan processes
+2026-12-05T05:39:57.3407089Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
