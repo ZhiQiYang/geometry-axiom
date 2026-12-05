@@ -391,3 +391,43 @@ test('R13_NATIVE confirmed plan values reach the actual native producer and veri
     assert.equal(actual.walls,expected.wallThickness!==null,'R13_NATIVE_OPTIONAL_WALLS');assert.equal(actual.alteredResultRejected,'SPACE_STORED_REPLAY','R13_NATIVE_NEGATIVE_CONTROL');
   }
 });
+
+test('R13_I63C_SCOPE model review scope holds 1 to 256 unique records, each adopted or explicitly omitted',async()=>{
+  // I63c（公理層.md:1951）每筆明選資料範圍為 1 至 256 筆且無重複；D51b（:1004）範圍中每筆恰列為已採用，或明列未納入及原因；
+  // D51b（:1006）同一欄位不得由兩筆紀錄宣稱供值；D51b（:1008）有未納入列只能是已定子集。決策包第 13 題 549-25。
+  const R=owner();
+  let value=ready({wallThickness:'120'});value=input(value,{top:'2700'});value=confirm(value,'top');
+  const saved=model(value);value.reviews.push(await R.makeReview(value,record(value).id,saved));
+  assert.equal(value.reviews[0].completeness,'selected-scope-reviewed','R13_I63C_SCOPE_FULL_BASE');
+  let wide=clone(value);for(let i=0;i<255;i++)wide=R.edit(wide,{type:'create',name:'其他'+i});
+  const others=wide.records.slice(1),reasons=['missing-value','invalid-value','needs-review','source-missing','not-selected'];
+  const row=(rec,i)=>({recordId:rec.id,revision:rec.revision,reason:reasons[i%reasons.length],missing:false,disposition:'omitted'});
+  const two=clone(wide);two.reviews[0].scope.push(row(others[0],4));two.reviews[0].completeness='defined-subset';
+  assert.doesNotThrow(()=>R.validate(clone(two)),'R13_I63C_SCOPE_TWO_ACCEPTED');assert.deepEqual(R.validate(clone(two)),two);
+  assert.deepEqual(await R.verifyReviews(two,[saved]),two,'R13_I63C_SCOPE_TWO_OPENS');
+  assert.equal(R.reviewStatus(two,two.reviews[0]),'current','R13_I63C_SCOPE_TWO_CURRENT');
+  const full=clone(wide);full.reviews[0].scope.push(...others.map(row));full.reviews[0].completeness='defined-subset';
+  assert.equal(full.reviews[0].scope.length,256);
+  assert.deepEqual(await R.verifyReviews(full,[saved]),full,'R13_I63C_SCOPE_256_OPENS');
+  const overClaim=clone(two);overClaim.reviews[0].completeness='selected-scope-reviewed';
+  rejection(()=>R.validate(overClaim),'R13_I63C_OMITTED_ROW_IS_SUBSET');
+  let over=R.edit(clone(full),{type:'delete',id:others[0].id});over=R.edit(over,{type:'create',name:'補一筆'});
+  over.reviews[0].scope.push(row(over.records.at(-1),4));assert.equal(over.reviews[0].scope.length,257);
+  rejection(()=>R.validate(over),'R13_I63C_SCOPE_257_REJECTED');
+  for(const mutate of [v=>v.reviews[0].scope.push(clone(v.reviews[0].scope[1])),
+    v=>v.reviews[0].scope.push(row(record(v),4)),
+    v=>v.reviews[0].scope[1].reason='guessed',v=>v.reviews[0].scope[1].extra=1,
+    v=>v.reviews[0].scope[1].disposition='adopted',v=>v.reviews[0].scope[1].revision=v.nextRevision,
+    v=>{v.reviews[0].scope=[];}])
+  {const bad=clone(two);mutate(bad);rejection(()=>R.validate(bad),'R13_I63C_SCOPE_CLOSED_SHAPE');}
+  let twin=R.edit(clone(value),{type:'create',name:'雙供值'});const twinId=twin.records[1].id;
+  twin=owner().edit(twin,{type:'edit',id:twinId,fields:{bottom:{raw:'0',unit:'mm',basis:basis('bottom')},height:{raw:'2700',unit:'mm',basis:basis('height')}}});
+  for(const field of ['bottom','height'])twin=owner().edit(twin,{type:'confirm',id:twinId,field});
+  const second=(await R.makeReview(twin,twinId,{...saved,input:{...saved.input,settings:{...saved.input.settings,wall_thickness:null}}})).scope[0];
+  const doubled=clone(twin);doubled.reviews[0].scope.push(second);doubled.reviews[0].completeness='defined-subset';
+  rejection(()=>R.validate(doubled),'R13_I63C_ONE_SUPPLIER_PER_FIELD');
+  const edited=R.edit(two,{type:'edit',id:others[0].id,fields:{height:{raw:'1',unit:'mm',basis:basis('height')}}});
+  assert.equal(R.reviewStatus(edited,edited.reviews[0]),'stale','R13_I63C_OMITTED_ROW_STALE');
+  const gone=R.edit(two,{type:'delete',id:others[0].id});
+  assert.equal(gone.reviews[0].scope[1].missing,true,'R13_I63C_OMITTED_ROW_MISSING_MARK');assert.equal(R.reviewStatus(gone,gone.reviews[0]),'missing');
+});

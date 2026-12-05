@@ -352,3 +352,17 @@ for(const verb of ['undo','redo'])test('R13 canvas '+verb+' waits for both App r
   h.state.models=originalModels;h.state.reviews=verb==='redo'?[]:[{}];assert.equal(h.ready(),false,'R13_HISTORY_REVIEW_PREDICATE_RETAINED');
   h.state.reviews=originalReviews;h.context.connection.phase='error';assert.equal(h.ready(),false,'R13_HISTORY_CONNECTION_MUST_BE_READY');
 });
+
+test('R13_I63C_SCOPE saved-model status counts every selected record and names omitted rows',async()=>{
+  // I63c（公理層.md:1951）範圍 1 至 256 筆；D51b（:1004）未納入原因五類；D51b（:1008）呈現有效、過期或缺失。決策包第 13 題 549-25。
+  const f=fixture();f.click('rdAdd');const R=f.R,id=f.value.records[0].id;
+  let value=R.edit(f.value,{type:'edit',id,fields:{bottom:{raw:'0',unit:'mm',basis:{kind:'world-z',note:''}},height:{raw:'2531',unit:'mm'}}});
+  for(const field of ['bottom','height'])value=R.edit(value,{type:'confirm',id,field});
+  const model={id:'display-model',source:{},input:{mode:'plan',base_scene:'',settings:{bottom:0,height:2531,wall_thickness:null}},result:{}};
+  value.reviews.push(await R.makeReview(value,id,model));value=R.edit(value,{type:'create',kind:'rc-column',name:'未量柱'});
+  const rc=value.records[1];value.reviews[0].scope.unshift({recordId:rc.id,revision:rc.revision,reason:'not-selected',missing:false,disposition:'omitted'});
+  f.value=value;let text='';assert.doesNotThrow(()=>{text=f.UI.reviewSummary('display-model');},'R13_I63C_SCOPE_SUMMARY_OPENS');
+  assert.match(text,/明選 2 筆/,'R13_I63C_SCOPE_COUNT_VISIBLE');
+  assert.match(text,/未量柱：本次明選不納入/,'R13_I63C_OMITTED_RECORD_REASON_VISIBLE');
+  assert.match(text,/頂高：缺值/,'R13_I63C_ADOPTED_FIELD_REASON_STILL_VISIBLE');
+});

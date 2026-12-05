@@ -69,3 +69,19 @@ test('R13_N1_H06 exact frozen E1 reader accepts room21 rejects RC22 and preserve
  assert.equal((await old.unpack(room,zip)).manifest.format,'geometry-canvas/21','R13_N1_OLD_E1_ACCEPTS_21');
  assert.equal((await P.unpack(rc,zip)).manifest.format,'geometry-canvas/22','R13_N1_NEW_ACCEPTS_22');
 });
+test('R13_I63C_ONE_CAPABILITY RC records stay inside the single same-name reconstruction-data/1 capability',async()=>{
+ // I63c（公理層.md:1949）只登記一項同名能力；D51c（:1012）把房間高度、RC 柱、RC 樑列為同一模板。決策包第 13 題 549-29。
+ const second='reconstruction-rc-data/1';
+ assert.equal(Object.hasOwn(R,'RC_CAPABILITY'),false,'R13_I63C_NO_SECOND_CAPABILITY_EXPORT');
+ assert.deepEqual(P.Features.capabilities(envelope(make())),[R.CAPABILITY],'R13_I63C_RC_SAME_CAPABILITY');
+ assert.ok(!P.readerCapabilities([]).includes(second),'R13_I63C_READER_NO_SECOND_CAPABILITY');
+ assert.ok(!P.supportedFormats.includes('geometry-canvas/22'),'R13_I63C_NO_SECOND_FORMAT');
+ for(const kind of ['rc-column','rc-beam']){
+  const out=await P.unpack(await P.pack('reset\n',manifest(make(kind)),new Map(),zip),zip);
+  assert.equal(out.manifest.format,'geometry-canvas/21','R13_I63C_RC_FORMAT_21');
+  assert.deepEqual(out.manifest.requiredCapabilities.filter(c=>c.startsWith('reconstruction-')),[R.CAPABILITY],'R13_I63C_RC_REQUIRES_ONLY_SAME_NAME');
+ }
+ const bytes=await P.pack('reset\n',manifest(make()),new Map(),zip);
+ await assert.rejects(P.unpack(await corrupt(bytes,m=>m.requiredCapabilities=m.requiredCapabilities.filter(x=>x!==R.CAPABILITY)),zip),undefined,'R13_I63C_STRIP_CAPABILITY_REJECTED');
+ await assert.rejects(P.unpack(await corrupt(bytes,m=>{m.format='geometry-canvas/22';m.requiredCapabilities.push(second);}),zip),undefined,'R13_I63C_SECOND_FORMAT_UNKNOWN');
+});
