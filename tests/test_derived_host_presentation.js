@@ -108,9 +108,40 @@ test('R205D_THREE_VIEW_PICK_AND_ARIA_KEEP_DERIVED_KIND',async()=>{
   e.env.replay([{op:'rect',s:0,owner:{kind:'placement',id:10},x0:0,y0:0,x1:10,y1:10}],canvas);
   assert.equal(canvas.children[0].attrs['aria-label'],'派生宿主 10','R205D_ARIA_DERIVED_NAME');
 });
-test('R205D_OPEN_REJECTION_IS_NOT_RECTANGLE_AND_WRITES_NOTHING',async()=>{
-  const e=environment();vm.runInContext(between(app,'async function openCanvasObject(','function canvasCardDoubleDown('),e.env);await e.env.openCanvasObject('placement',10);
-  assert.equal(e.calls.length,1);assert.equal(e.calls[0][0],'status');assert.doesNotMatch(e.calls[0][1],/自帶矩形/,'R205D_OPEN_REFUSAL_DERIVED');
+// U3（#527 預審必修 2）：派生宿主的「開啟」由拒絕改為唯讀進入來源面。
+// 用真正的產品函式 openCanvasObject＋openDerivedHost 驗新契約；只替換讀取傳輸、
+// 導航終點與過期守門這三個邊界，不補假的 openDerivedHost。
+function openEnvironment({surfaces,current=true}={}){
+  const e=environment(),focus=[];
+  e.env.presentationCurrent=()=>()=>current;
+  e.env.api=async command=>{e.calls.push(['read',command]);return command==='surfaces'?{ok:true,surfaces:surfaces??[
+    {id:10,derived:true,sourceBoundaryId:3,fillId:6},{id:11,derived:false}]}:{ok:false};};
+  e.env.enterFocus=async(...args)=>{focus.push(plain(args));};
+  vm.runInContext(between(app,'async function openDerivedHost(','async function returnDerivedSource('),e.env);
+  vm.runInContext(between(app,'async function openCanvasObject(','function canvasCardDoubleDown('),e.env);
+  return {...e,focus};
+}
+const noRectangle=calls=>calls.filter(c=>c[0]==='status'||c[0]==='toast').every(c=>!/自帶矩形/.test(c[1]));
+test('R205D_OPEN_DERIVED_IS_READONLY_ENTRY_NOT_RECTANGLE_AND_WRITES_NOTHING',async()=>{
+  const e=openEnvironment();await e.env.openCanvasObject('placement',10);
+  assert.deepEqual(e.focus,[['face',3,{derivedHost:10}]],'R205D_OPEN_DERIVED_ENTERS_READONLY_SOURCE_FACE');
+  assert.deepEqual(e.calls,[['read','surfaces']],'R205D_OPEN_DERIVED_ONLY_READS');
+  assert.ok(noRectangle(e.calls),'R205D_OPEN_DERIVED_NOT_RECTANGLE');
+  assert.equal(e.env.ocObjectOpening,false,'R205D_OPEN_DERIVED_RELEASES_GUARD');
+});
+test('R205D_OPEN_DERIVED_GONE_OR_STALE_DOES_NOT_ENTER',async()=>{
+  const gone=openEnvironment({surfaces:[{id:11,derived:false}]});await gone.env.openCanvasObject('placement',10);
+  assert.deepEqual(gone.focus,[],'R205D_OPEN_DERIVED_GONE_REFUSES');
+  assert.equal(gone.calls.filter(c=>c[0]==='toast').length,1,'R205D_OPEN_DERIVED_GONE_EXPLAINS');
+  assert.ok(noRectangle(gone.calls),'R205D_OPEN_DERIVED_GONE_NOT_RECTANGLE');
+  const stale=openEnvironment({current:false});await stale.env.openCanvasObject('placement',10);
+  assert.deepEqual(stale.focus,[],'R205D_OPEN_DERIVED_STALE_DOES_NOT_ENTER');
+});
+test('R205D_OPEN_ORDINARY_PLACEMENT_STILL_REFUSES',async()=>{
+  const e=openEnvironment();await e.env.openCanvasObject('placement',11);
+  assert.deepEqual(e.focus,[],'R205D_OPEN_ORDINARY_NO_ENTRY');
+  assert.deepEqual(e.calls.map(c=>c[0]),['status'],'R205D_OPEN_ORDINARY_ONE_STATUS_ZERO_WRITE');
+  assert.ok(noRectangle(e.calls),'R205D_OPEN_ORDINARY_NOT_RECTANGLE');
 });
 const slotUses=()=>[
   {parameterId:90,fieldId:1,kind:'panel-fill',id:6,slot:'threshold',label:'鋪排 6 · 承接門檻 X',navigationTarget:{kind:'boundary',id:3},canvasTargets:[{kind:'boundary',id:3},{kind:'placement',id:10}]},
