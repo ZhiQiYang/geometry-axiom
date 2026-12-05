@@ -11,7 +11,9 @@ const readonlyText = /唯讀|僅供查看/;
 function node() {
   return {hidden:false, checked:false, style:{}, dataset:{}, innerHTML:'',
     classList:{add(){},remove(){},toggle(){}}, before(){},after(){},append(){},focus(){},
-    setAttribute(){},querySelector(){return null;},querySelectorAll(){return [];}};
+    setAttribute(){},querySelector(){return null;},querySelectorAll(){return [];},
+    // H5 R11 (face-context-menu.js) registers keyboard/pointer capture on the viewport at load.
+    addEventListener(){}};
 }
 function menuFixture({readonly=false, selection={kind:'edge',loop:0,i:0}}={}) {
   const nodes = new Map(['feCtxMenu','feOpPanel','faceEditorViewport','feActionBar','faceGridToggle','faceSnapToggle','faceInspectorPane'].map(id=>[id,node()]));
@@ -20,7 +22,7 @@ function menuFixture({readonly=false, selection={kind:'edge',loop:0,i:0}}={}) {
   const fe = {sel:selection,timberSelection:new Set([7]),tool:'select',guides:[{id:9,axis:'u',offset:10}],timbers:[{id:7,A:20,B:30,L:80}],op:null};
   let config;
   const sandbox = {console,oc,fe,connection:{phase:'ready',session:'session'},innerWidth:1400,
-    document:{getElementById:id=>nodes.get(id),createComment:node,createElementNS:node,body:{append(){}},activeElement:null},
+    document:{getElementById:id=>nodes.get(id),createComment:node,createElementNS:node,body:{append(){}},activeElement:null,addEventListener(){}},
     $:id=>nodes.get(id),ReferenceWorkspace:{context:()=>context,history:{frame},assertEditable(){},assertAssemblyIdle(){},escape:String},
     feCurLoops:()=>loops,feSid:()=>0,feActionsFor:()=>[{act:'edit',label:'編輯',iconName:'edit'},{act:'delete',label:'刪除',iconName:'trash'},{act:'fixity',label:'固定',iconName:'edit'}],
     feEdges:()=>[{side:'bottom'}],feEdgeSideName:()=> '底邊',feTimberSuggestion:()=>({role:'boundary'}),
@@ -31,7 +33,7 @@ function menuFixture({readonly=false, selection={kind:'edge',loop:0,i:0}}={}) {
     ContextMenuShell:{create(value){config=value;return {hide(){},render(){},position(){},sync(){},open(){},state:null,isOpen:false};}}};
   const timber = {menuItems:()=>({copy:'',paste:'',repeat:'',batch:''}),prepareMenu:()=>calls.push('prepare-menu'),
     copy:async()=>mutations.push('copy'),openCreate:mode=>mutations.push(mode),openBatch:async()=>mutations.push('batch')};
-  sandbox.TimberEdit = timber; sandbox.window = {TimberEdit:timber};
+  sandbox.TimberEdit = timber; sandbox.window = {TimberEdit:timber,addEventListener(){}};
   vm.runInNewContext(source('face-context-menu.js'),sandbox,{filename:'face-context-menu.js'});
   return {config,oc,fe,mutations,calls};
 }
