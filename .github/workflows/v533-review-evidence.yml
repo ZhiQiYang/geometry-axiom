@@ -1,0 +1,79 @@
+name: Verify reviewed source scope, original registry and browser entries
+on:
+  push:
+    branches: ['codex/v533-check-final-39ec2d7e-a']
+permissions:
+  contents: read
+  actions: read
+env:
+  TARGET: 39ec2d7eed5105b2a896a6444e96664283f1c7ff
+  PUBLIC_BASE: 9bd2aba2871ec0a6e22973527aa5e05c394b744b
+  BASE_MAIN: 16f64b652bf9100c8db1d563dbba5b1c7f42a459
+  PHASE: final
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          sparse-checkout: v533-supervisor
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 39ec2d7eed5105b2a896a6444e96664283f1c7ff
+      - name: Read the designated historical candidate trees
+        if: env.PHASE == 'final'
+        working-directory: product
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 --filter=blob:none origin "$PUBLIC_BASE" "$BASE_MAIN"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: env.PHASE == 'final'
+        with:
+          node-version: '24'
+      - name: Read original evidence verdicts on the unmodified target
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -Bu ../control/v533-supervisor/gate.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v533-gate
+          path: ${{ runner.temp }}/gate
+          if-no-files-found: error
+
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [P89,P5341]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          sparse-checkout: v533-supervisor
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 39ec2d7eed5105b2a896a6444e96664283f1c7ff
+          persist-credentials: false
+      - uses: ./product/.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Probe the target runtime and exercise its original UI entry
+        working-directory: product
+        env:
+          PROFILE: ${{ matrix.profile }}
+        run: bash ../control/v533-supervisor/browser.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v533-browser-${{ matrix.profile }}
+          path: ${{ runner.temp }}/browser
+          if-no-files-found: error
