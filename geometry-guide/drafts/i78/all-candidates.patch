@@ -1,0 +1,462 @@
+diff --git a/tests/integration/io_readback_bridge_harness.c b/tests/integration/io_readback_bridge_harness.c
+new file mode 100644
+index 000000000..b41d69872
+--- /dev/null
++++ b/tests/integration/io_readback_bridge_harness.c
+@@ -0,0 +1,31 @@
++/* I78(a) candidate: inject read-back faults only on the bridge dump's own temporary stream. */
++#ifdef _WIN32
++#undef _WIN32
++#endif
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <errno.h>
++static FILE *io_owned;
++static int io_alloc_armed;
++static int io_fault(const char *stage){const char *v=getenv("I78_IO_FAULT");return v&&!strcmp(v,stage);}
++static FILE *io_tmpfile(void){io_owned=tmpfile();return io_owned;}
++static long io_ftell(FILE *f){if(f==io_owned&&io_fault("ftell")){errno=EIO;return -1;}return ftell(f);}
++static int io_fseek(FILE *f,long o,int w)
++{
++    if(f==io_owned&&w==SEEK_SET){
++        if(io_fault("rewind")){errno=EIO;return -1;}
++        if(io_fault("malloc"))io_alloc_armed=1;
++    }
++    return fseek(f,o,w);
++}
++static void *io_malloc(size_t n){if(io_alloc_armed){io_alloc_armed=0;return NULL;}return malloc(n);}
++static size_t io_fread(void *p,size_t a,size_t b,FILE *f){if(f==io_owned&&io_fault("read"))return 0;return fread(p,a,b,f);}
++static int io_fclose(FILE *f){if(f==io_owned)io_owned=NULL;return fclose(f);}
++#define tmpfile io_tmpfile
++#define ftell io_ftell
++#define fseek io_fseek
++#define malloc io_malloc
++#define fread io_fread
++#define fclose io_fclose
++#include "../../geometry-web/web_bridge.c"
+diff --git a/tests/integration/io_readback_model_harness.c b/tests/integration/io_readback_model_harness.c
+new file mode 100644
+index 000000000..4f61264d5
+--- /dev/null
++++ b/tests/integration/io_readback_model_harness.c
+@@ -0,0 +1,35 @@
++/* I78(a) candidate: inject faults only on the model executor's own canonical temporary stream. */
++#ifdef _WIN32
++#undef _WIN32
++#endif
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <errno.h>
++static FILE *io_owned;
++static int io_read_failed, io_alloc_armed;
++static int io_fault(const char *stage){const char *v=getenv("I78_IO_FAULT");return v&&!strcmp(v,stage);}
++static FILE *io_tmpfile(void){if(io_fault("create")){errno=ENOSPC;return NULL;}io_owned=tmpfile();return io_owned;}
++static int io_fflush(FILE *f){if(f&&f==io_owned&&io_fault("write")){errno=ENOSPC;return EOF;}return fflush(f);}
++static long io_ftell(FILE *f){if(f==io_owned&&io_fault("ftell")){errno=EIO;return -1;}return ftell(f);}
++static int io_fseek(FILE *f,long o,int w)
++{
++    if(f==io_owned&&w==SEEK_SET){
++        if(io_fault("rewind")){errno=EIO;return -1;}
++        if(io_fault("malloc"))io_alloc_armed=1;
++    }
++    return fseek(f,o,w);
++}
++static void *io_malloc(size_t n){if(io_alloc_armed){io_alloc_armed=0;return NULL;}return malloc(n);}
++static char *io_fgets(char *b,int n,FILE *f){if(f==io_owned&&io_fault("read")){io_read_failed=1;return NULL;}return fgets(b,n,f);}
++static int io_ferror(FILE *f){return (f==io_owned&&io_read_failed)||ferror(f);}
++static int io_fclose(FILE *f){if(f==io_owned)io_owned=NULL;return fclose(f);}
++#define tmpfile io_tmpfile
++#define fflush io_fflush
++#define ftell io_ftell
++#define fseek io_fseek
++#define malloc io_malloc
++#define fgets io_fgets
++#define ferror io_ferror
++#define fclose io_fclose
++#include "../../geometry-core/model_base.c"
+diff --git a/tests/integration/test_atomic_nonregular_fifo.py b/tests/integration/test_atomic_nonregular_fifo.py
+new file mode 100644
+index 000000000..96a6f1e96
+--- /dev/null
++++ b/tests/integration/test_atomic_nonregular_fifo.py
+@@ -0,0 +1,44 @@
++"""I78(c) candidate: a non-regular destination is refused, using a FIFO the test owns (never /dev/full)."""
++from pathlib import Path
++import os
++import stat
++import subprocess
++import sys
++import tempfile
++import unittest
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parents[1]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++from tests.test_geo261_native_kernel import native
++
++HARNESS = Path(os.environ.get('I78_ATOMIC_HARNESS', ROOT / 'tests/atomic_output_harness.c'))
++
++
++@unittest.skipUnless(hasattr(os, 'mkfifo'), 'FIFO destinations need POSIX mkfifo')
++class AtomicNonRegularFifo(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        build = native()
++        cls.exe = build.link('i78-atomic-fifo', [build.compile(HARNESS, 'i78-atomic-fifo')])
++
++    def test_fifo_destination_is_refused_and_kept(self):
++        for kind in ('svg', 'scene'):
++            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as directory:
++                fifo = Path(directory) / 'destination'
++                os.mkfifo(fifo)
++                before = os.lstat(fifo)
++                run = subprocess.run([str(self.exe), str(fifo), '0', kind], capture_output=True,
++                                     text=True, encoding='utf-8', timeout=30)
++                self.assertEqual(0, run.returncode, run.stdout + run.stderr)
++                self.assertEqual((0, 0), tuple(map(int, run.stdout.split())), 'I78C_FIFO_REFUSAL')
++                after = os.lstat(fifo)
++                self.assertTrue(stat.S_ISFIFO(after.st_mode), 'I78C_FIFO_NOT_REPLACED')
++                self.assertEqual((before.st_dev, before.st_ino), (after.st_dev, after.st_ino), 'I78C_FIFO_SAME_ENTRY')
++                self.assertEqual(['destination'], sorted(p.name for p in Path(directory).iterdir()),
++                                 'I78C_FIFO_NO_TEMP_LEFT')
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)
+diff --git a/tests/integration/test_io_readback_contract.py b/tests/integration/test_io_readback_contract.py
+new file mode 100644
+index 000000000..0f28d27ea
+--- /dev/null
++++ b/tests/integration/test_io_readback_contract.py
+@@ -0,0 +1,86 @@
++"""I78(a) candidate: every temporary read-back step fails closed (bridge refusal, model non-zero exit).
++
++I78(a) regulates no diagnostic code or status for the bridge or the model executor: ownership stays
++with I33 and the other existing clauses. This file therefore asserts no code or status value; current
++values are pinned only by #549's own tests as implementation details."""
++from pathlib import Path
++import json
++import os
++import subprocess
++import sys
++import tempfile
++import unittest
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parents[1]
++if str(ROOT) not in sys.path:
++    sys.path.insert(0, str(ROOT))
++from tests.test_geo261_native_kernel import native
++
++MODEL_FAULTS = ('create', 'write', 'ftell', 'rewind', 'malloc', 'read')
++BRIDGE_FAULTS = ('ftell', 'rewind', 'malloc', 'read')
++
++
++class IoReadbackContract(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        build = native()
++        cls.model = build.link('i78-model-readback', [build.compile(HERE / 'io_readback_model_harness.c', 'i78-model-readback')])
++        cls.bridge = build.link('i78-bridge-readback', [build.compile(HERE / 'io_readback_bridge_harness.c', 'i78-bridge-readback')])
++
++    def run_model(self, fault, neutral):
++        with tempfile.TemporaryDirectory() as directory:
++            path = Path(directory) / 'model.scene'
++            path.write_bytes(b'placement 1 origin 0 0 0 u +x v +y rect 0 0 100 100\n')
++            args = [str(self.model)] + (['--neutral-sources'] if neutral else []) + [str(path)]
++            return subprocess.run(args, capture_output=True, text=True, encoding='utf-8', timeout=30,
++                                  env=dict(os.environ, I78_IO_FAULT=fault))
++
++    def test_model_readback_failure_refuses_without_base(self):
++        for neutral in (False, True):
++            for fault in MODEL_FAULTS:
++                with self.subTest(neutral=neutral, fault=fault):
++                    run = self.run_model(fault, neutral)
++                    self.assertNotEqual(0, run.returncode, 'I78A_MODEL_NONZERO_EXIT')
++                    value = json.loads(run.stdout)
++                    self.assertIs(False, value.get('ok'), 'I78A_MODEL_NOT_SUCCESS')
++                    self.assertTrue(value.get('message'), 'I78A_MODEL_VISIBLE_ERROR')
++                    self.assertNotIn('base_scene', run.stdout, 'I78A_MODEL_NO_SCENE')
++                    self.assertNotIn('legacySnapshot', run.stdout, 'I78A_MODEL_NO_SNAPSHOT')
++
++    def test_model_control_succeeds(self):
++        run = self.run_model('', False)
++        self.assertEqual(0, run.returncode, run.stderr)
++        self.assertTrue(json.loads(run.stdout)['ok'], 'I78A_MODEL_CONTROL')
++
++    def run_bridge(self, fault):
++        commands = ['reset', 'line placement 1 origin 0 0 0 u +x v +y rect 0 0 100 100',
++                    'objects', 'dump', 'dump-deidentified', 'objects']
++        run = subprocess.run([str(self.bridge)], input='\n'.join(commands) + '\n', capture_output=True,
++                             text=True, encoding='utf-8', timeout=30, env=dict(os.environ, I78_IO_FAULT=fault))
++        self.assertEqual(0, run.returncode, run.stderr)
++        rows = [json.loads(line) for line in run.stdout.splitlines() if line.startswith('{')]
++        self.assertEqual(len(commands), len(rows), 'I78A_BRIDGE_PROTOCOL_COMPLETE')
++        self.assertTrue(rows[1]['ok'], 'I78A_BRIDGE_SEEDED_WORLD')
++        return rows
++
++    def assert_bridge_fail_closed(self, rows):
++        for row in rows[3:5]:
++            self.assertIs(False, row.get('ok'), 'I78A_BRIDGE_FAIL_CLOSED')
++            self.assertNotIn('text', row, 'I78A_BRIDGE_NO_TEXT')
++            self.assertTrue(row.get('error'), 'I78A_BRIDGE_VISIBLE_ERROR')
++        self.assertEqual(rows[2], rows[5], 'I78A_BRIDGE_WORLD_UNCHANGED')
++
++    def test_bridge_readback_failure_fails_closed(self):
++        for fault in BRIDGE_FAULTS:
++            with self.subTest(fault=fault):
++                self.assert_bridge_fail_closed(self.run_bridge(fault))
++
++    def test_bridge_control_returns_text(self):
++        rows = self.run_bridge('')
++        for row in rows[3:5]:
++            self.assertTrue(row['ok'] and row.get('text'), 'I78A_BRIDGE_CONTROL')
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)
+diff --git a/tests/integration/test_scenario_cleanup_observation.py b/tests/integration/test_scenario_cleanup_observation.py
+new file mode 100644
+index 000000000..bb7790a3d
+--- /dev/null
++++ b/tests/integration/test_scenario_cleanup_observation.py
+@@ -0,0 +1,202 @@
++"""I78(l) candidate: cleanup refuses a pass it cannot confirm, signals at most once, and never signals a reused leader.
++
++I78(l) fixes no status or diagnostic code, so every I78L_*_NOT_PASS assertion
++checks only that the run failed (it did not return a pass). The other I78L_*
++assertions count signals or read a fake clock (I78L_SHARED_DEADLINE: all cleanup
++steps together end within one 5-second deadline); none checks a code. The only
++code comparison is the T3_TIMEOUT_PATH_CONTROL path guard, an implementation
++detail outside I78. It runs as its own test, so a lawful change of the timeout
++code turns only that control red, never an I78L_* assertion.
++"""
++import os
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import threading
++import types
++import unittest
++from unittest import mock
++
++HERE = Path(__file__).resolve().parent
++ROOT = HERE.parents[1]
++for directory in (ROOT, ROOT / "geometry-core", ROOT / "geometry-web"):
++    if str(directory) not in sys.path:
++        sys.path.insert(0, str(directory))
++
++from modeling import ModelError
++import scenario_verify as verifier
++
++QUICK = [sys.executable, "-c", "print('done')"]
++SLOW = [sys.executable, "-c", "import time; time.sleep(30)"]
++
++
++@unittest.skipUnless(sys.platform.startswith("linux") and Path("/proc/self/stat").is_file(),
++                     "owned group observation exists only on Linux")
++class ScenarioCleanupObservation(unittest.TestCase):
++    def outcome(self, *patches, command=QUICK, timeout=5):
++        with tempfile.TemporaryDirectory() as directory:
++            for patch in patches:
++                patch.start()
++            try:
++                return ("PASS", verifier._run_bounded(command, b"", cwd=directory, timeout=timeout))
++            except ModelError as error:
++                return (error.code, None)
++            finally:
++                for patch in reversed(patches):
++                    patch.stop()
++
++    def test_live_member_after_normal_exit_is_not_a_pass(self):
++        clock = {"now": 100.0}
++
++        def live(process, owner):
++            clock["now"] += 1
++            return [dict(owner)]
++        code, _ = self.outcome(
++            mock.patch.object(verifier, "time", types.SimpleNamespace(monotonic=lambda: clock["now"]), create=True),
++            mock.patch.object(verifier, "_live_owned_group", side_effect=live, create=True))
++        self.assertNotEqual("PASS", code, "I78L_LIVE_MEMBER_NOT_PASS")
++
++    def test_unobservable_group_is_not_a_pass(self):
++        code, _ = self.outcome(mock.patch.object(verifier, "_live_owned_group",
++                                                 side_effect=OSError("unobservable"), create=True))
++        self.assertNotEqual("PASS", code, "I78L_SCAN_FAILURE_NOT_PASS")
++
++    def test_unobservable_owner_at_launch_is_not_a_pass(self):
++        original = getattr(verifier, "_linux_process_identity", None)
++
++        def hidden(pid):
++            if pid == os.getpid():
++                return original(pid)
++            return None
++        if original is None:
++            self.fail("I78L_OWNER_IDENTITY_READER_MISSING")
++        code, _ = self.outcome(mock.patch.object(verifier, "_linux_process_identity", side_effect=hidden))
++        self.assertNotEqual("PASS", code, "I78L_OWNER_UNOBSERVABLE_NOT_PASS")
++
++    def test_reused_leader_identity_is_never_signalled(self):
++        original = getattr(verifier, "_linux_process_identity", None)
++        if original is None:
++            self.fail("I78L_OWNER_IDENTITY_READER_MISSING")
++        seen = {}
++        signals = []
++
++        def reused(pid):
++            # First read is the launch-time owner record; every later read of
++            # that PID reports a different process (a reused number).
++            if pid == os.getpid():
++                return original(pid)
++            if pid in seen:
++                return dict(seen[pid], start=seen[pid]["start"] + 1)
++            row = original(pid)
++            if row is not None:
++                seen[pid] = row
++            return row
++        code, _ = self.outcome(
++            mock.patch.object(verifier, "_linux_process_identity", side_effect=reused),
++            mock.patch.object(verifier.os, "killpg", side_effect=lambda pid, sig: signals.append((pid, sig))))
++        self.assertEqual([], signals, "I78L_REUSED_LEADER_NOT_SIGNALLED")
++        self.assertNotEqual("PASS", code, "I78L_REUSED_LEADER_NOT_PASS")
++
++    def test_unfinished_stdin_writer_is_not_a_pass(self):
++        release = threading.Event()
++
++        class HeldWriter(threading.Thread):
++            # Holds only the verifier's stdin writer open; the child itself exits normally.
++            # Recognises the writer by the name of _run_bounded's inner function
++            # ("write"). If that function is renamed, nothing is held, the run
++            # passes, and this test turns red (a false red, never a false green).
++            def __init__(self, *args, target=None, **kwargs):
++                if target is not None and target.__name__ == "write":
++                    original = target
++
++                    def held():
++                        release.wait(10)
++                        original()
++                    target = held
++                super().__init__(*args, target=target, **kwargs)
++        held_threading = types.SimpleNamespace(Thread=HeldWriter, Event=threading.Event, RLock=threading.RLock)
++        try:
++            code, _ = self.outcome(mock.patch.object(verifier, "threading", held_threading))
++        finally:
++            release.set()
++        self.assertNotEqual("PASS", code, "I78L_WRITER_UNFINISHED_NOT_PASS")
++
++    def timed_out_run(self):
++        # A timeout reaches stop() from the timeout branch and again from cleanup.
++        signals = []
++        real_killpg = os.killpg
++
++        def counted(pid, sig):
++            signals.append((pid, sig))
++            real_killpg(pid, sig)
++        code, _ = self.outcome(mock.patch.object(verifier.os, "killpg", side_effect=counted),
++                               command=SLOW, timeout=0.3)
++        return code, signals
++
++    def test_owned_group_is_terminated_at_most_once(self):
++        _, signals = self.timed_out_run()
++        self.assertEqual(1, len(signals), "I78L_SINGLE_TERMINATE")
++
++    def test_timeout_path_control(self):
++        # Path guard, not an I78 assertion: proves the run above reaches the
++        # timeout branch. Kept apart so it cannot mask I78L_SINGLE_TERMINATE.
++        code, _ = self.timed_out_run()
++        self.assertEqual("SCENARIO_NATIVE_TIMEOUT", code, "T3_TIMEOUT_PATH_CONTROL")
++
++    def test_cleanup_steps_share_one_deadline(self):
++        # Cleanup starts at fake time 100. Each cleanup wait or join is modelled
++        # as using up its whole allowance, and each termination signal as taking
++        # one second (the real calls still return promptly). If every step draws
++        # on one shared 5-second deadline, cleanup ends by fake time 105; a step
++        # that starts a fresh allowance runs past it.
++        clock = {"now": 100.0}
++        allowances = []
++        original_popen = subprocess.Popen
++        real_killpg = os.killpg
++
++        def slow_signal(pid, sig):
++            real_killpg(pid, sig)
++            clock["now"] += 1
++
++        def launch(*args, **kwargs):
++            process = original_popen(*args, **kwargs)
++            real_wait = process.wait
++            first = [True]
++
++            def wait(timeout=None):
++                if first[0]:
++                    # The run's own execution budget, not a cleanup step.
++                    first[0] = False
++                    return real_wait(timeout=timeout)
++                allowances.append(timeout)
++                result = real_wait(timeout=2)
++                clock["now"] += timeout or 0
++                return result
++            process.wait = wait
++            return process
++
++        class SpentThread(threading.Thread):
++            # _run_bounded joins its reader and writer threads only during cleanup.
++            def join(self, timeout=None):
++                allowances.append(timeout)
++                super().join(2)
++                clock["now"] += timeout or 0
++        spent_threading = types.SimpleNamespace(Thread=SpentThread, Event=threading.Event, RLock=threading.RLock)
++        code, _ = self.outcome(
++            mock.patch.object(verifier, "time", types.SimpleNamespace(monotonic=lambda: clock["now"]), create=True),
++            mock.patch.object(verifier, "threading", spent_threading),
++            mock.patch.object(verifier.subprocess, "Popen", side_effect=launch),
++            mock.patch.object(verifier.os, "killpg", side_effect=slow_signal),
++            command=SLOW, timeout=0.3)
++        self.assertTrue(allowances and None not in allowances, "I78L_SHARED_DEADLINE_OBSERVED")
++        self.assertLessEqual(clock["now"], 105.0, "I78L_SHARED_DEADLINE")
++        self.assertNotEqual("PASS", code, "I78L_SHARED_DEADLINE_NOT_PASS")
++
++    def test_control_passes(self):
++        code, output = self.outcome()
++        self.assertEqual(("PASS", b"done\n"), (code, output), "I78L_CONTROL")
++
++
++if __name__ == "__main__":
++    unittest.main(verbosity=2)
+diff --git a/tests/test_write_safety.js b/tests/test_write_safety.js
+index 3ceb83fb6..253b5be1e 100644
+--- a/tests/test_write_safety.js
++++ b/tests/test_write_safety.js
+@@ -146,3 +146,29 @@ for(const stage of ['get','set','collect',''])test('H6_FEEDBACK_QUEUE_'+(stage||
+   assert.doesNotMatch(msg.textContent,/已暫存/,'H6_FEEDBACK_NO_FALSE_STORAGE_ACK');assert.match(msg.textContent,/未能暫存/,'H6_FEEDBACK_STORAGE_FAILURE_VISIBLE');}
+  else {assert.equal(writes,1);assert.match(msg.textContent,/已暫存/,'H6_FEEDBACK_STORAGE_ACK_AFTER_SET');assert.equal(JSON.parse(stored).length,2);}
+ });
++
++// I78(f) candidate: refusals before any write are still "專案未保存"; cancelling the picker is not a failure.
++const refusedSave=(name,message)=>{const p=Promise.reject(Object.assign(Error(message),{name}));p.catch(()=>{});return {promise:p};};
++for(const [label,options,prepare] of [
++ ['PICKER',{pickerGate:refusedSave('SecurityError','picker denied')},null],
++ ['BUSY',{},f=>{f.env.oc.busy=true;}],
++ ['SHELL_DRAFT',{},f=>{f.env.window.WorkspaceShell={saveState:()=>({blocked:true,reason:'草稿未套用'})};}],
++])test('I78F_PROJECT_REFUSED_BEFORE_WRITE_'+label,async()=>{
++ const f=await fixture(options);prepare?.(f);
++ await assert.rejects(f.w.save());
++ assert.ok(f.statuses.some(s=>/專案未保存/.test(s)),'I78F_PROJECT_REFUSAL_VISIBLE');
++ assert.equal(f.w.getProjectState().saved,false,'I78F_PROJECT_REFUSAL_NOT_SAVED');
++ assert.equal(f.w.context().provenance.lastSavedAt,null,'I78F_PROJECT_REFUSAL_NO_SAVE_TIME');
++});
++test('I78F_PROJECT_PICKER_CANCEL_IS_NOT_FAILURE',async()=>{
++ const f=await fixture({pickerGate:refusedSave('AbortError','user cancelled')});
++ await assert.doesNotReject(f.w.save());
++ assert.ok(!f.statuses.some(s=>/專案未保存/.test(s)),'I78F_PROJECT_CANCEL_SILENT');
++ assert.equal(f.w.getProjectState().saved,false);
++});
++// I78(h) candidate: the scene download prompt never claims the file was exported or saved.
++test('I78H_SCENE_DOWNLOAD_NEVER_CLAIMS_EXPORTED',async()=>{
++ const d=downloadEnv('none');await sceneExporter(d,{ok:true,text:'placement 1\n'})();d.release();
++ assert.equal(d.clicks,1);assert.ok(d.messages.length>0,'I78H_SCENE_PROMPT_PRESENT');
++ for(const s of d.messages)assert.ok(!/已匯出|已保存/.test(s),'I78H_SCENE_NO_EXPORTED_CLAIM: '+s);
++});
