@@ -13,6 +13,7 @@ import unittest
 HERE = Path(__file__).resolve().parent
 MAIN, HEAD, ADOPTED = (x * 40 for x in 'abc')
 REPO = 'ZhiQiYang/geometry-axiom'
+TASK_CAP = 8  # Dispatch bound in the permission design; changing it is a permission change.
 
 
 def load(name):
@@ -184,6 +185,19 @@ class ActionTests(unittest.TestCase):
                     self.dispatch()
                 self.assertEqual(self.api.posts, [], 'P536L2_ACTIONS_INVALID_PLAN_NO_DISPATCH')
 
+    def test_plan_over_task_cap_rejects_before_any_dispatch(self):
+        self.plan['tasks'] = [{'kind': 'native', 'name': 'py:s%d' % i} for i in range(TASK_CAP + 1)]
+        with self.assertRaisesRegex(self.core.Rejected, 'L2_PLAN_TASKS', msg='P536L2_ACTIONS_TASK_CAP'):
+            self.dispatch()
+        self.assertEqual(self.api.posts, [], 'P536L2_ACTIONS_TASK_CAP_NO_DISPATCH')
+
+    def test_plan_at_task_cap_dispatches_every_task(self):
+        self.assertEqual(getattr(self.core, 'MAX_PLAN_TASKS', None), TASK_CAP, 'P536L2_ACTIONS_TASK_CAP_VALUE')
+        self.plan['tasks'] = [{'kind': 'native', 'name': 'py:s%d' % i} for i in range(TASK_CAP)]
+        result = self.dispatch()
+        self.assertTrue(result['complete'], 'P536L2_ACTIONS_TASK_CAP_POSITIVE')
+        self.assertEqual(len(self.api.posts), TASK_CAP, 'P536L2_ACTIONS_TASK_CAP_POSITIVE')
+
     def test_ci_uses_publication_and_keeps_check_attachment_limit(self):
         self.api.pr['head']['sha'] = ADOPTED
         publication = {'schema': 'geometry-evidence-publication/1', 'adopted_head': ADOPTED,
@@ -259,7 +273,6 @@ class ActionTests(unittest.TestCase):
 def withdrawals(output):
     """Prove each guard with the real file, restoring exact bytes in finally."""
     output.mkdir(parents=True, exist_ok=True)
-    source = HERE / 'evidence_adopt_actions.py'
     cases = [
         ('producer-source', 'values[0] == values[1]', 'True',
          'test_producer_workflow_drift_is_rejected_before_dispatch', 'P536L2_ACTIONS_TRUSTED_PRODUCER'),
@@ -276,9 +289,13 @@ def withdrawals(output):
          'test_invalid_later_tasks_reject_before_any_dispatch', 'P536L2_ACTIONS_FULL_PLAN_PREFLIGHT'),
         ('publication-unknown', "pub_result in ('success', 'failure', 'cancelled')", "pub_result in ('failure', 'cancelled')",
          'test_uncertain_publish_is_not_reported_as_zero_write', 'P536L2_ACTIONS_UNKNOWN_PUBLICATION'),
+        ('task-cap', "len(plan['tasks']) <= MAX_PLAN_TASKS", "len(plan['tasks']) <= 256",
+         'test_plan_over_task_cap_rejects_before_any_dispatch', 'P536L2_ACTIONS_TASK_CAP', 'evidence_adopt.py'),
     ]
     summary = []
-    for name, old, new, test, marker in cases:
+    for case in cases:
+        name, old, new, test, marker = case[:5]
+        source = HERE / (case[5] if len(case) > 5 else 'evidence_adopt_actions.py')
         original = source.read_bytes()
         text = original.decode()
         if text.count(old) != 1:

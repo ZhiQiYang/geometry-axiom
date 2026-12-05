@@ -33,6 +33,13 @@ PRODUCERS = {'native': 'native-suite-measure.yml', 'canvas': 'canvas-section-mea
 CONTEXT_SCHEMA = 'geometry-evidence-adoption-context/1'
 MAX_ARCHIVE = 256 * 1024 * 1024
 MAX_EXPANDED = 512 * 1024 * 1024
+# The plan comes from the isolated planner, which reads PR data and may run PR
+# code, so its size is untrusted. Each task starts one original producer run
+# (up to 35 minutes; mutation is 7 shards of 45) that keeps running even if this
+# controller stops. Past adoptions needed at most 4 measurements plus mutation
+# and architecture. A larger plan is refused before any dispatch; use the
+# manual flow for it. Raising this bound is a permission change.
+MAX_PLAN_TASKS = 8
 
 
 class Rejected(ValueError):
@@ -376,7 +383,7 @@ def prepare(api, number, env):
 def validate_plan(plan, context):
     require(plan.get('schema') == 'geometry-evidence-adoption-plan/1' and plan.get('context') == context
             and plan.get('acceptance') is False and type(plan.get('migration')) is bool, 'PLAN_BINDING')
-    require(type(plan.get('tasks')) is list and len(plan['tasks']) <= 256, 'PLAN_TASKS')
+    require(type(plan.get('tasks')) is list and len(plan['tasks']) <= MAX_PLAN_TASKS, 'PLAN_TASKS')
     seen = set()
     for task in plan['tasks']:
         kind, name = task.get('kind'), task.get('name')
