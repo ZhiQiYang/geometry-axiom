@@ -152,3 +152,17 @@ test('S5_SOURCE_CHANGED_KEEPS_CONFIRMED_THRESHOLD: an external change still appl
   assert.deepEqual([s.draft.fill,s.draft.threshold],[true,'91:1'],tag);assert.match(s.reason,/已建立來源：這一次的 X／X（91:1）/,tag+' reason');
   assert.equal(s.candidate,null);assert.deepEqual(e.history.undo,[],tag+' zero write');
 });
+// 驗證報告 verify-560c 條文鏡頭 nonblocking 1（決策包第 6 題第 3 項）：門檻提議的常駐句不可說返回一律保留輸入。
+// 未變更時保留；原完成面、鋪排或宿主定義在外部變更時依目前定義重讀、不帶回（I8a，公理層.md:1313-1314、:1326）。
+test('S5_SOURCE_PROPOSAL_TEXT_MATCHES_RETURN: the threshold proposal text states both return outcomes the form actually takes',async()=>{
+  const proposalText=e=>{e.current.emit();const m=/<section data-pf-threshold-proposal><p>([^<]*)<\/p>/.exec(e.html);assert.ok(m,'S5_SOURCE_PROPOSAL_TEXT_MATCHES_RETURN proposal shown');return m[1];};
+  for(const label of ['unchanged','changed']){
+    const e=environment();e.state.finishSurfaces.push(officialFinish());await e.open();const edited=e.edit();const text=proposalText(e);
+    const tag='S5_SOURCE_PROPOSAL_TEXT_MATCHES_RETURN '+label;
+    assert.match(text,/8 mm/,tag+' 8 mm kept');assert.match(text,/取消鋪排不撤銷/,tag+' UI03 wording kept');assert.match(text,/舊候選不可確認/,tag);
+    await e.action('propose-threshold');if(label==='changed')e.state.finishSurfaces[0].name='外部改名';
+    await e.c.ParameterUI.options.onReturn();const s=e.current;
+    if(label==='unchanged'){assert.deepEqual(copy(s.draft),edited,tag+' behavior kept');assert.match(text,/保留本次輸入/,tag+' text says kept');}
+    else{assert.notDeepEqual(copy(s.draft),edited,tag+' behavior dropped');assert.match(text,/外部變更[^。]*不帶回/,tag+' text says dropped on external change');}
+  }
+});

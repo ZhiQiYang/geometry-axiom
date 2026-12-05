@@ -129,6 +129,8 @@ window.PanelFillWorkspace = (() => {
       ${gridRecords(s,d.hostId).length?`<p data-pf-grid-existing>來源主格 #${gridRecords(s,d.hostId)[0].id} 已引用此鋪排；有效值隨來源重算。本入口不替換其來源或主支偏好。</p>`:
         `<label class="pf-toggle"><input type="checkbox" data-pf-field="createGrid"${d.createGrid?' checked':''}>建立跟隨此鋪排的主格</label>
         ${d.createGrid?select('主支偏好（不改變格線幾何）','gridMainAlong',d.gridMainAlong,[['','請明選'],['u','沿 u'],['v','沿 v'],['none','未設定']]):''}`}</div>`:'';
+    // 門檻提議的常駐句陳述兩種返回結果（決策包第 6 題第 3 項；I8a，公理層.md:1313-1314、:1326）：
+    // 定義未變保留輸入；外部變更依目前定義重讀、不帶回。只改字，不新增可見元素。
     return `<fieldset class="pf-form"${disabled?' disabled':''}><legend>本面定義</legend>
       ${select('完成面','selectFinish',s.selection.finish??'new',[...finishes.map(r=>[r.id,`${r.name} · #${r.id}`]),['new','新增完成面']])}
       ${d.remove?`<p class="pf-warning">待刪除 ${esc(d.remove[0])} #${esc(d.remove[1])}。預覽會檢查全部依賴，確認前正式資料保持不變。</p><button type="button" data-pf-action="restore-edit">返回編輯</button>`:`
@@ -139,7 +141,7 @@ window.PanelFillWorkspace = (() => {
       ${select('鋪排定義','selectFill',s.selection.fill??'new',[...fills.map(r=>[r.definition.id,'鋪排 #'+r.definition.id]),['new','新增鋪排']])}
       <label class="pf-toggle"><input type="checkbox" data-pf-field="fill"${d.fill?' checked':''}>設定鋪排（PF-2／3）</label>
       ${d.fill?`<fieldset><legend>鋪排 #${d.fillId}</legend><div class="pf-fields">${select('固定面材版本','panel',d.panel,[['','請明選'],...list(s.sources.materials).map(material).filter(r=>r.kind==='panel').map(r=>[ref(r),`${r.name} · ${r.id} v${r.version} · ${r.width}×${r.length} · 厚 ${r.thickness??'未設'}`])])}${select('面材長邊軸向','lengthAlong',d.lengthAlong,[['','請明選'],['u','u 軸'],['v','v 軸']])}${d.fillOrigin.map((v,i)=>input(['鋪排原點 u mm','鋪排原點 v mm'][i],'fillOrigin.'+i,v,'inputmode="numeric"')).join('')}${select('鋪排方式','pattern',d.pattern,[['','請明選'],['straight','正排'],['stagger','交丁']])}${select('支撐門檻 X（尺寸參數）','threshold',d.threshold,options(parameters(s)))}</div>
-      ${s.selection.fill===null?'<section data-pf-threshold-proposal><p>建議新建 8 mm 的 D31 尺寸欄位作為 X，也可在上方改選既有欄位。來源將另行建立並獨立確認、可復原；取消鋪排不撤銷來源操作。返回時保留本次輸入並重新讀取來源；舊候選不可確認。</p><button type="button" data-pf-action="propose-threshold">準備新的 8 mm 門檻欄位…</button></section>':''}
+      ${s.selection.fill===null?'<section data-pf-threshold-proposal><p>建議新建 8 mm 的 D31 尺寸欄位作為 X，也可在上方改選既有欄位。來源將另行建立並獨立確認、可復原；取消鋪排不撤銷來源操作。返回時重新讀取來源並保留本次輸入；原完成面、鋪排或宿主定義若已在外部變更，改依目前定義、不帶回先前輸入。舊候選不可確認。</p><button type="button" data-pf-action="propose-threshold">準備新的 8 mm 門檻欄位…</button></section>':''}
       ${sourceFields(s,'板縫 gap','gap',d.gap)}${d.pattern==='stagger'?select('交丁軸向','staggerAxis',d.staggerAxis,[['','請明選'],['u','u 軸'],['v','v 軸']])+sourceFields(s,'交丁量','stagger',d.stagger):''}
       ${s.selection.fill!==null?'<button type="button" data-pf-action="delete-fill">刪除此鋪排候選</button>':''}
       ${select('宿主定義','selectHost',s.selection.host??'new',[...hosts.map(r=>[r.definition.id,'宿主 #'+r.definition.id]),['new','新增宿主']])}
