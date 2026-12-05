@@ -10,6 +10,10 @@
  * 前置專案（範例／加底圖／加校準／加暫停候選）在一個不做關閉測試的頁面依序保存成位元組，各情境從開檔起步。
  * R07-14..18：切換專案前的 ReferenceWorkspace.mayLeave() 與關閉提醒同一判斷；直接呼叫函式，
  * window.confirm 暫時換成只記錄問句並回答「是」，看完整的提問順序（不真的離開）。
+ * R07-19..20：開檔後恢復核對、不改、取消候選，候選與專案草稿逐值相同（I65，公理層.md:1977–1978）：
+ * 關閉與切換都不問；再暫停不新增復原步驟、不變 dirty。
+ * R07-23：對照組，改了輸入再取消照樣提醒。
+ * R07-21..22：問句回答「否」就不離開。R07-21 直接呼叫 mayLeave；R07-22 走「範例」真入口（loadScene→mayLeave）。
  */
 const {chromium}=require('playwright');
 const URL_=process.env.GEOMETRY_TEST_URL;
@@ -46,8 +50,8 @@ async function closePrompts(page){
 }
 const CANDIDATE_ASK='房間候選有尚未寫入專案的變更，或本分頁另有未完成的草稿，離開後無法恢復。要離開嗎？';
 const DIRTY_ASK='目前專案有尚未保存的變更。要離開目前專案嗎？';
-const leaveAsks=p=>p.evaluate(()=>{const old=window.confirm,asked=[];window.confirm=q=>{asked.push(q);return true;};
-  try{return {allowed:ReferenceWorkspace.mayLeave(),asked};}finally{window.confirm=old;}});
+const leaveAsks=(p,answer=true)=>p.evaluate(answer=>{const old=window.confirm,asked=[];window.confirm=q=>{asked.push(q);return answer;};
+  try{return {allowed:ReferenceWorkspace.mayLeave(),asked};}finally{window.confirm=old;}},answer);
 const state=p=>p.evaluate(()=>({dirty:!!ReferenceWorkspace.context().dirty,mmPerPx:ReferenceWorkspace.active(1)?.mmPerPx??null,
   candidates:document.querySelectorAll('[data-room-candidate]').length}));
 async function menu(p,id){await p.click('#fileMenuBtn');await p.waitForTimeout(250);await p.click(id);}
@@ -197,6 +201,49 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       await openFile(page,need(fx,'parked'));await enterFace(page);
       await page.click('#ulCalibStart');await page.waitForTimeout(300);await clickImgPx(page,30,30);
       check('R07-18 校準草稿加已存暫停候選，切換專案問候選',await leaveAsks(page),{allowed:true,asked:[CANDIDATE_ASK]});});
+    // 19–20. 開檔後按候選列恢復核對、不改任何值、取消候選：與專案草稿逐值相同，已寫入專案（I65 :1977）。
+    // 舊碼在載入編輯器時就把列的 draftRevision 加一，取消時回存，造成誤報，且再暫停會多一筆復原步驟（違反 :1978 值未變時不新增步驟）。
+    const resumeAndCancel=async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
+      await page.locator('[data-room-candidate]').first().click();await page.waitForTimeout(1500);
+      await page.click('#refRoomCancel');await page.waitForTimeout(1200);
+    };
+    await scenario(browser,'R07-19',async page=>{
+      await resumeAndCancel(page);
+      const s=await page.evaluate(()=>({active:RoomCollectionWorkspace.candidateSnapshot()?.active??null,work:RoomCollectionWorkspace.hasWork,dirty:!!ReferenceWorkspace.context().dirty}));
+      check('R07-19 恢復核對後取消：編輯器已釋放、dirty',s,{active:null,work:false,dirty:false});
+      check('R07-19 恢復核對、未改、取消，切換專案不問',await leaveAsks(page),{allowed:true,asked:[]});
+      check('R07-19 恢復核對、未改、取消，關閉不提醒',await closePrompts(page),false);});
+    await scenario(browser,'R07-20',async page=>{
+      await resumeAndCancel(page);
+      const undo=await page.evaluate(()=>ReferenceWorkspace.history.undo.length);
+      await park(page);
+      const s=await page.evaluate(()=>({parked:!!RoomCollectionWorkspace.candidateSnapshot()?.parked,dirty:!!ReferenceWorkspace.context().dirty,undo:ReferenceWorkspace.history.undo.length}));
+      check('R07-20 恢復核對、未改、取消後再暫停：不新增復原步驟、不變 dirty',s,{parked:true,dirty:false,undo});});
+    // 23. 對照：恢復核對後改了輸入再取消，修正只在本分頁：照樣提醒（修訂號只在實際修正時加一，不可少問）。
+    await scenario(browser,'R07-23',async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
+      await page.locator('[data-room-candidate]').first().click();await page.waitForTimeout(1500);
+      await page.evaluate(()=>{const el=document.getElementById('refRoomLength');el.value='1234';el.dispatchEvent(new Event('input',{bubbles:true}));});
+      await page.click('#refRoomCancel');await page.waitForTimeout(1200);
+      check('R07-23 恢復核對、改輸入、取消，切換專案問候選',await leaveAsks(page),{allowed:true,asked:[CANDIDATE_ASK]});
+      check('R07-23 恢復核對、改輸入、取消，關閉提醒',await closePrompts(page),true);});
+    // 21–22. 回答「否」：不離開，候選留在本分頁。
+    await scenario(browser,'R07-21',async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
+      await page.locator('[data-room-exclude]').first().click();await page.waitForTimeout(500);
+      check('R07-21 排除列未寫入專案，候選問句答否：不離開、不再往下問',await leaveAsks(page,false),{allowed:false,asked:[CANDIDATE_ASK]});});
+    await scenario(browser,'R07-22',async page=>{
+      await openFile(page,need(fx,'parked'));await enterFace(page);
+      await page.locator('[data-room-exclude]').first().click();await page.waitForTimeout(500);
+      await leaveFace(page);
+      const before=await page.evaluate(()=>{window.__r07Context=ReferenceWorkspace.context();window.__r07Asked=[];window.confirm=q=>{window.__r07Asked.push(q);return false;};
+        return (RoomCollectionWorkspace.candidateSnapshot()?.candidates||[]).map(c=>c.status);});
+      await example(page);
+      const after=await page.evaluate(()=>({asked:window.__r07Asked,same:window.__r07Context===ReferenceWorkspace.context(),
+        rows:(RoomCollectionWorkspace.candidateSnapshot()?.candidates||[]).map(c=>c.status)}));
+      check('R07-22 前提：有排除列',before.includes('excluded'),true);
+      check('R07-22 從「範例」切換、候選問句答否：留在目前專案，候選不變',after,{asked:[CANDIDATE_ASK],same:true,rows:before});});
   }catch(e){failed++;fatal++;console.log('FAIL fatal '+(e.stack||e));}
   finally{await browser.close();}
   console.log(JSON.stringify({passed:checks.filter(c=>c.ok).length,failed,fatal,total:checks.length}));
