@@ -18,7 +18,7 @@
 
 `tests/test_pf5_space_face_intake.js` 另補一個無 skip 的獨立 L1 進件案例；T 在真 renderer 的 `PF5_INTAKE_CEILING_ENTRY` 直接斷言失敗，P 核完整副本、單筆交易、全部來源迴圈、精確表單框架及每個導航 await。原 13 項測試與其原裁判保持不變。L1 的六個產品來源撤回使用此單案例的具名斷言；原 19 組 oracle／UI／native 撤回原件仍另行保留，不以進件案例取代。
 
-`evidence/stage1-main-20261202/scripts/walk_flow.js` 由 #547 真原件搬入 T，原 blob `fe58bfe0b440d974d62c9e0686f1d2dbde40691d`，原 head `4041ccc0acd9faa7098c3592dea526204c8edc15`。S4 正式核對真頂面、完整副本、精確框架、一筆歷史與原模型不變；S5 沿該新 id 確認完成面及鋪排，S6～C0 傳遞同一 id，B0 原 PDF 校準仍查原面。Chromium 未實跑，程式碼與預期數量不代替瀏覽器收據。
+`evidence/stage1-main-20261202/scripts/walk_flow.js` 由 #547 真原件搬入 T，原 blob `fe58bfe0b440d974d62c9e0686f1d2dbde40691d`，原 head `4041ccc0acd9faa7098c3592dea526204c8edc15`。停用前的設計：S4 正式核對真頂面、完整副本、精確框架、一筆歷史與原模型不變；S5 沿該新 id 確認完成面及鋪排，S6～C0 傳遞同一 id，B0 原 PDF 校準仍查原面。決策包第 10 題（H4-9）停用入口後（`space-workspace.js:16`），S4 的明示複製走不到，S4 起照預期會紅；這是停用的結果，不是回歸。腳本在 `evidence/` 底下，這次沒改；改成檢查入口停用，或等 D41a 重做時一起改，由維護方決定。沒有 Chromium 收據，程式碼與預期數量不代替瀏覽器收據。
 
 ## 使用路徑與這片的範圍
 
@@ -58,15 +58,15 @@ mm、mm²、mm³ 及座標使用十進位整數字串，避免 JS 讀取面積�
 
 沒有明示 h 時面材層仍可求，角材層／宿主／相關層配對明列 pending，不以 0 或預設截面代替。診斷達容量或整數表示界線時明列 unsupported／原因及 `complete:false`，不偽裝為空區域。這些是唯讀診斷的可表示性限制，不新增合法 World 的拒絕條件。malformed wire 或來源閉包不符時 UI 顯示診斷不可呈現；正式 preview／confirm 仍沿原交易裁判，不能以「空間診斷不完整」覆蓋 I55 的既有條件。
 
-`capacity` 明列本片診斷上限，不把它們寫成施工規格：
+H4-10 後 wire 沒有 `capacity` 欄位（決策包第 10 題；`panel_fill_spatial_bridge.inc:255` 頂層只有 schema、scope、complete、selection、finishes、errors）。下表前五列是拿掉前的診斷上限，只留作紀錄；現行只剩最後一列。
 
 | 欄位／界線 | 上限與失敗行為 |
 |---|---|
-| `rectanglesPerLayer` | 4096；只限制面對診斷的正交分解，不截短原生層輪廓。 |
-| `sharedSegmentsPerPair` | 4096；不能只保留前幾段共邊。 |
-| `geometryComparisonsPerPair` | 1000000；包含可見區域、共邊交集／合併及四組層交集，不只計最後體積迴圈。 |
-| `pairLoopVertices`／`pairHolesPerComponent` | 32／8，沿既有 K 區域分解器；超界整個 pair 為 `SPATIAL_REGION_CAPACITY`，保留可求出的單面完整輪廓。 |
-| `volumeMax` | 9223372036854775807；每次乘法與累加先檢查，超界整個 pair 為 `SPATIAL_VOLUME_CAPACITY`，不輸出部分四層結果。 |
+| `rectanglesPerLayer` | 已拿掉（H4-10）。原為 4096，只限制面對診斷的正交分解。 |
+| `sharedSegmentsPerPair` | 已拿掉（H4-10）。原為每對 fill 的共邊段數上限 4096；現行不輸出共邊。 |
+| `geometryComparisonsPerPair` | 已拿掉（H4-10）。原為每對 fill 的比較次數上限 1000000；現行不做兩份 fill 的比較。 |
+| `pairLoopVertices`／`pairHolesPerComponent` | 已拿掉（H4-10）。原為每對 fill 的 32／8 與 `SPATIAL_REGION_CAPACITY`。 |
+| `volumeMax` | 已拿掉（H4-10）。原為每對 fill 交疊體積的上限與 `SPATIAL_VOLUME_CAPACITY`。 |
 | D1 世界座標 | 所有近面／遠面頂點逐點驗原 D1 界線；超界整面為 `SPATIAL_COORD_CAPACITY`，不 clamp。 |
 
 完整邊鍵先依原生 R41 求值與快取，確定成功才標完整；無法取得時整面為 `SPATIAL_EDGE_KEY_UNAVAILABLE`，不以 null 代替。若任一來源面 invalid／unsupported，相關 pair 為 `SPATIAL_SOURCE_UNAVAILABLE`，沒有假造的空共邊、分離維度或零距離。尚缺 h 的 pending 與上述來源不可用不同：仍能輸出已確定的面材及可見交界，僅缺角材相關量。

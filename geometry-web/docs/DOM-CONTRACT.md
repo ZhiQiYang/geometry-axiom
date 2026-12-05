@@ -6,7 +6,7 @@
 - 已建立 plan 模型的 `#smGeneratedFaces [data-sm-finish-face="placementId"]` 對應真保存包內 `purpose=boundary` 的面；計算封口沒有該控制，未建立／修改中的模型不允許複製。點擊沿 Q38 `/section-profile/hosts` 讀取驗證來源，選面本身零 World 寫入。
 - `#smFinishFaceSource` 僅在選面時顯示完整來源語意與精確框架。`[data-sm-finish-copy]` 明示一筆獨立 D3＋D4 的複製，`[data-sm-finish-cancel]` 取消來源核對。副本不跟隨模型；後續 PF 取消保留已確認副本，不能誤稱整個流程零歷史。
 - 成功後進入同一 `[data-pf-workspace="newBoundaryId"]`，原點、U/V/N 必須等於所選頂面的原生框架，side 保持空、障礙保持未選。各 await 守 source/model/frame/session/navigation；late 結果不開另一個視圖。沿既有 PF 預覽／確認／取消，不增全域工作區。
-- P1285 的待驗全綠預期是 109 個斷言（兩寬各 54，加共用例外核對 1）。移入 T 的 #547 `walk_flow.js` 待驗 A/B/C 各 18/23/5 個正式核對，每寬 46，1400／390 合計 92；observations、失敗分支 `_REACHED` 不混入全綠預期。此數字只供 L1 必要檢查規劃，不是測得 census、cost、golden 或完成收據；Chromium 全部未驗。
+- P1285 的待驗全綠預期是 109 個斷言（兩寬各 54，加共用例外核對 1）。移入 T 的 #547 `walk_flow.js` 待驗 A/B/C 各 18/23/5 個正式核對，每寬 46，1400／390 合計 92；observations、失敗分支 `_REACHED` 不混入全綠預期。這組 S4 數字是停用前的規劃：決策包第 10 題（H4-9）停用入口後，S4 的明示複製走不到，S4 起照預期會紅，不是現行全綠預期。此數字只供 L1 必要檢查規劃，不是測得 census、cost、golden 或完成收據；Chromium 全部未驗。
 
 ## R02／PF-5 V1：同一候選的雙層（P1285 候選）
 
