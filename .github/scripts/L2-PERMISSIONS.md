@@ -45,7 +45,7 @@
 
 main dispatch 實際檢查 PR 的真實合流樹，但 check suite 仍掛在 main 事件上，不替代 PR required checks。取消或斷線可能發生在分支已更新、回報尚未送達之間，須核對完整 head。
 
-規劃結果來自執行過 PR 程式的隔離程序。派發器會驗證任務格式、種類、名稱與重複項目，單次上限為 8 項（`evidence_adopt.py` 的 `MAX_PLAN_TASKS`）；超過就在派發任何量測前整批拒絕，改走人工流程。過去單次採入最多 6 項任務：4 項量測（native、canvas）加 mutation 與 architecture（例 `a26437e23`；main 2026-11-22 以後 578 個非合併提交實數）。8 項時最壞約 6 個 35 分鐘量測、一次完整 mutation 與一次 architecture。任務集合是否確實需要量測，仍沒有由可信來源獨立重算；上限只限制單次耗用量。提高上限等同更改本頁權限範圍。
+規劃結果來自執行過 PR 程式的隔離程序。派發器會驗證任務格式、種類、名稱與重複項目，單次上限為 8 項（`evidence_adopt.py` 的 `MAX_PLAN_TASKS`）；超過就在派發任何量測前整批拒絕，改走人工流程。過去單次採入最多 6 項任務：4 項量測（native、canvas）加 mutation 與 architecture（例 `a26437e23`；截至 main `16f64b652` 全史 3271 個非合併提交實數，不計建立 `tests/native-costs.d` 的 R386 遷移 `41edb35c5`、`0faefd584`）。8 項時最壞約 6 個 35 分鐘量測、一次完整 mutation 與一次 architecture。任務集合是否確實需要量測，仍沒有由可信來源獨立重算；上限只限制單次耗用量。提高上限等同更改本頁權限範圍。
 
 ## 核可紀錄
 
