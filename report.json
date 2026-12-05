@@ -1,0 +1,328 @@
+{
+  "all_raw_payloads_equal": true,
+  "architecture": {
+    "exclusionCount": 314,
+    "inputKey": "88bf44d74d6228f0565e683e48a5d818b9ad6dd696ac1456fde22ea441b078c1",
+    "ok": true,
+    "origins": [
+      {
+        "adoptedMain": "8f82b207e87c086705a1d8b7a00e2f215c07cbcf",
+        "bundle": "/home/runner/work/geometry-axiom/geometry-axiom/product/.github/evidence/architecture/88bf44d74d6228f0565e683e48a5d818b9ad6dd696ac1456fde22ea441b078c1/fafe0a6f0a34874f4ca5a3cea429692297031ba187c1ec7a451dd654aca3c6c2",
+        "receiptSha256": "fafe0a6f0a34874f4ca5a3cea429692297031ba187c1ec7a451dd654aca3c6c2",
+        "runAttempt": "1",
+        "runId": "47475508000",
+        "sourceHead": "93900fbc34f68d5bf2467e2e8ac1784f66fcefa2"
+      }
+    ],
+    "ownedCount": 374,
+    "selected": "/home/runner/work/geometry-axiom/geometry-axiom/product/.github/evidence/architecture/88bf44d74d6228f0565e683e48a5d818b9ad6dd696ac1456fde22ea441b078c1/fafe0a6f0a34874f4ca5a3cea429692297031ba187c1ec7a451dd654aca3c6c2"
+  },
+  "candidate_subsets": {
+    "main": {
+      "added_candidates": 383,
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "base_candidates": 1497,
+      "base_is_subset": true,
+      "head": "6543ef7d6458cc362780e0c3a4b83285eed87929",
+      "head_candidates": 1880,
+      "schema": "geometry-mutation-candidate-monotonic/1"
+    },
+    "pr-head": {
+      "added_candidates": 0,
+      "base": "1383e576def68bcab87d021375a9c2827de654ef",
+      "base_candidates": 1880,
+      "base_is_subset": true,
+      "head": "6543ef7d6458cc362780e0c3a4b83285eed87929",
+      "head_candidates": 1880,
+      "schema": "geometry-mutation-candidate-monotonic/1"
+    }
+  },
+  "checkouts": [
+    {
+      "excluded_present": true,
+      "excluded_tree_paths": 20524,
+      "head": "6543ef7d6458cc362780e0c3a4b83285eed87929",
+      "mode": "full",
+      "parents": [
+        "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+        "1383e576def68bcab87d021375a9c2827de654ef"
+      ],
+      "product_root": "/home/runner/work/geometry-axiom/geometry-axiom/product",
+      "retained_paths": 31030,
+      "sparse_config": "",
+      "sparse_patterns": null,
+      "tree": "a6c01683525e82b6c12dcafa12f0075829fb5981"
+    },
+    {
+      "excluded_present": false,
+      "excluded_tree_paths": 20524,
+      "head": "6543ef7d6458cc362780e0c3a4b83285eed87929",
+      "mode": "sparse",
+      "parents": [
+        "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+        "1383e576def68bcab87d021375a9c2827de654ef"
+      ],
+      "product_root": "/home/runner/work/geometry-axiom/geometry-axiom/product",
+      "retained_paths": 31030,
+      "sparse_config": "true",
+      "sparse_patterns": "\n/*\n!/evidence/\n",
+      "tree": "a6c01683525e82b6c12dcafa12f0075829fb5981"
+    }
+  ],
+  "checks": [
+    {
+      "architecture": {
+        "argv": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_architecture.py",
+          "check",
+          "--root",
+          "."
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "b1644337c3df08c658e320cdb38e141fc8d905ef874b2184d7160784ec0248fe"
+      },
+      "check": {
+        "argv": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_records.py",
+          "check",
+          "--root",
+          "."
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "c3b7077682d7cc928498e23d382c1af0cfeb26ee010e62aa1b911b8116e02dfc"
+      },
+      "fixed-strict": {
+        "argv": [
+          "python3",
+          "-B",
+          "tests/mutate.py",
+          "--check"
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "1cc712d6eb15d9bff2d829a38d82f3b23b9cd27429aeaa54d16447ad239fd777"
+      },
+      "materialize": {
+        "argv": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_records.py",
+          "materialize",
+          "--root",
+          "."
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "97c8c65b87ad704f12108613eca94b61e176e0b35bba33302223c2272b6dacd9"
+      },
+      "monotonic-main": {
+        "argv": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_candidate_monotonic.py",
+          "--root",
+          ".",
+          "--base",
+          "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+          "--head",
+          "6543ef7d6458cc362780e0c3a4b83285eed87929"
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "7e14c80de344a243796ba8c0b8f1198617bbefcab600ed1c2e16171bffa29d24"
+      },
+      "monotonic-pr-head": {
+        "argv": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_candidate_monotonic.py",
+          "--root",
+          ".",
+          "--base",
+          "1383e576def68bcab87d021375a9c2827de654ef",
+          "--head",
+          "6543ef7d6458cc362780e0c3a4b83285eed87929"
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "9c56c165e14209cbf92d061e8f2f6bd3c3124da9d994e6013d028677224a2ccc"
+      },
+      "plan": {
+        "argv": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_records.py",
+          "plan",
+          "--root",
+          "."
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "6958e6654e64aeba697693cbd38e125382d253ebba46f44ed4fe089bf1d5f906"
+      }
+    },
+    {
+      "architecture": {
+        "argv": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_architecture.py",
+          "check",
+          "--root",
+          "."
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "b1644337c3df08c658e320cdb38e141fc8d905ef874b2184d7160784ec0248fe"
+      },
+      "check": {
+        "argv": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_records.py",
+          "check",
+          "--root",
+          "."
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "c3b7077682d7cc928498e23d382c1af0cfeb26ee010e62aa1b911b8116e02dfc"
+      },
+      "fixed-strict": {
+        "argv": [
+          "python3",
+          "-B",
+          "tests/mutate.py",
+          "--check"
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "1cc712d6eb15d9bff2d829a38d82f3b23b9cd27429aeaa54d16447ad239fd777"
+      },
+      "materialize": {
+        "argv": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_records.py",
+          "materialize",
+          "--root",
+          "."
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "97c8c65b87ad704f12108613eca94b61e176e0b35bba33302223c2272b6dacd9"
+      },
+      "monotonic-main": {
+        "argv": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_candidate_monotonic.py",
+          "--root",
+          ".",
+          "--base",
+          "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+          "--head",
+          "6543ef7d6458cc362780e0c3a4b83285eed87929"
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "7e14c80de344a243796ba8c0b8f1198617bbefcab600ed1c2e16171bffa29d24"
+      },
+      "monotonic-pr-head": {
+        "argv": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_candidate_monotonic.py",
+          "--root",
+          ".",
+          "--base",
+          "1383e576def68bcab87d021375a9c2827de654ef",
+          "--head",
+          "6543ef7d6458cc362780e0c3a4b83285eed87929"
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "9c56c165e14209cbf92d061e8f2f6bd3c3124da9d994e6013d028677224a2ccc"
+      },
+      "plan": {
+        "argv": [
+          "python3",
+          "-B",
+          ".github/scripts/evidence_records.py",
+          "plan",
+          "--root",
+          "."
+        ],
+        "exit": 0,
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stdout_sha256": "6958e6654e64aeba697693cbd38e125382d253ebba46f44ed4fe089bf1d5f906"
+      }
+    }
+  ],
+  "compared_payload_files": 340,
+  "counts": {
+    "blocked": 0,
+    "crashed": 1,
+    "equivalent": 5,
+    "invalid": 0,
+    "killed": 143,
+    "retired": 3,
+    "stale": 0,
+    "survived": 0,
+    "unrun": 0
+  },
+  "differences_after_path_normalization": [],
+  "excluded_tree_files": 20524,
+  "formal_evidence_files": 7741,
+  "frozen_seed_records": 3,
+  "materialized": {
+    "binary_bytes_reverified": false,
+    "bytes": 14795349,
+    "counts": {
+      "blocked": 0,
+      "crashed": 1,
+      "equivalent": 5,
+      "invalid": 0,
+      "killed": 143,
+      "retired": 3,
+      "stale": 0,
+      "survived": 0,
+      "unrun": 0
+    },
+    "head": "6543ef7d6458cc362780e0c3a4b83285eed87929",
+    "path": "/home/runner/work/geometry-axiom/geometry-axiom/product/tests/mutants_results.json",
+    "records": 152,
+    "schema": "geometry-mutation-record-view/1",
+    "sha256": "f8a49d005c8f853fafd60618c0cb7edbf32247188f4ef4b8633a90eed56e47d3",
+    "strict_exit": 0
+  },
+  "mutation_ids": 152,
+  "original_artifact_files_per_side": 342,
+  "original_check": {
+    "binary_bytes_reverified": false,
+    "counts": {
+      "blocked": 0,
+      "crashed": 1,
+      "equivalent": 5,
+      "invalid": 0,
+      "killed": 143,
+      "retired": 3,
+      "stale": 0,
+      "survived": 0,
+      "unrun": 0
+    },
+    "records": 152,
+    "strict_exit": 0
+  },
+  "retained_files": 31030,
+  "retained_total_bytes": 1886153321,
+  "selected_origin_ledgers": 2,
+  "selected_origin_summaries": 2,
+  "tests_evidence_files": 13993
+}

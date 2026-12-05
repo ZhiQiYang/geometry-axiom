@@ -1,0 +1,97 @@
+{
+  "architecture": {
+    "argv": [
+      "python3",
+      "-B",
+      ".github/scripts/evidence_architecture.py",
+      "check",
+      "--root",
+      "."
+    ],
+    "exit": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "b1644337c3df08c658e320cdb38e141fc8d905ef874b2184d7160784ec0248fe"
+  },
+  "check": {
+    "argv": [
+      "python3",
+      "-B",
+      ".github/scripts/evidence_records.py",
+      "check",
+      "--root",
+      "."
+    ],
+    "exit": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "c3b7077682d7cc928498e23d382c1af0cfeb26ee010e62aa1b911b8116e02dfc"
+  },
+  "fixed-strict": {
+    "argv": [
+      "python3",
+      "-B",
+      "tests/mutate.py",
+      "--check"
+    ],
+    "exit": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "1cc712d6eb15d9bff2d829a38d82f3b23b9cd27429aeaa54d16447ad239fd777"
+  },
+  "materialize": {
+    "argv": [
+      "python3",
+      "-B",
+      ".github/scripts/evidence_records.py",
+      "materialize",
+      "--root",
+      "."
+    ],
+    "exit": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "97c8c65b87ad704f12108613eca94b61e176e0b35bba33302223c2272b6dacd9"
+  },
+  "monotonic-main": {
+    "argv": [
+      "python3",
+      "-B",
+      ".github/scripts/evidence_candidate_monotonic.py",
+      "--root",
+      ".",
+      "--base",
+      "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "--head",
+      "6543ef7d6458cc362780e0c3a4b83285eed87929"
+    ],
+    "exit": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "7e14c80de344a243796ba8c0b8f1198617bbefcab600ed1c2e16171bffa29d24"
+  },
+  "monotonic-pr-head": {
+    "argv": [
+      "python3",
+      "-B",
+      ".github/scripts/evidence_candidate_monotonic.py",
+      "--root",
+      ".",
+      "--base",
+      "1383e576def68bcab87d021375a9c2827de654ef",
+      "--head",
+      "6543ef7d6458cc362780e0c3a4b83285eed87929"
+    ],
+    "exit": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "9c56c165e14209cbf92d061e8f2f6bd3c3124da9d994e6013d028677224a2ccc"
+  },
+  "plan": {
+    "argv": [
+      "python3",
+      "-B",
+      ".github/scripts/evidence_records.py",
+      "plan",
+      "--root",
+      "."
+    ],
+    "exit": 0,
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stdout_sha256": "6958e6654e64aeba697693cbd38e125382d253ebba46f44ed4fe089bf1d5f906"
+  }
+}

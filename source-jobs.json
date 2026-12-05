@@ -1,0 +1,286 @@
+[
+  {
+    "check_run_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/check-runs/145560138538",
+    "completed_at": "2026-12-05T05:28:46Z",
+    "conclusion": "success",
+    "created_at": "2026-12-05T05:24:13Z",
+    "head_branch": "codex/560-freshness-equivalence-6543ef7d-b",
+    "head_sha": "6893dd1658cfc9135c67d8a384dc00828987af12",
+    "html_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47483648064/job/145560138538",
+    "id": 145560138538,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "measure (full)",
+    "node_id": "CR_kwDOUfdcjM8AAAAh5A9zKg",
+    "run_attempt": 1,
+    "run_id": 47483648064,
+    "run_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/47483648064",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000036537,
+    "runner_name": "GitHub Actions 1000036537",
+    "started_at": "2026-12-05T05:24:15Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-05T05:24:16Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-05T05:24:16Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:24:17Z",
+        "conclusion": "success",
+        "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 2,
+        "started_at": "2026-12-05T05:24:16Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:25:05Z",
+        "conclusion": "success",
+        "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 3,
+        "started_at": "2026-12-05T05:24:17Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:25:05Z",
+        "conclusion": "skipped",
+        "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 4,
+        "started_at": "2026-12-05T05:25:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:28:41Z",
+        "conclusion": "success",
+        "name": "Run original evidence commands and hash every retained working file",
+        "number": 5,
+        "started_at": "2026-12-05T05:25:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:28:43Z",
+        "conclusion": "success",
+        "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+        "number": 6,
+        "started_at": "2026-12-05T05:28:41Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:28:44Z",
+        "conclusion": "success",
+        "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 11,
+        "started_at": "2026-12-05T05:28:43Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:28:44Z",
+        "conclusion": "success",
+        "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 12,
+        "started_at": "2026-12-05T05:28:44Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:28:44Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 13,
+        "started_at": "2026-12-05T05:28:44Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/jobs/145560138538",
+    "workflow_name": "Compare original evidence in full and sparse checkouts"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/check-runs/145560138818",
+    "completed_at": "2026-12-05T05:27:38Z",
+    "conclusion": "success",
+    "created_at": "2026-12-05T05:24:13Z",
+    "head_branch": "codex/560-freshness-equivalence-6543ef7d-b",
+    "head_sha": "6893dd1658cfc9135c67d8a384dc00828987af12",
+    "html_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47483648064/job/145560138818",
+    "id": 145560138818,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "measure (sparse)",
+    "node_id": "CR_kwDOUfdcjM8AAAAh5A90Qg",
+    "run_attempt": 1,
+    "run_id": 47483648064,
+    "run_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/47483648064",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000036538,
+    "runner_name": "GitHub Actions 1000036538",
+    "started_at": "2026-12-05T05:24:15Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-05T05:24:17Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-05T05:24:16Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:24:18Z",
+        "conclusion": "success",
+        "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 2,
+        "started_at": "2026-12-05T05:24:17Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:24:18Z",
+        "conclusion": "skipped",
+        "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 3,
+        "started_at": "2026-12-05T05:24:18Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:24:43Z",
+        "conclusion": "success",
+        "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 4,
+        "started_at": "2026-12-05T05:24:18Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:27:33Z",
+        "conclusion": "success",
+        "name": "Run original evidence commands and hash every retained working file",
+        "number": 5,
+        "started_at": "2026-12-05T05:24:43Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:27:35Z",
+        "conclusion": "success",
+        "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+        "number": 6,
+        "started_at": "2026-12-05T05:27:33Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:27:36Z",
+        "conclusion": "success",
+        "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 11,
+        "started_at": "2026-12-05T05:27:35Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:27:36Z",
+        "conclusion": "success",
+        "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 12,
+        "started_at": "2026-12-05T05:27:36Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:27:36Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 13,
+        "started_at": "2026-12-05T05:27:36Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/jobs/145560138818",
+    "workflow_name": "Compare original evidence in full and sparse checkouts"
+  },
+  {
+    "check_run_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/check-runs/145561388860",
+    "completed_at": "2026-12-05T05:28:54Z",
+    "conclusion": "success",
+    "created_at": "2026-12-05T05:28:46Z",
+    "head_branch": "codex/560-freshness-equivalence-6543ef7d-b",
+    "head_sha": "6893dd1658cfc9135c67d8a384dc00828987af12",
+    "html_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/47483648064/job/145561388860",
+    "id": 145561388860,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "compare",
+    "node_id": "CR_kwDOUfdcjM8AAAAh5CKHPA",
+    "run_attempt": 1,
+    "run_id": 47483648064,
+    "run_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/47483648064",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000036540,
+    "runner_name": "GitHub Actions 1000036540",
+    "started_at": "2026-12-05T05:28:48Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-05T05:28:49Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-05T05:28:49Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:28:50Z",
+        "conclusion": "success",
+        "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 2,
+        "started_at": "2026-12-05T05:28:49Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:28:52Z",
+        "conclusion": "success",
+        "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+        "number": 3,
+        "started_at": "2026-12-05T05:28:50Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:28:52Z",
+        "conclusion": "success",
+        "name": "Run python3 -B supervisor/compare.py",
+        "number": 4,
+        "started_at": "2026-12-05T05:28:52Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:28:53Z",
+        "conclusion": "success",
+        "name": "Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+        "number": 5,
+        "started_at": "2026-12-05T05:28:52Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:28:53Z",
+        "conclusion": "success",
+        "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 10,
+        "started_at": "2026-12-05T05:28:53Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-05T05:28:53Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 11,
+        "started_at": "2026-12-05T05:28:53Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/jobs/145561388860",
+    "workflow_name": "Compare original evidence in full and sparse checkouts"
+  }
+]
