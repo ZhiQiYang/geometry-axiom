@@ -52,6 +52,13 @@ for(const kind of ['rc-column','rc-beam']){
   assert.equal(record(value).fields.top.raw,String(defaults[kind].top+1),'R13_N1_CONFLICT_RETENTION');
   const extra=clone(value);extra.records[0].fields.top.confirmation=null;
   assert.throws(()=>R.rcValues(record(extra)),undefined,'R13_N1_UNCONFIRMED_CONFLICT_NOT_ADOPTED');
+  // D51c（公理層.md:1018）基準尚未知不得採用、不同基準不得相減；I63a（:1931）相減的位置須可比較。
+  // 頂高基準未知、或底高頂高基準都未知（「同為未知」不是同一基準）時，數值不合也不相減：拒絕是基準錯誤，不是 SUM_CONFLICT。
+  for(const unknown of [['top'],['bottom','top']]){
+   let v=change(value,Object.fromEntries(unknown.map(key=>[key,{raw:record(value).fields[key].raw,unit:'mm',basis:{kind:'unknown',note:''}}])));
+   for(const key of unknown)v=R.edit(v,{type:'confirm',id:record(v).id,field:key});
+   assert.throws(()=>R.rcValues(record(v)),e=>e.code==='R13_DATUM_ADOPTION','R13_N1_UNKNOWN_'+unknown.join('_').toUpperCase()+'_BASIS_CONFLICT_NOT_SUBTRACTED');
+  }
  });
  test('R13_N1_D06 '+kind+' revisions no-op name failure space and immutable inputs',()=>{
   const value=make(kind),before=JSON.stringify(value),r=record(value);

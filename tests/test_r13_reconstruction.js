@@ -691,11 +691,23 @@ test('R13_I63C_ROW_RELATIONS every adopted row lists contradictions; only relate
       row(value,'rd-2',['height'],[],[unconfirmed('bottom'),unconfirmed('top'),miss('wallThickness')])]);
     await opens(heightOnly,saved,'R13_I63C_HEIGHT_SUPPLY_BOTH_UNKNOWN_BASES_NOT_SUBTRACTED');}
   // 7l. 寫入端（makeReview→planRecord）：頂高基準未知且數值不合（0＋2700≠9999）時不相減、可寫入，頂高列為基準未確認（D51c :1018）。
-  //     既有第 5 段只用一致的數值。讀取端同一列（供底高與高度）另以手寫列核對，可開。
+  //     既有第 5 段只用一致的數值。寫入結果拿回讀取端開檔（往返），且與讀取端應有的列逐項相同：數值不合時兩端輸出形狀一致。
   {let v=R.edit(R.empty(),{type:'create',name:'甲'});v=fill(v,'rd-1',{bottom:0,height:2700,top:9999},undefined,{top:'unknown'});
     const nullModel=modelOf(null),topUnknown={field:'top',reason:'needs-review',detail:'world-basis-unconfirmed'};
     const written=await R.makeReview(v,'rd-1',nullModel);
     assert.deepEqual(written.scope[0].omitted,[topUnknown,miss('wallThickness')],'R13_I63C_WRITER_UNKNOWN_TOP_MISMATCH_NOT_SUBTRACTED');
-    const read=review(v,[row(v,'rd-1',['bottom','height'],[],[topUnknown,miss('wallThickness')])],'defined-subset',await pinned(nullModel));
-    await opens(read,nullModel,'R13_I63C_READER_UNKNOWN_TOP_MISMATCH_NOT_SUBTRACTED');}
+    const x=clone(v);x.reviews.push(written);await opens(x,nullModel,'R13_I63C_WRITER_READER_ROUND_TRIP_UNKNOWN_TOP_MISMATCH');
+    assert.deepEqual(written.scope[0],row(v,'rd-1',['bottom','height'],[],[topUnknown,miss('wallThickness')]),'R13_I63C_WRITER_READER_SAME_ROW_UNKNOWN_TOP_MISMATCH');}
+  // 以下 7m–7n 補驗證 fu549o 兩鏡頭的非阻擋項。決策包第 13 題 549-25。
+  // 7m. 7a bottomOnly 形的對稱：只供底高的列，頂高基準未知（底高為世界 Z）且數值不合時不相減、不以 SUM_CONFLICT 整份拒絕（D51c :1018）；
+  //     頂高列為基準未確認，高度僅人工核對。對照 7a（同一組數值、頂高為世界 Z 時整份拒絕）。
+  {let value=R.edit(R.edit(R.empty(),{type:'create',name:'甲'}),{type:'create',name:'乙'});
+    value=fill(fill(value,'rd-1',{height:2700,wallThickness:120}),'rd-2',{bottom:0,height:2700,top:9999},undefined,{top:'unknown'});
+    const bottomOnly=review(value,[row(value,'rd-1',['height','wallThickness'],[],[miss('bottom'),miss('top')]),
+      row(value,'rd-2',['bottom'],['height'],[{field:'top',reason:'needs-review',detail:'world-basis-unconfirmed'},miss('wallThickness')])]);
+    await opens(bottomOnly,saved,'R13_I63C_BOTTOM_SUPPLY_UNKNOWN_TOP_BASIS_NOT_SUBTRACTED');}
+  // 7n. 寫入端兩欄基準都未知且數值不合：底高基準未知不得採用（D51c :1018），寫入端拒絕；錯誤碼須是基準錯誤，
+  //     不能是 SUM_CONFLICT（那代表已把兩個基準未知的位置相減；I63a :1931 相減的位置須可比較）。
+  {let v=R.edit(R.empty(),{type:'create',name:'甲'});v=fill(v,'rd-1',{bottom:0,height:2700,top:9999},undefined,{bottom:'unknown',top:'unknown'});
+    await assert.rejects(()=>R.makeReview(v,'rd-1',modelOf(null)),error=>error.code==='R13_DATUM_ADOPTION','R13_I63C_WRITER_BOTH_UNKNOWN_MISMATCH_IS_BASIS_ERROR');}
 });
