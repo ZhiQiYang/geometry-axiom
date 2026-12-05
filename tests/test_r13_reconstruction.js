@@ -167,7 +167,7 @@ test('R13_E1_TABLE executable grammar table has an independent Fraction checker 
   }
 });
 
-test('R13_E1_UNITS new fields require an explicit unit including the empty target of a derivation',()=>{
+test('R13_E1_UNITS new fields require an explicit unit; the empty target of a derivation does not',()=>{
   const R=owner(),fresh=created(),expected=stateCase('create');
   for(const [key,field] of Object.entries(record(fresh).fields)){
     assert.equal(field.raw,expected.raw,'R13_E1_INITIAL_RAW');assert.equal(field.unit,expected.unit,'R13_E1_NO_IMPLICIT_MM');
@@ -178,8 +178,15 @@ test('R13_E1_UNITS new fields require an explicit unit including the empty targe
   assert.throws(()=>confirm(value,'height'),error=>error.code==='EXACT_DECIMAL_UNIT','R13_E1_UNIT_REQUIRED_FOR_CONFIRMATION');
   value=input(ready(),{top:''});value=R.edit(value,{type:'edit',id:record(value).id,fields:{top:{unit:null}}});
   const targetUnit=stateCase('derived-target-unit-unselected');
-  assert.throws(()=>R.edit(value,{type:'confirm-derived',id:record(value).id,field:'top'}),error=>error.code===targetUnit.reason,'R13_E1_DERIVED_UNIT_EXPLICIT');
-  assert.equal(record(value).fields.top.confirmation!==null,targetUnit.confirmed,'R13_E1_DERIVED_UNIT_ZERO_CONFIRMATION');
+  // D51c: two direct confirmations derive the single blank field; the result is kept as integer mm, so no target unit is needed.
+  let next=null;
+  assert.doesNotThrow(()=>{next=R.edit(value,{type:'confirm-derived',id:record(value).id,field:'top'});},'R13_E1_DERIVED_UNIT_OPTIONAL');
+  const derived=record(next).fields.top;
+  assert.equal(derived.confirmation!==null,targetUnit.confirmed,'R13_E1_DERIVED_UNIT_OPTIONAL_CONFIRMED');
+  assert.equal(derived.confirmation.kind,targetUnit.kind,'R13_E1_DERIVED_UNIT_OPTIONAL_KIND');
+  assert.ok(Number.isInteger(derived.confirmation.value),'R13_E1_DERIVED_UNIT_OPTIONAL_INTEGER_MM');
+  assert.equal(derived.confirmation.value,targetUnit.value,'R13_E1_DERIVED_UNIT_OPTIONAL_VALUE');
+  assert.equal(derived.unit,targetUnit.unit,'R13_E1_DERIVED_UNIT_NOT_GUESSED');
   for(const row of CONTRACT.derivationBasisCases){
     let draft=created();const id=record(draft).id;
     draft=R.edit(draft,{type:'edit',id,fields:Object.fromEntries(Object.entries(row.raw).map(([key,raw])=>[key,{raw,unit:row.unit,basis:key===row.unknown?{kind:'unknown',note:'同名文字不能建立坐標轉換'}:basis(key)}]))});

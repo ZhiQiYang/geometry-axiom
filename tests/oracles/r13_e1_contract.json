@@ -662,8 +662,10 @@
     {
       "id": "derived-target-unit-unselected",
       "expected": {
-        "confirmed": false,
-        "reason": "R13_DERIVED_UNIT"
+        "confirmed": true,
+        "kind": "derived",
+        "value": 2700,
+        "unit": null
       }
     },
     {
