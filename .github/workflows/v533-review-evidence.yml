@@ -1,0 +1,47 @@
+name: Verify reviewed source scope, original registry and browser entries
+on:
+  push:
+    branches: ['codex/v533-check-source-93900fbc-a']
+permissions:
+  contents: read
+  actions: read
+env:
+  TARGET: 93900fbc34f68d5bf2467e2e8ac1784f66fcefa2
+  PUBLIC_BASE: 9bd2aba2871ec0a6e22973527aa5e05c394b744b
+  BASE_MAIN: 16f64b652bf9100c8db1d563dbba5b1c7f42a459
+  PHASE: source
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: control
+          sparse-checkout: v533-supervisor
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: product
+          ref: 93900fbc34f68d5bf2467e2e8ac1784f66fcefa2
+      - name: Read the designated historical candidate trees
+        if: env.PHASE == 'final'
+        working-directory: product
+        shell: bash
+        run: |
+          git fetch --no-tags --depth=1 --filter=blob:none origin "$PUBLIC_BASE" "$BASE_MAIN"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: env.PHASE == 'final'
+        with:
+          node-version: '24'
+      - name: Read original evidence verdicts on the unmodified target
+        working-directory: product
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -Bu ../control/v533-supervisor/gate.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: v533-gate
+          path: ${{ runner.temp }}/gate
+          if-no-files-found: error
