@@ -126,7 +126,11 @@
           entries.some(([, value]) => value?.kind === root.kind &&
             (value.id === String(root.id) || value.id === root.id)));
       if (!active || !rootValid(root) || root.incarnation == null || root.uncovered || malformedNativeRoot || incompleteNativeRead) {
-        return {...copy(root), id: savedId, currentIncarnation, status: "unknown", confirmed: false};
+        // A self-contradictory or incomplete native read is not a valid World
+        // read (I75(a)): mark it so previewAllowed fails instead of letting
+        // R57's unknown pass the model-update preview gate.
+        const readFault = incompleteNativeRead ? "incomplete-read" : malformedNativeRoot ? "malformed-root" : null;
+        return {...copy(root), id: savedId, currentIncarnation, status: "unknown", ...(readFault ? {readFault} : {}), confirmed: false};
       }
       let status = "absent";
       if (node?.conflict === true || entries.some(([key, value]) => key !== liveKey(root) && value?.incarnation === root.incarnation)) status = "conflict";
@@ -149,7 +153,9 @@
   }
 
   function previewAllowed(roots) {
-    return !(Array.isArray(roots) ? roots : []).some(root =>
+    const list = Array.isArray(roots) ? roots : [];
+    if (list.some(root => root?.readFault)) return false; /* 讀取本身不可信：不靠改指或移除放行 */
+    return !list.some(root =>
       ["absent", "replaced", "conflict"].includes(root?.status) && root.decision !== "retarget" && root.decision !== "remove");
   }
 

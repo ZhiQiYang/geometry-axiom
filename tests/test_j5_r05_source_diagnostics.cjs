@@ -246,3 +246,32 @@ test('J5_R05_FIXTURE_ORIGINAL_BYTES: the historical native fixture is unchanged'
   assert.equal(require('node:crypto').createHash('sha256').update(raw).digest('hex'),
     'b0aad00d5aa04091f548a469e662b07b702254e16b8d50530ac3d88d21e47bc4','J5_R05_FIXTURE_SHA256');
 });
+
+test('J5_R05_LEDGER_PREVIEW_GATE: malformed or incomplete native reads block the model-update preview',()=>{
+  // 稽核 542-2／542-3：錯型別的根或不完整的讀取不能借 R57 unknown 放行
+  // 「採用現行來源」的預覽閘（model-update-app.js inspectIdentity）。
+  const L=require('../geometry-web/identity-ledger.js');
+  const A='0123456789abcdef0123456789abcdef:1',B='fedcba9876543210fedcba9876543210:1';
+  const identity={schema:L.SCHEMA,roots:[{role:'placement',kind:'placement',id:3,incarnation:A}]};
+  const native=(nodes,extra={})=>({data:{schema:'source-inspector/1',live:true,complete:true,
+    identityLedger:{schema:'identity-ledger/1',active:true},nodes,...extra},nodes:new Map(nodes.map(n=>[n.key,n]))});
+  const wrongKind={key:'placement:3',kind:'boundary',id:'3',incarnation:B};
+  const cases={
+    'wrong-kind':native([wrongKind]),
+    'shadow-key':native([{key:'placement:3:v1',kind:'placement',id:'3',incarnation:B}]),
+    'wrong-kind-plus-mark-elsewhere':native([wrongKind,{key:'timber:9',kind:'timber',id:'9',incarnation:A}]),
+    'incomplete-read':native([{key:'placement:3',kind:'placement',id:'3',incarnation:A}],{complete:false}),
+  };
+  for(const [mode,graph] of Object.entries(cases)){
+    const judged=L.judgeRoots(identity,graph);
+    assert.equal(L.previewAllowed(judged),false,'J5_R05_LEDGER_PREVIEW_GATE:'+mode);
+    // 明確改指或移除也不能讓一次不可信的讀取放行。
+    assert.equal(L.previewAllowed(judged.map(r=>({...r,decision:'retarget'}))),false,'J5_R05_LEDGER_PREVIEW_GATE:'+mode+':retarget');
+    assert.equal(L.previewAllowed(judged.map(r=>({...r,decision:'remove'}))),false,'J5_R05_LEDGER_PREVIEW_GATE:'+mode+':remove');
+  }
+  const good=native([{key:'placement:3',kind:'placement',id:'3',incarnation:A}]);
+  assert.equal(L.previewAllowed(L.judgeRoots(identity,good)),true,'J5_R05_LEDGER_PREVIEW_GATE:continuous');
+  const absent=native([]);
+  assert.equal(L.judgeRoots(identity,absent)[0].status,'absent','J5_R05_LEDGER_PREVIEW_GATE:absent');
+  assert.equal(L.previewAllowed(L.judgeRoots(identity,absent).map(r=>({...r,decision:'remove'}))),true,'J5_R05_LEDGER_PREVIEW_GATE:absent-remove');
+});
