@@ -1,8 +1,14 @@
 name: Evidence adoption
 
-# Owner-only main entry. PR programs execute in private, credential-free
-# containers; writing jobs consume candidate files solely as data.
-# Permission design requires the owner's approval before merging this file.
+# Owner-only main entry. PR programs run by the plan and stage jobs execute in
+# private, credential-free containers; writing jobs consume candidate files
+# solely as data. The producer workflows dispatched for measurements keep their
+# original runners and read-only GITHUB_TOKEN (see L2-PERMISSIONS.md).
+# Permission design approved by the owner on 2026-12-05 (decision package 5b:
+# option A with the MAX_PLAN_TASKS = 8 cap); raising the cap needs new approval.
+# Approval is not merge clearance: .github/scripts/L2-PERMISSIONS.md keeps this
+# file unmerged until real-runner isolation, official measurements and full CI
+# are done.
 on:
   workflow_dispatch:
     inputs:
