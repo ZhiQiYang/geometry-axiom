@@ -1194,6 +1194,24 @@ module.exports = async function gridCardEntryTests({
       (await dump()) === before && (await draftBytes()) === drafts && await history.unchanged(pin),calls);
     await releasePin(pin);
   };
+  // D56 公理層.md:1087: a screen that adds only spaces to the saved binding is
+  // not a binding draft for the trimmed guard, so a full collection must not
+  // stop the World edit either (that would be drafts blocking it; the I68
+  // capacity only limits draft writes). The button previews; cancel changes nothing.
+  const spaceOnlyPreviews = async (code,{button,command,prepare,restore}) => {
+    await prepare(); await settled();
+    const drafts = await draftBytes(), before = await dump(), pin = await pinHistory();
+    need(code + '_PRECONDITION', (await draftView()).note === CAPACITY_NOTE &&
+      JSON.parse(drafts).drafts.length === P.Features.MAX_GRID_DRAFTS,await draftView());
+    const attempt = await worldEditAttempt(code,button,command);
+    const opened = attempt.impact && attempt.calls.length === 1 && attempt.own.length === 1 &&
+      attempt.own[0].result?.preview?.valid === true;
+    if (await page(() => !!document.querySelector('.reference-impact[open]'))) await cancel();
+    await restore(); await settled();
+    check(code + '_PREVIEWS', opened && (await dump()) === before && (await draftBytes()) === drafts &&
+      await history.unchanged(pin),attempt);
+    await releasePin(pin);
+  };
   const unbindCommitRoundtrip = async mode => {
     const original = await unbindFixture(), before = await dump(), pin = await pinHistory();
     if (mode === 'direct') {
@@ -1312,6 +1330,22 @@ module.exports = async function gridCardEntryTests({
         await ctl('#igSaveBoundary');
         await putBack('BOUNDARY_UNSAVED_INPUT',() => fill('#igKey' + moved + 'U','100'));
       });
+      await openBinding(detach.binding);
+      const savedCell = await page(() => document.getElementById('igCellI').value);
+      await fill('#igCellI',savedCell + ' '); await settled();
+      need('SPACE_ONLY_FIXTURE', await page(v => document.getElementById('igCellI').value === v,savedCell + ' '),savedCell);
+      await spaceOnlyPreviews('APPLY_SPACE_ONLY',{button:'#igApplyBinding',command:'grid ',
+        prepare:() => choose('#igSurface',placement),restore:() => choose('#igSurface','')});
+      let spaced = [];
+      await spaceOnlyPreviews('BOUNDARY_SPACE_ONLY',{button:'#igSaveBoundary',command:'boundary-keyed ',
+        prepare:async () => {
+          await openKeyedEditor(); spaced = await leftVertices();
+          need('BOUNDARY_SPACE_ONLY_VERTICES_FIXTURE', spaced.length === 2,spaced);
+          for (const k of spaced) await fill('#igKey' + k + 'U','90');
+        },
+        restore:async () => { for (const k of spaced) await fill('#igKey' + k + 'U','100'); }});
+      await spaceOnlyPreviews('DETACH_SPACE_ONLY',{button:'[data-ig-detach="' + detach.grid + '"]',command:'delete grid ',
+        prepare:async () => {},restore:async () => {}});
     },
     async unbind_parameter() { await unbindCommitRoundtrip('parameter'); },
     async unbind_direct() { await unbindCommitRoundtrip('direct'); },

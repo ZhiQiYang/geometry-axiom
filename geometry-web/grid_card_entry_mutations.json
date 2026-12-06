@@ -530,8 +530,8 @@
       "assertions": ["DETACH_UNSAVED_INPUT_REJECTED"],
       "changes": [{
         "file": "geometry-web/grid-system-workspace.js",
-        "before": "let unsaved=null;try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>detachGrid(",
-        "after": "let unsaved=null;operation(s,()=>detachGrid("
+        "before": "const unsaved=flushOrReason(s);operation(s,()=>detachGrid(",
+        "after": "const unsaved=null;operation(s,()=>detachGrid("
       }]
     },
     {
@@ -672,6 +672,46 @@
         "file": "geometry-web/grid-system-workspace.js",
         "before": "requireOnlyDraft(s, ['boundary','binding']);\n    if (unsaved) throw Error(unsaved);",
         "after": "requireOnlyDraft(s, ['boundary','binding']);"
+      }]
+    },
+    {
+      "id": "p420_capacity_reason_ignores_binding",
+      "case": "unbind_cancel",
+      "assertions": ["APPLY_SPACE_ONLY_PREVIEWS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "catch (error) { return draftState(s).binding ? error.message : null; } }",
+        "after": "catch (error) { return error.message; } }"
+      }]
+    },
+    {
+      "id": "p420_boundary_capacity_blocks_space_only",
+      "case": "unbind_cancel",
+      "assertions": ["BOUNDARY_SPACE_ONLY_PREVIEWS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "{ const unsaved = flushOrReason(s); operation(s, () => saveBoundary(",
+        "after": "{ let unsaved = null; try { flush(s); } catch (error) { unsaved = error.message; } operation(s, () => saveBoundary("
+      }]
+    },
+    {
+      "id": "p420_detach_capacity_blocks_space_only",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_SPACE_ONLY_PREVIEWS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "{const unsaved=flushOrReason(s);operation(s,()=>detachGrid(",
+        "after": "{let unsaved=null;try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>detachGrid("
+      }]
+    },
+    {
+      "id": "p420_capacity_reason_always_dropped",
+      "case": "unbind_cancel",
+      "assertions": ["DETACH_UNSAVED_INPUT_REJECTED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "catch (error) { return draftState(s).binding ? error.message : null; } }",
+        "after": "catch (error) { return null; } }"
       }]
     }
   ]

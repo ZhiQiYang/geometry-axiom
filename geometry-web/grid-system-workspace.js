@@ -1149,7 +1149,7 @@
     const surfaces=s.surfaces.filter(p=>p.boundary===s.binding.boundary);
     $('igSurface').innerHTML='<option value="">'+(surfaces.length?'選擇承載面':'此邊界尚未放置')+'</option>'+surfaces.map(p=>`<option value="${p.id}">承載面 ${p.id}</option>`).join('');
     $('igApplications').innerHTML=(s.binding.applications||[]).map(a=>`<p>主網格 ${a.grid} · 承載面 ${a.surface} <button type="button" class="btn danger" data-ig-detach="${a.grid}">解除套用</button></p>`).join('');
-    for(const b of dialog.querySelectorAll('[data-ig-detach]'))b.onclick=()=>{let unsaved=null;try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>detachGrid(s,Number(b.dataset.igDetach),unsaved));};
+    for(const b of dialog.querySelectorAll('[data-ig-detach]'))b.onclick=()=>{const unsaved=flushOrReason(s);operation(s,()=>detachGrid(s,Number(b.dataset.igDetach),unsaved));};
     applicationState(s);
   }
   // 決策包第 8 題／D56：配置原始草稿（D57）不阻擋解除套用。按下時已先把畫面原始輸入
@@ -1287,7 +1287,9 @@
     catch(error){if(current(s))status(error.message,true);}finally{s.releasing=false;}
   }
   // 存不進同一份草稿（例如份數已滿）時回傳原因；確認後的重開不得悄悄丟掉這份輸入。
-  function flushOrReason(s) { try { flush(s); return null; } catch (error) { return error.message; } }
+  // 只在畫面確有配置變更（draftState.binding，比對去頭尾空白）時才拒絕：只差空白時舊守門本來放行，
+  // 這時若因既有草稿已滿而拒絕，就是草稿擋下 World 的修改或刪除（D56 公理層.md:1087；I68 :2013 的上限只管草稿寫入）。
+  function flushOrReason(s) { try { flush(s); return null; } catch (error) { return draftState(s).binding ? error.message : null; } }
   // R54 公理層.md:2736：確認後重開同一份草稿，不為同一目標開第二份；不提交、改寫或刪除它，狀態由 D57 判定。
   async function reopenSameDraft(s) {
     const draft = ReferenceWorkspace.readGridDrafts().drafts.find(d => d.draftId === s.draftId);
