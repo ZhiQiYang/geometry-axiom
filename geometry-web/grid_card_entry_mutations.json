@@ -482,6 +482,10 @@
         "file": "geometry-web/grid-system-workspace.js",
         "before": "if(!draft){await reopen(s);return;}\n    await renderObjects();await open({draft,system:",
         "after": "if(true){await reopen(s);return;}\n    await renderObjects();await open({draft,system:"
+      }, {
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await open(draft?{...target,draft}:target, true);",
+        "after": "await open(target, true);"
       }]
     },
     {
@@ -522,6 +526,10 @@
         "file": "geometry-web/grid-system-workspace.js",
         "before": "if(!draft){await reopen(s);return;}\n    await renderObjects();await open({draft,binding:",
         "after": "if(true){await reopen(s);return;}\n    await renderObjects();await open({draft,binding:"
+      }, {
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await open(draft?{...target,draft}:target, true);",
+        "after": "await open(target, true);"
       }]
     },
     {
@@ -632,6 +640,10 @@
         "file": "geometry-web/grid-system-workspace.js",
         "before": "await renderObjects(); await open({draft, binding:s.binding?.id}, true);",
         "after": "await reopen(s);"
+      }, {
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await open(draft?{...target,draft}:target, true);",
+        "after": "await open(target, true);"
       }]
     },
     {

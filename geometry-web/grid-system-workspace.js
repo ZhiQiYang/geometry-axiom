@@ -1291,12 +1291,23 @@
   // 這時若因既有草稿已滿而拒絕，就是草稿擋下 World 的修改或刪除（D56 公理層.md:1087；I68 :2013 的上限只管草稿寫入）。
   function flushOrReason(s) { try { flush(s); return null; } catch (error) { return draftState(s).binding ? error.message : null; } }
   // R54 公理層.md:2736：確認後重開同一份草稿，不為同一目標開第二份；不提交、改寫或刪除它，狀態由 D57 判定。
+  // 已有配置（已提交目標）時交給 reopen()，它照 :2736 選同一份。只剩新建配置時的「預覽邊界變更」走到下面：
+  // 新建草稿不是 :2736 的已提交目標，這裡沿用 R01 分支原本的做法（開同一份新建草稿）；該怎麼開條文推不出（見 :2737）。
   async function reopenSameDraft(s) {
-    const draft = ReferenceWorkspace.readGridDrafts().drafts.find(d => d.draftId === s.draftId);
+    const draft = s.binding ? null : ReferenceWorkspace.readGridDrafts().drafts.find(d => d.draftId === s.draftId);
     if (!draft) { await reopen(s); return; }
     await renderObjects(); await open({draft, binding:s.binding?.id}, true);
   }
-  async function reopen(s) { await renderObjects();await open({system:s.source?.id,binding:s.binding?.id,mode:s.mode}, true);status('變更已套用目前場景，可復原或重做；頂列保存完整專案。'); }
+  async function reopen(s) {
+    await renderObjects();
+    // R54: the target's existing non-orphan draft reopens as the same draft,
+    // never a fresh draftId beside it. Its own note stays visible, so a stale
+    // draft shows its reason (D57) instead of the generic applied message.
+    const target={system:s.source?.id,binding:s.binding?.id,mode:s.mode},c=ReferenceWorkspace.readGridDrafts();
+    const live=c.drafts.filter(d=>d.intent==='edit'&&!c.orphans.includes(d.draftId)&&matchesDraft(d,target));
+    const draft=live.find(d=>d.draftId===s.draftId)||live[0];
+    await open(draft?{...target,draft}:target, true);if(!draft)status('變更已套用目前場景，可復原或重做；頂列保存完整專案。');
+  }
   function reveal(kind,id) { pressObjectGroup(kind==='grid-binding'?'bindings':'sources');oc.search='';$('searchInput').value='';selectObject(kind,id);centerOnNode(kind,id); }
   async function open(options={}, committed=false) {
     if (!window.GridTrial?.mount) {
