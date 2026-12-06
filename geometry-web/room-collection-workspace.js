@@ -676,8 +676,12 @@ const RoomCollectionWorkspace = (() => {
       if (!page?.calibration) return "";
       if (data.planes.some(item => item.sourceId === page.sourceId && item.page === page.page)) return `<p role="status">此圖頁已有共享來源。請從新房間進入同來源列表。</p>`;
       const busy = instance?.intent || RoomOutlineWorkspace.hasWork;
+      // 零房間時，app.js 已在本窗格上方畫了 RoomOutlineWorkspace.paneHTML(bid)；候選編輯區只用那一份，這裡不再畫第二份。
+      // 兩份同 id 時，重畫還原（app.js restoreInspectorState）、輸入監聽與回存（snapshotActive）只認第一份，
+      // 第二份的值會蓋掉第一份或被丟掉，暫停、保存前同步、取消、接受寫入的「核對邊」與畫面不符
+      // （D53 公理層.md:1057 每列保存表單原字串；I65 :1977–1978 寫入時機、值未變時不新增步驟；BACKLOG R07 後續第八輪）。
       return `<label>新增方式<select id="roomNewMethod"${busy ? " disabled" : ""}><option value="adopt"${zeroMode === "adopt" ? " selected" : ""}>把目前面設為第一個房間</option><option value="manual"${zeroMode === "manual" ? " selected" : ""}>人工描繪第一個房間</option><option value="candidates"${zeroMode === "candidates" ? " selected" : ""}>取得同頁候選</option></select></label><button type="button" id="roomNew" class="btn"${busy ? " disabled" : ""}>開始</button>` +
-        candidatesHTML(bid) + (zeroMode === "candidates" || candidateSession && candidateSession.active !== null ? RoomOutlineWorkspace.paneHTML(bid, true) : "");
+        candidatesHTML(bid);
     }
     const current = roomForBoundary(bid), intent = instance?.intent;
     return `<details class="ref-section" open><summary>同來源房間（${collection.roomIds.length}）</summary>` +

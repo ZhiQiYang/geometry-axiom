@@ -19,7 +19,10 @@
  * R07-27..28：同 R07-26 的路徑，改的是幾何：只改尺寸（R07-27）、只改頂點（R07-28），改回專案草稿的值、取消，
  * 切換與關閉都不問、再暫停不新增復原步驟（I65 :1977–1978）。比較漏看 dimensions／points 時會紅。不看修訂號數值。
  * R07-29：同一路徑，只改「核對邊」選取（原字串 refRoomEdge，D53 :1057 表單原字串），以選單改回。比較沿用列上舊的 refRoomEdge 時會紅。
- * R07-27..29 的步驟都等條件（編輯器載入、取消、暫停完成；多為 JS 內部狀態，只有取消鈕出現是 DOM），不用固定等待；開檔與進入面仍用共用的固定等待。
+ * R07-27..29 的步驟都等條件（候選列出現、編輯器載入、取消、暫停完成），不用固定等待；開檔與進入面仍用共用的固定等待。
+ * 等的多為 JS 內部狀態；DOM 條件有兩個：候選列按鈕至少兩個（geometryRevert 開頭；逾時被 .catch 吞掉，由下一行前提檢查報紅）與「取消候選」鈕出現。
+ * R07-30..35：核對邊選單不被檢查器重畫或另一份選單靜默改值（D53 公理層.md:1057 表單原字串；I65 :1977–1978），
+ * 分別走明選暫停、保存前同步、取消、接受；R07-30 另守檢查器內沒有重複 id。步驟同樣等條件。
  * R07-21..22：問句回答「否」就不離開。R07-21 直接呼叫 mayLeave；R07-22 走「範例」真入口（loadScene→mayLeave）。
  */
 const {chromium}=require('playwright');
@@ -307,14 +310,14 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       await until(p,()=>{const s=RoomCollectionWorkspace.candidateSnapshot();return !!s?.parked&&s.active===null;});};
     const openDetails=async control=>{const d=control.locator('xpath=ancestor::details[1]');if(!await d.evaluate(e=>e.open))await d.locator('summary').click();};
     const applyVertices=async(p,text)=>{
-      // 檢查器裡有兩份同 id 的候選控制項（輪廓候選區與同頁候選區）；事件只綁在文件順序第一份（bindPane 的 querySelector），
-      // 保存前回存也讀第一份（document.getElementById），所以只操作第一份。
+      // 第七輪以前，檢查器裡有兩份同 id 的候選控制項，事件與回存只認文件順序第一份；第八輪改成只畫一份（R07-30 守門）。
+      // 這裡照舊取第一份，兩種情況都操作到有效的那份。
       const text_=p.locator('#refRoomVertices').first();await openDetails(text_);
       await text_.fill(text);await p.locator('#refRoomApplyVertices').first().click();
       // 更新候選頂點會清掉核對尺寸紀錄（editPoints 預設 dimensions=[]）：等編輯器的頂點與貼上的相同、尺寸紀錄已清。
       await until(p,text=>{const v=RoomOutlineWorkspace.snapshot();return !!v&&v.dimensions.length===0&&v.points.map(q=>q.join(',')).join('\n')===text;},text);
     };
-    // 核對邊選單（「進階：指定單邊尺寸」）：只操作第一份；等編輯器的原字串 refRoomEdge 跟上。
+    // 核對邊選單（「進階：指定單邊尺寸」）：取第一份（理由同上）；等編輯器的原字串 refRoomEdge 跟上。
     const pickEdge=async(p,value)=>{const e=p.locator('#refRoomEdge').first();await openDetails(e);await e.selectOption(value);
       await until(p,value=>RoomOutlineWorkspace.snapshot()?.rawInputs?.refRoomEdge===value,value);};
     const geometryRevert=async(page,name,change,changed,revert=(p,original)=>applyVertices(p,original.rawInputs.refRoomVertices))=>{
@@ -367,6 +370,91 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       async(p,original)=>{
         check('R07-29 前提：回第一列時核對邊選單顯示本分頁回存的值',await p.locator('#refRoomEdge').first().inputValue(),'2');
         await pickEdge(p,original.rawInputs.refRoomEdge);}));
+    // 30–35. 核對邊選單不可被重畫或另一份選單靜默改值（第八輪修正第七輪記錄的缺陷；原診斷腳本 tests/diagnostics/r07_ref_room_edge_redraw_probe.cjs 併入此處）。
+    // D53（公理層.md:1057）每列保存表單原字串；I65（公理層.md:1977–1978）寫入只發生於明選暫停、保存前同步、明選捨棄、接受，值未變時不新增步驟。
+    // 舊碼在同一面還不是房間時，把候選編輯區畫兩份（app.js 畫 RoomOutlineWorkspace.paneHTML(bid)，room-collection-workspace.js 零房間分支又畫 paneHTML(bid,true)）。
+    // 第二份的核對邊停在「邊 1」；重畫還原（app.js restoreInspectorState）依 id 寫回第一份，輸入監聽與回存（snapshotActive）只認第一份。
+    // R07-30 前置：第一列核對邊選「邊 3」('2')，明選暫停寫入專案再保存。R07-31..35 各自開這份檔、恢復核對第一列，
+    // 分別走明選暫停（31、32）、保存前同步（33，候選編輯中按儲存專案）、取消（34，room-collection-workspace.js cancel 的回存）、接受（35，commitDraft 的回存）。
+    const allEdges=p=>p.evaluate(()=>[...new Set([...document.querySelectorAll('#refRoomEdge')].map(e=>e.value))]);
+    const storedEdge=p=>p.evaluate(()=>ReferenceWorkspace.readFeatureAttachment('room-candidates')?.rows?.[0]?.rawInputs?.refRoomEdge??null);
+    const project=p=>p.evaluate(()=>({dirty:!!ReferenceWorkspace.context().dirty,undo:ReferenceWorkspace.history.undo.length}));
+    // 機制守門：重畫還原、輸入監聽與回存都以 id 找控制項，檢查器內同一 id 只能有一個。
+    const duplicateIds=p=>p.evaluate(()=>{const seen=new Map();
+      for(const e of document.getElementById('faceInspectorContent').querySelectorAll('[id]'))seen.set(e.id,(seen.get(e.id)||0)+1);
+      return [...seen].filter(([,n])=>n>1).map(([id])=>id);});
+    // 不改任何字按「更新候選頂點」：編輯器接受（修訂號加一）、檢查器重畫出同樣的頂點文字。
+    const redraw=async p=>{const v=p.locator('#refRoomVertices').first();await openDetails(v);
+      const text=await v.inputValue(),revision=await p.evaluate(()=>RoomOutlineWorkspace.snapshot().revision);
+      await p.locator('#refRoomApplyVertices').first().click();
+      await until(p,([t,r])=>RoomOutlineWorkspace.snapshot()?.revision===r+1&&document.getElementById('refRoomVertices')?.value===t,[text,revision]);};
+    // 在畫面上最後一份核對邊選單選值（舊碼是「同頁候選核對」底下那份；修正後只有一份）。
+    const pickLastEdge=async(p,value)=>{const e=p.locator('#refRoomEdge').last();await openDetails(e);await e.selectOption(value);};
+    const openEdge2=async(p,name)=>{
+      await openFile(p,need(fx,'edge2'));await enterFace(p);
+      await until(p,()=>document.querySelectorAll('[data-room-candidate]').length>=2);
+      check(name+' 前提：開檔後專案草稿核對邊是 2、專案未變更（dirty 為否）',{edge:await storedEdge(p),dirty:(await project(p)).dirty},{edge:'2',dirty:false});
+      await selectRow(p,0);
+      check(name+' 前提：恢復核對時，畫面上每份核對邊選單都顯示列上的值 2',await allEdges(p),['2']);
+    };
+    await scenario(browser,'R07-30',async page=>{
+      await openFile(page,need(fx,'calib'));await enterFace(page);
+      await page.selectOption('#roomNewMethod','candidates');await page.click('#roomNew');
+      await until(page,()=>document.querySelectorAll('[data-room-candidate]').length>=2);
+      check('R07-30 取得同頁候選後：檢查器內沒有重複 id',await duplicateIds(page),[]);
+      await selectRow(page,0);
+      check('R07-30 選列核對中：檢查器內沒有重複 id（候選編輯區只畫一份）',await duplicateIds(page),[]);
+      await pickEdge(page,'2');await parkDone(page);
+      check('R07-30 前置：明選暫停後專案草稿第一列核對邊是 2',await storedEdge(page),'2');
+      await leaveFace(page);fx.edge2=await save(page);});
+    await scenario(browser,'R07-31',async page=>{
+      await openEdge2(page,'R07-31');
+      const before=await project(page);
+      await redraw(page);
+      check('R07-31 不改頂點按「更新候選頂點」（檢查器重畫）後，每份核對邊選單都顯示 2',await allEdges(page),['2']);
+      await parkDone(page);
+      check('R07-31 明選暫停：專案草稿核對邊仍是 2（使用者沒改核對邊）',await storedEdge(page),'2');
+      check('R07-31 明選暫停：值未變，不新增復原步驟、不標未保存',await project(page),before);});
+    await scenario(browser,'R07-32',async page=>{
+      await openEdge2(page,'R07-32');
+      const before=await project(page);
+      await pickLastEdge(page,'3');
+      check('R07-32 在畫面上最後一份核對邊選單選「邊 4」：編輯器收到 3',await page.evaluate(()=>RoomOutlineWorkspace.snapshot()?.rawInputs?.refRoomEdge),'3');
+      await parkDone(page);
+      check('R07-32 明選暫停：專案草稿核對邊是 3',await storedEdge(page),'3');
+      check('R07-32 值改了：新增一筆復原步驟',(await project(page)).undo-before.undo,1);});
+    // 候選編輯中按「儲存專案」：保存前同步先把本分頁的候選寫入專案（reference-workspace.js saveProjectFile 先呼叫 flushRoomCandidates），
+    // 接著因編輯器在用而拒絕寫檔（assertSaveReady）。這裡只看同步寫進專案的值與步驟。
+    const saveAttempt=async p=>{const seq=await p.evaluate(()=>ReferenceWorkspace.saveOutcome.seq);
+      await menu(p,'#btnSaveProject');await until(p,seq=>ReferenceWorkspace.saveOutcome.seq>seq,seq);
+      return p.evaluate(()=>ReferenceWorkspace.saveOutcome.ok);};
+    await scenario(browser,'R07-33',async page=>{
+      await openEdge2(page,'R07-33');
+      const before=await project(page);
+      await redraw(page);
+      check('R07-33 前提：候選編輯中按儲存專案，寫檔被拒（保存前同步照樣先執行）',await saveAttempt(page),false);
+      check('R07-33 重畫後保存前同步：專案草稿核對邊仍是 2',await storedEdge(page),'2');
+      check('R07-33 重畫後保存前同步：值未變，不新增復原步驟、不標未保存',await project(page),before);
+      await pickLastEdge(page,'3');await saveAttempt(page);
+      check('R07-33 在最後一份選單選「邊 4」再按儲存專案：保存前同步寫入核對邊 3',await storedEdge(page),'3');
+      check('R07-33 值改了：保存前同步新增一筆復原步驟',(await project(page)).undo-before.undo,1);});
+    await scenario(browser,'R07-34',async page=>{
+      await openEdge2(page,'R07-34');
+      await redraw(page);await cancelRow(page);
+      check('R07-34 重畫後取消候選：本分頁回存的第一列核對邊仍是 2',await page.evaluate(()=>RoomCollectionWorkspace.candidateSnapshot()?.candidates?.[0]?.rawInputs?.refRoomEdge??null),'2');
+      check('R07-34 重畫後取消候選：與專案草稿逐值相同，切換專案不問',await leaveAsks(page),{allowed:true,asked:[]});});
+    await scenario(browser,'R07-35',async page=>{
+      await openEdge2(page,'R07-35');
+      await redraw(page);
+      // 房間名稱問句在頁內直接回答（測試端），其他對話框照共用處理。
+      await page.evaluate(()=>{window.prompt=()=>'R07 房間';});
+      await page.locator('#refRoomReviewed').first().check();
+      await page.locator('#refRoomConfirm').first().click();
+      await until(page,()=>!!document.getElementById('roomConfirm'));
+      await page.click('#roomConfirm');
+      await until(page,()=>!RoomCollectionWorkspace.hasWork&&!RoomOutlineWorkspace.hasWork&&RoomCollectionWorkspace.candidateSnapshot()?.candidates?.[0]?.status==='accepted');
+      const row=await page.evaluate(()=>{const r=ReferenceWorkspace.readFeatureAttachment('room-candidates')?.rows?.[0];return r?{status:r.status,edge:r.rawInputs.refRoomEdge}:null;});
+      check('R07-35 重畫後接受第一列：寫入專案的列是已接受、核對邊仍是 2',row,{status:'accepted',edge:'2'});});
     // 21–22. 回答「否」：不離開，候選留在本分頁。
     await scenario(browser,'R07-21',async page=>{
       await openFile(page,need(fx,'parked'));await enterFace(page);
