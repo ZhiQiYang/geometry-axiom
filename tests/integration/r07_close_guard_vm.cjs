@@ -311,6 +311,9 @@ test('R07-V25 只改核對邊選取（原字串 refRoomEdge，頂點、尺寸、
  await geometryRevert(f,v=>{assert.equal(v.rawInputs.refRoomEdge,'0','前提：專案草稿的核對邊是第一邊');return {...v,rawInputs:{...v.rawInputs,refRoomEdge:'2'}};});
 });
 // 對照（不可少問）：只改核對邊選取、不改回就取消，值與專案草稿不同，只在本分頁：攔；再暫停寫入一步。
+// 限制（第七輪）：在現行碼，「攔」這兩項只靠修訂號參與整份比較才會紅。改值時修訂號也加一，
+// 所以 equalsStoredDraft 兩邊都不看 refRoomEdge（驗證者突變 x1）仍判「不同」，本項照樣綠；
+// 比較同時不看修訂號與 refRoomEdge 才紅（第七輪 xrb）。draftRevision 題（BACKLOG R07 後續第四輪；決策佇列條目在分支 claude/dq-draftrev-1796514626，未合流）定案後要重審本項。
 test('R07-V26 對照：只改核對邊選取、不改回、取消：攔，再暫停寫入新值',async()=>{
  const f=await ready();await f.workspace.parkCandidates();
  const steps=f.steps();
