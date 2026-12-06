@@ -18,6 +18,8 @@
  * R07-26：比較對象是專案草稿、不是選取前的列：改輸入 → 選別列（本分頁回存）→ 回來改回專案草稿的值 → 取消，不問。
  * R07-27..28：同 R07-26 的路徑，改的是幾何：只改尺寸（R07-27）、只改頂點（R07-28），改回專案草稿的值、取消，
  * 切換與關閉都不問、再暫停不新增復原步驟（I65 :1977–1978）。比較漏看 dimensions／points 時會紅。不看修訂號數值。
+ * R07-29：同一路徑，只改「核對邊」選取（原字串 refRoomEdge，D53 :1057 表單原字串），以選單改回。比較沿用列上舊的 refRoomEdge 時會紅。
+ * R07-27..29 的步驟都等畫面狀態（編輯器載入、取消、暫停完成），不用固定等待；開檔與進入面仍用共用的固定等待。
  * R07-21..22：問句回答「否」就不離開。R07-21 直接呼叫 mayLeave；R07-22 走「範例」真入口（loadScene→mayLeave）。
  */
 const {chromium}=require('playwright');
@@ -174,13 +176,13 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       await openFile(page,need(fx,'parked'));await enterFace(page);
       await page.selectOption('#roomNewMethod','manual');await page.waitForTimeout(400);await page.click('#roomNew');await page.waitForTimeout(2000);
       const w=await page.evaluate(()=>({work:RoomCollectionWorkspace.hasWork,dirty:!!ReferenceWorkspace.context().dirty}));
-      check('R07-9 人工房間草稿進行中、dirty',w,{work:true,dirty:false});
+      check('R07-9 人工房間草稿進行中、專案未變更（dirty 為否）',w,{work:true,dirty:false});
       check('R07-9 人工房間草稿加已存暫停候選關閉提醒',await closePrompts(page),true);});
     await scenario(browser,'R07-10',async page=>{
       await openFile(page,need(fx,'parked'));await enterFace(page);
       await page.click('#ulCalibStart');await page.waitForTimeout(300);await clickImgPx(page,30,30);
       const w=await page.evaluate(()=>({pts:fe.ulCalib?.pts?.length??0,dirty:!!ReferenceWorkspace.context().dirty}));
-      check('R07-10 校準草稿點數、dirty',w,{pts:1,dirty:false});
+      check('R07-10 校準草稿已取一點、專案未變更（dirty 為否）',w,{pts:1,dirty:false});
       check('R07-10 校準草稿加已存暫停候選關閉提醒',await closePrompts(page),true);});
     // 11. 開檔後按候選列恢復核對（編輯器在用）：要提醒。驗證回報的場景 V。
     await scenario(browser,'R07-11',async page=>{
@@ -287,41 +289,61 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
     // 比較時只看原字串、漏看 dimensions 或 points 的錯，R07-24..26 都抓不到（驗證者突變 m9／m10）。
     // 恢復核對第一列、改幾何、選第二列（本分頁回存）、回第一列以「更新候選頂點」改回專案草稿的頂點、取消：
     // 列值與專案草稿逐值相同，切換與關閉都不問；再暫停不新增復原步驟、不變 dirty。
-    // 只看提問、復原步驟與 dirty，不看修訂號數值（修訂號是否屬於草稿值待決，BACKLOG R07 後續第四輪）。
+    // 斷言提問、復原步驟數、dirty，以及第一列的頂點、尺寸、原字串（前提與改回後）；不看修訂號數值（修訂號是否屬於草稿值待決，BACKLOG R07 後續第四輪）。
     const rowValues=p=>p.evaluate(()=>{const r=RoomCollectionWorkspace.candidateSnapshot()?.candidates?.[0];
       return r?structuredClone({points:r.points,dimensions:r.dimensions,rawInputs:r.rawInputs}):null;});
+    // 等條件，不用固定等待：逾時即例外，本情境中止並記一筆失敗。
+    const until=(p,fn,arg)=>p.waitForFunction(fn,arg,{timeout:20000});
+    const editor=p=>p.evaluate(()=>{const v=RoomOutlineWorkspace.snapshot();return v?structuredClone({points:v.points,dimensions:v.dimensions,rawInputs:v.rawInputs}):null;});
+    // 選候選列：等該列進入核對、編輯器載入的是這一列、取消鈕已出現。
+    const selectRow=async(p,i)=>{await p.locator(`[data-room-candidate="${i}"]`).click();
+      await until(p,i=>{const s=RoomCollectionWorkspace.candidateSnapshot(),v=RoomOutlineWorkspace.snapshot();
+        return s?.active===i&&v?.candidateId===s.candidates[i].id&&!!document.getElementById('refRoomCancel');},i);};
+    // 取消候選：等編輯器釋放。
+    const cancelRow=async p=>{await p.click('#refRoomCancel');
+      await until(p,()=>RoomCollectionWorkspace.candidateSnapshot()?.active===null&&!RoomCollectionWorkspace.hasWork);};
+    // 暫停：等暫停完成（parkCandidates 最後才設 parked）。
+    const parkDone=async p=>{await p.click('#roomCandidatesPark');
+      await until(p,()=>{const s=RoomCollectionWorkspace.candidateSnapshot();return !!s?.parked&&s.active===null;});};
+    const openDetails=async control=>{const d=control.locator('xpath=ancestor::details[1]');if(!await d.evaluate(e=>e.open))await d.locator('summary').click();};
     const applyVertices=async(p,text)=>{
       // 檢查器裡有兩份同 id 的候選控制項（輪廓候選區與同頁候選區）；事件只綁在文件順序第一份（bindPane 的 querySelector），
       // 保存前回存也讀第一份（document.getElementById），所以只操作第一份。
-      const text_=p.locator('#refRoomVertices').first(),d=text_.locator('xpath=ancestor::details[1]');
-      if(!await d.evaluate(e=>e.open))await d.locator('summary').click();
-      await text_.fill(text);await p.locator('#refRoomApplyVertices').first().click();await p.waitForTimeout(800);
+      const text_=p.locator('#refRoomVertices').first();await openDetails(text_);
+      await text_.fill(text);await p.locator('#refRoomApplyVertices').first().click();
+      // 更新候選頂點會清掉核對尺寸紀錄（editPoints 預設 dimensions=[]）：等編輯器的頂點與貼上的相同、尺寸紀錄已清。
+      await until(p,text=>{const v=RoomOutlineWorkspace.snapshot();return !!v&&v.dimensions.length===0&&v.points.map(q=>q.join(',')).join('\n')===text;},text);
     };
-    const geometryRevert=async(page,name,change,changed)=>{
+    // 核對邊選單（「進階：指定單邊尺寸」）：只操作第一份；等編輯器的原字串 refRoomEdge 跟上。
+    const pickEdge=async(p,value)=>{const e=p.locator('#refRoomEdge').first();await openDetails(e);await e.selectOption(value);
+      await until(p,value=>RoomOutlineWorkspace.snapshot()?.rawInputs?.refRoomEdge===value,value);};
+    const geometryRevert=async(page,name,change,changed,revert=(p,original)=>applyVertices(p,original.rawInputs.refRoomVertices))=>{
       await openFile(page,need(fx,'parked'));await enterFace(page);
+      await until(page,()=>document.querySelectorAll('[data-room-candidate]').length>=2).catch(()=>{});
       check(name+' 前提：至少兩列候選',(await state(page)).candidates>=2,true);
       const original=await rowValues(page);
-      await page.locator('[data-room-candidate="0"]').click();await page.waitForTimeout(1500);
+      await selectRow(page,0);
       await change(page,original);
-      await page.locator('[data-room-candidate="1"]').click();await page.waitForTimeout(1500);
+      await selectRow(page,1);
       changed(await rowValues(page),original);
-      await page.locator('[data-room-candidate="0"]').click();await page.waitForTimeout(1500);
-      await applyVertices(page,original.rawInputs.refRoomVertices);
-      await page.click('#refRoomCancel');await page.waitForTimeout(1200);
+      await selectRow(page,0);
+      await revert(page,original);
+      await cancelRow(page);
       check(name+' 改回專案草稿的值、取消：第一列的頂點、尺寸、原字串回到原值',await rowValues(page),original);
       const s=await page.evaluate(()=>({active:RoomCollectionWorkspace.candidateSnapshot()?.active??null,work:RoomCollectionWorkspace.hasWork,dirty:!!ReferenceWorkspace.context().dirty}));
       check(name+' 改回專案草稿的值、取消：編輯器已釋放、專案未變更（dirty 為否）',s,{active:null,work:false,dirty:false});
       check(name+' 改回專案草稿的值、取消，切換專案不問',await leaveAsks(page),{allowed:true,asked:[]});
       const undo=await page.evaluate(()=>ReferenceWorkspace.history.undo.length);
-      await park(page);
+      await parkDone(page);
       const p=await page.evaluate(()=>({parked:!!RoomCollectionWorkspace.candidateSnapshot()?.parked,dirty:!!ReferenceWorkspace.context().dirty,undo:ReferenceWorkspace.history.undo.length}));
       check(name+' 再暫停：不新增復原步驟、不變 dirty',p,{parked:true,dirty:false,undo});
       check(name+' 再暫停後關閉不提醒',await closePrompts(page),false);
     };
     // 27. 只改尺寸：邊 1 的核對尺寸填入目前長度（頂點不變，尺寸多一筆人工核對入值）。漏看 dimensions 的比較在此會紅。
     await scenario(browser,'R07-27',page=>geometryRevert(page,'R07-27',async p=>{
-        const edge=p.locator('#refRoomEdgeLength0').first(),value=await edge.inputValue();
-        await edge.fill(value);await edge.press('Enter');await p.waitForTimeout(800);},
+        const edge=p.locator('#refRoomEdgeLength0').first(),value=await edge.inputValue(),before=(await editor(p)).dimensions.length;
+        await edge.fill(value);await edge.press('Enter');
+        await until(p,before=>RoomOutlineWorkspace.snapshot()?.dimensions?.length===before+1,before);},
       (saved,original)=>check('R07-27 前提：選第二列後，第一列在本分頁回存的只有尺寸改了',{dimensions:saved.dimensions.length-original.dimensions.length,
         points:JSON.stringify(saved.points)===JSON.stringify(original.points),rawInputs:JSON.stringify(saved.rawInputs)===JSON.stringify(original.rawInputs)},
         {dimensions:1,points:true,rawInputs:true})));
@@ -332,6 +354,19 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       (saved,original)=>check('R07-28 前提：選第二列後，第一列在本分頁回存的頂點與原字串改了、尺寸沒改',{points:JSON.stringify(saved.points)!==JSON.stringify(original.points),
         dimensions:JSON.stringify(saved.dimensions)===JSON.stringify(original.dimensions),vertices:saved.rawInputs.refRoomVertices!==original.rawInputs.refRoomVertices},
         {points:true,dimensions:true,vertices:true})));
+    // 29. 只改「核對邊」選取（原字串 refRoomEdge；D53 公理層.md:1057 每列保存表單原字串）。真 App 中它只在使用者改這個選單時變
+    // （room-outline-workspace.js:240 輸入事件；回存讀畫面上的選單值）。回第一列時選單顯示本分頁回存的值，再用選單改回專案草稿的值。
+    // I65（公理層.md:1977–1978）：列值與專案草稿逐值相同，切換與關閉都不問、再暫停不新增步驟。比較沿用列上舊的 refRoomEdge 時會紅（驗證者突變 m14）。
+    await scenario(browser,'R07-29',page=>geometryRevert(page,'R07-29',async(p,original)=>{
+        check('R07-29 前提：專案草稿的核對邊是第一邊',original.rawInputs.refRoomEdge,'0');
+        await pickEdge(p,'2');},
+      (saved,original)=>check('R07-29 前提：選第二列後，第一列在本分頁回存的只有核對邊改了',{edge:saved.rawInputs.refRoomEdge,
+        points:JSON.stringify(saved.points)===JSON.stringify(original.points),dimensions:JSON.stringify(saved.dimensions)===JSON.stringify(original.dimensions),
+        others:JSON.stringify({...saved.rawInputs,refRoomEdge:null})===JSON.stringify({...original.rawInputs,refRoomEdge:null})},
+        {edge:'2',points:true,dimensions:true,others:true}),
+      async(p,original)=>{
+        check('R07-29 前提：回第一列時核對邊選單顯示本分頁回存的值',await p.locator('#refRoomEdge').first().inputValue(),'2');
+        await pickEdge(p,original.rawInputs.refRoomEdge);}));
     // 21–22. 回答「否」：不離開，候選留在本分頁。
     await scenario(browser,'R07-21',async page=>{
       await openFile(page,need(fx,'parked'));await enterFace(page);
