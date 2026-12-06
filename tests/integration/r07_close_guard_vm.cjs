@@ -38,12 +38,14 @@ function fixture(){
  history.frame.context.featureAttachments=[P.Features.record('source-rooms',data)];history.frame.ids.set(1,'incarnation-1');
  const connection={phase:'ready',session:'session-a'},window=new EventTarget();
  const oc={edit:{bid:1},bmap:{1:[{verts:rect}]}},nativeRows={1:{ok:true,id:1,geometryFingerprint:'bb'.repeat(32),loops:[{verts:rect}],revision:1}};
- let workspace;
+ let workspace,steps=0;
+ // 與 reference-workspace.js setFeatureAttachment 相同：前後整份逐值相同（sameModelData）就不新增復原步驟。只計數，不改寫入。
+ const ordered=v=>Array.isArray(v)?v.map(ordered):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,ordered(v[k])])):v;
  const W={history,getProjectState:()=>({id:history.frame.context.id,contextToken:scope(),revision}),
   getModelOperationState:()=>({context:history.frame.context.id,frame:scope(),contextToken:scope()+':'+connection.session,revision,blocked:false,group:!!history.group}),
   active:()=>page,assertEditable(){},assertAssemblyIdle(){},hasFeatureConfirmation:()=>false,escape:String,sync(){},
   readFeatureAttachment(kind,token){if(token!==undefined)assert.equal(token,scope());return structuredClone(history.frame.context.featureAttachments.find(r=>r.kind===kind)?.value||null);},
-  setFeatureAttachment(kind,value,token){assert.equal(token,scope());if(value&&kind===D.KIND)D.validate(value);history.frame.context.featureAttachments=history.frame.context.featureAttachments.filter(r=>r.kind!==kind);if(value)history.frame.context.featureAttachments.push(P.Features.record(kind,value));revision++;},
+  setFeatureAttachment(kind,value,token){assert.equal(token,scope());if(value&&kind===D.KIND)D.validate(value);if(JSON.stringify(ordered(W.readFeatureAttachment(kind)))!==JSON.stringify(ordered(value)))steps++;history.frame.context.featureAttachments=history.frame.context.featureAttachments.filter(r=>r.kind!==kind);if(value)history.frame.context.featureAttachments.push(P.Features.record(kind,value));revision++;},
   observe(command,result){history.observe(command,result,connection.session);workspace?.observeNativeResult(command,result);}
  };
  const fe={draft:{pts:[]}},outline={hasWork:false,reset(){},paneHTML:()=>'',collect:async()=>{},loadCandidate(){}};
@@ -63,7 +65,7 @@ function fixture(){
  // 關閉時是否攔下：與瀏覽器相同，由 beforeunload 監聽器 preventDefault 決定。
  const prompts=()=>{const event=new Event('beforeunload',{cancelable:true});window.dispatchEvent(event);return event.defaultPrevented;};
  const stored=()=>W.readFeatureAttachment(D.KIND,scope());
- return {workspace,W,fe,outline,collection,scope,receive,prompts,stored,request:(...args)=>sandbox.apiRequest(...args),snapshot:()=>workspace.candidateSnapshot()};
+ return {workspace,W,fe,outline,collection,scope,receive,prompts,stored,steps:()=>steps,request:(...args)=>sandbox.apiRequest(...args),snapshot:()=>workspace.candidateSnapshot()};
 }
 async function ready(){const f=fixture();await f.request('boundary 1');f.receive();return f;}
 
@@ -259,4 +261,44 @@ test('R07-V22 對照（只讀一次快照）：恢復核對、改了值、保存
  assert.equal(after.rows[0].rawInputs.refRoomLength,'1234');
  assert.equal(after.rows[0].draftRevision,before.rows[0].draftRevision+1);
  assert.equal(f.prompts(),true,'編輯器仍在用');
+});
+
+// I65（公理層.md:1977–1978）：寫入只發生於明選暫停、保存前同步等時機；值未變時不新增步驟。
+// V17、V21 只改原字串 refRoomLength。真 App 的幾何修正同時改 points、dimensions 與原字串 refRoomVertices
+// （room-outline-workspace.js:163），比較時漏看 dimensions 或 points，只改原字串的測試抓不到（驗證者突變 m9／m10）。
+// 改幾何 → 本分頁回存（重選同一列，不寫入專案）→ 改回專案草稿的值 → 取消（只讀一次快照，沒有第二次回存可蓋過）：
+// 列值與專案草稿逐值相同，不攔；再暫停不新增步驟（步驟照 reference-workspace.js sameModelData 計）。
+// 只看提醒與步驟數，不看修訂號數值（修訂號是否屬於草稿值待決，BACKLOG R07 後續第四輪）。
+const userValues=row=>structuredClone({points:row.pointsMm??row.points,dimensions:row.dimensions,rawInputs:row.rawInputs});
+async function geometryRevert(f,change){
+ await f.workspace.parkCandidates();
+ const before=f.stored(),steps=f.steps();
+ assert.ok(steps>0,'前提：第一次暫停寫入專案，測具有計步');
+ await f.workspace.selectCandidate(0);
+ let row=f.workspace.__r07.session().candidates[0];
+ const original=userValues(row),edited=change(userValues(row));
+ assert.notDeepEqual(edited,original,'前提：改了值');
+ f.outline.snapshot=()=>structuredClone({candidateId:row.id,...edited,revision:(row.revision||0)+1});
+ await f.workspace.selectCandidate(0);
+ row=f.workspace.__r07.session().candidates[0];
+ assert.deepEqual(userValues(row),edited,'前提：本分頁回存改過的值');
+ assert.equal(f.steps(),steps,'前提：本分頁回存不寫入專案');
+ f.outline.snapshot=()=>structuredClone({candidateId:row.id,...original,revision:(row.revision||0)+1});
+ await f.workspace.cancel();
+ assert.equal(f.snapshot().active,null,'前提：取消後編輯器已釋放');
+ assert.deepEqual(userValues(f.workspace.__r07.session().candidates[0]),userValues(before.rows[0]),'前提：列值與專案草稿逐值相同');
+ assert.equal(f.workspace.candidateWorkOnlyInTab,false,'切換專案不問候選');
+ assert.equal(f.prompts(),false,'關閉不攔');
+ await f.workspace.parkCandidates();
+ assert.equal(f.steps(),steps,'再暫停不新增步驟');
+ assert.equal(f.prompts(),false);
+}
+test('R07-V23 只改尺寸（頂點、原字串不變）→本分頁回存→改回專案草稿的值→取消：不攔、再暫停不新增步驟',async()=>{
+ const f=await ready();
+ await geometryRevert(f,v=>({...v,dimensions:[{edge:0,length:1000,kind:'user-confirmed-mm'}]}));
+});
+test('R07-V24 只改頂點（連同原字串，尺寸不變）→本分頁回存→改回專案草稿的值→取消：不攔、再暫停不新增步驟',async()=>{
+ const f=await ready();
+ await geometryRevert(f,v=>{const points=v.points.map(([x,y])=>[x+100,y]);
+  return {...v,points,rawInputs:{...v.rawInputs,refRoomVertices:points.map(p=>p.join(',')).join('\n')}};});
 });
