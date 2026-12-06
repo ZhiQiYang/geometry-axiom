@@ -603,6 +603,76 @@
         "before": "if(!draft){await reopen(s);return;}\n    await renderObjects();await open({draft,binding:",
         "after": "if(!draft){return;}\n    await renderObjects();await open({draft,binding:"
       }]
+    },
+    {
+      "id": "p420_apply_binding_draft_blocks",
+      "case": "unbind_cancel",
+      "assertions": ["APPLY_BINDING_DRAFT_PREVIEW_OPENS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s, ['application','binding']);",
+        "after": "requireOnlyDraft(s, 'application');"
+      }]
+    },
+    {
+      "id": "p420_boundary_binding_draft_blocks",
+      "case": "unbind_cancel",
+      "assertions": ["BOUNDARY_BINDING_DRAFT_PREVIEW_OPENS"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s, ['boundary','binding']);",
+        "after": "requireOnlyDraft(s, 'boundary');"
+      }]
+    },
+    {
+      "id": "p420_world_edit_reopen_fresh_editor",
+      "case": "unbind_cancel",
+      "assertions": ["APPLY_BINDING_DRAFT_CONFIRM_SAME_DRAFT"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "await renderObjects(); await open({draft, binding:s.binding?.id}, true);",
+        "after": "await reopen(s);"
+      }]
+    },
+    {
+      "id": "p420_boundary_guard_skips_surface",
+      "case": "unbind_cancel",
+      "assertions": ["BOUNDARY_SURFACE_SELECTION_BLOCKED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s, ['boundary','binding']);",
+        "after": "requireOnlyDraft(s, ['boundary','binding','application']);"
+      }]
+    },
+    {
+      "id": "p420_apply_guard_skips_vertex",
+      "case": "unbind_cancel",
+      "assertions": ["APPLY_VERTEX_DRAFT_BLOCKED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s, ['application','binding']);",
+        "after": "requireOnlyDraft(s, ['application','binding','boundary']);"
+      }]
+    },
+    {
+      "id": "p420_apply_ignores_unsaved_input",
+      "case": "unbind_cancel",
+      "assertions": ["APPLY_UNSAVED_INPUT_REJECTED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s, ['application','binding']);\n    if (unsaved) throw Error(unsaved);",
+        "after": "requireOnlyDraft(s, ['application','binding']);"
+      }]
+    },
+    {
+      "id": "p420_boundary_ignores_unsaved_input",
+      "case": "unbind_cancel",
+      "assertions": ["BOUNDARY_UNSAVED_INPUT_REJECTED"],
+      "changes": [{
+        "file": "geometry-web/grid-system-workspace.js",
+        "before": "requireOnlyDraft(s, ['boundary','binding']);\n    if (unsaved) throw Error(unsaved);",
+        "after": "requireOnlyDraft(s, ['boundary','binding']);"
+      }]
     }
   ]
 }

@@ -1234,8 +1234,8 @@ centerline, length, u, v, dir, side, A, B, origin, axes}}`(`json_reference_geome
 - `#igName`、`#igMainAlong`（GEO-222 起為 `role=radiogroup` 的分段選擇，內含 `input[name=igMainAlong][value=none|u|v]`，元素本身仍可讀寫 `.value`）與 `#igUSource`／`#igVSource` 定義來源（2a 起兩者與 `#igMainAlong` 一樣是 `role=radiogroup` 的分段選擇，內含 `input[name=igUSource|igVSource][value=repeat|repeat-panel|none]`，元素本身仍可讀寫 `.value`，未知的還原值照舊保留並要求明選）；`#igSaveSource` 預覽後確認。只新增 repeat／repeat-panel／none，沒有條數。
 - GEO-229：`#igUStagger`／`#igVStagger` 是「相鄰格子相位差 mm」。空白或 0 不寫入 stagger。非零時工作區把該軸畫成停在另一軸格子邊界的段，段帶 `data-ig-segment-band`。底部檢查器不加輸入欄；非零時既有「第 0 線座標」那一行帶出數字。不新增工作區或常駐說明。有相位差的主格上 `#subgridNew` 停用。
 - `#igNewBinding` 選邊界建立配置。`#igBoundaryView` 與 `#igVertex` 選實際外環或孔環頂點；`#igCellI`／`#igCellJ` 使用十進位字串及 BigInt，`[data-ig-anchor]` 選 cell 內九宮位置。`#igSaveBinding` 保存明確引用。
-- `#igResultView` 只繪核心 query 回傳的裁切線段。`#igApplyBinding` 明確套用到同邊界承載面；未套用配置不暗建面。`#igApplications` 內每列 `[data-ig-detach]`「解除套用」只送一筆原生 `delete grid N`。依 D56（決策包第 8 題）配置原始草稿不阻擋：按下時先把畫面原始輸入存進同一份草稿，存不進去（例如份數已滿）才拒絕；確認後重開同一份草稿（R54），狀態由 D57 指紋判定。未確認的邊界頂點編輯與承載面選擇仍先處理（第 11 題）。
-- `#igKeyedVertices`、四側 `#igGrowLeft/Right/Top/Bottom` 和 `#igSaveBoundary` 保留穩定頂點身分，預覽確認後提交。
+- `#igResultView` 只繪核心 query 回傳的裁切線段。`#igApplyBinding` 明確套用到同邊界承載面；未套用配置不暗建面。`#igApplications` 內每列 `[data-ig-detach]`「解除套用」只送一筆原生 `delete grid N`。依 D56（決策包第 8 題）配置原始草稿不阻擋：按下時先把畫面原始輸入存進同一份草稿，存不進去（例如份數已滿）才拒絕；確認後重開同一份草稿（R54），狀態由 D57 指紋判定。未確認的邊界頂點編輯與承載面選擇仍先處理（第 11 題）。`#igApplyBinding`「預覽套用」同一規則：配置原始草稿不阻擋，按下時先存進同一份草稿，確認後重開同一份（草稿仍有效）；未確認的邊界頂點編輯仍先處理（第 11 題）。
+- `#igKeyedVertices`、四側 `#igGrowLeft/Right/Top/Bottom` 和 `#igSaveBoundary` 保留穩定頂點身分，預覽確認後提交。依 D56（決策包第 8 題）配置原始草稿不阻擋「預覽邊界變更」：按下時先存進同一份草稿，存不進去才拒絕；確認後重開同一份草稿，邊界指紋已變，依 D57 顯示過期。已選未套用的承載面仍先處理（第 11 題）。
 - `grid-binding` 為獨立物件種類；卡片、選取、清單、位置、刪除與保存均使用其獨立 ID。`#gridBindingOpen` 從面內開啟配置。
 - 面內 `gridLineEntries()` 將抽樣位置轉為真正的 signed 索引；命中區、角材選項、隱藏偏好均沿用此索引。子線仍為 ordinal。`feRefreshLatticeViewport()` 隨平移／縮放查詢目前範圍，`#feLatticeDensity` 明示稀疏顯示；過期回應核對專案、面、網格實例與範圍後捨棄。未抽到的合法線仍由 lattice 定義精確求值，點選新出現的格線會先補入角材選項。
 - lattice 子格使用 `[data-subgrid-cell="lattice:i:j"]` 真 cell；`#subgridCellI`／`#subgridCellJ`／`#subgridUseLatticeCell` 可直接指定密集格的索引。不以外接框或抽樣間距假造 cell。
