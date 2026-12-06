@@ -19,7 +19,7 @@
  * R07-27..28：同 R07-26 的路徑，改的是幾何：只改尺寸（R07-27）、只改頂點（R07-28），改回專案草稿的值、取消，
  * 切換與關閉都不問、再暫停不新增復原步驟（I65 :1977–1978）。比較漏看 dimensions／points 時會紅。不看修訂號數值。
  * R07-29：同一路徑，只改「核對邊」選取（原字串 refRoomEdge，D53 :1057 表單原字串），以選單改回。比較沿用列上舊的 refRoomEdge 時會紅。
- * R07-27..29 的步驟都等畫面狀態（編輯器載入、取消、暫停完成），不用固定等待；開檔與進入面仍用共用的固定等待。
+ * R07-27..29 的步驟都等條件（編輯器載入、取消、暫停完成；多為 JS 內部狀態，只有取消鈕出現是 DOM），不用固定等待；開檔與進入面仍用共用的固定等待。
  * R07-21..22：問句回答「否」就不離開。R07-21 直接呼叫 mayLeave；R07-22 走「範例」真入口（loadScene→mayLeave）。
  */
 const {chromium}=require('playwright');
@@ -123,7 +123,7 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
     });
     // 1. 空白：不提醒
     await scenario(browser,'R07-1',async page=>{
-      check('R07-1 空白頁 dirty',(await state(page)).dirty,false);
+      check('R07-1 空白頁：專案未變更（dirty 為否）',(await state(page)).dirty,false);
       check('R07-1 空白頁關閉不提醒',await closePrompts(page),false);});
     // 2–6. 從前一段已存的專案開檔，只留這一段未存
     await scenario(browser,'R07-2',async page=>{
@@ -145,30 +145,30 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
     await scenario(browser,'R07-6',async page=>{
       await openFile(page,need(fx,'calib'));await enterFace(page);await candidates(page);await park(page);
       await leaveFace(page);await save(page);
-      check('R07-6 已保存 dirty',(await state(page)).dirty,false);
+      check('R07-6 已保存：專案未變更（dirty 為否）',(await state(page)).dirty,false);
       check('R07-6 已保存（含暫停候選）關閉不提醒',await closePrompts(page),false);});
     // 12–13. 未暫停候選由保存前同步寫入專案（I65）並存檔：不提醒；存檔後又在本分頁排除一列：要提醒
     await scenario(browser,'R07-12',async page=>{
       await openFile(page,need(fx,'calib'));await enterFace(page);await candidates(page);await save(page);
       const s=await state(page);
-      check('R07-12 未暫停候選存檔後 dirty、有列',{dirty:s.dirty,rows:s.candidates>0},{dirty:false,rows:true});
+      check('R07-12 未暫停候選存檔後：專案未變更（dirty 為否）、有列',{dirty:s.dirty,rows:s.candidates>0},{dirty:false,rows:true});
       check('R07-12 未暫停候選已存檔關閉不提醒',await closePrompts(page),false);});
     await scenario(browser,'R07-13',async page=>{
       await openFile(page,need(fx,'calib'));await enterFace(page);await candidates(page);await save(page);
       await page.locator('[data-room-exclude]').first().click();await page.waitForTimeout(500);
-      check('R07-13 存檔後排除列 dirty（未寫入專案）',(await state(page)).dirty,false);
+      check('R07-13 存檔後排除列（未寫入專案）：專案未變更（dirty 為否）',(await state(page)).dirty,false);
       check('R07-13 未暫停、存檔後排除列關閉提醒',await closePrompts(page),true);});
     // 7. 新分頁開啟已保存專案：候選恢復、不提醒
     await scenario(browser,'R07-7',async page=>{
       await openFile(page,need(fx,'parked'));await enterFace(page);
       const s=await state(page);
-      check('R07-7 開檔後 dirty',s.dirty,false);check('R07-7 開檔恢復候選',s.candidates>0,true);
+      check('R07-7 開檔後：專案未變更（dirty 為否）',s.dirty,false);check('R07-7 開檔恢復候選',s.candidates>0,true);
       check('R07-7 開檔未改關閉不提醒',await closePrompts(page),false);});
     // 8. 開檔後在暫停狀態排除一列（只在本分頁）：要提醒
     await scenario(browser,'R07-8',async page=>{
       await openFile(page,need(fx,'parked'));await enterFace(page);
       await page.locator('[data-room-exclude]').first().click();await page.waitForTimeout(500);
-      check('R07-8 排除列後 dirty（未寫入專案）',(await state(page)).dirty,false);
+      check('R07-8 排除列後（未寫入專案）：專案未變更（dirty 為否）',(await state(page)).dirty,false);
       check('R07-8 排除列未寫入專案關閉提醒',await closePrompts(page),true);});
     // 9–10. 候選與專案相同，但本分頁另有只在記憶體的草稿：要提醒（main 由候選順帶攔下，不可失去）。
     // R07-9 即驗證回報的場景 M（人工房間草稿）。
@@ -188,7 +188,7 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
     await scenario(browser,'R07-11',async page=>{
       await openFile(page,need(fx,'parked'));await enterFace(page);
       await page.locator('[data-room-candidate]').first().click();await page.waitForTimeout(1500);
-      check('R07-11 恢復核對後 dirty',(await state(page)).dirty,false);
+      check('R07-11 恢復核對後：專案未變更（dirty 為否）',(await state(page)).dirty,false);
       check('R07-11 恢復核對關閉提醒',await closePrompts(page),true);});
     // 14–18. 切換專案（mayLeave）：已寫入專案的候選不問候選問句；只在本分頁的候選或其他草稿才問（決策包第 7 題、I65）。
     await scenario(browser,'R07-14',async page=>{
