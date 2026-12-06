@@ -302,3 +302,27 @@ test('R07-V24 只改頂點（連同原字串，尺寸不變）→本分頁回存
  await geometryRevert(f,v=>{const points=v.points.map(([x,y])=>[x+100,y]);
   return {...v,points,rawInputs:{...v.rawInputs,refRoomVertices:points.map(p=>p.join(',')).join('\n')}};});
 });
+// I65（公理層.md:1977–1978）同上；D53（公理層.md:1057）每列保存表單原字串，含「核對邊」選取 refRoomEdge。
+// 真 App 中 refRoomEdge 只在使用者改「進階：指定單邊尺寸」的核對邊選單時變（room-outline-workspace.js:240 輸入事件），
+// 回存時讀畫面上的選單值（room-collection-workspace.js snapshotActive）。只改它、本分頁回存、再改回：列值與專案草稿逐值相同，不攔、再暫停不新增步驟。
+// 比較時沿用列上舊的 refRoomEdge（驗證者突變 m14）在此會紅。只看提醒與步驟數，不看修訂號數值。
+test('R07-V25 只改核對邊選取（原字串 refRoomEdge，頂點、尺寸、其他原字串不變）→本分頁回存→改回專案草稿的值→取消：不攔、再暫停不新增步驟',async()=>{
+ const f=await ready();
+ await geometryRevert(f,v=>{assert.equal(v.rawInputs.refRoomEdge,'0','前提：專案草稿的核對邊是第一邊');return {...v,rawInputs:{...v.rawInputs,refRoomEdge:'2'}};});
+});
+// 對照（不可少問）：只改核對邊選取、不改回就取消，值與專案草稿不同，只在本分頁：攔；再暫停寫入一步。
+test('R07-V26 對照：只改核對邊選取、不改回、取消：攔，再暫停寫入新值',async()=>{
+ const f=await ready();await f.workspace.parkCandidates();
+ const steps=f.steps();
+ await f.workspace.selectCandidate(0);
+ const row=f.workspace.__r07.session().candidates[0],edited={...userValues(row),rawInputs:{...structuredClone(row.rawInputs),refRoomEdge:'2'}};
+ f.outline.snapshot=()=>structuredClone({candidateId:row.id,...edited,revision:(row.revision||0)+1});
+ await f.workspace.cancel();
+ assert.equal(f.snapshot().active,null,'前提：取消後編輯器已釋放');
+ assert.equal(f.workspace.candidateWorkOnlyInTab,true,'切換專案問候選');
+ assert.equal(f.prompts(),true,'關閉提醒');
+ await f.workspace.parkCandidates();
+ assert.equal(f.steps(),steps+1,'再暫停寫入一步');
+ assert.equal(f.stored().rows[0].rawInputs.refRoomEdge,'2');
+ assert.equal(f.prompts(),false);
+});
