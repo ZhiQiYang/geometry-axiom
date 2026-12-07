@@ -5480,6 +5480,9 @@ static int split_tokens(char *line, char *tokens[], int max_tokens)
  */
 static char g_scene_last_error[256] = "";
 static char g_revalidate_error[256] = "";
+/* Why the scene path refused: the definition, or the resources to judge it. Public replies read this.
+ * finish_surfaces.inc defines it with its initializer; refusals earlier in this file need it too. */
+static FsDiagnosticKind g_fs_diagnostic;
 
 /*
  * snprintf 的截斷以位元組計,可能切在 UTF-8 多位元組字元中間;
@@ -5560,12 +5563,25 @@ static void set_revalidate_error(const char *message)
     }
 }
 
+/* The refusal is for lack of resources, not for anything the definition says. */
+static void set_revalidate_capacity_error(const char *message)
+{
+    g_fs_diagnostic = FS_DIAGNOSTIC_CAPACITY;
+    set_revalidate_error(message);
+}
+
 static void scene_error(const char *path, int line_no, const char *message)
 {
     if (!g_scene_error_muted) fprintf(stderr, "%s:%d: %s\n", path, line_no, message);
     snprintf(g_scene_last_error, sizeof g_scene_last_error,
              "line %d: %s", line_no, message);
     utf8_trim_tail(g_scene_last_error);
+}
+
+static void scene_capacity_error(const char *path, int line_no, const char *message)
+{
+    g_fs_diagnostic = FS_DIAGNOSTIC_CAPACITY;
+    scene_error(path, line_no, message);
 }
 
 static const char *scene_last_error(void)
@@ -6328,7 +6344,7 @@ static bool world_replace_object(
 {
     /* A full definition snapshot must not compound large parser stack frames. */
     World *backup=malloc(sizeof *backup);
-    if(!backup){set_revalidate_error("CAPACITY: replacement snapshot unavailable");return false;}
+    if(!backup){set_revalidate_capacity_error("CAPACITY: replacement snapshot unavailable");return false;}
     *backup=*world;
     memcpy(slot,replacement,size);
     bool ok=world_revalidate(world);
@@ -6337,10 +6353,10 @@ static bool world_replace_object(
 }
 
 static bool app_boundary_replace(World *world,const SpaceBoundarySurface *value)
-{World *backup=malloc(sizeof *backup);if(!backup){set_revalidate_error("CAPACITY: boundary snapshot unavailable");return false;}*backup=*world;
+{World *backup=malloc(sizeof *backup);if(!backup){set_revalidate_capacity_error("CAPACITY: boundary snapshot unavailable");return false;}*backup=*world;
  bool ok=app_boundary_stage(world,value)&&world_revalidate(world);if(!ok)*world=*backup;free(backup);return ok;}
 static bool app_placement_replace(World *world,const PlacementSurface *value)
-{World *backup=malloc(sizeof *backup);if(!backup){set_revalidate_error("CAPACITY: placement snapshot unavailable");return false;}*backup=*world;
+{World *backup=malloc(sizeof *backup);if(!backup){set_revalidate_capacity_error("CAPACITY: placement snapshot unavailable");return false;}*backup=*world;
  bool ok=app_placement_stage(world,value)&&world_revalidate(world);if(!ok)*world=*backup;free(backup);return ok;}
 /* #118：承載面重宣告的失敗一律經這裡回報，底層原因（含 CAPACITY）接在固定前綴之後，
  * 不被固定訊息蓋掉。`placement`、無 outline 的 `surface`、合體 `surface` 三個入口共用。 */
@@ -7064,7 +7080,7 @@ static bool apply_placement_line(
     }
 
     World *backup = world_snapshot_take(snapshot, world);
-    if (backup == NULL) { scene_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
+    if (backup == NULL) { scene_capacity_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
     if(!app_placement_stage(world,&candidate)){*world=*backup;return false;}
     if (!world_revalidate(world)) {
         *world = *backup;
@@ -7159,7 +7175,7 @@ static bool apply_surface_combined_line(
         }
 
         World *backup = world_snapshot_take(snapshot, world);
-        if (backup == NULL) { scene_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
+        if (backup == NULL) { scene_capacity_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
         if(!app_placement_stage(world,&candidate)){*world=*backup;return false;}
         if (!world_revalidate(world)) {
             *world = *backup;
@@ -7275,7 +7291,7 @@ static bool apply_surface_combined_line(
 
     /* 借用 world_replace_object 的交易語意：分兩步，第二步失敗要還原第一步。 */
     World *backup = world_snapshot_take(snapshot, world);
-    if (backup == NULL) { scene_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
+    if (backup == NULL) { scene_capacity_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
 
     if(!app_boundary_stage(world,&boundary)||!app_placement_stage(world,&placement)){
         *world=*backup;return false;
@@ -7711,7 +7727,7 @@ static bool apply_grid_line(
     /* I8a: preserve the parsed candidate even when parent count locking rejects it. */
     {
         World *trial=malloc(sizeof *trial);
-        if(!trial){scene_error(path,line_no,"CAPACITY: grid trial snapshot unavailable");return false;}
+        if(!trial){scene_capacity_error(path,line_no,"CAPACITY: grid trial snapshot unavailable");return false;}
         *trial=*world;
         if (existing) trial->wood.grid_applications.items[existing-world->wood.grid_applications.items]=candidate;
         else if (trial->wood.grid_applications.count<WORLD_MAX_GRIDS) trial->wood.grid_applications.items[trial->wood.grid_applications.count++]=candidate;
@@ -7735,7 +7751,7 @@ static bool apply_grid_line(
         }
     } else {
         World *backup=malloc(sizeof *backup);
-        if(!backup){scene_error(path,line_no,"CAPACITY: grid snapshot unavailable");return false;}
+        if(!backup){scene_capacity_error(path,line_no,"CAPACITY: grid snapshot unavailable");return false;}
         *backup=*world;
         world->wood.grid_applications.items[world->wood.grid_applications.count++] = candidate;
         bool valid=world_revalidate(world);
@@ -7931,7 +7947,7 @@ static bool apply_column_line(
     }
 
     World *backup = world_snapshot_take(snapshot, world);
-    if (backup == NULL) { scene_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
+    if (backup == NULL) { scene_capacity_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
     RcColumn col = {
         .id = id, .space_id = space_id,
         .x_lo = x, .x_hi = x + w,
@@ -8055,7 +8071,7 @@ static bool apply_beam_line(
     }
     /* 中心線對齊:c±w/2,奇數多的 1mm 在 +側(I13 慣例) */
     World *backup = world_snapshot_take(snapshot, world);
-    if (backup == NULL) { scene_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
+    if (backup == NULL) { scene_capacity_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
     RcBeam bm = { .id = id, .space_id = space_id, .axis = axis };
     if (axis == 0) {
         bm.x_lo = a;          bm.x_hi = b;
@@ -9344,7 +9360,7 @@ static bool apply_applyproj_line(
     }
 
     World *backup = world_snapshot_take(snapshot, world);
-    if (backup == NULL) { scene_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
+    if (backup == NULL) { scene_capacity_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
     FaceObstacle items[APPLYPROJ_MAX_OBSTACLES];
     size_t n = world_face_obstacles(world, b, items, APPLYPROJ_MAX_OBSTACLES);
     if (n == SIZE_MAX) {
@@ -9488,7 +9504,7 @@ static bool apply_delete_line(
         return false;
     }
     World *backup = world_snapshot_take(snapshot, world);
-    if (backup == NULL) { scene_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
+    if (backup == NULL) { scene_capacity_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
 
     if (strcmp(kind, "boundary") == 0) {
         size_t bi = SIZE_MAX;
@@ -9762,7 +9778,7 @@ static bool apply_space_line(
 
     if(geo_enclosures_find(&world->geo.enclosures,space_id)){
         World *backup = world_snapshot_take(snapshot, world);
-        if (backup == NULL) { scene_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
+        if (backup == NULL) { scene_capacity_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
         if(!geo_enclosures_stage(&world->geo.enclosures,&candidate)||!world_revalidate(world)){
             *world=*backup;
             scene_error(path,line_no,"重宣告空間後 World 失效");
@@ -10365,7 +10381,7 @@ static bool parse_scene_file(const char *path, World *out_world)
     BoundaryPairInput *pair_frame=calloc(1,sizeof *pair_frame),*pair_saved=g_pair_file_input;
     if (pair_frame == NULL) {
         fclose(in);
-        scene_error(path, 0, "CAPACITY: boundary-pair input frame unavailable");
+        scene_capacity_error(path, 0, "CAPACITY: boundary-pair input frame unavailable");
         return false;
     }
     g_pair_file_input = pair_frame;

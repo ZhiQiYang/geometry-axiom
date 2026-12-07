@@ -763,7 +763,7 @@ static bool boundary_pair_check_all(World *w)
 {
     if(!w->wood.boundary_pair_count)return true;
     World *scratch=malloc(sizeof *scratch);
-    if(!scratch){set_revalidate_error("CAPACITY: boundary-pair scratch unavailable");return false;}
+    if(!scratch){set_revalidate_capacity_error("CAPACITY: boundary-pair scratch unavailable");return false;}
     bool ok=true;
     for(size_t pi=0;ok&&pi<w->wood.boundary_pair_count;++pi){
         uint32_t ids[2]={w->wood.boundary_pairs[pi].first,w->wood.boundary_pairs[pi].second};char err[512]="";
