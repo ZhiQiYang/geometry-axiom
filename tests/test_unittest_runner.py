@@ -172,6 +172,19 @@ Z2_ADDED_COSTS = {
     'py:test_r03_composition': 120000,
 }
 
+V1_ADDED_ORDERS = {
+    'py:test_v1_guide_capacity': 'new/py__test_v1_guide_capacity',
+    'py:test_v1_guide_import': 'new/py__test_v1_guide_import',
+    'py:test_x7_performance': 'new/py__test_x7_performance',
+}
+V1_ADDED_SUITES = frozenset(V1_ADDED_ORDERS)
+
+H1_ADDED_ORDERS = {
+    'py:test_reference_dump_ready': 'new/py__test_reference_dump_ready',
+    'py:test_h1_capacity_contract': 'new/py__test_h1_capacity_contract',
+}
+H1_ADDED_SUITES = frozenset(H1_ADDED_ORDERS)
+
 U1_ADDED_ORDERS = {
     'node:source_schedule_app': 'new/node__source_schedule_app',
     'node:source_timber_schedule': 'new/node__source_timber_schedule',
@@ -983,8 +996,32 @@ class NativeShardCoverage(unittest.TestCase):
         # validator before they leave this historical 321-suite scope.
         # Merely inventing a new/ row and an added-cost dictionary is not proof.
         verified = native_registry.timing_profile(run_all.ROOT)['added']
-        fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES)
+        rows = (native_registry.load_registry(run_all.ROOT)
+                if native_registry.active(run_all.ROOT) else [])
+        # No per-PR blacklist: only declarations with original strict-verified
+        # source/cost receipts may leave the fixed historical scope. Intersect
+        # with verified names so a forged row+cost at a mock seam still fails.
+        fragment_additions = {row['name'] for row in rows
+                              if row['order'].startswith('new/')
+                              and row['name'] in verified}
+        self.assertFalse(
+            (set(added) & V1_ADDED_SUITES) - fragment_additions,
+            'V1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        v1_rows = [row for row in native_registry.load_registry(run_all.ROOT) if row['name'] in V1_ADDED_SUITES]
+        self.assertEqual(len(V1_ADDED_SUITES), len(v1_rows), 'V1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(V1_ADDED_ORDERS, {row['name']: row['order'] for row in v1_rows},
+                         'V1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(V1_ADDED_SUITES, set(added) & V1_ADDED_SUITES,
+                         'V1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        self.assertFalse(
+            (set(added) & H1_ADDED_SUITES) - fragment_additions,
+            'H1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        h1_rows = [row for row in native_registry.load_registry(run_all.ROOT) if row['name'] in H1_ADDED_SUITES]
+        self.assertEqual(len(H1_ADDED_SUITES), len(h1_rows), 'H1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(H1_ADDED_ORDERS, {row['name']: row['order'] for row in h1_rows},
+                         'H1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(H1_ADDED_SUITES, set(added) & H1_ADDED_SUITES,
+                         'H1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         self.assertFalse(
             (set(added) & U1_ADDED_SUITES) - fragment_additions,
             'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
@@ -998,10 +1035,8 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,
             'W7_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
-        # Only explicitly reviewed additions may leave the 321-suite history.
+        # Existing named ownership/count/cost assertions remain independent.
         # A fabricated new/ row with a matching cost is never an exemption.
-        rows = (native_registry.load_registry(run_all.ROOT)
-                if native_registry.active(run_all.ROOT) else [])
         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]
         self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),
                          'PF6_NEW_SUITES_REGISTERED_ONCE')
@@ -1079,6 +1114,8 @@ class NativeShardCoverage(unittest.TestCase):
             - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES
             - R03_ADDED_SUITES,
             'Z2_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        # This equality guards an injected/replaced cost mapping at the seam.
+        # The strict timing_profile call above validates original receipts.
         self.assertEqual(verified, added,
                          'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY')
         historical_names = set(profiles[0]) - set(added)

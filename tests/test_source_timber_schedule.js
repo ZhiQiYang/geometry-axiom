@@ -177,3 +177,39 @@ for(const change of ['replaced-dialog','closed-dialog','invalidated-plan','chang
     row.onclick();await Promise.resolve();
     assert.equal(h.locations.length,0,'U1_CUTTING_RETIRED_DIALOG_MUST_NOT_LOCATE '+change);
   });
+
+test('X7_CSV_REPEAT_ESCAPE_WORK preserves exact cells and reads the current rows on each export',()=>{
+  const snapshot=source(references(),1);
+  const label=' =木材,"主"\r\n樑β';
+  for(const row of snapshot.rows) row.anchor=label;
+
+  // Observe scans of one repeated, formula-prefixed cell in an isolated realm.
+  // Neither the process clock nor the actual timed X7 benchmark is instrumented.
+  const realm=vm.createContext({label,snapshot});
+  vm.runInContext(`
+    globalThis.scans=0;
+    const originalRegexTest=RegExp.prototype.test;
+    RegExp.prototype.test=function(value) {
+      if(value===label) ++globalThis.scans;
+      return originalRegexTest.call(this,value);
+    };
+  `,realm);
+  const filename=require.resolve('../geometry-web/timber-schedule.js');
+  vm.runInContext(fs.readFileSync(filename,'utf8'),realm,{filename});
+  const run=()=>vm.runInContext('TimberSchedule.csv(snapshot)',realm);
+  const first=run(), scans=realm.scans;
+  const quoted='"\' =木材,""主""\r\n樑β"';
+  assert.equal(first.split(quoted).length-1,3,'one escaped cell per real timber');
+  assert.ok(first.startsWith('\ufeff"kind","timber_id",')&&first.endsWith('\r\n'));
+  const row=snapshot.rows[0];
+  row.anchor=null;
+  row.role='黍,樑"乙"';
+  row.L=0;
+  row.origin=[0,-2.5,3];
+  row.selector='\t+角材';
+  const second=run();
+  assert.equal(second.split(quoted).length-1,2);
+  assert.ok(second.includes('"timber","10","1","黍,樑""乙""","27","33","0"'));
+  assert.ok(second.includes(',"","\'\t+角材","[0,-2.5,3]",'));
+  assert.ok(scans<=1,`X7_CSV_REPEAT_ESCAPE_WORK: ${scans} scans of the same cell during one export`);
+});
