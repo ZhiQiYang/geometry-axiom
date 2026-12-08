@@ -763,7 +763,7 @@ static bool boundary_pair_check_all(World *w)
 {
     if(!w->wood.boundary_pair_count)return true;
     World *scratch=malloc(sizeof *scratch);
-    if(!scratch){set_revalidate_error("CAPACITY: boundary-pair scratch unavailable");return false;}
+    if(!scratch){scene_capacity_note();set_revalidate_error("CAPACITY: boundary-pair scratch unavailable");return false;}
     bool ok=true;
     for(size_t pi=0;ok&&pi<w->wood.boundary_pair_count;++pi){
         uint32_t ids[2]={w->wood.boundary_pairs[pi].first,w->wood.boundary_pairs[pi].second};char err[512]="";
@@ -842,7 +842,7 @@ static bool reference_parameters_rebuild(World *w,char *error,size_t cap)
     if(w->app.parameter_loading)ok=parameter_fail("I39: unterminated parameter block");
     else{
         ReferenceEval *ctx=reference_sources_begin_candidate(w);
-        if(!ctx)ok=parameter_fail("UNSUPPORTED/CAPACITY: parameter evaluation memory");
+        if(!ctx){scene_capacity_note();ok=parameter_fail("UNSUPPORTED/CAPACITY: parameter evaluation memory");}
         else{ok=geo_parameter_sources_rebuild(ctx->parameter_sources,&issue);if(!ok)parameter_kernel_error(w,&issue);}
     }
     if(!ok)snprintf(error,cap,"%s",g_parameter_error);return ok;
