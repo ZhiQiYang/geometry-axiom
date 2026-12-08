@@ -1,0 +1,40 @@
+{
+  "inputs": [
+    {
+      "path": "/tmp/inspector-ci-20261209/t4-before-analysis/statistics/by-state.json",
+      "sha256": "178dda55791201e856cd61f6dcc7efbf839461a846dea61205782d31dea057ef"
+    },
+    {
+      "path": "/tmp/inspector-ci-20261209/final-T4-b38-analysis/statistics/by-state.json",
+      "sha256": "edeebd60fd41d238a6a9813f8526f58e87e7be5051bba093566495924cdbfa2a"
+    }
+  ],
+  "pure_rows_equal": true,
+  "pure_rows": 292,
+  "by_kind": [
+    {
+      "pure-render-or-ui-reselection": 292,
+      "static-observation": 224,
+      "workflow-transition": 304
+    },
+    {
+      "pure-render-or-ui-reselection": 292,
+      "static-observation": 224,
+      "workflow-transition": 304
+    }
+  ],
+  "pure_coverage_counts": [
+    {
+      "no-field-or-subtree-reconstruction-observed": 70,
+      "all-pane-fields-reconstructed": 132,
+      "some-pane-fields-reconstructed": 40,
+      "subtree-mutated-without-field-reconstruction": 50
+    },
+    {
+      "no-field-or-subtree-reconstruction-observed": 70,
+      "all-pane-fields-reconstructed": 132,
+      "some-pane-fields-reconstructed": 40,
+      "subtree-mutated-without-field-reconstruction": 50
+    }
+  ]
+}
