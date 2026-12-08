@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_geo381_key_exact.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_geo381_key_exact.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_geo381_key_exact.py"
+  ],
+  "name": "py:test_geo381_key_exact",
+  "order": "new/py__test_geo381_key_exact",
+  "schema": "geometry-native-suite/1"
+}

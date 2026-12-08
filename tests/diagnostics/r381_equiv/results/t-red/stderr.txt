@@ -1,0 +1,23 @@
+test_every_key_byte_and_unaligned_length_provider_identity (__main__.ExactShortKeys.test_every_key_byte_and_unaligned_length_provider_identity) ... ok
+test_ordered_graph_values_callbacks_failure_prefix_reset_and_seal (__main__.ExactShortKeys.test_ordered_graph_values_callbacks_failure_prefix_reset_and_seal) ... ok
+test_real_512_history_terminal_byte_equivalence_and_work_budget (__main__.ExactShortKeys.test_real_512_history_terminal_byte_equivalence_and_work_budget) ... FAIL
+
+======================================================================
+FAIL: test_real_512_history_terminal_byte_equivalence_and_work_budget (__main__.ExactShortKeys.test_real_512_history_terminal_byte_equivalence_and_work_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/geometry381-equiv-repo/tests/test_geo381_key_exact.py", line 231, in test_real_512_history_terminal_byte_equivalence_and_work_budget
+    self.assertEqual([0, 0, 0], work["generic_memcmp"][:3], WORK_MARKER + " n=" + str(count))
+AssertionError: Lists differ: [0, 0, 0] != [391399, 499521, 165637]
+
+First differing element 0:
+0
+391399
+
+- [0, 0, 0]
++ [391399, 499521, 165637] : R381_KEY_EXACT_SHORT_COMPARE_WORK n=111
+
+----------------------------------------------------------------------
+Ran 3 tests in 30.810s
+
+FAILED (failures=1)
