@@ -124,6 +124,9 @@ static void json_grid_rule_candidate_error(const char *code,const char *error)
     fputs(",\"error\":",stdout);js_string(error);fputs("}\n",stdout);
 }
 
+/* Defined with the scene-import owner (scene-import-bridge.inc). */
+static bool scene_load_token_current(uint32_t token);
+
 static void cmd_grid_rule_candidate_query(const char *command)
 {
     if (!command || strlen(command)>=SCENE_MAX_LINE || !utf8_is_valid(command)) {
@@ -139,6 +142,11 @@ static void cmd_grid_rule_candidate_query(const char *command)
         (strcmp(tokens[3],"before") && strcmp(tokens[3],"after")) ||
         !grid_rule_query_request(tokens+4,count-4,&request)) {
         json_grid_rule_candidate_error("QUERY_INVALID","grid-rule-candidate-query reference|engineering TOKEN side before|after system|binding|grid ID rule K cell I J 或 rect U0 V0 U1 V1 mode exact|sample limit 1..1024");return;
+    }
+    /* A current scene import owns its token in g_load_*, not g_preview: it is
+     * the wrong kind, not stale (P473-1). Do not touch or consume it. */
+    if (scene_load_token_current(token)) {
+        json_grid_rule_candidate_error("CANDIDATE_KIND","此令牌屬於其他候選種類");return;
     }
     if (!g_preview.ready || !g_preview.valid || !g_preview.transaction || g_preview.token!=token) {
         json_grid_rule_candidate_error("CANDIDATE_STALE","候選不存在、無效或令牌已過期；請重新預覽");return;
