@@ -1,0 +1,52 @@
+{
+  "schema": "geometry-native-measurement/1",
+  "shard": null,
+  "commit_sha": "7de48218d0fa98d49f7f4d4ab7663dde09d9f8f5",
+  "universe": [
+    "py:test_domain_decoupling_compatibility"
+  ],
+  "selected": [
+    "py:test_domain_decoupling_compatibility"
+  ],
+  "rows": [
+    {
+      "name": "py:test_domain_decoupling_compatibility",
+      "counted": true,
+      "total": 14,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 3.384453773498535,
+      "ran": true,
+      "process_exit_code": 0,
+      "allowed_skips": 0,
+      "env_problem": false,
+      "crashed": false,
+      "expected_problem": ""
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 3.7025420350000786,
+  "registry_errors": [],
+  "expected_problems": [],
+  "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+  "timings_sha256": null,
+  "acceptance": false,
+  "census_pending": false,
+  "expected_candidate": null,
+  "suite_binding": {
+    "name": "py:test_domain_decoupling_compatibility",
+    "declaration_sha256": "361877bb3b4e461ee9aa0b53da5cc72b7d8062bc6bd2e5d77bdd0a4357aeee63",
+    "files": {
+      "tests/test_domain_decoupling_compatibility.py": {
+        "bytes": 12648,
+        "sha256": "c97ac89ae2f47e68413f8de34d8b66816a1a463af8c5d2d61eace7ffb32b8d1f",
+        "lf_sha256": "c97ac89ae2f47e68413f8de34d8b66816a1a463af8c5d2d61eace7ffb32b8d1f"
+      }
+    }
+  },
+  "source_stable": true,
+  "ci_run_id": null,
+  "ci_run_attempt": null,
+  "ci_job": null
+}

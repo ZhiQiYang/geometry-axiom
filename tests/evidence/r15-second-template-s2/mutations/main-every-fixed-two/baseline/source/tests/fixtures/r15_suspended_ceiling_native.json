@@ -1,0 +1,258 @@
+{
+  "schema": "r15-native-oracle-fixtures/1",
+  "note": "Explicit synthetic coordination geometry. Counts are geometric spans, not stock quantities or fabrication lengths.",
+  "cases": [
+    {
+      "name": "A",
+      "input": {
+        "width": 3600,
+        "height": 2400,
+        "min_u": 0,
+        "min_v": 0,
+        "module_across": 600,
+        "module_along": 600,
+        "first_across": 600,
+        "first_along": 600,
+        "main_every": 2,
+        "main_axis": 1,
+        "rotated": false,
+        "shift": 0,
+        "reverse": false,
+        "face_revision": 9,
+        "rules_revision": 6
+      },
+      "hand": {
+        "counts": [
+          4,
+          3,
+          12,
+          8
+        ],
+        "spans": [
+          12000,
+          7200,
+          10800,
+          4800
+        ],
+        "count": 27,
+        "total": 34800
+      }
+    },
+    {
+      "name": "B",
+      "input": {
+        "width": 3600,
+        "height": 2400,
+        "min_u": 0,
+        "min_v": 0,
+        "module_across": 1200,
+        "module_along": 600,
+        "first_across": 1200,
+        "first_along": 600,
+        "main_every": 1,
+        "main_axis": 1,
+        "rotated": false,
+        "shift": 0,
+        "reverse": false,
+        "face_revision": 9,
+        "rules_revision": 6
+      },
+      "hand": {
+        "counts": [
+          4,
+          2,
+          9,
+          0
+        ],
+        "spans": [
+          12000,
+          4800,
+          10800,
+          0
+        ],
+        "count": 15,
+        "total": 27600
+      }
+    },
+    {
+      "name": "C",
+      "input": {
+        "width": 2501,
+        "height": 1901,
+        "min_u": 0,
+        "min_v": 0,
+        "module_across": 1200,
+        "module_along": 600,
+        "first_across": 1200,
+        "first_along": 600,
+        "main_every": 1,
+        "main_axis": 1,
+        "rotated": false,
+        "shift": 0,
+        "reverse": false,
+        "face_revision": 9,
+        "rules_revision": 6
+      },
+      "hand": {
+        "counts": [
+          4,
+          2,
+          9,
+          0
+        ],
+        "spans": [
+          8804,
+          3802,
+          7503,
+          0
+        ],
+        "count": 15,
+        "total": 20109
+      }
+    },
+    {
+      "name": "D",
+      "input": {
+        "width": 3600,
+        "height": 2400,
+        "min_u": -300,
+        "min_v": 500,
+        "module_across": 600,
+        "module_along": 600,
+        "first_across": 600,
+        "first_along": 600,
+        "main_every": 2,
+        "main_axis": 1,
+        "rotated": true,
+        "shift": 0,
+        "reverse": false,
+        "face_revision": 9,
+        "rules_revision": 6
+      },
+      "hand": {
+        "counts": [
+          4,
+          3,
+          12,
+          8
+        ],
+        "spans": [
+          12000,
+          7200,
+          10800,
+          4800
+        ],
+        "count": 27,
+        "total": 34800
+      }
+    },
+    {
+      "name": "E",
+      "input": {
+        "width": 2800,
+        "height": 2100,
+        "min_u": 0,
+        "min_v": 0,
+        "module_across": 700,
+        "module_along": 350,
+        "first_across": 350,
+        "first_along": 350,
+        "main_every": 2,
+        "main_axis": 1,
+        "rotated": false,
+        "shift": 0,
+        "reverse": false,
+        "face_revision": 9,
+        "rules_revision": 6
+      },
+      "hand": {
+        "counts": [
+          4,
+          2,
+          15,
+          12
+        ],
+        "spans": [
+          9800,
+          4200,
+          14000,
+          4200
+        ],
+        "count": 33,
+        "total": 32200
+      }
+    },
+    {
+      "name": "F",
+      "input": {
+        "width": 900,
+        "height": 700,
+        "min_u": 0,
+        "min_v": 0,
+        "module_across": 600,
+        "module_along": 600,
+        "first_across": 300,
+        "first_along": 300,
+        "main_every": 2,
+        "main_axis": 1,
+        "rotated": false,
+        "shift": 0,
+        "reverse": false,
+        "face_revision": 9,
+        "rules_revision": 6
+      },
+      "hand": {
+        "counts": [
+          4,
+          1,
+          2,
+          0
+        ],
+        "spans": [
+          3200,
+          700,
+          900,
+          0
+        ],
+        "count": 7,
+        "total": 4800
+      }
+    },
+    {
+      "name": "G",
+      "input": {
+        "width": 3600,
+        "height": 2400,
+        "min_u": 0,
+        "min_v": 0,
+        "module_across": 600,
+        "module_along": 600,
+        "first_across": 600,
+        "first_along": 600,
+        "main_every": 2,
+        "main_axis": 0,
+        "rotated": false,
+        "shift": 0,
+        "reverse": false,
+        "face_revision": 9,
+        "rules_revision": 6
+      },
+      "hand": {
+        "counts": [
+          4,
+          2,
+          15,
+          6
+        ],
+        "spans": [
+          12000,
+          7200,
+          12000,
+          3600
+        ],
+        "count": 27,
+        "total": 34800
+      }
+    }
+  ]
+}

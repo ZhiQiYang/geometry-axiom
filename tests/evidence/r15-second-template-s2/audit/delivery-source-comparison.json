@@ -1,0 +1,19 @@
+{
+  "schema": "r15-draft-delivery-comparison/1",
+  "kind": "evidence packaging note, not an execution receipt",
+  "changes": "native.h adds only two comment lines documenting four perimeter coordination members; native.c is identical",
+  "files": [
+    {
+      "name": "native.h",
+      "draft_sha256": "ee20b253e554413a196d48bd7631212180474ad526af08c7d8122e44d8043883",
+      "product_sha256": "9a9c5be380fb936729d22dd5d7ea2b2838f8e5bef4c22ecedee84fafbf50e0cb",
+      "same_bytes": false
+    },
+    {
+      "name": "native.c",
+      "draft_sha256": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+      "product_sha256": "043cdcf6da04b555337dab56fa0a39fc284ef6c9cc317bea2566943a8e00ac3e",
+      "same_bytes": true
+    }
+  ]
+}
