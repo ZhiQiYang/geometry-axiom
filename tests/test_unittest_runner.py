@@ -214,6 +214,21 @@ X1_ADDED_COUNTS = {
     'py:test_x1_existing_fill': 14,
 }
 
+# H7 (#546): approved stage-two suites and their adopted formal census.
+H7_ADDED_COUNTS = {
+    'node:h7-stage2-adapter': 17,
+    'node:h7-stage2-browser': 8,
+    'node:h7-stage2-display': 19,
+    'node:h7-stage2-fixture': 10,
+    'node:h7-stage2-flow': 44,
+    'node:h7-stage2-judge': 20,
+    'node:h7-stage2-mesh': 33,
+    'node:h7-stage2-runner': 10,
+}
+H7_ADDED_SUITES = frozenset(H7_ADDED_COUNTS)
+H7_ADDED_ORDERS = {name: 'new/' + name.replace(':', '__') for name in H7_ADDED_SUITES}
+H7_ADDED_COSTS = dict.fromkeys(H7_ADDED_SUITES, 2000)
+
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
 
@@ -439,6 +454,19 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(sum(map(len, six)), len(suites))
         self._assert_six_native_workflow()
         self._assert_rejected_trial_capacity_and_ties()
+        # H7 is a current-registry contract. Keep these exact assertions out
+        # of the frozen 321-suite replay used by L4 and R205D adversaries.
+        rows = native_registry.load_registry(run_all.ROOT)
+        added = native_shards.added_suite_costs()
+        h7_rows = [row for row in rows if row['name'] in H7_ADDED_SUITES]
+        self.assertEqual(len(H7_ADDED_SUITES), len(h7_rows),
+                         'H7_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(H7_ADDED_ORDERS, {row['name']: row['order'] for row in h7_rows},
+                         'H7_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(H7_ADDED_COUNTS, {row['name']: row['expected'].get('count') for row in h7_rows},
+                         'H7_NEW_SUITES_EXACT_CENSUS')
+        self.assertEqual(H7_ADDED_COSTS, {name: added.get(name) for name in H7_ADDED_SUITES},
+                         'H7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
 
     def _assert_rejected_trial_capacity_and_ties(self):
         # Count actual scoring work, not runner seconds. Every shard is
