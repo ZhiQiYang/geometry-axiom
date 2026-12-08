@@ -1,0 +1,35 @@
+.FF...F.
+======================================================================
+FAIL: test_actual_native_core_cannot_include_each_installed_template (test_r15_second_template_direction.SecondTemplateDirection.test_actual_native_core_cannot_include_each_installed_template)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_second_template_direction.py", line 156, in test_actual_native_core_cannot_include_each_installed_template
+    self.copy_template(target)
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_second_template_direction.py", line 78, in copy_template
+    self.assertEqual(1, len(entries), "R15_SECOND_TEMPLATE_W_REGISTRATION: " + relative)
+AssertionError: 1 != 0 : R15_SECOND_TEMPLATE_W_REGISTRATION: geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_actual_native_core_cannot_reach_any_template_through_header (test_r15_second_template_direction.SecondTemplateDirection.test_actual_native_core_cannot_reach_any_template_through_header)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_second_template_direction.py", line 166, in test_actual_native_core_cannot_reach_any_template_through_header
+    self.copy_template(target)
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_second_template_direction.py", line 78, in copy_template
+    self.assertEqual(1, len(entries), "R15_SECOND_TEMPLATE_W_REGISTRATION: " + relative)
+AssertionError: 1 != 0 : R15_SECOND_TEMPLATE_W_REGISTRATION: geometry-templates/suspended_ceiling/native.h
+
+======================================================================
+FAIL: test_native_second_template_is_registered_and_uses_only_core (test_r15_second_template_direction.SecondTemplateDirection.test_native_second_template_is_registered_and_uses_only_core)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_second_template_direction.py", line 144, in test_native_second_template_is_registered_and_uses_only_core
+    self.copy_template(SECOND + name)
+  File "/tmp/r15-second-template-s2-20261209/tests/test_r15_second_template_direction.py", line 78, in copy_template
+    self.assertEqual(1, len(entries), "R15_SECOND_TEMPLATE_W_REGISTRATION: " + relative)
+AssertionError: 1 != 0 : R15_SECOND_TEMPLATE_W_REGISTRATION: geometry-templates/suspended_ceiling/native.h
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.531s
+
+FAILED (failures=3)

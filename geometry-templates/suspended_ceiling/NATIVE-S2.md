@@ -6,9 +6,9 @@
 
 - 基底：main `16f64b652bf9100c8db1d563dbba5b1c7f42a459`。
 - 分支：`codex/r15-second-template-s2-20261209`。
-- T commit：`7de48218d0fa98d49f7f4d4ab7663dde09d9f8f5`；P 與證據另以後續 commit 交付，不改寫 T。
+- 遠端 T commit：`d48dd69a3eb64718bc31792c02c2db1eb8120bc6`；P commit：`fbaf5bb56d054dee0dccaa7dae9aba9d878b430c`。原執行的本機 T/P 與遠端逐 tree 相同，映射及未改寫的原收據見證據索引。
 - 交付層級：原生／測試片的 L2 候選；R15 既有分層與守門 L3 不因本片升級。此內部架構片沒有新增 App 操作路徑，不宣稱 L4／L5。
-- `公理層.md`、全部 70 個正式登錄 K 來源、既有木工模板、宿主、UI 與既有測試／夾具保持 bytes 原樣。`geometry-core/domain-decoupling/` 只新增兩份 **W 層來源登錄**，不是更改 K 實作。
+- `公理層.md`、全部 70 個正式登錄 K 來源、既有木工模板、宿主、UI 與木工／既有產品測試及夾具保持 bytes 原樣。`geometry-core/domain-decoupling/` 只新增兩份 **W 層來源登錄**，不是更改 K 實作。共用 `test_unittest_runner.py` 僅精確登錄本片兩套的所有權、計數與正式量測成本；原歷史集合、等式和測試方法數保留。
 
 完整原件在 [tests/evidence/r15-second-template-s2](../../tests/evidence/r15-second-template-s2/README.md)。正式 CI 狀態以本分支 PR 的當前 head 為準；本機原始執行與正式 census／成本／freshness 分開記錄，作者不自批可合併。
 
@@ -66,12 +66,22 @@ A 的料單明細是：周邊 2400×2、3600×2；主架 2400×3；橫副架 600
 | 方向守門 P | 同一份 8 項全部通過，0 skip。全部 70 個 K 來源、真木工／rectangular／明架 C header、Python／JavaScript 以及未知第三域皆有負控制，未登錄來源也被擋。 |
 | 三個原生語意撤回 | `main_every` 硬寫 2、世界 x 偏 1 mm、BOM 總跨度偏 1 mm：均 0／1／0。九個 phase 的編譯、連結與 client 全正常 exit 0，僅既有完整 oracle 在突變 phase 產生普通 AssertionError。 |
 | 架構掃描 | 原 `architecture_contract.py` 全產品掃描 `ok=true`、diagnostics=[]；原 scanner 205 項單元驗證亦通過。未修改 scanner 或方向表。 |
-| 舊測試基準 | main 原 runner：30 套344項全綠，0 skip；20套明名木工240項、rectangular三套24項、其餘來源／域／保存80項。最終 P 的重建與逐套收據另附，不以 main 基準冒稱最終 head 已驗。 |
+| 舊測試基準與 P 回歸 | main 與最終 P 的原 runner 各跑相同30套344項，全綠、0 skip；20套明名木工240項、rectangular三套24項、其餘來源／域／保存80項。P 的重建、鎖阻擋與補跑原件均保留；30份有效 P 報告仍為局部 `acceptance=false`。 |
 | #502 精確原件 | 六檔 Git blob SHA 逐一匹配後，原14項在 main 的未改 K 上全部通過。它仍是獨立的上游研究原件，不將其未合併程式當成本分支已擁有。 |
 
 局部獨立審稿還有 ASan＋UBSan 的960組研究輸入：288成功、672容量等明確拒絕，皆驗支承、世界座標、BOM及拒絕不改結果；另兩個大數邊界。這是當時 P 草稿的局部審查，不替代正式 suite／CI；LeakSanitizer 因 ptrace 環境不可用而未驗。
 
-兩個新 suite 由原工具登錄為 `pending-ci-census`、`acceptance=false`。正式量測與成本採入前，原 `run_all` 的 registry gate 仍會拒絕；沒有手填 expected/cost、降低原斷言或改 golden。
+兩個新 suite 最初由原工具登錄為 `pending-ci-census`；保留原 aggregate 因 `R386_NATIVE_EXACT_EXPECTED` 拒絕的原件。其後正式工作流程在遠端 P 真跑，由原 `import_ci_cost` 校驗官方 run/job/checkout/artifact 原件、ZIP digest、source binding，生成 census 與成本；沒有手填 expected、修改測量秒數或改 golden。
+
+| 正式工作流程 | 結果 | 收據用途 |
+|---|---|---|
+| [依賴守門量測 48031438572](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48031438572) | 8/8；0 fail/skip；1.9022598266601562秒 | 原 census 為8；規劃上界10000ms是明示餘裕，不是實測耗時。 |
+| [原生 oracle 量測 48031570251](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48031570251) | 18/18；0 fail/skip；0.5229096412658691秒 | 原 census 為18；規劃上界5000ms。 |
+| [Architecture evidence 48031133910](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48031133910) | success；原完整架構命令通過 | 不可變 bundle 原樣新增採入，原 `evidence_architecture.py check` exit0；固定歷史三檔不動。 |
+
+兩份量測仍標 `acceptance=false`，不代表完整六片驗收。採入後，原共用歷史預算測試在 R396 對兩個未列名稱產生普通斷言紅；只加本片兩套的精確 name/order/count/cost 後，同一測試轉綠，歷史集合與等式不變。未知第三套即使有同名正成本，在已驗證 timing_profile 的 checkpoint 之後仍被原 R396 普通斷言擋住（0/1/0）。這是守門擴充，沒有放寬木工測試。
+
+新增根層測試會改變 bridge mutation 的 oracle 閉包，既有突變收據必須由最終來源重跑；整張 PR 的 freshness／六片／browser 結果另以當前 head 的正式 CI 判斷，不能用上述三個綠燈替代。
 
 重跑本片測試：
 
@@ -144,5 +154,5 @@ python -B tests/architecture_contract.py --root . --manifest geometry-core/domai
 
 - 本片最小路徑沒有接入完整 K typed graph、候選、取消／提交／復原、正式 World、保存或 App。不能據此宣稱整個 R15 已完成。
 - Windows／MSVC、真手機／瀏覽器、商品型材、端接、錨固、力學／消防／抗震與施工可行性未查證；這片沒有新增 UI，故無新增 App 驗收入口。
-- 正式 suite census／成本、fresh mutation／architecture 證據及整張 PR CI 由原守門判斷。若權限或環境無法採入，交付留言列「需要維護方」，不把本地綠燈改稱 CI 綠燈。
+- 正式 suite census／成本與 architecture bundle 已有上述原件；fresh mutation 證據及整張 PR CI 仍由原守門判斷。若正式執行受阻，交付留言列出當下 run／首個失敗，不把局部綠燈改稱完整 CI 綠燈。
 - 未合併、不刪分支；後續獨立審查仍須固定當下 head/main，作者不自批可合併。
