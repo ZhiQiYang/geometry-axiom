@@ -718,6 +718,16 @@ document.addEventListener("keydown", e => {
           (e.target.closest?.("#canvasViewport,#canvasOfflineView") && (menuKey || e.key === "Tab"))) return;
     }
     e.stopImmediatePropagation();
+    // Keep native focus, cancel, and retry reachable in the current grid modal.
+    // Its existing close path still owns busy/confirmation/draft guards.
+    const gridWorkspace=e.target.closest?.("#infiniteGridWorkspace[open]");
+    if (gridWorkspace && !gridWorkspace.querySelector("#igDiscardConfirmation") &&
+        (e.key === "Tab" || e.key === "Escape")) return;
+    const trialRetry=$("igTrialRetry");
+    if (trialRetry && e.target === trialRetry && !trialRetry.hidden && !trialRetry.disabled &&
+        gridWorkspace && (e.key === "Enter" || e.key === " ")) return;
+    if (gridWorkspace && e.target === $("igClose") && !e.target.disabled &&
+        !gridWorkspace.querySelector("#igDiscardConfirmation") && (e.key === "Enter" || e.key === " ")) return;
     if (e.key === "Escape" && window.AssemblyWorkspace?.canCloseForRecovery) {
       e.preventDefault();AssemblyWorkspace.close();$("connectionRetry").focus();return;
     }
