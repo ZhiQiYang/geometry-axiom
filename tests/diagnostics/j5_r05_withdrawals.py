@@ -13,6 +13,24 @@ import time
 # protects the original assertion; the old single-site withdrawal survives.
 MUTATIONS = [{'name': 'PARTIAL_READ_AS_ABSENT', 'marker': 'R05_F4B_PARTIAL_NOT_ABSENT', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': 'if(saved&&found&&typed(baseline,want)&&current.data.live===true&&current.data.complete===true){', 'after': 'if(saved&&found&&typed(baseline,want)&&current.data.live===true){'}, {'file': 'geometry-web/identity-ledger.js', 'before': '(graph.data.complete !== true || graph.data.live !== true);', 'after': '(graph.data.live !== true);'}]}, {'name': 'DROP_SOURCE_CHECKS', 'marker': 'R05_F4B_SOURCE_CHECKS_PRESENT', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': 'sourceChecks:modelSourceChecks(record,baseline,result.graph,rows)', 'after': 'sourceChecksOmitted:modelSourceChecks(record,baseline,result.graph,rows)'}]}, {'name': 'INVENT_PROJECT_SCOPE', 'marker': 'R05_F4B_SCOPE_NOT_INVENTED', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': "scopeProof:'unverified'", 'after': "scopeProof:'proved'"}]}, {'name': 'CLAIM_PHYSICAL_SAMENESS', 'marker': 'R05_F4B_NO_PHYSICAL_IDENTITY', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': "physicalSameness:'unverified'", 'after': "physicalSameness:'proved'"}]}, {'name': 'COLLAPSE_EQUAL_ROWS', 'marker': 'R05_F4B_NO_DIMENSION_DEDUP', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': 'const result=rows.map(row=>{', 'after': 'const result=rows.slice(0,1).map(row=>{'}]}, {'name': 'IGNORE_LEDGER_ACTIVATION', 'marker': 'R05_F4B_ACTIVE_LEDGER_REQUIRED', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': "else if(current.data.identityLedger?.active!==true)status='inactive';", 'after': "else if(current.data.identityLedger?.active!==true)status='same-mark';"}]}, {'name': 'IGNORE_PLACEMENT_ROOT', 'marker': 'R05_F4B_LOCAL_TWO_ROOTS', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': 'localIncarnationComparison:[local(timberRoot),local(placementRoot)]', 'after': 'localIncarnationComparison:[local(timberRoot),local(timberRoot)]'}]}, {'name': 'RECREATE_AS_CONTINUOUS', 'marker': 'R05_F4B_RECREATE_NOT_CONTINUOUS', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': "else status=found.status==='continuous'?(typed(current,want)?'same-mark':'unknown'):found.status;", 'after': "else status=found.status==='continuous'||(want.kind==='timber'&&found.status==='replaced')?'same-mark':found.status;"}]}, {'name': 'DEFINITION_USES_VALUE', 'marker': 'R05_F4B_DEFINITION_NOT_VALUE', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': "definition:axis('definitionFingerprint')", 'after': "definition:axis('valueFingerprint')"}]}, {'name': 'VALUE_USES_DEFINITION', 'marker': 'R05_F4B_VALUE_INDEPENDENT', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': "effectiveValues:axis('valueFingerprint')", 'after': "effectiveValues:axis('definitionFingerprint')"}]}, {'name': 'IGNORE_SOURCE_CLOSURE', 'marker': 'R05_F4B_CLOSURE_CHANGE', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': ':freshness(baseline,current,roots)};', 'after': ":{contentStatus:'consistent'}};"}]}, {'name': 'IGNORE_EXACT_SUPPORT', 'marker': 'R05_F4B_SUPPORT_NOT_ROOT_HASH', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': "equal(a,b)?'consistent':'changed'", 'after': "'consistent'"}]}, {'name': 'IGNORE_NATIVE_COMPLETENESS', 'marker': 'R05_F4B_COMPLETE_NATIVE_REQUIRED', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': 'const complete=baseline.data.complete===true&&current.data.complete===true&&current.data.live===true;', 'after': 'const complete=true;'}]}, {'name': 'UNKNOWN_SUPPORT_AS_EXACT', 'marker': 'R05_F4B_UNKNOWN_SUPPORT_NOT_EQUAL', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': "!complete||!exact(a)||!exact(b)?'unchecked'", 'after': "!complete?'unchecked'"}]}, {'name': 'MISSING_ROOT_AS_EQUAL', 'marker': 'R05_F4B_MISSING_ROOT', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': "if(!haveRoots)return 'missing';", 'after': "if(!haveRoots)return 'consistent';"}]}, {'name': 'TYPED_ROOT_AS_MAP_KEY', 'marker': 'R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': 'const haveRoots=[timberRoot,placementRoot].every(root=>typed(baseline,root)&&typed(current,root));', 'after': 'const haveRoots=roots.every(k=>baseline.nodes.has(k)&&current.nodes.has(k));'}]}, {'name': 'BASELINE_LOCAL_TYPED_ROOT', 'marker': 'J5_R05_LOCAL_TYPED_ROOT:baseline:wrong-id', 'targets': [{'file': 'geometry-web/source-inspector.js', 'before': 'if(saved&&found&&typed(baseline,want)&&current.data.live===true&&current.data.complete===true){', 'after': 'if(saved&&found&&current.data.live===true&&current.data.complete===true){'}]}, {'name': 'NATIVE_LEDGER_TYPED_ROOT', 'marker': 'J5_R05_LEDGER_TYPED_GRAPH:wrong-id', 'targets': [{'file': 'geometry-web/identity-ledger.js', 'before': 'root.uncovered || malformedNativeRoot || incompleteNativeRead)', 'after': 'root.uncovered || incompleteNativeRead)'}]}, {'name': 'NATIVE_LEDGER_COMPLETE_READ', 'marker': 'J5_R05_LEDGER_NATIVE_READ:complete:present', 'targets': [{'file': 'geometry-web/identity-ledger.js', 'before': 'root.uncovered || malformedNativeRoot || incompleteNativeRead)', 'after': 'root.uncovered || malformedNativeRoot)'}]}, {'name': 'ORIGINAL_FIXTURE_BYTE_PIN', 'marker': 'J5_R05_FIXTURE_SHA256', 'targets': [{'file': 'tests/fixtures/r05_source_checks.json', 'before': '"schema":"l467-native-source-evidence/1"', 'after': '"schema":"l467-native-source-evidence/2"'}]}]
 
+MUTATIONS.extend([
+    {'name': 'DROP_NATIVE_READ_FAULT', 'marker': 'R05_S1_INVALID_READ_PREVIEW:wrong-kind',
+     'targets': [{'file': 'geometry-web/identity-ledger.js',
+                  'before': "{readFault: incompleteNativeRead ? 'incomplete-read' : 'malformed-root'}",
+                  'after': '{}'}]},
+    {'name': 'INVALID_READ_PREVIEW_GATE', 'marker': 'R05_S1_INVALID_READ_PREVIEW:wrong-kind',
+     'targets': [{'file': 'geometry-web/identity-ledger.js',
+                  'before': '      root?.readFault ||\n', 'after': ''}]},
+    {'name': 'INVALID_READ_CONFIRM_GATE', 'marker': 'R05_S1_INVALID_READ_CONFIRM:wrong-kind',
+     'targets': [{'file': 'geometry-web/identity-ledger.js',
+                  'before': '      if (reviewed[i]?.readFault || live[i]?.readFault) return {ok: false, code: "STALE"};\n',
+                  'after': ''}]},
+    {'name': 'INVALID_READ_MESSAGE', 'marker': 'R05_S1_READ_FAULT_MESSAGE_REQUESTS_REREAD',
+     'targets': [{'file': 'geometry-web/model-update-app.js',
+                  'before': "current.judged.some(root => root.readFault) ? '來源讀取不完整或不一致，請重新開啟並檢查來源後再預覽。' : '有來源已不存在、已重建或衝突。請明確移除或改指後再預覽。'",
+                  'after': "'有來源已不存在、已重建或衝突。請明確移除或改指後再預覽。'"}]},
+])
+
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
@@ -85,7 +103,7 @@ def main():
             folder = out/name
             folder.mkdir()
             baseline,_ = run(folder,'baseline')
-            assert baseline['exit']==0 and baseline['tests']==13 and baseline['pass']==13
+            assert baseline['exit']==0 and baseline['tests']==16 and baseline['pass']==16
             assert baseline['skipped']==0 and baseline['cancelled']==0
             (folder/'withdrawal.patch').write_text(''.join(patches),encoding='utf-8',newline='\n')
             for rel,changed in changes.items():
@@ -96,11 +114,11 @@ def main():
                 for rel in changes:
                     (root/rel).write_bytes(originals[rel])
             restored,_ = run(folder,'restored')
-            ok = (withdrawn['exit']==1 and withdrawn['tests']==13 and withdrawn['fail']>0
+            ok = (withdrawn['exit']==1 and withdrawn['tests']==16 and withdrawn['fail']>0
                   and withdrawn['skipped']==0 and withdrawn['cancelled']==0
                   and only_assertion_failures(withdrawn)
                   and re.search(r'AssertionError(?: \[[^\]]+\])?: [^\n]*'+re.escape(marker), text)
-                  and restored['exit']==0 and restored['tests']==13 and restored['pass']==13
+                  and restored['exit']==0 and restored['tests']==16 and restored['pass']==16
                   and restored['skipped']==0 and restored['cancelled']==0
                   and all((root/path).read_bytes()==originals[path] for path in changes))
             for item in target_rows:

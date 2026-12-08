@@ -96,7 +96,7 @@ typed root 保留 uint32（含 0），不以 live ID、label、尺寸、componen
 
 ## R05 F4b 前置片：逐列來源診斷
 
-`deriveModelSchedule` 追加唯讀 `sourceChecks`，不改既有料單列、CSV 或保存格式。
+`deriveModelSchedule` 追加唯讀 `sourceChecks`，不改既有料單列、CSV schema 或保存格式。
 每一明選原生列對應一個診斷列，包含 typed `timberRoot` 與 `placementRoot`，
 以及 `localIncarnationComparison`、`definition`、`effectiveValues`、
 `exactSupport`、`sourceContent`。零號根合法；相同尺寸的不同角材仍各自保留。
@@ -118,7 +118,9 @@ R57(3) 回 `absent`，保留既有完整讀取與局部缺讀的區別。整體�
 `sourceContent` 仍使用既有 `freshness`。支承另外比較原生 exact 資料與 owner；
 任一端非 exact、資料不完整或根缺失，不會因兩端未知值相等就回報支承一致。
 
-診斷不修改 World、歷史、模型紀錄、dirty 或既有 CSV；不新增 itemKey、
+診斷不修改 World、歷史、模型紀錄或 dirty；有效完整資料的既有 CSV 輸出不變。
+無效讀取原先誤判的 `snapshot_identity_continuity` 會更正為 `unknown`，
+這是既有診斷欄位的錯誤修正，不新增 CSV 欄位。不新增 itemKey、
 同件附件、跨模型合計或裁切 `/2` 入口。完整 F4b 的十處條文全文已核可，
 但尚待 #540 採入主線；完整來源取得／owner 守門、明示同件及保存／過期契約
 不能直接用診斷旗標取代。S1 本身依現行 K3（尤其 I72 的唯讀檢查）獨立續審，
@@ -138,6 +140,7 @@ S3 的 itemKey／takeoff-set／同件附件、跨表示合計、正式裁切 `/2
 
 原 `tests/test_model_snapshot_schedule.js` 與 `node:tests-js` 計數不動。
 十個 S1 案例原樣移到 `tests/test_j5_r05_source_diagnostics.cjs`，加上三個 J5 回歸，
+本輪另加無效讀取預覽、確認與恢復提示三案，共十六案；具名實體撤回共二十四項。
 以官方 initializer 產生 `node:j5_r05_source_diagnostics` 的 pending 宣告。
 套用端須在最終合流來源以原 Native suite measurement／import-suite 採正式
 census 與成本，並用原 Mutation／Architecture 工具重驗 freshness、需要時真重產。
@@ -153,3 +156,4 @@ key／kind／id 互相矛盾時，另附當次判定的 `readFault`。這是讀�
 合法的舊引用缺記號仍可人工明選；完整有效讀取中的 absent／replaced／conflict
 仍沿原明示決定規則處理。依據為 D59／D62、I70、I75(a)(b)(g) 與 R57。
 確認前即使狀態同為 unknown、目前記號亦相同，重新讀取無效仍不得提交。
+無效讀取的預覽提示要求重新開啟並檢查來源，不引導使用者以移除／改指解除讀取失敗。
