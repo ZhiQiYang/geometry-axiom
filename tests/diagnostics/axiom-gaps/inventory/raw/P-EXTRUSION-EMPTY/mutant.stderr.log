@@ -1,0 +1,17 @@
+test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces (test_geometry_kernel_geometry.KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces) ... FAIL
+
+======================================================================
+FAIL: test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces (test_geometry_kernel_geometry.KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bmz5r8n8/tests/test_geometry_kernel_geometry.py", line 136, in test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces
+    self.assertEqual("6000", result["volume_mm3"])
+AssertionError: '6000' != '0'
+- 6000
++ 0
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+FAILED (failures=1)

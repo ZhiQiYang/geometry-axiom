@@ -1,0 +1,6 @@
+_ax_i4_empty_space.scene           FAIL 輸出缺少「狀態：部分」
+room_box.scene                     PASS
+
+1/2 通過；斷言失敗 1；環境／執行失敗 0
+Oracle coverage: {"geometry-output": 2}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 2, "counts": {"pass": 1, "fail": 1, "infrastructure": 0}, "oracle_counts": {"geometry-output": 2}, "cases": [{"scene": "_ax_i4_empty_space.scene", "status": "fail", "detail": "FAIL 輸出缺少「狀態：部分」", "oracle": "geometry-output"}, {"scene": "room_box.scene", "status": "pass", "detail": "ok", "oracle": "geometry-output"}]}

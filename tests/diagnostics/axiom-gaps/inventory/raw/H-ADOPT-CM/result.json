@@ -1,0 +1,87 @@
+{
+  "id": "H-ADOPT-CM",
+  "clauses": [
+    "R58"
+  ],
+  "source": "geometry-web/evidence-links.js",
+  "old": "if(unit==='cm'){/* cm 精確乘十 */num*=10n;}",
+  "new": "if(unit==='cm'){/* cm 精確乘十 */num*=1n;}",
+  "tests": [
+    "tests/test_evidence_ledger_links.js"
+  ],
+  "scope": "外部觀察cm須精確乘十為mm",
+  "runtime": "node",
+  "source_sha256": "09101ccae2c69340d4bc1d6492514caf81e2d9790ed43a3d0021b3485e4ca721",
+  "source_line": 164,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ADOPT-CM/baseline.receipt.jsonl",
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "d307f70f6e1511f0d64694d13ae16e021082d073a3ca612508eceb341cdc1338",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "744043793b9982f2393af9f223a17830707521044b95b801914f0f8c7e2999f8",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ADOPT-CM/mutant.receipt.jsonl",
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "撤掉實作：cm 用浮點",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js",
+        "line": 136,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n\n'1' !== '10'\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n\n'1' !== '10'\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n\n'1' !== '10'\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n'1' !== '10'\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_evidence_ledger_links.js:138:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "289ed470adadc6cfd8c7bd13f7f1b29c6d3d7121278824e94b7197b8eede2aa6",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ADOPT-CM/restored.receipt.jsonl",
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "f8e60ee296c9c866d8d65f5a48e4094420593ed972d127f75755177af288be30",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

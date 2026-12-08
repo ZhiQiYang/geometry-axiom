@@ -1,0 +1,26 @@
+test_PF05_insufficient_can_save_and_X9_recomputes (tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes) ... FAIL
+
+======================================================================
+FAIL: test_PF05_insufficient_can_save_and_X9_recomputes (tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_support.py", line 117, in test_PF05_insufficient_can_save_and_X9_recomputes
+    self.assertEqual([[0,27,100,900,True],[27,273,left,right,False],[273,300,100,900,True]],
+AssertionError: Lists differ: [[0, 27, 100, 900, True], [27, 273, 8, 8, False], [273, 300, 100, 900, True]] != [[0, 27, 100, 900, True], [27, 273, 8, 8, True], [273, 300, 100, 900, True]]
+
+First differing element 1:
+[27, 273, 8, 8, False]
+[27, 273, 8, 8, True]
+
+- [[0, 27, 100, 900, True], [27, 273, 8, 8, False], [273, 300, 100, 900, True]]
+?                                           ^^^^
+
++ [[0, 27, 100, 900, True], [27, 273, 8, 8, True], [273, 300, 100, 900, True]]
+?                                           ^^^
+ : PF05_NATIVE_X9: 8/8 becomes insufficient without invalidating the legal fill
+
+----------------------------------------------------------------------
+Ran 1 test in 5.527s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"], "started": ["tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"], "total": 1, "failures": [{"test": "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_support.py\", line 117, in test_PF05_insufficient_can_save_and_X9_recomputes\n    self.assertEqual([[0,27,100,900,True],[27,273,left,right,False],[273,300,100,900,True]],\nAssertionError: Lists differ: [[0, 27, 100, 900, True], [27, 273, 8, 8, False], [273, 300, 100, 900, True]] != [[0, 27, 100, 900, True], [27, 273, 8, 8, True], [273, 300, 100, 900, True]]\n\nFirst differing element 1:\n[27, 273, 8, 8, False]\n[27, 273, 8, 8, True]\n\n- [[0, 27, 100, 900, True], [27, 273, 8, 8, False], [273, 300, 100, 900, True]]\n?                                           ^^^^\n\n+ [[0, 27, 100, 900, True], [27, 273, 8, 8, True], [273, 300, 100, 900, True]]\n?                                           ^^^\n : PF05_NATIVE_X9: 8/8 becomes insufficient without invalidating the legal fill\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

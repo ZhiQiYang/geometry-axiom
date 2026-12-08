@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/tmp/axiom-scoped-native-94pcbc3c/baseline-bridge",
+    "23a067e2ea7acee5ad815e816d169f18dd3e6cd4c37899caf2dd4cb145a7029c",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_R55/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 0,
+  "seconds": 0.5825570560000415,
+  "error": null,
+  "stdout": "restored.stdout",
+  "stderr": "restored.stderr",
+  "stdout_sha256": "ffe3ad7343ddd9b1be13742cc22da20f0b7553a19419c83aa819b9b82d45c399",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br04_new_ids_append_in_primary_then_sorted_tuple_order"
+    ],
+    "started": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br04_new_ids_append_in_primary_then_sorted_tuple_order"
+    ],
+    "total": 1,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "survived",
+  "failed": []
+}

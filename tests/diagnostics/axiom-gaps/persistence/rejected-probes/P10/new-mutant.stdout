@@ -1,0 +1,39 @@
+MUTATION_LOADED P10 geometry-web/room-candidate-draft.js da5fe53363d9ccb9a6fe3777c4a68d66db5395f8a2ed8e2086defa03834f4c5d
+✖ GAP_P10 I65: 256 checked dimension records persist without truncation (2.472336ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.536495
+
+✖ failing tests:
+
+test at tests/integration/axiom_gaps_persistence.cjs:143:1
+✖ GAP_P10 I65: 256 checked dimension records persist without truncation (2.472336ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception: I65 includes its exact 256-record boundary
+  Actual message: "房間候選的核對尺寸不合法。"
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:146:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: 房間候選的核對尺寸不合法。
+        at fail (/tmp/axiom-gaps-20261209/geometry-web/room-candidate-draft.js:14:35)
+        at validate (/tmp/axiom-gaps-20261209/geometry-web/room-candidate-draft.js:139:9)
+        at Object.persistValue (/tmp/axiom-gaps-20261209/geometry-web/room-candidate-draft.js:185:5)
+        at /tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:146:53
+        at getActual (node:assert:611:5)
+        at strict.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:146:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.start (node:internal/test_runner/test:1262:17),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }

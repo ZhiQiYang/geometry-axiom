@@ -1,0 +1,845 @@
+test_cell_limit_is_unsupported_not_invalid_or_partial (test_modeling_runtime.ModelingAcceptance.test_cell_limit_is_unsupported_not_invalid_or_partial) ... ok
+test_clearance_clips_only_declared_obstacles (test_modeling_runtime.ModelingAcceptance.test_clearance_clips_only_declared_obstacles) ... FAIL
+test_closed_inward_shell_is_not_a_composite_space (test_modeling_runtime.ModelingAcceptance.test_closed_inward_shell_is_not_a_composite_space) ... ok
+test_dependency_depth_and_expanded_keep_capacity_are_explicit (test_modeling_runtime.ModelingAcceptance.test_dependency_depth_and_expanded_keep_capacity_are_explicit) ... ok
+test_extension_forward_reference_is_not_silently_sorted_into_legality (test_modeling_runtime.ModelingAcceptance.test_extension_forward_reference_is_not_silently_sorted_into_legality) ... ok
+test_external_generator_diagnostics_and_partial_root_evidence (test_modeling_runtime.ModelingAcceptance.test_external_generator_diagnostics_and_partial_root_evidence) ... ok
+test_failed_edit_and_referenced_source_deletion_roll_back (test_modeling_runtime.ModelingAcceptance.test_failed_edit_and_referenced_source_deletion_roll_back) ... ok
+test_frame_change_recomputes_world_coordinates_and_cancel_is_atomic (test_modeling_runtime.ModelingAcceptance.test_frame_change_recomputes_world_coordinates_and_cancel_is_atomic) ... ok
+test_hashes_are_reproducible_and_ignore_presentation (test_modeling_runtime.ModelingAcceptance.test_hashes_are_reproducible_and_ignore_presentation) ... ok
+test_identical_reopened_preview_cannot_reuse_an_old_token (test_modeling_runtime.ModelingAcceptance.test_identical_reopened_preview_cannot_reuse_an_old_token) ... ok
+test_import_rebuild_rejects_rehashed_false_geometry (test_modeling_runtime.ModelingAcceptance.test_import_rebuild_rejects_rehashed_false_geometry) ... ok
+test_import_rejects_version_axes_and_hash_tampering (test_modeling_runtime.ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering) ... ok
+test_invalid_has_priority_over_missing_capability (test_modeling_runtime.ModelingAcceptance.test_invalid_has_priority_over_missing_capability) ... ok
+test_nonmanifold_three_face_edge_and_point_pinch_are_rejected (test_modeling_runtime.ModelingAcceptance.test_nonmanifold_three_face_edge_and_point_pinch_are_rejected) ... ok
+test_partial_is_root_atomic (test_modeling_runtime.ModelingAcceptance.test_partial_is_root_atomic) ... FAIL
+test_shell_purpose_is_required_and_calculation_cap_is_explicit (test_modeling_runtime.ModelingAcceptance.test_shell_purpose_is_required_and_calculation_cap_is_explicit) ... ok
+test_strict_inputs_reject_unknown_null_bool_and_float (test_modeling_runtime.ModelingAcceptance.test_strict_inputs_reject_unknown_null_bool_and_float) ... ok
+test_subgrid_definitions_remain_valid_model_base_sources (test_modeling_runtime.ModelingAcceptance.test_subgrid_definitions_remain_valid_model_base_sources)
+D19 definitions round-trip without changing the extrusion geometry. ... ok
+test_transaction_preview_confirm_and_live_spec_recompute (test_modeling_runtime.ModelingAcceptance.test_transaction_preview_confirm_and_live_spec_recompute) ... FAIL
+test_vector_carrier_is_not_solid (test_modeling_runtime.ModelingAcceptance.test_vector_carrier_is_not_solid)
+Normative vector: carrier_is_not_solid ... ok
+test_vector_difference_empty (test_modeling_runtime.ModelingAcceptance.test_vector_difference_empty)
+Normative vector: difference_empty ... ok
+test_vector_difference_internal_cavity (test_modeling_runtime.ModelingAcceptance.test_vector_difference_internal_cavity)
+Normative vector: difference_internal_cavity ... FAIL
+test_vector_difference_self_is_empty (test_modeling_runtime.ModelingAcceptance.test_vector_difference_self_is_empty)
+Normative vector: difference_self_is_empty ... ok
+test_vector_difference_two_pieces (test_modeling_runtime.ModelingAcceptance.test_vector_difference_two_pieces)
+Normative vector: difference_two_pieces ... FAIL
+test_vector_duplicate_shell_member_rejected (test_modeling_runtime.ModelingAcceptance.test_vector_duplicate_shell_member_rejected)
+Normative vector: duplicate_shell_member_rejected ... ok
+test_vector_edge_contact_does_not_weld (test_modeling_runtime.ModelingAcceptance.test_vector_edge_contact_does_not_weld)
+Normative vector: edge_contact_does_not_weld ... FAIL
+test_vector_empty_reused_in_union (test_modeling_runtime.ModelingAcceptance.test_vector_empty_reused_in_union)
+Normative vector: empty_reused_in_union ... FAIL
+test_vector_keep_overlap_preserves_objects (test_modeling_runtime.ModelingAcceptance.test_vector_keep_overlap_preserves_objects)
+Normative vector: keep_overlap_preserves_objects ... FAIL
+test_vector_l_room_eight_faces (test_modeling_runtime.ModelingAcceptance.test_vector_l_room_eight_faces)
+Normative vector: l_room_eight_faces ... FAIL
+test_vector_missing_spec_is_not_partial (test_modeling_runtime.ModelingAcceptance.test_vector_missing_spec_is_not_partial)
+Normative vector: missing_spec_is_not_partial ... ok
+test_vector_open_room_has_no_volume (test_modeling_runtime.ModelingAcceptance.test_vector_open_room_has_no_volume)
+Normative vector: open_room_has_no_volume ... ok
+test_vector_open_room_has_surfaces (test_modeling_runtime.ModelingAcceptance.test_vector_open_room_has_surfaces)
+Normative vector: open_room_has_surfaces ... FAIL
+test_vector_runtime_missing_capability (test_modeling_runtime.ModelingAcceptance.test_vector_runtime_missing_capability)
+Normative vector: runtime_missing_capability ... ok
+test_vector_union_overlap (test_modeling_runtime.ModelingAcceptance.test_vector_union_overlap)
+Normative vector: union_overlap ... FAIL
+test_vector_wall_reverse_side (test_modeling_runtime.ModelingAcceptance.test_vector_wall_reverse_side)
+Normative vector: wall_reverse_side ... FAIL
+test_vector_wall_through_hole (test_modeling_runtime.ModelingAcceptance.test_vector_wall_through_hole)
+Normative vector: wall_through_hole ... FAIL
+test_vector_zero_thickness_rejected (test_modeling_runtime.ModelingAcceptance.test_vector_zero_thickness_rejected)
+Normative vector: zero_thickness_rejected ... ok
+
+======================================================================
+FAIL: test_clearance_clips_only_declared_obstacles (test_modeling_runtime.ModelingAcceptance.test_clearance_clips_only_declared_obstacles)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 499, in test_clearance_clips_only_declared_obstacles
+    self.assert_package(package)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[6000, 3000, 2800], [6000, 3000, 0], [6000[434 chars], 0]] != [[0, 1000, 0], [0, 1000, 2800], [0, 3000, 0[434 chars]800]]
+
+First differing element 0:
+[6000, 3000, 2800]
+[0, 1000, 0]
+
++ [[0, 1000, 0],
++  [0, 1000, 2800],
++  [0, 3000, 0],
++  [0, 3000, 2800],
++  [0, 4500, 0],
++  [0, 4500, 2800],
++  [1000, 0, 0],
++  [1000, 0, 2800],
++  [1000, 1000, 0],
++  [1000, 1000, 2800],
++  [1000, 3000, 0],
+- [[6000, 3000, 2800],
+?  ^^
+
++  [1000, 3000, 2800],
+? + ^
+
++  [1000, 4500, 0],
++  [1000, 4500, 2800],
++  [4200, 0, 0],
++  [4200, 0, 2800],
++  [4200, 1000, 0],
++  [4200, 1000, 2800],
++  [4200, 3000, 0],
++  [4200, 3000, 2800],
++  [4200, 4500, 0],
++  [4200, 4500, 2800],
++  [6000, 0, 0],
++  [6000, 0, 2800],
++  [6000, 1000, 0],
++  [6000, 1000, 2800],
+   [6000, 3000, 0],
+-  [6000, 1000, 2800],
+?         ^          ^
+
++  [6000, 3000, 2800]]
+?         ^          ^
+
+-  [6000, 1000, 0],
+-  [6000, 0, 2800],
+-  [6000, 0, 0],
+-  [4200, 4500, 2800],
+-  [4200, 4500, 0],
+-  [4200, 3000, 2800],
+-  [4200, 3000, 0],
+-  [4200, 1000, 2800],
+-  [4200, 1000, 0],
+-  [4200, 0, 2800],
+-  [4200, 0, 0],
+-  [1000, 4500, 2800],
+-  [1000, 4500, 0],
+-  [1000, 3000, 2800],
+-  [1000, 3000, 0],
+-  [1000, 1000, 2800],
+-  [1000, 1000, 0],
+-  [1000, 0, 2800],
+-  [1000, 0, 0],
+-  [0, 4500, 2800],
+-  [0, 4500, 0],
+-  [0, 3000, 2800],
+-  [0, 3000, 0],
+-  [0, 1000, 2800],
+-  [0, 1000, 0]]
+
+======================================================================
+FAIL: test_partial_is_root_atomic (test_modeling_runtime.ModelingAcceptance.test_partial_is_root_atomic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 382, in test_partial_is_root_atomic
+    self.assert_package(package)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[6000, 3000, 2800], [6000, 3000, 0], [6000[212 chars], 0]] != [[0, 0, 0], [0, 0, 2800], [0, 3000, 0], [0,[212 chars]800]]
+
+First differing element 0:
+[6000, 3000, 2800]
+[0, 0, 0]
+
++ [[0, 0, 0],
++  [0, 0, 2800],
++  [0, 3000, 0],
+- [[6000, 3000, 2800],
+?  ----
+
++  [0, 3000, 2800],
+? +
+
++  [0, 4500, 0],
++  [0, 4500, 2800],
++  [4200, 0, 0],
++  [4200, 0, 2800],
++  [4200, 3000, 0],
++  [4200, 3000, 2800],
++  [4200, 4500, 0],
++  [4200, 4500, 2800],
++  [6000, 0, 0],
++  [6000, 0, 2800],
+   [6000, 3000, 0],
+-  [6000, 0, 2800],
+?                 ^
+
++  [6000, 3000, 2800]]
+?         +++        ^
+
+-  [6000, 0, 0],
+-  [4200, 4500, 2800],
+-  [4200, 4500, 0],
+-  [4200, 3000, 2800],
+-  [4200, 3000, 0],
+-  [4200, 0, 2800],
+-  [4200, 0, 0],
+-  [0, 4500, 2800],
+-  [0, 4500, 0],
+-  [0, 3000, 2800],
+-  [0, 3000, 0],
+-  [0, 0, 2800],
+-  [0, 0, 0]]
+
+======================================================================
+FAIL: test_transaction_preview_confirm_and_live_spec_recompute (test_modeling_runtime.ModelingAcceptance.test_transaction_preview_confirm_and_live_spec_recompute)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 622, in test_transaction_preview_confirm_and_live_spec_recompute
+    self.assert_package(after)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[4000, 0, 2800], [4000, 0, 2000], [4000, 0[488 chars], 0]] != [[0, -240, 0], [0, -240, 800], [0, -240, 20[488 chars]800]]
+
+First differing element 0:
+[4000, 0, 2800]
+[0, -240, 0]
+
++ [[0, -240, 0],
++  [0, -240, 800],
++  [0, -240, 2000],
++  [0, -240, 2800],
++  [0, 0, 0],
++  [0, 0, 800],
++  [0, 0, 2000],
++  [0, 0, 2800],
++  [1000, -240, 0],
++  [1000, -240, 800],
++  [1000, -240, 2000],
++  [1000, -240, 2800],
++  [1000, 0, 0],
++  [1000, 0, 800],
++  [1000, 0, 2000],
++  [1000, 0, 2800],
++  [2200, -240, 0],
++  [2200, -240, 800],
++  [2200, -240, 2000],
++  [2200, -240, 2800],
++  [2200, 0, 0],
++  [2200, 0, 800],
++  [2200, 0, 2000],
++  [2200, 0, 2800],
++  [4000, -240, 0],
++  [4000, -240, 800],
++  [4000, -240, 2000],
++  [4000, -240, 2800],
++  [4000, 0, 0],
+- [[4000, 0, 2800],
+? ^          -
+
++  [4000, 0, 800],
+? ^
+
+   [4000, 0, 2000],
+-  [4000, 0, 800],
+?                ^
+
++  [4000, 0, 2800]]
+?            +    ^
+
+-  [4000, 0, 0],
+-  [4000, -240, 2800],
+-  [4000, -240, 2000],
+-  [4000, -240, 800],
+-  [4000, -240, 0],
+-  [2200, 0, 2800],
+-  [2200, 0, 2000],
+-  [2200, 0, 800],
+-  [2200, 0, 0],
+-  [2200, -240, 2800],
+-  [2200, -240, 2000],
+-  [2200, -240, 800],
+-  [2200, -240, 0],
+-  [1000, 0, 2800],
+-  [1000, 0, 2000],
+-  [1000, 0, 800],
+-  [1000, 0, 0],
+-  [1000, -240, 2800],
+-  [1000, -240, 2000],
+-  [1000, -240, 800],
+-  [1000, -240, 0],
+-  [0, 0, 2800],
+-  [0, 0, 2000],
+-  [0, 0, 800],
+-  [0, 0, 0],
+-  [0, -240, 2800],
+-  [0, -240, 2000],
+-  [0, -240, 800],
+-  [0, -240, 0]]
+
+======================================================================
+FAIL: test_vector_difference_internal_cavity (test_modeling_runtime.ModelingAcceptance.test_vector_difference_internal_cavity)
+Normative vector: difference_internal_cavity
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 665, in test
+    self.check_vector(case)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 283, in check_vector
+    self.assert_package(package)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[2000, 2000, 2000], [2000, 2000, 1500], [2[1040 chars], 0]] != [[0, 0, 0], [0, 0, 500], [0, 0, 1500], [0, [1040 chars]000]]
+
+First differing element 0:
+[2000, 2000, 2000]
+[0, 0, 0]
+
+Diff is 2611 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_vector_difference_two_pieces (test_modeling_runtime.ModelingAcceptance.test_vector_difference_two_pieces)
+Normative vector: difference_two_pieces
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 665, in test
+    self.check_vector(case)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 283, in check_vector
+    self.assert_package(package)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[900, 2000, 2000], [900, 2000, 0], [900, 0[72 chars], 0]] != [[0, 0, 0], [0, 0, 2000], [0, 2000, 0], [0,[72 chars]000]]
+
+First differing element 0:
+[900, 2000, 2000]
+[0, 0, 0]
+
++ [[0, 0, 0],
++  [0, 0, 2000],
++  [0, 2000, 0],
+- [[900, 2000, 2000],
+?  ---
+
++  [0, 2000, 2000],
+? +
+
++  [900, 0, 0],
++  [900, 0, 2000],
+   [900, 2000, 0],
+-  [900, 0, 2000],
+-  [900, 0, 0],
+-  [0, 2000, 2000],
+?                 ^
+
++  [900, 2000, 2000]]
+?   ++              ^
+
+-  [0, 2000, 0],
+-  [0, 0, 2000],
+-  [0, 0, 0]]
+
+======================================================================
+FAIL: test_vector_edge_contact_does_not_weld (test_modeling_runtime.ModelingAcceptance.test_vector_edge_contact_does_not_weld)
+Normative vector: edge_contact_does_not_weld
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 665, in test
+    self.check_vector(case)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 283, in check_vector
+    self.assert_package(package)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[1, 1, 1], [1, 1, 0], [1, 0, 1], [1, 0, 0][40 chars], 0]] != [[0, 0, 0], [0, 0, 1], [0, 1, 0], [0, 1, 1][40 chars], 1]]
+
+First differing element 0:
+[1, 1, 1]
+[0, 0, 0]
+
++ [[0, 0, 0],
++  [0, 0, 1],
++  [0, 1, 0],
++  [0, 1, 1],
++  [1, 0, 0],
+- [[1, 1, 1],
+? ^    ^
+
++  [1, 0, 1],
+? ^    ^
+
+   [1, 1, 0],
+-  [1, 0, 1],
+?      ^    ^
+
++  [1, 1, 1]]
+?      ^    ^
+
+-  [1, 0, 0],
+-  [0, 1, 1],
+-  [0, 1, 0],
+-  [0, 0, 1],
+-  [0, 0, 0]]
+
+======================================================================
+FAIL: test_vector_empty_reused_in_union (test_modeling_runtime.ModelingAcceptance.test_vector_empty_reused_in_union)
+Normative vector: empty_reused_in_union
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 665, in test
+    self.check_vector(case)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 283, in check_vector
+    self.assert_package(package)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[2000, 2000, 2000], [2000, 2000, 0], [2000[76 chars], 0]] != [[0, 0, 0], [0, 0, 2000], [0, 2000, 0], [0,[76 chars]000]]
+
+First differing element 0:
+[2000, 2000, 2000]
+[0, 0, 0]
+
++ [[0, 0, 0],
++  [0, 0, 2000],
++  [0, 2000, 0],
++  [0, 2000, 2000],
++  [2000, 0, 0],
+- [[2000, 2000, 2000],
+? ^       ---
+
++  [2000, 0, 2000],
+? ^
+
+   [2000, 2000, 0],
+-  [2000, 0, 2000],
+?                 ^
+
++  [2000, 2000, 2000]]
+?         +++        ^
+
+-  [2000, 0, 0],
+-  [0, 2000, 2000],
+-  [0, 2000, 0],
+-  [0, 0, 2000],
+-  [0, 0, 0]]
+
+======================================================================
+FAIL: test_vector_keep_overlap_preserves_objects (test_modeling_runtime.ModelingAcceptance.test_vector_keep_overlap_preserves_objects)
+Normative vector: keep_overlap_preserves_objects
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 665, in test
+    self.check_vector(case)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 283, in check_vector
+    self.assert_package(package)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[2000, 2000, 2000], [2000, 2000, 0], [2000[144 chars], 0]] != [[0, 0, 0], [0, 0, 2000], [0, 2000, 0], [0,[144 chars]000]]
+
+First differing element 0:
+[2000, 2000, 2000]
+[0, 0, 0]
+
++ [[0, 0, 0],
++  [0, 0, 2000],
++  [0, 2000, 0],
++  [0, 2000, 2000],
++  [1000, 0, 0],
++  [1000, 0, 2000],
++  [1000, 2000, 0],
++  [1000, 2000, 2000],
++  [2000, 0, 0],
+- [[2000, 2000, 2000],
+? ^       ---
+
++  [2000, 0, 2000],
+? ^
+
+   [2000, 2000, 0],
+-  [2000, 0, 2000],
+?                 ^
+
++  [2000, 2000, 2000]]
+?         +++        ^
+
+-  [2000, 0, 0],
+-  [1000, 2000, 2000],
+-  [1000, 2000, 0],
+-  [1000, 0, 2000],
+-  [1000, 0, 0],
+-  [0, 2000, 2000],
+-  [0, 2000, 0],
+-  [0, 0, 2000],
+-  [0, 0, 0]]
+
+======================================================================
+FAIL: test_vector_l_room_eight_faces (test_modeling_runtime.ModelingAcceptance.test_vector_l_room_eight_faces)
+Normative vector: l_room_eight_faces
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 665, in test
+    self.check_vector(case)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 283, in check_vector
+    self.assert_package(package)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[6000, 3000, 2800], [6000, 3000, 0], [6000[212 chars], 0]] != [[0, 0, 0], [0, 0, 2800], [0, 3000, 0], [0,[212 chars]800]]
+
+First differing element 0:
+[6000, 3000, 2800]
+[0, 0, 0]
+
++ [[0, 0, 0],
++  [0, 0, 2800],
++  [0, 3000, 0],
+- [[6000, 3000, 2800],
+?  ----
+
++  [0, 3000, 2800],
+? +
+
++  [0, 4500, 0],
++  [0, 4500, 2800],
++  [4200, 0, 0],
++  [4200, 0, 2800],
++  [4200, 3000, 0],
++  [4200, 3000, 2800],
++  [4200, 4500, 0],
++  [4200, 4500, 2800],
++  [6000, 0, 0],
++  [6000, 0, 2800],
+   [6000, 3000, 0],
+-  [6000, 0, 2800],
+?                 ^
+
++  [6000, 3000, 2800]]
+?         +++        ^
+
+-  [6000, 0, 0],
+-  [4200, 4500, 2800],
+-  [4200, 4500, 0],
+-  [4200, 3000, 2800],
+-  [4200, 3000, 0],
+-  [4200, 0, 2800],
+-  [4200, 0, 0],
+-  [0, 4500, 2800],
+-  [0, 4500, 0],
+-  [0, 3000, 2800],
+-  [0, 3000, 0],
+-  [0, 0, 2800],
+-  [0, 0, 0]]
+
+======================================================================
+FAIL: test_vector_open_room_has_surfaces (test_modeling_runtime.ModelingAcceptance.test_vector_open_room_has_surfaces)
+Normative vector: open_room_has_surfaces
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 665, in test
+    self.check_vector(case)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 283, in check_vector
+    self.assert_package(package)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[6000, 3000, 2800], [6000, 3000, 0], [6000[212 chars], 0]] != [[0, 0, 0], [0, 0, 2800], [0, 3000, 0], [0,[212 chars]800]]
+
+First differing element 0:
+[6000, 3000, 2800]
+[0, 0, 0]
+
++ [[0, 0, 0],
++  [0, 0, 2800],
++  [0, 3000, 0],
+- [[6000, 3000, 2800],
+?  ----
+
++  [0, 3000, 2800],
+? +
+
++  [0, 4500, 0],
++  [0, 4500, 2800],
++  [4200, 0, 0],
++  [4200, 0, 2800],
++  [4200, 3000, 0],
++  [4200, 3000, 2800],
++  [4200, 4500, 0],
++  [4200, 4500, 2800],
++  [6000, 0, 0],
++  [6000, 0, 2800],
+   [6000, 3000, 0],
+-  [6000, 0, 2800],
+?                 ^
+
++  [6000, 3000, 2800]]
+?         +++        ^
+
+-  [6000, 0, 0],
+-  [4200, 4500, 2800],
+-  [4200, 4500, 0],
+-  [4200, 3000, 2800],
+-  [4200, 3000, 0],
+-  [4200, 0, 2800],
+-  [4200, 0, 0],
+-  [0, 4500, 2800],
+-  [0, 4500, 0],
+-  [0, 3000, 2800],
+-  [0, 3000, 0],
+-  [0, 0, 2800],
+-  [0, 0, 0]]
+
+======================================================================
+FAIL: test_vector_union_overlap (test_modeling_runtime.ModelingAcceptance.test_vector_union_overlap)
+Normative vector: union_overlap
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 665, in test
+    self.check_vector(case)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 283, in check_vector
+    self.assert_package(package)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[3000, 2000, 2000], [3000, 2000, 0], [3000[212 chars], 0]] != [[0, 0, 0], [0, 0, 2000], [0, 2000, 0], [0,[212 chars]000]]
+
+First differing element 0:
+[3000, 2000, 2000]
+[0, 0, 0]
+
++ [[0, 0, 0],
++  [0, 0, 2000],
++  [0, 2000, 0],
++  [0, 2000, 2000],
++  [1000, 0, 0],
++  [1000, 0, 2000],
++  [1000, 2000, 0],
+- [[3000, 2000, 2000],
+?  ^^
+
++  [1000, 2000, 2000],
+? + ^
+
++  [2000, 0, 0],
++  [2000, 0, 2000],
++  [2000, 2000, 0],
++  [2000, 2000, 2000],
++  [3000, 0, 0],
++  [3000, 0, 2000],
+   [3000, 2000, 0],
+-  [3000, 0, 2000],
+-  [3000, 0, 0],
+-  [2000, 2000, 2000],
+-  [2000, 2000, 0],
+-  [2000, 0, 2000],
+-  [2000, 0, 0],
+-  [1000, 2000, 2000],
+?   ^                ^
+
++  [3000, 2000, 2000]]
+?   ^                ^
+
+-  [1000, 2000, 0],
+-  [1000, 0, 2000],
+-  [1000, 0, 0],
+-  [0, 2000, 2000],
+-  [0, 2000, 0],
+-  [0, 0, 2000],
+-  [0, 0, 0]]
+
+======================================================================
+FAIL: test_vector_wall_reverse_side (test_modeling_runtime.ModelingAcceptance.test_vector_wall_reverse_side)
+Normative vector: wall_reverse_side
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 665, in test
+    self.check_vector(case)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 283, in check_vector
+    self.assert_package(package)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[4000, 120, 2800], [4000, 120, 2000], [400[472 chars], 0]] != [[0, 0, 0], [0, 0, 800], [0, 0, 2000], [0, [472 chars]800]]
+
+First differing element 0:
+[4000, 120, 2800]
+[0, 0, 0]
+
++ [[0, 0, 0],
++  [0, 0, 800],
++  [0, 0, 2000],
++  [0, 0, 2800],
++  [0, 120, 0],
++  [0, 120, 800],
++  [0, 120, 2000],
++  [0, 120, 2800],
++  [1000, 0, 0],
++  [1000, 0, 800],
++  [1000, 0, 2000],
++  [1000, 0, 2800],
++  [1000, 120, 0],
++  [1000, 120, 800],
++  [1000, 120, 2000],
++  [1000, 120, 2800],
++  [2200, 0, 0],
++  [2200, 0, 800],
++  [2200, 0, 2000],
++  [2200, 0, 2800],
++  [2200, 120, 0],
++  [2200, 120, 800],
++  [2200, 120, 2000],
++  [2200, 120, 2800],
++  [4000, 0, 0],
++  [4000, 0, 800],
++  [4000, 0, 2000],
++  [4000, 0, 2800],
++  [4000, 120, 0],
+- [[4000, 120, 2800],
+? ^            -
+
++  [4000, 120, 800],
+? ^
+
+   [4000, 120, 2000],
+-  [4000, 120, 800],
+?                  ^
+
++  [4000, 120, 2800]]
+?              +    ^
+
+-  [4000, 120, 0],
+-  [4000, 0, 2800],
+-  [4000, 0, 2000],
+-  [4000, 0, 800],
+-  [4000, 0, 0],
+-  [2200, 120, 2800],
+-  [2200, 120, 2000],
+-  [2200, 120, 800],
+-  [2200, 120, 0],
+-  [2200, 0, 2800],
+-  [2200, 0, 2000],
+-  [2200, 0, 800],
+-  [2200, 0, 0],
+-  [1000, 120, 2800],
+-  [1000, 120, 2000],
+-  [1000, 120, 800],
+-  [1000, 120, 0],
+-  [1000, 0, 2800],
+-  [1000, 0, 2000],
+-  [1000, 0, 800],
+-  [1000, 0, 0],
+-  [0, 120, 2800],
+-  [0, 120, 2000],
+-  [0, 120, 800],
+-  [0, 120, 0],
+-  [0, 0, 2800],
+-  [0, 0, 2000],
+-  [0, 0, 800],
+-  [0, 0, 0]]
+
+======================================================================
+FAIL: test_vector_wall_through_hole (test_modeling_runtime.ModelingAcceptance.test_vector_wall_through_hole)
+Normative vector: wall_through_hole
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 665, in test
+    self.check_vector(case)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 283, in check_vector
+    self.assert_package(package)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 263, in assert_package
+    self.assert_mesh(obj)
+  File "/tmp/axiom-existing-bsny3tvb/tests/test_modeling_runtime.py", line 159, in assert_mesh
+    self.assertEqual(vertices, sorted(vertices))
+AssertionError: Lists differ: [[4000, 0, 2800], [4000, 0, 2000], [4000, 0[488 chars], 0]] != [[0, -120, 0], [0, -120, 800], [0, -120, 20[488 chars]800]]
+
+First differing element 0:
+[4000, 0, 2800]
+[0, -120, 0]
+
++ [[0, -120, 0],
++  [0, -120, 800],
++  [0, -120, 2000],
++  [0, -120, 2800],
++  [0, 0, 0],
++  [0, 0, 800],
++  [0, 0, 2000],
++  [0, 0, 2800],
++  [1000, -120, 0],
++  [1000, -120, 800],
++  [1000, -120, 2000],
++  [1000, -120, 2800],
++  [1000, 0, 0],
++  [1000, 0, 800],
++  [1000, 0, 2000],
++  [1000, 0, 2800],
++  [2200, -120, 0],
++  [2200, -120, 800],
++  [2200, -120, 2000],
++  [2200, -120, 2800],
++  [2200, 0, 0],
++  [2200, 0, 800],
++  [2200, 0, 2000],
++  [2200, 0, 2800],
++  [4000, -120, 0],
++  [4000, -120, 800],
++  [4000, -120, 2000],
++  [4000, -120, 2800],
++  [4000, 0, 0],
+- [[4000, 0, 2800],
+? ^          -
+
++  [4000, 0, 800],
+? ^
+
+   [4000, 0, 2000],
+-  [4000, 0, 800],
+?                ^
+
++  [4000, 0, 2800]]
+?            +    ^
+
+-  [4000, 0, 0],
+-  [4000, -120, 2800],
+-  [4000, -120, 2000],
+-  [4000, -120, 800],
+-  [4000, -120, 0],
+-  [2200, 0, 2800],
+-  [2200, 0, 2000],
+-  [2200, 0, 800],
+-  [2200, 0, 0],
+-  [2200, -120, 2800],
+-  [2200, -120, 2000],
+-  [2200, -120, 800],
+-  [2200, -120, 0],
+-  [1000, 0, 2800],
+-  [1000, 0, 2000],
+-  [1000, 0, 800],
+-  [1000, 0, 0],
+-  [1000, -120, 2800],
+-  [1000, -120, 2000],
+-  [1000, -120, 800],
+-  [1000, -120, 0],
+-  [0, 0, 2800],
+-  [0, 0, 2000],
+-  [0, 0, 800],
+-  [0, 0, 0],
+-  [0, -120, 2800],
+-  [0, -120, 2000],
+-  [0, -120, 800],
+-  [0, -120, 0]]
+
+----------------------------------------------------------------------
+Ran 37 tests in 6.123s
+
+FAILED (failures=13)

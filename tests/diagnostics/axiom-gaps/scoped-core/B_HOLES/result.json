@@ -1,0 +1,194 @@
+{
+  "id": "B_HOLES",
+  "clause": "R10",
+  "binary": "core",
+  "file": "current_geometry.c",
+  "old": "? keep_b : other_b;",
+  "new": "? other_b : keep_b;",
+  "tests": [
+    "_ax_r10_hole_follows_piece.scene"
+  ],
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "source_patches": [
+    {
+      "file": "current_geometry.c",
+      "old": "? keep_b : other_b;",
+      "new": "? other_b : keep_b;",
+      "line": 8744,
+      "source_sha256": "898708e9c88bb2bda92e29713a181d0f288ca7d69c6d9fae24d924f591741317",
+      "mutant_sha256": "790388fe98f67d254f0bb666e7c4db885d83cbea9afa699496cff4465d2c398a"
+    }
+  ],
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/current_geometry.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.044272213000113,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core",
+      "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_HOLES/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.44123032100014825,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "395c5ba82be7d508c99508f2ac1cedd373966316263b0c38948a55c78e673ddc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 1,
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "geometry-output": 1
+      },
+      "cases": [
+        {
+          "scene": "_ax_r10_hole_follows_piece.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "geometry-output"
+        }
+      ]
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/current_geometry.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.277566908999688,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "7756e516e9c9379ed6d6938c0201568af6961460f54e9f910270ba240d1dcc4f",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core",
+      "7756e516e9c9379ed6d6938c0201568af6961460f54e9f910270ba240d1dcc4f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_HOLES/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 0.30584282299969345,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "fecdfdacdda22229f2ebc70b4b39d6a32f6eef67374864ff40543947638e2b9e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 1,
+      "counts": {
+        "pass": 0,
+        "fail": 1,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "geometry-output": 1
+      },
+      "cases": [
+        {
+          "scene": "_ax_r10_hole_follows_piece.scene",
+          "status": "fail",
+          "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_ax_r10_hole_follows_piece.scene:12: 套用投影後有物件失效（輪廓退化/空間成員衝突）",
+          "oracle": "geometry-output"
+        }
+      ]
+    },
+    "verdict": "killed",
+    "failed": [
+      "_ax_r10_hole_follows_piece.scene"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "core",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-core",
+      "a704536931235ec8693f2d67166187268a09d3f9661fe11108286e5aaf6ea208",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_HOLES/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.3875702340001226,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "395c5ba82be7d508c99508f2ac1cedd373966316263b0c38948a55c78e673ddc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-native-tests/1",
+      "total": 1,
+      "counts": {
+        "pass": 1,
+        "fail": 0,
+        "infrastructure": 0
+      },
+      "oracle_counts": {
+        "geometry-output": 1
+      },
+      "cases": [
+        {
+          "scene": "_ax_r10_hole_follows_piece.scene",
+          "status": "pass",
+          "detail": "ok",
+          "oracle": "geometry-output"
+        }
+      ]
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

@@ -1,0 +1,54 @@
+test_L21_engineering_same_key_rebuild (tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild) ... FAIL
+test_L21_assembly_same_key_rebuild (tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild) ... FAIL
+test_L21_generation_same_key_rebuild (tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild) ... FAIL
+test_L21_section_same_key_rebuild (tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild) ... FAIL
+
+======================================================================
+FAIL: test_L21_engineering_same_key_rebuild (tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py", line 320, in test_L21_engineering_same_key_rebuild
+    self.rebuild("engineering")
+  File "/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py", line 311, in rebuild
+    self.assertEqual(self.marks(), expected, "L21_EXPLICIT_DELETE_" + route)
+AssertionError: {('bo[390 chars]c148:9', ('parameter-field', 2, 0): '3b943372d[219 chars]:11'} != {('bo[390 chars]c148:12', ('parameter-field', 2, 0): '3b943372[220 chars]:14'}
+Diff is 1294 characters long. Set self.maxDiff to None to see it. : L21_EXPLICIT_DELETE_engineering
+
+======================================================================
+FAIL: test_L21_assembly_same_key_rebuild (tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py", line 323, in test_L21_assembly_same_key_rebuild
+    self.rebuild("assembly")
+  File "/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py", line 311, in rebuild
+    self.assertEqual(self.marks(), expected, "L21_EXPLICIT_DELETE_" + route)
+AssertionError: {('bo[390 chars]dc52:9', ('parameter-field', 2, 0): '5d7973bbb[219 chars]:11'} != {('bo[390 chars]dc52:12', ('parameter-field', 2, 0): '5d7973bb[220 chars]:14'}
+Diff is 1294 characters long. Set self.maxDiff to None to see it. : L21_EXPLICIT_DELETE_assembly
+
+======================================================================
+FAIL: test_L21_generation_same_key_rebuild (tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py", line 326, in test_L21_generation_same_key_rebuild
+    self.rebuild("assembly-generation")
+  File "/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py", line 311, in rebuild
+    self.assertEqual(self.marks(), expected, "L21_EXPLICIT_DELETE_" + route)
+AssertionError: {('bo[390 chars]6e73:9', ('parameter-field', 2, 0): 'cb614a1ac[219 chars]:11'} != {('bo[390 chars]6e73:12', ('parameter-field', 2, 0): 'cb614a1a[220 chars]:14'}
+Diff is 1294 characters long. Set self.maxDiff to None to see it. : L21_EXPLICIT_DELETE_assembly-generation
+
+======================================================================
+FAIL: test_L21_section_same_key_rebuild (tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py", line 329, in test_L21_section_same_key_rebuild
+    self.rebuild("section-profile")
+  File "/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py", line 311, in rebuild
+    self.assertEqual(self.marks(), expected, "L21_EXPLICIT_DELETE_" + route)
+AssertionError: {('bo[390 chars]6e36:9', ('parameter-field', 2, 0): '6198b0a13[219 chars]:11'} != {('bo[390 chars]6e36:12', ('parameter-field', 2, 0): '6198b0a1[220 chars]:14'}
+Diff is 1294 characters long. Set self.maxDiff to None to see it. : L21_EXPLICIT_DELETE_section-profile
+
+----------------------------------------------------------------------
+Ran 4 tests in 23.888s
+
+FAILED (failures=4)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild", "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild", "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild", "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"], "started": ["tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild", "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild", "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild", "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"], "total": 4, "failures": [{"test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 320, in test_L21_engineering_same_key_rebuild\n    self.rebuild(\"engineering\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 311, in rebuild\n    self.assertEqual(self.marks(), expected, \"L21_EXPLICIT_DELETE_\" + route)\nAssertionError: {('bo[390 chars]c148:9', ('parameter-field', 2, 0): '3b943372d[219 chars]:11'} != {('bo[390 chars]c148:12', ('parameter-field', 2, 0): '3b943372[220 chars]:14'}\nDiff is 1294 characters long. Set self.maxDiff to None to see it. : L21_EXPLICIT_DELETE_engineering\n", "kind": "assertion"}, {"test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 323, in test_L21_assembly_same_key_rebuild\n    self.rebuild(\"assembly\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 311, in rebuild\n    self.assertEqual(self.marks(), expected, \"L21_EXPLICIT_DELETE_\" + route)\nAssertionError: {('bo[390 chars]dc52:9', ('parameter-field', 2, 0): '5d7973bbb[219 chars]:11'} != {('bo[390 chars]dc52:12', ('parameter-field', 2, 0): '5d7973bb[220 chars]:14'}\nDiff is 1294 characters long. Set self.maxDiff to None to see it. : L21_EXPLICIT_DELETE_assembly\n", "kind": "assertion"}, {"test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 326, in test_L21_generation_same_key_rebuild\n    self.rebuild(\"assembly-generation\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 311, in rebuild\n    self.assertEqual(self.marks(), expected, \"L21_EXPLICIT_DELETE_\" + route)\nAssertionError: {('bo[390 chars]6e73:9', ('parameter-field', 2, 0): 'cb614a1ac[219 chars]:11'} != {('bo[390 chars]6e73:12', ('parameter-field', 2, 0): 'cb614a1a[220 chars]:14'}\nDiff is 1294 characters long. Set self.maxDiff to None to see it. : L21_EXPLICIT_DELETE_assembly-generation\n", "kind": "assertion"}, {"test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 329, in test_L21_section_same_key_rebuild\n    self.rebuild(\"section-profile\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 311, in rebuild\n    self.assertEqual(self.marks(), expected, \"L21_EXPLICIT_DELETE_\" + route)\nAssertionError: {('bo[390 chars]6e36:9', ('parameter-field', 2, 0): '6198b0a13[219 chars]:11'} != {('bo[390 chars]6e36:12', ('parameter-field', 2, 0): '6198b0a1[220 chars]:14'}\nDiff is 1294 characters long. Set self.maxDiff to None to see it. : L21_EXPLICIT_DELETE_section-profile\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

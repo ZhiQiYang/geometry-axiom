@@ -1,0 +1,49 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "core",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core",
+    "2983438d4c631abfafc84183b28a903934c458c73e6b870c03c205607033b841",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_SPACE/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 0.534761781999805,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "402c8dccc8bec76d08472493ebd901f0288ae97ad35cca8bb1805043d3d2ec64",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-native-tests/1",
+    "total": 2,
+    "counts": {
+      "pass": 1,
+      "fail": 1,
+      "infrastructure": 0
+    },
+    "oracle_counts": {
+      "geometry-output": 2
+    },
+    "cases": [
+      {
+        "scene": "_ax_i4_empty_space.scene",
+        "status": "fail",
+        "detail": "FAIL 輸出缺少「狀態：部分」",
+        "oracle": "geometry-output"
+      },
+      {
+        "scene": "room_box.scene",
+        "status": "pass",
+        "detail": "ok",
+        "oracle": "geometry-output"
+      }
+    ]
+  },
+  "verdict": "killed",
+  "failed": [
+    "_ax_i4_empty_space.scene"
+  ]
+}

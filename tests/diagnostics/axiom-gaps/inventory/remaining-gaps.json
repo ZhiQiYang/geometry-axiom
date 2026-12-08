@@ -1,0 +1,455 @@
+{
+  "schema": "axiom-gap-open-list/1",
+  "green_gaps": [
+    {
+      "clause": "D10",
+      "title": "參考網格（ReferenceGrid)",
+      "observations": [
+        {
+          "id": "D10-source-mode",
+          "verdict": "deferred_survivor",
+          "receipt": "core/deferred/results.json",
+          "source": "geometry-core/kernel/grid.c",
+          "line": 125,
+          "old": "if(def->kind==GEO_SEQUENCE_NONE)return GEO_GRID_NO_SOURCE;",
+          "new": "if(def->kind==GEO_SEQUENCE_NONE)return GEO_GRID_OK;",
+          "scope": "Prioritized seven higher-risk core gaps for the final twenty-clause change; no new permanent integration test retained for this clause.",
+          "tests": [
+            "tests.test_geo261_native_grid",
+            "tests.test_geo261_native_grid_store",
+            "tests.test_geo261_native_grid_product",
+            "tests.test_geo261_wood_grid_cells",
+            "tests.test_geo261_native_grid_rules",
+            "tests.test_geo261_wood_grid_application"
+          ],
+          "clauses": [
+            "D10"
+          ],
+          "raw": [
+            "core/raw/D10-source-mode/existing-baseline.stdout.log",
+            "core/raw/D10-source-mode/existing-baseline.stderr.log",
+            "core/raw/D10-source-mode/existing-mutant.stdout.log",
+            "core/raw/D10-source-mode/existing-mutant.stderr.log"
+          ],
+          "existing": "green",
+          "new_guard": false,
+          "note": "Prioritized seven higher-risk core gaps for the final twenty-clause change; no new permanent integration test retained for this clause.",
+          "new_test": "tests.integration.axiom_gaps_core_native.AxiomGapsCoreNative.test_D10_undeclared_axis_is_distinct_from_valid_zero_lines",
+          "mapping_source": "core-deferred"
+        },
+        {
+          "id": "core-native-existing:AG_D10",
+          "verdict": "unverified",
+          "receipt": "inventory/root-normalized.json",
+          "source": "geometry-core/kernel/grid.c",
+          "line": 125,
+          "old": "if(def->kind==GEO_SEQUENCE_NONE)return GEO_GRID_NO_SOURCE;",
+          "new": "if(def->kind==GEO_SEQUENCE_NONE)return GEO_GRID_OK;",
+          "scope": "既有官方 native 170 scenes 全範圍；D10 absent grid source is not an empty successful grid",
+          "tests": [
+            "tests/run_tests.py (170 existing scenes)"
+          ],
+          "clauses": [
+            "D10"
+          ],
+          "raw": [
+            "core-native-existing/child-002.stdout",
+            "core-native-existing/child-002.stderr",
+            "core-native-existing/child-007.stdout",
+            "core-native-existing/child-007.stderr",
+            "core-native-existing/child-008.stdout",
+            "core-native-existing/child-008.stderr"
+          ],
+          "existing": "green",
+          "new_guard": false,
+          "note": "",
+          "guards": [],
+          "evidence_sources": [
+            "core-native-existing/results.json"
+          ],
+          "source_patches": [
+            {
+              "file": "geometry-core/kernel/grid.c",
+              "old": "if(def->kind==GEO_SEQUENCE_NONE)return GEO_GRID_NO_SOURCE;",
+              "new": "if(def->kind==GEO_SEQUENCE_NONE)return GEO_GRID_OK;",
+              "line": 125,
+              "anchor_count": 1,
+              "source_sha256_lf": "88cc8d880f50856e43a2f362a179649de2f9c8583827227cdced45a2024d8b9f"
+            }
+          ],
+          "mapping_source": "root"
+        }
+      ]
+    },
+    {
+      "clause": "D⟨FT1⟩",
+      "title": "模板生成配方（framing-template-recipes/1）",
+      "observations": [
+        {
+          "id": "persistence-extra:E04",
+          "verdict": "unverified",
+          "receipt": "inventory/root-normalized.json",
+          "source": "geometry-web/framing-recipes.js",
+          "line": 63,
+          "old": "defaults:clone(defaults),preference:clone(preference)",
+          "new": "defaults:clone(DEFAULTS),preference:clone(preference)",
+          "scope": "建立配方時忽略使用者明示字面預設，改保存模板內建預設。",
+          "tests": [
+            "tests/test_framing_recipe_project_store.js",
+            "tests/test_framing_template_session.js",
+            "tests/test_framing_beam_session.js",
+            "tests/test_framing_template_browser_scope.js"
+          ],
+          "clauses": [
+            "D⟨FT1⟩"
+          ],
+          "raw": [
+            "persistence/audit-extra/E04/existing-baseline.stdout",
+            "persistence/audit-extra/E04/existing-baseline.stderr",
+            "persistence/audit-extra/E04/existing-mutant.stdout",
+            "persistence/audit-extra/E04/existing-mutant.stderr",
+            "persistence/audit-extra/E04/existing-restored.stdout",
+            "persistence/audit-extra/E04/existing-restored.stderr"
+          ],
+          "existing": "green",
+          "new_guard": false,
+          "note": "",
+          "guards": [],
+          "evidence_sources": [
+            "persistence/audit-extra/results.json"
+          ],
+          "limitations": "另有語義見證原版明示值1000、突變改為預設915；見原始收據 semantic_baseline/semantic_mutant。",
+          "mapping_source": "root"
+        }
+      ]
+    },
+    {
+      "clause": "I15",
+      "title": "柱（分層契約）",
+      "observations": [
+        {
+          "id": "I15-box-length",
+          "verdict": "deferred_survivor",
+          "receipt": "core/deferred/results.json",
+          "source": "geometry-core/geometry_kernel/types.py",
+          "line": 304,
+          "old": "lo >= hi or hi-lo > COORDINATE_LIMIT",
+          "new": "lo >= hi",
+          "scope": "Prioritized seven higher-risk core gaps for the final twenty-clause change; no new permanent integration test retained for this clause.",
+          "tests": [
+            "tests.test_geometry_kernel_geometry",
+            "tests.test_geometry_kernel_graph",
+            "tests.test_geometry_kernel_session",
+            "tests.test_geometry_kernel_compatibility",
+            "tests.test_geometry_kernel_runtime",
+            "tests.test_geometry_source_runtime",
+            "tests.test_geometry_host_sources",
+            "tests.test_geometry_host_world",
+            "tests.test_modeling_runtime",
+            "tests.test_modeling_degenerate",
+            "tests.test_section_profile_modeling"
+          ],
+          "clauses": [
+            "I15"
+          ],
+          "raw": [
+            "core/raw/I15-box-length/existing-baseline.stdout.log",
+            "core/raw/I15-box-length/existing-baseline.stderr.log",
+            "core/raw/I15-box-length/existing-mutant.stdout.log",
+            "core/raw/I15-box-length/existing-mutant.stderr.log"
+          ],
+          "existing": "green",
+          "new_guard": false,
+          "note": "Prioritized seven higher-risk core gaps for the final twenty-clause change; no new permanent integration test retained for this clause.",
+          "new_test": "tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_I15_box_dimension_limit_applies_when_both_endpoints_are_valid",
+          "mapping_source": "core-deferred"
+        }
+      ]
+    },
+    {
+      "clause": "I26",
+      "title": "擠出構造守門",
+      "observations": [
+        {
+          "id": "P-EXTRUSION-RANGE",
+          "verdict": "survived",
+          "receipt": "inventory/results.json",
+          "source": "geometry-core/geometry_kernel/geometry.py",
+          "line": 153,
+          "old": "if hi-lo > _LIMIT:",
+          "new": "if False:",
+          "scope": "擠出厚度超過D1上限須拒絕；其他頂點守門可能仍拒絕，結果需人工確認等價性",
+          "tests": [
+            "tests/test_geometry_kernel_geometry.py"
+          ],
+          "clauses": [
+            "I26"
+          ],
+          "raw": [
+            "inventory/raw/P-EXTRUSION-RANGE/baseline.stderr.log",
+            "inventory/raw/P-EXTRUSION-RANGE/baseline.stdout.log",
+            "inventory/raw/P-EXTRUSION-RANGE/mutant.stderr.log",
+            "inventory/raw/P-EXTRUSION-RANGE/mutant.stdout.log",
+            "inventory/raw/P-EXTRUSION-RANGE/restored.stderr.log",
+            "inventory/raw/P-EXTRUSION-RANGE/restored.stdout.log"
+          ],
+          "existing": "green",
+          "new_guard": false,
+          "note": "",
+          "guards": [],
+          "mapping_source": "inventory"
+        },
+        {
+          "id": "I26-extrusion-range",
+          "verdict": "deferred_survivor",
+          "receipt": "core/deferred/results.json",
+          "source": "geometry-core/geometry_kernel/geometry.py",
+          "line": 153,
+          "old": "hi-lo > _LIMIT",
+          "new": "hi-lo > 2*_LIMIT",
+          "scope": "Prioritized seven higher-risk core gaps for the final twenty-clause change; no new permanent integration test retained for this clause.",
+          "tests": [
+            "tests.test_geometry_kernel_geometry",
+            "tests.test_geometry_kernel_graph",
+            "tests.test_geometry_kernel_session",
+            "tests.test_geometry_kernel_compatibility",
+            "tests.test_geometry_kernel_runtime",
+            "tests.test_geometry_source_runtime",
+            "tests.test_geometry_host_sources",
+            "tests.test_geometry_host_world",
+            "tests.test_modeling_runtime",
+            "tests.test_modeling_degenerate",
+            "tests.test_section_profile_modeling"
+          ],
+          "clauses": [
+            "I26"
+          ],
+          "raw": [
+            "core/raw/I26-extrusion-range/existing-baseline.stdout.log",
+            "core/raw/I26-extrusion-range/existing-baseline.stderr.log",
+            "core/raw/I26-extrusion-range/existing-mutant.stdout.log",
+            "core/raw/I26-extrusion-range/existing-mutant.stderr.log"
+          ],
+          "existing": "green",
+          "new_guard": false,
+          "note": "Prioritized seven higher-risk core gaps for the final twenty-clause change; no new permanent integration test retained for this clause.",
+          "new_test": "tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_I26_extrusion_span_limit_applies_with_legal_negative_endpoints",
+          "mapping_source": "core-deferred"
+        }
+      ]
+    },
+    {
+      "clause": "I27",
+      "title": "殼接合守門",
+      "observations": [
+        {
+          "id": "P-SHELL-CONNECTED",
+          "verdict": "survived",
+          "receipt": "inventory/results.json",
+          "source": "geometry-core/geometry_kernel/geometry.py",
+          "line": 325,
+          "old": "if require_connected and len(groups) != 1:",
+          "new": "if False:",
+          "scope": "殼必須經共享邊連通；移除最後連通分量守門",
+          "tests": [
+            "tests/test_modeling_runtime.py"
+          ],
+          "clauses": [
+            "I27",
+            "R25"
+          ],
+          "raw": [
+            "inventory/raw/P-SHELL-CONNECTED/baseline.stderr.log",
+            "inventory/raw/P-SHELL-CONNECTED/baseline.stdout.log",
+            "inventory/raw/P-SHELL-CONNECTED/mutant.stderr.log",
+            "inventory/raw/P-SHELL-CONNECTED/mutant.stdout.log",
+            "inventory/raw/P-SHELL-CONNECTED/restored.stderr.log",
+            "inventory/raw/P-SHELL-CONNECTED/restored.stdout.log"
+          ],
+          "existing": "green",
+          "new_guard": false,
+          "note": "",
+          "guards": [],
+          "mapping_source": "inventory"
+        },
+        {
+          "id": "P-SHELL-CONNECTED-KERNEL",
+          "verdict": "survived",
+          "receipt": "inventory/results.json",
+          "source": "geometry-core/geometry_kernel/geometry.py",
+          "line": 325,
+          "old": "if require_connected and len(groups) != 1:",
+          "new": "if False:",
+          "scope": "殼必須經共享邊連通；移除最後連通分量守門",
+          "tests": [
+            "tests/test_geometry_kernel_geometry.py"
+          ],
+          "clauses": [
+            "I27",
+            "R25"
+          ],
+          "raw": [
+            "inventory/raw/P-SHELL-CONNECTED-KERNEL/baseline.stderr.log",
+            "inventory/raw/P-SHELL-CONNECTED-KERNEL/baseline.stdout.log",
+            "inventory/raw/P-SHELL-CONNECTED-KERNEL/mutant.stderr.log",
+            "inventory/raw/P-SHELL-CONNECTED-KERNEL/mutant.stdout.log",
+            "inventory/raw/P-SHELL-CONNECTED-KERNEL/restored.stderr.log",
+            "inventory/raw/P-SHELL-CONNECTED-KERNEL/restored.stdout.log"
+          ],
+          "existing": "green",
+          "new_guard": false,
+          "note": "",
+          "guards": [],
+          "mapping_source": "inventory"
+        }
+      ]
+    },
+    {
+      "clause": "I58",
+      "title": "裁切設定合法",
+      "observations": [
+        {
+          "id": "persistence-deferred:P12",
+          "verdict": "unverified",
+          "receipt": "inventory/root-normalized.json",
+          "source": "geometry-templates/woodworking/cutting.js",
+          "line": 24,
+          "old": "new TextEncoder().encode(s.name).length>96",
+          "new": "new TextEncoder().encode(s.name).length>=96",
+          "scope": "恰 96 UTF-8 bytes 的合法原材名稱遭錯誤拒絕。",
+          "tests": [
+            "tests/test_cutting_plan.js",
+            "tests/test_cutting_project_store.js",
+            "tests/test_cutting_summary.js",
+            "tests/test_cutting_session.js",
+            "tests/test_source_timber_schedule.js",
+            "tests/test_source_schedule_app.js",
+            "tests/test_woodworking_frontend.js",
+            "tests/test_assembly_main_integration.js",
+            "tests/test_identity_main_merge.js",
+            "tests/test_evidence_stack_merge.js"
+          ],
+          "clauses": [
+            "I58"
+          ],
+          "raw": [
+            "persistence/P01/existing-baseline.stdout",
+            "persistence/P01/existing-baseline.stderr",
+            "persistence/deferred/P12/existing-mutant.stdout",
+            "persistence/deferred/P12/existing-mutant.stderr"
+          ],
+          "existing": "green",
+          "new_guard": false,
+          "note": "",
+          "guards": [],
+          "evidence_sources": [
+            "persistence/deferred/P12/original-mutation.json"
+          ],
+          "mapping_source": "root"
+        }
+      ]
+    },
+    {
+      "clause": "R25",
+      "title": "殼正規化",
+      "observations": [
+        {
+          "id": "P-SHELL-CONNECTED",
+          "verdict": "survived",
+          "receipt": "inventory/results.json",
+          "source": "geometry-core/geometry_kernel/geometry.py",
+          "line": 325,
+          "old": "if require_connected and len(groups) != 1:",
+          "new": "if False:",
+          "scope": "殼必須經共享邊連通；移除最後連通分量守門",
+          "tests": [
+            "tests/test_modeling_runtime.py"
+          ],
+          "clauses": [
+            "I27",
+            "R25"
+          ],
+          "raw": [
+            "inventory/raw/P-SHELL-CONNECTED/baseline.stderr.log",
+            "inventory/raw/P-SHELL-CONNECTED/baseline.stdout.log",
+            "inventory/raw/P-SHELL-CONNECTED/mutant.stderr.log",
+            "inventory/raw/P-SHELL-CONNECTED/mutant.stdout.log",
+            "inventory/raw/P-SHELL-CONNECTED/restored.stderr.log",
+            "inventory/raw/P-SHELL-CONNECTED/restored.stdout.log"
+          ],
+          "existing": "green",
+          "new_guard": false,
+          "note": "",
+          "guards": [],
+          "mapping_source": "inventory"
+        },
+        {
+          "id": "P-SHELL-CONNECTED-KERNEL",
+          "verdict": "survived",
+          "receipt": "inventory/results.json",
+          "source": "geometry-core/geometry_kernel/geometry.py",
+          "line": 325,
+          "old": "if require_connected and len(groups) != 1:",
+          "new": "if False:",
+          "scope": "殼必須經共享邊連通；移除最後連通分量守門",
+          "tests": [
+            "tests/test_geometry_kernel_geometry.py"
+          ],
+          "clauses": [
+            "I27",
+            "R25"
+          ],
+          "raw": [
+            "inventory/raw/P-SHELL-CONNECTED-KERNEL/baseline.stderr.log",
+            "inventory/raw/P-SHELL-CONNECTED-KERNEL/baseline.stdout.log",
+            "inventory/raw/P-SHELL-CONNECTED-KERNEL/mutant.stderr.log",
+            "inventory/raw/P-SHELL-CONNECTED-KERNEL/mutant.stdout.log",
+            "inventory/raw/P-SHELL-CONNECTED-KERNEL/restored.stderr.log",
+            "inventory/raw/P-SHELL-CONNECTED-KERNEL/restored.stdout.log"
+          ],
+          "existing": "green",
+          "new_guard": false,
+          "note": "",
+          "guards": [],
+          "mapping_source": "inventory"
+        }
+      ]
+    }
+  ],
+  "no_implementation": [
+    "D51a",
+    "D51b",
+    "D51c",
+    "D65",
+    "D66",
+    "D67",
+    "I63a",
+    "I63b",
+    "I63c",
+    "I75",
+    "I77",
+    "R58a",
+    "R58b",
+    "R61"
+  ],
+  "not_yet_verified": [],
+  "known_partial_or_defective_contracts": [
+    {
+      "clause": "D53",
+      "note": "原產品將執行期 draftRevision 保存到候選草稿，與本條禁止保存執行期狀態不符；見 persistence/known_d53_revision_defect.cjs 的原件紅燈重現。"
+    },
+    {
+      "clause": "I76",
+      "note": "真突變只驗既有模型更新提交前來源 revision 的重驗；model-carrier-edit/1 的穩定列鍵、增刪重排與新見證批次仍未實作。"
+    },
+    {
+      "clause": "R62",
+      "note": "真突變只驗既有完整模型更新須保持 modelId；新載體增刪重排及列鍵契約仍未實作。"
+    },
+    {
+      "clause": "R63",
+      "note": "新目標核對狀態重設有紅守備；原產品重綁會丟失舊目標核對／採用足跡，見 existing-defects 原始重現。"
+    }
+  ],
+  "warning": "綠僅指列明的既有測試執行範圍；未查證或無實作不是綠。相同條文可能已有別的子義受測試保護。"
+}

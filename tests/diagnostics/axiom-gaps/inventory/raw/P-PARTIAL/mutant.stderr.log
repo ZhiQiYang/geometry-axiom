@@ -1,0 +1,15 @@
+test_partial_is_root_atomic (test_modeling_runtime.ModelingAcceptance.test_partial_is_root_atomic) ... FAIL
+
+======================================================================
+FAIL: test_partial_is_root_atomic (test_modeling_runtime.ModelingAcceptance.test_partial_is_root_atomic)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bmz5r8n8/tests/test_modeling_runtime.py", line 377, in test_partial_is_root_atomic
+    with self.assertRaises(ModelError) as caught:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ModelError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.174s
+
+FAILED (failures=1)

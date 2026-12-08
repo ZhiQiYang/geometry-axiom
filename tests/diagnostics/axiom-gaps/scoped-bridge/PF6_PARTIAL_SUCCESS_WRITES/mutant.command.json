@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+    "e7c84f7394490a464e8cce9be272556873c8f8ca3fc6df3fd5dfc7d860ceda98",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/PF6_PARTIAL_SUCCESS_WRITES/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 7.7143971129999045,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "26475f75bd12addafc147a23a05405a3b469b8151271c4ea2fbe3738276c36ab",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

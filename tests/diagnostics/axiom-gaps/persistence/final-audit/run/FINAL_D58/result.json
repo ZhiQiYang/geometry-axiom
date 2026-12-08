@@ -1,0 +1,201 @@
+{
+  "id": "FINAL_D58",
+  "clause": "D58",
+  "binary": "bridge",
+  "file": "geometry-templates/woodworking/native/assembly.c",
+  "old": "for(size_t k=1;k<count;++k){AsmBayCell cell=",
+  "new": "for(size_t k=2;k<count;++k){AsmBayCell cell=",
+  "patches": [
+    [
+      "geometry-templates/woodworking/native/assembly.c",
+      "for(size_t k=1;k<count;++k){AsmBayCell cell=",
+      "for(size_t k=2;k<count;++k){AsmBayCell cell="
+    ]
+  ],
+  "tests": [
+    "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"
+  ],
+  "expected_witness": "KILLER[br01:all-bays]",
+  "reason": "由 k=2 開始列舉相鄰主支，漏掉第一個應生成的開間。",
+  "existing_definition": "tests/bay_repeat_mutations.json:r06_br01_skip_first_bay",
+  "axiom_lf_line": 1112,
+  "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/assembly.c",
+      "old": "for(size_t k=1;k<count;++k){AsmBayCell cell=",
+      "new": "for(size_t k=2;k<count;++k){AsmBayCell cell=",
+      "line": 622,
+      "source_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+      "mutant_sha256": "e7c2437d31508fbf5d1054cc5f65a1ae6148b2c18d9c6b2ec358ce94bfb15761"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_assembly_bay_repeat.py": "0c524b483fb0fb087e3ae94c0eec1117fd47a15ab99b57eac8fd3affadad6080"
+  },
+  "scope_note": "Only this existing real bridge method. No new test, oracle alteration, or whole-suite claim.",
+  "head": "6b52daa3dc82c8d61990f002cca37d4e8e8fdef2",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "scope": "explicit existing tests only",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/tmp/axiom-scoped-native-94pcbc3c/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/tmp/axiom-scoped-native-94pcbc3c/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.0143757169998935,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "23a067e2ea7acee5ad815e816d169f18dd3e6cd4c37899caf2dd4cb145a7029c",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/tmp/axiom-scoped-native-94pcbc3c/baseline-bridge",
+      "23a067e2ea7acee5ad815e816d169f18dd3e6cd4c37899caf2dd4cb145a7029c",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_D58/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.48941427299996576,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "e30fcb8aa2c9418ae2ebd02f3eaebc079e8b16d067ef783993e0ecddd3d74b55",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"
+      ],
+      "started": [
+        "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/tmp/axiom-scoped-native-94pcbc3c/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/tmp/axiom-scoped-native-94pcbc3c/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.144032268000046,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "f2ce35a20e0a5ff77c2eab85f918b47e3105b83b140015da4dba1081ad9f6a26",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/tmp/axiom-scoped-native-94pcbc3c/mutant-bridge",
+      "f2ce35a20e0a5ff77c2eab85f918b47e3105b83b140015da4dba1081ad9f6a26",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_D58/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.552966446000028,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "ba0eac776b20b9fa5218b2d8c2d53d19eb254b389e80934ac4b2dbf7609a746a",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"
+      ],
+      "started": [
+        "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_assembly_bay_repeat.py\", line 296, in test_br01_exact_rectangle_native_preview_and_confirm\n    self.assertEqual(self.rectangle_expected(), got, killer(\"br01:all-bays\", got))\nAssertionError: {('pr[79 chars]101, 10, 20): 973, ('secondary', 101, 20, 30):[66 chars] 973} != {('pr[79 chars]101, 20, 30): 973, ('secondary', 202, 20, 30): 973}\n  {('primary', 10): 2960,\n   ('primary', 20): 2960,\n   ('primary', 30): 2960,\n-  ('secondary', 101, 10, 20): 973,\n   ('secondary', 101, 20, 30): 973,\n-  ('secondary', 202, 10, 20): 973,\n   ('secondary', 202, 20, 30): 973} : KILLER[br01:all-bays] {('primary', 10): 2960, ('primary', 20): 2960, ('primary', 30): 2960, ('secondary', 101, 20, 30): 973, ('secondary', 202, 20, 30): 973}\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/tmp/axiom-scoped-native-94pcbc3c/baseline-bridge",
+      "23a067e2ea7acee5ad815e816d169f18dd3e6cd4c37899caf2dd4cb145a7029c",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_D58/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.5353743949999625,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "69837a049992afb59a79d0f0de0115c577123d1075243dc0cc6295bee2853648",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"
+      ],
+      "started": [
+        "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

@@ -1,0 +1,22 @@
+test_br01_exact_rectangle_native_preview_and_confirm (tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm) ... FAIL
+
+======================================================================
+FAIL: test_br01_exact_rectangle_native_preview_and_confirm (tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_assembly_bay_repeat.py", line 296, in test_br01_exact_rectangle_native_preview_and_confirm
+    self.assertEqual(self.rectangle_expected(), got, killer("br01:all-bays", got))
+AssertionError: {('pr[79 chars]101, 10, 20): 973, ('secondary', 101, 20, 30):[66 chars] 973} != {('pr[79 chars]101, 20, 30): 973, ('secondary', 202, 20, 30): 973}
+  {('primary', 10): 2960,
+   ('primary', 20): 2960,
+   ('primary', 30): 2960,
+-  ('secondary', 101, 10, 20): 973,
+   ('secondary', 101, 20, 30): 973,
+-  ('secondary', 202, 10, 20): 973,
+   ('secondary', 202, 20, 30): 973} : KILLER[br01:all-bays] {('primary', 10): 2960, ('primary', 20): 2960, ('primary', 30): 2960, ('secondary', 101, 20, 30): 973, ('secondary', 202, 20, 30): 973}
+
+----------------------------------------------------------------------
+Ran 1 test in 5.445s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"], "started": ["tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm"], "total": 1, "failures": [{"test": "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_assembly_bay_repeat.py\", line 296, in test_br01_exact_rectangle_native_preview_and_confirm\n    self.assertEqual(self.rectangle_expected(), got, killer(\"br01:all-bays\", got))\nAssertionError: {('pr[79 chars]101, 10, 20): 973, ('secondary', 101, 20, 30):[66 chars] 973} != {('pr[79 chars]101, 20, 30): 973, ('secondary', 202, 20, 30): 973}\n  {('primary', 10): 2960,\n   ('primary', 20): 2960,\n   ('primary', 30): 2960,\n-  ('secondary', 101, 10, 20): 973,\n   ('secondary', 101, 20, 30): 973,\n-  ('secondary', 202, 10, 20): 973,\n   ('secondary', 202, 20, 30): 973} : KILLER[br01:all-bays] {('primary', 10): 2960, ('primary', 20): 2960, ('primary', 30): 2960, ('secondary', 101, 20, 30): 973, ('secondary', 202, 20, 30): 973}\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

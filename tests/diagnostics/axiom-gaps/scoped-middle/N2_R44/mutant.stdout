@@ -1,0 +1,15 @@
+test_C0_R44_source_change_cancel_and_history (tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history) ... FAIL
+
+======================================================================
+FAIL: test_C0_R44_source_change_cancel_and_history (tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py", line 91, in test_C0_R44_source_change_cancel_and_history
+    self.assertEqual(8, self.guides()[1]["off"], "C0_LIVE_REBUILD: same signed source key follows fill")
+AssertionError: 8 != -2 : C0_LIVE_REBUILD: same signed source key follows fill
+
+----------------------------------------------------------------------
+Ran 1 test in 5.362s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history"], "started": ["tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history"], "total": 1, "failures": [{"test": "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py\", line 91, in test_C0_R44_source_change_cancel_and_history\n    self.assertEqual(8, self.guides()[1][\"off\"], \"C0_LIVE_REBUILD: same signed source key follows fill\")\nAssertionError: 8 != -2 : C0_LIVE_REBUILD: same signed source key follows fill\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

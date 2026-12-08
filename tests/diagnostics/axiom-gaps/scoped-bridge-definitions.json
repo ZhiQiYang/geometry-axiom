@@ -1,0 +1,332 @@
+[
+  {
+    "id": "M61",
+    "desc": "D60/K2a：恢復已刪卡片鍵保留，令無引用同鍵重建轉紅",
+    "binary": "bridge",
+    "file": "geometry-core/parameters.inc",
+    "old": "    ParameterSet card;geo_parameters_begin_definition(&w->geo.parameters,id,&card);",
+    "new": "    {const ParameterCandidateLedger *ledger=parameter_ledger(w);for(size_t r=0;ledger&&r<ledger->field_retirement_count;++r)if(ledger->field_retirements[r].parameter_id==id)return parameter_fail(\"I38 DUPLICATE: a deleted identity cannot be declared again\");}\n    ParameterSet card;geo_parameters_begin_definition(&w->geo.parameters,id,&card);",
+    "tests": [
+      "tests.test_grid_system_contract.GridSystemContract.test_k2a_parameter_confirmation_receipt_includes_intermediate_deletion"
+    ],
+    "clause": "D60"
+  },
+  {
+    "id": "M62",
+    "desc": "I38：同鍵卡片已重建就跳過未處理引用",
+    "binary": "bridge",
+    "file": "geometry-core/parameters.inc",
+    "old": "        if(r->at!=parameter_field_generation(w,id,r->field_id))continue; /* last actual deletion */",
+    "new": "        if(parameter_find(w,id))continue;\n        if(r->at!=parameter_field_generation(w,id,r->field_id))continue; /* last actual deletion */",
+    "tests": [
+      "tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt",
+      "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"
+    ],
+    "clause": "I38"
+  },
+  {
+    "id": "M66",
+    "desc": "I8a/P129：預覽隱藏刪除後明確重新宣告的引用者",
+    "binary": "bridge",
+    "file": "geometry-web/engineering_bridge.inc",
+    "old": "if(p)for(size_t i=0;i<p->retirement_count;++i)",
+    "new": "if(0&&p)for(size_t i=0;i<p->retirement_count;++i)",
+    "tests": [
+      "tests.test_parameters_core.ParametersCore.test_preview_discloses_only_last_deletion_redeclarations"
+    ],
+    "clause": "I8a"
+  },
+  {
+    "id": "M68",
+    "desc": "I38/D44/P141：漏列面材試排gap/stagger/threshold參數引用",
+    "binary": "bridge",
+    "file": "geometry-core/parameters.inc",
+    "old": "for(size_t i=0;i<w->wood.finish_surfaces.fill_count;++i)",
+    "new": "for(size_t i=0;false&&i<w->wood.finish_surfaces.fill_count;++i)",
+    "tests": [
+      "tests.test_parameters_core.ParametersCore.test_panel_fill_gap_rebuild_requires_prior_reference_change",
+      "tests.test_parameters_core.ParametersCore.test_panel_fill_stagger_rebuild_requires_prior_reference_change",
+      "tests.test_parameters_core.ParametersCore.test_panel_fill_threshold_rebuild_requires_prior_reference_change"
+    ],
+    "clause": "I38"
+  },
+  {
+    "id": "M78",
+    "desc": "I38/I74 P142-B2：原生擁有者領頭的拒絕只計數、不指名同欄可改綁的引用者",
+    "binary": "bridge",
+    "file": "geometry-core/parameters.inc",
+    "old": "parameter_names_fit(other,used<limit?limit-used:0,uses.other_text,uses.other_count,\": \");",
+    "new": "parameter_names_fit(other,used<limit?limit-used:0,uses.other_text,0,\": \");",
+    "tests": [
+      "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+      "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+      "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION"
+    ],
+    "clause": "I38"
+  },
+  {
+    "id": "M85",
+    "desc": "I38/D29/P142-S1：網格系統引用的參數卡片已刪除時，H 座標解析器回報成功並保留快取長度（病因只限卡片不存在；缺欄位、單位、座標範圍超限仍拒絕）。來源圖對參數來源的二次檢查仍會拒絕，但診斷失去 I38 MISSING 與 grid／card／field 身分",
+    "binary": "bridge",
+    "file": "geometry-core/grid_systems.inc",
+    "old": "{ return parameter_coord((const World *)state,ref,out); }",
+    "new": "{ if(!parameter_find((const World *)state,ref.parameter_id))return true; return parameter_coord((const World *)state,ref,out); }",
+    "tests": [
+      "tests.test_grid_card_reference.GridCardReference.test_P142_S1_REDECLARATION_WITHOUT_REBUILD_REJECTS"
+    ],
+    "clause": "I38"
+  },
+  {
+    "id": "M83",
+    "desc": "R60/P142-S2：整卡轉直接值因同候選曾刪除一律拒絕，不讀已重建的當步值",
+    "binary": "bridge",
+    "file": "geometry-core/card_reference.inc",
+    "old": "                char error[512];",
+    "new": "                char error[512];for(int a=0;a<2;++a)if(parameter_field_generation(w,s->card_reference.parameter_id,s->card_reference.fields[a]))return grid_card_fail(\"R60 capture grid-system %u parameter %u: deleted earlier in this candidate\",id,s->card_reference.parameter_id);",
+    "tests": [
+      "tests.test_grid_card_reference.GridCardReference.test_P142_S2_INTEGRATED_FIELD_AND_CARD_REBUILD_READS_99"
+    ],
+    "clause": "R60"
+  },
+  {
+    "id": "M99",
+    "desc": "I24/#314 MS1：移除整份提交比較，互動新雙軸應由具名拒絕斷言抓住",
+    "binary": "bridge",
+    "file": "current_geometry.c",
+    "old": "if (!grid_stagger_submission_valid(candidate,grid_error,sizeof grid_error)) {",
+    "new": "if (false && !grid_stagger_submission_valid(candidate,grid_error,sizeof grid_error)) {",
+    "tests": [
+      "tests.test_geo314_stagger_commit.StaggerCommit.test_C1_new_direct_and_repeat_panel_dual_axes_reject_M1"
+    ],
+    "clause": "I24"
+  },
+  {
+    "id": "M140",
+    "desc": "I19/R6/#318 閱讀A：partial-admission；撤回須抓到 positive-contact-without-new-minimum",
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/contact_world.c",
+    "old": "    return WOOD_BOUNDARY_END_PARTIAL;",
+    "new": "    return WOOD_BOUNDARY_END_ORDINARY;",
+    "tests": [
+      "tests.test_geo318_reading_a_native.ReadingANative.test_fixed_whole_positioning_edge_endpoint_placed_contact_and_roles"
+    ],
+    "clause": "I19"
+  },
+  {
+    "id": "R09A_N01_ZERO_ID_REOPEN",
+    "desc": "I70(e)/B1：重加全類型零號拒絕，真新行程保存重開須紅",
+    "binary": "bridge",
+    "file": "geometry-app/native/identity_ledger.inc",
+    "old": "(!id && kind == APP_IDENTITY_BOUNDARY)",
+    "new": "!id",
+    "tests": [
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_B1_zero_ids_save_and_reopen_in_a_new_process"
+    ],
+    "clause": "I70(e)"
+  },
+  {
+    "id": "R09A_N03_COUNT_REBIRTH",
+    "desc": "D61/L21：漏計重建鍵需用的序號，正式高水位斷言須紅",
+    "binary": "bridge",
+    "file": "geometry-app/native/identity_ledger.inc",
+    "old": "bool fresh = !before_on || identity_explicit_has(explicit_keys, explicit_count, &after_keys[i]) || !identity_find_mark(before, &after_keys[i]);",
+    "new": "bool fresh = !before_on || !identity_find_mark(before, &after_keys[i]);",
+    "tests": [
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+    ],
+    "clause": "D61"
+  },
+  {
+    "id": "R09A_N04_PREVIEW_DELETIONS",
+    "desc": "R56/L21：候選遺失明示刪除集合，四批次確認須紅",
+    "binary": "bridge",
+    "file": "geometry-core/transactions.inc",
+    "old": "AppIdentityCommit commit={g_preview.identity_explicit,g_preview.identity_explicit_count,g_preview.identity_explicit_overflow,false,false};",
+    "new": "AppIdentityCommit commit={NULL,0,false,false,false};",
+    "tests": [
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+    ],
+    "clause": "R56"
+  },
+  {
+    "id": "R09A_N11_DERIVED_COVERAGE",
+    "desc": "D59：再次排除衍生placement，啟用與保存重開須紅",
+    "binary": "bridge",
+    "file": "geometry-app/native/identity_ledger.inc",
+    "old": "const PlacementSurface *p = world_placement_at(w, i);",
+    "new": "const PlacementSurface *p = world_placement_at(w, i); if(p->derived_fill_id)continue;",
+    "tests": [
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_S2_derived_placement_covered_and_cold_reopened"
+    ],
+    "clause": "D59"
+  },
+  {
+    "id": "PF6_PARTIAL_SUCCESS_WRITES",
+    "desc": "R45/I8：吞掉最後一個外層步驟失敗，合法前置＋R45＋後置前綴不得成為可確認候選",
+    "binary": "bridge",
+    "file": "geometry-web/panel_fill_builder_bridge.inc",
+    "old": "if(!call->suggesting)for(size_t i=p->pre_count;i<p->pre_count+p->post_count&&ok;++i)\n        if(!pf6_outer_operation(candidate,call->before,&p->operations[i],setup.host_id,setup.host_present,&call->created[i]))ok=false;",
+    "new": "if(!call->suggesting)for(size_t i=p->pre_count;i<p->pre_count+p->post_count&&ok;++i)\n        if(!pf6_outer_operation(candidate,call->before,&p->operations[i],setup.host_id,setup.host_present,&call->created[i])){ /* mutation: swallow failed last step */ }",
+    "tests": [
+      "tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_last_outer_failure_never_publishes_successful_prefix"
+    ],
+    "clause": "R45"
+  },
+  {
+    "id": "PF6_UNSELECTED_CREATES",
+    "desc": "D45/R45：撤掉空明選的零寫入，未選 R45 卻建立 host/grid 須紅",
+    "binary": "bridge",
+    "file": "geometry-app/native/panel_fill_builder.inc",
+    "old": "if(!suggestions&&!selected_count)return true; /* PF6_EMPTY_SELECTION_ZERO_WRITE */",
+    "new": "/* mutation: empty selection still prepares host and grid */",
+    "tests": [
+      "tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_empty_explicit_selection_creates_nothing"
+    ],
+    "clause": "D45"
+  },
+  {
+    "id": "PF6_OMIT_DEPENDENT_REVALIDATION",
+    "desc": "I8/I24/I53：外層後置略過完整重驗，既有料件 B≠h 的候選不得有效",
+    "binary": "bridge",
+    "file": "geometry-web/panel_fill_builder_bridge.inc",
+    "old": "if(!world_revalidate(candidate))return eng_fail(g_revalidate_error[0]?g_revalidate_error:\"I8: PF-6 complete candidate rejected\");",
+    "new": "/* mutation: skip full existing-and-new dependency revalidation */",
+    "tests": [
+      "tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_post_edit_revalidates_existing_dependent_timber"
+    ],
+    "clause": "I8"
+  },
+  {
+    "id": "N_D12",
+    "clause": "D12",
+    "file": "current_geometry.c",
+    "old": "(unsigned)p->id, (long long)p->x, (long long)p->y);",
+    "new": "(unsigned)p->id, (long long)0, (long long)p->y);",
+    "tests": [
+      "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen"
+    ],
+    "scope": "正式 dump 的卡片 x 保存；不宣稱 D12 每類物件與幾何獨立性皆驗。",
+    "binary": "bridge"
+  },
+  {
+    "id": "N_I14",
+    "clause": "I14",
+    "file": "current_geometry.c",
+    "old": "if (!exists) {\n        scene_error(path, line_no, \"canvas-pos 指的物件不存在\");",
+    "new": "if (false) {\n        scene_error(path, line_no, \"canvas-pos 指的物件不存在\");",
+    "tests": [
+      "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen"
+    ],
+    "scope": "既有parameter方法涵蓋缺失card，既有scene涵蓋缺失placement。",
+    "binary": "bridge"
+  },
+  {
+    "id": "N_R1",
+    "clause": "R1",
+    "file": "geometry-web/workspace_view_bridge.inc",
+    "old": "count==4&&view_quad_contains(points,out->point))out->hit=out->owner;",
+    "new": "count==4&&view_quad_contains(points,out->point)&&!out->hit.root.kind)out->hit=out->owner;",
+    "tests": [
+      "tests.test_workspace_view.WorkspaceViewNative.test_native_typed_roots_owner_and_holes"
+    ],
+    "scope": "目前 typed workspace-view 真 draw/pick 路徑；不是舊 scene_pick_at 或JS mock。",
+    "binary": "bridge"
+  },
+  {
+    "id": "N_R5",
+    "clause": "R5",
+    "file": "geometry-core/references.inc",
+    "old": "Coord best=radius+1; bool found=false;",
+    "new": "Coord best=COORD_LIMIT; bool found=false;",
+    "tests": [
+      "tests.test_reference_contract.ReferenceContract.test_drag_snap_writes_reference_or_refuses"
+    ],
+    "scope": "真reference_snap選引用及無近鄰拒絕；不宣稱DATUM專屬拖曳路徑。",
+    "binary": "bridge"
+  },
+  {
+    "id": "DI_D54",
+    "clause": "D54",
+    "binary": "bridge",
+    "file": "geometry-web/definition_import_bridge.inc",
+    "old": "p->rules[q].to_id = fresh;",
+    "new": "p->rules[q].to_id = p->rules[q].from_id;",
+    "tests": [
+      "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id"
+    ]
+  },
+  {
+    "id": "DI_D55",
+    "clause": "D55",
+    "binary": "bridge",
+    "file": "geometry-web/definition_import_bridge.inc",
+    "old": "!di_keys_only(req, roots, \"rules\", \"bindings\")",
+    "new": "false",
+    "tests": [
+      "tests.test_definition_import.DefinitionImport.test_empty_roots_and_instances_are_refused"
+    ]
+  },
+  {
+    "id": "DI_R53",
+    "clause": "R53",
+    "binary": "bridge",
+    "file": "geometry-web/definition_import_bridge.inc",
+    "old": "p->rules[q].to_version = (uint32_t)version;",
+    "new": "p->rules[q].to_version = 1;",
+    "tests": [
+      "tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id"
+    ]
+  },
+  {
+    "id": "DI_I66",
+    "clause": "I66",
+    "binary": "bridge",
+    "file": "geometry-web/definition_import_bridge.inc",
+    "old": "if (strcmp(have_hash, d->fingerprint))",
+    "new": "if (false)",
+    "tests": [
+      "tests.test_definition_import.DefinitionImport.test_cancel_and_line_confirm_do_not_publish",
+      "tests.test_definition_import.DefinitionImport.test_empty_roots_and_instances_are_refused",
+      "tests.test_definition_import.DefinitionImport.test_empty_target_assigns_from_one_rather_than_keeping_a_high_source_id",
+      "tests.test_definition_import.DefinitionImport.test_hash_mismatch_and_stale_revision_write_nothing",
+      "tests.test_definition_import.DefinitionImport.test_null_slot_stays_incomplete",
+      "tests.test_definition_import.DefinitionImport.test_open_preview_blocks_a_second_preview",
+      "tests.test_definition_import.DefinitionImport.test_reassign_rename_share_and_one_undo",
+      "tests.test_definition_import.DefinitionImport.test_rename_required_has_no_token",
+      "tests.test_definition_import.DefinitionImport.test_repeated_import_copies_world_local_ids_and_shares_material",
+      "tests.test_definition_import.DefinitionImport.test_save_reopen_keeps_imported_ids",
+      "tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id",
+      "tests.test_definition_import.DefinitionImport.test_uint32_wrap_allocates_the_next_free_id",
+      "tests.test_definition_import.DefinitionImport.test_unsupported_scene_capability_rejects_the_source",
+      "tests.test_identity_definition_import_merge.IdentityDefinitionImportMerge.test_failed_settlement_without_epoch_keeps_world_and_counter_unchanged",
+      "tests.test_identity_definition_import_merge.IdentityDefinitionImportMerge.test_inactive_import_assigns_no_marks_until_explicit_activation",
+      "tests.test_identity_definition_import_merge.IdentityDefinitionImportMerge.test_successful_import_commits_serials_before_the_next_covered_key",
+      "tests.test_identity_definition_import_merge.IdentityDefinitionImportMerge.test_undo_of_import_does_not_reuse_its_serials_on_a_new_branch",
+      "tests.test_identity_definition_import_merge.IdentityDefinitionImportMerge.test_wrong_token_cancel_and_stale_import_do_not_advance_serials"
+    ]
+  },
+  {
+    "id": "SPM16",
+    "clause": "R38",
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/section_profile.c",
+    "old": "r->frame.axis_v=wood_sp_scaled(r->up,-1);",
+    "new": "r->frame.axis_v=wood_sp_scaled(r->up,1);",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/section_profile.c",
+        "r->frame.axis_v=wood_sp_scaled(r->up,-1);",
+        "r->frame.axis_v=wood_sp_scaled(r->up,1);"
+      ]
+    ],
+    "tests": [
+      "tests.test_section_profile_native.SectionProfileNative.test_all_cardinal_frames_and_four_host_directions_are_exact"
+    ]
+  }
+]

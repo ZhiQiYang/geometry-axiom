@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/mutant-bridge",
+    "c4db04c9fd987a8c36df28a8e463508b0a67e75ee0e07ec14a85dce07c64765a",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/DI_R53_OFFSET/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.445108392999828,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "35a94bd5a2acedd2178138932ebd2bbc14339b3a145656ec88e07b52e0b6d887",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id"
+    ],
+    "started": [
+      "tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_definition_import.py\", line 248, in test_two_versions_share_one_new_rule_id\n    self.assertEqual([(2, 1), (2, 2)], [(row[\"to\"][\"id\"], row[\"to\"][\"version\"]) for row in rows])\nAssertionError: Lists differ: [(2, 1), (2, 2)] != [(2, 2), (2, 3)]\n\nFirst differing element 0:\n(2, 1)\n(2, 2)\n\n- [(2, 1), (2, 2)]\n?      ^       ^\n\n+ [(2, 2), (2, 3)]\n?      ^       ^\n\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id"
+  ]
+}

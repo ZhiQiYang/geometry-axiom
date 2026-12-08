@@ -1,0 +1,15 @@
+test_PF6_last_outer_failure_never_publishes_successful_prefix (tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_last_outer_failure_never_publishes_successful_prefix) ... FAIL
+
+======================================================================
+FAIL: test_PF6_last_outer_failure_never_publishes_successful_prefix (tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_last_outer_failure_never_publishes_successful_prefix)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_builder.py", line 382, in test_PF6_last_outer_failure_never_publishes_successful_prefix
+    self.assertFalse(preview["valid"], "PF6_PARTIAL_SUCCESS_WRITES: rejected last step rejects all phases")
+AssertionError: True is not false : PF6_PARTIAL_SUCCESS_WRITES: rejected last step rejects all phases
+
+----------------------------------------------------------------------
+Ran 1 test in 7.542s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_last_outer_failure_never_publishes_successful_prefix"], "started": ["tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_last_outer_failure_never_publishes_successful_prefix"], "total": 1, "failures": [{"test": "tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_last_outer_failure_never_publishes_successful_prefix", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_builder.py\", line 382, in test_PF6_last_outer_failure_never_publishes_successful_prefix\n    self.assertFalse(preview[\"valid\"], \"PF6_PARTIAL_SUCCESS_WRITES: rejected last step rejects all phases\")\nAssertionError: True is not false : PF6_PARTIAL_SUCCESS_WRITES: rejected last step rejects all phases\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

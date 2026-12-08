@@ -1,0 +1,33 @@
+TAP version 13
+# Subtest: K2a M06/M14 deletion receipt marks orphans and lost even when identical ids still exist
+not ok 1 - K2a M06/M14 deletion receipt marks orphans and lost even when identical ids still exist
+  ---
+  duration_ms: 60.954163
+  type: 'test'
+  location: '/tmp/axiom-existing-il7hd88a/tests/test_reference_workspace_races.js:4:42'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/axiom-existing-il7hd88a/tests/test_reference_workspace_races.js:210:73)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1645.642287

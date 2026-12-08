@@ -1,0 +1,14 @@
+{
+  "run": 1,
+  "failures": 1,
+  "errors": 0,
+  "skips": 0,
+  "events": [
+    {
+      "name": "test_modeling_runtime.ModelingAcceptance.test_transaction_preview_confirm_and_live_spec_recompute",
+      "type": "failure",
+      "exception": "AssertionError",
+      "message": "'1171200000' != '2342400000'\n- 1171200000\n+ 2342400000\n"
+    }
+  ]
+}

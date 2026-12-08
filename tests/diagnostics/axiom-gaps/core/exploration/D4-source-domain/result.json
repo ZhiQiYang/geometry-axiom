@@ -1,0 +1,15 @@
+{
+  "id": "D4-source-domain",
+  "file": "geometry-core/geometry_kernel/graph.py",
+  "old": "if isinstance(self.value, FrameDef) and self.context.domain is not None and self.value.domain != self.context.domain:",
+  "new": "if False:",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-c",
+    "import sys, unittest; sys.path.insert(0,'/tmp/axiom-core-probe-xppkmbax'); import geometry_kernel; sys.path.insert(0,'/tmp/axiom-gaps-20261209'); print(\"MUTATED_KERNEL:\",geometry_kernel.__file__,flush=True); result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(['tests.test_geometry_kernel_geometry', 'tests.test_geometry_kernel_graph', 'tests.test_geometry_kernel_session', 'tests.test_geometry_kernel_compatibility', 'tests.test_geometry_kernel_runtime', 'tests.test_geometry_source_runtime'])); sys.exit(not result.wasSuccessful())"
+  ],
+  "exit": 1,
+  "seconds": 6.294093952999901,
+  "reason": "Existing suite assertion kills the mutant; no new gap test added."
+}

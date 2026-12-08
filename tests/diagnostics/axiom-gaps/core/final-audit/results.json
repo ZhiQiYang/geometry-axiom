@@ -1,0 +1,475 @@
+[
+  {
+    "id": "D4-source-frame-domain",
+    "clauses": [
+      "D4"
+    ],
+    "mode": "kernel",
+    "source": "geometry-core/geometry_kernel/graph.py",
+    "old": "if isinstance(self.value, FrameDef) and self.context.domain is not None and self.value.domain != self.context.domain:",
+    "new": "if False:",
+    "tests": [
+      "tests.test_geometry_kernel_graph.KernelGraphTests.test_source_type_context_and_identity_are_checked"
+    ],
+    "behavior": "A frame source cannot claim a different coordinate domain from its actual frame.",
+    "file": "geometry-core/geometry_kernel/graph.py",
+    "line": 95,
+    "source_sha256": "36fcbf625fb63cce251636fddd56df52fcb3048785e5b5e3430541a285451df4",
+    "mutant_sha256": "e90fbfa60c98214e5825e9bad35188fe5bb4dff081e21c02f1f54ec4321e8f86",
+    "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "baseline": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==self.kernel and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-66ipi46s",
+        "{\"id\": \"D4-source-frame-domain\", \"clauses\": [\"D4\"], \"mode\": \"kernel\", \"source\": \"geometry-core/geometry_kernel/graph.py\", \"old\": \"if isinstance(self.value, FrameDef) and self.context.domain is not None and self.value.domain != self.context.domain:\", \"new\": \"if False:\", \"tests\": [\"tests.test_geometry_kernel_graph.KernelGraphTests.test_source_type_context_and_identity_are_checked\"], \"behavior\": \"A frame source cannot claim a different coordinate domain from its actual frame.\", \"mutant\": false, \"suites\": [\"tests.test_geometry_kernel_graph.KernelGraphTests.test_source_type_context_and_identity_are_checked\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 0,
+      "seconds": 0.16,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/D4-source-frame-domain/baseline.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/D4-source-frame-domain/baseline.stderr.log",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": []
+    },
+    "mutant": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==self.kernel and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-23asjno2",
+        "{\"id\": \"D4-source-frame-domain\", \"clauses\": [\"D4\"], \"mode\": \"kernel\", \"source\": \"geometry-core/geometry_kernel/graph.py\", \"old\": \"if isinstance(self.value, FrameDef) and self.context.domain is not None and self.value.domain != self.context.domain:\", \"new\": \"if False:\", \"tests\": [\"tests.test_geometry_kernel_graph.KernelGraphTests.test_source_type_context_and_identity_are_checked\"], \"behavior\": \"A frame source cannot claim a different coordinate domain from its actual frame.\", \"mutant\": true, \"suites\": [\"tests.test_geometry_kernel_graph.KernelGraphTests.test_source_type_context_and_identity_are_checked\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 1,
+      "seconds": 0.156,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/D4-source-frame-domain/mutant.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/D4-source-frame-domain/mutant.stderr.log",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": []
+    },
+    "restored": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==self.kernel and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-oojhtyth",
+        "{\"id\": \"D4-source-frame-domain\", \"clauses\": [\"D4\"], \"mode\": \"kernel\", \"source\": \"geometry-core/geometry_kernel/graph.py\", \"old\": \"if isinstance(self.value, FrameDef) and self.context.domain is not None and self.value.domain != self.context.domain:\", \"new\": \"if False:\", \"tests\": [\"tests.test_geometry_kernel_graph.KernelGraphTests.test_source_type_context_and_identity_are_checked\"], \"behavior\": \"A frame source cannot claim a different coordinate domain from its actual frame.\", \"mutant\": false, \"suites\": [\"tests.test_geometry_kernel_graph.KernelGraphTests.test_source_type_context_and_identity_are_checked\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 0,
+      "seconds": 0.122,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/D4-source-frame-domain/restored.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/D4-source-frame-domain/restored.stderr.log",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": []
+    },
+    "named_assertion_red": true,
+    "non_equivalent": true,
+    "status": "guarded_existing"
+  },
+  {
+    "id": "I33-exact-cell-midpoint",
+    "clauses": [
+      "I33"
+    ],
+    "mode": "kernel",
+    "source": "geometry-core/geometry_kernel/geometry.py",
+    "old": "center = tuple(Fraction(grid[a][i]+grid[a][i+1],2) for a,i in enumerate(cell))",
+    "new": "center = tuple((grid[a][i]+grid[a][i+1])//2 for a,i in enumerate(cell))",
+    "tests": [
+      "tests.test_modeling_runtime.ModelingAcceptance.test_vector_edge_contact_does_not_weld"
+    ],
+    "behavior": "Flooring the exact midpoint erases real one-mm volume cells.",
+    "file": "geometry-core/geometry_kernel/geometry.py",
+    "line": 505,
+    "source_sha256": "7a0fcb0dea449ff1d767b9a47a358ba75f83f572ec3c3200b21768625f422daa",
+    "mutant_sha256": "81fc289effc1548b40f10e5093605ef671f933bd68375b420e0306597c036fa5",
+    "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "baseline": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==self.kernel and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-u5m42mcu",
+        "{\"id\": \"I33-exact-cell-midpoint\", \"clauses\": [\"I33\"], \"mode\": \"kernel\", \"source\": \"geometry-core/geometry_kernel/geometry.py\", \"old\": \"center = tuple(Fraction(grid[a][i]+grid[a][i+1],2) for a,i in enumerate(cell))\", \"new\": \"center = tuple((grid[a][i]+grid[a][i+1])//2 for a,i in enumerate(cell))\", \"tests\": [\"tests.test_modeling_runtime.ModelingAcceptance.test_vector_edge_contact_does_not_weld\"], \"behavior\": \"Flooring the exact midpoint erases real one-mm volume cells.\", \"mutant\": false, \"suites\": [\"tests.test_modeling_runtime.ModelingAcceptance.test_vector_edge_contact_does_not_weld\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 0,
+      "seconds": 1.346,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/I33-exact-cell-midpoint/baseline.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/I33-exact-cell-midpoint/baseline.stderr.log",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": []
+    },
+    "mutant": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==self.kernel and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-lo0v6z34",
+        "{\"id\": \"I33-exact-cell-midpoint\", \"clauses\": [\"I33\"], \"mode\": \"kernel\", \"source\": \"geometry-core/geometry_kernel/geometry.py\", \"old\": \"center = tuple(Fraction(grid[a][i]+grid[a][i+1],2) for a,i in enumerate(cell))\", \"new\": \"center = tuple((grid[a][i]+grid[a][i+1])//2 for a,i in enumerate(cell))\", \"tests\": [\"tests.test_modeling_runtime.ModelingAcceptance.test_vector_edge_contact_does_not_weld\"], \"behavior\": \"Flooring the exact midpoint erases real one-mm volume cells.\", \"mutant\": true, \"suites\": [\"tests.test_modeling_runtime.ModelingAcceptance.test_vector_edge_contact_does_not_weld\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 1,
+      "seconds": 0.668,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/I33-exact-cell-midpoint/mutant.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/I33-exact-cell-midpoint/mutant.stderr.log",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": []
+    },
+    "restored": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==self.kernel and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-ede1ls9k",
+        "{\"id\": \"I33-exact-cell-midpoint\", \"clauses\": [\"I33\"], \"mode\": \"kernel\", \"source\": \"geometry-core/geometry_kernel/geometry.py\", \"old\": \"center = tuple(Fraction(grid[a][i]+grid[a][i+1],2) for a,i in enumerate(cell))\", \"new\": \"center = tuple((grid[a][i]+grid[a][i+1])//2 for a,i in enumerate(cell))\", \"tests\": [\"tests.test_modeling_runtime.ModelingAcceptance.test_vector_edge_contact_does_not_weld\"], \"behavior\": \"Flooring the exact midpoint erases real one-mm volume cells.\", \"mutant\": false, \"suites\": [\"tests.test_modeling_runtime.ModelingAcceptance.test_vector_edge_contact_does_not_weld\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 0,
+      "seconds": 2.043,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/I33-exact-cell-midpoint/restored.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/I33-exact-cell-midpoint/restored.stderr.log",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": []
+    },
+    "named_assertion_red": true,
+    "non_equivalent": true,
+    "status": "guarded_existing"
+  },
+  {
+    "id": "D10b-R22-negative-odd-band",
+    "clauses": [
+      "D10b",
+      "R22"
+    ],
+    "mode": "native",
+    "source": "geometry-core/kernel/grid.c",
+    "old": "return set&&(row&1)?delta:0;",
+    "new": "return set&&(row%2==1)?delta:0;",
+    "tests": [
+      "tests.test_geo261_native_grid.NativeGrid.test_negative_odd_bands_and_explicit_omission"
+    ],
+    "behavior": "Signed negative odd bands must receive the same delta as positive odd bands; C remainder == 1 wrongly omits them.",
+    "file": "geometry-core/kernel/grid.c",
+    "line": 20,
+    "source_sha256": "88cc8d880f50856e43a2f362a179649de2f9c8583827227cdced45a2024d8b9f",
+    "mutant_sha256": "f754c823932505ece254c5e1ff19c20af6304dc06f639869c081020f81a3aa29",
+    "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "baseline": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==self.kernel and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-7bt178y_",
+        "{\"id\": \"D10b-R22-negative-odd-band\", \"clauses\": [\"D10b\", \"R22\"], \"mode\": \"native\", \"source\": \"geometry-core/kernel/grid.c\", \"old\": \"return set&&(row&1)?delta:0;\", \"new\": \"return set&&(row%2==1)?delta:0;\", \"tests\": [\"tests.test_geo261_native_grid.NativeGrid.test_negative_odd_bands_and_explicit_omission\"], \"behavior\": \"Signed negative odd bands must receive the same delta as positive odd bands; C remainder == 1 wrongly omits them.\", \"mutant\": false, \"suites\": [\"tests.test_geo261_native_grid.NativeGrid.test_negative_odd_bands_and_explicit_omission\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 0,
+      "seconds": 3.877,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/D10b-R22-negative-odd-band/baseline.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/D10b-R22-negative-odd-band/baseline.stderr.log",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": []
+    },
+    "mutant": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==self.kernel and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-4jahuoij",
+        "{\"id\": \"D10b-R22-negative-odd-band\", \"clauses\": [\"D10b\", \"R22\"], \"mode\": \"native\", \"source\": \"geometry-core/kernel/grid.c\", \"old\": \"return set&&(row&1)?delta:0;\", \"new\": \"return set&&(row%2==1)?delta:0;\", \"tests\": [\"tests.test_geo261_native_grid.NativeGrid.test_negative_odd_bands_and_explicit_omission\"], \"behavior\": \"Signed negative odd bands must receive the same delta as positive odd bands; C remainder == 1 wrongly omits them.\", \"mutant\": true, \"suites\": [\"tests.test_geo261_native_grid.NativeGrid.test_negative_odd_bands_and_explicit_omission\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 1,
+      "seconds": 3.194,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/D10b-R22-negative-odd-band/mutant.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/D10b-R22-negative-odd-band/mutant.stderr.log",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": []
+    },
+    "restored": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==self.kernel and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-245nij48",
+        "{\"id\": \"D10b-R22-negative-odd-band\", \"clauses\": [\"D10b\", \"R22\"], \"mode\": \"native\", \"source\": \"geometry-core/kernel/grid.c\", \"old\": \"return set&&(row&1)?delta:0;\", \"new\": \"return set&&(row%2==1)?delta:0;\", \"tests\": [\"tests.test_geo261_native_grid.NativeGrid.test_negative_odd_bands_and_explicit_omission\"], \"behavior\": \"Signed negative odd bands must receive the same delta as positive odd bands; C remainder == 1 wrongly omits them.\", \"mutant\": false, \"suites\": [\"tests.test_geo261_native_grid.NativeGrid.test_negative_odd_bands_and_explicit_omission\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 0,
+      "seconds": 3.33,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/D10b-R22-negative-odd-band/restored.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/D10b-R22-negative-odd-band/restored.stderr.log",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": []
+    },
+    "named_assertion_red": true,
+    "non_equivalent": true,
+    "status": "guarded_existing"
+  },
+  {
+    "id": "R19-lower-priority-cannot-cut",
+    "clauses": [
+      "R19"
+    ],
+    "mode": "native",
+    "native_parent": "woodworking",
+    "source": "geometry-templates/woodworking/native/contacts.c",
+    "old": "if (owner_prio >= self->cut_priority) {",
+    "new": "if (false) {",
+    "tests": [
+      "tests.test_geo261_wood_contacts.WoodContacts.test_strict_priority_extension_override_and_full_coord_width"
+    ],
+    "behavior": "An equal or lower cutting-priority member cannot become the receiving member's cutting stop.",
+    "file": "geometry-templates/woodworking/native/contacts.c",
+    "line": 75,
+    "source_sha256": "a2167cee8144056c8868401d1ea422d11de2cd8fd210ba643f06d6a4b6394c80",
+    "mutant_sha256": "bea6347eff1d6e0409d2b9e0e82696939a76d4670e7286144db40fb21d55a737",
+    "head": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+    "baseline": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==getattr(self,config.get(\"native_parent\",\"kernel\")) and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-ihg2o8sh",
+        "{\"id\": \"R19-lower-priority-cannot-cut\", \"clauses\": [\"R19\"], \"mode\": \"native\", \"native_parent\": \"woodworking\", \"source\": \"geometry-templates/woodworking/native/contacts.c\", \"old\": \"if (owner_prio >= self->cut_priority) {\", \"new\": \"if (false) {\", \"tests\": [\"tests.test_geo261_wood_contacts.WoodContacts.test_strict_priority_extension_override_and_full_coord_width\"], \"behavior\": \"An equal or lower cutting-priority member cannot become the receiving member's cutting stop.\", \"mutant\": false, \"suites\": [\"tests.test_geo261_wood_contacts.WoodContacts.test_strict_priority_extension_override_and_full_coord_width\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 0,
+      "seconds": 4.758,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/R19-lower-priority-cannot-cut/baseline.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/R19-lower-priority-cannot-cut/baseline.stderr.log",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": []
+    },
+    "mutant": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==getattr(self,config.get(\"native_parent\",\"kernel\")) and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-ppsvfd8i",
+        "{\"id\": \"R19-lower-priority-cannot-cut\", \"clauses\": [\"R19\"], \"mode\": \"native\", \"native_parent\": \"woodworking\", \"source\": \"geometry-templates/woodworking/native/contacts.c\", \"old\": \"if (owner_prio >= self->cut_priority) {\", \"new\": \"if (false) {\", \"tests\": [\"tests.test_geo261_wood_contacts.WoodContacts.test_strict_priority_extension_override_and_full_coord_width\"], \"behavior\": \"An equal or lower cutting-priority member cannot become the receiving member's cutting stop.\", \"mutant\": true, \"suites\": [\"tests.test_geo261_wood_contacts.WoodContacts.test_strict_priority_extension_override_and_full_coord_width\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 1,
+      "seconds": 4.129,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/R19-lower-priority-cannot-cut/mutant.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/R19-lower-priority-cannot-cut/mutant.stderr.log",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": []
+    },
+    "restored": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==getattr(self,config.get(\"native_parent\",\"kernel\")) and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-l0786gog",
+        "{\"id\": \"R19-lower-priority-cannot-cut\", \"clauses\": [\"R19\"], \"mode\": \"native\", \"native_parent\": \"woodworking\", \"source\": \"geometry-templates/woodworking/native/contacts.c\", \"old\": \"if (owner_prio >= self->cut_priority) {\", \"new\": \"if (false) {\", \"tests\": [\"tests.test_geo261_wood_contacts.WoodContacts.test_strict_priority_extension_override_and_full_coord_width\"], \"behavior\": \"An equal or lower cutting-priority member cannot become the receiving member's cutting stop.\", \"mutant\": false, \"suites\": [\"tests.test_geo261_wood_contacts.WoodContacts.test_strict_priority_extension_override_and_full_coord_width\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 0,
+      "seconds": 4.722,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/R19-lower-priority-cannot-cut/restored.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/R19-lower-priority-cannot-cut/restored.stderr.log",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": []
+    },
+    "named_assertion_red": true,
+    "non_equivalent": true,
+    "status": "guarded_existing"
+  },
+  {
+    "id": "R20-shared-member-collision",
+    "clauses": [
+      "R20"
+    ],
+    "mode": "native",
+    "native_parent": "woodworking",
+    "source": "geometry-templates/woodworking/native/world_validation.c",
+    "old": "for(size_t i=0;i<context->member_count;++i){WoodWorldMemberFact a;",
+    "new": "for(size_t i=0;i<0;++i){WoodWorldMemberFact a;",
+    "tests": [
+      "tests.test_geo261_wood_world_validation.WoodWorldValidation.test_positive_area_collision_obeys_host_and_placed_membership"
+    ],
+    "behavior": "Full-world revalidation must compare all placed same-host members in the registered shared collision scope.",
+    "file": "geometry-templates/woodworking/native/world_validation.c",
+    "line": 72,
+    "source_sha256": "7747d5b29b04b1ed9966d6dabb581cd5d58485425ce112eae20dd896376ff1cb",
+    "mutant_sha256": "fc16170fc29ac806e983440994bf7e4762a01602f3e680e8f7186cb3cee2f98b",
+    "head": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+    "baseline": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==getattr(self,config.get(\"native_parent\",\"kernel\")) and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-nf5i_f6y",
+        "{\"id\": \"R20-shared-member-collision\", \"clauses\": [\"R20\"], \"mode\": \"native\", \"native_parent\": \"woodworking\", \"source\": \"geometry-templates/woodworking/native/world_validation.c\", \"old\": \"for(size_t i=0;i<context->member_count;++i){WoodWorldMemberFact a;\", \"new\": \"for(size_t i=0;i<0;++i){WoodWorldMemberFact a;\", \"tests\": [\"tests.test_geo261_wood_world_validation.WoodWorldValidation.test_positive_area_collision_obeys_host_and_placed_membership\"], \"behavior\": \"Full-world revalidation must compare all placed same-host members in the registered shared collision scope.\", \"mutant\": false, \"suites\": [\"tests.test_geo261_wood_world_validation.WoodWorldValidation.test_positive_area_collision_obeys_host_and_placed_membership\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 0,
+      "seconds": 4.01,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/R20-shared-member-collision/baseline.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/R20-shared-member-collision/baseline.stderr.log",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": []
+    },
+    "mutant": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==getattr(self,config.get(\"native_parent\",\"kernel\")) and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-w9jyh8pb",
+        "{\"id\": \"R20-shared-member-collision\", \"clauses\": [\"R20\"], \"mode\": \"native\", \"native_parent\": \"woodworking\", \"source\": \"geometry-templates/woodworking/native/world_validation.c\", \"old\": \"for(size_t i=0;i<context->member_count;++i){WoodWorldMemberFact a;\", \"new\": \"for(size_t i=0;i<0;++i){WoodWorldMemberFact a;\", \"tests\": [\"tests.test_geo261_wood_world_validation.WoodWorldValidation.test_positive_area_collision_obeys_host_and_placed_membership\"], \"behavior\": \"Full-world revalidation must compare all placed same-host members in the registered shared collision scope.\", \"mutant\": true, \"suites\": [\"tests.test_geo261_wood_world_validation.WoodWorldValidation.test_positive_area_collision_obeys_host_and_placed_membership\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 1,
+      "seconds": 3.774,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/R20-shared-member-collision/mutant.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/R20-shared-member-collision/mutant.stderr.log",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": []
+    },
+    "restored": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "-c",
+        "\nimport hashlib, importlib, json, pathlib, sys, unittest\nroot, isolated = map(pathlib.Path, sys.argv[1:3])\nconfig=json.loads(sys.argv[3])\nsys.path[:0]=[str(isolated/'geometry-core'),str(isolated/'geometry-app'),\n             str(root/'geometry-core'),str(root/'geometry-templates/woodworking'),str(root)]\nif config['mode']=='native':\n    from tests.test_geo261_native_kernel import NativeBuild\n    original_compile=NativeBuild.compile\n    touched=[]\n    def compile(self, source, name, defines=()):\n        source=pathlib.Path(source)\n        if source.parent==getattr(self,config.get(\"native_parent\",\"kernel\")) and source.name==pathlib.Path(config['source']).name and str(source) not in touched:\n            text=source.read_text()\n            assert text.count(config['old'])==1, 'mutation anchor must be unique'\n            if config['mutant']:\n                source.write_text(text.replace(config['old'],config['new']))\n            touched.append(str(source))\n            print('COMPILED_SOURCE',source,hashlib.sha256(source.read_bytes()).hexdigest(),flush=True)\n        return original_compile(self,source,name,defines)\n    NativeBuild.compile=compile\nelse:\n    import geometry_kernel\n    if config['mode']=='host':\n        import geometry_app.model_codec\n        loaded=pathlib.Path(geometry_app.model_codec.__file__)\n    else:\n        loaded=pathlib.Path(importlib.import_module('geometry_kernel.'+pathlib.Path(config['source']).stem).__file__)\n    assert loaded.resolve()==(isolated/config['source']).resolve(), str(loaded)\n    print('LOADED_SOURCE',loaded,hashlib.sha256(loaded.read_bytes()).hexdigest(),flush=True)\nsuite=unittest.defaultTestLoader.loadTestsFromNames(config['suites'])\nresult=unittest.TextTestRunner(verbosity=2).run(suite)\nprint('RESULT_JSON '+json.dumps(dict(tests=result.testsRun,failures=len(result.failures),\n      errors=len(result.errors),skipped=[dict(test=str(t),reason=reason) for t,reason in result.skipped])),flush=True)\nif config['mode']=='native':\n    assert touched, 'the intended K module must actually be compiled'\nsys.exit(not result.wasSuccessful())\n",
+        "/tmp/axiom-gaps-20261209",
+        "/tmp/axiom-gap-core-zhny46qn",
+        "{\"id\": \"R20-shared-member-collision\", \"clauses\": [\"R20\"], \"mode\": \"native\", \"native_parent\": \"woodworking\", \"source\": \"geometry-templates/woodworking/native/world_validation.c\", \"old\": \"for(size_t i=0;i<context->member_count;++i){WoodWorldMemberFact a;\", \"new\": \"for(size_t i=0;i<0;++i){WoodWorldMemberFact a;\", \"tests\": [\"tests.test_geo261_wood_world_validation.WoodWorldValidation.test_positive_area_collision_obeys_host_and_placed_membership\"], \"behavior\": \"Full-world revalidation must compare all placed same-host members in the registered shared collision scope.\", \"mutant\": false, \"suites\": [\"tests.test_geo261_wood_world_validation.WoodWorldValidation.test_positive_area_collision_obeys_host_and_placed_membership\"]}"
+      ],
+      "environment": {
+        "GEOMETRY_MODEL_BASE": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+        "GEOMETRY_TEST_BRIDGE": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+        "TMPDIR": "/tmp"
+      },
+      "returncode": 0,
+      "seconds": 3.482,
+      "stdout": "tests/diagnostics/axiom-gaps/core/final-audit/raw/R20-shared-member-collision/restored.stdout.log",
+      "stderr": "tests/diagnostics/axiom-gaps/core/final-audit/raw/R20-shared-member-collision/restored.stderr.log",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": []
+    },
+    "named_assertion_red": true,
+    "non_equivalent": true,
+    "status": "guarded_existing"
+  }
+]

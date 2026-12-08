@@ -1,0 +1,45 @@
+TAP version 13
+# Subtest: source-room payload keeps one shared basis and only native boundary references
+ok 1 - source-room payload keeps one shared basis and only native boundary references
+  ---
+  duration_ms: 6.129915
+  type: 'test'
+  ...
+# Subtest: payload rejects missing source, duplicate shared basis, unknown fields and invalid membership
+ok 2 - payload rejects missing source, duplicate shared basis, unknown fields and invalid membership
+  ---
+  duration_ms: 2.305347
+  type: 'test'
+  ...
+# Subtest: native final references reject missing live rooms while retaining explicit reassociation states
+not ok 3 - native final references reject missing live rooms while retaining explicit reassociation states
+  ---
+  duration_ms: 1.362926
+  type: 'test'
+  location: '/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js:45:1'
+  failureType: 'testCodeFailure'
+  error: 'Missing expected exception.'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  operator: 'throws'
+  stack: |-
+    TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js:48:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: confirmed room pins require the full native fingerprint, and references contain no geometry
+ok 4 - confirmed room pins require the full native fingerprint, and references contain no geometry
+  ---
+  duration_ms: 1.897962
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 91.036858

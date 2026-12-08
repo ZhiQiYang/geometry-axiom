@@ -1,0 +1,39 @@
+MUTATION_LOADED P09 geometry-web/room-candidate-draft.js d4003f0555aa7d9a55d5b68897ce31b6ff62d727b9b6da521854c8c816783f30
+✖ GAP_P09 D53: twelve candidate rows persist whole and thirteen are rejected (7.448233ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 235.676918
+
+✖ failing tests:
+
+test at tests/integration/axiom_gaps_persistence.cjs:134:1
+✖ GAP_P09 D53: twelve candidate rows persist whole and thirteen are rejected (7.448233ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception: D53 includes the twelfth candidate
+  Actual message: "房間候選草稿版本或列數不支援。"
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:137:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: 房間候選草稿版本或列數不支援。
+        at fail (/tmp/axiom-gaps-20261209/geometry-web/room-candidate-draft.js:14:35)
+        at validate (/tmp/axiom-gaps-20261209/geometry-web/room-candidate-draft.js:103:70)
+        at Object.persistValue (/tmp/axiom-gaps-20261209/geometry-web/room-candidate-draft.js:185:5)
+        at /tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:137:46
+        at getActual (node:assert:611:5)
+        at strict.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:137:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.start (node:internal/test_runner/test:1262:17),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }

@@ -1,0 +1,1002 @@
+[
+  {
+    "id": "H-DI-FRESH",
+    "clauses": [
+      "D54",
+      "I66",
+      "R53"
+    ],
+    "source": "geometry-web/definition-import.js",
+    "old": "return candidate; /* DI-FRESH-ID */",
+    "new": "return sourceId; /* DI-FRESH-ID */",
+    "tests": [
+      "tests/test_definition_import.js"
+    ],
+    "scope": "跨專案 World 局部 id 重新配發，不沿用來源 id",
+    "runtime": "node",
+    "product_relevance": "exported-helper-only",
+    "audit_note": "此 helper 沒有產品呼叫點；測試可紅但不能證明活產品路徑守住條文。"
+  },
+  {
+    "id": "H-DI-ROOTS",
+    "clauses": [
+      "D55"
+    ],
+    "source": "geometry-web/definition-import.js",
+    "old": "if (keys.some(key => key !== \"rules\" && key !== \"bindings\")) {",
+    "new": "if (false) {",
+    "tests": [
+      "tests/test_definition_import.js"
+    ],
+    "scope": "首版根白名單拒絕實例等未知型別",
+    "runtime": "node",
+    "product_relevance": "exported-helper-only",
+    "audit_note": "此 helper 沒有產品呼叫點；測試可紅但不能證明活產品路徑守住條文。"
+  },
+  {
+    "id": "H-DI-CURRENT",
+    "clauses": [
+      "I67"
+    ],
+    "source": "geometry-web/definition-import.js",
+    "old": "return previewed === generation; /* DI-PREVIEW-CURRENT */",
+    "new": "return true; /* DI-PREVIEW-CURRENT */",
+    "tests": [
+      "tests/test_definition_import.js"
+    ],
+    "scope": "來源表單變更後舊預覽不得確認",
+    "runtime": "node"
+  },
+  {
+    "id": "H-RC-FRESH",
+    "clauses": [
+      "I65"
+    ],
+    "source": "geometry-web/room-candidate-draft.js",
+    "old": "if (!report.fresh) fail(\"過期草稿不可選取、預覽或接受。\");",
+    "new": "if (false) fail(\"過期草稿不可選取、預覽或接受。\");",
+    "tests": [
+      "tests/test_room_candidate_draft.js"
+    ],
+    "scope": "過期房間候選禁止選取預覽接受",
+    "runtime": "node"
+  },
+  {
+    "id": "H-RC-ID",
+    "clauses": [
+      "D53"
+    ],
+    "source": "geometry-web/room-candidate-draft.js",
+    "old": "if (status === \"accepted\") out.roomId = row.roomId;",
+    "new": "out.roomId = row.roomId || \"premature-id\";",
+    "tests": [
+      "tests/test_room_candidate_draft.js"
+    ],
+    "scope": "未接受候選不得預先配房間記錄 id",
+    "runtime": "node"
+  },
+  {
+    "id": "H-RC-PIN",
+    "clauses": [
+      "R51"
+    ],
+    "source": "geometry-web/room-candidate-draft.js",
+    "old": "return [h0, h1, h2, h3, h4, h5, h6, h7].map(value => value.toString(16).padStart(8, \"0\")).join(\"\");",
+    "new": "return \"0\".repeat(64);",
+    "tests": [
+      "tests/test_room_candidate_draft.js"
+    ],
+    "scope": "內容指紋必須為 SHA-256 而非常數",
+    "runtime": "node"
+  },
+  {
+    "id": "H-FT-POLICY",
+    "clauses": [
+      "R⟨FT1⟩"
+    ],
+    "source": "geometry-web/framing-recipes.js",
+    "old": "if(known&&r.template.policyFingerprint!==known.policyFingerprint)",
+    "new": "if(false)",
+    "tests": [
+      "tests/test_framing_recipe_project_store.js"
+    ],
+    "scope": "已知模板版本 policyFingerprint 不符整份拒絕",
+    "runtime": "node"
+  },
+  {
+    "id": "H-FT-CACHES",
+    "clauses": [
+      "D⟨FT1⟩"
+    ],
+    "source": "geometry-web/framing-recipes.js",
+    "old": "if(!exact(r,['id','name','template','defaults','preference','sourceSlots','sourceHints'])||!ident(r.id)||typeof r.name!=='string'||!r.name.trim()||r.name.length>160)",
+    "new": "if(!ident(r.id)||typeof r.name!=='string'||!r.name.trim()||r.name.length>160)",
+    "tests": [
+      "tests/test_framing_recipe_project_store.js"
+    ],
+    "scope": "保存配方只存生成意圖；拒絕幾何快取與執行期身分",
+    "runtime": "node"
+  },
+  {
+    "id": "H-FT-AVAILABLE",
+    "clauses": [
+      "I⟨FT1⟩"
+    ],
+    "source": "geometry-web/framing-recipes.js",
+    "old": "if(!availability(recipe).canGenerate)fail('FT_GENERATOR_UNAVAILABLE','此模板版本不可生成，不會自動換成另一版。');",
+    "new": "if(false)fail('FT_GENERATOR_UNAVAILABLE','此模板版本不可生成，不會自動換成另一版。');",
+    "tests": [
+      "tests/test_framing_recipe_project_store.js"
+    ],
+    "scope": "未知 generator 版本不能生成",
+    "runtime": "node"
+  },
+  {
+    "id": "H-RC-NO-PREALLOC",
+    "clauses": [
+      "D53"
+    ],
+    "source": "geometry-web/room-candidate-draft.js",
+    "old": "else if (Object.hasOwn(row, \"roomId\")) fail(\"未接受的房間候選不得預先配號。\");",
+    "new": "else if (false) fail(\"未接受的房間候選不得預先配號。\");",
+    "tests": [
+      "tests/test_room_candidate_draft.js"
+    ],
+    "scope": "保存驗證拒絕未接受候選已帶正式房間 id",
+    "runtime": "node"
+  },
+  {
+    "id": "H-GRID-DUP-TARGET",
+    "clauses": [
+      "I68"
+    ],
+    "source": "geometry-web/feature-attachments.js",
+    "old": "if (targets.has(target)) fail(\"同目標已有非孤兒網格草稿。\");",
+    "new": "if (false) fail(\"同目標已有非孤兒網格草稿。\");",
+    "tests": [
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "scope": "同一正式目標只能有一份非孤兒編輯草稿",
+    "runtime": "node"
+  },
+  {
+    "id": "H-GRID-COUNT",
+    "clauses": [
+      "I68"
+    ],
+    "source": "geometry-web/feature-attachments.js",
+    "old": "value.drafts.length > MAX_GRID_DRAFTS",
+    "new": "value.drafts.length > MAX_GRID_DRAFTS + 1",
+    "tests": [
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "scope": "第17份不得靜默超出16份宣告容量",
+    "runtime": "node"
+  },
+  {
+    "id": "H-GRID-RAW",
+    "clauses": [
+      "D56",
+      "D57"
+    ],
+    "source": "geometry-web/feature-attachments.js",
+    "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "tests": [
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "scope": "保存未提交表單須逐字保留空白與不完整原字串",
+    "runtime": "node"
+  },
+  {
+    "id": "H-GRID-NORMALIZE",
+    "clauses": [
+      "I68"
+    ],
+    "source": "geometry-web/feature-attachments.js",
+    "old": "if (drafts.length === 1 && !orphans.length && !drafts[0].inputRefs.some(ref=>ref.lost)) {",
+    "new": "if (false) {",
+    "tests": [
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "scope": "單份健康草稿保存必正常化回舊格式",
+    "runtime": "node"
+  },
+  {
+    "id": "P-EXTRUSION-EMPTY",
+    "clauses": [
+      "D20",
+      "R24"
+    ],
+    "source": "geometry-core/geometry_kernel/geometry.py",
+    "old": "return lo < h < hi and region.location(uv) == 2",
+    "new": "return False",
+    "tests": [
+      "tests/test_geometry_kernel_geometry.py"
+    ],
+    "scope": "擠出材料集合不得被輸出為空，須保留真實孔與厚度體積",
+    "runtime": "python",
+    "methods": [
+      "KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces"
+    ]
+  },
+  {
+    "id": "P-EXTRUSION-RANGE",
+    "clauses": [
+      "I26"
+    ],
+    "source": "geometry-core/geometry_kernel/geometry.py",
+    "old": "if hi-lo > _LIMIT:",
+    "new": "if False:",
+    "tests": [
+      "tests/test_geometry_kernel_geometry.py"
+    ],
+    "scope": "擠出厚度超過D1上限須拒絕；其他頂點守門可能仍拒絕，結果需人工確認等價性",
+    "runtime": "python",
+    "methods": [
+      "KernelGeometryTests.test_extrusion_bounds_and_world_range_are_not_approximated"
+    ]
+  },
+  {
+    "id": "P-INWARD",
+    "clauses": [
+      "I28"
+    ],
+    "source": "geometry-core/geometry_kernel/geometry.py",
+    "old": "if analysis[\"signed_volume\"] <= 0:",
+    "new": "if False:",
+    "tests": [
+      "tests/test_geometry_kernel_geometry.py"
+    ],
+    "scope": "D22有向殼向內時拒絕，不自動翻面",
+    "runtime": "python",
+    "methods": [
+      "KernelGeometryTests.test_inward_and_duplicate_shell_faces_are_rejected"
+    ]
+  },
+  {
+    "id": "P-DIFFERENCE",
+    "clauses": [
+      "D23",
+      "R27"
+    ],
+    "source": "geometry-core/geometry_kernel/geometry.py",
+    "old": "inside = lambda p:operands[0].inside(p) and not any(g.inside(p) for g in operands[1:])",
+    "new": "inside = lambda p:operands[0].inside(p)",
+    "tests": [
+      "tests/test_geometry_kernel_geometry.py"
+    ],
+    "scope": "差集須真正扣除工具，不可恢復原件",
+    "runtime": "python",
+    "methods": [
+      "KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty"
+    ]
+  },
+  {
+    "id": "P-COMPONENTS",
+    "clauses": [
+      "I29"
+    ],
+    "source": "geometry-core/geometry_kernel/geometry.py",
+    "old": "return objects\n",
+    "new": "return objects[:1]\n",
+    "tests": [
+      "tests/test_geometry_kernel_geometry.py"
+    ],
+    "scope": "差集所有分離體積分量必完整輸出，不只保留第一塊",
+    "runtime": "python",
+    "methods": [
+      "KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty"
+    ]
+  },
+  {
+    "id": "P-PROVENANCE-NORMAL",
+    "clauses": [
+      "R28"
+    ],
+    "source": "geometry-core/geometry_kernel/geometry.py",
+    "old": "record = replace(source, normal_sign=sign*face.source_sign)",
+    "new": "record = replace(source, normal_sign=1)",
+    "tests": [
+      "tests/test_geometry_kernel_geometry.py"
+    ],
+    "scope": "DIFFERENCE工具朝向須依結果材料，切削來源normal_sign不可固定為+1",
+    "runtime": "python",
+    "methods": [
+      "KernelGeometryTests.test_boolean_cavity_records_all_shells_and_tool_normal_sign"
+    ]
+  },
+  {
+    "id": "P-CANONICAL-VERTICES",
+    "clauses": [
+      "R29"
+    ],
+    "source": "geometry-core/geometry_kernel/geometry.py",
+    "old": "vertices = sorted({p for tri in triangles for p in tri})",
+    "new": "vertices = sorted({p for tri in triangles for p in tri}, reverse=True)",
+    "tests": [
+      "tests/test_geometry_kernel_geometry.py"
+    ],
+    "scope": "各分量頂點必XYZ數值序；單一既有測試可能只檢幾何不檢排序",
+    "runtime": "python",
+    "methods": [
+      "KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces"
+    ]
+  },
+  {
+    "id": "P-PURPOSE-UNKNOWN",
+    "clauses": [
+      "D21"
+    ],
+    "source": "geometry-app/geometry_app/model_codec.py",
+    "old": "if use[\"purpose\"] not in (\"boundary\", \"calculation-cap\"):",
+    "new": "if False:",
+    "tests": [
+      "tests/test_modeling_runtime.py"
+    ],
+    "scope": "用途未知值須INVALID；此測試名稱雖相符但現有向量可能只查缺值",
+    "runtime": "python",
+    "methods": [
+      "ModelingAcceptance.test_shell_purpose_is_required_and_calculation_cap_is_explicit"
+    ]
+  },
+  {
+    "id": "P-OBSTACLES",
+    "clauses": [
+      "D22",
+      "R26"
+    ],
+    "source": "geometry-app/geometry_app/model_runtime.py",
+    "old": "if record[\"obstacles\"]:",
+    "new": "if False:",
+    "tests": [
+      "tests/test_modeling_runtime.py"
+    ],
+    "scope": "明選障礙必扣除殼內交集，不能輸出原包圍體積",
+    "runtime": "python",
+    "methods": [
+      "ModelingAcceptance.test_clearance_clips_only_declared_obstacles"
+    ]
+  },
+  {
+    "id": "P-PARTIAL",
+    "clauses": [
+      "D24",
+      "I31"
+    ],
+    "source": "geometry-core/geometry_kernel/evaluate.py",
+    "old": "raise_errors([*errors, *incomplete] if errors else ([] if request.allow_partial else incomplete))",
+    "new": "raise_errors(errors)",
+    "tests": [
+      "tests/test_modeling_runtime.py"
+    ],
+    "scope": "預設allow_partial=false有開放殼根須整個請求拒絕",
+    "runtime": "python",
+    "methods": [
+      "ModelingAcceptance.test_partial_is_root_atomic"
+    ]
+  },
+  {
+    "id": "P-REBUILD",
+    "clauses": [
+      "D25",
+      "I31",
+      "R30"
+    ],
+    "source": "geometry-core/modeling/__init__.py",
+    "old": "if canonical_bytes(rebuilt[key]) != canonical_bytes(package[key]):",
+    "new": "if False:",
+    "tests": [
+      "tests/test_modeling_runtime.py"
+    ],
+    "scope": "重算後快照不符，即使攻擊者重算hash也必拒絕",
+    "runtime": "python",
+    "methods": [
+      "ModelingAcceptance.test_import_rebuild_rejects_rehashed_false_geometry"
+    ]
+  },
+  {
+    "id": "P-MANIFEST-AXES",
+    "clauses": [
+      "D25"
+    ],
+    "source": "geometry-core/modeling/__init__.py",
+    "old": "if manifest[\"units\"] != \"mm\" or manifest[\"coordinate_system\"] != {\"handedness\": \"right\", \"up\": \"+Z\"}:",
+    "new": "if False:",
+    "tests": [
+      "tests/test_modeling_runtime.py"
+    ],
+    "scope": "交換包必明示mm三維右手+Z，未明示適配器不能接納異軸",
+    "runtime": "python",
+    "methods": [
+      "ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering"
+    ]
+  },
+  {
+    "id": "P-TRANSACTION-PUBLISH",
+    "clauses": [
+      "I30"
+    ],
+    "source": "geometry-core/geometry_kernel/transactions.py",
+    "old": "self._value = value\n            self._revision += 1",
+    "new": "self._value = self._value\n            self._revision += 1",
+    "tests": [
+      "tests/test_modeling_runtime.py"
+    ],
+    "scope": "確認候選後須發布已重算定義與全部受影響幾何",
+    "runtime": "python",
+    "methods": [
+      "ModelingAcceptance.test_transaction_preview_confirm_and_live_spec_recompute"
+    ]
+  },
+  {
+    "id": "P-PURPOSE-UNKNOWN-FULL",
+    "clauses": [
+      "D21"
+    ],
+    "source": "geometry-app/geometry_app/model_codec.py",
+    "old": "if use[\"purpose\"] not in (\"boundary\", \"calculation-cap\"):",
+    "new": "if False:",
+    "tests": [
+      "tests/test_modeling_runtime.py"
+    ],
+    "scope": "用途未知值須INVALID；此測試名稱雖相符但現有向量可能只查缺值；擴大現有測試範圍確認",
+    "runtime": "python",
+    "methods": [
+      "ModelingAcceptance"
+    ]
+  },
+  {
+    "id": "P-CANONICAL-VERTICES-FULL",
+    "clauses": [
+      "R29"
+    ],
+    "source": "geometry-core/geometry_kernel/geometry.py",
+    "old": "vertices = sorted({p for tri in triangles for p in tri})",
+    "new": "vertices = sorted({p for tri in triangles for p in tri}, reverse=True)",
+    "tests": [
+      "tests/test_modeling_runtime.py"
+    ],
+    "scope": "各分量頂點必XYZ數值序；單一既有測試可能只檢幾何不檢排序；擴大現有測試範圍確認",
+    "runtime": "python",
+    "methods": [
+      "ModelingAcceptance"
+    ]
+  },
+  {
+    "id": "H-GRID-RAW-FULL",
+    "clauses": [
+      "D56",
+      "D57"
+    ],
+    "source": "geometry-web/feature-attachments.js",
+    "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "tests": [
+      "tests/test_grid_drafts_collection.js",
+      "tests/test_grid_rule_draft.js",
+      "tests/test_feature_attachments_vm.js",
+      "tests/test_grid_drafts_lifecycle_capacity.js"
+    ],
+    "scope": "保存未提交表單須逐字保留空白與不完整原字串；擴大現有測試範圍確認",
+    "runtime": "node"
+  },
+  {
+    "id": "H-SOURCE-ONE-BASIS",
+    "clauses": [
+      "D52",
+      "I63"
+    ],
+    "source": "geometry-web/source-plane.js",
+    "old": "if (sourcePages.has(sourcePage)) fail(\"同一來源頁只能有一份共享校準與對位。\");",
+    "new": "if (false) fail(\"同一來源頁只能有一份共享校準與對位。\");",
+    "tests": [
+      "tests/test_issue77_attachment.js"
+    ],
+    "scope": "同來源頁不能有第二份共享基準",
+    "runtime": "node"
+  },
+  {
+    "id": "H-SOURCE-BASIS-REV",
+    "clauses": [
+      "D52"
+    ],
+    "source": "geometry-web/source-plane.js",
+    "old": "plane.basisRevision++;",
+    "new": "plane.basisRevision += 0;",
+    "tests": [
+      "tests/test_shared_room_display.js"
+    ],
+    "scope": "改校準或對位須增加basisRevision",
+    "runtime": "node"
+  },
+  {
+    "id": "H-SOURCE-NATIVE-PIN",
+    "clauses": [
+      "I63"
+    ],
+    "source": "geometry-web/source-plane.js",
+    "old": "if (room.reviewState === \"confirmed\" && native.geometryFingerprint !== room.boundaryRef.associationPin) fail(\"已核對房間的原生邊界指紋不一致。\");",
+    "new": "if (false) fail(\"已核對房間的原生邊界指紋不一致。\");",
+    "tests": [
+      "tests/test_issue77_attachment.js"
+    ],
+    "scope": "已核對房間的原生內容指紋須相符",
+    "runtime": "node"
+  },
+  {
+    "id": "H-SOURCE-NATIVE-REF",
+    "clauses": [
+      "I63"
+    ],
+    "source": "geometry-web/source-plane.js",
+    "old": "if (room.reviewState !== \"needs-reassociation\" && !live.has(room.boundaryRef.id)) fail(\"房間邊界不存在於原生候選場景。\");",
+    "new": "if (false) fail(\"房間邊界不存在於原生候選場景。\");",
+    "tests": [
+      "tests/test_issue77_attachment.js"
+    ],
+    "scope": "目前房間不能引用不存在原生邊界",
+    "runtime": "node"
+  },
+  {
+    "id": "H-ID-DEIDENTIFIED",
+    "clauses": [
+      "D62",
+      "I72"
+    ],
+    "source": "geometry-web/identity-ledger.js",
+    "old": "if (code.startsWith(\"identity \")) return false;",
+    "new": "if (code.startsWith(\"identity \")) return true;",
+    "tests": [
+      "tests/test_model_source_identity.js"
+    ],
+    "scope": "模型來源快照須去除存在期記號",
+    "runtime": "node"
+  },
+  {
+    "id": "H-ID-SAME-KEY",
+    "clauses": [
+      "R57"
+    ],
+    "source": "geometry-web/identity-ledger.js",
+    "old": "else if (node && node.incarnation === root.incarnation) status = \"continuous\";",
+    "new": "else if (node) status = \"continuous\";",
+    "tests": [
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "scope": "同kind/id但不同記號須replaced，不可推定continuous",
+    "runtime": "node"
+  },
+  {
+    "id": "H-ID-INACTIVE",
+    "clauses": [
+      "R57"
+    ],
+    "source": "geometry-web/identity-ledger.js",
+    "old": "if (!active || !rootValid(root) || root.incarnation == null || root.uncovered) {",
+    "new": "if (!rootValid(root) || root.incarnation == null || root.uncovered) {",
+    "tests": [
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "scope": "目前World未啟用ledger必unknown",
+    "runtime": "node"
+  },
+  {
+    "id": "H-ID-CONFIRM-OBSERVED",
+    "clauses": [
+      "R57"
+    ],
+    "source": "geometry-web/identity-ledger.js",
+    "old": "if (observed(reviewed[i]) !== observed(live[i])) return {ok: false, code: \"STALE\"};",
+    "new": "if (false) return {ok: false, code: \"STALE\"};",
+    "tests": [
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "scope": "確認時即使狀態同replaced，目前記號改變仍須過期",
+    "runtime": "node"
+  },
+  {
+    "id": "H-ID-EDGE-PIN",
+    "clauses": [
+      "R57"
+    ],
+    "source": "geometry-web/identity-ledger.js",
+    "old": "if (boundaryStatus !== \"continuous\" || pinsEqual !== true) return []; /* 指紋變不預填邊 */",
+    "new": "if (boundaryStatus !== \"continuous\") return []; /* 指紋變不預填邊 */",
+    "tests": [
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "scope": "身分連續但內容改變不能沿用舊邊",
+    "runtime": "node"
+  },
+  {
+    "id": "H-EVIDENCE-VALUE-PIN",
+    "clauses": [
+      "D62"
+    ],
+    "source": "geometry-web/evidence-links.js",
+    "old": "if(current.target.definitionPin!==link.target.definitionPin||current.target.valuePin!==link.target.valuePin)return {status:'target-changed',canConfirm:true};",
+    "new": "if(current.target.definitionPin!==link.target.definitionPin)return {status:'target-changed',canConfirm:true};",
+    "tests": [
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "scope": "有效值內容指紋獨立於定義內容指紋",
+    "runtime": "node"
+  },
+  {
+    "id": "H-ADOPT-CM",
+    "clauses": [
+      "R58"
+    ],
+    "source": "geometry-web/evidence-links.js",
+    "old": "if(unit==='cm'){/* cm 精確乘十 */num*=10n;}",
+    "new": "if(unit==='cm'){/* cm 精確乘十 */num*=1n;}",
+    "tests": [
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "scope": "外部觀察cm須精確乘十為mm",
+    "runtime": "node"
+  },
+  {
+    "id": "H-ADOPT-FIELD",
+    "clauses": [
+      "R58"
+    ],
+    "source": "geometry-web/evidence-links.js",
+    "old": "if(field?.type!=='dimension'||field.formula||!field.rawValue||(field.unit!=='mm'&&field.unit!=='cm'))fail('ADOPTION_FIELD','只能採用尺寸字面值。');",
+    "new": "if(!field.rawValue||(field.unit!=='mm'&&field.unit!=='cm'))fail('ADOPTION_FIELD','只能採用尺寸字面值。');",
+    "tests": [
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "scope": "只接受dimension字面值，不可對算式或count採用",
+    "runtime": "node"
+  },
+  {
+    "id": "H-EVIDENCE-REBIND-CLEAR",
+    "clauses": [
+      "R63"
+    ],
+    "source": "geometry-web/evidence-links.js",
+    "old": "l.target=ledgerTarget(scope,request,target);l.identityBasis='ledger';l.humanConfirmation=null;l.adoption=null;",
+    "new": "l.target=ledgerTarget(scope,request,target);l.identityBasis='ledger';l.adoption=null;",
+    "tests": [
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "scope": "圖面證據重新關聯後新目標須回到未核對；此行另有既有足跡遺失缺陷",
+    "runtime": "node"
+  },
+  {
+    "id": "H-GRID-RAW-COMPLETE",
+    "clauses": [
+      "D56",
+      "D57"
+    ],
+    "source": "geometry-web/feature-attachments.js",
+    "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "tests": [
+      "tests/test_grid_drafts_collection.js",
+      "tests/test_grid_rule_draft.js",
+      "tests/test_feature_attachments_vm.js",
+      "tests/test_grid_drafts_lifecycle_capacity.js"
+    ],
+    "scope": "保存未提交表單須逐字保留空白與不完整原字串；擴大現有測試範圍確認",
+    "runtime": "node",
+    "extra_fixtures": [
+      "tests/evidence/k2a-collection-capacity-20261012/legacy6a.gcanvas",
+      "tests/evidence/k2a-boundary-review-20261012/legacy/base49-capacity.gcanvas"
+    ]
+  },
+  {
+    "id": "H-EVIDENCE-REBIND-CLEAR-RETRY",
+    "clauses": [
+      "R63"
+    ],
+    "source": "geometry-web/evidence-links.js",
+    "old": "l.target=ledgerTarget(s.projectScope,target,read);l.identityBasis='ledger';l.humanConfirmation=null;l.adoption=null;",
+    "new": "l.target=ledgerTarget(s.projectScope,target,read);l.identityBasis='ledger';l.adoption=null;",
+    "tests": [
+      "tests/test_evidence_ledger_links.js"
+    ],
+    "scope": "圖面證據重新關聯後新目標須回到未核對；此行另有既有足跡遺失缺陷",
+    "runtime": "node"
+  },
+  {
+    "id": "NEW-D56",
+    "clauses": [
+      "D56"
+    ],
+    "source": "geometry-web/feature-attachments.js",
+    "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "tests": [
+      "tests/integration/axiom_gaps_drafts.cjs"
+    ],
+    "scope": "保存未提交表單須逐字保留空白與不完整原字串",
+    "runtime": "node",
+    "pattern": "GAP_D56"
+  },
+  {
+    "id": "NEW-D57",
+    "clauses": [
+      "D57"
+    ],
+    "source": "geometry-web/feature-attachments.js",
+    "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+    "tests": [
+      "tests/integration/axiom_gaps_drafts.cjs"
+    ],
+    "scope": "保存未提交表單須逐字保留空白與不完整原字串",
+    "runtime": "node",
+    "pattern": "GAP_D57"
+  },
+  {
+    "id": "H-PROFILE-COMPLETE",
+    "clauses": [
+      "I73"
+    ],
+    "source": "geometry-web/space_modeling.py",
+    "old": "_fail(\"SPACE_PROFILE_RUNS_INCOMPLETE\", \"每條拉伸件須恰有一個包絡及全部原生構件。\", clause=\"I73\")",
+    "new": "pass",
+    "tests": [
+      "tests/test_space_profile_runs.py"
+    ],
+    "scope": "已選拉伸件不得少構件而宣稱完整",
+    "runtime": "python",
+    "methods": [
+      "SpaceProfileRuns.test_q08_missing_member_is_never_partial_success"
+    ]
+  },
+  {
+    "id": "H-PROFILE-UNCHECKED",
+    "clauses": [
+      "R59"
+    ],
+    "source": "geometry-web/space_modeling.py",
+    "old": "profile_overlap_checked=False",
+    "new": "profile_overlap_checked=True",
+    "tests": [
+      "tests/test_space_profile_runs.py"
+    ],
+    "scope": "拉伸件材料量未扣重疊，不得回報已做碰撞核對",
+    "runtime": "python",
+    "methods": [
+      "SpaceProfileRuns.test_q01_exact_native_members_reference_and_material_summary"
+    ]
+  },
+  {
+    "id": "H-MODEL-SNAPSHOT",
+    "clauses": [
+      "D63"
+    ],
+    "source": "geometry-web/space_modeling.py",
+    "old": "\"canonical_scene\": base[\"base_scene\"],",
+    "new": "\"canonical_scene\": \"\",",
+    "tests": [
+      "tests/test_space_profile_runs.py"
+    ],
+    "scope": "全部交換包與保存來源收據須指向同一份完整來源場景",
+    "runtime": "python",
+    "methods": [
+      "SpaceProfileRuns.test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source"
+    ]
+  },
+  {
+    "id": "H-FIRST-BOUNDARY",
+    "clauses": [
+      "I64",
+      "R52"
+    ],
+    "source": "geometry-web/room-collection.js",
+    "old": "const room = {id:roomId,name:preview.name,boundaryRef:{kind:\"boundary\",id:preview.id,associationPin:pin},\n              acceptedBasisRevision:1",
+    "new": "const room = {id:roomId,name:preview.name,boundaryRef:{kind:\"boundary\",id:intent.staged.host.boundaryId,associationPin:pin},\n              acceptedBasisRevision:1",
+    "tests": [
+      "tests/test_room_candidate_draft.js"
+    ],
+    "scope": "首房交易必關聯新配D3，不可把宿主描圖D3當成新房",
+    "runtime": "node"
+  },
+  {
+    "id": "H-PROJECT-REVISION",
+    "clauses": [
+      "D51"
+    ],
+    "source": "geometry-web/reference-workspace.js",
+    "old": "revisions.set(c, revision(c) + 1); c.dirty = true;",
+    "new": "revisions.set(c, revision(c)); c.dirty = true;",
+    "tests": [
+      "tests/test_reference_workspace_races.js"
+    ],
+    "scope": "專案層校準變更也推進revision；舊保存完成不能消掉新編輯的dirty",
+    "runtime": "node",
+    "pattern": "edits completed during file writing remain unsaved"
+  },
+  {
+    "id": "H-GRID-LOST",
+    "clauses": [
+      "D57",
+      "I68",
+      "R54"
+    ],
+    "source": "geometry-web/reference-workspace.js",
+    "old": "ref.lost=true;changed=true;",
+    "new": "void ref;changed=true;",
+    "tests": [
+      "tests/test_reference_workspace_races.js"
+    ],
+    "scope": "已提交交易觀察來源缺失須同歷史步驟保存永久lost旗標",
+    "runtime": "node",
+    "pattern": "K2a M06/M14 deletion receipt"
+  },
+  {
+    "id": "P-SHELL-CONNECTED",
+    "clauses": [
+      "I27",
+      "R25"
+    ],
+    "source": "geometry-core/geometry_kernel/geometry.py",
+    "old": "if require_connected and len(groups) != 1:",
+    "new": "if False:",
+    "tests": [
+      "tests/test_modeling_runtime.py"
+    ],
+    "scope": "殼必須經共享邊連通；移除最後連通分量守門",
+    "runtime": "python",
+    "methods": [
+      "ModelingAcceptance"
+    ]
+  },
+  {
+    "id": "H-PROFILE-COMPLETE-RETRY",
+    "clauses": [
+      "I73"
+    ],
+    "source": "geometry-web/space_modeling.py",
+    "old": "_fail(\"SPACE_PROFILE_RUNS_INCOMPLETE\", \"每條拉伸件須恰有一個包絡及全部原生構件。\", clause=\"I73\")",
+    "new": "pass",
+    "tests": [
+      "tests/test_space_profile_runs.py"
+    ],
+    "scope": "已選拉伸件不得少構件而宣稱完整",
+    "runtime": "python",
+    "methods": [
+      "SpaceProfileRuns.test_q08_missing_member_is_never_partial_success"
+    ]
+  },
+  {
+    "id": "H-PROFILE-UNCHECKED-RETRY",
+    "clauses": [
+      "R59"
+    ],
+    "source": "geometry-web/space_modeling.py",
+    "old": "profile_overlap_checked=False",
+    "new": "profile_overlap_checked=True",
+    "tests": [
+      "tests/test_space_profile_runs.py"
+    ],
+    "scope": "拉伸件材料量未扣重疊，不得回報已做碰撞核對",
+    "runtime": "python",
+    "methods": [
+      "SpaceProfileRuns.test_q01_exact_native_members_reference_and_material_summary"
+    ]
+  },
+  {
+    "id": "H-MODEL-SNAPSHOT-RETRY",
+    "clauses": [
+      "D63"
+    ],
+    "source": "geometry-web/space_modeling.py",
+    "old": "\"canonical_scene\": base[\"base_scene\"],",
+    "new": "\"canonical_scene\": \"\",",
+    "tests": [
+      "tests/test_space_profile_runs.py"
+    ],
+    "scope": "全部交換包與保存來源收據須指向同一份完整來源場景",
+    "runtime": "python",
+    "methods": [
+      "SpaceProfileRuns.test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source"
+    ]
+  },
+  {
+    "id": "H-PROJECT-REVISION-RETRY",
+    "clauses": [
+      "D51"
+    ],
+    "source": "geometry-web/reference-workspace.js",
+    "old": "revisions.set(c, revision(c) + 1); c.dirty = true;",
+    "new": "revisions.set(c, revision(c)); c.dirty = true;",
+    "tests": [
+      "tests/test_reference_workspace_races.js"
+    ],
+    "scope": "專案層校準變更也推進revision；舊保存完成不能消掉新編輯的dirty",
+    "runtime": "node",
+    "pattern": "edits completed during file writing remain unsaved"
+  },
+  {
+    "id": "H-GRID-LOST-RETRY",
+    "clauses": [
+      "D57",
+      "I68",
+      "R54"
+    ],
+    "source": "geometry-web/reference-workspace.js",
+    "old": "ref.lost=true;changed=true;",
+    "new": "void ref;changed=true;",
+    "tests": [
+      "tests/test_reference_workspace_races.js"
+    ],
+    "scope": "已提交交易觀察來源缺失須同歷史步驟保存永久lost旗標",
+    "runtime": "node",
+    "pattern": "K2a M06/M14 deletion receipt"
+  },
+  {
+    "id": "P-SHELL-CONNECTED-KERNEL",
+    "clauses": [
+      "I27",
+      "R25"
+    ],
+    "source": "geometry-core/geometry_kernel/geometry.py",
+    "old": "if require_connected and len(groups) != 1:",
+    "new": "if False:",
+    "tests": [
+      "tests/test_geometry_kernel_geometry.py"
+    ],
+    "scope": "殼必須經共享邊連通；移除最後連通分量守門",
+    "runtime": "python",
+    "methods": [
+      "KernelGeometryTests"
+    ]
+  },
+  {
+    "id": "H-MODEL-UPDATE-FRESH",
+    "clauses": [
+      "I76"
+    ],
+    "source": "geometry-web/model-update.js",
+    "old": "if (!same(await read(op), op.source)) throw Error('確認前來源已變更，請重新明選來源。');\n        // A fresh isolated producer",
+    "new": "void await read(op);\n        // A fresh isolated producer",
+    "tests": [
+      "tests/test_model_update.js"
+    ],
+    "pattern": "a source changed before confirmation never invokes",
+    "scope": "I76(e)既有模型更新提交前重讀來源 revision；僅此共用子義，新model-carrier-edit列鍵/增刪重排未實作",
+    "runtime": "node",
+    "product_relevance": "redundant-guard-no-contract-break",
+    "audit_note": "原始紅為拒絕訊息／時機不同；最後來源重驗仍拒絕且沒有提交，不能據此宣稱破壞I76提交前過期守門。保留raw、排除coverage。"
+  },
+  {
+    "id": "H-MODEL-UPDATE-ID",
+    "clauses": [
+      "R62"
+    ],
+    "source": "geometry-web/model-update.js",
+    "old": "if (next.id !== old.id || next.name !== old.name || next.created_at !== old.created_at ||",
+    "new": "if (next.name !== old.name || next.created_at !== old.created_at ||",
+    "tests": [
+      "tests/test_model_update.js"
+    ],
+    "pattern": "forged receipt identities, hashes, full record metadata, selection, settings and displayed diff all fail closed",
+    "scope": "R62既有完整模型更新須保持同modelId；只驗共享子義，可增減載體、穩定列鍵與重排未實作",
+    "runtime": "node"
+  },
+  {
+    "id": "H-MODEL-UPDATE-REVISION",
+    "clauses": [
+      "I76"
+    ],
+    "source": "geometry-web/model-update.js",
+    "old": "return clone(source);",
+    "new": "return clone({...source, revision: op.source?.revision ?? source.revision});",
+    "tests": [
+      "tests/test_model_update.js"
+    ],
+    "pattern": "a source changed before confirmation never invokes",
+    "scope": "I76(e)提交時真來源revision變更必須過期；變更read回傳忽略新revision使確認寫入。僅既有更新共用子義，model-carrier-edit列鍵/增刪重排未實作",
+    "runtime": "node"
+  }
+]

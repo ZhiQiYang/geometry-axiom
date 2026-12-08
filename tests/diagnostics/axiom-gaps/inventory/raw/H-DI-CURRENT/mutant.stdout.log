@@ -1,0 +1,104 @@
+TAP version 13
+# Subtest: 撤掉實作：撞號仍沿用來源號碼
+ok 1 - 撤掉實作：撞號仍沿用來源號碼
+  ---
+  duration_ms: 1.443157
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：輸入變更後舊預覽仍可確認
+not ok 2 - 撤掉實作：輸入變更後舊預覽仍可確認
+  ---
+  duration_ms: 1.231628
+  type: 'test'
+  location: '/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js:24:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js:26:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+# Subtest: a preview built before an edit is never confirmable
+not ok 3 - a preview built before an edit is never confirmable
+  ---
+  duration_ms: 0.362426
+  type: 'test'
+  location: '/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js:33:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js:38:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: empty used set starts at 1
+ok 4 - empty used set starts at 1
+  ---
+  duration_ms: 0.190187
+  type: 'test'
+  ...
+# Subtest: skip zero and ids already assigned
+ok 5 - skip zero and ids already assigned
+  ---
+  duration_ms: 0.209256
+  type: 'test'
+  ...
+# Subtest: uint32 wrap skips zero and used ids
+ok 6 - uint32 wrap skips zero and used ids
+  ---
+  duration_ms: 0.162284
+  type: 'test'
+  ...
+# Subtest: parameter cards use the import walk from zero
+ok 7 - parameter cards use the import walk from zero
+  ---
+  duration_ms: 0.180643
+  type: 'test'
+  ...
+# Subtest: spec names reject ascii hyphen and accept chinese
+ok 8 - spec names reject ascii hyphen and accept chinese
+  ---
+  duration_ms: 0.514276
+  type: 'test'
+  ...
+# Subtest: empty roots and unlisted identities stay outside the import
+ok 9 - empty roots and unlisted identities stay outside the import
+  ---
+  duration_ms: 0.352622
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 7
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 148.832368

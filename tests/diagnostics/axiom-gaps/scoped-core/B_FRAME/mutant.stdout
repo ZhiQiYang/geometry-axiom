@@ -1,0 +1,6 @@
+_wit_d2_wall_frame.scene           FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_wit_d2_wall_frame.scene:5: u 軸與 v 軸必須互相垂直
+_ax_i1_frame_degenerate.scene      FAIL 應拒絕但接受 (L=[])
+
+0/2 通過；斷言失敗 2；環境／執行失敗 0
+Oracle coverage: {"geometry-output": 1, "rejection-diagnostic": 1}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 2, "counts": {"pass": 0, "fail": 2, "infrastructure": 0}, "oracle_counts": {"geometry-output": 1, "rejection-diagnostic": 1}, "cases": [{"scene": "_wit_d2_wall_frame.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_wit_d2_wall_frame.scene:5: u 軸與 v 軸必須互相垂直", "oracle": "geometry-output"}, {"scene": "_ax_i1_frame_degenerate.scene", "status": "fail", "detail": "FAIL 應拒絕但接受 (L=[])", "oracle": "rejection-diagnostic"}]}

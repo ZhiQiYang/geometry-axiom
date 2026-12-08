@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+    "e5ea0507f94888b01a1be90bf1002e188b113d32253f3e7b1773adb311487d14",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/SPM16/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.299830549000035,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "6d819b180ce4ee56d20941ef973b18eaacb38e12371bb13ac40369b52834bd9c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_section_profile_native.SectionProfileNative.test_all_cardinal_frames_and_four_host_directions_are_exact"
+    ],
+    "started": [
+      "tests.test_section_profile_native.SectionProfileNative.test_all_cardinal_frames_and_four_host_directions_are_exact"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_section_profile_native.SectionProfileNative.test_all_cardinal_frames_and_four_host_directions_are_exact",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_section_profile_native.py\", line 728, in test_all_cardinal_frames_and_four_host_directions_are_exact\n    self.assertEqual([-a for a in n],state[\"frame\"][\"V\"],\"R38: V must be -up (\"+where+\")\")\nAssertionError: Lists differ: [0, 0, -1] != [0, 0, 1]\n\nFirst differing element 2:\n-1\n1\n\n- [0, 0, -1]\n?        -\n\n+ [0, 0, 1] : R38: V must be -up (host U=+X V=+Y dir=+u up=+Z)\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_section_profile_native.SectionProfileNative.test_all_cardinal_frames_and_four_host_directions_are_exact"
+  ]
+}

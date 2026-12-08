@@ -1,0 +1,201 @@
+{
+  "id": "N2_D30",
+  "clause": "D30",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-core/grid_bindings.inc",
+  "old": "if(!b || !boundary_geometry_hash_matches(b,t[at+2])){",
+  "new": "if(!b){",
+  "patches": [
+    [
+      "geometry-core/grid_bindings.inc",
+      "if(!b || !boundary_geometry_hash_matches(b,t[at+2])){",
+      "if(!b){"
+    ]
+  ],
+  "tests": [
+    "tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit"
+  ],
+  "reason": "Accept a first selected vertex against stale ordered boundary geometry and initialize keys from the wrong selection.",
+  "source_patches": [
+    {
+      "file": "geometry-core/grid_bindings.inc",
+      "old": "if(!b || !boundary_geometry_hash_matches(b,t[at+2])){",
+      "new": "if(!b){",
+      "line": 36,
+      "source_sha256": "72eae84772ec99223ef29a12b654cfa10979e708db1ecdac73fff8d2cc307acf",
+      "mutant_sha256": "d738c3a2025742c6a97790f2bf7bf48584f3813e07a4e7a8231b873cf3f490fa"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_infinite_grid_contract.py": "5fc18cb92e16a22b6de8d68f786fd1d9dbce93570fcbda48158a3fb35f3b29ce"
+  },
+  "axiom_lf_lines": {
+    "D30": 696
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D30/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 1.0054150689993548,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "b2e6bac07e01a7a050ec96252b1039af6cbd45f99cbb66cd685cace78a88a294",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit"
+      ],
+      "started": [
+        "tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.037250306000715,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "6170e4b2dedbeea2176e42cdb80adb0bcafd5bb2acd7ba29bd808ccfe6d288a5",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "6170e4b2dedbeea2176e42cdb80adb0bcafd5bb2acd7ba29bd808ccfe6d288a5",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D30/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.450056140000015,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "e5a1228f126d592d66d80ab94b1b80ec21314ab54e75ed7f7d65668c3ad62da4",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit"
+      ],
+      "started": [
+        "tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_infinite_grid_contract.py\", line 269, in test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit\n    self.reject(self.binding_command(fingerprint=old_hash), (\"D30\", \"STALE_GEOMETRY\"))\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_system_contract.py\", line 115, in reject\n    self.assertFalse(self.line(\"confirm \" + str(response[\"preview\"][\"token\"]))[\"ok\"])\nAssertionError: True is not false\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D30/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.6652181110002857,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "130a7b7c86ef999355bd93b815c036f77ea8ae75d789f4657ff88f64647233b9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit"
+      ],
+      "started": [
+        "tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

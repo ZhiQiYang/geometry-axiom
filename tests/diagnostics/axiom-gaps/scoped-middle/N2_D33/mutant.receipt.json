@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "f49b9916539b37ac2bf272b3357dc34481664f6b2891f3bba87ef3948057dcdb",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D33/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.2885801600004925,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "6ceb5735a01dd30755d71652abfa663a6ee87b33b3947fa5f11037e9272d6d44",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_assembly_rules.AssemblyRules.test_bad_dimension_sources_rejected_not_incomplete"
+    ],
+    "started": [
+      "tests.test_assembly_rules.AssemblyRules.test_bad_dimension_sources_rejected_not_incomplete"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_assembly_rules.AssemblyRules.test_bad_dimension_sources_rejected_not_incomplete",
+        "detail": "e \"/tmp/axiom-gaps-20261209/tests/test_assembly_rules.py\", line 99, in reject\n    self.assertFalse(result[\"preview\"][\"valid\"], result if tag is None else killer(tag, result))\nAssertionError: True is not false : KILLER[missing-source:literal-zero] {'ok': True, 'preview': {'token': 2, 'valid': True, 'revision': 12, 'before': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [{'value': {'id': 1, 'joints': [{'dir': 'u', 'end': 'start', 'id': 1, 'kind': 'end-to-side', 'scope': 'left', 'side': '+u', 'targetMember': 1, 'terminatedMember': 3}, {'dir': 'u', 'end': 'finish', 'id': 2, 'kind': 'end-to-side', 'scope': 'right', 'side': '-u', 'targetMember': 2, 'terminatedMember': 3}], 'members': [{'id': 1, 'slotId': 1}, {'id': 2, 'slotId': 1}, {'id': 3, 'slotId': 2}], 'name': '主副支交接', 'slots': [{'id': 1, 'name': '主支'}, {'id': 2, 'name': '副支'}], 'version': 1}, 'fingerprint': '6b89cc2214bbb6f8ec0deaf8960bacdd8b0d07910d02646e264fcab6c15eea42'}], 'bindings': [], 'instances': []}, 'after': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [{'value': {'id': 1, 'joints': [{'dir': 'u', 'end': 'start', 'id': 1, 'kind': 'end-to-side', 'scope': 'left', 'side': '+u', 'targetMember': 1, 'terminatedMember': 3}, {'dir': 'u', 'end': 'finish', 'id': 2, 'kind': 'end-to-side', 'scope': 'right', 'side': '-u', 'targetMember': 2, 'terminatedMember': 3}], 'members': [{'id': 1, 'slotId': 1}, {'id': 2, 'slotId': 1}, {'id': 3, 'slotId': 2}], 'name': '主副支交接', 'slots': [{'id': 1, 'name': '主支'}, {'id': 2, 'name': '副支'}], 'version': 1}, 'fingerprint': '6b89cc2214bbb6f8ec0deaf8960bacdd8b0d07910d02646e264fcab6c15eea42'}], 'bindings': [{'value': {'id': 1, 'name': '角材組合', 'rule': {'id': 1, 'version': 1}, 'slots': [{'A': {'kind': 'literal', 'value': 0}, 'B': {'kind': 'literal', 'value': 33}, 'contactFace': 'A', 'orientation': 'B', 'slotId': 1}, {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'contactFace': 'A', 'orientation': 'B', 'slotId': 2}]}, 'fingerprint': 'acaf581d611d9f27bc6d58fe53f307cee582d7bc1cead0c67d47e0fc52a00a59', 'complete': True, 'effective': [{'slotId': 1, 'A': None, 'B': {'value': 33, 'path': 'explicit integer mm', 'terminal': {'kind': 'literal'}}}, {'slotId': 2, 'A': {'value': 27, 'path': 'explicit integer mm', 'terminal': {'kind': 'literal'}}, 'B': {'value': 33, 'path': 'explicit integer mm', 'terminal': {'kind': 'literal'}}}]}], 'instances': []}, 'redeclaredReferences': [], 'cardCaptures': [], 'impact': {'schema': 'candidate-geometry/1', 'timbers': [], 'guides': []}, 'bayCells': [], 'violations': []}}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_assembly_rules.AssemblyRules.test_bad_dimension_sources_rejected_not_incomplete"
+  ]
+}

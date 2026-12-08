@@ -1,0 +1,60 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+    "dcc9029af0ce93731d5a727b14f975140ba80901c415f25cc7d4063dadd4ad9d",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M78/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 16.762740808000217,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "7308ce1606663ac049b1d9e35f8050d552ff7cdb149540c0fe61d1f1ea23cc0e",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+      "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+      "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION"
+    ],
+    "started": [
+      "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+      "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+      "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION"
+    ],
+    "total": 3,
+    "failures": [
+      {
+        "test": "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 591, in test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION\n    self.card_and_panel_fill_share_rejection('gap')\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 576, in card_and_panel_fill_share_rejection\n    both = self.i38_messages(self.reject([delete], 'I38 MISSING', 'B2 both owners', identity=(4, 10, 3)))\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 83, in reject\n    self.assertTrue(any(all(re.search(r'\\b' + re.escape(part) + r'\\b', message)\nAssertionError: False is not true : ('B2 both owners', ['I38 MISSING: parameter 10 is still referenced by panel-fill 1 gap; 先在原生 DSL 或該物件自己的交易裡改掉引用，另成一筆後再刪 (other references: 1)', 'candidate rejected'])\n",
+        "kind": "assertion"
+      },
+      {
+        "test": "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 594, in test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION\n    self.card_and_panel_fill_share_rejection('stagger')\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 576, in card_and_panel_fill_share_rejection\n    both = self.i38_messages(self.reject([delete], 'I38 MISSING', 'B2 both owners', identity=(4, 10, 3)))\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 83, in reject\n    self.assertTrue(any(all(re.search(r'\\b' + re.escape(part) + r'\\b', message)\nAssertionError: False is not true : ('B2 both owners', ['I38 MISSING: parameter 10 is still referenced by panel-fill 1 stagger; 先在原生 DSL 或該物件自己的交易裡改掉引用，另成一筆後再刪 (other references: 1)', 'candidate rejected'])\n",
+        "kind": "assertion"
+      },
+      {
+        "test": "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 597, in test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION\n    self.card_and_panel_fill_share_rejection('threshold')\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 576, in card_and_panel_fill_share_rejection\n    both = self.i38_messages(self.reject([delete], 'I38 MISSING', 'B2 both owners', identity=(4, 10, 3)))\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 83, in reject\n    self.assertTrue(any(all(re.search(r'\\b' + re.escape(part) + r'\\b', message)\nAssertionError: False is not true : ('B2 both owners', ['I38 MISSING: parameter 10 is still referenced by panel-fill 1 threshold; 先在原生 DSL 或該物件自己的交易裡改掉引用，另成一筆後再刪 (other references: 1)', 'candidate rejected'])\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+    "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+    "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION"
+  ]
+}

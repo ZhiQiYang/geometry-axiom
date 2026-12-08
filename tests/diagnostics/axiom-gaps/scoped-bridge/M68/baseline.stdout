@@ -1,0 +1,9 @@
+test_panel_fill_gap_rebuild_requires_prior_reference_change (tests.test_parameters_core.ParametersCore.test_panel_fill_gap_rebuild_requires_prior_reference_change) ... ok
+test_panel_fill_stagger_rebuild_requires_prior_reference_change (tests.test_parameters_core.ParametersCore.test_panel_fill_stagger_rebuild_requires_prior_reference_change) ... ok
+test_panel_fill_threshold_rebuild_requires_prior_reference_change (tests.test_parameters_core.ParametersCore.test_panel_fill_threshold_rebuild_requires_prior_reference_change) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.584s
+
+OK
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_parameters_core.ParametersCore.test_panel_fill_gap_rebuild_requires_prior_reference_change", "tests.test_parameters_core.ParametersCore.test_panel_fill_stagger_rebuild_requires_prior_reference_change", "tests.test_parameters_core.ParametersCore.test_panel_fill_threshold_rebuild_requires_prior_reference_change"], "started": ["tests.test_parameters_core.ParametersCore.test_panel_fill_gap_rebuild_requires_prior_reference_change", "tests.test_parameters_core.ParametersCore.test_panel_fill_stagger_rebuild_requires_prior_reference_change", "tests.test_parameters_core.ParametersCore.test_panel_fill_threshold_rebuild_requires_prior_reference_change"], "total": 3, "failures": [], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

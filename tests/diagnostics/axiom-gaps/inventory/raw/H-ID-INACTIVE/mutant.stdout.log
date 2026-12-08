@@ -1,0 +1,188 @@
+TAP version 13
+# Subtest: R362_CURRENT_MARK: replaced to replaced with a different current mark is stale
+ok 1 - R362_CURRENT_MARK: replaced to replaced with a different current mark is stale
+  ---
+  duration_ms: 1.329766
+  type: 'test'
+  ...
+# Subtest: R362_CONFLICT: a mark on another key takes precedence over replacement or absence
+ok 2 - R362_CONFLICT: a mark on another key takes precedence over replacement or absence
+  ---
+  duration_ms: 0.237458
+  type: 'test'
+  ...
+# Subtest: R362_INACTIVE: disabled World is unknown even when the saved key no longer exists
+not ok 3 - R362_INACTIVE: disabled World is unknown even when the saved key no longer exists
+  ---
+  duration_ms: 1.086038
+  type: 'test'
+  location: '/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js:23:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    R362_INACTIVE_FIRST
+    + actual - expected
+    
+    + 'absent'
+    - 'unknown'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'unknown'
+  actual: 'absent'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js:24:10)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: R362_CURRENT_RECEIPT: observed mark is separate from the saved identity pin
+ok 4 - R362_CURRENT_RECEIPT: observed mark is separate from the saved identity pin
+  ---
+  duration_ms: 0.173171
+  type: 'test'
+  ...
+# Subtest: R362_TYPED_CONFIRM: receipt order cannot silently swap different typed roots
+ok 5 - R362_TYPED_CONFIRM: receipt order cannot silently swap different typed roots
+  ---
+  duration_ms: 0.206611
+  type: 'test'
+  ...
+# Subtest: R362_MARK_LIMIT: source identity rejects a serial beyond uint64
+ok 6 - R362_MARK_LIMIT: source identity rejects a serial beyond uint64
+  ---
+  duration_ms: 0.666135
+  type: 'test'
+  ...
+# Subtest: deidentified base matches the project strip and drops ledger marks
+ok 7 - deidentified base matches the project strip and drops ledger marks
+  ---
+  duration_ms: 1.154992
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：基準保留記號
+ok 8 - 撤掉實作：基準保留記號
+  ---
+  duration_ms: 0.187813
+  type: 'test'
+  ...
+# Subtest: plan and faces roots follow the record, and faces plus timbers is unsupported
+ok 9 - plan and faces roots follow the record, and faces plus timbers is unsupported
+  ---
+  duration_ms: 1.026759
+  type: 'test'
+  ...
+# Subtest: a matching sourceIdentity is optional and survives a model package round trip
+ok 10 - a matching sourceIdentity is optional and survives a model package round trip
+  ---
+  duration_ms: 19.050783
+  type: 'test'
+  ...
+# Subtest: import rejects a mismatched identity, a marked base scene, and leaves the good record valid
+ok 11 - import rejects a mismatched identity, a marked base scene, and leaves the good record valid
+  ---
+  duration_ms: 1.935519
+  type: 'test'
+  ...
+# Subtest: an uncovered assembly timber is accepted from the record alone
+ok 12 - an uncovered assembly timber is accepted from the record alone
+  ---
+  duration_ms: 0.801519
+  type: 'test'
+  ...
+# Subtest: unknown, absent, replaced and conflict keep the saved id and are not prefilled
+ok 13 - unknown, absent, replaced and conflict keep the saved id and are not prefilled
+  ---
+  duration_ms: 0.356128
+  type: 'test'
+  ...
+# Subtest: only a continuous root is prefilled, and prefill is not confirmation
+ok 14 - only a continuous root is prefilled, and prefill is not confirmation
+  ---
+  duration_ms: 0.234022
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：同編號就預填
+ok 15 - 撤掉實作：同編號就預填
+  ---
+  duration_ms: 0.140572
+  type: 'test'
+  ...
+# Subtest: edges stay empty unless the boundary stayed continuous with the same definition pin
+ok 16 - edges stay empty unless the boundary stayed continuous with the same definition pin
+  ---
+  duration_ms: 0.210157
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：定義指紋變仍預填邊
+ok 17 - 撤掉實作：定義指紋變仍預填邊
+  ---
+  duration_ms: 0.116666
+  type: 'test'
+  ...
+# Subtest: absent, replaced and conflict cannot preview until the person removes or retargets them
+ok 18 - absent, replaced and conflict cannot preview until the person removes or retargets them
+  ---
+  duration_ms: 0.158829
+  type: 'test'
+  ...
+# Subtest: confirmIdentity refuses a changed mark and writes nothing itself
+ok 19 - confirmIdentity refuses a changed mark and writes nothing itself
+  ---
+  duration_ms: 0.167262
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：確認不重比
+ok 20 - 撤掉實作：確認不重比
+  ---
+  duration_ms: 0.082514
+  type: 'test'
+  ...
+# Subtest: faces update reuses orientation and purpose and rejects a different face count
+ok 21 - faces update reuses orientation and purpose and rejects a different face count
+  ---
+  duration_ms: 0.1519
+  type: 'test'
+  ...
+# Subtest: continuity summary uses the three sentences and does not treat an unjudged record as proved
+ok 22 - continuity summary uses the three sentences and does not treat an unjudged record as proved
+  ---
+  duration_ms: 0.262797
+  type: 'test'
+  ...
+# Subtest: building a source identity stamps the live mark and refuses an assembly-owned timber
+ok 23 - building a source identity stamps the live mark and refuses an assembly-owned timber
+  ---
+  duration_ms: 0.480405
+  type: 'test'
+  ...
+# Subtest: an update without the identity hook keeps the old record shape
+ok 24 - an update without the identity hook keeps the old record shape
+  ---
+  duration_ms: 7.891202
+  type: 'test'
+  ...
+# Subtest: a stale identity verdict commits nothing
+ok 25 - a stale identity verdict commits nothing
+  ---
+  duration_ms: 3.360899
+  type: 'test'
+  ...
+# Subtest: a confirmed identity is written onto the same model after preview
+ok 26 - a confirmed identity is written onto the same model after preview
+  ---
+  duration_ms: 4.386926
+  type: 'test'
+  ...
+1..26
+# tests 26
+# suites 0
+# pass 25
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 162.009675

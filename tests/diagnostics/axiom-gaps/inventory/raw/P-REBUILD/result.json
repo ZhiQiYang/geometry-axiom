@@ -1,0 +1,75 @@
+{
+  "id": "P-REBUILD",
+  "clauses": [
+    "D25",
+    "I31",
+    "R30"
+  ],
+  "source": "geometry-core/modeling/__init__.py",
+  "old": "if canonical_bytes(rebuilt[key]) != canonical_bytes(package[key]):",
+  "new": "if False:",
+  "tests": [
+    "tests/test_modeling_runtime.py"
+  ],
+  "scope": "重算後快照不符，即使攻擊者重算hash也必拒絕",
+  "runtime": "python",
+  "methods": [
+    "ModelingAcceptance.test_import_rebuild_rejects_rehashed_false_geometry"
+  ],
+  "source_sha256": "a3145556fdc6dd105bd0967883a7e0cf78b6711ce3a8c6ac6c53d1cd4a7149f7",
+  "source_line": 379,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-REBUILD/baseline.receipt.json",
+      "ModelingAcceptance.test_import_rebuild_rejects_rehashed_false_geometry"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "bbbdf91183810eda3071f739ed235d0ca365fb0a1145febeec103ebaf35d6f29"
+  },
+  "mutant_sha256": "4d951fc6d784f6530cbb7f2c0a191674da6cd9d59990d197f1cdfe1a06c172ad",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-REBUILD/mutant.receipt.json",
+      "ModelingAcceptance.test_import_rebuild_rejects_rehashed_false_geometry"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_modeling_runtime.ModelingAcceptance.test_import_rebuild_rejects_rehashed_false_geometry",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "ModelError not raised"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "7d4a7e9c68a077f8c8aae64595b3e3668a1776647440f507ace1d4137b8a58c6"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-REBUILD/restored.receipt.json",
+      "ModelingAcceptance.test_import_rebuild_rejects_rehashed_false_geometry"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "d82e2ca1d14fdc56d82fb4b681e563f17bc68fd60f1ef4a1c2c3810a62ac7376"
+  },
+  "verdict": "killed"
+}

@@ -1,0 +1,203 @@
+{
+  "id": "N2_I40",
+  "clause": "I40",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-templates/woodworking/native/assembly.c",
+  "old": "if(!strcmp(scopes[k],scopes[i]))",
+  "new": "if(false)",
+  "patches": [
+    [
+      "geometry-templates/woodworking/native/assembly.c",
+      "if(!strcmp(scopes[k],scopes[i]))",
+      "if(false)"
+    ]
+  ],
+  "tests": [
+    "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected"
+  ],
+  "reason": "Allow conflicting duplicated joint scopes.",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/assembly.c",
+      "old": "if(!strcmp(scopes[k],scopes[i]))",
+      "new": "if(false)",
+      "line": 68,
+      "source_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+      "mutant_sha256": "039812b625709587b93167f6b4b0eec04a1cc2b50d5e2080b45f8fb1566d71c4"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_assembly_rules.py": "506bad21803c1fd32a6a312b1991547a0f2cb8d6131603bccdce5e60e8646974"
+  },
+  "axiom_lf_lines": {
+    "I40": 1697
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "expected_witness": "KILLER[conflict:scope]",
+  "existing_mutation_definition": "tests/assembly_mutation_check.py:conflict",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I40/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.27536247500029276,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "505ba4bbf41347599276c4f7149d79997938659f2f799ca29a10c57ea96ebf90",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected"
+      ],
+      "started": [
+        "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.000026257999707,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "e2f7921790f76dff468219b660392c3e26f5334a10442173a694160995b9e92e",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "e2f7921790f76dff468219b660392c3e26f5334a10442173a694160995b9e92e",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I40/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.272525569999743,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "9fef1d36ebf5fc2333d40937e3fd83589aa078217d1a62a8d3a72b6e66f6edcf",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected"
+      ],
+      "started": [
+        "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_assembly_rules.py\", line 235, in test_duplicate_scope_and_endpoint_rejected\n    self.reject([{\"op\": \"publish-rule\", \"value\": value}], \"joints 1 and 2\", tag)\n  File \"/tmp/axiom-gaps-20261209/tests/test_assembly_rules.py\", line 99, in reject\n    self.assertFalse(result[\"preview\"][\"valid\"], result if tag is None else killer(tag, result))\nAssertionError: True is not false : KILLER[conflict:scope] {'ok': True, 'preview': {'token': 1, 'valid': True, 'revision': 11, 'before': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [], 'bindings': [], 'instances': []}, 'after': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [{'value': {'id': 1, 'joints': [{'dir': 'u', 'end': 'start', 'id': 1, 'kind': 'end-to-side', 'scope': 'left', 'side': '+u', 'targetMember': 1, 'terminatedMember': 3}, {'dir': 'u', 'end': 'finish', 'id': 2, 'kind': 'end-to-side', 'scope': 'left', 'side': '-u', 'targetMember': 2, 'terminatedMember': 3}], 'members': [{'id': 1, 'slotId': 1}, {'id': 2, 'slotId': 1}, {'id': 3, 'slotId': 2}], 'name': '主副支交接', 'slots': [{'id': 1, 'name': '主支'}, {'id': 2, 'name': '副支'}], 'version': 1}, 'fingerprint': '6bcb7a0c61273454455ca6ee061e4e03d5cfec8b0dc2f9ac5c55a62b6040d408'}], 'bindings': [], 'instances': []}, 'redeclaredReferences': [], 'cardCaptures': [], 'impact': {'schema': 'candidate-geometry/1', 'timbers': [], 'guides': []}, 'bayCells': [], 'violations': []}}\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I40/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.2598438080003689,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "5c87e4d75de55a8e51667e63b39e80c38f40594132d7d5fa00c0612f5ceff7ff",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected"
+      ],
+      "started": [
+        "tests.test_assembly_rules.AssemblyRules.test_duplicate_scope_and_endpoint_rejected"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

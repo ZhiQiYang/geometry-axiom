@@ -1,0 +1,21 @@
+test_negative_odd_bands_and_explicit_omission (tests.test_geo261_native_grid.NativeGrid.test_negative_odd_bands_and_explicit_omission) ... FAIL
+
+======================================================================
+FAIL: test_negative_odd_bands_and_explicit_omission (tests.test_geo261_native_grid.NativeGrid.test_negative_odd_bands_and_explicit_omission)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_geo261_native_grid.py", line 69, in test_negative_odd_bands_and_explicit_omission
+    self.assertEqual([37 if band%2 else 0],self.call('shift',1,37,band))
+AssertionError: Lists differ: [37] != [0]
+
+First differing element 0:
+37
+0
+
+- [37]
++ [0]
+
+----------------------------------------------------------------------
+Ran 1 test in 3.117s
+
+FAILED (failures=1)

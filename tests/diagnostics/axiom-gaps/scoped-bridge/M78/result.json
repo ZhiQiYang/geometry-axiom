@@ -1,0 +1,212 @@
+{
+  "id": "M78",
+  "desc": "I38/I74 P142-B2：原生擁有者領頭的拒絕只計數、不指名同欄可改綁的引用者",
+  "binary": "bridge",
+  "file": "geometry-core/parameters.inc",
+  "old": "parameter_names_fit(other,used<limit?limit-used:0,uses.other_text,uses.other_count,\": \");",
+  "new": "parameter_names_fit(other,used<limit?limit-used:0,uses.other_text,0,\": \");",
+  "tests": [
+    "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+    "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+    "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION"
+  ],
+  "clause": "I38",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "scope": "explicit existing tests only",
+  "source_patches": [
+    {
+      "file": "geometry-core/parameters.inc",
+      "old": "parameter_names_fit(other,used<limit?limit-used:0,uses.other_text,uses.other_count,\": \");",
+      "new": "parameter_names_fit(other,used<limit?limit-used:0,uses.other_text,0,\": \");",
+      "line": 594,
+      "source_sha256": "25fb76c7952644ff15aa4229b4dd070652af94852d0d5ec4cba8383ec0ac40ad",
+      "mutant_sha256": "6da8243566b9279cc8b888c1f2e2ecc7b49861dd04e4a1fd5dc276b2bebde22d"
+    }
+  ],
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.743349464000403,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge",
+      "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M78/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 1.9581504120001227,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "5123c20a7c040060a66533cd1f298acba446f931313413d68111370f4d944faf",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION"
+      ],
+      "started": [
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION"
+      ],
+      "total": 3,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.416798761999871,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "dcc9029af0ce93731d5a727b14f975140ba80901c415f25cc7d4063dadd4ad9d",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+      "dcc9029af0ce93731d5a727b14f975140ba80901c415f25cc7d4063dadd4ad9d",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M78/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 16.762740808000217,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "7308ce1606663ac049b1d9e35f8050d552ff7cdb149540c0fe61d1f1ea23cc0e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION"
+      ],
+      "started": [
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION"
+      ],
+      "total": 3,
+      "failures": [
+        {
+          "test": "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 591, in test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION\n    self.card_and_panel_fill_share_rejection('gap')\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 576, in card_and_panel_fill_share_rejection\n    both = self.i38_messages(self.reject([delete], 'I38 MISSING', 'B2 both owners', identity=(4, 10, 3)))\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 83, in reject\n    self.assertTrue(any(all(re.search(r'\\b' + re.escape(part) + r'\\b', message)\nAssertionError: False is not true : ('B2 both owners', ['I38 MISSING: parameter 10 is still referenced by panel-fill 1 gap; 先在原生 DSL 或該物件自己的交易裡改掉引用，另成一筆後再刪 (other references: 1)', 'candidate rejected'])\n",
+          "kind": "assertion"
+        },
+        {
+          "test": "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 594, in test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION\n    self.card_and_panel_fill_share_rejection('stagger')\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 576, in card_and_panel_fill_share_rejection\n    both = self.i38_messages(self.reject([delete], 'I38 MISSING', 'B2 both owners', identity=(4, 10, 3)))\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 83, in reject\n    self.assertTrue(any(all(re.search(r'\\b' + re.escape(part) + r'\\b', message)\nAssertionError: False is not true : ('B2 both owners', ['I38 MISSING: parameter 10 is still referenced by panel-fill 1 stagger; 先在原生 DSL 或該物件自己的交易裡改掉引用，另成一筆後再刪 (other references: 1)', 'candidate rejected'])\n",
+          "kind": "assertion"
+        },
+        {
+          "test": "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 597, in test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION\n    self.card_and_panel_fill_share_rejection('threshold')\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 576, in card_and_panel_fill_share_rejection\n    both = self.i38_messages(self.reject([delete], 'I38 MISSING', 'B2 both owners', identity=(4, 10, 3)))\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 83, in reject\n    self.assertTrue(any(all(re.search(r'\\b' + re.escape(part) + r'\\b', message)\nAssertionError: False is not true : ('B2 both owners', ['I38 MISSING: parameter 10 is still referenced by panel-fill 1 threshold; 先在原生 DSL 或該物件自己的交易裡改掉引用，另成一筆後再刪 (other references: 1)', 'candidate rejected'])\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+      "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+      "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge",
+      "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M78/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 1.7154907770000136,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "f79a175e02724c27ba8b2196baa84dc213546a25773d70087b46402ae25e7713",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION"
+      ],
+      "started": [
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_GAP_SHARE_I38_REJECTION",
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_STAGGER_SHARE_I38_REJECTION",
+        "tests.test_grid_card_reference.GridCardReference.test_P142_B2_CARD_AND_PANEL_FILL_THRESHOLD_SHARE_I38_REJECTION"
+      ],
+      "total": 3,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

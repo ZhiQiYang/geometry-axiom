@@ -1,0 +1,65 @@
+test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides) ... 
+  test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides) (target='binding') ... FAIL
+  test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides) (target='grid') ... FAIL
+test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides) ... FAIL
+test_infinite_lines_are_clipped_by_concavity_and_holes_without_renumbering (tests.test_infinite_grid_contract.InfiniteGridContract.test_infinite_lines_are_clipped_by_concavity_and_holes_without_renumbering) ... ok
+
+======================================================================
+FAIL: test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides) (target='binding')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_grid_subdivision_oracle.py", line 602, in test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides
+    self.assertEqual(expected, normalize(line["segments"]))
+AssertionError: Lists differ: [((50[35 chars]00, 120)), ((500, 130), (500, 140)), ((500, 15[980 chars]00))] != [((50[35 chars]00, 140)), ((500, 150), (500, 180)), ((500, 19[456 chars]00))]
+
+First differing element 1:
+((500, 110), (500, 120))
+((500, 110), (500, 140))
+
+First list contains 20 additional elements.
+First extra element 21:
+((500, 590), (500, 600))
+
+Diff is 2701 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides) (target='grid')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_grid_subdivision_oracle.py", line 602, in test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides
+    self.assertEqual(expected, normalize(line["segments"]))
+AssertionError: Lists differ: [((50[35 chars]00, 120)), ((500, 130), (500, 140)), ((500, 15[980 chars]00))] != [((50[35 chars]00, 140)), ((500, 150), (500, 180)), ((500, 19[456 chars]00))]
+
+First differing element 1:
+((500, 110), (500, 120))
+((500, 110), (500, 140))
+
+First list contains 20 additional elements.
+First extra element 21:
+((500, 590), (500, 600))
+
+Diff is 2701 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_grid_subdivision_oracle.py", line 618, in test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides
+    self.assertEqual(expected, normalize(guide["segments"]))
+AssertionError: Lists differ: [((50[35 chars]00, 120)), ((500, 130), (500, 140)), ((500, 15[980 chars]00))] != [((50[35 chars]00, 140)), ((500, 150), (500, 180)), ((500, 19[456 chars]00))]
+
+First differing element 1:
+((500, 110), (500, 120))
+((500, 110), (500, 140))
+
+First list contains 20 additional elements.
+First extra element 21:
+((500, 590), (500, 600))
+
+Diff is 2701 characters long. Set self.maxDiff to None to see it.
+
+----------------------------------------------------------------------
+Ran 2 tests in 6.120s
+
+FAILED (failures=3)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides", "tests.test_infinite_grid_contract.InfiniteGridContract.test_infinite_lines_are_clipped_by_concavity_and_holes_without_renumbering"], "started": ["tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides", "tests.test_infinite_grid_contract.InfiniteGridContract.test_infinite_lines_are_clipped_by_concavity_and_holes_without_renumbering"], "total": 2, "failures": [{"test": "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (target='binding')", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_subdivision_oracle.py\", line 602, in test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides\n    self.assertEqual(expected, normalize(line[\"segments\"]))\nAssertionError: Lists differ: [((50[35 chars]00, 120)), ((500, 130), (500, 140)), ((500, 15[980 chars]00))] != [((50[35 chars]00, 140)), ((500, 150), (500, 180)), ((500, 19[456 chars]00))]\n\nFirst differing element 1:\n((500, 110), (500, 120))\n((500, 110), (500, 140))\n\nFirst list contains 20 additional elements.\nFirst extra element 21:\n((500, 590), (500, 600))\n\nDiff is 2701 characters long. Set self.maxDiff to None to see it.\n", "kind": "assertion"}, {"test": "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides (target='grid')", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_subdivision_oracle.py\", line 602, in test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides\n    self.assertEqual(expected, normalize(line[\"segments\"]))\nAssertionError: Lists differ: [((50[35 chars]00, 120)), ((500, 130), (500, 140)), ((500, 15[980 chars]00))] != [((50[35 chars]00, 140)), ((500, 150), (500, 180)), ((500, 19[456 chars]00))]\n\nFirst differing element 1:\n((500, 110), (500, 120))\n((500, 110), (500, 140))\n\nFirst list contains 20 additional elements.\nFirst extra element 21:\n((500, 590), (500, 600))\n\nDiff is 2701 characters long. Set self.maxDiff to None to see it.\n", "kind": "assertion"}, {"test": "tests.test_grid_subdivision_oracle.NativeSubdivisionOracle.test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_subdivision_oracle.py\", line 618, in test_legal_comb_holes_preserve_all_41_visible_segments_across_queries_and_guides\n    self.assertEqual(expected, normalize(guide[\"segments\"]))\nAssertionError: Lists differ: [((50[35 chars]00, 120)), ((500, 130), (500, 140)), ((500, 15[980 chars]00))] != [((50[35 chars]00, 140)), ((500, 150), (500, 180)), ((500, 19[456 chars]00))]\n\nFirst differing element 1:\n((500, 110), (500, 120))\n((500, 110), (500, 140))\n\nFirst list contains 20 additional elements.\nFirst extra element 21:\n((500, 590), (500, 600))\n\nDiff is 2701 characters long. Set self.maxDiff to None to see it.\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

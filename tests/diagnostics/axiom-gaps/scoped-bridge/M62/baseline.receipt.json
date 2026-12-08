@@ -1,0 +1,38 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge",
+    "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M62/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 0,
+  "seconds": 1.2939052990000164,
+  "error": null,
+  "stdout": "baseline.stdout",
+  "stderr": "baseline.stderr",
+  "stdout_sha256": "6fd07fb392a0cecaeb4b63ef2423eac32616b00d4c2f9b1f021908619dc7ea48",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt",
+      "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"
+    ],
+    "started": [
+      "tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt",
+      "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"
+    ],
+    "total": 2,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "survived",
+  "failed": []
+}

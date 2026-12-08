@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+    "51828d07888fc71a0a36749718cef5eacb409c130a76529f823acaf992e75001",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M85/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.6532937310003035,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "79fcd9780582ceb2beabf6f8515f23b51de7531307da23f6039bfe678c418843",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_grid_card_reference.GridCardReference.test_P142_S1_REDECLARATION_WITHOUT_REBUILD_REJECTS"
+    ],
+    "started": [
+      "tests.test_grid_card_reference.GridCardReference.test_P142_S1_REDECLARATION_WITHOUT_REBUILD_REJECTS"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_grid_card_reference.GridCardReference.test_P142_S1_REDECLARATION_WITHOUT_REBUILD_REJECTS",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 659, in test_P142_S1_REDECLARATION_WITHOUT_REBUILD_REJECTS\n    self.reject([{'op': 'delete-parameter', 'id': 10}, still_on_10], 'I38 MISSING',\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 79, in reject\n    self.assertTrue(matching, (label, reason, errors))\nAssertionError: [] is not true : ('S1 redeclared reference to a deleted, unrebuilt card', 'I38 MISSING', ['grid-system 4 u: ', 'candidate rejected'])\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_grid_card_reference.GridCardReference.test_P142_S1_REDECLARATION_WITHOUT_REBUILD_REJECTS"
+  ]
+}

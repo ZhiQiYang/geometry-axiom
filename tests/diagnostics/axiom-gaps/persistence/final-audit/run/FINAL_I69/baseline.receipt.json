@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/tmp/axiom-scoped-native-94pcbc3c/baseline-bridge",
+    "23a067e2ea7acee5ad815e816d169f18dd3e6cd4c37899caf2dd4cb145a7029c",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_I69/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 0,
+  "seconds": 1.7640121800004636,
+  "error": null,
+  "stdout": "baseline.stdout",
+  "stderr": "baseline.stderr",
+  "stdout_sha256": "f58ff769671e03565c716474146160f3265bf8a391abb101700acfccc91d63bb",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br08_partial_width_band_is_not_a_bay"
+    ],
+    "started": [
+      "tests.test_assembly_bay_repeat.BayRepeat.test_br08_partial_width_band_is_not_a_bay"
+    ],
+    "total": 1,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "survived",
+  "failed": []
+}

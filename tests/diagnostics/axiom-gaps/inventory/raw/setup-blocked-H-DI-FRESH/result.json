@@ -1,0 +1,35 @@
+{
+  "id": "H-DI-FRESH",
+  "clauses": [
+    "D54",
+    "I66",
+    "R53"
+  ],
+  "source": "geometry-web/definition-import.js",
+  "old": "return candidate; /* DI-FRESH-ID */",
+  "new": "return sourceId; /* DI-FRESH-ID */",
+  "tests": [
+    "tests/test_definition_import.js"
+  ],
+  "scope": "跨專案 World 局部 id 重新配發，不沿用來源 id",
+  "runtime": "node",
+  "source_sha256": "da3dec642cd176b3f3e5a58c763ba8a68737623206d11bd125b9fb352dc0e2e9",
+  "source_line": 18,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-pp6n71pa/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=tests/diagnostics/axiom-gaps/inventory/raw/H-DI-FRESH/baseline.receipt.jsonl",
+      "tests/test_definition_import.js"
+    ],
+    "exit": 7,
+    "status": "blocked",
+    "failures": [],
+    "stdout_sha256": "7cb03ab03edf5190a8aa546c78285344395fad3d42d4011cd224f934aef96b3f",
+    "stderr_sha256": "51ccf7fc40555bb50875482d287fdf0f9392103c1baae3d2bbf1a6d3152b5ebf"
+  },
+  "verdict": "blocked"
+}

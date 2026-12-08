@@ -1,0 +1,39 @@
+{
+  "suite_count": 364,
+  "partition_count": 6,
+  "validated": true,
+  "counts": [
+    46,
+    61,
+    63,
+    62,
+    65,
+    67
+  ],
+  "new_suites": [
+    {
+      "name": "py:axiom_gaps_core_geometry",
+      "shard": 2
+    },
+    {
+      "name": "node:axiom_gaps_persistence",
+      "shard": 3
+    },
+    {
+      "name": "py:axiom_gaps_core_modeling",
+      "shard": 5
+    },
+    {
+      "name": "node:axiom_gaps_drafts",
+      "shard": 6
+    },
+    {
+      "name": "py:axiom_gaps_core_native",
+      "shard": 6
+    },
+    {
+      "name": "py:axiom_gaps_import",
+      "shard": 6
+    }
+  ]
+}

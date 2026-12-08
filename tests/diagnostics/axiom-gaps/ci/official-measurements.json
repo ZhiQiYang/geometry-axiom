@@ -1,0 +1,500 @@
+[
+  {
+    "name": "py:axiom_gaps_core_modeling",
+    "run_id": 48033626631,
+    "job_id": 147364690423,
+    "artifact_id": 16155887118,
+    "planning_upper_ms": 30000,
+    "files": [
+      {
+        "path": "tests/native-costs.d/py__axiom_gaps_core_modeling.json",
+        "bytes": 222,
+        "sha256": "fd4249405bd850b8ae8872e480a9ea7e917c88ec6ba1df18c4bc2be66d178dd2"
+      },
+      {
+        "path": "tests/registry-evidence/native/d66bdaaaec5e203fe14f4436d4c701a76e621ef9a4a365f01df3a617bf5035b6.json",
+        "bytes": 42951,
+        "sha256": "d66bdaaaec5e203fe14f4436d4c701a76e621ef9a4a365f01df3a617bf5035b6"
+      },
+      {
+        "path": "tests/suites.d/py__axiom_gaps_core_modeling.json",
+        "bytes": 633,
+        "sha256": "da81e6037579622d04f0703f017d145650a91fb6ee740fd02c0f714dd8333c64"
+      }
+    ],
+    "imported": true,
+    "source_path": "tests/registry-evidence/native/d66bdaaaec5e203fe14f4436d4c701a76e621ef9a4a365f01df3a617bf5035b6.json",
+    "head_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+    "report": {
+      "acceptance": false,
+      "census_pending": true,
+      "ci_job": "measure",
+      "ci_run_attempt": "1",
+      "ci_run_id": "48033626631",
+      "commit_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+      "exit_code": 0,
+      "expected_candidate": {
+        "count": 1,
+        "mode": "count",
+        "unit": "test"
+      },
+      "expected_problems": [],
+      "expected_sha256": "ac23aa5107bf742bede9e7ab1174881196bf61f4497cc8a2f8137a7356fb9b55",
+      "registry_errors": [],
+      "rows": [
+        {
+          "allowed_skips": 0,
+          "counted": true,
+          "crashed": false,
+          "env_problem": false,
+          "expected_problem": "",
+          "failed": 0,
+          "name": "py:axiom_gaps_core_modeling",
+          "passed": 1,
+          "process_exit_code": 0,
+          "ran": true,
+          "seconds": 0.299180269241333,
+          "skipped": 0,
+          "total": 1
+        }
+      ],
+      "schema": "geometry-native-measurement/1",
+      "seconds": 18.949530115999977,
+      "selected": [
+        "py:axiom_gaps_core_modeling"
+      ],
+      "shard": null,
+      "source_stable": true,
+      "suite_binding": {
+        "declaration_sha256": "dfa984c92eaad3058f3e546f916e34364e49c46b5f0eddf587c54c0b05fc2590",
+        "files": {
+          "tests/integration/axiom_gaps_core_modeling.py": {
+            "bytes": 1625,
+            "lf_sha256": "bb529c6a65e6067d60a7c66873fd4311a96a455680bb12a49e79fb9657e4e6ea",
+            "sha256": "bb529c6a65e6067d60a7c66873fd4311a96a455680bb12a49e79fb9657e4e6ea"
+          }
+        },
+        "name": "py:axiom_gaps_core_modeling"
+      },
+      "timings_sha256": null,
+      "universe": [
+        "py:axiom_gaps_core_modeling"
+      ]
+    }
+  },
+  {
+    "name": "py:axiom_gaps_core_native",
+    "run_id": 48033735718,
+    "job_id": 147365066142,
+    "artifact_id": 16155857703,
+    "planning_upper_ms": 180000,
+    "files": [
+      {
+        "path": "tests/native-costs.d/py__axiom_gaps_core_native.json",
+        "bytes": 221,
+        "sha256": "1441a01a08b1e13c6a0ebccb24164fb039e1fd90c6af0ec08c04f367c4b61847"
+      },
+      {
+        "path": "tests/registry-evidence/native/cb6355e36c68e8673c7437536a9dd4b49c34006e51c877be9e074df667f8ea28.json",
+        "bytes": 43017,
+        "sha256": "cb6355e36c68e8673c7437536a9dd4b49c34006e51c877be9e074df667f8ea28"
+      },
+      {
+        "path": "tests/suites.d/py__axiom_gaps_core_native.json",
+        "bytes": 599,
+        "sha256": "6b7750578a1456d1f7ff6112a888fc0a0cb69dd94727b64277facc3aec931aa8"
+      }
+    ],
+    "imported": true,
+    "source_path": "tests/registry-evidence/native/cb6355e36c68e8673c7437536a9dd4b49c34006e51c877be9e074df667f8ea28.json",
+    "head_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+    "report": {
+      "acceptance": false,
+      "census_pending": true,
+      "ci_job": "measure",
+      "ci_run_attempt": "1",
+      "ci_run_id": "48033735718",
+      "commit_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+      "exit_code": 0,
+      "expected_candidate": {
+        "count": 1,
+        "mode": "count",
+        "unit": "test"
+      },
+      "expected_problems": [],
+      "expected_sha256": "ac23aa5107bf742bede9e7ab1174881196bf61f4497cc8a2f8137a7356fb9b55",
+      "registry_errors": [],
+      "rows": [
+        {
+          "allowed_skips": 0,
+          "counted": true,
+          "crashed": false,
+          "env_problem": false,
+          "expected_problem": "",
+          "failed": 0,
+          "name": "py:axiom_gaps_core_native",
+          "passed": 1,
+          "process_exit_code": 0,
+          "ran": true,
+          "seconds": 1.491534948348999,
+          "skipped": 0,
+          "total": 1
+        }
+      ],
+      "schema": "geometry-native-measurement/1",
+      "seconds": 118.91188501099998,
+      "selected": [
+        "py:axiom_gaps_core_native"
+      ],
+      "shard": null,
+      "source_stable": true,
+      "suite_binding": {
+        "declaration_sha256": "e47a7aab8ca6619ef28de04c86bc78b832b722fbf2a3c77196d756c94f445efe",
+        "files": {
+          "tests/integration/axiom_gaps_core_native.py": {
+            "bytes": 1223,
+            "lf_sha256": "f4426297e32305824371f3d45d77e9a7f756eae179eb92d61f76581e2327ab59",
+            "sha256": "f4426297e32305824371f3d45d77e9a7f756eae179eb92d61f76581e2327ab59"
+          }
+        },
+        "name": "py:axiom_gaps_core_native"
+      },
+      "timings_sha256": null,
+      "universe": [
+        "py:axiom_gaps_core_native"
+      ]
+    }
+  },
+  {
+    "name": "py:axiom_gaps_import",
+    "run_id": 48034842943,
+    "job_id": 147368874161,
+    "artifact_id": 16156041540,
+    "planning_upper_ms": 30000,
+    "files": [
+      {
+        "path": "tests/native-costs.d/py__axiom_gaps_import.json",
+        "bytes": 215,
+        "sha256": "8f873bbe8f887f9bf7c7ef901db10f4aad6e54b10b4c85fb1aec472b7f79c1e4"
+      },
+      {
+        "path": "tests/registry-evidence/native/5690048f9a0c421528096fe1b9b3fe3a31a9cd6bea4bcdc8ddbd8e8044b5a7d1.json",
+        "bytes": 42841,
+        "sha256": "5690048f9a0c421528096fe1b9b3fe3a31a9cd6bea4bcdc8ddbd8e8044b5a7d1"
+      },
+      {
+        "path": "tests/suites.d/py__axiom_gaps_import.json",
+        "bytes": 594,
+        "sha256": "92222f91ab67026fc88b5093fe33ae8e41cfdfaf253028f4f88296956a05c3b5"
+      }
+    ],
+    "imported": true,
+    "source_path": "tests/registry-evidence/native/5690048f9a0c421528096fe1b9b3fe3a31a9cd6bea4bcdc8ddbd8e8044b5a7d1.json",
+    "head_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+    "report": {
+      "acceptance": false,
+      "census_pending": true,
+      "ci_job": "measure",
+      "ci_run_attempt": "1",
+      "ci_run_id": "48034842943",
+      "commit_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+      "exit_code": 0,
+      "expected_candidate": {
+        "count": 1,
+        "mode": "count",
+        "unit": "test"
+      },
+      "expected_problems": [],
+      "expected_sha256": "ac23aa5107bf742bede9e7ab1174881196bf61f4497cc8a2f8137a7356fb9b55",
+      "registry_errors": [],
+      "rows": [
+        {
+          "allowed_skips": 0,
+          "counted": true,
+          "crashed": false,
+          "env_problem": false,
+          "expected_problem": "",
+          "failed": 0,
+          "name": "py:axiom_gaps_import",
+          "passed": 1,
+          "process_exit_code": 0,
+          "ran": true,
+          "seconds": 0.39171290397644043,
+          "skipped": 0,
+          "total": 1
+        }
+      ],
+      "schema": "geometry-native-measurement/1",
+      "seconds": 24.38023875600001,
+      "selected": [
+        "py:axiom_gaps_import"
+      ],
+      "shard": null,
+      "source_stable": true,
+      "suite_binding": {
+        "declaration_sha256": "ef58d9d773776d3b766378d81066e202da6f109caec29ec53973bfbea968a035",
+        "files": {
+          "tests/integration/axiom_gaps_import.py": {
+            "bytes": 2235,
+            "lf_sha256": "cf6f8ad0887f8ff35d8af1db4b3a08dbadbb79ebdf5fc80e2b606f2bafe035be",
+            "sha256": "cf6f8ad0887f8ff35d8af1db4b3a08dbadbb79ebdf5fc80e2b606f2bafe035be"
+          }
+        },
+        "name": "py:axiom_gaps_import"
+      },
+      "timings_sha256": null,
+      "universe": [
+        "py:axiom_gaps_import"
+      ]
+    }
+  },
+  {
+    "name": "py:axiom_gaps_core_geometry",
+    "run_id": 48035432213,
+    "job_id": 147370871932,
+    "artifact_id": 16155902236,
+    "planning_upper_ms": 30000,
+    "files": [
+      {
+        "path": "tests/native-costs.d/py__axiom_gaps_core_geometry.json",
+        "bytes": 222,
+        "sha256": "d1dee14fd5fa7f27426d727071aa58d5a48c8217b722981f4feb7430e8b4e679"
+      },
+      {
+        "path": "tests/registry-evidence/native/985d004560977fb56dcff022fccefb0057974ae1ece1439bb9fc659495b84030.json",
+        "bytes": 42938,
+        "sha256": "985d004560977fb56dcff022fccefb0057974ae1ece1439bb9fc659495b84030"
+      },
+      {
+        "path": "tests/suites.d/py__axiom_gaps_core_geometry.json",
+        "bytes": 609,
+        "sha256": "5b96d03d24c0e3e67dbe87410cdfc56698a9b5e5cc8d2ee84e41d305ae3fe316"
+      }
+    ],
+    "imported": true,
+    "source_path": "tests/registry-evidence/native/985d004560977fb56dcff022fccefb0057974ae1ece1439bb9fc659495b84030.json",
+    "head_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+    "report": {
+      "acceptance": false,
+      "census_pending": true,
+      "ci_job": "measure",
+      "ci_run_attempt": "1",
+      "ci_run_id": "48035432213",
+      "commit_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+      "exit_code": 0,
+      "expected_candidate": {
+        "count": 5,
+        "mode": "count",
+        "unit": "test"
+      },
+      "expected_problems": [],
+      "expected_sha256": "ac23aa5107bf742bede9e7ab1174881196bf61f4497cc8a2f8137a7356fb9b55",
+      "registry_errors": [],
+      "rows": [
+        {
+          "allowed_skips": 0,
+          "counted": true,
+          "crashed": false,
+          "env_problem": false,
+          "expected_problem": "",
+          "failed": 0,
+          "name": "py:axiom_gaps_core_geometry",
+          "passed": 5,
+          "process_exit_code": 0,
+          "ran": true,
+          "seconds": 0.2653615474700928,
+          "skipped": 0,
+          "total": 5
+        }
+      ],
+      "schema": "geometry-native-measurement/1",
+      "seconds": 96.328997317,
+      "selected": [
+        "py:axiom_gaps_core_geometry"
+      ],
+      "shard": null,
+      "source_stable": true,
+      "suite_binding": {
+        "declaration_sha256": "489aeae65b1b9d2c9bc072571d094e43fadba8dccaf3593a6486fde580e298cb",
+        "files": {
+          "tests/integration/axiom_gaps_core_geometry.py": {
+            "bytes": 3556,
+            "lf_sha256": "37e492a5c4d9a353147d1da69da285b145905e14448215edaa929b9b2084df32",
+            "sha256": "37e492a5c4d9a353147d1da69da285b145905e14448215edaa929b9b2084df32"
+          }
+        },
+        "name": "py:axiom_gaps_core_geometry"
+      },
+      "timings_sha256": null,
+      "universe": [
+        "py:axiom_gaps_core_geometry"
+      ]
+    }
+  },
+  {
+    "name": "node:axiom_gaps_persistence",
+    "run_id": 48035544386,
+    "job_id": 147371258408,
+    "artifact_id": 16157215654,
+    "planning_upper_ms": 30000,
+    "files": [
+      {
+        "path": "tests/native-costs.d/node__axiom_gaps_persistence.json",
+        "bytes": 222,
+        "sha256": "615bf137fd0110796fbfff837b1ebecee9d1e6051933c8a9703548eabb6fe196"
+      },
+      {
+        "path": "tests/registry-evidence/native/aa1b9f825838ff68da5810f6c923304be4f2b7c359f432ca048ae576c8fe979b.json",
+        "bytes": 43069,
+        "sha256": "aa1b9f825838ff68da5810f6c923304be4f2b7c359f432ca048ae576c8fe979b"
+      },
+      {
+        "path": "tests/suites.d/node__axiom_gaps_persistence.json",
+        "bytes": 590,
+        "sha256": "f59d3d6838cdb9e0524e87da0264b8913e9c27b0010fbf4212eb198ad838f8de"
+      }
+    ],
+    "imported": true,
+    "source_path": "tests/registry-evidence/native/aa1b9f825838ff68da5810f6c923304be4f2b7c359f432ca048ae576c8fe979b.json",
+    "head_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+    "report": {
+      "acceptance": false,
+      "census_pending": true,
+      "ci_job": "measure",
+      "ci_run_attempt": "1",
+      "ci_run_id": "48035544386",
+      "commit_sha": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+      "exit_code": 0,
+      "expected_candidate": {
+        "count": 11,
+        "mode": "count",
+        "unit": "node test"
+      },
+      "expected_problems": [],
+      "expected_sha256": "ac23aa5107bf742bede9e7ab1174881196bf61f4497cc8a2f8137a7356fb9b55",
+      "registry_errors": [],
+      "rows": [
+        {
+          "allowed_skips": 0,
+          "counted": true,
+          "crashed": false,
+          "env_problem": false,
+          "expected_problem": "",
+          "failed": 0,
+          "name": "node:axiom_gaps_persistence",
+          "passed": 11,
+          "process_exit_code": 0,
+          "ran": true,
+          "seconds": 0.15673542022705078,
+          "skipped": 0,
+          "total": 11
+        }
+      ],
+      "schema": "geometry-native-measurement/1",
+      "seconds": 116.44869038400003,
+      "selected": [
+        "node:axiom_gaps_persistence"
+      ],
+      "shard": null,
+      "source_stable": true,
+      "suite_binding": {
+        "declaration_sha256": "3f08974b89f67ee4308ec9431f0ff9b06d1dc8d84b68845fffb773ea965894c5",
+        "files": {
+          "tests/integration/axiom_gaps_persistence.cjs": {
+            "bytes": 10702,
+            "lf_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+            "sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab"
+          }
+        },
+        "name": "node:axiom_gaps_persistence"
+      },
+      "timings_sha256": null,
+      "universe": [
+        "node:axiom_gaps_persistence"
+      ]
+    }
+  },
+  {
+    "name": "node:axiom_gaps_drafts",
+    "run_id": 48038306835,
+    "job_id": 147380699010,
+    "artifact_id": 16158545490,
+    "planning_upper_ms": 30000,
+    "files": [
+      {
+        "path": "tests/native-costs.d/node__axiom_gaps_drafts.json",
+        "bytes": 217,
+        "sha256": "ff391df935d9c0de6e5700b70e641a8629e85f0f2142b0dfe20d85ce3595d650"
+      },
+      {
+        "path": "tests/registry-evidence/native/1718ffe76b05f22140e91aac73de3f0c7bbe627798509097d8b209375de06fcf.json",
+        "bytes": 42408,
+        "sha256": "1718ffe76b05f22140e91aac73de3f0c7bbe627798509097d8b209375de06fcf"
+      },
+      {
+        "path": "tests/suites.d/node__axiom_gaps_drafts.json",
+        "bytes": 564,
+        "sha256": "c9270a6a3c57ba50292ecaea5bd5635ea02af6043699e7b32e148049fe841edc"
+      }
+    ],
+    "imported": true,
+    "source_path": "tests/registry-evidence/native/1718ffe76b05f22140e91aac73de3f0c7bbe627798509097d8b209375de06fcf.json",
+    "head_sha": "d5e24534943ae04a370647a373f66474a1088fb7",
+    "report": {
+      "acceptance": false,
+      "census_pending": true,
+      "ci_job": "measure",
+      "ci_run_attempt": "1",
+      "ci_run_id": "48038306835",
+      "commit_sha": "d5e24534943ae04a370647a373f66474a1088fb7",
+      "exit_code": 0,
+      "expected_candidate": {
+        "count": 2,
+        "mode": "count",
+        "unit": "node test"
+      },
+      "expected_problems": [],
+      "expected_sha256": "ac23aa5107bf742bede9e7ab1174881196bf61f4497cc8a2f8137a7356fb9b55",
+      "registry_errors": [],
+      "rows": [
+        {
+          "allowed_skips": 0,
+          "counted": true,
+          "crashed": false,
+          "env_problem": false,
+          "expected_problem": "",
+          "failed": 0,
+          "name": "node:axiom_gaps_drafts",
+          "passed": 2,
+          "process_exit_code": 0,
+          "ran": true,
+          "seconds": 0.16217613220214844,
+          "skipped": 0,
+          "total": 2
+        }
+      ],
+      "schema": "geometry-native-measurement/1",
+      "seconds": 100.15199928300001,
+      "selected": [
+        "node:axiom_gaps_drafts"
+      ],
+      "shard": null,
+      "source_stable": true,
+      "suite_binding": {
+        "declaration_sha256": "919d61a39f3e9a716c562da97f853b3249486000c54910fec597d03da736156a",
+        "files": {
+          "tests/integration/axiom_gaps_drafts.cjs": {
+            "bytes": 2896,
+            "lf_sha256": "a711ad2a4a017411def4163527f58b9727384058b9a36ab007cf1edcc1a0cd90",
+            "sha256": "a711ad2a4a017411def4163527f58b9727384058b9a36ab007cf1edcc1a0cd90"
+          }
+        },
+        "name": "node:axiom_gaps_drafts"
+      },
+      "timings_sha256": null,
+      "universe": [
+        "node:axiom_gaps_drafts"
+      ]
+    }
+  }
+]

@@ -1,0 +1,190 @@
+[
+  {
+    "id": "D19-existing-finite-subgrid-64-lines",
+    "clauses": [
+      "D19"
+    ],
+    "file": "geometry-core/kernel/grid.c",
+    "old": "if((size_t)n-1>capacity)return GEO_GRID_CAPACITY;",
+    "new": "if((size_t)n-1>=capacity)return GEO_GRID_CAPACITY;",
+    "binary": "bridge",
+    "tests": [
+      "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+    ],
+    "description": "Reuse the exact deferred D19 capacity mutation against the existing public finite-subgrid n=65 oracle; preserve prior scoped survivor evidence.",
+    "head": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+    "optimization": "-O0",
+    "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+    "scope": "explicit existing tests only",
+    "source_patches": [
+      {
+        "file": "geometry-core/kernel/grid.c",
+        "old": "if((size_t)n-1>capacity)return GEO_GRID_CAPACITY;",
+        "new": "if((size_t)n-1>=capacity)return GEO_GRID_CAPACITY;",
+        "line": 199,
+        "source_sha256": "88cc8d880f50856e43a2f362a179649de2f9c8583827227cdced45a2024d8b9f",
+        "mutant_sha256": "927ad51e5675aadf8cc0e04de2be7c812472751b71cc6f29c0c4008fdd0eaa2b"
+      }
+    ],
+    "baseline_build": {
+      "command": [
+        "cc",
+        "-std=c11",
+        "-O0",
+        "-pipe",
+        "/tmp/axiom-scoped-native-k50uc995/geometry-web/web_bridge.c",
+        "-lm",
+        "-o",
+        "/tmp/axiom-scoped-native-k50uc995/baseline-bridge"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "exit_code": 0,
+      "seconds": 4.478460694000205,
+      "error": null,
+      "stdout": "baseline-build.stdout",
+      "stderr": "baseline-build.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "baseline_binary_sha256": "ea356c16f7b20b55e952a66dadc2fa8d1e3f1565bbee3c89b06c340b275528ac",
+    "baseline": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+        "bridge",
+        "/tmp/axiom-scoped-native-k50uc995/baseline-bridge",
+        "ea356c16f7b20b55e952a66dadc2fa8d1e3f1565bbee3c89b06c340b275528ac",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/core/final-survivor-review/native/D19-existing-finite-subgrid-64-lines/selection.json"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "exit_code": 0,
+      "seconds": 0.38948105100007524,
+      "error": null,
+      "stdout": "baseline.stdout",
+      "stderr": "baseline.stderr",
+      "stdout_sha256": "27541aa195b7a9adc9d98043f1db75ce4adebf3bd171ca593adba934dde9b229",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": {
+        "schema": "geometry-bridge-mutation-tests/1",
+        "requested": [
+          "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+        ],
+        "started": [
+          "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+        ],
+        "total": 1,
+        "failures": [],
+        "errors": [],
+        "skipped": [],
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "verdict": "survived",
+      "failed": []
+    },
+    "mutant_build": {
+      "command": [
+        "cc",
+        "-std=c11",
+        "-O0",
+        "-pipe",
+        "/tmp/axiom-scoped-native-k50uc995/geometry-web/web_bridge.c",
+        "-lm",
+        "-o",
+        "/tmp/axiom-scoped-native-k50uc995/mutant-bridge"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "exit_code": 0,
+      "seconds": 3.793566399000156,
+      "error": null,
+      "stdout": "mutant-build.stdout",
+      "stderr": "mutant-build.stderr",
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "mutant_binary_sha256": "4bc929128a772adf8943b1488f97b210ba8b9f24dbb7b1fa582d0bf24e0396ac",
+    "mutant": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+        "bridge",
+        "/tmp/axiom-scoped-native-k50uc995/mutant-bridge",
+        "4bc929128a772adf8943b1488f97b210ba8b9f24dbb7b1fa582d0bf24e0396ac",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/core/final-survivor-review/native/D19-existing-finite-subgrid-64-lines/selection.json"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "exit_code": 1,
+      "seconds": 5.266958302999228,
+      "error": null,
+      "stdout": "mutant.stdout",
+      "stderr": "mutant.stderr",
+      "stdout_sha256": "6635a3b24e9222392ffa3e74e8e6b770bedecb896da02de81e2add6dfe0e68d9",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": {
+        "schema": "geometry-bridge-mutation-tests/1",
+        "requested": [
+          "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+        ],
+        "started": [
+          "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+        ],
+        "total": 1,
+        "failures": [
+          {
+            "test": "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit",
+            "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_subgrid_contract.py\", line 200, in test_s03_exact_divisions_one_axis_empty_and_64_line_limit\n    self.ok(command)\n  File \"/tmp/axiom-gaps-20261209/tests/test_subgrid_contract.py\", line 54, in ok\n    self.assertTrue(result['ok'], (command, result))\nAssertionError: False is not true : ('subgrid 2 parent 1 cell u min line:0 v min line:0 divisions u 65 v 1', {'ok': False, 'history_changed': False, 'revision': 13, 'before_revision': 13, 'error': 'line 4: I25：子格 2（父格 1）u 軸跨度 130 mm 無法精確分成 65 等分；等分數須為 1…65', 'deletedObjects': []})\n",
+            "kind": "assertion"
+          }
+        ],
+        "errors": [],
+        "skipped": [],
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "verdict": "killed",
+      "failed": [
+        "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+      ]
+    },
+    "restored": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+        "-B",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+        "bridge",
+        "/tmp/axiom-scoped-native-k50uc995/baseline-bridge",
+        "ea356c16f7b20b55e952a66dadc2fa8d1e3f1565bbee3c89b06c340b275528ac",
+        "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/core/final-survivor-review/native/D19-existing-finite-subgrid-64-lines/selection.json"
+      ],
+      "cwd": "/tmp/axiom-gaps-20261209",
+      "exit_code": 0,
+      "seconds": 0.45267522700032714,
+      "error": null,
+      "stdout": "restored.stdout",
+      "stderr": "restored.stderr",
+      "stdout_sha256": "a50f11fe377c69e15f68051ef34f3b148fe4a46220fe1e202b450c496900980e",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "result": {
+        "schema": "geometry-bridge-mutation-tests/1",
+        "requested": [
+          "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+        ],
+        "started": [
+          "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+        ],
+        "total": 1,
+        "failures": [],
+        "errors": [],
+        "skipped": [],
+        "expected_failures": 0,
+        "unexpected_successes": 0
+      },
+      "verdict": "survived",
+      "failed": []
+    },
+    "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+    "verdict": "killed"
+  }
+]

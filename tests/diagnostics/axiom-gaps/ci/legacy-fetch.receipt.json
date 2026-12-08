@@ -1,0 +1,61 @@
+{
+  "commands": [
+    {
+      "command": [
+        "git",
+        "init",
+        "--bare",
+        "/tmp/axiom-gaps-legacy-objects-20261209.git"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/tmp/axiom-gaps-legacy-objects-20261209.git",
+        "config",
+        "remote.origin.url",
+        "https://github.com/ZhiQiYang/geometry-axiom.git"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/tmp/axiom-gaps-legacy-objects-20261209.git",
+        "config",
+        "remote.origin.promisor",
+        "true"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/tmp/axiom-gaps-legacy-objects-20261209.git",
+        "config",
+        "remote.origin.partialclonefilter",
+        "blob:none"
+      ],
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "git",
+        "-C",
+        "/tmp/axiom-gaps-legacy-objects-20261209.git",
+        "fetch",
+        "--no-tags",
+        "--filter=blob:none",
+        "--depth=1",
+        "origin",
+        "cd980cae62605d2827d5c693ea6d2b96dcf69e10"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "seconds": 7.283503722000205
+}

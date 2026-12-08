@@ -1,0 +1,79 @@
+{
+  "id": "P-MANIFEST-AXES",
+  "clauses": [
+    "D25"
+  ],
+  "source": "geometry-core/modeling/__init__.py",
+  "old": "if manifest[\"units\"] != \"mm\" or manifest[\"coordinate_system\"] != {\"handedness\": \"right\", \"up\": \"+Z\"}:",
+  "new": "if False:",
+  "tests": [
+    "tests/test_modeling_runtime.py"
+  ],
+  "scope": "交換包必明示mm三維右手+Z，未明示適配器不能接納異軸",
+  "runtime": "python",
+  "methods": [
+    "ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering"
+  ],
+  "source_sha256": "a3145556fdc6dd105bd0967883a7e0cf78b6711ce3a8c6ac6c53d1cd4a7149f7",
+  "source_line": 368,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-MANIFEST-AXES/baseline.receipt.json",
+      "ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "523250a40f310c8b4c15e094ce9e8936c4feb3e853f3f3d2dadb03ef2bb21bdf"
+  },
+  "mutant_sha256": "d078f51d54713247cecad5514dc20d680fa1431628176375ceff95ae9ced4d49",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-MANIFEST-AXES/mutant.receipt.json",
+      "ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_modeling_runtime.ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering (field='units')",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "ModelError not raised"
+      },
+      {
+        "name": "test_modeling_runtime.ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering (field='coordinate_system')",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "ModelError not raised"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "39f00c7c91a075a9a5b89ecd6f70239c519b5dbc367768732b0182df19ba389f"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-MANIFEST-AXES/restored.receipt.json",
+      "ModelingAcceptance.test_import_rejects_version_axes_and_hash_tampering"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "f471feb4084883d02dd3b81c56823dfd43a4edfe92a0a8a68641b7b3aa53b74a"
+  },
+  "verdict": "killed"
+}

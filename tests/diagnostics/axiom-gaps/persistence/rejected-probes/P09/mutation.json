@@ -1,0 +1,101 @@
+{
+  "id": "P09",
+  "clause": "D53",
+  "file": "geometry-web/room-candidate-draft.js",
+  "old": "draft.rows.length > MAX_ROWS",
+  "new": "draft.rows.length >= MAX_ROWS",
+  "reason": "第 12 列合法房間草稿遭錯誤拒絕。",
+  "tests": [
+    "tests/test_room_candidate_draft.js",
+    "tests/test_room_candidate_native_pins.js",
+    "tests/test_room_candidate_save_warning.js",
+    "tests/test_room_candidate_workspace_review.js",
+    "tests/test_shared_format17.js"
+  ],
+  "line": 103,
+  "source_sha256": "41f00d73d22d5ef58ac62d447428fdf0c3d887de18ebe81b1368584a1b2de535",
+  "mutant_sha256": "d4003f0555aa7d9a55d5b68897ce31b6ff62d727b9b6da521854c8c816783f30",
+  "existing_baseline": {
+    "command": [
+      "node",
+      "--test",
+      "tests/test_room_candidate_draft.js",
+      "tests/test_room_candidate_native_pins.js",
+      "tests/test_room_candidate_save_warning.js",
+      "tests/test_room_candidate_workspace_review.js",
+      "tests/test_shared_format17.js"
+    ],
+    "returncode": 0,
+    "stdout": "existing-baseline.stdout",
+    "stderr": "existing-baseline.stderr",
+    "directory": "P09"
+  },
+  "existing_mutant": {
+    "command": [
+      "node",
+      "--require",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+      "--test",
+      "tests/test_room_candidate_draft.js",
+      "tests/test_room_candidate_native_pins.js",
+      "tests/test_room_candidate_save_warning.js",
+      "tests/test_room_candidate_workspace_review.js",
+      "tests/test_shared_format17.js"
+    ],
+    "returncode": 0,
+    "stdout": "existing-mutant.stdout",
+    "stderr": "existing-mutant.stderr"
+  },
+  "axiom_lf_line": 1052,
+  "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+  "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P09",
+  "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+  "new_baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern=GAP_P09 ",
+      "tests/integration/axiom_gaps_persistence.cjs"
+    ],
+    "returncode": 0,
+    "stdout": "new-baseline.stdout",
+    "stderr": "new-baseline.stderr"
+  },
+  "new_mutant": {
+    "command": [
+      "node",
+      "--require",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+      "--test",
+      "--test-name-pattern=GAP_P09 ",
+      "tests/integration/axiom_gaps_persistence.cjs"
+    ],
+    "returncode": 1,
+    "stdout": "new-mutant.stdout",
+    "stderr": "new-mutant.stderr"
+  },
+  "new_restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern=GAP_P09 ",
+      "tests/integration/axiom_gaps_persistence.cjs"
+    ],
+    "returncode": 0,
+    "stdout": "new-restored.stdout",
+    "stderr": "new-restored.stderr"
+  },
+  "named_assertion_red": true,
+  "product_source_restored": true,
+  "status": "survived_existing_killed_new",
+  "new_test_sha256": "d8bbff0cdff1bdd74367a1c25d11adb4bf38254c88d3faef67a01ab498fcb32e",
+  "existing_suite_sha256": {
+    "tests/test_room_candidate_draft.js": "920df54e908c49c675a3a6e6d159d7eacdfdadb5e4e039f107cc7496548fd2b0",
+    "tests/test_room_candidate_native_pins.js": "586fdcf2aac5f96bf46eb9afae4fbc199db3422141211f79260edc00e2778de4",
+    "tests/test_room_candidate_save_warning.js": "94a78498e847f8a080e78d1c081ff7a980e2aeae98be66e7cbb309ba5f8fba7f",
+    "tests/test_room_candidate_workspace_review.js": "fc086712d816e868de0a0c81fc2f0d42169ba7d50f1cfebb3f288c51fa7c1073",
+    "tests/test_shared_format17.js": "4430646f42e0e49366d59ce29ca8e023412c686054b869dc65d6337a4fd3fbb7"
+  },
+  "mutation_executed": true
+}

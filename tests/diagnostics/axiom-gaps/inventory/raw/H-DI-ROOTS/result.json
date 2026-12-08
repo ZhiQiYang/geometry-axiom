@@ -1,0 +1,87 @@
+{
+  "id": "H-DI-ROOTS",
+  "clauses": [
+    "D55"
+  ],
+  "source": "geometry-web/definition-import.js",
+  "old": "if (keys.some(key => key !== \"rules\" && key !== \"bindings\")) {",
+  "new": "if (false) {",
+  "tests": [
+    "tests/test_definition_import.js"
+  ],
+  "scope": "首版根白名單拒絕實例等未知型別",
+  "runtime": "node",
+  "source_sha256": "da3dec642cd176b3f3e5a58c763ba8a68737623206d11bd125b9fb352dc0e2e9",
+  "source_line": 47,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-DI-ROOTS/baseline.receipt.jsonl",
+      "tests/test_definition_import.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "446c42004c1b44c1c5e1ab79c0bbe9e6a2a08ef49104bfce6167f1ba163ba635",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "ee225c506e65f0fe77f7a12edfe5150ddb30169514fe19cb72ef630605bf5290",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-DI-ROOTS/mutant.receipt.jsonl",
+      "tests/test_definition_import.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "empty roots and unlisted identities stay outside the import",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js",
+        "line": 75,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'SCHEMA'\n- 'UNSUPPORTED'\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'SCHEMA'\n- 'UNSUPPORTED'\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'SCHEMA'\n- 'UNSUPPORTED'\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'SCHEMA'\n- 'UNSUPPORTED'\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js:78:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "cd4cf0a72884de0445032aaba8955cd6f5c8db50fb494ef0f9e73c811789ab1b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-DI-ROOTS/restored.receipt.jsonl",
+      "tests/test_definition_import.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "1c0baf0d9d19e624a237d593c785ece25e21435808e1bee50dfd776ace58de7d",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "D24-boundary-volume",
+  "file": "geometry-core/geometry_kernel/evaluate.py",
+  "old": "volume_known = False if root.view == ExportView.BOUNDARY else None",
+  "new": "volume_known = None",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "-c",
+    "import sys, unittest; sys.path.insert(0,'/tmp/axiom-core-probe-yh2f100n'); import geometry_kernel; sys.path.insert(0,'/tmp/axiom-gaps-20261209'); print(\"MUTATED_KERNEL:\",geometry_kernel.__file__,flush=True); result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromNames(['tests.test_geometry_kernel_geometry', 'tests.test_geometry_kernel_graph', 'tests.test_geometry_kernel_session', 'tests.test_geometry_kernel_compatibility', 'tests.test_geometry_kernel_runtime', 'tests.test_geometry_source_runtime'])); sys.exit(not result.wasSuccessful())"
+  ],
+  "exit": 0,
+  "seconds": 5.374663038000108,
+  "reason": "Exploratory survivor only; not selected and no new test added."
+}

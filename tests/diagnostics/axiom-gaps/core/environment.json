@@ -1,0 +1,27 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cc": "cc (Debian 14.2.0-19) 14.2.0",
+  "native_binaries": {
+    "model-base": {
+      "name": "model-base",
+      "state": "fresh",
+      "reason": "來源與 binary SHA-256 相符（建於 2026-12-08T17:28:40+08:00）",
+      "path": "/tmp/axiom-gaps-binaries/core-formal/model-base",
+      "sha256": "46bbe1992656477127b4326373ab7f410de5dbc737fbae6e233af788b212818f",
+      "sidecar": "/tmp/axiom-gaps-binaries/core-formal/model-base.fingerprint.json"
+    },
+    "bridge": {
+      "name": "bridge",
+      "state": "fresh",
+      "reason": "來源與 binary SHA-256 相符（建於 2026-12-08T17:35:29+08:00）",
+      "path": "/tmp/axiom-gaps-binaries/core-formal/bridge",
+      "sha256": "e3c4d19e2beefdcd1ab8531d1c5caa9e3ab788eabb7703001aeee16253b95b33",
+      "sidecar": "/tmp/axiom-gaps-binaries/core-formal/bridge.fingerprint.json"
+    }
+  },
+  "formal_build_commands": [
+    "TMPDIR=/workspace/scratch/b04f79de1789/compiler-tmp python -c 'from pathlib import Path; from tests import binaries; binaries.OUT_DIR=Path(\"/tmp/axiom-gaps-binaries/core-formal\"); raise SystemExit(binaries.main([\"build\",\"model-base\"]))'",
+    "TMPDIR=/workspace/scratch/b04f79de1789/compiler-tmp python -c 'from pathlib import Path; from tests import binaries; binaries.OUT_DIR=Path(\"/tmp/axiom-gaps-binaries/core-formal\"); raise SystemExit(binaries.main([\"build\",\"bridge\"]))'"
+  ]
+}

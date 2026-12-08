@@ -1,0 +1,36 @@
+{
+  "schema": "axiom-gap-evidence-map/1",
+  "receipt_sources": [
+    {
+      "id": "inventory",
+      "path": "inventory/results.json",
+      "format": "inventory",
+      "auto_links": true
+    },
+    {
+      "id": "persistence",
+      "path": "persistence/results.json",
+      "format": "new-tests",
+      "auto_links": true
+    },
+    {
+      "id": "drafts",
+      "path": "inventory/drafts-results.json",
+      "format": "new-tests",
+      "auto_links": true
+    },
+    {
+      "id": "core",
+      "path": "core/results.json",
+      "format": "new-tests",
+      "auto_links": true
+    },
+    {
+      "id": "core-deferred",
+      "path": "core/deferred/results.json",
+      "format": "new-tests",
+      "auto_links": true
+    }
+  ],
+  "links": []
+}

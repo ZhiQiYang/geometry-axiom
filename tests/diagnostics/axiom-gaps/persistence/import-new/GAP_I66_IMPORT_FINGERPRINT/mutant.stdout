@@ -1,0 +1,15 @@
+test_I66_same_material_version_with_different_content_rejects_entire_import (tests.integration.axiom_gaps_import.AxiomGapsImport.test_I66_same_material_version_with_different_content_rejects_entire_import) ... FAIL
+
+======================================================================
+FAIL: test_I66_same_material_version_with_different_content_rejects_entire_import (tests.integration.axiom_gaps_import.AxiomGapsImport.test_I66_same_material_version_with_different_content_rejects_entire_import)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_import.py", line 37, in test_I66_same_material_version_with_different_content_rejects_entire_import
+    self.assertFalse(preview["valid"],
+AssertionError: True is not false : KILLER[GAP_I66_IMPORT_FINGERPRINT]: sharedwood@1 A=27 cannot share target A=28
+
+----------------------------------------------------------------------
+Ran 1 test in 5.432s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.integration.axiom_gaps_import.AxiomGapsImport.test_I66_same_material_version_with_different_content_rejects_entire_import"], "started": ["tests.integration.axiom_gaps_import.AxiomGapsImport.test_I66_same_material_version_with_different_content_rejects_entire_import"], "total": 1, "failures": [{"test": "tests.integration.axiom_gaps_import.AxiomGapsImport.test_I66_same_material_version_with_different_content_rejects_entire_import", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_import.py\", line 37, in test_I66_same_material_version_with_different_content_rejects_entire_import\n    self.assertFalse(preview[\"valid\"],\nAssertionError: True is not false : KILLER[GAP_I66_IMPORT_FINGERPRINT]: sharedwood@1 A=27 cannot share target A=28\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

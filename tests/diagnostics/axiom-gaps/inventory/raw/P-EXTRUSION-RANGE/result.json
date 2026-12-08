@@ -1,0 +1,66 @@
+{
+  "id": "P-EXTRUSION-RANGE",
+  "clauses": [
+    "I26"
+  ],
+  "source": "geometry-core/geometry_kernel/geometry.py",
+  "old": "if hi-lo > _LIMIT:",
+  "new": "if False:",
+  "tests": [
+    "tests/test_geometry_kernel_geometry.py"
+  ],
+  "scope": "擠出厚度超過D1上限須拒絕；其他頂點守門可能仍拒絕，結果需人工確認等價性",
+  "runtime": "python",
+  "methods": [
+    "KernelGeometryTests.test_extrusion_bounds_and_world_range_are_not_approximated"
+  ],
+  "source_sha256": "7a0fcb0dea449ff1d767b9a47a358ba75f83f572ec3c3200b21768625f422daa",
+  "source_line": 153,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-EXTRUSION-RANGE/baseline.receipt.json",
+      "KernelGeometryTests.test_extrusion_bounds_and_world_range_are_not_approximated"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "ba2d6fb6760ef869b0f05b93335cf24c4dc10b2f5e3433b729b01c2fac2c938c"
+  },
+  "mutant_sha256": "967710ef035a43e6fec9520dc116d72f158f9627d4701c28fcb302cbfddb8f43",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-EXTRUSION-RANGE/mutant.receipt.json",
+      "KernelGeometryTests.test_extrusion_bounds_and_world_range_are_not_approximated"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "710d3c234fdf03eaf9f4edd3948ec4ba4d96480be2f40f5ad79663fe0e3bd659"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-EXTRUSION-RANGE/restored.receipt.json",
+      "KernelGeometryTests.test_extrusion_bounds_and_world_range_are_not_approximated"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "ba2d6fb6760ef869b0f05b93335cf24c4dc10b2f5e3433b729b01c2fac2c938c"
+  },
+  "verdict": "survived"
+}

@@ -1,0 +1,296 @@
+[
+  {
+    "id": "N2_I55",
+    "clause": "I55",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-core/panel_fill_support.inc",
+    "old": "pf_support_evaluate(d,rects,count,threshold,s);",
+    "new": "pf_support_evaluate(d,rects,count,(GeoQuantity){8,1,GEO_UNIT_LENGTH},s);",
+    "patches": [
+      [
+        "geometry-core/panel_fill_support.inc",
+        "pf_support_evaluate(d,rects,count,threshold,s);",
+        "pf_support_evaluate(d,rects,count,(GeoQuantity){8,1,GEO_UNIT_LENGTH},s);"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_support.PanelFillSupport.test_PF05_insufficient_can_save_and_X9_recomputes"
+    ],
+    "reason": "Freeze the actual support comparison at X=8 instead of using the recomputed live ParameterRef threshold after X changes to 9.",
+    "source_patches": [
+      {
+        "file": "geometry-core/panel_fill_support.inc",
+        "line": 63,
+        "source_sha256": "18a3a5474b764f704310be284dc661fa8e4a3f1a5172282b9e442c2f60ec3ec7",
+        "mutant_sha256": "f4d439ead8e7e719b3c57aac0265a1805b96a17b31895d6c3bda634191d19834"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_support.py": "fc4183f20270cb19c3207cec17b41f42825525c0a629be0d094ea467b5d90136"
+    },
+    "axiom_lf_lines": {
+      "I55": 1815
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_I57",
+    "clause": "I57",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-templates/woodworking/native/grid_cells.c",
+    "old": "if(g->from_fill){if(!geo_i64_add(band,-1,&first))return false;}",
+    "new": "if(g->from_fill){if(!geo_i64_add(band,0,&first))return false;}",
+    "patches": [
+      [
+        "geometry-templates/woodworking/native/grid_cells.c",
+        "if(g->from_fill){if(!geo_i64_add(band,-1,&first))return false;}",
+        "if(g->from_fill){if(!geo_i64_add(band,0,&first))return false;}"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides"
+    ],
+    "reason": "Remove the explicit minus-one offset converting fill row bands to D29 cell indices.",
+    "source_patches": [
+      {
+        "file": "geometry-templates/woodworking/native/grid_cells.c",
+        "line": 34,
+        "source_sha256": "f2c134a489f5f866b42c183a5e15579badd65168f953db334961d995a2f72052",
+        "mutant_sha256": "683559918a2d42e2edf5bee315cc8c650f245856516a640365c5d15183c399c5"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_grid_source.py": "8cec7cac8aa1babe035114d805edba58969177f4cf5ccea1f34a5615c52c6d8e"
+    },
+    "axiom_lf_lines": {
+      "I57": 1840
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_R46",
+    "clause": "R46",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-core/panel_fill_layout.inc",
+    "old": "for(uint64_t i=0;i<w->wood.finish_surfaces.fill_count;++i){const PanelFill *p=&w->wood.finish_surfaces.fills[i];fprintf(out,\"panel-fill %u definition-hex \",p->id);",
+    "new": "for(uint64_t i=1;i<w->wood.finish_surfaces.fill_count;++i){const PanelFill *p=&w->wood.finish_surfaces.fills[i];fprintf(out,\"panel-fill %u definition-hex \",p->id);",
+    "patches": [
+      [
+        "geometry-core/panel_fill_layout.inc",
+        "for(uint64_t i=0;i<w->wood.finish_surfaces.fill_count;++i){const PanelFill *p=&w->wood.finish_surfaces.fills[i];fprintf(out,\"panel-fill %u definition-hex \",p->id);",
+        "for(uint64_t i=1;i<w->wood.finish_surfaces.fill_count;++i){const PanelFill *p=&w->wood.finish_surfaces.fills[i];fprintf(out,\"panel-fill %u definition-hex \",p->id);"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only"
+    ],
+    "reason": "Omit a committed fill definition from the scene, so a native save/reopen cannot reproduce the original fill and derived pieces.",
+    "source_patches": [
+      {
+        "file": "geometry-core/panel_fill_layout.inc",
+        "line": 32,
+        "source_sha256": "26bb73851f74700133eb0884c05fff269afb53e178a717a18bd9fc1a1eba9a61",
+        "mutant_sha256": "9d0cffea7a5792ad419cf272dc87bd70775ed6d2743cc42083bf577225e4610e"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_layout.py": "f3898c73db7ead9c80528e8cf80001d2cd8e2b556de4d582a6f0fe70b74cb0c6"
+    },
+    "axiom_lf_lines": {
+      "R46": 2668
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_D39",
+    "clause": "D39",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-web/section_profile_bridge.inc",
+    "old": "js_string(r->placed?\"world\":\"local\");",
+    "new": "js_string(\"world\");",
+    "patches": [
+      [
+        "geometry-web/section_profile_bridge.inc",
+        "js_string(r->placed?\"world\":\"local\");",
+        "js_string(\"world\");"
+      ]
+    ],
+    "tests": [
+      "tests.test_section_profile_native.SectionProfileNative.test_ac01_03_08_independent_rectangles_volumes_and_scope"
+    ],
+    "reason": "Mislabel a native unplaced-run preview as world coordinates. This samples the native preview disclosure only; exclusion from D24 world-model solids is separately covered by model-only SPM40.",
+    "source_patches": [
+      {
+        "file": "geometry-web/section_profile_bridge.inc",
+        "line": 32,
+        "source_sha256": "575bcb6e8d007edc9eae9b880e97bc6b9431b911fae177586c09c264a9bd500a",
+        "mutant_sha256": "bdf063ad2f2607884b57b4648b66177deeb01e1c8f7f43fedc73d1a464851d8b"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_section_profile_native.py": "d96fec375cc750721558fac6e1ce6997b60850a62d817ff857c2da4873c1329c"
+    },
+    "axiom_lf_lines": {
+      "D39": 837
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_R39",
+    "clause": "R39",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-web/section_profile_bridge.inc",
+    "old": "end?r->length:0);",
+    "new": "end?r->length-1:0);",
+    "patches": [
+      [
+        "geometry-web/section_profile_bridge.inc",
+        "end?r->length:0);",
+        "end?r->length-1:0);"
+      ]
+    ],
+    "tests": [
+      "tests.test_section_profile_native.SectionProfileNative.test_ac01_03_08_independent_rectangles_volumes_and_scope"
+    ],
+    "reason": "Report each native preview member bound one mm short along its run. This samples the preview extent, not the model-only reference-envelope material-volume oracle SPM37.",
+    "source_patches": [
+      {
+        "file": "geometry-web/section_profile_bridge.inc",
+        "line": 15,
+        "source_sha256": "575bcb6e8d007edc9eae9b880e97bc6b9431b911fae177586c09c264a9bd500a",
+        "mutant_sha256": "b49b95fdd343de0c1fc88906e2561b817da3244652c38d7f21fef68a82756617"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_section_profile_native.py": "d96fec375cc750721558fac6e1ce6997b60850a62d817ff857c2da4873c1329c"
+    },
+    "axiom_lf_lines": {
+      "R39": 2554
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause."
+  },
+  {
+    "id": "N2_D45",
+    "clause": "D45",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-app/native/panel_fill_builder.inc",
+    "old": "if(!suggestions&&!selected_count)return true; /* PF6_EMPTY_SELECTION_ZERO_WRITE */",
+    "new": "/* mutation: empty selection still prepares host and grid */",
+    "patches": [
+      [
+        "geometry-app/native/panel_fill_builder.inc",
+        "if(!suggestions&&!selected_count)return true; /* PF6_EMPTY_SELECTION_ZERO_WRITE */",
+        "/* mutation: empty selection still prepares host and grid */"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_empty_explicit_selection_creates_nothing"
+    ],
+    "reason": "D45/R45：撤掉空明選的零寫入，未選 R45 卻建立 host/grid 須紅",
+    "source_patches": [
+      {
+        "file": "geometry-app/native/panel_fill_builder.inc",
+        "line": 211,
+        "source_sha256": "668ab09fcd31a900fbb7a2093be96a6e8fdfdcf5a1da1154e3338e5c76ff6860",
+        "mutant_sha256": "baf846ee794a1819b93508182ba1922413819c0f623b8f68bd5b0ba9ce004f7b"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_builder.py": "417b0dc1b68abdb42d8d467a4ec1b637b5091224065f2038555690e966b89ae8"
+    },
+    "axiom_lf_lines": {
+      "D45": 915
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause.",
+    "expected_witness": "PF6_UNSELECTED_CREATES",
+    "existing_mutation_definition": "tests/mutate.py:PF6_UNSELECTED_CREATES"
+  },
+  {
+    "id": "N2_I53",
+    "clause": "I53",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-web/panel_fill_builder_bridge.inc",
+    "old": "if(!world_revalidate(candidate))return eng_fail(g_revalidate_error[0]?g_revalidate_error:\"I8: PF-6 complete candidate rejected\");",
+    "new": "/* mutation: skip full existing-and-new dependency revalidation */",
+    "patches": [
+      [
+        "geometry-web/panel_fill_builder_bridge.inc",
+        "if(!world_revalidate(candidate))return eng_fail(g_revalidate_error[0]?g_revalidate_error:\"I8: PF-6 complete candidate rejected\");",
+        "/* mutation: skip full existing-and-new dependency revalidation */"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_post_edit_revalidates_existing_dependent_timber"
+    ],
+    "reason": "I8/I24/I53：外層後置略過完整重驗，既有料件 B≠h 的候選不得有效",
+    "source_patches": [
+      {
+        "file": "geometry-web/panel_fill_builder_bridge.inc",
+        "line": 218,
+        "source_sha256": "ebb82b5c779f1ef2ad7f10373e639101053a09f5d02f9b6c6df615772d3bd2ba",
+        "mutant_sha256": "52a403108f87c17d974f990ea3e486b0e7d2702c570f0a2b8d0321c3b2b5d23e"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_builder.py": "417b0dc1b68abdb42d8d467a4ec1b637b5091224065f2038555690e966b89ae8"
+    },
+    "axiom_lf_lines": {
+      "I53": 1799
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause.",
+    "expected_witness": "PF6_OMIT_DEPENDENT_REVALIDATION",
+    "existing_mutation_definition": "tests/mutate.py:PF6_OMIT_DEPENDENT_REVALIDATION"
+  },
+  {
+    "id": "N2_R45",
+    "clause": "R45",
+    "also_clauses": [],
+    "binary": "bridge",
+    "file": "geometry-web/panel_fill_builder_bridge.inc",
+    "old": "if(!call->suggesting)for(size_t i=p->pre_count;i<p->pre_count+p->post_count&&ok;++i)\n        if(!pf6_outer_operation(candidate,call->before,&p->operations[i],setup.host_id,setup.host_present,&call->created[i]))ok=false;",
+    "new": "if(!call->suggesting)for(size_t i=p->pre_count;i<p->pre_count+p->post_count&&ok;++i)\n        if(!pf6_outer_operation(candidate,call->before,&p->operations[i],setup.host_id,setup.host_present,&call->created[i])){ /* mutation: swallow failed last step */ }",
+    "patches": [
+      [
+        "geometry-web/panel_fill_builder_bridge.inc",
+        "if(!call->suggesting)for(size_t i=p->pre_count;i<p->pre_count+p->post_count&&ok;++i)\n        if(!pf6_outer_operation(candidate,call->before,&p->operations[i],setup.host_id,setup.host_present,&call->created[i]))ok=false;",
+        "if(!call->suggesting)for(size_t i=p->pre_count;i<p->pre_count+p->post_count&&ok;++i)\n        if(!pf6_outer_operation(candidate,call->before,&p->operations[i],setup.host_id,setup.host_present,&call->created[i])){ /* mutation: swallow failed last step */ }"
+      ]
+    ],
+    "tests": [
+      "tests.test_panel_fill_builder.PanelFillBuilder.test_PF6_last_outer_failure_never_publishes_successful_prefix"
+    ],
+    "reason": "R45/I8：吞掉最後一個外層步驟失敗，合法前置＋R45＋後置前綴不得成為可確認候選",
+    "source_patches": [
+      {
+        "file": "geometry-web/panel_fill_builder_bridge.inc",
+        "line": 240,
+        "source_sha256": "ebb82b5c779f1ef2ad7f10373e639101053a09f5d02f9b6c6df615772d3bd2ba",
+        "mutant_sha256": "b3caf40f3e2b957f1022a46e810245b51de1d195dcd8da73ea91dbea3bb7b379"
+      }
+    ],
+    "test_sha256": {
+      "tests/test_panel_fill_builder.py": "417b0dc1b68abdb42d8d467a4ec1b637b5091224065f2038555690e966b89ae8"
+    },
+    "axiom_lf_lines": {
+      "R45": 2652
+    },
+    "status": "prepared_not_executed",
+    "scope": "Only the named existing bridge methods; no claim about unselected suites or the entire clause.",
+    "expected_witness": "PF6_PARTIAL_SUCCESS_WRITES",
+    "existing_mutation_definition": "tests/mutate.py:PF6_PARTIAL_SUCCESS_WRITES"
+  }
+]

@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-bridge",
+    "ef1761a23cc2cf472f74e638027a47fb23600ff4c34f4aad499a2776236075fb",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_LINEAR/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.409643318000235,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "40ef0124cfe51c174825912465368d9fec2cc9b5ca4fb088abb4d289df296f1c",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_reference_contract.ReferenceContract.test_floor_is_after_exact_sum_including_negative"
+    ],
+    "started": [
+      "tests.test_reference_contract.ReferenceContract.test_floor_is_after_exact_sum_including_negative"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_reference_contract.ReferenceContract.test_floor_is_after_exact_sum_including_negative",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_reference_contract.py\", line 477, in test_floor_is_after_exact_sum_including_negative\n    self.assertEqual(next(g['off'] for g in self.refs()['guides'] if g['id'] == gid), want)\nAssertionError: -1 != -2\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_reference_contract.ReferenceContract.test_floor_is_after_exact_sum_including_negative"
+  ]
+}

@@ -1,0 +1,6 @@
+_role_priority_ext_primary.scene   FAIL 應拒絕但接受 (L=['3000', '2000', '3960', '1486', '1980'])
+_role_rc_boundary_ok.scene         PASS
+
+1/2 通過；斷言失敗 1；環境／執行失敗 0
+Oracle coverage: {"geometry-output": 1, "rejection-diagnostic": 1}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 2, "counts": {"pass": 1, "fail": 1, "infrastructure": 0}, "oracle_counts": {"geometry-output": 1, "rejection-diagnostic": 1}, "cases": [{"scene": "_role_priority_ext_primary.scene", "status": "fail", "detail": "FAIL 應拒絕但接受 (L=['3000', '2000', '3960', '1486', '1980'])", "oracle": "rejection-diagnostic"}, {"scene": "_role_rc_boundary_ok.scene", "status": "pass", "detail": "ok", "oracle": "geometry-output"}]}

@@ -1,0 +1,15 @@
+test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds (tests.test_identity_ledger.IdentityLedgerTests.test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds) ... FAIL
+
+======================================================================
+FAIL: test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds (tests.test_identity_ledger.IdentityLedgerTests.test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_identity_ledger.py", line 159, in test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds
+    self.assertFalse(rejected.get("ok"), rejected)
+AssertionError: True is not false : {'ok': True}
+
+----------------------------------------------------------------------
+Ran 1 test in 5.295s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_identity_ledger.IdentityLedgerTests.test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds"], "started": ["tests.test_identity_ledger.IdentityLedgerTests.test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds"], "total": 1, "failures": [{"test": "tests.test_identity_ledger.IdentityLedgerTests.test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger.py\", line 159, in test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds\n    self.assertFalse(rejected.get(\"ok\"), rejected)\nAssertionError: True is not false : {'ok': True}\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

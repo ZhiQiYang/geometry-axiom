@@ -1,0 +1,199 @@
+{
+  "id": "M62",
+  "desc": "I38：同鍵卡片已重建就跳過未處理引用",
+  "binary": "bridge",
+  "file": "geometry-core/parameters.inc",
+  "old": "        if(r->at!=parameter_field_generation(w,id,r->field_id))continue; /* last actual deletion */",
+  "new": "        if(parameter_find(w,id))continue;\n        if(r->at!=parameter_field_generation(w,id,r->field_id))continue; /* last actual deletion */",
+  "tests": [
+    "tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt",
+    "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"
+  ],
+  "clause": "I38",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "scope": "explicit existing tests only",
+  "source_patches": [
+    {
+      "file": "geometry-core/parameters.inc",
+      "old": "        if(r->at!=parameter_field_generation(w,id,r->field_id))continue; /* last actual deletion */",
+      "new": "        if(parameter_find(w,id))continue;\n        if(r->at!=parameter_field_generation(w,id,r->field_id))continue; /* last actual deletion */",
+      "line": 581,
+      "source_sha256": "25fb76c7952644ff15aa4229b4dd070652af94852d0d5ec4cba8383ec0ac40ad",
+      "mutant_sha256": "9b6b159e3932a6032a19fa93699dc987c28e70e5f312f25e12f6cb6628e70476"
+    }
+  ],
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.743349464000403,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge",
+      "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M62/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 1.2939052990000164,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "6fd07fb392a0cecaeb4b63ef2423eac32616b00d4c2f9b1f021908619dc7ea48",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt",
+        "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"
+      ],
+      "started": [
+        "tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt",
+        "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"
+      ],
+      "total": 2,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 5.557173885999873,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "258fffc6957a0a05ba4dc5e2cfa213ab0c7d7c229f204d32b63e206b80c0f0d2",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+      "258fffc6957a0a05ba4dc5e2cfa213ab0c7d7c229f204d32b63e206b80c0f0d2",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M62/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 10.67838972599975,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "0dc46cbc7aa15c33c873c0c85aa5a6ebf92e54f6a74c1e09e47b776176e6cb1b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt",
+        "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"
+      ],
+      "started": [
+        "tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt",
+        "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"
+      ],
+      "total": 2,
+      "failures": [
+        {
+          "test": "tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt",
+          "detail": " \"right\": {\"den\": \"1\", \"num\": \"1\", \"op\": \"literal\", \"unit\": \"mm\"}}, \"value\": {\"num\": \"916\", \"den\": \"1\", \"unit\": \"mm\"}}]}], \"assembly\": {\"capabilities\": [\"assembly-rule-authoring/1\", \"assembly-timber-generation/1\", \"assembly-bay-repeat/1\"], \"limits\": {\"instances\": 16, \"ownedTimbers\": 512, \"worldTimbers\": 512, \"instanceRecordBytes\": 65535, \"bayPrimaries\": 12, \"baySecondaryLines\": 24, \"bayOmit\": 24}, \"rules\": [], \"bindings\": [], \"instances\": []}, \"sectionProfiles\": {\"profiles\": [], \"members\": [], \"runs\": []}, \"geometry\": {\"grids\": [], \"gridSystems\": [], \"datums\": [], \"guides\": [], \"timbers\": []}}, \"after\": {\"boundary_pair_native\": {\"schema\": \"boundary-pair-native/1\", \"capability\": \"boundary-pair/1\", \"complete\": false, \"supported\": [\"scene-package\", \"joint-evaluation\", \"preview-confirm-cancel\", \"group-delete\", \"dump-load-undo-redo\", \"host-app-literal-entry\"], \"memberDimensionSources\": [\"literal\"], \"unsupported\": [\"engineering-dimension-source\", \"parameter-dimension-source\"]}, \"capabilities\": [\"engineering-spec/1\", \"parameters/1\", \"assembly-rule-authoring/1\", \"assembly-timber-generation/1\", \"assembly-bay-repeat/1\", \"grid-subdivision-rules/1\", \"grid-subdivision-rules/2\", \"section-profile/1\", \"grid-card-reference/1\", \"identity-ledger/1\", \"definition-import/1\"], \"required_capabilities\": [\"parameters/1\"], \"native_capabilities\": [\"section-profile-native/1\", \"panel-fill-native/1\", \"grid-subdivision-native/2\", \"panel-fill-builder-native/1\"], \"panel_fill_reader\": {\"schema\": \"panel-fill-definition-reader/1\", \"capability\": \"panel-fill/1\", \"supportedRecords\": [\"finish-surface\", \"panel-fill\", \"derived-placement\"], \"complete\": false}, \"specs\": [], \"materials\": [], \"methods\": [], \"applications\": [], \"sources\": [], \"parameters\": [{\"id\": 1, \"name\": \"引用者\", \"nextFieldId\": 2, \"fields\": [{\"id\": 1, \"name\": \"1\", \"type\": \"dimension\", \"expression\": {\"left\": {\"fieldId\": 1, \"op\": \"ref\", \"parameterId\": 0}, \"op\": \"add\", \"right\": {\"den\": \"1\", \"num\": \"1\", \"op\": \"literal\", \"unit\": \"mm\"}}, \"value\": {\"num\": \"2\", \"den\": \"1\", \"unit\": \"mm\"}}]}, {\"id\": 0, \"name\": \"外來\", \"nextFieldId\": 2, \"fields\": [{\"id\": 1, \"name\": \"寬\", \"type\": \"dimension\", \"expression\": {\"den\": \"1\", \"num\": \"1\", \"op\": \"literal\", \"unit\": \"mm\"}, \"value\": {\"num\": \"1\", \"den\": \"1\", \"unit\": \"mm\"}}]}], \"assembly\": {\"capabilities\": [\"assembly-rule-authoring/1\", \"assembly-timber-generation/1\", \"assembly-bay-repeat/1\"], \"limits\": {\"instances\": 16, \"ownedTimbers\": 512, \"worldTimbers\": 512, \"instanceRecordBytes\": 65535, \"bayPrimaries\": 12, \"baySecondaryLines\": 24, \"bayOmit\": 24}, \"rules\": [], \"bindings\": [], \"instances\": []}, \"sectionProfiles\": {\"profiles\": [], \"members\": [], \"runs\": []}, \"geometry\": {\"grids\": [], \"gridSystems\": [], \"datums\": [], \"guides\": [], \"timbers\": []}}, \"redeclaredReferences\": [], \"cardCaptures\": [], \"sectionProfiles\": {\"before\": {\"profiles\": [], \"members\": [], \"runs\": []}, \"after\": {\"profiles\": [], \"members\": [], \"runs\": []}, \"warnings\": [], \"diagnosticsComplete\": true, \"violations\": []}, \"violations\": []}}\n",
+          "kind": "assertion"
+        },
+        {
+          "test": "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects",
+          "detail": " 1, \"name\": \"引用者\", \"nextFieldId\": 2, \"fields\": [{\"id\": 1, \"name\": \"1\", \"type\": \"dimension\", \"expression\": {\"fieldId\": 1, \"op\": \"ref\", \"parameterId\": 0}, \"value\": {\"num\": \"27\", \"den\": \"1\", \"unit\": \"mm\"}}]}], \"assembly\": {\"capabilities\": [\"assembly-rule-authoring/1\", \"assembly-timber-generation/1\", \"assembly-bay-repeat/1\"], \"limits\": {\"instances\": 16, \"ownedTimbers\": 512, \"worldTimbers\": 512, \"instanceRecordBytes\": 65535, \"bayPrimaries\": 12, \"baySecondaryLines\": 24, \"bayOmit\": 24}, \"rules\": [], \"bindings\": [], \"instances\": []}, \"sectionProfiles\": {\"profiles\": [], \"members\": [], \"runs\": []}, \"geometry\": {\"grids\": [], \"gridSystems\": [], \"datums\": [], \"guides\": [], \"timbers\": []}}, \"after\": {\"boundary_pair_native\": {\"schema\": \"boundary-pair-native/1\", \"capability\": \"boundary-pair/1\", \"complete\": false, \"supported\": [\"scene-package\", \"joint-evaluation\", \"preview-confirm-cancel\", \"group-delete\", \"dump-load-undo-redo\", \"host-app-literal-entry\"], \"memberDimensionSources\": [\"literal\"], \"unsupported\": [\"engineering-dimension-source\", \"parameter-dimension-source\"]}, \"capabilities\": [\"engineering-spec/1\", \"parameters/1\", \"assembly-rule-authoring/1\", \"assembly-timber-generation/1\", \"assembly-bay-repeat/1\", \"grid-subdivision-rules/1\", \"grid-subdivision-rules/2\", \"section-profile/1\", \"grid-card-reference/1\", \"identity-ledger/1\", \"definition-import/1\"], \"required_capabilities\": [\"parameters/1\"], \"native_capabilities\": [\"section-profile-native/1\", \"panel-fill-native/1\", \"grid-subdivision-native/2\", \"panel-fill-builder-native/1\"], \"panel_fill_reader\": {\"schema\": \"panel-fill-definition-reader/1\", \"capability\": \"panel-fill/1\", \"supportedRecords\": [\"finish-surface\", \"panel-fill\", \"derived-placement\"], \"complete\": false}, \"specs\": [], \"materials\": [], \"methods\": [], \"applications\": [], \"sources\": [], \"parameters\": [{\"id\": 1, \"name\": \"引用者\", \"nextFieldId\": 2, \"fields\": [{\"id\": 1, \"name\": \"1\", \"type\": \"dimension\", \"expression\": {\"fieldId\": 1, \"op\": \"ref\", \"parameterId\": 0}, \"value\": {\"num\": \"29\", \"den\": \"1\", \"unit\": \"mm\"}}]}, {\"id\": 0, \"name\": \"新存在期\", \"nextFieldId\": 2, \"fields\": [{\"id\": 1, \"name\": \"1\", \"type\": \"dimension\", \"expression\": {\"den\": \"1\", \"num\": \"29\", \"op\": \"literal\", \"unit\": \"mm\"}, \"value\": {\"num\": \"29\", \"den\": \"1\", \"unit\": \"mm\"}}]}], \"assembly\": {\"capabilities\": [\"assembly-rule-authoring/1\", \"assembly-timber-generation/1\", \"assembly-bay-repeat/1\"], \"limits\": {\"instances\": 16, \"ownedTimbers\": 512, \"worldTimbers\": 512, \"instanceRecordBytes\": 65535, \"bayPrimaries\": 12, \"baySecondaryLines\": 24, \"bayOmit\": 24}, \"rules\": [], \"bindings\": [], \"instances\": []}, \"sectionProfiles\": {\"profiles\": [], \"members\": [], \"runs\": []}, \"geometry\": {\"grids\": [], \"gridSystems\": [], \"datums\": [], \"guides\": [], \"timbers\": []}}, \"redeclaredReferences\": [], \"cardCaptures\": [], \"sectionProfiles\": {\"before\": {\"profiles\": [], \"members\": [], \"runs\": []}, \"after\": {\"profiles\": [], \"members\": [], \"runs\": []}, \"warnings\": [], \"diagnosticsComplete\": true, \"violations\": []}, \"violations\": []}}\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt",
+      "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/baseline-bridge",
+      "7fa331587338dd46bc93eceb4f4eee85d613dc05060efbf475eabfd67756b3ee",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/M62/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.9141891270000997,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "b329761e78704afd1626c44921da5bc4011a631a7936abd99520c4f2a4f3bf79",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt",
+        "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"
+      ],
+      "started": [
+        "tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt",
+        "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"
+      ],
+      "total": 2,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

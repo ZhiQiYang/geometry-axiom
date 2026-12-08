@@ -13,7 +13,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 1,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/integration/axiom_gaps_core_native.py"

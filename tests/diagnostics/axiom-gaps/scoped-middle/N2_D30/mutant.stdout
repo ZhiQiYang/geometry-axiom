@@ -1,0 +1,17 @@
+test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit (tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit) ... FAIL
+
+======================================================================
+FAIL: test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit (tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_infinite_grid_contract.py", line 269, in test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit
+    self.reject(self.binding_command(fingerprint=old_hash), ("D30", "STALE_GEOMETRY"))
+  File "/tmp/axiom-gaps-20261209/tests/test_grid_system_contract.py", line 115, in reject
+    self.assertFalse(self.line("confirm " + str(response["preview"]["token"]))["ok"])
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 5.360s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit"], "started": ["tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit"], "total": 1, "failures": [{"test": "tests.test_infinite_grid_contract.InfiniteGridContract.test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_infinite_grid_contract.py\", line 269, in test_geometry_hash_rejects_stale_initial_pick_and_keyed_edit\n    self.reject(self.binding_command(fingerprint=old_hash), (\"D30\", \"STALE_GEOMETRY\"))\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_system_contract.py\", line 115, in reject\n    self.assertFalse(self.line(\"confirm \" + str(response[\"preview\"][\"token\"]))[\"ok\"])\nAssertionError: True is not false\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

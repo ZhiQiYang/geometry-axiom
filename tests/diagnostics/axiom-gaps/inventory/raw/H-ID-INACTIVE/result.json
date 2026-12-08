@@ -1,0 +1,91 @@
+{
+  "id": "H-ID-INACTIVE",
+  "clauses": [
+    "R57"
+  ],
+  "source": "geometry-web/identity-ledger.js",
+  "old": "if (!active || !rootValid(root) || root.incarnation == null || root.uncovered) {",
+  "new": "if (!rootValid(root) || root.incarnation == null || root.uncovered) {",
+  "tests": [
+    "tests/test_model_source_identity.js",
+    "tests/test_model_identity_review.js"
+  ],
+  "scope": "目前World未啟用ledger必unknown",
+  "runtime": "node",
+  "source_sha256": "3bcf673afb2a2e63263945762604c07deb90f131686417ac290c071bcc4c6c9b",
+  "source_line": 118,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-INACTIVE/baseline.receipt.jsonl",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "4d94468067752859f86fe125435c98fad855ff67cabd6d455970659d3be63ed7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "8d0b6e9d0e4c3a7a9c0900b9e0e5907bdaa99e40e7fcac0a6167c148512cb62e",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-INACTIVE/mutant.receipt.jsonl",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "R362_INACTIVE: disabled World is unknown even when the saved key no longer exists",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js",
+        "line": 23,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "R362_INACTIVE_FIRST\n+ actual - expected\n\n+ 'absent'\n- 'unknown'\n",
+          "stack": "Error [ERR_TEST_FAILURE]: R362_INACTIVE_FIRST\n+ actual - expected\n\n+ 'absent'\n- 'unknown'\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "R362_INACTIVE_FIRST\n+ actual - expected\n\n+ 'absent'\n- 'unknown'\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: R362_INACTIVE_FIRST\n+ actual - expected\n\n+ 'absent'\n- 'unknown'\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js:24:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "3fcc4d3b563b19f7017058305bf900b73c59d5d4948ed29860388fc181a53bb2",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-INACTIVE/restored.receipt.jsonl",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "efa7a5a82df482154f09463aad78d94796f24e98ba885633c81383254ef65896",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

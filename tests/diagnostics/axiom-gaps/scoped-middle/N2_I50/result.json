@@ -1,0 +1,201 @@
+{
+  "id": "N2_I50",
+  "clause": "I50",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-templates/woodworking/native/section_profile_sources.c",
+  "old": "if(am->profile_id!=bm->profile_id||r.min_u>=r.max_u||r.min_v>=r.max_v)return true;",
+  "new": "if(r.min_u>=r.max_u||r.min_v>=r.max_v)return true;",
+  "patches": [
+    [
+      "geometry-templates/woodworking/native/section_profile_sources.c",
+      "if(am->profile_id!=bm->profile_id||r.min_u>=r.max_u||r.min_v>=r.max_v)return true;",
+      "if(r.min_u>=r.max_u||r.min_v>=r.max_v)return true;"
+    ]
+  ],
+  "tests": [
+    "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap"
+  ],
+  "reason": "Widen the pair-overlap predicate across distinct section-profile identities. This only samples explicit cross-profile isolation; other cross-system pairs remain unmeasured.",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/section_profile_sources.c",
+      "old": "if(am->profile_id!=bm->profile_id||r.min_u>=r.max_u||r.min_v>=r.max_v)return true;",
+      "new": "if(r.min_u>=r.max_u||r.min_v>=r.max_v)return true;",
+      "line": 204,
+      "source_sha256": "749132051ebab1fbc2ca4a47d327133aaa99371b79b66f1069f3fac81b112c20",
+      "mutant_sha256": "16028b83e0cb5f042ed5a0ed6515818d411faa370bf92b68f9bac252e79aa963"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_section_profile_native.py": "d96fec375cc750721558fac6e1ce6997b60850a62d817ff857c2da4873c1329c"
+  },
+  "axiom_lf_lines": {
+    "I50": 1773
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I50/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.3338774789999661,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "bd2aedac65fee97cbd614aee11e69d494818879aba7d493ece1c530c031e89da",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap"
+      ],
+      "started": [
+        "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.8984561350007425,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "f1b0990e70e8cec3d0c7a58c0cf878a091ed50b3ad8c13c5bdb795b569891359",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "f1b0990e70e8cec3d0c7a58c0cf878a091ed50b3ad8c13c5bdb795b569891359",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I50/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.296047656000155,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "5d37c1d191e81b9dc620cdd404decd0ede9fe4b336c9cfc25fb9d03d48f489fd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap"
+      ],
+      "started": [
+        "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap",
+          "detail": "'profileId': 1, 'u0': 27, 'v0': 33}, 'rect': [27, 33, 28, 34], 'dimensions': [1, 1]}, {'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 4, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 2, 'u0': 0, 'v0': 0}, 'rect': [0, 0, 27, 33], 'dimensions': [27, 33]}], 'runs': []}, 'geometry': {'grids': [], 'gridSystems': [], 'datums': [], 'guides': [], 'timbers': []}}, 'redeclaredReferences': [], 'cardCaptures': [], 'sectionProfiles': {'before': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [400, 0], [400, 60], [60, 60], [60, 250], [0, 250]]}}], 'members': [{'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 1, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 0, 'v0': 0}, 'rect': [0, 0, 27, 33], 'dimensions': [27, 33]}, {'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 2, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 27, 'v0': 0}, 'rect': [27, 0, 54, 33], 'dimensions': [27, 33]}, {'value': {'A': {'kind': 'literal', 'value': 1}, 'B': {'kind': 'literal', 'value': 1}, 'id': 3, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 27, 'v0': 33}, 'rect': [27, 33, 28, 34], 'dimensions': [1, 1]}], 'runs': []}, 'after': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [400, 0], [400, 60], [60, 60], [60, 250], [0, 250]]}}, {'value': {'id': 2, 'name': 'L 斷面', 'outline': [[0, 0], [400, 0], [400, 60], [60, 60], [60, 250], [0, 250]]}}], 'members': [{'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 1, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 0, 'v0': 0}, 'rect': [0, 0, 27, 33], 'dimensions': [27, 33]}, {'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 2, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 27, 'v0': 0}, 'rect': [27, 0, 54, 33], 'dimensions': [27, 33]}, {'value': {'A': {'kind': 'literal', 'value': 1}, 'B': {'kind': 'literal', 'value': 1}, 'id': 3, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 27, 'v0': 33}, 'rect': [27, 33, 28, 34], 'dimensions': [1, 1]}, {'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 4, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 2, 'u0': 0, 'v0': 0}, 'rect': [0, 0, 27, 33], 'dimensions': [27, 33]}], 'runs': []}, 'warnings': [], 'diagnosticsComplete': True, 'violations': [{'code': 'SECTION_PROFILE_INVALID', 'clause': 'I43-I49', 'message': 'V_PROFILE_OVERLAP I45: members 1,4 intersection [0,27]x[0,33]', 'expected': 'valid atomic transaction', 'actual': 'rejected input or upstream dependency'}]}, 'violations': [{'code': 'SECTION_PROFILE_INVALID', 'clause': 'I43-I49', 'message': 'V_PROFILE_OVERLAP I45: members 1,4 intersection [0,27]x[0,33]', 'expected': 'valid atomic transaction', 'actual': 'rejected input or upstream dependency'}]}\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I50/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.4319294950000767,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "020a667d0ebb80731b94a0aca3bba5a10639a254c2dc59410ea434c5704787d3",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap"
+      ],
+      "started": [
+        "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

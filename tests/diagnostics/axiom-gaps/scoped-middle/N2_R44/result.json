@@ -1,0 +1,201 @@
+{
+  "id": "N2_R44",
+  "clause": "R44",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-templates/woodworking/native/grid_application.c",
+  "old": "a->anchor=fill.origin[axis];a->anchor_explicit=true;",
+  "new": "a->anchor=0;a->anchor_explicit=true;",
+  "patches": [
+    [
+      "geometry-templates/woodworking/native/grid_application.c",
+      "a->anchor=fill.origin[axis];a->anchor_explicit=true;",
+      "a->anchor=0;a->anchor_explicit=true;"
+    ]
+  ],
+  "tests": [
+    "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history"
+  ],
+  "reason": "Rebuild a live from-fill grid at zero instead of the updated source origin, leaving referenced guides at old coordinates.",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/grid_application.c",
+      "old": "a->anchor=fill.origin[axis];a->anchor_explicit=true;",
+      "new": "a->anchor=0;a->anchor_explicit=true;",
+      "line": 384,
+      "source_sha256": "36d43cb161a9eeb081991ce1631a412b246dbd15811010b8eb41d9d673e9d8e2",
+      "mutant_sha256": "41e78ad980f2caf293e48e059ae868a20a02e2c52c1d469f30b22178f39ed662"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_panel_fill_grid_source.py": "8cec7cac8aa1babe035114d805edba58969177f4cf5ccea1f34a5615c52c6d8e"
+  },
+  "axiom_lf_lines": {
+    "R44": 2636
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R44/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.5230623040006321,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "fc43f0464613ed297b0605a700b73ac22e3b686fb7e4efea580b55404066bc33",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history"
+      ],
+      "started": [
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.6276616189998094,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "f1b80b6f3e637cb0be47210de2584e0e8d6b2946f86e927491ed266e24c17eaf",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "f1b80b6f3e637cb0be47210de2584e0e8d6b2946f86e927491ed266e24c17eaf",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R44/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.428382385999612,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "55549c4733d9fc7d949f21a8b2f68006d58bb580911884d0580612cb38e4d23d",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history"
+      ],
+      "started": [
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py\", line 91, in test_C0_R44_source_change_cancel_and_history\n    self.assertEqual(8, self.guides()[1][\"off\"], \"C0_LIVE_REBUILD: same signed source key follows fill\")\nAssertionError: 8 != -2 : C0_LIVE_REBUILD: same signed source key follows fill\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R44/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.5328140179999536,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "83dba32557836f0e555b7affaae8665ff1a9b53737437074760c7d1d41dec6b0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history"
+      ],
+      "started": [
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_R44_source_change_cancel_and_history"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

@@ -1,0 +1,9 @@
+{"type":"test:pass","name":"sha256 matches the empty string and abc","file":"/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js","line":58,"error":null}
+{"type":"test:pass","name":"撤掉實作：過期列不得接受","file":"/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js","line":63,"error":null}
+{"type":"test:pass","name":"未接受的列不配房間編號，接受後才保留","file":"/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js","line":69,"error":null}
+{"type":"test:pass","name":"真 UI 的候選列可以暫停，序號從 1 起且不保存執行期狀態","file":"/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js","line":82,"error":null}
+{"type":"test:pass","name":"拒收超長原字、斜邊與多餘欄位","file":"/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js","line":119,"error":null}
+{"type":"test:pass","name":"附件可以往返，而且不是場景能力","file":"/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js","line":127,"error":null}
+{"type":"test:pass","name":"首房交易建立新邊界，不把目前描繪用面收進房間","file":"/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js","line":154,"error":null}
+{"type":"test:summary","success":true,"counts":{"tests":7,"failed":0,"passed":7,"cancelled":0,"skipped":0,"todo":0,"topLevel":7,"suites":0},"duration_ms":46.098364,"file":"/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js","entryFile":"/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js"}
+{"type":"test:summary","success":true,"counts":{"tests":7,"failed":0,"passed":7,"cancelled":0,"skipped":0,"todo":0,"topLevel":7,"suites":0},"duration_ms":145.7813}

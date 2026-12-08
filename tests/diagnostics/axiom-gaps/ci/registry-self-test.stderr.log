@@ -1,0 +1,114 @@
+registry migration rejected: R386_SELFTEST_FAILED: /opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python -B tests/diagnostics/native_registry_contract_check.py
+test_cost_import_requires_original_archive_and_run_job_identity (__main__.NativeRegistryContract.test_cost_import_requires_original_archive_and_run_job_identity) ... ERROR
+test_cost_missing_or_without_original_receipt_is_rejected (__main__.NativeRegistryContract.test_cost_missing_or_without_original_receipt_is_rejected) ... FAIL
+test_crlf_unknown_extension_and_nested_directory_are_rejected (__main__.NativeRegistryContract.test_crlf_unknown_extension_and_nested_directory_are_rejected) ... ok
+test_duplicate_json_keys_duplicate_order_and_boolean_counts_are_rejected (__main__.NativeRegistryContract.test_duplicate_json_keys_duplicate_order_and_boolean_counts_are_rejected) ... ok
+test_existing_suite_execution_is_sealed_against_trusted_base (__main__.NativeRegistryContract.test_existing_suite_execution_is_sealed_against_trusted_base)
+Review 7056059753 problem A: data-only edits cannot weaken a legacy suite. ... ERROR
+test_expected_count_mismatch_still_uses_existing_runner_guard (__main__.NativeRegistryContract.test_expected_count_mismatch_still_uses_existing_runner_guard) ... ok
+test_fragments_check_out_as_lf_on_every_platform (__main__.NativeRegistryContract.test_fragments_check_out_as_lf_on_every_platform)
+Review 7056059753 problem B: readers reject CR, so autocrlf must not apply. ... ok
+test_legitimate_count_and_needs_change_goes_through_named_amendment (__main__.NativeRegistryContract.test_legitimate_count_and_needs_change_goes_through_named_amendment)
+#437-style change: py:test_gdi_contract count 5->10 and needs gdi->+core,bridge,model-base. ... ERROR
+test_live_authentication_rejects_self_filled_or_changed_receipt_bytes (__main__.NativeRegistryContract.test_live_authentication_rejects_self_filled_or_changed_receipt_bytes) ... ERROR
+test_marker_forbids_legacy_fallback_even_when_all_fragments_disappear (__main__.NativeRegistryContract.test_marker_forbids_legacy_fallback_even_when_all_fragments_disappear) ... ok
+test_migration_is_lossless_and_idempotent (__main__.NativeRegistryContract.test_migration_is_lossless_and_idempotent) ... ok
+test_migration_preserves_every_actual_timing_scenario (__main__.NativeRegistryContract.test_migration_preserves_every_actual_timing_scenario) ... ok
+test_missing_fragment_and_missing_disk_suite_are_rejected (__main__.NativeRegistryContract.test_missing_fragment_and_missing_disk_suite_are_rejected) ... ok
+test_new_script_suites_are_bound_to_their_own_file (__main__.NativeRegistryContract.test_new_script_suites_are_bound_to_their_own_file) ... ok
+test_new_suite_measurement_discovers_count_without_changing_existing_baselines (__main__.NativeRegistryContract.test_new_suite_measurement_discovers_count_without_changing_existing_baselines) ... ok
+test_original_receipt_bytes_are_content_addressed (__main__.NativeRegistryContract.test_original_receipt_bytes_are_content_addressed) ... ok
+test_partial_update_cannot_rewrite_counts (__main__.NativeRegistryContract.test_partial_update_cannot_rewrite_counts) ... ok
+test_pending_import_updates_only_the_new_suite_from_original_census (__main__.NativeRegistryContract.test_pending_import_updates_only_the_new_suite_from_original_census) ... ok
+test_plan_rejects_missing_cost_and_overlap (__main__.NativeRegistryContract.test_plan_rejects_missing_cost_and_overlap) ... ok
+test_source_digest_binds_execution_expected_and_original_cost_bytes (__main__.NativeRegistryContract.test_source_digest_binds_execution_expected_and_original_cost_bytes) ... ok
+test_symlink_file_and_parent_directory_are_rejected (__main__.NativeRegistryContract.test_symlink_file_and_parent_directory_are_rejected) ... ok
+test_two_new_suites_touch_distinct_files_and_require_independent_costs (__main__.NativeRegistryContract.test_two_new_suites_touch_distinct_files_and_require_independent_costs) ... ok
+
+======================================================================
+ERROR: test_cost_import_requires_original_archive_and_run_job_identity (__main__.NativeRegistryContract.test_cost_import_requires_original_archive_and_run_job_identity)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/diagnostics/native_registry_contract_check.py", line 654, in test_cost_import_requires_original_archive_and_run_job_identity
+    self.assertEqual(self.verify_ci({**responses, **newer})['verified_online'], 2)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/axiom-gaps-20261209/tests/diagnostics/native_registry_contract_check.py", line 268, in verify_ci
+    return registry.verify_ci_sources(self.root, fetch=responses.__getitem__, trusted_ref=trusted_ref)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/axiom-gaps-20261209/tests/native_registry.py", line 1049, in verify_ci_sources
+    legacy_anchor = _verify_legacy_catalog(root, trusted_ref)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/axiom-gaps-20261209/tests/native_registry.py", line 766, in _verify_legacy_catalog
+    original, _ = _legacy_base_sources(root, trusted_ref)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/axiom-gaps-20261209/tests/native_registry.py", line 688, in _legacy_base_sources
+    raise ValueError('R386_NATIVE_LEGACY_BASE_GIT_TREE_REQUIRED')
+ValueError: R386_NATIVE_LEGACY_BASE_GIT_TREE_REQUIRED
+
+======================================================================
+ERROR: test_existing_suite_execution_is_sealed_against_trusted_base (__main__.NativeRegistryContract.test_existing_suite_execution_is_sealed_against_trusted_base)
+Review 7056059753 problem A: data-only edits cannot weaken a legacy suite.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/diagnostics/native_registry_contract_check.py", line 466, in test_existing_suite_execution_is_sealed_against_trusted_base
+    self.assertEqual(registry.verify_legacy_execution(self.root, base)['source'], 'trusted-base-original-run_all')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/axiom-gaps-20261209/tests/native_registry.py", line 794, in verify_legacy_execution
+    derived = legacy_execution_from_git(root, trusted_ref, catalog)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/axiom-gaps-20261209/tests/native_registry.py", line 822, in legacy_execution_from_git
+    raise ValueError('R386_NATIVE_LEGACY_BASE_GIT_TREE_REQUIRED')
+ValueError: R386_NATIVE_LEGACY_BASE_GIT_TREE_REQUIRED
+
+======================================================================
+ERROR: test_legitimate_count_and_needs_change_goes_through_named_amendment (__main__.NativeRegistryContract.test_legitimate_count_and_needs_change_goes_through_named_amendment)
+#437-style change: py:test_gdi_contract count 5->10 and needs gdi->+core,bridge,model-base.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/diagnostics/native_registry_contract_check.py", line 504, in test_legitimate_count_and_needs_change_goes_through_named_amendment
+    registry.verify_legacy_execution(self.root, registry._execution_catalog(self.root)['base_sha'])
+  File "/tmp/axiom-gaps-20261209/tests/native_registry.py", line 794, in verify_legacy_execution
+    derived = legacy_execution_from_git(root, trusted_ref, catalog)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/axiom-gaps-20261209/tests/native_registry.py", line 822, in legacy_execution_from_git
+    raise ValueError('R386_NATIVE_LEGACY_BASE_GIT_TREE_REQUIRED')
+ValueError: R386_NATIVE_LEGACY_BASE_GIT_TREE_REQUIRED
+
+======================================================================
+ERROR: test_live_authentication_rejects_self_filled_or_changed_receipt_bytes (__main__.NativeRegistryContract.test_live_authentication_rejects_self_filled_or_changed_receipt_bytes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/diagnostics/native_registry_contract_check.py", line 665, in test_live_authentication_rejects_self_filled_or_changed_receipt_bytes
+    verified = self.verify_ci(responses)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/axiom-gaps-20261209/tests/diagnostics/native_registry_contract_check.py", line 268, in verify_ci
+    return registry.verify_ci_sources(self.root, fetch=responses.__getitem__, trusted_ref=trusted_ref)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/axiom-gaps-20261209/tests/native_registry.py", line 1049, in verify_ci_sources
+    legacy_anchor = _verify_legacy_catalog(root, trusted_ref)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/axiom-gaps-20261209/tests/native_registry.py", line 766, in _verify_legacy_catalog
+    original, _ = _legacy_base_sources(root, trusted_ref)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/axiom-gaps-20261209/tests/native_registry.py", line 688, in _legacy_base_sources
+    raise ValueError('R386_NATIVE_LEGACY_BASE_GIT_TREE_REQUIRED')
+ValueError: R386_NATIVE_LEGACY_BASE_GIT_TREE_REQUIRED
+
+======================================================================
+FAIL: test_cost_missing_or_without_original_receipt_is_rejected (__main__.NativeRegistryContract.test_cost_missing_or_without_original_receipt_is_rejected)
+----------------------------------------------------------------------
+ValueError: R386_NATIVE_LEGACY_BASE_GIT_TREE_REQUIRED
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/diagnostics/native_registry_contract_check.py", line 350, in test_cost_missing_or_without_original_receipt_is_rejected
+    with self.assertRaisesRegex(ValueError, 'LEGACY_NOT_IN_TRUSTED_BASE'):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: "LEGACY_NOT_IN_TRUSTED_BASE" does not match "R386_NATIVE_LEGACY_BASE_GIT_TREE_REQUIRED"
+
+----------------------------------------------------------------------
+Ran 22 tests in 6.405s
+
+FAILED (failures=1, errors=4)
+

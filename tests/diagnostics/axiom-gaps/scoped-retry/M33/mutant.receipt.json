@@ -1,0 +1,50 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "core",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/mutant-core",
+    "77155d8773aa4e66aa1a0619b6aeb387219af66d50342fe54c6e84fcf70e5428",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/M33/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 0.43992840300052194,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "068b9474a8d30da6ffaf3aef719060a65c77987f770a7026714fddc07c466848",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-native-tests/1",
+    "total": 2,
+    "counts": {
+      "pass": 0,
+      "fail": 2,
+      "infrastructure": 0
+    },
+    "oracle_counts": {
+      "geometry-output": 2
+    },
+    "cases": [
+      {
+        "scene": "subgrid-local.scene",
+        "status": "fail",
+        "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/subgrid-local.scene:13: I13/I23 timber 1: missing grid or face/axis mismatch (垂直)",
+        "oracle": "geometry-output"
+      },
+      {
+        "scene": "_test_grid.scene",
+        "status": "fail",
+        "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_test_grid.scene:16: I13/I23 timber 3: missing grid or face/axis mismatch (垂直)",
+        "oracle": "geometry-output"
+      }
+    ]
+  },
+  "verdict": "killed",
+  "failed": [
+    "subgrid-local.scene",
+    "_test_grid.scene"
+  ]
+}

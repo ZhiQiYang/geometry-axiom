@@ -1,0 +1,236 @@
+TAP version 13
+# Subtest: 沒有 module 時載入後 GeometryFeatureAttachments 有定義
+ok 1 - 沒有 module 時載入後 GeometryFeatureAttachments 有定義
+  ---
+  duration_ms: 8.006839
+  type: 'test'
+  ...
+# Subtest: M10 writer selects legacy only for one healthy draft, collection for orphans or lost
+ok 2 - M10 writer selects legacy only for one healthy draft, collection for orphans or lost
+  ---
+  duration_ms: 7.321386
+  type: 'test'
+  ...
+# Subtest: M02 two raw drafts survive real ZIP with collection capability and canonical identity order
+ok 3 - M02 two raw drafts survive real ZIP with collection capability and canonical identity order
+  ---
+  duration_ms: 30.793807
+  type: 'test'
+  ...
+# Subtest: M07 non-orphan target uniqueness rejects the entire collection; orphans do not reserve targets
+ok 4 - M07 non-orphan target uniqueness rejects the entire collection; orphans do not reserve targets
+  ---
+  duration_ms: 0.92743
+  type: 'test'
+  ...
+# Subtest: M08 sixteen drafts accepted; seventeenth rejected without truncation
+ok 5 - M08 sixteen drafts accepted; seventeenth rejected without truncation
+  ---
+  duration_ms: 5.186855
+  type: 'test'
+  ...
+# Subtest: M09 drafts are never valid input references
+ok 6 - M09 drafts are never valid input references
+  ---
+  duration_ms: 0.28512
+  type: 'test'
+  ...
+# Subtest: M10/M14b single orphan or lost collection preserves flags through ZIP reopen
+ok 7 - M10/M14b single orphan or lost collection preserves flags through ZIP reopen
+  ---
+  duration_ms: 41.708979
+  type: 'test'
+  ...
+# Subtest: M11 strict schema, orphan membership, lost placement and flag values reject
+ok 8 - M11 strict schema, orphan membership, lost placement and flag values reject
+  ---
+  duration_ms: 3.408743
+  type: 'test'
+  ...
+# Subtest: M11 downgrade and capability stripping fail on real archive bytes
+ok 9 - M11 downgrade and capability stripping fail on real archive bytes
+  ---
+  duration_ms: 31.417668
+  type: 'test'
+  ...
+# Subtest: P064 save normalizes a shrunken healthy singleton but never orphan or lost
+ok 10 - P064 save normalizes a shrunken healthy singleton but never orphan or lost
+  ---
+  duration_ms: 1549.396902
+  type: 'test'
+  ...
+# Subtest: P064 normal collection retains only a valid oversized single envelope
+ok 11 - P064 normal collection retains only a valid oversized single envelope
+  ---
+  duration_ms: 26.657745
+  type: 'test'
+  ...
+# Subtest: B1 previous collection writer ZIP retains a full-size orphan draft on cold read and re-save
+not ok 12 - B1 previous collection writer ZIP retains a full-size orphan draft on cold read and re-save
+  ---
+  duration_ms: 0.549128
+  type: 'test'
+  location: '/tmp/axiom-existing-bsny3tvb/tests/test_grid_drafts_lifecycle_capacity.js:13:2'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '/tmp/axiom-existing-bsny3tvb/tests/evidence/k2a-collection-capacity-20261012/legacy6a.gcanvas'"
+  code: 'ENOENT'
+  stack: |-
+    Object.openSync (node:fs:621:18)
+    Object.readFileSync (node:fs:487:35)
+    TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_grid_drafts_lifecycle_capacity.js:13:276)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B1 legacy near-limit ZIP reads and re-saves without reserving new admission bytes
+not ok 13 - B1 legacy near-limit ZIP reads and re-saves without reserving new admission bytes
+  ---
+  duration_ms: 0.361555
+  type: 'test'
+  location: '/tmp/axiom-existing-bsny3tvb/tests/test_grid_drafts_lifecycle_capacity.js:14:2'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, open '/tmp/axiom-existing-bsny3tvb/tests/evidence/k2a-boundary-review-20261012/legacy/base49-capacity.gcanvas'"
+  code: 'ENOENT'
+  stack: |-
+    Object.openSync (node:fs:621:18)
+    Object.readFileSync (node:fs:487:35)
+    TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_grid_drafts_lifecycle_capacity.js:14:272)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+    Test.postRun (node:internal/test_runner/test:1542:19)
+    Test.run (node:internal/test_runner/test:1467:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+# Subtest: B1 marking allowance covers only exact lost and orphan growth, never new raw payload
+ok 14 - B1 marking allowance covers only exact lost and orphan growth, never new raw payload
+  ---
+  duration_ms: 10.445695
+  type: 'test'
+  ...
+# Subtest: B1 existing collection keeps its own byte ceiling after orphan annotation and real ZIP save
+ok 15 - B1 existing collection keeps its own byte ceiling after orphan annotation and real ZIP save
+  ---
+  duration_ms: 281.672632
+  type: 'test'
+  ...
+# Subtest: B1 collection projection keeps declared shape when the old single envelope is one byte too large
+ok 16 - B1 collection projection keeps declared shape when the old single envelope is one byte too large
+  ---
+  duration_ms: 477.918523
+  type: 'test'
+  ...
+# Subtest: B1 normalization cannot turn unrelated metadata into marking credit
+ok 17 - B1 normalization cannot turn unrelated metadata into marking credit
+  ---
+  duration_ms: 250.148888
+  type: 'test'
+  ...
+# Subtest: B1 collection record marking credit never admits one extra payload byte
+ok 18 - B1 collection record marking credit never admits one extra payload byte
+  ---
+  duration_ms: 92.596706
+  type: 'test'
+  ...
+# Subtest: B1 complete legacy manifest admits exact marking and format growth but rejects one real byte
+ok 19 - B1 complete legacy manifest admits exact marking and format growth but rejects one real byte
+  ---
+  duration_ms: 1093.146558
+  type: 'test'
+  ...
+# Subtest: M2 healthy singleton collection never subtracts lifecycle capacity
+ok 20 - M2 healthy singleton collection never subtracts lifecycle capacity
+  ---
+  duration_ms: 1.029883
+  type: 'test'
+  ...
+# Subtest: M2 individual draft reserves every automatic lost flag before admission
+ok 21 - M2 individual draft reserves every automatic lost flag before admission
+  ---
+  duration_ms: 2.30062
+  type: 'test'
+  ...
+# Subtest: M2 collection value reserves all lost flags and orphan identifiers
+ok 22 - M2 collection value reserves all lost flags and orphan identifiers
+  ---
+  duration_ms: 22.561769
+  type: 'test'
+  ...
+# Subtest: M2 collection record reserves automatic marking within its own byte limit
+ok 23 - M2 collection record reserves automatic marking within its own byte limit
+  ---
+  duration_ms: 54.0971
+  type: 'test'
+  ...
+# Subtest: M2 exact individual reserve admits a singleton and its marked collection promotion
+ok 24 - M2 exact individual reserve admits a singleton and its marked collection promotion
+  ---
+  duration_ms: 17.92172
+  type: 'test'
+  ...
+# Subtest: M2 complete manifest reserves grid promotion before native deletion or import
+ok 25 - M2 complete manifest reserves grid promotion before native deletion or import
+  ---
+  duration_ms: 154.047647
+  type: 'test'
+  ...
+# Subtest: raw source rule draft survives real ZIP with exact invalid unblurred signed strings and editor-only format13
+ok 26 - raw source rule draft survives real ZIP with exact invalid unblurred signed strings and editor-only format13
+  ---
+  duration_ms: 47.305677
+  type: 'test'
+  ...
+# Subtest: rule-aware source identity changes on rule-only changes or highwater while legacy pin representation remains available
+ok 27 - rule-aware source identity changes on rule-only changes or highwater while legacy pin representation remains available
+  ---
+  duration_ms: 0.638613
+  type: 'test'
+  ...
+# Subtest: legacy raw /1 preserves its exact schema and /10 format instead of receiving invented rule baselines
+ok 28 - legacy raw /1 preserves its exact schema and /10 format instead of receiving invented rule baselines
+  ---
+  duration_ms: 16.834547
+  type: 'test'
+  ...
+# Subtest: rule raw values including future selector, blanks and whitespace stay raw until native validation
+ok 29 - rule raw values including future selector, blanks and whitespace stay raw until native validation
+  ---
+  duration_ms: 0.94797
+  type: 'test'
+  ...
+# Subtest: strict raw rule shapes reject key reservation, foreign targets, nonstrings, excessive fields and unknown schema
+ok 30 - strict raw rule shapes reject key reservation, foreign targets, nonstrings, excessive fields and unknown schema
+  ---
+  duration_ms: 1.292029
+  type: 'test'
+  ...
+# Subtest: raw rule capacity, hostile accessors and duplicate active editor records fail before archive admission
+ok 31 - raw rule capacity, hostile accessors and duplicate active editor records fail before archive admission
+  ---
+  duration_ms: 2.177254
+  type: 'test'
+  ...
+# Subtest: format and required-capability guards refuse every downgrade, false declaration and missing envelope
+ok 32 - format and required-capability guards refuse every downgrade, false declaration and missing envelope
+  ---
+  duration_ms: 38.659814
+  type: 'test'
+  ...
+# Subtest: native rules, raw editor and evidence-only PDF coexist without candidate copies or lost sources
+ok 33 - native rules, raw editor and evidence-only PDF coexist without candidate copies or lost sources
+  ---
+  duration_ms: 31.009632
+  type: 'test'
+  ...
+1..33
+# tests 33
+# suites 0
+# pass 31
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4173.989707

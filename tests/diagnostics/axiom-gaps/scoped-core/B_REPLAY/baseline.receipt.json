@@ -1,0 +1,38 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-bridge",
+    "5d2362b23d6324ae75cd1aee4189edfd2fa57017cebb0d518f3f423d1bde0229",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_REPLAY/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 0,
+  "seconds": 0.8718722820003677,
+  "error": null,
+  "stdout": "baseline.stdout",
+  "stderr": "baseline.stderr",
+  "stdout_sha256": "bd8f078c4233b9fbce5ff1cec498470bd62219d6eb7f79f9121c015c64c3228e",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_reference_contract.ReferenceContract.test_spec_redeclare_requires_preview_then_moves_timber",
+      "tests.test_reference_contract.ReferenceContract.test_grid_move_and_disappearing_index"
+    ],
+    "started": [
+      "tests.test_reference_contract.ReferenceContract.test_spec_redeclare_requires_preview_then_moves_timber",
+      "tests.test_reference_contract.ReferenceContract.test_grid_move_and_disappearing_index"
+    ],
+    "total": 2,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "survived",
+  "failed": []
+}

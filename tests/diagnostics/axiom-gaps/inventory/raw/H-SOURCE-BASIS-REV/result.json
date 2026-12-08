@@ -1,0 +1,87 @@
+{
+  "id": "H-SOURCE-BASIS-REV",
+  "clauses": [
+    "D52"
+  ],
+  "source": "geometry-web/source-plane.js",
+  "old": "plane.basisRevision++;",
+  "new": "plane.basisRevision += 0;",
+  "tests": [
+    "tests/test_shared_room_display.js"
+  ],
+  "scope": "改校準或對位須增加basisRevision",
+  "runtime": "node",
+  "source_sha256": "caed8443df9fb3d7ab1caafc1952208bc839a2072c7126b529041eced19ca30b",
+  "source_line": 207,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-SOURCE-BASIS-REV/baseline.receipt.jsonl",
+      "tests/test_shared_room_display.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "96bd41b799ba5e411ea766681337b9d7dc842a82ba1802d2c65e137de8c191d0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "52a25b9b05240e5d6625b8a0f720180ae9c539e3a6abe18630df32f8866299d1",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-SOURCE-BASIS-REV/mutant.receipt.jsonl",
+      "tests/test_shared_room_display.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "shared basis change and same-ID retirement preserve separate view data and historical evidence",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_shared_room_display.js",
+        "line": 58,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n\n1 !== 2\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n\n1 !== 2\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n\n1 !== 2\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n1 !== 2\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_shared_room_display.js:61:70)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "64e58b1d6b97809f43829323afb1124f51236dd2675b0b8a81f71c48eda1dd86",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-SOURCE-BASIS-REV/restored.receipt.jsonl",
+      "tests/test_shared_room_display.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "68527c5f14055242d49b56f9c31b47dfce018b2b2b4118dc4ab6056adeba7332",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

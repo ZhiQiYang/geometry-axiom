@@ -1,0 +1,87 @@
+{
+  "id": "H-GRID-NORMALIZE",
+  "clauses": [
+    "I68"
+  ],
+  "source": "geometry-web/feature-attachments.js",
+  "old": "if (drafts.length === 1 && !orphans.length && !drafts[0].inputRefs.some(ref=>ref.lost)) {",
+  "new": "if (false) {",
+  "tests": [
+    "tests/test_grid_drafts_collection.js"
+  ],
+  "scope": "單份健康草稿保存必正常化回舊格式",
+  "runtime": "node",
+  "source_sha256": "6ffa64e69656abb37e52c731924164e44f1defc0203c4bada86c8479c600fc78",
+  "source_line": 310,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-NORMALIZE/baseline.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "7075389694bf5449c83ce8813f7bc9e948f6c52425a036ad78cc50e8186f03fe",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "8896205a903f727ab054edf6a556878bcd298015cc3593d98a7cb9d270d87545",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-NORMALIZE/mutant.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "M10 writer selects legacy only for one healthy draft, collection for orphans or lost",
+        "file": "/tmp/axiom-existing-bmz5r8n8/tests/test_grid_drafts_collection.js",
+        "line": 9,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'grid-editor-drafts/1'\n- 'grid-editor-draft/1'\n                    ^\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'grid-editor-drafts/1'\n- 'grid-editor-draft/1'\n                    ^\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'grid-editor-drafts/1'\n- 'grid-editor-draft/1'\n                    ^\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'grid-editor-drafts/1'\n- 'grid-editor-draft/1'\n                    ^\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-bmz5r8n8/tests/test_grid_drafts_collection.js:10:34)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.start (node:internal/test_runner/test:1262:17)\n    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "c48b82a7d23d5354e89d9d7f9023a7bc7935ad59a45928bfdbeacb21b5ad1f62",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-NORMALIZE/restored.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "435cbcbbe37a0c7431681c78b8aabc062f80535e7c51cc8090295701e22be8fd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

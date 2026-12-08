@@ -1,0 +1,201 @@
+{
+  "id": "N2_D32",
+  "clause": "D32",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-templates/woodworking/native/assembly.c",
+  "old": "if(old)return !strcmp(old->fingerprint,rule.fingerprint)||wood_asm_rule_immutable(w,rule.id,rule.version);",
+  "new": "if(old)return true;",
+  "patches": [
+    [
+      "geometry-templates/woodworking/native/assembly.c",
+      "if(old)return !strcmp(old->fingerprint,rule.fingerprint)||wood_asm_rule_immutable(w,rule.id,rule.version);",
+      "if(old)return true;"
+    ]
+  ],
+  "tests": [
+    "tests.test_assembly_rules.AssemblyRules.test_immutable_version_rename_reorder_and_fixed_binding"
+  ],
+  "reason": "Treat publishing changed content under an existing immutable rule version as successful idempotent publication.",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/assembly.c",
+      "old": "if(old)return !strcmp(old->fingerprint,rule.fingerprint)||wood_asm_rule_immutable(w,rule.id,rule.version);",
+      "new": "if(old)return true;",
+      "line": 96,
+      "source_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+      "mutant_sha256": "923500f18f32c4b41e56d4bdfb7361b48e3b9529267bf258080b159da990e1a8"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_assembly_rules.py": "506bad21803c1fd32a6a312b1991547a0f2cb8d6131603bccdce5e60e8646974"
+  },
+  "axiom_lf_lines": {
+    "D32": 747
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D32/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.6386545939994903,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "3cf83021c870e3d9e5cf593974d2145dd725875147e041b520467045cc7f580a",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_rules.AssemblyRules.test_immutable_version_rename_reorder_and_fixed_binding"
+      ],
+      "started": [
+        "tests.test_assembly_rules.AssemblyRules.test_immutable_version_rename_reorder_and_fixed_binding"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 5.194063535999703,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "25dc1f87c13ab23256d26b417d4362038b8d6e8b5fa8c970596416cb8136d6ee",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "25dc1f87c13ab23256d26b417d4362038b8d6e8b5fa8c970596416cb8136d6ee",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D32/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.376546520000375,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "c7135eff81701c35590979526714aca65c51a096fb8361d3087f6f6915094020",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_rules.AssemblyRules.test_immutable_version_rename_reorder_and_fixed_binding"
+      ],
+      "started": [
+        "tests.test_assembly_rules.AssemblyRules.test_immutable_version_rename_reorder_and_fixed_binding"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_assembly_rules.AssemblyRules.test_immutable_version_rename_reorder_and_fixed_binding",
+          "detail": "], 'members': [{'id': 1, 'slotId': 1}, {'id': 2, 'slotId': 1}, {'id': 3, 'slotId': 2}], 'name': '主副支交接', 'slots': [{'id': 1, 'name': '主支'}, {'id': 2, 'name': '副支'}], 'version': 1}, 'fingerprint': '6b89cc2214bbb6f8ec0deaf8960bacdd8b0d07910d02646e264fcab6c15eea42'}], 'bindings': [{'value': {'id': 1, 'name': '角材組合', 'rule': {'id': 1, 'version': 1}, 'slots': [{'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'contactFace': 'A', 'orientation': 'B', 'slotId': 1}, {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'contactFace': 'A', 'orientation': 'B', 'slotId': 2}]}, 'fingerprint': '1033c68eb16bb58847f3837767298ec4c14160c5f134f758425373496d0068d9', 'complete': True, 'effective': [{'slotId': 1, 'A': {'value': 27, 'path': 'explicit integer mm', 'terminal': {'kind': 'literal'}}, 'B': {'value': 33, 'path': 'explicit integer mm', 'terminal': {'kind': 'literal'}}}, {'slotId': 2, 'A': {'value': 27, 'path': 'explicit integer mm', 'terminal': {'kind': 'literal'}}, 'B': {'value': 33, 'path': 'explicit integer mm', 'terminal': {'kind': 'literal'}}}]}], 'instances': []}, 'after': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [{'value': {'id': 1, 'joints': [{'dir': 'u', 'end': 'start', 'id': 1, 'kind': 'end-to-side', 'scope': 'left', 'side': '+u', 'targetMember': 1, 'terminatedMember': 3}, {'dir': 'u', 'end': 'finish', 'id': 2, 'kind': 'end-to-side', 'scope': 'right', 'side': '-u', 'targetMember': 2, 'terminatedMember': 3}], 'members': [{'id': 1, 'slotId': 1}, {'id': 2, 'slotId': 1}, {'id': 3, 'slotId': 2}], 'name': '主副支交接', 'slots': [{'id': 1, 'name': '主支'}, {'id': 2, 'name': '副支'}], 'version': 1}, 'fingerprint': '6b89cc2214bbb6f8ec0deaf8960bacdd8b0d07910d02646e264fcab6c15eea42'}], 'bindings': [{'value': {'id': 1, 'name': '角材組合', 'rule': {'id': 1, 'version': 1}, 'slots': [{'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'contactFace': 'A', 'orientation': 'B', 'slotId': 1}, {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'contactFace': 'A', 'orientation': 'B', 'slotId': 2}]}, 'fingerprint': '1033c68eb16bb58847f3837767298ec4c14160c5f134f758425373496d0068d9', 'complete': True, 'effective': [{'slotId': 1, 'A': {'value': 27, 'path': 'explicit integer mm', 'terminal': {'kind': 'literal'}}, 'B': {'value': 33, 'path': 'explicit integer mm', 'terminal': {'kind': 'literal'}}}, {'slotId': 2, 'A': {'value': 27, 'path': 'explicit integer mm', 'terminal': {'kind': 'literal'}}, 'B': {'value': 33, 'path': 'explicit integer mm', 'terminal': {'kind': 'literal'}}}]}], 'instances': []}, 'redeclaredReferences': [], 'cardCaptures': [], 'impact': {'schema': 'candidate-geometry/1', 'timbers': [], 'guides': []}, 'bayCells': [], 'violations': []}}\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_assembly_rules.AssemblyRules.test_immutable_version_rename_reorder_and_fixed_binding"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_D32/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.3598838070001875,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "bc0406e23251b4a62e8899807e3b19761ab08cee62da0d0523f7f0d288afb801",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_rules.AssemblyRules.test_immutable_version_rename_reorder_and_fixed_binding"
+      ],
+      "started": [
+        "tests.test_assembly_rules.AssemblyRules.test_immutable_version_rename_reorder_and_fixed_binding"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

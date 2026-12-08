@@ -1,0 +1,15 @@
+test_floor_is_after_exact_sum_including_negative (tests.test_reference_contract.ReferenceContract.test_floor_is_after_exact_sum_including_negative) ... FAIL
+
+======================================================================
+FAIL: test_floor_is_after_exact_sum_including_negative (tests.test_reference_contract.ReferenceContract.test_floor_is_after_exact_sum_including_negative)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_reference_contract.py", line 477, in test_floor_is_after_exact_sum_including_negative
+    self.assertEqual(next(g['off'] for g in self.refs()['guides'] if g['id'] == gid), want)
+AssertionError: -1 != -2
+
+----------------------------------------------------------------------
+Ran 1 test in 5.280s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_reference_contract.ReferenceContract.test_floor_is_after_exact_sum_including_negative"], "started": ["tests.test_reference_contract.ReferenceContract.test_floor_is_after_exact_sum_including_negative"], "total": 1, "failures": [{"test": "tests.test_reference_contract.ReferenceContract.test_floor_is_after_exact_sum_including_negative", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_reference_contract.py\", line 477, in test_floor_is_after_exact_sum_including_negative\n    self.assertEqual(next(g['off'] for g in self.refs()['guides'] if g['id'] == gid), want)\nAssertionError: -1 != -2\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

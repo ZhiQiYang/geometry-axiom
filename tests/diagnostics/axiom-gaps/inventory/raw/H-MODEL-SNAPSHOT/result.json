@@ -1,0 +1,35 @@
+{
+  "id": "H-MODEL-SNAPSHOT",
+  "clauses": [
+    "D63"
+  ],
+  "source": "geometry-web/space_modeling.py",
+  "old": "\"canonical_scene\": base[\"base_scene\"],",
+  "new": "\"canonical_scene\": \"\",",
+  "tests": [
+    "tests/test_space_profile_runs.py"
+  ],
+  "scope": "全部交換包與保存來源收據須指向同一份完整來源場景",
+  "runtime": "python",
+  "methods": [
+    "SpaceProfileRuns.test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source"
+  ],
+  "source_sha256": "6a851292e2f25ca382555d1cf1c95eb4a89c22a0b8c95e16cb732625f1c4d874",
+  "source_line": 578,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-j9k2r99n/audit-helper/python_judge.py",
+      "tests/test_space_profile_runs.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-MODEL-SNAPSHOT/baseline.receipt.json",
+      "SpaceProfileRuns.test_r430_native_source_receipt_keeps_raw_snapshot_and_canonical_source"
+    ],
+    "exit": 0,
+    "status": "blocked",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "7ecbcd78a7c2e3802f17e137d51f8f1e277e173fff0feb3b215818c702b2af68"
+  },
+  "verdict": "blocked"
+}

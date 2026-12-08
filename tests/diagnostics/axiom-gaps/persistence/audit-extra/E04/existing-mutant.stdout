@@ -1,0 +1,61 @@
+MUTATION_LOADED E04 geometry-web/framing-recipes.js e4b9c7f06f958198cc70c3ed9d2c672ee36b7b0e59e008cbf9684cfd5e92d2d1
+✔ W7_H01 explicit immutable v7 is available and old recipe bytes stay unchanged (3.634882ms)
+✔ W7_H02 sources require an explicit beam choice, including explicit no-beam (3.989186ms)
+✔ W7_H03 exact typed source reaches native with its fixed version and no inferred depth (6.784955ms)
+✔ W7_H04 native beam metadata is validated before selection (2.009104ms)
+✔ W7_H05 a candidate with changed obstacle identity is cancelled before confirmation (1.808363ms)
+✔ W7_H06 clear restore never requests generation or carries beam selection (0.753644ms)
+✔ W7_H07 native refusal releases the normal lease and preserves the saved recipe (3.676635ms)
+✔ W7_H08 source revision changes prevent a previously valid candidate from confirming (4.896992ms)
+✔ W7_H09 contradictory native layer metadata is cancelled before confirmation (1.992209ms)
+✔ W7_H10 dispatch is an explicit (id, version) table: unknown pairs are refused by name with zero requests and zero writes (3.255281ms)
+✔ W7_H11 a bare legacy version keeps naming its shipped template when another id reuses the number (0.623819ms)
+MUTATION_LOADED E04 geometry-web/framing-recipes.js e4b9c7f06f958198cc70c3ed9d2c672ee36b7b0e59e008cbf9684cfd5e92d2d1
+✔ FT_H01 recipe owner is registered as project-only capability (6.50336ms)
+✔ FT_H02 recipe rejects output caches and runtime or identity claims (6.558283ms)
+✔ FT_H03 known policy mismatch rejects; unknown generator is preserved readonly (1.940011ms)
+✔ FT_H04 bounded collection, unique ids, literal defaults and slots reject invalid values (2.452161ms)
+✔ FT_H05 actual ZIP roundtrip preserves recipe plus World, without output lists (25.399797ms)
+✔ FT_H06 malformed or unsupported archive rejects before host replacement (16.224835ms)
+✔ FT_H07 archive keeps an unknown generator exactly, without upgrading it (24.881017ms)
+✔ FT_H08 recipe edits are one local history and leave native World untouched (20.376034ms)
+✔ FT_H18 length is a declared field, square or swapped dimensions keep chosen axis (0.511029ms)
+✔ R03_BROWSER_SCOPE is explicit partial and cannot pretend to be full or mixed (2.472252ms)
+✔ R03_BROWSER_DISPATCH executes the actual guarded statement once only in its owner (4.465493ms)
+✔ R03_BROWSER_EXTENSION preserves every prior count and boundary in synthetic fixtures (2466.070908ms)
+✔ R03_BROWSER_EXTENSION rejects missing golden, count drift, omitted or duplicate owner and wrong order (2354.951167ms)
+✔ R03A_SCOPE keeps the fixed-jig slice explicit, partial and separate from v1 (2.606635ms)
+✔ R03A_DISPATCH executes the real statement only in full, shard two or its own partial path (3.481321ms)
+✔ R03A_ADDITIVE_GOLDEN preserves old raw bytes and rejects missing, moved or altered evidence (1308.256066ms)
+✔ R03A_GOLDEN accepts only one complete zero-failure CDP result matching actual observations (1.644406ms)
+MUTATION_LOADED E04 geometry-web/framing-recipes.js e4b9c7f06f958198cc70c3ed9d2c672ee36b7b0e59e008cbf9684cfd5e92d2d1
+✔ FT_H09 save recipe separately; preview never writes World or history (35.341293ms)
+✔ FT_H10_CANCEL_NO_WRITE cancel uses exact candidate owner and writes nothing (9.219939ms)
+✔ FT_H11_COLD_OPEN_NO_SEARCH actual ZIP restore keeps intent and ordinary World without generation (34.446466ms)
+✔ FT_H12 current source and material semantics require explicit selection each generation (10.893243ms)
+✔ FT_H13 context or revision changes invalidate a candidate before confirm (4.7233ms)
+✔ FT_H14 policy conflict is explicit and cannot confirm or write (7.0085ms)
+✔ FT_H15 unavailable recipe stays readable and cannot silently change generator (14.823275ms)
+✔ FT_H16 late preview after source revision change cancels its exact native token (6.702321ms)
+✔ FT_H17 uncertain confirmation is never resent and only matching receipt settles it (6.263399ms)
+✔ FT_H19 panel and X are explicit live sources, not hidden literals or automatic versions (17.589299ms)
+✔ FT_H20 missing definition chain, changed source or incomplete support cannot be confirmed (54.675519ms)
+✔ FT_H21 unknown preview settles only its receipt and cancels exact owner without retry (14.403009ms)
+✔ R03A_H01 v2 is explicit and v1 policy, schema and default creation retain their identity (0.400944ms)
+✔ R03A_H02 both known versions reject wrong fingerprints; unknown versions remain readonly without upgrade (0.416256ms)
+✔ R03A_H03 source read and generation bind the explicitly selected immutable version (5.336995ms)
+✔ R03A_H04 v1 or unknown read metadata cannot supply a v2 candidate (17.757893ms)
+✔ R03A_H05 wrong preview template is cancelled and never becomes confirmable (23.516813ms)
+✔ R03A_H06 rejected generation cannot write World, attachment or history (4.424681ms)
+✔ R03A_H07 cancellation and confirmation use their exact preview token without a second search (4.470149ms)
+✔ R03A_HOST_COLD_OPEN_NO_SEARCH v2 real ZIP and restoration do not read, preview or silently migrate (22.833879ms)
+✔ R03A_H09 archive rejects output caches and known v2 fingerprint mismatch before replacing the project (11.378941ms)
+✔ R03A_H10 selecting a v1 recipe under a v2 source read cannot silently change either version (7.691058ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 50
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6301.720944

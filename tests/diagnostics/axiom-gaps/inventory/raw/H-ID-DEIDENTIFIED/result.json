@@ -1,0 +1,128 @@
+{
+  "id": "H-ID-DEIDENTIFIED",
+  "clauses": [
+    "D62",
+    "I72"
+  ],
+  "source": "geometry-web/identity-ledger.js",
+  "old": "if (code.startsWith(\"identity \")) return false;",
+  "new": "if (code.startsWith(\"identity \")) return true;",
+  "tests": [
+    "tests/test_model_source_identity.js"
+  ],
+  "scope": "模型來源快照須去除存在期記號",
+  "runtime": "node",
+  "source_sha256": "3bcf673afb2a2e63263945762604c07deb90f131686417ac290c071bcc4c6c9b",
+  "source_line": 39,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-DEIDENTIFIED/baseline.receipt.jsonl",
+      "tests/test_model_source_identity.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "a587e1407927e98d4ce6be820d4b1e2d3c3e5fa909371b17be1c189164b0fb64",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "b6772c64d86d5af42901052015176edf3204064bd4e7b3d230d9a1319502def3",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-DEIDENTIFIED/mutant.receipt.jsonl",
+      "tests/test_model_source_identity.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "deidentified base matches the project strip and drops ledger marks",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js",
+        "line": 51,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'boundary 1 outline 0,0 10,0 10,10\\n' +\n+   'identity placement 1 0123456789abcdef0123456789abcdef:1\\n'\n- 'boundary 1 outline 0,0 10,0 10,10\\n'\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'boundary 1 outline 0,0 10,0 10,10\\n' +\n+   'identity placement 1 0123456789abcdef0123456789abcdef:1\\n'\n- 'boundary 1 outline 0,0 10,0 10,10\\n'\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'boundary 1 outline 0,0 10,0 10,10\\n' +\n+   'identity placement 1 0123456789abcdef0123456789abcdef:1\\n'\n- 'boundary 1 outline 0,0 10,0 10,10\\n'\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'boundary 1 outline 0,0 10,0 10,10\\n' +\n+   'identity placement 1 0123456789abcdef0123456789abcdef:1\\n'\n- 'boundary 1 outline 0,0 10,0 10,10\\n'\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js:53:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.start (node:internal/test_runner/test:1262:17)\n    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)",
+            "cause": null
+          }
+        }
+      },
+      {
+        "type": "test:fail",
+        "name": "撤掉實作：基準保留記號",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js",
+        "line": 58,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n\ntrue !== false\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n\ntrue !== false\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n\ntrue !== false\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\ntrue !== false\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js:60:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)",
+            "cause": null
+          }
+        }
+      },
+      {
+        "type": "test:fail",
+        "name": "import rejects a mismatched identity, a marked base scene, and leaves the good record valid",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js",
+        "line": 88,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected exception.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected exception.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected exception.",
+            "operator": "throws",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js:100:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "5949da02d6b0887234679fccd746cbfb1b3f42d70957248ac77301ba44fb9df3",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-DEIDENTIFIED/restored.receipt.jsonl",
+      "tests/test_model_source_identity.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "1de94ee7939894825d6133fbd4fe38fc5fb9aace3af355df88e0a7aad469aed8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

@@ -1,0 +1,15 @@
+test_saved_canvas_positions_replace_prior_positions_on_same_id (tests.test_scene_import.SceneImportTests.test_saved_canvas_positions_replace_prior_positions_on_same_id) ... FAIL
+
+======================================================================
+FAIL: test_saved_canvas_positions_replace_prior_positions_on_same_id (tests.test_scene_import.SceneImportTests.test_saved_canvas_positions_replace_prior_positions_on_same_id)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_scene_import.py", line 201, in test_saved_canvas_positions_replace_prior_positions_on_same_id
+    self.assertIn('canvas-pos boundary 1 900 900', self.ask('dump')['text'])
+AssertionError: 'canvas-pos boundary 1 900 900' not found in 'boundary 1 outline 0,0 80,0 80,70 0,70\ncanvas-pos boundary 1 0 900\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 5.309s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_scene_import.SceneImportTests.test_saved_canvas_positions_replace_prior_positions_on_same_id"], "started": ["tests.test_scene_import.SceneImportTests.test_saved_canvas_positions_replace_prior_positions_on_same_id"], "total": 1, "failures": [{"test": "tests.test_scene_import.SceneImportTests.test_saved_canvas_positions_replace_prior_positions_on_same_id", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_scene_import.py\", line 201, in test_saved_canvas_positions_replace_prior_positions_on_same_id\n    self.assertIn('canvas-pos boundary 1 900 900', self.ask('dump')['text'])\nAssertionError: 'canvas-pos boundary 1 900 900' not found in 'boundary 1 outline 0,0 80,0 80,70 0,70\\ncanvas-pos boundary 1 0 900\\n'\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

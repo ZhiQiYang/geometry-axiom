@@ -1,0 +1,26 @@
+test_world_position_follows_frame_and_structure_side (tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side) ... FAIL
+
+======================================================================
+FAIL: test_world_position_follows_frame_and_structure_side (tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_finish_surface.py", line 144, in test_world_position_follows_frame_and_structure_side
+    self.assertEqual(("interior", [3000, 700, 3300, 1000], [-2400, 600]), rel["c1"])
+AssertionError: Tuples differ: ('interior', [3000, 700, 3300, 1000], [-2400, 600]) != ('interior', [3000, 700, 3300, 1000], [-600, 2400])
+
+First differing element 2:
+[-2400, 600]
+[-600, 2400]
+
+- ('interior', [3000, 700, 3300, 1000], [-2400, 600])
+?                                             -----
+
++ ('interior', [3000, 700, 3300, 1000], [-600, 2400])
+?                                         +++++
+
+
+----------------------------------------------------------------------
+Ran 1 test in 5.182s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side"], "started": ["tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side"], "total": 1, "failures": [{"test": "tests.test_panel_fill_finish_surface.FinishSurfaceNative.test_world_position_follows_frame_and_structure_side", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_finish_surface.py\", line 144, in test_world_position_follows_frame_and_structure_side\n    self.assertEqual((\"interior\", [3000, 700, 3300, 1000], [-2400, 600]), rel[\"c1\"])\nAssertionError: Tuples differ: ('interior', [3000, 700, 3300, 1000], [-2400, 600]) != ('interior', [3000, 700, 3300, 1000], [-600, 2400])\n\nFirst differing element 2:\n[-2400, 600]\n[-600, 2400]\n\n- ('interior', [3000, 700, 3300, 1000], [-2400, 600])\n?                                             -----\n\n+ ('interior', [3000, 700, 3300, 1000], [-600, 2400])\n?                                         +++++\n\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

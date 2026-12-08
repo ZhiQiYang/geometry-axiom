@@ -1,0 +1,73 @@
+{
+  "id": "H-PROFILE-UNCHECKED-RETRY",
+  "clauses": [
+    "R59"
+  ],
+  "source": "geometry-web/space_modeling.py",
+  "old": "profile_overlap_checked=False",
+  "new": "profile_overlap_checked=True",
+  "tests": [
+    "tests/test_space_profile_runs.py"
+  ],
+  "scope": "拉伸件材料量未扣重疊，不得回報已做碰撞核對",
+  "runtime": "python",
+  "methods": [
+    "SpaceProfileRuns.test_q01_exact_native_members_reference_and_material_summary"
+  ],
+  "source_sha256": "6a851292e2f25ca382555d1cf1c95eb4a89c22a0b8c95e16cb732625f1c4d874",
+  "source_line": 583,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-zkor4qel/audit-helper/python_judge.py",
+      "tests/test_space_profile_runs.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-PROFILE-UNCHECKED-RETRY/baseline.receipt.json",
+      "SpaceProfileRuns.test_q01_exact_native_members_reference_and_material_summary"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "21cfc7e0aa985b2820746eb6e5d88036c230e20c110ad6a78de36f7f2545e640"
+  },
+  "mutant_sha256": "a806cf7cdec691cf89456accd9093a52ac44560cd332d8cac3593f42dc4e86b1",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-zkor4qel/audit-helper/python_judge.py",
+      "tests/test_space_profile_runs.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-PROFILE-UNCHECKED-RETRY/mutant.receipt.json",
+      "SpaceProfileRuns.test_q01_exact_native_members_reference_and_material_summary"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_space_profile_runs.SpaceProfileRuns.test_q01_exact_native_members_reference_and_material_summary",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "True is not False : Q38JA_OVERLAP"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "07186b5069130fbc7d41ae30041f19424b8fbed28d7464aa84289c8473d2b0f7"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-zkor4qel/audit-helper/python_judge.py",
+      "tests/test_space_profile_runs.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-PROFILE-UNCHECKED-RETRY/restored.receipt.json",
+      "SpaceProfileRuns.test_q01_exact_native_members_reference_and_material_summary"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "6634e963a1fd08eb131f9d3ccb03a1e5fb0dc469ca9aa877035338bfcf5c2166"
+  },
+  "verdict": "killed"
+}

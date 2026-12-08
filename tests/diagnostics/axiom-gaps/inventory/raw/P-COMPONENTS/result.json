@@ -1,0 +1,73 @@
+{
+  "id": "P-COMPONENTS",
+  "clauses": [
+    "I29"
+  ],
+  "source": "geometry-core/geometry_kernel/geometry.py",
+  "old": "return objects\n",
+  "new": "return objects[:1]\n",
+  "tests": [
+    "tests/test_geometry_kernel_geometry.py"
+  ],
+  "scope": "差集所有分離體積分量必完整輸出，不只保留第一塊",
+  "runtime": "python",
+  "methods": [
+    "KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty"
+  ],
+  "source_sha256": "7a0fcb0dea449ff1d767b9a47a358ba75f83f572ec3c3200b21768625f422daa",
+  "source_line": 544,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-COMPONENTS/baseline.receipt.json",
+      "KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "87d9eddec18e510f6b4cdbecca5eda64fc77da2b399a49105b4343cacad3a5aa"
+  },
+  "mutant_sha256": "d1e2f93b634eea76c80cd7cb728f6248077514ac4251a22b0a4914bfaccb92d7",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-COMPONENTS/mutant.receipt.json",
+      "KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_geometry_kernel_geometry.KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "Lists differ: ['3200', '3200'] != ['3200']\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n'3200'\n\n- ['3200', '3200']\n+ ['3200']"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "382afffb11035dd78fc1e4635908a5108a078281835712c1b08cb1cb3d160efc"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_geometry_kernel_geometry.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-COMPONENTS/restored.receipt.json",
+      "KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "87d9eddec18e510f6b4cdbecca5eda64fc77da2b399a49105b4343cacad3a5aa"
+  },
+  "verdict": "killed"
+}

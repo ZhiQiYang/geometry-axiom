@@ -1,0 +1,91 @@
+{
+  "id": "H-MODEL-UPDATE-ID",
+  "clauses": [
+    "R62"
+  ],
+  "source": "geometry-web/model-update.js",
+  "old": "if (next.id !== old.id || next.name !== old.name || next.created_at !== old.created_at ||",
+  "new": "if (next.name !== old.name || next.created_at !== old.created_at ||",
+  "tests": [
+    "tests/test_model_update.js"
+  ],
+  "pattern": "forged receipt identities, hashes, full record metadata, selection, settings and displayed diff all fail closed",
+  "scope": "R62既有完整模型更新須保持同modelId；只驗共享子義，可增減載體、穩定列鍵與重排未實作",
+  "runtime": "node",
+  "source_sha256": "21cad50a5ee5a9e1c3ce61eb292deaf00484b91333cd816dbf83cf98c4f205d3",
+  "source_line": 154,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bm718v1e/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-MODEL-UPDATE-ID/baseline.receipt.jsonl",
+      "--test-name-pattern=forged receipt identities, hashes, full record metadata, selection, settings and displayed diff all fail closed",
+      "tests/test_model_update.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "a611905d99b5fb60c0fff4b0d6488c89ec675d6573f353e85f6d87cda3e17711",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "fc558b257f28a4cb3e8e9d6b6eacffa312df2286b956b49681fab644261a3526",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bm718v1e/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-MODEL-UPDATE-ID/mutant.receipt.jsonl",
+      "--test-name-pattern=forged receipt identities, hashes, full record metadata, selection, settings and displayed diff all fail closed",
+      "tests/test_model_update.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "forged receipt identities, hashes, full record metadata, selection, settings and displayed diff all fail closed",
+        "file": "/tmp/axiom-existing-bm718v1e/tests/test_model_update.js",
+        "line": 249,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected rejection.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected rejection.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected rejection.",
+            "operator": "rejects",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at async TestContext.<anonymous> (/tmp/axiom-existing-bm718v1e/tests/test_model_update.js:265:31)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "01ca1e33d3f04a348892fba88f42456c1c8953516128d296bdb34b9627f9fe66",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bm718v1e/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-MODEL-UPDATE-ID/restored.receipt.jsonl",
+      "--test-name-pattern=forged receipt identities, hashes, full record metadata, selection, settings and displayed diff all fail closed",
+      "tests/test_model_update.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "52ef41f03b363007694f3245fea851c26694f29a5ec92e8bf74e6f83f724ef5e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

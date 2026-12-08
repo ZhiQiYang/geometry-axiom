@@ -1,0 +1,26 @@
+MUTATION_LOADED P04 geometry-templates/woodworking/cutting.js 4b0508108639b1e785e9c836bd9061732d531b84aa0040000a98852db36138c2
+✖ GAP_P04 I60: an impossible cut count makes a COMPLETE plan nonexportable (6.587044ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105.055171
+
+✖ failing tests:
+
+test at tests/integration/axiom_gaps_persistence.cjs:63:1
+✖ GAP_P04 I60: an impossible cut count makes a COMPLETE plan nonexportable (6.587044ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: I60 requires cut-count self-validation before any CSV is returned
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:69:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /CONSERVATION/,
+    operator: 'throws',
+    diff: 'simple'
+  }

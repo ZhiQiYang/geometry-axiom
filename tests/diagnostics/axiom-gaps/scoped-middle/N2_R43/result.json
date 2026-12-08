@@ -1,0 +1,203 @@
+{
+  "id": "N2_R43",
+  "clause": "R43",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-core/panel_fill_support.inc",
+  "old": "if(!w->wood.timbers[i].placed)continue;uint32_t placement=w->wood.anchors[i].placement_id;",
+  "new": "uint32_t placement=w->wood.anchors[i].placement_id;",
+  "patches": [
+    [
+      "geometry-core/panel_fill_support.inc",
+      "if(!w->wood.timbers[i].placed)continue;uint32_t placement=w->wood.anchors[i].placement_id;",
+      "uint32_t placement=w->wood.anchors[i].placement_id;"
+    ]
+  ],
+  "tests": [
+    "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"
+  ],
+  "reason": "Count unplaced timber footprints as support for a zero-id host.",
+  "source_patches": [
+    {
+      "file": "geometry-core/panel_fill_support.inc",
+      "old": "if(!w->wood.timbers[i].placed)continue;uint32_t placement=w->wood.anchors[i].placement_id;",
+      "new": "uint32_t placement=w->wood.anchors[i].placement_id;",
+      "line": 23,
+      "source_sha256": "18a3a5474b764f704310be284dc661fa8e4a3f1a5172282b9e442c2f60ec3ec7",
+      "mutant_sha256": "b9a87e43a112c09ca26511e461a48d44972f746ad28791ce1dca3c1c331f662a"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_panel_fill_support.py": "fc4183f20270cb19c3207cec17b41f42825525c0a629be0d094ea467b5d90136"
+  },
+  "axiom_lf_lines": {
+    "R43": 2618
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "expected_witness": "KILLER[PF3_UNPLACED]",
+  "existing_mutation_definition": "tests/pf3_mutation_check.py:unplaced",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R43/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.502669920999324,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "cd24f9837c10345f635a2fa6a01c93c24d9d1a561f1e61345a1feb84a93b8380",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"
+      ],
+      "started": [
+        "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.434265650999805,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "2b43e01c57e6d3e4d64231d656c9c93caed2b74b5091aeadb1bafb7d549a38dc",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "2b43e01c57e6d3e4d64231d656c9c93caed2b74b5091aeadb1bafb7d549a38dc",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R43/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.5963983359997655,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "faf72bbd6aafa7abb5cdc3516930564fbe32ffe656df76e0db43fbdd757cbd87",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"
+      ],
+      "started": [
+        "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_support.py\", line 185, in test_R43_unplaced_timbers_on_zero_id_host_do_not_count\n    self.assertTrue(self.command(\"line timber 99 200 30 role primary\")[\"ok\"],\"PF3_UNPLACED: an unplaced declaration must not require a footprint\")\nAssertionError: False is not true : PF3_UNPLACED: an unplaced declaration must not require a footprint\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R43/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.7518991460001416,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "5015d883b7f43f297b00aa4170f0b609c6e6f5ef47a4427a681f6d8195b05fc8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"
+      ],
+      "started": [
+        "tests.test_panel_fill_support.PanelFillSupport.test_R43_unplaced_timbers_on_zero_id_host_do_not_count"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

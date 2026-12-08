@@ -1,0 +1,219 @@
+{
+  "id": "N2_I57",
+  "clause": "I57",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-templates/woodworking/native/grid_cells.c",
+  "old": "if(g->from_fill){if(!geo_i64_add(band,-1,&first))return false;}",
+  "new": "if(g->from_fill){if(!geo_i64_add(band,0,&first))return false;}",
+  "patches": [
+    [
+      "geometry-templates/woodworking/native/grid_cells.c",
+      "if(g->from_fill){if(!geo_i64_add(band,-1,&first))return false;}",
+      "if(g->from_fill){if(!geo_i64_add(band,0,&first))return false;}"
+    ]
+  ],
+  "tests": [
+    "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides"
+  ],
+  "reason": "Remove the explicit minus-one offset converting fill row bands to D29 cell indices.",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/grid_cells.c",
+      "old": "if(g->from_fill){if(!geo_i64_add(band,-1,&first))return false;}",
+      "new": "if(g->from_fill){if(!geo_i64_add(band,0,&first))return false;}",
+      "line": 34,
+      "source_sha256": "f2c134a489f5f866b42c183a5e15579badd65168f953db334961d995a2f72052",
+      "mutant_sha256": "683559918a2d42e2edf5bee315cc8c650f245856516a640365c5d15183c399c5"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_panel_fill_grid_source.py": "8cec7cac8aa1babe035114d805edba58969177f4cf5ccea1f34a5615c52c6d8e"
+  },
+  "axiom_lf_lines": {
+    "I57": 1840
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 5.923820912999872,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "0456d59d7942964e3bf8b54629571c885df4b4876a2240279860177e7cab0bd6",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/baseline-bridge",
+      "0456d59d7942964e3bf8b54629571c885df4b4876a2240279860177e7cab0bd6",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-tail/N2_I57/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.9303624730000593,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "db3ad70c936de7b1c0c694566684ba2554e439f73ce5c6e3950ce7626f398bc8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides"
+      ],
+      "started": [
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.414948687000106,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "20fe60857e0c3706d3c7544ed0785c4303f49510426720b01f8f8e26ced8e04b",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/mutant-bridge",
+      "20fe60857e0c3706d3c7544ed0785c4303f49510426720b01f8f8e26ced8e04b",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-tail/N2_I57/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 6.882770201000312,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "8ed97bada68dfc912315358e9d09f65b08287e2883d113829987643a6cd33c14",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides"
+      ],
+      "started": [
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (axis='u', side=1)",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py\", line 138, in test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides\n    self.assertEqual(sorted(expected), sorted(actual),\nAssertionError: Lists differ: [(-3, (121, -250), (121, -208)), (-2, (101[162 chars]50))] != []\n\nFirst list contains 7 additional elements.\nFirst extra element 0:\n(-3, (121, -250), (121, -208))\n\n+ []\n- [(-3, (121, -250), (121, -208)),\n-  (-2, (101, -208), (101, -105)),\n-  (-1, (121, -105), (121, -2)),\n-  (0, (101, -2), (101, 101)),\n-  (1, (121, 101), (121, 204)),\n-  (2, (101, 204), (101, 307)),\n-  (3, (121, 307), (121, 350))] : C0_D43_BAND: c(p-1)..c(p), signed row identity, then frame transform\n",
+          "kind": "assertion"
+        },
+        {
+          "test": "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (axis='u', side=-1)",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py\", line 138, in test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides\n    self.assertEqual(sorted(expected), sorted(actual),\nAssertionError: Lists differ: [(-3, (121, 208), (121, 250)), (-2, (101, [162 chars]07))] != []\n\nFirst list contains 7 additional elements.\nFirst extra element 0:\n(-3, (121, 208), (121, 250))\n\n+ []\n- [(-3, (121, 208), (121, 250)),\n-  (-2, (101, 105), (101, 208)),\n-  (-1, (121, 2), (121, 105)),\n-  (0, (101, -101), (101, 2)),\n-  (1, (121, -204), (121, -101)),\n-  (2, (101, -307), (101, -204)),\n-  (3, (121, -350), (121, -307))] : C0_D43_BAND: c(p-1)..c(p), signed row identity, then frame transform\n",
+          "kind": "assertion"
+        },
+        {
+          "test": "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (axis='v', side=1)",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py\", line 138, in test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides\n    self.assertEqual(sorted(expected), sorted(actual),\nAssertionError: Lists differ: [(-3, (-250, 121), (-208, 121)), (-2, (-20[162 chars]21))] != []\n\nFirst list contains 7 additional elements.\nFirst extra element 0:\n(-3, (-250, 121), (-208, 121))\n\n+ []\n- [(-3, (-250, 121), (-208, 121)),\n-  (-2, (-208, 101), (-105, 101)),\n-  (-1, (-105, 121), (-2, 121)),\n-  (0, (-2, 101), (101, 101)),\n-  (1, (101, 121), (204, 121)),\n-  (2, (204, 101), (307, 101)),\n-  (3, (307, 121), (350, 121))] : C0_D43_BAND: c(p-1)..c(p), signed row identity, then frame transform\n",
+          "kind": "assertion"
+        },
+        {
+          "test": "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (axis='v', side=-1)",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py\", line 138, in test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides\n    self.assertEqual(sorted(expected), sorted(actual),\nAssertionError: Lists differ: [(-3, (-250, -121), (-208, -121)), (-2, (-[176 chars]21))] != []\n\nFirst list contains 7 additional elements.\nFirst extra element 0:\n(-3, (-250, -121), (-208, -121))\n\n+ []\n- [(-3, (-250, -121), (-208, -121)),\n-  (-2, (-208, -101), (-105, -101)),\n-  (-1, (-105, -121), (-2, -121)),\n-  (0, (-2, -101), (101, -101)),\n-  (1, (101, -121), (204, -121)),\n-  (2, (204, -101), (307, -101)),\n-  (3, (307, -121), (350, -121))] : C0_D43_BAND: c(p-1)..c(p), signed row identity, then frame transform\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (axis='u', side=1)",
+      "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (axis='u', side=-1)",
+      "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (axis='v', side=1)",
+      "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (axis='v', side=-1)"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/baseline-bridge",
+      "0456d59d7942964e3bf8b54629571c885df4b4876a2240279860177e7cab0bd6",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-tail/N2_I57/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 2.5511349510006767,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "ca25419410e75619c55b7e4347010b68b09adbaed75fd45286345ec4b9a028da",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides"
+      ],
+      "started": [
+        "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

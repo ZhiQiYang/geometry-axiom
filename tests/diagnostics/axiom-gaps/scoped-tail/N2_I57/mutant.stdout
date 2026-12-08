@@ -1,0 +1,95 @@
+test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides) ... 
+  test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides) (axis='u', side=1) ... FAIL
+  test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides) (axis='u', side=-1) ... FAIL
+  test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides) (axis='v', side=1) ... FAIL
+  test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides) (axis='v', side=-1) ... FAIL
+
+======================================================================
+FAIL: test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides) (axis='u', side=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py", line 138, in test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides
+    self.assertEqual(sorted(expected), sorted(actual),
+AssertionError: Lists differ: [(-3, (121, -250), (121, -208)), (-2, (101[162 chars]50))] != []
+
+First list contains 7 additional elements.
+First extra element 0:
+(-3, (121, -250), (121, -208))
+
++ []
+- [(-3, (121, -250), (121, -208)),
+-  (-2, (101, -208), (101, -105)),
+-  (-1, (121, -105), (121, -2)),
+-  (0, (101, -2), (101, 101)),
+-  (1, (121, 101), (121, 204)),
+-  (2, (101, 204), (101, 307)),
+-  (3, (121, 307), (121, 350))] : C0_D43_BAND: c(p-1)..c(p), signed row identity, then frame transform
+
+======================================================================
+FAIL: test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides) (axis='u', side=-1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py", line 138, in test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides
+    self.assertEqual(sorted(expected), sorted(actual),
+AssertionError: Lists differ: [(-3, (121, 208), (121, 250)), (-2, (101, [162 chars]07))] != []
+
+First list contains 7 additional elements.
+First extra element 0:
+(-3, (121, 208), (121, 250))
+
++ []
+- [(-3, (121, 208), (121, 250)),
+-  (-2, (101, 105), (101, 208)),
+-  (-1, (121, 2), (121, 105)),
+-  (0, (101, -101), (101, 2)),
+-  (1, (121, -204), (121, -101)),
+-  (2, (101, -307), (101, -204)),
+-  (3, (121, -350), (121, -307))] : C0_D43_BAND: c(p-1)..c(p), signed row identity, then frame transform
+
+======================================================================
+FAIL: test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides) (axis='v', side=1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py", line 138, in test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides
+    self.assertEqual(sorted(expected), sorted(actual),
+AssertionError: Lists differ: [(-3, (-250, 121), (-208, 121)), (-2, (-20[162 chars]21))] != []
+
+First list contains 7 additional elements.
+First extra element 0:
+(-3, (-250, 121), (-208, 121))
+
++ []
+- [(-3, (-250, 121), (-208, 121)),
+-  (-2, (-208, 101), (-105, 101)),
+-  (-1, (-105, 121), (-2, 121)),
+-  (0, (-2, 101), (101, 101)),
+-  (1, (101, 121), (204, 121)),
+-  (2, (204, 101), (307, 101)),
+-  (3, (307, 121), (350, 121))] : C0_D43_BAND: c(p-1)..c(p), signed row identity, then frame transform
+
+======================================================================
+FAIL: test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides) (axis='v', side=-1)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py", line 138, in test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides
+    self.assertEqual(sorted(expected), sorted(actual),
+AssertionError: Lists differ: [(-3, (-250, -121), (-208, -121)), (-2, (-[176 chars]21))] != []
+
+First list contains 7 additional elements.
+First extra element 0:
+(-3, (-250, -121), (-208, -121))
+
++ []
+- [(-3, (-250, -121), (-208, -121)),
+-  (-2, (-208, -101), (-105, -101)),
+-  (-1, (-105, -121), (-2, -121)),
+-  (0, (-2, -101), (101, -101)),
+-  (1, (101, -121), (204, -121)),
+-  (2, (204, -101), (307, -101)),
+-  (3, (307, -121), (350, -121))] : C0_D43_BAND: c(p-1)..c(p), signed row identity, then frame transform
+
+----------------------------------------------------------------------
+Ran 1 test in 6.728s
+
+FAILED (failures=4)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides"], "started": ["tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides"], "total": 1, "failures": [{"test": "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (axis='u', side=1)", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py\", line 138, in test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides\n    self.assertEqual(sorted(expected), sorted(actual),\nAssertionError: Lists differ: [(-3, (121, -250), (121, -208)), (-2, (101[162 chars]50))] != []\n\nFirst list contains 7 additional elements.\nFirst extra element 0:\n(-3, (121, -250), (121, -208))\n\n+ []\n- [(-3, (121, -250), (121, -208)),\n-  (-2, (101, -208), (101, -105)),\n-  (-1, (121, -105), (121, -2)),\n-  (0, (101, -2), (101, 101)),\n-  (1, (121, 101), (121, 204)),\n-  (2, (101, 204), (101, 307)),\n-  (3, (121, 307), (121, 350))] : C0_D43_BAND: c(p-1)..c(p), signed row identity, then frame transform\n", "kind": "assertion"}, {"test": "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (axis='u', side=-1)", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py\", line 138, in test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides\n    self.assertEqual(sorted(expected), sorted(actual),\nAssertionError: Lists differ: [(-3, (121, 208), (121, 250)), (-2, (101, [162 chars]07))] != []\n\nFirst list contains 7 additional elements.\nFirst extra element 0:\n(-3, (121, 208), (121, 250))\n\n+ []\n- [(-3, (121, 208), (121, 250)),\n-  (-2, (101, 105), (101, 208)),\n-  (-1, (121, 2), (121, 105)),\n-  (0, (101, -101), (101, 2)),\n-  (1, (121, -204), (121, -101)),\n-  (2, (101, -307), (101, -204)),\n-  (3, (121, -350), (121, -307))] : C0_D43_BAND: c(p-1)..c(p), signed row identity, then frame transform\n", "kind": "assertion"}, {"test": "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (axis='v', side=1)", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py\", line 138, in test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides\n    self.assertEqual(sorted(expected), sorted(actual),\nAssertionError: Lists differ: [(-3, (-250, 121), (-208, 121)), (-2, (-20[162 chars]21))] != []\n\nFirst list contains 7 additional elements.\nFirst extra element 0:\n(-3, (-250, 121), (-208, 121))\n\n+ []\n- [(-3, (-250, 121), (-208, 121)),\n-  (-2, (-208, 101), (-105, 101)),\n-  (-1, (-105, 121), (-2, 121)),\n-  (0, (-2, 101), (101, 101)),\n-  (1, (101, 121), (204, 121)),\n-  (2, (204, 101), (307, 101)),\n-  (3, (307, 121), (350, 121))] : C0_D43_BAND: c(p-1)..c(p), signed row identity, then frame transform\n", "kind": "assertion"}, {"test": "tests.test_panel_fill_grid_source.PanelFillGridSource.test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides (axis='v', side=-1)", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_grid_source.py\", line 138, in test_C0_D43_bands_use_panel_rows_on_both_axes_and_sides\n    self.assertEqual(sorted(expected), sorted(actual),\nAssertionError: Lists differ: [(-3, (-250, -121), (-208, -121)), (-2, (-[176 chars]21))] != []\n\nFirst list contains 7 additional elements.\nFirst extra element 0:\n(-3, (-250, -121), (-208, -121))\n\n+ []\n- [(-3, (-250, -121), (-208, -121)),\n-  (-2, (-208, -101), (-105, -101)),\n-  (-1, (-105, -121), (-2, -121)),\n-  (0, (-2, -101), (101, -101)),\n-  (1, (101, -121), (204, -121)),\n-  (2, (204, -101), (307, -101)),\n-  (3, (307, -121), (350, -121))] : C0_D43_BAND: c(p-1)..c(p), signed row identity, then frame transform\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

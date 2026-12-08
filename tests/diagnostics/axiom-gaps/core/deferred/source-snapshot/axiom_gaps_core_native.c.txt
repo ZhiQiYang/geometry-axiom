@@ -1,0 +1,60 @@
+/* Observable public K API assertions; no product source is included here. */
+#include "geometry.h"
+#include "grid.h"
+#include "named_values.h"
+#include <stdio.h>
+#include <string.h>
+
+#define CHECK(condition, description) do { \
+    if (!(condition)) { fprintf(stderr, "ASSERT %s\n", description); return 1; } \
+} while (0)
+
+static int named_identity(void)
+{
+    GeoNamedValues *store = geo_named_values_create();
+    CHECK(store != NULL, "D6b store creation");
+    CHECK(geo_named_values_put(store, "span_long", 37), "D6b declare exact source name");
+    const GeoNamedValue *exact = geo_named_values_find(store, "span_long");
+    CHECK(exact != NULL && exact->value == 37, "D6b complete name resolves declared value");
+    CHECK(geo_named_values_find(store, "span") == NULL,
+          "D6b unknown shorter name must not bind to an existing name prefix");
+    CHECK(geo_named_values_count(store) == 1, "D6b lookup leaves definitions unchanged");
+    geo_named_values_destroy(store);
+    puts("PASS D6b exact source name resolved; missing prefix rejected; definitions unchanged");
+    return 0;
+}
+
+static int undeclared_axis(void)
+{
+    GeoFiniteSequence absent = {.kind=GEO_SEQUENCE_NONE};
+    GeoFiniteSequence zero_lines = {.kind=GEO_SEQUENCE_BODY_GAP, .anchor=0, .body=10, .gap=0};
+    GeoCoord lines[64]; size_t count = 97;
+    GeoGridStatus status = geo_finite_sequence(&absent, 0, 10, lines, 64, &count);
+    CHECK(status == GEO_GRID_NO_SOURCE, "D10 undeclared finite axis returns NO_SOURCE, not a solved empty sequence");
+    CHECK(count == 0, "D10 absent source has no output lines");
+    status = geo_finite_sequence(&zero_lines, 0, 10, lines, 64, &count);
+    CHECK(status == GEO_GRID_OK && count == 0, "D10 declared source with zero lines remains a valid source");
+    puts("PASS D10 undeclared axis is NO_SOURCE; declared zero-line source is OK");
+    return 0;
+}
+
+static int maximum_subdivision(void)
+{
+    GeoCoord lines[64]; size_t count = 97;
+    GeoGridStatus status = geo_interval_subdivide(0, 130, 65, lines, 64, &count);
+    CHECK(status == GEO_GRID_OK, "D19 65 exact parts fit the supported capacity of 64 inner lines");
+    CHECK(count == 64, "D19 maximum subdivision preserves every inner line");
+    for (size_t i = 0; i < count; ++i)
+        CHECK(lines[i] == (GeoCoord)(2 * (i + 1)), "D19 maximum subdivision keeps exact coordinates and indices");
+    puts("PASS D19 n=65 yields all 64 exact inner coordinates 2,4,...,128");
+    return 0;
+}
+
+int main(int argc, char **argv)
+{
+    if (argc != 2) return 2;
+    if (!strcmp(argv[1], "D6b")) return named_identity();
+    if (!strcmp(argv[1], "D10")) return undeclared_axis();
+    if (!strcmp(argv[1], "D19")) return maximum_subdivision();
+    return 2;
+}

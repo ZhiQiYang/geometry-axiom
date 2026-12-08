@@ -1,0 +1,111 @@
+{
+  "id": "H-ID-EDGE-PIN",
+  "clauses": [
+    "R57"
+  ],
+  "source": "geometry-web/identity-ledger.js",
+  "old": "if (boundaryStatus !== \"continuous\" || pinsEqual !== true) return []; /* 指紋變不預填邊 */",
+  "new": "if (boundaryStatus !== \"continuous\") return []; /* 指紋變不預填邊 */",
+  "tests": [
+    "tests/test_model_source_identity.js",
+    "tests/test_model_identity_review.js"
+  ],
+  "scope": "身分連續但內容改變不能沿用舊邊",
+  "runtime": "node",
+  "source_sha256": "3bcf673afb2a2e63263945762604c07deb90f131686417ac290c071bcc4c6c9b",
+  "source_line": 137,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-EDGE-PIN/baseline.receipt.jsonl",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "d31f011d3188df9939c04823e73d2c18d5ae3fd26a0ea2dd98b4e6efe1092604",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "9bb9a98cfc6c33751e529c6e52de6f1336b28eaf4c4dd786086bded34eaa069b",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-EDGE-PIN/mutant.receipt.jsonl",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "edges stay empty unless the boundary stayed continuous with the same definition pin",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js",
+        "line": 158,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n\n4 !== 0\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n\n4 !== 0\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n\n4 !== 0\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n4 !== 0\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js:161:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      },
+      {
+        "type": "test:fail",
+        "name": "撤掉實作：定義指紋變仍預填邊",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js",
+        "line": 166,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n\n4 !== 0\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n\n4 !== 0\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n\n4 !== 0\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n4 !== 0\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js:167:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "967a15581955c2905a13c53c856d88d4322680d6f2578da74331bff58525600b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-EDGE-PIN/restored.receipt.jsonl",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "96128c6093ecd6dc4d0d2822601ca116d16b5b81dedb15a2ab429adfd1ab7421",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

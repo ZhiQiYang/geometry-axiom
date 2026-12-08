@@ -1,0 +1,24 @@
+test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors (tests.test_engineering_core.EngineeringCore.test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors)
+D26-D28/R31: upgrades are explicit and each override is reversible. ... FAIL
+
+======================================================================
+FAIL: test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors (tests.test_engineering_core.EngineeringCore.test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors)
+D26-D28/R31: upgrades are explicit and each override is reversible.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_engineering_core.py", line 245, in test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors
+    self.assertEqual((915, 1830, 3), (grid["uDefinition"]["panel"], grid["vDefinition"]["panel"], grid["uDefinition"]["gap"]))
+AssertionError: Tuples differ: (915, 1830, 3) != (1830, 915, 3)
+
+First differing element 0:
+915
+1830
+
+- (915, 1830, 3)
++ (1830, 915, 3)
+
+----------------------------------------------------------------------
+Ran 1 test in 5.257s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_engineering_core.EngineeringCore.test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors"], "started": ["tests.test_engineering_core.EngineeringCore.test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors"], "total": 1, "failures": [{"test": "tests.test_engineering_core.EngineeringCore.test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_engineering_core.py\", line 245, in test_fixed_versions_face_and_object_overrides_preserve_concrete_anchors\n    self.assertEqual((915, 1830, 3), (grid[\"uDefinition\"][\"panel\"], grid[\"vDefinition\"][\"panel\"], grid[\"uDefinition\"][\"gap\"]))\nAssertionError: Tuples differ: (915, 1830, 3) != (1830, 915, 3)\n\nFirst differing element 0:\n915\n1830\n\n- (915, 1830, 3)\n+ (1830, 915, 3)\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

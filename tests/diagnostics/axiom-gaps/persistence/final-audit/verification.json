@@ -1,0 +1,107 @@
+[
+  {
+    "id": "FINAL_D58",
+    "clause": "D58",
+    "axiom_lf_line": 1112,
+    "verdict": "killed_existing",
+    "existing_method": "tests.test_assembly_bay_repeat.BayRepeat.test_br01_exact_rectangle_native_preview_and_confirm",
+    "expected_witness": "KILLER[br01:all-bays]",
+    "returncodes": [
+      0,
+      1,
+      0
+    ],
+    "receipt": "tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_D58/result.json",
+    "line": 622,
+    "source": "geometry-templates/woodworking/native/assembly.c",
+    "source_hash_current": true,
+    "test_hashes_current": true,
+    "raw_output_hashes_current": true,
+    "source_closure_restored": true,
+    "scope_note": "Only this existing real bridge method. No new test, oracle alteration, or whole-suite claim."
+  },
+  {
+    "id": "FINAL_I69",
+    "clause": "I69",
+    "axiom_lf_line": 2024,
+    "verdict": "killed_existing",
+    "existing_method": "tests.test_assembly_bay_repeat.BayRepeat.test_br08_partial_width_band_is_not_a_bay",
+    "expected_witness": "KILLER[br08:full-width-coverage]",
+    "returncodes": [
+      0,
+      1,
+      0
+    ],
+    "receipt": "tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_I69/result.json",
+    "line": 620,
+    "source": "geometry-templates/woodworking/native/assembly.c",
+    "source_hash_current": true,
+    "test_hashes_current": true,
+    "raw_output_hashes_current": true,
+    "source_closure_restored": true,
+    "scope_note": "Only this existing real bridge method. No new test, oracle alteration, or whole-suite claim."
+  },
+  {
+    "id": "FINAL_R55",
+    "clause": "R55",
+    "axiom_lf_line": 2755,
+    "verdict": "killed_existing",
+    "existing_method": "tests.test_assembly_bay_repeat.BayRepeat.test_br04_new_ids_append_in_primary_then_sorted_tuple_order",
+    "expected_witness": "KILLER[br04:new-order]",
+    "returncodes": [
+      0,
+      1,
+      0
+    ],
+    "receipt": "tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_R55/result.json",
+    "line": 610,
+    "source": "geometry-templates/woodworking/native/assembly.c",
+    "source_hash_current": true,
+    "test_hashes_current": true,
+    "raw_output_hashes_current": true,
+    "source_closure_restored": true,
+    "scope_note": "Only this existing real bridge method. No new test, oracle alteration, or whole-suite claim."
+  },
+  {
+    "id": "FINAL_D64",
+    "clause": "D64",
+    "axiom_lf_line": 2496,
+    "verdict": "killed_existing",
+    "existing_method": "tests.test_grid_card_reference.GridCardReference.test_CR25_EXPLICIT_REVERSED_MAPPING",
+    "expected_witness": "EXPLICIT_REVERSED_MAPPING",
+    "returncodes": [
+      0,
+      1,
+      0
+    ],
+    "receipt": "tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_D64/result.json",
+    "line": 285,
+    "source": "geometry-core/kernel/grid_store.c",
+    "source_hash_current": true,
+    "test_hashes_current": true,
+    "raw_output_hashes_current": true,
+    "source_closure_restored": true,
+    "scope_note": "Only this existing real bridge method. No new test, oracle alteration, or whole-suite claim."
+  },
+  {
+    "id": "FINAL_I71",
+    "clause": "I71",
+    "axiom_lf_line": 2057,
+    "verdict": "killed_existing",
+    "existing_method": "tests.test_identity_ledger.IdentityLedgerTests.test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds",
+    "expected_witness": "test_epoch_already_in_marks_is_rejected_and_another_epoch_succeeds",
+    "returncodes": [
+      0,
+      1,
+      0
+    ],
+    "receipt": "tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_I71/result.json",
+    "line": 354,
+    "source": "geometry-app/native/identity_ledger.inc",
+    "source_hash_current": true,
+    "test_hashes_current": true,
+    "raw_output_hashes_current": true,
+    "source_closure_restored": true,
+    "scope_note": "Only this existing real bridge method. No new test, oracle alteration, or whole-suite claim."
+  }
+]

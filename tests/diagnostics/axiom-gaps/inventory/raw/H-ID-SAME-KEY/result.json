@@ -1,0 +1,111 @@
+{
+  "id": "H-ID-SAME-KEY",
+  "clauses": [
+    "R57"
+  ],
+  "source": "geometry-web/identity-ledger.js",
+  "old": "else if (node && node.incarnation === root.incarnation) status = \"continuous\";",
+  "new": "else if (node) status = \"continuous\";",
+  "tests": [
+    "tests/test_model_source_identity.js",
+    "tests/test_model_identity_review.js"
+  ],
+  "scope": "同kind/id但不同記號須replaced，不可推定continuous",
+  "runtime": "node",
+  "source_sha256": "3bcf673afb2a2e63263945762604c07deb90f131686417ac290c071bcc4c6c9b",
+  "source_line": 124,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-SAME-KEY/baseline.receipt.jsonl",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "4cef2d2e66ec9e3662f0d374c8455436bf0df0523645ee983fbf3bbb72545f2b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "ca1f25d4cbbd4bc40e3eb789f10146731b5ac9119e0ad91898ab180d31cc07f2",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-SAME-KEY/mutant.receipt.jsonl",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "R362_CURRENT_MARK: replaced to replaced with a different current mark is stale",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js",
+        "line": 10,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'continuous'\n- 'replaced'\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'continuous'\n- 'replaced'\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'continuous'\n- 'replaced'\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'continuous'\n- 'replaced'\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_model_identity_review.js:12:10)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.start (node:internal/test_runner/test:1262:17)\n    at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)",
+            "cause": null
+          }
+        }
+      },
+      {
+        "type": "test:fail",
+        "name": "unknown, absent, replaced and conflict keep the saved id and are not prefilled",
+        "file": "/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js",
+        "line": 121,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'continuous'\n- 'replaced'\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'continuous'\n- 'replaced'\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n+ actual - expected\n\n+ 'continuous'\n- 'replaced'\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'continuous'\n- 'replaced'\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_model_source_identity.js:136:12)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "552b38532cbd9b51f3816f02cd6ad5a430ed90758045aff7ae526172a018d2b2",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bsny3tvb/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-ID-SAME-KEY/restored.receipt.jsonl",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "a8cc1110f559ba763ab2365acfd51710e54d8ff9d73c8990188235e9c36d5740",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

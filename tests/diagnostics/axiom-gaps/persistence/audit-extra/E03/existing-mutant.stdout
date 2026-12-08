@@ -1,0 +1,391 @@
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✔ R06 integration keeps explicit K1 reader options (4.735164ms)
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✔ R06 integration preserves R41 and cutting through fresh archive read (46.643879ms)
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✔ R06 integration keeps finite PF-H guards with cutting (10.827333ms)
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✔ R06 integration shares format 19 without requiring unrelated room drafts (4.769516ms)
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✔ R06 integration shares format 19 without requiring unrelated repeat data (20.575179ms)
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✔ R06 integration retains room and repeat drafts together in format 19 (76.710293ms)
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✔ R06 integration rejects missing owners and downgrade in shared format 19 (50.597681ms)
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✔ R06 integration prepare forwards both PF-H and cutting contracts (16.506609ms)
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✔ R06 integration cancels on lease project or revision changes without confirm (19.322301ms)
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✖ R06 integration preserves R08 import history and both draft owners (16.689204ms)
+✔ R06 integration retains R08 pending dirty and scene notifications (2.696663ms)
+MUTATION_READ E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✖ R06 integration keeps cutting highwater across repeat draft undo redo (16.422363ms)
+MUTATION_LOADED E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✔ draft-only projects require assembly capability and format 7, preserving incomplete values (24.846043ms)
+✔ scene authoring survives capability inference and coexists with prior capabilities (7.335342ms)
+✔ draft capability stripping, old format, unknown schema and duplicate IDs reject (16.827042ms)
+✖ assembly drafts and native confirmation share undo and redo without losing incomplete edits (3.47127ms)
+✔ assembly ParameterRef preserves the complete uint32 identity range through archive reopen (15.075073ms)
+✔ assembly ParameterRef rejects malformed and out-of-range identities independently on either field (1.554853ms)
+✔ zero ParameterRef support does not relax positive assembly identities or null source handling (0.908709ms)
+✔ binding create/update intent and exact original source survive formal archive reopen (7.142641ms)
+✔ binding intent rejects unknown modes, malformed sources, wrong IDs and rule attachments (1.185657ms)
+✔ generation draft archive preserves typed incomplete sources and requires format 8 (8.991607ms)
+✔ owned scene syntax infers generation capability even when requires is stripped (7.555624ms)
+✔ experimental format 8 without generation capability and malformed instance sources reject (2.61555ms)
+✔ R06 R41 exact outer edge keys survive draft Save and fresh archive reopen (37.456973ms)
+✔ R06 BR12 draft-only Save declares both capabilities and preserves raw indices (2.791075ms)
+✔ R06 BR12 recognized format refuses each stripped capability and every downgrade (11.043588ms)
+✔ R06 BR12 mixed grid collection card capability and repeat draft retain every component (32.027017ms)
+✔ R06 BR12 native repeat owned records cannot hide missing declarations (4.808734ms)
+✔ R06 BR10 draft shape permits incomplete raw values but refuses disguised schema (0.826646ms)
+✔ R06 BR10 raw drafts distinguish an unselected reference from actual ID zero (8.205312ms)
+✔ R06 BR12 a scenario-only repeat draft closes both capabilities over its snapshot (7.30758ms)
+✔ R06 BR15 legacy generation fixture payload bytes and format remain unchanged (2.851757ms)
+MUTATION_LOADED E03 geometry-web/project-store.js 7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686
+✔ R06 workspace selects and restores exact derived outer edge keys (14.253404ms)
+✔ actual instance creation consumes the template before ID allocation and preserves host provenance (2.49566ms)
+✔ instance policy rejection preserves the old draft and preview before ID allocation (5.114927ms)
+✔ editing saved instance data bypasses creation defaults and retains its exact fingerprint (1.639159ms)
+✔ late instance allocation discards its result after a local edit (6.420023ms)
+✔ confirming and incomplete bindings do not request instance recipes or IDs (2.8874ms)
+✔ actual binding switch consumes injected compatibility and endpoint policies (2.358673ms)
+✔ context entry pins the displayed exact version and leaves all material input explicitly unset (2.728721ms)
+✔ same tuple changed or missing context source rejects before old input flush token cancellation and native allocation (8.657714ms)
+✔ a repeated rejected context entry keeps the original displayed fingerprint (2.168717ms)
+✔ late context entry discards results after selection project or old-owner edit changes (7.43369ms)
+✔ double context activation creates only one draft and one native ID request (8.833609ms)
+✔ declining the existing leave gate preserves the old draft owner and pending token (2.048306ms)
+✔ new and copied rules/bindings skip interleaved native and draft IDs after uint32 wrap (12.898668ms)
+✔ reserved MAX wraps to a positive free ID without exceeding uint32 (3.130716ms)
+✔ new rule versions retain identity, reserve draft versions and reject the version ceiling atomically (4.677617ms)
+✔ local slot/member/joint controls wrap MAX without changing existing identities (2.839598ms)
+✔ a new or legacy binding draft never previews an update to a subsequently occupied ID (3.002964ms)
+✔ explicit binding edits keep identity and reject changed, removed or replaced source values (4.411887ms)
+✔ unchanged explicit binding edits and unoccupied legacy creations reach revision-scoped preview (4.109382ms)
+✔ missing native binding fingerprint refuses an explicit edit without submitting or discarding its draft (1.514893ms)
+✔ binding creation rejects replaced or removed captured rules without changing the active draft or history (6.10632ms)
+✔ binding creation refuses malformed fixed rule identities and absent native fingerprints (14.472444ms)
+✔ new binding drafts retain the exact fresh rule provenance for both selected and null-source creation (39.766693ms)
+✔ binding preview rejects changed, removed, or mismatched captured rule provenance before any submission (6.131898ms)
+✔ explicit binding rule mapping captures only the applied selection and persists provenance-only changes (3.486483ms)
+✔ legacy null rule provenance still previews through native validation and existing binding edits keep their intent (3.764902ms)
+✔ binding rule provenance accepts uint32 MAX and rejects malformed stored refs before preview submission (8.753188ms)
+✖ explicit new-version mapping keeps typed sources and its fixed provenance through undo and redo (4.941606ms)
+✔ late binding allocation after a project switch never inserts its captured rule into the new project (9.195865ms)
+✔ published binding edits reject changed captured rule contents before flushing or allocating (2.786638ms)
+✔ published binding edits require a valid previously displayed native rule fingerprint (1.734203ms)
+✔ repeated published binding edit attempts retain the first captured rule despite fresh reads (1.072246ms)
+✔ published edit handlers pin the displayed rule before any refresh and reject repeated old UI clicks (3.400873ms)
+✔ a missing displayed rule fingerprint cannot be upgraded by retry but a fresh reopen can edit (5.122507ms)
+✔ published binding edit provenance survives archive and rejects a same-value recreation with changed rule contents (6.773105ms)
+✔ explicit published binding version mapping updates its rule pin while retaining edit intent (2.306826ms)
+✖ confirm locks actual handlers, inputs, navigation and repeated clicks until reply (4.004944ms)
+✔ a same-workspace external draft switch never cleans the newly selected draft (1.874605ms)
+✔ an external edit after submission survives both active and persisted content checks (4.043953ms)
+✔ late confirm in a replaced project does not delete or redraw the new context (1.213899ms)
+✔ a rejected confirm preserves drafts, drops its old token and permits closing (1.363865ms)
+✔ an unresolved transport result keeps editing locked and never resends on recovery (252.220214ms)
+✔ known committed result plus refresh failure never claims its removed draft was retained (253.243237ms)
+✔ endpoint and direction choices change drawn SVG attributes, not only text (1.78683ms)
+✔ all four sides and ortho-split preserve exact occurrence and endpoint identities (1.24279ms)
+✔ candidate impact renders external and transitive geometry without selecting instance members (9.881245ms)
+✔ missing complete native candidate refuses confirmation and preserves the draft (1.531485ms)
+✔ source-only instance edit keeps unchanged owned geometry in the preview (1.402491ms)
+✔ surface-only reassignment names both placements in the visible geometry diff (5.689525ms)
+✔ repeated-bay preview accepts kept timbers of an existing single-layout instance (1.956745ms)
+✔ legacy member identity is accepted only for a single-layout instance (1.285846ms)
+✔ instance source row names the picked references instead of the raw record (1.389331ms)
+✔ same-value source switches show old/new typed IDs and fixed material versions (1.953641ms)
+✔ source and value changes are separate for A/B, unset and complete no-op (5.526549ms)
+✔ source names are escaped and identical names do not hide distinct identities (1.039905ms)
+✔ known rule and binding refusals read as sentences; the bare rejection summary is listed only when it is alone (1.749704ms)
+✔ a refused preview lists the readable reason once and keeps the raw native violations in the debug details (1.148479ms)
+ℹ tests 91
+ℹ suites 0
+ℹ pass 86
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 899.777111
+
+✖ failing tests:
+
+test at tests/test_assembly_main_integration.js:206:1
+✖ R06 integration preserves R08 import history and both draft owners (16.689204ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      attachments: {
+        'cutting-settings': {
+          kind: 'cutting-settings',
+          schema: 'cutting-settings/1',
+  ...
+      },
+  +   draft: []
+  -   draft: [
+  -     {
+  -       base_ref: null,
+  -       data: {
+  -         bindingId: 1,
+  -         id: 2,
+  -         layout: 'bay-repeat',
+  -         name: '匯入前的未提交草稿',
+  -         omit: [],
+  -         primaries: [
+  -           {
+  -             at: {
+  -               edgeKey: [
+  -                 [
+  -                   'e3',
+  -                   0,
+  -                   2
+  -                 ],
+  -                 [
+  -                   'b20:u+',
+  -                   0,
+  -                   1
+  -                 ]
+  -               ],
+  -               kind: 'outline-edge'
+  -             },
+  -             ends: {
+  -               finish: {
+  -                 id: null,
+  -                 kind: 'timber'
+  -               },
+  -               start: {
+  -                 id: null,
+  -                 kind: 'timber'
+  -               }
+  -             },
+  -             key: 1
+  -           }
+  -         ],
+  -         rule: {
+  -           fingerprint: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  -           id: 1,
+  -           version: 1
+  -         },
+  -         secondaryLines: [],
+  -         surfaceId: 10
+  -       },
+  -       id: 'r06-main-integration',
+  -       kind: 'instance',
+  -       updated_at: '2026-11-03T00:00:00Z'
+  -     }
+  -   ]
+    }
+  
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_assembly_main_integration.js:215:42)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { draft: [], attachments: { 'room-candidates': [Object], 'cutting-settings': [Object] } },
+    expected: { draft: [ [Object] ], attachments: { 'cutting-settings': [Object], 'room-candidates': [Object] } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_assembly_main_integration.js:245:1
+✖ R06 integration keeps cutting highwater across repeat draft undo redo (16.422363ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     base_ref: null,
+  -     data: {
+  -       bindingId: 1,
+  -       id: 2,
+  -       layout: 'bay-repeat',
+  -       name: '保留完整來源鍵',
+  -       omit: [],
+  -       primaries: [
+  -         {
+  -           at: {
+  -             edgeKey: [
+  -               [
+  -                 'e3',
+  -                 0,
+  -                 2
+  -               ],
+  -               [
+  -                 'b20:u+',
+  -                 0,
+  -                 1
+  -               ]
+  -             ],
+  -             kind: 'outline-edge'
+  -           },
+  -           ends: {
+  -             finish: {
+  -               id: null,
+  -               kind: 'timber'
+  -             },
+  -             start: {
+  -               id: null,
+  -               kind: 'timber'
+  -             }
+  -           },
+  -           key: 1
+  -         }
+  -       ],
+  -       rule: {
+  -         fingerprint: 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+  -         id: 1,
+  -         version: 1
+  -       },
+  -       secondaryLines: [],
+  -       surfaceId: 10
+  -     },
+  -     id: 'r06-main-integration',
+  -     kind: 'instance',
+  -     updated_at: '2026-11-03T00:00:00Z'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_assembly_main_integration.js:252:9)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { id: 'r06-main-integration', kind: 'instance', base_ref: null, updated_at: '2026-11-03T00:00:00Z', data: [Object] } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_assembly_project_store.js:22:1
+✖ assembly drafts and native confirmation share undo and redo without losing incomplete edits (3.47127ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   {
+  -     base_ref: null,
+  -     data: {
+  -       id: 1,
+  -       joints: [],
+  -       members: [],
+  -       name: '未完成',
+  -       slots: [],
+  -       version: 1
+  -     },
+  -     id: 'draft-1',
+  -     kind: 'rule',
+  -     updated_at: '2026-10-01T00:00:00Z'
+  -   }
+  - ]
+  
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_assembly_project_store.js:26:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ { id: 'draft-1', kind: 'rule', base_ref: null, data: [Object], updated_at: '2026-10-01T00:00:00Z' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_assembly_workspace.js:7:23
+✖ explicit new-version mapping keeps typed sources and its fixed provenance through undo and redo (4.941606ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   base_ref: {
+  -     fingerprint: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  -     id: 1,
+  -     version: 1
+  -   },
+  -   binding_intent: {
+  -     mode: 'create'
+  -   },
+  -   data: {
+  -     id: 3,
+  -     name: '',
+  -     rule: {
+  -       id: 1,
+  -       version: 1
+  -     },
+  -     slots: [
+  -       {
+  -         A: {
+  -           fieldId: 0,
+  -           kind: 'parameter',
+  -           parameterId: 0
+  -         },
+  -         B: null,
+  -         contactFace: null,
+  -         orientation: null,
+  -         slotId: 1
+  -       },
+  -       {
+  -         A: null,
+  -         B: {
+  -           field: 'B',
+  -           id: 4,
+  -           kind: 'material',
+  -           version: 2
+  -         },
+  -         contactFace: null,
+  -         orientation: null,
+  -         slotId: 2
+  -       }
+  -     ]
+  -   },
+  -   id: 'fa3dbc74-e4c1-4485-b72d-5f8184ad3557',
+  -   kind: 'binding',
+  -   updated_at: '2026-12-08T09:25:13.116Z'
+  - }
+  
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_assembly_workspace.js:340:63)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { id: 'fa3dbc74-e4c1-4485-b72d-5f8184ad3557', kind: 'binding', base_ref: { id: 1, version: 1, fingerprint: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }, data: { id: 3, name: '', rule: [Object], slots: [Array] }, updated_at: '2026-12-08T09:25:13.116Z', binding_intent: { mode: 'create' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_assembly_workspace.js:7:23
+✖ confirm locks actual handlers, inputs, navigation and repeated clicks until reply (4.004944ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'draft-A',
+  -   'draft-B'
+  - ]
+  
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/test_assembly_workspace.js:470:51)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'draft-A', 'draft-B' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

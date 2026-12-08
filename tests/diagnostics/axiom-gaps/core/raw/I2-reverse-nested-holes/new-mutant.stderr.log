@@ -1,0 +1,17 @@
+test_I2_nested_holes_are_invalid_in_either_declaration_order (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_I2_nested_holes_are_invalid_in_either_declaration_order) ... FAIL
+
+======================================================================
+FAIL: test_I2_nested_holes_are_invalid_in_either_declaration_order (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_I2_nested_holes_are_invalid_in_either_declaration_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 70, in test_I2_nested_holes_are_invalid_in_either_declaration_order
+    self.assert_invalid("REGION_HOLE_OVERLAP", lambda:
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 26, in assert_invalid
+    with self.assertRaises(EvaluationError) as error:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: EvaluationError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

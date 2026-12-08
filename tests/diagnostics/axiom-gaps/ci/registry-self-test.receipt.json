@@ -1,0 +1,12 @@
+{
+  "command": [
+    "python",
+    "-B",
+    "tests/registry_migrate.py",
+    "self-test",
+    "--report",
+    "tests/diagnostics/axiom-gaps/ci/registry-self-test.json"
+  ],
+  "exit_code": 1,
+  "seconds": 6.638298597000357
+}

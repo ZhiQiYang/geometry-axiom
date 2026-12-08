@@ -1,0 +1,137 @@
+[
+  {
+    "id": "N_D12_DIRECT",
+    "clause": "D12",
+    "file": "current_geometry.c",
+    "old": "(unsigned)p->id, (long long)p->x, (long long)p->y);",
+    "new": "(unsigned)p->id, (long long)0, (long long)p->y);",
+    "tests": [
+      "tests.test_scene_import.SceneImportTests.test_saved_canvas_positions_replace_prior_positions_on_same_id"
+    ],
+    "scope": "正式 dump 的卡片 x 保存；不宣稱 D12 每類物件與幾何獨立性皆驗。",
+    "binary": "bridge"
+  },
+  {
+    "id": "N_I14_SCENE",
+    "clause": "I14",
+    "file": "current_geometry.c",
+    "old": "if (!exists) {\n        scene_error(path, line_no, \"canvas-pos 指的物件不存在\");",
+    "new": "if (false) {\n        scene_error(path, line_no, \"canvas-pos 指的物件不存在\");",
+    "tests": [
+      "_ax_i14_canvas_missing.scene"
+    ],
+    "scope": "既有parameter方法涵蓋缺失card，既有scene涵蓋缺失placement。",
+    "binary": "core"
+  },
+  {
+    "id": "DI_R53_OFFSET",
+    "clause": "R53",
+    "binary": "bridge",
+    "file": "geometry-web/definition_import_bridge.inc",
+    "old": "p->rules[q].to_version = (uint32_t)version;",
+    "new": "p->rules[q].to_version = (uint32_t)version + 1;",
+    "tests": [
+      "tests.test_definition_import.DefinitionImport.test_two_versions_share_one_new_rule_id"
+    ]
+  },
+  {
+    "id": "B_DATUM_SHIFTED",
+    "clause": "D6c/I7a",
+    "binary": "bridge",
+    "file": "geometry-core/kernel/datums.c",
+    "old": "(u?u:v)*(datum->position-origin)",
+    "new": "(u?u:v)*(datum->position+origin)",
+    "tests": [
+      "tests.test_datum_contract.DatumContract.test_floor_precedes_negative_axis_transform"
+    ],
+    "scope": "datum與placement交線換算使用世界原點差"
+  },
+  {
+    "id": "M27",
+    "desc": "深度側反轉:角材往面下長",
+    "old": "    Vector3 axis_b =\n        depth_side == SURFACE_DEPTH_POSITIVE_NORMAL\n            ? surface->frame.normal\n            : vector_negate(surface->frame.normal);\n\n    Vector3 axis_a = vector_cross(axis_b, axis_length);",
+    "new": "    Vector3 axis_b =\n        depth_side == SURFACE_DEPTH_POSITIVE_NORMAL\n            ? vector_negate(surface->frame.normal)\n            : surface->frame.normal;\n\n    Vector3 axis_a = vector_cross(axis_b, axis_length);",
+    "clause": "D7",
+    "tests": [
+      "subgrid-local.scene",
+      "ceiling-a.scene"
+    ],
+    "scope": "重新實跑既有突變的列明殺手；不借用歷史紅燈",
+    "file": "current_geometry.c"
+  },
+  {
+    "id": "M22",
+    "desc": "R6(d)：拿掉 FREE 擋面拒絕",
+    "file": "geometry-templates/woodworking/native/member_reference.c",
+    "old": "    if (stop->fixity == WOOD_STOP_FREE) {\n        snprintf(err, err_cap, \"跨距終點頂到自由邊\");",
+    "new": "    if (0) {\n        snprintf(err, err_cap, \"跨距終點頂到自由邊\");",
+    "clause": "I6",
+    "tests": [
+      "_test_free.scene",
+      "_edge_free.scene"
+    ],
+    "scope": "重新實跑既有突變的列明殺手；不借用歷史紅燈"
+  },
+  {
+    "id": "M33",
+    "desc": "I13：at-grid 軸向守門員反轉",
+    "file": "geometry-templates/woodworking/native/member_reference.c",
+    "old": "g.placement_id!=p.id||(a->ref_grid_axis==0)!=along)",
+    "new": "g.placement_id!=p.id||(a->ref_grid_axis==0)==along)",
+    "clause": "I12",
+    "tests": [
+      "subgrid-local.scene",
+      "_test_grid.scene"
+    ],
+    "scope": "重新實跑既有突變的列明殺手；不借用歷史紅燈"
+  },
+  {
+    "id": "M58",
+    "desc": "R21：between 不再要求跨距落在合法區間內(可穿過實體)",
+    "file": "geometry-templates/woodworking/native/member_reference.c",
+    "old": "                bool inside = false;",
+    "new": "                bool inside = true;",
+    "clause": "D18",
+    "tests": [
+      "demo-two-timbers.scene",
+      "_ax_i5_notch_cell_corners_on_ring.scene"
+    ],
+    "scope": "重新實跑既有突變的列明殺手；不借用歷史紅燈"
+  },
+  {
+    "id": "R14_NATIVE_PANEL_BODY_AS_PITCH",
+    "clause": "D19a/R23",
+    "binary": "bridge",
+    "file": "geometry-core/kernel/grid_store.c",
+    "old": "{ return axis->source == GEO_GRID_SOURCE_REPEAT ? axis->step : geo_period_pitch(axis->body, axis->gap); }",
+    "new": "{ return axis->source == GEO_GRID_SOURCE_REPEAT ? axis->step : axis->body; }",
+    "tests": [
+      "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines"
+    ],
+    "scope": "來源子規則在真native bridge與既有斷言實跑"
+  },
+  {
+    "id": "R14_NATIVE_SKIP_DIVISIBILITY",
+    "clause": "I25a",
+    "binary": "bridge",
+    "file": "geometry-core/kernel/grid_store.c",
+    "old": "for (int axis = 0; axis < 2; ++axis) if (geo_grid_axis_pitch(&system->axis[axis]) % rule->divisions[axis]) {",
+    "new": "for (int axis = 0; axis < 2; ++axis) if (system->axis[axis].source != GEO_GRID_SOURCE_REPEAT_BODY_GAP && geo_grid_axis_pitch(&system->axis[axis]) % rule->divisions[axis]) {",
+    "tests": [
+      "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_04_nonintegral_full_pitch_never_rounds_or_allocates_remainder"
+    ],
+    "scope": "來源子規則在真native bridge與既有斷言實跑"
+  },
+  {
+    "id": "R14_NATIVE_STAGGER_SCOPE_OPENED",
+    "clause": "I25",
+    "binary": "bridge",
+    "file": "geometry-core/kernel/grid_store.c",
+    "old": "if (!geo_grid_axis_is_infinite(&system->axis[axis]) || system->axis[axis].stagger_set) {",
+    "new": "if (!geo_grid_axis_is_infinite(&system->axis[axis])) {",
+    "tests": [
+      "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_05_missing_finite_and_d10b_sources_remain_rejected"
+    ],
+    "scope": "來源子規則在真native bridge與既有斷言實跑"
+  }
+]

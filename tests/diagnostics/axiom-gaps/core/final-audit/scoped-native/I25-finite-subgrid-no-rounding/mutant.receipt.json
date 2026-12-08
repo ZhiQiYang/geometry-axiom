@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-4aewe47n/mutant-bridge",
+    "eb9aecbf22a415f7d32f608bedcf8770dfb9fcb5c9b9c48766f70c62027f4d64",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/core/final-audit/scoped-native/I25-finite-subgrid-no-rounding/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.501632368000173,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "5b2baffc25f56f4867aecc3140e525ecdbf9540b2b1ca4acec687676270c8ec3",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+    ],
+    "started": [
+      "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit (divisions=(3, 1))",
+        "detail": "30]]]}, {'axis': 'u', 'index': 55, 'coordinate': 112, 'role': 'secondary', 'priority': 3, 'segments': [[[112, 0], [112, 130]]]}, {'axis': 'u', 'index': 56, 'coordinate': 114, 'role': 'secondary', 'priority': 3, 'segments': [[[114, 0], [114, 130]]]}, {'axis': 'u', 'index': 57, 'coordinate': 116, 'role': 'secondary', 'priority': 3, 'segments': [[[116, 0], [116, 130]]]}, {'axis': 'u', 'index': 58, 'coordinate': 118, 'role': 'secondary', 'priority': 3, 'segments': [[[118, 0], [118, 130]]]}, {'axis': 'u', 'index': 59, 'coordinate': 120, 'role': 'secondary', 'priority': 3, 'segments': [[[120, 0], [120, 130]]]}, {'axis': 'u', 'index': 60, 'coordinate': 122, 'role': 'secondary', 'priority': 3, 'segments': [[[122, 0], [122, 130]]]}, {'axis': 'u', 'index': 61, 'coordinate': 124, 'role': 'secondary', 'priority': 3, 'segments': [[[124, 0], [124, 130]]]}, {'axis': 'u', 'index': 62, 'coordinate': 126, 'role': 'secondary', 'priority': 3, 'segments': [[[126, 0], [126, 130]]]}, {'axis': 'u', 'index': 63, 'coordinate': 128, 'role': 'secondary', 'priority': 3, 'segments': [[[128, 0], [128, 130]]]}], 'dependencies': {'children': [], 'guides': [], 'timbers': []}}, 'after': {'id': 2, 'surface': 1, 'bindingId': None, 'indexSpace': 'ordinal', 'sourceSystem': None, 'origin': [0, 0], 'kind': 'subgrid', 'parentId': 1, 'latticeCell': None, 'cellMode': 'ordinal', 'cell': {'u': ['min', 'line:0'], 'v': ['min', 'line:0']}, 'divisions': {'u': 3, 'v': 1}, 'bounds': {'u': [0, 130], 'v': [0, 130]}, 'mainAlong': None, 'geometryMode': 'exact', 'geometryExact': True, 'u': [43, 86], 'uDefinition': {'source': 'subgrid', 'divisions': 3}, 'v': [], 'vDefinition': {'source': 'subgrid', 'divisions': 1}, 'lines': [{'axis': 'u', 'index': 0, 'coordinate': 43, 'role': 'secondary', 'priority': 3, 'segments': [[[43, 0], [43, 130]]]}, {'axis': 'u', 'index': 1, 'coordinate': 86, 'role': 'secondary', 'priority': 3, 'segments': [[[86, 0], [86, 130]]]}], 'dependencies': {'children': [], 'guides': [], 'timbers': []}}}], 'datums': [], 'gridSystems': [], 'gridBindings': [], 'boundaries': [], 'boundaryPairs': [], 'assembly': {'before': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [], 'bindings': [], 'instances': []}, 'after': {'capabilities': ['assembly-rule-authoring/1', 'assembly-timber-generation/1', 'assembly-bay-repeat/1'], 'limits': {'instances': 16, 'ownedTimbers': 512, 'worldTimbers': 512, 'instanceRecordBytes': 65535, 'bayPrimaries': 12, 'baySecondaryLines': 24, 'bayOmit': 24}, 'rules': [], 'bindings': [], 'instances': []}}, 'bayCells': [], 'sectionProfiles': {'before': {'profiles': [], 'members': [], 'runs': []}, 'after': {'profiles': [], 'members': [], 'runs': []}, 'warnings': [], 'diagnosticsComplete': True, 'violations': []}, 'violations': []}, 'deletedObjects': []})\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit (divisions=(3, 1))"
+  ]
+}

@@ -1,0 +1,37 @@
+MUTATION_LOADED P12 geometry-templates/woodworking/cutting.js a0b61790c2968ca1cb062b815ef54bc44d14162da3e167361907424096d713e0
+✖ GAP_P12 I58: a 96-byte UTF-8 stock name is legal and survives the actual archive (2.740224ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 170.457434
+
+✖ failing tests:
+
+test at tests/integration/axiom_gaps_persistence.cjs:171:1
+✖ GAP_P12 I58: a 96-byte UTF-8 stock name is legal and survives the actual archive (2.740224ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted rejection: 96 UTF-8 bytes is a legal name
+  Actual message: "STOCK_INVALID：原材欄位、名稱、截面或可用長度不合法。"
+      at async TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:175:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: STOCK_INVALID：原材欄位、名稱、截面或可用長度不合法。
+        at fail (/tmp/axiom-gaps-20261209/geometry-templates/woodworking/cutting.js:13:49)
+        at Object.validateDeclarations (/tmp/axiom-gaps-20261209/geometry-templates/woodworking/cutting.js:25:155)
+        at Object.validate (/tmp/axiom-gaps-20261209/geometry-web/cutting-settings.js:15:40)
+        at validateRecord (/tmp/axiom-gaps-20261209/geometry-web/feature-attachments.js:334:35)
+        at Object.record (/tmp/axiom-gaps-20261209/geometry-web/feature-attachments.js:369:12)
+        at manifest (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:29:84)
+        at /tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:175:97
+        at waitForActual (node:assert:632:21)
+        at strict.doesNotReject (node:assert:789:39)
+        at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:175:16),
+    expected: undefined,
+    operator: 'doesNotReject',
+    diff: 'simple'
+  }

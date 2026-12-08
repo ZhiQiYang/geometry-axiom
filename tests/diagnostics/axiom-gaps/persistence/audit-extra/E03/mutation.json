@@ -1,0 +1,87 @@
+{
+  "id": "E03",
+  "clause": "I41",
+  "file": "geometry-web/project-store.js",
+  "old": "this.frame.context.assemblyDrafts = copy(frame.assemblyDrafts || []);",
+  "new": "this.frame.context.assemblyDrafts = [];",
+  "reason": "還原專案歷史時丟棄獨立編輯區的組構草稿。",
+  "tests": [
+    "tests/test_assembly_project_store.js",
+    "tests/test_assembly_workspace.js",
+    "tests/test_assembly_main_integration.js"
+  ],
+  "expected_witness": "assembly drafts and native confirmation share undo and redo without losing incomplete edits",
+  "source_sha256": "c0981913d15b8586848f039031e215afda615f1169db44e84896d0ff37b15840",
+  "mutant_sha256": "7c35859dd7b7d2011e85db4164abd8e6848391b7cc472a177e040f2c09410686",
+  "line": 1194,
+  "axiom_lf_line": 1711,
+  "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+  "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "existing_suite_sha256": {
+    "tests/test_assembly_project_store.js": "5d723ae891f7353ed366afe325f6d6b7bd2ccf5175caeaee8acd04450be96afe",
+    "tests/test_assembly_workspace.js": "47a598a1aee673730ef58adf887a6b71a45aa85eba93527f098be35b82bc05a7",
+    "tests/test_assembly_main_integration.js": "67f8bbdcefeea626ebf4d6bc2e459fc94e6fa2d7ece9f75e2fc38f3610e67998"
+  },
+  "scope_note": "Only recorded existing Node suites are covered. Engineering suite has two explicit real-native environment skips; those are not counted as verified. Session tests use controlled transport; native generator completeness is not claimed.",
+  "existing_baseline": {
+    "command": [
+      "node",
+      "--test",
+      "tests/test_assembly_project_store.js",
+      "tests/test_assembly_workspace.js",
+      "tests/test_assembly_main_integration.js"
+    ],
+    "returncode": 0,
+    "stdout": "existing-baseline.stdout",
+    "stderr": "existing-baseline.stderr",
+    "directory": "E03",
+    "counts": {
+      "tests": 91,
+      "pass": 91,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "existing_mutant": {
+    "command": [
+      "node",
+      "--require",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+      "--test",
+      "tests/test_assembly_project_store.js",
+      "tests/test_assembly_workspace.js",
+      "tests/test_assembly_main_integration.js"
+    ],
+    "returncode": 1,
+    "stdout": "existing-mutant.stdout",
+    "stderr": "existing-mutant.stderr",
+    "counts": {
+      "tests": 91,
+      "pass": 86,
+      "fail": 5,
+      "skipped": 0
+    }
+  },
+  "existing_restored": {
+    "command": [
+      "node",
+      "--test",
+      "tests/test_assembly_project_store.js",
+      "tests/test_assembly_workspace.js",
+      "tests/test_assembly_main_integration.js"
+    ],
+    "returncode": 0,
+    "stdout": "existing-restored.stdout",
+    "stderr": "existing-restored.stderr",
+    "counts": {
+      "tests": 91,
+      "pass": 91,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "mutation_executed": true,
+  "assertion_red": true,
+  "product_source_unchanged": true,
+  "status": "killed_existing"
+}

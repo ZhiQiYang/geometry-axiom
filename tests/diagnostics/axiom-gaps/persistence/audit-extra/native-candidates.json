@@ -1,0 +1,122 @@
+[
+  {
+    "id": "N_D12",
+    "clause": "D12",
+    "file": "current_geometry.c",
+    "old": "(unsigned)p->id, (long long)p->x, (long long)p->y);",
+    "new": "(unsigned)p->id, (long long)0, (long long)p->y);",
+    "reason": "dump 丟棄畫布 x，破壞場景完整保存與重開。",
+    "tests": [
+      "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen"
+    ],
+    "expected_witness": "test_matrix_scene_block_integrity_and_canvas_position_survive_reopen",
+    "scope": "正式 dump 的卡片 x 保存；不宣稱 D12 每類物件與幾何獨立性皆驗。",
+    "line": 10041,
+    "source_sha256": "8847f48f31cf6a62a9c5239432687e0dff11fc556424b34da23e968268e9a618",
+    "mutant_sha256": "b85cffcbe839360bcf8d1e48a277c163cebd8d55bebf20add08ebb671e36e03e",
+    "axiom_lf_line": 148,
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen"
+    ],
+    "environment": {
+      "GEOMETRY_TEST_BRIDGE": "<private freshly compiled bridge; see tests/_bridge.py freshness requirement>"
+    },
+    "status": "prepared_not_executed"
+  },
+  {
+    "id": "N_I14",
+    "clause": "I14",
+    "file": "current_geometry.c",
+    "old": "if (!exists) {\r\n        scene_error(path, line_no, \"canvas-pos 指的物件不存在\");",
+    "new": "if (false) {\r\n        scene_error(path, line_no, \"canvas-pos 指的物件不存在\");",
+    "reason": "取消 canvas-pos 目標存在性要求，接受不存在的卡片引用。",
+    "tests": [
+      "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen"
+    ],
+    "scenes": [
+      "_ax_i14_canvas_missing.scene"
+    ],
+    "expected_scene_rule": {
+      "scene": "_ax_i14_canvas_missing.scene",
+      "expect": "reject",
+      "error": "canvas-pos 指的物件不存在"
+    },
+    "expected_witness": "test_matrix_scene_block_integrity_and_canvas_position_survive_reopen",
+    "scope": "既有parameter方法涵蓋缺失card，既有scene涵蓋缺失placement。",
+    "line": 10112,
+    "source_sha256": "8847f48f31cf6a62a9c5239432687e0dff11fc556424b34da23e968268e9a618",
+    "mutant_sha256": "4f596735a680a8f1255431a3b94b6caab42eca0c19f1839ef69d052e724df244",
+    "axiom_lf_line": 1415,
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen"
+    ],
+    "environment": {
+      "GEOMETRY_TEST_BRIDGE": "<private freshly compiled bridge; see tests/_bridge.py freshness requirement>"
+    },
+    "status": "prepared_not_executed"
+  },
+  {
+    "id": "N_R1",
+    "clause": "R1",
+    "file": "geometry-web/workspace_view_bridge.inc",
+    "old": "count==4&&view_quad_contains(points,out->point))out->hit=out->owner;",
+    "new": "count==4&&view_quad_contains(points,out->point)&&!out->hit.root.kind)out->hit=out->owner;",
+    "reason": "後畫的角材／RC 不再覆蓋先前命中的面，變成保留第一個命中。",
+    "tests": [
+      "tests.test_workspace_view.WorkspaceViewNative.test_native_typed_roots_owner_and_holes"
+    ],
+    "expected_witness": "KILLER[painter_timber]",
+    "scope": "目前 typed workspace-view 真 draw/pick 路徑；不是舊 scene_pick_at 或JS mock。",
+    "line": 200,
+    "source_sha256": "92554d8030cc767fddafa352b4156b24327ae6ea1868be9e1f166121ef4ef64f",
+    "mutant_sha256": "a3f9a99995eb5d505511181d6e4cabb6004b018295a8bcf3960642a83266691a",
+    "axiom_lf_line": 2126,
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "tests.test_workspace_view.WorkspaceViewNative.test_native_typed_roots_owner_and_holes"
+    ],
+    "environment": {
+      "GEOMETRY_TEST_BRIDGE": "<private freshly compiled bridge; see tests/_bridge.py freshness requirement>"
+    },
+    "status": "prepared_not_executed"
+  },
+  {
+    "id": "N_R5",
+    "clause": "R5",
+    "file": "geometry-core/references.inc",
+    "old": "Coord best=radius+1; bool found=false;",
+    "new": "Coord best=COORD_LIMIT; bool found=false;",
+    "reason": "忽略吸附半徑，附近無合法引用仍吸附遠處，原應拒絕卻准入。",
+    "tests": [
+      "tests.test_reference_contract.ReferenceContract.test_drag_snap_writes_reference_or_refuses"
+    ],
+    "expected_witness": "test_drag_snap_writes_reference_or_refuses",
+    "scope": "真reference_snap選引用及無近鄰拒絕；不宣稱DATUM專屬拖曳路徑。",
+    "line": 1223,
+    "source_sha256": "10f2f841c688c728643a6ad7ce9959592fc199ad860e93712c3f5e2b6ab46127",
+    "mutant_sha256": "1696e255752b7cf24730c2a599089ade0910c92b4e34d410e90ae2719919b501",
+    "axiom_lf_line": 2175,
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "-v",
+      "tests.test_reference_contract.ReferenceContract.test_drag_snap_writes_reference_or_refuses"
+    ],
+    "environment": {
+      "GEOMETRY_TEST_BRIDGE": "<private freshly compiled bridge; see tests/_bridge.py freshness requirement>"
+    },
+    "status": "prepared_not_executed"
+  }
+]

@@ -1,0 +1,73 @@
+{
+  "id": "H-PROFILE-COMPLETE-RETRY",
+  "clauses": [
+    "I73"
+  ],
+  "source": "geometry-web/space_modeling.py",
+  "old": "_fail(\"SPACE_PROFILE_RUNS_INCOMPLETE\", \"每條拉伸件須恰有一個包絡及全部原生構件。\", clause=\"I73\")",
+  "new": "pass",
+  "tests": [
+    "tests/test_space_profile_runs.py"
+  ],
+  "scope": "已選拉伸件不得少構件而宣稱完整",
+  "runtime": "python",
+  "methods": [
+    "SpaceProfileRuns.test_q08_missing_member_is_never_partial_success"
+  ],
+  "source_sha256": "6a851292e2f25ca382555d1cf1c95eb4a89c22a0b8c95e16cb732625f1c4d874",
+  "source_line": 311,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-zkor4qel/audit-helper/python_judge.py",
+      "tests/test_space_profile_runs.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-PROFILE-COMPLETE-RETRY/baseline.receipt.json",
+      "SpaceProfileRuns.test_q08_missing_member_is_never_partial_success"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "bc30a0311836146fd397f6f617358f230652d2f8b6f42bfacb8ce66c2a82a138"
+  },
+  "mutant_sha256": "e6453d353f418e95309d7ca275046e6e7139a860fa2bcd793bad3f68fc8a3e06",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-zkor4qel/audit-helper/python_judge.py",
+      "tests/test_space_profile_runs.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-PROFILE-COMPLETE-RETRY/mutant.receipt.json",
+      "SpaceProfileRuns.test_q08_missing_member_is_never_partial_success"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_space_profile_runs.SpaceProfileRuns.test_q08_missing_member_is_never_partial_success",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "ModelError not raised : Q38JA_MEMBER_CLOSURE"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e0ddc2f8be1367de45e53990db13bd2de452dbc735914df3908adc83f3949e2b"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-zkor4qel/audit-helper/python_judge.py",
+      "tests/test_space_profile_runs.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-PROFILE-COMPLETE-RETRY/restored.receipt.json",
+      "SpaceProfileRuns.test_q08_missing_member_is_never_partial_success"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "1607336c9b096f8249308da7a0a672010bc404bc712915c90e58b77494e422ca"
+  },
+  "verdict": "killed"
+}

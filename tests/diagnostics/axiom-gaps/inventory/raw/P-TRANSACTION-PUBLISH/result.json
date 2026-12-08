@@ -1,0 +1,73 @@
+{
+  "id": "P-TRANSACTION-PUBLISH",
+  "clauses": [
+    "I30"
+  ],
+  "source": "geometry-core/geometry_kernel/transactions.py",
+  "old": "self._value = value\n            self._revision += 1",
+  "new": "self._value = self._value\n            self._revision += 1",
+  "tests": [
+    "tests/test_modeling_runtime.py"
+  ],
+  "scope": "確認候選後須發布已重算定義與全部受影響幾何",
+  "runtime": "python",
+  "methods": [
+    "ModelingAcceptance.test_transaction_preview_confirm_and_live_spec_recompute"
+  ],
+  "source_sha256": "08dc70beacbeddaa52ffcf5e893f99374e7c12d55273301e98ad95093fd39db9",
+  "source_line": 191,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-TRANSACTION-PUBLISH/baseline.receipt.json",
+      "ModelingAcceptance.test_transaction_preview_confirm_and_live_spec_recompute"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "912acb400587c92e562af75bbae317585b24c8912513ac819cfab4e33e559614"
+  },
+  "mutant_sha256": "b320b354d651a6efaa8d84bcbd339ade5f31a079fddf4fd5ce49b9c07d292b8a",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-TRANSACTION-PUBLISH/mutant.receipt.json",
+      "ModelingAcceptance.test_transaction_preview_confirm_and_live_spec_recompute"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "name": "test_modeling_runtime.ModelingAcceptance.test_transaction_preview_confirm_and_live_spec_recompute",
+        "type": "failure",
+        "exception": "AssertionError",
+        "message": "'1171200000' != '2342400000'\n- 1171200000\n+ 2342400000\n"
+      }
+    ],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "dca571c44876c66480a98a53cc332035c95ee1a0d0399dc8a1b4a2cb16c0f9f0"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-TRANSACTION-PUBLISH/restored.receipt.json",
+      "ModelingAcceptance.test_transaction_preview_confirm_and_live_spec_recompute"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "c749c5d7319ee1f0848c71adf1ce74d0d4c5828beb21274ab3286c9feb3a7f50"
+  },
+  "verdict": "killed"
+}

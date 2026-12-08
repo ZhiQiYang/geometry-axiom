@@ -1,0 +1,67 @@
+{
+  "id": "P-SHELL-CONNECTED",
+  "clauses": [
+    "I27",
+    "R25"
+  ],
+  "source": "geometry-core/geometry_kernel/geometry.py",
+  "old": "if require_connected and len(groups) != 1:",
+  "new": "if False:",
+  "tests": [
+    "tests/test_modeling_runtime.py"
+  ],
+  "scope": "殼必須經共享邊連通；移除最後連通分量守門",
+  "runtime": "python",
+  "methods": [
+    "ModelingAcceptance"
+  ],
+  "source_sha256": "7a0fcb0dea449ff1d767b9a47a358ba75f83f572ec3c3200b21768625f422daa",
+  "source_line": 325,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-j9k2r99n/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-SHELL-CONNECTED/baseline.receipt.json",
+      "ModelingAcceptance"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "4297578eb862082a129bbaeeecb61fc478dbe6de5df74908ddd3df37040a2a19"
+  },
+  "mutant_sha256": "346c014a08df6ed3448439efe5749cb6e40e468d95195b6f58f8efacedfed43f",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-j9k2r99n/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-SHELL-CONNECTED/mutant.receipt.json",
+      "ModelingAcceptance"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "dea0735e954032cc1421bacc836f97dfd5fa0e39cc6f5492c53ebb4766ee4050"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-j9k2r99n/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-SHELL-CONNECTED/restored.receipt.json",
+      "ModelingAcceptance"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "f07b7a9166f566f082f0a2c80a7440acf0ab0054031c4286e20853e4c942afea"
+  },
+  "verdict": "survived"
+}

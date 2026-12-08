@@ -1,0 +1,36 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/baseline-bridge",
+    "0bae2e32ee6dc4a83053b3cc097a8f7e2b37948655fae93ad7bbee8bd72deae7",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/R14_NATIVE_PANEL_BODY_AS_PITCH/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 0,
+  "seconds": 0.9731676989995321,
+  "error": null,
+  "stdout": "restored.stdout",
+  "stderr": "restored.stderr",
+  "stdout_sha256": "71f4bd2b008eee886e0ef2c7a98c6709406eaedfea68c823381fbf031afbd37e",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines"
+    ],
+    "started": [
+      "tests.test_r14_repeat_panel.R14RepeatPanelNative.test_01_literal_mixed_dual_panel_phase_anchor_and_inner_lines"
+    ],
+    "total": 1,
+    "failures": [],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "survived",
+  "failed": []
+}

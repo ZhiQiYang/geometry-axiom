@@ -1,0 +1,15 @@
+test_B1_zero_ids_save_and_reopen_in_a_new_process (tests.test_identity_ledger_review.IdentityLedgerReview.test_B1_zero_ids_save_and_reopen_in_a_new_process) ... FAIL
+
+======================================================================
+FAIL: test_B1_zero_ids_save_and_reopen_in_a_new_process (tests.test_identity_ledger_review.IdentityLedgerReview.test_B1_zero_ids_save_and_reopen_in_a_new_process)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py", line 121, in test_B1_zero_ids_save_and_reopen_in_a_new_process
+    self.assertTrue(loaded.get("ok"), "B1_ZERO_ID_REOPEN: " + str(loaded))
+AssertionError: False is not true : B1_ZERO_ID_REOPEN: {'ok': False, 'error': 'line 26: I70: 記號格式不符', 'status': 'INVALID', 'code': 'SCENE_INVALID'}
+
+----------------------------------------------------------------------
+Ran 1 test in 5.892s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_identity_ledger_review.IdentityLedgerReview.test_B1_zero_ids_save_and_reopen_in_a_new_process"], "started": ["tests.test_identity_ledger_review.IdentityLedgerReview.test_B1_zero_ids_save_and_reopen_in_a_new_process"], "total": 1, "failures": [{"test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_B1_zero_ids_save_and_reopen_in_a_new_process", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 121, in test_B1_zero_ids_save_and_reopen_in_a_new_process\n    self.assertTrue(loaded.get(\"ok\"), \"B1_ZERO_ID_REOPEN: \" + str(loaded))\nAssertionError: False is not true : B1_ZERO_ID_REOPEN: {'ok': False, 'error': 'line 26: I70: 記號格式不符', 'status': 'INVALID', 'code': 'SCENE_INVALID'}\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

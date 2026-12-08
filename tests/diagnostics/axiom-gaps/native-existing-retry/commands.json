@@ -1,0 +1,574 @@
+[
+  {
+    "command": [
+      "git",
+      "rev-parse",
+      "HEAD"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.004051308999805769,
+    "stdout": "child-001.stdout",
+    "stderr": "child-001.stderr",
+    "stdout_sha256": "1156b25d469af550c064daf091e83eb41ba30ced19b1bea04705e0656b154313",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/current_geometry.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/_baseline/baseline.6.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/_baseline",
+    "exit_code": 0,
+    "seconds": 29.835317084000053,
+    "stdout": "child-002.stdout",
+    "stderr": "child-002.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/_baseline/baseline.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 33.806702704000145,
+    "stdout": "child-003.stdout",
+    "stderr": "child-003.stderr",
+    "stdout_sha256": "31f06ad8ff8db6d488916a646150925af8c4e0d8653b85b8e430eab69f3e1699",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M01.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M01/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M01",
+    "exit_code": 0,
+    "seconds": 21.389710078999997,
+    "stdout": "child-004.stdout",
+    "stderr": "child-004.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M01/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 31.808801796000353,
+    "stdout": "child-005.stdout",
+    "stderr": "child-005.stderr",
+    "stdout_sha256": "6b7aaa0f821b8284e5c35af819983ac16b048c5a2a25d493436a1b9651f798f8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M13.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M13/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M13",
+    "exit_code": 0,
+    "seconds": 17.216133531000196,
+    "stdout": "child-006.stdout",
+    "stderr": "child-006.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M13/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 32.26379779999979,
+    "stdout": "child-007.stdout",
+    "stderr": "child-007.stderr",
+    "stdout_sha256": "4ba740cf000172778b57460c08152aa92c4d168d51050bbb9dd1be64b930b5c7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M14.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M14/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M14",
+    "exit_code": 0,
+    "seconds": 37.0347426569997,
+    "stdout": "child-008.stdout",
+    "stderr": "child-008.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M14/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 27.074867394000194,
+    "stdout": "child-009.stdout",
+    "stderr": "child-009.stderr",
+    "stdout_sha256": "a07f1732a791ec906127589137f87a79478297a8330309a808275315245b61c8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M19.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M19/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M19",
+    "exit_code": 0,
+    "seconds": 19.439876070000082,
+    "stdout": "child-010.stdout",
+    "stderr": "child-010.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M19/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 29.79607154999985,
+    "stdout": "child-011.stdout",
+    "stderr": "child-011.stderr",
+    "stdout_sha256": "18c9e2c4a6a09788aba6d7bd119531d94c7a92e0de83da79315fe4c90fb152d1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M26.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M26/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M26",
+    "exit_code": 0,
+    "seconds": 18.3278174699999,
+    "stdout": "child-012.stdout",
+    "stderr": "child-012.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M26/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 23.094521220999923,
+    "stdout": "child-013.stdout",
+    "stderr": "child-013.stderr",
+    "stdout_sha256": "6e31aa1ff32a89c85d17ae2172768633585d714d1f767f0de5c37c3d41ce20b9",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M31.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M31/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M31",
+    "exit_code": 0,
+    "seconds": 20.3791555720004,
+    "stdout": "child-014.stdout",
+    "stderr": "child-014.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M31/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 31.246577055000216,
+    "stdout": "child-015.stdout",
+    "stderr": "child-015.stderr",
+    "stdout_sha256": "2d9acab09b2602816b2260ce8deaed28fc8ceebc2e7703f17473e1778a8b976a",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M57.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M57/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M57",
+    "exit_code": 0,
+    "seconds": 17.199810639000134,
+    "stdout": "child-016.stdout",
+    "stderr": "child-016.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M57/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 2,
+    "seconds": 148.88515044099995,
+    "stdout": "child-017.stdout",
+    "stderr": "child-017.stderr",
+    "stdout_sha256": "3568d8f14bc9bb444e3252a1a72fcda15d47515dfd488e3381b04d83ea6a167b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M57/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 39.3668197449997,
+    "stdout": "child-018.stdout",
+    "stderr": "child-018.stderr",
+    "stdout_sha256": "1bd40742afc9f6a511fa58b2ca9683364d02251a1319913c39472c59bb07b3a8",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M56.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M56/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M56",
+    "exit_code": 0,
+    "seconds": 18.26563909200013,
+    "stdout": "child-019.stdout",
+    "stderr": "child-019.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M56/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 31.029833947000043,
+    "stdout": "child-020.stdout",
+    "stderr": "child-020.stderr",
+    "stdout_sha256": "31f06ad8ff8db6d488916a646150925af8c4e0d8653b85b8e430eab69f3e1699",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M53.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M53/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M53",
+    "exit_code": 0,
+    "seconds": 19.190293334000216,
+    "stdout": "child-021.stdout",
+    "stderr": "child-021.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M53/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 30.872785342000043,
+    "stdout": "child-022.stdout",
+    "stderr": "child-022.stderr",
+    "stdout_sha256": "45b91e7872d779fe0d85dcd3a9fd38bdd228df2d3803773999897edfdf964dcd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M71.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M71/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M71",
+    "exit_code": 0,
+    "seconds": 18.10073462399987,
+    "stdout": "child-023.stdout",
+    "stderr": "child-023.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M71/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 28.54915281600006,
+    "stdout": "child-024.stdout",
+    "stderr": "child-024.stderr",
+    "stdout_sha256": "afab991fe6e7bcb3972d11e6f51dbb8a6550b26cf40b5e9dbe9c6d9601bdc475",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M74.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M74/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M74",
+    "exit_code": 0,
+    "seconds": 19.17668011800015,
+    "stdout": "child-025.stdout",
+    "stderr": "child-025.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M74/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 37.16615944199975,
+    "stdout": "child-026.stdout",
+    "stderr": "child-026.stderr",
+    "stdout_sha256": "1fabbd68ec1bcf5c7ab44aacc359fd37d19843e3b50966bbe973fd7435828a49",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M75.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M75/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M75",
+    "exit_code": 0,
+    "seconds": 30.171363706000193,
+    "stdout": "child-027.stdout",
+    "stderr": "child-027.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M75/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 34.340878427999996,
+    "stdout": "child-028.stdout",
+    "stderr": "child-028.stderr",
+    "stdout_sha256": "7f0898a547cae4099b64f874bc96eab5ddf4da04f1bd8a94b05cd952ae0c07c0",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M76.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M76/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M76",
+    "exit_code": 0,
+    "seconds": 23.190993773999708,
+    "stdout": "child-029.stdout",
+    "stderr": "child-029.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M76/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 38.67045983299977,
+    "stdout": "child-030.stdout",
+    "stderr": "child-030.stderr",
+    "stdout_sha256": "d54e1dfeee3ee45830b857a6861c0f58c165093cab241e04d24fc05b28c2b01b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_M87.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/M87/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/M87",
+    "exit_code": 0,
+    "seconds": 20.843305746999704,
+    "stdout": "child-031.stdout",
+    "stderr": "child-031.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/M87/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 33.51497305899966,
+    "stdout": "child-032.stdout",
+    "stderr": "child-032.stderr",
+    "stdout_sha256": "a6405a634e1ea776455009f89fdc9168f7638be65f13481a3b5e58a6b4fe339b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_R17_BP01_CANDIDATE.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/R17_BP01_CANDIDATE/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/R17_BP01_CANDIDATE",
+    "exit_code": 0,
+    "seconds": 17.75942962099998,
+    "stdout": "child-033.stdout",
+    "stderr": "child-033.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/R17_BP01_CANDIDATE/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 34.92936837399975,
+    "stdout": "child-034.stdout",
+    "stderr": "child-034.stderr",
+    "stdout_sha256": "6b13ee7e0c53cd0e0abdf1194471c2e74a223aaa60feda4212d89007505dba09",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O2",
+      "/tmp/axiom-gaps-20261209/_mutant_R17_BP04_CAPABILITY.c",
+      "-o",
+      "/workspace/scratch/b04f79de1789/native-cache/R17_BP04_CAPABILITY/_mut.exe",
+      "-lm"
+    ],
+    "cwd": "/workspace/scratch/b04f79de1789/native-cache/R17_BP04_CAPABILITY",
+    "exit_code": 0,
+    "seconds": 22.038315372999932,
+    "stdout": "child-035.stdout",
+    "stderr": "child-035.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "/tmp/axiom-gaps-20261209/tests/run_tests.py",
+      "/workspace/scratch/b04f79de1789/native-cache/R17_BP04_CAPABILITY/_mut.exe"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 33.37726655700044,
+    "stdout": "child-036.stdout",
+    "stderr": "child-036.stderr",
+    "stdout_sha256": "d18c6585452513f7bc1855a168d516ba82a051cef559efa8041dd2e29dc2cd56",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

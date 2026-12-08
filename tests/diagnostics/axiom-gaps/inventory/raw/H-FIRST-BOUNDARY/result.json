@@ -1,0 +1,88 @@
+{
+  "id": "H-FIRST-BOUNDARY",
+  "clauses": [
+    "I64",
+    "R52"
+  ],
+  "source": "geometry-web/room-collection.js",
+  "old": "const room = {id:roomId,name:preview.name,boundaryRef:{kind:\"boundary\",id:preview.id,associationPin:pin},\n              acceptedBasisRevision:1",
+  "new": "const room = {id:roomId,name:preview.name,boundaryRef:{kind:\"boundary\",id:intent.staged.host.boundaryId,associationPin:pin},\n              acceptedBasisRevision:1",
+  "tests": [
+    "tests/test_room_candidate_draft.js"
+  ],
+  "scope": "首房交易必關聯新配D3，不可把宿主描圖D3當成新房",
+  "runtime": "node",
+  "source_sha256": "f4f56f47d057e043fe1f79ef6bd0abb0262c48fa870795a26476a9466a0b7fab",
+  "source_line": 139,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-j9k2r99n/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-FIRST-BOUNDARY/baseline.receipt.jsonl",
+      "tests/test_room_candidate_draft.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "181e5c35662d0a4d0521ac18cf8e91c08d9cf9b629832cc927a7ef66c05f5545",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "285b4ba52960303edd448ba8b8be318216b183e0e8aeba16c9ff776707e08b73",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-j9k2r99n/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-FIRST-BOUNDARY/mutant.receipt.jsonl",
+      "tests/test_room_candidate_draft.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "首房交易建立新邊界，不把目前描繪用面收進房間",
+        "file": "/tmp/axiom-existing-j9k2r99n/tests/test_room_candidate_draft.js",
+        "line": 154,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Expected values to be strictly equal:\n\n1 !== 2\n",
+          "stack": "Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:\n\n1 !== 2\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Expected values to be strictly equal:\n\n1 !== 2\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n1 !== 2\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-j9k2r99n/tests/test_room_candidate_draft.js:174:10)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "7458aeffa17825047c9b65331416a8ef61b57d0739cd0ae86c4faa5d26085b52",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-j9k2r99n/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-FIRST-BOUNDARY/restored.receipt.jsonl",
+      "tests/test_room_candidate_draft.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "747dc3fe8b46d47dc5a68f099309fe09b12f4a9548d6c8d879bc291ad8b8ca96",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

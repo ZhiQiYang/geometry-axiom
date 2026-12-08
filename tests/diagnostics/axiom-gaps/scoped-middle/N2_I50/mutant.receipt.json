@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "f1b0990e70e8cec3d0c7a58c0cf878a091ed50b3ad8c13c5bdb795b569891359",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I50/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.296047656000155,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "5d37c1d191e81b9dc620cdd404decd0ede9fe4b336c9cfc25fb9d03d48f489fd",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap"
+    ],
+    "started": [
+      "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap",
+        "detail": "'profileId': 1, 'u0': 27, 'v0': 33}, 'rect': [27, 33, 28, 34], 'dimensions': [1, 1]}, {'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 4, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 2, 'u0': 0, 'v0': 0}, 'rect': [0, 0, 27, 33], 'dimensions': [27, 33]}], 'runs': []}, 'geometry': {'grids': [], 'gridSystems': [], 'datums': [], 'guides': [], 'timbers': []}}, 'redeclaredReferences': [], 'cardCaptures': [], 'sectionProfiles': {'before': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [400, 0], [400, 60], [60, 60], [60, 250], [0, 250]]}}], 'members': [{'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 1, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 0, 'v0': 0}, 'rect': [0, 0, 27, 33], 'dimensions': [27, 33]}, {'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 2, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 27, 'v0': 0}, 'rect': [27, 0, 54, 33], 'dimensions': [27, 33]}, {'value': {'A': {'kind': 'literal', 'value': 1}, 'B': {'kind': 'literal', 'value': 1}, 'id': 3, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 27, 'v0': 33}, 'rect': [27, 33, 28, 34], 'dimensions': [1, 1]}], 'runs': []}, 'after': {'profiles': [{'value': {'id': 1, 'name': 'L 斷面', 'outline': [[0, 0], [400, 0], [400, 60], [60, 60], [60, 250], [0, 250]]}}, {'value': {'id': 2, 'name': 'L 斷面', 'outline': [[0, 0], [400, 0], [400, 60], [60, 60], [60, 250], [0, 250]]}}], 'members': [{'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 1, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 0, 'v0': 0}, 'rect': [0, 0, 27, 33], 'dimensions': [27, 33]}, {'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 2, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 27, 'v0': 0}, 'rect': [27, 0, 54, 33], 'dimensions': [27, 33]}, {'value': {'A': {'kind': 'literal', 'value': 1}, 'B': {'kind': 'literal', 'value': 1}, 'id': 3, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 1, 'u0': 27, 'v0': 33}, 'rect': [27, 33, 28, 34], 'dimensions': [1, 1]}, {'value': {'A': {'kind': 'literal', 'value': 27}, 'B': {'kind': 'literal', 'value': 33}, 'id': 4, 'kind': 'timber', 'orientation': 'A-u', 'profileId': 2, 'u0': 0, 'v0': 0}, 'rect': [0, 0, 27, 33], 'dimensions': [27, 33]}], 'runs': []}, 'warnings': [], 'diagnosticsComplete': True, 'violations': [{'code': 'SECTION_PROFILE_INVALID', 'clause': 'I43-I49', 'message': 'V_PROFILE_OVERLAP I45: members 1,4 intersection [0,27]x[0,33]', 'expected': 'valid atomic transaction', 'actual': 'rejected input or upstream dependency'}]}, 'violations': [{'code': 'SECTION_PROFILE_INVALID', 'clause': 'I43-I49', 'message': 'V_PROFILE_OVERLAP I45: members 1,4 intersection [0,27]x[0,33]', 'expected': 'valid atomic transaction', 'actual': 'rejected input or upstream dependency'}]}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_section_profile_native.SectionProfileNative.test_touch_edges_points_and_cross_kind_overlap"
+  ]
+}

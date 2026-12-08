@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-aqlsmdxk/mutant-bridge",
+    "b886151fe6348d44cf56e0cc51509c779f166425fe59fa319090eab8b3c85603",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-retry/B_DATUM_SHIFTED/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.380036150000706,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "c26086afefa2d48b041e238213f3258ade244d8b7e968ad8e15e4e11e4217b70",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_datum_contract.DatumContract.test_floor_precedes_negative_axis_transform"
+    ],
+    "started": [
+      "tests.test_datum_contract.DatumContract.test_floor_precedes_negative_axis_transform"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_datum_contract.DatumContract.test_floor_precedes_negative_axis_transform",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_datum_contract.py\", line 93, in test_floor_precedes_negative_axis_transform\n    self.assertEqual(r['guides'][0]['off'], 7)\nAssertionError: -3 != 7\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_datum_contract.DatumContract.test_floor_precedes_negative_axis_transform"
+  ]
+}

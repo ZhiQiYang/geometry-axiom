@@ -1,0 +1,121 @@
+{
+  "id": "P12",
+  "clause": "I58",
+  "file": "geometry-templates/woodworking/cutting.js",
+  "old": "new TextEncoder().encode(s.name).length>96",
+  "new": "new TextEncoder().encode(s.name).length>=96",
+  "reason": "恰 96 UTF-8 bytes 的合法原材名稱遭錯誤拒絕。",
+  "tests": [
+    "tests/test_cutting_plan.js",
+    "tests/test_cutting_project_store.js",
+    "tests/test_cutting_summary.js",
+    "tests/test_cutting_session.js",
+    "tests/test_source_timber_schedule.js",
+    "tests/test_source_schedule_app.js",
+    "tests/test_woodworking_frontend.js",
+    "tests/test_assembly_main_integration.js",
+    "tests/test_identity_main_merge.js",
+    "tests/test_evidence_stack_merge.js"
+  ],
+  "line": 24,
+  "source_sha256": "b2d032b7340c68ebf272c8f08dd476a0097aaa63427eb80757b337df963e187a",
+  "mutant_sha256": "a0b61790c2968ca1cb062b815ef54bc44d14162da3e167361907424096d713e0",
+  "existing_baseline": {
+    "command": [
+      "node",
+      "--test",
+      "tests/test_cutting_plan.js",
+      "tests/test_cutting_project_store.js",
+      "tests/test_cutting_summary.js",
+      "tests/test_cutting_session.js",
+      "tests/test_source_timber_schedule.js",
+      "tests/test_source_schedule_app.js",
+      "tests/test_woodworking_frontend.js",
+      "tests/test_assembly_main_integration.js",
+      "tests/test_identity_main_merge.js",
+      "tests/test_evidence_stack_merge.js"
+    ],
+    "returncode": 0,
+    "stdout": "existing-baseline.stdout",
+    "stderr": "existing-baseline.stderr",
+    "directory": "P01"
+  },
+  "existing_mutant": {
+    "command": [
+      "node",
+      "--require",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+      "--test",
+      "tests/test_cutting_plan.js",
+      "tests/test_cutting_project_store.js",
+      "tests/test_cutting_summary.js",
+      "tests/test_cutting_session.js",
+      "tests/test_source_timber_schedule.js",
+      "tests/test_source_schedule_app.js",
+      "tests/test_woodworking_frontend.js",
+      "tests/test_assembly_main_integration.js",
+      "tests/test_identity_main_merge.js",
+      "tests/test_evidence_stack_merge.js"
+    ],
+    "returncode": 0,
+    "stdout": "existing-mutant.stdout",
+    "stderr": "existing-mutant.stderr"
+  },
+  "axiom_lf_line": 1853,
+  "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+  "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P12",
+  "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+  "new_baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern=GAP_P12 ",
+      "tests/integration/axiom_gaps_persistence.cjs"
+    ],
+    "returncode": 0,
+    "stdout": "new-baseline.stdout",
+    "stderr": "new-baseline.stderr"
+  },
+  "new_mutant": {
+    "command": [
+      "node",
+      "--require",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+      "--test",
+      "--test-name-pattern=GAP_P12 ",
+      "tests/integration/axiom_gaps_persistence.cjs"
+    ],
+    "returncode": 1,
+    "stdout": "new-mutant.stdout",
+    "stderr": "new-mutant.stderr"
+  },
+  "new_restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern=GAP_P12 ",
+      "tests/integration/axiom_gaps_persistence.cjs"
+    ],
+    "returncode": 0,
+    "stdout": "new-restored.stdout",
+    "stderr": "new-restored.stderr"
+  },
+  "named_assertion_red": true,
+  "product_source_restored": true,
+  "status": "survived_existing_killed_new",
+  "new_test_sha256": "e1df17f2fa4babb019b5d2aee7bd14cb7268cbdc88e7e53ea29377a8989209f7",
+  "existing_suite_sha256": {
+    "tests/test_cutting_plan.js": "692f9d4e5384cc084b713f0cd23ba8b4ddd5edc2195718d5cc81b4d5701514c2",
+    "tests/test_cutting_project_store.js": "664ba7ed0dcef71ed4befed82128421c59df348b1f4067b39b83a25f7e7756bb",
+    "tests/test_cutting_summary.js": "91d5e864c3f80951a6a1607606bb3987eddfdf9412b41dd0b56a5e5bff39fce3",
+    "tests/test_cutting_session.js": "7c7485d29296470c36389f389488710abe06b86c0a54e33462083ada88ed3b45",
+    "tests/test_source_timber_schedule.js": "fed815ed562570d92c47e2bfd4c7e1a1f9bbedb655a657bb21877d3023d00b2f",
+    "tests/test_source_schedule_app.js": "424ffcfbf19a9d023f1444755f24ab6735da9ac2d08bc900ab9009bdc8c48e2d",
+    "tests/test_woodworking_frontend.js": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8",
+    "tests/test_assembly_main_integration.js": "67f8bbdcefeea626ebf4d6bc2e459fc94e6fa2d7ece9f75e2fc38f3610e67998",
+    "tests/test_identity_main_merge.js": "609f3e8ba17ac1e82518450dabc72bcf6668e61b33086b8617df3381f1d7e2d7",
+    "tests/test_evidence_stack_merge.js": "bb3ebd110237f768cb34237eec7f7e10743d0e52a5b5e2c016547d0fe99984f1"
+  },
+  "mutation_executed": true
+}

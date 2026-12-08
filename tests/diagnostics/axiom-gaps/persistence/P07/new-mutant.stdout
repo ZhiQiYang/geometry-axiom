@@ -1,0 +1,39 @@
+MUTATION_LOADED P07 geometry-web/identity-ledger.js 996c7181c031bbcadea766aa69e86bca512cd1f7b08418306814c2cd4ac855f9
+✖ GAP_P07 D59: the last uint64 serial is valid and the next is invalid (1.556661ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 106.530179
+
+✖ failing tests:
+
+test at tests/integration/axiom_gaps_persistence.cjs:100:1
+✖ GAP_P07 D59: the last uint64 serial is valid and the next is invalid (1.556661ms)
+  AssertionError [ERR_ASSERTION]: Got unwanted exception: 2^64-1 is included
+  Actual message: "模型來源身分的根不合法。"
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:104:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: Error: 模型來源身分的根不合法。
+        at fail (/tmp/axiom-gaps-20261209/geometry-web/identity-ledger.js:27:57)
+        at Object.validateSourceIdentity (/tmp/axiom-gaps-20261209/geometry-web/identity-ledger.js:88:107)
+        at /tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:104:49
+        at getActual (node:assert:611:5)
+        at strict.doesNotThrow (node:assert:779:32)
+        at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:104:10)
+        at Test.runInAsyncScope (node:async_hooks:227:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.start (node:internal/test_runner/test:1262:17)
+        at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17),
+    expected: undefined,
+    operator: 'doesNotThrow',
+    diff: 'simple'
+  }

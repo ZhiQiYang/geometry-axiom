@@ -1,0 +1,43 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "core",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core",
+    "9fcbd0cbf4d71e568653784ecb5a4b184c5b31e653edd35c79924212e1cb2614",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_FAR_FACE/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 0.3054302099999404,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "51e0ed0c39a27953577a7aff4fbf1f311e48ccaed929c95cdeb1b1661787d917",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-native-tests/1",
+    "total": 1,
+    "counts": {
+      "pass": 0,
+      "fail": 1,
+      "infrastructure": 0
+    },
+    "oracle_counts": {
+      "geometry-output": 1
+    },
+    "cases": [
+      {
+        "scene": "_ax_r17_wall_column_face.scene",
+        "status": "fail",
+        "detail": "FAIL 輸出缺少「承載面原點：(400, 0, 0)」",
+        "oracle": "geometry-output"
+      }
+    ]
+  },
+  "verdict": "killed",
+  "failed": [
+    "_ax_r17_wall_column_face.scene"
+  ]
+}

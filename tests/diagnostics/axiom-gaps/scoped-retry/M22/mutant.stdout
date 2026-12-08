@@ -1,0 +1,6 @@
+_test_free.scene                   FAIL 錯誤不符: 期望含「自由邊」實得「/tmp/axiom-gaps-20261209/_test_free.scene:7: R6/I5/I6 timber 1: I5/I6 footprint outside effective region or FREE edge」
+_edge_free.scene                   FAIL 錯誤不符: 期望含「自由邊」實得「/tmp/axiom-gaps-20261209/_edge_free.scene:8: V_CUT_PRIORITY：角材 1 端面頂到外輪廓邊（RC）——那條邊還沒鋪邊界材；只有 boundary 可頂 RC」
+
+0/2 通過；斷言失敗 2；環境／執行失敗 0
+Oracle coverage: {"rejection-diagnostic": 2}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 2, "counts": {"pass": 0, "fail": 2, "infrastructure": 0}, "oracle_counts": {"rejection-diagnostic": 2}, "cases": [{"scene": "_test_free.scene", "status": "fail", "detail": "FAIL 錯誤不符: 期望含「自由邊」實得「/tmp/axiom-gaps-20261209/_test_free.scene:7: R6/I5/I6 timber 1: I5/I6 footprint outside effective region or FREE edge」", "oracle": "rejection-diagnostic"}, {"scene": "_edge_free.scene", "status": "fail", "detail": "FAIL 錯誤不符: 期望含「自由邊」實得「/tmp/axiom-gaps-20261209/_edge_free.scene:8: V_CUT_PRIORITY：角材 1 端面頂到外輪廓邊（RC）——那條邊還沒鋪邊界材；只有 boundary 可頂 RC」", "oracle": "rejection-diagnostic"}]}

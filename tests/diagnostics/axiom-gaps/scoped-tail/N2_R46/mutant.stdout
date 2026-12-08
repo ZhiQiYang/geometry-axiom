@@ -1,0 +1,17 @@
+test_PF11_native_dump_reopen_definitions_only (tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only) ... FAIL
+
+======================================================================
+FAIL: test_PF11_native_dump_reopen_definitions_only (tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_layout.py", line 195, in test_PF11_native_dump_reopen_definitions_only
+    assert_definition_only(self, text, definition)
+  File "/tmp/axiom-gaps-20261209/tests/test_panel_fill_layout.py", line 28, in assert_definition_only
+    case.assertEqual(1, len(records), "PF11: exactly one D42 definition record")
+AssertionError: 1 != 0 : PF11: exactly one D42 definition record
+
+----------------------------------------------------------------------
+Ran 1 test in 5.271s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only"], "started": ["tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only"], "total": 1, "failures": [{"test": "tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_layout.py\", line 195, in test_PF11_native_dump_reopen_definitions_only\n    assert_definition_only(self, text, definition)\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_layout.py\", line 28, in assert_definition_only\n    case.assertEqual(1, len(records), \"PF11: exactly one D42 definition record\")\nAssertionError: 1 != 0 : PF11: exactly one D42 definition record\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

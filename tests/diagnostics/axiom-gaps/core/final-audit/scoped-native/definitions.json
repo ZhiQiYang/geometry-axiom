@@ -1,0 +1,30 @@
+[
+  {
+    "id": "I17-detach-column-on-space-delete",
+    "clauses": [
+      "I17"
+    ],
+    "file": "current_geometry.c",
+    "old": "world->wood.columns[i].space_id = 0;",
+    "new": "world->wood.columns[i].space_id = id;",
+    "binary": "core",
+    "tests": [
+      "_ax_i17_delete_space.scene"
+    ],
+    "description": "Deleting the space must detach the preserved column, not keep a dangling space owner."
+  },
+  {
+    "id": "I25-finite-subgrid-no-rounding",
+    "clauses": [
+      "I25"
+    ],
+    "file": "geometry-core/kernel/grid.c",
+    "old": "if((hi-lo)%n)return GEO_GRID_NOT_DIVISIBLE;",
+    "new": "if(false)return GEO_GRID_NOT_DIVISIBLE;",
+    "binary": "bridge",
+    "tests": [
+      "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+    ],
+    "description": "Actual finite subgrid creation must reject an indivisible 130 mm span split into 3 parts; no integer-floor approximation."
+  }
+]

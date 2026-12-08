@@ -1,0 +1,21 @@
+test_vector_edge_contact_does_not_weld (tests.test_modeling_runtime.ModelingAcceptance.test_vector_edge_contact_does_not_weld)
+Normative vector: edge_contact_does_not_weld ... FAIL
+
+======================================================================
+FAIL: test_vector_edge_contact_does_not_weld (tests.test_modeling_runtime.ModelingAcceptance.test_vector_edge_contact_does_not_weld)
+Normative vector: edge_contact_does_not_weld
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_modeling_runtime.py", line 665, in test
+    self.check_vector(case)
+  File "/tmp/axiom-gaps-20261209/tests/test_modeling_runtime.py", line 284, in check_vector
+    self.assertEqual(package["derived"]["status"], expected["status"])
+AssertionError: 'EMPTY' != 'COMPLETE'
+- EMPTY
++ COMPLETE
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.417s
+
+FAILED (failures=1)

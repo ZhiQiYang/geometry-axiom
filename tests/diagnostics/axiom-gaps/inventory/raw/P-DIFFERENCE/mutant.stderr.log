@@ -1,0 +1,25 @@
+test_difference_keeps_every_component_and_explicit_empty (test_geometry_kernel_geometry.KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty) ... FAIL
+
+======================================================================
+FAIL: test_difference_keeps_every_component_and_explicit_empty (test_geometry_kernel_geometry.KernelGeometryTests.test_difference_keeps_every_component_and_explicit_empty)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bmz5r8n8/tests/test_geometry_kernel_geometry.py", line 192, in test_difference_keeps_every_component_and_explicit_empty
+    self.assertEqual(["3200", "3200"], [r["volume_mm3"] for r in result])
+AssertionError: Lists differ: ['3200', '3200'] != ['8000']
+
+First differing element 0:
+'3200'
+'8000'
+
+First list contains 1 additional elements.
+First extra element 1:
+'3200'
+
+- ['3200', '3200']
++ ['8000']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.004s
+
+FAILED (failures=1)

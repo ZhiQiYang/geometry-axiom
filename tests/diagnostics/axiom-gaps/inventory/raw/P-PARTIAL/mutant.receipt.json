@@ -1,0 +1,14 @@
+{
+  "run": 1,
+  "failures": 1,
+  "errors": 0,
+  "skips": 0,
+  "events": [
+    {
+      "name": "test_modeling_runtime.ModelingAcceptance.test_partial_is_root_atomic",
+      "type": "failure",
+      "exception": "AssertionError",
+      "message": "ModelError not raised"
+    }
+  ]
+}

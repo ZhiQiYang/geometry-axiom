@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/tmp/axiom-scoped-native-94pcbc3c/mutant-bridge",
+    "55c4c362a2ae651d1c9fae9b3f8d157ca0d688473543fd10ed2ed5ccff850594",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/final-audit/run/FINAL_D64/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.386630525999863,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "3aed538139c783a5eb1d316ea5823a271a2fcacb494289eea3ae42cc5ff906d9",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_grid_card_reference.GridCardReference.test_CR25_EXPLICIT_REVERSED_MAPPING"
+    ],
+    "started": [
+      "tests.test_grid_card_reference.GridCardReference.test_CR25_EXPLICIT_REVERSED_MAPPING"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_grid_card_reference.GridCardReference.test_CR25_EXPLICIT_REVERSED_MAPPING",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_grid_card_reference.py\", line 393, in test_CR25_EXPLICIT_REVERSED_MAPPING\n    self.assertEqual([-35, -5, 25], self.lines('u'), 'EXPLICIT_REVERSED_MAPPING')\nAssertionError: Lists differ: [-35, -5, 25] != [-17, -5, 7]\n\nFirst differing element 0:\n-35\n-17\n\n- [-35, -5, 25]\n+ [-17, -5, 7] : EXPLICIT_REVERSED_MAPPING\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_grid_card_reference.GridCardReference.test_CR25_EXPLICIT_REVERSED_MAPPING"
+  ]
+}

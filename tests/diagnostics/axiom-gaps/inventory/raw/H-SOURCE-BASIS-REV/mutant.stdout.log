@@ -1,0 +1,50 @@
+TAP version 13
+# Subtest: legacy room views use existing defaults and finite upgrade preserves original attachment
+ok 1 - legacy room views use existing defaults and finite upgrade preserves original attachment
+  ---
+  duration_ms: 6.616449
+  type: 'test'
+  ...
+# Subtest: closed room display rejects unknown fields, invalid crop/types and future schemas without rewriting input
+ok 2 - closed room display rejects unknown fields, invalid crop/types and future schemas without rewriting input
+  ---
+  duration_ms: 48.613499
+  type: 'test'
+  ...
+# Subtest: true portable ZIP retains per-room views, original history and exactly one original PDF; reader capability is required
+ok 3 - true portable ZIP retains per-room views, original history and exactly one original PDF; reader capability is required
+  ---
+  duration_ms: 40.148903
+  type: 'test'
+  ...
+# Subtest: shared basis change and same-ID retirement preserve separate view data and historical evidence
+not ok 4 - shared basis change and same-ID retirement preserve separate view data and historical evidence
+  ---
+  duration_ms: 2.382874
+  type: 'test'
+  location: '/tmp/axiom-existing-bsny3tvb/tests/test_shared_room_display.js:58:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    1 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/axiom-existing-bsny3tvb/tests/test_shared_room_display.js:61:70)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 189.423206

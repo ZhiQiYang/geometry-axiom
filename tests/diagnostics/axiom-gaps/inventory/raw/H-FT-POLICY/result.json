@@ -1,0 +1,107 @@
+{
+  "id": "H-FT-POLICY",
+  "clauses": [
+    "R⟨FT1⟩"
+  ],
+  "source": "geometry-web/framing-recipes.js",
+  "old": "if(known&&r.template.policyFingerprint!==known.policyFingerprint)",
+  "new": "if(false)",
+  "tests": [
+    "tests/test_framing_recipe_project_store.js"
+  ],
+  "scope": "已知模板版本 policyFingerprint 不符整份拒絕",
+  "runtime": "node",
+  "source_sha256": "596e272d537af626ebdc22b6033f404761c6f1fea665643281cbc684d647d5d6",
+  "source_line": 31,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-FT-POLICY/baseline.receipt.jsonl",
+      "tests/test_framing_recipe_project_store.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "d29470732007014cdb182e7b9c3c0e7673572eda7be75e648e801fc0445f9d19",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "83e196bdc490b003aa31f8018c4a8a1d043d7dca294d2b2d245aa0d36ffd4c17",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-FT-POLICY/mutant.receipt.jsonl",
+      "tests/test_framing_recipe_project_store.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "FT_H03 known policy mismatch rejects; unknown generator is preserved readonly",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_framing_recipe_project_store.js",
+        "line": 23,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected exception.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected exception.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected exception.",
+            "operator": "throws",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_framing_recipe_project_store.js:24:84)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      },
+      {
+        "type": "test:fail",
+        "name": "FT_H06 malformed or unsupported archive rejects before host replacement",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_framing_recipe_project_store.js",
+        "line": 41,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected rejection.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected rejection.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected rejection.",
+            "operator": "rejects",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected rejection.\n    at async TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_framing_recipe_project_store.js:44:154)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "1893fa7c4f6f81a78e5674628d2883459e6b3030719bb4047d746dbb16514aeb",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-FT-POLICY/restored.receipt.jsonl",
+      "tests/test_framing_recipe_project_store.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "2d6f97b696584b6e5af6e0a46f998efde6367ec0e932cf1fe9f1d71dbbc1b9a7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

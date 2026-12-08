@@ -1,0 +1,20 @@
+{
+  "command": [
+    "cc",
+    "-std=c11",
+    "-O0",
+    "-pipe",
+    "/tmp/axiom-scoped-native-94pcbc3c/geometry-web/web_bridge.c",
+    "-lm",
+    "-o",
+    "/tmp/axiom-scoped-native-94pcbc3c/mutant-bridge"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 0,
+  "seconds": 4.237678588000563,
+  "error": null,
+  "stdout": "mutant-build.stdout",
+  "stderr": "mutant-build.stderr",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

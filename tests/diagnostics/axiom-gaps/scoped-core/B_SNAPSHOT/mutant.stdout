@@ -1,0 +1,15 @@
+test_guide_move_keeps_expression_and_preview (tests.test_reference_contract.ReferenceContract.test_guide_move_keeps_expression_and_preview) ... FAIL
+
+======================================================================
+FAIL: test_guide_move_keeps_expression_and_preview (tests.test_reference_contract.ReferenceContract.test_guide_move_keeps_expression_and_preview)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_reference_contract.py", line 468, in test_guide_move_keeps_expression_and_preview
+    self.assertIn('1/2*edge:e1:u', self.dump())
+AssertionError: '1/2*edge:e1:u' not found in 'boundary 1 outline 0,0 4000,0 4000,3000 0,3000\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\nspec 主支中線 500\ntimber 1 27 33 role boundary\ntimber 2 27 33 role boundary\ntimber 3 27 33 role primary\nguide 1 1 v 1mm\nplace 1 on 1 at-face e0 +u +n\n# R18 角材 1: onBoundary=true coversEdge=true boundaryEdge=0\nplace 2 on 1 at-face e2 +u +n\n# R18 角材 2: onBoundary=true coversEdge=true boundaryEdge=2\nplace 3 on 1 at-line guide 1 +v +n\n# R18 角材 3: onBoundary=false coversEdge=false boundaryEdge=-1\n'
+
+----------------------------------------------------------------------
+Ran 1 test in 5.168s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_reference_contract.ReferenceContract.test_guide_move_keeps_expression_and_preview"], "started": ["tests.test_reference_contract.ReferenceContract.test_guide_move_keeps_expression_and_preview"], "total": 1, "failures": [{"test": "tests.test_reference_contract.ReferenceContract.test_guide_move_keeps_expression_and_preview", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_reference_contract.py\", line 468, in test_guide_move_keeps_expression_and_preview\n    self.assertIn('1/2*edge:e1:u', self.dump())\nAssertionError: '1/2*edge:e1:u' not found in 'boundary 1 outline 0,0 4000,0 4000,3000 0,3000\\nplacement 1 on boundary 1 origin 0 0 2500 u +x v +y\\nspec 主支中線 500\\ntimber 1 27 33 role boundary\\ntimber 2 27 33 role boundary\\ntimber 3 27 33 role primary\\nguide 1 1 v 1mm\\nplace 1 on 1 at-face e0 +u +n\\n# R18 角材 1: onBoundary=true coversEdge=true boundaryEdge=0\\nplace 2 on 1 at-face e2 +u +n\\n# R18 角材 2: onBoundary=true coversEdge=true boundaryEdge=2\\nplace 3 on 1 at-line guide 1 +v +n\\n# R18 角材 3: onBoundary=false coversEdge=false boundaryEdge=-1\\n'\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

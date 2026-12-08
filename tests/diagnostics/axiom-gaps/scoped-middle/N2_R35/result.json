@@ -1,0 +1,201 @@
+{
+  "id": "N2_R35",
+  "clause": "R35",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-templates/woodworking/native/assembly.c",
+  "old": "for(int phase=0;phase<2;++phase)for(int m=0;m<3;++m)if(a->secondary[m]==(phase!=0)){",
+  "new": "for(int phase=0;phase<2;++phase)for(int m=0;m<3;++m)if(a->secondary[m]==(phase==0)){",
+  "patches": [
+    [
+      "geometry-templates/woodworking/native/assembly.c",
+      "for(int phase=0;phase<2;++phase)for(int m=0;m<3;++m)if(a->secondary[m]==(phase!=0)){",
+      "for(int phase=0;phase<2;++phase)for(int m=0;m<3;++m)if(a->secondary[m]==(phase==0)){"
+    ]
+  ],
+  "tests": [
+    "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers"
+  ],
+  "reason": "Reverse the reconstruction phases so secondary members resolve before the primary members supporting them.",
+  "source_patches": [
+    {
+      "file": "geometry-templates/woodworking/native/assembly.c",
+      "old": "for(int phase=0;phase<2;++phase)for(int m=0;m<3;++m)if(a->secondary[m]==(phase!=0)){",
+      "new": "for(int phase=0;phase<2;++phase)for(int m=0;m<3;++m)if(a->secondary[m]==(phase==0)){",
+      "line": 369,
+      "source_sha256": "40e2338f8a6b5877e992bbda11148259935556689ddf9f8aceb3a3f9763323c1",
+      "mutant_sha256": "fe4a5e7dfc73bf6894e91aedef5acd46fd6f2f6db539b725c9660ce045dcd53f"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_assembly_generation.py": "f9f0f76190d94401ebbc0ce4b35efdd5f19c4f60cb42b232265908504961cf2a"
+  },
+  "axiom_lf_lines": {
+    "R35": 2517
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R35/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.773792952999429,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "b193d76b12fb9813cb0977ef4764b7f422b8071a5edd844eec364bff47726769",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers"
+      ],
+      "started": [
+        "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 3.7152175800001714,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "ad83cd935af329968f5b1535f1c0402cc52bbc195c215145f76df59710b6e171",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "ad83cd935af329968f5b1535f1c0402cc52bbc195c215145f76df59710b6e171",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R35/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.599480103000133,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "53f3127244ceee9234e6d9ee70f3d95ae58f7130fa06275e9d07915065a30062",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers"
+      ],
+      "started": [
+        "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers",
+          "detail": "mpact': {'schema': 'candidate-geometry/1', 'timbers': [{'id': 90, 'before': {'surface': 1, 'centerline': 10, 'length': 4000, 'u': 0, 'v': 0, 'dir': '+u', 'side': '+n', 'A': 20, 'B': 20, 'origin': [0, 0, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'after': {'surface': 1, 'centerline': 10, 'length': 4000, 'u': 0, 'v': 0, 'dir': '+u', 'side': '+n', 'A': 20, 'B': 20, 'origin': [0, 0, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': None}, {'id': 91, 'before': {'surface': 1, 'centerline': 2990, 'length': 4000, 'u': 0, 'v': 2980, 'dir': '+u', 'side': '+n', 'A': 20, 'B': 20, 'origin': [0, 2980, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'after': {'surface': 1, 'centerline': 2990, 'length': 4000, 'u': 0, 'v': 2980, 'dir': '+u', 'side': '+n', 'A': 20, 'B': 20, 'origin': [0, 2980, 2500], 'axes': [[1, 0, 0], [0, 1, 0], [0, 0, 1]]}, 'change': 'kept', 'owner': None}, {'id': 1, 'before': None, 'after': None, 'change': 'created', 'owner': {'instance': 1, 'identity': {'memberId': 1}}}, {'id': 2, 'before': None, 'after': None, 'change': 'created', 'owner': {'instance': 1, 'identity': {'memberId': 2}}}, {'id': 3, 'before': None, 'after': None, 'change': 'created', 'owner': {'instance': 1, 'identity': {'memberId': 3}}}], 'guides': [{'id': 1, 'before': {'id': 1, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'v', 'off': 500, 'expression': 'spec:position1', 'worldPoint': [500, 0, 2500], 'worldDirection': [0, 1, 0], 'segments': [[[500, 0], [500, 3000]]]}, 'after': {'id': 1, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'v', 'off': 500, 'expression': 'spec:position1', 'worldPoint': [500, 0, 2500], 'worldDirection': [0, 1, 0], 'segments': [[[500, 0], [500, 3000]]]}}, {'id': 2, 'before': {'id': 2, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'v', 'off': 2500, 'expression': 'spec:position2', 'worldPoint': [2500, 0, 2500], 'worldDirection': [0, 1, 0], 'segments': [[[2500, 0], [2500, 3000]]]}, 'after': {'id': 2, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'v', 'off': 2500, 'expression': 'spec:position2', 'worldPoint': [2500, 0, 2500], 'worldDirection': [0, 1, 0], 'segments': [[[2500, 0], [2500, 3000]]]}}, {'id': 3, 'before': {'id': 3, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'u', 'off': 1500, 'expression': 'spec:position3', 'worldPoint': [0, 1500, 2500], 'worldDirection': [1, 0, 0], 'segments': [[[0, 1500], [4000, 1500]]]}, 'after': {'id': 3, 'surface': 1, 'source': 'local', 'datum': 0, 'axis': 'u', 'off': 1500, 'expression': 'spec:position3', 'worldPoint': [0, 1500, 2500], 'worldDirection': [1, 0, 0], 'segments': [[[0, 1500], [4000, 1500]]]}}]}, 'bayCells': [], 'violations': [{'code': 'ASSEMBLY_INVALID', 'clause': 'I42', 'message': 'I42/V_CUT_PRIORITY: primary requires existing same-face boundary supports; secondary requires its two primary members'}, {'timber': 0, 'clause': 'I8', 'expected': 'all world invariants pass', 'actual': 'candidate rejected', 'message': 'candidate rejected'}]}}\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_R35/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.6616582219994598,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "2449286b46cf7f8442203e87a5861e0e04a87c9cd86ef4430adf3492e7765bf7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers"
+      ],
+      "started": [
+        "tests.test_assembly_generation.Generation.test_preview_then_create_exact_three_native_timbers"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

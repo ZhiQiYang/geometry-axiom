@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python",
+    "-B",
+    "tests/registry_migrate.py",
+    "self-test",
+    "--report",
+    "tests/diagnostics/axiom-gaps/ci/registry-self-test-with-history.json"
+  ],
+  "extra_env": {
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES": "/tmp/axiom-gaps-legacy-objects-20261209.git/objects"
+  },
+  "exit_code": 0,
+  "seconds": 36.711415679999845
+}

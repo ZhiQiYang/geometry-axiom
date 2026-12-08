@@ -1,0 +1,6 @@
+_role_axis_second_primary.scene    FAIL 錯誤不符: 期望含「V_PRIMARY_AXIS」實得「/tmp/axiom-gaps-20261209/_role_axis_second_primary.scene:13: V_CUT_PRIORITY：角材 2（優先級 2）端面頂到角材 1（優先級 2）側面——擋面擁有者優先級必須嚴格小於自己」
+_test_fixed.scene                  PASS
+
+1/2 通過；斷言失敗 1；環境／執行失敗 0
+Oracle coverage: {"geometry-output": 1, "rejection-diagnostic": 1}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 2, "counts": {"pass": 1, "fail": 1, "infrastructure": 0}, "oracle_counts": {"geometry-output": 1, "rejection-diagnostic": 1}, "cases": [{"scene": "_role_axis_second_primary.scene", "status": "fail", "detail": "FAIL 錯誤不符: 期望含「V_PRIMARY_AXIS」實得「/tmp/axiom-gaps-20261209/_role_axis_second_primary.scene:13: V_CUT_PRIORITY：角材 2（優先級 2）端面頂到角材 1（優先級 2）側面——擋面擁有者優先級必須嚴格小於自己」", "oracle": "rejection-diagnostic"}, {"scene": "_test_fixed.scene", "status": "pass", "detail": "ok", "oracle": "geometry-output"}]}

@@ -1,0 +1,53 @@
+{
+  "schema": "axiom-original-mutation-freshness/1",
+  "head": "ea3910fe162ea7305a68d7d2a7968860164c8115",
+  "protected_tools_before": {
+    ".github/scripts/evidence_records.py": "a640c0ca9deaad749de82d7a681cded837dbf49d9a45b0edafbf019b4a28a98e",
+    "tests/mutate.py": "ecd71ed486c408379e0e782b6d193e79502e2b99fdcc266ffd2fb0813b28234a",
+    "tests/mutation_bridge.py": "fc53242594b8c27425dd6c692eebd5794194b4ea8b402619995691ca2d706f51",
+    "tests/run_tests.py": "a9ab553fd1ae08365dfef3bd295d0ee393a77667b0f3e03d34b2da87e0eb5a78",
+    "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+  },
+  "seed_sha256_before": "0066e4c0f027edfddb0edd4a9d851596a33ff92e4b5abacffd09086bf8b01ad0",
+  "stored_reference_and_candidate_count": 1648,
+  "extracted_bytes": 187123549,
+  "executed_mutations": false,
+  "binary_bytes_reverified": false,
+  "materialize": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      ".github/scripts/evidence_records.py",
+      "materialize",
+      "--root",
+      "/tmp/axiom-gaps-20261209",
+      "--store",
+      "/tmp/axiom-freshness-cas-m5h5rr6p/store",
+      "--destination",
+      "/tmp/axiom-freshness-cas-m5h5rr6p/materialized.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": -9,
+    "seconds": 38.60844418099987,
+    "error": null,
+    "stdout": "tests/diagnostics/axiom-gaps/core/freshness/materialize.stdout",
+    "stderr": "tests/diagnostics/axiom-gaps/core/freshness/materialize.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "original_check": {
+    "executed": false,
+    "reason": "Original materializer rejected or failed; no valid view available."
+  },
+  "protected_tools_after": {
+    ".github/scripts/evidence_records.py": "a640c0ca9deaad749de82d7a681cded837dbf49d9a45b0edafbf019b4a28a98e",
+    "tests/mutate.py": "ecd71ed486c408379e0e782b6d193e79502e2b99fdcc266ffd2fb0813b28234a",
+    "tests/mutation_bridge.py": "fc53242594b8c27425dd6c692eebd5794194b4ea8b402619995691ca2d706f51",
+    "tests/run_tests.py": "a9ab553fd1ae08365dfef3bd295d0ee393a77667b0f3e03d34b2da87e0eb5a78",
+    "tests/binaries.py": "a0b797a44918be0d5aac2a3a947bdab9d445abbf0111839508c99643f17cc651"
+  },
+  "seed_sha256_after": "0066e4c0f027edfddb0edd4a9d851596a33ff92e4b5abacffd09086bf8b01ad0",
+  "seed_restored_exactly": true,
+  "protected_tools_unchanged": true,
+  "status": "blocked_or_rejected"
+}

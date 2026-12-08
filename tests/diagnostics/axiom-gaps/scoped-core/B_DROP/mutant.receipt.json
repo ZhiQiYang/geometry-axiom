@@ -1,0 +1,43 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "core",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core",
+    "d09e6f874d9efeb9978faab9a5a03c4c19a12f62df28ecdb8c1e34357f72196f",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_DROP/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 0.3161727629994857,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "7223331b1feca8bf35640e12e8275a7704626568de89f7f833d6f64338f78f43",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-native-tests/1",
+    "total": 1,
+    "counts": {
+      "pass": 0,
+      "fail": 1,
+      "infrastructure": 0
+    },
+    "oracle_counts": {
+      "geometry-output": 1
+    },
+    "cases": [
+      {
+        "scene": "_ax_r16_top_drop.scene",
+        "status": "fail",
+        "detail": "FAIL 輸出缺少「局部範圍：U=[0,4000]，V=[0,2100]」",
+        "oracle": "geometry-output"
+      }
+    ]
+  },
+  "verdict": "killed",
+  "failed": [
+    "_ax_r16_top_drop.scene"
+  ]
+}

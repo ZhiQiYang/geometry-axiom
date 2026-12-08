@@ -1,0 +1,24 @@
+test_all_cardinal_frames_and_four_host_directions_are_exact (tests.test_section_profile_native.SectionProfileNative.test_all_cardinal_frames_and_four_host_directions_are_exact) ... FAIL
+
+======================================================================
+FAIL: test_all_cardinal_frames_and_four_host_directions_are_exact (tests.test_section_profile_native.SectionProfileNative.test_all_cardinal_frames_and_four_host_directions_are_exact)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_section_profile_native.py", line 728, in test_all_cardinal_frames_and_four_host_directions_are_exact
+    self.assertEqual([-a for a in n],state["frame"]["V"],"R38: V must be -up ("+where+")")
+AssertionError: Lists differ: [0, 0, -1] != [0, 0, 1]
+
+First differing element 2:
+-1
+1
+
+- [0, 0, -1]
+?        -
+
++ [0, 0, 1] : R38: V must be -up (host U=+X V=+Y dir=+u up=+Z)
+
+----------------------------------------------------------------------
+Ran 1 test in 5.212s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_section_profile_native.SectionProfileNative.test_all_cardinal_frames_and_four_host_directions_are_exact"], "started": ["tests.test_section_profile_native.SectionProfileNative.test_all_cardinal_frames_and_four_host_directions_are_exact"], "total": 1, "failures": [{"test": "tests.test_section_profile_native.SectionProfileNative.test_all_cardinal_frames_and_four_host_directions_are_exact", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_section_profile_native.py\", line 728, in test_all_cardinal_frames_and_four_host_directions_are_exact\n    self.assertEqual([-a for a in n],state[\"frame\"][\"V\"],\"R38: V must be -up (\"+where+\")\")\nAssertionError: Lists differ: [0, 0, -1] != [0, 0, 1]\n\nFirst differing element 2:\n-1\n1\n\n- [0, 0, -1]\n?        -\n\n+ [0, 0, 1] : R38: V must be -up (host U=+X V=+Y dir=+u up=+Z)\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

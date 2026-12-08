@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/tmp/axiom-scoped-native-k50uc995/mutant-bridge",
+    "4bc929128a772adf8943b1488f97b210ba8b9f24dbb7b1fa582d0bf24e0396ac",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/core/final-survivor-review/native/D19-existing-finite-subgrid-64-lines/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.266958302999228,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "6635a3b24e9222392ffa3e74e8e6b770bedecb896da02de81e2add6dfe0e68d9",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+    ],
+    "started": [
+      "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_subgrid_contract.py\", line 200, in test_s03_exact_divisions_one_axis_empty_and_64_line_limit\n    self.ok(command)\n  File \"/tmp/axiom-gaps-20261209/tests/test_subgrid_contract.py\", line 54, in ok\n    self.assertTrue(result['ok'], (command, result))\nAssertionError: False is not true : ('subgrid 2 parent 1 cell u min line:0 v min line:0 divisions u 65 v 1', {'ok': False, 'history_changed': False, 'revision': 13, 'before_revision': 13, 'error': 'line 4: I25：子格 2（父格 1）u 軸跨度 130 mm 無法精確分成 65 等分；等分數須為 1…65', 'deletedObjects': []})\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "test_subgrid_contract.SubgridContract.test_s03_exact_divisions_one_axis_empty_and_64_line_limit"
+  ]
+}

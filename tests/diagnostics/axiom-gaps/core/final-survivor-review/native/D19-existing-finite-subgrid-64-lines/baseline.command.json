@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/tmp/axiom-scoped-native-k50uc995/baseline-bridge",
+    "ea356c16f7b20b55e952a66dadc2fa8d1e3f1565bbee3c89b06c340b275528ac",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/core/final-survivor-review/native/D19-existing-finite-subgrid-64-lines/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 0,
+  "seconds": 0.38948105100007524,
+  "error": null,
+  "stdout": "baseline.stdout",
+  "stderr": "baseline.stderr",
+  "stdout_sha256": "27541aa195b7a9adc9d98043f1db75ce4adebf3bd171ca593adba934dde9b229",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

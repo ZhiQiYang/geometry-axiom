@@ -1,0 +1,11 @@
+{"type":"test:pass","name":"撤掉實作：撞號仍沿用來源號碼","file":"/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js","line":16,"error":null}
+{"type":"test:pass","name":"撤掉實作：輸入變更後舊預覽仍可確認","file":"/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js","line":24,"error":null}
+{"type":"test:pass","name":"a preview built before an edit is never confirmable","file":"/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js","line":33,"error":null}
+{"type":"test:pass","name":"empty used set starts at 1","file":"/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js","line":45,"error":null}
+{"type":"test:pass","name":"skip zero and ids already assigned","file":"/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js","line":50,"error":null}
+{"type":"test:pass","name":"uint32 wrap skips zero and used ids","file":"/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js","line":55,"error":null}
+{"type":"test:pass","name":"parameter cards use the import walk from zero","file":"/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js","line":60,"error":null}
+{"type":"test:pass","name":"spec names reject ascii hyphen and accept chinese","file":"/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js","line":67,"error":null}
+{"type":"test:pass","name":"empty roots and unlisted identities stay outside the import","file":"/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js","line":75,"error":null}
+{"type":"test:summary","success":true,"counts":{"tests":9,"failed":0,"passed":9,"cancelled":0,"skipped":0,"todo":0,"topLevel":9,"suites":0},"duration_ms":23.990247,"file":"/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js","entryFile":"/tmp/axiom-existing-qa9lsiie/tests/test_definition_import.js"}
+{"type":"test:summary","success":true,"counts":{"tests":9,"failed":0,"passed":9,"cancelled":0,"skipped":0,"todo":0,"topLevel":9,"suites":0},"duration_ms":146.88181}

@@ -1,0 +1,17 @@
+test_D10_undeclared_axis_is_distinct_from_valid_zero_lines (tests.integration.axiom_gaps_core_native.AxiomGapsCoreNative.test_D10_undeclared_axis_is_distinct_from_valid_zero_lines) ... FAIL
+
+======================================================================
+FAIL: test_D10_undeclared_axis_is_distinct_from_valid_zero_lines (tests.integration.axiom_gaps_core_native.AxiomGapsCoreNative.test_D10_undeclared_axis_is_distinct_from_valid_zero_lines)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_native.py", line 32, in test_D10_undeclared_axis_is_distinct_from_valid_zero_lines
+    self.assert_case("D10")
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_native.py", line 24, in assert_case
+    self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+AssertionError: 0 != 1 : ASSERT D10 undeclared finite axis returns NO_SOURCE, not a solved empty sequence
+
+
+----------------------------------------------------------------------
+Ran 1 test in 2.324s
+
+FAILED (failures=1)

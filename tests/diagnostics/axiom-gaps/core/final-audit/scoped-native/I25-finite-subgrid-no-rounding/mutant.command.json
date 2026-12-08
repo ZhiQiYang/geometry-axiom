@@ -1,0 +1,19 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-4aewe47n/mutant-bridge",
+    "eb9aecbf22a415f7d32f608bedcf8770dfb9fcb5c9b9c48766f70c62027f4d64",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/core/final-audit/scoped-native/I25-finite-subgrid-no-rounding/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.501632368000173,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "5b2baffc25f56f4867aecc3140e525ecdbf9540b2b1ca4acec687676270c8ec3",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

@@ -1,0 +1,28 @@
+MUTATION_LOADED P08 geometry-web/identity-ledger.js 7b0170ace8e5418780a7762bae5f342fc0c2d30814deaf6e778a4814e16d3dcc
+✖ GAP_P08 D62: a beam source pin cannot identify a same-number column root (1.821449ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.685538
+
+✖ failing tests:
+
+test at tests/integration/axiom_gaps_persistence.cjs:108:1
+✖ GAP_P08 D62: a beam source pin cannot identify a same-number column root (1.821449ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: D62/D59 keys include kind; the shared RC numeric id is insufficient
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:116:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /根集合不一致/,
+    operator: 'throws',
+    diff: 'simple'
+  }

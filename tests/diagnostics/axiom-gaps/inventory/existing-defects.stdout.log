@@ -1,0 +1,62 @@
+{
+  "kind": "unsupported-capability-observation",
+  "findings": [
+    {
+      "capability": "reconstruction-data/1",
+      "advertised": false,
+      "rejection": "專案需要尚未支援的能力。"
+    },
+    {
+      "capability": "source-reassociation/1",
+      "advertised": false,
+      "rejection": "專案需要尚未支援的能力。"
+    },
+    {
+      "capability": "model-carrier-edit/1",
+      "advertised": false,
+      "rejection": "專案需要尚未支援的能力。"
+    }
+  ]
+}
+{
+  "kind": "existing-product-defect",
+  "clauses": [
+    "D62",
+    "R58",
+    "R63"
+  ],
+  "writes": 1,
+  "oldTarget": {
+    "projectScope": "project-a",
+    "kind": "parameter-field",
+    "parameterId": 2,
+    "fieldId": 0,
+    "definitionPin": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "valuePin": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "incarnation": "0123456789abcdef0123456789abcdef:1"
+  },
+  "currentTarget": {
+    "projectScope": "project-a",
+    "kind": "parameter-field",
+    "parameterId": 3,
+    "fieldId": 0,
+    "definitionPin": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "valuePin": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "incarnation": "0123456789abcdef0123456789abcdef:2"
+  },
+  "observationsPreserved": true,
+  "newTargetIsUnreviewed": true,
+  "oldMarkExistsAnywhereInSavedAttachment": false,
+  "oldAdoptionTimeExistsAnywhereInSavedAttachment": false,
+  "savedLinkFields": [
+    "evidenceId",
+    "document",
+    "region",
+    "target",
+    "observations",
+    "humanConfirmation",
+    "identityBasis",
+    "adoption"
+  ],
+  "defect": "重新關聯清除舊核對／採用，且保存附件中沒有保留原目標、原記號及採用時點的審查足跡。"
+}

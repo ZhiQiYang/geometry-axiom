@@ -1,0 +1,32 @@
+TAP version 13
+# Subtest: edits completed during file writing remain unsaved
+not ok 1 - edits completed during file writing remain unsaved
+  ---
+  duration_ms: 41.381027
+  type: 'test'
+  location: '/tmp/axiom-existing-il7hd88a/tests/test_reference_workspace_races.js:4:42'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    false !== true
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/tmp/axiom-existing-il7hd88a/tests/test_reference_workspace_races.js:351:10)
+    async Test.run (node:internal/test_runner/test:1409:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2087.361301

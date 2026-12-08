@@ -1,0 +1,6 @@
+_test_fixed.scene                  FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_test_fixed.scene:7: R6/I5/I6 timber 1: 跨距起點頂到自由邊
+_test_hole_auto.scene              FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_test_hole_auto.scene:14: R6/I5/I6 timber 1: 跨距起點頂到自由邊
+
+0/2 通過；斷言失敗 2；環境／執行失敗 0
+Oracle coverage: {"geometry-output": 2}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 2, "counts": {"pass": 0, "fail": 2, "infrastructure": 0}, "oracle_counts": {"geometry-output": 2}, "cases": [{"scene": "_test_fixed.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_test_fixed.scene:7: R6/I5/I6 timber 1: 跨距起點頂到自由邊", "oracle": "geometry-output"}, {"scene": "_test_hole_auto.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_test_hole_auto.scene:14: R6/I5/I6 timber 1: 跨距起點頂到自由邊", "oracle": "geometry-output"}]}

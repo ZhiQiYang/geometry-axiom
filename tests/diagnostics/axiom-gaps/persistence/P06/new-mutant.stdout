@@ -1,0 +1,28 @@
+MUTATION_LOADED P06 geometry-web/identity-ledger.js a340623e311b40cac8c109f2d09cb70531d343753c9ea34fbb4c31fc0641b5fe
+✖ GAP_P06 D59: uppercase allocation segments cannot be persisted as valid source identity (1.831934ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.183637
+
+✖ failing tests:
+
+test at tests/integration/axiom_gaps_persistence.cjs:91:1
+✖ GAP_P06 D59: uppercase allocation segments cannot be persisted as valid source identity (1.831934ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: D59 requires a 32-character lowercase hexadecimal allocation segment
+      at TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:96:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /不合法/,
+    operator: 'throws',
+    diff: 'simple'
+  }

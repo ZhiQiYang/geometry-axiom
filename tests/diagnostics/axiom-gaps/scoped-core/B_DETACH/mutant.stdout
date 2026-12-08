@@ -1,0 +1,6 @@
+_ax_r17_wall_column_face.scene     FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_ax_r17_wall_column_face.scene:14: 套用投影後有物件失效（輪廓退化/空間成員衝突）
+_ax_r16_top_drop.scene             FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_ax_r16_top_drop.scene:14: 套用投影後有物件失效（輪廓退化/空間成員衝突）
+
+0/2 通過；斷言失敗 2；環境／執行失敗 0
+Oracle coverage: {"geometry-output": 2}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 2, "counts": {"pass": 0, "fail": 2, "infrastructure": 0}, "oracle_counts": {"geometry-output": 2}, "cases": [{"scene": "_ax_r17_wall_column_face.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_ax_r17_wall_column_face.scene:14: 套用投影後有物件失效（輪廓退化/空間成員衝突）", "oracle": "geometry-output"}, {"scene": "_ax_r16_top_drop.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_ax_r16_top_drop.scene:14: 套用投影後有物件失效（輪廓退化/空間成員衝突）", "oracle": "geometry-output"}]}

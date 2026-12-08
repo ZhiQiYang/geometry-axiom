@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "ac465673852ab847d9921109fe775e1e188f59c6cd1e681097bad7aa63f65705",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I37/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.359565602000657,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "94de8722df0b33127257133b28d656de30ed4de4c30a4549bc77c6249257c35b",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_infinite_grid_contract.InfiniteGridContract.test_dense_definitions_remain_valid_exact_rejects_and_sample_is_honest"
+    ],
+    "started": [
+      "tests.test_infinite_grid_contract.InfiniteGridContract.test_dense_definitions_remain_valid_exact_rejects_and_sample_is_honest"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_infinite_grid_contract.InfiniteGridContract.test_dense_definitions_remain_valid_exact_rejects_and_sample_is_honest",
+        "detail": "-968', 'coordinate': -968, 'segments': [{'a': [-1000, -968], 'b': [1000, -968]}]}, {'index': '-967', 'coordinate': -967, 'segments': [{'a': [-1000, -967], 'b': [1000, -967]}]}, {'index': '-966', 'coordinate': -966, 'segments': [{'a': [-1000, -966], 'b': [1000, -966]}]}, {'index': '-965', 'coordinate': -965, 'segments': [{'a': [-1000, -965], 'b': [1000, -965]}]}, {'index': '-964', 'coordinate': -964, 'segments': [{'a': [-1000, -964], 'b': [1000, -964]}]}, {'index': '-963', 'coordinate': -963, 'segments': [{'a': [-1000, -963], 'b': [1000, -963]}]}, {'index': '-962', 'coordinate': -962, 'segments': [{'a': [-1000, -962], 'b': [1000, -962]}]}, {'index': '-961', 'coordinate': -961, 'segments': [{'a': [-1000, -961], 'b': [1000, -961]}]}, {'index': '-960', 'coordinate': -960, 'segments': [{'a': [-1000, -960], 'b': [1000, -960]}]}, {'index': '-959', 'coordinate': -959, 'segments': [{'a': [-1000, -959], 'b': [1000, -959]}]}, {'index': '-958', 'coordinate': -958, 'segments': [{'a': [-1000, -958], 'b': [1000, -958]}]}, {'index': '-957', 'coordinate': -957, 'segments': [{'a': [-1000, -957], 'b': [1000, -957]}]}, {'index': '-956', 'coordinate': -956, 'segments': [{'a': [-1000, -956], 'b': [1000, -956]}]}, {'index': '-955', 'coordinate': -955, 'segments': [{'a': [-1000, -955], 'b': [1000, -955]}]}, {'index': '-954', 'coordinate': -954, 'segments': [{'a': [-1000, -954], 'b': [1000, -954]}]}, {'index': '-953', 'coordinate': -953, 'segments': [{'a': [-1000, -953], 'b': [1000, -953]}]}, {'index': '-952', 'coordinate': -952, 'segments': [{'a': [-1000, -952], 'b': [1000, -952]}]}, {'index': '-951', 'coordinate': -951, 'segments': [{'a': [-1000, -951], 'b': [1000, -951]}]}, {'index': '-950', 'coordinate': -950, 'segments': [{'a': [-1000, -950], 'b': [1000, -950]}]}, {'index': '-949', 'coordinate': -949, 'segments': [{'a': [-1000, -949], 'b': [1000, -949]}]}, {'index': '-948', 'coordinate': -948, 'segments': [{'a': [-1000, -948], 'b': [1000, -948]}]}, {'index': '-947', 'coordinate': -947, 'segments': [{'a': [-1000, -947], 'b': [1000, -947]}]}, {'index': '-946', 'coordinate': -946, 'segments': [{'a': [-1000, -946], 'b': [1000, -946]}]}, {'index': '-945', 'coordinate': -945, 'segments': [{'a': [-1000, -945], 'b': [1000, -945]}]}, {'index': '-944', 'coordinate': -944, 'segments': [{'a': [-1000, -944], 'b': [1000, -944]}]}, {'index': '-943', 'coordinate': -943, 'segments': [{'a': [-1000, -943], 'b': [1000, -943]}]}, {'index': '-942', 'coordinate': -942, 'segments': [{'a': [-1000, -942], 'b': [1000, -942]}]}, {'index': '-941', 'coordinate': -941, 'segments': [{'a': [-1000, -941], 'b': [1000, -941]}]}, {'index': '-940', 'coordinate': -940, 'segments': [{'a': [-1000, -940], 'b': [1000, -940]}]}, {'index': '-939', 'coordinate': -939, 'segments': [{'a': [-1000, -939], 'b': [1000, -939]}]}, {'index': '-938', 'coordinate': -938, 'segments': [{'a': [-1000, -938], 'b': [1000, -938]}]}, {'index': '-937', 'coordinate': -937, 'segments': [{'a': [-1000, -937], 'b': [1000, -937]}]}]}}}\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_infinite_grid_contract.InfiniteGridContract.test_dense_definitions_remain_valid_exact_rejects_and_sample_is_honest"
+  ]
+}

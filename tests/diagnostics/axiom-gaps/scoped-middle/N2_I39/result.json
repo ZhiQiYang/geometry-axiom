@@ -1,0 +1,214 @@
+{
+  "id": "N2_I39",
+  "clause": "I39",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-core/parameters.inc",
+  "old": "for(size_t i=0;i<geo_parameters_card_count(&w->geo.parameters);++i){const ParameterSet *c=&geo_parameters_cards(&w->geo.parameters)[i];char q[600];geo_json_quote(c->name,q,sizeof q);char record[900],encoded[1300];size_t n;",
+  "new": "for(size_t i=1;i<geo_parameters_card_count(&w->geo.parameters);++i){const ParameterSet *c=&geo_parameters_cards(&w->geo.parameters)[i];char q[600];geo_json_quote(c->name,q,sizeof q);char record[900],encoded[1300];size_t n;",
+  "patches": [
+    [
+      "geometry-core/parameters.inc",
+      "for(size_t i=0;i<geo_parameters_card_count(&w->geo.parameters);++i){const ParameterSet *c=&geo_parameters_cards(&w->geo.parameters)[i];char q[600];geo_json_quote(c->name,q,sizeof q);char record[900],encoded[1300];size_t n;",
+      "for(size_t i=1;i<geo_parameters_card_count(&w->geo.parameters);++i){const ParameterSet *c=&geo_parameters_cards(&w->geo.parameters)[i];char q[600];geo_json_quote(c->name,q,sizeof q);char record[900],encoded[1300];size_t n;"
+    ]
+  ],
+  "tests": [
+    "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen",
+    "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip"
+  ],
+  "reason": "Omit the first committed parameter card and its field definitions from scene saving, including unused cards.",
+  "source_patches": [
+    {
+      "file": "geometry-core/parameters.inc",
+      "old": "for(size_t i=0;i<geo_parameters_card_count(&w->geo.parameters);++i){const ParameterSet *c=&geo_parameters_cards(&w->geo.parameters)[i];char q[600];geo_json_quote(c->name,q,sizeof q);char record[900],encoded[1300];size_t n;",
+      "new": "for(size_t i=1;i<geo_parameters_card_count(&w->geo.parameters);++i){const ParameterSet *c=&geo_parameters_cards(&w->geo.parameters)[i];char q[600];geo_json_quote(c->name,q,sizeof q);char record[900],encoded[1300];size_t n;",
+      "line": 802,
+      "source_sha256": "25fb76c7952644ff15aa4229b4dd070652af94852d0d5ec4cba8383ec0ac40ad",
+      "mutant_sha256": "1f50c4401671965d2d13f206395f1f5c5832076d34f9d9eac957aae6835cb98d"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_parameters_core.py": "c5f7e38691708b8ba2fe2b8c22bd9d31585f0a4f4740be3b00c8392d8c24e689"
+  },
+  "axiom_lf_lines": {
+    "I39": 1681
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.4796727160000955,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I39/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 1.2960025370002768,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "6ca3544424b8c80281f971150086b2c241089c390ad76e9d267f1a673380e68b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen",
+        "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip"
+      ],
+      "started": [
+        "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen",
+        "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip"
+      ],
+      "total": 2,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 5.152638108000247,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "5730a48be0cbf2ee22ccd6a681cf60aac99e320af2b18e93e22cf3f4f64460fa",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+      "5730a48be0cbf2ee22ccd6a681cf60aac99e320af2b18e93e22cf3f4f64460fa",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I39/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 10.855193803000475,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "27fa82443f92ebdddd88438a3508a11bcde372b7b0af30b74d2dac809df4044f",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen",
+        "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip"
+      ],
+      "started": [
+        "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen",
+        "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip"
+      ],
+      "total": 2,
+      "failures": [
+        {
+          "test": "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_parameters_core.py\", line 759, in test_matrix_scene_block_integrity_and_canvas_position_survive_reopen\n    self.assertTrue(self.load_scene(text)[\"ok\"])\nAssertionError: False is not true\n",
+          "kind": "assertion"
+        },
+        {
+          "test": "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_parameters_core.py\", line 59, in test_exact_units_cross_card_and_native_roundtrip\n    self.assertTrue(self.command(\"loadfile \" + str(path))[\"ok\"])\nAssertionError: False is not true\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen",
+      "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/baseline-bridge",
+      "357e501f81bd68fff91e5d3fdf793f4393e9540e1e7aaf5701d5329c3fea2b5f",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I39/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 1.0865881279996756,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "da7ac70319e0c08d98866a9fb91140e64cd030b36942c016a5382b29c6353c19",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen",
+        "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip"
+      ],
+      "started": [
+        "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen",
+        "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip"
+      ],
+      "total": 2,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

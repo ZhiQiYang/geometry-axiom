@@ -1,0 +1,20 @@
+{
+  "command": [
+    "cc",
+    "-std=c11",
+    "-O0",
+    "-pipe",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/geometry-web/web_bridge.c",
+    "-lm",
+    "-o",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/baseline-bridge"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 0,
+  "seconds": 4.190885919000721,
+  "error": null,
+  "stdout": "baseline-build.stdout",
+  "stderr": "baseline-build.stderr",
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

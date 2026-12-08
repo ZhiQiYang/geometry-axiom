@@ -1,0 +1,51 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "core",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-81yxapdj/mutant-core",
+    "3285e5bf62d78ef1be9cc1d0e98325c23b8ad8bf4223b6a25030c4a40cb086d7",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-core/B_FRAME/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 0.194475065000006,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "e82f99ae3976852edfc64a07e0b64d25e3851c7990e53830753bddd91cffefc4",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-native-tests/1",
+    "total": 2,
+    "counts": {
+      "pass": 0,
+      "fail": 2,
+      "infrastructure": 0
+    },
+    "oracle_counts": {
+      "geometry-output": 1,
+      "rejection-diagnostic": 1
+    },
+    "cases": [
+      {
+        "scene": "_wit_d2_wall_frame.scene",
+        "status": "fail",
+        "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_wit_d2_wall_frame.scene:5: u 軸與 v 軸必須互相垂直",
+        "oracle": "geometry-output"
+      },
+      {
+        "scene": "_ax_i1_frame_degenerate.scene",
+        "status": "fail",
+        "detail": "FAIL 應拒絕但接受 (L=[])",
+        "oracle": "rejection-diagnostic"
+      }
+    ]
+  },
+  "verdict": "killed",
+  "failed": [
+    "_wit_d2_wall_frame.scene",
+    "_ax_i1_frame_degenerate.scene"
+  ]
+}

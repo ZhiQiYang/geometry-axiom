@@ -1,0 +1,14 @@
+{
+  "run": 1,
+  "failures": 1,
+  "errors": 0,
+  "skips": 0,
+  "events": [
+    {
+      "name": "test_geometry_kernel_geometry.KernelGeometryTests.test_through_hole_extrusion_has_exact_volume_and_inward_hole_faces",
+      "type": "failure",
+      "exception": "AssertionError",
+      "message": "'6000' != '0'\n- 6000\n+ 0\n"
+    }
+  ]
+}

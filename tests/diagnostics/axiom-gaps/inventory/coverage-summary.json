@@ -1,0 +1,70 @@
+{
+  "schema": "axiom-gap-aggregate/1",
+  "total": 228,
+  "counts": {
+    "gap_fixed": 20,
+    "guarded": 187,
+    "gap_remaining": 7,
+    "unimplemented": 14
+  },
+  "families": {
+    "D": 78,
+    "I": 84,
+    "R": 66
+  },
+  "with_any_executed_behavior_mutation": 214,
+  "without_executed_behavior_mutation": [
+    "D51a",
+    "D51b",
+    "D51c",
+    "D65",
+    "D66",
+    "D67",
+    "I63a",
+    "I63b",
+    "I63c",
+    "I75",
+    "I77",
+    "R58a",
+    "R58b",
+    "R61"
+  ],
+  "has_new_guard": [
+    "D1",
+    "D3",
+    "D6b",
+    "D21",
+    "D47",
+    "D48",
+    "D52",
+    "D56",
+    "D57",
+    "D59",
+    "D62",
+    "I1",
+    "I2",
+    "I11",
+    "I59",
+    "I60",
+    "I63",
+    "I66",
+    "R48",
+    "R51"
+  ],
+  "has_remaining_observed_gap": [
+    "D10",
+    "D⟨FT1⟩",
+    "I15",
+    "I26",
+    "I27",
+    "I58",
+    "R25"
+  ],
+  "implementation_limitations": {
+    "D53": "原產品將執行期 draftRevision 保存到候選草稿，與本條禁止保存執行期狀態不符；見 persistence/known_d53_revision_defect.cjs 的原件紅燈重現。",
+    "I76": "真突變只驗既有模型更新提交前來源 revision 的重驗；model-carrier-edit/1 的穩定列鍵、增刪重排與新見證批次仍未實作。",
+    "R62": "真突變只驗既有完整模型更新須保持 modelId；新載體增刪重排及列鍵契約仍未實作。",
+    "R63": "新目標核對狀態重設有紅守備；原產品重綁會丟失舊目標核對／採用足跡，見 existing-defects 原始重現。"
+  },
+  "warning": "紅僅證明列明的行為突變有守備，不表示同條所有子要求均已涵蓋；綠只表示明列實跑範圍存活，不推定未執行套件也無守備。未查證、受阻、等價、無實作均不是綠缺口。"
+}

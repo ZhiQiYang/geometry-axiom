@@ -1,0 +1,87 @@
+{
+  "id": "H-GRID-COUNT",
+  "clauses": [
+    "I68"
+  ],
+  "source": "geometry-web/feature-attachments.js",
+  "old": "value.drafts.length > MAX_GRID_DRAFTS",
+  "new": "value.drafts.length > MAX_GRID_DRAFTS + 1",
+  "tests": [
+    "tests/test_grid_drafts_collection.js"
+  ],
+  "scope": "第17份不得靜默超出16份宣告容量",
+  "runtime": "node",
+  "source_sha256": "6ffa64e69656abb37e52c731924164e44f1defc0203c4bada86c8479c600fc78",
+  "source_line": 285,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-COUNT/baseline.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "2ca90957b04d30e1badb3262b57c0e1f55e44cf385d0c81023712a310cc1f845",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "3ee4883e7b43bc13ee8fc5d6219bf2c578ca3a8ce759ce096c15ca4633a7ca0a",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-COUNT/mutant.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "M08 sixteen drafts accepted; seventeenth rejected without truncation",
+        "file": "/tmp/axiom-existing-bmz5r8n8/tests/test_grid_drafts_collection.js",
+        "line": 26,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected exception.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected exception.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected exception.",
+            "operator": "throws",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at TestContext.<anonymous> (/tmp/axiom-existing-bmz5r8n8/tests/test_grid_drafts_collection.js:28:36)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "4f34eb99a40ac9cea856e71c6c1da99e09ec052b9546d9bb665f8130d321c196",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-bmz5r8n8/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-GRID-COUNT/restored.receipt.jsonl",
+      "tests/test_grid_drafts_collection.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "dd2483da13cbfb20d148807cf49beaa517a8cb4593188ef5173dd7e3477afb60",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

@@ -1,0 +1,110 @@
+[
+  {
+    "id": "M01",
+    "desc": "I5：邊上判定:含端點改嚴格(端點不在邊上)",
+    "file": "geometry-core/kernel/geometry.c",
+    "old": "p.v >= geo_coord_min(a.v, b.v) && p.v <= geo_coord_max(a.v, b.v)",
+    "new": "p.v > geo_coord_min(a.v, b.v) && p.v < geo_coord_max(a.v, b.v)"
+  },
+  {
+    "id": "M13",
+    "desc": "I11：auto 跨距的碰撞障礙只收同承載面已放角材 -> 改收不同承載面(!= 改 ==)",
+    "old": "        if(!t->placed||a->placement_id!=placement->id)continue;\n        if(timber_a0_footprint_uv(placement,t,a,&obstacles[obstacle_count]))++obstacle_count;",
+    "new": "        if(!t->placed||a->placement_id==placement->id)continue;\n        if(timber_a0_footprint_uv(placement,t,a,&obstacles[obstacle_count]))++obstacle_count;"
+  },
+  {
+    "id": "M14",
+    "desc": "D11：只收垂直邊 -> 只收平行邊(along_v 分支)",
+    "file": "geometry-templates/woodworking/native/contact_world.c",
+    "old": "if(along_v&&a.v!=b.v)continue;",
+    "new": "if(along_v&&a.v==b.v)continue;"
+  },
+  {
+    "id": "M19",
+    "desc": "R6(c)：through 選段:邊界座標不算在區間內(<= 改 <)",
+    "file": "geometry-templates/woodworking/native/member_reference.c",
+    "old": "if (through >= intervals[i].start &&\n                through <= intervals[i].end) {",
+    "new": "if (through > intervals[i].start &&\n                through < intervals[i].end) {"
+  },
+  {
+    "id": "M26",
+    "desc": "I13：錨角選錯邊(min/max 對調)",
+    "file": "geometry-templates/woodworking/native/member_reference.c",
+    "old": "return (GeoPoint2){du>0?rect->min_u:rect->max_u,dv>0?rect->min_v:rect->max_v};",
+    "new": "return (GeoPoint2){du>0?rect->max_u:rect->min_u,dv>0?rect->max_v:rect->min_v};"
+  },
+  {
+    "id": "M31",
+    "desc": "I10：格線座標遞增改非嚴格(<= 改 <)",
+    "file": "geometry-core/kernel/grid.c",
+    "old": "        if (i > 0 && coords[i] <= coords[i - 1]) {",
+    "new": "        if (i > 0 && coords[i] < coords[i - 1]) {"
+  },
+  {
+    "id": "M57",
+    "desc": "R21：between 的 FREE 邊檢查反轉(明寫就放行自由邊)",
+    "file": "geometry-templates/woodworking/native/supports.c",
+    "old": "        if (f->fixity == WOOD_STOP_FREE) {",
+    "new": "        if (f->fixity == WOOD_STOP_FIXED) {"
+  },
+  {
+    "id": "M56",
+    "desc": "I23：I23(b) 不再檢查被錨定的索引是否仍推導得出",
+    "equivalent": "等價變異(GEO-173 實證,更正 GEO-100 的舊結論):world_validate_derived 只在 reference_rebuild 成功後才跑,而 reference_rebuild → reference_place_geometry 對每個 AT_GRID 角材已先跑同一個 grid_anchor_line_coord(同 grids/count/grid/placement/axis/index/has_band/band;boundary 若為自帶 rect 的合成輪廓,其 bounds/area 與 NULL boundary 的 rect 路徑相同),索引消失會先在那裡失敗;被變異那行在現行語意(2026-09-18 反轉為重算)下永遠是 no-op。夾具 M56_grid_index_vanish(面縮到索引 7 消失)原始版與變異版輸出逐字相同。",
+    "file": "geometry-templates/woodworking/native/world_validation.c",
+    "old": "                !wood_grid_anchor_line_coord(grids->items,grids->count,grid,&anchor_host,fact.grid_axis,fact.grid_index,",
+    "new": "                (false) && wood_grid_anchor_line_coord(grids->items,grids->count,grid,&anchor_host,fact.grid_axis,fact.grid_index,"
+  },
+  {
+    "id": "M53",
+    "desc": "D10a：縫中心線改成縫起點(少加 gap/2)",
+    "file": "geometry-core/kernel/grid.c",
+    "old": "{ return geo_period_body(anchor,body,gap,k)+body+gap/2; }",
+    "new": "{ return geo_period_body(anchor,body,gap,k)+body; }"
+  },
+  {
+    "id": "M71",
+    "desc": "R7/#198 A：以 bbox 冒充單 slab 的多段交集",
+    "old": "            if (++intervals > 1) return -1;\n            left = l; right = r;",
+    "new": "            if (++intervals == 1) { left = l; right = r; }\n            else { left = coord_min(left,l); right = coord_max(right,r); }"
+  },
+  {
+    "id": "M74",
+    "desc": "R12/#202：未 cut-strip 仍要求單矩形切削分類",
+    "old": "                if (items[i].cls == OBSTACLE_STRIP && !cut_strip) {",
+    "new": "                if (false) {"
+  },
+  {
+    "id": "M75",
+    "desc": "R14/R15/#202：未裁切 strip 提前成功、忽略其餘項及選片",
+    "old": "            matched = true;\n            /* 選片:矩形應只與一片接觸;橫跨拆分線=無法歸屬,拒絕。 */",
+    "new": "            matched = true;\n            if (items[i].cls == OBSTACLE_STRIP && !cut_strip) return true;\n            /* 選片:矩形應只與一片接觸;橫跨拆分線=無法歸屬,拒絕。 */"
+  },
+  {
+    "id": "M76",
+    "desc": "R3/R4/R8/#202：第三段覆蓋弧循環接回第一片",
+    "old": "            if (++covered_runs > 2) return false;",
+    "new": "            ++covered_runs; /* incorrectly reconnect third residue */"
+  },
+  {
+    "id": "M87",
+    "desc": "I22/S1：拿掉「非 boundary 角材的 footprint 不得超出定位邊」的拒絕(V_EXTENSION)；primary 整支穿過凹角的 _s1_p8 必轉紅",
+    "file": "geometry-templates/woodworking/native/contacts.c",
+    "old": "    if (has_edge && self->role != WOOD_MEMBER_ROLE_BOUNDARY &&\n        (span_lo < edge_lo || span_hi > edge_hi)) {",
+    "new": "    if (0 && has_edge && self->role != WOOD_MEMBER_ROLE_BOUNDARY &&\n        (span_lo < edge_lo || span_hi > edge_hi)) {"
+  },
+  {
+    "id": "R17_BP01_CANDIDATE",
+    "desc": "D16a/R6(f)：成組成員不走 J_i=E_i 候選、退回單支路徑，13 mm 正例須拒絕而轉紅",
+    "file": "geometry-core/references.inc",
+    "old": "if(boundary_pair_member(w,ti)>=0)return boundary_pair_candidate(evaluation,w,ti);",
+    "new": ""
+  },
+  {
+    "id": "R17_BP04_CAPABILITY",
+    "desc": "I32：場景成組語法不再要求 requires boundary-pair/1，未宣告反例須被接受而轉紅",
+    "file": "geometry-core/transactions.inc",
+    "old": "if(g_parsing_scene_file&&!g_pair_scene_required)",
+    "new": "if(false)"
+  }
+]

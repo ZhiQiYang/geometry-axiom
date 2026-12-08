@@ -1,0 +1,57 @@
+TAP version 13
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_owner.js
+ok 1 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_owner.js
+  ---
+  duration_ms: 121.91382
+  type: 'test'
+  ...
+# Subtest: R1.1 R5 canonical fingerprints ignore both declaration array orders
+not ok 2 - R1.1 R5 canonical fingerprints ignore both declaration array orders
+  ---
+  duration_ms: 3.380777
+  type: 'test'
+  location: '/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js:59:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    R5 declaration arrays must be emitted by ascending key
+    + actual - expected
+    
+    + '{"allowance":0,"kerf":3,"minRemnant":300,"nextRemnantKey":3,"nextStockKey":3,"remnants":[{"headTrim":0,"key":1,"length":1000,"stockType":1,"tailTrim":5},{"headTrim":0,"key":2,"length":700,"stockType":2,"tailTrim":0}],"stockTypes":[{"endTrim":5,"key":1,"length":3636,"material":null,"name":"試用料","section":[27,33]},{"endTrim":5,"key":2,"length":3636,"material":null,"name":"試用料","section":[28,33]}]}'
+    - '{"allowance":0,"kerf":3,"minRemnant":300,"nextRemnantKey":3,"nextStockKey":3,"remnants":[{"headTrim":0,"key":1,"length":1000,"stockType":1,"tailTrim":5},{"headTrim":0,"key":2,"length":700,"stockType":2,"tailTrim":0}],"stockTypes":[{"endTrim":5,"key":2,"length":3636,"material":null,"name":"試用料","section":[28,33]},{"endTrim":5,"key":1,"length":3636,"material":null,"name":"試用料","section":[27,33]}]}'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: '{"allowance":0,"kerf":3,"minRemnant":300,"nextRemnantKey":3,"nextStockKey":3,"remnants":[{"headTrim":0,"key":1,"length":1000,"stockType":1,"tailTrim":5},{"headTrim":0,"key":2,"length":700,"stockType":2,"tailTrim":0}],"stockTypes":[{"endTrim":5,"key":2,"length":3636,"material":null,"name":"試用料","section":[28,33]},{"endTrim":5,"key":1,"length":3636,"material":null,"name":"試用料","section":[27,33]}]}'
+  actual: '{"allowance":0,"kerf":3,"minRemnant":300,"nextRemnantKey":3,"nextStockKey":3,"remnants":[{"headTrim":0,"key":1,"length":1000,"stockType":1,"tailTrim":5},{"headTrim":0,"key":2,"length":700,"stockType":2,"tailTrim":0}],"stockTypes":[{"endTrim":5,"key":1,"length":3636,"material":null,"name":"試用料","section":[27,33]},{"endTrim":5,"key":2,"length":3636,"material":null,"name":"試用料","section":[28,33]}]}'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (/workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_plan.js:61:80)
+    Test.runInAsyncScope (node:async_hooks:227:14)
+    Test.run (node:internal/test_runner/test:1402:25)
+    Test.start (node:internal/test_runner/test:1262:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+  ...
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_project_store.js
+ok 3 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_project_store.js
+  ---
+  duration_ms: 126.803263
+  type: 'test'
+  ...
+1..0
+# Subtest: /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_session.js
+ok 4 - /workspace/scratch/b04f79de1789/compiler-tmp/geometry-k1-js-x3z4lv1n/tests/test_cutting_session.js
+  ---
+  duration_ms: 124.464361
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 3
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 142.739656

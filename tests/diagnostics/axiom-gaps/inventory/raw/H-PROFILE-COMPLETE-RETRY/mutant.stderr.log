@@ -1,0 +1,19 @@
+test_q08_missing_member_is_never_partial_success (test_space_profile_runs.SpaceProfileRuns.test_q08_missing_member_is_never_partial_success) ... FAIL
+
+======================================================================
+FAIL: test_q08_missing_member_is_never_partial_success (test_space_profile_runs.SpaceProfileRuns.test_q08_missing_member_is_never_partial_success)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-zkor4qel/tests/test_space_profile_runs.py", line 284, in test_q08_missing_member_is_never_partial_success
+    self.corrupt_package(lambda p: p["derived"]["objects"].pop(), "Q38JA_MEMBER_CLOSURE")
+  File "/tmp/axiom-existing-zkor4qel/tests/test_space_profile_runs.py", line 274, in corrupt_package
+    self.reject(data, "SPACE_PROFILE_RUNS_INCOMPLETE", marker=marker)
+  File "/tmp/axiom-existing-zkor4qel/tests/test_space_profile_runs.py", line 87, in reject
+    with self.assertRaises(ModelError, msg=marker) as caught:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ModelError not raised : Q38JA_MEMBER_CLOSURE
+
+----------------------------------------------------------------------
+Ran 1 test in 3.153s
+
+FAILED (failures=1)

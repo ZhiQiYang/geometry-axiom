@@ -1,0 +1,14 @@
+test_q01_exact_native_members_reference_and_material_summary (test_space_profile_runs.SpaceProfileRuns.test_q01_exact_native_members_reference_and_material_summary) ... FAIL
+
+======================================================================
+FAIL: test_q01_exact_native_members_reference_and_material_summary (test_space_profile_runs.SpaceProfileRuns.test_q01_exact_native_members_reference_and_material_summary)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-zkor4qel/tests/test_space_profile_runs.py", line 129, in test_q01_exact_native_members_reference_and_material_summary
+    self.assertIs(summary["profile_overlap_checked"], False, "Q38JA_OVERLAP")
+AssertionError: True is not False : Q38JA_OVERLAP
+
+----------------------------------------------------------------------
+Ran 1 test in 1.787s
+
+FAILED (failures=1)

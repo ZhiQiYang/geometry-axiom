@@ -1,0 +1,10 @@
+test_L21_engineering_same_key_rebuild (tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild) ... ok
+test_L21_assembly_same_key_rebuild (tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild) ... ok
+test_L21_generation_same_key_rebuild (tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild) ... ok
+test_L21_section_same_key_rebuild (tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 4.633s
+
+OK
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild", "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild", "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild", "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"], "started": ["tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild", "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild", "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild", "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"], "total": 4, "failures": [], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

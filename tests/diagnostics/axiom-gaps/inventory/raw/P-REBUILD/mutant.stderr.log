@@ -1,0 +1,15 @@
+test_import_rebuild_rejects_rehashed_false_geometry (test_modeling_runtime.ModelingAcceptance.test_import_rebuild_rejects_rehashed_false_geometry) ... FAIL
+
+======================================================================
+FAIL: test_import_rebuild_rejects_rehashed_false_geometry (test_modeling_runtime.ModelingAcceptance.test_import_rebuild_rejects_rehashed_false_geometry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-existing-bmz5r8n8/tests/test_modeling_runtime.py", line 535, in test_import_rebuild_rejects_rehashed_false_geometry
+    with self.assertRaises(ModelError) as caught:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ModelError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.259s
+
+FAILED (failures=1)

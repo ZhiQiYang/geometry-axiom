@@ -1,0 +1,17 @@
+test_I15_box_dimension_limit_applies_when_both_endpoints_are_valid (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_I15_box_dimension_limit_applies_when_both_endpoints_are_valid) ... FAIL
+
+======================================================================
+FAIL: test_I15_box_dimension_limit_applies_when_both_endpoints_are_valid (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_I15_box_dimension_limit_applies_when_both_endpoints_are_valid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 66, in test_I15_box_dimension_limit_applies_when_both_endpoints_are_valid
+    self.assert_invalid("BOX_EXTENTS", lambda:
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 37, in assert_invalid
+    with self.assertRaises(EvaluationError) as error:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: EvaluationError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

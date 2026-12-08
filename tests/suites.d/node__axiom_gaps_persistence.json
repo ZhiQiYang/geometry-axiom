@@ -13,7 +13,9 @@
     "timeout": 300
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 11,
+    "mode": "count",
+    "unit": "node test"
   },
   "files": [
     "tests/integration/axiom_gaps_persistence.cjs"

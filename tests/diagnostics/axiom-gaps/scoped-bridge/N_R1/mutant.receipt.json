@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+    "4a999e9413b5cfca31f2ebb46db00ef00cc87dec0ff8b38c6e010b20188f7007",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/N_R1/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.412535845000093,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "dc98b5aa68c8ddb231d354fac6ba35f75c8a2a8d280483021378d248409767c2",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_workspace_view.WorkspaceViewNative.test_native_typed_roots_owner_and_holes"
+    ],
+    "started": [
+      "tests.test_workspace_view.WorkspaceViewNative.test_native_typed_roots_owner_and_holes"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_workspace_view.WorkspaceViewNative.test_native_typed_roots_owner_and_holes",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_workspace_view.py\", line 102, in test_native_typed_roots_owner_and_holes\n    self.assertEqual(timber['target']['root'], {'kind': 'timber', 'id': 71}, 'KILLER[painter_timber]')\nAssertionError: {'kind': 'boundary', 'id': 71} != {'kind': 'timber', 'id': 71}\n- {'id': 71, 'kind': 'boundary'}\n?                      ^^^^^ -\n\n+ {'id': 71, 'kind': 'timber'}\n?                     +++ ^\n : KILLER[painter_timber]\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_workspace_view.WorkspaceViewNative.test_native_typed_roots_owner_and_holes"
+  ]
+}

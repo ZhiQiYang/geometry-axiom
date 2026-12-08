@@ -1,0 +1,87 @@
+{
+  "id": "H-FT-CACHES",
+  "clauses": [
+    "D⟨FT1⟩"
+  ],
+  "source": "geometry-web/framing-recipes.js",
+  "old": "if(!exact(r,['id','name','template','defaults','preference','sourceSlots','sourceHints'])||!ident(r.id)||typeof r.name!=='string'||!r.name.trim()||r.name.length>160)",
+  "new": "if(!ident(r.id)||typeof r.name!=='string'||!r.name.trim()||r.name.length>160)",
+  "tests": [
+    "tests/test_framing_recipe_project_store.js"
+  ],
+  "scope": "保存配方只存生成意圖；拒絕幾何快取與執行期身分",
+  "runtime": "node",
+  "source_sha256": "596e272d537af626ebdc22b6033f404761c6f1fea665643281cbc684d647d5d6",
+  "source_line": 26,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-FT-CACHES/baseline.receipt.jsonl",
+      "tests/test_framing_recipe_project_store.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "2d1c924c145725030c96a3f9b5aa43c6f4872ec285063dfd14db27bdfd2cbc76",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "4165e0d00899522072ac48bae72033a434e42a78a647e6798c7b35ae68b8f132",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-FT-CACHES/mutant.receipt.jsonl",
+      "tests/test_framing_recipe_project_store.js"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "FT_H02 recipe rejects output caches and runtime or identity claims",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_framing_recipe_project_store.js",
+        "line": 17,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "Missing expected exception.",
+          "stack": "Error [ERR_TEST_FAILURE]: Missing expected exception.",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "Missing expected exception.",
+            "operator": "throws",
+            "stack": "AssertionError [ERR_ASSERTION]: Missing expected exception.\n    at TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_framing_recipe_project_store.js:19:47)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "234e5c5da28c0f6f8a41d68d51daf7b491eb6ba88c14eadfc65be830c89612aa",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-FT-CACHES/restored.receipt.jsonl",
+      "tests/test_framing_recipe_project_store.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "af98e9fc2b6ae2da428691a0ffde3ff5d60c33ac7c070655a2a48c8454feda75",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed"
+}

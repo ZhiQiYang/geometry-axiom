@@ -1,0 +1,6 @@
+_role_rc_boundary_ok.scene         FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_role_rc_boundary_ok.scene:7: V_BOUNDARY_ROLE：角材 1 宣告 boundary，但只覆蓋外輪廓邊 e0 的 4000 / 4000 mm——固定段必須涵蓋整條邊
+_wit_r19_edge_primary_2560.scene   FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_wit_r19_edge_primary_2560.scene:11: V_BOUNDARY_ROLE：角材 1 宣告 boundary，但只覆蓋外輪廓邊 e0 的 4000 / 4000 mm——固定段必須涵蓋整條邊
+
+0/2 通過；斷言失敗 2；環境／執行失敗 0
+Oracle coverage: {"geometry-output": 2}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 2, "counts": {"pass": 0, "fail": 2, "infrastructure": 0}, "oracle_counts": {"geometry-output": 2}, "cases": [{"scene": "_role_rc_boundary_ok.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_role_rc_boundary_ok.scene:7: V_BOUNDARY_ROLE：角材 1 宣告 boundary，但只覆蓋外輪廓邊 e0 的 4000 / 4000 mm——固定段必須涵蓋整條邊", "oracle": "geometry-output"}, {"scene": "_wit_r19_edge_primary_2560.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_wit_r19_edge_primary_2560.scene:11: V_BOUNDARY_ROLE：角材 1 宣告 boundary，但只覆蓋外輪廓邊 e0 的 4000 / 4000 mm——固定段必須涵蓋整條邊", "oracle": "geometry-output"}]}

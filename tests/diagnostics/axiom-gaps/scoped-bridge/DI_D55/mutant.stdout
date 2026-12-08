@@ -1,0 +1,18 @@
+test_empty_roots_and_instances_are_refused (tests.test_definition_import.DefinitionImport.test_empty_roots_and_instances_are_refused) ... FAIL
+
+======================================================================
+FAIL: test_empty_roots_and_instances_are_refused (tests.test_definition_import.DefinitionImport.test_empty_roots_and_instances_are_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_definition_import.py", line 177, in test_empty_roots_and_instances_are_refused
+    self.assertEqual("UNSUPPORTED", instances["code"])
+AssertionError: 'UNSUPPORTED' != 'SCHEMA'
+- UNSUPPORTED
++ SCHEMA
+
+
+----------------------------------------------------------------------
+Ran 1 test in 5.799s
+
+FAILED (failures=1)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_definition_import.DefinitionImport.test_empty_roots_and_instances_are_refused"], "started": ["tests.test_definition_import.DefinitionImport.test_empty_roots_and_instances_are_refused"], "total": 1, "failures": [{"test": "tests.test_definition_import.DefinitionImport.test_empty_roots_and_instances_are_refused", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_definition_import.py\", line 177, in test_empty_roots_and_instances_are_refused\n    self.assertEqual(\"UNSUPPORTED\", instances[\"code\"])\nAssertionError: 'UNSUPPORTED' != 'SCHEMA'\n- UNSUPPORTED\n+ SCHEMA\n\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

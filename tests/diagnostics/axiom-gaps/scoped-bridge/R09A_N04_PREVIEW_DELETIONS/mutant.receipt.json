@@ -1,0 +1,68 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-a352naeb/mutant-bridge",
+    "7a666d7a6ca442c9445169754f3d9e7e37398f4b43064965717f77f7009ca994",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-bridge/R09A_N04_PREVIEW_DELETIONS/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 24.01556417000029,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "a9002abe8684f78179ab07ffbe45e86dde2a41933503070a87206464428564e4",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+    ],
+    "started": [
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+      "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+    ],
+    "total": 4,
+    "failures": [
+      {
+        "test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 320, in test_L21_engineering_same_key_rebuild\n    self.rebuild(\"engineering\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 311, in rebuild\n    self.assertEqual(self.marks(), expected, \"L21_EXPLICIT_DELETE_\" + route)\nAssertionError: {('bo[390 chars]c148:9', ('parameter-field', 2, 0): '3b943372d[219 chars]:11'} != {('bo[390 chars]c148:12', ('parameter-field', 2, 0): '3b943372[220 chars]:14'}\nDiff is 1294 characters long. Set self.maxDiff to None to see it. : L21_EXPLICIT_DELETE_engineering\n",
+        "kind": "assertion"
+      },
+      {
+        "test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 323, in test_L21_assembly_same_key_rebuild\n    self.rebuild(\"assembly\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 311, in rebuild\n    self.assertEqual(self.marks(), expected, \"L21_EXPLICIT_DELETE_\" + route)\nAssertionError: {('bo[390 chars]dc52:9', ('parameter-field', 2, 0): '5d7973bbb[219 chars]:11'} != {('bo[390 chars]dc52:12', ('parameter-field', 2, 0): '5d7973bb[220 chars]:14'}\nDiff is 1294 characters long. Set self.maxDiff to None to see it. : L21_EXPLICIT_DELETE_assembly\n",
+        "kind": "assertion"
+      },
+      {
+        "test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 326, in test_L21_generation_same_key_rebuild\n    self.rebuild(\"assembly-generation\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 311, in rebuild\n    self.assertEqual(self.marks(), expected, \"L21_EXPLICIT_DELETE_\" + route)\nAssertionError: {('bo[390 chars]6e73:9', ('parameter-field', 2, 0): 'cb614a1ac[219 chars]:11'} != {('bo[390 chars]6e73:12', ('parameter-field', 2, 0): 'cb614a1a[220 chars]:14'}\nDiff is 1294 characters long. Set self.maxDiff to None to see it. : L21_EXPLICIT_DELETE_assembly-generation\n",
+        "kind": "assertion"
+      },
+      {
+        "test": "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 329, in test_L21_section_same_key_rebuild\n    self.rebuild(\"section-profile\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_identity_ledger_review.py\", line 311, in rebuild\n    self.assertEqual(self.marks(), expected, \"L21_EXPLICIT_DELETE_\" + route)\nAssertionError: {('bo[390 chars]6e36:9', ('parameter-field', 2, 0): '6198b0a13[219 chars]:11'} != {('bo[390 chars]6e36:12', ('parameter-field', 2, 0): '6198b0a1[220 chars]:14'}\nDiff is 1294 characters long. Set self.maxDiff to None to see it. : L21_EXPLICIT_DELETE_section-profile\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_engineering_same_key_rebuild",
+    "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_assembly_same_key_rebuild",
+    "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_generation_same_key_rebuild",
+    "tests.test_identity_ledger_review.IdentityLedgerReview.test_L21_section_same_key_rebuild"
+  ]
+}

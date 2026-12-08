@@ -1,0 +1,24 @@
+test_matrix_scene_block_integrity_and_canvas_position_survive_reopen (tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen) ... FAIL
+test_exact_units_cross_card_and_native_roundtrip (tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip) ... FAIL
+
+======================================================================
+FAIL: test_matrix_scene_block_integrity_and_canvas_position_survive_reopen (tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_parameters_core.py", line 759, in test_matrix_scene_block_integrity_and_canvas_position_survive_reopen
+    self.assertTrue(self.load_scene(text)["ok"])
+AssertionError: False is not true
+
+======================================================================
+FAIL: test_exact_units_cross_card_and_native_roundtrip (tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/test_parameters_core.py", line 59, in test_exact_units_cross_card_and_native_roundtrip
+    self.assertTrue(self.command("loadfile " + str(path))["ok"])
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 2 tests in 10.763s
+
+FAILED (failures=2)
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen", "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip"], "started": ["tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen", "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip"], "total": 2, "failures": [{"test": "tests.test_parameters_core.ParametersCore.test_matrix_scene_block_integrity_and_canvas_position_survive_reopen", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_parameters_core.py\", line 759, in test_matrix_scene_block_integrity_and_canvas_position_survive_reopen\n    self.assertTrue(self.load_scene(text)[\"ok\"])\nAssertionError: False is not true\n", "kind": "assertion"}, {"test": "tests.test_parameters_core.ParametersCore.test_exact_units_cross_card_and_native_roundtrip", "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_parameters_core.py\", line 59, in test_exact_units_cross_card_and_native_roundtrip\n    self.assertTrue(self.command(\"loadfile \" + str(path))[\"ok\"])\nAssertionError: False is not true\n", "kind": "assertion"}], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

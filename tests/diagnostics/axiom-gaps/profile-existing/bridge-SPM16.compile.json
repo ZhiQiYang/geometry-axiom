@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "cc",
+    "-std=c11",
+    "-O2",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/section-profile-mutations-vv9zylld/SPM16/geometry-web/web_bridge.c",
+    "-lm",
+    "-o",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/section-profile-mutations-vv9zylld/bridge-SPM16"
+  ],
+  "exit": 1,
+  "stdout": "",
+  "stderr": "cc: fatal error: Killed signal terminated program cc1\ncompilation terminated.\n",
+  "source_tree_sha256": "a39947adeda3f5853cf67d7375ca5aedb4a3eb362fd2604bf0737e2a0fbdaa33",
+  "binary_sha256": null
+}

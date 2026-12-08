@@ -1,0 +1,26 @@
+MUTATION_LOADED P02 geometry-templates/woodworking/cutting.js 5bb74e82d2b2c5f000e04d41815e249cf17ed1de69fdc16e6a6b47ca919d7532
+✖ GAP_P02 D48: negative remnant head trim cannot inflate usable physical stock (17.030105ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.808152
+
+✖ failing tests:
+
+test at tests/integration/axiom_gaps_persistence.cjs:39:1
+✖ GAP_P02 D48: negative remnant head trim cannot inflate usable physical stock (17.030105ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection: D48 requires h >= 0 even when R-h-t remains positive
+      at async TestContext.<anonymous> (/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_persistence.cjs:44:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /REMNANT_INVALID/,
+    operator: 'rejects',
+    diff: 'simple'
+  }

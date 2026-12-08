@@ -1,0 +1,23 @@
+[
+  {
+    "id": "GAP_I66_IMPORT_FINGERPRINT",
+    "clause": "I66",
+    "binary": "bridge",
+    "file": "geometry-web/definition_import_bridge.inc",
+    "old": "if (strcmp(have_hash, d->fingerprint))",
+    "new": "if (false)",
+    "tests": [
+      "tests.integration.axiom_gaps_import.AxiomGapsImport.test_I66_same_material_version_with_different_content_rejects_entire_import"
+    ],
+    "reason": "同 id/version 材料來源 A=27 與目標 A=28 的指紋不同，必須整包拒絕；移除守門會把匯入來源靜默配到目標異值。",
+    "existing_receipt": "tests/diagnostics/axiom-gaps/scoped-bridge/DI_I66/result.json",
+    "new_test_sha256": "cf6f8ad0887f8ff35d8af1db4b3a08dbadbb79ebdf5fc80e2b606f2bafe035be",
+    "existing_fixture_sha256": "297883929863d3183cda5bc16637c7c4d38537ada52cc0103ab86fc8e592947d",
+    "priority": "silent incorrect source substitution",
+    "expected_witness": "KILLER[GAP_I66_IMPORT_FINGERPRINT]",
+    "source_sha256": "db63539dd6d7ee9f3aea08aed9a2bb607604af4ba385cc99dfdbb76e050159ef",
+    "mutant_sha256": "2b41f5e2bf9ad162e3a39de7e815e998bbe406eefe2bea16b3a48377273d2542",
+    "line": 305,
+    "axiom_lf_line": 1988
+  }
+]

@@ -1,0 +1,95 @@
+{
+  "id": "NEW-D56",
+  "clauses": [
+    "D56"
+  ],
+  "source": "geometry-web/feature-attachments.js",
+  "old": "// Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+  "new": "for (const field of Object.keys(value.rawForm)) value.rawForm[field] = value.rawForm[field].trim();\n    // Empty, incorrect, inactive and whitespace-bearing fields are intentional.",
+  "tests": [
+    "tests/integration/axiom_gaps_drafts.cjs"
+  ],
+  "scope": "保存未提交表單須逐字保留空白與不完整原字串",
+  "runtime": "node",
+  "pattern": "GAP_D56",
+  "source_sha256": "6ffa64e69656abb37e52c731924164e44f1defc0203c4bada86c8479c600fc78",
+  "source_line": 277,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-1kq6wqrr/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/NEW-D56/baseline.receipt.jsonl",
+      "--test-name-pattern=GAP_D56",
+      "tests/integration/axiom_gaps_drafts.cjs"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "1383b4ca6abb581c7cf36a20583c5a70394abaf9b95ca8ce30cefb5084845170",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "321ac417e7675caf7f6b7b529870a824be9595e390c21ffd1ea95eacbb7f35db",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-1kq6wqrr/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/NEW-D56/mutant.receipt.jsonl",
+      "--test-name-pattern=GAP_D56",
+      "tests/integration/axiom_gaps_drafts.cjs"
+    ],
+    "exit": 1,
+    "status": "red",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "GAP_D56 edit draft ZIP keeps incomplete and whitespace-only input verbatim",
+        "file": "/tmp/axiom-existing-1kq6wqrr/tests/integration/axiom_gaps_drafts.cjs",
+        "line": 27,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "D56 raw names retain both spaces\n\n'尚未提交' !== '  尚未提交  '\n",
+          "stack": "Error [ERR_TEST_FAILURE]: D56 raw names retain both spaces\n\n'尚未提交' !== '  尚未提交  '\n",
+          "cause": {
+            "name": "AssertionError",
+            "code": "ERR_ASSERTION",
+            "message": "D56 raw names retain both spaces\n\n'尚未提交' !== '  尚未提交  '\n",
+            "operator": "strictEqual",
+            "stack": "AssertionError [ERR_ASSERTION]: D56 raw names retain both spaces\n\n'尚未提交' !== '  尚未提交  '\n\n    at TestContext.<anonymous> (/tmp/axiom-existing-1kq6wqrr/tests/integration/axiom_gaps_drafts.cjs:32:10)\n    at async Test.run (node:internal/test_runner/test:1409:7)\n    at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "ce4498422c8ac021be6bb30a34054e2c56398da70b96697479ce25686633446d",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-1kq6wqrr/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/NEW-D56/restored.receipt.jsonl",
+      "--test-name-pattern=GAP_D56",
+      "tests/integration/axiom_gaps_drafts.cjs"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "912d1c54d8768866ef385785fc6014d34a296bc0b73846d85deba35b09c9a45e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "killed",
+  "measured_test_sha256": {
+    "tests/integration/axiom_gaps_drafts.cjs": "a711ad2a4a017411def4163527f58b9727384058b9a36ab007cf1edcc1a0cd90"
+  },
+  "measurement_completed_at_head": "ea3910fe162ea7305a68d7d2a7968860164c8115"
+}

@@ -1,0 +1,8 @@
+test_delete_then_import_or_redeclare_keeps_the_deletion_receipt (tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt) ... ok
+test_referenced_card_rebuild_without_referrer_declaration_rejects (tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.191s
+
+OK
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt", "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"], "started": ["tests.test_parameters_core.ParametersCore.test_delete_then_import_or_redeclare_keeps_the_deletion_receipt", "tests.test_parameters_core.ParametersCore.test_referenced_card_rebuild_without_referrer_declaration_rejects"], "total": 2, "failures": [], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

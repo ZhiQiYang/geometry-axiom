@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: v2 accepts a ledger field and still rejects a broken mark
+ok 1 - v2 accepts a ledger field and still rejects a broken mark
+  ---
+  duration_ms: 2.26863
+  type: 'test'
+  ...
+# Subtest: linking evidence does not change geometry
+ok 2 - linking evidence does not change geometry
+  ---
+  duration_ms: 1.653636
+  type: 'test'
+  ...
+# Subtest: checking a link does not change geometry
+ok 3 - checking a link does not change geometry
+  ---
+  duration_ms: 1.581678
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：身分改回租約
+ok 4 - 撤掉實作：身分改回租約
+  ---
+  duration_ms: 1.260635
+  type: 'test'
+  ...
+# Subtest: replaced target blocks confirmation until rebind
+ok 5 - replaced target blocks confirmation until rebind
+  ---
+  duration_ms: 2.243502
+  type: 'test'
+  ...
+# Subtest: absent target keeps the record and reports target-missing
+ok 6 - absent target keeps the record and reports target-missing
+  ---
+  duration_ms: 0.188373
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：忽略有效值內容指紋
+ok 7 - 撤掉實作：忽略有效值內容指紋
+  ---
+  duration_ms: 0.265099
+  type: 'test'
+  ...
+# Subtest: content change can be reviewed without a geometry write
+ok 8 - content change can be reviewed without a geometry write
+  ---
+  duration_ms: 1.214205
+  type: 'test'
+  ...
+# Subtest: first ledger write upgrades legacy links and activates in a separate step
+ok 9 - first ledger write upgrades legacy links and activates in a separate step
+  ---
+  duration_ms: 1.385754
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：有預覽就拒絕啟用
+ok 10 - 撤掉實作：有預覽就拒絕啟用
+  ---
+  duration_ms: 0.652421
+  type: 'test'
+  ...
+# Subtest: assembly-owned timber is refused and the attachment stays unchanged
+ok 11 - assembly-owned timber is refused and the attachment stays unchanged
+  ---
+  duration_ms: 0.378919
+  type: 'test'
+  ...
+# Subtest: reverse lists keep each boundary and timber with its own evidence
+ok 12 - reverse lists keep each boundary and timber with its own evidence
+  ---
+  duration_ms: 0.197667
+  type: 'test'
+  ...
+# Subtest: schema rejects unknown kind, null ledger mark and too many links
+ok 13 - schema rejects unknown kind, null ledger mark and too many links
+  ---
+  duration_ms: 3.677209
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：cm 用浮點
+ok 14 - 撤掉實作：cm 用浮點
+  ---
+  duration_ms: 0.391939
+  type: 'test'
+  ...
+# Subtest: 撤掉實作：採用跳過預覽
+ok 15 - 撤掉實作：採用跳過預覽
+  ---
+  duration_ms: 0.670077
+  type: 'test'
+  ...
+# Subtest: adoption refuses the cases that must leave the world unchanged
+ok 16 - adoption refuses the cases that must leave the world unchanged
+  ---
+  duration_ms: 0.533071
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 101.495201

@@ -1,0 +1,201 @@
+{
+  "id": "N2_R46",
+  "clause": "R46",
+  "also_clauses": [],
+  "binary": "bridge",
+  "file": "geometry-core/panel_fill_layout.inc",
+  "old": "for(uint64_t i=0;i<w->wood.finish_surfaces.fill_count;++i){const PanelFill *p=&w->wood.finish_surfaces.fills[i];fprintf(out,\"panel-fill %u definition-hex \",p->id);",
+  "new": "for(uint64_t i=1;i<w->wood.finish_surfaces.fill_count;++i){const PanelFill *p=&w->wood.finish_surfaces.fills[i];fprintf(out,\"panel-fill %u definition-hex \",p->id);",
+  "patches": [
+    [
+      "geometry-core/panel_fill_layout.inc",
+      "for(uint64_t i=0;i<w->wood.finish_surfaces.fill_count;++i){const PanelFill *p=&w->wood.finish_surfaces.fills[i];fprintf(out,\"panel-fill %u definition-hex \",p->id);",
+      "for(uint64_t i=1;i<w->wood.finish_surfaces.fill_count;++i){const PanelFill *p=&w->wood.finish_surfaces.fills[i];fprintf(out,\"panel-fill %u definition-hex \",p->id);"
+    ]
+  ],
+  "tests": [
+    "tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only"
+  ],
+  "reason": "Omit a committed fill definition from the scene, so a native save/reopen cannot reproduce the original fill and derived pieces.",
+  "source_patches": [
+    {
+      "file": "geometry-core/panel_fill_layout.inc",
+      "old": "for(uint64_t i=0;i<w->wood.finish_surfaces.fill_count;++i){const PanelFill *p=&w->wood.finish_surfaces.fills[i];fprintf(out,\"panel-fill %u definition-hex \",p->id);",
+      "new": "for(uint64_t i=1;i<w->wood.finish_surfaces.fill_count;++i){const PanelFill *p=&w->wood.finish_surfaces.fills[i];fprintf(out,\"panel-fill %u definition-hex \",p->id);",
+      "line": 32,
+      "source_sha256": "26bb73851f74700133eb0884c05fff269afb53e178a717a18bd9fc1a1eba9a61",
+      "mutant_sha256": "9d0cffea7a5792ad419cf272dc87bd70775ed6d2743cc42083bf577225e4610e"
+    }
+  ],
+  "test_sha256": {
+    "tests/test_panel_fill_layout.py": "f3898c73db7ead9c80528e8cf80001d2cd8e2b556de4d582a6f0fe70b74cb0c6"
+  },
+  "axiom_lf_lines": {
+    "R46": 2668
+  },
+  "status": "prepared_not_executed",
+  "scope": "explicit existing tests only",
+  "head": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "optimization": "-O0",
+  "source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "baseline_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/baseline-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 5.923820912999872,
+    "error": null,
+    "stdout": "baseline-build.stdout",
+    "stderr": "baseline-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "baseline_binary_sha256": "0456d59d7942964e3bf8b54629571c885df4b4876a2240279860177e7cab0bd6",
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/baseline-bridge",
+      "0456d59d7942964e3bf8b54629571c885df4b4876a2240279860177e7cab0bd6",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-tail/N2_R46/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 1.072815324999283,
+    "error": null,
+    "stdout": "baseline.stdout",
+    "stderr": "baseline.stderr",
+    "stdout_sha256": "bc66fa7891bf03173feacd865409e823211aa7691ff6454d46a7dda08a57380b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only"
+      ],
+      "started": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "mutant_build": {
+    "command": [
+      "cc",
+      "-std=c11",
+      "-O0",
+      "-pipe",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/geometry-web/web_bridge.c",
+      "-lm",
+      "-o",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/mutant-bridge"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 4.226310868999462,
+    "error": null,
+    "stdout": "mutant-build.stdout",
+    "stderr": "mutant-build.stderr",
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_binary_sha256": "1e088b5ea6c829f9ad30577940acf5e419eda5a2f5dfbaa5add2cdaaf2a64fe5",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/mutant-bridge",
+      "1e088b5ea6c829f9ad30577940acf5e419eda5a2f5dfbaa5add2cdaaf2a64fe5",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-tail/N2_R46/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 1,
+    "seconds": 5.353101879999485,
+    "error": null,
+    "stdout": "mutant.stdout",
+    "stderr": "mutant.stderr",
+    "stdout_sha256": "29e290643e3fe1847b964d2af9d487de8ef05632540596f26359eb884e28aaa1",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only"
+      ],
+      "started": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only"
+      ],
+      "total": 1,
+      "failures": [
+        {
+          "test": "tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only",
+          "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_layout.py\", line 195, in test_PF11_native_dump_reopen_definitions_only\n    assert_definition_only(self, text, definition)\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_layout.py\", line 28, in assert_definition_only\n    case.assertEqual(1, len(records), \"PF11: exactly one D42 definition record\")\nAssertionError: 1 != 0 : PF11: exactly one D42 definition record\n",
+          "kind": "assertion"
+        }
+      ],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "killed",
+    "failed": [
+      "tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only"
+    ]
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "-B",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+      "bridge",
+      "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-8s3cj1_1/baseline-bridge",
+      "0456d59d7942964e3bf8b54629571c885df4b4876a2240279860177e7cab0bd6",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-tail/N2_R46/selection.json"
+    ],
+    "cwd": "/tmp/axiom-gaps-20261209",
+    "exit_code": 0,
+    "seconds": 0.7475092759996187,
+    "error": null,
+    "stdout": "restored.stdout",
+    "stderr": "restored.stderr",
+    "stdout_sha256": "e32f02d5686ed138b334a03c828181fd09ed8bd446300b9c9b4b3ac32ded6b98",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "result": {
+      "schema": "geometry-bridge-mutation-tests/1",
+      "requested": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only"
+      ],
+      "started": [
+        "tests.test_panel_fill_layout.PanelFillLayout.test_PF11_native_dump_reopen_definitions_only"
+      ],
+      "total": 1,
+      "failures": [],
+      "errors": [],
+      "skipped": [],
+      "expected_failures": 0,
+      "unexpected_successes": 0
+    },
+    "verdict": "survived",
+    "failed": []
+  },
+  "restored_source_closure_sha256": "d38271edf0e70c1994b4f9109342ac5f010aa7ba8ff5506670bb331bdbef6f60",
+  "verdict": "killed"
+}

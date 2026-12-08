@@ -1,0 +1,6 @@
+_rc_beam_cross.scene               FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_rc_beam_cross.scene:9: 樑宣告後有物件失效（足跡越界/空間不存在）
+_ax_r16_top_drop.scene             FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_ax_r16_top_drop.scene:13: 樑宣告後有物件失效（足跡越界/空間不存在）
+
+0/2 通過；斷言失敗 2；環境／執行失敗 0
+Oracle coverage: {"acceptance-only": 1, "geometry-output": 1}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 2, "counts": {"pass": 0, "fail": 2, "infrastructure": 0}, "oracle_counts": {"acceptance-only": 1, "geometry-output": 1}, "cases": [{"scene": "_rc_beam_cross.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_rc_beam_cross.scene:9: 樑宣告後有物件失效（足跡越界/空間不存在）", "oracle": "acceptance-only"}, {"scene": "_ax_r16_top_drop.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_ax_r16_top_drop.scene:13: 樑宣告後有物件失效（足跡越界/空間不存在）", "oracle": "geometry-output"}]}

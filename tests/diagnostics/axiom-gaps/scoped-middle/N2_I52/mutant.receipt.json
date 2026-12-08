@@ -1,0 +1,44 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped_native_child.py",
+    "bridge",
+    "/workspace/scratch/b04f79de1789/compiler-tmp/axiom-scoped-native-pgbkychh/mutant-bridge",
+    "54f8de3b65284bec23095ddb16fe6327abf20a5bdb647aca30e7b5430021b679",
+    "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/scoped-middle/N2_I52/selection.json"
+  ],
+  "cwd": "/tmp/axiom-gaps-20261209",
+  "exit_code": 1,
+  "seconds": 5.485777604000759,
+  "error": null,
+  "stdout": "mutant.stdout",
+  "stderr": "mutant.stderr",
+  "stdout_sha256": "431b86dd039b7bf7cfb2ef3b27f63958f01da354e5281b94c9d0f58ba4d17e9f",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "result": {
+    "schema": "geometry-bridge-mutation-tests/1",
+    "requested": [
+      "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"
+    ],
+    "started": [
+      "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"
+    ],
+    "total": 1,
+    "failures": [
+      {
+        "test": "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles",
+        "detail": "Traceback (most recent call last):\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_layout.py\", line 204, in test_PF13_thickness_required_even_without_obstacles\n    self.reject([fill()],\"I52\")\n  File \"/tmp/axiom-gaps-20261209/tests/test_panel_fill_finish_surface.py\", line 105, in reject\n    self.assertIn(reason, json.dumps(preview[\"violations\"], ensure_ascii=False))\nAssertionError: 'I52' not found in '[{\"status\": \"INVALID\", \"code\": \"PANEL_FILL_INVALID\", \"clause\": \"場景重驗失敗\", \"message\": \"場景重驗失敗\"}, {\"status\": \"INVALID\", \"code\": \"PANEL_FILL_DEPENDENCY\", \"timber\": 0, \"clause\": \"I8\", \"message\": \"candidate rejected\"}]'\n",
+        "kind": "assertion"
+      }
+    ],
+    "errors": [],
+    "skipped": [],
+    "expected_failures": 0,
+    "unexpected_successes": 0
+  },
+  "verdict": "killed",
+  "failed": [
+    "tests.test_panel_fill_layout.PanelFillLayout.test_PF13_thickness_required_even_without_obstacles"
+  ]
+}

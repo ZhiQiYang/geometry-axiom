@@ -1,0 +1,8 @@
+test_spec_redeclare_requires_preview_then_moves_timber (tests.test_reference_contract.ReferenceContract.test_spec_redeclare_requires_preview_then_moves_timber) ... ok
+test_grid_move_and_disappearing_index (tests.test_reference_contract.ReferenceContract.test_grid_move_and_disappearing_index) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.796s
+
+OK
+GEOMETRY_BRIDGE_MUTATION_RESULT {"schema": "geometry-bridge-mutation-tests/1", "requested": ["tests.test_reference_contract.ReferenceContract.test_spec_redeclare_requires_preview_then_moves_timber", "tests.test_reference_contract.ReferenceContract.test_grid_move_and_disappearing_index"], "started": ["tests.test_reference_contract.ReferenceContract.test_spec_redeclare_requires_preview_then_moves_timber", "tests.test_reference_contract.ReferenceContract.test_grid_move_and_disappearing_index"], "total": 2, "failures": [], "errors": [], "skipped": [], "expected_failures": 0, "unexpected_successes": 0}

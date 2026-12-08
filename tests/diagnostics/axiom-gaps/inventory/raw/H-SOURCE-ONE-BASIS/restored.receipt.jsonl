@@ -1,0 +1,6 @@
+{"type":"test:pass","name":"source-room payload keeps one shared basis and only native boundary references","file":"/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js","line":12,"error":null}
+{"type":"test:pass","name":"payload rejects missing source, duplicate shared basis, unknown fields and invalid membership","file":"/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js","line":27,"error":null}
+{"type":"test:pass","name":"native final references reject missing live rooms while retaining explicit reassociation states","file":"/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js","line":45,"error":null}
+{"type":"test:pass","name":"confirmed room pins require the full native fingerprint, and references contain no geometry","file":"/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js","line":55,"error":null}
+{"type":"test:summary","success":true,"counts":{"tests":4,"failed":0,"passed":4,"cancelled":0,"skipped":0,"todo":0,"topLevel":4,"suites":0},"duration_ms":14.48104,"file":"/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js","entryFile":"/tmp/axiom-existing-bsny3tvb/tests/test_issue77_attachment.js"}
+{"type":"test:summary","success":true,"counts":{"tests":4,"failed":0,"passed":4,"cancelled":0,"skipped":0,"todo":0,"topLevel":4,"suites":0},"duration_ms":89.779155}

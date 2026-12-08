@@ -1,0 +1,48 @@
+{
+  "source_base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "total_clauses": 228,
+  "executed_clause_count": 214,
+  "statuses": {
+    "gap_fixed": 20,
+    "guarded": 187,
+    "gap_remaining": 7,
+    "unimplemented": 14
+  },
+  "raw_files_checked": 1593,
+  "receipt_files_checked": 37,
+  "new_named_test_observations": 21,
+  "new_guarded_clauses": [
+    "D1",
+    "D3",
+    "D6b",
+    "D21",
+    "D47",
+    "D48",
+    "D52",
+    "D56",
+    "D57",
+    "D59",
+    "D62",
+    "I1",
+    "I2",
+    "I11",
+    "I59",
+    "I60",
+    "I63",
+    "I66",
+    "R48",
+    "R51"
+  ],
+  "current_integration_test_hashes": {
+    "tests/integration/axiom_gaps_core_geometry.py": "37e492a5c4d9a353147d1da69da285b145905e14448215edaa929b9b2084df32",
+    "tests/integration/axiom_gaps_core_modeling.py": "bb529c6a65e6067d60a7c66873fd4311a96a455680bb12a49e79fb9657e4e6ea",
+    "tests/integration/axiom_gaps_core_native.py": "f4426297e32305824371f3d45d77e9a7f756eae179eb92d61f76581e2327ab59",
+    "tests/integration/axiom_gaps_core_native.c": "43d8ab09ec07267a833c7c8ddf40ef049ced075a373490078fb11d1c952238e5",
+    "tests/integration/axiom_gaps_persistence.cjs": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+    "tests/integration/axiom_gaps_drafts.cjs": "a711ad2a4a017411def4163527f58b9727384058b9a36ab007cf1edcc1a0cd90",
+    "tests/integration/axiom_gaps_import.py": "cf6f8ad0887f8ff35d8af1db4b3a08dbadbb79ebdf5fc80e2b606f2bafe035be"
+  },
+  "product_and_ssot_unchanged_from_base": true,
+  "protected_top_level_tests_unchanged_from_base": true,
+  "checks_passed": true
+}

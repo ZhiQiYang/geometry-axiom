@@ -1,0 +1,5 @@
+_ax_r10_hole_follows_piece.scene   FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_ax_r10_hole_follows_piece.scene:12: 套用投影後有物件失效（輪廓退化/空間成員衝突）
+
+0/1 通過；斷言失敗 1；環境／執行失敗 0
+Oracle coverage: {"geometry-output": 1}
+GEOMETRY_TEST_RESULT {"schema": "geometry-native-tests/1", "total": 1, "counts": {"pass": 0, "fail": 1, "infrastructure": 0}, "oracle_counts": {"geometry-output": 1}, "cases": [{"scene": "_ax_r10_hole_follows_piece.scene", "status": "fail", "detail": "FAIL 應接受但拒絕: /tmp/axiom-gaps-20261209/_ax_r10_hole_follows_piece.scene:12: 套用投影後有物件失效（輪廓退化/空間成員衝突）", "oracle": "geometry-output"}]}

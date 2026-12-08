@@ -1,0 +1,17 @@
+test_D1_negative_coordinate_limit_is_inclusive_but_not_expandable (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_D1_negative_coordinate_limit_is_inclusive_but_not_expandable) ... FAIL
+
+======================================================================
+FAIL: test_D1_negative_coordinate_limit_is_inclusive_but_not_expandable (tests.integration.axiom_gaps_core_geometry.AxiomGapsCoreGeometry.test_D1_negative_coordinate_limit_is_inclusive_but_not_expandable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 33, in test_D1_negative_coordinate_limit_is_inclusive_but_not_expandable
+    self.assert_invalid("COORD_RANGE", lambda:
+  File "/tmp/axiom-gaps-20261209/tests/integration/axiom_gaps_core_geometry.py", line 26, in assert_invalid
+    with self.assertRaises(EvaluationError) as error:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: EvaluationError not raised
+
+----------------------------------------------------------------------
+Ran 1 test in 0.001s
+
+FAILED (failures=1)

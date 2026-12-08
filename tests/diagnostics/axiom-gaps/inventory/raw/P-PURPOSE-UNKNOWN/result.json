@@ -1,0 +1,66 @@
+{
+  "id": "P-PURPOSE-UNKNOWN",
+  "clauses": [
+    "D21"
+  ],
+  "source": "geometry-app/geometry_app/model_codec.py",
+  "old": "if use[\"purpose\"] not in (\"boundary\", \"calculation-cap\"):",
+  "new": "if False:",
+  "tests": [
+    "tests/test_modeling_runtime.py"
+  ],
+  "scope": "用途未知值須INVALID；此測試名稱雖相符但現有向量可能只查缺值",
+  "runtime": "python",
+  "methods": [
+    "ModelingAcceptance.test_shell_purpose_is_required_and_calculation_cap_is_explicit"
+  ],
+  "source_sha256": "78d7f149dfd0fa815dce812cd3f4906759b3916ea343b564986ff860acd24e16",
+  "source_line": 147,
+  "baseline": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-PURPOSE-UNKNOWN/baseline.receipt.json",
+      "ModelingAcceptance.test_shell_purpose_is_required_and_calculation_cap_is_explicit"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "2e15e4224d16ce00e8f12ed85d11647ad16f7ccd63f814b44dd965368d08d550"
+  },
+  "mutant_sha256": "871dcddec586d7fb3c1f26b232597f4d5ebf87ef3f06425a147519e83c995833",
+  "mutant": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-PURPOSE-UNKNOWN/mutant.receipt.json",
+      "ModelingAcceptance.test_shell_purpose_is_required_and_calculation_cap_is_explicit"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "1a05858c45e3653939a5f007020d358f585bfc1f403dfd358ccda144e93b6d03"
+  },
+  "restored": {
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/axiom-existing-bmz5r8n8/audit-helper/python_judge.py",
+      "tests/test_modeling_runtime.py",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/P-PURPOSE-UNKNOWN/restored.receipt.json",
+      "ModelingAcceptance.test_shell_purpose_is_required_and_calculation_cap_is_explicit"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "stderr_sha256": "47e296da2ebd7dbbaf0a00624eb9c3d8136a4a4fc7eddd30f66b8377fe5dfd92"
+  },
+  "verdict": "survived"
+}

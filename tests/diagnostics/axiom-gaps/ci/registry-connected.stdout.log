@@ -1,0 +1,112 @@
+{
+  "architecture_exclusions": 312,
+  "architecture_inputs_sha256": "802c69a3b6d5b109280c59d5d2bbdafd5c208dd427cb5424ce9ceaabc3b486ce",
+  "architecture_sources": 374,
+  "canvas": {
+    "acceptance": false,
+    "assertions": 7347,
+    "ciSources": {
+      "inherited_from_base": [
+        {
+          "artifactId": 14737557625,
+          "receipt": "geometry-web/canvas-registry/costs/P2052/14737557625/receipt.json",
+          "sha256": "53144873a22f38f817ce3b7dc37085396e3eee3b7e77a42dd4a6df2bdcd57666"
+        },
+        {
+          "artifactId": 15318390986,
+          "receipt": "geometry-web/canvas-registry/costs/P2055/15318390986/receipt.json",
+          "sha256": "bb81d72a027a870d740d27a88aeed738cb2d46ed6c00f0af7781110499eb5c66"
+        },
+        {
+          "artifactId": 15318356938,
+          "receipt": "geometry-web/canvas-registry/costs/P20551/15318356938/receipt.json",
+          "sha256": "89a10dbae2d26972ec18b440c5d00acb44743600e4a549669f4ad9a101dff207"
+        },
+        {
+          "artifactId": 14986010926,
+          "receipt": "geometry-web/canvas-registry/costs/P1162/14986010926/receipt.json",
+          "sha256": "0201caa56614eb8d03617926c6012aee35520ca18592a4095b3caf4ad7c88f5c"
+        },
+        {
+          "artifactId": 14979994206,
+          "receipt": "geometry-web/canvas-registry/costs/P1231/14979994206/receipt.json",
+          "sha256": "17f51659f706178e95ed51815c8e2f83b7d6a8a462870f377e567d1cf7375fd2"
+        },
+        {
+          "artifactId": 15293439247,
+          "receipt": "geometry-web/canvas-registry/costs/P2057/15293439247/receipt.json",
+          "sha256": "e6f8f8c2351af8204ddd92ee32a2873ed8c737016d6da7f5ab0d4308d1e3457d"
+        },
+        {
+          "artifactId": 15286564180,
+          "receipt": "geometry-web/canvas-registry/costs/P4921/15286564180/receipt.json",
+          "sha256": "8ab19d069a1e3edc6e617fb3ff8fd432de8dec2c9931fd0f5cf31d2a506a73a3"
+        },
+        {
+          "artifactId": 15455702042,
+          "receipt": "geometry-web/canvas-registry/costs/P5121/15455702042/receipt.json",
+          "sha256": "08a0bf42ae2aa1544b7338c47c29612a7dc6574f7035c3e6e941acb62fcc5e96"
+        },
+        {
+          "artifactId": 15446138127,
+          "receipt": "geometry-web/canvas-registry/costs/P5191/15446138127/receipt.json",
+          "sha256": "19096242b6ec43b3604307ca63f6f21fd46336fe5d9857c87d59a768bc7b0926"
+        }
+      ],
+      "status": "verified",
+      "trusted_base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "verified_online": []
+    },
+    "data_contract_verified": true,
+    "declarations_complete": true,
+    "goldenSha256": "823a35298a39814e42da7bfa916e796660e40dfe2da78b78b385f8c63ee8ec9a",
+    "planSha256": "c4946c6891456e64e91df6098c16a5f873eda9b168d5671d3dfdce3bcaf2b7e8",
+    "planning": {
+      "automaticBalanceAcceptance": false,
+      "mode": "fixed-proven-units",
+      "reason": "No independent module has an adopted two-slot proof; the original two stateful units are not repartitioned."
+    },
+    "schema": "geometry-canvas-registry/1",
+    "sections": 109,
+    "units": [
+      {
+        "index": 1,
+        "sections": 70
+      },
+      {
+        "index": 2,
+        "sections": 39
+      }
+    ]
+  },
+  "immutable_architecture_boundary": {
+    "present": true,
+    "reader_sha256": "6dbb5f853a7b894b1be23aedc21819cbf399e7fc14b969107a45da9806d95b1a",
+    "storage_protocol": "geometry-architecture-manifest-closure/1"
+  },
+  "native_cost_source_verification": {
+    "inherited_from_base": 26,
+    "legacy_anchor": {
+      "execution": {
+        "sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+        "source": "trusted-base-catalog-blob",
+        "suites": 341
+      },
+      "sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "source": "trusted-base-catalog-blob"
+    },
+    "legacy_inherited": 8,
+    "status": "verified",
+    "trusted_base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "verified_online": 6
+  },
+  "native_expected_sha256": "5a23cd2524590630954c4511f2415ed2eb57dca61302c75884d4fa4c08e35f1b",
+  "native_profiles": 4,
+  "native_sources_sha256": "67311810e7811c75a50ebccf72386db358cf421f97aeeab2a9aeaad3bdefee32",
+  "native_suites": 364,
+  "schema": "geometry-test-registry-check/1",
+  "trusted_base": {
+    "sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "source": "explicit-local-trust"
+  }
+}

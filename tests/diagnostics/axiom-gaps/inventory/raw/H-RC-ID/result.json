@@ -1,0 +1,85 @@
+{
+  "id": "H-RC-ID",
+  "clauses": [
+    "D53"
+  ],
+  "source": "geometry-web/room-candidate-draft.js",
+  "old": "if (status === \"accepted\") out.roomId = row.roomId;",
+  "new": "out.roomId = row.roomId || \"premature-id\";",
+  "tests": [
+    "tests/test_room_candidate_draft.js"
+  ],
+  "scope": "未接受候選不得預先配房間記錄 id",
+  "runtime": "node",
+  "source_sha256": "41f00d73d22d5ef58ac62d447428fdf0c3d887de18ebe81b1368584a1b2de535",
+  "source_line": 177,
+  "baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-RC-ID/baseline.receipt.jsonl",
+      "tests/test_room_candidate_draft.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "ee870fc270a634a71834f589f3b0f539336b7dd539dfd0a2c352bf19993b1047",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "mutant_sha256": "f5772307e6610b9119577f5624177b837e7501f09cec2b4df1c77f080a903682",
+  "mutant": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-RC-ID/mutant.receipt.jsonl",
+      "tests/test_room_candidate_draft.js"
+    ],
+    "exit": 1,
+    "status": "blocked",
+    "failures": [
+      {
+        "type": "test:fail",
+        "name": "真 UI 的候選列可以暫停，序號從 1 起且不保存執行期狀態",
+        "file": "/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js",
+        "line": 82,
+        "error": {
+          "name": "Error",
+          "code": "ERR_TEST_FAILURE",
+          "message": "未接受的房間候選不得預先配號。",
+          "stack": "Error [ERR_TEST_FAILURE]: 未接受的房間候選不得預先配號。",
+          "cause": {
+            "name": "Error",
+            "message": "未接受的房間候選不得預先配號。",
+            "stack": "Error: 未接受的房間候選不得預先配號。\n    at fail (/tmp/axiom-existing-qa9lsiie/geometry-web/room-candidate-draft.js:14:35)\n    at validate (/tmp/axiom-existing-qa9lsiie/geometry-web/room-candidate-draft.js:144:46)\n    at Object.persistValue (/tmp/axiom-existing-qa9lsiie/geometry-web/room-candidate-draft.js:185:5)\n    at TestContext.<anonymous> (/tmp/axiom-existing-qa9lsiie/tests/test_room_candidate_draft.js:105:20)\n    at Test.runInAsyncScope (node:async_hooks:227:14)\n    at Test.run (node:internal/test_runner/test:1402:25)\n    at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n    at Test.postRun (node:internal/test_runner/test:1542:19)\n    at Test.run (node:internal/test_runner/test:1467:12)\n    at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)",
+            "cause": null
+          }
+        }
+      }
+    ],
+    "stdout_sha256": "2415f5a781fc9c1b21f90e3ece39933c5e56b2fc6c01b41491d7e840e89210da",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-reporter=tap",
+      "--test-reporter=/tmp/axiom-existing-qa9lsiie/audit-helper/node_reporter.mjs",
+      "--test-reporter-destination=stdout",
+      "--test-reporter-destination=/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/inventory/raw/H-RC-ID/restored.receipt.jsonl",
+      "tests/test_room_candidate_draft.js"
+    ],
+    "exit": 0,
+    "status": "green",
+    "failures": [],
+    "stdout_sha256": "59bf197839bd40ba540e8fee948f912765f847d444462fa65491f24cd56261bd",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "verdict": "blocked"
+}

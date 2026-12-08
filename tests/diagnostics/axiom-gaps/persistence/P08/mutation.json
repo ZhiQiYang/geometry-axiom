@@ -1,0 +1,113 @@
+{
+  "id": "P08",
+  "clause": "D62",
+  "file": "geometry-web/identity-ledger.js",
+  "old": "a.role === b.role && a.kind === b.kind",
+  "new": "a.role === b.role",
+  "reason": "RC 柱與 RC 樑同號時把不同身分鍵配成同一個來源根。",
+  "tests": [
+    "tests/test_identity_ledger.js",
+    "tests/test_model_source_identity.js",
+    "tests/test_model_identity_review.js",
+    "tests/test_model_creation_identity_pin.js",
+    "tests/test_space_profile_ui.js",
+    "tests/test_space_profile_view.js",
+    "tests/test_space_profile_update_ui.js",
+    "tests/test_identity_main_merge.js"
+  ],
+  "line": 81,
+  "source_sha256": "3bcf673afb2a2e63263945762604c07deb90f131686417ac290c071bcc4c6c9b",
+  "mutant_sha256": "7b0170ace8e5418780a7762bae5f342fc0c2d30814deaf6e778a4814e16d3dcc",
+  "existing_baseline": {
+    "command": [
+      "node",
+      "--test",
+      "tests/test_identity_ledger.js",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js",
+      "tests/test_model_creation_identity_pin.js",
+      "tests/test_space_profile_ui.js",
+      "tests/test_space_profile_view.js",
+      "tests/test_space_profile_update_ui.js",
+      "tests/test_identity_main_merge.js"
+    ],
+    "returncode": 0,
+    "stdout": "existing-baseline.stdout",
+    "stderr": "existing-baseline.stderr",
+    "directory": "P08"
+  },
+  "existing_mutant": {
+    "command": [
+      "node",
+      "--require",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+      "--test",
+      "tests/test_identity_ledger.js",
+      "tests/test_model_source_identity.js",
+      "tests/test_model_identity_review.js",
+      "tests/test_model_creation_identity_pin.js",
+      "tests/test_space_profile_ui.js",
+      "tests/test_space_profile_view.js",
+      "tests/test_space_profile_update_ui.js",
+      "tests/test_identity_main_merge.js"
+    ],
+    "returncode": 0,
+    "stdout": "existing-mutant.stdout",
+    "stderr": "existing-mutant.stderr"
+  },
+  "axiom_lf_line": 1179,
+  "axiom_normalized_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+  "new_test": "tests/integration/axiom_gaps_persistence.cjs::GAP_P08",
+  "baseline_commit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "scope_note": "Existing results cover only the explicit recorded suite commands; complete native/browser repository mutation coverage is not claimed.",
+  "new_baseline": {
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern=GAP_P08 ",
+      "tests/integration/axiom_gaps_persistence.cjs"
+    ],
+    "returncode": 0,
+    "stdout": "new-baseline.stdout",
+    "stderr": "new-baseline.stderr"
+  },
+  "new_mutant": {
+    "command": [
+      "node",
+      "--require",
+      "/tmp/axiom-gaps-20261209/tests/diagnostics/axiom-gaps/persistence/load_mutant.cjs",
+      "--test",
+      "--test-name-pattern=GAP_P08 ",
+      "tests/integration/axiom_gaps_persistence.cjs"
+    ],
+    "returncode": 1,
+    "stdout": "new-mutant.stdout",
+    "stderr": "new-mutant.stderr"
+  },
+  "new_restored": {
+    "command": [
+      "node",
+      "--test",
+      "--test-name-pattern=GAP_P08 ",
+      "tests/integration/axiom_gaps_persistence.cjs"
+    ],
+    "returncode": 0,
+    "stdout": "new-restored.stdout",
+    "stderr": "new-restored.stderr"
+  },
+  "named_assertion_red": true,
+  "product_source_restored": true,
+  "status": "survived_existing_killed_new",
+  "new_test_sha256": "1f6091a0b56c1b8e077e389a872b7effd9d849b7a9928abaaffc85b75c3865ab",
+  "existing_suite_sha256": {
+    "tests/test_identity_ledger.js": "5eaef17e3ab38bb7bedb13f8f21ec4fad470a8ba820b88f28f5f413f88ff23c1",
+    "tests/test_model_source_identity.js": "96c4f7dae214ab230ac1dded130762fd5c8ddc299351605a281212e0926e85ba",
+    "tests/test_model_identity_review.js": "5ab6cb08faaa17c67f1ce3acd0e1560fdae4ad77ac3b77d445882165f53b2eb7",
+    "tests/test_model_creation_identity_pin.js": "1bcc2e1cc11eb7de611b17dd7111191544fb2d62d7aca49c1c762403f87e9317",
+    "tests/test_space_profile_ui.js": "b68de7fcb293c6e0a003c594d7a18807dc5da08e45785e1cfcb727b10d9de31c",
+    "tests/test_space_profile_view.js": "c9ef46305385d8cd6d7349c859393f53dc7e05dd8b87af9d74d864f8ece97f9d",
+    "tests/test_space_profile_update_ui.js": "e384593b69b959173a1147ac9b39b183958a9412e40d70096d251ebf3c73bbf6",
+    "tests/test_identity_main_merge.js": "609f3e8ba17ac1e82518450dabc72bcf6668e61b33086b8617df3381f1d7e2d7"
+  },
+  "mutation_executed": true
+}
