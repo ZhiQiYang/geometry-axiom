@@ -1,0 +1,2040 @@
+{
+  "schema": "pr570-cost-replanning-validation/1",
+  "kind": "local-diagnostic-proof",
+  "acceptance": false,
+  "official_ci_receipt": false,
+  "source_base": "57570e0b52fa7f892b39d2b3697800aad972db3d",
+  "base_tree": "a29c6afd0c4d807c0eecdf0cd3a7e65e39ea6932",
+  "scope": "Real current head plus precisely eight current cost metadata updates and two Python test fixture updates. The unchanged original strict profile verifies all383 suites with no mock and no pending self suite. This local proof does not replace final natural CI or fresh ME for the changed Python sources.",
+  "already_completed_and_preserved": {
+    "native_new_suites": 25,
+    "derived_test_git_blob": "00ff9cfc032adbffddc3b442f59ad57b30b56b1c",
+    "derived_suite_git_blob": "fa50c15fdc0485ab639b4329af9b890b89d317a1",
+    "derived_cost_git_blob": "6ede5a1d7fba72d2cd8ab411104242f35c035c67",
+    "source_confirmation": "All three derived source/declaration/cost hashes match between original-head T, P, and post-withdrawal restore. Existing new25 costs, source receipts, P5356 and architecture evidence are preserved.",
+    "new_self_measurement_requested": false
+  },
+  "delta": [
+    {
+      "path": "tests/native-costs.d/node__engineering_override_display.json",
+      "before": "db8eacee7185963ec08ffc375d6679e7b587b1d4",
+      "after": "3cedf426ef38a954bc0c23b82a03a2c417bade1a",
+      "old_upper_ms": 120000,
+      "new_upper_ms": 5000,
+      "unchanged_receipt_sha256": "bb2f1f641e7b40119407889b0fd5437c2d18483226f83c740bbbb241b0eed19e",
+      "unchanged_receipt_git_blob": "1f4ac95b353f1893b53947d3743d53350b1384b8"
+    },
+    {
+      "path": "tests/native-costs.d/node__face_length_overlay.json",
+      "before": "7c4dc4b33686c1290d249c4ed6dffe3229b92e28",
+      "after": "57356d19f4ee5e0b7fe4712a06db831c0e16d86f",
+      "old_upper_ms": 120000,
+      "new_upper_ms": 5000,
+      "unchanged_receipt_sha256": "ac1095fd6efec8eae697d84013f9cd7e49e34a29e4ff4c878aec761f23c5ffdb",
+      "unchanged_receipt_git_blob": "45487f8a3d6a28552a54a1373b49b6f2f7cf3de6"
+    },
+    {
+      "path": "tests/native-costs.d/node__framing_beam_session.json",
+      "before": "3b42dd49500ab2aa41eab5fc836906ab4d80eaa9",
+      "after": "66e4c0b2fa076ff5b3d5fdff630ab4ef5cfac858",
+      "old_upper_ms": 120000,
+      "new_upper_ms": 5000,
+      "unchanged_receipt_sha256": "d141a74113d365c6735921ae2078f9f79e70637f68c4a2e92b6aec141d211d69",
+      "unchanged_receipt_git_blob": "11fdca607f8fc25cc9365024e9539eb8b0c865b3"
+    },
+    {
+      "path": "tests/native-costs.d/node__x1_existing_fill_session.json",
+      "before": "bfb481d4e5edc9d06acdd55e5e9b8a39e77dc4ce",
+      "after": "b426d96fcb6e90e3a1fcd2a9a1e8d85b0b78ad7b",
+      "old_upper_ms": 120000,
+      "new_upper_ms": 5000,
+      "unchanged_receipt_sha256": "c8bdcae222448152ac53ec9147cc247ec524351663316931b92908273aaad286",
+      "unchanged_receipt_git_blob": "0da26b526f586af06bd1e082fcf4bfb2af01fde4"
+    },
+    {
+      "path": "tests/native-costs.d/py__test_r03_beam_oracle.json",
+      "before": "144b82a41fccf6035627f05ba315e1d5cf4edc26",
+      "after": "86635281bf1f5ae18f86a6c9c08f106d1e36c19a",
+      "old_upper_ms": 120000,
+      "new_upper_ms": 5000,
+      "unchanged_receipt_sha256": "53497b87b4659deabba2fade080bebddaf7a6b07b1c6d3841f455de5b79dc660",
+      "unchanged_receipt_git_blob": "c880b673c87935f9872832ac4accbd7e7b71c727"
+    },
+    {
+      "path": "tests/native-costs.d/py__test_x1_existing_fill.json",
+      "before": "58a966267a2a792e03890330e63207b9407ea5ef",
+      "after": "03ba360ea294e9df70383f18236fb2419f1d6165",
+      "old_upper_ms": 120000,
+      "new_upper_ms": 22000,
+      "unchanged_receipt_sha256": "c0fb1de3c13ae2bfcea205ad540a1957816244589beceb1e35891983329658f4",
+      "unchanged_receipt_git_blob": "85487636e6520a6db97bcdc297d42e75d7ee1e7e"
+    },
+    {
+      "path": "tests/native-costs.d/py__test_r03_composition.json",
+      "before": "9ab2e0d61bd88b31cbec705e7923ef87a7ca3eb4",
+      "after": "8f5c1f64026d3884973fe5aba5765824b04d254e",
+      "old_upper_ms": 120000,
+      "new_upper_ms": 33000,
+      "unchanged_receipt_sha256": "e932dcbb1d2418670322c123f2befa49c24b95ee2f48319f24dc94d56a0c180b",
+      "unchanged_receipt_git_blob": "106925488f915eee800201b92f8285a8aa89936f"
+    },
+    {
+      "path": "tests/native-costs.d/py__test_r03_beam_native.json",
+      "before": "f7e724b8b1e90cf3285ea3caa41f303cc7bdf2a5",
+      "after": "fea6abfd848cc0661d9653c7602c2739a20beca0",
+      "old_upper_ms": 120000,
+      "new_upper_ms": 34000,
+      "unchanged_receipt_sha256": "6a7167d635a8f51dcb9f786db15f14c523ac766e0ac63b1c65163bf001e4b07e",
+      "unchanged_receipt_git_blob": "398b2f2021063befcd26306039750fbae0da1d7f"
+    },
+    {
+      "path": "tests/test_unittest_runner.py",
+      "before": "2603146597bd0319f590f8f8c714183d0e608f9a",
+      "after": "421ac9356728eba3fb629c509ffe2db1dd42c5da"
+    },
+    {
+      "path": "tests/diagnostics/r447_pf6_historical_budget.py",
+      "before": "ea054db570c7fb7672108f164650b6984de9920d",
+      "after": "87eb28f11991b18785a05a56bcd9c18751613966"
+    }
+  ],
+  "formal_eight_receipt_provenance": {
+    "importer_git_blob": "33c7af2bee50cb26a70b49f579c9de54dd33f817",
+    "measurements": [
+      {
+        "suite": "node:engineering_override_display",
+        "run": 44954600167,
+        "job": 136999800911,
+        "artifact": 14727465922,
+        "head": "455c7b790047a9b0c2c102061b62ed8017995ce7",
+        "archive_sha256": "4d9831a8e5d809152b57db5c0836ea8eac537f4575653a834272056f72252261",
+        "counted": true,
+        "total": 7,
+        "passed": 7,
+        "seconds": 0.14503860473632812,
+        "planning_upper_ms": 5000,
+        "files": [
+          {
+            "path": "tests/native-costs.d/node__engineering_override_display.json",
+            "bytes": 227,
+            "sha256": "d44a4c5bb784ab5673fa2d0ce6982edd1e3115e2a0e1b427e8ce5bdf0a316a85"
+          },
+          {
+            "path": "tests/registry-evidence/native/bb2f1f641e7b40119407889b0fd5437c2d18483226f83c740bbbb241b0eed19e.json",
+            "bytes": 51311,
+            "sha256": "bb2f1f641e7b40119407889b0fd5437c2d18483226f83c740bbbb241b0eed19e"
+          }
+        ]
+      },
+      {
+        "suite": "node:face_length_overlay",
+        "run": 44954592086,
+        "job": 136999777254,
+        "artifact": 14726433741,
+        "head": "455c7b790047a9b0c2c102061b62ed8017995ce7",
+        "archive_sha256": "58d75e9471256c1cb5a2b1bec89b2e5c1206e630439fbe36c7bba100eb0c4243",
+        "counted": true,
+        "total": 7,
+        "passed": 7,
+        "seconds": 0.12085652351379395,
+        "planning_upper_ms": 5000,
+        "files": [
+          {
+            "path": "tests/native-costs.d/node__face_length_overlay.json",
+            "bytes": 218,
+            "sha256": "91685820d03e1ea7f872b513305fb4bec758750597840af78e0e15795a52c88d"
+          },
+          {
+            "path": "tests/registry-evidence/native/ac1095fd6efec8eae697d84013f9cd7e49e34a29e4ff4c878aec761f23c5ffdb.json",
+            "bytes": 51218,
+            "sha256": "ac1095fd6efec8eae697d84013f9cd7e49e34a29e4ff4c878aec761f23c5ffdb"
+          }
+        ]
+      },
+      {
+        "suite": "node:framing_beam_session",
+        "run": 46279978907,
+        "job": 141399714780,
+        "artifact": 15317577861,
+        "head": "2bc443cf528d575ccdc38b8fb45917bdb7dadd49",
+        "archive_sha256": "8c0bd4bef61d509dfb0c90e6e3e0de00cdda12a6f0784eff03eec23e8662083b",
+        "counted": true,
+        "total": 11,
+        "passed": 11,
+        "seconds": 0.121185302734375,
+        "planning_upper_ms": 5000,
+        "files": [
+          {
+            "path": "tests/native-costs.d/node__framing_beam_session.json",
+            "bytes": 219,
+            "sha256": "42e5898aeb3ba4eb7f02d16cc906459d42ab909703f4a48d27a738cf2b6899e8"
+          },
+          {
+            "path": "tests/registry-evidence/native/d141a74113d365c6735921ae2078f9f79e70637f68c4a2e92b6aec141d211d69.json",
+            "bytes": 44138,
+            "sha256": "d141a74113d365c6735921ae2078f9f79e70637f68c4a2e92b6aec141d211d69"
+          }
+        ]
+      },
+      {
+        "suite": "node:x1_existing_fill_session",
+        "run": 46562732579,
+        "job": 142354033896,
+        "artifact": 15447605230,
+        "head": "03867fa716c48df7e107463c6aaaf38bde049f10",
+        "archive_sha256": "93516c8bc2bb2b018f8a0b78ab91ac500ffe6c23077e284948a9ff28d141ff61",
+        "counted": true,
+        "total": 5,
+        "passed": 5,
+        "seconds": 0.15857195854187012,
+        "planning_upper_ms": 5000,
+        "files": [
+          {
+            "path": "tests/native-costs.d/node__x1_existing_fill_session.json",
+            "bytes": 223,
+            "sha256": "ba914e9ecb651ef04a2ebb7c6a210b7bf63896e397e8f8a0faeee1373814c50b"
+          },
+          {
+            "path": "tests/registry-evidence/native/c8bdcae222448152ac53ec9147cc247ec524351663316931b92908273aaad286.json",
+            "bytes": 43961,
+            "sha256": "c8bdcae222448152ac53ec9147cc247ec524351663316931b92908273aaad286"
+          }
+        ]
+      },
+      {
+        "suite": "py:test_r03_beam_oracle",
+        "run": 46221484497,
+        "job": 141216945838,
+        "artifact": 15295182314,
+        "head": "413c7d9311718a3e83bcc7c64ceb20fdda9fd9dd",
+        "archive_sha256": "c67e58c9558f51bbcb8c3bb78c6f48f9d3bffc8db61f1a8a9eb8b403350833d9",
+        "counted": true,
+        "total": 10,
+        "passed": 10,
+        "seconds": 0.7094094753265381,
+        "planning_upper_ms": 5000,
+        "files": [
+          {
+            "path": "tests/native-costs.d/py__test_r03_beam_oracle.json",
+            "bytes": 217,
+            "sha256": "0f891c2ed9146317a20a56871968637d29128dcebcd9a2dd41d9a633d789b78f"
+          },
+          {
+            "path": "tests/registry-evidence/native/53497b87b4659deabba2fade080bebddaf7a6b07b1c6d3841f455de5b79dc660.json",
+            "bytes": 53302,
+            "sha256": "53497b87b4659deabba2fade080bebddaf7a6b07b1c6d3841f455de5b79dc660"
+          }
+        ]
+      },
+      {
+        "suite": "py:test_x1_existing_fill",
+        "run": 46562732735,
+        "job": 142354043355,
+        "artifact": 15446352004,
+        "head": "03867fa716c48df7e107463c6aaaf38bde049f10",
+        "archive_sha256": "b41b20bbf4962c63635d31b62750dfe4f5acb775e79642d1ca99434c098a2992",
+        "counted": true,
+        "total": 14,
+        "passed": 14,
+        "seconds": 6.8976099491119385,
+        "planning_upper_ms": 22000,
+        "files": [
+          {
+            "path": "tests/native-costs.d/py__test_x1_existing_fill.json",
+            "bytes": 219,
+            "sha256": "e6df071784168aadd8ce9e3b85bc91925b26a20a9d3797dac924a1767c7a98d9"
+          },
+          {
+            "path": "tests/registry-evidence/native/c0fb1de3c13ae2bfcea205ad540a1957816244589beceb1e35891983329658f4.json",
+            "bytes": 44100,
+            "sha256": "c0fb1de3c13ae2bfcea205ad540a1957816244589beceb1e35891983329658f4"
+          }
+        ]
+      },
+      {
+        "suite": "py:test_r03_composition",
+        "run": 46204644573,
+        "job": 141164406810,
+        "artifact": 15287541548,
+        "head": "5a18109c646f30a46b185dd99bfde7ca309b8d74",
+        "archive_sha256": "413a33e5f7bb2949240d27a52cb2ceb9ad27738767f3b7693440a32c467acf82",
+        "counted": true,
+        "total": 22,
+        "passed": 22,
+        "seconds": 10.34833550453186,
+        "planning_upper_ms": 33000,
+        "files": [
+          {
+            "path": "tests/native-costs.d/py__test_r03_composition.json",
+            "bytes": 218,
+            "sha256": "c07b4e8d57f58faf77bbb9ff6d80cafc7133b4f2fab8c46e9cb4867957239518"
+          },
+          {
+            "path": "tests/registry-evidence/native/e932dcbb1d2418670322c123f2befa49c24b95ee2f48319f24dc94d56a0c180b.json",
+            "bytes": 44170,
+            "sha256": "e932dcbb1d2418670322c123f2befa49c24b95ee2f48319f24dc94d56a0c180b"
+          }
+        ]
+      },
+      {
+        "suite": "py:test_r03_beam_native",
+        "run": 46279982020,
+        "job": 141399724783,
+        "artifact": 15317438088,
+        "head": "2bc443cf528d575ccdc38b8fb45917bdb7dadd49",
+        "archive_sha256": "7a841c8a0803d062c9a17428f7580888f4ab1f4ebc5bfd9c5993964557d1a23c",
+        "counted": true,
+        "total": 15,
+        "passed": 15,
+        "seconds": 10.71229600906372,
+        "planning_upper_ms": 34000,
+        "files": [
+          {
+            "path": "tests/native-costs.d/py__test_r03_beam_native.json",
+            "bytes": 218,
+            "sha256": "f81a7a8f843eb51d0664f23c3eb40ced065393d0f38c0b384a7aeee5350876c9"
+          },
+          {
+            "path": "tests/registry-evidence/native/6a7167d635a8f51dcb9f786db15f14c523ac766e0ac63b1c65163bf001e4b07e.json",
+            "bytes": 44049,
+            "sha256": "6a7167d635a8f51dcb9f786db15f14c523ac766e0ac63b1c65163bf001e4b07e"
+          }
+        ]
+      }
+    ],
+    "files": [
+      {
+        "path": "tests/native-costs.d/node__engineering_override_display.json",
+        "bytes": 227,
+        "sha256": "d44a4c5bb784ab5673fa2d0ce6982edd1e3115e2a0e1b427e8ce5bdf0a316a85",
+        "git_sha": "3cedf426ef38a954bc0c23b82a03a2c417bade1a"
+      },
+      {
+        "path": "tests/native-costs.d/node__face_length_overlay.json",
+        "bytes": 218,
+        "sha256": "91685820d03e1ea7f872b513305fb4bec758750597840af78e0e15795a52c88d",
+        "git_sha": "57356d19f4ee5e0b7fe4712a06db831c0e16d86f"
+      },
+      {
+        "path": "tests/native-costs.d/node__framing_beam_session.json",
+        "bytes": 219,
+        "sha256": "42e5898aeb3ba4eb7f02d16cc906459d42ab909703f4a48d27a738cf2b6899e8",
+        "git_sha": "66e4c0b2fa076ff5b3d5fdff630ab4ef5cfac858"
+      },
+      {
+        "path": "tests/native-costs.d/node__x1_existing_fill_session.json",
+        "bytes": 223,
+        "sha256": "ba914e9ecb651ef04a2ebb7c6a210b7bf63896e397e8f8a0faeee1373814c50b",
+        "git_sha": "b426d96fcb6e90e3a1fcd2a9a1e8d85b0b78ad7b"
+      },
+      {
+        "path": "tests/native-costs.d/py__test_r03_beam_oracle.json",
+        "bytes": 217,
+        "sha256": "0f891c2ed9146317a20a56871968637d29128dcebcd9a2dd41d9a633d789b78f",
+        "git_sha": "86635281bf1f5ae18f86a6c9c08f106d1e36c19a"
+      },
+      {
+        "path": "tests/native-costs.d/py__test_x1_existing_fill.json",
+        "bytes": 219,
+        "sha256": "e6df071784168aadd8ce9e3b85bc91925b26a20a9d3797dac924a1767c7a98d9",
+        "git_sha": "03ba360ea294e9df70383f18236fb2419f1d6165"
+      },
+      {
+        "path": "tests/native-costs.d/py__test_r03_composition.json",
+        "bytes": 218,
+        "sha256": "c07b4e8d57f58faf77bbb9ff6d80cafc7133b4f2fab8c46e9cb4867957239518",
+        "git_sha": "8f5c1f64026d3884973fe5aba5765824b04d254e"
+      },
+      {
+        "path": "tests/native-costs.d/py__test_r03_beam_native.json",
+        "bytes": 218,
+        "sha256": "f81a7a8f843eb51d0664f23c3eb40ced065393d0f38c0b384a7aeee5350876c9",
+        "git_sha": "fea6abfd848cc0661d9653c7602c2739a20beca0"
+      }
+    ]
+  },
+  "summary": {
+    "T": "Original57570 derived31/31 passes and is retained. Complete runner T is18/19 with only R378_MEASURED_RECEIPT_BUDGET:1293632>=1200000. Original R447 is5/6 because its older mock row reaches the newly strict R386 before the intended R396.",
+    "P": "Runner19/19, derived31/31 with0fail0skip, R4476/6, original five R447 withdrawals each[0,1,0]. Unmocked original full383 profile and six-shard planner pass all four scenarios.",
+    "current_cost_withdrawals": "All eight constants individually restored to120000 give[0,1,0] with exact existing R443/Z2/W7/X1 marker. R447 current5000 constant restored to120000 gives[0,1,0] at R447_R443_EXACT_COSTS.",
+    "budget": "max envelope1002209 + original overhead120000 + original margin30000 =1152209 < unchanged1200000ms limit",
+    "receipt_integrity": "Only eight planning_upper_ms values change from120000; each original source_sha256 and receipt byte hash stays identical. New bounds retain at least3x observed time plus1second, minimum5seconds.",
+    "remaining": "Final candidate ME and natural CI; no additional native self census is required for the unchanged source-valid official self receipt."
+  },
+  "checkout_preparation": {
+    "note": "Initial isolated copy omitted four tracked runner_classification files. Materializing their exact57570 blobs removed that checkout-only error. The runner T included below is the complete rerun with only the real budget failure; no product fix was made for missing checkout files.",
+    "original_tracked_files": [
+      {
+        "path": "tests/runner_classification/README.md",
+        "sha": "0bd7c345772f0d4c56485621456ffca80a4aeb5b"
+      },
+      {
+        "path": "tests/runner_classification/evidence-manifest.json",
+        "sha": "e36d413e30d908271d85bf716237e1415a279252"
+      },
+      {
+        "path": "tests/runner_classification/evidence.zip",
+        "sha": "9e50342c3b6652c3759ed6ece9e3c120920f76d3"
+      },
+      {
+        "path": "tests/runner_classification/verify.py",
+        "sha": "84a9806a354d54d6466b0ee1e887d44f0d87c180"
+      }
+    ]
+  },
+  "original_head_T": {
+    "kind": "pr570-local-cost-replanning-validation",
+    "phase": "T",
+    "acceptance": false,
+    "official_ci_receipt": false,
+    "base_head": "57570e0b52fa7f892b39d2b3697800aad972db3d",
+    "source_blobs_before": {
+      "tests/test_unittest_runner.py": "2603146597bd0319f590f8f8c714183d0e608f9a",
+      "tests/diagnostics/r447_pf6_historical_budget.py": "ea054db570c7fb7672108f164650b6984de9920d",
+      "tests/test_derived_host_presentation.js": "00ff9cfc032adbffddc3b442f59ad57b30b56b1c",
+      "tests/suites.d/node__derived_host_presentation.json": "fa50c15fdc0485ab639b4329af9b890b89d317a1",
+      "tests/native-costs.d/node__derived_host_presentation.json": "6ede5a1d7fba72d2cd8ab411104242f35c035c67",
+      "tests/native-costs.d/node__engineering_override_display.json": "db8eacee7185963ec08ffc375d6679e7b587b1d4",
+      "tests/native-costs.d/node__face_length_overlay.json": "7c4dc4b33686c1290d249c4ed6dffe3229b92e28",
+      "tests/native-costs.d/py__test_r03_composition.json": "9ab2e0d61bd88b31cbec705e7923ef87a7ca3eb4",
+      "tests/native-costs.d/node__framing_beam_session.json": "3b42dd49500ab2aa41eab5fc836906ab4d80eaa9",
+      "tests/native-costs.d/py__test_r03_beam_native.json": "f7e724b8b1e90cf3285ea3caa41f303cc7bdf2a5",
+      "tests/native-costs.d/py__test_r03_beam_oracle.json": "144b82a41fccf6035627f05ba315e1d5cf4edc26",
+      "tests/native-costs.d/node__x1_existing_fill_session.json": "bfb481d4e5edc9d06acdd55e5e9b8a39e77dc4ce",
+      "tests/native-costs.d/py__test_x1_existing_fill.json": "58a966267a2a792e03890330e63207b9407ea5ef"
+    },
+    "withdrawals": [],
+    "runner_19": {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_unittest_runner"
+      ],
+      "environment": {
+        "PYTHONPATH": "tests"
+      },
+      "cwd": "/home/agent/db53-pr570-575-cost-validation",
+      "exit_code": 1,
+      "tests": 19,
+      "passed": 18,
+      "failed": 1,
+      "combined_output": "test_browser_jobs_skip_only_on_explicit_path_scope_false (test_unittest_runner.BrowserPathScopeWiring.test_browser_jobs_skip_only_on_explicit_path_scope_false) ... ok\ntest_added_suite_provenance_rejects_named_mutations (test_unittest_runner.NativeShardCoverage.test_added_suite_provenance_rejects_named_mutations) ... ok\ntest_cross_shard_report_rejects_inconsistent_counters (test_unittest_runner.NativeShardCoverage.test_cross_shard_report_rejects_inconsistent_counters) ... ok\ntest_cross_shard_report_requires_all_rows (test_unittest_runner.NativeShardCoverage.test_cross_shard_report_requires_all_rows) ... ok\ntest_invalid_shards_are_rejected (test_unittest_runner.NativeShardCoverage.test_invalid_shards_are_rejected) ... ok\ntest_inventory_keeps_zero_assertions_and_requires_real_child_exit (test_unittest_runner.NativeShardCoverage.test_inventory_keeps_zero_assertions_and_requires_real_child_exit) ... ok\ntest_orphan_expected_entry_is_rejected_for_shard (test_unittest_runner.NativeShardCoverage.test_orphan_expected_entry_is_rejected_for_shard) ... ok\ntest_partition_covers_actual_suite_registry_once (test_unittest_runner.NativeShardCoverage.test_partition_covers_actual_suite_registry_once) ... ok\ntest_partition_is_deterministic (test_unittest_runner.NativeShardCoverage.test_partition_is_deterministic) ... ok\ntest_partition_rejects_missing_duplicate_and_unknown (test_unittest_runner.NativeShardCoverage.test_partition_rejects_missing_duplicate_and_unknown) ... ok\ntest_profile_balances_measured_work (test_unittest_runner.NativeShardCoverage.test_profile_balances_measured_work) ... FAIL\ntest_r03_workspace_cost_provenance (test_unittest_runner.NativeShardCoverage.test_r03_workspace_cost_provenance) ... ok\ntest_r12_receipt_provenance_rejects_named_mutations (test_unittest_runner.NativeShardCoverage.test_r12_receipt_provenance_rejects_named_mutations) ... ok\ntest_r14_historical_budget (test_unittest_runner.NativeShardCoverage.test_r14_historical_budget) ... ok\ntest_selected_count_mismatch_is_rejected (test_unittest_runner.NativeShardCoverage.test_selected_count_mismatch_is_rejected) ... ok\ntest_shards_cannot_update_or_filter_expected (test_unittest_runner.NativeShardCoverage.test_shards_cannot_update_or_filter_expected) ... ok\ntest_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\ntest_workspace_receipt_provenance_rejects_named_mutations (test_unittest_runner.NativeShardCoverage.test_workspace_receipt_provenance_rejects_named_mutations) ... ok\ntest_synthetic_parent_outcomes (test_unittest_runner.RunnerClassification.test_synthetic_parent_outcomes) ... ok\n\n======================================================================\nFAIL: test_profile_balances_measured_work (test_unittest_runner.NativeShardCoverage.test_profile_balances_measured_work)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-575-cost-validation/tests/test_unittest_runner.py\", line 757, in test_profile_balances_measured_work\n    self.assertLess(max(replay) + 120000 + 30000, 1200000,\nAssertionError: 1293632 not less than 1200000 : R378_MEASURED_RECEIPT_BUDGET: per-suite maximum across all runs\n\n----------------------------------------------------------------------\nRan 19 tests in 28.524s\n\nFAILED (failures=1)\n"
+    },
+    "derived_31": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=spec",
+        "tests/test_derived_host_presentation.js",
+        "tests/diagnostics/derived_host_canvas_contract.cjs"
+      ],
+      "cwd": "/home/agent/db53-pr570-575-cost-validation",
+      "exit_code": 0,
+      "stdout": "✔ R205D_CANVAS_HISTORICAL_TAIL_REALLY_REJECTS_UNPROJECTED_SECTION (6.864713ms)\n✔ R205D_CANVAS_EXACT_PROJECTION_PRESERVES_EVERY_OLD_VALUE (1.481303ms)\n✔ R205D_CANVAS_WRONG_COUNT_IS_REJECTED (0.63958ms)\n✔ R205D_CANVAS_MISSING_DUPLICATE_OR_WRONG_OWNER_IS_REJECTED (1.193962ms)\n✔ R205D_CANVAS_WRONG_NEIGHBORS_ARE_REJECTED (0.502333ms)\n✔ R205D_CANVAS_TOTAL_DRIFT_IS_REJECTED (0.330917ms)\n✔ R205D_NONRECTANGULAR_CARD_LABEL_AND_FOOTER (4.978171ms)\n✔ R205D_EMPTY_CARD_AND_INSPECTOR_HAVE_NO_FAKE_SIZE (2.961565ms)\n✔ R205D_ORDINARY_RECTANGLE_AND_TYPED_ID_STAY_COMPATIBLE (5.326014ms)\n✔ R205D_CANVAS_MENU_NAMES_DERIVED_AND_ORDINARY_SEPARATELY (1.180171ms)\n✔ R205D_CANVAS_MULTI_MENU_KEEPS_TYPED_VARIANT_NAMES (0.761483ms)\n✔ R205D_VIEW_MENU_NAMES_DERIVED_HOST (0.928253ms)\n✔ R205D_HIDDEN_ROOT_NAMES_DERIVED_HOST (1.002805ms)\n✔ R205D_THREE_VIEW_PICK_AND_ARIA_KEEP_DERIVED_KIND (1.481433ms)\n✔ R205D_OPEN_REJECTION_IS_NOT_RECTANGLE_AND_WRITES_NOTHING (0.976876ms)\n✔ R205D_USAGE_NATIVE_SOURCE_NOT_RECOUNTED_BY_FRONTEND (3.082356ms)\n✔ R205D_THREE_REAL_SLOTS_AND_CARD_REFERENCE_UNIT (1.705971ms)\n✔ R205D_RELATIONS_DEDUP_TARGETS_WITHOUT_DEDUP_SLOTS (1.393261ms)\n✔ R205D_USAGE_BUTTONS_USE_TYPED_NAVIGATION_TARGETS (1.144278ms)\n✔ R205D_USE_LABEL_FOLLOWS_CURRENT_OWNER_NAME (0.962655ms)\n✔ R205D_USAGE_NAVIGATION_BOUNDARY_IS_INSPECTOR_ONLY (1.197157ms)\n✔ R205D_USAGE_NAVIGATION_PLACEMENT_IS_INSPECTOR_ONLY (0.836225ms)\n✔ R205D_USAGE_NAVIGATION_SECTION-PROFILE (0.89959ms)\n✔ R205D_USAGE_NAVIGATION_PROFILE-MEMBER (0.914532ms)\n✔ R205D_USAGE_NAVIGATION_PROFILE-RUN (1.343656ms)\n✔ R205D_BROWSER_PAN_USES_TRUSTED_MIDDLE_INPUT_WITHOUT_MUTATING_OBSERVATIONS (16.681555ms)\n✔ R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE (8.430013ms)\n✔ R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS (1175.949153ms)\n✔ R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION (1249.909891ms)\n✔ R205D_PENDING_BROWSER_DECLARATION_REMAINS_OUTSIDE_FORMAL_ACCEPTANCE (958.367466ms)\n✔ R205D_PARAM_USAGE_SURVIVES_SOURCE_INSPECTOR_MOUNT (7.068533ms)\nℹ tests 31\nℹ suites 0\nℹ pass 31\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3584.650867\n",
+      "stderr": "",
+      "elapsed_seconds_for_local_diagnostics_only": 3.699308031998953
+    },
+    "r447_six": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/diagnostics/r447_pf6_historical_budget.py",
+        "-v"
+      ],
+      "cwd": "/home/agent/db53-pr570-575-cost-validation",
+      "exit_code": 1,
+      "stdout": "",
+      "stderr": "test_PF6_R396_DROP_REGISTERED_COST (__main__.PF6HistoricalBudget.test_PF6_R396_DROP_REGISTERED_COST) ... ok\ntest_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED (__main__.PF6HistoricalBudget.test_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED) ... ERROR\ntest_R447_MERGE_NAMED_FRAGMENT_ALLOWLIST (__main__.PF6HistoricalBudget.test_R447_MERGE_NAMED_FRAGMENT_ALLOWLIST) ... ok\ntest_pf6_suites_with_independent_costs_allow_historical_replay (__main__.PF6HistoricalBudget.test_pf6_suites_with_independent_costs_allow_historical_replay) ... ok\ntest_r443_current_registry_and_costs (__main__.PF6HistoricalBudget.test_r443_current_registry_and_costs) ... ok\ntest_unregistered_cost_still_fails_r396 (__main__.PF6HistoricalBudget.test_unregistered_cost_still_fails_r396) ... ok\n\n======================================================================\nERROR: test_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED (__main__.PF6HistoricalBudget.test_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-575-cost-validation/tests/diagnostics/r447_pf6_historical_budget.py\", line 76, in test_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED\n    self.replay()\n  File \"/home/agent/db53-pr570-575-cost-validation/tests/diagnostics/r447_pf6_historical_budget.py\", line 23, in replay\n    runner.NativeShardCoverage('test_workspace_historical_budget').test_workspace_historical_budget()\n  File \"/home/agent/db53-pr570-575-cost-validation/tests/test_unittest_runner.py\", line 985, in test_workspace_historical_budget\n    verified = native_registry.timing_profile(run_all.ROOT)['added']\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/agent/db53-pr570-575-cost-validation/tests/native_registry.py\", line 1103, in timing_profile\n    raise ValueError('R386_NATIVE_EXACT_COST_COVERAGE: missing=%r extra=%r' %\nValueError: R386_NATIVE_EXACT_COST_COVERAGE: missing=['py:test_r447_unlisted_control'] extra=[]\n\n----------------------------------------------------------------------\nRan 6 tests in 3.624s\n\nFAILED (errors=1)\n",
+      "elapsed_seconds_for_local_diagnostics_only": 3.7564140879985644
+    },
+    "source_blobs_after": {
+      "tests/test_unittest_runner.py": "2603146597bd0319f590f8f8c714183d0e608f9a",
+      "tests/diagnostics/r447_pf6_historical_budget.py": "ea054db570c7fb7672108f164650b6984de9920d",
+      "tests/test_derived_host_presentation.js": "00ff9cfc032adbffddc3b442f59ad57b30b56b1c",
+      "tests/suites.d/node__derived_host_presentation.json": "fa50c15fdc0485ab639b4329af9b890b89d317a1",
+      "tests/native-costs.d/node__derived_host_presentation.json": "6ede5a1d7fba72d2cd8ab411104242f35c035c67",
+      "tests/native-costs.d/node__engineering_override_display.json": "db8eacee7185963ec08ffc375d6679e7b587b1d4",
+      "tests/native-costs.d/node__face_length_overlay.json": "7c4dc4b33686c1290d249c4ed6dffe3229b92e28",
+      "tests/native-costs.d/py__test_r03_composition.json": "9ab2e0d61bd88b31cbec705e7923ef87a7ca3eb4",
+      "tests/native-costs.d/node__framing_beam_session.json": "3b42dd49500ab2aa41eab5fc836906ab4d80eaa9",
+      "tests/native-costs.d/py__test_r03_beam_native.json": "f7e724b8b1e90cf3285ea3caa41f303cc7bdf2a5",
+      "tests/native-costs.d/py__test_r03_beam_oracle.json": "144b82a41fccf6035627f05ba315e1d5cf4edc26",
+      "tests/native-costs.d/node__x1_existing_fill_session.json": "bfb481d4e5edc9d06acdd55e5e9b8a39e77dc4ce",
+      "tests/native-costs.d/py__test_x1_existing_fill.json": "58a966267a2a792e03890330e63207b9407ea5ef"
+    }
+  },
+  "candidate_P": {
+    "kind": "pr570-local-cost-replanning-validation",
+    "phase": "P",
+    "acceptance": false,
+    "official_ci_receipt": false,
+    "base_head": "57570e0b52fa7f892b39d2b3697800aad972db3d",
+    "source_blobs_before": {
+      "tests/test_unittest_runner.py": "421ac9356728eba3fb629c509ffe2db1dd42c5da",
+      "tests/diagnostics/r447_pf6_historical_budget.py": "87eb28f11991b18785a05a56bcd9c18751613966",
+      "tests/test_derived_host_presentation.js": "00ff9cfc032adbffddc3b442f59ad57b30b56b1c",
+      "tests/suites.d/node__derived_host_presentation.json": "fa50c15fdc0485ab639b4329af9b890b89d317a1",
+      "tests/native-costs.d/node__derived_host_presentation.json": "6ede5a1d7fba72d2cd8ab411104242f35c035c67",
+      "tests/native-costs.d/node__engineering_override_display.json": "3cedf426ef38a954bc0c23b82a03a2c417bade1a",
+      "tests/native-costs.d/node__face_length_overlay.json": "57356d19f4ee5e0b7fe4712a06db831c0e16d86f",
+      "tests/native-costs.d/py__test_r03_composition.json": "8f5c1f64026d3884973fe5aba5765824b04d254e",
+      "tests/native-costs.d/node__framing_beam_session.json": "66e4c0b2fa076ff5b3d5fdff630ab4ef5cfac858",
+      "tests/native-costs.d/py__test_r03_beam_native.json": "fea6abfd848cc0661d9653c7602c2739a20beca0",
+      "tests/native-costs.d/py__test_r03_beam_oracle.json": "86635281bf1f5ae18f86a6c9c08f106d1e36c19a",
+      "tests/native-costs.d/node__x1_existing_fill_session.json": "b426d96fcb6e90e3a1fcd2a9a1e8d85b0b78ad7b",
+      "tests/native-costs.d/py__test_x1_existing_fill.json": "03ba360ea294e9df70383f18236fb2419f1d6165"
+    },
+    "withdrawals": [],
+    "runner_19": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_unittest_runner"
+      ],
+      "cwd": "/home/agent/db53-pr570-575-cost-validation",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_browser_jobs_skip_only_on_explicit_path_scope_false (test_unittest_runner.BrowserPathScopeWiring.test_browser_jobs_skip_only_on_explicit_path_scope_false) ... ok\ntest_added_suite_provenance_rejects_named_mutations (test_unittest_runner.NativeShardCoverage.test_added_suite_provenance_rejects_named_mutations) ... ok\ntest_cross_shard_report_rejects_inconsistent_counters (test_unittest_runner.NativeShardCoverage.test_cross_shard_report_rejects_inconsistent_counters) ... ok\ntest_cross_shard_report_requires_all_rows (test_unittest_runner.NativeShardCoverage.test_cross_shard_report_requires_all_rows) ... ok\ntest_invalid_shards_are_rejected (test_unittest_runner.NativeShardCoverage.test_invalid_shards_are_rejected) ... ok\ntest_inventory_keeps_zero_assertions_and_requires_real_child_exit (test_unittest_runner.NativeShardCoverage.test_inventory_keeps_zero_assertions_and_requires_real_child_exit) ... ok\ntest_orphan_expected_entry_is_rejected_for_shard (test_unittest_runner.NativeShardCoverage.test_orphan_expected_entry_is_rejected_for_shard) ... ok\ntest_partition_covers_actual_suite_registry_once (test_unittest_runner.NativeShardCoverage.test_partition_covers_actual_suite_registry_once) ... ok\ntest_partition_is_deterministic (test_unittest_runner.NativeShardCoverage.test_partition_is_deterministic) ... ok\ntest_partition_rejects_missing_duplicate_and_unknown (test_unittest_runner.NativeShardCoverage.test_partition_rejects_missing_duplicate_and_unknown) ... ok\ntest_profile_balances_measured_work (test_unittest_runner.NativeShardCoverage.test_profile_balances_measured_work) ... ok\ntest_r03_workspace_cost_provenance (test_unittest_runner.NativeShardCoverage.test_r03_workspace_cost_provenance) ... ok\ntest_r12_receipt_provenance_rejects_named_mutations (test_unittest_runner.NativeShardCoverage.test_r12_receipt_provenance_rejects_named_mutations) ... ok\ntest_r14_historical_budget (test_unittest_runner.NativeShardCoverage.test_r14_historical_budget) ... ok\ntest_selected_count_mismatch_is_rejected (test_unittest_runner.NativeShardCoverage.test_selected_count_mismatch_is_rejected) ... ok\ntest_shards_cannot_update_or_filter_expected (test_unittest_runner.NativeShardCoverage.test_shards_cannot_update_or_filter_expected) ... ok\ntest_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\ntest_workspace_receipt_provenance_rejects_named_mutations (test_unittest_runner.NativeShardCoverage.test_workspace_receipt_provenance_rejects_named_mutations) ... ok\ntest_synthetic_parent_outcomes (test_unittest_runner.RunnerClassification.test_synthetic_parent_outcomes) ... ok\n\n----------------------------------------------------------------------\nRan 19 tests in 28.503s\n\nOK\n",
+      "elapsed_seconds_for_local_diagnostics_only": 28.653992193001613
+    },
+    "derived_31": {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=spec",
+        "tests/test_derived_host_presentation.js",
+        "tests/diagnostics/derived_host_canvas_contract.cjs"
+      ],
+      "cwd": "/home/agent/db53-pr570-575-cost-validation",
+      "exit_code": 0,
+      "stdout": "✔ R205D_CANVAS_HISTORICAL_TAIL_REALLY_REJECTS_UNPROJECTED_SECTION (5.603045ms)\n✔ R205D_CANVAS_EXACT_PROJECTION_PRESERVES_EVERY_OLD_VALUE (1.228531ms)\n✔ R205D_CANVAS_WRONG_COUNT_IS_REJECTED (0.478772ms)\n✔ R205D_CANVAS_MISSING_DUPLICATE_OR_WRONG_OWNER_IS_REJECTED (0.934017ms)\n✔ R205D_CANVAS_WRONG_NEIGHBORS_ARE_REJECTED (0.334965ms)\n✔ R205D_CANVAS_TOTAL_DRIFT_IS_REJECTED (0.230287ms)\n✔ R205D_NONRECTANGULAR_CARD_LABEL_AND_FOOTER (3.490771ms)\n✔ R205D_EMPTY_CARD_AND_INSPECTOR_HAVE_NO_FAKE_SIZE (2.231594ms)\n✔ R205D_ORDINARY_RECTANGLE_AND_TYPED_ID_STAY_COMPATIBLE (3.547727ms)\n✔ R205D_CANVAS_MENU_NAMES_DERIVED_AND_ORDINARY_SEPARATELY (1.19433ms)\n✔ R205D_CANVAS_MULTI_MENU_KEEPS_TYPED_VARIANT_NAMES (0.8093ms)\n✔ R205D_VIEW_MENU_NAMES_DERIVED_HOST (1.104164ms)\n✔ R205D_HIDDEN_ROOT_NAMES_DERIVED_HOST (1.100248ms)\n✔ R205D_THREE_VIEW_PICK_AND_ARIA_KEEP_DERIVED_KIND (1.308482ms)\n✔ R205D_OPEN_REJECTION_IS_NOT_RECTANGLE_AND_WRITES_NOTHING (0.952826ms)\n✔ R205D_USAGE_NATIVE_SOURCE_NOT_RECOUNTED_BY_FRONTEND (2.828803ms)\n✔ R205D_THREE_REAL_SLOTS_AND_CARD_REFERENCE_UNIT (1.100279ms)\n✔ R205D_RELATIONS_DEDUP_TARGETS_WITHOUT_DEDUP_SLOTS (0.926276ms)\n✔ R205D_USAGE_BUTTONS_USE_TYPED_NAVIGATION_TARGETS (1.179358ms)\n✔ R205D_USE_LABEL_FOLLOWS_CURRENT_OWNER_NAME (0.900787ms)\n✔ R205D_USAGE_NAVIGATION_BOUNDARY_IS_INSPECTOR_ONLY (1.098586ms)\n✔ R205D_USAGE_NAVIGATION_PLACEMENT_IS_INSPECTOR_ONLY (0.70332ms)\n✔ R205D_USAGE_NAVIGATION_SECTION-PROFILE (0.732514ms)\n✔ R205D_USAGE_NAVIGATION_PROFILE-MEMBER (0.582418ms)\n✔ R205D_USAGE_NAVIGATION_PROFILE-RUN (0.591722ms)\n✔ R205D_BROWSER_PAN_USES_TRUSTED_MIDDLE_INPUT_WITHOUT_MUTATING_OBSERVATIONS (9.201098ms)\n✔ R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE (4.105498ms)\n✔ R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS (995.312212ms)\n✔ R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION (1216.372753ms)\n✔ R205D_PENDING_BROWSER_DECLARATION_REMAINS_OUTSIDE_FORMAL_ACCEPTANCE (811.40541ms)\n✔ R205D_PARAM_USAGE_SURVIVES_SOURCE_INSPECTOR_MOUNT (5.730617ms)\nℹ tests 31\nℹ suites 0\nℹ pass 31\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3177.851174\n",
+      "stderr": "",
+      "elapsed_seconds_for_local_diagnostics_only": 3.2913648890025797
+    },
+    "r447_six": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/diagnostics/r447_pf6_historical_budget.py",
+        "-v"
+      ],
+      "cwd": "/home/agent/db53-pr570-575-cost-validation",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": "test_PF6_R396_DROP_REGISTERED_COST (__main__.PF6HistoricalBudget.test_PF6_R396_DROP_REGISTERED_COST) ... ok\ntest_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED (__main__.PF6HistoricalBudget.test_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED) ... ok\ntest_R447_MERGE_NAMED_FRAGMENT_ALLOWLIST (__main__.PF6HistoricalBudget.test_R447_MERGE_NAMED_FRAGMENT_ALLOWLIST) ... ok\ntest_pf6_suites_with_independent_costs_allow_historical_replay (__main__.PF6HistoricalBudget.test_pf6_suites_with_independent_costs_allow_historical_replay) ... ok\ntest_r443_current_registry_and_costs (__main__.PF6HistoricalBudget.test_r443_current_registry_and_costs) ... ok\ntest_unregistered_cost_still_fails_r396 (__main__.PF6HistoricalBudget.test_unregistered_cost_still_fails_r396) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 3.793s\n\nOK\n",
+      "elapsed_seconds_for_local_diagnostics_only": 3.9443486670024868
+    },
+    "r447_original_five_withdrawals": {
+      "command": [
+        "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+        "-B",
+        "tests/diagnostics/r447_pf6_historical_budget.py",
+        "--withdraw-checks"
+      ],
+      "cwd": "/home/agent/db53-pr570-575-cost-validation",
+      "exit_code": 0,
+      "stdout": "{\n  \"withdrawals\": [\n    {\n      \"name\": \"R447_UNKNOWN_NEW_WITH_MATCHING_COST\",\n      \"marker\": \"R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS\",\n      \"exits\": [\n        0,\n        1,\n        0\n      ]\n    },\n    {\n      \"name\": \"R447_PF6_MISSING_COST\",\n      \"marker\": \"R396_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\",\n      \"exits\": [\n        0,\n        1,\n        0\n      ]\n    },\n    {\n      \"name\": \"R447_R443_WRONG_ORDER\",\n      \"marker\": \"R443_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT\",\n      \"exits\": [\n        0,\n        1,\n        0\n      ]\n    },\n    {\n      \"name\": \"R447_R443_MISSING_ROW\",\n      \"marker\": \"R443_NEW_SUITES_REGISTERED_ONCE\",\n      \"exits\": [\n        0,\n        1,\n        0\n      ]\n    },\n    {\n      \"name\": \"R447_R443_MISSING_COST\",\n      \"marker\": \"R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\",\n      \"exits\": [\n        0,\n        1,\n        0\n      ]\n    }\n  ]\n}\n",
+      "stderr": "",
+      "elapsed_seconds_for_local_diagnostics_only": 23.589780438996968
+    },
+    "source_blobs_after": {
+      "tests/test_unittest_runner.py": "421ac9356728eba3fb629c509ffe2db1dd42c5da",
+      "tests/diagnostics/r447_pf6_historical_budget.py": "87eb28f11991b18785a05a56bcd9c18751613966",
+      "tests/test_derived_host_presentation.js": "00ff9cfc032adbffddc3b442f59ad57b30b56b1c",
+      "tests/suites.d/node__derived_host_presentation.json": "fa50c15fdc0485ab639b4329af9b890b89d317a1",
+      "tests/native-costs.d/node__derived_host_presentation.json": "6ede5a1d7fba72d2cd8ab411104242f35c035c67",
+      "tests/native-costs.d/node__engineering_override_display.json": "3cedf426ef38a954bc0c23b82a03a2c417bade1a",
+      "tests/native-costs.d/node__face_length_overlay.json": "57356d19f4ee5e0b7fe4712a06db831c0e16d86f",
+      "tests/native-costs.d/py__test_r03_composition.json": "8f5c1f64026d3884973fe5aba5765824b04d254e",
+      "tests/native-costs.d/node__framing_beam_session.json": "66e4c0b2fa076ff5b3d5fdff630ab4ef5cfac858",
+      "tests/native-costs.d/py__test_r03_beam_native.json": "fea6abfd848cc0661d9653c7602c2739a20beca0",
+      "tests/native-costs.d/py__test_r03_beam_oracle.json": "86635281bf1f5ae18f86a6c9c08f106d1e36c19a",
+      "tests/native-costs.d/node__x1_existing_fill_session.json": "b426d96fcb6e90e3a1fcd2a9a1e8d85b0b78ad7b",
+      "tests/native-costs.d/py__test_x1_existing_fill.json": "03ba360ea294e9df70383f18236fb2419f1d6165"
+    }
+  },
+  "exact_current_cost_withdrawals": {
+    "kind": "pr570-local-cost-replanning-validation",
+    "phase": "withdrawals",
+    "acceptance": false,
+    "official_ci_receipt": false,
+    "base_head": "57570e0b52fa7f892b39d2b3697800aad972db3d",
+    "source_blobs_before": {
+      "tests/test_unittest_runner.py": "421ac9356728eba3fb629c509ffe2db1dd42c5da",
+      "tests/diagnostics/r447_pf6_historical_budget.py": "87eb28f11991b18785a05a56bcd9c18751613966",
+      "tests/test_derived_host_presentation.js": "00ff9cfc032adbffddc3b442f59ad57b30b56b1c",
+      "tests/suites.d/node__derived_host_presentation.json": "fa50c15fdc0485ab639b4329af9b890b89d317a1",
+      "tests/native-costs.d/node__derived_host_presentation.json": "6ede5a1d7fba72d2cd8ab411104242f35c035c67",
+      "tests/native-costs.d/node__engineering_override_display.json": "3cedf426ef38a954bc0c23b82a03a2c417bade1a",
+      "tests/native-costs.d/node__face_length_overlay.json": "57356d19f4ee5e0b7fe4712a06db831c0e16d86f",
+      "tests/native-costs.d/py__test_r03_composition.json": "8f5c1f64026d3884973fe5aba5765824b04d254e",
+      "tests/native-costs.d/node__framing_beam_session.json": "66e4c0b2fa076ff5b3d5fdff630ab4ef5cfac858",
+      "tests/native-costs.d/py__test_r03_beam_native.json": "fea6abfd848cc0661d9653c7602c2739a20beca0",
+      "tests/native-costs.d/py__test_r03_beam_oracle.json": "86635281bf1f5ae18f86a6c9c08f106d1e36c19a",
+      "tests/native-costs.d/node__x1_existing_fill_session.json": "b426d96fcb6e90e3a1fcd2a9a1e8d85b0b78ad7b",
+      "tests/native-costs.d/py__test_x1_existing_fill.json": "03ba360ea294e9df70383f18236fb2419f1d6165"
+    },
+    "withdrawals": [
+      {
+        "suite": "node:engineering_override_display",
+        "current_upper_ms": 5000,
+        "withdrawn_expected_ms": 120000,
+        "marker": "R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+        "calls": [
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.872s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0045071040003677
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 1,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-575-cost-withdrawals/tests/test_unittest_runner.py\", line 1023, in test_workspace_historical_budget\n    self.assertEqual(R443_ADDED_COSTS,\nAssertionError: {'node:engineering_override_display': 120000, 'node:face_length_overlay': 5000} != {'node:face_length_overlay': 5000, 'node:engineering_override_display': 5000}\n- {'node:engineering_override_display': 120000, 'node:face_length_overlay': 5000}\n?                                       ^^^\n\n+ {'node:engineering_override_display': 5000, 'node:face_length_overlay': 5000}\n?                                       ^\n : R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.513s\n\nFAILED (failures=1)\n",
+            "elapsed_seconds_for_local_diagnostics_only": 0.6989211690015509
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.878s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0216618750018824
+          }
+        ]
+      },
+      {
+        "suite": "node:face_length_overlay",
+        "current_upper_ms": 5000,
+        "withdrawn_expected_ms": 120000,
+        "marker": "R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+        "calls": [
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.882s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0085354519978864
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 1,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-575-cost-withdrawals/tests/test_unittest_runner.py\", line 1023, in test_workspace_historical_budget\n    self.assertEqual(R443_ADDED_COSTS,\nAssertionError: {'node:engineering_override_display': 5000, 'node:face_length_overlay': 120000} != {'node:engineering_override_display': 5000, 'node:face_length_overlay': 5000}\n- {'node:engineering_override_display': 5000, 'node:face_length_overlay': 120000}\n?                                                                         ^^^\n\n+ {'node:engineering_override_display': 5000, 'node:face_length_overlay': 5000}\n?                                                                         ^\n : R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.402s\n\nFAILED (failures=1)\n",
+            "elapsed_seconds_for_local_diagnostics_only": 0.5379927819994919
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.914s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0455512709995674
+          }
+        ]
+      },
+      {
+        "suite": "py:test_r03_composition",
+        "current_upper_ms": 33000,
+        "withdrawn_expected_ms": 120000,
+        "marker": "Z2_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+        "calls": [
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.852s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 0.987510872000712
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 1,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-575-cost-withdrawals/tests/test_unittest_runner.py\", line 1048, in test_workspace_historical_budget\n    self.assertEqual(Z2_ADDED_COSTS,\nAssertionError: {'py:test_r03_composition': 120000} != {'py:test_r03_composition': 33000}\n- {'py:test_r03_composition': 120000}\n?                             ^^^\n\n+ {'py:test_r03_composition': 33000}\n?                             ^^\n : Z2_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.417s\n\nFAILED (failures=1)\n",
+            "elapsed_seconds_for_local_diagnostics_only": 0.5713551720000396
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.912s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0568580029976147
+          }
+        ]
+      },
+      {
+        "suite": "node:framing_beam_session",
+        "current_upper_ms": 5000,
+        "withdrawn_expected_ms": 120000,
+        "marker": "W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+        "calls": [
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.882s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0129636429992388
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 1,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-575-cost-withdrawals/tests/test_unittest_runner.py\", line 1057, in test_workspace_historical_budget\n    self.assertEqual(W7_ADDED_COSTS,\nAssertionError: {'nod[20 chars]on': 120000, 'py:test_r03_beam_native': 34000,[28 chars]5000} != {'nod[20 chars]on': 5000, 'py:test_r03_beam_native': 34000, '[26 chars]5000}\n- {'node:framing_beam_session': 120000,\n?                               ^^^\n\n+ {'node:framing_beam_session': 5000,\n?                               ^\n\n   'py:test_r03_beam_native': 34000,\n   'py:test_r03_beam_oracle': 5000} : W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.481s\n\nFAILED (failures=1)\n",
+            "elapsed_seconds_for_local_diagnostics_only": 0.6101316849999421
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.838s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 0.965943014001823
+          }
+        ]
+      },
+      {
+        "suite": "py:test_r03_beam_native",
+        "current_upper_ms": 34000,
+        "withdrawn_expected_ms": 120000,
+        "marker": "W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+        "calls": [
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.912s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0602354529983131
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 1,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-575-cost-withdrawals/tests/test_unittest_runner.py\", line 1057, in test_workspace_historical_budget\n    self.assertEqual(W7_ADDED_COSTS,\nAssertionError: {'node:framing_beam_session': 5000, 'py:tes[55 chars]5000} != {'py:test_r03_beam_oracle': 5000, 'py:test_[54 chars]5000}\n  {'node:framing_beam_session': 5000,\n-  'py:test_r03_beam_native': 120000,\n?                             ^^^\n\n+  'py:test_r03_beam_native': 34000,\n?                             ^^\n\n   'py:test_r03_beam_oracle': 5000} : W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.441s\n\nFAILED (failures=1)\n",
+            "elapsed_seconds_for_local_diagnostics_only": 0.6035804140010441
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.850s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 0.9807432289999269
+          }
+        ]
+      },
+      {
+        "suite": "py:test_r03_beam_oracle",
+        "current_upper_ms": 5000,
+        "withdrawn_expected_ms": 120000,
+        "marker": "W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+        "calls": [
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.889s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0574865039998258
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 1,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-575-cost-withdrawals/tests/test_unittest_runner.py\", line 1057, in test_workspace_historical_budget\n    self.assertEqual(W7_ADDED_COSTS,\nAssertionError: {'node:framing_beam_session': 5000, 'py:tes[56 chars]0000} != {'py:test_r03_beam_native': 34000, 'py:test[54 chars]5000}\n  {'node:framing_beam_session': 5000,\n   'py:test_r03_beam_native': 34000,\n-  'py:test_r03_beam_oracle': 120000}\n?                             ^^^\n\n+  'py:test_r03_beam_oracle': 5000}\n?                             ^\n : W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.447s\n\nFAILED (failures=1)\n",
+            "elapsed_seconds_for_local_diagnostics_only": 0.597601173001749
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.862s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0056807050023053
+          }
+        ]
+      },
+      {
+        "suite": "node:x1_existing_fill_session",
+        "current_upper_ms": 5000,
+        "withdrawn_expected_ms": 120000,
+        "marker": "X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+        "calls": [
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.898s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0433847770000284
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 1,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-575-cost-withdrawals/tests/test_unittest_runner.py\", line 1069, in test_workspace_historical_budget\n    self.assertEqual(X1_ADDED_COSTS,\nAssertionError: {'node:x1_existing_fill_session': 120000, 'py:test_x1_existing_fill': 22000} != {'py:test_x1_existing_fill': 22000, 'node:x1_existing_fill_session': 5000}\n- {'node:x1_existing_fill_session': 120000, 'py:test_x1_existing_fill': 22000}\n?                                   ^^^\n\n+ {'node:x1_existing_fill_session': 5000, 'py:test_x1_existing_fill': 22000}\n?                                   ^\n : X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.391s\n\nFAILED (failures=1)\n",
+            "elapsed_seconds_for_local_diagnostics_only": 0.5390174579988525
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.842s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0106812170015473
+          }
+        ]
+      },
+      {
+        "suite": "py:test_x1_existing_fill",
+        "current_upper_ms": 22000,
+        "withdrawn_expected_ms": 120000,
+        "marker": "X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+        "calls": [
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.884s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0211946540002828
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 1,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-575-cost-withdrawals/tests/test_unittest_runner.py\", line 1069, in test_workspace_historical_budget\n    self.assertEqual(X1_ADDED_COSTS,\nAssertionError: {'node:x1_existing_fill_session': 5000, 'py:test_x1_existing_fill': 120000} != {'node:x1_existing_fill_session': 5000, 'py:test_x1_existing_fill': 22000}\n- {'node:x1_existing_fill_session': 5000, 'py:test_x1_existing_fill': 120000}\n?                                                                     ^    -\n\n+ {'node:x1_existing_fill_session': 5000, 'py:test_x1_existing_fill': 22000}\n?                                                                     ^\n : X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.413s\n\nFAILED (failures=1)\n",
+            "elapsed_seconds_for_local_diagnostics_only": 0.598997134999081
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "-m",
+              "unittest",
+              "-v",
+              "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+            ],
+            "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.884s\n\nOK\n",
+            "elapsed_seconds_for_local_diagnostics_only": 1.0243553840009554
+          }
+        ]
+      }
+    ],
+    "r447_current_constant_withdrawal": {
+      "marker": "R447_R443_EXACT_COSTS",
+      "calls": [
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "-B",
+            "tests/diagnostics/r447_pf6_historical_budget.py",
+            "--probe",
+            "baseline"
+          ],
+          "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "elapsed_seconds_for_local_diagnostics_only": 2.1809581399975286
+        },
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "-B",
+            "tests/diagnostics/r447_pf6_historical_budget.py",
+            "--probe",
+            "baseline"
+          ],
+          "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+          "exit_code": 1,
+          "stdout": "",
+          "stderr": "Traceback (most recent call last):\n  File \"/home/agent/db53-pr570-575-cost-withdrawals/tests/diagnostics/r447_pf6_historical_budget.py\", line 172, in <module>\n    probe(sys.argv[sys.argv.index('--probe') + 1])\n  File \"/home/agent/db53-pr570-575-cost-withdrawals/tests/diagnostics/r447_pf6_historical_budget.py\", line 109, in probe\n    case.test_R447_MERGE_NAMED_FRAGMENT_ALLOWLIST()\n  File \"/home/agent/db53-pr570-575-cost-withdrawals/tests/diagnostics/r447_pf6_historical_budget.py\", line 30, in test_R447_MERGE_NAMED_FRAGMENT_ALLOWLIST\n    self.assertEqual(R443_COSTS, getattr(runner, 'R443_ADDED_COSTS', {}),\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py\", line 885, in assertEqual\n    assertion_func(first, second, msg=msg)\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py\", line 1184, in assertDictEqual\n    self.fail(self._formatMessage(msg, standardMsg))\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py\", line 715, in fail\n    raise self.failureException(msg)\nAssertionError: {'node:face_length_overlay': 120000, 'node:engin[28 chars]0000} != {'node:engineering_override_display': 5000, 'nod[24 chars]5000}\n+ {'node:engineering_override_display': 5000, 'node:face_length_overlay': 5000}\n- {'node:engineering_override_display': 120000,\n-  'node:face_length_overlay': 120000} : R447_R443_EXACT_COSTS\n",
+          "elapsed_seconds_for_local_diagnostics_only": 0.16567203799786512
+        },
+        {
+          "command": [
+            "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+            "-B",
+            "tests/diagnostics/r447_pf6_historical_budget.py",
+            "--probe",
+            "baseline"
+          ],
+          "cwd": "/home/agent/db53-pr570-575-cost-withdrawals",
+          "exit_code": 0,
+          "stdout": "",
+          "stderr": "",
+          "elapsed_seconds_for_local_diagnostics_only": 2.0567705360008404
+        }
+      ]
+    },
+    "source_blobs_after": {
+      "tests/test_unittest_runner.py": "421ac9356728eba3fb629c509ffe2db1dd42c5da",
+      "tests/diagnostics/r447_pf6_historical_budget.py": "87eb28f11991b18785a05a56bcd9c18751613966",
+      "tests/test_derived_host_presentation.js": "00ff9cfc032adbffddc3b442f59ad57b30b56b1c",
+      "tests/suites.d/node__derived_host_presentation.json": "fa50c15fdc0485ab639b4329af9b890b89d317a1",
+      "tests/native-costs.d/node__derived_host_presentation.json": "6ede5a1d7fba72d2cd8ab411104242f35c035c67",
+      "tests/native-costs.d/node__engineering_override_display.json": "3cedf426ef38a954bc0c23b82a03a2c417bade1a",
+      "tests/native-costs.d/node__face_length_overlay.json": "57356d19f4ee5e0b7fe4712a06db831c0e16d86f",
+      "tests/native-costs.d/py__test_r03_composition.json": "8f5c1f64026d3884973fe5aba5765824b04d254e",
+      "tests/native-costs.d/node__framing_beam_session.json": "66e4c0b2fa076ff5b3d5fdff630ab4ef5cfac858",
+      "tests/native-costs.d/py__test_r03_beam_native.json": "fea6abfd848cc0661d9653c7602c2739a20beca0",
+      "tests/native-costs.d/py__test_r03_beam_oracle.json": "86635281bf1f5ae18f86a6c9c08f106d1e36c19a",
+      "tests/native-costs.d/node__x1_existing_fill_session.json": "b426d96fcb6e90e3a1fcd2a9a1e8d85b0b78ad7b",
+      "tests/native-costs.d/py__test_x1_existing_fill.json": "03ba360ea294e9df70383f18236fb2419f1d6165"
+    }
+  },
+  "original_full383_profile_and_budget": {
+    "schema": "pr570-complete-native-budget-check/1",
+    "candidate_acceptance": false,
+    "source_head": "57570e0b52fa7f892b39d2b3697800aad972db3d",
+    "source_root": "/home/agent/db53-pr570-575-budget",
+    "base_tree": "a29c6afd0c4d807c0eecdf0cd3a7e65e39ea6932",
+    "cost_delta_entries": [
+      {
+        "path": "tests/native-costs.d/node__engineering_override_display.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3cedf426ef38a954bc0c23b82a03a2c417bade1a"
+      },
+      {
+        "path": "tests/native-costs.d/node__face_length_overlay.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "57356d19f4ee5e0b7fe4712a06db831c0e16d86f"
+      },
+      {
+        "path": "tests/native-costs.d/node__framing_beam_session.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "66e4c0b2fa076ff5b3d5fdff630ab4ef5cfac858"
+      },
+      {
+        "path": "tests/native-costs.d/node__x1_existing_fill_session.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b426d96fcb6e90e3a1fcd2a9a1e8d85b0b78ad7b"
+      },
+      {
+        "path": "tests/native-costs.d/py__test_r03_beam_oracle.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "86635281bf1f5ae18f86a6c9c08f106d1e36c19a"
+      },
+      {
+        "path": "tests/native-costs.d/py__test_x1_existing_fill.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "03ba360ea294e9df70383f18236fb2419f1d6165"
+      },
+      {
+        "path": "tests/native-costs.d/py__test_r03_composition.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8f5c1f64026d3884973fe5aba5765824b04d254e"
+      },
+      {
+        "path": "tests/native-costs.d/py__test_r03_beam_native.json",
+        "mode": "100644",
+        "type": "blob",
+        "sha": "fea6abfd848cc0661d9653c7602c2739a20beca0"
+      }
+    ],
+    "fixture_delta_blobs": {
+      "tests/test_unittest_runner.py": "421ac9356728eba3fb629c509ffe2db1dd42c5da",
+      "tests/diagnostics/r447_pf6_historical_budget.py": "87eb28f11991b18785a05a56bcd9c18751613966"
+    },
+    "original_helper_blobs": {
+      "tests/native_registry.py": "33c7af2bee50cb26a70b49f579c9de54dd33f817",
+      "tests/native_shards.py": "00e13d840c8012d0a836acc3dc83eda234217b9a",
+      "tests/native_shard_receipts.py": "19594ed3cb7b52cdded4db16dec608783625dc26",
+      "tests/native_shard_workspace.py": "5b10899b457050d01377dfbce0e1e2cd4bb3aec8"
+    },
+    "mock_count": 0,
+    "registry_suites": 383,
+    "pending_suites": [],
+    "full_383_profile_verified": true,
+    "profile_count": 4,
+    "partition_counts": [
+      39,
+      68,
+      67,
+      67,
+      69,
+      73
+    ],
+    "scenario_loads_ms": [
+      [
+        478183,
+        846762,
+        891760,
+        899598,
+        895858,
+        901033
+      ],
+      [
+        789687,
+        731730,
+        825817,
+        872729,
+        879929,
+        899432
+      ],
+      [
+        872987,
+        800728,
+        877602,
+        884724,
+        890859,
+        845306
+      ],
+      [
+        902853,
+        902852,
+        902849,
+        902851,
+        902850,
+        902851
+      ]
+    ],
+    "envelope_loads_ms": [
+      970143,
+      1002209,
+      961973,
+      938311,
+      975257,
+      994917
+    ],
+    "envelope_sum_ms": 5842810,
+    "overhead_ms": 120000,
+    "margin_ms": 30000,
+    "limit_ms": 1200000,
+    "max_envelope_with_overhead_margin_ms": 1152209,
+    "head_already_adopted_25_costs_and_self_receipts_preserved_byte_for_byte": true,
+    "head_already_adopted_derived_test_preserved_byte_for_byte": true,
+    "scope": "All 383 suites through unchanged original strict registry, receipt/source validator and six-shard planner. Independent local check; natural CI and complete ME remain separate gates."
+  },
+  "historical_unadopted_variant": {
+    "adopted": false,
+    "final_acceptance": false,
+    "source_base": "fd68f19e70d4c52b933e51020619b27e5344cb6d",
+    "derived_test_git_blob": "a5e4c0eb6fbabc30e5b07587b0e14c884db456e7",
+    "pending_suite_git_blob": "33f2af8652a2fd259a5998dd41016f08397f2afb",
+    "note": "Prepared before the publication lease discovered another worker's57570 commits. That derived variant and pending declaration are not adopted. Its local31 result, controlled old-self current-cost fixture, and382 pending-self planning records are historical only; the real57570 T/P and strict383 records above supersede their scope.",
+    "current_cost_fixture_validation": {
+      "kind": "local-current-cost-fixture-validation",
+      "acceptance": false,
+      "candidate_acceptance": false,
+      "source_head": "fd68f19e70d4c52b933e51020619b27e5344cb6d",
+      "scope": "Independent copy with genuine original fd derived_host_presentation source and count31 suite restored, so its inherited official self receipt is source-valid. Tests current cost constants and unchanged historical guards; not final candidate383 acceptance.",
+      "primary_candidate_self": "a5e4c0eb6fbabc30e5b07587b0e14c884db456e7 with pending-ci-census; unchanged by this isolated fixture",
+      "original_t": {
+        "exit_code": 1,
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "-v",
+          "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+        ],
+        "raw_log": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/test_unittest_runner.py\", line 1023, in test_workspace_historical_budget\n    self.assertEqual(R443_ADDED_COSTS,\nAssertionError: {'node:engineering_override_display': 120000, 'n[28 chars]0000} != {'node:face_length_overlay': 5000, 'node:enginee[24 chars]5000}\n+ {'node:engineering_override_display': 5000, 'node:face_length_overlay': 5000}\n- {'node:engineering_override_display': 120000,\n-  'node:face_length_overlay': 120000} : R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.400s\n\nFAILED (failures=1)\n"
+      },
+      "first_p": {
+        "exit_code": 0,
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "-v",
+          "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+        ],
+        "raw_log": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.849s\n\nOK\n"
+      },
+      "patched_source_blobs": {
+        "tests/test_unittest_runner.py": "421ac9356728eba3fb629c509ffe2db1dd42c5da",
+        "tests/diagnostics/r447_pf6_historical_budget.py": "8969feed13da9b26d2e94bd89157e26bd6f842d3"
+      },
+      "withdrawals": [
+        {
+          "suite": "node:engineering_override_display",
+          "current_upper_ms": 5000,
+          "withdrawn_expected_ms": 120000,
+          "marker": "R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+          "calls": [
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.842s\n\nOK\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 1,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/test_unittest_runner.py\", line 1023, in test_workspace_historical_budget\n    self.assertEqual(R443_ADDED_COSTS,\nAssertionError: {'node:engineering_override_display': 120000, 'node:face_length_overlay': 5000} != {'node:face_length_overlay': 5000, 'node:engineering_override_display': 5000}\n- {'node:engineering_override_display': 120000, 'node:face_length_overlay': 5000}\n?                                       ^^^\n\n+ {'node:engineering_override_display': 5000, 'node:face_length_overlay': 5000}\n?                                       ^\n : R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.447s\n\nFAILED (failures=1)\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.887s\n\nOK\n"
+            }
+          ]
+        },
+        {
+          "suite": "node:face_length_overlay",
+          "current_upper_ms": 5000,
+          "withdrawn_expected_ms": 120000,
+          "marker": "R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+          "calls": [
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.854s\n\nOK\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 1,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/test_unittest_runner.py\", line 1023, in test_workspace_historical_budget\n    self.assertEqual(R443_ADDED_COSTS,\nAssertionError: {'node:engineering_override_display': 5000, 'node:face_length_overlay': 120000} != {'node:face_length_overlay': 5000, 'node:engineering_override_display': 5000}\n- {'node:engineering_override_display': 5000, 'node:face_length_overlay': 120000}\n?                                                                         ^^^\n\n+ {'node:engineering_override_display': 5000, 'node:face_length_overlay': 5000}\n?                                                                         ^\n : R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.398s\n\nFAILED (failures=1)\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.876s\n\nOK\n"
+            }
+          ]
+        },
+        {
+          "suite": "py:test_r03_composition",
+          "current_upper_ms": 33000,
+          "withdrawn_expected_ms": 120000,
+          "marker": "Z2_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+          "calls": [
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.831s\n\nOK\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 1,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/test_unittest_runner.py\", line 1048, in test_workspace_historical_budget\n    self.assertEqual(Z2_ADDED_COSTS,\nAssertionError: {'py:test_r03_composition': 120000} != {'py:test_r03_composition': 33000}\n- {'py:test_r03_composition': 120000}\n?                             ^^^\n\n+ {'py:test_r03_composition': 33000}\n?                             ^^\n : Z2_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.431s\n\nFAILED (failures=1)\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.869s\n\nOK\n"
+            }
+          ]
+        },
+        {
+          "suite": "node:framing_beam_session",
+          "current_upper_ms": 5000,
+          "withdrawn_expected_ms": 120000,
+          "marker": "W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+          "calls": [
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.887s\n\nOK\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 1,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/test_unittest_runner.py\", line 1057, in test_workspace_historical_budget\n    self.assertEqual(W7_ADDED_COSTS,\nAssertionError: {'node:framing_beam_session': 120000, 'py:t[56 chars]5000} != {'py:test_r03_beam_native': 34000, 'py:test[54 chars]5000}\n- {'node:framing_beam_session': 120000,\n?                               ^^^\n\n+ {'node:framing_beam_session': 5000,\n?                               ^\n\n   'py:test_r03_beam_native': 34000,\n   'py:test_r03_beam_oracle': 5000} : W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.405s\n\nFAILED (failures=1)\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.939s\n\nOK\n"
+            }
+          ]
+        },
+        {
+          "suite": "py:test_r03_beam_native",
+          "current_upper_ms": 34000,
+          "withdrawn_expected_ms": 120000,
+          "marker": "W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+          "calls": [
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.849s\n\nOK\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 1,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/test_unittest_runner.py\", line 1057, in test_workspace_historical_budget\n    self.assertEqual(W7_ADDED_COSTS,\nAssertionError: {'node:framing_beam_session': 5000, 'py:tes[55 chars]5000} != {'py:test_r03_beam_oracle': 5000, 'py:test_[54 chars]5000}\n  {'node:framing_beam_session': 5000,\n-  'py:test_r03_beam_native': 120000,\n?                             ^^^\n\n+  'py:test_r03_beam_native': 34000,\n?                             ^^\n\n   'py:test_r03_beam_oracle': 5000} : W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.397s\n\nFAILED (failures=1)\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.881s\n\nOK\n"
+            }
+          ]
+        },
+        {
+          "suite": "py:test_r03_beam_oracle",
+          "current_upper_ms": 5000,
+          "withdrawn_expected_ms": 120000,
+          "marker": "W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+          "calls": [
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.845s\n\nOK\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 1,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/test_unittest_runner.py\", line 1057, in test_workspace_historical_budget\n    self.assertEqual(W7_ADDED_COSTS,\nAssertionError: {'node:framing_beam_session': 5000, 'py:tes[56 chars]0000} != {'py:test_r03_beam_native': 34000, 'py:test[54 chars]5000}\n  {'node:framing_beam_session': 5000,\n   'py:test_r03_beam_native': 34000,\n-  'py:test_r03_beam_oracle': 120000}\n?                             ^^^\n\n+  'py:test_r03_beam_oracle': 5000}\n?                             ^\n : W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.389s\n\nFAILED (failures=1)\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.840s\n\nOK\n"
+            }
+          ]
+        },
+        {
+          "suite": "node:x1_existing_fill_session",
+          "current_upper_ms": 5000,
+          "withdrawn_expected_ms": 120000,
+          "marker": "X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+          "calls": [
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.832s\n\nOK\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 1,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/test_unittest_runner.py\", line 1069, in test_workspace_historical_budget\n    self.assertEqual(X1_ADDED_COSTS,\nAssertionError: {'node:x1_existing_fill_session': 120000, 'py:test_x1_existing_fill': 22000} != {'py:test_x1_existing_fill': 22000, 'node:x1_existing_fill_session': 5000}\n- {'node:x1_existing_fill_session': 120000, 'py:test_x1_existing_fill': 22000}\n?                                   ^^^\n\n+ {'node:x1_existing_fill_session': 5000, 'py:test_x1_existing_fill': 22000}\n?                                   ^\n : X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.416s\n\nFAILED (failures=1)\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.921s\n\nOK\n"
+            }
+          ]
+        },
+        {
+          "suite": "py:test_x1_existing_fill",
+          "current_upper_ms": 22000,
+          "withdrawn_expected_ms": 120000,
+          "marker": "X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+          "calls": [
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.898s\n\nOK\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 1,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL\n\n======================================================================\nFAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/test_unittest_runner.py\", line 1069, in test_workspace_historical_budget\n    self.assertEqual(X1_ADDED_COSTS,\nAssertionError: {'node:x1_existing_fill_session': 5000, 'py:test_x1_existing_fill': 120000} != {'node:x1_existing_fill_session': 5000, 'py:test_x1_existing_fill': 22000}\n- {'node:x1_existing_fill_session': 5000, 'py:test_x1_existing_fill': 120000}\n?                                                                     ^    -\n\n+ {'node:x1_existing_fill_session': 5000, 'py:test_x1_existing_fill': 22000}\n?                                                                     ^\n : X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS\n\n----------------------------------------------------------------------\nRan 1 test in 0.451s\n\nFAILED (failures=1)\n"
+            },
+            {
+              "command": [
+                "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+                "-B",
+                "-m",
+                "unittest",
+                "-v",
+                "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+              ],
+              "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+              "exit_code": 0,
+              "stdout": "",
+              "stderr": "test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.943s\n\nOK\n"
+            }
+          ]
+        }
+      ],
+      "r447_six_tests": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "tests/diagnostics/r447_pf6_historical_budget.py",
+          "-v"
+        ],
+        "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "test_PF6_R396_DROP_REGISTERED_COST (__main__.PF6HistoricalBudget.test_PF6_R396_DROP_REGISTERED_COST) ... ok\ntest_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED (__main__.PF6HistoricalBudget.test_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED) ... ERROR\ntest_R447_MERGE_NAMED_FRAGMENT_ALLOWLIST (__main__.PF6HistoricalBudget.test_R447_MERGE_NAMED_FRAGMENT_ALLOWLIST) ... ok\ntest_pf6_suites_with_independent_costs_allow_historical_replay (__main__.PF6HistoricalBudget.test_pf6_suites_with_independent_costs_allow_historical_replay) ... ok\ntest_r443_current_registry_and_costs (__main__.PF6HistoricalBudget.test_r443_current_registry_and_costs) ... ok\ntest_unregistered_cost_still_fails_r396 (__main__.PF6HistoricalBudget.test_unregistered_cost_still_fails_r396) ... ok\n\n======================================================================\nERROR: test_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED (__main__.PF6HistoricalBudget.test_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/diagnostics/r447_pf6_historical_budget.py\", line 76, in test_PF6_R396_UNKNOWN_NEW_ROW_WITH_MATCHING_COST_REJECTED\n    self.replay()\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/diagnostics/r447_pf6_historical_budget.py\", line 23, in replay\n    runner.NativeShardCoverage('test_workspace_historical_budget').test_workspace_historical_budget()\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/test_unittest_runner.py\", line 985, in test_workspace_historical_budget\n    verified = native_registry.timing_profile(run_all.ROOT)['added']\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/native_registry.py\", line 1103, in timing_profile\n    raise ValueError('R386_NATIVE_EXACT_COST_COVERAGE: missing=%r extra=%r' %\nValueError: R386_NATIVE_EXACT_COST_COVERAGE: missing=['py:test_r447_unlisted_control'] extra=[]\n\n----------------------------------------------------------------------\nRan 6 tests in 3.950s\n\nFAILED (errors=1)\n"
+      },
+      "r447_preexisting_negative_probe_incompatibility": "fd strict timing_profile rejects the unlisted mock row at R386_NATIVE_EXACT_COST_COVERAGE before this older diagnostic reaches its expected R396 AssertionError. No guard or diagnostic control-flow edit is made.",
+      "r447_original_five_withdrawals": {
+        "command": [
+          "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+          "-B",
+          "tests/diagnostics/r447_pf6_historical_budget.py",
+          "--withdraw-checks"
+        ],
+        "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "Traceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/diagnostics/r447_pf6_historical_budget.py\", line 157, in <module>\n    withdraw_checks()\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/diagnostics/r447_pf6_historical_budget.py\", line 148, in withdraw_checks\n    raise AssertionError(name + ' wrong failure: ' + calls[1].stderr)\nAssertionError: R447_UNKNOWN_NEW_WITH_MATCHING_COST wrong failure: Traceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/diagnostics/r447_pf6_historical_budget.py\", line 155, in <module>\n    probe(sys.argv[sys.argv.index('--probe') + 1])\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/diagnostics/r447_pf6_historical_budget.py\", line 112, in probe\n    case.replay()\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/diagnostics/r447_pf6_historical_budget.py\", line 23, in replay\n    runner.NativeShardCoverage('test_workspace_historical_budget').test_workspace_historical_budget()\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/test_unittest_runner.py\", line 985, in test_workspace_historical_budget\n    verified = native_registry.timing_profile(run_all.ROOT)['added']\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/native_registry.py\", line 1103, in timing_profile\n    raise ValueError('R386_NATIVE_EXACT_COST_COVERAGE: missing=%r extra=%r' %\nValueError: R386_NATIVE_EXACT_COST_COVERAGE: missing=['py:test_r447_unknown_control'] extra=[]\n\n"
+      },
+      "r447_current_constant_withdrawal": {
+        "marker": "R447_R443_EXACT_COSTS",
+        "calls": [
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "tests/diagnostics/r447_pf6_historical_budget.py",
+              "--probe",
+              "baseline"
+            ],
+            "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": ""
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "tests/diagnostics/r447_pf6_historical_budget.py",
+              "--probe",
+              "baseline"
+            ],
+            "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+            "exit_code": 1,
+            "stdout": "",
+            "stderr": "Traceback (most recent call last):\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/diagnostics/r447_pf6_historical_budget.py\", line 155, in <module>\n    probe(sys.argv[sys.argv.index('--probe') + 1])\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/diagnostics/r447_pf6_historical_budget.py\", line 99, in probe\n    case.test_R447_MERGE_NAMED_FRAGMENT_ALLOWLIST()\n  File \"/home/agent/db53-pr570-current-cost-fixture/tests/diagnostics/r447_pf6_historical_budget.py\", line 30, in test_R447_MERGE_NAMED_FRAGMENT_ALLOWLIST\n    self.assertEqual(R443_COSTS, getattr(runner, 'R443_ADDED_COSTS', {}),\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py\", line 885, in assertEqual\n    assertion_func(first, second, msg=msg)\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py\", line 1184, in assertDictEqual\n    self.fail(self._formatMessage(msg, standardMsg))\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py\", line 715, in fail\n    raise self.failureException(msg)\nAssertionError: {'nod[13 chars]_override_display': 120000, 'node:face_length_overlay': 120000} != {'nod[13 chars]_override_display': 5000, 'node:face_length_overlay': 5000}\n+ {'node:engineering_override_display': 5000, 'node:face_length_overlay': 5000}\n- {'node:engineering_override_display': 120000,\n-  'node:face_length_overlay': 120000} : R447_R443_EXACT_COSTS\n"
+          },
+          {
+            "command": [
+              "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+              "-B",
+              "tests/diagnostics/r447_pf6_historical_budget.py",
+              "--probe",
+              "baseline"
+            ],
+            "cwd": "/home/agent/db53-pr570-current-cost-fixture",
+            "exit_code": 0,
+            "stdout": "",
+            "stderr": ""
+          }
+        ]
+      },
+      "restored_source_blobs": {
+        "tests/test_unittest_runner.py": "421ac9356728eba3fb629c509ffe2db1dd42c5da",
+        "tests/diagnostics/r447_pf6_historical_budget.py": "8969feed13da9b26d2e94bd89157e26bd6f842d3"
+      }
+    },
+    "derived_31_raw_log": "✔ R205D_CANVAS_HISTORICAL_TAIL_REALLY_REJECTS_UNPROJECTED_SECTION (6.969628ms)\n✔ R205D_CANVAS_EXACT_PROJECTION_PRESERVES_EVERY_OLD_VALUE (1.730226ms)\n✔ R205D_CANVAS_WRONG_COUNT_IS_REJECTED (0.73004ms)\n✔ R205D_CANVAS_MISSING_DUPLICATE_OR_WRONG_OWNER_IS_REJECTED (1.112776ms)\n✔ R205D_CANVAS_WRONG_NEIGHBORS_ARE_REJECTED (0.486303ms)\n✔ R205D_CANVAS_TOTAL_DRIFT_IS_REJECTED (0.316036ms)\n✔ R205D_NONRECTANGULAR_CARD_LABEL_AND_FOOTER (3.369235ms)\n✔ R205D_EMPTY_CARD_AND_INSPECTOR_HAVE_NO_FAKE_SIZE (2.625144ms)\n✔ R205D_ORDINARY_RECTANGLE_AND_TYPED_ID_STAY_COMPATIBLE (5.30448ms)\n✔ R205D_CANVAS_MENU_NAMES_DERIVED_AND_ORDINARY_SEPARATELY (2.010398ms)\n✔ R205D_CANVAS_MULTI_MENU_KEEPS_TYPED_VARIANT_NAMES (1.468732ms)\n✔ R205D_VIEW_MENU_NAMES_DERIVED_HOST (1.895285ms)\n✔ R205D_HIDDEN_ROOT_NAMES_DERIVED_HOST (1.7658ms)\n✔ R205D_THREE_VIEW_PICK_AND_ARIA_KEEP_DERIVED_KIND (2.623712ms)\n✔ R205D_OPEN_REJECTION_IS_NOT_RECTANGLE_AND_WRITES_NOTHING (2.192844ms)\n✔ R205D_USAGE_NATIVE_SOURCE_NOT_RECOUNTED_BY_FRONTEND (4.387529ms)\n✔ R205D_THREE_REAL_SLOTS_AND_CARD_REFERENCE_UNIT (1.979321ms)\n✔ R205D_RELATIONS_DEDUP_TARGETS_WITHOUT_DEDUP_SLOTS (1.487471ms)\n✔ R205D_USAGE_BUTTONS_USE_TYPED_NAVIGATION_TARGETS (2.090979ms)\n✔ R205D_USE_LABEL_FOLLOWS_CURRENT_OWNER_NAME (1.717167ms)\n✔ R205D_USAGE_NAVIGATION_BOUNDARY_IS_INSPECTOR_ONLY (1.726891ms)\n✔ R205D_USAGE_NAVIGATION_PLACEMENT_IS_INSPECTOR_ONLY (1.312817ms)\n✔ R205D_USAGE_NAVIGATION_SECTION-PROFILE (1.444376ms)\n✔ R205D_USAGE_NAVIGATION_PROFILE-MEMBER (1.162291ms)\n✔ R205D_USAGE_NAVIGATION_PROFILE-RUN (1.190664ms)\n✔ R205D_BROWSER_PAN_USES_TRUSTED_MIDDLE_INPUT_WITHOUT_MUTATING_OBSERVATIONS (15.64121ms)\n✔ R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE (8.085028ms)\n✔ R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS (1180.634156ms)\n✔ R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION (359.846836ms)\n✔ R205D_PENDING_BROWSER_DECLARATION_REMAINS_OUTSIDE_FORMAL_ACCEPTANCE (874.705764ms)\n✔ R205D_PARAM_USAGE_SURVIVES_SOURCE_INSPECTOR_MOUNT (7.601109ms)\nℹ tests 31\nℹ suites 0\nℹ pass 31\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2604.008659\n",
+    "original382_profile_red": {
+      "schema": "pr570-native-profile-check/1",
+      "source_root": "/home/agent/db53-pr570-derived",
+      "original_helper_blobs": {
+        "tests/native_registry.py": "33c7af2bee50cb26a70b49f579c9de54dd33f817",
+        "tests/native_shards.py": "00e13d840c8012d0a836acc3dc83eda234217b9a",
+        "tests/native_shard_receipts.py": "19594ed3cb7b52cdded4db16dec608783625dc26",
+        "tests/native_shard_workspace.py": "5b10899b457050d01377dfbce0e1e2cd4bb3aec8"
+      },
+      "candidate_acceptance": false,
+      "registry_suites": 383,
+      "pending_suites": [
+        "node:derived_host_presentation"
+      ],
+      "selected_official_costs": 25,
+      "full_383_verified": false,
+      "strict_full_registry_refusal": "R386_NATIVE_EXACT_EXPECTED: node:derived_host_presentation",
+      "strict_full_plan_refusal": "R386_NATIVE_NO_UNMEASURED_COST: node:derived_host_presentation",
+      "verified_profile_suites": 382,
+      "profile_count": 4,
+      "partition_counts": [
+        55,
+        65,
+        63,
+        65,
+        63,
+        71
+      ],
+      "scenario_loads_ms": [
+        [
+          781290,
+          1114731,
+          1147718,
+          1089241,
+          1141196,
+          1153018
+        ],
+        [
+          1119448,
+          1013937,
+          1111597,
+          1008027,
+          1113831,
+          1146484
+        ],
+        [
+          1148455,
+          1101191,
+          1108568,
+          1031220,
+          1152517,
+          1144255
+        ],
+        [
+          1155184,
+          1155185,
+          1155184,
+          1155185,
+          1155184,
+          1155184
+        ]
+      ],
+      "envelope_loads_ms": [
+        1225865,
+        1262997,
+        1204865,
+        1230560,
+        1183142,
+        1249381
+      ],
+      "envelope_sum_ms": 7356810,
+      "overhead_ms": 120000,
+      "margin_ms": 30000,
+      "limit_ms": 1200000,
+      "scenario_budget_ok": false,
+      "envelope_budget_ok": false,
+      "largest_envelope_costs": [
+        [
+          "py:test_geo261_timber_capacity_host",
+          755187
+        ],
+        [
+          "py:test_model_update",
+          351096
+        ],
+        [
+          "py:test_space_profile_runs",
+          300000
+        ],
+        [
+          "py:test_space_profile_update",
+          300000
+        ],
+        [
+          "py:test_r09b_model_carrier_edit",
+          238000
+        ],
+        [
+          "py:test_builder_token_owners",
+          200000
+        ],
+        [
+          "node:tests-js",
+          198402
+        ],
+        [
+          "py:test_axiom_reader",
+          185958
+        ],
+        [
+          "py:test_r09b_source_reassociation",
+          174000
+        ],
+        [
+          "py:test_r09b_carrier_store",
+          135000
+        ],
+        [
+          "py:test_assembly_bay_repeat",
+          121881
+        ],
+        [
+          "node:engineering_override_display",
+          120000
+        ],
+        [
+          "node:face_length_overlay",
+          120000
+        ],
+        [
+          "node:framing_beam_session",
+          120000
+        ],
+        [
+          "node:x1_existing_fill_session",
+          120000
+        ],
+        [
+          "py:test_r03_beam_native",
+          120000
+        ],
+        [
+          "py:test_r03_beam_oracle",
+          120000
+        ],
+        [
+          "py:test_r03_composition",
+          120000
+        ],
+        [
+          "py:test_x1_existing_fill",
+          120000
+        ],
+        [
+          "py:test_space_modeling",
+          119165
+        ],
+        [
+          "py:test_geo261_load_residual",
+          107715
+        ],
+        [
+          "oracle:framing-selftest",
+          97799
+        ],
+        [
+          "py:test_panel_fill_builder",
+          80000
+        ],
+        [
+          "py:test_panel_fill_grid_source",
+          65000
+        ],
+        [
+          "py:test_scenario_verify",
+          61094
+        ],
+        [
+          "py:test_atomic_output_contract",
+          60000
+        ],
+        [
+          "py:test_dump_io_contract",
+          60000
+        ],
+        [
+          "py:test_framing_template",
+          60000
+        ],
+        [
+          "py:test_host_write_contract",
+          60000
+        ],
+        [
+          "py:test_model_output_contract",
+          60000
+        ],
+        [
+          "py:test_scenario_cleanup_contract",
+          60000
+        ],
+        [
+          "py:test_y7_io_failures",
+          60000
+        ],
+        [
+          "script:r09b_model_carrier_oracle",
+          60000
+        ],
+        [
+          "script:r09b_source_oracle",
+          60000
+        ],
+        [
+          "node:r13_reconstruction",
+          59000
+        ],
+        [
+          "node:r13_reconstruction_store",
+          58000
+        ],
+        [
+          "py:test_bridge_integrity",
+          57732
+        ],
+        [
+          "node:polydraft",
+          53059
+        ],
+        [
+          "py:test_reference_contract",
+          48167
+        ],
+        [
+          "py:test_geo261_host_facts_authority",
+          42732
+        ]
+      ],
+      "scope": "Pending-self fixture; original strict budget FAILED; no acceptance."
+    },
+    "original382_profile_green": {
+      "schema": "pr570-native-profile-check/1",
+      "source_root": "/home/agent/db53-pr570-derived",
+      "original_helper_blobs": {
+        "tests/native_registry.py": "33c7af2bee50cb26a70b49f579c9de54dd33f817",
+        "tests/native_shards.py": "00e13d840c8012d0a836acc3dc83eda234217b9a",
+        "tests/native_shard_receipts.py": "19594ed3cb7b52cdded4db16dec608783625dc26",
+        "tests/native_shard_workspace.py": "5b10899b457050d01377dfbce0e1e2cd4bb3aec8"
+      },
+      "candidate_acceptance": false,
+      "registry_suites": 383,
+      "pending_suites": [
+        "node:derived_host_presentation"
+      ],
+      "selected_official_costs": 33,
+      "new_official_census_suites": 25,
+      "existing_official_receipts_reused": 8,
+      "full_383_verified": false,
+      "strict_full_registry_refusal": "R386_NATIVE_EXACT_EXPECTED: node:derived_host_presentation",
+      "strict_full_plan_refusal": "R386_NATIVE_NO_UNMEASURED_COST: node:derived_host_presentation",
+      "verified_profile_suites": 382,
+      "profile_count": 4,
+      "partition_counts": [
+        57,
+        65,
+        65,
+        65,
+        65,
+        65
+      ],
+      "scenario_loads_ms": [
+        [
+          576727,
+          775795,
+          985173,
+          977673,
+          958888,
+          953938
+        ],
+        [
+          926436,
+          668105,
+          971578,
+          943094,
+          917440,
+          887671
+        ],
+        [
+          988342,
+          753426,
+          990029,
+          982596,
+          898160,
+          874653
+        ],
+        [
+          950093,
+          978637,
+          1009073,
+          916508,
+          980013,
+          897782
+        ]
+      ],
+      "envelope_loads_ms": [
+        1026319,
+        1026317,
+        1026248,
+        1026315,
+        1026317,
+        1026294
+      ],
+      "overhead_ms": 120000,
+      "margin_ms": 30000,
+      "limit_ms": 1200000,
+      "max_envelope_with_overhead_margin_ms": 1176319,
+      "scope": "Existing R205D pending-self fixture only; 382 real-cost suites. Full 383 remains deferred."
+    }
+  }
+}
