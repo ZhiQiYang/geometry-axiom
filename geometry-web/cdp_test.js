@@ -4847,15 +4847,20 @@ async function main() {
     !dump8.includes('底圖') && !dump8.includes('data:image'),
     { ul8, dumpLen: dump8.length });
 
-  /* (9) 移除底圖的調整欄位；通用描面／保存／放置入口仍保留。 */
+  /* (9) 移除底圖的調整欄位；通用描面／保存／放置入口仍保留。
+     D51a 的人工補資料屬專案層，不隨目前底圖移除；只排除其 #rdPanel。
+     底圖調整欄位即使誤放入補資料區，也不得殘留。 */
   const ul9 = await eval_(`(()=>{
     feUnderlayRemove(1);
     const pane=document.querySelector('[data-fi-pane="underlay"]');
-    const others=pane ? [...pane.querySelectorAll('input,select,button')].filter(el=>!['ulFile','refImport','refDrawOutline','refGoPlace','refChoosePage','refCalibrateStep'].includes(el.id)&&el.dataset.projectAction!=='save') : ['no-pane'];
-    return {imgGone: !document.getElementById('feUnderlay'), othersLeft: others.length, importKept:!!pane?.querySelector('#refImport')};
+    const others=pane ? [...pane.querySelectorAll('input,select,button')].filter(el=>!el.closest('#rdPanel')&&!['ulFile','refImport','refDrawOutline','refGoPlace','refChoosePage','refCalibrateStep'].includes(el.id)&&el.dataset.projectAction!=='save') : ['no-pane'];
+    const underlayControls=['ulCalibStart','ulCalibDist','ulCalibUnit','ulCalibApply','ulOpacity','ulLock','ulX','ulY','ulRot','ulRemove'];
+    const underlayLeft=underlayControls.filter(id=>pane?.querySelector('#'+id)).length;
+    return {imgGone: !document.getElementById('feUnderlay'), othersLeft: others.length, importKept:!!pane?.querySelector('#refImport'),
+      underlayLeft, recordsKept:!!pane?.querySelector('#rdSourceGroup #rdPanel #rdAdd')&&!!pane?.querySelector('#rdPanel #rdSelect')};
   })()`);
   check('P42-9 feUnderlayRemove 後底圖與調整欄位移除，保留匯入入口',
-    ul9.imgGone && ul9.othersLeft === 0 && ul9.importKept, ul9);
+    ul9.imgGone && ul9.othersLeft === 0 && ul9.importKept && ul9.underlayLeft === 0 && ul9.recordsKept, ul9);
 
   console.log('=== P43. 面內角材可選取(GEO-191) ===');
   await setupRemaining([
