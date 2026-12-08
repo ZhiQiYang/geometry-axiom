@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python3",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget"
+  ],
+  "cwd": "/tmp/r15-second-template-s2-20261209/tests",
+  "returncode": 0,
+  "test_source_sha256": "5039bb5de9c445a469cb23f747b7b245460353a7a91446b62c89fa61a36d2ea2",
+  "test_method_count": 19,
+  "test_methods_unchanged": true
+}

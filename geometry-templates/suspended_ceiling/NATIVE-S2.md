@@ -7,7 +7,7 @@
 - 基底：main `16f64b652bf9100c8db1d563dbba5b1c7f42a459`。
 - 分支：`codex/r15-second-template-s2-20261209`。
 - 遠端 T commit：`d48dd69a3eb64718bc31792c02c2db1eb8120bc6`；P commit：`fbaf5bb56d054dee0dccaa7dae9aba9d878b430c`。原執行的本機 T/P 與遠端逐 tree 相同，映射及未改寫的原收據見證據索引。
-- 交付層級：原生／測試片的 L2 候選；R15 既有分層與守門 L3 不因本片升級。此內部架構片沒有新增 App 操作路徑，不宣稱 L4／L5。
+- 交付層級：原生／測試片 L2（[草稿 PR #576](https://github.com/ZhiQiYang/geometry-axiom/pull/576)）；R15 既有分層與守門 L3 不因本片升級。此內部架構片沒有新增 App 操作路徑，不宣稱 L4／L5。
 - `公理層.md`、全部 70 個正式登錄 K 來源、既有木工模板、宿主、UI 與木工／既有產品測試及夾具保持 bytes 原樣。`geometry-core/domain-decoupling/` 只新增兩份 **W 層來源登錄**，不是更改 K 實作。共用 `test_unittest_runner.py` 僅精確登錄本片兩套的所有權、計數與正式量測成本；原歷史集合、等式和測試方法數保留。
 
 完整原件在 [tests/evidence/r15-second-template-s2](../../tests/evidence/r15-second-template-s2/README.md)。正式 CI 狀態以本分支 PR 的當前 head 為準；本機原始執行與正式 census／成本／freshness 分開記錄，作者不自批可合併。
@@ -81,7 +81,7 @@ A 的料單明細是：周邊 2400×2、3600×2；主架 2400×3；橫副架 600
 
 兩份量測仍標 `acceptance=false`，不代表完整六片驗收。採入後，原共用歷史預算測試在 R396 對兩個未列名稱產生普通斷言紅；只加本片兩套的精確 name/order/count/cost 後，同一測試轉綠，歷史集合與等式不變。未知第三套即使有同名正成本，在已驗證 timing_profile 的 checkpoint 之後仍被原 R396 普通斷言擋住（0/1/0）。這是守門擴充，沒有放寬木工測試。
 
-新增根層測試會改變 bridge mutation 的 oracle 閉包，既有突變收據必須由最終來源重跑；整張 PR 的 freshness／六片／browser 結果另以當前 head 的正式 CI 判斷，不能用上述三個綠燈替代。
+新增根層測試會改變 bridge mutation 的 oracle 閉包，既有突變收據必須由最終來源重跑；已啟動 [Mutation evidence 48034578420](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48034578420)，固定來源 head `725ba1c7621fae67cf10c535ff1550dba11ad5fa`。整張 PR 的 freshness／六片／browser 結果另以當前 head 的正式 CI 判斷，不能用上述三個綠燈替代。
 
 重跑本片測試：
 
