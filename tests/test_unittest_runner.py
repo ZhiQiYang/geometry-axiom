@@ -140,8 +140,8 @@ R443_ADDED_ORDERS = {
     'node:face_length_overlay': 'new/node__face_length_overlay',
 }
 R443_ADDED_COSTS = {
-    'node:engineering_override_display': 120000,
-    'node:face_length_overlay': 120000,
+    'node:engineering_override_display': 5000,
+    'node:face_length_overlay': 5000,
 }
 
 W1_ADDED_SUITES = frozenset({
@@ -169,7 +169,7 @@ Z2_ADDED_ORDERS = {
     'py:test_r03_composition': 'new/py__test_r03_composition',
 }
 Z2_ADDED_COSTS = {
-    'py:test_r03_composition': 120000,
+    'py:test_r03_composition': 33000,
 }
 
 U1_ADDED_ORDERS = {
@@ -190,9 +190,9 @@ W7_ADDED_ORDERS = {
     'py:test_r03_beam_oracle': 'new/py__test_r03_beam_oracle',
 }
 W7_ADDED_COSTS = {
-    'node:framing_beam_session': 120000,
-    'py:test_r03_beam_native': 120000,
-    'py:test_r03_beam_oracle': 120000,
+    'node:framing_beam_session': 5000,
+    'py:test_r03_beam_native': 34000,
+    'py:test_r03_beam_oracle': 5000,
 }
 
 # X1-S1 (#501): the two existing-fill suites, with their adopted formal census and costs.
@@ -205,8 +205,8 @@ X1_ADDED_ORDERS = {
     'py:test_x1_existing_fill': 'new/py__test_x1_existing_fill',
 }
 X1_ADDED_COSTS = {
-    'node:x1_existing_fill_session': 120000,
-    'py:test_x1_existing_fill': 120000,
+    'node:x1_existing_fill_session': 5000,
+    'py:test_x1_existing_fill': 22000,
 }
 X1_ADDED_COUNTS = {
     'node:x1_existing_fill_session': 5,

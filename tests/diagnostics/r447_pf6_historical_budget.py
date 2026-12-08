@@ -15,7 +15,7 @@ R443_ORDERS = {
     'node:engineering_override_display': 'new/node__engineering_override_display',
     'node:face_length_overlay': 'new/node__face_length_overlay',
 }
-R443_COSTS = {name: 120000 for name in R443_NAMES}
+R443_COSTS = {name: 5000 for name in R443_NAMES}
 
 
 class PF6HistoricalBudget(unittest.TestCase):
@@ -62,18 +62,28 @@ class PF6HistoricalBudget(unittest.TestCase):
         # when the exact same unauthorized name had a positive cost.
         rows = runner.native_registry.load_registry(runner.run_all.ROOT)
         costs = runner.native_shards.added_suite_costs()
+        verified_profile = runner.native_registry.timing_profile(runner.run_all.ROOT)
         extra = 'py:test_r447_unlisted_control'
         self.assertNotIn(extra, costs)
+        self.assertNotIn(extra, verified_profile['added'])
         self.assertFalse(any(row['name'] == extra for row in rows))
         template = next(row for row in rows if row['name'] == 'py:test_panel_fill_builder')
         forged = dict(template, name=extra, order='new/py__test_r447_unlisted_control')
         with mock.patch.object(runner.native_registry, 'load_registry',
                                return_value=[*rows, forged]):
-            with mock.patch.object(runner.native_shards, 'added_suite_costs',
-                                   return_value={**costs, extra: 1000}):
-                with self.assertRaisesRegex(AssertionError,
-                                            'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS'):
-                    self.replay()
+            # The strict source/cost gate independently rejects this fake row.
+            with self.assertRaisesRegex(ValueError, '^R386_NATIVE_EXACT_COST_COVERAGE:') as rejected:
+                runner.native_registry.timing_profile(runner.run_all.ROOT)
+            self.assertIn(extra, str(rejected.exception))
+            # Retain that real pre-injection snapshot only while probing the
+            # later named guard. The forged row and matching fake cost remain.
+            with mock.patch.object(runner.native_registry, 'timing_profile',
+                                   return_value=verified_profile):
+                with mock.patch.object(runner.native_shards, 'added_suite_costs',
+                                       return_value={**costs, extra: 1000}):
+                    with self.assertRaisesRegex(AssertionError,
+                                                'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS'):
+                        self.replay()
 
     def test_PF6_R396_DROP_REGISTERED_COST(self):
         costs = runner.native_shards.added_suite_costs()
@@ -101,15 +111,20 @@ def probe(name):
         return
     rows = runner.native_registry.load_registry(runner.run_all.ROOT)
     costs = dict(runner.native_shards.added_suite_costs())
+    # Resolve authentic costs before row injection; only the row-changing
+    # negative probes below hold this snapshot to reach their named guard.
+    verified_profile = runner.native_registry.timing_profile(runner.run_all.ROOT)
     if name == 'R447_UNKNOWN_NEW_WITH_MATCHING_COST':
         extra = 'py:test_r447_unknown_control'
         template = next(row for row in rows if row['name'] == 'py:test_panel_fill_builder')
         forged = dict(template, name=extra, order='new/py__test_r447_unknown_control')
         with mock.patch.object(runner.native_registry, 'load_registry',
                                return_value=[*rows, forged]):
-            with mock.patch.object(runner.native_shards, 'added_suite_costs',
-                                   return_value={**costs, extra: 1000}):
-                case.replay()
+            with mock.patch.object(runner.native_registry, 'timing_profile',
+                                   return_value=verified_profile):
+                with mock.patch.object(runner.native_shards, 'added_suite_costs',
+                                       return_value={**costs, extra: 1000}):
+                    case.replay()
     elif name == 'R447_PF6_MISSING_COST':
         del costs['py:test_panel_fill_builder']
         with mock.patch.object(runner.native_shards, 'added_suite_costs', return_value=costs):
@@ -124,9 +139,11 @@ def probe(name):
     elif name == 'R447_R443_MISSING_ROW':
         changed = [row for row in rows if row['name'] != 'node:face_length_overlay']
         with mock.patch.object(runner.native_registry, 'load_registry', return_value=changed):
-            with mock.patch.object(runner.native_shards, 'added_suite_costs',
-                                   return_value=costs):
-                case.replay()
+            with mock.patch.object(runner.native_registry, 'timing_profile',
+                                   return_value=verified_profile):
+                with mock.patch.object(runner.native_shards, 'added_suite_costs',
+                                       return_value=costs):
+                    case.replay()
     elif name == 'R447_R443_MISSING_COST':
         del costs['node:face_length_overlay']
         with mock.patch.object(runner.native_shards, 'added_suite_costs', return_value=costs):
