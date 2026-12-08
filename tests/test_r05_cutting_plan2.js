@@ -112,6 +112,20 @@ test('R05 reader seam I<T1> a valid representative cannot conceal a failed model
  assert.deepEqual(answer.items,[]);assert.equal(answer.itemCount,null);
 });
 
+test('R05 reader scope I59(b) continuous roots on a different actual placement are INVALID SCOPE_STALE',async()=>{
+ const N=reader(),f=await readerSeam(),misplaced=f.member(0),other=f.member(4);
+ misplaced.placement=clone(other.placement);
+ misplaced.definitionPin.placement=other.definitionPin.placement;
+ misplaced.effectivePin.placement=other.effectivePin.placement;
+ const Identity=require('../geometry-web/identity-ledger.js'),Inspector=require('../geometry-web/source-inspector.js');
+ const roots=['timber','placement'].map(kind=>({role:kind,kind,id:misplaced[kind].id,incarnation:misplaced[kind].mark}));
+ assert.deepEqual(Identity.judgeRoots({roots},Inspector.index(f.current)).map(root=>root.status),['continuous','continuous'],
+  'both roots exist continuously; the refusal is about the declared scope');
+ const answer=await N.createSession(f.options).inspect(document([[misplaced],[other]]));
+ assert.equal(answer.status,'INVALID');assert.ok(codes(answer).includes('SCOPE_STALE'));
+ assert.deepEqual(answer.items,[]);assert.equal(answer.itemCount,null,'a different valid item cannot produce a partial plan');
+});
+
 test('R05 reader seam I<T1> exact support-source definition changes cannot hide behind equal row dimensions',async()=>{
  const N=reader(),f=await readerSeam({support:true}),value=document([[f.member(0,'model')]]);
  assert.equal((await N.createSession(f.options).inspect(value)).status,'COMPLETE','synthetic support seam baseline');
