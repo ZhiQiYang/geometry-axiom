@@ -129,6 +129,8 @@ test('R13 three provided heights visibly list their conflict, sources, relation 
   assert.match(text,/底高\s*[+＋]\s*高度\s*[=＝]\s*頂高/,'R13_CONFLICT_VISIBLE_RELATION');
   assert.match(text,/差/,'R13_CONFLICT_VISIBLE_DIFFERENCE_LABEL');
   assert.match(text,/100\s*mm/,'R13_CONFLICT_EXACT_DIFFERENCE_100_MM');
+  // I63a（公理層.md:1937）不自行選擇優先真值；要解衝突須明示修改或撤回輸入。句尾提示逐字釘住（驗證 fu549s 撤回 X7）。
+  assert.equal(text,'關係：底高＋高度＝頂高。底高 0 mm（人工輸入）＋高度 2700 mm（人工輸入）＝2700 mm，與頂高 2800 mm（人工輸入）不符；頂高－（底高＋高度）的實際差值為 100 mm。請核對三欄原件；不自動選擇或覆蓋任何一欄。','R13_CONFLICT_EDITOR_TEXT_EXACT');
   assert.equal(f.e('rdAdopt').disabled,true,'R13_CONFLICT_ADOPTION_REMAINS_BLOCKED');
   assert.equal(f.value.records[0].fields.top.raw,'2800','R13_CONFLICT_ALL_ORIGINALS_RETAINED');
   assert.equal(f.value.records[0].fields.top.confirmation,null,'R13_UNCONFIRMED_THIRD_STILL_PARTICIPATES');
@@ -408,7 +410,17 @@ test('R13_I63C_ROW_RELATIONS saved-model status lists each row\'s pending and co
   odd.reviews[0].scope.push(row(odd,'rd-2',[],[],[['x'],['y'],['width'],['depth'],['bottom','clash'],['top','clash'],['height','clash']]));
   odd.reviews[0].completeness='defined-subset';f.value=odd;
   assert.equal(f.UI.reviewSummary('display-model'),'僅依本次已定資料的條件結果；明選 2 筆仍有待補／待核對欄位。頂高：僅人工核對（2531 mm），未直接供值。'+
-    '核對柱：僅供人工核對來源，未供值（X 起點：缺值、Y 起點：缺值、寬：缺值、深：缺值、底高：矛盾、頂高：矛盾、高度：矛盾）','R13_I63C_SOURCE_ONLY_ROW_FIELDS_VISIBLE');
+    '核對柱：僅供人工核對來源，未供值（X 起點：缺值、Y 起點：缺值、寬：缺值、深：缺值、底高：矛盾、頂高：矛盾、高度：矛盾）。'+
+    // I63a（公理層.md:1937）衝突必列出涉及欄位、各自來源、預期關係與實際差異；用詞沿用編輯區（R13_CONFLICT_VISIBLE_*）。
+    '核對柱矛盾，關係：底高＋高度＝頂高。底高 0 mm（人工輸入）＋高度 2531 mm（人工輸入）＝2531 mm，與頂高 9999 mm（人工輸入）不符；頂高－（底高＋高度）的實際差值為 7468 mm','R13_I63C_SOURCE_ONLY_ROW_FIELDS_VISIBLE');
+  // 紀錄仍在時照舊用現行名稱，空名稱退回紀錄 id（同編輯區清單 item.name||item.id）；快照名稱只在紀錄已刪時用（I63c :1955 限失聯或改版）。
+  // I63b（:1941）改名不推進修訂，狀態仍是目前有效。驗證 fu549t 阻擋項與撤回 D。
+  for(const [title,shown] of [['丙','丙'],['','rd-2']]){
+    const renamed=R.edit(structuredClone(odd),{type:'edit',id:'rd-2',name:title});f.value=renamed;
+    assert.equal(f.R.reviewStatus(renamed,renamed.reviews[0]),'current');
+    assert.match(f.UI.reviewSummary('display-model'),new RegExp(`。${shown}：僅供人工核對來源，未供值（[^）]*）。${shown}矛盾，關係：底高＋高度＝頂高。[^。]*實際差值為 7468 mm$`),'R13_I63C_PRESENT_RECORD_USES_CURRENT_NAME');
+    assert.doesNotMatch(f.UI.reviewSummary('display-model'),/核對柱/,'R13_I63C_PRESENT_RECORD_IGNORES_SNAPSHOT_NAME');}
+  f.value=odd;
   // 分列供值：未納入與人工核對逐欄標出紀錄名稱。
   let split=fill(R.edit(R.edit(R.empty(),{type:'create',name:'甲'}),{type:'create',name:'乙'}),'rd-1',{bottom:0,height:2531,top:2531});split=fill(split,'rd-2',{wallThickness:137});
   split.reviews.push({...structuredClone(room.reviews[0]),completeness:'defined-subset',scope:[row(split,'rd-1',['bottom','height'],['top'],[['wallThickness']]),
@@ -421,7 +433,31 @@ test('R13_I63C_ROW_RELATIONS saved-model status lists each row\'s pending and co
   wallClash.reviews.push({...structuredClone(room.reviews[0]),completeness:'defined-subset',scope:[row(wallClash,'rd-1',['bottom','height'],['top'],[['wallThickness']]),
     row(wallClash,'rd-2',['wallThickness'],[],[['bottom','clash'],['top','clash'],['height','clash']])]});f.value=wallClash;
   assert.equal(f.UI.reviewSummary('display-model'),'僅依本次已定資料的條件結果；明選 2 筆仍有待補／待核對欄位。未納入：甲 牆厚（選用）：缺值；乙 底高：矛盾；乙 頂高：矛盾；乙 高度：矛盾。'+
-    '甲 頂高：僅人工核對（2531 mm），未直接供值','R13_I63C_SUPPLIED_ROW_CONTRADICTION_VISIBLE');
+    '甲 頂高：僅人工核對（2531 mm），未直接供值。乙矛盾，關係：底高＋高度＝頂高。底高 0 mm（人工輸入）＋高度 2531 mm（人工輸入）＝2531 mm，與頂高 9999 mm（人工輸入）不符；頂高－（底高＋高度）的實際差值為 7468 mm','R13_I63C_SUPPLIED_ROW_CONTRADICTION_VISIBLE');
+  // I63a（公理層.md:1937）摘要列的是核對當時快照的差值：來源紀錄後改（過期）或刪除（缺失）後，編輯區已看不到這個衝突，摘要仍照列。
+  // D51b（:1008）當時已核對與現在仍有效不可合成同一標記；I63c（:1955）保留原資料並顯示過期／缺失：非目前有效時矛盾句標明「核對當時」，名稱取快照。
+  {const clash=/。乙核對當時矛盾，關係：底高＋高度＝頂高。底高 0 mm（人工輸入）＋高度 2531 mm（人工輸入）＝2531 mm，與頂高 9999 mm（人工輸入）不符；頂高－（底高＋高度）的實際差值為 7468 mm$/;
+    const fixed=R.edit(structuredClone(wallClash),{type:'edit',id:'rd-2',fields:{top:{raw:'2531',unit:'mm',basis:basis('top')}}});f.value=fixed;
+    assert.equal(f.R.reviewStatus(fixed,fixed.reviews[0]),'stale');
+    assert.match(f.UI.reviewSummary('display-model'),clash,'R13_I63A_STALE_SUMMARY_KEEPS_SNAPSHOT_DIFFERENCE');
+    const gone=R.edit(structuredClone(wallClash),{type:'delete',id:'rd-2'});f.value=gone;
+    assert.equal(f.R.reviewStatus(gone,gone.reviews[0]),'missing');
+    assert.match(f.UI.reviewSummary('display-model'),clash,'R13_I63A_MISSING_SUMMARY_KEEPS_SNAPSHOT_DIFFERENCE');
+    assert.doesNotMatch(f.UI.reviewSummary('display-model'),/rd-2/,'R13_I63A_MISSING_SUMMARY_NAMES_FROM_SNAPSHOT');}
+  // RC 樑沿用樑的關係名稱（D51c :1020「樑頂＝樑底＋樑深」），差值可為負。
+  {let beam=fill(R.edit(structuredClone(room),{type:'create',kind:'rc-beam',name:'核對樑'}),'rd-2',{depth:600,bottom:2000,top:2500});
+    beam.reviews[0].scope.push(row(beam,'rd-2',[],[],[['start'],['end'],['center'],['width'],['depth','clash'],['bottom','clash'],['top','clash']]));
+    beam.reviews[0].completeness='defined-subset';f.value=beam;
+    assert.doesNotThrow(()=>f.R.validate(beam),'R13_I63A_BEAM_FIXTURE_VALID');
+    assert.match(f.UI.reviewSummary('display-model'),/核對樑矛盾，關係：樑底＋樑深＝樑頂。樑底 2000 mm（人工輸入）＋樑深 600 mm（人工輸入）＝2600 mm，與樑頂 2500 mm（人工輸入）不符；樑頂－（樑底＋樑深）的實際差值為 -100 mm$/,'R13_I63A_BEAM_SUMMARY_RELATION_AND_DIFFERENCE');}
+  // 兩列矛盾各成一句，以句號分隔（驗證 fu549s 撤回 X5）。
+  {let two=fill(R.edit(structuredClone(room),{type:'create',kind:'rc-column',name:'核對柱'}),'rd-2',{bottom:0,height:2531,top:9999});
+    two=fill(R.edit(two,{type:'create',kind:'rc-beam',name:'核對樑'}),'rd-3',{depth:600,bottom:2000,top:2500});
+    two.reviews[0].scope.push(row(two,'rd-2',[],[],[['x'],['y'],['width'],['depth'],['bottom','clash'],['top','clash'],['height','clash']]),
+      row(two,'rd-3',[],[],[['start'],['end'],['center'],['width'],['depth','clash'],['bottom','clash'],['top','clash']]));
+    two.reviews[0].completeness='defined-subset';f.value=two;
+    assert.doesNotThrow(()=>f.R.validate(two),'R13_I63A_TWO_CLASH_FIXTURE_VALID');
+    assert.match(f.UI.reviewSummary('display-model'),/。核對柱矛盾，關係：[^。]*。底高 0 mm[^。]*實際差值為 7468 mm。核對樑矛盾，關係：[^。]*。樑底 2000 mm[^。]*實際差值為 -100 mm$/,'R13_I63A_CLASH_ROWS_SENTENCE_SEPARATED');}
   // 範圍含「本次明選不納入」的 RC 列：名詞依未納入列的紀錄種類取，過期句也寫「補資料」（D51c :1012）。驗證 549c 撤回 W6、V6、V7。
   let excluded=R.edit(structuredClone(room),{type:'create',kind:'rc-column',name:'未量柱'});
   excluded.reviews[0].completeness='defined-subset';
