@@ -274,6 +274,29 @@ class R05NativeCLI(unittest.TestCase):
         node = next(row for row in replies[3]["result"]["nodes"] if row["key"] == "timber:0")
         self.assertEqual(node["incarnation"], self.nodes["timber:0"]["incarnation"])
 
+    def test_old_project_opens_without_promotion_and_requires_explicit_scopes(self):
+        self.require_cli()
+        source = self.out / "archive-source.json"
+        source.write_text(encoded({"scene": self.scene, "model": self.record}), encoding="utf-8")
+        archive = self.out / "legacy.gcanvas"
+        code = "const fs=require('node:fs'),P=require('./geometry-web/project-store.js'),z=require('./geometry-web/vendor/fflate/umd/index.js');const q=JSON.parse(fs.readFileSync(process.argv[1]));P.pack(q.scene,{projectId:'r05-native',name:'舊檔',sources:[],faces:[],models:[q.model]},new Map(),z).then(b=>fs.writeFileSync(process.argv[2],b));"
+        packed = subprocess.run(["node", "-e", code, str(source), str(archive)], cwd=ROOT, capture_output=True, timeout=30)
+        self.assertEqual(packed.returncode, 0, packed.stderr.decode())
+        saved = archive.read_bytes()
+        request = {"schema": "cutting-plan2-request/1", "owner": {"id": "r05-native", "scenario": "main", "revision": 0},
+                   "settings": self.settings, "scopes": [{"surface": 0, "ids": [0, 4]}]}
+        result = self.run_cli("solve", request, project=archive)
+        direct = {**request, "scene": self.scene, "models": [self.record]}
+        previous = self.run_cli("solve", direct)
+        self.assertEqual((result.returncode, previous.returncode), (0, 0), result.stderr.decode())
+        self.assertEqual(result.stdout, previous.stdout, "R05_OLD_ARCHIVE_LEGACY_BYTES")
+        self.assertEqual(archive.read_bytes(), saved, "R05_OPEN_DOES_NOT_UPGRADE_ARCHIVE")
+        request.pop("scopes")
+        refused = self.run_cli("solve", request, project=archive)
+        self.assertNotEqual(refused.returncode, 0, "R05_OLD_ARCHIVE_NEEDS_EXPLICIT_SCOPE")
+        self.assertEqual(refused.stdout, b"")
+        self.assertEqual(archive.read_bytes(), saved)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

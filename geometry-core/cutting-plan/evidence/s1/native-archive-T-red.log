@@ -1,0 +1,102 @@
+test_000_product_advertises_explicit_takeoff_and_both_plan_versions (__main__.R05NativeCLI.test_000_product_advertises_explicit_takeoff_and_both_plan_versions) ... FAIL
+test_changed_native_content_invalidates_the_whole_collection (__main__.R05NativeCLI.test_changed_native_content_invalidates_the_whole_collection) ... FAIL
+test_cli_does_not_auto_create_collection_from_legacy_scopes (__main__.R05NativeCLI.test_cli_does_not_auto_create_collection_from_legacy_scopes) ... FAIL
+test_complete_model_replay_rejects_forgery_even_with_a_new_record_hash (__main__.R05NativeCLI.test_complete_model_replay_rejects_forgery_even_with_a_new_record_hash) ... FAIL
+test_duplicate_source_across_keys_requires_review_without_partial_plan (__main__.R05NativeCLI.test_duplicate_source_across_keys_requires_review_without_partial_plan) ... FAIL
+test_identity_is_reported_per_root_before_geometry_lookup (__main__.R05NativeCLI.test_identity_is_reported_per_root_before_geometry_lookup) ... FAIL
+test_native_actor_rejects_mutation_commands (__main__.R05NativeCLI.test_native_actor_rejects_mutation_commands) ... FAIL
+test_old_project_opens_without_promotion_and_requires_explicit_scopes (__main__.R05NativeCLI.test_old_project_opens_without_promotion_and_requires_explicit_scopes) ... FAIL
+test_same_dimensions_do_not_merge_and_explicit_aliases_count_once (__main__.R05NativeCLI.test_same_dimensions_do_not_merge_and_explicit_aliases_count_once) ... FAIL
+
+======================================================================
+FAIL: test_000_product_advertises_explicit_takeoff_and_both_plan_versions (__main__.R05NativeCLI.test_000_product_advertises_explicit_takeoff_and_both_plan_versions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 177, in test_000_product_advertises_explicit_takeoff_and_both_plan_versions
+    self.assertIn("cutting-plan/2", capabilities, "R05_NATIVE_CAPABILITY_CUTTING_PLAN2")
+AssertionError: 'cutting-plan/2' not found in ['framing-template-recipes/1', 'grid-editor-draft/1', 'grid-editor-draft/2', 'grid-card-draft/1', 'grid-editor-drafts/1', 'source-room-collection/1', 'source-room-history/1', 'source-room-display/1', 'room-candidate-drafts/1', 'geometry-evidence-links/1', 'geometry-evidence-links/2', 'geometry-scenario-snapshots/1', 'rule-case-workbench-data/1'] : R05_NATIVE_CAPABILITY_CUTTING_PLAN2
+
+======================================================================
+FAIL: test_changed_native_content_invalidates_the_whole_collection (__main__.R05NativeCLI.test_changed_native_content_invalidates_the_whole_collection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 227, in test_changed_native_content_invalidates_the_whole_collection
+    self.require_cli()
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 116, in require_cli
+    self.assertTrue(CLI.is_file(), "R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable")
+AssertionError: False is not true : R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable
+
+======================================================================
+FAIL: test_cli_does_not_auto_create_collection_from_legacy_scopes (__main__.R05NativeCLI.test_cli_does_not_auto_create_collection_from_legacy_scopes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 246, in test_cli_does_not_auto_create_collection_from_legacy_scopes
+    self.require_cli()
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 116, in require_cli
+    self.assertTrue(CLI.is_file(), "R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable")
+AssertionError: False is not true : R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable
+
+======================================================================
+FAIL: test_complete_model_replay_rejects_forgery_even_with_a_new_record_hash (__main__.R05NativeCLI.test_complete_model_replay_rejects_forgery_even_with_a_new_record_hash)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 236, in test_complete_model_replay_rejects_forgery_even_with_a_new_record_hash
+    self.require_cli()
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 116, in require_cli
+    self.assertTrue(CLI.is_file(), "R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable")
+AssertionError: False is not true : R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable
+
+======================================================================
+FAIL: test_duplicate_source_across_keys_requires_review_without_partial_plan (__main__.R05NativeCLI.test_duplicate_source_across_keys_requires_review_without_partial_plan)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 198, in test_duplicate_source_across_keys_requires_review_without_partial_plan
+    self.require_cli()
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 116, in require_cli
+    self.assertTrue(CLI.is_file(), "R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable")
+AssertionError: False is not true : R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable
+
+======================================================================
+FAIL: test_identity_is_reported_per_root_before_geometry_lookup (__main__.R05NativeCLI.test_identity_is_reported_per_root_before_geometry_lookup)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 210, in test_identity_is_reported_per_root_before_geometry_lookup
+    self.require_cli()
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 116, in require_cli
+    self.assertTrue(CLI.is_file(), "R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable")
+AssertionError: False is not true : R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable
+
+======================================================================
+FAIL: test_native_actor_rejects_mutation_commands (__main__.R05NativeCLI.test_native_actor_rejects_mutation_commands)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 262, in test_native_actor_rejects_mutation_commands
+    self.require_cli()
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 116, in require_cli
+    self.assertTrue(CLI.is_file(), "R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable")
+AssertionError: False is not true : R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable
+
+======================================================================
+FAIL: test_old_project_opens_without_promotion_and_requires_explicit_scopes (__main__.R05NativeCLI.test_old_project_opens_without_promotion_and_requires_explicit_scopes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 278, in test_old_project_opens_without_promotion_and_requires_explicit_scopes
+    self.require_cli()
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 116, in require_cli
+    self.assertTrue(CLI.is_file(), "R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable")
+AssertionError: False is not true : R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable
+
+======================================================================
+FAIL: test_same_dimensions_do_not_merge_and_explicit_aliases_count_once (__main__.R05NativeCLI.test_same_dimensions_do_not_merge_and_explicit_aliases_count_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 182, in test_same_dimensions_do_not_merge_and_explicit_aliases_count_once
+    self.require_cli()
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 116, in require_cli
+    self.assertTrue(CLI.is_file(), "R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable")
+AssertionError: False is not true : R05_NATIVE_CLI_REQUIRED: first-slice native command is unavailable
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.090s
+
+FAILED (failures=9)
