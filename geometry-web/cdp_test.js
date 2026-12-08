@@ -19,10 +19,8 @@ SCOPE_FLAGS.push('GEOMETRY_GRID_CARD_ENTRY_ONLY','GEOMETRY_PANEL_FILL_ONLY','GEO
 /* main() 以 inSequence(n)/notOtherShard(n) 把完整序列切成這麼多個連續區段;canvas_shards.json 的片數必須相同。 */
 const CANVAS_SHARDS=2;
 const isCanvasShard=value=>value.mode==='shard'||value.mode==='capture-shard';
-function runConfiguration(env = process.env) {
-  const capture=Object.hasOwn(env,'GEOMETRY_CDP_CAPTURE_P1161');
-  if(capture&&(env.GEOMETRY_CDP_CAPTURE_P1161!=='1'||env.GEOMETRY_CDP_SHARD===undefined))
-    throw Error('CAPTURE_CONFIGURATION: P1161 observation requires flag 1 and an original contiguous shard');
+// Shared service isolation only; independent browser groups have no Canvas plan.
+function isolatedBrowserConfiguration(env = process.env) {
   if (!env.GEOMETRY_TEST_URL) throw Error('GEOMETRY_TEST_URL is required: use an explicitly isolated test service. No browser or reset was started.');
   const url = new URL(env.GEOMETRY_TEST_URL);
   if (!['http:','https:'].includes(url.protocol)) throw Error('GEOMETRY_TEST_URL must be an HTTP(S) test service');
@@ -30,6 +28,13 @@ function runConfiguration(env = process.env) {
   if (!env.GEOMETRY_FEEDBACK_DIR || !path.isAbsolute(env.GEOMETRY_FEEDBACK_DIR)) throw Error('GEOMETRY_FEEDBACK_DIR must name the isolated server feedback directory under TEMP');
   const relative = path.relative(os.tmpdir(),path.resolve(env.GEOMETRY_FEEDBACK_DIR));
   if (!relative || relative==='..' || relative.startsWith('..'+path.sep) || path.isAbsolute(relative)) throw Error('GEOMETRY_FEEDBACK_DIR must be a dedicated directory under TEMP');
+  return {url:url.href,feedbackDirectory:path.resolve(env.GEOMETRY_FEEDBACK_DIR)};
+}
+function runConfiguration(env = process.env) {
+  const capture=Object.hasOwn(env,'GEOMETRY_CDP_CAPTURE_P1161');
+  if(capture&&(env.GEOMETRY_CDP_CAPTURE_P1161!=='1'||env.GEOMETRY_CDP_SHARD===undefined))
+    throw Error('CAPTURE_CONFIGURATION: P1161 observation requires flag 1 and an original contiguous shard');
+  const isolated=isolatedBrowserConfiguration(env),url=new URL(isolated.url);
   const filters=SCOPE_FLAGS.filter(name=>env[name]);
   const modifiers=ENGINEERING_MODIFIERS.filter(name=>env[name]);
   if([...filters,...modifiers].some(name=>env[name]!=='1'))throw Error('Scope flags accept only 1; remove a flag to disable it');
@@ -7556,4 +7561,4 @@ if(require.main===module){
     (async()=>{await assertPortAvailable(PORT);chrome=startBrowser();chrome.on('error',fatal);_log('CDP_SCOPE '+JSON.stringify(scope));await main();})().catch(fatal);
   }
   catch(error){_log('CDP preflight failed:',error.message);process.exitCode=1;}
-} else module.exports={runConfiguration,isCanvasShard,assertionVerdicts,evaluationValue,explicitVerdict,assertPortAvailable,verifyBrowserOwnership};
+} else module.exports={runConfiguration,isolatedBrowserConfiguration,isCanvasShard,assertionVerdicts,evaluationValue,explicitVerdict,assertPortAvailable,verifyBrowserOwnership};
