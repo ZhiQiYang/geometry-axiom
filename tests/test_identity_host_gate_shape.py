@@ -74,12 +74,18 @@ class IdentityHostGateShapeTest(unittest.TestCase):
         self.assertLess(assignments[0], loop)
         self.assertIn("def", depths[assignments[0]])
         export = "\n".join(rows)
+        export_start = export.index("if (LOWORD(wparam) == IDM_EXPORT_SCENE) {")
+        export_end = export.index("case WM_MOUSEMOVE:", export_start)
+        self.assertIn("if (emit_scene_file(path, app->world)) {",
+                      export[export_start:export_end])
+        emit_start = export.index("static bool emit_scene_file(const char *path, const World *world)\n{")
+        emit_body = export[emit_start:export.index("\n}", emit_start)]
         self.assertIn(
             "bool saved_marks = g_identity_include_marks;\n"
-            "                        g_identity_include_marks = false;\n"
-            "                        world_dump_dsl(app->world, f);\n"
-            "                        g_identity_include_marks = saved_marks;",
-            export,
+            "    g_identity_include_marks = false;\n"
+            "    world_dump_dsl(world, output.stream);\n"
+            "    g_identity_include_marks = saved_marks;",
+            emit_body,
         )
 
     def test_bridge_seam_is_readonly(self):
