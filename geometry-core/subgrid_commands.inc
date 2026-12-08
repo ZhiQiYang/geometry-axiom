@@ -39,30 +39,36 @@ static bool apply_subgrid_line(const char *path,int line_no,char **t,int count,W
     if(!wood_grid_prepare_child(&context,&candidate,lattice,du,dv,prepare_error,sizeof prepare_error)){
         scene_error(path,line_no,prepare_error);return false;
     }
-    /* I8a: invalid candidates must never masquerade as the old definition. */
-    World *trial=malloc(sizeof *trial);
-    if(!trial){scene_error(path,line_no,"I32: subgrid trial allocation failed");return false;}
-    *trial=*world;
-    if (existing) trial->wood.grid_applications.items[existing-world->wood.grid_applications.items]=candidate;
-    else if (trial->wood.grid_applications.count<WORLD_MAX_GRIDS) trial->wood.grid_applications.items[trial->wood.grid_applications.count++]=candidate;
-    reference_capture_trial(trial);
-    free(trial);
+    /* One scoped lease owns both the I8a trial and the rollback image. Capture
+     * copies the trial; restore its one changed slot before reusing the image
+     * as the exact before bytes, including an unused new-child slot. */
+    World *backup=world_snapshot_take(snapshot,world);
+    if(!backup){scene_error(path,line_no,"I32: subgrid trial allocation failed");return false;}
+    size_t index=existing?(size_t)(existing-world->wood.grid_applications.items):world->wood.grid_applications.count;
+    if(index<WORLD_MAX_GRIDS){
+        backup->wood.grid_applications.items[index]=candidate;
+        if(!existing)++backup->wood.grid_applications.count;
+    }
+    reference_capture_trial(backup);
+    if(index<WORLD_MAX_GRIDS)
+        memcpy(&backup->wood.grid_applications.items[index],&world->wood.grid_applications.items[index],sizeof candidate);
+    backup->wood.grid_applications.count=world->wood.grid_applications.count;
     char err[256]="";
     if(!wood_grid_child_check(&context,&candidate,err,sizeof err)){scene_error(path,line_no,err);return false;}
-    if (existing) {
-        if (!world_replace_object(world,existing,&candidate,sizeof candidate)) {
-            scene_error(path,line_no,g_revalidate_error[0]?g_revalidate_error:"I25：子格變更導致引用失效，已回滾");
-            return false;
-        }
-    } else {
-        World *backup = world_snapshot_take(snapshot, world);
-        if (backup == NULL) { scene_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
-        world->wood.grid_applications.items[world->wood.grid_applications.count++]=candidate;
-        if (!world_revalidate(world)) {
-            *world=*backup;
-            scene_error(path,line_no,g_revalidate_error[0]?g_revalidate_error:"I25：新子格不合法，已回滾");
-            return false;
-        }
+    if(existing)*existing=candidate;
+    else world->wood.grid_applications.items[world->wood.grid_applications.count++]=candidate;
+    /* The full revalidator may open its own H candidate. Keep its released
+     * raw block in the existing bounded pool; construction still copies both
+     * Worlds in full. Restore the caller's pool policy before any exit. */
+    bool candidate_pool_enabled=g_app_world_candidate_pool_enabled;
+    g_app_world_candidate_pool_enabled=true;
+    bool revalidated=world_revalidate(world);
+    g_app_world_candidate_pool_enabled=candidate_pool_enabled;
+    if(!revalidated){
+        *world=*backup;
+        scene_error(path,line_no,g_revalidate_error[0]?g_revalidate_error:
+            (existing?"I25：子格變更導致引用失效，已回滾":"I25：新子格不合法，已回滾"));
+        return false;
     }
     return true;
 }
