@@ -20,7 +20,7 @@ async function pending(deliver){
     calls.push(command);return deliver(command,f);
   }};
   const s=new Session({host:f.w,transport,boundaryId:1});
-  s.lease=f.w.beginTimberPreview();f.w.bindTimberPreview(s.lease,TOKEN);
+  s.lease=f.w.beginTimberPreview('framing-template');f.w.bindTimberPreview(s.lease,TOKEN);
   s.candidate={token:TOKEN};s.ownerKey=OWNER;s.phase='confirmable';
   const pin={frame:f.w.history.frame,undo:f.w.history.undo.slice(),redo:f.w.history.redo.slice(),project:f.w.getProjectState()};
   return {...f,s,calls,pin};
