@@ -22,7 +22,7 @@
 
 因此「原生來源已驗」與「全部新邏輯寫在 C」是不同敘述。本片的 Node CLI 以 `geometry-app/takeoff_native.py` 擁有隔離的既有 C bridge，取得正式 `source-inspect`、`identity-read`、`references` 及 candidate 讀取；模型經既有 `scenario_verify`／`space_modeling` 完整重播。`geometry-web/timber-takeoff-native.js` 固定來源、核對 K3 及雙軸內容；`geometry-app/cutting-plan2.js` 接固定 W 策略並產生 `/2` 追溯欄位。這些 H 適配器不以 caller 的 `continuous` 布林值、mesh 或自填尺寸代替原生核對，也不宣稱新邏輯全寫在 C。
 
-`geometry-app/cutting-plan2-cli.js` 提供 `capabilities`、`inspect`、`solve`、`csv`。輸入 schema 為 `cutting-plan2-request/1`；可明列 owner、scene、models、settings、takeoff，也可用 `--project` 從完整專案的所選保存方案取得 scene、models 及附件。後者不允許請求另外夾帶這三項。CLI 消費已保存或手動明列的 schema 宣告；本片沒有新增 App 操作、pin 擷取精靈或附件編輯畫面。CSV 每次重新走完整原生取得流程，只接受當次 COMPLETE，不接受保存方案作輸入。
+`geometry-app/cutting-plan2-cli.js` 提供 `capabilities`、`inspect`、`solve`、`csv`。輸入 schema 為 `cutting-plan2-request/1`；可明列 owner、scene、models、settings、takeoff，也可用 `--project` 從完整專案的所選保存方案取得 scene、models 及附件。後者不允許請求另外夾帶這三項。CLI 消費已保存或手動明列的 schema 宣告；本片沒有新增 App 操作、pin 擷取精靈或附件編輯畫面。CSV 每次從來源請求，或 `--project` 所選的專案方案，重新走完整原生取得流程；只接受當次 COMPLETE，不把先前求得的裁切輸出作為輸入或完成憑證。
 
 ## 契約對照：哪些行為可由條文推出
 
@@ -36,7 +36,7 @@
 | D⟨T1⟩，999–1001 | 表示保存來源種類、typed timber root、承載面與完整 pin；模型另保存紀錄識別及所核對版本內容指紋。指紋只用來發現內容變更，不能代替身分。 |
 | D⟨T1⟩，1002 | 納入及排除表示各列一次；代表須屬該件；一表示不可同屬兩件，亦不可同時納入與排除。 |
 | D⟨T1⟩，1003 | 只有完整來源身分相同、內容一致才能明示同件；不建立拆分、複製、加工或方案之間的物件沿革。 |
-| D⟨T1⟩，1004–1005 | 只保存宣告與來源 pin，不保存幾何副本、方案、通過旗標或執行期權杖。編輯整份驗證、一步專案歷史；無內容差異不 dirty、不增歷史。 |
+| D⟨T1⟩，1004–1005 | 只保存宣告與來源 pin，不保存幾何副本、計算後的裁切方案、通過旗標或執行期權杖。編輯整份驗證、一步專案歷史；無內容差異不 dirty、不增歷史。 |
 | I⟨T1⟩(a)，1988–1990 | 模型過完整驗證及 input/result 雙端 native candidate 核對；不從 mesh、名稱、尺寸或座標推導 root。排除種類明確回 UNSUPPORTED。 |
 | I⟨T1⟩(b)，1991–1993 | 全部納入表示的 timber 與 placement pin 對目前 World 都須 continuous；本流程不自動啟用身分帳、不補模型記號、不自動改指。 |
 | I⟨T1⟩(c)，1994–1997 | 逐表示核對完整定義與有效值兩軸，包含 A、B、L、材料末端、方向、面、定位、精確支承及原生提供的被引用來源定義；代表不能遮蔽別名失敗。 |
@@ -205,16 +205,4 @@ Node 載入完整附件 owner；現行 App 未加入新的 script。沒有 `Geom
 
 ## App 後續片：一頁
 
-以下是本片之後的接線及驗收工作，不是已交付功能，不新增條文。
-
-| 後續片 | 一般使用者操作 | 必驗結果 |
-|---|---|---|
-| 來源選取與逐列核對 | 從既有料單／裁切流程明選 live 或 ordinary-plan 角材，查看來源、timber／placement 五態及兩軸內容變化。 | 資料來自正式原生及完整模型驗證；失敗不填 0，不藏在代表列後。 |
-| 明示納入、排除與同件 | 將已證明同一完整來源的表示歸同件，或排除重複；相同尺寸不同來源仍分件。 | 預覽後明確確認；取消不改宣告；同來源未處理不能 COMPLETE。 |
-| 附件歷史與完整保存 | 一步編輯、復原／重做；另存冷開及方案快照保留宣告、pin、高水位。 | 宿主持有 reservation 跨取消與 frame 替換，保存前合入高水位；來源已變仍可開成待核對；不保存 COMPLETE；未知能力整份拒絕。 |
-| `/2` 方案畫面 | 以確認的 itemKey 求料單、裁切及所需新料支數，逐件回查代表及全部別名。 | 顯示「本次找到的方案」；別名不增加件數；全部來源過關才 COMPLETE。 |
-| 匯出與競態 | 匯出含 `/2` 追溯欄位的精確 mm CSV。 | 匯出前全量重核；改選、關閉、取消、來源／紀錄改動及晚到回覆不產舊檔，同操作一份檔案。 |
-| 真 App 驗收 | 1400 與 390 px 的一般入口完成上述流程。 | 原生／CLI 不冒稱 L4；實走的 App 切片才登錄 L4，使用者確認才 L5。 |
-
-新增可見入口時依 AGENTS.md 的 UI 減重紀律寫明替換或合併了哪個既有入口。這一片不順帶加入 App 按鈕；App 接線與完整專案 UI 驗收仍須各自附可重跑操作與原始證據。
-
+接線範圍、一般操作及必驗結果集中於 [App 入口後續一頁](APP-NEXT-SLICES.md)。本片只到原生／CLI L2；App 入口、保存生命週期、競態與真畫面驗收仍須逐片交付。

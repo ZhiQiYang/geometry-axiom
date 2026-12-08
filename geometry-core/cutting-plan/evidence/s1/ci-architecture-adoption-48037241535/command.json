@@ -1,0 +1,21 @@
+{
+  "kind": "local-original-adapter-check",
+  "command": [
+    "python",
+    "-B",
+    ".github/scripts/evidence_architecture.py",
+    "check",
+    "--root",
+    ".",
+    "--store",
+    ".github/evidence/architecture"
+  ],
+  "cwd": "/dev/shm/r05-s1-adopt-17b88eee3fb0",
+  "checkoutHead": "59f9094691e972309b50dc7abe7e56192ae06908",
+  "exitCode": 0,
+  "sourceRunId": "48037241535",
+  "sourceHead": "59f9094691e972309b50dc7abe7e56192ae06908",
+  "sourceArtifactId": 16157795377,
+  "zipSha256": "701a5e5f99e08c3ebfbae272b3a4291a50d508b8f1847451badc271004f362e6",
+  "note": "Local adoption validation only; original CI receipt and ten bundle files remain unchanged. Sparse checkout missing inputs were hydrated from HEAD Git bytes; no validator or source pin changed."
+}
