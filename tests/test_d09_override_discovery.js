@@ -242,3 +242,68 @@ test('D09 cold driver preserves explicit zero and excludes other faces and forei
   data.engineering.state.sources=data.engineering.state.sources.filter(r=>r.override==null);
   await assert.doesNotReject(runColdOracle(data,{objects:0}),'D09_COLD_NATIVE_ZERO_OBJECTS');
 });
+
+/* Reveal targets are resolved against the element tree of the shipped
+ * renderApply() HTML. The tiny parser below only rebuilds that markup; every
+ * selector the real handler passes is evaluated on it, so a handler that picks
+ * the first form field selects the wrong rendered element. Not Chrome paint. */
+function renderedDialog(html){
+  const VOID=new Set(['input','br','img','hr','meta','link']),root={tag:'#root',attrs:{},children:[],parent:null};
+  let cur=root;const re=/<\/?([a-zA-Z][\w-]*)((?:\s+[\w:-]+(?:="[^"]*")?)*)\s*\/?>/g;let m;
+  while((m=re.exec(html))){
+    const tag=m[1].toLowerCase();
+    if(m[0][1]==='/'){let n=cur;while(n&&n.tag!==tag)n=n.parent;assert.ok(n&&n!==root,'D09_RENDERED_HTML_BALANCED '+tag);cur=n.parent;continue;}
+    const attrs={};for(const a of m[2].matchAll(/([\w:-]+)(?:="([^"]*)")?/g))attrs[a[1]]=a[2]??'';
+    const node={tag,attrs,children:[],parent:cur};cur.children.push(node);if(!VOID.has(tag))cur=node;
+  }
+  const events=[];
+  const compound=part=>{const bare=part.replace(/\[[^\]]*\]/g,''),tag=bare.match(/^[a-z]+/)?.[0],classes=[...bare.matchAll(/\.([\w-]+)/g)].map(x=>x[1]),
+    attrs=[...part.matchAll(/\[([\w-]+)(?:(\$?=)"([^"]*)")?\]/g)].map(x=>({name:x[1],op:x[2],value:x[3]}));
+    return n=>(!tag||n.tag===tag)&&classes.every(c=>(n.attrs.class||'').split(/\s+/).includes(c))&&attrs.every(({name,op,value})=>
+      Object.hasOwn(n.attrs,name)&&(!op||(op==='='?n.attrs[name]===value:n.attrs[name].endsWith(value))));};
+  const matches=(n,selector)=>{const parts=selector.trim().split(/\s+/).map(compound);if(!parts.at(-1)(n))return false;
+    let i=parts.length-2;for(let a=n.parent;a&&i>=0;a=a.parent)if(a.tag!=='#root'&&parts[i](a))i--;return i<0;};
+  const all=n=>n.children.flatMap(c=>[c,...all(c)]);
+  const wrap=n=>{if(!n)return null;if(n.el)return n.el;const el=n.el={node:n,
+    get open(){return Object.hasOwn(n.attrs,'open');},set open(v){if(v)n.attrs.open='';else delete n.attrs.open;},
+    dataset:Object.fromEntries(Object.entries(n.attrs).filter(([k])=>k.startsWith('data-')).map(([k,v])=>[k.slice(5).replace(/-(\w)/g,(_,c)=>c.toUpperCase()),v])),
+    hasAttribute:name=>Object.hasOwn(n.attrs,name),getAttribute:name=>n.attrs[name]??null,
+    get parentElement(){return n.parent&&n.parent.tag!=='#root'?wrap(n.parent):null;},
+    querySelector:s=>wrap(all(n).find(c=>matches(c,s))),
+    closest:s=>{for(let a=n;a&&a.tag!=='#root';a=a.parent)if(matches(a,s))return wrap(a);return null;},
+    contains:other=>{for(let a=other?.node;a;a=a.parent)if(a===n)return true;return false;},
+    focus:options=>events.push(['focus',n.attrs['data-ew-field']??n.tag,plain(options)]),
+    scrollIntoView:options=>events.push(['scroll',n.attrs['data-ew-field']??n.tag,plain(options)])};return el;};
+  return {dialog:wrap(root),events,find:s=>wrap(all(root).find(c=>matches(c,s)))};
+}
+function revealOnRenderedDialog(h){
+  const view=renderedDialog(h.render()),button=view.find('[data-ew-reveal-overrides="face"]');
+  assert.ok(button,'D09_DISCOVERY_REVEAL_BUTTON_RENDERED');h.seam.attach(view.dialog);
+  const before=JSON.stringify(h.s),draft=h.seam.draftContent();
+  h.seam.handleClick({target:{closest:()=>button}});
+  const focused=view.events.find(e=>e[0]==='focus')?.[1];
+  const closed=[];for(let a=view.find(`[data-ew-field="${focused}"]`)?.parentElement;a;a=a.parentElement)if(a.node.tag==='details'&&!a.open)closed.push(a.node.children.find(c=>c.tag==='summary')?.attrs);
+  assert.equal(JSON.stringify(h.s),before,'D09_DISCOVERY_REVEAL_TARGET_ZERO_WRITE');
+  assert.equal(h.seam.draftContent(),draft,'D09_DISCOVERY_REVEAL_TARGET_ZERO_DRAFT');
+  return {focused,closed,events:view.events,view};
+}
+
+test('D09 discovery reveal targets the applied fixed material field, not an uncovered gap',()=>{
+  const h=fixture({'primary.A':{kind:'material',id:'stock',version:2,field:'A'}}),r=revealOnRenderedDialog(h);
+  assert.equal(r.focused,'application.targets.1.overrides.primaryA.mode','D09_DISCOVERY_REVEAL_FIXED_MATERIAL_TARGET');
+  assert.deepEqual(r.closed,[],'D09_DISCOVERY_REVEAL_FIXED_MATERIAL_ANCESTORS_OPEN');
+  assert.equal(r.view.find('[data-ew-field="application.targets.1.overrides.primaryA.mode"]').node.children.find(c=>c.attrs.selected!=null)?.attrs.value,'saved','D09_DISCOVERY_REVEAL_FIXED_MATERIAL_KEPT_AS_REFERENCE');
+  assert.equal(r.view.find('[data-ew-field="application.targets.1.overrides.primaryA.value"]'),null,'D09_DISCOVERY_REVEAL_NO_NUMERIC_VALUE_INVENTED');
+  assert.deepEqual(plain(h.s.snapshot.applications[0].overrides),{'primary.A':{kind:'material',id:'stock',version:2,field:'A'}});
+  assert.deepEqual(r.events.map(e=>e[0]),['focus','scroll'],'D09_DISCOVERY_REVEAL_FIXED_MATERIAL_ONE_FOCUS');
+});
+
+test('D09 discovery reveal targets an applied direction override when no field override exists',()=>{
+  for(const [field,value] of [['mainAlong','v'],['longAxis','u']]){
+    const h=fixture({});h.s.snapshot.applications[0][field]=value;h.seam.selectTarget(1,7);
+    const r=revealOnRenderedDialog(h);
+    assert.equal(r.focused,'application.targets.1.'+field,'D09_DISCOVERY_REVEAL_DIRECTION_TARGET '+field);
+    assert.deepEqual(r.closed,[],'D09_DISCOVERY_REVEAL_DIRECTION_ANCESTORS_OPEN '+field);
+    assert.equal(r.view.find('[data-ew-face-overrides]').open,false,'D09_DISCOVERY_REVEAL_DIRECTION_NO_UNRELATED_EXPANSION '+field);
+  }
+});
