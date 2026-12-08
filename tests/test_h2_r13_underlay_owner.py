@@ -241,11 +241,24 @@ class H2R13UnderlayOwner(unittest.TestCase):
         self.assertEqual([False, True], [row['shared'] for row in rows])
         common = {'ulCalibStart', 'ulCalibDist', 'ulCalibUnit', 'ulCalibApply',
                   'ulOpacity', 'ulLock', 'ulX', 'ulY', 'ulRot'}
+        all_underlay = common | {'ulRemove'}
+        # This fixture has no selected R13 record: the ordinary room-height
+        # editor still renders all of its controls, including hidden fields.
+        expected_rc = [('select', 'rdKind'), ('button', 'rdAdd'), ('select', 'rdSelect'),
+                       ('input', 'rdName'), ('button', 'rdConfirmDerived'),
+                       ('button', 'rdAdopt'), ('button', 'rdDelete'), ('button', 'rdReload')]
+        for stem in ('Bottom', 'Top', 'Height', 'WallThickness'):
+            expected_rc.extend([('textarea', 'rd'+stem+'Raw'), ('select', 'rd'+stem+'Unit'),
+                                ('button', 'rdConfirm'+stem)])
+            if stem in ('Bottom', 'Top'):
+                expected_rc.extend([('select', 'rd'+stem+'Basis'), ('input', 'rd'+stem+'Note')])
         persistent = {'ulFile', 'refImport', 'refChoosePage', 'refCalibrateStep',
                       'refDrawOutline', 'refGoPlace'}
         for row in rows:
             with self.subTest(shared=row['shared']):
                 before, after = ParsedHTML(row['before']), ParsedHTML(row['after'])
+                self.assertFalse(all_underlay & {node['attrs'].get('id') for node in after.controls()},
+                                 'H2_R13_NO_ORPHANED_UNDERLAY_CONTROLS')
                 owners = [node for node in before.nodes
                           if 'data-underlay-controls' in node['attrs']]
                 self.assertEqual(1, len(owners), 'H2_R13_UNDERLAY_CONTROLS_HAVE_ONE_OWNER')
@@ -254,11 +267,19 @@ class H2R13UnderlayOwner(unittest.TestCase):
                 self.assertEqual(common | (set() if row['shared'] else {'ulRemove'}), owned,
                                  'H2_R13_ALL_AND_ONLY_UNDERLAY_ADJUSTMENT_CONTROLS')
                 for parsed in (before, after):
+                    ids = [node['attrs']['id'] for node in parsed.controls() if node['attrs'].get('id')]
+                    self.assertEqual(len(ids), len(set(ids)), 'H2_R13_CONTROL_IDS_UNIQUE')
                     groups = [node for node in parsed.nodes if node['attrs'].get('id') == 'rdSourceGroup']
                     panels = [node for node in parsed.nodes if node['attrs'].get('id') == 'rdPanel']
                     self.assertEqual(1, len(groups), 'H2_R13_ONE_INDEPENDENT_SOURCE_GROUP')
                     self.assertEqual(1, len(panels), 'H2_R13_ONE_INDEPENDENT_EDITOR')
                     self.assertTrue(parsed.within(panels[0], groups[0]))
+                    group_controls = [node for node in parsed.controls() if parsed.within(node, groups[0])]
+                    self.assertEqual(sorted(expected_rc),
+                                     sorted((node['tag'], node['attrs'].get('id', '')) for node in group_controls),
+                                     'H2_R13_SOURCE_GROUP_EXACT_CONTROLS')
+                    self.assertTrue(all(parsed.within(node, panels[0]) for node in group_controls),
+                                    'H2_R13_KNOWN_CONTROLS_BELONG_TO_EDITOR')
                     rc = [node for node in parsed.controls() if node['attrs'].get('id', '').startswith('rd')]
                     self.assertGreater(len(rc), 10, 'H2_R13_REAL_NONEMPTY_EDITOR_CONTROLS')
                     self.assertTrue(all(parsed.within(node, groups[0]) for node in rc),
