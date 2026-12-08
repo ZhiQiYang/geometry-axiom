@@ -4844,13 +4844,25 @@ async function main() {
 
   /* (9) 移除底圖的調整欄位；通用描面／保存／放置入口仍保留。 */
   const ul9 = await eval_(`(()=>{
+    const before=document.querySelector('[data-fi-pane="underlay"]');
+    const groupsBefore=before ? [...before.querySelectorAll('[data-underlay-controls]')] : [];
+    const actualBefore=groupsBefore.flatMap(group=>[...group.querySelectorAll('input,select,button')].map(el=>el.id)).sort();
+    const expectedBefore=['ulCalibStart','ulCalibDist','ulCalibUnit','ulCalibApply','ulOpacity','ulLock','ulX','ulY','ulRot','ulRemove'].sort();
+    const featuresBefore=JSON.stringify(ReferenceWorkspace.context().featureAttachments||[]);
+    const independentBefore=before?.querySelectorAll('#rdSourceGroup').length===1&&before.querySelectorAll('#rdPanel').length===1&&!!before.querySelector('#rdSourceGroup #rdPanel');
     feUnderlayRemove(1);
     const pane=document.querySelector('[data-fi-pane="underlay"]');
-    const others=pane ? [...pane.querySelectorAll('input,select,button')].filter(el=>!['ulFile','refImport','refDrawOutline','refGoPlace','refChoosePage','refCalibrateStep'].includes(el.id)&&el.dataset.projectAction!=='save') : ['no-pane'];
-    return {imgGone: !document.getElementById('feUnderlay'), othersLeft: others.length, importKept:!!pane?.querySelector('#refImport')};
+    const others=pane ? [...pane.querySelectorAll('[data-underlay-controls] input,[data-underlay-controls] select,[data-underlay-controls] button')] : ['no-pane'];
+    // Every excluded new control has a separately checked R13 owner; an orphan
+    // adjustment, an unknown control or a duplicated editor still fails.
+    const unowned=pane ? [...pane.querySelectorAll('input,select,button')].filter(el=>!['ulFile','refImport','refDrawOutline','refGoPlace','refChoosePage','refCalibrateStep'].includes(el.id)&&el.dataset.projectAction!=='save'&&!el.closest('#rdSourceGroup')) : ['no-pane'];
+    return {imgGone: !document.getElementById('feUnderlay'), othersLeft: others.length, importKept:!!pane?.querySelector('#refImport'),
+      underlayOwnerValidated:groupsBefore.length===1&&JSON.stringify(actualBefore)===JSON.stringify(expectedBefore)&&pane?.querySelectorAll('[data-underlay-controls]').length===0,
+      independentOwner:independentBefore&&pane?.querySelectorAll('#rdSourceGroup').length===1&&pane.querySelectorAll('#rdPanel').length===1&&!!pane.querySelector('#rdSourceGroup #rdPanel'),
+      unowned:unowned.map(el=>el.id||String(el)),attachmentsExact:featuresBefore===JSON.stringify(ReferenceWorkspace.context().featureAttachments||[])};
   })()`);
   check('P42-9 feUnderlayRemove 後底圖與調整欄位移除，保留匯入入口',
-    ul9.imgGone && ul9.othersLeft === 0 && ul9.importKept, ul9);
+    ul9.imgGone && ul9.othersLeft === 0 && ul9.importKept && ul9.underlayOwnerValidated && ul9.independentOwner && ul9.unowned.length === 0 && ul9.attachmentsExact, ul9);
 
   console.log('=== P43. 面內角材可選取(GEO-191) ===');
   await setupRemaining([
