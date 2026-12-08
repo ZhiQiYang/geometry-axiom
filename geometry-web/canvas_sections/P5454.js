@@ -1,16 +1,20 @@
 /* R54: a committed change made from the grid binding workspace reopens the
  * target's existing non-orphan draft as the same draft. It never mints a fresh
  * draftId beside it (D57 :1108: at most one per committed target; the
- * collection then refuses the new editor's input). Three commit paths reach
- * reopen():
- * keyed boundary edit, apply to a bearing surface, and detach a main grid.
+ * collection then refuses the new editor's input). For an existing binding,
+ * keyed boundary edit and apply reach reopen() through reopenSameDraft().
+ * Detach opens its own draft directly (and falls back to reopen() if none
+ * remains). A new binding's keyed boundary edit retains its selected create
+ * draft through reopenSameDraft(); that separate path is covered by
+ * tests/diagnostics/r01_new_binding_reopen_vm.cjs (VM, not this browser suite).
  * Native declarations build the empty fixture only. Every tested action uses
  * trusted Chromium input. Named retractions (geometry-web/grid-system-workspace.js
  * reopen()):
  *   r54_reopen_fresh_draft        `open(draft?{...target,draft}:target, true)`
  *                                 -> `open(target, true)`; killed by
- *                                 BOUNDARY_REOPEN_SAME_DRAFT (and the other
- *                                 two *_REOPEN_SAME_DRAFT / *_INPUT_SAVED).
+ *                                 BOUNDARY_REOPEN_SAME_DRAFT and
+ *                                 APPLY_REOPEN_SAME_DRAFT / *_INPUT_SAVED.
+ *                                 Detach's direct open is not this mutation.
  *   r54_reopen_hides_stale_reason `if(!draft)status(` -> `status(`; killed by
  *                                 BOUNDARY_STALE_SHOWN.
  *   r54v_any_target               drop `&&matchesDraft(d,target)`; killed by

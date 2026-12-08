@@ -1228,7 +1228,8 @@
   }
   async function saveBinding(s) {
     requireOnlyDraft(s, 'binding');
-    if(!s.source||!s.boundary||!s.vertex)throw Error('請選擇邊界，並點選一個實際頂點。');
+    if(!s.source)throw Error('請重新明選網格來源。');
+    if(!s.boundary||!s.vertex)throw Error('請選擇邊界，並點選一個實際頂點。');
     if(!def(s.source.uDefinition)||!def(s.source.vDefinition))throw Error('配置 cell 需要兩軸皆有定義。');
     const i=signed('igCellI','cell i'),j=signed('igCellJ','cell j'),a=anchor();await stillSame(s);
     await validateDraftPins(s);
