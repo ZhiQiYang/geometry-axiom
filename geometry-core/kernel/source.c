@@ -128,7 +128,7 @@ static uint64_t geo_source_edge_hash(GeoSourceEdge edge)
     hash=geo_source_hash_size(hash,edge.source);
     return geo_source_hash_size(hash,(size_t)edge.kind);
 }
-static bool geo_source_key_equal(const void *a,const void *b,size_t size)
+inline static bool geo_source_key_equal(const void *a,const void *b,size_t size)
 {
     /* Exact short-key identity. memcpy permits unaligned keys without aliasing
      * or reading past their size; integer equality preserves every key bit. */
