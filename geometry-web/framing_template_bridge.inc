@@ -5,6 +5,7 @@
 #include "../geometry-templates/woodworking/native/flat_ceiling_jig.h"
 #include "../geometry-templates/woodworking/native/flat_ceiling_beam.h"
 #include "../geometry-templates/woodworking/native/flat_ceiling_notch.h"
+#include "../geometry-templates/woodworking/native/flat_ceiling_rbutt.h"
 /* L511-2 W7_EXPLICIT_TEMPLATE_DISPATCH: every shipped (id, version) pair is listed with
  * its policy, read shape, generator and candidate contract. A pair not listed is refused
  * by name (SCHEMA) before any generator runs; there is no default generator or version. */
@@ -19,7 +20,7 @@ static const FramingTemplateProfile g_framing_profiles[]={
     {"flat-ceiling",2,2,WOOD_FLAT_JIG_POLICY,"rectangle-fixed-jig-no-retreat",true,FRAMING_GENERATOR_FIXED_JIG,true,false,true,true},
     {"flat-ceiling",7,7,WOOD_FLAT_BEAM_POLICY,"single-through-beam",true,FRAMING_GENERATOR_FIXED_JIG,true,true,true,false},
     {"flat-ceiling",3,3,"8d734a5128ac6e9e7ed486dbd7f86fc22997bb9a0f38cefd2ad314ecf14f87fc","rectangle-or-single-notch-l-centered-no-retreat",true,FRAMING_GENERATOR_NOTCH,true,false,true,false},
-    {"flat-ceiling-rbutt",1,2,"2e4d5dc2507d00558dfd5a02389391101210c999bed8265bbee0a2656e2b9de7","rectangle-rc-parallel-rbutt-no-retreat",true,FRAMING_GENERATOR_RBUTT,true,false,false,false},
+    {"flat-ceiling-rbutt",1,2,"2e4d5dc2507d00558dfd5a02389391101210c999bed8265bbee0a2656e2b9de7","rectangle-rc-parallel-rbutt-no-retreat",true,FRAMING_GENERATOR_RBUTT,true,false,true,false},
     {"flat-ceiling",4,4,"48b9a2a1800955ccaa9c2b1421c5d94698021770d27292f0e7fcf34609185225","rectangle-ordinary-openings-no-obstacles",true,FRAMING_GENERATOR_OPENINGS,true,false,false,false},
     {"flat-ceiling-rc-column",1,2,"c168340bcb42fda02fc7b5207db0e33ee08a5d404153b731a5e568ed9091dbbf","rectangle-explicit-rc-column",true,FRAMING_GENERATOR_COLUMN,true,false,false,false},
 };
@@ -27,6 +28,7 @@ static const FramingTemplateProfile g_framing_profiles[]={
 typedef struct {
     WoodFlatParameters parameters;WoodFlatPlan plan;WoodNotchPlan notch;
     bool notch_placed[WOOD_FLAT_MEMBERS];
+    int64_t main_shifts[WOOD_FLAT_LINES];uint32_t main_guides[WOOD_FLAT_LINES];
     const FramingTemplateProfile *profile;char candidate_fingerprint[65];
     uint32_t boundary,on,finish,fill,host,grid,ids[WOOD_FLAT_MEMBERS],guides[WOOD_FLAT_LINES];
     EngVersionRef panel;ParameterRef threshold;bool reuse;
@@ -322,6 +324,13 @@ static bool framing_template_scope(FramingTemplateCall *c)
         if(!built){c->failure_code=c->plan.code;return eng_fail(c->plan.reason);}
         return true;
     }
+    if(c->profile->generator==FRAMING_GENERATOR_RBUTT){
+        GeoQuantity threshold;if(!parameter_value(&g_world,c->threshold,&threshold))return eng_fail(g_parameter_error);
+        if(!wood_flat_rbutt_build(bounds,&c->parameters,threshold.num,threshold.den,&c->plan,c->main_shifts)){
+            c->failure_code=c->plan.code;return eng_fail(c->plan.reason);
+        }
+        return true;
+    }
     bool built=false;
     switch(c->profile->generator){
     case FRAMING_GENERATOR_COMMON:built=wood_flat_build(bounds,&c->parameters,&c->plan);break;
@@ -525,7 +534,9 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
     (void)sources;FramingTemplateCall *c=opaque;World *w=after;const PlacementSurface *source=world_find_placement(c->before,c->on);
     const SpaceBoundarySurface *boundary=world_find_boundary(c->before,c->boundary);char text[4096];bool ok=true;
     const World *previous=g_subgrid_before;bool capturing=g_reference_capturing;g_subgrid_before=c->before;g_reference_capturing=true;
-    if(!c->profile->beam&&(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS||geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count>WORLD_MAX_GUIDES)){ok=eng_fail("CAPACITY: full candidate exceeds existing World member/guide capacity");goto done;}
+    size_t shifted=0;int main_cross=1-c->parameters.length_axis;
+    for(size_t i=0;i<c->plan.seam_count[main_cross];++i)if(c->main_shifts[i])++shifted;
+    if(!c->profile->beam&&(w->wood.timber_count+c->plan.count>WORLD_MAX_TIMBERS||geo_guides_count(&w->geo.guide_lines)+c->plan.mark_count+shifted>WORLD_MAX_GUIDES)){ok=eng_fail("CAPACITY: full candidate exceeds existing World member/guide capacity");goto done;} /* R03R_GUIDE_CAPACITY */
     if(!c->reuse){ /* X1_REUSE_CHAIN: retain authored R02 definitions and IDs. */
     WORLD_NEXT_ID(c->finish,w->wood.finish_surfaces.items,w->wood.finish_surfaces.count,false);
     WORLD_NEXT_ID(c->fill,w->wood.finish_surfaces.fills,w->wood.finish_surfaces.fill_count,false);
@@ -564,6 +575,19 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
         else snprintf(text,sizeof text,"guide %u %u %c spec:%s",c->guides[k],c->host,b?'u':'v',name);
         ok=framing_template_line(w,text);
     }
+    for(size_t k=0;k<c->plan.seam_count[main_cross]&&ok;++k)if(c->main_shifts[k]){
+        WORLD_NEXT_ID(c->main_guides[k],geo_guides_values(&w->geo.guide_lines),geo_guides_count(&w->geo.guide_lines),false);
+        char name[64];unsigned suffix=0;
+        do{snprintf(name,sizeof name,"r03_butt_%u_%u",c->main_guides[k],suffix++);}while(geo_named_values_find(&w->geo.named_values,name)&&suffix);
+        if(!suffix){ok=eng_fail("CAPACITY: no unclaimed R-butt source name");break;}
+        snprintf(text,sizeof text,"spec %s %lld",name,(long long)c->main_shifts[k]);
+        if(!(ok=framing_template_line(w,text)))break;
+        /* The selected offset is an ordinary named definition. Its grid
+         * source is the original signed seam key, never the shifted center. */
+        snprintf(text,sizeof text,"guide %u %u %c grid:%u:%c:%lld+spec:%s",c->main_guides[k],c->host,main_cross?'u':'v',c->grid,main_cross?'v':'u',
+            (long long)framing_template_k(c,main_cross,c->plan.seams[main_cross][k]),name); /* R03R_LIVE_ORIGINAL_SEAM */
+        ok=framing_template_line(w,text);
+    }
     for(size_t position=0;position<c->plan.count&&ok;++position){
         size_t k=c->profile->generator==FRAMING_GENERATOR_NOTCH?c->notch.order[position]:position;
         if(c->profile->generator==FRAMING_GENERATOR_NOTCH){ok=framing_template_notch_member(w,c,k,boundary);continue;}
@@ -584,6 +608,11 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
         }else if(m->kind==3){
             size_t mark=0;while(mark<c->plan.mark_count&&c->plan.marks[mark]!=m->center)++mark;
             if(mark==c->plan.mark_count){ok=false;break;}snprintf(anchor,sizeof anchor,"at-line guide %u",c->guides[mark]);
+        }else if(c->profile->generator==FRAMING_GENERATOR_RBUTT&&m->kind==1){
+            size_t seam=0;while(seam<c->plan.seam_count[cross]&&c->plan.seams[cross][seam]!=m->center)++seam;
+            if(seam==c->plan.seam_count[cross]){ok=eng_fail("R03R: main lacks its original seam");break;}
+            if(c->main_shifts[seam])snprintf(anchor,sizeof anchor,"at-line guide %u",c->main_guides[seam]); /* R03R_GUIDE_ANCHOR */
+            else snprintf(anchor,sizeof anchor,"at-line grid %u %c %lld",c->grid,cross?'v':'u',(long long)framing_template_k(c,cross,m->center));
         }else snprintf(anchor,sizeof anchor,"at-line grid %u %c %lld",c->grid,cross?'v':'u',(long long)framing_template_k(c,cross,m->center));
         if(m->kind==0){
             if(c->profile->beam)ok=framing_template_beam_edge_key(w,c->host,m,axis,m->rect[axis],stop0,NULL)&&
@@ -654,6 +683,15 @@ static void framing_template_json_preview(const FramingTemplateCall *c,const Wor
     }else fputs("null",stdout);
     if(c->reuse)printf(",\"existing\":{\"fillId\":%u,\"hostId\":%u,\"gridId\":%u}",c->fill,c->host,c->grid);
     if(c->profile->candidate_fingerprint)printf(",\"template\":{\"id\":\"%s\",\"version\":%u,\"policyFingerprint\":\"%s\"},\"definitionFingerprint\":\"%s\"",c->profile->id,c->profile->version,c->profile->policy,c->candidate_fingerprint);
+    if(c->profile->generator==FRAMING_GENERATOR_RBUTT){
+        fputs(",\"rbuttShifts\":[",stdout);
+        int a=1-c->parameters.length_axis;bool first=true;
+        for(size_t i=0;i<c->plan.seam_count[a];++i)if(c->main_shifts[i]){
+            printf("%s{\"axis\":\"%c\",\"k\":%lld,\"seamCenter\":%lld,\"shift\":%lld,\"guideId\":%u}",first?"":",",a?'v':'u',
+                (long long)framing_template_k(c,a,c->plan.seams[a][i]),(long long)c->plan.seams[a][i],(long long)c->main_shifts[i],c->main_guides[i]);first=false;
+        }
+        fputs("],\"panelLayout\":",stdout);pf_json_layout(w,fill); /* R03R_REAL_PANEL_LAYOUT */
+    }
     if(c->profile->beam){
         fputs(",\"beam\":",stdout);
         if(!c->beam_selected)fputs("null",stdout);
