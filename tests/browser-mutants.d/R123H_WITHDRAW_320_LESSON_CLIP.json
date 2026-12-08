@@ -1,0 +1,19 @@
+{
+  "id": "R123H_WITHDRAW_320_LESSON_CLIP",
+  "case": "P1231",
+  "assertions": [
+    "R123H_320_LESSON_CLIP"
+  ],
+  "meaning": "Restore the dock before the narrow lesson rule; verify the visible touch target, glyphs and real input at 320x844.",
+  "changes": [
+    {
+      "file": "geometry-web/workspace-height.css",
+      "before": "@media (max-width: 360px) {\n  /* Keep the full 44px height. Double gutters around the control groups\n     would otherwise add a horizontal scrollbar to the narrowest dock. */\n  body.canvas-composition #mainCanvasDock {\n    padding-inline: 0;\n    border-inline-width: 0;\n    overflow-x: hidden;\n    overflow-y: auto;\n  }\n  body.canvas-composition #mainCanvasDock #ocSelectionSummary {\n    padding-inline: 0;\n    border-block-width: 0;\n  }\n  body.canvas-composition #ocSelectionSummary > .guidance-dismiss {\n    min-width: 44px;\n    padding-inline: 2px;\n  }\n}\n",
+      "after": ""
+    }
+  ],
+  "beforeBytes": 19292,
+  "beforeSha256": "b8cf9923f530a7a1de066bd2a2072e1ed22af2a4f537fbc18b4ab29ace2c2832",
+  "afterBytes": 18734,
+  "afterSha256": "abae32af0eb11058a69e5aac8d9e14085f9f3b5842f1735634dfbf80b4aa884b"
+}

@@ -1,0 +1,19 @@
+{
+  "id": "R123H_MOBILE_AT_768",
+  "case": "P1231",
+  "assertions": [
+    "R123H_HEIGHT"
+  ],
+  "meaning": "Incorrectly apply the 96px mobile header budget at the requested 768px desktop width.",
+  "changes": [
+    {
+      "file": "geometry-web/workspace-height.css",
+      "before": "/* R123H_BREAKPOINT_BEGIN */\n@media (max-width: 560px) {\n  :root { --r123h-header: 96px; }\n}\n/* R123H_BREAKPOINT_END */",
+      "after": "/* R123H_BREAKPOINT_BEGIN */\n@media (max-width: 768px) {\n  :root { --r123h-header: 96px; }\n}\n/* R123H_BREAKPOINT_END */"
+    }
+  ],
+  "beforeBytes": 19292,
+  "beforeSha256": "b8cf9923f530a7a1de066bd2a2072e1ed22af2a4f537fbc18b4ab29ace2c2832",
+  "afterBytes": 19292,
+  "afterSha256": "96cfe358b7234b9637991a691a196ee566c907b55e611cc26536a6b6309d335e"
+}

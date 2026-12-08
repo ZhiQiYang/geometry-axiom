@@ -33,7 +33,11 @@ GENERIC_SOURCE_INDEX_KERNEL_HEAD = "81b6c388f8b73e9aaf885b1d948e5f306b77bafd"
 # R381 on 11eddfdb4d7b1f76aedfe001e084a3840790bedc batches fitting ASCII
 # writes in codec.c only. Parsing, source requests and ordered graph evidence
 # remain unchanged; the full K tree still includes every file, byte and mode.
-REVIEWED_KERNEL_TREE = "f0ceb5f778e97c5af86e642a77bdbcf75af49fbb"
+# J3/X3-1 on bbaf1df5abb66883f0e6b9417423b2a451290974 adopts the reviewed
+# neutral rectangle-section union and continuous edge-coverage API. The full
+# 61-file K tree differs only in geometry.c/geometry.h; W policy stays in W.
+# REVALIDATE_SITES and the full-tree byte/mode equality below remain unchanged.
+REVIEWED_KERNEL_TREE = "1a8864d1dd46eef8c41ef23bfef3957a01daaf56"
 
 
 def _ensure_pinned_commits(*shas):
