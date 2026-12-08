@@ -2,7 +2,7 @@
 /* R05 S1 unit-test seams. The old snapshot is a recorded native fixture, but
  * this helper adds K3 marks and injects reads/replay. It is deliberately NOT
  * evidence that a current native executable generated those facts. Real native
- * execution is covered by test_r05_cutting_plan2_native.js and its actor. */
+ * execution is covered by test_r05_cutting_native.py and its native actor. */
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const P=require('../../geometry-web/project-store.js'),I=require('../../geometry-web/identity-ledger.js');
 const S=require('../../geometry-web/source-inspector.js');

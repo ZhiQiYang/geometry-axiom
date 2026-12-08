@@ -1,0 +1,25 @@
+✖ R05 planner trace D49/I<T1> every item shares one world and same-source aliases share both content pins (12.875017ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176.643953
+
+✖ failing tests:
+
+test at tests/test_r05_cutting_plan2.js:204:1
+✖ R05 planner trace D49/I<T1> every item shares one world and same-source aliases share both content pins (12.875017ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: projectScope inconsistent world/content must refuse verification
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:218:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }

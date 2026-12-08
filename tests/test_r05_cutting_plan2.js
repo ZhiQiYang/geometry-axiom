@@ -201,6 +201,25 @@ test('R05 planner seam R49/R50 verifier rejects duplicated keys and corrupted co
  }
 });
 
+test('R05 planner trace D49/I<T1> every item shares one world and same-source aliases share both content pins',async()=>{
+ const C=planner(),rows=clone(golden.cases.find(c=>c.id==='ffd-success').nativeRows.slice(0,2));
+ const read=plannerRead(rows,[11,22]),alias=clone(read.items[0].aliases[0]);
+ Object.assign(alias,{kind:'model',recordId:'model-alias',recordSha256:'f'.repeat(64)});
+ read.items[0].aliases.push(alias);
+ const plan=await C.evaluate(read,legacy.settings(6000,0));assert.equal(plan.status,'COMPLETE');assert.equal(C.verify(plan),true);
+ const changes=[
+  ['projectScope',p=>pieces(p)[1].aliases[0].projectScope='other-project'],
+  ['scenario',p=>pieces(p)[1].aliases[0].scenario='other-scenario'],
+  ...['definitionPin','effectivePin'].flatMap(pin=>['timber','placement'].map(kind=>[
+   pin+'.'+kind,p=>pieces(p)[0].aliases[1][pin][kind]='8'.repeat(64)])),
+ ];
+ for(const [name,mutate]of changes){
+  const wrong=clone(plan);mutate(wrong);
+  assert.throws(()=>C.verify(wrong),name+' inconsistent world/content must refuse verification');
+  assert.throws(()=>C.csv(wrong),name+' inconsistent world/content must refuse export');
+ }
+});
+
 test('R05 W itemKey is distinct from native row id and aliases never duplicate shared K demand',()=>{
  const W=capability('geometry-templates/woodworking/cutting.js',['evaluateItems','verifyItems']);
  const rows=clone(golden.cases.find(c=>c.id==='ffd-success').nativeRows.slice(0,2));rows[0].itemKey=8;rows[1].itemKey=2;
