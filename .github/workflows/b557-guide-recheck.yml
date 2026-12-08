@@ -28,8 +28,6 @@ jobs:
       PYTHONDONTWRITEBYTECODE: '1'
       APP_URL: http://127.0.0.1:18757/
       CHROME: /usr/bin/google-chrome
-      GEOMETRY_FEEDBACK_DIR: ${{ runner.temp }}/b557-feedback
-      B557_OUT: ${{ runner.temp }}/b557-guide-ci
       EXPECTED_EXECUTION_SHA: ${{ github.sha }}
       PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
       PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
@@ -38,6 +36,10 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
+      - name: Prepare evidence directories on the assigned runner
+        run: |
+          mkdir -p "$RUNNER_TEMP/b557-guide-ci/environment" "$RUNNER_TEMP/b557-feedback"
+          printf 'B557_OUT=%s\nGEOMETRY_FEEDBACK_DIR=%s\n' "$RUNNER_TEMP/b557-guide-ci" "$RUNNER_TEMP/b557-feedback" >> "$GITHUB_ENV"
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '24'
@@ -50,6 +52,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/b557-node" --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1
           printf 'NODE_PATH=%s\n' "$RUNNER_TEMP/b557-node/node_modules" >> "$GITHUB_ENV"
       - name: Build current native executables through the original launcher
+        shell: bash
         run: |
           mkdir -p "$B557_OUT/environment"
           npm run build 2>&1 | tee "$B557_OUT/environment/build.log"
