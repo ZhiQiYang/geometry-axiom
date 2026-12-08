@@ -14,16 +14,19 @@ not the formal browser mutation ledger. Run Chromium as a non-root user.
 """
 import argparse
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
 import re
-import signal
 import subprocess
 import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+_PROCESS_SPEC = importlib.util.spec_from_file_location("r11_owned_processes", ROOT / "geometry-web/browser_mutation_check.py")
+_PROCESSES = importlib.util.module_from_spec(_PROCESS_SPEC)
+_PROCESS_SPEC.loader.exec_module(_PROCESSES)
 DEFINITIONS = Path(__file__).with_name("r11_t1_withdrawal.json")
 EXPECTED = {
     "M_T476_FACE_KEY_ENTRY": "T476_FACE_KEYBOARD_SELECTION_1400",
@@ -40,30 +43,38 @@ def sha(data):
 
 def start_service(root, port, binary_dir, log):
     env = {**os.environ, "GEOMETRY_FEEDBACK_DIR": str(Path(tempfile.gettempdir()) / "r11-t1-browser-feedback")}
-    proc = subprocess.Popen(["python3", "-u", "geometry-web/start_local.py", "--port", str(port), "--binary-dir", str(binary_dir)],
+    # Return the handle before probing: the caller's finally already owns it
+    # if readiness fails, the probe raises, or the run is interrupted.
+    return subprocess.Popen(["python3", "-u", "geometry-web/start_local.py", "--port", str(port), "--binary-dir", str(binary_dir)],
                             cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+
+
+def wait_service(root, port, proc):
     for _ in range(180):
+        if proc.poll() is not None:
+            raise RuntimeError(f"R11_BROWSER_WITHDRAWAL_SERVICE_EXITED: {proc.returncode}: not a kill")
         probe = subprocess.run(["python3", "geometry-web/runtime_version.py", "--probe", str(port)], cwd=root,
                                capture_output=True, text=True)
         if probe.returncode == 0 and '"fresh": true' in probe.stdout:
-            return proc, probe.stdout.strip()
+            return probe.stdout.strip()
         time.sleep(1)
     raise RuntimeError("R11_BROWSER_WITHDRAWAL_SERVICE_NOT_FRESH: not a kill")
 
 
-def stop_service(proc, port):
-    try:
-        os.killpg(proc.pid, signal.SIGTERM)
-    except ProcessLookupError:
-        pass
-    subprocess.run(["pkill", "-f", f"geometry-web/serve.py {port}"], capture_output=True)
-    time.sleep(2)
+def stop_service(proc):
+    # Reuse the existing PID/start-time/PGID owner check and bounded TERM/KILL
+    # escalation. A dead leader does not imply its children have exited.
+    return _PROCESSES.stop(proc)
 
 
 def run_phase(root, label, out, port, cdp_port, binary_dir):
+    _PROCESSES.require_process_namespace()
+    proc = None
     with open(out / f"{label}.service.log", "wb") as log:
-        proc, runtime = start_service(root, port, binary_dir, log)
         try:
+            proc = start_service(root, port, binary_dir, log)
+            _PROCESSES.remember_owner(proc)
+            runtime = wait_service(root, port, proc)
             env = {**os.environ, "GEOMETRY_CANVAS_MODULE_ONLY": "1", "GEOMETRY_CANVAS_MODULE": "P1163",
                    "GEOMETRY_TEST_URL": f"http://127.0.0.1:{port}/", "GEOMETRY_CDP_PORT": str(cdp_port),
                    "GEOMETRY_FEEDBACK_DIR": str(Path(tempfile.gettempdir()) / "r11-t1-browser-feedback")}
@@ -76,7 +87,7 @@ def run_phase(root, label, out, port, cdp_port, binary_dir):
             except subprocess.TimeoutExpired as error:
                 code, stdout, stderr = "timeout", error.stdout or b"", error.stderr or b""
         finally:
-            stop_service(proc, port)
+            cleanup = stop_service(proc)
     (out / f"{label}.stdout").write_bytes(stdout)
     (out / f"{label}.stderr").write_bytes(stderr)
     text = stdout.decode("utf-8", errors="replace")
@@ -85,7 +96,7 @@ def run_phase(root, label, out, port, cdp_port, binary_dir):
     fatal = re.findall(r"^FATAL: (.*)$", text, re.M)
     return {"label": label, "command": command, "exit": code, "seconds": round(time.monotonic() - started, 3),
             "runtime": runtime, "completed": summary.get("completed"), "passed": summary.get("passedAssertions"),
-            "failed": summary.get("failedAssertions"), "fatal": fatal[:1],
+            "failed": summary.get("failedAssertions"), "fatal": fatal[:1], "cleanup": cleanup,
             "stdoutSha256": sha(stdout), "stderrSha256": sha(stderr)}
 
 
