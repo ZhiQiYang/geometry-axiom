@@ -333,8 +333,8 @@
     return !s || !(draftState(s).boundary||draftState(s).application) || window.confirm('邊界頂點或承載面套用尚未確認。返回會捨棄這些設定；來源／配置原始輸入仍保留。確定返回？');
   }
   function requireOnlyDraft(s, allowed) {
-    const draft = draftState(s), labels = {source:'來源',rule:'來源規則',binding:'配置',boundary:'邊界頂點',application:'承載面套用'};
-    const remaining = Object.keys(labels).filter(key => key !== allowed && draft[key]);
+    const draft = draftState(s), labels = {source:'來源',rule:'來源規則',binding:'配置',boundary:'邊界頂點',application:'承載面套用'}, kept = [].concat(allowed);
+    const remaining = Object.keys(labels).filter(key => !kept.includes(key) && draft[key]);
     if (remaining.length) throw Error(`另有未套用的${remaining.map(key => labels[key]).join('、')}草稿。請先完成或還原該設定，再預覽這項操作。`);
   }
   const projectName = () => document.querySelector('#projectBar [data-project-name]')?.textContent || '目前專案';
@@ -472,7 +472,7 @@
       unbind.innerHTML='<summary>解除整組引用</summary><div class="ig-rule-actions"><button id="igCardUnbindParameter" class="btn" type="button">改為逐欄引用</button><button id="igCardUnbindDirect" class="btn" type="button">改為當下直接值</button></div>';
       $('igCardRef').append(unbind);
       for(const [id,mode] of [['igCardUnbindParameter','parameter'],['igCardUnbindDirect','direct']])
-        $(id).onclick=()=>operation(s,()=>unbindCard(s,mode));
+        $(id).onclick=()=>{let unsaved=null;try{flush(s);}catch(error){unsaved=error.message;}operation(s,()=>unbindCard(s,mode,unsaved));};
     }
     placeStudioLesson(dialog.querySelector('#igWorkspaceLesson'), 'grid:infinite-first', '這裡定無限格線；要套到邊界時再建立配置。');
     const footer = dialog.querySelector('.ig-footer'), notes = document.createElement('div'), actions = document.createElement('div');
@@ -568,10 +568,11 @@
     $('igLocateCell').onclick = () => { try { locate(s); } catch(e) { status(e.message,true); } };
     $('igSaveBinding').onclick = () => operation(s, () => saveBinding(s));
     $('igSurface').onchange = () => applicationState(s);
-    $('igApplyBinding').onclick = () => operation(s, () => applyBinding(s));
+    // 決策包第 8 題／D56 公理層.md:1087：同解除套用，按下時先把畫面原始輸入存進同一份 D57 草稿。
+    $('igApplyBinding').onclick = () => { const unsaved = flushOrReason(s); operation(s, () => applyBinding(s, unsaved)); };
     $('igDeleteBinding')?.addEventListener('click', () => operation(s, async () => { if (await commit(s, `delete grid-binding ${s.binding.id}`, `刪除配置 ${s.binding.id}`)) { await renderObjects(); close(true); } }));
     $('igGrowBoundary').onclick = () => { try { growBoundary(s); } catch(e) { status(e.message, true); } };
-    $('igSaveBoundary').onclick = () => operation(s, () => saveBoundary(s));
+    $('igSaveBoundary').onclick = () => { const unsaved = flushOrReason(s); operation(s, () => saveBoundary(s, unsaved)); };
     $('igZoomIn').onclick = () => zoom(s, .7); $('igZoomOut').onclick = () => zoom(s, 1/.7);
     $('igFit').onclick = () => { s.base = [0n,0n]; s.camera = homeCamera(s); drawGrid(s); };
     if(s.mode==='source')s.trial=GridTrial.mount($('igSourceForm'),{
@@ -667,7 +668,7 @@
       else if (!dimension(fu) || !dimension(fv)) { text = '只有尺寸欄位能當長度。'; tone = 'error'; }
       else if (!cardLength('u') || !cardLength('v')) { text = '所選欄位不是整數，不能當長度。'; tone = 'error'; }
       else text = `兩軸長度由「${card.name}」（#${card.id}）提供：u = ${fu.name}（#${fu.id}，${fieldText(fu)}）、v = ${fv.name}（#${fv.id}，${fieldText(fv)}）。第 0 線、縫寬、面材起點與相鄰格錯開仍逐軸設定。`;
-    } else if (s?.source?.cardReference) { text = '這個網格仍引用整張參數卡；請先處理原始草稿，再由「解除整組引用」明選轉換方式。'; tone = 'error'; }
+    } else if (s?.source?.cardReference) { text = '這個網格仍引用整張參數卡；請由「解除整組引用」明選轉換方式。'; tone = 'error'; }
     note.textContent = text; note.dataset.tone = tone;
   }
   const cardKey = id => `parameter-field:${$('igCard').value}:${$(id).value}`;
@@ -875,7 +876,7 @@
     const result = {name, mainAlong, hex: Array.from(bytes, b => b.toString(16).padStart(2,'0')).join('')};
     const card = cardOn() ? {parameterId:Number($('igCard').value), uFieldId:Number($('igCardU').value), vFieldId:Number($('igCardV').value)} : null;
     if (card && ![card.parameterId, card.uFieldId, card.vFieldId].every(n => Number.isSafeInteger(n) && n >= 0 && n <= 4294967295)) throw Error('請重新選取整張參數卡與兩軸欄位。');
-    if (!card && s.source?.cardReference) throw Error('這個網格仍引用整張參數卡；請先處理原始草稿，再由「解除整組引用」明選轉換方式。');
+    if (!card && s.source?.cardReference) throw Error('這個網格仍引用整張參數卡；請由「解除整組引用」明選轉換方式。');
     if (card && ($('igCardU').value === '' || $('igCardV').value === '')) throw Error('請分別選 u 與 v 各用卡片上的哪一個尺寸欄位。');
     if (card && (!cardField('u') || !cardField('v'))) throw Error('所選參數卡或欄位已不存在，請重新選取。');
     if (card && (!dimension(cardField('u')) || !dimension(cardField('v')))) throw Error('只有尺寸欄位能當長度。');
@@ -1132,21 +1133,38 @@
     status('已更新邊界頂點草稿；孔環保持原座標。請預覽確認後套用。');
     syncDraftState(s);
   }
-  async function saveBoundary(s) {
-    requireOnlyDraft(s, 'boundary');
+  // 決策包第 8 題／D56 公理層.md:1087：D57 配置草稿不阻擋 World 的修改（此處為修改面頂點、
+  // 套用到承載面）。承載面選擇與邊界頂點編輯不隨專案保存，第 11 題定案前照舊互擋。
+  async function saveBoundary(s, unsaved = null) {
+    requireOnlyDraft(s, ['boundary','binding']);
+    if (unsaved) throw Error(unsaved);
     if (growthDraftChanged()) throw Error('請先按「將四側擴大填入頂點草稿」，再預覽邊界變更。');
     if(!s.boundary||!s.vertices.every(v=>v.key!=null))throw Error('需要已保存的頂點身分。');
     let line=`boundary-keyed ${s.boundaryId} geometry-hash ${s.boundary.geometryFingerprint}`;
     for(let li=0;li<s.boundary.loops.length;li++) {const loop=s.boundary.loops[li],verts=s.vertices.filter(v=>v.loop===li-1);line+=(li===0?' outline ':' hole ')+verts.map(v=>`${v.key}:${int('igKey'+v.key+'U','頂點 u')},${int('igKey'+v.key+'V','頂點 v')}`).join(' ');if(li===0&&s.boundary.kind&&s.boundary.kind!=='unspecified')line+=' kind '+s.boundary.kind;line+=' fixity '+loop.fixity.map(f=>f?'F':'X').join(' ');}
-    if(await commit(s,line,`修改面 ${s.boundaryId} 的具名頂點；連動全部配置`))await reopen(s);
+    if(await commit(s,line,`修改面 ${s.boundaryId} 的具名頂點；連動全部配置`))await reopenSameDraft(s);
   }
   function applications(s) {
     if(!s.binding)return;
     const surfaces=s.surfaces.filter(p=>p.boundary===s.binding.boundary);
     $('igSurface').innerHTML='<option value="">'+(surfaces.length?'選擇承載面':'此邊界尚未放置')+'</option>'+surfaces.map(p=>`<option value="${p.id}">承載面 ${p.id}</option>`).join('');
     $('igApplications').innerHTML=(s.binding.applications||[]).map(a=>`<p>主網格 ${a.grid} · 承載面 ${a.surface} <button type="button" class="btn danger" data-ig-detach="${a.grid}">解除套用</button></p>`).join('');
-    for(const b of dialog.querySelectorAll('[data-ig-detach]'))b.onclick=()=>operation(s,async()=>{requireOnlyDraft(s, null);await stillSame(s);const refs=await apiRequest('references');if(!refs.ok||!refs.grids.some(g=>g.id===Number(b.dataset.igDetach)&&g.bindingId===s.binding.id))throw Error('這次套用已改變，請重新開啟配置。');if(await commit(s,`delete grid ${b.dataset.igDetach}`,`解除主網格 ${b.dataset.igDetach} 的套用`))await reopen(s);});
+    for(const b of dialog.querySelectorAll('[data-ig-detach]'))b.onclick=()=>{const unsaved=flushOrReason(s);operation(s,()=>detachGrid(s,Number(b.dataset.igDetach),unsaved));};
     applicationState(s);
+  }
+  // 決策包第 8 題／D56：配置原始草稿（D57）不阻擋解除套用。按下時已先把畫面原始輸入
+  // 存進同一份草稿；存不進去才拒絕。邊界頂點與承載面選擇不隨專案保存，第 11 題定案前照舊先處理。
+  async function detachGrid(s,grid,unsaved=null) {
+    requireOnlyDraft(s,'binding');
+    if(unsaved)throw Error(unsaved);
+    await stillSame(s);
+    const refs=await apiRequest('references');
+    if(!refs.ok||!refs.grids.some(g=>g.id===grid&&g.bindingId===s.binding.id))throw Error('這次套用已改變，請重新開啟配置。');
+    if(!await commit(s,`delete grid ${grid}`,`解除主網格 ${grid} 的套用`))return;
+    // R54：重開同一份草稿，不為同一目標開第二份；不提交、改寫或刪除草稿，狀態由 D57 判定。
+    const draft=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
+    if(!draft){await reopen(s);return;}
+    await renderObjects();await open({draft,binding:s.binding.id},true);
   }
   function applicationState(s) {
     const id=$('igSurface').value,existing=id===''?null:s.references.grids?.find(g=>g.surface===Number(id)&&g.kind!=='subgrid');
@@ -1154,15 +1172,16 @@
     $('igApplyNote').textContent=existing ? existing.bindingId===s.binding?.id?`此面已使用配置 ${s.binding.id}（主網格 ${existing.id}）。`:`此面已有主網格 ${existing.id}。請先處理原網格及其依賴，再建立新的配置套用。` : !id ? '配置可先保存。需要沿格線放角材時，再明確套用到已放置的面。' : '建立引用此配置的主網格。';
     syncDraftState(s);
   }
-  async function applyBinding(s) {
-    requireOnlyDraft(s, 'application');
+  async function applyBinding(s, unsaved = null) {
+    requireOnlyDraft(s, ['application','binding']);
+    if (unsaved) throw Error(unsaved);
     if(!s.binding||!$('igSurface').value)throw Error('請選擇引用同一邊界的承載面。');
     await stillSame(s);
     const surface=Number($('igSurface').value),refs=await apiRequest('references');
     if(!refs.ok)throw Error(refs.error||'無法核對目前網格。');
     if(refs.grids.some(g=>g.surface===surface&&g.kind!=='subgrid'))throw Error('此面已有主網格，請先處理原有套用。');
     const ids=await apiRequest('newid');if(!ids.ok||ids.grid==null)throw Error('無法取得主網格編號。');
-    if(await commit(s,`grid ${ids.grid} on ${surface} from-binding ${s.binding.id}`,`將配置 ${s.binding.id} 套用到承載面 ${surface}`,['grids',ids.grid]))await reopen(s);
+    if(await commit(s,`grid ${ids.grid} on ${surface} from-binding ${s.binding.id}`,`將配置 ${s.binding.id} 套用到承載面 ${surface}`,['grids',ids.grid]))await reopenSameDraft(s);
   }
   function sourceCommand(d,id) {
     if(!axes.every(a=>['none','repeat','repeat-panel'].includes(d[a+'Definition'].source)))throw Error('請明確重新選取排格方式。');
@@ -1170,12 +1189,13 @@
     const card=d.cardReference?` card-reference ${d.cardReference.parameterId} ${d.cardReference.uFieldId} ${d.cardReference.vFieldId}`:'';
     return `grid-system ${id} name-hex ${d.hex} main-along ${d.mainAlong}${card} ${parts.join(' ')}`;
   }
-  async function unbindCard(s,mode) {
+  async function unbindCard(s,mode,unsaved=null) {
     if(s.mode!=='source'||!s.source?.cardReference||!['parameter','direct'].includes(mode))throw Error('請重新開啟已引用整張參數卡的網格。');
     ReferenceWorkspace.assertEditable();
-    requireOnlyDraft(s,null);
-    if(s.orphaned||s.rawError||ReferenceWorkspace.readGridDrafts().drafts.some(d=>d.draftId===s.draftId)||JSON.stringify(rawForm(s))!==s.initialRaw)
-      throw Error('請先預覽並確認來源變更，或捨棄原始草稿，再解除整組引用。');
+    // D56: a draft never blocks a World change. The click flushed the visible
+    // raw input before this operation locked writes, so reopen loads the same
+    // draft (R54). Only input that could not be saved stops here, never a draft.
+    if(unsaved)throw Error(unsaved);
     const read=await apiRequest('engineering-read');
     if(!current(s))return;
     if(!read.ok)throw Error(read.error||'無法讀取目前來源。');
@@ -1191,7 +1211,11 @@
     const done=await confirmGridCardUnbindImpact(preview,{mode,gridSystemId:s.source.id,isCurrent:()=>current(s)&&!s.nativeChanged});
     if(!current(s))return;
     if(!done.ok)throw Error(done.error||'未套用');
-    await reopen(s);
+    // R54: reopen the same draft, never a second one for this target. D57 now
+    // judges it stale; it is not committed, rewritten or deleted here.
+    const draft=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
+    if(!draft){await reopen(s);return;}
+    await renderObjects();await open({draft,system:s.source.id},true);
   }
   async function saveSource(s) {
     if(s.orphaned)throw Error(ruleUnsupported(s));
@@ -1204,7 +1228,8 @@
   }
   async function saveBinding(s) {
     requireOnlyDraft(s, 'binding');
-    if(!s.source||!s.boundary||!s.vertex)throw Error('請選擇邊界，並點選一個實際頂點。');
+    if(!s.source)throw Error('請重新明選網格來源。');
+    if(!s.boundary||!s.vertex)throw Error('請選擇邊界，並點選一個實際頂點。');
     if(!def(s.source.uDefinition)||!def(s.source.vDefinition))throw Error('配置 cell 需要兩軸皆有定義。');
     const i=signed('igCellI','cell i'),j=signed('igCellJ','cell j'),a=anchor();await stillSame(s);
     await validateDraftPins(s);
@@ -1262,7 +1287,28 @@
       applicationState(s);syncDraftState(s);status('已確認操作結果；未發布的原始草稿仍保留。');}}
     catch(error){if(current(s))status(error.message,true);}finally{s.releasing=false;}
   }
-  async function reopen(s) { await renderObjects();await open({system:s.source?.id,binding:s.binding?.id,mode:s.mode}, true);status('變更已套用目前場景，可復原或重做；頂列保存完整專案。'); }
+  // 存不進同一份草稿（例如份數已滿）時回傳原因；確認後的重開不得悄悄丟掉這份輸入。
+  // 只在畫面確有配置變更（draftState.binding，比對去頭尾空白）時才拒絕：只差空白時舊守門本來放行，
+  // 這時若因既有草稿已滿而拒絕，就是草稿擋下 World 的修改或刪除（D56 公理層.md:1087；I68 :2013 的上限只管草稿寫入）。
+  function flushOrReason(s) { try { flush(s); return null; } catch (error) { return draftState(s).binding ? error.message : null; } }
+  // R54 公理層.md:2736：確認後重開同一份草稿，不為同一目標開第二份；不提交、改寫或刪除它，狀態由 D57 判定。
+  // 已有配置（已提交目標）時交給 reopen()，它照 :2736 選同一份。只剩新建配置時的「預覽邊界變更」走到下面：
+  // 新建草稿不是 :2736 的已提交目標，這裡沿用 R01 分支原本的做法（開同一份新建草稿）；該怎麼開條文推不出（見 :2737）。
+  async function reopenSameDraft(s) {
+    const draft = s.binding ? null : ReferenceWorkspace.readGridDrafts().drafts.find(d => d.draftId === s.draftId);
+    if (!draft) { await reopen(s); return; }
+    await renderObjects(); await open({draft, binding:s.binding?.id}, true);
+  }
+  async function reopen(s) {
+    await renderObjects();
+    // R54: the target's existing non-orphan draft reopens as the same draft,
+    // never a fresh draftId beside it. Its own note stays visible, so a stale
+    // draft shows its reason (D57) instead of the generic applied message.
+    const target={system:s.source?.id,binding:s.binding?.id,mode:s.mode},c=ReferenceWorkspace.readGridDrafts();
+    const live=c.drafts.filter(d=>d.intent==='edit'&&!c.orphans.includes(d.draftId)&&matchesDraft(d,target));
+    const draft=live.find(d=>d.draftId===s.draftId)||live[0];
+    await open(draft?{...target,draft}:target, true);if(!draft)status('變更已套用目前場景，可復原或重做；頂列保存完整專案。');
+  }
   function reveal(kind,id) { pressObjectGroup(kind==='grid-binding'?'bindings':'sources');oc.search='';$('searchInput').value='';selectObject(kind,id);centerOnNode(kind,id); }
   async function open(options={}, committed=false) {
     if (!window.GridTrial?.mount) {

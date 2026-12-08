@@ -15,7 +15,7 @@ const r20ReasonsExtension = require('./diagnostics/r20_param_reasons_canvas_exte
 const d18CardStaggerExtension = require('./diagnostics/d18_grid_card_stagger_canvas_extension.cjs');
 const r03Extension = require('./diagnostics/r03_framing_canvas_extension.cjs');
 const r16Extension = require('./diagnostics/r16_canvas_extension.cjs');
-const r420Extension = require('./diagnostics/r420_canvas_extension.cjs');
+const r420Extension = require('./diagnostics/r420_canvas_extension.cjs').historical;
 const train3Tail = require('./diagnostics/train3_canvas_tail.cjs');
 const workspaceExtension = require('./diagnostics/r396_canvas_extension.cjs');
 const touchExtension = require('./diagnostics/r433_canvas_touch_extension.cjs');
@@ -29,6 +29,7 @@ const plan = shards.loadPlan(), golden = shards.loadGolden();
 // historical oracles see a projection. All formal receipts retain that union.
 const registered = registry.load(ROOT), r16View = r16Extension.registeredView(registered);
 const registeredIndependent = [...registered.extensions, ...(registered.drivers || [])];
+const registeredCountDelta = Object.values(registered.countAmendments).reduce((sum, row) => sum + row.after - row.before, 0);
 const r16Base = {plan:r16Extension.projectPlan(r16View.plan), golden:r16Extension.projectGolden(r16View.golden)};
 // P1162 is checked before the historical projection chain. The CLI and current
 // complete-coverage tests below still use the unprojected plan and golden.
@@ -163,7 +164,7 @@ test('已提交的分片計畫恰好覆蓋 golden 全部段落一次，P359 仍�
   assert.deepEqual(r16Base, legacy, 'R16_EXACT_CURRENT_TO_LEGACY_PROJECTION');
   assert.deepEqual(shards.validatePlan(context.plan, context.golden), [], 'R16_ACTUAL_PLAN_COMPLETE');
   assert.deepEqual(Object.keys(context.golden.sections).sort(), [...Object.keys(legacy.golden.sections), ...registeredIndependent.map(row=>row.id)].sort(), 'R16_EXACT_SECTION_UNION');
-  assert.equal(context.golden.total, legacy.golden.total + registeredIndependent.reduce((sum,row)=>sum+row.assertions,0), 'R16_EXACT_COUNT_UNION');
+  assert.equal(context.golden.total, legacy.golden.total + registeredCountDelta + registeredIndependent.reduce((sum,row)=>sum+row.assertions,0), 'R16_EXACT_COUNT_UNION');
   const missing = clone(r16View.plan); missing.shards[1].sections = missing.shards[1].sections.filter(name => name !== 'P1231');
   assert.throws(() => r16Extension.projectPlan(missing), /R16_EXACT_OWNER/, 'R16_MISSING_SECTION_REJECTED');
   const duplicate = clone(r16View.plan); duplicate.shards[0].sections.push('P1231');
@@ -278,7 +279,7 @@ test('完整、互斥、逐段相等的兩片收據彙總為綠，total 等於 g
   assert.equal(context.golden.total, legacy.golden.total + independent.reduce((total, name) => total + context.golden.sections[name], 0), 'R03A_EXACT_COUNT_UNION_IN_VERDICT');
   }
   // R16 judges the complete current union (outer context), not main's R433 projection.
-  assert.equal(context.golden.total, legacy.golden.total + registeredIndependent.reduce((sum,row)=>sum+row.assertions,0), 'R16_EXACT_COUNT_UNION_IN_VERDICT');
+  assert.equal(context.golden.total, legacy.golden.total + registeredCountDelta + registeredIndependent.reduce((sum,row)=>sum+row.assertions,0), 'R16_EXACT_COUNT_UNION_IN_VERDICT');
   assert.equal(verdict.summary.sectionCount, Object.keys(context.golden.sections).length);
   assert.equal(verdict.summary.shards['1'].expectedBrowserExceptions, 1);
 });
