@@ -1,0 +1,234 @@
+name: Browser test fixes
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/browser-test-fixes.yml'
+      - '.github/browser-diagnostics/**'
+      - 'geometry-web/**'
+      - 'geometry-core/**'
+      - 'geometry-guide/**'
+      - 'tests/room_multi_candidate_browser.js'
+      - 'tests/diagnostics/**'
+      - 'tests/binaries.py'
+      - 'tests/_bridge.py'
+  push:
+    branches: [codex/browser-test-fixes-20261209]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+concurrency:
+  group: browser-test-fixes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    name: Browser fixes / ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ matrix.minutes }}
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - {suite: locale, minutes: 10}
+          - {suite: room-c, locale: C, minutes: 20}
+          - {suite: room-utf8, locale: C.UTF-8, minutes: 20}
+          - {suite: focus, minutes: 20}
+          - {suite: auxiliary, minutes: 45}
+    env:
+      LC_ALL: C.UTF-8
+      LANG: C.UTF-8
+      PYTHONDONTWRITEBYTECODE: '1'
+      GEOMETRY_CHROME: /usr/bin/google-chrome
+      CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+      GEOMETRY_CHROME_FLAGS: --no-sandbox
+      BROWSER_FIXES_OUT: /tmp/geometry-browser-test-fixes/${{ matrix.suite }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+      - name: Install locked browser diagnostic dependency
+        run: |
+          npm ci --prefix .github/browser-diagnostics --ignore-scripts --no-audit --no-fund
+          echo "NODE_PATH=$PWD/.github/browser-diagnostics/node_modules" >> "$GITHUB_ENV"
+          mkdir -p "$BROWSER_FIXES_OUT"
+          google-chrome --version
+      - name: Install Chinese screenshot fonts
+        if: matrix.suite != 'locale'
+        uses: ./.github/actions/install-cjk-fonts
+        timeout-minutes: 8
+      - name: Build fresh native executables through the existing registry
+        if: matrix.suite != 'locale'
+        run: |
+          ulimit -s 16384
+          python3 geometry-web/start_local.py --build-only --binary-dir /tmp/geometry-tests
+      - name: Four actual launch environments under a C locale
+        if: matrix.suite == 'locale'
+        run: |
+          export GEOMETRY_LOCALE_OUT="$BROWSER_FIXES_OUT"
+          LC_ALL=C LANG=C node tests/diagnostics/browser_locale_regression.cjs 2>&1 | tee "$BROWSER_FIXES_OUT/browser.raw"
+      - name: Complete multi-room browser acceptance
+        if: startsWith(matrix.suite, 'room-')
+        env:
+          LC_ALL: ${{ matrix.locale }}
+          LANG: ${{ matrix.locale }}
+        run: |
+          export GEOMETRY_MULTIROOM_OUT="$BROWSER_FIXES_OUT"
+          python3 -B tests/diagnostics/run_dom_id_audit.py --root . --out "$BROWSER_FIXES_OUT" tests/room_multi_candidate_browser.js
+      - name: Verify all 34 multi-room assertions
+        if: always() && startsWith(matrix.suite, 'room-')
+        run: |
+          python3 - "$BROWSER_FIXES_OUT/result.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_bytes())
+          results = report.get("results", [])
+          assert len(results) == 34, f"Expected all 34 assertions, got {len(results)}"
+          assert all(row.get("ok") is True for row in results), "A multi-room assertion failed"
+          assert not report.get("errors"), report["errors"]
+          assert not report.get("error"), report["error"]
+          print("Verified all 34 multi-room assertions, no page errors.")
+          PY
+      - name: Visible face origin focus at both widths
+        if: matrix.suite == 'focus'
+        env:
+          GEOMETRY_DOM_AUDIT_FLOW: placement
+        run: |
+          python3 -B tests/diagnostics/run_dom_id_audit.py --root . --out "$BROWSER_FIXES_OUT" tests/diagnostics/dom_id_space_place_audit.cjs
+      - name: Verify both complete placement flows and page errors
+        if: always() && matrix.suite == 'focus'
+        run: |
+          python3 - "$BROWSER_FIXES_OUT/report.json" <<'PY'
+          from collections import Counter
+          import json, sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_bytes())
+          results = report.get("results", [])
+          assert len(results) == 10, f"Expected 10 placement assertions, got {len(results)}"
+          assert Counter(row.get("width") for row in results) == {1400: 5, 390: 5}
+          assert all(row.get("ok") is True for row in results), "A placement assertion failed"
+          assert not report.get("failures"), report["failures"]
+          assert not report.get("errors"), report["errors"]
+          print("Verified five placement assertions at each width, no flow or page errors.")
+          PY
+      - name: Deterministic delayed lesson control and ten complete auxiliary runs
+        if: matrix.suite == 'auxiliary'
+        run: |
+          node --test --test-reporter=spec tests/diagnostics/test_auxiliary_lesson_wait.cjs 2>&1 | tee "$BROWSER_FIXES_OUT/lesson-wait.raw"
+          status=0
+          for attempt in $(seq 1 10); do
+            out="$BROWSER_FIXES_OUT/run-$attempt"
+            echo "AUXILIARY_RUN $attempt"
+            python3 -B tests/diagnostics/run_dom_id_audit.py --root . --out "$out" tests/diagnostics/dom_id_auxiliary_audit.cjs || status=1
+            python3 - "$out/report.json" <<'PY' || status=1
+          import json, sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_bytes())
+          expected = {"pass": 72, "fail": 0, "blocked": 0, "pageErrors": 0, "snapshots": 72}
+          assert report.get("summary") == expected, report.get("summary")
+          assert len(report.get("assertions", [])) == 72
+          assert all(row.get("ok") is True for row in report["assertions"])
+          assert len(report.get("snapshots", [])) == 72
+          assert not report.get("blocked"), report["blocked"]
+          assert not report.get("errors"), report["errors"]
+          print("Verified all four auxiliary flows at both widths: 72/72, zero BLOCKED.")
+          PY
+          done
+          exit "$status"
+      - name: Preserve original browser reports, raw output, downloads and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-test-fixes-${{ matrix.suite }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            /tmp/geometry-browser-test-fixes/${{ matrix.suite }}/
+            /tmp/geometry-download-filename-*/
+            !/tmp/geometry-download-filename-*/profile/**
+          if-no-files-found: error
+          retention-days: 30
+
+  architecture:
+    name: Browser fixes / original architecture evidence
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: Verify the original architecture evidence adapter
+        run: python3 -B .github/scripts/test_evidence_architecture.py
+      - name: Run the original scanner and architecture test commands
+        run: python3 -B .github/scripts/architecture_evidence.py --out "$RUNNER_TEMP/architecture-original"
+      - name: Package and check unchanged original evidence for repo adoption
+        run: |
+          python3 -B .github/scripts/evidence_architecture.py import --root . --artifact "$RUNNER_TEMP/architecture-original" --store "$RUNNER_TEMP/architecture-repo-evidence"
+          python3 -B .github/scripts/evidence_architecture.py check --root . --store "$RUNNER_TEMP/architecture-repo-evidence"
+      - name: Export byte-exact immutable bundle through read-only logs
+        run: |
+          python3 - "$RUNNER_TEMP/architecture-repo-evidence" <<'PY'
+          import base64, hashlib, json, sys
+          from pathlib import Path
+          store = Path(sys.argv[1])
+          bundles = sorted(store.glob("*/*/bundle.json"))
+          assert len(bundles) == 1, f"Expected one newly generated bundle, got {len(bundles)}"
+          bundle = bundles[0]
+          envelope = json.loads(bundle.read_bytes())
+          raw_names = set(envelope["files"])
+          paths = sorted(bundle.parent.iterdir())
+          assert {path.name for path in paths} == raw_names | {"bundle.json"}
+          entries = []
+          chunks = []
+          for path in paths:
+              assert path.is_file() and not path.is_symlink()
+              raw = path.read_bytes()
+              sha256 = hashlib.sha256(raw).hexdigest()
+              if path.name != "bundle.json":
+                  assert envelope["files"][path.name] == {"bytes": len(raw), "sha256": sha256}
+              relative = ".github/evidence/architecture/" + path.relative_to(store).as_posix()
+              encoded = base64.b64encode(raw).decode("ascii")
+              parts = [encoded[index:index + 8192] for index in range(0, len(encoded), 8192)] or [""]
+              blob = hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+              entries.append({"path": relative, "bytes": len(raw), "sha256": sha256, "gitBlob": blob, "parts": len(parts)})
+              chunks.extend({"path": relative, "index": index, "total": len(parts), "base64": part} for index, part in enumerate(parts))
+          manifest = {"schema": "geometry-browser-fixes-original-architecture/1", "inputKey": envelope["inputKey"], "origin": envelope["origin"], "files": entries}
+          print("BROWSER_FIXES_ARCHIVE_BEGIN " + json.dumps(manifest, separators=(",", ":")), flush=True)
+          for chunk in chunks:
+              print("BROWSER_FIXES_BLOB " + json.dumps(chunk, separators=(",", ":")), flush=True)
+          print("BROWSER_FIXES_ARCHIVE_END " + json.dumps({"files": len(entries), "bytes": sum(row["bytes"] for row in entries), "chunks": len(chunks)}, separators=(",", ":")), flush=True)
+          PY
+      - name: Preserve original architecture evidence and raw failures
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-fixes-architecture-original-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/architecture-original/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve immutable architecture repo bundle
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-fixes-architecture-repo-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/architecture-repo-evidence/
+          if-no-files-found: error
+          retention-days: 30
