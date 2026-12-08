@@ -562,8 +562,8 @@ async function recoverApiResults() {
     }
     if (current && /^(boundary-pair-preview|boundary-pair-cancel) /.test(cmd))
       await window.BoundaryPairWorkspace?.settleRecovered(cmd,result);
-    if (current && /^(framing-template-preview|framing-template-confirm|framing-template-cancel) /.test(cmd)) {
-      if (cmd.startsWith('framing-template-confirm ') && result.ok && result.history_changed !== false)
+    if (current && /^(framing-template-preview|framing-template-confirm|framing-template-cancel|framing-template-batch-preview|framing-template-batch-confirm|framing-template-batch-cancel) /.test(cmd)) {
+      if (/^(framing-template|framing-template-batch)-confirm /.test(cmd) && result.ok && result.history_changed !== false)
         window.dispatchEvent(new CustomEvent('geometry-definition-changed',{detail:{command:cmd}}));
       await window.FramingWorkspace?.settleRecovered(cmd,result);
     }
@@ -737,8 +737,8 @@ async function apiRequest(cmd, roomLease = null) {
     }
     catch (error) { return {ok:false,error:error.message}; }
   }
-  if (/^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |boundary-pair-confirm |framing-template-confirm )/.test(cmd)) {
-    try { if (/^(boundary-pair|framing-template)-confirm /.test(cmd)) ReferenceWorkspace.assertTimberPreviewToken(cmd.split(' ')[1]);
+  if (/^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |boundary-pair-confirm |framing-template-confirm |framing-template-batch-confirm )/.test(cmd)) {
+    try { if (/^(boundary-pair|framing-template|framing-template-batch)-confirm /.test(cmd)) ReferenceWorkspace.assertTimberPreviewToken(cmd.split(' ')[1]);
       else if (cmd.startsWith('timber-edit-confirm ')) ReferenceWorkspace.assertTimberPreviewToken(cmd.slice(20));
       else if (roomLease) RoomCollectionWorkspace.assertTransaction(roomLease); else { ReferenceWorkspace.assertAssemblyIdle(); if (!rollback) ReferenceWorkspace.assertEditable?.(); } }
     catch (error) { return {ok:false,error:error.message}; }
@@ -758,7 +758,7 @@ async function apiRequest(cmd, roomLease = null) {
   try {
   return roomNativeResult = await (async () => {
   const t0 = performance.now();
-  const requestId = connection.session && /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |timber-edit-cancel |boundary-pair-confirm |boundary-pair-cancel |framing-template-confirm |framing-template-cancel )/.test(cmd) ? crypto.randomUUID() : null;
+  const requestId = connection.session && /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |timber-edit-cancel |boundary-pair-confirm |boundary-pair-cancel |framing-template-confirm |framing-template-cancel |framing-template-batch-confirm |framing-template-batch-cancel )/.test(cmd) ? crypto.randomUUID() : null;
   const ack = [...acknowledgedApiResults];
   let confirmation = null;
   const featureToken=cmd.match(/^line confirm (\S+)$/)?.[1];
@@ -773,9 +773,9 @@ async function apiRequest(cmd, roomLease = null) {
     try{confirmation=ReferenceWorkspace.beginEvidenceConfirmation(evidenceToken);}catch(error){return {ok:false,error:error.message};}
     if(confirmation)pendingAssemblyConfirmations.set(requestId,confirmation);
   }
-  if (/^(assembly-confirm|section-profile-confirm|panel-fill-confirm|definition-import-confirm|timber-edit-confirm|boundary-pair-confirm|framing-template-confirm) /.test(cmd)) {
+  if (/^(assembly-confirm|section-profile-confirm|panel-fill-confirm|definition-import-confirm|timber-edit-confirm|boundary-pair-confirm|framing-template-confirm|framing-template-batch-confirm) /.test(cmd)) {
     if (!requestId) return {ok:false,error:"請先確認服務連線，再確認組構變更。"};
-    try { confirmation = /^(boundary-pair|framing-template)-confirm /.test(cmd) ? ReferenceWorkspace.beginTimberConfirmation(cmd.split(' ')[1],cmd) :
+    try { confirmation = /^(boundary-pair|framing-template|framing-template-batch)-confirm /.test(cmd) ? ReferenceWorkspace.beginTimberConfirmation(cmd.split(' ')[1],cmd) :
       cmd.startsWith('timber-edit-confirm ') ? ReferenceWorkspace.beginTimberConfirmation(cmd.slice(20)) : ReferenceWorkspace.beginAssemblyConfirmation(); }
     catch (error) { return {ok:false,error:error.message}; }
     // Keep this lease through an unknown response, including workspace closure.
@@ -827,7 +827,7 @@ async function apiRequest(cmd, roomLease = null) {
   if (current) ReferenceWorkspace.observe(cmd, res);
   if (confirmation) { ReferenceWorkspace.finishAssemblyConfirmation(confirmation); pendingAssemblyConfirmations.delete(requestId); }
   if (current && res.ok && !res.preview && res.history_changed !== false &&
-      /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |boundary-pair-confirm |framing-template-confirm )/.test(cmd) &&
+      /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |boundary-pair-confirm |framing-template-confirm |framing-template-batch-confirm )/.test(cmd) &&
       !/^line\s+(?:$|#|preview\b|cancel-preview\b|history-(?:begin|end)\b|canvas\b)/.test(cmd))
     window.dispatchEvent(new CustomEvent('geometry-definition-changed',{detail:{command:cmd}}));
   window.fbRecord?.("api", { cmd: String(cmd).slice(0, 500), ok: res.ok !== false, error: res.error,

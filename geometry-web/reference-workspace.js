@@ -36,7 +36,7 @@ const ReferenceWorkspace = (() => {
     if (Number.isSafeInteger(result?.revision)) nativeRevision = Math.max(nativeRevision ?? 0, result.revision);
   }
   function beginNativeOperation(command) {
-    if (!/^(boundary-pair|framing-template)-confirm /.test(command))
+    if (!/^(boundary-pair|framing-template|framing-template-batch)-confirm /.test(command))
       if (!/^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm )/.test(command)) return null;
     nativePending++;
     let ended = false;
@@ -525,9 +525,9 @@ const ReferenceWorkspace = (() => {
     // their scene notification; existing import and other native observers
     // retain their refresh contract.
     if(result.ok && !result.preview && /^(line |drag |reset$|default$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm )/.test(cmd) && !/^line (history-|preview|cancel-preview)/.test(cmd) && (!/^timber-edit-confirm /.test(cmd) || result.history_changed !== false) && !(cmd.startsWith("panel-fill-confirm ") && result.history_changed === false))notifySceneChange();
-    if(result.ok && !result.preview && /^(boundary-pair|framing-template)-confirm /.test(cmd) && result.history_changed !== false)notifySceneChange();
+    if(result.ok && !result.preview && /^(boundary-pair|framing-template|framing-template-batch)-confirm /.test(cmd) && result.history_changed !== false)notifySceneChange();
     if (result.ok && /^(engineering-confirm|assembly-confirm|section-profile-confirm|panel-fill-confirm|definition-import-confirm|timber-edit-confirm) /.test(cmd) && result.history_changed !== false) dirty();
-    if (result.ok && /^(boundary-pair|framing-template)-confirm /.test(cmd) && result.history_changed !== false) dirty();
+    if (result.ok && /^(boundary-pair|framing-template|framing-template-batch)-confirm /.test(cmd) && result.history_changed !== false) dirty();
     if (previousProjections !== context().faceProjections && context().faceProjectionsDirty) dirty();
     sync();
   }
