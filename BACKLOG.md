@@ -1,5 +1,11 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-11-26 R16 v2 網格對比、焦點與頁尾（ChatGPT 候選）
+
+- 基底 `b3c4b981bb96b118c1c05b7a1bd98062d710c8b2`；#461 R5／#454 F。簡式 label 用既有 root muted、兩表單與複合框補 accent 焦點、固定頁尾依真捲軸寬內縮；保留原桌面密度、完整 label ink 及所有交易。
+- GEO-219 減項：去掉簡式 label 獨立色值，重用原 DOM／主鈕；不新增入口或常駐說明。v1 未採納的桌面 44 px／淡色 label 提案撤回並列待定選項，G2／X1 與 43 項全案仍未完成。
+- 契約、具名裁判遷移、七項撤回、官方 count／cost 交接及 L4 路徑見 [GRID-FORM-CONSISTENCY.md](geometry-web/docs/GRID-FORM-CONSISTENCY.md)。Chromium 尚未驗，不上調需求帳。
+
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
 
 - issue #507 W7，交付到 #205。開工 main `f9c911cb17028e1fac633f15a0823f839de00ede`；T／P 疊在 Z2 #497 `39a7217d76c6003460fe31f77d857eb6b4ac2b6d`。產品新增 `flat-ceiling/7`，限定明設水平完成面、單一直通樑、無孔矩形與原第二片固定治具偏好；分開判板層／木層，低面逐支維持 /2，高面取原生 R41 兩分量生成，先沿 RC 貼料再承接跨內通長主支。規則、PF-5／R13 介面與未採納的後續轉角政策見 [R03-BEAM-W7.md](geometry-web/docs/R03-BEAM-W7.md)。
