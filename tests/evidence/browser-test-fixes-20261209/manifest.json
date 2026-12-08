@@ -1,0 +1,214 @@
+{
+  "schema": "geometry-browser-test-fixes-evidence/1",
+  "repository": "ZhiQiYang/geometry-axiom",
+  "baseHead": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "testHead": "c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3",
+  "initialFixHead": "2ded37b4f670383989621d108f892d9cd59dd5a6",
+  "logFormat": "GitHub Actions decoded original job log; UTF-8 content returned by the job logs endpoint, not an artifact ZIP",
+  "files": [
+    {
+      "path": "tests/evidence/browser-test-fixes-20261209/raw/T-locale-147413995862.log",
+      "sha": "95c6f9cd9cf8ed3d1bacdd9bd84496ef86b2cf03",
+      "job": 147413995862,
+      "run": 48047982711,
+      "head": "c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047982711/job/147413995862"
+    },
+    {
+      "path": "tests/evidence/browser-test-fixes-20261209/raw/T-room-C-147413995702.log",
+      "sha": "765567e101c8cc944348c2f52964f975118901b5",
+      "job": 147413995702,
+      "run": 48047982711,
+      "head": "c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047982711/job/147413995702"
+    },
+    {
+      "path": "tests/evidence/browser-test-fixes-20261209/raw/T-room-UTF8-147413995952.log",
+      "sha": "1bdc816bbde4ef71fc8b9c3513dc9dcc0768daf3",
+      "job": 147413995952,
+      "run": 48047982711,
+      "head": "c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047982711/job/147413995952"
+    },
+    {
+      "path": "tests/evidence/browser-test-fixes-20261209/raw/T-focus-147413995699.log",
+      "sha": "853110e710d9158dfe6d65836db6ec8ddb212019",
+      "job": 147413995699,
+      "run": 48047982711,
+      "head": "c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047982711/job/147413995699"
+    },
+    {
+      "path": "tests/evidence/browser-test-fixes-20261209/raw/P-locale-147417838318.log",
+      "sha": "ebf3cb1c9abe3067fbe27bd96cf107c9f90846b6",
+      "job": 147417838318,
+      "run": 48049091503,
+      "head": "2ded37b4f670383989621d108f892d9cd59dd5a6",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049091503/job/147417838318"
+    },
+    {
+      "path": "tests/evidence/browser-test-fixes-20261209/raw/P-initial-room-C-147417838471.log",
+      "sha": "375c45eaa813a8d8531055d1d587c876f987ccc0",
+      "job": 147417838471,
+      "run": 48049091503,
+      "head": "2ded37b4f670383989621d108f892d9cd59dd5a6",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049091503/job/147417838471"
+    },
+    {
+      "path": "tests/evidence/browser-test-fixes-20261209/raw/T-auxiliary-147413996162.log",
+      "sha": "12295501779ec705971f3db4574b79d8410902db",
+      "job": 147413996162,
+      "run": 48047982711,
+      "head": "c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047982711/job/147413996162",
+      "artifact": 16163466765,
+      "artifactZipSHA256": "cb535b1d1f878546c7bb3805b2617571d57900feb6d1c2ca9bf1baf5f4c73a40"
+    }
+  ],
+  "architecture": {
+    "sourceHead": "2ded37b4f670383989621d108f892d9cd59dd5a6",
+    "runId": 48049091503,
+    "jobId": 147417837756,
+    "inputKey": "6be37d9c288a8b9bf969db34fa3116805a856c961c5459833a03dde3c1176d1d",
+    "receiptSHA256": "fcc3a7514a76a56b7a414017817051d62ae46c2d2bb22633bb696051a51833b5",
+    "originalFiles": [
+      {
+        "path": ".github/evidence/architecture/6be37d9c288a8b9bf969db34fa3116805a856c961c5459833a03dde3c1176d1d/fcc3a7514a76a56b7a414017817051d62ae46c2d2bb22633bb696051a51833b5/PRODUCT-ARCHITECTURE.md",
+        "bytes": 811,
+        "sha256": "317649b0d83cc55eec85ce5ddc24aaed8e8224144edc2281f396d909cbafddae",
+        "gitBlob": "be215d3a3b0d683ae39a0a13bb04ffa9bfc93949"
+      },
+      {
+        "path": ".github/evidence/architecture/6be37d9c288a8b9bf969db34fa3116805a856c961c5459833a03dde3c1176d1d/fcc3a7514a76a56b7a414017817051d62ae46c2d2bb22633bb696051a51833b5/architecture-cli.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": ".github/evidence/architecture/6be37d9c288a8b9bf969db34fa3116805a856c961c5459833a03dde3c1176d1d/fcc3a7514a76a56b7a414017817051d62ae46c2d2bb22633bb696051a51833b5/architecture-cli.stdout",
+        "bytes": 143447,
+        "sha256": "84045dfa282237315484bcea1fe90f6c599c734061a23e37d4c24025b9fe277c",
+        "gitBlob": "d081935f683d76d6a29af8d241d4ba9c5f0da3bb"
+      },
+      {
+        "path": ".github/evidence/architecture/6be37d9c288a8b9bf969db34fa3116805a856c961c5459833a03dde3c1176d1d/fcc3a7514a76a56b7a414017817051d62ae46c2d2bb22633bb696051a51833b5/architecture-product.stderr",
+        "bytes": 117,
+        "sha256": "55dcdfcd4952fec6def0ffbd247885016cd3140cc67a6d69b6d35b8296f4ea0b",
+        "gitBlob": "b3af578ff623360f6dfc17953227775e9ab0986b"
+      },
+      {
+        "path": ".github/evidence/architecture/6be37d9c288a8b9bf969db34fa3116805a856c961c5459833a03dde3c1176d1d/fcc3a7514a76a56b7a414017817051d62ae46c2d2bb22633bb696051a51833b5/architecture-product.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": ".github/evidence/architecture/6be37d9c288a8b9bf969db34fa3116805a856c961c5459833a03dde3c1176d1d/fcc3a7514a76a56b7a414017817051d62ae46c2d2bb22633bb696051a51833b5/architecture-unit.stderr",
+        "bytes": 29577,
+        "sha256": "d5ed683d7f676a285d9c63436058e548806c5648b0d5c5173aa2f53deea42aa5",
+        "gitBlob": "4485517834c9a3846d5d605469af06cdd3b19795"
+      },
+      {
+        "path": ".github/evidence/architecture/6be37d9c288a8b9bf969db34fa3116805a856c961c5459833a03dde3c1176d1d/fcc3a7514a76a56b7a414017817051d62ae46c2d2bb22633bb696051a51833b5/architecture-unit.stdout",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "gitBlob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "path": ".github/evidence/architecture/6be37d9c288a8b9bf969db34fa3116805a856c961c5459833a03dde3c1176d1d/fcc3a7514a76a56b7a414017817051d62ae46c2d2bb22633bb696051a51833b5/bundle.json",
+        "bytes": 122308,
+        "sha256": "fe798315ea43d8f04cfc4c8be80fb2aa12829f87fcc4621cb77b3c732c6c008b",
+        "gitBlob": "c61bdb9b5461b1ba9ccace04ad3c9bef6b702376"
+      },
+      {
+        "path": ".github/evidence/architecture/6be37d9c288a8b9bf969db34fa3116805a856c961c5459833a03dde3c1176d1d/fcc3a7514a76a56b7a414017817051d62ae46c2d2bb22633bb696051a51833b5/product-architecture-receipt.json",
+        "bytes": 116937,
+        "sha256": "fcc3a7514a76a56b7a414017817051d62ae46c2d2bb22633bb696051a51833b5",
+        "gitBlob": "04d4881c7b158281a474331d35525e22efe13e9e"
+      },
+      {
+        "path": ".github/evidence/architecture/6be37d9c288a8b9bf969db34fa3116805a856c961c5459833a03dde3c1176d1d/fcc3a7514a76a56b7a414017817051d62ae46c2d2bb22633bb696051a51833b5/product-architecture-scan.json",
+        "bytes": 143447,
+        "sha256": "84045dfa282237315484bcea1fe90f6c599c734061a23e37d4c24025b9fe277c",
+        "gitBlob": "d081935f683d76d6a29af8d241d4ba9c5f0da3bb"
+      }
+    ]
+  },
+  "finalHeadValidation": "See PR #580's current head and its naturally triggered Browser test fixes, Geometry and Win32 runs. Final original reports/screenshots/downloads are preserved by always-upload artifacts; this manifest does not claim pending jobs succeeded.",
+  "results": [
+    {
+      "path": "tests/evidence/browser-test-fixes-20261209/raw/T-room-utf8-result.json",
+      "sha": "430f6f7215e2c93cf7ac92e5f6b6c72cdbf43924",
+      "bytes": 122150,
+      "head": "c0e92f55fe1a616d5aae8a25ccaddfc10ac544b3",
+      "run": 48047982711,
+      "job": 147413995952,
+      "format": "Original result.json from GitHub artifact",
+      "result": "24 pass, then original stale wait timeout",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047982711/job/147413995952",
+      "sha256": "bc274d84c21eb884b2b9c9d385df468807bb3356a973788c151ff7c944ed75c0"
+    },
+    {
+      "path": "tests/evidence/browser-test-fixes-20261209/raw/P-initial-room-c-result.json",
+      "sha": "0875bd43379b8bf5ddeb504096b17e40ab3cf1c9",
+      "bytes": 266338,
+      "head": "2ded37b4f670383989621d108f892d9cd59dd5a6",
+      "run": 48049091503,
+      "job": 147417838471,
+      "artifact": 16163530927,
+      "artifactZipSHA256": "5b59bf0784d9aa94148aecb979c2444d355e45a511178658334f2c01d46a6493",
+      "format": "Original result.json from GitHub artifact",
+      "result": "28 pass, assertion 29 fails (1 failed); not a final passing run",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049091503/job/147417838471",
+      "sha256": "88c53baa397c904d2e3e97a00efbfe5bfe391735d6bf6c3c428a6c864e994469"
+    }
+  ],
+  "roomFollowupCommit": "df36e77a5c615c357f12f54d6e05d7f28ecd674d",
+  "initialFixResults": {
+    "locale": {
+      "passed": 16,
+      "failed": 0,
+      "head": "2ded37b4f670383989621d108f892d9cd59dd5a6",
+      "job": 147417838318
+    },
+    "roomC": {
+      "passed": 28,
+      "failed": 1,
+      "reached": 29,
+      "required": 34,
+      "head": "2ded37b4f670383989621d108f892d9cd59dd5a6",
+      "job": 147417838471
+    }
+  },
+  "testResults": {
+    "locale": {
+      "passed": 8,
+      "failed": 8,
+      "job": 147413995862
+    },
+    "roomC": {
+      "passed": 11,
+      "failed": 1,
+      "reached": 12,
+      "job": 147413995702
+    },
+    "roomUTF8": {
+      "passed": 24,
+      "timeout": "candidateSnapshot()?.stale",
+      "job": 147413995952
+    },
+    "focus": {
+      "passed": 8,
+      "failed": 2,
+      "flowErrors": 0,
+      "pageErrors": 0,
+      "job": 147413995699
+    },
+    "auxiliaryHelper": {
+      "passed": 3,
+      "failed": 1,
+      "fullBrowserRuns": 0,
+      "job": 147413996162
+    }
+  }
+}
