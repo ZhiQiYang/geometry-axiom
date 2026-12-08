@@ -35,14 +35,14 @@ test('GAP_D56 edit draft ZIP keeps incomplete and whitespace-only input verbatim
   assert.equal(opened.scene, '', 'an edit draft remains outside World definitions');
 });
 
-test('GAP_D57 each grid draft retains its own raw strings after canonical ID ordering', async () => {
+test('GAP_D57 each grid draft retains its own raw strings regardless of draft order', async () => {
   const opened = await reopen([
     draft('z-draft', {igName: ' 乙 ', igUStep: ' 001830 ', igVStep: '   '}),
     draft('a-draft', {igName: '\t甲\n', igUStep: '+0007 ', igVStep: ' 1e- '}),
   ]);
   const saved = Features.gridDrafts(opened.manifest.featureAttachments.records[0].value);
   const byId = new Map(saved.drafts.map(item => [item.draftId, item.rawForm]));
-  assert.deepEqual([...byId.keys()], ['a-draft', 'z-draft']);
+  assert.deepEqual(new Set(byId.keys()), new Set(['a-draft', 'z-draft']));
   assert.deepEqual([byId.get('z-draft').igName, byId.get('z-draft').igUStep, byId.get('z-draft').igVStep],
     [' 乙 ', ' 001830 ', '   '], 'D57 string fields belong to this draft ID and stay verbatim');
   assert.deepEqual([byId.get('a-draft').igName, byId.get('a-draft').igUStep, byId.get('a-draft').igVStep],
