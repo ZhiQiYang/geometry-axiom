@@ -246,3 +246,63 @@ test('J5_R05_FIXTURE_ORIGINAL_BYTES: the historical native fixture is unchanged'
   assert.equal(require('node:crypto').createHash('sha256').update(raw).digest('hex'),
     'b0aad00d5aa04091f548a469e662b07b702254e16b8d50530ac3d88d21e47bc4','J5_R05_FIXTURE_SHA256');
 });
+
+// These are explicit invalid native responses, not regenerated native fixtures.
+// A read failure is different from R57's valid, manually selectable unknown.
+function sourceReadFault(mode){
+  const data=clone(sourceFixtures.single.live),node=data.nodes.find(n=>n.key==='placement:0');
+  if(mode==='wrong-kind')node.kind='boundary';
+  if(mode==='wrong-id')node.id='99';
+  if(mode==='numeric-id')node.id=0;
+  if(mode==='wrong-key')node.key='placement:99';
+  if(mode==='incomplete')data.complete=false;
+  if(mode==='not-live')data.live=false;
+  return {data,nodes:new Map(data.nodes.map(n=>[n.key,n]))};
+}
+const readFaultModes=['wrong-kind','wrong-id','numeric-id','wrong-key','incomplete','not-live'];
+const placementIdentity=()=>({schema:'model-source-identity/1',roots:[clone(sourceFixtures.single.record.sourceIdentity.roots.find(r=>r.kind==='placement'))]});
+
+test('R05_S1_INVALID_READ_CANNOT_PREVIEW: unreadable roots cannot use the manual unknown path',()=>{
+  const L=require('../geometry-web/identity-ledger.js'),identity=placementIdentity();
+  const valid=L.judgeRoots(identity,sourceReadFault('valid'));
+  assert.equal(valid[0].status,'continuous');
+  assert.equal(L.previewAllowed(valid),true,'R05_S1_VALID_CONTINUOUS_PREVIEW');
+  const legacy=clone(identity);legacy.roots[0].incarnation=null;
+  const unknown=L.judgeRoots(legacy,sourceReadFault('valid'));
+  assert.equal(unknown[0].status,'unknown');
+  assert.equal(L.previewAllowed(unknown),true,'R05_S1_LEGACY_UNKNOWN_STILL_MANUAL');
+  const missing=sourceReadFault('valid');missing.nodes.delete('placement:0');
+  const absent=L.judgeRoots(identity,missing);
+  assert.equal(absent[0].status,'absent');
+  assert.equal(L.previewAllowed(absent),false,'R05_S1_ABSENT_REQUIRES_DECISION');
+  for(const decision of ['retarget','remove'])assert.equal(L.previewAllowed(absent.map(r=>({...r,decision}))),true,'R05_S1_VALID_ABSENT_DECISION:'+decision);
+  for(const mode of readFaultModes)for(const mark of ['same','replaced','conflict']){
+    const current=sourceReadFault(mode),node=current.data.nodes.find(n=>n.id==='0'&&n.key.startsWith('placement:'))||current.data.nodes.find(n=>n.key==='placement:0');
+    if(mark==='replaced')node.incarnation='f'.repeat(32)+':1';
+    if(mark==='conflict')current.nodes.set('placement:88',{key:'placement:88',kind:'placement',id:'88',incarnation:identity.roots[0].incarnation});
+    const before=JSON.stringify([identity,current.data]),judged=L.judgeRoots(identity,current);
+    assert.equal(judged[0].status,'unknown','R05_S1_FAULT_IS_NOT_A_SIXTH_STATUS:'+mode+':'+mark);
+    for(const decision of [undefined,'retarget','remove']){
+      const roots=judged.map(r=>({...r,...(decision?{decision}:{})}));
+      assert.equal(L.previewAllowed(roots),false,'R05_S1_INVALID_READ_PREVIEW:'+mode+':'+mark+':'+decision);
+    }
+    assert.equal(JSON.stringify([identity,current.data]),before,'R05_S1_PREVIEW_CHECK_READONLY');
+  }
+});
+
+test('R05_S1_INVALID_READ_CANNOT_CONFIRM: unchanged unknown marks cannot hide a late read fault',()=>{
+  const L=require('../geometry-web/identity-ledger.js'),legacy=placementIdentity();
+  legacy.roots[0].incarnation=null;
+  const reviewed=L.judgeRoots(legacy,sourceReadFault('valid'));
+  assert.equal(reviewed[0].status,'unknown');
+  assert.deepEqual(L.confirmIdentity(reviewed,L.judgeRoots(legacy,sourceReadFault('valid'))),{ok:true},'R05_S1_VALID_UNKNOWN_CONFIRM');
+  for(const mode of readFaultModes){
+    const current=sourceReadFault(mode),before=JSON.stringify([legacy,current.data]),late=L.judgeRoots(legacy,current);
+    assert.equal(late[0].status,'unknown');
+    assert.equal(late[0].currentIncarnation,mode==='wrong-key'?null:reviewed[0].currentIncarnation,'R05_S1_OBSERVED_MARK_LATE_FAULT:'+mode);
+    assert.equal(L.confirmIdentity(reviewed,late).ok,false,'R05_S1_INVALID_READ_CONFIRM:'+mode);
+    assert.equal(L.confirmIdentity(late,reviewed).ok,false,'R05_S1_INVALID_REVIEW_CANNOT_CONFIRM:'+mode);
+    assert.equal(L.confirmIdentity(late,late).ok,false,'R05_S1_MATCHING_FAULTS_CANNOT_CONFIRM:'+mode);
+    assert.equal(JSON.stringify([legacy,current.data]),before,'R05_S1_CONFIRM_CHECK_READONLY');
+  }
+});
