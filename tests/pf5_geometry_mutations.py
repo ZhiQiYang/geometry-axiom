@@ -57,9 +57,6 @@ MUTATIONS = [
     mutation("PF5_AUTO_INCLUDE_UNSELECTED_OBSTACLES", "pf5_geometry_oracle.py",
              'selected = f["obstacles"]', 'selected = list(objects)',
              "test_selected_obstacles_only_and_no_automatic_wrap_faces"),
-    mutation("PF5_AUTO_CHOOSE_JOINT_POLICY", "pf5_geometry_oracle.py",
-             '"joinPolicy": "unselected"', '"joinPolicy": "ceiling-over-wall"',
-             "test_explicit_high_ceiling_low_beam_bottom_and_side_closure"),
     mutation("PF5_CHECKER_BLIND_TO_ALL_CORRUPTION", "pf5_geometry_check.py",
              "    return errors\n\n\ndef main", "    return []\n\n\ndef main",
              "test_independent_checker_rejects_corrupt_outputs"),
@@ -74,7 +71,7 @@ MUTATIONS = [
     mutation("PF5_CHECKER_ACCEPTS_UNDECLARED_POLICY_FIELDS", "pf5_geometry_check.py",
              "if type(value) is not dict or set(value) != set(expected.split()):",
              "if False and (type(value) is not dict or set(value) != set(expected.split())):",
-             "test_checker_rejects_unknown_joint_policies_and_missing_relationships"),
+             "test_checker_rejects_pair_relations_and_undeclared_policy_fields"),
 ]
 
 for item, assertion in zip(MUTATIONS[-4:], (
@@ -232,7 +229,7 @@ def main():
                              "PF5OracleAvailability.test_PF5_EXECUTABLE_GEOMETRY_AND_INDEPENDENT_CHECKER_EXIST")
         report["TOnly"]["meaning"] = "historical tool-availability negative control only; no geometry tests run here; not the V native product T"
     report["fullSuite"] = run(HERE, args.out/"P-full-suite.log")
-    report["oneMillimetreScan"] = run(HERE, args.out/"scan-one-mm.log", "PF5GeometryOracle.test_integer_mm_scans_depth_plan_position_and_junction_gap")
+    report["oneMillimetreScan"] = run(HERE, args.out/"scan-one-mm.log", "PF5GeometryOracle.test_integer_mm_scans_depth_plan_position_and_two_fill_offsets")
     report["oneMillimetreScan"]["cases"] = 388
     for item in MUTATIONS:
         original = sources[item["file"]]
@@ -259,7 +256,7 @@ def main():
         print(item["name"], baseline["exit"], mutant["exit"], restored["exit"], "PASS" if killed else "FAIL", flush=True)
     report["ok"] = (expected_failure(report["TOnly"],
                     "PF5OracleAvailability.test_PF5_EXECUTABLE_GEOMETRY_AND_INDEPENDENT_CHECKER_EXIST",
-                    "PF5_EXECUTABLE_GEOMETRY_AND_INDEPENDENT_CHECKER_EXIST") and successful_run(report["fullSuite"], tests=20)
+                    "PF5_EXECUTABLE_GEOMETRY_AND_INDEPENDENT_CHECKER_EXIST") and successful_run(report["fullSuite"], tests=18)
                     and successful_run(report["oneMillimetreScan"]) and all(item["killed"] for item in report["mutations"]))
     (args.out/"manifest.json").write_bytes((json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True)+"\n").encode("utf-8"))
     print("manifest:", args.out/"manifest.json", "ok="+str(report["ok"]))

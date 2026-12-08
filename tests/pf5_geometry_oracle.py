@@ -5,8 +5,9 @@ It implements the geometry subset of D41/I53/R41, not source edge identities,
 panel layout, timber placement, support, capacity limits, or transaction rules.
 All numeric dimensions and every finish/obstacle membership are explicit.
 The timber result is an available layer envelope: section A is retained
-metadata, and h is section B. Pair volumes are not collision/support/strength
-verdicts for actual placed D7 members; cross-finish support is not inferred.
+metadata, and h is section B. Only single-fill diagnostics are produced:
+relations between two fills are not defined by D41/I53/R41 and are not
+computed (decision package item 10, H4-10).
 """
 import argparse
 import copy
@@ -365,89 +366,14 @@ def _finish(f, objects):
             "host": {"frame": host_frame, "h": h, "region": _region(host_rectangles)}}
 
 
-def _rectangles(region):
-    return [r for component in region["components"] for r in component["rectangles"]]
-
-
-def _boxes(f, region, interval):
-    result = []
-    for rect in _rectangles(region):
-        points = [_world(f, u, v, q) for u, v, q in itertools.product((rect[0], rect[2]), (rect[1], rect[3]), interval)]
-        result.append(([min(p[k] for p in points) for k in range(3)], [max(p[k] for p in points) for k in range(3)]))
-    return result
-
-
-def _intersections(first, second):
-    dimension, volume = -1, 0
-    for a, b in first:
-        for c, d in second:
-            extents = [min(b[k], d[k])-max(a[k], c[k]) for k in range(3)]
-            if min(extents) >= 0:
-                dimension = max(dimension, sum(x > 0 for x in extents))
-                volume += extents[0]*extents[1]*extents[2]
-    return dimension, volume
-
-
-def _world_edges(f, region):
-    return [(tuple(_world(f, a[0], a[1], 0)), tuple(_world(f, b[0], b[1], 0)))
-            for component in region["components"] for ring in [component["outer"]]+component["holes"]
-            for a, b in _segments(ring)]
-
-
-def _shared_edges(f, a, g, b):
-    lines = {}
-    for start, end in _world_edges(f, a):
-        axis = next(i for i in range(3) if start[i] != end[i])
-        for other_start, other_end in _world_edges(g, b):
-            if not all(start[k] == end[k] == other_start[k] == other_end[k] for k in range(3) if k != axis):
-                continue
-            low = max(min(start[axis], end[axis]), min(other_start[axis], other_end[axis]))
-            high = min(max(start[axis], end[axis]), max(other_start[axis], other_end[axis]))
-            if low < high:
-                key = (axis, tuple(start[k] if k != axis else 0 for k in range(3)))
-                lines.setdefault(key, []).append((low, high))
-    result = []
-    for (axis, fixed), intervals in sorted(lines.items()):
-        merged = []
-        for low, high in sorted(intervals):
-            if merged and low <= merged[-1][1]:
-                merged[-1][1] = max(merged[-1][1], high)
-            else:
-                merged.append([low, high])
-        for low, high in merged:
-            start, end = list(fixed), list(fixed)
-            start[axis], end[axis] = low, high
-            result.append({"start": start, "end": end, "length": high-low})
-    return result
-
-
-def _junction(f, a, g, b):
-    visible_a, visible_b = _boxes(f, a["panel"], (0, 0)), _boxes(g, b["panel"], (0, 0))
-    dimension, _ = _intersections(visible_a, visible_b)
-    gap = min((sum(max(0, c[k]-z[k], x[k]-d[k]) for k in range(3))
-               for x, z in visible_a for c, d in visible_b), default=None)
-    layers = {}
-    for left, right in itertools.product(("panel", "timber"), repeat=2):
-        lt, rt = f["thickness"], g["thickness"]
-        first = _boxes(f, a[left], (0, lt) if left == "panel" else (lt, lt+f["section"][1]))
-        second = _boxes(g, b[right], (0, rt) if right == "panel" else (rt, rt+g["section"][1]))
-        contact_dimension, volume = _intersections(first, second)
-        layers[left+"-"+right] = {"volume": volume, "contactDimension": contact_dimension,
-                                 "relation": "overlap" if volume else "touch" if contact_dimension >= 0 else "separate"}
-    return {"finishes": [f["id"], g["id"]], "sharedEdges": _shared_edges(f, a["panel"], g, b["panel"]),
-            "visibleContactDimension": dimension, "minimumL1Gap": gap, "layers": layers, "joinPolicy": "unselected"}
-
-
 def solve(data):
     """Return geometry diagnostics or reject invalid/unrepresentable input whole."""
     try:
         objects = _validate(data)
         inputs = sorted(data["finishes"], key=lambda f: f["id"])
         outputs = [_finish(f, objects) for f in inputs]
-        junctions = [_junction(inputs[i], outputs[i], inputs[j], outputs[j])
-                     for i in range(len(inputs)) for j in range(i+1, len(inputs))]
         return {"schema": "pf5-geometry-output/1", "scope": "diagnostic-envelope-only",
-                "edgeIdentity": "not-modeled", "room": copy.deepcopy(data["room"]), "finishes": outputs, "junctions": junctions}
+                "edgeIdentity": "not-modeled", "room": copy.deepcopy(data["room"]), "finishes": outputs}
     except (KeyError, TypeError, IndexError) as error:
         raise ValueError("PF5_EXPLICIT_INPUT_REQUIRED: " + str(error)) from error
 

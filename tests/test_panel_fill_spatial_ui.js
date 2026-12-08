@@ -32,7 +32,7 @@ function fixture(){
     panelFills:[{definition:{id:9,finishSurfaceId:7,panel:f.panelVersion,lengthAlong:'u',origin:[0,0],gap:0,pattern:'straight',threshold:{parameterId:1,fieldId:1}},
       derived:{tileCount:0,fragmentCount:0,wholeCount:0,cutCount:0,thickness:'9',threshold:{num:'8',den:'1'},tiles:[],obstacles:[{ref:'b20',panelLayer:false,timberLayer:true}],seamLines:[],effectiveSeams:[],nonSeams:[],support:[],derivedPlacement:0}}],
     derivedPlacements:[{id:0,definition,derived:{h:'30',frame:{origin:f.host.frame.origin,U:'+X',V:'+Y',N:'+Z'},components:f.host.region.components.map(c=>({outline:c.outer,holes:c.holes,edges:c.edges}))}}]};
-  return {state,spatial:{schema:'panel-fill-spatial/1',scope:'diagnostic-envelope-only',complete:true,finishes:[f],junctions:[],errors:[]}};
+  return {state,spatial:{schema:'panel-fill-spatial/1',scope:'diagnostic-envelope-only',complete:true,finishes:[f],errors:[]}};
 }
 function environment(){
   const data=fixture(),project={id:'pf5',contextToken:'context',revision:0},context={},history={frame:{ids:new Map([[11,{}]])},undo:[],redo:[]};
@@ -57,7 +57,7 @@ function environment(){
 }
 test('PF5_UI_NATIVE_SPATIAL_PRESENTATION_EXISTS',()=>{
   const {S}=environment();assert.ok(S&&typeof S.contract==='function'&&typeof S.render==='function',
-    'PF5_UI_NATIVE_SPATIAL_PRESENTATION_EXISTS: same-candidate native layer and junction presentation is missing');
+    'PF5_UI_NATIVE_SPATIAL_PRESENTATION_EXISTS: same-candidate native layer presentation is missing');
 });
 test('PF5_UI_SOURCE_CLOSURE: reject rebound frames, intervals, native keys and missing projected holes',()=>{
   const {S,state,spatial}=environment();assert.equal(S.contract(spatial,state),spatial);
@@ -87,7 +87,7 @@ test('PF5_UI_PENDING_H: missing physical source remains pending, never a zero-th
   const {S,state,spatial}=environment(),f=spatial.finishes[0];
   Object.assign(f,{status:'pending',missing:['derived-placement.h'],h:null,hostId:null,host:null,timber:null});
   f.obstacles[0].timber=null;state.derivedPlacements=[];state.panelFills[0].derived.derivedPlacement=null;
-  spatial.complete=false;spatial.errors=[{fillId:9,finishes:null,code:'H_PENDING',message:'derived-placement.h is required'}];
+  spatial.complete=false;spatial.errors=[{fillId:9,code:'H_PENDING',message:'derived-placement.h is required'}];
   S.contract(spatial,state);const html=S.render(spatial);
   assert.match(html,/data-pf5-field="h"[^]*?<span data-pf5-value>未選<\/span>/);
   assert.match(html,/角材層厚 h 尚未明選，不以 0 代入/);
@@ -108,15 +108,17 @@ function addPair(data){
   const source=clone(data.state.finishSurfaces[0]);source.id=8;data.state.finishSurfaces.push(source);
   const fill=clone(data.state.panelFills[0]);fill.definition.id=10;fill.definition.finishSurfaceId=8;fill.derived.derivedPlacement=1;data.state.panelFills.push(fill);
   const host=clone(data.state.derivedPlacements[0]);host.id=1;host.definition.id=1;host.definition.fillId=10;data.state.derivedPlacements.push(host);
-  data.spatial.junctions=[{finishes:[9,10],status:'complete',sharedEdges:[{start:['31','0','2461'],end:['31','100','2461'],length:'100'}],visibleContactDimension:1,minimumL1Gap:'0',
-    layers:{'panel-panel':{volume:'8100',contactDimension:3,relation:'overlap'},'panel-timber':{volume:'0',contactDimension:2,relation:'touch'},'timber-panel':{volume:'0',contactDimension:-1,relation:'separate'},'timber-timber':{volume:'0',contactDimension:1,relation:'touch'}},joinPolicy:'unselected'}];
 }
-test('PF5_UI_JUNCTIONS: every explicit pair remains read-only and does not choose a side-panel policy',()=>{
+// Decision package item 10 (H4-10): R41/I53 define a single fill's two layers
+// only; no relation between two fills is computed, accepted or painted.
+test('PF5_UI_SINGLE_FILL_ONLY: two explicit fills stay two independent cards without a junction diagnostic',()=>{
   const data=environment();addPair(data);data.S.contract(data.spatial,data.state);
-  const html=data.S.render(data.spatial);assert.match(html,/data-pf5-junction="9:10"/);
-  assert.match(html,/體積 <span>8100<\/span> mm³/);assert.match(html,/長 100 mm/);
-  assert.match(html,/data-pf5-join-policy="unselected"/);assert.doesNotMatch(html,/<button|<input|<select/);
-  const missing=clone(data.spatial);missing.junctions=[];assert.throws(()=>data.S.contract(missing,data.state),/全部面對/);
+  const html=data.S.render(data.spatial);
+  assert.equal((html.match(/data-pf5-finish=/g)||[]).length,2);
+  assert.doesNotMatch(html,/data-pf5-junction|data-pf5-shared-edges|data-pf5-pair-layer|data-pf5-join-policy|minimumL1Gap|visibleContactDimension|交界|共同邊|L1/,'PF5_UI_NO_PAIR_DIAGNOSTIC');
+  assert.doesNotMatch(html,/<button|<input|<select/);
+  const paired=clone(data.spatial);paired.junctions=[];
+  assert.throws(()=>data.S.contract(paired,data.state),/PF5_SPATIAL_WIRE/,'PF5_UI_PAIR_WIRE_REJECTED');
 });
 test('PF5_UI_FULL_EVIDENCE: renderer preserves exact native data and escapes names',()=>{
   const {S,spatial}=environment();spatial.finishes[0].label='<script>not executable</script>';
@@ -140,7 +142,7 @@ test('PF5_UI_DIAGNOSTIC_NOT_WORLD_GATE: pending and malformed diagnostic do not 
   assert.match(env.S.render(session.candidate.spatial.after),/診斷目前不可呈現/);
   const pending=clone(env.spatial);pending.complete=false;pending.finishes[0].status='unsupported';
   pending.finishes[0].error={code:'CAPACITY',message:'Native diagnostic capacity reached'};
-  pending.errors=[{fillId:9,finishes:null,code:'CAPACITY',message:'Native diagnostic capacity reached'}];
+  pending.errors=[{fillId:9,code:'CAPACITY',message:'Native diagnostic capacity reached'}];
   const q=preview(env,pending);await session.preview([q.operation]);assert.equal(session.phase,'confirmable');
   assert.match(env.S.render(session.candidate.spatial.after),/Native diagnostic capacity reached/);
 });
@@ -157,4 +159,10 @@ test('PF5_UI_EXISTING_ENTRY: the shipped workspace combines native spatial outpu
   assert.equal(env.W.render(pane,11),true);assert.equal((rendered.match(/data-pf5-spatial=/g)||[]).length,1);
   assert.match(rendered,/data-pf5-source-details/);assert.match(rendered,/完整完成面與宿主來源/);
   assert.doesNotMatch(rendered,/原生 h／框架／完整邊鍵/);assert.match(rendered,/整體 complete:false/);
+  // H4-10 (decision package item 10): the workspace frame must not claim a pair
+  // diagnostic or an unselected joint policy that the native wire no longer carries.
+  assert.doesNotMatch(rendered,/交界|共同邊|接法|joinPolicy|minimumL1Gap/,'PF5_UI_ENTRY_NO_PAIR_CLAIM');
+  // H4-9 (decision package item 10): the saved-space copy entry is disabled until
+  // D41a lands, so the capability disclosure must not advertise it.
+  assert.match(rendered,/來源與本片能力/);assert.doesNotMatch(rendered,/複製為獨立完成面/,'H4_9_DISCLOSURE_NO_COPY_CLAIM');
 });

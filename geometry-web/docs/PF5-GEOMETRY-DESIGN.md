@@ -1,4 +1,4 @@
-# PF-5：明選完成面、雙層幾何與交界診斷
+# PF-5：明選完成面與雙層幾何
 
 工作包 M 的設計／獨立 oracle 候選；基底為
 `48d5f3887e8cb8d222307db62dbdea287fda8442`。第 1–6 節保留 M 的獨立診斷幾何設計；第 7 節由工作包 V 更新為第一個產品片的範圍。公理層不變，Python oracle／checker 不進產品求值路徑。產品 wire、檔案來源、三視圖與驗收見 [PF5-SPATIAL.md](PF5-SPATIAL.md)。
@@ -12,7 +12,7 @@
 
 現有 `geometry-core/panel-fill/PFH-NATIVE.md`、`tests/test_panel_fill_host.py` 已記錄並測試 R41 的原生派生宿主、分量、孔、負側 frame、typed h、D7 使用與重開。
 `geometry-web/panel-fill-workspace.js` 也已有 UI1 派生宿主入口。
-所以 PF-5 的下一片應銜接既有幾何，完成可理解的選面、空間脈絡、障礙預覽與交界展示，不能把 issue 的背景敘述解讀成原生完全沒有做。
+所以 PF-5 的下一片應銜接既有幾何，完成可理解的選面、空間脈絡與每份 fill 的障礙預覽（兩份 fill 之間的交界展示已依決策包第 10 題 H4-10 拿掉），不能把 issue 的背景敘述解讀成原生完全沒有做。
 
 這份 oracle 是**獨立、唯讀的幾何診斷工具**。它不被產品 import，也不是第二套執行期求解器。
 輸入／輸出採專用 `pf5-geometry-input/1`、`pf5-geometry-output/1`，不是既有 native JSON／scene API。
@@ -74,14 +74,16 @@ D41 已要求完成面 pose／高度明示；Q47 的自動只涉及每一份已�
 | 3：側封 | x=31，y=0…100、z=2461…2600 | +x | 材料 13900 mm²；角材 3900 mm² |
 
 31／69、兩個高度、側封範圍都是測試作者明選，並非 oracle 依 t／樑寬自動計算的政策。
-材料層看得到兩條 100 mm 的共邊：`(31,0,2600)–(31,100,2600)` 與 `(31,0,2461)–(31,100,2461)`。
-側封與較低面的板層有 8100 mm³ 的正體積交疊；工具如實列出，仍保持 `joinPolicy: "unselected"`。
-這個見證展示幾何和未選收邊的差別，沒有把共邊當作已完成施工接法。
+三份面各自輸出單一 fill 的兩層結果（R41，`公理層.md:2573`）。輸出沒有 `junctions`：不列共邊、交疊體積、最小 L1 距離，也沒有 `joinPolicy`（`PF5_SIDE_CLOSURE_NO_PAIR_RELATION`）。
+目前沒有收邊入口，也沒有收邊政策；要封邊，只能由使用者另建一份明選的 D41 完成面（如本例第 3 面）。工具不判讀兩面之間的關係。
 
-拿掉第 3 面後，結果仍只有原本的兩面，沒有補出側封；兩個可見面最小 L1 距離為 139 mm、沒有共邊，接法仍未選。
-這可以呈現未封的高低面關係，不會逕自判斷使用者一定想封閉它。
+拿掉第 3 面後，結果仍只有原本的兩面，沒有補出側封（`PF5_MISSING_SIDE_NOT_SYNTHESIZED`）。工具不判斷使用者一定想封閉高低面。
+
+> 2026-12-05 決策包第 10 題（H4-10）：兩份 fill 之間的關係條文推不出，改成只留單一 fill 診斷。依據：R41 只定義單一 fill 的兩層（`公理層.md:2573`）；R43「依引用判定，不依幾何巧合」（`:2624`）與 §四「K 的幾何可求值不等於 W／H 已授權建立或交換該物件」（`:2889`）是反向佐證，與 R03-BEAM-W7 同口徑。行號是 main `16f64b652`、CRLF 轉 LF 後。
 
 ## 4. 交界輸出與待選收邊
+
+> 已拿掉（2026-12-05 決策包第 10 題，H4-10）：本節的兩份 fill 交界診斷在條文推不出。產品、獨立 constructor 與 checker 都只保留單一 fill 診斷；本節留作設計紀錄。
 
 每一對已選完成面都輸出下列唯讀關係，已扣掉各自材料層的障礙裁切。
 
@@ -98,7 +100,7 @@ D41 已要求完成面 pose／高度明示；Q47 的自動只涉及每一份已�
 
 | 候選 | 需要明選或補足的資料 | 本片處理 |
 | --- | --- | --- |
-| 各面保留獨立邊界，交界開放 | 各面範圍與原意 | 列出空隙與接觸；不自動補側封 |
+| 各面保留獨立邊界，交界開放 | 各面範圍與原意 | 不列空隙與接觸（H4-10 已拿掉）；不自動補側封 |
 | 明選平接及哪一面到哪一個終止面 | 接法方向、兩個明選終止面、材料厚度、需要的縫 | 可由明選 D41 定義表示；不自動延伸或退讓 |
 | 一面覆蓋另一面 | 哪面覆蓋、覆蓋量／終止面、留縫 | 分開列候選，不默認天花優先或牆優先 |
 | 斜接／倒角 | 明選接法與新的實體斷面規格 | 現有正交區域＋整層包絡不能證明斜切實體；本片不生成 |
@@ -163,7 +165,7 @@ checker 沒有 import constructor 或產品幾何，沒有共用 parser／normal
 1. 自行檢查原始 room、全部含未選障礙、frame、材料值、typed refs、孔拓撲及 closed schema。
 2. 以所有原始／候選關鍵座標分割平面；對每個精確半整數測點，直接映回**原始世界座標 cuboid**，掃 normal 的 open cells，驗每層有無正體積碰撞。
 3. 對預期占有的 cells 另做四鄰 flood-fill，驗每個內部連通分量、孔／外環、CCW/CW 與候選矩形覆蓋一致。不能只因面積相同就過關。
-4. 只有在區域已獨立驗對後，交界體積才以世界座標 critical-cell 三維積分計算；constructor 則是兩兩 AABB 交集體積加總。共同邊以線上的分段測點覆蓋驗證，不沿用 constructor 的合併演算法。
+4. 只核對每份 fill 自己的區域與兩層。H4-10 後 checker 不計算兩份 fill 之間的交界體積或共同邊；輸出帶任何 fill 之間的關係欄位，closed schema 直接拒絕（決策包第 10 題，`tests/pf5_geometry_check.py:5–7`）。
 
 測試包含 Q47、精確接觸、垂直／負側、48 個 frame/side 組合、孔與凹形、全部分量、點接分量、空 G、六面房間、明選高低面／側封、未選障礙、原始無效輸入及輸出污染負控制。
 1 mm 掃描有 388 案：樑 x 最小值 −21…101（123）、樑 y 最小值 −61…101（163）、樑底 2440…2520（81）、兩面相對位移 −10…10（21）。
@@ -190,11 +192,10 @@ python tests/pf5_geometry_mutations.py \
 | `PF5_FORGET_HOST_REGION_REFLECTION` | 宿主區域忘記 `v→s v` |
 | `PF5_DROP_LATER_COMPONENTS` | 只留下第一個分量 |
 | `PF5_AUTO_INCLUDE_UNSELECTED_OBSTACLES` | 自動納入未選障礙 |
-| `PF5_AUTO_CHOOSE_JOINT_POLICY` | 偷選天花覆蓋牆的接法 |
 | `PF5_CHECKER_BLIND_TO_ALL_CORRUPTION` | checker 一律回成功 |
 | `PF5_CHECKER_IGNORES_WINDING` | checker 不驗外環／孔方向 |
 | `PF5_CHECKER_IGNORES_RIGHT_HANDED_SOURCE` | checker 放行左手來源 frame |
-| `PF5_CHECKER_ACCEPTS_UNDECLARED_POLICY_FIELDS` | checker 放行未授權政策欄位 |
+| `PF5_CHECKER_ACCEPTS_UNDECLARED_POLICY_FIELDS` | checker 放行未授權政策欄位或 fill 之間的關係（決策包第 10 題後已無交界輸出，`PF5_AUTO_CHOOSE_JOINT_POLICY` 隨之移除） |
 
 **證據的意義須分開**：M 歷史版只套 T 的紅是「工具入口不存在」這一個具名 contract assertion，其餘幾何測試當時明示 skip；這不是 V 的產品先紅證據。V 把完整且原字節的 oracle、checker、20 項測試與原 suite 置於 T，故這些診斷工具在 V 的 T 階段即可執行。撤回腳本保留的工具缺失負控制只證明工具入口裁判，不能冒稱 native 產品先紅。V 的產品 T 在正常建場及 read 成功後，紅於 `PF5_SPATIAL_ENTRY`。
 直接污染輸出、確認 checker 會拒絕，是另一種負控制；它不能冒充來源撤回的 0/1/0。
@@ -206,10 +207,10 @@ python tests/pf5_geometry_mutations.py \
 
 | 切片 | 使用者看得到的結果 | 驗收路徑與依賴 |
 | --- | --- | --- |
-| PF5-V1：原生雙層與交界、既有 PF 表單三視圖 | 能看見已明選完成面、兩層全輪廓、側封共邊、間隙與包絡交疊；負側／垂牆／孔／多分量保留 | 本片交 T／P。既有 read／preview 新增 spatial；表單內唯讀三視圖讀 native 投影；以三面與漏選側封對照逐值比 oracle。不依賴 A 的未合併 bbox／typed 路由。 |
-| H4 PF5-V1：保存空間實際面明示副本 | 從 plan 模型面清單選真頂面／牆面等，明示複製完整輪廓、孔與框架為獨立 D3＋D4，進同一完成面表單 | 沿 Q38 原生驗包、newid surface 配號與既有單一 surface 交易；D63 不允許以 id／內容相同暗接 World。計算封口沒有入口，結構側與物理來源仍明選。 |
+| PF5-V1：原生雙層、既有 PF 表單三視圖 | 能看見每份已明選完成面各自的兩層全輪廓；負側／垂牆／孔／多分量保留。兩份 fill 之間的共邊、間隙與包絡交疊已依決策包第 10 題（H4-10）拿掉 | 本片交 T／P。既有 read／preview 新增 spatial；表單內唯讀三視圖讀 native 投影；以三面與漏選側封對照逐值比 oracle。不依賴 A 的未合併 bbox／typed 路由。 |
+| H4 PF5-V1：保存空間實際面明示副本（入口已停用） | 入口可見但停用：面清單上的按鈕帶 `disabled`，文字「完成面與鋪排（這一版未開放）」（`space-workspace.js:16` `SPACE_FACE_COPY_ENABLED=false`、`:838`）。停用前的設計是從 plan 模型面清單選真頂面／牆面等，明示複製完整輪廓、孔與框架為獨立 D3＋D4，進同一完成面表單 | 決策包第 10 題（H4-9，連同 562-2）：條文推不出，等 #540 的 D41a 合併後照 D41a 重做。D63（`公理層.md:1183–1199`）只說來源快照不回寫 World（:1186）、僅憑 id 或內容相同不得把模型物件連到 World（:1190），沒有授權從模型建立 World 副本。差異見 BACKLOG「H4-9 待 D41a 落地後重做」。 |
 | 後續一般呈現 | 其餘模型型別與一般畫面上的正式派生物件導覽 | 沿採用後的 typed 身分，不另造 owner；不把 PF 結果圖當作一般呈現驗收。 |
-| 後續接法／收邊 | 依已採納的明示構造選擇求施工結果 | 第一片只有 `joinPolicy:unselected` 的診斷；自動側封、平接退讓、斜接、跨面共用角材須另有規則，本片不實作。 |
+| 後續接法／收邊 | 依已採納的明示構造選擇求施工結果 | 目前沒有接法／收邊的診斷或入口；`joinPolicy` 已隨 H4-10 拿掉（決策包第 10 題）。自動側封、平接退讓、斜接、跨面共用角材須另有規則，本片不實作；要封邊只能另建明選 D41 完成面。 |
 
 任務 A 的 A1 是一般／派生宿主的真實 bbox／empty、來源／型別／h，以及參數使用處與 I38 說明。
 A2 是一般／派生宿主卡片的角材／格線縮圖、面內唯讀 typed 導覽、來源面相關物件與選取尺寸；這部分的 UI 取捨仍待核。
@@ -219,6 +220,6 @@ PF-5 第一片在既有 PF 結果區提供唯讀三視圖，保留原生 fill／
 
 原六檔出自分支 `openaiworker/45816012843` 的歷史提交 `291ee64e90dd566c6a3c005ed72ac0e71f10f9dc`。PR #474 的 worker 報告明寫未建立純 PF5 保存分支；`df609d8b54c8fc189313685c1809827f0c832c7c` 是 main 加六檔的 tree，不是 commit 或 branch。oracle／checker／原 20 項測試／原 suite 原字節沿用；本文件及 mutation runner 修改。逐檔 blob 與雜湊列於產品文件及 issue #128 交付索引。
 
-H4 V1 以 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459` 依序串接仲裁、PF6、PF4B 前綴，再加入 #486 的 PF5 自有產品與本次頂面入口。保留 #533 現行共用欄位，不夾帶上述其他切片的舊產品版本。新增 native／Node suite 用原 `--init-suite`；canvas 用原 `stage-module`，count／cost 保持候選狀態，由官方量測／導入產生。架構新增來源用原 encoder 各一片，不手改正式收據或既有 pin。
+H4 V1 以 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459` 依序串接仲裁、PF6、PF4B 前綴，再加入 #486 的 PF5 自有產品與頂面入口（頂面入口其後已依決策包第 10 題 H4-9 停用，見第 7 節）。保留 #533 現行共用欄位，不夾帶上述其他切片的舊產品版本。新增 native／Node suite 用原 `--init-suite`；canvas 用原 `stage-module`，count／cost 保持候選狀態，由官方量測／導入產生。架構新增來源用原 encoder 各一片，不手改正式收據或既有 pin。
 
 V1 的本機實跑與未驗項以 issue #128 最終索引的完整命令、結束碼及原始輸出為準。Chromium 由套用端實跑；本機 native／Node 通過不代表瀏覽器或一般 UI 驗收。不 push、不開 PR、不合併，不調高需求帳 L 等級。

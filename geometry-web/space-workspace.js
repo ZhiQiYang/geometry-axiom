@@ -9,6 +9,11 @@ window.SpaceModelWorkspace = (() => {
   const state = { source: null, result: null, input: null, revision: 0, previewRevision: -1, sequence: 0, phase: "empty", createdId: null, examples: null, viewer: null, controller: null, readonly: false, editing: null, committingId: null, recordSignature: null, projectionPending: false, projectionSequence: 0 };
   let draft = null, viewerLoad = null, viewerOpenSequence = 0;
   let savedContext=null, snapshotNavigation=null, libraryLease=null, finishFaceEntry=null;
+  // H4-9 (decision package item 10): copying a saved-model face into a new D3/D4
+  // and prefilling its frame into a finish draft (562-2) is not derivable until
+  // D41a lands; redo it per D41a then. Until then the entry is a disabled scope note.
+  // renderResult paints the entry disabled with this scope note.
+  const SPACE_FACE_COPY_ENABLED=false;
   function finishFaceRecord(){
     if(!dialog.open||$('smMain').hidden||state.editing||!state.createdId)return null;
     const records=ReferenceWorkspace.getSpaceModels().filter(record=>record.id===state.createdId);
@@ -51,7 +56,7 @@ window.SpaceModelWorkspace = (() => {
     const pending=enterFocus('face',id),focus=oc.focus,navigation=oc.navigationSequence;
     const current=()=>sourceCurrent()&&navigation===pin.navigation+1&&oc.navigationSequence===navigation&&oc.focus===focus&&focus?.t==='face'&&focus.id===id;
     await pending;if(!current()||oc.edit?.bid!==id)return false;
-    fiShowTab('prop');const opened=await PanelFillWorkspace.open(id,null,{spaceFace:source,isCurrent:current});
+    fiShowTab('prop');const opened=await PanelFillWorkspace.open(id,null,null,{spaceFace:source,isCurrent:current});
     if(!current()||!opened)return false;
     if(innerWidth<=680)openPanel('right',$('workspaceToggleRight'));return true;
   }
@@ -830,7 +835,7 @@ window.SpaceModelWorkspace = (() => {
     const wallSummary=wallMissing?'要求的材料牆未完整產生':result.walls?`材料牆 ${state.input?.settings?.wall_thickness} mm`:s.wall_diagnostics?.length?'材料牆未能建立':'未建立材料牆';
     $('smCommitSummary').textContent=`${s.closed?'封閉空間':'開放空間，體積未定'} · ${s.face_count} 個面${typeof s.bottom==='number'?` · z ${s.bottom}～${s.top} mm`:''}。${purposeSummary?purposeSummary+'。':''}${wallSummary}；角材 ${count} 支${runCount?`，拉伸件 ${runCount} 條 · 來源快照`:""}。`;
     $('smReviewFaces').open=false;
-    $("smGeneratedFaces").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||"放置面 #"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?"−1":"+1"} · ${f.purpose==="calculation-cap"?"僅作體積計算封口":"實際邊界"}</span>${state.input?.mode==='plan'&&f.purpose==='boundary'?`<button type="button" class="sm-button" data-sm-finish-face="${f.placement_id}"${!state.createdId||state.editing?' disabled':''}>完成面與鋪排…</button>`:''}</li>`).join(""); // PF5_SPACE_CEILING_ENTRY
+    $("smGeneratedFaces").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||"放置面 #"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?"−1":"+1"} · ${f.purpose==="calculation-cap"?"僅作體積計算封口":"實際邊界"}</span>${state.input?.mode==='plan'&&f.purpose==='boundary'?`<button type="button" class="sm-button" data-sm-finish-face="${f.placement_id}" disabled title="從保存空間模型的面建立獨立完成面，這一版未開放；待 D41a 條文落地後依條文重做（決策包第 10 題）。">完成面與鋪排（這一版未開放）</button>`:''}</li>`).join(""); // PF5_SPACE_CEILING_ENTRY
     const missing=[...(s.missing||[]),...(s.wall_diagnostics||[]).map(d=>typeof d==="string"?d:d.message||d.code||"材料牆尚未確定"),...(wallMissing?['此保存模型要求材料牆，但結果未完整包含材料牆。原記錄保留；不能把它當成已完成材料的模型。']:[])];
     $("smMissing").hidden=!missing.length; $("smMissing").innerHTML=missing.map(d=>`<p>${esc(d)}</p>`).join("");
     for(const option of $("smExportKind").options)option.disabled=!result[option.value];
@@ -1036,10 +1041,11 @@ window.SpaceModelWorkspace = (() => {
   $("smExport").onclick=exportModel;
   const finishFacePane=document.createElement('section');finishFacePane.id='smFinishFaceSource';finishFacePane.hidden=true;finishFacePane.className='sm-section';finishFacePane.setAttribute('aria-label','複製空間面輪廓');$('smGeneratedFaces').after(finishFacePane);
   $('smGeneratedFaces').addEventListener('click',event=>{
-    const button=event.target.closest('[data-sm-finish-face]');if(!button||button.disabled)return;
+    const button=event.target.closest('[data-sm-finish-face]');if(!SPACE_FACE_COPY_ENABLED||!button||button.disabled)return;
     void finishFaceController().prepare(Number(button.dataset.smFinishFace)).catch(error=>message(error.message,'error'));
   });
   finishFacePane.addEventListener('click',event=>{
+    if(!SPACE_FACE_COPY_ENABLED)return;
     if(event.target.closest('[data-sm-finish-copy]'))void finishFaceController().copy().catch(error=>message(error.message,'error'));
     if(event.target.closest('[data-sm-finish-cancel]'))finishFaceController().cancel();
   });

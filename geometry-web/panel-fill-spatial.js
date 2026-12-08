@@ -1,17 +1,17 @@
 /* PF-5 presentation of the same candidate's native diagnostic envelopes.
  * This host validates and paints native loops/projections. It never clips a
  * region, invents a finish, chooses a joint or treats an envelope as timber.
+ * Single-fill diagnostics only (R41/I53): no relation between two fills is
+ * accepted or painted (decision package item 10, H4-10).
  */
 'use strict';
 (function (root) {
   const schema='panel-fill-spatial/1',scope='diagnostic-envelope-only';
   const axes=['top','front','side'],layers=['panel','timber'];
-  const layerPairs=['panel-panel','panel-timber','timber-panel','timber-timber'];
   const axisNames={top:'俯視（X 向右，Y 向上）',front:'正視（X 向右，Z 向上）',side:'側視（Y 向右，Z 向上）'};
   const axisVectors={'+X':[1,0,0],'-X':[-1,0,0],'+Y':[0,1,0],'-Y':[0,-1,0],'+Z':[0,0,1],'-Z':[0,0,-1]};
   const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const id=v=>Number.isSafeInteger(v)&&v>=0&&v<=4294967295;
   const integer=v=>typeof v==='string'&&/^(0|-?[1-9]\d*)$/.test(v);
   const nonnegative=v=>integer(v)&&BigInt(v)>=0n;
   const tuple=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(integer);
@@ -40,7 +40,7 @@
   }
   function contract(value,state) {
     demand(value&&value.schema===schema&&value.scope===scope&&typeof value.complete==='boolean'&&
-      ['finishes','junctions','errors'].every(k=>Array.isArray(value[k])),'schema／集合');
+      ['finishes','errors'].every(k=>Array.isArray(value[k]))&&!('junctions' in value),'schema／集合');
     const fills=new Map(state.panelFills.map(r=>[r.definition.id,r]));
     const finishes=new Map(state.finishSurfaces.map(r=>[r.id,r]));
     const hosts=new Map(state.derivedPlacements.map(r=>[r.definition.id,r]));
@@ -79,29 +79,12 @@
       validateLayer(f.timber,f.thickness,f.h,'timber');
       demand(f.timber.area===f.host.region.area,'宿主與角材層面積');
     }
-    const seen=new Set(),known=new Set(value.finishes.map(f=>f.id));
-    for(const pair of value.junctions){
-      demand(Array.isArray(pair.finishes)&&pair.finishes.length===2&&pair.finishes.every(v=>id(v)&&known.has(v))&&
-        pair.finishes[0]<pair.finishes[1]&&statuses.includes(pair.status)&&pair.joinPolicy==='unselected','交界身分／未選接法');
-      const key=pair.finishes.join(':');demand(!seen.has(key),'交界不可重複');seen.add(key);allComplete=allComplete&&pair.status==='complete';
-      if(['unsupported','invalid'].includes(pair.status)){demand(error(pair.error),'交界失敗診斷');continue;}
-      demand(Number.isInteger(pair.visibleContactDimension)&&pair.visibleContactDimension>=-1&&pair.visibleContactDimension<=2&&
-        (pair.minimumL1Gap===null||nonnegative(pair.minimumL1Gap))&&Array.isArray(pair.sharedEdges)&&pair.layers,'可見交界');
-      for(const e of pair.sharedEdges)demand(tuple(e.start,3)&&tuple(e.end,3)&&nonnegative(e.length)&&BigInt(e.length)>0n,'全部共同邊');
-      for(const name of layerPairs){const p=pair.layers[name];
-        if(p===null){demand(pair.status==='pending','缺層不可冒稱完整');continue;}
-        demand(p&&nonnegative(p.volume)&&Number.isInteger(p.contactDimension)&&p.contactDimension>=-1&&p.contactDimension<=3&&
-          ['overlap','touch','separate'].includes(p.relation),'四組層關係');
-      }
-    }
-    demand(value.junctions.length===value.finishes.length*(value.finishes.length-1)/2,'全部面對');
-    demand(value.errors.every(e=>error(e)&&(e.fillId===null||known.has(e.fillId))&&
-      (e.finishes===null||Array.isArray(e.finishes)&&e.finishes.length===2&&e.finishes.every(i=>known.has(i)))),'診斷來源');
+    const known=new Set(value.finishes.map(f=>f.id));
+    demand(value.errors.every(e=>error(e)&&(e.fillId===null||known.has(e.fillId))),'診斷來源');
     demand(value.complete===(allComplete&&value.errors.length===0),'完整性旗標');
     return value;
   }
-  const relation={cut:'裁切',touch:'接觸（不裁）',clear:'通過',overlap:'正體積交疊',separate:'分離'};
-  const list=(tag,value)=>`<${tag}>${esc(value)}</${tag}>`;
+  const relation={cut:'裁切',touch:'接觸（不裁）',clear:'通過'};
   const quantity=(field,label,value,unit='')=>`<div data-pf5-field="${field}"><dt>${esc(label)}</dt><dd><span data-pf5-value>${esc(value??'未提供')}</span>${unit?' '+esc(unit):''}</dd></div>`;
   function pathData(r){return [r.outer,...r.holes].map(ring=>'M '+ring.map(p=>p.map(esc).join(' ')).join(' L ')+' Z').join(' ');}
   function diagrams(value) {
@@ -135,14 +118,7 @@
         <div class="pf5-obstacle-list">${f.obstacles.map(o=>`<p data-pf5-obstacle="${esc(o.ref)}"><strong>${esc(o.ref)}</strong>：面材 ${relation[o.panel]}；角材 ${o.timber===null?'尚未求值':relation[o.timber]}。沿結構方向區間 [${esc(o.normalInterval.join('、'))}] mm。</p>`).join('')||'<p>明選障礙為空集合。</p>'}</div>`:`<p role="status">${esc(f.error?.code)}：${esc(f.error?.message)}</p>`;
       return `<article class="pf5-finish" data-pf5-finish="${f.id}" data-pf5-status="${f.status}"><h5>${esc(f.label)} · 完成面 #${f.finishId}／鋪排 #${f.id}</h5><p>${state}</p>${body}</article>`;
     }).join('');
-    const pairs=value.junctions.map(j=>{
-      const pair=j.finishes.join('、');
-      const details=['complete','pending'].includes(j.status)?`<dl class="pf5-values">${quantity('visibleContactDimension','可見面接觸維度',j.visibleContactDimension)}${quantity('minimumL1Gap','最小 L1 距離',j.minimumL1Gap===null?'空區域，無距離':j.minimumL1Gap,j.minimumL1Gap===null?'':'mm')}</dl>
-        <ul data-pf5-shared-edges>${j.sharedEdges.map(e=>list('li',e.start.join('、')+' → '+e.end.join('、')+'；長 '+e.length+' mm')).join('')||list('li','沒有共同邊。')}</ul>
-        <div class="pf5-pair-layers">${layerPairs.map(name=>{const p=j.layers[name];return `<p data-pf5-pair-layer="${name}">${esc(({ 'panel-panel':'面材／面材','panel-timber':'面材／角材層','timber-panel':'角材層／面材','timber-timber':'角材層／角材層'})[name])}：${p?esc(relation[p.relation])+'；體積 '+list('span',p.volume)+' mm³；接觸維度 '+p.contactDimension:'尚未求值'}</p>`;}).join('')}</div>`:`<p role="status">${esc(j.error?.code)}：${esc(j.error?.message)}</p>`;
-      return `<article class="pf5-junction" data-pf5-junction="${j.finishes.join(':')}"><h5>鋪排 #${esc(pair)} 的交界</h5>${details}<p data-pf5-join-policy="${j.joinPolicy}">接法未選。共同邊與包絡交疊不會自動補側封或決定板材退讓。</p></article>`;
-    }).join('');
-    return `<section class="pf5-spatial" data-pf5-spatial="${schema}" data-pf5-complete="${value.complete}" aria-label="完成面雙層與交界"><h4>明設完成面：雙層與交界</h4><p>列出專案中已明設的完成面。藍色為面材層，橘色虛線為角材層包絡，灰色為明選障礙；包絡不是已放入的角材，也不證明支撐。</p>${diagrams(value)}${cards||'<p>尚未明設鋪排，沒有可求值的層。</p>'}${pairs}${value.errors.length?'<p role="status">尚有未完成診斷；請核對下方原生資料。</p>':''}<details data-pf5-native-details><summary>完整原生座標、分量、孔與宿主邊鍵</summary><pre data-pf5-native>${esc(JSON.stringify(value,null,2))}</pre></details></section>`;
+    return `<section class="pf5-spatial" data-pf5-spatial="${schema}" data-pf5-complete="${value.complete}" aria-label="完成面雙層"><h4>明設完成面：雙層</h4><p>列出專案中已明設的完成面。藍色為面材層，橘色虛線為角材層包絡，灰色為明選障礙；包絡不是已放入的角材，也不證明支撐。</p>${diagrams(value)}${cards||'<p>尚未明設鋪排，沒有可求值的層。</p>'}${value.errors.length?'<p role="status">尚有未完成診斷；請核對下方原生資料。</p>':''}<details data-pf5-native-details><summary>完整原生座標、分量、孔與宿主邊鍵</summary><pre data-pf5-native>${esc(JSON.stringify(value,null,2))}</pre></details></section>`;
   }
   root.PanelFillSpatial={schema,contract,render};
 })(typeof window!=='undefined'?window:globalThis);

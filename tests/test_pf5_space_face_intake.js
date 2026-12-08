@@ -63,8 +63,9 @@ test('PF5_INTAKE_CEILING_COPY_EXACT_FRAME_AND_SINGLE_TRANSACTION',async()=>{
   assert.equal(dispatched,0,'PF5_INTAKE_RECHECK_BEFORE_WRITE');
 
   const s={snapshot:{finishSurfaces:[]},ids:{finishSurface:7},spaceFace:{frame:source.frame}};
-  vm.runInNewContext(excerpt('panel-fill-workspace.js','  function selectFinish(','  function selectFill(')+'\nselectFinish(s,"new");',
-    {s,A:{definition:value=>value},clone,finishRecords:value=>value.snapshot.finishSurfaces,selectFill(){}});
+  const placementHelpers=excerpt('panel-fill-workspace.js','  const axisWord=','  const parameters=');
+  vm.runInNewContext(placementHelpers+excerpt('panel-fill-workspace.js','  function selectFinish(','  function selectFill(')+'\nselectFinish(s,"new");',
+    {s,list:v=>Array.isArray(v)?v:[],A:{definition:value=>value},clone,finishRecords:value=>value.snapshot.finishSurfaces,selectFill(){}});
   assert.deepEqual(clone([s.draft.origin,s.draft.U,s.draft.V,s.draft.N]),[['17','-23','2800'],'+X','+Y','+Z'],'PF5_INTAKE_FORM_EXACT_FRAME');
   assert.equal(s.draft.side,'','PF5_INTAKE_SIDE_EXPLICIT');assert.deepEqual(clone(s.draft.obstacles),[],'PF5_INTAKE_OBSTACLES_EXPLICIT');
 
@@ -76,7 +77,7 @@ test('PF5_INTAKE_CEILING_COPY_EXACT_FRAME_AND_SINGLE_TRANSACTION',async()=>{
     const context={state,oc,finishFaceOperationState:snapshot,finishFaceRecord:()=>record,ReferenceWorkspace:{getSpaceModels:()=>[record]},
       renderObjects:async options=>{calls.push('render');assert.equal(options.persistPositions,false);assert.ok(options.current());if(changeAt==='render')pin.session='changed';},
       close:()=>{calls.push('close');opened=false;},enterFocus:async(type,id)=>{calls.push('focus');oc.navigationSequence++;oc.focus={t:type,id};oc.edit={bid:id};if(changeAt==='focus')oc.navigationSequence++;},
-      fiShowTab:()=>calls.push('tab'),PanelFillWorkspace:{open:async(id,trigger,options)=>{calls.push('form');assert.ok(options.isCurrent());if(changeAt==='form')pin.session='changed';return true;}},
+      fiShowTab:()=>calls.push('tab'),PanelFillWorkspace:{open:async(id,trigger,third,fourth)=>{const options=fourth===undefined?third:fourth;if(fourth!==undefined)assert.equal(third,null);calls.push('form');assert.ok(options.isCurrent());if(changeAt==='form')pin.session='changed';return true;}},
       innerWidth:390,openPanel:()=>calls.push('drawer'),$:()=>null};
     vm.runInNewContext(navigation+'\nglobalThis.run=openFinishFaceCopy;',context);
     const result=await context.run({frame:source.frame},71,{ownsPresentation:()=>opened&&pin.session==='service'});

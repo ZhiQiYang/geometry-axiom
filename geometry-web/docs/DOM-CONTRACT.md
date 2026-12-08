@@ -2,17 +2,18 @@
 
 ## H4／PF-5 V1：保存空間面明示副本
 
+- 2026-12-05 決策包第 10 題（H4-9／562-2）：D41a 落地前，`[data-sm-finish-face]` 一律 `disabled`，文字「完成面與鋪排（這一版未開放）」，title 寫範圍說明；兩個 click handler 由 `SPACE_FACE_COPY_ENABLED=false` 擋下。下列三條是停用前的契約，重做時依 D41a 改寫。
 - 已建立 plan 模型的 `#smGeneratedFaces [data-sm-finish-face="placementId"]` 對應真保存包內 `purpose=boundary` 的面；計算封口沒有該控制，未建立／修改中的模型不允許複製。點擊沿 Q38 `/section-profile/hosts` 讀取驗證來源，選面本身零 World 寫入。
 - `#smFinishFaceSource` 僅在選面時顯示完整來源語意與精確框架。`[data-sm-finish-copy]` 明示一筆獨立 D3＋D4 的複製，`[data-sm-finish-cancel]` 取消來源核對。副本不跟隨模型；後續 PF 取消保留已確認副本，不能誤稱整個流程零歷史。
 - 成功後進入同一 `[data-pf-workspace="newBoundaryId"]`，原點、U/V/N 必須等於所選頂面的原生框架，side 保持空、障礙保持未選。各 await 守 source/model/frame/session/navigation；late 結果不開另一個視圖。沿既有 PF 預覽／確認／取消，不增全域工作區。
-- P1285 的待驗全綠預期是 109 個斷言（兩寬各 54，加共用例外核對 1）。移入 T 的 #547 `walk_flow.js` 待驗 A/B/C 各 18/23/5 個正式核對，每寬 46，1400／390 合計 92；observations、失敗分支 `_REACHED` 不混入全綠預期。此數字只供 L1 必要檢查規劃，不是測得 census、cost、golden 或完成收據；Chromium 全部未驗。
+- P1285 的待驗全綠預期是 109 個斷言（兩寬各 54，加共用例外核對 1）。移入 T 的 #547 `walk_flow.js` 待驗 A/B/C 各 18/23/5 個正式核對，每寬 46，1400／390 合計 92；observations、失敗分支 `_REACHED` 不混入全綠預期。walk_flow 的 92 是 A/B/C 全流程在停用前的規劃，不是現行全綠預期：決策包第 10 題（H4-9）停用入口後，S4 的明示複製走不到，S4 起照預期會紅。P1285 的 109 不受影響：H4-10（`68deea704`）只把一個交界核對換成 `PF5_EXPLICIT_STEP_SINGLE_FILL_ONLY`，一換一。這些數字只供 L1 必要檢查規劃，不是測得 census、cost、golden 或完成收據；Chromium 全部未驗。
 
-## R02／PF-5 V1：同一候選的雙層與交界（P1285 候選）
+## R02／PF-5 V1：同一候選的雙層（P1285 候選）
 
 - 入口、草稿欄位及 `[data-pf-action]` 預覽／取消／確認沿現有 PF 表單；沒有新增全域工作區或 WorkspaceView root。`panel-fill-spatial.js` 先於 adapter／workspace 載入，只驗證及呈現原生空間 wire，不生成幾何。
 - `[data-pf5-spatial="panel-fill-spatial/1"]` 是目前正式讀取或目前候選 after 的唯讀結果。`[data-pf5-finish="fillId"]` 保留正式 fill／finish／host 身分；`[data-pf5-field]` 的 `[data-pf5-value]` 保留原生十進位字串。缺 h 明列尚未求值，不顯示 0 或預設值。
 - `[data-pf5-view="top"|"front"|"side"]` 各含 `.pf5-projection`，座標軸分別 X/Y、X/Z、Y/Z；`[data-pf5-layer="panel"|"timber"]`、`[data-pf5-component]`、`[data-pf5-depth="near"|"far"]` 保留全部原生投影輪廓與孔，`[data-pf5-connector]` 連同一原生頂點的近／遠面。明選障礙用 `[data-pf5-rc]`。不能只畫 bbox 或首分量，也不把角材包絡說成實際角材。
-- `[data-pf5-junction="firstFill:secondFill"]` 列共同邊、可見接觸維度、L1 間隙及四組 `[data-pf5-pair-layer]`。`[data-pf5-join-policy="unselected"]` 保留接法未選；空間結果不自動補側封或決定退讓。
+- 決策包第 10 題（H4-10）：不輸出兩份 fill 之間的交界。`[data-pf5-junction]`、`[data-pf5-pair-layer]`、`[data-pf5-shared-edges]`、`[data-pf5-join-policy]` 已拿掉，wire 帶 `junctions` 時 UI 判為不一致。
 - `[data-pf5-native-details]` 收合完整精確原文；原完成面／宿主兩組來源展示合併一份來源 disclosure。未提供 spatial 的舊服務保留原結果。缺值／unsupported／診斷失敗只顯示理由；malformed wire 用 `[data-pf5-unavailable]`，不把唯讀診斷不完整變成合法 World 的新拒絕規則。confirm 仍只沿既有原生 valid／uiContract／候選 owner 守門。
 - `P1285` 為獨立 module，使用既有 CDP dispatcher／fixture 隔離，測 1400×900 與 390×844 的真輸入路徑。新面經 bridge `newid` 配發，先處理手機物件庫／屬性欄的可見狀態，再點面設定進入，不能用會覆寫既有 boundary／placement 的固定 surface id。正式 count／cost 由原 measurement／import 取得；此文件不手填 golden，不宣稱本機跑過 Chromium。
 
