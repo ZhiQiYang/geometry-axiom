@@ -1,0 +1,290 @@
+﻿2026-12-08T12:32:51.5238625Z Current runner version: '2.338.2'
+2026-12-08T12:32:51.5275894Z ##[group]Runner Image Provisioner
+2026-12-08T12:32:51.5276441Z Hosted Compute Agent
+2026-12-08T12:32:51.5276915Z Version: 20261111.635
+2026-12-08T12:32:51.5277289Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T12:32:51.5277736Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T12:32:51.5278153Z Worker ID: {d7381f73-2d0a-46cf-8452-e42579736c74}
+2026-12-08T12:32:51.5278573Z Region: westus2
+2026-12-08T12:32:51.5279002Z Cloud: Azure
+2026-12-08T12:32:51.5279329Z ##[endgroup]
+2026-12-08T12:32:51.5280120Z ##[group]Operating System
+2026-12-08T12:32:51.5280494Z Ubuntu
+2026-12-08T12:32:51.5280809Z 26.04.1
+2026-12-08T12:32:51.5281184Z LTS
+2026-12-08T12:32:51.5281496Z ##[endgroup]
+2026-12-08T12:32:51.5281814Z ##[group]Runner Image
+2026-12-08T12:32:51.5282507Z Image: ubuntu-26.04
+2026-12-08T12:32:51.5282851Z Version: 20261129.15.1
+2026-12-08T12:32:51.5283689Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-08T12:32:51.5284515Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-08T12:32:51.5285114Z ##[endgroup]
+2026-12-08T12:32:51.5285814Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T12:32:51.5287129Z Actions: write
+2026-12-08T12:32:51.5287532Z Contents: read
+2026-12-08T12:32:51.5287928Z Metadata: read
+2026-12-08T12:32:51.5288253Z ##[endgroup]
+2026-12-08T12:32:51.5289909Z Secret source: Actions
+2026-12-08T12:32:51.5290545Z Cache mode: write
+2026-12-08T12:32:51.5291058Z Prepare workflow directory
+2026-12-08T12:32:51.5503393Z Prepare all required actions
+2026-12-08T12:32:51.5535353Z Getting action download info
+2026-12-08T12:32:51.8809490Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-08T12:32:51.9683341Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-08T12:32:52.0610158Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-08T12:32:52.2245179Z Complete job name: native (2/6)
+2026-12-08T12:32:52.2821272Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-08T12:32:52.2821777Z with:
+2026-12-08T12:32:52.2822141Z   persist-credentials: false
+2026-12-08T12:32:52.2822427Z   repository: ZhiQiYang/geometry-axiom
+2026-12-08T12:32:52.2824518Z   token: ***
+2026-12-08T12:32:52.2824740Z   ssh-strict: true
+2026-12-08T12:32:52.2824971Z   ssh-user: git
+2026-12-08T12:32:52.2825194Z   clean: true
+2026-12-08T12:32:52.2825434Z   sparse-checkout-cone-mode: true
+2026-12-08T12:32:52.2825712Z   fetch-depth: 1
+2026-12-08T12:32:52.2825936Z   fetch-tags: false
+2026-12-08T12:32:52.2826197Z   show-progress: true
+2026-12-08T12:32:52.2826433Z   lfs: false
+2026-12-08T12:32:52.2826654Z   submodules: false
+2026-12-08T12:32:52.2826889Z   set-safe-directory: true
+2026-12-08T12:32:52.2827243Z ##[endgroup]
+2026-12-08T12:32:52.5033448Z Syncing repository: ZhiQiYang/geometry-axiom
+2026-12-08T12:32:52.5034702Z ##[group]Getting Git version info
+2026-12-08T12:32:52.5035404Z Working directory is '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-08T12:32:52.5036370Z [command]/usr/bin/git version
+2026-12-08T12:32:52.5051155Z git version 2.56.1
+2026-12-08T12:32:52.5068977Z ##[endgroup]
+2026-12-08T12:32:52.5083174Z Temporarily overriding HOME='/home/runner/work/_temp/eea8dbcf-a457-46ba-ad9a-0f38893942ca' before making global git config changes
+2026-12-08T12:32:52.5085210Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T12:32:52.5087695Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T12:32:52.5154184Z Deleting the contents of '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-08T12:32:52.5156471Z ##[group]Initializing the repository
+2026-12-08T12:32:52.5160387Z [command]/usr/bin/git init /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T12:32:52.5253370Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T12:32:52.5254151Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T12:32:52.5254707Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T12:32:52.5255155Z hint: call:
+2026-12-08T12:32:52.5255392Z hint:
+2026-12-08T12:32:52.5255726Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T12:32:52.5256095Z hint:
+2026-12-08T12:32:52.5256430Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T12:32:52.5256963Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T12:32:52.5257578Z hint:
+2026-12-08T12:32:52.5257975Z hint: 	git branch -m <name>
+2026-12-08T12:32:52.5258437Z hint:
+2026-12-08T12:32:52.5259025Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T12:32:52.5268976Z Initialized empty Git repository in /home/runner/work/geometry-axiom/geometry-axiom/.git/
+2026-12-08T12:32:52.5280796Z [command]/usr/bin/git remote add origin https://github.com/ZhiQiYang/geometry-axiom
+2026-12-08T12:32:52.5333496Z ##[endgroup]
+2026-12-08T12:32:52.5334296Z ##[group]Disabling automatic garbage collection
+2026-12-08T12:32:52.5336157Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T12:32:52.5454160Z ##[endgroup]
+2026-12-08T12:32:52.5454962Z ##[group]Setting up auth
+2026-12-08T12:32:52.5455691Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T12:32:52.5879958Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T12:32:52.5884623Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T12:32:52.5923854Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T12:32:52.6177786Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T12:32:52.6418406Z ##[endgroup]
+2026-12-08T12:32:52.6419094Z ##[group]Fetching the repository
+2026-12-08T12:32:52.6426060Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +e3a0438adf219d128e81906b9050909d4f944710:refs/remotes/pull/563/merge
+2026-12-08T12:33:32.3597416Z From https://github.com/ZhiQiYang/geometry-axiom
+2026-12-08T12:33:32.3608314Z  * [new ref]           e3a0438adf219d128e81906b9050909d4f944710 -> pull/563/merge
+2026-12-08T12:33:32.3612675Z ##[endgroup]
+2026-12-08T12:33:32.3619844Z ##[group]Determining the checkout info
+2026-12-08T12:33:32.3684231Z ##[endgroup]
+2026-12-08T12:33:32.3684862Z [command]/usr/bin/git sparse-checkout disable
+2026-12-08T12:33:32.3693438Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-08T12:33:32.3694517Z ##[group]Checking out the ref
+2026-12-08T12:33:32.3696970Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/563/merge
+2026-12-08T12:33:33.4309133Z Updating files:  15% (7791/51862)
+2026-12-08T12:33:33.4713999Z Updating files:  16% (8298/51862)
+2026-12-08T12:33:33.4855544Z Updating files:  17% (8817/51862)
+2026-12-08T12:33:33.5193117Z Updating files:  18% (9336/51862)
+2026-12-08T12:33:33.5512552Z Updating files:  19% (9854/51862)
+2026-12-08T12:33:33.5668560Z Updating files:  20% (10373/51862)
+2026-12-08T12:33:33.5875889Z Updating files:  21% (10892/51862)
+2026-12-08T12:33:33.6033244Z Updating files:  22% (11410/51862)
+2026-12-08T12:33:33.6240045Z Updating files:  23% (11929/51862)
+2026-12-08T12:33:33.6447519Z Updating files:  24% (12447/51862)
+2026-12-08T12:33:34.0270406Z Updating files:  25% (12966/51862)
+2026-12-08T12:33:34.4848120Z Updating files:  26% (13485/51862)
+2026-12-08T12:33:34.8102986Z Updating files:  26% (13807/51862)
+2026-12-08T12:33:35.1523758Z Updating files:  27% (14003/51862)
+2026-12-08T12:33:35.4430076Z Updating files:  28% (14522/51862)
+2026-12-08T12:33:35.6863218Z Updating files:  28% (14869/51862)
+2026-12-08T12:33:35.7201112Z Updating files:  29% (15040/51862)
+2026-12-08T12:33:35.7469482Z Updating files:  30% (15559/51862)
+2026-12-08T12:33:35.7628042Z Updating files:  31% (16078/51862)
+2026-12-08T12:33:35.8003793Z Updating files:  32% (16596/51862)
+2026-12-08T12:33:35.8273475Z Updating files:  33% (17115/51862)
+2026-12-08T12:33:35.9475710Z Updating files:  34% (17634/51862)
+2026-12-08T12:33:36.1116634Z Updating files:  35% (18152/51862)
+2026-12-08T12:33:36.1513013Z Updating files:  36% (18671/51862)
+2026-12-08T12:33:36.1876652Z Updating files:  37% (19189/51862)
+2026-12-08T12:33:36.4650719Z Updating files:  38% (19708/51862)
+2026-12-08T12:33:36.5026704Z Updating files:  38% (20093/51862)
+2026-12-08T12:33:36.5192069Z Updating files:  39% (20227/51862)
+2026-12-08T12:33:36.5329186Z Updating files:  40% (20745/51862)
+2026-12-08T12:33:36.6719863Z Updating files:  41% (21264/51862)
+2026-12-08T12:33:36.9590446Z Updating files:  42% (21783/51862)
+2026-12-08T12:33:37.4210087Z Updating files:  43% (22301/51862)
+2026-12-08T12:33:38.5134049Z Updating files:  43% (22521/51862)
+2026-12-08T12:33:38.6969140Z Updating files:  43% (22669/51862)
+2026-12-08T12:33:39.4062631Z Updating files:  44% (22820/51862)
+2026-12-08T12:33:39.4184956Z Updating files:  45% (23338/51862)
+2026-12-08T12:33:39.5778013Z Updating files:  45% (23363/51862)
+2026-12-08T12:33:39.8158681Z Updating files:  46% (23857/51862)
+2026-12-08T12:33:39.8434653Z Updating files:  47% (24376/51862)
+2026-12-08T12:33:39.8690769Z Updating files:  48% (24894/51862)
+2026-12-08T12:33:40.6338014Z Updating files:  49% (25413/51862)
+2026-12-08T12:33:41.1706083Z Updating files:  49% (25516/51862)
+2026-12-08T12:33:41.3934363Z Updating files:  50% (25931/51862)
+2026-12-08T12:33:41.4204471Z Updating files:  51% (26450/51862)
+2026-12-08T12:33:41.7143247Z Updating files:  51% (26455/51862)
+2026-12-08T12:33:41.8225261Z Updating files:  52% (26969/51862)
+2026-12-08T12:33:41.9627254Z Updating files:  53% (27487/51862)
+2026-12-08T12:33:42.1774852Z Updating files:  54% (28006/51862)
+2026-12-08T12:33:42.2772511Z Updating files:  55% (28525/51862)
+2026-12-08T12:33:42.3516167Z Updating files:  56% (29043/51862)
+2026-12-08T12:33:42.3650130Z Updating files:  57% (29562/51862)
+2026-12-08T12:33:42.3804125Z Updating files:  58% (30080/51862)
+2026-12-08T12:33:42.5574722Z Updating files:  59% (30599/51862)
+2026-12-08T12:33:42.7245887Z Updating files:  59% (30870/51862)
+2026-12-08T12:33:42.7775226Z Updating files:  60% (31118/51862)
+2026-12-08T12:33:42.8796359Z Updating files:  61% (31636/51862)
+2026-12-08T12:33:42.9551713Z Updating files:  62% (32155/51862)
+2026-12-08T12:33:43.1430217Z Updating files:  63% (32674/51862)
+2026-12-08T12:33:43.2055170Z Updating files:  64% (33192/51862)
+2026-12-08T12:33:43.3390617Z Updating files:  65% (33711/51862)
+2026-12-08T12:33:43.4134717Z Updating files:  66% (34229/51862)
+2026-12-08T12:33:43.4427920Z Updating files:  66% (34550/51862)
+2026-12-08T12:33:43.6672717Z Updating files:  67% (34748/51862)
+2026-12-08T12:33:43.7019128Z Updating files:  68% (35267/51862)
+2026-12-08T12:33:43.8189037Z Updating files:  69% (35785/51862)
+2026-12-08T12:33:43.9321455Z Updating files:  70% (36304/51862)
+2026-12-08T12:33:44.1068704Z Updating files:  71% (36823/51862)
+2026-12-08T12:33:44.2477955Z Updating files:  72% (37341/51862)
+2026-12-08T12:33:44.4098174Z Updating files:  73% (37860/51862)
+2026-12-08T12:33:44.7163148Z Updating files:  73% (38238/51862)
+2026-12-08T12:33:44.8055948Z Updating files:  74% (38378/51862)
+2026-12-08T12:33:44.9537378Z Updating files:  75% (38897/51862)
+2026-12-08T12:33:45.3137520Z Updating files:  76% (39416/51862)
+2026-12-08T12:33:45.4098161Z Updating files:  77% (39934/51862)
+2026-12-08T12:33:45.5037457Z Updating files:  77% (40031/51862)
+2026-12-08T12:33:45.5788504Z Updating files:  78% (40453/51862)
+2026-12-08T12:33:45.7299634Z Updating files:  79% (40971/51862)
+2026-12-08T12:33:45.8913616Z Updating files:  80% (41490/51862)
+2026-12-08T12:33:45.9292494Z Updating files:  81% (42009/51862)
+2026-12-08T12:33:45.9407765Z Updating files:  82% (42527/51862)
+2026-12-08T12:33:46.4334924Z Updating files:  83% (43046/51862)
+2026-12-08T12:33:46.8178809Z Updating files:  83% (43438/51862)
+2026-12-08T12:33:46.8534242Z Updating files:  84% (43565/51862)
+2026-12-08T12:33:46.9794868Z Updating files:  85% (44083/51862)
+2026-12-08T12:33:47.0669225Z Updating files:  86% (44602/51862)
+2026-12-08T12:33:47.4149828Z Updating files:  87% (45120/51862)
+2026-12-08T12:33:47.4921706Z Updating files:  87% (45447/51862)
+2026-12-08T12:33:47.5935282Z Updating files:  88% (45639/51862)
+2026-12-08T12:33:47.6892551Z Updating files:  89% (46158/51862)
+2026-12-08T12:33:47.7508694Z Updating files:  90% (46676/51862)
+2026-12-08T12:33:47.8341750Z Updating files:  91% (47195/51862)
+2026-12-08T12:33:47.9819930Z Updating files:  92% (47714/51862)
+2026-12-08T12:33:48.1408496Z Updating files:  93% (48232/51862)
+2026-12-08T12:33:48.3443488Z Updating files:  94% (48751/51862)
+2026-12-08T12:33:48.3745995Z Updating files:  95% (49269/51862)
+2026-12-08T12:33:48.4100820Z Updating files:  96% (49788/51862)
+2026-12-08T12:33:48.7268996Z Updating files:  96% (50104/51862)
+2026-12-08T12:33:48.7528237Z Updating files:  97% (50307/51862)
+2026-12-08T12:33:48.7727888Z Updating files:  98% (50825/51862)
+2026-12-08T12:33:48.8169112Z Updating files:  99% (51344/51862)
+2026-12-08T12:33:48.8169657Z Updating files: 100% (51862/51862)
+2026-12-08T12:33:48.8170262Z Updating files: 100% (51862/51862), done.
+2026-12-08T12:33:48.8824273Z Note: switching to 'refs/remotes/pull/563/merge'.
+2026-12-08T12:33:48.8825776Z 
+2026-12-08T12:33:48.8826252Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-08T12:33:48.8826764Z changes and commit them, and you can discard any commits you make in this
+2026-12-08T12:33:48.8827196Z state without impacting any branches by switching back to a branch.
+2026-12-08T12:33:48.8827426Z 
+2026-12-08T12:33:48.8827798Z If you want to create a new branch to retain commits you create, you may
+2026-12-08T12:33:48.8828167Z do so (now or later) by using -c with the switch command. Example:
+2026-12-08T12:33:48.8828370Z 
+2026-12-08T12:33:48.8828464Z   git switch -c <new-branch-name>
+2026-12-08T12:33:48.8828602Z 
+2026-12-08T12:33:48.8828691Z Or undo this operation with:
+2026-12-08T12:33:48.8828823Z 
+2026-12-08T12:33:48.8828893Z   git switch -
+2026-12-08T12:33:48.8828994Z 
+2026-12-08T12:33:48.8829162Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-08T12:33:48.8829407Z 
+2026-12-08T12:33:48.8829687Z HEAD is now at e3a0438a Merge 5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb into 0679074353d3518c3a1d1de6ffb6f33380fa4c8c
+2026-12-08T12:33:48.9473943Z ##[endgroup]
+2026-12-08T12:33:48.9513372Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T12:33:48.9535768Z e3a0438adf219d128e81906b9050909d4f944710
+2026-12-08T12:33:48.9544400Z ##[group]Removing auth
+2026-12-08T12:33:48.9546245Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T12:33:48.9573103Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T12:33:48.9856452Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T12:33:48.9883072Z http.https://github.com/.extraheader
+2026-12-08T12:33:48.9888593Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T12:33:48.9917927Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T12:33:49.0198795Z ##[endgroup]
+2026-12-08T12:33:49.1829494Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-08T12:33:49.1829736Z with:
+2026-12-08T12:33:49.1829860Z   node-version: 24
+2026-12-08T12:33:49.1829985Z   always-auth: false
+2026-12-08T12:33:49.1830112Z   check-latest: false
+2026-12-08T12:33:49.1831697Z   token: ***
+2026-12-08T12:33:49.1831822Z ##[endgroup]
+2026-12-08T12:33:49.2751972Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+2026-12-08T12:33:49.2754776Z (node:2239) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T12:33:49.2755362Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T12:33:49.2756576Z ##[group]Environment details
+2026-12-08T12:33:49.5844413Z node: v24.22.3
+2026-12-08T12:33:49.5844668Z npm: 11.19.1
+2026-12-08T12:33:49.5844865Z yarn: 1.22.22
+2026-12-08T12:33:49.5845945Z ##[endgroup]
+2026-12-08T12:33:49.6650046Z ##[group]Run python3 -B .github/scripts/evidence_records.py materialize --root .
+2026-12-08T12:33:49.6650513Z [36;1mpython3 -B .github/scripts/evidence_records.py materialize --root .[0m
+2026-12-08T12:33:49.6723388Z shell: /usr/bin/bash -e {0}
+2026-12-08T12:33:49.6723560Z ##[endgroup]
+2026-12-08T12:34:21.3058472Z EVIDENCE_RECORDS_REFUSED: original strict mutation check failed: {'killed': 66, 'crashed': 1, 'survived': 0, 'equivalent': 4, 'invalid': 0, 'stale': 78, 'blocked': 0, 'retired': 3, 'unrun': 0}; M61: geometry-core/parameters.inc 已變(紀錄 e4a734bcf0 / 現行 25fb76c795);#include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M62: #include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M63: geometry-core/parameters.inc 已變(紀錄 e4a734bcf0 / 現行 25fb76c795);#include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M64: geometry-core/parameters.inc 已變(紀錄 e4a734bcf0 / 現行 25fb76c795);#include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M65: geometry-core/parameters.inc 已變(紀錄 e4a734bcf0 / 現行 25fb76c795);#include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M66: #include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline
+2026-12-08T12:34:21.3557138Z ##[error]Process completed with exit code 1.
+2026-12-08T12:34:21.3666598Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-08T12:34:21.3666836Z with:
+2026-12-08T12:34:21.3666958Z   name: native-shard-2
+2026-12-08T12:34:21.3667111Z   path: /home/runner/work/_temp/native-shard-2/
+2026-12-08T12:34:21.3667287Z   if-no-files-found: error
+2026-12-08T12:34:21.3667424Z   retention-days: 14
+2026-12-08T12:34:21.3667550Z   compression-level: 6
+2026-12-08T12:34:21.3667673Z   overwrite: false
+2026-12-08T12:34:21.3667805Z   include-hidden-files: false
+2026-12-08T12:34:21.3667978Z ##[endgroup]
+2026-12-08T12:34:21.4796156Z (node:2281) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T12:34:21.4796623Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T12:34:21.4817130Z ##[error]No files were found with the provided path: /home/runner/work/_temp/native-shard-2/. No artifacts will be uploaded.
+2026-12-08T12:34:21.5533475Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-08T12:34:21.5533721Z with:
+2026-12-08T12:34:21.5533845Z   name: native-logs-2
+2026-12-08T12:34:21.5533992Z   path: /tmp/geometry-tests/run_all-logs/
+2026-12-08T12:34:21.5534155Z   if-no-files-found: error
+2026-12-08T12:34:21.5534291Z   retention-days: 14
+2026-12-08T12:34:21.5534416Z   compression-level: 6
+2026-12-08T12:34:21.5534542Z   overwrite: false
+2026-12-08T12:34:21.5534669Z   include-hidden-files: false
+2026-12-08T12:34:21.5535033Z ##[endgroup]
+2026-12-08T12:34:21.6698110Z (node:2294) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T12:34:21.6698582Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T12:34:21.6723696Z ##[error]No files were found with the provided path: /tmp/geometry-tests/run_all-logs/. No artifacts will be uploaded.
+2026-12-08T12:34:21.7423685Z Post job cleanup.
+2026-12-08T12:34:21.8017059Z [command]/usr/bin/git version
+2026-12-08T12:34:21.8055316Z git version 2.56.1
+2026-12-08T12:34:21.8083382Z Temporarily overriding HOME='/home/runner/work/_temp/3769401b-0435-48a1-9b5d-f9088e588056' before making global git config changes
+2026-12-08T12:34:21.8084571Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T12:34:21.8093556Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T12:34:21.8217455Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T12:34:21.8254124Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T12:34:21.8632980Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T12:34:21.8676682Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T12:34:21.9111220Z Cleaning up orphan processes
+2026-12-08T12:34:21.9360613Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

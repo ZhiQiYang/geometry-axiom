@@ -1,0 +1,32 @@
+from pathlib import Path
+import json,sys,hashlib,subprocess
+ROOT=Path("/dev/shm/geometry-ci-0765/geo318-543")
+DATA=Path("/dev/shm/geometry-ci-0765/geo318-data")
+BIN=Path("/tmp/geometry-ci-0765/binaries/geo318-543")
+sys.path.insert(0,str(ROOT/"tests"))
+import binaries
+binaries.OUT_DIR=BIN
+phase=sys.argv[1]
+source=json.loads((DATA/"P-recovery-source-attestation.json").read_text())
+actual=[]
+for row in source["required_files"]:
+    b=(ROOT/row["path"]).read_bytes()
+    sha=hashlib.sha1(b"blob "+str(len(b)).encode()+b"\0"+b).hexdigest()
+    assert sha==row["sha"],(row["path"],sha,row["sha"])
+    actual.append({"path":row["path"],"sha":sha,"bytes":len(b)})
+snap={"phase":phase,"head":source["head"],"sources":actual,"binaries":{},"python":sys.version,"compiler":subprocess.run(["cc","--version"],text=True,capture_output=True,check=True).stdout.splitlines()[0]}
+snap["capture_note"]="The before identity snapshot was captured during the P suite; the original launcher and runner independently required fresh binaries before starting."
+for name in ("core","bridge"):
+    info=binaries.inspect_one(binaries.BY_NAME[name])
+    assert info.state=="fresh",info.as_dict()
+    exe=BIN/name; side=exe.with_name(exe.name+".fingerprint.json")
+    metadata=json.loads(side.read_text())
+    snap["binaries"][name]={"info":info.as_dict(),"sha256":hashlib.sha256(exe.read_bytes()).hexdigest(),"sidecar_sha256":hashlib.sha256(side.read_bytes()).hexdigest(),"fingerprint":metadata["fingerprint"],"command":metadata["command"],"bound_source_count":len(metadata["files"]),"built_at":metadata["built_at"]}
+if phase=="after":
+    before=json.loads((DATA/"P-recovered-identity-before.json").read_text())
+    assert before["sources"]==snap["sources"]
+    assert before["binaries"]==snap["binaries"]
+    snap["identity_unchanged_from_before"]=True
+(DATA/("P-recovered-identity-"+phase+".json")).write_text(json.dumps(snap,ensure_ascii=False))
+print(json.dumps({"phase":phase,"head":snap["head"],"source_count":len(actual),"binaries":snap["binaries"],"identity_unchanged_from_before":snap.get("identity_unchanged_from_before")},ensure_ascii=False))
+

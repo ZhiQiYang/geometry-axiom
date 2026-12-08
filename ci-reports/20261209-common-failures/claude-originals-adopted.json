@@ -1,0 +1,94 @@
+{
+  "observed_at_utc": "2026-12-08T12:48:33.031Z",
+  "rows": [
+    {
+      "pr": 543,
+      "old_head": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+      "new_head": "834961bb92493d4a5379b8854234301a6b8c6808",
+      "ahead": 1,
+      "behind": 0,
+      "commit_message": "ci: land H1 fixture corrections and preserve measured planning budgets\n\nApply the two existing fixture corrections from 54109f0bb87706267ac581d9c4bd8702c5bb7c7e directly to the original PR branch. The HTTP fixture now answers the existing native view-capabilities handshake and asserts exact read/pick command sequences. Historical accounting still requires the original strict receipt validator and all named positive and counterfeit-receipt assertions.\n\nUpdate only the pair-guide-order withdrawal literal from PR #543 comment 7516755652 to the unique current references.inc statement. Its runner, verdict and BOUNDARY_PAIR_GUIDE_ROUNDTRIP assertion remain unchanged.\n\nRegenerate the canonical reader with the original sync_axiom_reader.py. The generated diff contains three source-trace lines. The axiom source is unchanged.\n\nRe-run the original native importer using the same official API originals and ZIPs. Preserve the larger pre-adoption planning bounds read from 52e9b7613ded9375f2126e84105f52b23955128e for derived-host and source-timber schedule. For X7, use the explicit caller planning choice ceil(original_seconds * 1.25) * 1000, retaining any larger pre-adoption bound. This is an engineering margin choice, not a claimed repository coefficient rule. X7 raw seconds 78.42969965934753 and count 20 come unchanged from run 46930545131 / job 143637647493 / artifact 15635061078; report SHA256 082b98f81dfc90739a932aa922aac602dc9614a992d8192b30d169a97c3aed52. All three source records, raw counts, seconds and artifact hashes remain unchanged. No timeout, exact count or fixed budget assertion is relaxed.\n\nLocal completed validation: unittest runner 19/19; registered derived-host execution 31/31; HTTP routes 2/2; workspace transport 3/3; native-capacity transport 3/3; canonical rebuild and check plus all 53 reader tests. The full local sharding-negative run was interrupted by an execution-environment outage after 187 child reports with no observed errors/skips; completion is not claimed. The new pair-guide-order literal was checked against the unique official source line and the author's 0/1/0 record, but its local rerun remains unverified. Formal CI and fresh mutation evidence must validate this new head.",
+      "files": [
+        {
+          "path": "geometry-guide/公理層-閱讀器.html",
+          "sha": "9d61088b91abf1c161e37d43ec0e4e0e18f2a767"
+        },
+        {
+          "path": "tests/native-costs.d/node__derived_host_presentation.json",
+          "sha": "c5db2eaf9d3e2fb91d28067e109d97ba19a99e50",
+          "patch": "@@ -1,7 +1,7 @@\n {\n   \"kind\": \"ci-report\",\n   \"name\": \"node:derived_host_presentation\",\n-  \"planning_upper_ms\": 6000,\n+  \"planning_upper_ms\": 30000,\n   \"schema\": \"geometry-native-cost/1\",\n   \"source_sha256\": \"76c43beb78956ea766831f9cb93549f2504567dd15aebe9817aca4a0f3595cb5\"\n }"
+        },
+        {
+          "path": "tests/native-costs.d/node__source_timber_schedule.json",
+          "sha": "7d30d4a02de7a3a9606a54b0de68e1ad41daa050",
+          "patch": "@@ -1,7 +1,7 @@\n {\n   \"kind\": \"ci-report\",\n   \"name\": \"node:source_timber_schedule\",\n-  \"planning_upper_ms\": 1000,\n+  \"planning_upper_ms\": 10000,\n   \"schema\": \"geometry-native-cost/1\",\n   \"source_sha256\": \"1fe844571f347046ccd7cbcd5ab7a7e0a2259c2beb878ca03fb5c8440d18f436\"\n }"
+        },
+        {
+          "path": "tests/native-costs.d/py__test_x7_performance.json",
+          "sha": "9719b595f15c5d4a202e53b068222daebac40c6c",
+          "patch": "@@ -1,7 +1,7 @@\n {\n   \"kind\": \"ci-report\",\n   \"name\": \"py:test_x7_performance\",\n-  \"planning_upper_ms\": 157000,\n+  \"planning_upper_ms\": 99000,\n   \"schema\": \"geometry-native-cost/1\",\n   \"source_sha256\": \"a77579d737ce2ee2ec6715f837d2b368aadc5f2ee331a1b3afa24016f18d68eb\"\n }"
+        },
+        {
+          "path": "tests/test_geo318_reading_a_oracle.py",
+          "sha": "f27302937863287468ae9c2418c122ff72bd68f5"
+        },
+        {
+          "path": "tests/test_unittest_runner.py",
+          "sha": "b9915f6f3e03b037a73f4fca5b023fc11add1338"
+        },
+        {
+          "path": "tests/test_workspace_view_server.py",
+          "sha": "636144d13483a0a34555b6b4a42e21cc05b0e214"
+        }
+      ],
+      "converged_codex_branch": "codex/claude/h1-capacity128-20261202-fix-20261209",
+      "converged_codex_head": "e54c27f01cd992c81f159cb46d3518d941617145",
+      "exact_tree": "e50280489ee4f0bb35650fa97cfbe03dd747ed5b"
+    },
+    {
+      "pr": 542,
+      "old_head": "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
+      "new_head": "47cc93b67aa0ac31fe9128bbc057aa520f857bf2",
+      "ahead": 1,
+      "behind": 0,
+      "commit_message": "ci: adopt J5 suite receipts and reviewed historical accounting\n\nUse the unchanged native_registry.py import_ci_cost with official API originals\nand original native-suite-measurement ZIPs. Full suite source/execution bindings\nmatch the current branch; counts and observed seconds come from the originals.\n\nnode:j5_r05_source_diagnostics\n  source head: b234a5b9565cf8d6e4f92b637165274fe57e8ede\n  run/job/artifact: 48056978115 / 147444925654 / 16167982621\n  original ZIP SHA-256: 78be63555a6bffe9db967cc8073c8aa413e864f3a0c3ab93e010c8787a4d1cf9\n  original report SHA-256: e34749ab0222e54b9fce916d8616cb935ac2dca8a9316a18652a16f9096120f2\n  observed seconds: 0.23350143432617188\n  count: 13\n\npy:test_axiom_layering_draft\n  source head: b234a5b9565cf8d6e4f92b637165274fe57e8ede\n  run/job/artifact: 48053361580 / 147432479747 / 16164592126\n  original ZIP SHA-256: f2c92e4dd79fe08f4303c7bd803cdf0a02840b60d08f664cc29cdfb611f21ebe\n  original report SHA-256: 81f266c5157549928457d711cbc2ffa6d85708e6639850c6ecdb9c93b0ce0097\n  observed seconds: 0.7521977424621582\n  count: 16\n\nPlanning upper margins preserve any existing cost budget and use max(old upper, 1000, ceil(original seconds * 2) * 1000).\nThe content-addressed evidence retains original API JSON, original ZIP bytes\nand complete report bindings.\n\nValidation: original importer and every imported receipt recheck passed;\nload_registry(allow_pending=True) passed; git diff --cached --check passed.\nload_registry: passed\ntiming_profile: passed\nRemaining pending suites: .\n\nAdopt the unchanged historical-accounting fixture from commit\n7bd75e5f5f2591097d37bfc2bbd269c652cd8e69, blob 2603146597bd0319f590f8f8c714183d0e608f9a.\nIts 19 original unittest methods, fixed historical budget, named ownership and\ncounterfeit-cost guards remain intact. Original unittest run: 19/19, zero skip.\nFull registered derived-host execution (both declared files): 31/31, zero skip.\n\nOnly six importer-generated receipt/census files and that existing fixture patch\nchange. The Python fixture change requires fresh mutation bridge evidence for\nthis new head; previous mutation evidence is not claimed current.",
+      "files": [
+        {
+          "path": "tests/native-costs.d/node__j5_r05_source_diagnostics.json",
+          "sha": "faaef27e676b610ebb7d4d181e29798bad9cd2dd",
+          "patch": "@@ -0,0 +1,7 @@\n+{\n+  \"kind\": \"ci-report\",\n+  \"name\": \"node:j5_r05_source_diagnostics\",\n+  \"planning_upper_ms\": 1000,\n+  \"schema\": \"geometry-native-cost/1\",\n+  \"source_sha256\": \"c7d8179abe88718cbcabc189929da797780fec6c6712395210ff92408c40059c\"\n+}"
+        },
+        {
+          "path": "tests/native-costs.d/py__test_axiom_layering_draft.json",
+          "sha": "df0baa14f2edaedf0849bb66bca838407e621e4e",
+          "patch": "@@ -0,0 +1,7 @@\n+{\n+  \"kind\": \"ci-report\",\n+  \"name\": \"py:test_axiom_layering_draft\",\n+  \"planning_upper_ms\": 2000,\n+  \"schema\": \"geometry-native-cost/1\",\n+  \"source_sha256\": \"37d5cb39bdce93ff03c0707a6fd65430c1061565a8e63c153002e89c4aa69173\"\n+}"
+        },
+        {
+          "path": "tests/registry-evidence/native/37d5cb39bdce93ff03c0707a6fd65430c1061565a8e63c153002e89c4aa69173.json",
+          "sha": "d268283de2f55654d414de440eacf66729034400"
+        },
+        {
+          "path": "tests/registry-evidence/native/c7d8179abe88718cbcabc189929da797780fec6c6712395210ff92408c40059c.json",
+          "sha": "5cffa4c1d47be0120a1149d661c211c0b97f9328"
+        },
+        {
+          "path": "tests/suites.d/node__j5_r05_source_diagnostics.json",
+          "sha": "8d3e59e08ed509912615a49c1f6b74c118512fbb"
+        },
+        {
+          "path": "tests/suites.d/py__test_axiom_layering_draft.json",
+          "sha": "cc7f5df77e63547dd201e3bdfc9ef4f1037adbb2"
+        },
+        {
+          "path": "tests/test_unittest_runner.py",
+          "sha": "2603146597bd0319f590f8f8c714183d0e608f9a"
+        }
+      ],
+      "converged_codex_branch": "codex/claude/j5-apply-20261202-fix-20261209",
+      "converged_codex_head": "e4910cb44e46360d8af23c91e9b9ae5a83b62e46",
+      "exact_tree": "b74f82b47911a44091729b3a5b5d220af502da40"
+    }
+  ],
+  "a1_alternative_status": "97b3df62 is superseded and retired from the current H1 fix branch; preserve original fixed assertion and author's existing planning-budget solution.",
+  "review_blob": "07097772fe62e2d2e230262079b5dd1cd70ed951"
+}

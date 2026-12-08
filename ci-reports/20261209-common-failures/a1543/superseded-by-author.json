@@ -1,0 +1,105 @@
+{
+  "schema": "geometry-ci-fix-supersession/1",
+  "pr543": {
+    "head": "834961bb92493d4a5379b8854234301a6b8c6808",
+    "parent": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+    "commit_url": "https://github.com/ZhiQiYang/geometry-axiom/commit/834961bb92493d4a5379b8854234301a6b8c6808",
+    "preserved_fix_blobs": {
+      "geometry-guide/公理層-閱讀器.html": "9d61088b91abf1c161e37d43ec0e4e0e18f2a767",
+      "tests/test_geo318_reading_a_oracle.py": "f27302937863287468ae9c2418c122ff72bd68f5",
+      "tests/test_unittest_runner.py": "b9915f6f3e03b037a73f4fca5b023fc11add1338",
+      "tests/test_workspace_view_server.py": "636144d13483a0a34555b6b4a42e21cc05b0e214"
+    },
+    "budget_changes": [
+      {
+        "suite": "node:derived_host_presentation",
+        "path": "tests/native-costs.d/node__derived_host_presentation.json",
+        "from_budget_ms": 6000,
+        "to_budget_ms": 30000,
+        "source_sha256_unchanged": "76c43beb78956ea766831f9cb93549f2504567dd15aebe9817aca4a0f3595cb5",
+        "observed_seconds": 2.8221025466918945,
+        "observed_count": 31,
+        "strict_margin_static_check": true,
+        "origin": {
+          "run": 46934837763,
+          "job": 143653521977,
+          "artifact": 15637498198
+        }
+      },
+      {
+        "suite": "node:source_timber_schedule",
+        "path": "tests/native-costs.d/node__source_timber_schedule.json",
+        "from_budget_ms": 1000,
+        "to_budget_ms": 10000,
+        "source_sha256_unchanged": "1fe844571f347046ccd7cbcd5ab7a7e0a2259c2beb878ca03fb5c8440d18f436",
+        "observed_seconds": 0.21857810020446777,
+        "observed_count": 16,
+        "strict_margin_static_check": true,
+        "origin": {
+          "run": 46930545343,
+          "job": 143637654424,
+          "artifact": 15635091371
+        }
+      },
+      {
+        "suite": "py:test_x7_performance",
+        "path": "tests/native-costs.d/py__test_x7_performance.json",
+        "from_budget_ms": 157000,
+        "to_budget_ms": 99000,
+        "source_sha256_unchanged": "a77579d737ce2ee2ec6715f837d2b368aadc5f2ee331a1b3afa24016f18d68eb",
+        "observed_seconds": 78.42969965934753,
+        "observed_count": 20,
+        "strict_margin_static_check": true,
+        "origin": {
+          "run": 46930545131,
+          "job": 143637647493,
+          "artifact": 15635061078
+        }
+      }
+    ]
+  },
+  "budget_rule": {
+    "source_head": "834961bb92493d4a5379b8854234301a6b8c6808",
+    "native_registry_blob": "33c7af2bee50cb26a70b49f579c9de54dd33f817",
+    "lines": [
+      941,
+      942,
+      943,
+      944,
+      945,
+      976,
+      977,
+      978
+    ],
+    "rule": "planning_upper_ms is a caller-selected integer upper margin, requiring observed_seconds*1000 < planning_upper_ms < 1200000. It is not required to equal the measured runtime or a fixed ceil multiplier.",
+    "support": "native_shards.py L78–82 also states upper bounds are conservative planning weights; retained historical observations are distinct.",
+    "previous_head": "52e9b7613ded9375f2126e84105f52b23955128e",
+    "previous_budgets": {
+      "node_derived_host_presentation": 30000,
+      "node_source_timber_schedule": 10000,
+      "py_test_x7_performance": null
+    },
+    "x7_note": "52e pre-adoption X7 cost file returns 404. X7 is not a restored original budget: author changes 157000→99000 using ceil(78.42969965934753*1.25)*1000 as an explicitly chosen engineering margin; 1.25 is not a repository coefficient rule."
+  },
+  "decision": {
+    "a1_dynamic_projection_commit": "97b3df62adcdd10708d0ecf70e657a10015795e2",
+    "a1_dynamic_projection_blob": "2adeaa77249877c96e2bf62e31c256a637cf6fa4",
+    "status": "superseded_by_original_pr_author_solution",
+    "recommend_adopting_a1_dynamic_projection": false,
+    "rationale": "Original PR now preserves the existing valid 30000 planning bound with the same fresh receipt, retains the original A1 assertion and has already adopted the required HTTP/generic/reader/pair corrections. The extra dynamic projection is unnecessary for this batch.",
+    "minimal_convergence": "Treat 834961bb as authoritative original-PR state. If retaining a ready-to-adopt codex fixfork, align its source tree with 834961bb, keep history, and mark the earlier A1 projection as superseded. Do not ask the author to adopt the obsolete A1 test change or copy it to other PRs."
+  },
+  "pr542": {
+    "head": "47cc93b67aa0ac31fe9128bbc057aa520f857bf2",
+    "parent": "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
+    "commit_url": "https://github.com/ZhiQiYang/geometry-axiom/commit/47cc93b67aa0ac31fe9128bbc057aa520f857bf2",
+    "generic_runner_blob": "2603146597bd0319f590f8f8c714183d0e608f9a",
+    "adopted_suites": [
+      "node:j5_r05_source_diagnostics",
+      "py:test_axiom_layering_draft"
+    ],
+    "status": "original_pr_already_adopted_equivalent_generic_fix_and_two_receipts",
+    "recommendation": "Skip reapplying the generic correction; use current original-head CI readback."
+  },
+  "limitations": "Read-only source/commit/receipt inspection. No ref, commit, comment or test run performed in this task. The three margin inequalities are statically verified against unchanged recorded seconds; author-reported tests are not relabeled as our own executions. Final current-head CI remains authoritative."
+}

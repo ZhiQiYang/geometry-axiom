@@ -4,11 +4,15 @@
 
 ## 交付狀態
 
-已推送既有 b 類缺陷的共因修正：documents 啟動錯誤依賴 Canvas 成本、Z3 測具錯用 preview owner、H4 當前契約擋住固定歷史負測具，正式收據放行後才露出的歷史 suite 分類錯誤，以及 H1 HTTP 測具未回覆既有能力查詢、閱讀器生成追溯資料過期，以及 A1 歷史測試硬綁舊量測成本；pair-guide 撤回掛點的單行修正也已推送，完整 P 實跑結果因環境離線未確認。另外修正本輪 driver 變動漏同步的兩個作者架構來源 pin。共用 documents 修正在 main 的共同基底只做一次，傳入八張受影響的 codex PR；H4 專屬修正在 H4 見證基底修一次，只傳入 #562。所有遠端 commit 與變更檔案均已讀回，詳見 [push-trace.json](push-trace.json)、[第一次傳播核對](documents/propagation-audit.json)及[來源 pin 傳播核對](documents/P2-propagation-audit.json)。
+已推送七類保留在最終分支的 b 類修正：documents 啟動誤依賴 Canvas 成本、Z3 測具 preview owner、H4 當前契約誤套固定歷史負測具、正式收據放行後的歷史 suite 分類、H1 HTTP 能力查詢 mock、H1 閱讀器生成追溯資料，以及 H1 pair-guide 撤回掛點。pair-guide 已在環境恢復後補齊原完整 P：21/21、0 skip、exit0，五個 native 撤回均為 0→1→0。另修正本輪 driver 改動漏同步的兩個作者來源 pin。
 
-沒有宣告整批 CI 全綠。八項原有 b 類修正中，pair-guide 的完整 P 結果仍未確認；其餘各項的已取得實測及剩餘 a 類界線分別列出。正式 census、Canvas 成本、ME／AE 原件的量測及採入屬 a 類，依本批分工只列清單交包 35：[獨立清單](package35-checklist.md)。作者來源 pin 是本次程式改動需要同步的來源登錄；它不等於正式 AE 收據。最後一節按每張實際最新 head 讀回 CI，不沿用舊 head 的綠燈。
+第八個曾觀察到的 b 類問題是 H1 的 A1 成本比較衝突。原作者後來在 834961bb 保留既有規劃預算，已解掉衝突；本輪先前的動態斷言方案 97b3df62 已退役，最終分支保留原具名固定斷言。完整演變和原驗證留存，不要求重做已完成項目。
 
-本輪未合併或關閉任何 PR，未修改公理層.md，未新增功能，未實作待使用者決定的規則。claude/ 原分支維持原樣；#542／#543 的適用修正以 codex/<原分支名>-fix-20261209 另推分支，並在原 PR 留言連結。#542 的產品 readFault 修正已由 #569 承接，本批沒有複製該產品補丁。層級維持 L2，不是可合併結論。
+共同 documents 修正在 main 的共同基底做一次，傳入八張受影響的 codex PR；Z3／H4 專屬修正在 H4 見證基底做一次，只傳入 #562。歷史分類重用 #561 已有修法，僅傳入仍缺少該修法的分支。所有推送、變更檔案與父鏈已讀回；詳見 [push-trace.json](push-trace.json)、[documents 傳播核對](documents/propagation-audit.json)、[來源 pin 傳播核對](documents/P2-propagation-audit.json)。
+
+**沒有宣告整批 CI 全綠。** 最後快照是 2026-12-08 20:48:33（Asia/Taipei）；所有 Geometry integration run 仍未結束。該快照已完成而失敗的 45 個 job，第一失敗均為 a 類正式收據或其上游衍生。排隊中的測試，以及新 head 尚未重新執行的項目，不能推定通過。正式 census、Canvas 成本、ME／AE 原件仍只列清單交包 35；作者來源 pin 不等於 AE 收據。
+
+本輪沒有合併、關閉或新開 PR，沒有修改公理層.md，沒有新增功能，也沒有實作待拍板規則。本輪未寫入 claude/ 原 refs；#542／#543 修正依要求推到 codex/<原分支名>-fix-20261209 並留言指向。後來他人已在原 PR 採入修正，本輪再將兩個 codex 分支收斂為與該原 head **完全相同的 Git tree**：#542 為 e4910cb4／原 47cc93b6；#543 為 e54c27f0／原 834961bb。#542 的產品 readFault 補丁仍由 #569 承接，沒有再複製。這是程式修正與驗證交付，不是可合併結論。
 
 ## 1. 每個失敗 job 的第一失敗行
 
@@ -50,8 +54,8 @@
 | b4：歷史 suite 分類 | 手列 fragment_additions 漏掉已嚴格驗證的 node:j5_r05_source_diagnostics，baseline 在 R396 先失敗 | 重用 #561 已有動態分類，完整 registry 兩檔 30/31 → 31/31，原偽成本裁判仍拒絕。 |
 | b5：H1 HTTP 測具 | view/read 新增能力查詢，舊 mock 把單字 view-capabilities 當 kind/path，提前回 INVALID | 只有 #543 受影響；新 codex 修分支 T 1/2 → P 2/2，相關 transport 3/3。 |
 | b6：H1 閱讀器產物過期 | H1 來源函式已新增／改名，生成 HTML 還是 main 舊版本 | 原 53 項 44/53 → 53/53；只用原官方生成器更新 D6／D6a／D9 三個來源追溯列。 |
-| b7：H1 pair-guide 負控制掛點 | readiness 重構後舊測具仍找原來源句，沒有真的執行目標撤回 | 已推唯一定位字串修正；T 20/21。P 完整結果因環境 offline 未確認，不能報 21/21；原 CI 根因仍是 b，驗證另受 d 阻塞。 |
-| b8：H1 成本斷言硬綁舊量測 | 正式成本已重測為 6000ms，測具仍拿固定 30000ms 比較 | 改和原 strict verified 投影比對；19/19 與 31/31，缺原收據與 added 錯值仍精確拒絕。 |
+| b7：H1 pair-guide 負控制掛點 | readiness 重構後舊測具仍找原來源句，沒有真的執行目標撤回 | 已推唯一定位字串修正；原完整 21 項 T 20/21 → P 21/21，五個 native 撤回 0→1→0。恢復後補齊原件，原環境阻塞已解除。 |
+| b8：H1 成本與既有具名斷言衝突 | 中途 head 將 derived_host 規劃預算換成 6000ms，固定斷言仍為 30000ms | 原作者 834961bb 保留原規劃預算，已消化；原固定斷言保留。先前 97b3df62 動態替代方案退役，最終 e54c27f0 不含該變更。 |
 | c：基底／前置 | H4／H3／H5 見證基底、#566→#567→#574、#539／#540 前置 | 記錄真正依賴，缺陷提到最低適用基底；不能說 main 本來全紅。 |
 | d：取消／環境 | #575 browser 被取消；本機磁碟與服務中斷；舊 timeout 需現行實跑判斷 | 取消不等於產品測試失敗或成功。未確認發起者，不把後續連線拒絕當根因。 |
 
@@ -106,9 +110,9 @@ H4 的固定負測具源自 #539／#533，刻意沒有後來新增的 35 套 H4�
 | #574 | framing_openings_session 前置；另有本片 py:test_r03_beam_wrap_geometry_oracle pending | COST_SOURCE | ME 149 stale。 |
 | #575 | 本片三份 census 已採入 | 初查 browser cancelled，最新 run 另讀 | 9f9c231 已由他人採入原來源 ME／AE，88f6e9ee 另補文件，跳過重做；本輪測具來源變動後，dd8d878 新 CI 再報 78 stale ME，須按最後裁判閉包重核。 |
 | #565 | o467_touch_controller 等九份，見下表 | 初查雙片及文件綠 | 0eda6bb 已由他人採入同來源 ME／AE；九份 census 仍未補，新 registry 再次確認 o467_touch_controller。 |
-| #569 | 初查 j5_r05_source_diagnostics；後由 25b5e5c 採入，跳過重做 | 初查全部 browser 綠 | 初查缺 AE，已由同一後續 commit 採入；看新 CI。 |
-| #543 | 8f52110 已由他人採入 X7=20、derived_host=31、source_timber=16 的三份 census／成本，跳過重做 | 初查全部 browser 綠 | 放行後顯露 HTTP、reader、負控制掛點與歷史成本比較等 b；新修分支與各項驗證另列。 |
-| #542 | node:j5_r05_source_diagnostics | 初查全部 browser 綠 | 初查 freshness 綠；同功能補丁已由 #569 承接，不複製產品修正。 |
+| #569 | 初查 j5_r05_source_diagnostics；後由 25b5e5c 採入，跳過重做 | 初查全部 browser 綠 | 原 AE 已由同一 commit 採入；本輪歷史測具變動後，60bb549 的 native4 已實報 78 stale ME，按最後裁判閉包重核。 |
+| #543 | 他人已採入 X7=20、derived_host=31、source_timber=16 的三份 census／成本；834961bb 另完成既有預算整合，跳過重做 | 初查全部 browser 綠 | HTTP／reader／pair-guide／歷史分類已由他人採入原 PR；新的 ME／AE 是否符合最後來源，待原門完成；本輪不另造收據。 |
+| #542 | 47cc93b6 已由他人採入 node:j5_r05_source_diagnostics=13、py:test_axiom_layering_draft=16，從待補清單移除 | 初查全部 browser 綠 | 共同歷史分類已由他人採入；新來源 ME／AE 仍按最後 head 重核。產品 readFault 補丁由 #569 承接。 |
 
 #565 九份待 census：node:o467_touch_controller、py:test_axiom_traceability、py:test_geometry_properties、py:test_j3_native_registry_git、py:test_mutation_fragments、py:test_r03_mutation_coverage、py:test_x3_r43_kernel、py:test_z5_probe_contracts、py:test_z6_suspended_ceiling。[來源與採入原件](upper/summary.md)
 
@@ -120,7 +124,7 @@ H4 的固定負測具源自 #539／#533，刻意沒有後來新增的 35 套 H4�
 | #562 node:z3_frontend_lifecycle | 宣告 pending-ci-census；正式成本片段目前不存在，原量測/importer 應建立。局部 30/30 不冒充正式 census。 |
 | #562 py:test_unittest_runner | 宣告仍歷史 count19，原 H4 基底與修後結構均有 20 tests；本修未增減 test。原 historical-timings 成本需重核，不手改 expected。 |
 | 八張共同 driver／manifest 的 AE | 兩個作者 source pin 已合法更新；完整 AE 的輸入因此變更，正式 bundle 應在各真正適用輸入上重跑並採入。 |
-| #562 頂層 Python 測具的 ME | 由原完整守門按最後來源重核；不能因只改測試而自行認定舊 ME 可沿用。 |
+| 各分支頂層 Python 測具的 ME／suite 來源成本 | Z3、H4、共同歷史分類及 H1 測具改動後，按最後完整來源閉包重核。#575／#569 新 CI 已重新報 78 stale；不能因只改測試而沿用舊 ME。包 35 依正式 suite inputs 判斷，不手填 count 或來源 hash。 |
 
 ### 已有原件，避免重跑或重造
 
@@ -159,7 +163,7 @@ main 16f64b65 的 [run46739198102](https://github.com/ZhiQiYang/geometry-axiom/a
 
 #575 native complete 的 log 本輪最終已取得：L480 為 Total of 0 artifact(s) downloaded，L492 為 ValueError: 缺少原始分片收據。六片先被 78 stale ME 擋住，彙整沒有原件可驗；原 coverage 撤回與 archive A01–A06 自測仍通過，歸 a 衍生。[完整 log](upper/pr575-native-complete.log)
 
-本機一度發生磁碟滿、暫存服務／工作樹中斷。只在恢復並取得完整 stdout 後才報上列實測成功，這些本機限制不能拿來替遠端 CI 免責。其餘未直接執行的全量 native／Canvas，仍不可由局部綠推定全綠。#543 的歷史 I/O 抖動沒有在本批重跑，不提高預算。
+本機一度發生磁碟滿、暫存服務／工作樹中斷。pair-guide 最初因此未取得 P 結果；恢復後已補齊完整 21/21、原 stdout、結束碼、五個撤回與測前後身分，這個驗證缺口已解除。這些本機限制不能拿來替遠端 CI 免責。其餘未直接執行的全量 native／Canvas，仍不可由局部綠推定全綠。#543 的歷史 I/O 抖動沒有在本批重跑，不提高預算。
 
 
 ## 8. 收據解除後新增的真失敗
@@ -184,7 +188,7 @@ main 16f64b65 的 [run46739198102](https://github.com/ZhiQiYang/geometry-axiom/a
 
 #542 的共同歷史修正另在 [codex/claude/j5-apply-20261202-fix-20261209](https://github.com/ZhiQiYang/geometry-axiom/tree/codex/claude/j5-apply-20261202-fix-20261209)，commit [7bd75e5f](https://github.com/ZhiQiYang/geometry-axiom/commit/7bd75e5f5f2591097d37bfc2bbd269c652cd8e69)，只改 test_unittest_runner.py。原產品 readFault 仍沿 #569 收斂，不重做。
 
-已在原 PR 提供可用修正連結：[#542 留言](https://github.com/ZhiQiYang/geometry-axiom/pull/542#issuecomment-7516276188)、[#543 留言](https://github.com/ZhiQiYang/geometry-axiom/pull/543#issuecomment-7516276676)。後續四項補丁與未確認界線已另在 [#543 更新留言](https://github.com/ZhiQiYang/geometry-axiom/pull/543#issuecomment-7517195086) 指向新 head 95f09c62。沒有新開 PR。原 claude PR 的 CI 與新修正分支分開記；現有 [Geometry integration trigger](https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/.github/workflows/integration-tests.yml) 僅 pull_request 與 main push，新分支未自然觸發整合 CI，不能宣稱其遠端已綠。
+已在原 PR 提供可用修正連結：[#542 留言](https://github.com/ZhiQiYang/geometry-axiom/pull/542#issuecomment-7516276188)、[#543 留言](https://github.com/ZhiQiYang/geometry-axiom/pull/543#issuecomment-7516276676)。沒有新開 PR。原 claude PR 的 CI 與新修正分支分開記；現有 [Geometry integration trigger](https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/.github/workflows/integration-tests.yml) 僅 pull_request 與 main push，新分支未自然觸發整合 CI，不能宣稱其遠端已綠。
 
 
 ### b6：H1 閱讀器追溯產物未重建
@@ -197,21 +201,23 @@ P 已推至既有 H1 fix 分支：[1ee086ee](https://github.com/ZhiQiYang/geomet
 
 
 
-### b7：H1 pair-guide 負控制掛點過期，P 完整驗證受環境阻塞
+### b7：H1 pair-guide 負控制掛點過期，完整 P 已補齊
 
-#543 新 native1 的第一失敗是 pair-guide-order 找不到唯一來源句。根因來自 H1 308e88d9 的 readiness 索引重構：等義守門由即時 boundary-pair 查詢改為 ready->grouped，測具仍指定舊 literal，尚未進到真正的撤回裁判。13 張逐檔比較後只有 #543 使用新來源，其餘 12 張仍匹配原掛點，沒有複製修改。
+#543 新 native1 的第一失敗是 pair-guide-order 找不到唯一來源句。根因來自 H1 308e88d9 的 readiness 索引重構：等義守門由即時 boundary-pair 查詢改為 ready->grouped，測具仍指定舊 literal，尚未進入撤回裁判。13 張逐檔比較，只有 #543 使用新來源；其餘 12 張仍匹配原掛點，沒有複製修改。
 
-唯一修正 [95f09c62](https://github.com/ZhiQiYang/geometry-axiom/commit/95f09c62ed9174a4986d6998830ff0b436069dff) 已接在 97b3df62 後推上既有 H1 fix 分支，只改 tests/test_geo318_reading_a_oracle.py +1/-1 的 before 定位字串。產品、count(before)==1、原場景、guide roundtrip 原裁判、baseline→withdrawn→restored、21 個測試方法與原 1200 秒上限均保留；208 個執行來源中其餘 207 檔 bytes 相同。
+P [95f09c62](https://github.com/ZhiQiYang/geometry-axiom/commit/95f09c62ed9174a4986d6998830ff0b436069dff) 只改 tests/test_geo318_reading_a_oracle.py +1/-1 的 before 定位字串。產品、count(before)==1、原場景、guide roundtrip 裁判、baseline→withdrawn→restored、21 個測試方法及原 1200 秒上限均保留；208 個執行來源的其餘 207 檔完全相同。
 
-原正式 21 項 T 已完整重現 **20 過／1 失敗／0 skip**，唯一失敗與 CI 相同。P 已啟動相同原套件，但環境轉為 offline 後，沒有讀到完整 stdout、JSON 與正常結束碼。**P 完整結果未確認；不報 21/21，也不報此撤回已被原裁判成功抓到。** 兩位獨立來源核對支持新舊守門等義，但不能代替這個執行結果。原 CI 是 b 類測具缺陷；本輪尚未完成的實跑另受 d 類環境限制。[根因與限制](pair-guide543/summary.md)、[唯一補丁](pair-guide543/P.patch)、[T 原結果](pair-guide543/T-result.json)、[獨立核對](h543-independent-patch-reviews.json)。
+原完整 T 為 **20/21、0 skip**，唯一失敗與 CI 相同。最初 P 執行中遇到 VM 離線，當時不能確認；恢復後重建同一來源，按原命令取得 **P 21/21、0 skip、exit0、117.13 秒**。五個 native 撤回均為 **0→1→0**；pair-guide 由原 BOUNDARY_PAIR_GUIDE_ROUNDTRIP 裁判拒絕，builder／checker 原負控制同樣保留。core／bridge 來源與執行檔身分核對一致，freshness 通過。完整 before 雜湊快照是在 P 執行期間捕捉；原 launcher 另有啟動前 fresh 檢查，沒有將該完整快照冒稱為啟動前取得。兩位獨立核對覆核完整 raw log 與來源閉包。[恢復後完整報告](pair-guide543/P-recovered-summary.md)、[P stdout](pair-guide543/P-recovered.log)、[P 結果](pair-guide543/P-recovered-result.json)、[身分核對](pair-guide543/P-recovered-attestation.json)、[獨立覆核](h543-independent-patch-reviews.json)。
 
-### b8：H1 正式成本更新後，歷史測試仍硬綁舊實測值
+原作者 834961bb 採入相同 f2730293 測具 blob；最終 codex e54c27f0 與原作者 tree 完全相同。對最後 head 的 208 檔執行閉包核對，除了該已測補丁，與 T 的其餘來源不變；因此上述 P 覆蓋最後內容。[最後 head 閉包證明](pair-guide543/final-converged-head-closure.json)。歷史離線記錄留存於 [原摘要](pair-guide543/summary-before-recovery.md)，不再列為目前未完成項目。
 
-#543 新 native1 的原 Python runner 19 項中，test_workspace_historical_budget 在 A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS 失敗。完整原 artifact 顯示，測具硬碼 node:derived_host_presentation 的 30000ms，而該 head 已採入完整 31 項的正式 6000ms 收據；py:test_derived_host_read_model 仍為 21000ms。另 12 張的同項成本都仍是 30000ms，因此此項只修 H1。
+### b8：A1 成本衝突由原作者預算方案消化，動態替代方案退役
 
-P [97b3df62](https://github.com/ZhiQiYang/geometry-axiom/commit/97b3df62adcdd10708d0ecf70e657a10015795e2) 只有 tests/test_unittest_runner.py +3/-1：該具名對照的預期值改取函式前面已由原 timing_profile 嚴格驗過的 verified 成本投影；不是把硬碼改成 6000，也沒有改正式成本或收據。原 A1 存在／順序檢查、完整 verified==added、歷史分類與負測具均保留。
+中途 8f521106 的 native1 在 A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS 失敗：derived_host 的規劃上限變為 6000ms，具名斷言仍要求原 30000ms。本輪曾推 [97b3df62](https://github.com/ZhiQiYang/geometry-axiom/commit/97b3df62adcdd10708d0ecf70e657a10015795e2)，以原 strict verified 投影取代固定預期；當時 Python 18/19→19/19、正式 node 兩檔 30/31→31/31，原缺收據與 added=6001 負控制均拒絕。這些只作歷史方案實測保留。[歷史原件](a1543/summary-before-convergence.md)。
 
-固定 54109f0b 的原完整 Python 19 項 **18/19 → 19/19**；正式 derived_host 兩檔 31 項 **30/31 → 31/31**，均零 skip。原 adversary 在拿掉正式成本後仍被原 timing_profile 拒絕；只把 added seam 的 6000 改成 6001，仍由原 A1 具名斷言拒絕，前後 baseline 綠。本輪 reader HTML 不在這些測試的收據綁定來源內，沒有把局部結果冒稱新 fork 全 CI。[根因與原件](a1543/summary.md)
+後來原作者在 [834961bb](https://github.com/ZhiQiYang/geometry-axiom/commit/834961bb92493d4a5379b8854234301a6b8c6808) 採入較小方案：derived_host 保留原 30000ms、source_timber 保留原 10000ms 規劃預算，因此原 A1 固定斷言即可通過。原 validator 要求 observed_s*1000 < upper < 1200000，沒有要求採最小捨入值。X7 的 99000ms 是該作者採入的規劃上限；舊 52e head 沒有該成本片段，不能稱為恢復舊 X7 值，也不能把作者自行選的 1.25 係數說成公理或官方公式。本輪沒有重選預算、改 raw source_sha/count/seconds 或建立正式收據。
+
+本輪已在 [e54c27f0](https://github.com/ZhiQiYang/geometry-axiom/commit/e54c27f01cd992c81f159cb46d3518d941617145) 收斂至原作者完整 tree，runner 恢復 b9915f6f，保留原固定斷言；**97b3df62 的動態變更已從最終內容移除，不再建議採入**。這也避免兩張分支保留不同解法。[獨立退役審核](a1543/superseded-by-author.json)、[原分支採入差異](claude-originals-adopted.json)。原作者留言／commit 所列全套實跑與本輪親跑結果分開；本輪未重跑原作者最後 head 的所有測試。
 
 ### 後續外部採入，已核對並跳過
 
@@ -221,70 +227,88 @@ P [97b3df62](https://github.com/ZhiQiYang/geometry-axiom/commit/97b3df62adcdd107
 
 #574 隨後也在本輪 cc9a8cbb 上新增純收據提交 [f9fe9419](https://github.com/ZhiQiYang/geometry-axiom/commit/f9fe94193c531e9bbf4be493c152475dcc8729ae)，採入與 #567 相同的八筆既有量測。相對 ours 精確 ahead1／behind0，24 個檔案皆在 suites.d、native-costs.d、registry-evidence/native；來源修正全部保留，本輪不重做。這八筆是另一 PR 的採入，不另算新測試；framing_openings_session 等前置及本片 beam-wrap oracle 仍待 census。其新 head CI 當時 pending、尚無 job。[完整差異與現況](external-head574.json)
 
-## 9. 最後逐張 CI 與推送讀回
+
+### #542／#543 原分支已由他人採入，兩個修分支已收斂
+
+#542 的 [47cc93b6](https://github.com/ZhiQiYang/geometry-axiom/commit/47cc93b67aa0ac31fe9128bbc057aa520f857bf2) 已採入共同歷史分類，以及 node:j5_r05_source_diagnostics=13、py:test_axiom_layering_draft=16 兩份 native census／成本。本輪跳過重做；只將 codex fork 更新到 [e4910cb4](https://github.com/ZhiQiYang/geometry-axiom/commit/e4910cb44e46360d8af23c91e9b9ae5a83b62e46)，兩邊 tree 同為 b74f82b47911a44091729b3a5b5d220af502da40。
+
+#543 的 [834961bb](https://github.com/ZhiQiYang/geometry-axiom/commit/834961bb92493d4a5379b8854234301a6b8c6808) 已採入本輪 HTTP、共同歷史分類、閱讀器及 pair-guide 的相同 blobs，並由原作者處理上述預算。codex fork [e54c27f0](https://github.com/ZhiQiYang/geometry-axiom/commit/e54c27f01cd992c81f159cb46d3518d941617145) 與原分支 tree 同為 e50280489ee4f0bb35650fa97cfbe03dd747ed5b。兩次 fork 更新均以舊 codex head 為第一 parent、原作者新 head 為另一 parent，遠端 tree 與 ref 讀回一致；本輪沒有寫入 claude refs。[完整差異與原件](claude-originals-adopted.json)
+
+兩個原 PR 的最新 CI 已重新讀回；#543 為 pending、尚無 jobs，#542 為 9 jobs queued。這些新 head 沒有沿用舊 head 的四個 b 紅燈，也沒有因尚無失敗就宣告綠燈。兩個 codex fork 自身沒有新 PR，整合工作流不因其 push 自動啟動；原 PR 的同 tree CI 是目前待完成的遠端驗證。
 
 
-讀回時間：**2026-12-08 20:34:12（Asia/Taipei）**。下表 head 由 PR API 重新取得，再只查該 head 的 pull_request workflow runs 與最新 attempt jobs。排隊或尚無 jobs 不是通過；其他人採入收據的後續 head 另列，沒有以本輪較舊 head 的結果代替。
+## 9. 各 PR 最後 CI 讀回
 
-| PR | 最後實際 head | 本輪推送／修正 fork | Geometry integration | 已建立 jobs 的實際狀態 | documents | 尚卡群組／界線 |
-|---|---|---|---|---|---|---|
-| [#560](https://github.com/ZhiQiYang/geometry-axiom/pull/560) | [3269f1dd](https://github.com/ZhiQiYang/geometry-axiom/commit/3269f1dd0822ddebb921d9026758fb14266df11d) | [3269f1dd](https://github.com/ZhiQiYang/geometry-axiom/commit/3269f1dd0822ddebb921d9026758fb14266df11d) | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049981713) | 1 success／9 failure／1 in_progress／7 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049981713/job/147443569885) | a：b183 native 來源失效、Canvas 成本來源、AE 原件；documents 遠端仍排隊。 |
-| [#562](https://github.com/ZhiQiYang/geometry-axiom/pull/562) | [66f97dbd](https://github.com/ZhiQiYang/geometry-axiom/commit/66f97dbde41b7ca37ea370da2f5f3d929597d1ff) | [66f97dbd](https://github.com/ZhiQiYang/geometry-axiom/commit/66f97dbde41b7ca37ea370da2f5f3d929597d1ff) | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050049808) | 1 success／6 failure／10 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050049808/job/147436298517) | a：h4_pf4b_bridge census、149 stale ME；H4 單檔尚有兩項 Canvas 成本拒絕。 |
-| [#563](https://github.com/ZhiQiYang/geometry-axiom/pull/563) | [5ae2b49e](https://github.com/ZhiQiYang/geometry-axiom/commit/5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb) | [5ae2b49e](https://github.com/ZhiQiYang/geometry-axiom/commit/5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb) | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050023142) | 1 success／7 failure／1 in_progress／8 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050023142/job/147433733639) | a：h3_skeleton_ui census、78 stale ME；c：H3 前置。 |
-| [#561](https://github.com/ZhiQiYang/geometry-axiom/pull/561) | [5927a240](https://github.com/ZhiQiYang/geometry-axiom/commit/5927a24033d3f9c81799f63ade35ce1db322eabe) | [6d77f09f](https://github.com/ZhiQiYang/geometry-axiom/commit/6d77f09f549039543c871f0229ad1069db8f4d56) | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056134054) | 9 queued | 尚無 job | 新 head 等待執行；既有 snap_labels／Canvas／AE 缺件仍待原門重判；c：H5 前置。 |
-| [#566](https://github.com/ZhiQiYang/geometry-axiom/pull/566) | [7a5c9ca6](https://github.com/ZhiQiYang/geometry-axiom/commit/7a5c9ca66ef4ff0271998af9f3c9b31494594655) | [76208916](https://github.com/ZhiQiYang/geometry-axiom/commit/76208916897a35ed38139f1871f07ff4c50e28bc) | [pending](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056639782) | 尚無 jobs | 尚無 job | 新 head 尚無 jobs；既有 H2 census／Canvas／ME 仍待原門重判。 |
-| [#567](https://github.com/ZhiQiYang/geometry-axiom/pull/567) | [ffa1025d](https://github.com/ZhiQiYang/geometry-axiom/commit/ffa1025dbe03c250fece60b3be2c4fe88b3c631f) | [985a2aae](https://github.com/ZhiQiYang/geometry-axiom/commit/985a2aaed67660d0f52b72f13f64e30582f093c9) | [pending](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48057014672) | 尚無 jobs | 尚無 job | 新 head 尚無 jobs；a 待重判；c：直接前置 #566。 |
-| [#570](https://github.com/ZhiQiYang/geometry-axiom/pull/570) | [fd68f19e](https://github.com/ZhiQiYang/geometry-axiom/commit/fd68f19e70d4c52b933e51020619b27e5344cb6d) | [fd68f19e](https://github.com/ZhiQiYang/geometry-axiom/commit/fd68f19e70d4c52b933e51020619b27e5344cb6d) | [pending](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054365450) | 尚無 jobs | 尚無 job | 新 head 尚無 jobs；既有 h6_cold_open／Canvas／ME 待重判。 |
-| [#574](https://github.com/ZhiQiYang/geometry-axiom/pull/574) | [f9fe9419](https://github.com/ZhiQiYang/geometry-axiom/commit/f9fe94193c531e9bbf4be493c152475dcc8729ae) | [cc9a8cbb](https://github.com/ZhiQiYang/geometry-axiom/commit/cc9a8cbb31dfe03c9ab5276688cb56e1b165a6f0) | [pending](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48057950585) | 尚無 jobs | 尚無 job | 新 head 尚無 jobs；a 待重判；c：#566 → #567；待拍板規則未實作。 |
-| [#575](https://github.com/ZhiQiYang/geometry-axiom/pull/575) | [dd8d8783](https://github.com/ZhiQiYang/geometry-axiom/commit/dd8d878301f3502fbc2a4c0ba5daf5db9a7603aa) | [dd8d8783](https://github.com/ZhiQiYang/geometry-axiom/commit/dd8d878301f3502fbc2a4c0ba5daf5db9a7603aa) | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054370732) | 4 failure／5 queued | 尚無 job | a：新來源再報 78 stale ME；先前採入原件保留；c：#540。 |
-| [#565](https://github.com/ZhiQiYang/geometry-axiom/pull/565) | [0eda6bb3](https://github.com/ZhiQiYang/geometry-axiom/commit/0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9) | 本輪未改，a 類交包 35 | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050263986) | 2 success／8 failure／1 cancelled／1 in_progress／6 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050263986/job/147431954622) | a：九份 native census，coverage 是上游 registry 失敗衍生；另 1 cancelled 的發起原因未確認。 |
-| [#569](https://github.com/ZhiQiYang/geometry-axiom/pull/569) | [60bb5490](https://github.com/ZhiQiYang/geometry-axiom/commit/60bb54904e9183b75ee6ae6ba588baaa9cea9317) | [60bb5490](https://github.com/ZhiQiYang/geometry-axiom/commit/60bb54904e9183b75ee6ae6ba588baaa9cea9317) | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054383909) | 1 success／16 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054383909/job/147453638094) | 共同歷史分類已推；本 head 除 path scope 外尚待執行，未確認整合結果。 |
-| [#543](https://github.com/ZhiQiYang/geometry-axiom/pull/543) | [8f521106](https://github.com/ZhiQiYang/geometry-axiom/commit/8f521106d7782731e9beff7fb9c03ffe2e7f0c62) | [95f09c62](https://github.com/ZhiQiYang/geometry-axiom/commit/95f09c62ed9174a4986d6998830ff0b436069dff)（另推 fork） | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049723539) | 7 success／4 failure／7 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049723539/job/147421286209) | 原 claude head 的 4 紅皆 b；修正已在新 fork。pair-guide 完整 P 未確認，驗證受 d 環境離線阻塞。 |
-| [#542](https://github.com/ZhiQiYang/geometry-axiom/pull/542) | [b234a5b9](https://github.com/ZhiQiYang/geometry-axiom/commit/b234a5b9565cf8d6e4f92b637165274fe57e8ede) | [7bd75e5f](https://github.com/ZhiQiYang/geometry-axiom/commit/7bd75e5f5f2591097d37bfc2bbd269c652cd8e69)（另推 fork） | [failure](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46762232202) | 11 success／8 failure | [success](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46762232202/job/143053806408) | a：j5_r05_source_diagnostics census；共同歷史修正已另推；c：產品修正由 #569 承接。 |
+固定讀回時間：**2026-12-08 20:48:33（Asia/Taipei）**。這是時間快照，不將舊 head 的結果移到新 head。全部 13 個 Geometry integration run 尚未完成；沒有任何整張 PR 被宣告轉綠。失敗 job 已逐個取第一失敗行，見 [45 列最新表](latest-failures.md)。
 
-## 其他 workflow
+下表 job 計數只計 Geometry integration；其他工作流分列於下。queued／pending 並非測試失敗或成功，原因未確認。complete coverage 的上游拒絕按原根因歸類。
 
-| PR | 同 head workflow | 狀態 |
-|---|---|---|
-| #560 | [R06](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049981647) | success |
-| #560 | [Win32](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049981830) | success |
-| #562 | [Win32](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050049772) | success |
-| #563 | [R06](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050023418) | success |
-| #563 | [Win32](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050023238) | success |
-| #561 | [Win32](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056134203) | success |
-| #566 | [R06](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056639706) | queued |
-| #566 | [Win32](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056639655) | queued |
-| #567 | [Win32](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48057014551) | queued |
-| #567 | [R06](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48057014600) | in_progress |
-| #570 | [Win32](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054365390) | success |
-| #570 | [R06](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054365332) | in_progress |
-| #574 | 此 head 未查到其他 pull_request run | 未觸發／未確認，未算通過 |
-| #575 | [Win32](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054370733) | success |
-| #575 | [R06](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054370792) | in_progress |
-| #565 | [R06](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050264026) | success |
-| #565 | [Win32](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050263888) | success |
-| #565 | [Mutation evidence](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050263957) | queued |
-| #569 | 此 head 未查到其他 pull_request run | 未觸發／未確認，未算通過 |
-| #543 | [Win32](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049723516) | success |
-| #542 | [Win32](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/46762232283) | success |
+| PR | 此次讀回 head | Geometry integration | 已觀察 job 計數 | documents | 尚卡住的根因／狀態 |
+|---|---|---|---|---|---|
+| [#560](https://github.com/ZhiQiYang/geometry-axiom/pull/560) | [3269f1dd](https://github.com/ZhiQiYang/geometry-axiom/commit/3269f1dd0822ddebb921d9026758fb14266df11d) | [queued · 48049981713](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049981713) | 11 failure／1 success／6 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049981713/job/147443569885) | a：b183 native 來源失效、Canvas 成本來源、AE 原件；documents 遠端仍排隊。 |
+| [#562](https://github.com/ZhiQiYang/geometry-axiom/pull/562) | [66f97dbd](https://github.com/ZhiQiYang/geometry-axiom/commit/66f97dbde41b7ca37ea370da2f5f3d929597d1ff) | [queued · 48050049808](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050049808) | 8 failure／1 success／9 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050049808/job/147436298517) | a：h4_pf4b_bridge census、149 stale ME；H4 單檔尚有兩項 Canvas 成本拒絕。 |
+| [#563](https://github.com/ZhiQiYang/geometry-axiom/pull/563) | [5ae2b49e](https://github.com/ZhiQiYang/geometry-axiom/commit/5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb) | [queued · 48050023142](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050023142) | 11 failure／1 success／6 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050023142/job/147433733639) | a：h3_skeleton_ui census、78 stale ME；c：H3 前置。 |
+| [#561](https://github.com/ZhiQiYang/geometry-axiom/pull/561) | [5927a240](https://github.com/ZhiQiYang/geometry-axiom/commit/5927a24033d3f9c81799f63ade35ce1db322eabe) | [queued · 48056134054](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056134054) | 9 queued | 尚未產生 job | 新 head 等待執行；既有 snap_labels／Canvas／AE 缺件仍待原門重判；c：H5 前置。 |
+| [#566](https://github.com/ZhiQiYang/geometry-axiom/pull/566) | [7a5c9ca6](https://github.com/ZhiQiYang/geometry-axiom/commit/7a5c9ca66ef4ff0271998af9f3c9b31494594655) | [pending · 48056639782](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056639782) | 尚無 jobs | 尚未產生 job | 新 head 尚無 jobs；既有 H2 census／Canvas／ME 仍待原門重判。 |
+| [#567](https://github.com/ZhiQiYang/geometry-axiom/pull/567) | [ffa1025d](https://github.com/ZhiQiYang/geometry-axiom/commit/ffa1025dbe03c250fece60b3be2c4fe88b3c631f) | [pending · 48057014672](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48057014672) | 尚無 jobs | 尚未產生 job | 新 head 尚無 jobs；a 待重判；c：直接前置 #566。 |
+| [#570](https://github.com/ZhiQiYang/geometry-axiom/pull/570) | [fd68f19e](https://github.com/ZhiQiYang/geometry-axiom/commit/fd68f19e70d4c52b933e51020619b27e5344cb6d) | [queued · 48054365450](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054365450) | 9 queued | 尚未產生 job | 新 head 已有 9 jobs queued；既有 h6_cold_open／Canvas／ME 待原門重判。 |
+| [#574](https://github.com/ZhiQiYang/geometry-axiom/pull/574) | [f9fe9419](https://github.com/ZhiQiYang/geometry-axiom/commit/f9fe94193c531e9bbf4be493c152475dcc8729ae) | [queued · 48057950585](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48057950585) | 1 success／16 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48057950585/job/147467112893) | 新 head 1 success、16 queued；既有 a 待重判；c：#566 → #567；待拍板規則未實作。 |
+| [#575](https://github.com/ZhiQiYang/geometry-axiom/pull/575) | [dd8d8783](https://github.com/ZhiQiYang/geometry-axiom/commit/dd8d878301f3502fbc2a4c0ba5daf5db9a7603aa) | [queued · 48054370732](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054370732) | 6 failure／2 success／9 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054370732/job/147463428127) | a：新來源再報 78 stale ME；先前採入原件保留；c：#540。 |
+| [#565](https://github.com/ZhiQiYang/geometry-axiom/pull/565) | [0eda6bb3](https://github.com/ZhiQiYang/geometry-axiom/commit/0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9) | [queued · 48050263986](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050263986) | 8 failure／3 success／1 cancelled／6 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050263986/job/147431954622) | a：九份 native census，coverage 是上游 registry 失敗衍生；另 1 cancelled 的發起原因未確認。 |
+| [#569](https://github.com/ZhiQiYang/geometry-axiom/pull/569) | [60bb5490](https://github.com/ZhiQiYang/geometry-axiom/commit/60bb54904e9183b75ee6ae6ba588baaa9cea9317) | [queued · 48054383909](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054383909) | 1 failure／1 success／15 queued | [queued](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054383909/job/147453638094) | a：共同測具修正後 native4 已報 78 stale ME；其餘整合測試仍待執行。 |
+| [#543](https://github.com/ZhiQiYang/geometry-axiom/pull/543) | [834961bb](https://github.com/ZhiQiYang/geometry-axiom/commit/834961bb92493d4a5379b8854234301a6b8c6808) | [pending · 48061755099](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48061755099) | 尚無 jobs | 尚未產生 job | HTTP／reader／pair-guide／歷史分類及預算整合已由他人採入；本輪 codex tree 完全相同；新 CI pending，無已完成結果。 |
+| [#542](https://github.com/ZhiQiYang/geometry-axiom/pull/542) | [47cc93b6](https://github.com/ZhiQiYang/geometry-axiom/commit/47cc93b67aa0ac31fe9128bbc057aa520f857bf2) | [queued · 48063225598](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48063225598) | 9 queued | 尚未產生 job | 共同分類與兩份 census 已由他人採入；新 head 9 jobs queued，ME／AE 依新來源待重判；c：產品 readFault 仍沿 #569。 |
 
-## claude 原 PR 與新修正分支
+## 其他已觸發工作流
 
-- #542 原 PR head [b234a5b9](https://github.com/ZhiQiYang/geometry-axiom/commit/b234a5b9565cf8d6e4f92b637165274fe57e8ede)；新分支 [codex/claude/j5-apply-20261202-fix-20261209](https://github.com/ZhiQiYang/geometry-axiom/tree/codex/claude/j5-apply-20261202-fix-20261209)，head [7bd75e5f](https://github.com/ZhiQiYang/geometry-axiom/commit/7bd75e5f5f2591097d37bfc2bbd269c652cd8e69)。同 head 查 pull_request runs=0、push runs=0。
-- #543 原 PR head [8f521106](https://github.com/ZhiQiYang/geometry-axiom/commit/8f521106d7782731e9beff7fb9c03ffe2e7f0c62)；新分支 [codex/claude/h1-capacity128-20261202-fix-20261209](https://github.com/ZhiQiYang/geometry-axiom/tree/codex/claude/h1-capacity128-20261202-fix-20261209)，head [95f09c62](https://github.com/ZhiQiYang/geometry-axiom/commit/95f09c62ed9174a4986d6998830ff0b436069dff)。同 head 查 pull_request runs=0、push runs=0。
+| PR | 工作流／讀回狀態 |
+|---|---|
+| #560 | [R06 browser mutation evidence](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049981647)：success；[Win32 build (mingw-w64)](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049981830)：success |
+| #562 | [Win32 build (mingw-w64)](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050049772)：success |
+| #563 | [R06 browser mutation evidence](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050023418)：success；[Win32 build (mingw-w64)](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050023238)：success |
+| #561 | [Win32 build (mingw-w64)](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056134203)：success |
+| #566 | [R06 browser mutation evidence](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056639706)：queued；[Win32 build (mingw-w64)](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056639655)：success |
+| #567 | [Win32 build (mingw-w64)](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48057014551)：queued；[R06 browser mutation evidence](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48057014600)：in_progress |
+| #570 | [Win32 build (mingw-w64)](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054365390)：success；[R06 browser mutation evidence](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054365332)：in_progress |
+| #574 | 此 head 未觀察到其他 run |
+| #575 | [Win32 build (mingw-w64)](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054370733)：success；[R06 browser mutation evidence](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48054370792)：success |
+| #565 | [R06 browser mutation evidence](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050264026)：success；[Win32 build (mingw-w64)](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050263888)：success；[Mutation evidence](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050263957)：queued |
+| #569 | 此 head 未觀察到其他 run |
+| #543 | [Win32 build (mingw-w64)](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48061755297)：queued |
+| #542 | [Win32 build (mingw-w64)](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48063225632)：queued |
 
-原 Geometry integration 只由 pull_request 或 main push 觸發；本輪未為了觸發 CI 另外開 PR 或改 workflow，也未寫入原 claude 分支。新 fork 的局部實測結果在對應報告，不等同原 PR 已消化補丁或遠端 CI 已綠。
+## 本輪推送與他人後續採入
 
-## 已失敗 jobs 的原 log
+| PR | 本輪最後直接推送 | 當次讀回原 PR head | 差異說明 |
+|---|---|---|---|
+| #560 | [3269f1dd](https://github.com/ZhiQiYang/geometry-axiom/commit/3269f1dd0822ddebb921d9026758fb14266df11d) | [3269f1dd](https://github.com/ZhiQiYang/geometry-axiom/commit/3269f1dd0822ddebb921d9026758fb14266df11d) | 目前 head 即本輪推送。 |
+| #562 | [66f97dbd](https://github.com/ZhiQiYang/geometry-axiom/commit/66f97dbde41b7ca37ea370da2f5f3d929597d1ff) | [66f97dbd](https://github.com/ZhiQiYang/geometry-axiom/commit/66f97dbde41b7ca37ea370da2f5f3d929597d1ff) | 目前 head 即本輪推送。 |
+| #563 | [5ae2b49e](https://github.com/ZhiQiYang/geometry-axiom/commit/5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb) | [5ae2b49e](https://github.com/ZhiQiYang/geometry-axiom/commit/5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb) | 目前 head 即本輪推送。 |
+| #561 | [6d77f09f](https://github.com/ZhiQiYang/geometry-axiom/commit/6d77f09f549039543c871f0229ad1069db8f4d56) | [5927a240](https://github.com/ZhiQiYang/geometry-axiom/commit/5927a24033d3f9c81799f63ade35ce1db322eabe) | 他人後續採入既有正式原件，本輪修正保留。 |
+| #566 | [76208916](https://github.com/ZhiQiYang/geometry-axiom/commit/76208916897a35ed38139f1871f07ff4c50e28bc) | [7a5c9ca6](https://github.com/ZhiQiYang/geometry-axiom/commit/7a5c9ca66ef4ff0271998af9f3c9b31494594655) | 他人後續採入既有正式原件，本輪修正保留。 |
+| #567 | [985a2aae](https://github.com/ZhiQiYang/geometry-axiom/commit/985a2aaed67660d0f52b72f13f64e30582f093c9) | [ffa1025d](https://github.com/ZhiQiYang/geometry-axiom/commit/ffa1025dbe03c250fece60b3be2c4fe88b3c631f) | 他人後續採入既有正式原件，本輪修正保留。 |
+| #570 | [fd68f19e](https://github.com/ZhiQiYang/geometry-axiom/commit/fd68f19e70d4c52b933e51020619b27e5344cb6d) | [fd68f19e](https://github.com/ZhiQiYang/geometry-axiom/commit/fd68f19e70d4c52b933e51020619b27e5344cb6d) | 目前 head 即本輪推送。 |
+| #574 | [cc9a8cbb](https://github.com/ZhiQiYang/geometry-axiom/commit/cc9a8cbb31dfe03c9ab5276688cb56e1b165a6f0) | [f9fe9419](https://github.com/ZhiQiYang/geometry-axiom/commit/f9fe94193c531e9bbf4be493c152475dcc8729ae) | 他人後續採入既有正式原件，本輪修正保留。 |
+| #575 | [dd8d8783](https://github.com/ZhiQiYang/geometry-axiom/commit/dd8d878301f3502fbc2a4c0ba5daf5db9a7603aa) | [dd8d8783](https://github.com/ZhiQiYang/geometry-axiom/commit/dd8d878301f3502fbc2a4c0ba5daf5db9a7603aa) | 目前 head 即本輪推送。 |
+| #565 | 本輪未改 | [0eda6bb3](https://github.com/ZhiQiYang/geometry-axiom/commit/0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9) | 既有修正／收據已由他人完成，a 類待補，跳過程式重做。 |
+| #569 | [60bb5490](https://github.com/ZhiQiYang/geometry-axiom/commit/60bb54904e9183b75ee6ae6ba588baaa9cea9317) | [60bb5490](https://github.com/ZhiQiYang/geometry-axiom/commit/60bb54904e9183b75ee6ae6ba588baaa9cea9317) | 目前 head 即本輪推送。 |
+| #543 | [e54c27f0](https://github.com/ZhiQiYang/geometry-axiom/commit/e54c27f01cd992c81f159cb46d3518d941617145)（新 codex 分支） | [834961bb](https://github.com/ZhiQiYang/geometry-axiom/commit/834961bb92493d4a5379b8854234301a6b8c6808) | 原 PR 已由他人採入；codex fork 與原 PR Git tree 完全相同。 |
+| #542 | [e4910cb4](https://github.com/ZhiQiYang/geometry-axiom/commit/e4910cb44e46360d8af23c91e9b9ae5a83b62e46)（新 codex 分支） | [47cc93b6](https://github.com/ZhiQiYang/geometry-axiom/commit/47cc93b67aa0ac31fe9128bbc057aa520f857bf2) | 原 PR 已由他人採入；codex fork 與原 PR Git tree 完全相同。 |
 
-目前已結束且 failure 的 **46 個 jobs** 全部再按第一原因核對，沒有未取首因的 failure。[最新第一失敗行表](latest-failures.md)、[完整結構化結果](ci-readback.json)。其中 42 個屬 a 或其下游衍生，4 個屬原 #543 head 的 b；本批新增修正另在 fork。原初查 146 行與這 46 行處於不同 head／排程進度，不能用差額宣稱轉綠。
+#542 fork：`codex/claude/j5-apply-20261202-fix-20261209`；#543 fork：`codex/claude/h1-capacity128-20261202-fix-20261209`。兩個 fork 未新開 PR；現有整合工作流僅 PR／main push 觸發，因此這兩個 fork head 自身未觀察到整合 run。原 PR 同 tree 的新 run 尚待完成。
 
-## 10. 尚未完成的具體事項
+#543 舊 head 的 HTTP、reader、pair-guide、A1 失敗是根因分析原件；最新 834961bb 尚未執行到這些測試，因此不列為最新失敗，也不報為遠端通過。原 pair-guide 完整本機 P 已補齊 21/21；97b3df62 動態 A1 方案已退役，最後 tree 保留原固定斷言。
 
-1. 包 35 依最後來源處理 a 類 native census／Canvas 成本／ME／AE。原件已採入的項目不重造；本輪來源改變造成的重新驗真需求另列。
-2. 等待表列 GitHub run 實際結束，依原 job 讀回，不能把 queued／pending 計為轉綠。
-3. #543 pair-guide 需在環境可用時補原 21 項完整 P，包含目標撤回的正常／破壞／還原結果。目前只有完整 T 與靜態修正證據；最後 P 結果未確認。
-4. #542／#543 原 claude PR 尚未消化新 codex 分支；按本批規則只推新分支並留言指向，原 PR 的紅燈沒有被改寫。
-5. c 類保持原前置順序；待使用者拍板的產品規則沒有實作，PR 沒有合併或關閉。
+目前 45 個已完成失敗 job 的首因都是 a 或其上游衍生；這不代表排隊中的 b 驗收已轉綠，也不能將不同 head 的失敗數下降當作同一 head 改善幅度。原 146 列初查與中途 46 列快照均保留。
 
-本報告子目錄的分項摘要保留各自固定 head 與量測時點；目前分支／CI 狀態以本節及 ci-readback.json 為準。診斷用原程式保留原 bytes，以 .py.txt 封存，避免成為新的正式測試或來源登記項。
+## 10. 尚未完成與未確認的界線
+
+- 13 張原 PR 的最新 Geometry integration 均未結束，八張 documents 的遠端新結果仍未全部取得；本機真 Chrome 47/47 不能代填遠端綠燈。
+- a 類正式原件依本批分工交包 35；即使已完成本批測具修正，最後來源閉包仍須由原門驗收。
+- c 類前置保持表列狀態，本輪未合併、未關 PR，也未實作待拍板內容。#542 的產品修正收斂在 #569，兩原 PR 的關閉／合併均未操作。
+- #575 歷史 browser 取消及 #565 本次 1 個 cancelled 的發起原因未確認；歷史 H3／model timeout 本輪未重現，未提高預算。
+- #543 pair-guide 的本機 P 缺口已解除（21/21、五個撤回 0→1→0）；原作者最後 head 的所有 CI 尚待遠端驗證。原作者聲明的其他全套測試，不冒稱為本輪親跑。
+
+## 11. 原件索引
+
+[初查 146 列](first-failures.md)、[最新 45 列](latest-failures.md)、[完整 CI JSON](ci-readback.json)、[推送父鏈與變更](push-trace.json)、[包 35 清單](package35-checklist.md)、[所有檔案／blob manifest](manifest.json)。先前 20:34:12 快照位於 snapshots/，中途狀態留作歷史，不覆蓋最終結論。

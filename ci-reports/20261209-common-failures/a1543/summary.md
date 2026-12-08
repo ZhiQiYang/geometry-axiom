@@ -1,3 +1,9 @@
+# 目前狀態：此候選已由原 PR 作者方案取代
+
+原 PR 最新834961bb已保留原derived-host／source-timber規劃上界，沿用原A1固定預算斷言。本輪97b3df62動態投影方案不再需要，已由[e54c27f0](https://github.com/ZhiQiYang/geometry-axiom/commit/e54c27f01cd992c81f159cb46d3518d941617145)從最終修正分支移除，分支樹與原PR完全相同。不要再採入該候選。原19/19、31/31及兩負控制仍是先前候選的歷史實測，不能冒稱原作者新head整體CI已綠。[取代理由與原規則核對](superseded-by-author.json)
+
+以下保留先前診斷與實測紀錄。
+
 # #543：A1 正式成本更新後的歷史測具真失敗
 
 ## 固定來源與官方首錯

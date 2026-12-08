@@ -1,3 +1,5 @@
+> 最新補驗：原21項 P 已完成21/21、0 skip、exit0；pair-guide-order原具名撤回0→1→0。下文保留第一次中斷時點，完整最新結果見 [恢復後補驗](P-recovered-summary.md)。
+
 # #543 pair-guide-order 撤回掛點過期：最小修正與實測範圍
 
 ## 結論
@@ -49,7 +51,3 @@ ready->grouped 由同一 World 的 boundary pair 兩成員索引預先計算；�
 [T stdout](T-stdout.log)、[T unittest trace](T-unittest.log)、[T JSON](T-result.json)、[T 執行身分](T-attestation.json)、[原流程啟動器](run-original.py.txt)、[來源差異核對程式](prove-source.py.txt)
 
 這是本機執行閉包的診斷，不是全倉庫正式 native census、ME 或 AE，也不是新修正分支的遠端 CI 綠燈。正式來源成本與證據是否仍相符須交包 35 依最後 head 由原守門判定。
-
-## 已推送讀回
-
-root 已將上述唯一測具變更推至既有 H1 codex 修正分支，commit [95f09c62](https://github.com/ZhiQiYang/geometry-axiom/commit/95f09c62ed9174a4986d6998830ff0b436069dff)，parent 97b3df62。遠端讀回單檔 +1/-1，blob f27302937863287468ae9c2418c122ff72bd68f5，原 claude ref 未動。P 完整實跑結果仍未確認；此推送不改變上述驗證限制。

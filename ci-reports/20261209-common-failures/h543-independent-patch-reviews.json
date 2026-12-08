@@ -91,7 +91,7 @@
     "limit": "這是原19項與31項、兩個負控的局部實跑獨核，不是原PR整個CI轉綠。"
   },
   "pair_guide_order": {
-    "conclusion": "靜態語義核對與T證據完成；P沒有取得正常結束，不能宣稱21項全綠。",
+    "conclusion": "恢復後的P完整原21項與五個具名native撤回均已親讀；獨核完成，未見阻擋。先前P中斷已由這次正常結束的補跑取代。",
     "source": {
       "before_blob": "b7a401e667ec9ef0068cdb5edb6496ae6ee41c02",
       "after_blob": "f27302937863287468ae9c2418c122ff72bd68f5",
@@ -132,11 +132,167 @@
     },
     "P_status": {
       "started": true,
-      "normal_exit_observed": false,
-      "complete_result_observed": false,
-      "interruption": "exec-server transport disconnected；執行環境offline",
-      "all_green_claimed": false
+      "normal_exit_observed": true,
+      "complete_result_observed": true,
+      "exit_code": 0,
+      "total": 21,
+      "run": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "runner_seconds": 117.13,
+      "outer_seconds": 117.279,
+      "timeout_unchanged_seconds": 1200,
+      "historical_interruption": "第一次P曾因exec-server transport disconnected中斷；不把中斷當成功，此次已另取得完整補跑結果。",
+      "all_green_claimed": "僅此原21項套件"
     },
-    "limit": "待P按原21項與原時限完整重跑，取得具名withdrawal 0/1/0及21/21原始結果，才可把此修正標為實測完成。"
-  }
+    "limit": "只讀核對，未重跑測試或修改檔案。原21項局部實測完成，不代表原claude PR全部CI已轉綠。",
+    "P_raw_read": {
+      "head": "95f09c62ed9174a4986d6998830ff0b436069dff",
+      "files": [
+        "P-recovered-result.json",
+        "P-recovered-unittest.log",
+        "P-recovered.log",
+        "P-recovered-attestation.json",
+        "P-recovery-source-attestation.json",
+        "P-recovered-identity-after.json"
+      ],
+      "stdout_blob": "0c9aef8fb1b58509cec9dac68541911c059e7817",
+      "unittest_blob": "4e30af067d4805fef80354ef2fcbd6a65a2e3497",
+      "result_blob": "aed97b7f9cd65e6ccf22d18058d1d8b45ad70220",
+      "controls": [
+        {
+          "control": "pair-candidate",
+          "module": "geometry-core/references.inc",
+          "phases": [
+            {
+              "phase": "baseline",
+              "exit_code": 0
+            },
+            {
+              "phase": "withdrawn",
+              "exit_code": 1,
+              "core_exit": 1,
+              "assertion": "BOUNDARY_PAIR_POSITIVE"
+            },
+            {
+              "phase": "restored",
+              "exit_code": 0
+            }
+          ]
+        },
+        {
+          "control": "pair-validation",
+          "module": "current_geometry.c",
+          "phases": [
+            {
+              "phase": "baseline",
+              "exit_code": 0
+            },
+            {
+              "phase": "withdrawn",
+              "exit_code": 1,
+              "core_exit": 0,
+              "assertion": "BOUNDARY_PAIR_P1A_REFUSED"
+            },
+            {
+              "phase": "restored",
+              "exit_code": 0
+            }
+          ]
+        },
+        {
+          "control": "pair-preview",
+          "module": "geometry-web/reference_bridge.inc",
+          "phases": [
+            {
+              "phase": "baseline",
+              "exit_code": 0
+            },
+            {
+              "phase": "withdrawn",
+              "exit_code": 1,
+              "core_exit": 0,
+              "assertion": "BOUNDARY_PAIR_PREVIEW_CONTRACT"
+            },
+            {
+              "phase": "restored",
+              "exit_code": 0
+            }
+          ]
+        },
+        {
+          "control": "pair-impacts",
+          "module": "geometry-web/reference_bridge.inc",
+          "phases": [
+            {
+              "phase": "baseline",
+              "exit_code": 0
+            },
+            {
+              "phase": "withdrawn",
+              "exit_code": 1,
+              "assertion": "BOUNDARY_PAIR_DOWNSTREAM_IMPACT"
+            },
+            {
+              "phase": "restored",
+              "exit_code": 0
+            }
+          ]
+        },
+        {
+          "control": "pair-guide-order",
+          "module": "geometry-core/references.inc",
+          "phases": [
+            {
+              "phase": "baseline",
+              "exit_code": 0
+            },
+            {
+              "phase": "withdrawn",
+              "exit_code": 1,
+              "assertion": "BOUNDARY_PAIR_GUIDE_ROUNDTRIP"
+            },
+            {
+              "phase": "restored",
+              "exit_code": 0
+            }
+          ]
+        }
+      ],
+      "independent_hash_check": {
+        "source_files_checked": 208,
+        "source_mismatches": [],
+        "binaries": {
+          "core": {
+            "actual_sha256": "c0b32ddc400e7edfa6d8f3e5b6533ab7abab01fd0c2d2619010e5ad3ffd27d73",
+            "matches_record": true,
+            "recorded_fresh": true
+          },
+          "bridge": {
+            "actual_sha256": "231c01f748c6d297c17cf8e0c63f1ef5b97a54c4d8455e45b1110e45eb9b1a7c",
+            "matches_record": true,
+            "recorded_fresh": true
+          }
+        },
+        "read_only": true
+      },
+      "github_compare_read": {
+        "base": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+        "head": "95f09c62ed9174a4986d6998830ff0b436069dff",
+        "files": [
+          "geometry-guide/公理層-閱讀器.html",
+          "tests/test_geo318_reading_a_oracle.py",
+          "tests/test_unittest_runner.py",
+          "tests/test_workspace_view_server.py"
+        ],
+        "closure_intersection": [
+          "tests/test_geo318_reading_a_oracle.py"
+        ],
+        "other_execution_sources_unchanged": 207
+      },
+      "identity_note": "The before identity snapshot was captured during the P suite; the original launcher and runner independently required fresh binaries before starting."
+    }
+  },
+  "supersedes_review_blob": "b965fd97ef5cfd13cecf53e46dc7f3c2f07e0410"
 }

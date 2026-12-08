@@ -1,7 +1,7 @@
 {
-  "observed_at_utc": "2026-12-08T12:34:12.510Z",
-  "observed_at_taipei": "2026-12-08 20:34:12",
-  "scope": [
+  "readAt": "2026-12-08T12:48:33.031Z",
+  "timezone": "Asia/Taipei",
+  "records": [
     {
       "n": 560,
       "head": "3269f1dd0822ddebb921d9026758fb14266df11d",
@@ -735,8 +735,8 @@
         {
           "id": 147443569804,
           "name": "browser (canvas 1/2)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
           "run_id": 48049981713,
           "logs_url": null,
           "steps": [
@@ -748,75 +748,87 @@
             },
             {
               "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 2
             },
             {
               "name": "Checkout document job primary sources",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "skipped",
               "number": 3
             },
             {
               "name": "Build current native executables",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 4
             },
             {
               "name": "Install Chinese fonts for visual verification",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 5
             },
             {
               "name": "Run actual browser regression group",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "failure",
               "number": 6
             },
             {
               "name": "Preserve canvas shard raw and source receipts",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "failure",
               "number": 7
             },
             {
               "name": "Preserve canvas wait trace",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 8
             },
             {
               "name": "Preserve R14 browser receipt and screenshots",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "skipped",
               "number": 9
             },
             {
               "name": "Preserve assembly authoring screenshots",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "skipped",
               "number": 10
             },
             {
               "name": "Preserve grid trial screenshots",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 11
             },
             {
               "name": "Preserve document reader screenshots",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "skipped",
               "number": 12
             },
             {
+              "name": "Post Install Chinese fonts for visual verification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
               "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 24
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25
             }
           ]
         },
@@ -859,14 +871,69 @@
         {
           "id": 147445403005,
           "name": "native complete coverage",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
           "run_id": 48049981713,
           "logs_url": null,
-          "steps": null
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Require registry contract success",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 2
+            },
+            {
+              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 3
+            },
+            {
+              "name": "Prove real coverage test kills a removed suite",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 4
+            },
+            {
+              "name": "Prove archive capability guards with the original mutation judge",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6
+            },
+            {
+              "name": "Verify complete disjoint actual execution",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 7
+            },
+            {
+              "name": "Preserve coverage and mutation proof",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 8
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            }
+          ]
         }
       ],
-      "readAt": "2026-12-08T12:34:11.519Z"
+      "readAt": "2026-12-08T12:48:32.932Z"
     },
     {
       "n": 562,
@@ -1199,11 +1266,72 @@
         {
           "id": 147430982783,
           "name": "native (4/6)",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
           "run_id": 48050049808,
           "logs_url": null,
-          "steps": null
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Materialize the checked repo ledger for the original mutation gate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 4
+            },
+            {
+              "name": "Build and run assigned non-browser suites",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Preserve original shard receipts",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            },
+            {
+              "name": "Preserve original suite logs",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 13
+            },
+            {
+              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            }
+          ]
         },
         {
           "id": 147430982812,
@@ -1278,11 +1406,72 @@
         {
           "id": 147430982856,
           "name": "native (6/6)",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
           "run_id": 48050049808,
           "logs_url": null,
-          "steps": null
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Materialize the checked repo ledger for the original mutation gate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 4
+            },
+            {
+              "name": "Build and run assigned non-browser suites",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Preserve original shard receipts",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            },
+            {
+              "name": "Preserve original suite logs",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 13
+            },
+            {
+              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            }
+          ]
         },
         {
           "id": 147430982909,
@@ -1425,9 +1614,18 @@
           "run_id": 48050049808,
           "logs_url": null,
           "steps": null
+        },
+        {
+          "id": 147464443775,
+          "name": "native complete coverage",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48050049808,
+          "logs_url": null,
+          "steps": null
         }
       ],
-      "readAt": "2026-12-08T12:34:11.577Z"
+      "readAt": "2026-12-08T12:48:32.617Z"
     },
     {
       "n": 563,
@@ -1910,8 +2108,8 @@
         {
           "id": 147426316942,
           "name": "native (2/6)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
           "run_id": 48050023142,
           "logs_url": null,
           "steps": [
@@ -1935,39 +2133,45 @@
             },
             {
               "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "failure",
               "number": 4
             },
             {
               "name": "Build and run assigned non-browser suites",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "skipped",
               "number": 5
             },
             {
               "name": "Preserve original shard receipts",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "failure",
               "number": 6
             },
             {
               "name": "Preserve original suite logs",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "failure",
               "number": 7
             },
             {
               "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "skipped",
               "number": 13
             },
             {
               "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 14
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
             }
           ]
         },
@@ -2071,20 +2275,202 @@
         {
           "id": 147433733654,
           "name": "browser (canvas 2/2)",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
           "run_id": 48050023142,
           "logs_url": null,
-          "steps": null
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Checkout document job primary sources",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 3
+            },
+            {
+              "name": "Build current native executables",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Install Chinese fonts for visual verification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actual browser regression group",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            },
+            {
+              "name": "Preserve canvas shard raw and source receipts",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 7
+            },
+            {
+              "name": "Preserve canvas wait trace",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Preserve R14 browser receipt and screenshots",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 9
+            },
+            {
+              "name": "Preserve assembly authoring screenshots",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 10
+            },
+            {
+              "name": "Preserve grid trial screenshots",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Preserve document reader screenshots",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 12
+            },
+            {
+              "name": "Post Install Chinese fonts for visual verification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
+              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25
+            }
+          ]
         },
         {
           "id": 147433733674,
           "name": "browser (canvas 1/2)",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
           "run_id": 48050023142,
           "logs_url": null,
-          "steps": null
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Checkout document job primary sources",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 3
+            },
+            {
+              "name": "Build current native executables",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Install Chinese fonts for visual verification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Run actual browser regression group",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            },
+            {
+              "name": "Preserve canvas shard raw and source receipts",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 7
+            },
+            {
+              "name": "Preserve canvas wait trace",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Preserve R14 browser receipt and screenshots",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 9
+            },
+            {
+              "name": "Preserve assembly authoring screenshots",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 10
+            },
+            {
+              "name": "Preserve grid trial screenshots",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            },
+            {
+              "name": "Preserve document reader screenshots",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 12
+            },
+            {
+              "name": "Post Install Chinese fonts for visual verification",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 23
+            },
+            {
+              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 24
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25
+            }
+          ]
         },
         {
           "id": 147433733690,
@@ -2112,9 +2498,73 @@
           "run_id": 48050023142,
           "logs_url": null,
           "steps": null
+        },
+        {
+          "id": 147458794423,
+          "name": "native complete coverage",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_id": 48050023142,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Require registry contract success",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 2
+            },
+            {
+              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 3
+            },
+            {
+              "name": "Prove real coverage test kills a removed suite",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 4
+            },
+            {
+              "name": "Prove archive capability guards with the original mutation judge",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 6
+            },
+            {
+              "name": "Verify complete disjoint actual execution",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 7
+            },
+            {
+              "name": "Preserve coverage and mutation proof",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 8
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            }
+          ]
         }
       ],
-      "readAt": "2026-12-08T12:34:11.410Z"
+      "readAt": "2026-12-08T12:48:33.026Z"
     },
     {
       "n": 561,
@@ -2230,7 +2680,7 @@
           "steps": null
         }
       ],
-      "readAt": "2026-12-08T12:34:11.405Z"
+      "readAt": "2026-12-08T12:48:32.665Z"
     },
     {
       "n": 566,
@@ -2265,8 +2715,8 @@
         {
           "id": 48056639655,
           "name": "Win32 build (mingw-w64)",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "run_number": 539,
           "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48056639655/jobs",
           "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48056639655/logs",
@@ -2274,7 +2724,7 @@
         }
       ],
       "jobs": [],
-      "readAt": "2026-12-08T12:34:11.261Z"
+      "readAt": "2026-12-08T12:48:32.502Z"
     },
     {
       "n": 567,
@@ -2318,7 +2768,7 @@
         }
       ],
       "jobs": [],
-      "readAt": "2026-12-08T12:34:11.607Z"
+      "readAt": "2026-12-08T12:48:32.351Z"
     },
     {
       "n": 570,
@@ -2330,16 +2780,6 @@
       "ourCommit": "fd68f19e70d4c52b933e51020619b27e5344cb6d",
       "fixFork": null,
       "runs": [
-        {
-          "id": 48054365450,
-          "name": "Geometry integration",
-          "status": "pending",
-          "conclusion": null,
-          "run_number": 2739,
-          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48054365450/jobs",
-          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48054365450/logs",
-          "workflow_id": 372360895
-        },
         {
           "id": 48054365390,
           "name": "Win32 build (mingw-w64)",
@@ -2359,10 +2799,102 @@
           "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48054365332/jobs",
           "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48054365332/logs",
           "workflow_id": 403752062
+        },
+        {
+          "id": 48054365450,
+          "name": "Geometry integration",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 2739,
+          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48054365450/jobs",
+          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48054365450/logs",
+          "workflow_id": 372360895
         }
       ],
-      "jobs": [],
-      "readAt": "2026-12-08T12:34:11.144Z"
+      "jobs": [
+        {
+          "id": 147466538372,
+          "name": "registry contract",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054365450,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466538725,
+          "name": "path scope (文件／測試類 PR 只跑 native)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054365450,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466538836,
+          "name": "native (1/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054365450,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466538863,
+          "name": "repo evidence freshness",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054365450,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466539060,
+          "name": "native (5/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054365450,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466539362,
+          "name": "native (6/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054365450,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466539431,
+          "name": "native (2/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054365450,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466539501,
+          "name": "native (3/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054365450,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466539514,
+          "name": "native (4/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054365450,
+          "logs_url": null,
+          "steps": null
+        }
+      ],
+      "readAt": "2026-12-08T12:48:32.732Z"
     },
     {
       "n": 574,
@@ -2377,7 +2909,7 @@
         {
           "id": 48057950585,
           "name": "Geometry integration",
-          "status": "pending",
+          "status": "queued",
           "conclusion": null,
           "run_number": 2749,
           "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48057950585/jobs",
@@ -2385,8 +2917,199 @@
           "workflow_id": 372360895
         }
       ],
-      "jobs": [],
-      "readAt": "2026-12-08T12:34:11.212Z"
+      "jobs": [
+        {
+          "id": 147466188044,
+          "name": "repo evidence freshness",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466188517,
+          "name": "native (3/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466188523,
+          "name": "path scope (文件／測試類 PR 只跑 native)",
+          "status": "completed",
+          "conclusion": "success",
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Prove the path classifier on fixed cases",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Classify this change",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            }
+          ]
+        },
+        {
+          "id": 147466188601,
+          "name": "native (2/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466188667,
+          "name": "native (5/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466188707,
+          "name": "native (6/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466188726,
+          "name": "registry contract",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466188952,
+          "name": "native (4/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466189086,
+          "name": "native (1/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147467112874,
+          "name": "browser (assembly)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147467112893,
+          "name": "browser (documents)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147467112986,
+          "name": "browser (canvas 2/2)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147467113020,
+          "name": "browser (grid)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147467113062,
+          "name": "browser (timber)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147467113063,
+          "name": "browser (canvas 1/2)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147467113130,
+          "name": "browser (r14-panel)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147467113290,
+          "name": "browser (space)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48057950585,
+          "logs_url": null,
+          "steps": null
+        }
+      ],
+      "readAt": "2026-12-08T12:48:32.422Z"
     },
     {
       "n": 575,
@@ -2409,16 +3132,6 @@
           "workflow_id": 418426556
         },
         {
-          "id": 48054370792,
-          "name": "R06 browser mutation evidence",
-          "status": "in_progress",
-          "conclusion": null,
-          "run_number": 494,
-          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48054370792/jobs",
-          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48054370792/logs",
-          "workflow_id": 403752062
-        },
-        {
           "id": 48054370732,
           "name": "Geometry integration",
           "status": "queued",
@@ -2427,6 +3140,16 @@
           "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48054370732/jobs",
           "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48054370732/logs",
           "workflow_id": 372360895
+        },
+        {
+          "id": 48054370792,
+          "name": "R06 browser mutation evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "run_number": 494,
+          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48054370792/jobs",
+          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48054370792/logs",
+          "workflow_id": 403752062
         }
       ],
       "jobs": [
@@ -2625,20 +3348,118 @@
         {
           "id": 147440214999,
           "name": "path scope (文件／測試類 PR 只跑 native)",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "run_id": 48054370732,
           "logs_url": null,
-          "steps": null
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Prove the path classifier on fixed cases",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Classify this change",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 8
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            }
+          ]
         },
         {
           "id": 147440215042,
           "name": "native (3/6)",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
           "run_id": 48054370732,
           "logs_url": null,
-          "steps": null
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Materialize the checked repo ledger for the original mutation gate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 4
+            },
+            {
+              "name": "Build and run assigned non-browser suites",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Preserve original shard receipts",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            },
+            {
+              "name": "Preserve original suite logs",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 13
+            },
+            {
+              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            }
+          ]
         },
         {
           "id": 147440215054,
@@ -2713,11 +3534,60 @@
         {
           "id": 147440215099,
           "name": "registry contract",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "run_id": 48054370732,
           "logs_url": null,
-          "steps": null
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Verify fragmented registries and their named withdrawals",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 4
+            },
+            {
+              "name": "Preserve registry contract proof",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 5
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 9
+            },
+            {
+              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 10
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 11
+            }
+          ]
         },
         {
           "id": 147440215220,
@@ -2731,6 +3601,139 @@
         {
           "id": 147440215457,
           "name": "native (1/6)",
+          "status": "completed",
+          "conclusion": "failure",
+          "run_id": 48054370732,
+          "logs_url": null,
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Materialize the checked repo ledger for the original mutation gate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 4
+            },
+            {
+              "name": "Build and run assigned non-browser suites",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Preserve original shard receipts",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            },
+            {
+              "name": "Preserve original suite logs",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 13
+            },
+            {
+              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            }
+          ]
+        },
+        {
+          "id": 147463428017,
+          "name": "browser (canvas 2/2)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054370732,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147463428079,
+          "name": "browser (canvas 1/2)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054370732,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147463428087,
+          "name": "browser (r14-panel)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054370732,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147463428091,
+          "name": "browser (timber)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054370732,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147463428100,
+          "name": "browser (assembly)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054370732,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147463428118,
+          "name": "browser (space)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054370732,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147463428127,
+          "name": "browser (documents)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48054370732,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147463428338,
+          "name": "browser (grid)",
           "status": "queued",
           "conclusion": null,
           "run_id": 48054370732,
@@ -2738,7 +3741,7 @@
           "steps": null
         }
       ],
-      "readAt": "2026-12-08T12:34:11.397Z"
+      "readAt": "2026-12-08T12:48:32.908Z"
     },
     {
       "n": 565,
@@ -3371,8 +4374,8 @@
         {
           "id": 147431954584,
           "name": "browser (canvas 2/2)",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "run_id": 48050263986,
           "logs_url": null,
           "steps": [
@@ -3408,57 +4411,63 @@
             },
             {
               "name": "Run actual browser regression group",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 6
             },
             {
               "name": "Preserve canvas shard raw and source receipts",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 7
             },
             {
               "name": "Preserve canvas wait trace",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 8
             },
             {
               "name": "Preserve R14 browser receipt and screenshots",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "skipped",
               "number": 9
             },
             {
               "name": "Preserve assembly authoring screenshots",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "skipped",
               "number": 10
             },
             {
               "name": "Preserve grid trial screenshots",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 11
             },
             {
               "name": "Preserve document reader screenshots",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "skipped",
               "number": 12
             },
             {
               "name": "Post Install Chinese fonts for visual verification",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 23
             },
             {
               "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "pending",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "number": 24
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 25
             }
           ]
         },
@@ -3681,7 +4690,7 @@
           ]
         }
       ],
-      "readAt": "2026-12-08T12:34:11.601Z"
+      "readAt": "2026-12-08T12:48:32.807Z"
     },
     {
       "n": 569,
@@ -3781,11 +4790,72 @@
         {
           "id": 147446244065,
           "name": "native (4/6)",
-          "status": "queued",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
           "run_id": 48054383909,
           "logs_url": null,
-          "steps": null
+          "steps": [
+            {
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 1
+            },
+            {
+              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 2
+            },
+            {
+              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 3
+            },
+            {
+              "name": "Materialize the checked repo ledger for the original mutation gate",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 4
+            },
+            {
+              "name": "Build and run assigned non-browser suites",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 5
+            },
+            {
+              "name": "Preserve original shard receipts",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 6
+            },
+            {
+              "name": "Preserve original suite logs",
+              "status": "completed",
+              "conclusion": "failure",
+              "number": 7
+            },
+            {
+              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+              "status": "completed",
+              "conclusion": "skipped",
+              "number": 13
+            },
+            {
+              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 14
+            },
+            {
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "number": 15
+            }
+          ]
         },
         {
           "id": 147446244189,
@@ -3896,27 +4966,28 @@
           "steps": null
         }
       ],
-      "readAt": "2026-12-08T12:34:11.290Z"
+      "readAt": "2026-12-08T12:48:32.590Z"
     },
     {
       "n": 543,
-      "head": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+      "head": "834961bb92493d4a5379b8854234301a6b8c6808",
       "branch": "claude/h1-capacity128-20261202",
       "base": "main",
       "baseSha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
-      "updated_at": "2026-12-08T12:21:41Z",
+      "updated_at": "2026-12-08T12:39:10Z",
       "ourCommit": null,
       "fixFork": {
         "pr": 543,
-        "original": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
-        "sha": "95f09c62ed9174a4986d6998830ff0b436069dff",
+        "original": "834961bb92493d4a5379b8854234301a6b8c6808",
+        "sha": "e54c27f01cd992c81f159cb46d3518d941617145",
         "branch": "codex/claude/h1-capacity128-20261202-fix-20261209",
-        "tree": "d64ac66e8f0693a6171b6e860eeec4576a2a5c7c",
+        "tree": "e50280489ee4f0bb35650fa97cfbe03dd747ed5b",
         "parents": [
-          "97b3df62adcdd10708d0ecf70e657a10015795e2"
+          "95f09c62ed9174a4986d6998830ff0b436069dff",
+          "834961bb92493d4a5379b8854234301a6b8c6808"
         ],
         "testCommit": "dbf07aef6c947b16179d00a8d4098b63f93d6576",
-        "runner": "2adeaa77249877c96e2bf62e31c256a637cf6fa4",
+        "runner": "b9915f6f3e03b037a73f4fca5b023fc11add1338",
         "httpFixture": "636144d13483a0a34555b6b4a42e21cc05b0e214",
         "readerCommit": "1ee086ee3ce7368baa1a6593b67812d1b9b1a405",
         "readerBlob": "9d61088b91abf1c161e37d43ec0e4e0e18f2a767",
@@ -3928,2505 +4999,166 @@
         "httpFixCommit": "54109f0bb87706267ac581d9c4bd8702c5bb7c7e",
         "pairGuideCommit": "95f09c62ed9174a4986d6998830ff0b436069dff",
         "pairGuideFixture": "f27302937863287468ae9c2418c122ff72bd68f5",
-        "pairGuideValidation": "T 20/21; full P result unconfirmed after environment offline"
+        "pairGuideValidation": "Original 21-test P completed: 21/21, zero skipped, exit0; all five native withdrawals 0/1/0.",
+        "originalAtForkCreation": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+        "convergenceCommit": "e54c27f01cd992c81f159cb46d3518d941617145",
+        "currentTreeEqualsOriginal": true,
+        "retiredA1Alternative": "97b3df62adcdd10708d0ecf70e657a10015795e2"
       },
       "runs": [
         {
-          "id": 48049723539,
-          "name": "Geometry integration",
-          "status": "queued",
-          "conclusion": null,
-          "run_number": 2713,
-          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48049723539/jobs",
-          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48049723539/logs",
-          "workflow_id": 372360895
-        },
-        {
-          "id": 48049723516,
+          "id": 48061755297,
           "name": "Win32 build (mingw-w64)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_number": 512,
-          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48049723516/jobs",
-          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48049723516/logs",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 542,
+          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48061755297/jobs",
+          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48061755297/logs",
           "workflow_id": 418426556
+        },
+        {
+          "id": 48061755099,
+          "name": "Geometry integration",
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 2752,
+          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48061755099/jobs",
+          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48061755099/logs",
+          "workflow_id": 372360895
         }
       ],
-      "jobs": [
-        {
-          "id": 147419990998,
-          "name": "path scope (文件／測試類 PR 只跑 native)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Prove the path classifier on fixed cases",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Classify this change",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 8
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 9
-            }
-          ]
-        },
-        {
-          "id": 147419991441,
-          "name": "native (5/6)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Build and run assigned non-browser suites",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Preserve original shard receipts",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve original suite logs",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 13
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
-        },
-        {
-          "id": 147419991654,
-          "name": "registry contract",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Verify fragmented registries and their named withdrawals",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Preserve registry contract proof",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 9
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 10
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 11
-            }
-          ]
-        },
-        {
-          "id": 147419991683,
-          "name": "native (4/6)",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Build and run assigned non-browser suites",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 5
-            },
-            {
-              "name": "Preserve original shard receipts",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve original suite logs",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 13
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
-        },
-        {
-          "id": 147419991706,
-          "name": "repo evidence freshness",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Prove evidence storage, source selection and CI entry points",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Require immutable base candidates to remain in the head tree",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Require complete fresh mutation records and global architecture evidence",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 10
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 11
-            }
-          ]
-        },
-        {
-          "id": 147419991813,
-          "name": "native (6/6)",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Build and run assigned non-browser suites",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 5
-            },
-            {
-              "name": "Preserve original shard receipts",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve original suite logs",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 13
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
-        },
-        {
-          "id": 147419991902,
-          "name": "native (3/6)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Build and run assigned non-browser suites",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Preserve original shard receipts",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve original suite logs",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 13
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
-        },
-        {
-          "id": 147419992255,
-          "name": "native (1/6)",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Build and run assigned non-browser suites",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 5
-            },
-            {
-              "name": "Preserve original shard receipts",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve original suite logs",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 13
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
-        },
-        {
-          "id": 147419992306,
-          "name": "native (2/6)",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Build and run assigned non-browser suites",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 5
-            },
-            {
-              "name": "Preserve original shard receipts",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve original suite logs",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 13
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
-        },
-        {
-          "id": 147421286103,
-          "name": "browser (canvas 1/2)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Checkout document job primary sources",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 3
-            },
-            {
-              "name": "Build current native executables",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Run actual browser regression group",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve canvas shard raw and source receipts",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Preserve canvas wait trace",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 8
-            },
-            {
-              "name": "Preserve R14 browser receipt and screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 9
-            },
-            {
-              "name": "Preserve assembly authoring screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 10
-            },
-            {
-              "name": "Preserve grid trial screenshots",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 11
-            },
-            {
-              "name": "Preserve document reader screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 12
-            },
-            {
-              "name": "Post Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 23
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 24
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 25
-            }
-          ]
-        },
-        {
-          "id": 147421286138,
-          "name": "browser (space)",
-          "status": "queued",
-          "conclusion": null,
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": null
-        },
-        {
-          "id": 147421286149,
-          "name": "browser (r14-panel)",
-          "status": "queued",
-          "conclusion": null,
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": null
-        },
-        {
-          "id": 147421286152,
-          "name": "browser (canvas 2/2)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Checkout document job primary sources",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 3
-            },
-            {
-              "name": "Build current native executables",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Run actual browser regression group",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve canvas shard raw and source receipts",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Preserve canvas wait trace",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 8
-            },
-            {
-              "name": "Preserve R14 browser receipt and screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 9
-            },
-            {
-              "name": "Preserve assembly authoring screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 10
-            },
-            {
-              "name": "Preserve grid trial screenshots",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 11
-            },
-            {
-              "name": "Preserve document reader screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 12
-            },
-            {
-              "name": "Post Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 23
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 24
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 25
-            }
-          ]
-        },
-        {
-          "id": 147421286209,
-          "name": "browser (documents)",
-          "status": "queued",
-          "conclusion": null,
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": null
-        },
-        {
-          "id": 147421286221,
-          "name": "browser (assembly)",
-          "status": "queued",
-          "conclusion": null,
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": null
-        },
-        {
-          "id": 147421286234,
-          "name": "browser (timber)",
-          "status": "queued",
-          "conclusion": null,
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": null
-        },
-        {
-          "id": 147421286392,
-          "name": "browser (grid)",
-          "status": "queued",
-          "conclusion": null,
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": null
-        },
-        {
-          "id": 147447583060,
-          "name": "native complete coverage",
-          "status": "queued",
-          "conclusion": null,
-          "run_id": 48049723539,
-          "logs_url": null,
-          "steps": null
-        }
-      ],
-      "readAt": "2026-12-08T12:34:11.643Z"
+      "jobs": [],
+      "readAt": "2026-12-08T12:48:32.403Z"
     },
     {
       "n": 542,
-      "head": "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
+      "head": "47cc93b67aa0ac31fe9128bbc057aa520f857bf2",
       "branch": "claude/j5-apply-20261202",
       "base": "main",
       "baseSha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
-      "updated_at": "2026-12-08T12:02:46Z",
+      "updated_at": "2026-12-08T12:47:08Z",
       "ourCommit": null,
       "fixFork": {
         "pr": 542,
-        "original": "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
-        "sha": "7bd75e5f5f2591097d37bfc2bbd269c652cd8e69",
+        "original": "47cc93b67aa0ac31fe9128bbc057aa520f857bf2",
+        "sha": "e4910cb44e46360d8af23c91e9b9ae5a83b62e46",
         "branch": "codex/claude/j5-apply-20261202-fix-20261209",
-        "tree": "4875b192251a0d765ccaa514904c607cc9ffcc5b",
+        "tree": "b74f82b47911a44091729b3a5b5d220af502da40",
         "parents": [
-          "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
-          "0c069d5d3d0e4a8fb315790ffdd2db08dee9be40"
+          "7bd75e5f5f2591097d37bfc2bbd269c652cd8e69",
+          "47cc93b67aa0ac31fe9128bbc057aa520f857bf2"
         ],
-        "runner": "2603146597bd0319f590f8f8c714183d0e608f9a"
+        "runner": "2603146597bd0319f590f8f8c714183d0e608f9a",
+        "originalAtForkCreation": "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
+        "convergenceCommit": "e4910cb44e46360d8af23c91e9b9ae5a83b62e46",
+        "currentTreeEqualsOriginal": true
       },
       "runs": [
         {
-          "id": 46762232283,
-          "name": "Win32 build (mingw-w64)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_number": 428,
-          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/46762232283/jobs",
-          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/46762232283/logs",
-          "workflow_id": 418426556
+          "id": 48063225598,
+          "name": "Geometry integration",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 2753,
+          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48063225598/jobs",
+          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48063225598/logs",
+          "workflow_id": 372360895
         },
         {
-          "id": 46762232202,
-          "name": "Geometry integration",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_number": 2560,
-          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/46762232202/jobs",
-          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/46762232202/logs",
-          "workflow_id": 372360895
+          "id": 48063225632,
+          "name": "Win32 build (mingw-w64)",
+          "status": "queued",
+          "conclusion": null,
+          "run_number": 543,
+          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48063225632/jobs",
+          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48063225632/logs",
+          "workflow_id": 418426556
         }
       ],
       "jobs": [
         {
-          "id": 143053553740,
-          "name": "path scope (文件／測試類 PR 只跑 native)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Prove the path classifier on fixed cases",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Classify this change",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 8
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 9
-            }
-          ]
-        },
-        {
-          "id": 143053554229,
-          "name": "registry contract",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Verify fragmented registries and their named withdrawals",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 4
-            },
-            {
-              "name": "Preserve registry contract proof",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 5
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 9
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 10
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 11
-            }
-          ]
-        },
-        {
-          "id": 143053554370,
-          "name": "native (6/6)",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Build and run assigned non-browser suites",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 5
-            },
-            {
-              "name": "Preserve original shard receipts",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 6
-            },
-            {
-              "name": "Preserve original suite logs",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 13
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
-        },
-        {
-          "id": 143053554392,
-          "name": "native (4/6)",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Build and run assigned non-browser suites",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 5
-            },
-            {
-              "name": "Preserve original shard receipts",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 6
-            },
-            {
-              "name": "Preserve original suite logs",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 13
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
-        },
-        {
-          "id": 143053554494,
+          "id": 147466413403,
           "name": "repo evidence freshness",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 46762232202,
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48063225598,
           "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Prove evidence storage, source selection and CI entry points",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Require immutable base candidates to remain in the head tree",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Require complete fresh mutation records and global architecture evidence",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 10
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 11
-            }
-          ]
+          "steps": null
         },
         {
-          "id": 143053554545,
+          "id": 147466413862,
           "name": "native (1/6)",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_id": 46762232202,
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48063225598,
           "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Build and run assigned non-browser suites",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 5
-            },
-            {
-              "name": "Preserve original shard receipts",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 6
-            },
-            {
-              "name": "Preserve original suite logs",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 13
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
+          "steps": null
         },
         {
-          "id": 143053554595,
-          "name": "native (3/6)",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_id": 46762232202,
+          "id": 147466413911,
+          "name": "registry contract",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48063225598,
           "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Build and run assigned non-browser suites",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 5
-            },
-            {
-              "name": "Preserve original shard receipts",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 6
-            },
-            {
-              "name": "Preserve original suite logs",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 13
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
+          "steps": null
         },
         {
-          "id": 143053554635,
+          "id": 147466413914,
+          "name": "path scope (文件／測試類 PR 只跑 native)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48063225598,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466413996,
+          "name": "native (4/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48063225598,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466414008,
           "name": "native (2/6)",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_id": 46762232202,
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48063225598,
           "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Build and run assigned non-browser suites",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 5
-            },
-            {
-              "name": "Preserve original shard receipts",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 6
-            },
-            {
-              "name": "Preserve original suite logs",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 13
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
+          "steps": null
         },
         {
-          "id": 143053554641,
+          "id": 147466414031,
+          "name": "native (6/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48063225598,
+          "logs_url": null,
+          "steps": null
+        },
+        {
+          "id": 147466414135,
           "name": "native (5/6)",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_id": 46762232202,
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48063225598,
           "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Materialize the checked repo ledger for the original mutation gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Build and run assigned non-browser suites",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 5
-            },
-            {
-              "name": "Preserve original shard receipts",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 6
-            },
-            {
-              "name": "Preserve original suite logs",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 7
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 13
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 14
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 15
-            }
-          ]
+          "steps": null
         },
         {
-          "id": 143053806295,
-          "name": "browser (space)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 46762232202,
+          "id": 147466414165,
+          "name": "native (3/6)",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 48063225598,
           "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Checkout document job primary sources",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 3
-            },
-            {
-              "name": "Build current native executables",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Run actual browser regression group",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve canvas shard raw and source receipts",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 7
-            },
-            {
-              "name": "Preserve canvas wait trace",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 8
-            },
-            {
-              "name": "Preserve R14 browser receipt and screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 9
-            },
-            {
-              "name": "Preserve assembly authoring screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 10
-            },
-            {
-              "name": "Preserve grid trial screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 11
-            },
-            {
-              "name": "Preserve document reader screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 12
-            },
-            {
-              "name": "Post Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 23
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 24
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 25
-            }
-          ]
-        },
-        {
-          "id": 143053806309,
-          "name": "browser (canvas 1/2)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Checkout document job primary sources",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 3
-            },
-            {
-              "name": "Build current native executables",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Run actual browser regression group",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve canvas shard raw and source receipts",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Preserve canvas wait trace",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 8
-            },
-            {
-              "name": "Preserve R14 browser receipt and screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 9
-            },
-            {
-              "name": "Preserve assembly authoring screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 10
-            },
-            {
-              "name": "Preserve grid trial screenshots",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 11
-            },
-            {
-              "name": "Preserve document reader screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 12
-            },
-            {
-              "name": "Post Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 23
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 24
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 25
-            }
-          ]
-        },
-        {
-          "id": 143053806348,
-          "name": "browser (timber)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Checkout document job primary sources",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 3
-            },
-            {
-              "name": "Build current native executables",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Run actual browser regression group",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve canvas shard raw and source receipts",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 7
-            },
-            {
-              "name": "Preserve canvas wait trace",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 8
-            },
-            {
-              "name": "Preserve R14 browser receipt and screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 9
-            },
-            {
-              "name": "Preserve assembly authoring screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 10
-            },
-            {
-              "name": "Preserve grid trial screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 11
-            },
-            {
-              "name": "Preserve document reader screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 12
-            },
-            {
-              "name": "Post Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 23
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 24
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 25
-            }
-          ]
-        },
-        {
-          "id": 143053806400,
-          "name": "browser (grid)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Checkout document job primary sources",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 3
-            },
-            {
-              "name": "Build current native executables",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Run actual browser regression group",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve canvas shard raw and source receipts",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 7
-            },
-            {
-              "name": "Preserve canvas wait trace",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 8
-            },
-            {
-              "name": "Preserve R14 browser receipt and screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 9
-            },
-            {
-              "name": "Preserve assembly authoring screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 10
-            },
-            {
-              "name": "Preserve grid trial screenshots",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 11
-            },
-            {
-              "name": "Preserve document reader screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 12
-            },
-            {
-              "name": "Post Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 23
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 24
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 25
-            }
-          ]
-        },
-        {
-          "id": 143053806408,
-          "name": "browser (documents)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 2
-            },
-            {
-              "name": "Checkout document job primary sources",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Build current native executables",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Run actual browser regression group",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve canvas shard raw and source receipts",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 7
-            },
-            {
-              "name": "Preserve canvas wait trace",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 8
-            },
-            {
-              "name": "Preserve R14 browser receipt and screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 9
-            },
-            {
-              "name": "Preserve assembly authoring screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 10
-            },
-            {
-              "name": "Preserve grid trial screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 11
-            },
-            {
-              "name": "Preserve document reader screenshots",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 12
-            },
-            {
-              "name": "Post Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 23
-            },
-            {
-              "name": "Post Checkout document job primary sources",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 24
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 25
-            }
-          ]
-        },
-        {
-          "id": 143053806428,
-          "name": "browser (canvas 2/2)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Checkout document job primary sources",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 3
-            },
-            {
-              "name": "Build current native executables",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Run actual browser regression group",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve canvas shard raw and source receipts",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Preserve canvas wait trace",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 8
-            },
-            {
-              "name": "Preserve R14 browser receipt and screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 9
-            },
-            {
-              "name": "Preserve assembly authoring screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 10
-            },
-            {
-              "name": "Preserve grid trial screenshots",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 11
-            },
-            {
-              "name": "Preserve document reader screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 12
-            },
-            {
-              "name": "Post Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 23
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 24
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 25
-            }
-          ]
-        },
-        {
-          "id": 143053806521,
-          "name": "browser (assembly)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Checkout document job primary sources",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 3
-            },
-            {
-              "name": "Build current native executables",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Run actual browser regression group",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve canvas shard raw and source receipts",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 7
-            },
-            {
-              "name": "Preserve canvas wait trace",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 8
-            },
-            {
-              "name": "Preserve R14 browser receipt and screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 9
-            },
-            {
-              "name": "Preserve assembly authoring screenshots",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 10
-            },
-            {
-              "name": "Preserve grid trial screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 11
-            },
-            {
-              "name": "Preserve document reader screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 12
-            },
-            {
-              "name": "Post Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 23
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 24
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 25
-            }
-          ]
-        },
-        {
-          "id": 143053806527,
-          "name": "browser (r14-panel)",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Checkout document job primary sources",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 3
-            },
-            {
-              "name": "Build current native executables",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Run actual browser regression group",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 6
-            },
-            {
-              "name": "Preserve canvas shard raw and source receipts",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 7
-            },
-            {
-              "name": "Preserve canvas wait trace",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 8
-            },
-            {
-              "name": "Preserve R14 browser receipt and screenshots",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 9
-            },
-            {
-              "name": "Preserve assembly authoring screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 10
-            },
-            {
-              "name": "Preserve grid trial screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 11
-            },
-            {
-              "name": "Preserve document reader screenshots",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 12
-            },
-            {
-              "name": "Post Install Chinese fonts for visual verification",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 23
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 24
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 25
-            }
-          ]
-        },
-        {
-          "id": 143054885849,
-          "name": "native complete coverage",
-          "status": "completed",
-          "conclusion": "failure",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Require registry contract success",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 2
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 3
-            },
-            {
-              "name": "Prove real coverage test kills a removed suite",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 4
-            },
-            {
-              "name": "Prove archive capability guards with the original mutation judge",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 5
-            },
-            {
-              "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 6
-            },
-            {
-              "name": "Verify complete disjoint actual execution",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 7
-            },
-            {
-              "name": "Preserve coverage and mutation proof",
-              "status": "completed",
-              "conclusion": "failure",
-              "number": 8
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 9
-            }
-          ]
-        },
-        {
-          "id": 143078807659,
-          "name": "browser (canvas) complete coverage",
-          "status": "completed",
-          "conclusion": "success",
-          "run_id": 46762232202,
-          "logs_url": null,
-          "steps": [
-            {
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 1
-            },
-            {
-              "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 2
-            },
-            {
-              "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 3
-            },
-            {
-              "name": "Recompute path scope with the same classifier as the browser gate",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 4
-            },
-            {
-              "name": "Prove the verifier rejects missing, extra, duplicated, incomplete and drifted shards",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 5
-            },
-            {
-              "name": "Browser groups were skipped only because of the documented path scope",
-              "status": "completed",
-              "conclusion": "skipped",
-              "number": 6
-            },
-            {
-              "name": "Require every original browser group and canvas shard to succeed",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 7
-            },
-            {
-              "name": "Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 8
-            },
-            {
-              "name": "Verify source-bound raw journals and complete disjoint canvas sections against golden",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 9
-            },
-            {
-              "name": "Preserve canvas coverage summary",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 10
-            },
-            {
-              "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 19
-            },
-            {
-              "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 20
-            },
-            {
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "number": 21
-            }
-          ]
+          "steps": null
         }
       ],
-      "readAt": "2026-12-08T12:34:12.506Z"
+      "readAt": "2026-12-08T12:48:32.586Z"
     }
-  ],
-  "fix_forks": [
-    {
-      "pr": 542,
-      "original": "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
-      "sha": "7bd75e5f5f2591097d37bfc2bbd269c652cd8e69",
-      "branch": "codex/claude/j5-apply-20261202-fix-20261209",
-      "tree": "4875b192251a0d765ccaa514904c607cc9ffcc5b",
-      "parents": [
-        "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
-        "0c069d5d3d0e4a8fb315790ffdd2db08dee9be40"
-      ],
-      "runner": "2603146597bd0319f590f8f8c714183d0e608f9a",
-      "prRuns": [],
-      "pushRuns": [],
-      "readAt": "2026-12-08T12:34:13.392Z"
-    },
-    {
-      "pr": 543,
-      "original": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
-      "sha": "95f09c62ed9174a4986d6998830ff0b436069dff",
-      "branch": "codex/claude/h1-capacity128-20261202-fix-20261209",
-      "tree": "d64ac66e8f0693a6171b6e860eeec4576a2a5c7c",
-      "parents": [
-        "97b3df62adcdd10708d0ecf70e657a10015795e2"
-      ],
-      "testCommit": "dbf07aef6c947b16179d00a8d4098b63f93d6576",
-      "runner": "2adeaa77249877c96e2bf62e31c256a637cf6fa4",
-      "httpFixture": "636144d13483a0a34555b6b4a42e21cc05b0e214",
-      "readerCommit": "1ee086ee3ce7368baa1a6593b67812d1b9b1a405",
-      "readerBlob": "9d61088b91abf1c161e37d43ec0e4e0e18f2a767",
-      "a1CostCommit": "97b3df62adcdd10708d0ecf70e657a10015795e2",
-      "initialFixParents": [
-        "dbf07aef6c947b16179d00a8d4098b63f93d6576",
-        "0c069d5d3d0e4a8fb315790ffdd2db08dee9be40"
-      ],
-      "httpFixCommit": "54109f0bb87706267ac581d9c4bd8702c5bb7c7e",
-      "pairGuideCommit": "95f09c62ed9174a4986d6998830ff0b436069dff",
-      "pairGuideFixture": "f27302937863287468ae9c2418c122ff72bd68f5",
-      "pairGuideValidation": "T 20/21; full P result unconfirmed after environment offline",
-      "prRuns": [],
-      "pushRuns": [],
-      "readAt": "2026-12-08T12:34:13.632Z"
-    }
-  ],
-  "remaining_notes": {
-    "542": "a：j5_r05_source_diagnostics census；共同歷史修正已另推；c：產品修正由 #569 承接。",
-    "543": "原 claude head 的 4 紅皆 b；修正已在新 fork。pair-guide 完整 P 未確認，驗證受 d 環境離線阻塞。",
-    "560": "a：b183 native 來源失效、Canvas 成本來源、AE 原件；documents 遠端仍排隊。",
-    "561": "新 head 等待執行；既有 snap_labels／Canvas／AE 缺件仍待原門重判；c：H5 前置。",
-    "562": "a：h4_pf4b_bridge census、149 stale ME；H4 單檔尚有兩項 Canvas 成本拒絕。",
-    "563": "a：h3_skeleton_ui census、78 stale ME；c：H3 前置。",
-    "565": "a：九份 native census，coverage 是上游 registry 失敗衍生；另 1 cancelled 的發起原因未確認。",
-    "566": "新 head 尚無 jobs；既有 H2 census／Canvas／ME 仍待原門重判。",
-    "567": "新 head 尚無 jobs；a 待重判；c：直接前置 #566。",
-    "569": "共同歷史分類已推；本 head 除 path scope 外尚待執行，未確認整合結果。",
-    "570": "新 head 尚無 jobs；既有 h6_cold_open／Canvas／ME 待重判。",
-    "574": "新 head 尚無 jobs；a 待重判；c：#566 → #567；待拍板規則未實作。",
-    "575": "a：新來源再報 78 stale ME；先前採入原件保留；c：#540。"
-  }
+  ]
 }
