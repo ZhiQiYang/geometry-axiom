@@ -7,15 +7,20 @@
 /* L511-2 W7_EXPLICIT_TEMPLATE_DISPATCH: every shipped (id, version) pair is listed with
  * its policy, read shape, generator and candidate contract. A pair not listed is refused
  * by name (SCHEMA) before any generator runs; there is no default generator or version. */
-typedef enum {FRAMING_GENERATOR_COMMON,FRAMING_GENERATOR_FIXED_JIG} FramingTemplateGenerator;
+typedef enum {FRAMING_GENERATOR_COMMON,FRAMING_GENERATOR_FIXED_JIG,FRAMING_GENERATOR_NOTCH,
+    FRAMING_GENERATOR_RBUTT,FRAMING_GENERATOR_OPENINGS,FRAMING_GENERATOR_COLUMN} FramingTemplateGenerator;
 typedef struct {
-    const char *id;uint32_t version;const char *policy,*scope;bool read_template;
-    FramingTemplateGenerator generator;bool candidate_fingerprint,beam;
+    const char *id;uint32_t version,read_version;const char *policy,*scope;bool read_template;
+    FramingTemplateGenerator generator;bool candidate_fingerprint,beam,enabled,reuse;
 } FramingTemplateProfile;
 static const FramingTemplateProfile g_framing_profiles[]={
-    {"flat-ceiling",1,WOOD_FLAT_POLICY,"rectangle-common-policy",false,FRAMING_GENERATOR_COMMON,false,false},
-    {"flat-ceiling",2,WOOD_FLAT_JIG_POLICY,"rectangle-fixed-jig-no-retreat",true,FRAMING_GENERATOR_FIXED_JIG,true,false},
-    {"flat-ceiling",7,WOOD_FLAT_BEAM_POLICY,"single-through-beam",true,FRAMING_GENERATOR_FIXED_JIG,true,true},
+    {"flat-ceiling",1,1,WOOD_FLAT_POLICY,"rectangle-common-policy",false,FRAMING_GENERATOR_COMMON,false,false,true,true},
+    {"flat-ceiling",2,2,WOOD_FLAT_JIG_POLICY,"rectangle-fixed-jig-no-retreat",true,FRAMING_GENERATOR_FIXED_JIG,true,false,true,true},
+    {"flat-ceiling",7,7,WOOD_FLAT_BEAM_POLICY,"single-through-beam",true,FRAMING_GENERATOR_FIXED_JIG,true,true,true,false},
+    {"flat-ceiling",3,3,"8d734a5128ac6e9e7ed486dbd7f86fc22997bb9a0f38cefd2ad314ecf14f87fc","rectangle-or-single-notch-l-centered-no-retreat",true,FRAMING_GENERATOR_NOTCH,true,false,false,false},
+    {"flat-ceiling-rbutt",1,2,"2e4d5dc2507d00558dfd5a02389391101210c999bed8265bbee0a2656e2b9de7","rectangle-rc-parallel-rbutt-no-retreat",true,FRAMING_GENERATOR_RBUTT,true,false,false,false},
+    {"flat-ceiling",4,4,"48b9a2a1800955ccaa9c2b1421c5d94698021770d27292f0e7fcf34609185225","rectangle-ordinary-openings-no-obstacles",true,FRAMING_GENERATOR_OPENINGS,true,false,false,false},
+    {"flat-ceiling-rc-column",1,2,"c168340bcb42fda02fc7b5207db0e33ee08a5d404153b731a5e568ed9091dbbf","rectangle-explicit-rc-column",true,FRAMING_GENERATOR_COLUMN,true,false,false,false},
 };
 #define FRAMING_PROFILE_COUNT (sizeof g_framing_profiles/sizeof *g_framing_profiles)
 typedef struct {
@@ -51,20 +56,20 @@ static const FramingTemplateProfile *framing_template_profile(GeoJson *j,int tpl
     if(!geo_json_keys(j,tpl,"id,version,policyFingerprint","")||!geo_json_string(j,geo_json_member(j,tpl,"id"),id,sizeof id)||
        !eng_u32(j,geo_json_member(j,tpl,"version"),&version,false))return NULL;
     for(size_t i=0;i<FRAMING_PROFILE_COUNT;++i){const FramingTemplateProfile *p=&g_framing_profiles[i];
-        if(!strcmp(id,p->id)&&version==p->version)return framing_template_word(j,tpl,"policyFingerprint",p->policy)?p:NULL;}
+        if(!strcmp(id,p->id)&&version==p->version)return p->enabled&&framing_template_word(j,tpl,"policyFingerprint",p->policy)?p:NULL;}
     return NULL;
 }
-/* The read schema is composed from the listed version; untemplated reads match only listed untemplated pairs. */
+/* Read protocol and recipe version are independent; only an enabled exact pair may read. */
 static const FramingTemplateProfile *framing_template_read_profile(GeoJson *j)
 {
     char schema[64];
     if(geo_json_keys(j,0,"schema,boundaryId,template","")){
         const FramingTemplateProfile *p=framing_template_profile(j,geo_json_member(j,0,"template"));if(!p||!p->read_template)return NULL;
-        snprintf(schema,sizeof schema,"framing-template-read/%u",p->version);return framing_template_word(j,0,"schema",schema)?p:NULL;
+        snprintf(schema,sizeof schema,"framing-template-read/%u",p->read_version);return framing_template_word(j,0,"schema",schema)?p:NULL;
     }
     if(!geo_json_keys(j,0,"schema,boundaryId",""))return NULL;
-    for(size_t i=0;i<FRAMING_PROFILE_COUNT;++i){const FramingTemplateProfile *p=&g_framing_profiles[i];if(p->read_template)continue;
-        snprintf(schema,sizeof schema,"framing-template-read/%u",p->version);if(framing_template_word(j,0,"schema",schema))return p;}
+    for(size_t i=0;i<FRAMING_PROFILE_COUNT;++i){const FramingTemplateProfile *p=&g_framing_profiles[i];if(!p->enabled||p->read_template)continue;
+        snprintf(schema,sizeof schema,"framing-template-read/%u",p->read_version);if(framing_template_word(j,0,"schema",schema))return p;}
     return NULL;
 }
 static bool framing_template_context(void)
@@ -114,7 +119,7 @@ static void cmd_framing_template_read(const char *path)
     if(!framing_template_context())goto done;
     if(!eng_definition_hash(&g_world,hash)){eng_bridge_error("IO","無法核對 World 定義指紋");goto done;}
     printf("{\"ok\":true,\"schema\":\"framing-template-read-result/%u\",\"revision\":\"%llu\",\"contextKey\":\"%s\",\"definitionFingerprint\":\"%s\",\"generatorInvocations\":%llu,\"source\":{\"boundaryId\":%u,\"outer\":",
-        profile->version,(unsigned long long)g_definition_revision,g_framing_context,hash,(unsigned long long)g_framing_invocations,boundary);
+        profile->read_version,(unsigned long long)g_definition_revision,g_framing_context,hash,(unsigned long long)g_framing_invocations,boundary);
     fs_json_loop(&surface->outline);printf(",\"holes\":%zu,\"placements\":[",surface->hole_count);bool first=true;
     for(size_t i=0;i<world_placement_count(&g_world);++i){const PlacementSurface *p=world_placement_at(&g_world,i);
         if(p->boundary_id!=boundary||p->derived_fill_id)continue;
@@ -123,7 +128,7 @@ static void cmd_framing_template_read(const char *path)
     }
     /* X1 reuse is defined for the obstacle-free rectangle profiles only (flat-ceiling/1, /2);
        flat-ceiling/7 is never offered an existing chain (complete (id, version) dispatch). */
-    if(!profile->beam)framing_template_existing_sources(boundary);
+    if(profile->reuse)framing_template_existing_sources(boundary);
     printf("]},\"generator\":{\"id\":\"%s\",\"version\":%u,\"policyFingerprint\":\"%s\",\"scope\":\"%s\",\"defaults\":",profile->id,profile->version,profile->policy,profile->scope);
     framing_template_defaults();fputs("},\"sources\":{\"panels\":[",stdout);first=true;
     for(size_t i=0;i<g_world.wood.engineering.material_count;++i){const EngMaterialVersion *m=eng_material_at(&g_world,i);if(!m||m->kind!=0||!m->has_thickness)continue;
@@ -163,7 +168,7 @@ static bool framing_template_parse(GeoJson *j,FramingTemplateCall *c)
        !eng_u32(j,geo_json_member(j,existing,"hostId"),&c->host,false)||
        !eng_u32(j,geo_json_member(j,existing,"gridId"),&c->grid,false)))
         return eng_fail("沿用鋪排需明選完整的 fillId、hostId、gridId，不猜測或替換來源");
-    if(c->reuse&&c->profile->beam){c->failure_code="UNSUPPORTED_SCOPE";
+    if(c->reuse&&!c->profile->reuse){c->failure_code="UNSUPPORTED_SCOPE";
         return eng_fail("沿用既有鋪排只適用 flat-ceiling/1、/2 的無障礙矩形；單一直樑 flat-ceiling/7 不沿用既有鏈");}
     if(c->profile->beam){
         int obstacles=geo_json_member(j,sources,"obstacles");
@@ -309,6 +314,9 @@ static bool framing_template_scope(FramingTemplateCall *c)
     switch(c->profile->generator){
     case FRAMING_GENERATOR_COMMON:built=wood_flat_build(bounds,&c->parameters,&c->plan);break;
     case FRAMING_GENERATOR_FIXED_JIG:built=wood_flat_jig_build(bounds,&c->parameters,&c->plan);break;
+    case FRAMING_GENERATOR_NOTCH:case FRAMING_GENERATOR_RBUTT:
+    case FRAMING_GENERATOR_OPENINGS:case FRAMING_GENERATOR_COLUMN:
+        c->failure_code="UNSUPPORTED_TEMPLATE";return eng_fail("此配方身分已登記，但本片尚未啟用其生成器");
     }
     if(!built){c->failure_code=c->plan.code;return eng_fail(c->plan.reason);}
     /* Existing oracle's R-butt can relocate a near-wall center. That policy

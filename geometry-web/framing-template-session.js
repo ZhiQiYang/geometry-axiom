@@ -12,13 +12,9 @@
    * its read shape, scope and candidate contract. There is no default branch: a pair not
    * listed here is refused by name before any request, never routed to another version.
    * X1 reuse of a confirmed R02 chain is defined for /1 and /2 only (obstacle-free rectangle). */
-  const PROFILES=Object.freeze({
-    'flat-ceiling/1':Object.freeze({reuse:true,scope:'rectangle-common-policy',readTemplate:false,versionedPreview:false,beam:false,ready:'矩形第一片：先保存配方，再明選本次框架與材料語意。'}),
-    'flat-ceiling/2':Object.freeze({reuse:true,scope:'rectangle-fixed-jig-no-retreat',readTemplate:true,versionedPreview:true,beam:false,ready:'政策 A 固定治具：先保存配方，再明選本次框架與材料語意；需退縫或貼邊移主支的排法仍拒絕。'}),
-    'flat-ceiling/7':Object.freeze({reuse:false,scope:'single-through-beam',readTemplate:true,versionedPreview:true,beam:true,ready:'單一直樑：明選完成面框架與正式 RC 樑；保留原高度與起鋪，預覽逐層檢查。'}),
-  });
+  const PROFILES=F.PROFILES;
   const templateKey=t=>t&&typeof t==='object'&&typeof t.id==='string'&&Number.isSafeInteger(t.version)?t.id+'/'+t.version:null;
-  const profile=t=>{const key=templateKey(t);if(key===null||!Object.hasOwn(PROFILES,key))throw fail('FT_TEMPLATE_DISPATCH','此模板 id／版本組合不在本版的明列對照表內；不送讀取、不改走其他版本或生成器。');return PROFILES[key];};
+  const profile=t=>{const key=templateKey(t),known=F.TEMPLATES.find(v=>v.id===t?.id&&v.version===t?.version);if(key===null||!Object.hasOwn(PROFILES,key)||!PROFILES[key].enabled||!known||t.policyFingerprint!==known.policyFingerprint)throw fail('FT_TEMPLATE_DISPATCH','此模板 id／版本／政策尚未在本版啟用；不送讀取、不改走其他版本或生成器。');return PROFILES[key];};
   const validRect=r=>Array.isArray(r)&&r.length===4&&r.every(Number.isSafeInteger)&&r[0]<r[2]&&r[1]<r[3];
   const validBeamCandidate=(p,s)=>{
     if(!profile(s.template).beam)return true;
@@ -49,14 +45,14 @@
     }
     remove(id){this.assertIdle();this.assertCurrent();this.host.assertEditable();const next=F.remove(this.collection,id);this.host.setFeatureAttachment(F.KIND,next,this.owner.contextToken);this.collection=clone(next);this.currentRecipe=null;this.selectedSource=null;this.owner=this.stamp();this.reason='配方已刪除；既有正式物件保持不變。';}
     validateRead(r){
-      const version=this.template.version,{scope,beam,reuse}=profile(this.template);
+      const {readVersion:version,scope,beam,reuse}=profile(this.template);
       if(beam&&!validBeamSources(r?.sources?.beams))return false;
       if(r?.source?.existing!==undefined&&(!reuse||!Array.isArray(r.source.existing)||!r.source.existing.every(p=>p&&existingIds({fillId:p.fillId,hostId:p.hostId,gridId:p.gridId})&&same(Object.keys(p).sort(),['fillId','gridId','hostId','on','sources'])&&r.source.placements?.some(frame=>frame.id===p.on)&&p.sources?.panel&&p.sources?.threshold)))return false;
       return r?.ok===true&&r.schema==='framing-template-read-result/'+version&&typeof r.revision==='string'&&/^(0|[1-9]\d{0,19})$/.test(r.revision)&&hash(r.contextKey)&&hash(r.definitionFingerprint)&&r.source?.boundaryId===this.boundaryId&&Array.isArray(r.source.outer)&&r.source.outer.length===4&&r.source.outer.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isSafeInteger))&&r.source.holes===0&&Array.isArray(r.source.placements)&&r.source.placements.every(p=>Number.isSafeInteger(p.id)&&p.id>=0&&p.frame&&Array.isArray(p.frame.origin)&&p.frame.origin.length===3&&p.frame.origin.every(Number.isSafeInteger)&&['+x','-x','+y','-y','+z','-z'].includes(p.frame.u)&&['+x','-x','+y','-y','+z','-z'].includes(p.frame.v))&&same({id:r.generator?.id,version:r.generator?.version,policyFingerprint:r.generator?.policyFingerprint},this.template)&&r.generator.scope===scope&&same(r.generator.defaults,F.DEFAULTS)&&Array.isArray(r.sources?.panels)&&Array.isArray(r.sources?.parameters);
     }
     async open(template=this.template){
       this.assertIdle();if(!F.availability({template}).canGenerate)throw fail('FT_GENERATOR_UNAVAILABLE','請明選目前可用的不可變模板版本。');const chosen=profile(template);this.template=clone(template);this.restore();this.host.assertEditable();this.phase='reading';this.reason='正在讀取本次封閉面與可明選框架。';
-      const schema='framing-template-read/'+this.template.version,request=chosen.readTemplate?{schema,boundaryId:this.boundaryId,template:clone(this.template)}:{schema,boundaryId:this.boundaryId};
+      const schema='framing-template-read/'+chosen.readVersion,request=chosen.readTemplate?{schema,boundaryId:this.boundaryId,template:clone(this.template)}:{schema,boundaryId:this.boundaryId};
       try{const r=await this.transport.post('/framing-template/read',request);this.assertCurrent();if(!this.validateRead(r))throw fail(r?.code||'FT_READ_CONTRACT',r?.error||'來源或不可變模板契約不完整；未提供生成動作。');this.readResult=clone(r);this.phase='ready';this.reason=chosen.ready;return clone(r);}
       catch(error){this.phase=error.code==='FT_STALE'?'stale':'rejected';this.reason=error.message;throw error;}
     }
