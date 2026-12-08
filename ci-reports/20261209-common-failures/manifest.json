@@ -2,11 +2,11 @@
   "schema": 2,
   "repository": "ZhiQiYang/geometry-axiom",
   "batch": "20261209-common-failures",
-  "previousReportCommit": "13b3b008f329b0bc8641b6f8a8119f5df21746f6",
+  "previousReportCommit": "6b9f009e531e3471bfc97a338b6b0189b70cb7fa",
   "timezone": "Asia/Taipei",
-  "ciReadAt": "2026-12-08T12:48:33.031Z",
+  "ciReadAt": "2026-12-08T13:11:34.831Z",
   "initialFailureRows": 146,
-  "currentFailureRows": 45,
+  "currentFailureRows": 43,
   "currentFailureCategories": [
     "a",
     "upstream derivative of a"
@@ -108,7 +108,7 @@
   "currentPRHeads": [
     {
       "pr": 560,
-      "head": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "head": "520e5f50596bb027824216042517f225de5e8125",
       "branch": "codex/line4-stage1-integration-20261203"
     },
     {
@@ -179,7 +179,7 @@
     "Historical alternative A1 tests are not final author-budget combined-head tests.",
     "Source dependencies remain; no new PR, merge, close, main write, SSOT edit, feature or undecided rule implementation."
   ],
-  "fileCountIncludingManifest": 188,
+  "fileCountIncludingManifest": 203,
   "files": [
     {
       "path": "first-failures.md",
@@ -311,7 +311,7 @@
     },
     {
       "path": "push-trace.json",
-      "blob": "779097f231641e9cb2cb489ef188ca04a02e9754"
+      "blob": "8b611a823e33c5ef6deef639ea363398e15daa99"
     },
     {
       "path": "documents/report.md",
@@ -771,27 +771,27 @@
     },
     {
       "path": "latest-failures.md",
-      "blob": "a6b4b78844b5fee31565e799f5a087e861d1f12c"
+      "blob": "a03de40ecbf65e1d7d651add3c3a4d2053de9587"
     },
     {
       "path": "latest-failures.json",
-      "blob": "359bb8976748d85dc29364e4a8f9e7cd6eac2b5d"
+      "blob": "6a3a516440b100841d6c58714000290ba5f72765"
     },
     {
       "path": "ci-readback.md",
-      "blob": "f19f5a558ce842be40f65115c15c6bab74898a10"
+      "blob": "bdef6edf8b34fe83f74274fca89dcecffc8e55d3"
     },
     {
       "path": "ci-readback.json",
-      "blob": "c1252ca354476459fd7c9e30294dbdc6d2345b02"
+      "blob": "5535ff508e8a1ac4990bec290a1a35a571e8791c"
     },
     {
       "path": "package35-checklist.md",
-      "blob": "4a9e26b394f17223d1dc87cf8fff6a96bef12d0e"
+      "blob": "b920c9dc07eb43b007cddbacfe9a49728f6edfc5"
     },
     {
       "path": "README.md",
-      "blob": "1f8ea6dddd3cc87993a0427e95fe6c9c41f37792"
+      "blob": "70bb2ce06e73e20d52dead634ebe8f87256e1a96"
     },
     {
       "path": "pair-guide543/P-recovered-summary.md",
@@ -928,6 +928,80 @@
     {
       "path": "snapshots/20261208-203412-latest-failures.json",
       "blob": "4611e997e49a8fb4e24560d8faed53aa727a27be"
+    },
+    {
+      "path": "snapshots/20261208-204833-ci-readback.md",
+      "blob": "f19f5a558ce842be40f65115c15c6bab74898a10"
+    },
+    {
+      "path": "snapshots/20261208-204833-ci-readback.json",
+      "blob": "c1252ca354476459fd7c9e30294dbdc6d2345b02"
+    },
+    {
+      "path": "snapshots/20261208-204833-latest-failures.md",
+      "blob": "a6b4b78844b5fee31565e799f5a087e861d1f12c"
+    },
+    {
+      "path": "snapshots/20261208-204833-latest-failures.json",
+      "blob": "359bb8976748d85dc29364e4a8f9e7cd6eac2b5d"
+    },
+    {
+      "path": "latest-logs/pr560-job147473079700.log",
+      "blob": "6609ec49aa822569123d606817f8eeaee490b3e3"
+    },
+    {
+      "path": "latest-logs/pr560-job147473080060.log",
+      "blob": "ab5a5b44e296a3e80935d7f7b119d72bdcdb984f"
+    },
+    {
+      "path": "latest-logs/pr562-job147436298371.log",
+      "blob": "7aa3831e2d46c90e74fabcb645cbe02583ccb9c2"
+    },
+    {
+      "path": "latest-logs/pr570-job147466538372.log",
+      "blob": "641722f990c1fc8901763bd7fed1c5a164617baf"
+    },
+    {
+      "path": "latest-logs/pr574-job147466188517.log",
+      "blob": "b6f03dca51d37544392b7661031d187390b92db5"
+    },
+    {
+      "path": "latest-logs/pr574-job147466188601.log",
+      "blob": "cbc78540c097e56414b33f0639af3d2b939c38c3"
+    },
+    {
+      "path": "latest-logs/pr574-job147466188667.log",
+      "blob": "d08a9be21b3482b16c60906325ff11d57e5ec105"
+    },
+    {
+      "path": "latest-logs/pr575-job147440215220.log",
+      "blob": "6e7eeade7669bce8fbc1dcc299d24748e9b6f529"
+    },
+    {
+      "path": "latest-logs/pr542-job147466413403.log",
+      "blob": "0114eaa393cd95a66e5723a0e8edf20987a98ad4"
+    },
+    {
+      "path": "documents/github-pr563-green.log",
+      "blob": "c72fb2560fb201f355330534ebbea94bf25e0fab"
+    },
+    {
+      "path": "external-head560-final.json",
+      "blob": "90fb9b1a761400ed9a5d6120df4a5d7d3574f2a6"
     }
-  ]
+  ],
+  "documentsRemoteGreen": {
+    "pr": 563,
+    "head": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb",
+    "run": 48050023142,
+    "job": 147433733639,
+    "assertions": 47,
+    "failed": 0,
+    "log": "documents/github-pr563-green.log"
+  },
+  "external560": {
+    "head": "520e5f50596bb027824216042517f225de5e8125",
+    "onlyEvidenceFiles": 12,
+    "proof": "external-head560-final.json"
+  }
 }

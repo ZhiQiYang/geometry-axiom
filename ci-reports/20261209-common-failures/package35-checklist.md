@@ -1,6 +1,6 @@
 # 包 35：正式收據交接清單
 
-依 2026-12-08 20:48:33（Asia/Taipei）快照交接。此清單只描述正式原件需求；本批沒有製造、量測或自行採入新的正式 census、Canvas 成本、ME 或 AE。已由他人採入的原件保留並從重做清單移除。新來源是否仍匹配，交原驗證器按最後 head 判斷。
+依 2026-12-08 21:11:34（Asia/Taipei）快照交接。此清單只描述正式原件需求；本批沒有製造、量測或自行採入新的正式 census、Canvas 成本、ME 或 AE。已由他人採入的原件保留並從重做清單移除。新來源是否仍匹配，交原驗證器按最後 head 判斷。
 
 ## Native／Canvas／ME／AE
 
@@ -8,7 +8,7 @@
 
 | PR | Native census／成本首缺 | Canvas 正式成本 | ME／AE |
 |---|---|---|---|
-| #560 | node:b183-walk-contract 來源失效 | COST_SOURCE | 初查 ME strict_exit=0；AE 無匹配完整 input bundle。 |
+| #560 | walk 已採；新首缺 node:b183_finish_form | COST_SOURCE | AE 已由 520e5f50 採入，跳過重做；native5 的 ME strict_exit=0。 |
 | #562 | node:h4_pf4b_bridge | P1285 | ME 149 stale；原 freshness 未走到 AE。 |
 | #563 | node:h3_skeleton_ui | P5193 | ME 78 stale；原 freshness 未走到 AE。 |
 | #561 | node:d06_snap_labels | P1163 | 修前 freshness 已綠；本輪 driver／作者 manifest 改變後需重核 AE。 |
@@ -43,6 +43,8 @@
 
 ## 追加採入，請勿重做
 
+- #560 520e5f50：b183-walk-contract native 原件與完整 AE bundle。其餘來源收據仍按最後 head 檢查，[十二檔完整差異](external-head560-final.json)。
+
 - #561 5927a240：r16_grid_form_runtime、test_r16_grid_form_contract、test_refusal_diagnostics、test_refusal_inventory。
 - #566 7a5c9ca6：test_r03_notch_checker。
 - #567 ffa1025d、#574 f9fe9419：各已採入 r13_rc_data、r13_rc_geometry、r13_rc_store、r13_rc_ui、r13_reconstruction、r13_reconstruction_store、r13_reconstruction_ui、test_r03_notch_checker。跨 PR 同 suite 不重算為不同測試。
@@ -53,11 +55,13 @@
 
 ## 最新仍確認阻擋的正式門
 
-- #560：b183 native 來源、Canvas COST_SOURCE、AE 完整 input bundle；coverage 由 registry 失敗衍生。
+- #560：520e5f50 已由他人採入 b183-walk-contract 正式原件與 AE bundle，跳過重做；新 registry／native5 首因為 b183_finish_form 來源失效。Canvas COST_SOURCE 仍待原件。
 - #562：h4_pf4b_bridge census、149 stale ME；本機 H4 單檔餘兩項仍為 Canvas 成本。
 - #563：h3_skeleton_ui census、78 stale ME、P5193 Canvas 成本；coverage 為上游衍生。
-- #575 與 #569：新歷史測具閉包後已重新出現 78 stale ME，不能將較早來源的採入等同現在通過。
+- #575、#569 與 #542：新歷史測具閉包後已重新出現 78 stale ME，不能將較早來源的採入等同現在通過。
 - #565：九份 native census，coverage 為上游衍生；兩片 Canvas 已綠，避免重做。
-- #561／#566／#567／#570／#574／#542／#543：最後 head 尚在排隊或 pending，原門尚未判完整來源；不得將舊 head 首因照抄為已確認最新失敗。
+- #561／#566／#567／#543：最後 head 尚在排隊或 pending，原門尚未判完整來源；不得將舊 head 首因照抄為已確認最新失敗。
 
 完整逐 job 首因見 [最新表](latest-failures.md)，所有最後 head／run／job 狀態見 [CI 讀回](ci-readback.md)。局部原測試結果不能當成正式收據，也不能以放寬判定、改 timeout 或跳過裁判代替原件。
+
+21:11:34 追加確認：#570 registry 為 h6_cold_open census；#574 三個 native 為 149 stale ME；#542 freshness 為 78 stale ME。#563 documents 已遠端 47/47，不重做已通過的文件程式修正。

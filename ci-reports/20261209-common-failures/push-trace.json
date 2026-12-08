@@ -979,11 +979,11 @@
     "recoveryEvidence": "pair-guide543/P-recovered-summary.md",
     "finalHeadClosure": "pair-guide543/final-converged-head-closure.json"
   },
-  "finalReadAt": "2026-12-08T12:48:33.031Z",
+  "finalReadAt": "2026-12-08T13:11:34.831Z",
   "finalCurrentHeads": [
     {
       "pr": 560,
-      "head": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "head": "520e5f50596bb027824216042517f225de5e8125",
       "branch": "codex/line4-stage1-integration-20261203",
       "ourCommit": "3269f1dd0822ddebb921d9026758fb14266df11d",
       "fixFork": null
@@ -1078,5 +1078,19 @@
     "543": "834961bb92493d4a5379b8854234301a6b8c6808",
     "evidence": "claude-originals-adopted.json"
   },
-  "activeOriginalCodeRoots": 7
+  "activeOriginalCodeRoots": 7,
+  "external560": {
+    "head": "520e5f50596bb027824216042517f225de5e8125",
+    "onlyEvidenceFiles": 12,
+    "proof": "external-head560-final.json"
+  },
+  "documentsRemoteGreen": {
+    "pr": 563,
+    "head": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb",
+    "run": 48050023142,
+    "job": 147433733639,
+    "assertions": 47,
+    "failed": 0,
+    "log": "documents/github-pr563-green.log"
+  }
 }
