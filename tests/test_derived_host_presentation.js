@@ -293,6 +293,9 @@ test('R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE',as
 
 test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   const registry=require('../geometry-web/canvas_registry.js'),current=registry.load(root,{allowCandidates:true});
+  assert.deepEqual({sections:Object.keys(current.golden.sections).length,total:current.golden.total,
+    P420:current.golden.sections.P420,P5454:current.golden.sections.P5454},
+    {sections:110,total:7429,P420:187,P5454:19},'R205D_R01_R54_CURRENT_FULL_UNION');
   // Explicit structural fixture counts; no measured artifact or fragment is written.
   const own=current.drivers.find(row=>row.id==='P2055');current.golden.total+=53-own.assertions;own.assertions=53;current.golden.sections.P2055=53;
   const extra=structuredClone(current.extensions[0]);extra.id='P9998';extra.assertions=2;current.extensions.push(extra);current.golden.sections.P9998=2;current.golden.total+=2;
@@ -300,7 +303,10 @@ test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   const before=JSON.stringify(current),expected=structuredClone(current.golden);
   // P2057 (W7 beam, main 2676756a) is a later registered module that the original
   // registeredBeforeTouch projects away like every non-retained extension.
-  for(const id of ['P2055','P20551','P9998','P1231','P2057','P5121','P4921','P5191']){expected.total-=expected.sections[id];delete expected.sections[id];}
+  for(const id of ['P2055','P20551','P9998','P1231','P2057','P5121','P4921','P5191','P5454']){expected.total-=expected.sections[id];delete expected.sections[id];}
+  // The pinned legacy golden has P420=124; R01/R54's extra 63 checks remain
+  // in the complete union above, outside this unchanged historical judge.
+  expected.sections.P420=124;expected.total-=63;
   for(const file of ['tests/test_canvas_shards.js','tests/test_boundary_pair_browser_scope.js']){
     const text=fs.readFileSync(path.join(root,file),'utf8'),line=text.split('\n').find(row=>/^\s*const touchInput\s*=/.test(row));
     assert.ok(line,'R205D_HISTORY_ORIGINAL_CALL_SITE');
