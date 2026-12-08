@@ -71,6 +71,13 @@ static void cmd_load_confirm(const char *arg)
     printf("{\"ok\":true,\"revision\":%llu,",(unsigned long long)g_definition_revision);json_engineering_capabilities(&g_world);
     if(hashed)printf(",\"definition_sha256\":\"%s\"",hash);fputs("}\n",stdout);
 }
+/* Read-only: the same gates load-confirm applies before publishing. */
+static bool scene_load_token_current(uint32_t token)
+{
+    return g_load_ready&&g_load_transaction&&token==g_load_token&&!g_history.grouping&&
+        g_definition_revision==g_load_revision&&!memcmp(&g_world,g_load_before,sizeof g_world)&&
+        app_world_candidate_current(g_load_transaction,&g_world);
+}
 static void cmd_load_cancel(const char *arg)
 {
     uint32_t token;if(!parse_u32(arg,&token)){eng_bridge_error("TOKEN","Cancel requires a scene import token");return;}
