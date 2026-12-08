@@ -481,7 +481,9 @@ test('R13_I63C_ADOPTED_ROWS several adopted rows may split supply or only check 
   // 只有僅核對來源的列：欄位全部已確認也不能把尚缺的底高與高度算成已納入。
   const full=two({bottom:0,height:2700,top:2700,wallThickness:120},{});
   const lone=review(full,[row(full,'rd-1',[],['bottom','top','height','wallThickness'],[])]);
-  assert.deepEqual(await R.verifyReviews(lone,[saved]),lone,'R13_I63C_SOURCE_ONLY_ACCEPTED');
+  await assert.doesNotReject(async()=>{
+    assert.deepEqual(await R.verifyReviews(lone,[saved]),lone,'R13_I63C_SOURCE_ONLY_ACCEPTED');
+  },'R13_I63C_SOURCE_ONLY_ACCEPTED');
   {const bad=clone(lone);bad.reviews[0].completeness='selected-scope-reviewed';
     assert.throws(()=>R.validate(bad),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_SOURCE_ONLY_NOT_FULL_REVIEW');}
   {const whole=review(full,[row(full,'rd-1',['bottom','height','wallThickness'],['top'],[])],'selected-scope-reviewed');
@@ -526,7 +528,10 @@ test('R13_I63C_ROW_RELATIONS every adopted row lists contradictions; only relate
   const saved=modelOf(120),base=await pinned(saved);
   const review=(value,rows,completeness='defined-subset',pin=base)=>{const next=clone(value);next.reviews.push({...clone(pin),completeness,scope:rows});return next;};
   const two=(first,second,c1,c2)=>{let v=R.edit(R.empty(),{type:'create',name:'甲'});v=R.edit(v,{type:'create',name:'乙'});return fill(fill(v,'rd-1',first,c1),'rd-2',second,c2);};
-  const opens=async(value,model,marker)=>{assert.deepEqual(await R.verifyReviews(value,[model]),value,marker);assert.equal(R.reviewStatus(value,value.reviews[0]),'current',marker);};
+  const opens=async(value,model,marker)=>{
+    await assert.doesNotReject(async()=>{assert.deepEqual(await R.verifyReviews(value,[model]),value,marker);},marker);
+    assert.equal(R.reviewStatus(value,value.reviews[0]),'current',marker);
+  };
   // 1. 僅核對來源的列：底高＋高度≠頂高時三者保留在快照、逐欄列為需複核（矛盾），整份只能是已定子集。
   const clashed=two({bottom:0,height:2700,top:2700,wallThickness:120},{bottom:0,height:2700,top:9999,wallThickness:120});
   const listed=review(clashed,[row(clashed,'rd-1',['bottom','height','wallThickness'],['top'],[]),
@@ -694,7 +699,7 @@ test('R13_I63C_ROW_RELATIONS every adopted row lists contradictions; only relate
   //     既有第 5 段只用一致的數值。寫入結果拿回讀取端開檔（往返），且與讀取端應有的列逐項相同：數值不合時兩端輸出形狀一致。
   {let v=R.edit(R.empty(),{type:'create',name:'甲'});v=fill(v,'rd-1',{bottom:0,height:2700,top:9999},undefined,{top:'unknown'});
     const nullModel=modelOf(null),topUnknown={field:'top',reason:'needs-review',detail:'world-basis-unconfirmed'};
-    const written=await R.makeReview(v,'rd-1',nullModel);
+    let written;await assert.doesNotReject(async()=>{written=await R.makeReview(v,'rd-1',nullModel);},'R13_I63C_WRITER_UNKNOWN_TOP_MISMATCH_NOT_SUBTRACTED');
     assert.deepEqual(written.scope[0].omitted,[topUnknown,miss('wallThickness')],'R13_I63C_WRITER_UNKNOWN_TOP_MISMATCH_NOT_SUBTRACTED');
     const x=clone(v);x.reviews.push(written);await opens(x,nullModel,'R13_I63C_WRITER_READER_ROUND_TRIP_UNKNOWN_TOP_MISMATCH');
     assert.deepEqual(written.scope[0],row(v,'rd-1',['bottom','height'],[],[topUnknown,miss('wallThickness')]),'R13_I63C_WRITER_READER_SAME_ROW_UNKNOWN_TOP_MISMATCH');}
