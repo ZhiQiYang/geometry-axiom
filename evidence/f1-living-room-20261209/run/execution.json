@@ -1,0 +1,29 @@
+{
+  "startedAt": "2026-12-08T09:34:50.948478+00:00",
+  "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "browser": "158.0.8127.107",
+  "browserArgs": [
+    "--no-sandbox",
+    "--disable-dev-shm-usage",
+    "--disable-gpu",
+    "--renderer-process-limit=1",
+    "--js-flags=--max-old-space-size=128"
+  ],
+  "runtime": {
+    "schema": "geometry-runtime/1",
+    "version": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+    "fresh": true,
+    "root": "/workspace/scratch/3a10d3b36a6f/geometry-axiom",
+    "pid": 5,
+    "session": "7571cf5dce224b1c97500127fb23edbd"
+  },
+  "scenarioSha256": "98e4936f567791e5921b6c935cfd302b5d212b41debe2a7d93d9019871dd175d",
+  "walkSha256": "2486416d29975639b0cbe3856076cd2a232b92f0dd5eb09b51beb1f82a19af24",
+  "finishedAt": "2026-12-08T09:35:31.074000+00:00",
+  "statuses": {
+    "1400": "blocked-framing-and-missing-procurement-inputs",
+    "390": "blocked-framing-and-missing-procurement-inputs"
+  },
+  "exitCode": 2,
+  "exitMeaning": "0 only means full acceptance; 2 means reproduced blockers, 1 means runner/unexpected error"
+}

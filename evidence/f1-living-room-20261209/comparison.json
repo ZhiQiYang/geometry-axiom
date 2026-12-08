@@ -1,0 +1,7852 @@
+{
+  "schema": "f1-living-room-comparison/1",
+  "status": "FAIL",
+  "exitCode": 1,
+  "inputs": {
+    "oracle": {
+      "file": "/workspace/scratch/3a10d3b36a6f/geometry-axiom/evidence/f1-living-room-20261209/oracle.json",
+      "sha256": "bc846e9bfbd2c89c25bf7e25a284e1de5872475f1bf9a5ecb1eb5c4e801e89ca"
+    },
+    "scenario": {
+      "file": "/workspace/scratch/3a10d3b36a6f/geometry-axiom/tests/diagnostics/f1-living-room-20261209/scenario.json",
+      "sha256": "98e4936f567791e5921b6c935cfd302b5d212b41debe2a7d93d9019871dd175d"
+    },
+    "comparatorSha256": "518da9944787d08671124a0a25f19169fcb16364f426f62dc3c6147763730eed"
+  },
+  "realSiteVerified": false,
+  "userAcceptance": false,
+  "viewports": [
+    {
+      "width": 1400,
+      "rows": [
+        {
+          "key": "viewport",
+          "label": "實跑寬度",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 1400,
+          "actual": 1400,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "walk-check-0",
+          "label": "Rejected F1 reads do not write scene or history",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "WALK_ASSERTION",
+          "note": ""
+        },
+        {
+          "key": "walk-check-1",
+          "label": "Downloaded world.scene equals the UI-built scene",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "WALK_ASSERTION",
+          "note": ""
+        },
+        {
+          "key": "walk-check-2",
+          "label": "Cold reopen preserves complete world.scene",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "WALK_ASSERTION",
+          "note": ""
+        },
+        {
+          "key": "walk-check-3",
+          "label": "Cold reopen recomputes identical finish/fill/host/grid state",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "WALK_ASSERTION",
+          "note": ""
+        },
+        {
+          "key": "outer",
+          "label": "F1 外環（循環／反向等價）",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "holes",
+          "label": "柱孔（環次序／起點／方向不影響）",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            [
+              [
+                2300,
+                1300
+              ],
+              [
+                2700,
+                1300
+              ],
+              [
+                2700,
+                1700
+              ],
+              [
+                2300,
+                1700
+              ]
+            ]
+          ],
+          "actual": [
+            [
+              [
+                2700,
+                1700
+              ],
+              [
+                2300,
+                1700
+              ],
+              [
+                2300,
+                1300
+              ],
+              [
+                2700,
+                1300
+              ]
+            ]
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "framing-read-versions",
+          "label": "實際模板來源 read 版本集合",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            1,
+            2,
+            7
+          ],
+          "actual": [
+            1,
+            2,
+            7
+          ],
+          "classification": "NATIVE_READ_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "framing-formal-hole-counts",
+          "label": "scenario／正式 World／PF 的孔數一致",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": {
+            "scenario": 1,
+            "worldScene": 1,
+            "panelFillState": 1
+          },
+          "actual": {
+            "scenario": 1,
+            "worldScene": 1,
+            "panelFillState": 1
+          },
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "framing-read-2-record-2-contract",
+          "label": "flat-ceiling/2 read HTTP／契約",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            200,
+            true,
+            "framing-template-read/2",
+            "framing-template-read-result/2"
+          ],
+          "actual": [
+            200,
+            true,
+            "framing-template-read/2",
+            "framing-template-read-result/2"
+          ],
+          "classification": "NATIVE_READ_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "framing-read-2-record-2-boundary",
+          "label": "flat-ceiling/2 read 來源 boundaryId",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            1,
+            1
+          ],
+          "actual": [
+            1,
+            1
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "framing-read-2-record-2-outer",
+          "label": "flat-ceiling/2 read 外環與正式 World／PF 一致",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": "原始 HTTP 回覆 native-ui-responses.json 第 2 筆（從 0 起算）。"
+        },
+        {
+          "key": "framing-read-2-record-2-holes",
+          "label": "flat-ceiling/2 read 孔數與正式 World／PF 一致",
+          "status": "MISMATCH",
+          "severity": "error",
+          "expected": 1,
+          "actual": 0,
+          "classification": "PRODUCT_DEFECT_CANDIDATE",
+          "note": "同次 scenario／World／PF 孔數為 {'scenario': 1, 'worldScene': 1, 'panelFillState': 1}；原始 read source.holes=0。根因未確認；bridge L118 讀 surface->hole_count，不是字面硬編 0。不能以已知 FT_READ_CONTRACT 阻擋遮蔽來源資料不一致。"
+        },
+        {
+          "key": "framing-read-2-record-2-generator-invocations",
+          "label": "flat-ceiling/2 尚未調用生成器",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 0,
+          "actual": 0,
+          "classification": "VERIFIED_MATCH",
+          "note": "來源 read 的資料不符出現在生成之前；沒有 95 支 App 候選可供生成結果核對。"
+        },
+        {
+          "key": "framing-read-1-record-3-contract",
+          "label": "flat-ceiling/1 read HTTP／契約",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            200,
+            true,
+            "framing-template-read/1",
+            "framing-template-read-result/1"
+          ],
+          "actual": [
+            200,
+            true,
+            "framing-template-read/1",
+            "framing-template-read-result/1"
+          ],
+          "classification": "NATIVE_READ_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "framing-read-1-record-3-boundary",
+          "label": "flat-ceiling/1 read 來源 boundaryId",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            1,
+            1
+          ],
+          "actual": [
+            1,
+            1
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "framing-read-1-record-3-outer",
+          "label": "flat-ceiling/1 read 外環與正式 World／PF 一致",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": "原始 HTTP 回覆 native-ui-responses.json 第 3 筆（從 0 起算）。"
+        },
+        {
+          "key": "framing-read-1-record-3-holes",
+          "label": "flat-ceiling/1 read 孔數與正式 World／PF 一致",
+          "status": "MISMATCH",
+          "severity": "error",
+          "expected": 1,
+          "actual": 0,
+          "classification": "PRODUCT_DEFECT_CANDIDATE",
+          "note": "同次 scenario／World／PF 孔數為 {'scenario': 1, 'worldScene': 1, 'panelFillState': 1}；原始 read source.holes=0。根因未確認；bridge L118 讀 surface->hole_count，不是字面硬編 0。不能以已知 FT_READ_CONTRACT 阻擋遮蔽來源資料不一致。"
+        },
+        {
+          "key": "framing-read-1-record-3-generator-invocations",
+          "label": "flat-ceiling/1 尚未調用生成器",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 0,
+          "actual": 0,
+          "classification": "VERIFIED_MATCH",
+          "note": "來源 read 的資料不符出現在生成之前；沒有 95 支 App 候選可供生成結果核對。"
+        },
+        {
+          "key": "framing-read-7-record-4-contract",
+          "label": "flat-ceiling/7 read HTTP／契約",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            200,
+            true,
+            "framing-template-read/7",
+            "framing-template-read-result/7"
+          ],
+          "actual": [
+            200,
+            true,
+            "framing-template-read/7",
+            "framing-template-read-result/7"
+          ],
+          "classification": "NATIVE_READ_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "framing-read-7-record-4-boundary",
+          "label": "flat-ceiling/7 read 來源 boundaryId",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            1,
+            1
+          ],
+          "actual": [
+            1,
+            1
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "framing-read-7-record-4-outer",
+          "label": "flat-ceiling/7 read 外環與正式 World／PF 一致",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": "原始 HTTP 回覆 native-ui-responses.json 第 4 筆（從 0 起算）。"
+        },
+        {
+          "key": "framing-read-7-record-4-holes",
+          "label": "flat-ceiling/7 read 孔數與正式 World／PF 一致",
+          "status": "MISMATCH",
+          "severity": "error",
+          "expected": 1,
+          "actual": 0,
+          "classification": "PRODUCT_DEFECT_CANDIDATE",
+          "note": "同次 scenario／World／PF 孔數為 {'scenario': 1, 'worldScene': 1, 'panelFillState': 1}；原始 read source.holes=0。根因未確認；bridge L118 讀 surface->hole_count，不是字面硬編 0。不能以已知 FT_READ_CONTRACT 阻擋遮蔽來源資料不一致。"
+        },
+        {
+          "key": "framing-read-7-record-4-generator-invocations",
+          "label": "flat-ceiling/7 尚未調用生成器",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 0,
+          "actual": 0,
+          "classification": "VERIFIED_MATCH",
+          "note": "來源 read 的資料不符出現在生成之前；沒有 95 支 App 候選可供生成結果核對。"
+        },
+        {
+          "key": "net-area",
+          "label": "來源有效平面 mm²",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 20600000,
+          "actual": 20600000,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "finish-height",
+          "label": "完成高 mm",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 2361,
+          "actual": 2361,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "finish-frame",
+          "label": "完成面框架／結構側",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": {
+            "origin": [
+              0,
+              0,
+              2361
+            ],
+            "U": "+X",
+            "V": "+Y",
+            "N": "+Z",
+            "side": 1
+          },
+          "actual": {
+            "U": "+X",
+            "V": "+Y",
+            "N": "+Z",
+            "origin": [
+              0,
+              0,
+              2361
+            ],
+            "side": 1
+          },
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "beam",
+          "label": "B1 真實輸入的 XY／Z 區間",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": {
+            "xy": [
+              0,
+              1350,
+              5000,
+              1650
+            ],
+            "z": [
+              2400,
+              2800
+            ]
+          },
+          "actual": {
+            "xy": [
+              0,
+              1350,
+              5000,
+              1650
+            ],
+            "z": [
+              2400,
+              2800
+            ]
+          },
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "beam-selected",
+          "label": "完成面明選 B1",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            "b1"
+          ],
+          "actual": [
+            "b1"
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "beam-layers",
+          "label": "B1 與兩層開區間相交",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            false,
+            false
+          ],
+          "actual": [
+            false,
+            false
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "host-origin",
+          "label": "衍生宿主起高 mm",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 2367,
+          "actual": 2367,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "host-height",
+          "label": "衍生宿主角材高 mm",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 33,
+          "actual": 33,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "host-region",
+          "label": "衍生宿主未暗扣樑／填柱孔",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-material",
+          "label": "面材寬／長／厚 mm",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            915,
+            1830,
+            6
+          ],
+          "actual": [
+            915,
+            1830,
+            6
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "layout",
+          "label": "鋪排方向／起點／縫寬／模式",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": {
+            "lengthAlong": "v",
+            "origin": [
+              0,
+              0
+            ],
+            "gap": 2,
+            "pattern": "straight"
+          },
+          "actual": {
+            "lengthAlong": "v",
+            "origin": [
+              0,
+              0
+            ],
+            "gap": 2,
+            "pattern": "straight"
+          },
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "threshold",
+          "label": "X 參數的精確值 mm",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": "8",
+          "actual": "8",
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-tileCount",
+          "label": "面材 tileCount",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 16,
+          "actual": 16,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-fragmentCount",
+          "label": "面材 fragmentCount",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 16,
+          "actual": 16,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-wholeCount",
+          "label": "面材 wholeCount",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 7,
+          "actual": 7,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-cutCount",
+          "label": "面材 cutCount",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 9,
+          "actual": 9,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-indices",
+          "label": "所有來源板 signed (i,j)",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "per-panel",
+          "label": "逐張 key／本體／whole／分片數／面積",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 16,
+          "actual": 16,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-body-area",
+          "label": "全部板本體 mm²",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 20542832,
+          "actual": 20542832,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-gap-area",
+          "label": "有效面減板本體的縫面積 mm²",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 57168,
+          "actual": 57168,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "timber-hosts",
+          "label": "沒有把其他宿主角材算入 F1",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [],
+          "actual": [],
+          "classification": "VERIFIED_MATCH",
+          "note": "承接集合依衍生宿主身分判定；同平面或同尺寸不建立宿主關係。"
+        },
+        {
+          "key": "timber-count",
+          "label": "政策候選角材支數",
+          "status": "BLOCKED_MISMATCH",
+          "severity": "blocked",
+          "expected": 95,
+          "actual": 0,
+          "classification": "PRODUCT_CAPABILITY_GAP",
+          "note": "95 支是有兩段 R43 不足的政策構造；App 一般入口未生成此候選，0 支是阻擋不符。"
+        },
+        {
+          "key": "timber-lengths",
+          "label": "角材逐支長度 multiset mm",
+          "status": "BLOCKED_MISMATCH",
+          "severity": "blocked",
+          "expected": [
+            375,
+            375,
+            375,
+            375,
+            375,
+            375,
+            375,
+            375,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            409,
+            409,
+            409,
+            409,
+            409,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            1773,
+            2236,
+            2946,
+            2946,
+            2946,
+            3200,
+            4746,
+            4746,
+            4746,
+            4746,
+            4746,
+            4746,
+            5000
+          ],
+          "actual": [],
+          "classification": "PRODUCT_CAPABILITY_GAP",
+          "note": ""
+        },
+        {
+          "key": "timber-total",
+          "label": "料單角材總長 mm",
+          "status": "BLOCKED_MISMATCH",
+          "severity": "blocked",
+          "expected": 102904,
+          "actual": 0,
+          "classification": "PRODUCT_CAPABILITY_GAP",
+          "note": ""
+        },
+        {
+          "key": "schedule-consistency",
+          "label": "可見料單支數與原生已放置件一致",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 0,
+          "actual": 0,
+          "classification": "VERIFIED_MATCH",
+          "note": "顯示 0 支符合空 World；不等於已完成 F1 料單。"
+        },
+        {
+          "key": "empty-support",
+          "label": "空骨架的 R43 讀值",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "VERIFIED_MATCH",
+          "note": "只驗目前空角材集合的承接讀值；不能拿來比政策候選兩段不足。"
+        },
+        {
+          "key": "policy-r43",
+          "label": "政策 A 候選未達完整 R43 承接",
+          "status": "NOT_COMPARABLE",
+          "severity": "blocked",
+          "expected": [
+            {
+              "axis": "v",
+              "centerMm": 1831,
+              "sourceSeamIndex": 0,
+              "rangeMm": [
+                2727,
+                2737
+              ],
+              "negativeMm": 0,
+              "positiveMm": 0,
+              "supported": false
+            },
+            {
+              "axis": "v",
+              "centerMm": 3663,
+              "sourceSeamIndex": 1,
+              "rangeMm": [
+                2727,
+                2737
+              ],
+              "negativeMm": 0,
+              "positiveMm": 0,
+              "supported": false
+            }
+          ],
+          "actual": {
+            "appTimberCount": 0,
+            "appInsufficientSegmentCount": 23
+          },
+          "classification": "ORACLE_SUCCESS_ASSUMPTION_REJECTED",
+          "note": "R43 條文明確：兩段不足；D44 允許合法紅燈試排保存。若把 95 支政策構造當成必然全承接合格解，是成功假設錯誤，本 oracle 已拒絕該假設而保留 95 支。這不是條文缺口或公理邏輯矛盾。App 未生成同一候選，兩種狀態不可直接比較。"
+        },
+        {
+          "key": "cutting-entry",
+          "label": "一般料單轉裁切入口",
+          "status": "BLOCKED_MISMATCH",
+          "severity": "blocked",
+          "expected": "可用正式角材建立需求",
+          "actual": {
+            "status": "entry-blocked",
+            "reason": "此料單沒有正式角材，無法建立裁切需求。",
+            "newStockCount": null,
+            "settings": "not reached"
+          },
+          "classification": "PRODUCT_CAPABILITY_GAP",
+          "note": "實際原因是 SCOPE_EMPTY／沒有正式角材；尚未進入裁切設定或執行採購計算。"
+        },
+        {
+          "key": "procurement",
+          "label": "裁切與採購量",
+          "status": "NOT_COMPARABLE",
+          "severity": "blocked",
+          "expected": {
+            "status": "INCOMPLETE",
+            "diagnostics": [
+              {
+                "code": "MISSING_INPUT",
+                "fields": [
+                  "stockLengthMm",
+                  "kerfMm",
+                  "allowanceMm",
+                  "endTrimMm",
+                  "minKeepMm",
+                  "declaredRemnants"
+                ]
+              }
+            ],
+            "newStockCount": null,
+            "boards": null
+          },
+          "actual": {
+            "status": "entry-blocked",
+            "reason": "此料單沒有正式角材，無法建立裁切需求。",
+            "newStockCount": null,
+            "settings": "not reached"
+          },
+          "classification": "MISSING_USER_INPUT",
+          "note": "oracle 缺 S、k、a、e、r_min、明示餘料六欄。App 本次先被空料單阻擋，未驗證 MISSING_SETTING；null 不是 0 或完整相符。"
+        },
+        {
+          "key": "archive-exists",
+          "label": ".gcanvas 檔案存在",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "EVIDENCE_INTEGRITY",
+          "note": ""
+        },
+        {
+          "key": "archive-sha256",
+          "label": ".gcanvas 雜湊",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": "bf5f9c0aac82e196919b26ab092c0608d910d051834aec6e082ea99d520d4fa7",
+          "actual": "bf5f9c0aac82e196919b26ab092c0608d910d051834aec6e082ea99d520d4fa7",
+          "classification": "EVIDENCE_INTEGRITY",
+          "note": ""
+        },
+        {
+          "key": "archive-scene",
+          "label": "另存 World 與最後 App 觀測逐字相同",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "SAVE_ROUNDTRIP",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-processes",
+          "label": "冷重開使用全新服務／瀏覽器",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            true,
+            true
+          ],
+          "actual": [
+            true,
+            true
+          ],
+          "classification": "REOPEN_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-empty",
+          "label": "開檔前新服務沒有場景定義",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [],
+          "actual": [],
+          "classification": "REOPEN_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-session",
+          "label": "冷重開原生 session 與原建模服務不同",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "REOPEN_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-session-receipt",
+          "label": "sessionChanged 自述與 session 原值相符",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "REOPEN_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-scene",
+          "label": "冷重開 World 與另存前逐字相同",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "SAVE_ROUNDTRIP",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-file",
+          "label": "冷重開 World 與 .gcanvas 內檔逐字相同",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "SAVE_ROUNDTRIP",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-pf",
+          "label": "冷重開重新求值的完成面／鋪排／宿主／格網相同",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "SAVE_ROUNDTRIP",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-receipt",
+          "label": "重開自述布林與原文獨立比對一致",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            true,
+            true
+          ],
+          "actual": [
+            true,
+            true
+          ],
+          "classification": "REOPEN_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "screenshots",
+          "label": "已記錄步驟截圖都存在",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [],
+          "actual": [],
+          "classification": "EVIDENCE_INTEGRITY",
+          "note": ""
+        }
+      ],
+      "panelDetails": [
+        {
+          "sourceIndex": [
+            0,
+            0
+          ],
+          "expected": {
+            "sourceRectMm": [
+              0,
+              0,
+              915,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              0,
+              0,
+              915,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            0,
+            1
+          ],
+          "expected": {
+            "sourceRectMm": [
+              0,
+              1832,
+              915,
+              3662
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              0,
+              1832,
+              915,
+              3662
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            0,
+            2
+          ],
+          "expected": {
+            "sourceRectMm": [
+              0,
+              3664,
+              915,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1039440,
+            "fragmentAreasMm2": [
+              1039440
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              0,
+              3664,
+              915,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1039440,
+            "fragmentAreasMm2": [
+              1039440
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            1,
+            0
+          ],
+          "expected": {
+            "sourceRectMm": [
+              917,
+              0,
+              1832,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              917,
+              0,
+              1832,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            1,
+            1
+          ],
+          "expected": {
+            "sourceRectMm": [
+              917,
+              1832,
+              1832,
+              3662
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              917,
+              1832,
+              1832,
+              3662
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            1,
+            2
+          ],
+          "expected": {
+            "sourceRectMm": [
+              917,
+              3664,
+              1832,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1039440,
+            "fragmentAreasMm2": [
+              1039440
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              917,
+              3664,
+              1832,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1039440,
+            "fragmentAreasMm2": [
+              1039440
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            2,
+            0
+          ],
+          "expected": {
+            "sourceRectMm": [
+              1834,
+              0,
+              2749,
+              1830
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1514450,
+            "fragmentAreasMm2": [
+              1514450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              1834,
+              0,
+              2749,
+              1830
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1514450,
+            "fragmentAreasMm2": [
+              1514450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            2,
+            1
+          ],
+          "expected": {
+            "sourceRectMm": [
+              1834,
+              1832,
+              2749,
+              3662
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              1834,
+              1832,
+              2749,
+              3662
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            2,
+            2
+          ],
+          "expected": {
+            "sourceRectMm": [
+              1834,
+              3664,
+              2749,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1039440,
+            "fragmentAreasMm2": [
+              1039440
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              1834,
+              3664,
+              2749,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1039440,
+            "fragmentAreasMm2": [
+              1039440
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            3,
+            0
+          ],
+          "expected": {
+            "sourceRectMm": [
+              2751,
+              0,
+              3666,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              2751,
+              0,
+              3666,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            3,
+            1
+          ],
+          "expected": {
+            "sourceRectMm": [
+              2751,
+              1832,
+              3666,
+              3662
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1365958,
+            "fragmentAreasMm2": [
+              1365958
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              2751,
+              1832,
+              3666,
+              3662
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1365958,
+            "fragmentAreasMm2": [
+              1365958
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            3,
+            2
+          ],
+          "expected": {
+            "sourceRectMm": [
+              2751,
+              3664,
+              3666,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 510064,
+            "fragmentAreasMm2": [
+              510064
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              2751,
+              3664,
+              3666,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 510064,
+            "fragmentAreasMm2": [
+              510064
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            4,
+            0
+          ],
+          "expected": {
+            "sourceRectMm": [
+              3668,
+              0,
+              4583,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              3668,
+              0,
+              4583,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            4,
+            1
+          ],
+          "expected": {
+            "sourceRectMm": [
+              3668,
+              1832,
+              4583,
+              3662
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1068720,
+            "fragmentAreasMm2": [
+              1068720
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              3668,
+              1832,
+              4583,
+              3662
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1068720,
+            "fragmentAreasMm2": [
+              1068720
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            5,
+            0
+          ],
+          "expected": {
+            "sourceRectMm": [
+              4585,
+              0,
+              5500,
+              1830
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 759450,
+            "fragmentAreasMm2": [
+              759450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              4585,
+              0,
+              5500,
+              1830
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 759450,
+            "fragmentAreasMm2": [
+              759450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            5,
+            1
+          ],
+          "expected": {
+            "sourceRectMm": [
+              4585,
+              1832,
+              5500,
+              3662
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 484720,
+            "fragmentAreasMm2": [
+              484720
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              4585,
+              1832,
+              5500,
+              3662
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 484720,
+            "fragmentAreasMm2": [
+              484720
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        }
+      ],
+      "timberDetails": [
+        {
+          "oracleKey": "boundary-bottom",
+          "rectMm": [
+            0,
+            4773,
+            3200,
+            4800
+          ],
+          "role": "boundary",
+          "priority": 1,
+          "expectedLengthMm": 3200,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "boundary-concave",
+          "rectMm": [
+            2764,
+            2973,
+            5000,
+            3000
+          ],
+          "role": "boundary",
+          "priority": 1,
+          "expectedLengthMm": 2236,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "boundary-top",
+          "rectMm": [
+            0,
+            0,
+            5000,
+            27
+          ],
+          "role": "boundary",
+          "priority": 1,
+          "expectedLengthMm": 5000,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "column-bottom",
+          "rectMm": [
+            2300,
+            1700,
+            2700,
+            1727
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "column-left",
+          "rectMm": [
+            2273,
+            27,
+            2300,
+            4773
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 4746,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "column-right",
+          "rectMm": [
+            2700,
+            27,
+            2727,
+            4773
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 4746,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "column-top",
+          "rectMm": [
+            2300,
+            1273,
+            2700,
+            1300
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "main-0",
+          "rectMm": [
+            903,
+            27,
+            930,
+            4773
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 4746,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "main-1",
+          "rectMm": [
+            1820,
+            27,
+            1847,
+            4773
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 4746,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "main-2",
+          "rectMm": [
+            2737,
+            27,
+            2764,
+            4773
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 4746,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "main-3",
+          "rectMm": [
+            3654,
+            27,
+            3681,
+            2973
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 2946,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "main-4",
+          "rectMm": [
+            4571,
+            27,
+            4598,
+            2973
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 2946,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "outer-inner",
+          "rectMm": [
+            3173,
+            3000,
+            3200,
+            4773
+          ],
+          "role": "custom",
+          "priority": 3,
+          "expectedLengthMm": 1773,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "outer-left",
+          "rectMm": [
+            0,
+            27,
+            27,
+            4773
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 4746,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "outer-right",
+          "rectMm": [
+            4973,
+            27,
+            5000,
+            2973
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 2946,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-1847-2273",
+          "rectMm": [
+            1847,
+            1084,
+            2273,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-2300-2700",
+          "rectMm": [
+            2300,
+            1084,
+            2700,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-27-903",
+          "rectMm": [
+            27,
+            1084,
+            903,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-2764-3654",
+          "rectMm": [
+            2764,
+            1084,
+            3654,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-3681-4571",
+          "rectMm": [
+            3681,
+            1084,
+            4571,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-4598-4973",
+          "rectMm": [
+            4598,
+            1084,
+            4973,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-930-1820",
+          "rectMm": [
+            930,
+            1084,
+            1820,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1464-1847-2273",
+          "rectMm": [
+            1847,
+            1451,
+            2273,
+            1478
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1464-27-903",
+          "rectMm": [
+            27,
+            1451,
+            903,
+            1478
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1464-2764-3654",
+          "rectMm": [
+            2764,
+            1451,
+            3654,
+            1478
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1464-3681-4571",
+          "rectMm": [
+            3681,
+            1451,
+            4571,
+            1478
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1464-4598-4973",
+          "rectMm": [
+            4598,
+            1451,
+            4973,
+            1478
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1464-930-1820",
+          "rectMm": [
+            930,
+            1451,
+            1820,
+            1478
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-1847-2273",
+          "rectMm": [
+            1847,
+            1818,
+            2273,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-2300-2700",
+          "rectMm": [
+            2300,
+            1818,
+            2700,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-27-903",
+          "rectMm": [
+            27,
+            1818,
+            903,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-2764-3654",
+          "rectMm": [
+            2764,
+            1818,
+            3654,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-3681-4571",
+          "rectMm": [
+            3681,
+            1818,
+            4571,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-4598-4973",
+          "rectMm": [
+            4598,
+            1818,
+            4973,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-930-1820",
+          "rectMm": [
+            930,
+            1818,
+            1820,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-1847-2273",
+          "rectMm": [
+            1847,
+            2185,
+            2273,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-2300-2700",
+          "rectMm": [
+            2300,
+            2185,
+            2700,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-27-903",
+          "rectMm": [
+            27,
+            2185,
+            903,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-2764-3654",
+          "rectMm": [
+            2764,
+            2185,
+            3654,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-3681-4571",
+          "rectMm": [
+            3681,
+            2185,
+            4571,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-4598-4973",
+          "rectMm": [
+            4598,
+            2185,
+            4973,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-930-1820",
+          "rectMm": [
+            930,
+            2185,
+            1820,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-1847-2273",
+          "rectMm": [
+            1847,
+            2552,
+            2273,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-2300-2700",
+          "rectMm": [
+            2300,
+            2552,
+            2700,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-27-903",
+          "rectMm": [
+            27,
+            2552,
+            903,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-2764-3654",
+          "rectMm": [
+            2764,
+            2552,
+            3654,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-3681-4571",
+          "rectMm": [
+            3681,
+            2552,
+            4571,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-4598-4973",
+          "rectMm": [
+            4598,
+            2552,
+            4973,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-930-1820",
+          "rectMm": [
+            930,
+            2552,
+            1820,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-1847-2273",
+          "rectMm": [
+            1847,
+            2919,
+            2273,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-2300-2700",
+          "rectMm": [
+            2300,
+            2919,
+            2700,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-27-903",
+          "rectMm": [
+            27,
+            2919,
+            903,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-2764-3654",
+          "rectMm": [
+            2764,
+            2919,
+            3654,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-3681-4571",
+          "rectMm": [
+            3681,
+            2919,
+            4571,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-4598-4973",
+          "rectMm": [
+            4598,
+            2919,
+            4973,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-930-1820",
+          "rectMm": [
+            930,
+            2919,
+            1820,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3299-1847-2273",
+          "rectMm": [
+            1847,
+            3286,
+            2273,
+            3313
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3299-2300-2700",
+          "rectMm": [
+            2300,
+            3286,
+            2700,
+            3313
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3299-27-903",
+          "rectMm": [
+            27,
+            3286,
+            903,
+            3313
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3299-2764-3173",
+          "rectMm": [
+            2764,
+            3286,
+            3173,
+            3313
+          ],
+          "role": "custom",
+          "priority": 4,
+          "expectedLengthMm": 409,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3299-930-1820",
+          "rectMm": [
+            930,
+            3286,
+            1820,
+            3313
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-1847-2273",
+          "rectMm": [
+            1847,
+            350,
+            2273,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-2300-2700",
+          "rectMm": [
+            2300,
+            350,
+            2700,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-27-903",
+          "rectMm": [
+            27,
+            350,
+            903,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-2764-3654",
+          "rectMm": [
+            2764,
+            350,
+            3654,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-3681-4571",
+          "rectMm": [
+            3681,
+            350,
+            4571,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-4598-4973",
+          "rectMm": [
+            4598,
+            350,
+            4973,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-930-1820",
+          "rectMm": [
+            930,
+            350,
+            1820,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3663-1847-2273",
+          "rectMm": [
+            1847,
+            3650,
+            2273,
+            3677
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3663-2300-2700",
+          "rectMm": [
+            2300,
+            3650,
+            2700,
+            3677
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3663-27-903",
+          "rectMm": [
+            27,
+            3650,
+            903,
+            3677
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3663-2764-3173",
+          "rectMm": [
+            2764,
+            3650,
+            3173,
+            3677
+          ],
+          "role": "custom",
+          "priority": 4,
+          "expectedLengthMm": 409,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3663-930-1820",
+          "rectMm": [
+            930,
+            3650,
+            1820,
+            3677
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4030-1847-2273",
+          "rectMm": [
+            1847,
+            4017,
+            2273,
+            4044
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4030-2300-2700",
+          "rectMm": [
+            2300,
+            4017,
+            2700,
+            4044
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4030-27-903",
+          "rectMm": [
+            27,
+            4017,
+            903,
+            4044
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4030-2764-3173",
+          "rectMm": [
+            2764,
+            4017,
+            3173,
+            4044
+          ],
+          "role": "custom",
+          "priority": 4,
+          "expectedLengthMm": 409,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4030-930-1820",
+          "rectMm": [
+            930,
+            4017,
+            1820,
+            4044
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4397-1847-2273",
+          "rectMm": [
+            1847,
+            4384,
+            2273,
+            4411
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4397-2300-2700",
+          "rectMm": [
+            2300,
+            4384,
+            2700,
+            4411
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4397-27-903",
+          "rectMm": [
+            27,
+            4384,
+            903,
+            4411
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4397-2764-3173",
+          "rectMm": [
+            2764,
+            4384,
+            3173,
+            4411
+          ],
+          "role": "custom",
+          "priority": 4,
+          "expectedLengthMm": 409,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4397-930-1820",
+          "rectMm": [
+            930,
+            4384,
+            1820,
+            4411
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4599-1847-2273",
+          "rectMm": [
+            1847,
+            4586,
+            2273,
+            4613
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4599-2300-2700",
+          "rectMm": [
+            2300,
+            4586,
+            2700,
+            4613
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4599-27-903",
+          "rectMm": [
+            27,
+            4586,
+            903,
+            4613
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4599-2764-3173",
+          "rectMm": [
+            2764,
+            4586,
+            3173,
+            4613
+          ],
+          "role": "custom",
+          "priority": 4,
+          "expectedLengthMm": 409,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4599-930-1820",
+          "rectMm": [
+            930,
+            4586,
+            1820,
+            4613
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-1847-2273",
+          "rectMm": [
+            1847,
+            717,
+            2273,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-2300-2700",
+          "rectMm": [
+            2300,
+            717,
+            2700,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-27-903",
+          "rectMm": [
+            27,
+            717,
+            903,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-2764-3654",
+          "rectMm": [
+            2764,
+            717,
+            3654,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-3681-4571",
+          "rectMm": [
+            3681,
+            717,
+            4571,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-4598-4973",
+          "rectMm": [
+            4598,
+            717,
+            4973,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-930-1820",
+          "rectMm": [
+            930,
+            717,
+            1820,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        }
+      ],
+      "input": {
+        "file": "evidence/f1-living-room-20261209/run/1400/result.json",
+        "sha256": "bc7b156d7f1ac064f6bc699f03d89fbf00663b93088e72bcfdcc614dd69529e5"
+      },
+      "walkStatus": "blocked-framing-and-missing-procurement-inputs",
+      "observationStage": "observation",
+      "framingSourceReads": {
+        "input": {
+          "file": "evidence/f1-living-room-20261209/run/1400/native-ui-responses.json",
+          "sha256": "78a6009491efb620e638b03beb7cbe32cf63de887fddec7969034fb1301111dd"
+        },
+        "records": [
+          {
+            "networkRecordIndex": 2,
+            "version": 2,
+            "revision": "22",
+            "boundaryId": 1,
+            "sourceOuter": [
+              [
+                0,
+                0
+              ],
+              [
+                5000,
+                0
+              ],
+              [
+                5000,
+                3000
+              ],
+              [
+                3200,
+                3000
+              ],
+              [
+                3200,
+                4800
+              ],
+              [
+                0,
+                4800
+              ]
+            ],
+            "sourceHoleCount": 0,
+            "formalHoleCounts": {
+              "scenario": 1,
+              "worldScene": 1,
+              "panelFillState": 1
+            },
+            "generatorInvocations": 0,
+            "sourceHoleCountMatches": false
+          },
+          {
+            "networkRecordIndex": 3,
+            "version": 1,
+            "revision": "22",
+            "boundaryId": 1,
+            "sourceOuter": [
+              [
+                0,
+                0
+              ],
+              [
+                5000,
+                0
+              ],
+              [
+                5000,
+                3000
+              ],
+              [
+                3200,
+                3000
+              ],
+              [
+                3200,
+                4800
+              ],
+              [
+                0,
+                4800
+              ]
+            ],
+            "sourceHoleCount": 0,
+            "formalHoleCounts": {
+              "scenario": 1,
+              "worldScene": 1,
+              "panelFillState": 1
+            },
+            "generatorInvocations": 0,
+            "sourceHoleCountMatches": false
+          },
+          {
+            "networkRecordIndex": 4,
+            "version": 7,
+            "revision": "22",
+            "boundaryId": 1,
+            "sourceOuter": [
+              [
+                0,
+                0
+              ],
+              [
+                5000,
+                0
+              ],
+              [
+                5000,
+                3000
+              ],
+              [
+                3200,
+                3000
+              ],
+              [
+                3200,
+                4800
+              ],
+              [
+                0,
+                4800
+              ]
+            ],
+            "sourceHoleCount": 0,
+            "formalHoleCounts": {
+              "scenario": 1,
+              "worldScene": 1,
+              "panelFillState": 1
+            },
+            "generatorInvocations": 0,
+            "sourceHoleCountMatches": false
+          }
+        ],
+        "rootCause": "未確認"
+      },
+      "framing": [
+        {
+          "mode": "framing-fixed",
+          "phase": "rejected",
+          "reason": "FT_READ_CONTRACT：來源或不可變模板契約不完整；未提供生成動作。",
+          "previewDisabled": true,
+          "confirmDisabled": true
+        },
+        {
+          "mode": "framing",
+          "phase": "rejected",
+          "reason": "FT_READ_CONTRACT：來源或不可變模板契約不完整；未提供生成動作。",
+          "previewDisabled": true,
+          "confirmDisabled": true
+        },
+        {
+          "mode": "framing-beam",
+          "phase": "rejected",
+          "reason": "FT_READ_CONTRACT：來源或不可變模板契約不完整；未提供生成動作。",
+          "previewDisabled": true,
+          "confirmDisabled": true
+        }
+      ],
+      "appSupport": {
+        "segmentCount": 23,
+        "insufficientCount": 23,
+        "rows": [
+          {
+            "seam": 0,
+            "range": [
+              0,
+              1830
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 1,
+            "range": [
+              1832,
+              3662
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 2,
+            "range": [
+              3664,
+              4800
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 3,
+            "range": [
+              0,
+              1830
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 4,
+            "range": [
+              1832,
+              3662
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 5,
+            "range": [
+              3664,
+              4800
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 6,
+            "range": [
+              0,
+              1830
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 7,
+            "range": [
+              1832,
+              3662
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 8,
+            "range": [
+              3664,
+              4800
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 9,
+            "range": [
+              0,
+              1830
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 10,
+            "range": [
+              1832,
+              3000
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 11,
+            "range": [
+              0,
+              1830
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 12,
+            "range": [
+              1832,
+              3000
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 13,
+            "range": [
+              0,
+              915
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 14,
+            "range": [
+              917,
+              1832
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 15,
+            "range": [
+              1834,
+              2749
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 16,
+            "range": [
+              2751,
+              3666
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 17,
+            "range": [
+              3668,
+              4583
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 18,
+            "range": [
+              4585,
+              5000
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 19,
+            "range": [
+              0,
+              915
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 20,
+            "range": [
+              917,
+              1832
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 21,
+            "range": [
+              1834,
+              2749
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 22,
+            "range": [
+              2751,
+              3200
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          }
+        ]
+      },
+      "archive": {
+        "file": "F1-living-room-partial-1400.gcanvas",
+        "bytes": 2999,
+        "sha256": "bf5f9c0aac82e196919b26ab092c0608d910d051834aec6e082ea99d520d4fa7",
+        "entries": [
+          "world.scene",
+          "manifest.json"
+        ],
+        "downloadSuggestedFilename": "F1 客廳—幾何與鋪排已建，骨架待支援.gcanvas"
+      },
+      "reopen": {
+        "initialScene": "",
+        "independentSceneMatch": true,
+        "independentPanelFillStateMatch": true,
+        "independentArchiveSceneMatch": true,
+        "independentNativeSessionChanged": true
+      },
+      "screenshotCount": 21
+    },
+    {
+      "width": 390,
+      "rows": [
+        {
+          "key": "viewport",
+          "label": "實跑寬度",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 390,
+          "actual": 390,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "walk-check-0",
+          "label": "Rejected F1 reads do not write scene or history",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "WALK_ASSERTION",
+          "note": ""
+        },
+        {
+          "key": "walk-check-1",
+          "label": "Downloaded world.scene equals the UI-built scene",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "WALK_ASSERTION",
+          "note": ""
+        },
+        {
+          "key": "walk-check-2",
+          "label": "Cold reopen preserves complete world.scene",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "WALK_ASSERTION",
+          "note": ""
+        },
+        {
+          "key": "walk-check-3",
+          "label": "Cold reopen recomputes identical finish/fill/host/grid state",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "WALK_ASSERTION",
+          "note": ""
+        },
+        {
+          "key": "outer",
+          "label": "F1 外環（循環／反向等價）",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "holes",
+          "label": "柱孔（環次序／起點／方向不影響）",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            [
+              [
+                2300,
+                1300
+              ],
+              [
+                2700,
+                1300
+              ],
+              [
+                2700,
+                1700
+              ],
+              [
+                2300,
+                1700
+              ]
+            ]
+          ],
+          "actual": [
+            [
+              [
+                2700,
+                1700
+              ],
+              [
+                2300,
+                1700
+              ],
+              [
+                2300,
+                1300
+              ],
+              [
+                2700,
+                1300
+              ]
+            ]
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "framing-read-versions",
+          "label": "實際模板來源 read 版本集合",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            1,
+            2,
+            7
+          ],
+          "actual": [
+            1,
+            2,
+            7
+          ],
+          "classification": "NATIVE_READ_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "framing-formal-hole-counts",
+          "label": "scenario／正式 World／PF 的孔數一致",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": {
+            "scenario": 1,
+            "worldScene": 1,
+            "panelFillState": 1
+          },
+          "actual": {
+            "scenario": 1,
+            "worldScene": 1,
+            "panelFillState": 1
+          },
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "framing-read-2-record-2-contract",
+          "label": "flat-ceiling/2 read HTTP／契約",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            200,
+            true,
+            "framing-template-read/2",
+            "framing-template-read-result/2"
+          ],
+          "actual": [
+            200,
+            true,
+            "framing-template-read/2",
+            "framing-template-read-result/2"
+          ],
+          "classification": "NATIVE_READ_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "framing-read-2-record-2-boundary",
+          "label": "flat-ceiling/2 read 來源 boundaryId",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            1,
+            1
+          ],
+          "actual": [
+            1,
+            1
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "framing-read-2-record-2-outer",
+          "label": "flat-ceiling/2 read 外環與正式 World／PF 一致",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": "原始 HTTP 回覆 native-ui-responses.json 第 2 筆（從 0 起算）。"
+        },
+        {
+          "key": "framing-read-2-record-2-holes",
+          "label": "flat-ceiling/2 read 孔數與正式 World／PF 一致",
+          "status": "MISMATCH",
+          "severity": "error",
+          "expected": 1,
+          "actual": 0,
+          "classification": "PRODUCT_DEFECT_CANDIDATE",
+          "note": "同次 scenario／World／PF 孔數為 {'scenario': 1, 'worldScene': 1, 'panelFillState': 1}；原始 read source.holes=0。根因未確認；bridge L118 讀 surface->hole_count，不是字面硬編 0。不能以已知 FT_READ_CONTRACT 阻擋遮蔽來源資料不一致。"
+        },
+        {
+          "key": "framing-read-2-record-2-generator-invocations",
+          "label": "flat-ceiling/2 尚未調用生成器",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 0,
+          "actual": 0,
+          "classification": "VERIFIED_MATCH",
+          "note": "來源 read 的資料不符出現在生成之前；沒有 95 支 App 候選可供生成結果核對。"
+        },
+        {
+          "key": "framing-read-1-record-3-contract",
+          "label": "flat-ceiling/1 read HTTP／契約",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            200,
+            true,
+            "framing-template-read/1",
+            "framing-template-read-result/1"
+          ],
+          "actual": [
+            200,
+            true,
+            "framing-template-read/1",
+            "framing-template-read-result/1"
+          ],
+          "classification": "NATIVE_READ_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "framing-read-1-record-3-boundary",
+          "label": "flat-ceiling/1 read 來源 boundaryId",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            1,
+            1
+          ],
+          "actual": [
+            1,
+            1
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "framing-read-1-record-3-outer",
+          "label": "flat-ceiling/1 read 外環與正式 World／PF 一致",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": "原始 HTTP 回覆 native-ui-responses.json 第 3 筆（從 0 起算）。"
+        },
+        {
+          "key": "framing-read-1-record-3-holes",
+          "label": "flat-ceiling/1 read 孔數與正式 World／PF 一致",
+          "status": "MISMATCH",
+          "severity": "error",
+          "expected": 1,
+          "actual": 0,
+          "classification": "PRODUCT_DEFECT_CANDIDATE",
+          "note": "同次 scenario／World／PF 孔數為 {'scenario': 1, 'worldScene': 1, 'panelFillState': 1}；原始 read source.holes=0。根因未確認；bridge L118 讀 surface->hole_count，不是字面硬編 0。不能以已知 FT_READ_CONTRACT 阻擋遮蔽來源資料不一致。"
+        },
+        {
+          "key": "framing-read-1-record-3-generator-invocations",
+          "label": "flat-ceiling/1 尚未調用生成器",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 0,
+          "actual": 0,
+          "classification": "VERIFIED_MATCH",
+          "note": "來源 read 的資料不符出現在生成之前；沒有 95 支 App 候選可供生成結果核對。"
+        },
+        {
+          "key": "framing-read-7-record-4-contract",
+          "label": "flat-ceiling/7 read HTTP／契約",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            200,
+            true,
+            "framing-template-read/7",
+            "framing-template-read-result/7"
+          ],
+          "actual": [
+            200,
+            true,
+            "framing-template-read/7",
+            "framing-template-read-result/7"
+          ],
+          "classification": "NATIVE_READ_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "framing-read-7-record-4-boundary",
+          "label": "flat-ceiling/7 read 來源 boundaryId",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            1,
+            1
+          ],
+          "actual": [
+            1,
+            1
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "framing-read-7-record-4-outer",
+          "label": "flat-ceiling/7 read 外環與正式 World／PF 一致",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0
+            ],
+            [
+              5000,
+              0
+            ],
+            [
+              5000,
+              3000
+            ],
+            [
+              3200,
+              3000
+            ],
+            [
+              3200,
+              4800
+            ],
+            [
+              0,
+              4800
+            ]
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": "原始 HTTP 回覆 native-ui-responses.json 第 4 筆（從 0 起算）。"
+        },
+        {
+          "key": "framing-read-7-record-4-holes",
+          "label": "flat-ceiling/7 read 孔數與正式 World／PF 一致",
+          "status": "MISMATCH",
+          "severity": "error",
+          "expected": 1,
+          "actual": 0,
+          "classification": "PRODUCT_DEFECT_CANDIDATE",
+          "note": "同次 scenario／World／PF 孔數為 {'scenario': 1, 'worldScene': 1, 'panelFillState': 1}；原始 read source.holes=0。根因未確認；bridge L118 讀 surface->hole_count，不是字面硬編 0。不能以已知 FT_READ_CONTRACT 阻擋遮蔽來源資料不一致。"
+        },
+        {
+          "key": "framing-read-7-record-4-generator-invocations",
+          "label": "flat-ceiling/7 尚未調用生成器",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 0,
+          "actual": 0,
+          "classification": "VERIFIED_MATCH",
+          "note": "來源 read 的資料不符出現在生成之前；沒有 95 支 App 候選可供生成結果核對。"
+        },
+        {
+          "key": "net-area",
+          "label": "來源有效平面 mm²",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 20600000,
+          "actual": 20600000,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "finish-height",
+          "label": "完成高 mm",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 2361,
+          "actual": 2361,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "finish-frame",
+          "label": "完成面框架／結構側",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": {
+            "origin": [
+              0,
+              0,
+              2361
+            ],
+            "U": "+X",
+            "V": "+Y",
+            "N": "+Z",
+            "side": 1
+          },
+          "actual": {
+            "U": "+X",
+            "V": "+Y",
+            "N": "+Z",
+            "origin": [
+              0,
+              0,
+              2361
+            ],
+            "side": 1
+          },
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "beam",
+          "label": "B1 真實輸入的 XY／Z 區間",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": {
+            "xy": [
+              0,
+              1350,
+              5000,
+              1650
+            ],
+            "z": [
+              2400,
+              2800
+            ]
+          },
+          "actual": {
+            "xy": [
+              0,
+              1350,
+              5000,
+              1650
+            ],
+            "z": [
+              2400,
+              2800
+            ]
+          },
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "beam-selected",
+          "label": "完成面明選 B1",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            "b1"
+          ],
+          "actual": [
+            "b1"
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "beam-layers",
+          "label": "B1 與兩層開區間相交",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            false,
+            false
+          ],
+          "actual": [
+            false,
+            false
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "host-origin",
+          "label": "衍生宿主起高 mm",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 2367,
+          "actual": 2367,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "host-height",
+          "label": "衍生宿主角材高 mm",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 33,
+          "actual": 33,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "host-region",
+          "label": "衍生宿主未暗扣樑／填柱孔",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-material",
+          "label": "面材寬／長／厚 mm",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            915,
+            1830,
+            6
+          ],
+          "actual": [
+            915,
+            1830,
+            6
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "layout",
+          "label": "鋪排方向／起點／縫寬／模式",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": {
+            "lengthAlong": "v",
+            "origin": [
+              0,
+              0
+            ],
+            "gap": 2,
+            "pattern": "straight"
+          },
+          "actual": {
+            "lengthAlong": "v",
+            "origin": [
+              0,
+              0
+            ],
+            "gap": 2,
+            "pattern": "straight"
+          },
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "threshold",
+          "label": "X 參數的精確值 mm",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": "8",
+          "actual": "8",
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-tileCount",
+          "label": "面材 tileCount",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 16,
+          "actual": 16,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-fragmentCount",
+          "label": "面材 fragmentCount",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 16,
+          "actual": 16,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-wholeCount",
+          "label": "面材 wholeCount",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 7,
+          "actual": 7,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-cutCount",
+          "label": "面材 cutCount",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 9,
+          "actual": 9,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-indices",
+          "label": "所有來源板 signed (i,j)",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          "actual": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              2,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              0
+            ],
+            [
+              3,
+              1
+            ],
+            [
+              3,
+              2
+            ],
+            [
+              4,
+              0
+            ],
+            [
+              4,
+              1
+            ],
+            [
+              5,
+              0
+            ],
+            [
+              5,
+              1
+            ]
+          ],
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "per-panel",
+          "label": "逐張 key／本體／whole／分片數／面積",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 16,
+          "actual": 16,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-body-area",
+          "label": "全部板本體 mm²",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 20542832,
+          "actual": 20542832,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "panel-gap-area",
+          "label": "有效面減板本體的縫面積 mm²",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 57168,
+          "actual": 57168,
+          "classification": "VERIFIED_MATCH",
+          "note": ""
+        },
+        {
+          "key": "timber-hosts",
+          "label": "沒有把其他宿主角材算入 F1",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [],
+          "actual": [],
+          "classification": "VERIFIED_MATCH",
+          "note": "承接集合依衍生宿主身分判定；同平面或同尺寸不建立宿主關係。"
+        },
+        {
+          "key": "timber-count",
+          "label": "政策候選角材支數",
+          "status": "BLOCKED_MISMATCH",
+          "severity": "blocked",
+          "expected": 95,
+          "actual": 0,
+          "classification": "PRODUCT_CAPABILITY_GAP",
+          "note": "95 支是有兩段 R43 不足的政策構造；App 一般入口未生成此候選，0 支是阻擋不符。"
+        },
+        {
+          "key": "timber-lengths",
+          "label": "角材逐支長度 multiset mm",
+          "status": "BLOCKED_MISMATCH",
+          "severity": "blocked",
+          "expected": [
+            375,
+            375,
+            375,
+            375,
+            375,
+            375,
+            375,
+            375,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            400,
+            409,
+            409,
+            409,
+            409,
+            409,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            426,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            876,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            890,
+            1773,
+            2236,
+            2946,
+            2946,
+            2946,
+            3200,
+            4746,
+            4746,
+            4746,
+            4746,
+            4746,
+            4746,
+            5000
+          ],
+          "actual": [],
+          "classification": "PRODUCT_CAPABILITY_GAP",
+          "note": ""
+        },
+        {
+          "key": "timber-total",
+          "label": "料單角材總長 mm",
+          "status": "BLOCKED_MISMATCH",
+          "severity": "blocked",
+          "expected": 102904,
+          "actual": 0,
+          "classification": "PRODUCT_CAPABILITY_GAP",
+          "note": ""
+        },
+        {
+          "key": "schedule-consistency",
+          "label": "可見料單支數與原生已放置件一致",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": 0,
+          "actual": 0,
+          "classification": "VERIFIED_MATCH",
+          "note": "顯示 0 支符合空 World；不等於已完成 F1 料單。"
+        },
+        {
+          "key": "empty-support",
+          "label": "空骨架的 R43 讀值",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "VERIFIED_MATCH",
+          "note": "只驗目前空角材集合的承接讀值；不能拿來比政策候選兩段不足。"
+        },
+        {
+          "key": "policy-r43",
+          "label": "政策 A 候選未達完整 R43 承接",
+          "status": "NOT_COMPARABLE",
+          "severity": "blocked",
+          "expected": [
+            {
+              "axis": "v",
+              "centerMm": 1831,
+              "sourceSeamIndex": 0,
+              "rangeMm": [
+                2727,
+                2737
+              ],
+              "negativeMm": 0,
+              "positiveMm": 0,
+              "supported": false
+            },
+            {
+              "axis": "v",
+              "centerMm": 3663,
+              "sourceSeamIndex": 1,
+              "rangeMm": [
+                2727,
+                2737
+              ],
+              "negativeMm": 0,
+              "positiveMm": 0,
+              "supported": false
+            }
+          ],
+          "actual": {
+            "appTimberCount": 0,
+            "appInsufficientSegmentCount": 23
+          },
+          "classification": "ORACLE_SUCCESS_ASSUMPTION_REJECTED",
+          "note": "R43 條文明確：兩段不足；D44 允許合法紅燈試排保存。若把 95 支政策構造當成必然全承接合格解，是成功假設錯誤，本 oracle 已拒絕該假設而保留 95 支。這不是條文缺口或公理邏輯矛盾。App 未生成同一候選，兩種狀態不可直接比較。"
+        },
+        {
+          "key": "cutting-entry",
+          "label": "一般料單轉裁切入口",
+          "status": "BLOCKED_MISMATCH",
+          "severity": "blocked",
+          "expected": "可用正式角材建立需求",
+          "actual": {
+            "status": "entry-blocked",
+            "reason": "此料單沒有正式角材，無法建立裁切需求。",
+            "newStockCount": null,
+            "settings": "not reached"
+          },
+          "classification": "PRODUCT_CAPABILITY_GAP",
+          "note": "實際原因是 SCOPE_EMPTY／沒有正式角材；尚未進入裁切設定或執行採購計算。"
+        },
+        {
+          "key": "procurement",
+          "label": "裁切與採購量",
+          "status": "NOT_COMPARABLE",
+          "severity": "blocked",
+          "expected": {
+            "status": "INCOMPLETE",
+            "diagnostics": [
+              {
+                "code": "MISSING_INPUT",
+                "fields": [
+                  "stockLengthMm",
+                  "kerfMm",
+                  "allowanceMm",
+                  "endTrimMm",
+                  "minKeepMm",
+                  "declaredRemnants"
+                ]
+              }
+            ],
+            "newStockCount": null,
+            "boards": null
+          },
+          "actual": {
+            "status": "entry-blocked",
+            "reason": "此料單沒有正式角材，無法建立裁切需求。",
+            "newStockCount": null,
+            "settings": "not reached"
+          },
+          "classification": "MISSING_USER_INPUT",
+          "note": "oracle 缺 S、k、a、e、r_min、明示餘料六欄。App 本次先被空料單阻擋，未驗證 MISSING_SETTING；null 不是 0 或完整相符。"
+        },
+        {
+          "key": "archive-exists",
+          "label": ".gcanvas 檔案存在",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "EVIDENCE_INTEGRITY",
+          "note": ""
+        },
+        {
+          "key": "archive-sha256",
+          "label": ".gcanvas 雜湊",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": "bd1958d0d3dea3ef6b86da7099f16fbe559bdb63b0b12036158563e401d05f28",
+          "actual": "bd1958d0d3dea3ef6b86da7099f16fbe559bdb63b0b12036158563e401d05f28",
+          "classification": "EVIDENCE_INTEGRITY",
+          "note": ""
+        },
+        {
+          "key": "archive-scene",
+          "label": "另存 World 與最後 App 觀測逐字相同",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "SAVE_ROUNDTRIP",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-processes",
+          "label": "冷重開使用全新服務／瀏覽器",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            true,
+            true
+          ],
+          "actual": [
+            true,
+            true
+          ],
+          "classification": "REOPEN_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-empty",
+          "label": "開檔前新服務沒有場景定義",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [],
+          "actual": [],
+          "classification": "REOPEN_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-session",
+          "label": "冷重開原生 session 與原建模服務不同",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "REOPEN_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-session-receipt",
+          "label": "sessionChanged 自述與 session 原值相符",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "REOPEN_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-scene",
+          "label": "冷重開 World 與另存前逐字相同",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "SAVE_ROUNDTRIP",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-file",
+          "label": "冷重開 World 與 .gcanvas 內檔逐字相同",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "SAVE_ROUNDTRIP",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-pf",
+          "label": "冷重開重新求值的完成面／鋪排／宿主／格網相同",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": true,
+          "actual": true,
+          "classification": "SAVE_ROUNDTRIP",
+          "note": ""
+        },
+        {
+          "key": "cold-reopen-receipt",
+          "label": "重開自述布林與原文獨立比對一致",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [
+            true,
+            true
+          ],
+          "actual": [
+            true,
+            true
+          ],
+          "classification": "REOPEN_EVIDENCE",
+          "note": ""
+        },
+        {
+          "key": "screenshots",
+          "label": "已記錄步驟截圖都存在",
+          "status": "MATCH",
+          "severity": "info",
+          "expected": [],
+          "actual": [],
+          "classification": "EVIDENCE_INTEGRITY",
+          "note": ""
+        }
+      ],
+      "panelDetails": [
+        {
+          "sourceIndex": [
+            0,
+            0
+          ],
+          "expected": {
+            "sourceRectMm": [
+              0,
+              0,
+              915,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              0,
+              0,
+              915,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            0,
+            1
+          ],
+          "expected": {
+            "sourceRectMm": [
+              0,
+              1832,
+              915,
+              3662
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              0,
+              1832,
+              915,
+              3662
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            0,
+            2
+          ],
+          "expected": {
+            "sourceRectMm": [
+              0,
+              3664,
+              915,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1039440,
+            "fragmentAreasMm2": [
+              1039440
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              0,
+              3664,
+              915,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1039440,
+            "fragmentAreasMm2": [
+              1039440
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            1,
+            0
+          ],
+          "expected": {
+            "sourceRectMm": [
+              917,
+              0,
+              1832,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              917,
+              0,
+              1832,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            1,
+            1
+          ],
+          "expected": {
+            "sourceRectMm": [
+              917,
+              1832,
+              1832,
+              3662
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              917,
+              1832,
+              1832,
+              3662
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            1,
+            2
+          ],
+          "expected": {
+            "sourceRectMm": [
+              917,
+              3664,
+              1832,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1039440,
+            "fragmentAreasMm2": [
+              1039440
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              917,
+              3664,
+              1832,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1039440,
+            "fragmentAreasMm2": [
+              1039440
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            2,
+            0
+          ],
+          "expected": {
+            "sourceRectMm": [
+              1834,
+              0,
+              2749,
+              1830
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1514450,
+            "fragmentAreasMm2": [
+              1514450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              1834,
+              0,
+              2749,
+              1830
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1514450,
+            "fragmentAreasMm2": [
+              1514450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            2,
+            1
+          ],
+          "expected": {
+            "sourceRectMm": [
+              1834,
+              1832,
+              2749,
+              3662
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              1834,
+              1832,
+              2749,
+              3662
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            2,
+            2
+          ],
+          "expected": {
+            "sourceRectMm": [
+              1834,
+              3664,
+              2749,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1039440,
+            "fragmentAreasMm2": [
+              1039440
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              1834,
+              3664,
+              2749,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1039440,
+            "fragmentAreasMm2": [
+              1039440
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            3,
+            0
+          ],
+          "expected": {
+            "sourceRectMm": [
+              2751,
+              0,
+              3666,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              2751,
+              0,
+              3666,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            3,
+            1
+          ],
+          "expected": {
+            "sourceRectMm": [
+              2751,
+              1832,
+              3666,
+              3662
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1365958,
+            "fragmentAreasMm2": [
+              1365958
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              2751,
+              1832,
+              3666,
+              3662
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1365958,
+            "fragmentAreasMm2": [
+              1365958
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            3,
+            2
+          ],
+          "expected": {
+            "sourceRectMm": [
+              2751,
+              3664,
+              3666,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 510064,
+            "fragmentAreasMm2": [
+              510064
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              2751,
+              3664,
+              3666,
+              5494
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 510064,
+            "fragmentAreasMm2": [
+              510064
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            4,
+            0
+          ],
+          "expected": {
+            "sourceRectMm": [
+              3668,
+              0,
+              4583,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              3668,
+              0,
+              4583,
+              1830
+            ],
+            "whole": true,
+            "fragmentCount": 1,
+            "areaMm2": 1674450,
+            "fragmentAreasMm2": [
+              1674450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            4,
+            1
+          ],
+          "expected": {
+            "sourceRectMm": [
+              3668,
+              1832,
+              4583,
+              3662
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1068720,
+            "fragmentAreasMm2": [
+              1068720
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              3668,
+              1832,
+              4583,
+              3662
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 1068720,
+            "fragmentAreasMm2": [
+              1068720
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            5,
+            0
+          ],
+          "expected": {
+            "sourceRectMm": [
+              4585,
+              0,
+              5500,
+              1830
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 759450,
+            "fragmentAreasMm2": [
+              759450
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              4585,
+              0,
+              5500,
+              1830
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 759450,
+            "fragmentAreasMm2": [
+              759450
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        },
+        {
+          "sourceIndex": [
+            5,
+            1
+          ],
+          "expected": {
+            "sourceRectMm": [
+              4585,
+              1832,
+              5500,
+              3662
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 484720,
+            "fragmentAreasMm2": [
+              484720
+            ]
+          },
+          "actual": {
+            "sourceRectMm": [
+              4585,
+              1832,
+              5500,
+              3662
+            ],
+            "whole": false,
+            "fragmentCount": 1,
+            "areaMm2": 484720,
+            "fragmentAreasMm2": [
+              484720
+            ]
+          },
+          "status": "MATCH",
+          "tileKeyValid": true,
+          "fragmentKeysValid": true,
+          "fragmentAreasMatchActualRings": true
+        }
+      ],
+      "timberDetails": [
+        {
+          "oracleKey": "boundary-bottom",
+          "rectMm": [
+            0,
+            4773,
+            3200,
+            4800
+          ],
+          "role": "boundary",
+          "priority": 1,
+          "expectedLengthMm": 3200,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "boundary-concave",
+          "rectMm": [
+            2764,
+            2973,
+            5000,
+            3000
+          ],
+          "role": "boundary",
+          "priority": 1,
+          "expectedLengthMm": 2236,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "boundary-top",
+          "rectMm": [
+            0,
+            0,
+            5000,
+            27
+          ],
+          "role": "boundary",
+          "priority": 1,
+          "expectedLengthMm": 5000,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "column-bottom",
+          "rectMm": [
+            2300,
+            1700,
+            2700,
+            1727
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "column-left",
+          "rectMm": [
+            2273,
+            27,
+            2300,
+            4773
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 4746,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "column-right",
+          "rectMm": [
+            2700,
+            27,
+            2727,
+            4773
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 4746,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "column-top",
+          "rectMm": [
+            2300,
+            1273,
+            2700,
+            1300
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "main-0",
+          "rectMm": [
+            903,
+            27,
+            930,
+            4773
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 4746,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "main-1",
+          "rectMm": [
+            1820,
+            27,
+            1847,
+            4773
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 4746,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "main-2",
+          "rectMm": [
+            2737,
+            27,
+            2764,
+            4773
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 4746,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "main-3",
+          "rectMm": [
+            3654,
+            27,
+            3681,
+            2973
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 2946,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "main-4",
+          "rectMm": [
+            4571,
+            27,
+            4598,
+            2973
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 2946,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "outer-inner",
+          "rectMm": [
+            3173,
+            3000,
+            3200,
+            4773
+          ],
+          "role": "custom",
+          "priority": 3,
+          "expectedLengthMm": 1773,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "outer-left",
+          "rectMm": [
+            0,
+            27,
+            27,
+            4773
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 4746,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "outer-right",
+          "rectMm": [
+            4973,
+            27,
+            5000,
+            2973
+          ],
+          "role": "primary",
+          "priority": 2,
+          "expectedLengthMm": 2946,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-1847-2273",
+          "rectMm": [
+            1847,
+            1084,
+            2273,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-2300-2700",
+          "rectMm": [
+            2300,
+            1084,
+            2700,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-27-903",
+          "rectMm": [
+            27,
+            1084,
+            903,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-2764-3654",
+          "rectMm": [
+            2764,
+            1084,
+            3654,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-3681-4571",
+          "rectMm": [
+            3681,
+            1084,
+            4571,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-4598-4973",
+          "rectMm": [
+            4598,
+            1084,
+            4973,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1097-930-1820",
+          "rectMm": [
+            930,
+            1084,
+            1820,
+            1111
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1464-1847-2273",
+          "rectMm": [
+            1847,
+            1451,
+            2273,
+            1478
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1464-27-903",
+          "rectMm": [
+            27,
+            1451,
+            903,
+            1478
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1464-2764-3654",
+          "rectMm": [
+            2764,
+            1451,
+            3654,
+            1478
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1464-3681-4571",
+          "rectMm": [
+            3681,
+            1451,
+            4571,
+            1478
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1464-4598-4973",
+          "rectMm": [
+            4598,
+            1451,
+            4973,
+            1478
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1464-930-1820",
+          "rectMm": [
+            930,
+            1451,
+            1820,
+            1478
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-1847-2273",
+          "rectMm": [
+            1847,
+            1818,
+            2273,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-2300-2700",
+          "rectMm": [
+            2300,
+            1818,
+            2700,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-27-903",
+          "rectMm": [
+            27,
+            1818,
+            903,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-2764-3654",
+          "rectMm": [
+            2764,
+            1818,
+            3654,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-3681-4571",
+          "rectMm": [
+            3681,
+            1818,
+            4571,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-4598-4973",
+          "rectMm": [
+            4598,
+            1818,
+            4973,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-1831-930-1820",
+          "rectMm": [
+            930,
+            1818,
+            1820,
+            1845
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-1847-2273",
+          "rectMm": [
+            1847,
+            2185,
+            2273,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-2300-2700",
+          "rectMm": [
+            2300,
+            2185,
+            2700,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-27-903",
+          "rectMm": [
+            27,
+            2185,
+            903,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-2764-3654",
+          "rectMm": [
+            2764,
+            2185,
+            3654,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-3681-4571",
+          "rectMm": [
+            3681,
+            2185,
+            4571,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-4598-4973",
+          "rectMm": [
+            4598,
+            2185,
+            4973,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2198-930-1820",
+          "rectMm": [
+            930,
+            2185,
+            1820,
+            2212
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-1847-2273",
+          "rectMm": [
+            1847,
+            2552,
+            2273,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-2300-2700",
+          "rectMm": [
+            2300,
+            2552,
+            2700,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-27-903",
+          "rectMm": [
+            27,
+            2552,
+            903,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-2764-3654",
+          "rectMm": [
+            2764,
+            2552,
+            3654,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-3681-4571",
+          "rectMm": [
+            3681,
+            2552,
+            4571,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-4598-4973",
+          "rectMm": [
+            4598,
+            2552,
+            4973,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2565-930-1820",
+          "rectMm": [
+            930,
+            2552,
+            1820,
+            2579
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-1847-2273",
+          "rectMm": [
+            1847,
+            2919,
+            2273,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-2300-2700",
+          "rectMm": [
+            2300,
+            2919,
+            2700,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-27-903",
+          "rectMm": [
+            27,
+            2919,
+            903,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-2764-3654",
+          "rectMm": [
+            2764,
+            2919,
+            3654,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-3681-4571",
+          "rectMm": [
+            3681,
+            2919,
+            4571,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-4598-4973",
+          "rectMm": [
+            4598,
+            2919,
+            4973,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-2932-930-1820",
+          "rectMm": [
+            930,
+            2919,
+            1820,
+            2946
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3299-1847-2273",
+          "rectMm": [
+            1847,
+            3286,
+            2273,
+            3313
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3299-2300-2700",
+          "rectMm": [
+            2300,
+            3286,
+            2700,
+            3313
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3299-27-903",
+          "rectMm": [
+            27,
+            3286,
+            903,
+            3313
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3299-2764-3173",
+          "rectMm": [
+            2764,
+            3286,
+            3173,
+            3313
+          ],
+          "role": "custom",
+          "priority": 4,
+          "expectedLengthMm": 409,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3299-930-1820",
+          "rectMm": [
+            930,
+            3286,
+            1820,
+            3313
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-1847-2273",
+          "rectMm": [
+            1847,
+            350,
+            2273,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-2300-2700",
+          "rectMm": [
+            2300,
+            350,
+            2700,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-27-903",
+          "rectMm": [
+            27,
+            350,
+            903,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-2764-3654",
+          "rectMm": [
+            2764,
+            350,
+            3654,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-3681-4571",
+          "rectMm": [
+            3681,
+            350,
+            4571,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-4598-4973",
+          "rectMm": [
+            4598,
+            350,
+            4973,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-363-930-1820",
+          "rectMm": [
+            930,
+            350,
+            1820,
+            377
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3663-1847-2273",
+          "rectMm": [
+            1847,
+            3650,
+            2273,
+            3677
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3663-2300-2700",
+          "rectMm": [
+            2300,
+            3650,
+            2700,
+            3677
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3663-27-903",
+          "rectMm": [
+            27,
+            3650,
+            903,
+            3677
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3663-2764-3173",
+          "rectMm": [
+            2764,
+            3650,
+            3173,
+            3677
+          ],
+          "role": "custom",
+          "priority": 4,
+          "expectedLengthMm": 409,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-3663-930-1820",
+          "rectMm": [
+            930,
+            3650,
+            1820,
+            3677
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4030-1847-2273",
+          "rectMm": [
+            1847,
+            4017,
+            2273,
+            4044
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4030-2300-2700",
+          "rectMm": [
+            2300,
+            4017,
+            2700,
+            4044
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4030-27-903",
+          "rectMm": [
+            27,
+            4017,
+            903,
+            4044
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4030-2764-3173",
+          "rectMm": [
+            2764,
+            4017,
+            3173,
+            4044
+          ],
+          "role": "custom",
+          "priority": 4,
+          "expectedLengthMm": 409,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4030-930-1820",
+          "rectMm": [
+            930,
+            4017,
+            1820,
+            4044
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4397-1847-2273",
+          "rectMm": [
+            1847,
+            4384,
+            2273,
+            4411
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4397-2300-2700",
+          "rectMm": [
+            2300,
+            4384,
+            2700,
+            4411
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4397-27-903",
+          "rectMm": [
+            27,
+            4384,
+            903,
+            4411
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4397-2764-3173",
+          "rectMm": [
+            2764,
+            4384,
+            3173,
+            4411
+          ],
+          "role": "custom",
+          "priority": 4,
+          "expectedLengthMm": 409,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4397-930-1820",
+          "rectMm": [
+            930,
+            4384,
+            1820,
+            4411
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4599-1847-2273",
+          "rectMm": [
+            1847,
+            4586,
+            2273,
+            4613
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4599-2300-2700",
+          "rectMm": [
+            2300,
+            4586,
+            2700,
+            4613
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4599-27-903",
+          "rectMm": [
+            27,
+            4586,
+            903,
+            4613
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4599-2764-3173",
+          "rectMm": [
+            2764,
+            4586,
+            3173,
+            4613
+          ],
+          "role": "custom",
+          "priority": 4,
+          "expectedLengthMm": 409,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-4599-930-1820",
+          "rectMm": [
+            930,
+            4586,
+            1820,
+            4613
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-1847-2273",
+          "rectMm": [
+            1847,
+            717,
+            2273,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 426,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-2300-2700",
+          "rectMm": [
+            2300,
+            717,
+            2700,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 400,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-27-903",
+          "rectMm": [
+            27,
+            717,
+            903,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 876,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-2764-3654",
+          "rectMm": [
+            2764,
+            717,
+            3654,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-3681-4571",
+          "rectMm": [
+            3681,
+            717,
+            4571,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-4598-4973",
+          "rectMm": [
+            4598,
+            717,
+            4973,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 375,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        },
+        {
+          "oracleKey": "row-730-930-1820",
+          "rectMm": [
+            930,
+            717,
+            1820,
+            744
+          ],
+          "role": "secondary",
+          "priority": 3,
+          "expectedLengthMm": 890,
+          "actualTimberId": null,
+          "actualLengthMm": null,
+          "status": "BLOCKED_MISSING",
+          "identityClaim": false
+        }
+      ],
+      "input": {
+        "file": "evidence/f1-living-room-20261209/run/390/result.json",
+        "sha256": "a5e164e41e570e9908454933c349aa97a03eff6acd03ac9c3ab773eead6c6311"
+      },
+      "walkStatus": "blocked-framing-and-missing-procurement-inputs",
+      "observationStage": "observation",
+      "framingSourceReads": {
+        "input": {
+          "file": "evidence/f1-living-room-20261209/run/390/native-ui-responses.json",
+          "sha256": "576fe25c569adf12f036e4b08c57224c0bbc9ab3d8c9750d7562ce26a3b4878e"
+        },
+        "records": [
+          {
+            "networkRecordIndex": 2,
+            "version": 2,
+            "revision": "34",
+            "boundaryId": 1,
+            "sourceOuter": [
+              [
+                0,
+                0
+              ],
+              [
+                5000,
+                0
+              ],
+              [
+                5000,
+                3000
+              ],
+              [
+                3200,
+                3000
+              ],
+              [
+                3200,
+                4800
+              ],
+              [
+                0,
+                4800
+              ]
+            ],
+            "sourceHoleCount": 0,
+            "formalHoleCounts": {
+              "scenario": 1,
+              "worldScene": 1,
+              "panelFillState": 1
+            },
+            "generatorInvocations": 0,
+            "sourceHoleCountMatches": false
+          },
+          {
+            "networkRecordIndex": 3,
+            "version": 1,
+            "revision": "34",
+            "boundaryId": 1,
+            "sourceOuter": [
+              [
+                0,
+                0
+              ],
+              [
+                5000,
+                0
+              ],
+              [
+                5000,
+                3000
+              ],
+              [
+                3200,
+                3000
+              ],
+              [
+                3200,
+                4800
+              ],
+              [
+                0,
+                4800
+              ]
+            ],
+            "sourceHoleCount": 0,
+            "formalHoleCounts": {
+              "scenario": 1,
+              "worldScene": 1,
+              "panelFillState": 1
+            },
+            "generatorInvocations": 0,
+            "sourceHoleCountMatches": false
+          },
+          {
+            "networkRecordIndex": 4,
+            "version": 7,
+            "revision": "34",
+            "boundaryId": 1,
+            "sourceOuter": [
+              [
+                0,
+                0
+              ],
+              [
+                5000,
+                0
+              ],
+              [
+                5000,
+                3000
+              ],
+              [
+                3200,
+                3000
+              ],
+              [
+                3200,
+                4800
+              ],
+              [
+                0,
+                4800
+              ]
+            ],
+            "sourceHoleCount": 0,
+            "formalHoleCounts": {
+              "scenario": 1,
+              "worldScene": 1,
+              "panelFillState": 1
+            },
+            "generatorInvocations": 0,
+            "sourceHoleCountMatches": false
+          }
+        ],
+        "rootCause": "未確認"
+      },
+      "framing": [
+        {
+          "mode": "framing-fixed",
+          "phase": "rejected",
+          "reason": "FT_READ_CONTRACT：來源或不可變模板契約不完整；未提供生成動作。",
+          "previewDisabled": true,
+          "confirmDisabled": true
+        },
+        {
+          "mode": "framing",
+          "phase": "rejected",
+          "reason": "FT_READ_CONTRACT：來源或不可變模板契約不完整；未提供生成動作。",
+          "previewDisabled": true,
+          "confirmDisabled": true
+        },
+        {
+          "mode": "framing-beam",
+          "phase": "rejected",
+          "reason": "FT_READ_CONTRACT：來源或不可變模板契約不完整；未提供生成動作。",
+          "previewDisabled": true,
+          "confirmDisabled": true
+        }
+      ],
+      "appSupport": {
+        "segmentCount": 23,
+        "insufficientCount": 23,
+        "rows": [
+          {
+            "seam": 0,
+            "range": [
+              0,
+              1830
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 1,
+            "range": [
+              1832,
+              3662
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 2,
+            "range": [
+              3664,
+              4800
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 3,
+            "range": [
+              0,
+              1830
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 4,
+            "range": [
+              1832,
+              3662
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 5,
+            "range": [
+              3664,
+              4800
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 6,
+            "range": [
+              0,
+              1830
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 7,
+            "range": [
+              1832,
+              3662
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 8,
+            "range": [
+              3664,
+              4800
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 9,
+            "range": [
+              0,
+              1830
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 10,
+            "range": [
+              1832,
+              3000
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 11,
+            "range": [
+              0,
+              1830
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 12,
+            "range": [
+              1832,
+              3000
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 13,
+            "range": [
+              0,
+              915
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 14,
+            "range": [
+              917,
+              1832
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 15,
+            "range": [
+              1834,
+              2749
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 16,
+            "range": [
+              2751,
+              3666
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 17,
+            "range": [
+              3668,
+              4583
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 18,
+            "range": [
+              4585,
+              5000
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 19,
+            "range": [
+              0,
+              915
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 20,
+            "range": [
+              917,
+              1832
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 21,
+            "range": [
+              1834,
+              2749
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          },
+          {
+            "seam": 22,
+            "range": [
+              2751,
+              3200
+            ],
+            "left": 0,
+            "right": 0,
+            "supported": false,
+            "status": "insufficient",
+            "colour": "red"
+          }
+        ]
+      },
+      "archive": {
+        "file": "F1-living-room-partial-390.gcanvas",
+        "bytes": 2999,
+        "sha256": "bd1958d0d3dea3ef6b86da7099f16fbe559bdb63b0b12036158563e401d05f28",
+        "entries": [
+          "world.scene",
+          "manifest.json"
+        ],
+        "downloadSuggestedFilename": "F1 客廳—幾何與鋪排已建，骨架待支援.gcanvas"
+      },
+      "reopen": {
+        "initialScene": "",
+        "independentSceneMatch": true,
+        "independentPanelFillStateMatch": true,
+        "independentArchiveSceneMatch": true,
+        "independentNativeSessionChanged": true
+      },
+      "screenshotCount": 21
+    }
+  ]
+}

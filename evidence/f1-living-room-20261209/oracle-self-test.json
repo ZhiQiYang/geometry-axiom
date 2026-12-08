@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "count": 19,
+  "checks": [
+    "one exact panel",
+    "source panel and disconnected fragments differ",
+    "interior hole remains one cut fragment",
+    "open-interval layer contact is not intersection",
+    "fixture beam intersects both layers",
+    "exact factory end needs no last cut",
+    "last cut may consume less than nominal kerf",
+    "remnant exhaustion returns no partial plan",
+    "missing declarations cannot become zero purchase",
+    "same typed demand id counted once",
+    "all emitted stock rows conserve length",
+    "F1 agrees with independent blind hand length histogram",
+    "F1 hand count, length and volume",
+    "F1 all footprints and both endpoints pass independent geometry checks",
+    "F1 last naive jig mark hits boundary and is redistributed",
+    "R43 retains both positive-length 10 mm unsupported intervals",
+    "red trial is saveable but not full template acceptance",
+    "R43 notices a removed seam support independently of construction",
+    "unsupported fixture change is refused instead of extrapolated"
+  ],
+  "scope": "Independent arithmetic, F1 hand witnesses and geometric diagnostics; synthetic cutting examples are not F1 procurement declarations."
+}

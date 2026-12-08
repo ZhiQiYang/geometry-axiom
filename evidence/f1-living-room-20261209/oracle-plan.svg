@@ -1,0 +1,946 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1240" viewBox="0 0 1600 1240" role="img" aria-labelledby="title description">
+  <title id="title">F1 客廳：獨立政策構造，非 App 結果；95支，2段承接不足</title>
+  <desc id="description">等比例毫米平面圖，直接讀取獨立 oracle 的角材矩形足跡。顯示來源 L 形輪廓、獨立柱投影、B1 樑投影與兩段承接不足的放大圖。這不是 App 走查截圖，也不是現場核對或使用者驗收。</desc>
+  <metadata>{"detailPixelsPerMm": 4, "insufficientSegmentCount": 2, "kind": "independent-oracle-visualization", "mainPixelsPerMm": 0.17, "memberCount": 95, "notAppEvidence": true, "oracleSha256": "bc846e9bfbd2c89c25bf7e25a284e1de5872475f1bf9a5ecb1eb5c4e801e89ca", "realSiteVerified": false, "scenarioSha256": "98e4936f567791e5921b6c935cfd302b5d212b41debe2a7d93d9019871dd175d", "schema": "f1-oracle-plan/1", "units": "mm"}</metadata>
+  <style>text {font-family:'Noto Sans TC','Noto Sans CJK TC','PingFang TC','Microsoft JhengHei',sans-serif;}#oracle-members rect:hover {filter:brightness(1.25);}</style>
+  <defs>
+    <clipPath id="room-clip" clipPathUnits="userSpaceOnUse">
+      <path d="M 0 0 L 5000 0 L 5000 3000 L 3200 3000 L 3200 4800 L 0 4800 Z M 2300 1300 L 2700 1300 L 2700 1700 L 2300 1700 Z" fill-rule="evenodd" clip-rule="evenodd" />
+    </clipPath>
+    <pattern id="column-hatch" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 0 40 L 40 0" stroke="#a4b0bd" stroke-width="6" />
+    </pattern>
+  </defs>
+  <rect x="0" y="0" width="1600" height="1240" fill="#fbfcfe" />
+  <text x="48" y="55" fill="#172b43" font-size="32" font-weight="700">F1 客廳｜獨立政策構造，非 App 結果</text>
+  <text x="48" y="99" fill="#bd2735" font-size="30" font-weight="700">95 支，2 段承接不足</text>
+  <text x="48" y="132" fill="#526780" font-size="18">來源治具尺寸；尚非現場核對。x=u、y=v；角材足跡等比例，標示單位為 mm。</text>
+  <line x1="48" y1="151" x2="1552" y2="151" stroke="#d9e2ec" stroke-width="1" />
+  <text x="100" y="180" fill="#172b43" font-size="18" font-weight="700">主圖｜面積 20.600000 m² · 完成長度 102,904 mm</text>
+  <text x="100" y="202" fill="#526780" font-size="14">紅圈與指線是註記；將滑鼠指向每支角材可讀取 ID、長度及足跡。</text>
+  <line x1="100" y1="219" x2="950" y2="219" stroke="#526780" />
+  <line x1="100" y1="213" x2="100" y2="235" stroke="#526780" />
+  <line x1="950" y1="213" x2="950" y2="235" stroke="#526780" />
+  <text x="525" y="214" fill="#526780" font-size="14" text-anchor="middle">5000 mm</text>
+  <line x1="68" y1="245" x2="68" y2="1061" stroke="#526780" />
+  <line x1="61" y1="245" x2="91" y2="245" stroke="#526780" />
+  <line x1="61" y1="1061" x2="91" y2="1061" stroke="#526780" />
+  <text x="53" y="653" fill="#526780" font-size="14" transform="rotate(-90 53 653)" text-anchor="middle">4800 mm</text>
+  <text x="100" y="238" fill="#526780" font-size="12">(0, 0)</text>
+  <g transform="translate(100 245) scale(0.17)" id="main-plan">
+    <path d="M 0 0 L 5000 0 L 5000 3000 L 3200 3000 L 3200 4800 L 0 4800 Z M 2300 1300 L 2700 1300 L 2700 1700 L 2300 1700 Z" fill="#eef3f8" fill-rule="evenodd" />
+    <rect x="0" y="1350" width="5000" height="300" fill="#b5becb" fill-opacity="0.38" clip-path="url(#room-clip)">
+      <title>B1 樑投影：[0, 1350, 5000, 1650]；z=[2400, 2800] mm。本圖完成高程 2361，無板層或木層正體積相交。</title>
+    </rect>
+    <path d="M 2300 1300 L 2700 1300 L 2700 1700 L 2300 1700 Z" fill="#e0e5ec" />
+    <path d="M 2300 1300 L 2700 1300 L 2700 1700 L 2300 1700 Z" fill="url(#column-hatch)" />
+    <g id="oracle-members">
+      <rect x="0" y="4773" width="3200" height="27" fill="#88512c" id="main-oracle-1" data-oracle-id="1" data-key="boundary-bottom" data-role="boundary" data-priority="1" data-length-mm="3200">
+        <title>oracle #1 · boundary-bottom
+boundary / priority 1 · L=3200 mm
+足跡 [x0,y0,x1,y1] = [0, 4773, 3200, 4800] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="2973" width="2236" height="27" fill="#88512c" id="main-oracle-2" data-oracle-id="2" data-key="boundary-concave" data-role="boundary" data-priority="1" data-length-mm="2236">
+        <title>oracle #2 · boundary-concave
+boundary / priority 1 · L=2236 mm
+足跡 [x0,y0,x1,y1] = [2764, 2973, 5000, 3000] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="0" y="0" width="5000" height="27" fill="#88512c" id="main-oracle-3" data-oracle-id="3" data-key="boundary-top" data-role="boundary" data-priority="1" data-length-mm="5000">
+        <title>oracle #3 · boundary-top
+boundary / priority 1 · L=5000 mm
+足跡 [x0,y0,x1,y1] = [0, 0, 5000, 27] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="1700" width="400" height="27" fill="#378275" id="main-oracle-4" data-oracle-id="4" data-key="column-bottom" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #4 · column-bottom
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 1700, 2700, 1727] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2273" y="27" width="27" height="4746" fill="#245f98" id="main-oracle-5" data-oracle-id="5" data-key="column-left" data-role="primary" data-priority="2" data-length-mm="4746">
+        <title>oracle #5 · column-left
+primary / priority 2 · L=4746 mm
+足跡 [x0,y0,x1,y1] = [2273, 27, 2300, 4773] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2700" y="27" width="27" height="4746" fill="#245f98" id="main-oracle-6" data-oracle-id="6" data-key="column-right" data-role="primary" data-priority="2" data-length-mm="4746">
+        <title>oracle #6 · column-right
+primary / priority 2 · L=4746 mm
+足跡 [x0,y0,x1,y1] = [2700, 27, 2727, 4773] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="1273" width="400" height="27" fill="#378275" id="main-oracle-7" data-oracle-id="7" data-key="column-top" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #7 · column-top
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 1273, 2700, 1300] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="903" y="27" width="27" height="4746" fill="#245f98" id="main-oracle-8" data-oracle-id="8" data-key="main-0" data-role="primary" data-priority="2" data-length-mm="4746">
+        <title>oracle #8 · main-0
+primary / priority 2 · L=4746 mm
+足跡 [x0,y0,x1,y1] = [903, 27, 930, 4773] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1820" y="27" width="27" height="4746" fill="#245f98" id="main-oracle-9" data-oracle-id="9" data-key="main-1" data-role="primary" data-priority="2" data-length-mm="4746">
+        <title>oracle #9 · main-1
+primary / priority 2 · L=4746 mm
+足跡 [x0,y0,x1,y1] = [1820, 27, 1847, 4773] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2737" y="27" width="27" height="4746" fill="#245f98" id="main-oracle-10" data-oracle-id="10" data-key="main-2" data-role="primary" data-priority="2" data-length-mm="4746">
+        <title>oracle #10 · main-2
+primary / priority 2 · L=4746 mm
+足跡 [x0,y0,x1,y1] = [2737, 27, 2764, 4773] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="3654" y="27" width="27" height="2946" fill="#245f98" id="main-oracle-11" data-oracle-id="11" data-key="main-3" data-role="primary" data-priority="2" data-length-mm="2946">
+        <title>oracle #11 · main-3
+primary / priority 2 · L=2946 mm
+足跡 [x0,y0,x1,y1] = [3654, 27, 3681, 2973] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="4571" y="27" width="27" height="2946" fill="#245f98" id="main-oracle-12" data-oracle-id="12" data-key="main-4" data-role="primary" data-priority="2" data-length-mm="2946">
+        <title>oracle #12 · main-4
+primary / priority 2 · L=2946 mm
+足跡 [x0,y0,x1,y1] = [4571, 27, 4598, 2973] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="3173" y="3000" width="27" height="1773" fill="#8652a3" id="main-oracle-13" data-oracle-id="13" data-key="outer-inner" data-role="custom" data-priority="3" data-length-mm="1773">
+        <title>oracle #13 · outer-inner
+custom / priority 3 · L=1773 mm
+足跡 [x0,y0,x1,y1] = [3173, 3000, 3200, 4773] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="0" y="27" width="27" height="4746" fill="#245f98" id="main-oracle-14" data-oracle-id="14" data-key="outer-left" data-role="primary" data-priority="2" data-length-mm="4746">
+        <title>oracle #14 · outer-left
+primary / priority 2 · L=4746 mm
+足跡 [x0,y0,x1,y1] = [0, 27, 27, 4773] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="4973" y="27" width="27" height="2946" fill="#245f98" id="main-oracle-15" data-oracle-id="15" data-key="outer-right" data-role="primary" data-priority="2" data-length-mm="2946">
+        <title>oracle #15 · outer-right
+primary / priority 2 · L=2946 mm
+足跡 [x0,y0,x1,y1] = [4973, 27, 5000, 2973] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="1084" width="426" height="27" fill="#378275" id="main-oracle-16" data-oracle-id="16" data-key="row-1097-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #16 · row-1097-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 1084, 2273, 1111] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="1084" width="400" height="27" fill="#378275" id="main-oracle-17" data-oracle-id="17" data-key="row-1097-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #17 · row-1097-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 1084, 2700, 1111] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="1084" width="876" height="27" fill="#378275" id="main-oracle-18" data-oracle-id="18" data-key="row-1097-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #18 · row-1097-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 1084, 903, 1111] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="1084" width="890" height="27" fill="#378275" id="main-oracle-19" data-oracle-id="19" data-key="row-1097-2764-3654" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #19 · row-1097-2764-3654
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [2764, 1084, 3654, 1111] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="3681" y="1084" width="890" height="27" fill="#378275" id="main-oracle-20" data-oracle-id="20" data-key="row-1097-3681-4571" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #20 · row-1097-3681-4571
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [3681, 1084, 4571, 1111] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="4598" y="1084" width="375" height="27" fill="#378275" id="main-oracle-21" data-oracle-id="21" data-key="row-1097-4598-4973" data-role="secondary" data-priority="3" data-length-mm="375">
+        <title>oracle #21 · row-1097-4598-4973
+secondary / priority 3 · L=375 mm
+足跡 [x0,y0,x1,y1] = [4598, 1084, 4973, 1111] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="1084" width="890" height="27" fill="#378275" id="main-oracle-22" data-oracle-id="22" data-key="row-1097-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #22 · row-1097-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 1084, 1820, 1111] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="1451" width="426" height="27" fill="#378275" id="main-oracle-23" data-oracle-id="23" data-key="row-1464-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #23 · row-1464-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 1451, 2273, 1478] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="1451" width="876" height="27" fill="#378275" id="main-oracle-24" data-oracle-id="24" data-key="row-1464-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #24 · row-1464-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 1451, 903, 1478] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="1451" width="890" height="27" fill="#378275" id="main-oracle-25" data-oracle-id="25" data-key="row-1464-2764-3654" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #25 · row-1464-2764-3654
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [2764, 1451, 3654, 1478] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="3681" y="1451" width="890" height="27" fill="#378275" id="main-oracle-26" data-oracle-id="26" data-key="row-1464-3681-4571" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #26 · row-1464-3681-4571
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [3681, 1451, 4571, 1478] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="4598" y="1451" width="375" height="27" fill="#378275" id="main-oracle-27" data-oracle-id="27" data-key="row-1464-4598-4973" data-role="secondary" data-priority="3" data-length-mm="375">
+        <title>oracle #27 · row-1464-4598-4973
+secondary / priority 3 · L=375 mm
+足跡 [x0,y0,x1,y1] = [4598, 1451, 4973, 1478] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="1451" width="890" height="27" fill="#378275" id="main-oracle-28" data-oracle-id="28" data-key="row-1464-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #28 · row-1464-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 1451, 1820, 1478] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="1818" width="426" height="27" fill="#378275" id="main-oracle-29" data-oracle-id="29" data-key="row-1831-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #29 · row-1831-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 1818, 2273, 1845] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="1818" width="400" height="27" fill="#378275" id="main-oracle-30" data-oracle-id="30" data-key="row-1831-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #30 · row-1831-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 1818, 2700, 1845] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="1818" width="876" height="27" fill="#378275" id="main-oracle-31" data-oracle-id="31" data-key="row-1831-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #31 · row-1831-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 1818, 903, 1845] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="1818" width="890" height="27" fill="#378275" id="main-oracle-32" data-oracle-id="32" data-key="row-1831-2764-3654" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #32 · row-1831-2764-3654
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [2764, 1818, 3654, 1845] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="3681" y="1818" width="890" height="27" fill="#378275" id="main-oracle-33" data-oracle-id="33" data-key="row-1831-3681-4571" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #33 · row-1831-3681-4571
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [3681, 1818, 4571, 1845] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="4598" y="1818" width="375" height="27" fill="#378275" id="main-oracle-34" data-oracle-id="34" data-key="row-1831-4598-4973" data-role="secondary" data-priority="3" data-length-mm="375">
+        <title>oracle #34 · row-1831-4598-4973
+secondary / priority 3 · L=375 mm
+足跡 [x0,y0,x1,y1] = [4598, 1818, 4973, 1845] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="1818" width="890" height="27" fill="#378275" id="main-oracle-35" data-oracle-id="35" data-key="row-1831-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #35 · row-1831-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 1818, 1820, 1845] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="2185" width="426" height="27" fill="#378275" id="main-oracle-36" data-oracle-id="36" data-key="row-2198-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #36 · row-2198-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 2185, 2273, 2212] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="2185" width="400" height="27" fill="#378275" id="main-oracle-37" data-oracle-id="37" data-key="row-2198-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #37 · row-2198-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 2185, 2700, 2212] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="2185" width="876" height="27" fill="#378275" id="main-oracle-38" data-oracle-id="38" data-key="row-2198-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #38 · row-2198-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 2185, 903, 2212] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="2185" width="890" height="27" fill="#378275" id="main-oracle-39" data-oracle-id="39" data-key="row-2198-2764-3654" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #39 · row-2198-2764-3654
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [2764, 2185, 3654, 2212] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="3681" y="2185" width="890" height="27" fill="#378275" id="main-oracle-40" data-oracle-id="40" data-key="row-2198-3681-4571" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #40 · row-2198-3681-4571
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [3681, 2185, 4571, 2212] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="4598" y="2185" width="375" height="27" fill="#378275" id="main-oracle-41" data-oracle-id="41" data-key="row-2198-4598-4973" data-role="secondary" data-priority="3" data-length-mm="375">
+        <title>oracle #41 · row-2198-4598-4973
+secondary / priority 3 · L=375 mm
+足跡 [x0,y0,x1,y1] = [4598, 2185, 4973, 2212] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="2185" width="890" height="27" fill="#378275" id="main-oracle-42" data-oracle-id="42" data-key="row-2198-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #42 · row-2198-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 2185, 1820, 2212] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="2552" width="426" height="27" fill="#378275" id="main-oracle-43" data-oracle-id="43" data-key="row-2565-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #43 · row-2565-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 2552, 2273, 2579] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="2552" width="400" height="27" fill="#378275" id="main-oracle-44" data-oracle-id="44" data-key="row-2565-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #44 · row-2565-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 2552, 2700, 2579] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="2552" width="876" height="27" fill="#378275" id="main-oracle-45" data-oracle-id="45" data-key="row-2565-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #45 · row-2565-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 2552, 903, 2579] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="2552" width="890" height="27" fill="#378275" id="main-oracle-46" data-oracle-id="46" data-key="row-2565-2764-3654" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #46 · row-2565-2764-3654
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [2764, 2552, 3654, 2579] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="3681" y="2552" width="890" height="27" fill="#378275" id="main-oracle-47" data-oracle-id="47" data-key="row-2565-3681-4571" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #47 · row-2565-3681-4571
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [3681, 2552, 4571, 2579] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="4598" y="2552" width="375" height="27" fill="#378275" id="main-oracle-48" data-oracle-id="48" data-key="row-2565-4598-4973" data-role="secondary" data-priority="3" data-length-mm="375">
+        <title>oracle #48 · row-2565-4598-4973
+secondary / priority 3 · L=375 mm
+足跡 [x0,y0,x1,y1] = [4598, 2552, 4973, 2579] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="2552" width="890" height="27" fill="#378275" id="main-oracle-49" data-oracle-id="49" data-key="row-2565-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #49 · row-2565-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 2552, 1820, 2579] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="2919" width="426" height="27" fill="#378275" id="main-oracle-50" data-oracle-id="50" data-key="row-2932-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #50 · row-2932-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 2919, 2273, 2946] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="2919" width="400" height="27" fill="#378275" id="main-oracle-51" data-oracle-id="51" data-key="row-2932-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #51 · row-2932-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 2919, 2700, 2946] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="2919" width="876" height="27" fill="#378275" id="main-oracle-52" data-oracle-id="52" data-key="row-2932-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #52 · row-2932-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 2919, 903, 2946] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="2919" width="890" height="27" fill="#378275" id="main-oracle-53" data-oracle-id="53" data-key="row-2932-2764-3654" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #53 · row-2932-2764-3654
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [2764, 2919, 3654, 2946] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="3681" y="2919" width="890" height="27" fill="#378275" id="main-oracle-54" data-oracle-id="54" data-key="row-2932-3681-4571" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #54 · row-2932-3681-4571
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [3681, 2919, 4571, 2946] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="4598" y="2919" width="375" height="27" fill="#378275" id="main-oracle-55" data-oracle-id="55" data-key="row-2932-4598-4973" data-role="secondary" data-priority="3" data-length-mm="375">
+        <title>oracle #55 · row-2932-4598-4973
+secondary / priority 3 · L=375 mm
+足跡 [x0,y0,x1,y1] = [4598, 2919, 4973, 2946] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="2919" width="890" height="27" fill="#378275" id="main-oracle-56" data-oracle-id="56" data-key="row-2932-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #56 · row-2932-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 2919, 1820, 2946] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="3286" width="426" height="27" fill="#378275" id="main-oracle-57" data-oracle-id="57" data-key="row-3299-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #57 · row-3299-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 3286, 2273, 3313] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="3286" width="400" height="27" fill="#378275" id="main-oracle-58" data-oracle-id="58" data-key="row-3299-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #58 · row-3299-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 3286, 2700, 3313] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="3286" width="876" height="27" fill="#378275" id="main-oracle-59" data-oracle-id="59" data-key="row-3299-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #59 · row-3299-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 3286, 903, 3313] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="3286" width="409" height="27" fill="#d18a18" id="main-oracle-60" data-oracle-id="60" data-key="row-3299-2764-3173" data-role="custom" data-priority="4" data-length-mm="409">
+        <title>oracle #60 · row-3299-2764-3173
+custom / priority 4 · L=409 mm
+足跡 [x0,y0,x1,y1] = [2764, 3286, 3173, 3313] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="3286" width="890" height="27" fill="#378275" id="main-oracle-61" data-oracle-id="61" data-key="row-3299-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #61 · row-3299-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 3286, 1820, 3313] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="350" width="426" height="27" fill="#378275" id="main-oracle-62" data-oracle-id="62" data-key="row-363-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #62 · row-363-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 350, 2273, 377] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="350" width="400" height="27" fill="#378275" id="main-oracle-63" data-oracle-id="63" data-key="row-363-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #63 · row-363-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 350, 2700, 377] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="350" width="876" height="27" fill="#378275" id="main-oracle-64" data-oracle-id="64" data-key="row-363-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #64 · row-363-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 350, 903, 377] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="350" width="890" height="27" fill="#378275" id="main-oracle-65" data-oracle-id="65" data-key="row-363-2764-3654" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #65 · row-363-2764-3654
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [2764, 350, 3654, 377] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="3681" y="350" width="890" height="27" fill="#378275" id="main-oracle-66" data-oracle-id="66" data-key="row-363-3681-4571" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #66 · row-363-3681-4571
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [3681, 350, 4571, 377] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="4598" y="350" width="375" height="27" fill="#378275" id="main-oracle-67" data-oracle-id="67" data-key="row-363-4598-4973" data-role="secondary" data-priority="3" data-length-mm="375">
+        <title>oracle #67 · row-363-4598-4973
+secondary / priority 3 · L=375 mm
+足跡 [x0,y0,x1,y1] = [4598, 350, 4973, 377] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="350" width="890" height="27" fill="#378275" id="main-oracle-68" data-oracle-id="68" data-key="row-363-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #68 · row-363-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 350, 1820, 377] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="3650" width="426" height="27" fill="#378275" id="main-oracle-69" data-oracle-id="69" data-key="row-3663-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #69 · row-3663-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 3650, 2273, 3677] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="3650" width="400" height="27" fill="#378275" id="main-oracle-70" data-oracle-id="70" data-key="row-3663-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #70 · row-3663-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 3650, 2700, 3677] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="3650" width="876" height="27" fill="#378275" id="main-oracle-71" data-oracle-id="71" data-key="row-3663-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #71 · row-3663-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 3650, 903, 3677] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="3650" width="409" height="27" fill="#d18a18" id="main-oracle-72" data-oracle-id="72" data-key="row-3663-2764-3173" data-role="custom" data-priority="4" data-length-mm="409">
+        <title>oracle #72 · row-3663-2764-3173
+custom / priority 4 · L=409 mm
+足跡 [x0,y0,x1,y1] = [2764, 3650, 3173, 3677] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="3650" width="890" height="27" fill="#378275" id="main-oracle-73" data-oracle-id="73" data-key="row-3663-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #73 · row-3663-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 3650, 1820, 3677] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="4017" width="426" height="27" fill="#378275" id="main-oracle-74" data-oracle-id="74" data-key="row-4030-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #74 · row-4030-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 4017, 2273, 4044] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="4017" width="400" height="27" fill="#378275" id="main-oracle-75" data-oracle-id="75" data-key="row-4030-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #75 · row-4030-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 4017, 2700, 4044] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="4017" width="876" height="27" fill="#378275" id="main-oracle-76" data-oracle-id="76" data-key="row-4030-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #76 · row-4030-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 4017, 903, 4044] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="4017" width="409" height="27" fill="#d18a18" id="main-oracle-77" data-oracle-id="77" data-key="row-4030-2764-3173" data-role="custom" data-priority="4" data-length-mm="409">
+        <title>oracle #77 · row-4030-2764-3173
+custom / priority 4 · L=409 mm
+足跡 [x0,y0,x1,y1] = [2764, 4017, 3173, 4044] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="4017" width="890" height="27" fill="#378275" id="main-oracle-78" data-oracle-id="78" data-key="row-4030-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #78 · row-4030-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 4017, 1820, 4044] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="4384" width="426" height="27" fill="#378275" id="main-oracle-79" data-oracle-id="79" data-key="row-4397-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #79 · row-4397-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 4384, 2273, 4411] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="4384" width="400" height="27" fill="#378275" id="main-oracle-80" data-oracle-id="80" data-key="row-4397-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #80 · row-4397-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 4384, 2700, 4411] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="4384" width="876" height="27" fill="#378275" id="main-oracle-81" data-oracle-id="81" data-key="row-4397-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #81 · row-4397-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 4384, 903, 4411] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="4384" width="409" height="27" fill="#d18a18" id="main-oracle-82" data-oracle-id="82" data-key="row-4397-2764-3173" data-role="custom" data-priority="4" data-length-mm="409">
+        <title>oracle #82 · row-4397-2764-3173
+custom / priority 4 · L=409 mm
+足跡 [x0,y0,x1,y1] = [2764, 4384, 3173, 4411] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="4384" width="890" height="27" fill="#378275" id="main-oracle-83" data-oracle-id="83" data-key="row-4397-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #83 · row-4397-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 4384, 1820, 4411] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="4586" width="426" height="27" fill="#378275" id="main-oracle-84" data-oracle-id="84" data-key="row-4599-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #84 · row-4599-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 4586, 2273, 4613] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="4586" width="400" height="27" fill="#378275" id="main-oracle-85" data-oracle-id="85" data-key="row-4599-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #85 · row-4599-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 4586, 2700, 4613] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="4586" width="876" height="27" fill="#378275" id="main-oracle-86" data-oracle-id="86" data-key="row-4599-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #86 · row-4599-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 4586, 903, 4613] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="4586" width="409" height="27" fill="#d18a18" id="main-oracle-87" data-oracle-id="87" data-key="row-4599-2764-3173" data-role="custom" data-priority="4" data-length-mm="409">
+        <title>oracle #87 · row-4599-2764-3173
+custom / priority 4 · L=409 mm
+足跡 [x0,y0,x1,y1] = [2764, 4586, 3173, 4613] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="4586" width="890" height="27" fill="#378275" id="main-oracle-88" data-oracle-id="88" data-key="row-4599-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #88 · row-4599-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 4586, 1820, 4613] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="1847" y="717" width="426" height="27" fill="#378275" id="main-oracle-89" data-oracle-id="89" data-key="row-730-1847-2273" data-role="secondary" data-priority="3" data-length-mm="426">
+        <title>oracle #89 · row-730-1847-2273
+secondary / priority 3 · L=426 mm
+足跡 [x0,y0,x1,y1] = [1847, 717, 2273, 744] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="717" width="400" height="27" fill="#378275" id="main-oracle-90" data-oracle-id="90" data-key="row-730-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #90 · row-730-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 717, 2700, 744] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="27" y="717" width="876" height="27" fill="#378275" id="main-oracle-91" data-oracle-id="91" data-key="row-730-27-903" data-role="secondary" data-priority="3" data-length-mm="876">
+        <title>oracle #91 · row-730-27-903
+secondary / priority 3 · L=876 mm
+足跡 [x0,y0,x1,y1] = [27, 717, 903, 744] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="717" width="890" height="27" fill="#378275" id="main-oracle-92" data-oracle-id="92" data-key="row-730-2764-3654" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #92 · row-730-2764-3654
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [2764, 717, 3654, 744] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="3681" y="717" width="890" height="27" fill="#378275" id="main-oracle-93" data-oracle-id="93" data-key="row-730-3681-4571" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #93 · row-730-3681-4571
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [3681, 717, 4571, 744] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="4598" y="717" width="375" height="27" fill="#378275" id="main-oracle-94" data-oracle-id="94" data-key="row-730-4598-4973" data-role="secondary" data-priority="3" data-length-mm="375">
+        <title>oracle #94 · row-730-4598-4973
+secondary / priority 3 · L=375 mm
+足跡 [x0,y0,x1,y1] = [4598, 717, 4973, 744] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="930" y="717" width="890" height="27" fill="#378275" id="main-oracle-95" data-oracle-id="95" data-key="row-730-930-1820" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #95 · row-730-930-1820
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [930, 717, 1820, 744] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+    </g>
+    <g clip-path="url(#room-clip)" id="board-seam-centers">
+      <line x1="916" y1="0" x2="916" y2="27" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="27" x2="916" y2="350" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="350" x2="916" y2="377" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="377" x2="916" y2="717" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="717" x2="916" y2="744" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="744" x2="916" y2="1084" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="1084" x2="916" y2="1111" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="1111" x2="916" y2="1451" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="1451" x2="916" y2="1478" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="1478" x2="916" y2="1818" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="1818" x2="916" y2="1830" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="1832" x2="916" y2="1845" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="1845" x2="916" y2="2185" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="2185" x2="916" y2="2212" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="2212" x2="916" y2="2552" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="2552" x2="916" y2="2579" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="2579" x2="916" y2="2919" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="2919" x2="916" y2="2946" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="2946" x2="916" y2="3286" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="3286" x2="916" y2="3313" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="3313" x2="916" y2="3650" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="3650" x2="916" y2="3662" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="3664" x2="916" y2="3677" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="3677" x2="916" y2="4017" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="4017" x2="916" y2="4044" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="4044" x2="916" y2="4384" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="4384" x2="916" y2="4411" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="4411" x2="916" y2="4586" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="4586" x2="916" y2="4613" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="4613" x2="916" y2="4773" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="916" y1="4773" x2="916" y2="4800" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="0" x2="1833" y2="27" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="27" x2="1833" y2="350" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="350" x2="1833" y2="377" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="377" x2="1833" y2="717" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="717" x2="1833" y2="744" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="744" x2="1833" y2="1084" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="1084" x2="1833" y2="1111" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="1111" x2="1833" y2="1451" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="1451" x2="1833" y2="1478" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="1478" x2="1833" y2="1818" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="1818" x2="1833" y2="1830" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="1832" x2="1833" y2="1845" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="1845" x2="1833" y2="2185" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="2185" x2="1833" y2="2212" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="2212" x2="1833" y2="2552" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="2552" x2="1833" y2="2579" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="2579" x2="1833" y2="2919" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="2919" x2="1833" y2="2946" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="2946" x2="1833" y2="3286" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="3286" x2="1833" y2="3313" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="3313" x2="1833" y2="3650" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="3650" x2="1833" y2="3662" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="3664" x2="1833" y2="3677" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="3677" x2="1833" y2="4017" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="4017" x2="1833" y2="4044" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="4044" x2="1833" y2="4384" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="4384" x2="1833" y2="4411" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="4411" x2="1833" y2="4586" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="4586" x2="1833" y2="4613" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="4613" x2="1833" y2="4773" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1833" y1="4773" x2="1833" y2="4800" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="0" x2="2750" y2="27" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="27" x2="2750" y2="350" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="350" x2="2750" y2="377" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="377" x2="2750" y2="717" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="717" x2="2750" y2="744" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="744" x2="2750" y2="1084" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="1084" x2="2750" y2="1111" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="1111" x2="2750" y2="1451" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="1451" x2="2750" y2="1478" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="1478" x2="2750" y2="1818" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="1818" x2="2750" y2="1830" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="1832" x2="2750" y2="1845" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="1845" x2="2750" y2="2185" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="2185" x2="2750" y2="2212" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="2212" x2="2750" y2="2552" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="2552" x2="2750" y2="2579" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="2579" x2="2750" y2="2919" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="2919" x2="2750" y2="2946" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="2946" x2="2750" y2="2973" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="2973" x2="2750" y2="3000" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="3000" x2="2750" y2="3286" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="3286" x2="2750" y2="3313" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="3313" x2="2750" y2="3650" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="3650" x2="2750" y2="3662" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="3664" x2="2750" y2="3677" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="3677" x2="2750" y2="4017" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="4017" x2="2750" y2="4044" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="4044" x2="2750" y2="4384" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="4384" x2="2750" y2="4411" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="4411" x2="2750" y2="4586" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="4586" x2="2750" y2="4613" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="4613" x2="2750" y2="4773" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2750" y1="4773" x2="2750" y2="4800" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="0" x2="3667" y2="27" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="27" x2="3667" y2="350" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="350" x2="3667" y2="377" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="377" x2="3667" y2="717" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="717" x2="3667" y2="744" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="744" x2="3667" y2="1084" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="1084" x2="3667" y2="1111" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="1111" x2="3667" y2="1451" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="1451" x2="3667" y2="1478" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="1478" x2="3667" y2="1818" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="1818" x2="3667" y2="1830" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="1832" x2="3667" y2="1845" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="1845" x2="3667" y2="2185" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="2185" x2="3667" y2="2212" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="2212" x2="3667" y2="2552" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="2552" x2="3667" y2="2579" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="2579" x2="3667" y2="2919" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="2919" x2="3667" y2="2946" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="2946" x2="3667" y2="2973" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3667" y1="2973" x2="3667" y2="3000" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="0" x2="4584" y2="27" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="27" x2="4584" y2="350" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="350" x2="4584" y2="377" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="377" x2="4584" y2="717" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="717" x2="4584" y2="744" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="744" x2="4584" y2="1084" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="1084" x2="4584" y2="1111" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="1111" x2="4584" y2="1451" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="1451" x2="4584" y2="1478" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="1478" x2="4584" y2="1818" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="1818" x2="4584" y2="1830" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="1832" x2="4584" y2="1845" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="1845" x2="4584" y2="2185" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="2185" x2="4584" y2="2212" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="2212" x2="4584" y2="2552" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="2552" x2="4584" y2="2579" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="2579" x2="4584" y2="2919" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="2919" x2="4584" y2="2946" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="2946" x2="4584" y2="2973" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4584" y1="2973" x2="4584" y2="3000" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="0" y1="1831" x2="27" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="27" y1="1831" x2="903" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="903" y1="1831" x2="915" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="917" y1="1831" x2="930" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="930" y1="1831" x2="1820" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1820" y1="1831" x2="1832" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1834" y1="1831" x2="1847" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1847" y1="1831" x2="2273" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2273" y1="1831" x2="2300" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2300" y1="1831" x2="2700" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2700" y1="1831" x2="2727" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2727" y1="1831" x2="2737" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2737" y1="1831" x2="2749" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2751" y1="1831" x2="2764" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2764" y1="1831" x2="3654" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3654" y1="1831" x2="3666" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3668" y1="1831" x2="3681" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3681" y1="1831" x2="4571" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4571" y1="1831" x2="4583" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4585" y1="1831" x2="4598" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4598" y1="1831" x2="4973" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="4973" y1="1831" x2="5000" y2="1831" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="0" y1="3663" x2="27" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="27" y1="3663" x2="903" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="903" y1="3663" x2="915" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="917" y1="3663" x2="930" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="930" y1="3663" x2="1820" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1820" y1="3663" x2="1832" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1834" y1="3663" x2="1847" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="1847" y1="3663" x2="2273" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2273" y1="3663" x2="2300" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2300" y1="3663" x2="2700" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2700" y1="3663" x2="2727" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2727" y1="3663" x2="2737" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2737" y1="3663" x2="2749" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2751" y1="3663" x2="2764" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="2764" y1="3663" x2="3173" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+      <line x1="3173" y1="3663" x2="3200" y2="3663" stroke="#526780" stroke-width="0.7" stroke-dasharray="15 15" vector-effect="non-scaling-stroke" />
+    </g>
+    <path d="M 0 0 L 5000 0 L 5000 3000 L 3200 3000 L 3200 4800 L 0 4800 Z M 2300 1300 L 2700 1300 L 2700 1700 L 2300 1700 Z" fill="none" stroke="#172b43" stroke-width="1.5" vector-effect="non-scaling-stroke" />
+  </g>
+  <text x="525" y="496" fill="#172b43" font-size="12" text-anchor="middle" font-weight="700">柱投影</text>
+  <text x="525" y="513" fill="#172b43" font-size="11" text-anchor="middle">400×400</text>
+  <text x="797" y="899" fill="#526780" font-size="18" text-anchor="middle">凹角 1800×1800</text>
+  <text x="797" y="924" fill="#526780" font-size="15" text-anchor="middle">外輪廓扣除區</text>
+  <rect x="1050" y="165" width="500" height="230" fill="white" stroke="#d9e2ec" rx="12" />
+  <text x="1074" y="196" fill="#172b43" font-size="20" font-weight="700">角材角色與數量</text>
+  <text x="1074" y="221" fill="#526780" font-size="16">截面 27×33 · X=8 · 固定治具 367</text>
+  <rect x="1074" y="234" width="23" height="15" fill="#88512c" rx="2" />
+  <text x="1110" y="247" fill="#172b43" font-size="16">邊界材 boundary</text>
+  <text x="1525" y="247" fill="#172b43" font-size="17" font-weight="700" text-anchor="end">3 支</text>
+  <rect x="1074" y="261" width="23" height="15" fill="#245f98" rx="2" />
+  <text x="1110" y="274" fill="#172b43" font-size="16">主支 primary</text>
+  <text x="1525" y="274" fill="#172b43" font-size="17" font-weight="700" text-anchor="end">9 支</text>
+  <rect x="1074" y="288" width="23" height="15" fill="#378275" rx="2" />
+  <text x="1110" y="301" fill="#172b43" font-size="16">副支 secondary</text>
+  <text x="1525" y="301" fill="#172b43" font-size="17" font-weight="700" text-anchor="end">77 支</text>
+  <rect x="1074" y="315" width="23" height="15" fill="#8652a3" rx="2" />
+  <text x="1110" y="328" fill="#172b43" font-size="16">沿凹角 custom 3</text>
+  <text x="1525" y="328" fill="#172b43" font-size="17" font-weight="700" text-anchor="end">1 支</text>
+  <rect x="1074" y="342" width="23" height="15" fill="#d18a18" rx="2" />
+  <text x="1110" y="355" fill="#172b43" font-size="16">端接料 custom 4</text>
+  <text x="1525" y="355" fill="#172b43" font-size="17" font-weight="700" text-anchor="end">5 支</text>
+  <text x="1074" y="382" fill="#526780" font-size="14">細虛線＝板縫中心；淡灰橫帶＝B1 樑投影</text>
+  <path d="M 571.44 549.27 L 589.44 531.27 H 1008 V 498 H 1050" fill="none" stroke="#bd2735" stroke-width="1.5" />
+  <circle cx="564.44" cy="556.27" r="8" fill="none" stroke="white" stroke-width="5" />
+  <circle cx="564.44" cy="556.27" r="8" fill="none" stroke="#bd2735" stroke-width="2" />
+  <text x="544.44" y="544.27" fill="#bd2735" font-size="17" font-weight="700">A</text>
+  <rect x="1050" y="420" width="500" height="325" fill="white" stroke="#dfb8bd" rx="12" />
+  <circle cx="1076" cy="447" r="12" fill="#bd2735" />
+  <text x="1076" y="452" fill="white" font-size="16" font-weight="700" text-anchor="middle">A</text>
+  <text x="1099" y="453" fill="#172b43" font-size="20" font-weight="700">y = 1831 mm 的板端縫</text>
+  <text x="1074" y="479" fill="#bd2735" font-size="16">放大：x ∈ (2727, 2737)；缺口 10 mm</text>
+  <svg x="1110" y="496" width="400" height="176" viewBox="2682 1809 100 44" preserveAspectRatio="xMidYMid meet" overflow="hidden" id="detail-A" aria-label="失敗見證 A，等比例放大四像素每毫米">
+    <defs>
+      <clipPath id="detail-A-clip" clipPathUnits="userSpaceOnUse">
+        <rect x="2682" y="1809" width="100" height="44" />
+      </clipPath>
+    </defs>
+    <g clip-path="url(#detail-A-clip)">
+      <rect x="2682" y="1809" width="100" height="44" fill="#f5f7fa" />
+      <rect x="2727" y="1809" width="10" height="44" fill="#ffe4e7" />
+      <rect x="2700" y="27" width="27" height="4746" fill="#245f98" id="detail-A-oracle-6" data-oracle-id="6" data-key="column-right" data-role="primary" data-priority="2" data-length-mm="4746">
+        <title>oracle #6 · column-right
+primary / priority 2 · L=4746 mm
+足跡 [x0,y0,x1,y1] = [2700, 27, 2727, 4773] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2737" y="27" width="27" height="4746" fill="#245f98" id="detail-A-oracle-10" data-oracle-id="10" data-key="main-2" data-role="primary" data-priority="2" data-length-mm="4746">
+        <title>oracle #10 · main-2
+primary / priority 2 · L=4746 mm
+足跡 [x0,y0,x1,y1] = [2737, 27, 2764, 4773] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="1818" width="400" height="27" fill="#378275" id="detail-A-oracle-30" data-oracle-id="30" data-key="row-1831-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #30 · row-1831-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 1818, 2700, 1845] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="1818" width="890" height="27" fill="#378275" id="detail-A-oracle-32" data-oracle-id="32" data-key="row-1831-2764-3654" data-role="secondary" data-priority="3" data-length-mm="890">
+        <title>oracle #32 · row-1831-2764-3654
+secondary / priority 3 · L=890 mm
+足跡 [x0,y0,x1,y1] = [2764, 1818, 3654, 1845] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <line x1="2682" y1="1830" x2="2782" y2="1830" stroke="#edf4fa" stroke-width="0.35" stroke-dasharray="1.5 1" />
+      <line x1="2682" y1="1830" x2="2782" y2="1830" stroke="#374b60" stroke-width="0.14" stroke-dasharray="1.5 1" />
+      <line x1="2682" y1="1832" x2="2782" y2="1832" stroke="#edf4fa" stroke-width="0.35" stroke-dasharray="1.5 1" />
+      <line x1="2682" y1="1832" x2="2782" y2="1832" stroke="#374b60" stroke-width="0.14" stroke-dasharray="1.5 1" />
+      <line x1="2727" y1="1831" x2="2737" y2="1831" stroke="#bd2735" stroke-width="0.8" />
+      <circle cx="2727" cy="1831" r="0.7" stroke="#bd2735" stroke-width="0.4" fill="white" />
+      <line x1="2727" y1="1815" x2="2727" y2="1819" stroke="#bd2735" stroke-width="0.25" />
+      <circle cx="2737" cy="1831" r="0.7" stroke="#bd2735" stroke-width="0.4" fill="white" />
+      <line x1="2737" y1="1815" x2="2737" y2="1819" stroke="#bd2735" stroke-width="0.25" />
+      <line x1="2727" y1="1817" x2="2737" y2="1817" stroke="#bd2735" stroke-width="0.25" />
+      <text x="2732" y="1815" fill="#bd2735" font-size="3.1" text-anchor="middle" font-weight="700">10 mm</text>
+    </g>
+  </svg>
+  <text x="1182" y="690" fill="#526780" font-size="12" text-anchor="middle">2700</text>
+  <text x="1290" y="690" fill="#526780" font-size="12" text-anchor="middle">2727</text>
+  <text x="1330" y="690" fill="#526780" font-size="12" text-anchor="middle">2737</text>
+  <text x="1438" y="690" fill="#526780" font-size="12" text-anchor="middle">2764</text>
+  <text x="1074" y="706" fill="#526780" font-size="14">虛線＝板邊 y=1830／1832 mm；中間板縫 2 mm</text>
+  <text x="1074" y="731" fill="#bd2735" font-size="17" font-weight="700">d−=0、d+=0 mm &lt; X=8 mm（R43）</text>
+  <path d="M 571.44 860.71 L 589.44 842.71 H 1008 V 858 H 1050" fill="none" stroke="#bd2735" stroke-width="1.5" />
+  <circle cx="564.44" cy="867.71" r="8" fill="none" stroke="white" stroke-width="5" />
+  <circle cx="564.44" cy="867.71" r="8" fill="none" stroke="#bd2735" stroke-width="2" />
+  <text x="544.44" y="855.71" fill="#bd2735" font-size="17" font-weight="700">B</text>
+  <rect x="1050" y="780" width="500" height="325" fill="white" stroke="#dfb8bd" rx="12" />
+  <circle cx="1076" cy="807" r="12" fill="#bd2735" />
+  <text x="1076" y="812" fill="white" font-size="16" font-weight="700" text-anchor="middle">B</text>
+  <text x="1099" y="813" fill="#172b43" font-size="20" font-weight="700">y = 3663 mm 的板端縫</text>
+  <text x="1074" y="839" fill="#bd2735" font-size="16">放大：x ∈ (2727, 2737)；缺口 10 mm</text>
+  <svg x="1110" y="856" width="400" height="176" viewBox="2682 3641 100 44" preserveAspectRatio="xMidYMid meet" overflow="hidden" id="detail-B" aria-label="失敗見證 B，等比例放大四像素每毫米">
+    <defs>
+      <clipPath id="detail-B-clip" clipPathUnits="userSpaceOnUse">
+        <rect x="2682" y="3641" width="100" height="44" />
+      </clipPath>
+    </defs>
+    <g clip-path="url(#detail-B-clip)">
+      <rect x="2682" y="3641" width="100" height="44" fill="#f5f7fa" />
+      <rect x="2727" y="3641" width="10" height="44" fill="#ffe4e7" />
+      <rect x="2700" y="27" width="27" height="4746" fill="#245f98" id="detail-B-oracle-6" data-oracle-id="6" data-key="column-right" data-role="primary" data-priority="2" data-length-mm="4746">
+        <title>oracle #6 · column-right
+primary / priority 2 · L=4746 mm
+足跡 [x0,y0,x1,y1] = [2700, 27, 2727, 4773] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2737" y="27" width="27" height="4746" fill="#245f98" id="detail-B-oracle-10" data-oracle-id="10" data-key="main-2" data-role="primary" data-priority="2" data-length-mm="4746">
+        <title>oracle #10 · main-2
+primary / priority 2 · L=4746 mm
+足跡 [x0,y0,x1,y1] = [2737, 27, 2764, 4773] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2300" y="3650" width="400" height="27" fill="#378275" id="detail-B-oracle-70" data-oracle-id="70" data-key="row-3663-2300-2700" data-role="secondary" data-priority="3" data-length-mm="400">
+        <title>oracle #70 · row-3663-2300-2700
+secondary / priority 3 · L=400 mm
+足跡 [x0,y0,x1,y1] = [2300, 3650, 2700, 3677] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <rect x="2764" y="3650" width="409" height="27" fill="#d18a18" id="detail-B-oracle-72" data-oracle-id="72" data-key="row-3663-2764-3173" data-role="custom" data-priority="4" data-length-mm="409">
+        <title>oracle #72 · row-3663-2764-3173
+custom / priority 4 · L=409 mm
+足跡 [x0,y0,x1,y1] = [2764, 3650, 3173, 3677] mm
+獨立 oracle ID；不是 App 角材 ID</title>
+      </rect>
+      <line x1="2682" y1="3662" x2="2782" y2="3662" stroke="#edf4fa" stroke-width="0.35" stroke-dasharray="1.5 1" />
+      <line x1="2682" y1="3662" x2="2782" y2="3662" stroke="#374b60" stroke-width="0.14" stroke-dasharray="1.5 1" />
+      <line x1="2682" y1="3664" x2="2782" y2="3664" stroke="#edf4fa" stroke-width="0.35" stroke-dasharray="1.5 1" />
+      <line x1="2682" y1="3664" x2="2782" y2="3664" stroke="#374b60" stroke-width="0.14" stroke-dasharray="1.5 1" />
+      <line x1="2727" y1="3663" x2="2737" y2="3663" stroke="#bd2735" stroke-width="0.8" />
+      <circle cx="2727" cy="3663" r="0.7" stroke="#bd2735" stroke-width="0.4" fill="white" />
+      <line x1="2727" y1="3647" x2="2727" y2="3651" stroke="#bd2735" stroke-width="0.25" />
+      <circle cx="2737" cy="3663" r="0.7" stroke="#bd2735" stroke-width="0.4" fill="white" />
+      <line x1="2737" y1="3647" x2="2737" y2="3651" stroke="#bd2735" stroke-width="0.25" />
+      <line x1="2727" y1="3649" x2="2737" y2="3649" stroke="#bd2735" stroke-width="0.25" />
+      <text x="2732" y="3647" fill="#bd2735" font-size="3.1" text-anchor="middle" font-weight="700">10 mm</text>
+    </g>
+  </svg>
+  <text x="1182" y="1050" fill="#526780" font-size="12" text-anchor="middle">2700</text>
+  <text x="1290" y="1050" fill="#526780" font-size="12" text-anchor="middle">2727</text>
+  <text x="1330" y="1050" fill="#526780" font-size="12" text-anchor="middle">2737</text>
+  <text x="1438" y="1050" fill="#526780" font-size="12" text-anchor="middle">2764</text>
+  <text x="1074" y="1066" fill="#526780" font-size="14">虛線＝板邊 y=3662／3664 mm；中間板縫 2 mm</text>
+  <text x="1074" y="1091" fill="#bd2735" font-size="17" font-weight="700">d−=0、d+=0 mm &lt; X=8 mm（R43）</text>
+  <line x1="100" y1="1101" x2="270" y2="1101" stroke="#172b43" stroke-width="3" />
+  <line x1="100" y1="1096" x2="100" y2="1106" stroke="#172b43" stroke-width="2" />
+  <text x="100" y="1124" fill="#526780" font-size="13" text-anchor="middle">0</text>
+  <line x1="185" y1="1096" x2="185" y2="1106" stroke="#172b43" stroke-width="2" />
+  <text x="185" y="1124" fill="#526780" font-size="13" text-anchor="middle">500</text>
+  <line x1="270" y1="1096" x2="270" y2="1106" stroke="#172b43" stroke-width="2" />
+  <text x="270" y="1124" fill="#526780" font-size="13" text-anchor="middle">1000</text>
+  <text x="292" y="1106" fill="#526780" font-size="14">mm</text>
+  <text x="380" y="1105" fill="#526780" font-size="14">B1：板層 z=2361…2367；木層 z=2367…2400</text>
+  <text x="380" y="1126" fill="#526780" font-size="14">與樑底僅接觸，無正體積相交；本高程不扣 B1。</text>
+  <line x1="48" y1="1150" x2="1552" y2="1150" stroke="#d9e2ec" />
+  <text x="48" y="1177" fill="#172b43" font-size="17">D44／I54 允許承接不足的合法試排保存；本圖不主張全縫通過，不改 X，也不取代完整原生合法性檢查。</text>
+  <text x="48" y="1203" fill="#526780" font-size="15">幾何資料直接來自 scenario.json 與 oracle.json；所有 oracle ID 均非 App ID。本圖不屬 App 走查或使用者驗收證據。</text>
+  <text x="48" y="1226" fill="#526780" font-size="12">scenario SHA-256 98e4936f567791e5…  ·  oracle SHA-256 bc846e9bfbd2c89c…  ·  完整雜湊保留於 SVG metadata</text>
+</svg>

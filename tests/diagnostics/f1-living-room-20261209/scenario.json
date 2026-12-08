@@ -1,0 +1,64 @@
+{
+  "schema": "f1-living-room-independent-oracle/1",
+  "name": "F1 客廳",
+  "sourceFixture": true,
+  "realSiteVerified": false,
+  "baseCommit": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "sources": [
+    {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/blob/049180f076d117ed867c0c3ec5c7db4ad8b2ce6f/tasks/reference/framing-mode-demo.html",
+      "blob": "5f808dbbf952eb8ae0c1929d2f5684aa08ca6488",
+      "scope": "五房 demo 的 F1 輪廓、柱平面、B1 樑及 ZD 模板預設；不是現場核對證明"
+    },
+    {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/geometry-core/framing-template/oracle/rooms.json",
+      "scope": "只讀 F1 輸入輪廓及參數；本腳本不讀既有 oracle 的期望輸出"
+    },
+    {
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/geometry-core/framing-template/PROPOSAL.md",
+      "scope": "F1／B1 數值來源與模板預設；本次沿 demo 的 ceilLimit 初始化採用 2361，仍不代表現場核可"
+    }
+  ],
+  "geometry": {
+    "units": "mm",
+    "outer": [[0, 0], [5000, 0], [5000, 3000], [3200, 3000], [3200, 4800], [0, 4800]],
+    "holes": [[[2300, 1300], [2700, 1300], [2700, 1700], [2300, 1700]]],
+    "holeMeaning": "demo 的獨立柱投影；不可當成已核對的門窗開口",
+    "beam": {"id": "B1", "xy": [0, 1350, 5000, 1650], "z": [2400, 2800]},
+    "fixtureFinishHeightMm": 2361,
+    "globalBaselineFinishHeightMm": 2500,
+    "finishHeightSource": "原 demo L186–195：ceilLimit=min(2500,2400−6−33)，FACES 初始化 f.p.ceil=ceilLimit(f)；F1 初值 2361。本次明列沿用此來源初值，2500 保留為撞樑反例。",
+    "actualSiteFinishHeightMm": null,
+    "actualColumnZMm": null,
+    "actualWallOpenings": null
+  },
+  "layout": {
+    "purpose": "原 demo L188、L194–196 的左上／板長沿 Y 預設，本次診斷明選沿用；不是使用者最終施工選擇",
+    "lengthAlong": "v",
+    "originMm": [0, 0],
+    "widthMm": 915,
+    "lengthMm": 1830,
+    "thicknessMm": 6,
+    "gapMm": 2,
+    "timberSectionMm": [27, 33],
+    "bearingThresholdMm": 8,
+    "jigStepMm": 367,
+    "minimumPieceLengthMm": 27,
+    "mode": "straight-periodic-no-seam-overrides"
+  },
+  "constructionSelection": {
+    "finishHeightSourceAdoptedForDiagnostic": true,
+    "finishHeightSiteConfirmed": false,
+    "beamHandling": "明選 B1；採來源 F1 初值 2361，板層與角材層均從樑下通過",
+    "fullF1FramingRecipe": "Independent F1-only interval construction from adopted policy A (PROPOSAL section 2.0); retain R43 failures instead of changing the policy or oracle.",
+    "independentlyDerivedTimberDemands": "computed by oracle.py from geometry and policy; no expected lengths stored as input"
+  },
+  "cutting": {
+    "kerfMm": null,
+    "allowanceMm": null,
+    "minKeepMm": null,
+    "stockLengthMm": null,
+    "endTrimMm": null,
+    "declaredRemnants": null
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "captured_at": "2026-12-08",
+  "repository": "ZhiQiYang/geometry-axiom",
+  "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "scan": {
+    "issue205": {
+      "count": 1153,
+      "first_id": 6112352034,
+      "last_id": 7509668442,
+      "last_created_at": "2026-12-08T07:33:05Z",
+      "total_body_characters": 52604474,
+      "method": "GitHub GET issues/205/comments, first 100 then per_page=30 pages 4..39; deduplicated ids; full text filtered for F1, 客廳, source filename, dimensions and real-site terms",
+      "all_comment_bodies_retrieved": true,
+      "attachments_or_encoded_payloads_decoded": false
+    },
+    "issue300": {
+      "count": 5
+    },
+    "issue297": {
+      "count": 12
+    },
+    "failed_methods": [
+      "fetch_issue_comments #205: Transport closed",
+      "GET #205 per_page=100 pages2..5: Transport closed; retried 30-per-page successfully"
+    ]
+  },
+  "demo": {
+    "ref": "ops/agent-board",
+    "path": "tasks/reference/framing-mode-demo.html",
+    "blob_sha": "5f808dbbf952eb8ae0c1929d2f5684aa08ca6488",
+    "commit": "049180f076d117ed867c0c3ec5c7db4ad8b2ce6f",
+    "url": "https://github.com/ZhiQiYang/geometry-axiom/blob/049180f076d117ed867c0c3ec5c7db4ad8b2ce6f/tasks/reference/framing-mode-demo.html",
+    "excerpts": [
+      {
+        "line": 120,
+        "text": "      <div class=\"hint\" id=\"v3msg\">拖曳 = 旋轉 ・ 滾輪 = 縮放 ・ Shift + 拖曳(或右鍵拖曳)= 平移。高度:樓板底 2800、天花完成面 2500、板厚 6、角材 27 × 33 立放(平釘模板預設值)。只顯示已「下角材」的房間的結構與面材;選取的角材在 3D 裡以黃色標示。從下往上看時,牆只畫天花附近一圈,不擋住天花;要看板背後的骨架,把「面材」關掉或用斜角配合「往下拉開」。</div>"
+      },
+      {
+        "line": 167,
+        "text": "const BUILDING=[0,0,9000,7000];"
+      },
+      {
+        "line": 168,
+        "text": "const FACES=["
+      },
+      {
+        "line": 169,
+        "text": "  {id:'F1',name:'客廳',rings:[[[0,0],[5000,0],[5000,3000],[3200,3000],[3200,4800],[0,4800]],[[2300,1300],[2700,1300],[2700,1700],[2300,1700]]]},"
+      },
+      {
+        "line": 176,
+        "text": "// RC 樑(D14):走向 x 或 y,中線 c、寬 w、從 from 到 to;頂 = 樓板底 2800,底 = 頂 − 深"
+      },
+      {
+        "line": 177,
+        "text": "const BEAMS=["
+      },
+      {
+        "line": 178,
+        "text": "  {id:'B1',axis:'x',c:1500,w:300,from:0,to:5000,depth:400},     // 客廳:跨過獨立柱,樑底 2400,低於骨架"
+      },
+      {
+        "line": 181,
+        "text": "// 高度(平釘模板預設):樓板底 2800、板厚 6、角材高 33(27 × 33 立放)"
+      },
+      {
+        "line": 182,
+        "text": "const ZD={slab:2800,bt:6,md:33,ceil:2500};"
+      },
+      {
+        "line": 183,
+        "text": "const beamRect=b=>b.axis==='x'?[b.from,b.c-b.w/2,b.to,b.c+b.w/2]:[b.c-b.w/2,b.from,b.c+b.w/2,b.to];"
+      },
+      {
+        "line": 184,
+        "text": "const beamBottom=b=>ZD.slab-b.depth;"
+      },
+      {
+        "line": 185,
+        "text": "function beamsOn(f){return BEAMS.filter(b=>{const r=beamRect(b);let hit=false;clipCells(f.rings,r[0],r[1],r[2],r[3],()=>{hit=true;});return hit;});}"
+      },
+      {
+        "line": 186,
+        "text": "// 完成面 = 最低限制(樑底)再往下扣板厚與角材高;沒有低樑時用 2500。要再多扣多少由現場定"
+      },
+      {
+        "line": 187,
+        "text": "function ceilLimit(f){return Math.min(ZD.ceil,...beamsOn(f).map(b=>beamBottom(b)-ZD.bt-ZD.md));}"
+      },
+      {
+        "line": 188,
+        "text": "const DEFAULTS={pw:915,pl:1830,gap:2,longY:true,corner:'tl',cap:450,tw:27,bear:8,colEdge:true,ceil:ZD.ceil};"
+      },
+      {
+        "line": 194,
+        "text": "for(const f of FACES){f.applied=false;f.step=5;const[x0,y0,x1,y1]=bbox(f.rings);"
+      },
+      {
+        "line": 195,
+        "text": "  // 預設:板長(=主支走向)沿房間較短的那一向"
+      },
+      {
+        "line": 196,
+        "text": "  f.p={...DEFAULTS,longY:(y1-y0)<=(x1-x0)};f.p.ceil=ceilLimit(f);f.mode='flat';f.stack=null;}"
+      },
+      {
+        "line": 764,
+        "text": "// 高度為平釘模板預設:樓板底 2800、天花完成面 2500、板厚 6、角材 27 × 33 立放(底面共平面,平釘)"
+      },
+      {
+        "line": 765,
+        "text": "const H3={slab:ZD.slab,slabT:150,ceil:ZD.ceil,bt:ZD.bt,md:ZD.md,wallOut:120};"
+      },
+      {
+        "line": 788,
+        "text": "  const zb=v3.pitch<0?Math.min(...FACES.map(f=>f.p.ceil))-300:0,[X0,Y0,X1,Y1]=BUILDING,o=H3.wallOut,outer=FACES.map(f=>[f.rings[0]]);"
+      },
+      {
+        "line": 793,
+        "text": "  for(const f of FACES)for(const h of f.rings.slice(1)){const[a0,b0,a1,b1]=bbox([h]);box3(a,a0,b0,a1,b1,zb,H3.slab,cc);}"
+      }
+    ]
+  },
+  "issue205_relevant_lines": [
+    {
+      "id": 6169818732,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-6169818732",
+      "created_at": "2026-10-14T13:44:56Z",
+      "title": "【ChatGPT 研究】R7 完整實作計畫：六個 PR，先驗衍生宿主，再完成同候選的平釘天花模板",
+      "lines": [
+        {
+          "line": 42,
+          "text": "這是模板 → 核心的單向依賴。通用核心不得 import 模板、辨認 F1～F5 房名或硬編 367／27×33／X8；也不把 D19 子網格、D58 組構實例當成中間支撐的替代表示。[geometry-core/framing-template/PROPOSAL.md:23–31](https://github.com/ZhiQiYang/geometry-axiom/blob/bfb308db2e63214f741edf3f235f71f49164c014/geometry-core/framing-template/PROPOSAL.md#L23-L31)、[同檔:61–65](https://github.com/ZhiQiYang/geometry-axiom/blob/bfb308db2e63214f741edf3f235f71f49164c014/geometry-core/framing-template/PROPOSAL.md#L61-L65)。"
+        },
+        {
+          "line": 92,
+          "text": "**FT07/F1/F2：**t6/h33、客廳樑底2400：C2500的骨架[2506,2539]衝突，建議C≤2361、下降139；C2361恰貼通過。主臥樑底2600時C2500不受此樑阻擋。只對D41明選且與F正面積相交的障礙求限制，不取全World最低樑。通用層判定必走R41沿n，不能把水平+N例子的z不等式套到反向／垂直面。建議高度只顯示，不暗改完成面。[公理層.md:1708–1727](https://github.com/ZhiQiYang/geometry-axiom/blob/bfb308db2e63214f741edf3f235f71f49164c014/公理層.md#L1708-L1727)、[geometry-core/framing-template/PROPOSAL.md:118–120](https://github.com/ZhiQiYang/geometry-axiom/blob/bfb308db2e63214f741edf3f235f71f49164c014/geometry-core/framing-template/PROPOSAL.md#L118-L120)。"
+        },
+        {
+          "line": 114,
+          "text": "**驗收：**F1～F5及FT01～FT07全部經真UI走一次其本版預期；不是要求五房五個預設都成功。F2凹口、F4無錨點及F5右起是應拒的案例；F1樑衝突應提示139而不自動修改，使用者明改後重新預覽。測桌面／窄畫面真點擊、鍵盤、焦點與錯誤定位；確認／取消、切專案、遲到回覆、雙點確認、Undo/Redo及既有保存／新開／重開各有原生讀回。UI仍顯示未驗施工／力學邊界，不將幾何合法宣稱為安全認證。"
+        },
+        {
+          "line": 129,
+          "text": "| F1 | TP2輪廓、TP3凹角/柱、TP4樑 | TP6；不宣稱全部預設必過 |"
+        }
+      ]
+    },
+    {
+      "id": 6435623938,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-6435623938",
+      "created_at": "2026-10-27T06:46:44Z",
+      "title": "# 【ChatGPT 設計】#205：平釘天花入口、完整候選、可重用配方與局部板縫表示",
+      "lines": [
+        {
+          "line": 16,
+          "text": "4. #348 的 512 容量是 F1 客廳 108–116 支完整情境的交付相依；容量不足是 CAPACITY，不能丟料或用一半骨架宣稱成功。#318 reading A／#335 成組能力則是相應薄牆階情境的相依，不以模板繞過未採納條文。[原定前置與見證](https://github.com/ZhiQiYang/geometry-axiom/blob/405f8c5e1a637a16cbe47470faf5ae1fa02b8676/geometry-core/framing-template/PROPOSAL.md#L143-L159)"
+        },
+        {
+          "line": 588,
+          "text": "| FT-N02 | 已定 F1–F5 配置逐項跑真 native 建立與獨立檢查；F1 108–116 支依實際輸入驗完整集合，需 #348 最終容量 | 保留 64 支截斷、少建任一必需料或回 partial success，集合與完整性斷言紅 |"
+        }
+      ]
+    },
+    {
+      "id": 6780461762,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-6780461762",
+      "created_at": "2026-11-10T22:02:13Z",
+      "title": "【ChatGPT 實作】任務 C｜C0 實作 diff 1/4",
+      "lines": [
+        {
+          "line": 395,
+          "text": "+- F1 大房的容量與 R04 另案驗收；本切片不提高 64 支限制。"
+        }
+      ]
+    },
+    {
+      "id": 6780479728,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-6780479728",
+      "created_at": "2026-11-10T22:03:01Z",
+      "title": "【ChatGPT 實作】任務 C｜R03 第一片：C0 活來源主格",
+      "lines": [
+        {
+          "line": 48,
+          "text": "| T3，跨距與完整承接 | per-span 擋面、custom 優先級、RC 分跨、孔洞與例外診斷；接回原生逐支求值。 | 不吞失敗料、不以 through fallback 取代合法 between，不把未確認角色靜默定案；擴至 F5、F1 的前提各自驗證。 |"
+        },
+        {
+          "line": 106,
+          "text": "F5 左上、板長沿 Y 的 40 支未進本次原生分母：golden 零起算 2、3 的孔邊垂直料仍有 pending 角色，矩形為 `[1400,5773,1700,5800]`、`[1400,6100,1700,6127]`。[mapping.md:40–56](https://github.com/ZhiQiYang/geometry-axiom/blob/7a2b16d4f16d6e208461cf8b3dda09cdf89a0386/geometry-core/framing-template/core-probe/mapping.md#L40-L56) 明列暫時 secondary 不是裁定；[I20／I21:1368–1375](https://github.com/ZhiQiYang/geometry-axiom/blob/7a2b16d4f16d6e208461cf8b3dda09cdf89a0386/公理層.md#L1368-L1375) 尚不能唯一推出其正式角色。保留「未確認」，不吞掉兩支後宣稱 F5 通過。F1 大房容量另受 R04 尚未合併的限制，本片不提高容量。"
+        },
+        {
+          "line": 113,
+          "text": "4. **完整 R03／PF-6／PF-4／PF-5 使用流程、配方附件、非週期縫位覆寫、F5 待裁角色、F1 大容量、Windows 原生對話框、觸控／IME及使用者驗收都未驗證。** FT-S1 A 不重問；若後續需要改正典，仍呈完整條文差異，不能從程式反推規則。"
+        }
+      ]
+    },
+    {
+      "id": 6793924055,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-6793924055",
+      "created_at": "2026-11-11T10:54:59Z",
+      "title": "【ChatGPT 定義推論／設計覆核】Issue #205：C0 已有實作候選；待拍板限指定新條文全文",
+      "lines": [
+        {
+          "line": 34,
+          "text": "**未確認／未驗：**本輪未下載重驗 C0 封包、未重新執行 native／oracle／browser／具名突變或保存重開；F5 待裁角色、F1 大容量與完整產品旅程仍依原交付列為未確認。本文完成來源、差異範圍與決策核對，不修改或代為採納公理，不提供候選可合併判決。"
+        }
+      ]
+    },
+    {
+      "id": 6933295366,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-6933295366",
+      "created_at": "2026-11-17T00:06:04Z",
+      "title": "【ChatGPT 實作】R03-FT1-fa83e6a-20261117 · T.diff 1/3",
+      "lines": [
+        {
+          "line": 688,
+          "text": "+const recipe=()=>({id:'ceiling-one',name:'客廳平釘天花',template:{id:'flat-ceiling',version:1,policyFingerprint:F().POLICY_FINGERPRINT},"
+        }
+      ]
+    },
+    {
+      "id": 7243454105,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-7243454105",
+      "created_at": "2026-11-28T18:00:19Z",
+      "title": "【ChatGPT 設計】W1／A2：確認骨架的唯讀呈現；來源收據提案待拍板",
+      "lines": [
+        {
+          "line": 76,
+          "text": "X7 的 house500 是五個房間，333 支由 F1 公開 DSL 組成，另外兩批生成 83／84 支；不能說全部 500 都是派生投影測例。原 X7 的 Chrome 序列也沒有形成完整兩寬前端通過基線，30 秒診斷截止不能自行升格為性能預算。"
+        }
+      ]
+    },
+    {
+      "id": 7276799741,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/issues/205#issuecomment-7276799741",
+      "created_at": "2026-11-30T11:16:39Z",
+      "title": "【ChatGPT 設計】T6：包樑轉角收法——給師傅直接選的定案說明",
+      "lines": [
+        {
+          "line": 75,
+          "text": "實際尺寸與沿樑邊料位置："
+        },
+        {
+          "line": 99,
+          "text": "實際尺寸與沿樑邊料位置："
+        }
+      ]
+    }
+  ],
+  "issue297_history": [
+    {
+      "id": 6235377058,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/297#issuecomment-6235377058",
+      "body": "【Claude】核心探針已在 WSL 上排他實跑完畢。頭版本 `c2d218c2`,乾淨 clone,透過 `wsl_locked3`,核心建置 rc=0。\n\n**總結**:64 個可施工排法、共 3093 支角材，其中 386 支被核心拒絕。50 個排法全數接受，有拒絕的是 F1 客廳 8 個排法和 F2 主臥 6 個排法。\n\n**發現 1:容量上限(362 支)**\n- 拒絕訊息全是「角材的數量超過上限」(`WORLD_MAX_TIMBERS` = 64)。\n- F1 客廳每種排法要 108–116 支，核心一個世界只裝得下 64 支，第 65 支起一律被拒。\n- 這不是規則問題，是容量問題：核心目前裝不下一間真實客廳的骨架。\n\n**發現 2:I19 擋面優先級(24 支)**\n- 全部是副支(核心優先級 3)的端面頂到 `rc_parallel:custom`(探針暫定優先級 3)的側面。I19 要求擋面優先級必須嚴格小於自己，所以 3 對 3 被拒。\n- 這和 mapping.md 的待裁第 2 項(custom 為什麼取 3)直接相關。這支沿 RC 牆的料，端面要頂延伸段，依 I22 優先級須 > 2;但副支要頂它的側面，它的優先級又須 < 3。**在整數優先級下沒有解。**\n- 這正是本探針要找的「物理上合理、核心規則卻不接受」的情況，只回報，不改條文、不改 oracle。\n- 分布：F1 有 14 支(左下、右下起鋪，板長沿 X;頂到角材 13);F2 有 10 支(頂到角材 10、11、12、13)。\n\n**其他**\n- 我自己包的外層腳本呼叫 `parse_results.py` 時漏給 `--run-dir`,那一次失敗了。不影響結果:`run_probe.sh` 本身已經跑過一次,parse_rc=0,產出了 RESULTS.md 與 results.json。\n- 完整輸出在本機 `D:/geometry-axiom-work/core-probe-c2d218c2/run/`,沒有放進 repo。\n\n**下一步**:兩個發現要先分析：容量上限能不能、該不該放寬;custom 優先級的矛盾是條文的問題還是角色對應的問題。分析完能從定義推出的就推，推不出的才集中問使用者。在那之前，本 PR 維持 draft。"
+    },
+    {
+      "id": 6246406519,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/297#issuecomment-6246406519",
+      "body": "【Claude】新版探針在 WSL 排他實跑:head `94eae4a3`,用新 oracle golden(`60785906`)、套用使用者 2026-10-18 的選項 C(頂沿牆料的副支改宣告 custom 4)。\n\n- 64 個排法、2957 支角材：接受 **2639**、拒絕(容量)**318**、拒絕(規則)**0**、錯誤 **0**、幾何不符 **0**。\n- 原本 24 支 I19 拒絕已全部消失。custom 4 在原生核心上確實被接受。\n- 容量拒絕全在 F1 客廳(8 個排法，各需要 95–116 支),由 #300(放大到 512)處理。\n- 這一次新的接受列幾何等值檢查也實跑了：被接受的角材，核心算出的長度、原點都和 oracle 一致。\n\n完整輸出在本機 `D:/geometry-axiom-work/core-probe-94eae4a3/run/`。"
+    },
+    {
+      "id": 6251352345,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/297#issuecomment-6251352345",
+      "body": "【Claude 收據】WSL 實跑核心探針，對象是 head `bc3fb622`(golden 對應 oracle `90d20ad8`,共 2936 支、64 個排法)。\n\n- 執行方式:`core_probe.sh` 在乾淨的 ext4 clone 上跑 `run_probe.sh`,結果 rc=0、跳過 0、場景 64。\n- 結果:\n\n  | 項目 | 支數 |\n  |---|---|\n  | 接受 | 2624(都在原場景) |\n  | 拒絕(容量) | 312(原場景 8,省略後探測 304) |\n  | 拒絕(規則) | 0 |\n  | 錯誤 | 0 |\n  | 幾何不符 | 0 |\n\n- 與 HANDBACK 的推算(312 / 2624 / 規則 0)完全一致。\n- 5 支 `secondary:fill`(F2 左上 Y #14/#15、F2 右上 Y #13、F5 右上 X #12、F5 右下 X #12)都被核心接受。\n- 收據在本機 `D:/geometry-axiom-work/core-probe-bc3fb622/run/RESULTS.md`。\n- 注意:oracle 審查(90d20ad8)還有須改項正在修，修完 golden 會再變;到時候探針要重產場景、再實跑一次。\n"
+    }
+  ],
+  "missing": {
+    "site_verification": "找不到使用者核對此 F1 尺寸為現場量測的原件；demo 明寫模板預設。",
+    "ceiling_openings": "未發現燈孔、檢修口等額外天花開口位置與大小，也未見明確『沒有』。",
+    "wall_openings": "未發現門窗尺寸與高度；本次2D天花平面不能據此宣稱房間全貌已還原。",
+    "column_z": "2D柱孔400×400已知；3D呈現的柱下界隨視角改變，不是獨立柱高度輸入。",
+    "procurement": "未找到原料長度/存量/規格版本、鋸縫、加工餘量、端部修整、餘料與允許旋轉的本案例明選設定。",
+    "layout_choice": "demo已有可追溯預設：左上、F1板長沿數值Y。可供回歸明選；現場是否採此排法未核對。舊oracle有8排法，108–116是歷史輸出，不能倒推配方。",
+    "additional_clearance": "C=2361為demo幾何恰貼樑底的推導初始化值；現場是否另留施工間隙未記錄。"
+  }
+}

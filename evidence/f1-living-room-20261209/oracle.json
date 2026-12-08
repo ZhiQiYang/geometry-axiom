@@ -1,0 +1,7737 @@
+{
+  "schema": "f1-independent-oracle-result/1",
+  "status": "BLOCKED",
+  "realSiteVerified": false,
+  "units": "mm",
+  "scope": "Sourced demo fixture, explicit straight layout and policy A timber construction. The complete acceptance is blocked; policy construction is not full template acceptance.",
+  "geometry": {
+    "grossAreaMm2": 20760000,
+    "holeAreaMm2": 160000,
+    "netAreaMm2": 20600000,
+    "netAreaM2": "20.600000"
+  },
+  "fixtureWithoutSelectedBeam": {
+    "sourcePanelCount": 16,
+    "fragmentCount": 16,
+    "wholeCount": 7,
+    "cutCount": 9,
+    "effectiveRegionAreaMm2": 20600000,
+    "panelBodyAreaMm2": 20542832,
+    "gapAreaMm2": 57168,
+    "panels": [
+      {
+        "sourceIndex": [
+          0,
+          0
+        ],
+        "sourceRectMm": [
+          0,
+          0,
+          915,
+          1830
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              0,
+              0,
+              915,
+              1830
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          0,
+          1
+        ],
+        "sourceRectMm": [
+          0,
+          1832,
+          915,
+          3662
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              0,
+              1832,
+              915,
+              3662
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          0,
+          2
+        ],
+        "sourceRectMm": [
+          0,
+          3664,
+          915,
+          5494
+        ],
+        "kind": "cut",
+        "areaMm2": 1039440,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1039440,
+            "boundsMm": [
+              0,
+              3664,
+              915,
+              4800
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          1,
+          0
+        ],
+        "sourceRectMm": [
+          917,
+          0,
+          1832,
+          1830
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              917,
+              0,
+              1832,
+              1830
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          1,
+          1
+        ],
+        "sourceRectMm": [
+          917,
+          1832,
+          1832,
+          3662
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              917,
+              1832,
+              1832,
+              3662
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          1,
+          2
+        ],
+        "sourceRectMm": [
+          917,
+          3664,
+          1832,
+          5494
+        ],
+        "kind": "cut",
+        "areaMm2": 1039440,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1039440,
+            "boundsMm": [
+              917,
+              3664,
+              1832,
+              4800
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          2,
+          0
+        ],
+        "sourceRectMm": [
+          1834,
+          0,
+          2749,
+          1830
+        ],
+        "kind": "cut",
+        "areaMm2": 1514450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1514450,
+            "boundsMm": [
+              1834,
+              0,
+              2749,
+              1830
+            ],
+            "isRectangle": false
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          2,
+          1
+        ],
+        "sourceRectMm": [
+          1834,
+          1832,
+          2749,
+          3662
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              1834,
+              1832,
+              2749,
+              3662
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          2,
+          2
+        ],
+        "sourceRectMm": [
+          1834,
+          3664,
+          2749,
+          5494
+        ],
+        "kind": "cut",
+        "areaMm2": 1039440,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1039440,
+            "boundsMm": [
+              1834,
+              3664,
+              2749,
+              4800
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          3,
+          0
+        ],
+        "sourceRectMm": [
+          2751,
+          0,
+          3666,
+          1830
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              2751,
+              0,
+              3666,
+              1830
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          3,
+          1
+        ],
+        "sourceRectMm": [
+          2751,
+          1832,
+          3666,
+          3662
+        ],
+        "kind": "cut",
+        "areaMm2": 1365958,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1365958,
+            "boundsMm": [
+              2751,
+              1832,
+              3666,
+              3662
+            ],
+            "isRectangle": false
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          3,
+          2
+        ],
+        "sourceRectMm": [
+          2751,
+          3664,
+          3666,
+          5494
+        ],
+        "kind": "cut",
+        "areaMm2": 510064,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 510064,
+            "boundsMm": [
+              2751,
+              3664,
+              3200,
+              4800
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          4,
+          0
+        ],
+        "sourceRectMm": [
+          3668,
+          0,
+          4583,
+          1830
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              3668,
+              0,
+              4583,
+              1830
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          4,
+          1
+        ],
+        "sourceRectMm": [
+          3668,
+          1832,
+          4583,
+          3662
+        ],
+        "kind": "cut",
+        "areaMm2": 1068720,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1068720,
+            "boundsMm": [
+              3668,
+              1832,
+              4583,
+              3000
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          5,
+          0
+        ],
+        "sourceRectMm": [
+          4585,
+          0,
+          5500,
+          1830
+        ],
+        "kind": "cut",
+        "areaMm2": 759450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 759450,
+            "boundsMm": [
+              4585,
+              0,
+              5000,
+              1830
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          5,
+          1
+        ],
+        "sourceRectMm": [
+          4585,
+          1832,
+          5500,
+          3662
+        ],
+        "kind": "cut",
+        "areaMm2": 484720,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 484720,
+            "boundsMm": [
+              4585,
+              1832,
+              5000,
+              3000
+            ],
+            "isRectangle": true
+          }
+        ]
+      }
+    ],
+    "purchaseSheetCount": null,
+    "purchaseReason": "R42 defines source panels and fragments, not offcut nesting or sheet procurement."
+  },
+  "fixtureWithB1AtSourceHeight": {
+    "sourcePanelCount": 16,
+    "fragmentCount": 16,
+    "wholeCount": 7,
+    "cutCount": 9,
+    "effectiveRegionAreaMm2": 20600000,
+    "panelBodyAreaMm2": 20542832,
+    "gapAreaMm2": 57168,
+    "panels": [
+      {
+        "sourceIndex": [
+          0,
+          0
+        ],
+        "sourceRectMm": [
+          0,
+          0,
+          915,
+          1830
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              0,
+              0,
+              915,
+              1830
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          0,
+          1
+        ],
+        "sourceRectMm": [
+          0,
+          1832,
+          915,
+          3662
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              0,
+              1832,
+              915,
+              3662
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          0,
+          2
+        ],
+        "sourceRectMm": [
+          0,
+          3664,
+          915,
+          5494
+        ],
+        "kind": "cut",
+        "areaMm2": 1039440,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1039440,
+            "boundsMm": [
+              0,
+              3664,
+              915,
+              4800
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          1,
+          0
+        ],
+        "sourceRectMm": [
+          917,
+          0,
+          1832,
+          1830
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              917,
+              0,
+              1832,
+              1830
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          1,
+          1
+        ],
+        "sourceRectMm": [
+          917,
+          1832,
+          1832,
+          3662
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              917,
+              1832,
+              1832,
+              3662
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          1,
+          2
+        ],
+        "sourceRectMm": [
+          917,
+          3664,
+          1832,
+          5494
+        ],
+        "kind": "cut",
+        "areaMm2": 1039440,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1039440,
+            "boundsMm": [
+              917,
+              3664,
+              1832,
+              4800
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          2,
+          0
+        ],
+        "sourceRectMm": [
+          1834,
+          0,
+          2749,
+          1830
+        ],
+        "kind": "cut",
+        "areaMm2": 1514450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1514450,
+            "boundsMm": [
+              1834,
+              0,
+              2749,
+              1830
+            ],
+            "isRectangle": false
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          2,
+          1
+        ],
+        "sourceRectMm": [
+          1834,
+          1832,
+          2749,
+          3662
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              1834,
+              1832,
+              2749,
+              3662
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          2,
+          2
+        ],
+        "sourceRectMm": [
+          1834,
+          3664,
+          2749,
+          5494
+        ],
+        "kind": "cut",
+        "areaMm2": 1039440,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1039440,
+            "boundsMm": [
+              1834,
+              3664,
+              2749,
+              4800
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          3,
+          0
+        ],
+        "sourceRectMm": [
+          2751,
+          0,
+          3666,
+          1830
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              2751,
+              0,
+              3666,
+              1830
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          3,
+          1
+        ],
+        "sourceRectMm": [
+          2751,
+          1832,
+          3666,
+          3662
+        ],
+        "kind": "cut",
+        "areaMm2": 1365958,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1365958,
+            "boundsMm": [
+              2751,
+              1832,
+              3666,
+              3662
+            ],
+            "isRectangle": false
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          3,
+          2
+        ],
+        "sourceRectMm": [
+          2751,
+          3664,
+          3666,
+          5494
+        ],
+        "kind": "cut",
+        "areaMm2": 510064,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 510064,
+            "boundsMm": [
+              2751,
+              3664,
+              3200,
+              4800
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          4,
+          0
+        ],
+        "sourceRectMm": [
+          3668,
+          0,
+          4583,
+          1830
+        ],
+        "kind": "whole",
+        "areaMm2": 1674450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1674450,
+            "boundsMm": [
+              3668,
+              0,
+              4583,
+              1830
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          4,
+          1
+        ],
+        "sourceRectMm": [
+          3668,
+          1832,
+          4583,
+          3662
+        ],
+        "kind": "cut",
+        "areaMm2": 1068720,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 1068720,
+            "boundsMm": [
+              3668,
+              1832,
+              4583,
+              3000
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          5,
+          0
+        ],
+        "sourceRectMm": [
+          4585,
+          0,
+          5500,
+          1830
+        ],
+        "kind": "cut",
+        "areaMm2": 759450,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 759450,
+            "boundsMm": [
+              4585,
+              0,
+              5000,
+              1830
+            ],
+            "isRectangle": true
+          }
+        ]
+      },
+      {
+        "sourceIndex": [
+          5,
+          1
+        ],
+        "sourceRectMm": [
+          4585,
+          1832,
+          5500,
+          3662
+        ],
+        "kind": "cut",
+        "areaMm2": 484720,
+        "fragmentCount": 1,
+        "fragments": [
+          {
+            "areaMm2": 484720,
+            "boundsMm": [
+              4585,
+              1832,
+              5000,
+              3000
+            ],
+            "isRectangle": true
+          }
+        ]
+      }
+    ],
+    "purchaseSheetCount": null,
+    "purchaseReason": "R42 defines source panels and fragments, not offcut nesting or sheet procurement."
+  },
+  "beamHeightWitness": {
+    "beamZMm": [
+      2400,
+      2800
+    ],
+    "panelLayerZMm": [
+      2361,
+      2367
+    ],
+    "timberLayerZMm": [
+      2367,
+      2400
+    ],
+    "panelIntersects": false,
+    "timberIntersects": false,
+    "highestFinishPassingBelowMm": 2361,
+    "finishHeightChanged": false
+  },
+  "counterexampleAt2500": {
+    "layers": {
+      "beamZMm": [
+        2400,
+        2800
+      ],
+      "panelLayerZMm": [
+        2500,
+        2506
+      ],
+      "timberLayerZMm": [
+        2506,
+        2539
+      ],
+      "panelIntersects": true,
+      "timberIntersects": true,
+      "highestFinishPassingBelowMm": 2361,
+      "finishHeightChanged": false
+    },
+    "panels": {
+      "sourcePanelCount": 16,
+      "fragmentCount": 22,
+      "wholeCount": 3,
+      "cutCount": 13,
+      "effectiveRegionAreaMm2": 19220000,
+      "panelBodyAreaMm2": 19165832,
+      "gapAreaMm2": 54168,
+      "panels": [
+        {
+          "sourceIndex": [
+            0,
+            0
+          ],
+          "sourceRectMm": [
+            0,
+            0,
+            915,
+            1830
+          ],
+          "kind": "cut",
+          "areaMm2": 1399950,
+          "fragmentCount": 2,
+          "fragments": [
+            {
+              "areaMm2": 1235250,
+              "boundsMm": [
+                0,
+                0,
+                915,
+                1350
+              ],
+              "isRectangle": true
+            },
+            {
+              "areaMm2": 164700,
+              "boundsMm": [
+                0,
+                1650,
+                915,
+                1830
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            0,
+            1
+          ],
+          "sourceRectMm": [
+            0,
+            1832,
+            915,
+            3662
+          ],
+          "kind": "whole",
+          "areaMm2": 1674450,
+          "fragmentCount": 1,
+          "fragments": [
+            {
+              "areaMm2": 1674450,
+              "boundsMm": [
+                0,
+                1832,
+                915,
+                3662
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            0,
+            2
+          ],
+          "sourceRectMm": [
+            0,
+            3664,
+            915,
+            5494
+          ],
+          "kind": "cut",
+          "areaMm2": 1039440,
+          "fragmentCount": 1,
+          "fragments": [
+            {
+              "areaMm2": 1039440,
+              "boundsMm": [
+                0,
+                3664,
+                915,
+                4800
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            1,
+            0
+          ],
+          "sourceRectMm": [
+            917,
+            0,
+            1832,
+            1830
+          ],
+          "kind": "cut",
+          "areaMm2": 1399950,
+          "fragmentCount": 2,
+          "fragments": [
+            {
+              "areaMm2": 1235250,
+              "boundsMm": [
+                917,
+                0,
+                1832,
+                1350
+              ],
+              "isRectangle": true
+            },
+            {
+              "areaMm2": 164700,
+              "boundsMm": [
+                917,
+                1650,
+                1832,
+                1830
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            1,
+            1
+          ],
+          "sourceRectMm": [
+            917,
+            1832,
+            1832,
+            3662
+          ],
+          "kind": "whole",
+          "areaMm2": 1674450,
+          "fragmentCount": 1,
+          "fragments": [
+            {
+              "areaMm2": 1674450,
+              "boundsMm": [
+                917,
+                1832,
+                1832,
+                3662
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            1,
+            2
+          ],
+          "sourceRectMm": [
+            917,
+            3664,
+            1832,
+            5494
+          ],
+          "kind": "cut",
+          "areaMm2": 1039440,
+          "fragmentCount": 1,
+          "fragments": [
+            {
+              "areaMm2": 1039440,
+              "boundsMm": [
+                917,
+                3664,
+                1832,
+                4800
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            2,
+            0
+          ],
+          "sourceRectMm": [
+            1834,
+            0,
+            2749,
+            1830
+          ],
+          "kind": "cut",
+          "areaMm2": 1359950,
+          "fragmentCount": 2,
+          "fragments": [
+            {
+              "areaMm2": 1215250,
+              "boundsMm": [
+                1834,
+                0,
+                2749,
+                1350
+              ],
+              "isRectangle": false
+            },
+            {
+              "areaMm2": 144700,
+              "boundsMm": [
+                1834,
+                1650,
+                2749,
+                1830
+              ],
+              "isRectangle": false
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            2,
+            1
+          ],
+          "sourceRectMm": [
+            1834,
+            1832,
+            2749,
+            3662
+          ],
+          "kind": "whole",
+          "areaMm2": 1674450,
+          "fragmentCount": 1,
+          "fragments": [
+            {
+              "areaMm2": 1674450,
+              "boundsMm": [
+                1834,
+                1832,
+                2749,
+                3662
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            2,
+            2
+          ],
+          "sourceRectMm": [
+            1834,
+            3664,
+            2749,
+            5494
+          ],
+          "kind": "cut",
+          "areaMm2": 1039440,
+          "fragmentCount": 1,
+          "fragments": [
+            {
+              "areaMm2": 1039440,
+              "boundsMm": [
+                1834,
+                3664,
+                2749,
+                4800
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            3,
+            0
+          ],
+          "sourceRectMm": [
+            2751,
+            0,
+            3666,
+            1830
+          ],
+          "kind": "cut",
+          "areaMm2": 1399950,
+          "fragmentCount": 2,
+          "fragments": [
+            {
+              "areaMm2": 1235250,
+              "boundsMm": [
+                2751,
+                0,
+                3666,
+                1350
+              ],
+              "isRectangle": true
+            },
+            {
+              "areaMm2": 164700,
+              "boundsMm": [
+                2751,
+                1650,
+                3666,
+                1830
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            3,
+            1
+          ],
+          "sourceRectMm": [
+            2751,
+            1832,
+            3666,
+            3662
+          ],
+          "kind": "cut",
+          "areaMm2": 1365958,
+          "fragmentCount": 1,
+          "fragments": [
+            {
+              "areaMm2": 1365958,
+              "boundsMm": [
+                2751,
+                1832,
+                3666,
+                3662
+              ],
+              "isRectangle": false
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            3,
+            2
+          ],
+          "sourceRectMm": [
+            2751,
+            3664,
+            3666,
+            5494
+          ],
+          "kind": "cut",
+          "areaMm2": 510064,
+          "fragmentCount": 1,
+          "fragments": [
+            {
+              "areaMm2": 510064,
+              "boundsMm": [
+                2751,
+                3664,
+                3200,
+                4800
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            4,
+            0
+          ],
+          "sourceRectMm": [
+            3668,
+            0,
+            4583,
+            1830
+          ],
+          "kind": "cut",
+          "areaMm2": 1399950,
+          "fragmentCount": 2,
+          "fragments": [
+            {
+              "areaMm2": 1235250,
+              "boundsMm": [
+                3668,
+                0,
+                4583,
+                1350
+              ],
+              "isRectangle": true
+            },
+            {
+              "areaMm2": 164700,
+              "boundsMm": [
+                3668,
+                1650,
+                4583,
+                1830
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            4,
+            1
+          ],
+          "sourceRectMm": [
+            3668,
+            1832,
+            4583,
+            3662
+          ],
+          "kind": "cut",
+          "areaMm2": 1068720,
+          "fragmentCount": 1,
+          "fragments": [
+            {
+              "areaMm2": 1068720,
+              "boundsMm": [
+                3668,
+                1832,
+                4583,
+                3000
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            5,
+            0
+          ],
+          "sourceRectMm": [
+            4585,
+            0,
+            5500,
+            1830
+          ],
+          "kind": "cut",
+          "areaMm2": 634950,
+          "fragmentCount": 2,
+          "fragments": [
+            {
+              "areaMm2": 560250,
+              "boundsMm": [
+                4585,
+                0,
+                5000,
+                1350
+              ],
+              "isRectangle": true
+            },
+            {
+              "areaMm2": 74700,
+              "boundsMm": [
+                4585,
+                1650,
+                5000,
+                1830
+              ],
+              "isRectangle": true
+            }
+          ]
+        },
+        {
+          "sourceIndex": [
+            5,
+            1
+          ],
+          "sourceRectMm": [
+            4585,
+            1832,
+            5500,
+            3662
+          ],
+          "kind": "cut",
+          "areaMm2": 484720,
+          "fragmentCount": 1,
+          "fragments": [
+            {
+              "areaMm2": 484720,
+              "boundsMm": [
+                4585,
+                1832,
+                5000,
+                3000
+              ],
+              "isRectangle": true
+            }
+          ]
+        }
+      ],
+      "purchaseSheetCount": null,
+      "purchaseReason": "R42 defines source panels and fragments, not offcut nesting or sheet procurement."
+    }
+  },
+  "timbers": {
+    "status": "POLICY_CONSTRUCTION_WITH_R43_FAILURES",
+    "count": 95,
+    "lengthsMm": [
+      3200,
+      2236,
+      5000,
+      400,
+      4746,
+      4746,
+      400,
+      4746,
+      4746,
+      4746,
+      2946,
+      2946,
+      1773,
+      4746,
+      2946,
+      426,
+      400,
+      876,
+      890,
+      890,
+      375,
+      890,
+      426,
+      876,
+      890,
+      890,
+      375,
+      890,
+      426,
+      400,
+      876,
+      890,
+      890,
+      375,
+      890,
+      426,
+      400,
+      876,
+      890,
+      890,
+      375,
+      890,
+      426,
+      400,
+      876,
+      890,
+      890,
+      375,
+      890,
+      426,
+      400,
+      876,
+      890,
+      890,
+      375,
+      890,
+      426,
+      400,
+      876,
+      409,
+      890,
+      426,
+      400,
+      876,
+      890,
+      890,
+      375,
+      890,
+      426,
+      400,
+      876,
+      409,
+      890,
+      426,
+      400,
+      876,
+      409,
+      890,
+      426,
+      400,
+      876,
+      409,
+      890,
+      426,
+      400,
+      876,
+      409,
+      890,
+      426,
+      400,
+      876,
+      890,
+      890,
+      375,
+      890
+    ],
+    "totalLengthMm": 102904,
+    "volumeMm3": 91687464,
+    "idNamespace": "independent-oracle-only; these are not App timber IDs",
+    "lengthHistogram": [
+      {
+        "lengthMm": 375,
+        "count": 8
+      },
+      {
+        "lengthMm": 400,
+        "count": 14
+      },
+      {
+        "lengthMm": 409,
+        "count": 5
+      },
+      {
+        "lengthMm": 426,
+        "count": 13
+      },
+      {
+        "lengthMm": 876,
+        "count": 13
+      },
+      {
+        "lengthMm": 890,
+        "count": 29
+      },
+      {
+        "lengthMm": 1773,
+        "count": 1
+      },
+      {
+        "lengthMm": 2236,
+        "count": 1
+      },
+      {
+        "lengthMm": 2946,
+        "count": 3
+      },
+      {
+        "lengthMm": 3200,
+        "count": 1
+      },
+      {
+        "lengthMm": 4746,
+        "count": 6
+      },
+      {
+        "lengthMm": 5000,
+        "count": 1
+      }
+    ],
+    "roleCounts": [
+      {
+        "role": "boundary",
+        "priority": 1,
+        "count": 3
+      },
+      {
+        "role": "custom",
+        "priority": 3,
+        "count": 1
+      },
+      {
+        "role": "custom",
+        "priority": 4,
+        "count": 5
+      },
+      {
+        "role": "primary",
+        "priority": 2,
+        "count": 9
+      },
+      {
+        "role": "secondary",
+        "priority": 3,
+        "count": 77
+      }
+    ],
+    "jigBands": [
+      {
+        "rangeMm": [
+          0,
+          1831
+        ],
+        "anchorMm": 1831,
+        "direction": -1,
+        "naiveMarksMm": [
+          363,
+          730,
+          1097,
+          1464
+        ],
+        "marksMm": [
+          363,
+          730,
+          1097,
+          1464
+        ]
+      },
+      {
+        "rangeMm": [
+          1831,
+          3663
+        ],
+        "anchorMm": 1831,
+        "direction": 1,
+        "naiveMarksMm": [
+          2198,
+          2565,
+          2932,
+          3299
+        ],
+        "marksMm": [
+          2198,
+          2565,
+          2932,
+          3299
+        ]
+      },
+      {
+        "rangeMm": [
+          3663,
+          4800
+        ],
+        "anchorMm": 3663,
+        "direction": 1,
+        "naiveMarksMm": [
+          4030,
+          4397,
+          4764
+        ],
+        "marksMm": [
+          4030,
+          4397,
+          4599
+        ]
+      }
+    ],
+    "rowCentersMm": [
+      363,
+      730,
+      1097,
+      1464,
+      1831,
+      2198,
+      2565,
+      2932,
+      3299,
+      3663,
+      4030,
+      4397,
+      4599
+    ],
+    "longSeamCentersMm": [
+      916,
+      1833,
+      2750,
+      3667,
+      4584
+    ],
+    "endSeamCentersMm": [
+      1831,
+      3663
+    ],
+    "omittedSegments": [
+      {
+        "centerMm": 363,
+        "rectMm": [
+          2727,
+          350,
+          2737,
+          377
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      },
+      {
+        "centerMm": 730,
+        "rectMm": [
+          2727,
+          717,
+          2737,
+          744
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      },
+      {
+        "centerMm": 1097,
+        "rectMm": [
+          2727,
+          1084,
+          2737,
+          1111
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      },
+      {
+        "centerMm": 1464,
+        "rectMm": [
+          2300,
+          1451,
+          2700,
+          1478
+        ],
+        "lengthMm": 400,
+        "reason": "inside sourced column hole"
+      },
+      {
+        "centerMm": 1464,
+        "rectMm": [
+          2727,
+          1451,
+          2737,
+          1478
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      },
+      {
+        "centerMm": 1831,
+        "rectMm": [
+          2727,
+          1818,
+          2737,
+          1845
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      },
+      {
+        "centerMm": 2198,
+        "rectMm": [
+          2727,
+          2185,
+          2737,
+          2212
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      },
+      {
+        "centerMm": 2565,
+        "rectMm": [
+          2727,
+          2552,
+          2737,
+          2579
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      },
+      {
+        "centerMm": 2932,
+        "rectMm": [
+          2727,
+          2919,
+          2737,
+          2946
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      },
+      {
+        "centerMm": 3299,
+        "rectMm": [
+          2727,
+          3286,
+          2737,
+          3313
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      },
+      {
+        "centerMm": 3663,
+        "rectMm": [
+          2727,
+          3650,
+          2737,
+          3677
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      },
+      {
+        "centerMm": 4030,
+        "rectMm": [
+          2727,
+          4017,
+          2737,
+          4044
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      },
+      {
+        "centerMm": 4397,
+        "rectMm": [
+          2727,
+          4384,
+          2737,
+          4411
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      },
+      {
+        "centerMm": 4599,
+        "rectMm": [
+          2727,
+          4586,
+          2737,
+          4613
+        ],
+        "lengthMm": 10,
+        "reason": "R-nosliver: shorter than explicitly selected minimum"
+      }
+    ],
+    "members": [
+      {
+        "key": "boundary-bottom",
+        "rectMm": [
+          0,
+          4773,
+          3200,
+          4800
+        ],
+        "axis": "u",
+        "role": "boundary",
+        "priority": 1,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 3200,
+        "source": "outer bottom edge",
+        "oracleId": 1,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 0,
+            "stop": {
+              "kind": "outer",
+              "key": "ring-0-edge-5",
+              "priority": 0
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3200,
+            "stop": {
+              "kind": "outer",
+              "key": "ring-0-edge-3",
+              "priority": 0
+            }
+          }
+        ]
+      },
+      {
+        "key": "boundary-concave",
+        "rectMm": [
+          2764,
+          2973,
+          5000,
+          3000
+        ],
+        "axis": "u",
+        "role": "boundary",
+        "priority": 1,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 2236,
+        "source": "concave edge extended to nearest full primary side (R19(e)/I22)",
+        "fixedRangeMm": [
+          3200,
+          5000
+        ],
+        "extensionRangeMm": [
+          2764,
+          3200
+        ],
+        "oracleId": 2,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 5000,
+            "stop": {
+              "kind": "outer",
+              "key": "ring-0-edge-1",
+              "priority": 0
+            }
+          }
+        ]
+      },
+      {
+        "key": "boundary-top",
+        "rectMm": [
+          0,
+          0,
+          5000,
+          27
+        ],
+        "axis": "u",
+        "role": "boundary",
+        "priority": 1,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 5000,
+        "source": "outer top edge",
+        "oracleId": 3,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 0,
+            "stop": {
+              "kind": "outer",
+              "key": "ring-0-edge-5",
+              "priority": 0
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 5000,
+            "stop": {
+              "kind": "outer",
+              "key": "ring-0-edge-1",
+              "priority": 0
+            }
+          }
+        ]
+      },
+      {
+        "key": "column-bottom",
+        "rectMm": [
+          2300,
+          1700,
+          2700,
+          1727
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "perpendicular column edge between column-parallel timber side faces",
+        "oracleId": 4,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "column-left",
+        "rectMm": [
+          2273,
+          27,
+          2300,
+          4773
+        ],
+        "axis": "v",
+        "role": "primary",
+        "priority": 2,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 4746,
+        "source": "column-parallel strip extended continuously to exterior boundary sides",
+        "oracleId": 5,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-top",
+              "priority": 1
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4773,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-bottom",
+              "priority": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "column-right",
+        "rectMm": [
+          2700,
+          27,
+          2727,
+          4773
+        ],
+        "axis": "v",
+        "role": "primary",
+        "priority": 2,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 4746,
+        "source": "column-parallel strip extended continuously to exterior boundary sides",
+        "oracleId": 6,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-top",
+              "priority": 1
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4773,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-bottom",
+              "priority": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "column-top",
+        "rectMm": [
+          2300,
+          1273,
+          2700,
+          1300
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "perpendicular column edge between column-parallel timber side faces",
+        "oracleId": 7,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "main-0",
+        "rectMm": [
+          903,
+          27,
+          930,
+          4773
+        ],
+        "axis": "v",
+        "role": "primary",
+        "priority": 2,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 4746,
+        "source": "D43 long seam; continuous to exterior boundary side",
+        "seamIndex": 0,
+        "centerMm": 916,
+        "oracleId": 8,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-top",
+              "priority": 1
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4773,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-bottom",
+              "priority": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "main-1",
+        "rectMm": [
+          1820,
+          27,
+          1847,
+          4773
+        ],
+        "axis": "v",
+        "role": "primary",
+        "priority": 2,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 4746,
+        "source": "D43 long seam; continuous to exterior boundary side",
+        "seamIndex": 1,
+        "centerMm": 1833,
+        "oracleId": 9,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-top",
+              "priority": 1
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4773,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-bottom",
+              "priority": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "main-2",
+        "rectMm": [
+          2737,
+          27,
+          2764,
+          4773
+        ],
+        "axis": "v",
+        "role": "primary",
+        "priority": 2,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 4746,
+        "source": "D43 long seam; continuous to exterior boundary side",
+        "seamIndex": 2,
+        "centerMm": 2750,
+        "oracleId": 10,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-top",
+              "priority": 1
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4773,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-bottom",
+              "priority": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "main-3",
+        "rectMm": [
+          3654,
+          27,
+          3681,
+          2973
+        ],
+        "axis": "v",
+        "role": "primary",
+        "priority": 2,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 2946,
+        "source": "D43 long seam; continuous to exterior boundary side",
+        "seamIndex": 3,
+        "centerMm": 3667,
+        "oracleId": 11,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-top",
+              "priority": 1
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2973,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-concave",
+              "priority": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "main-4",
+        "rectMm": [
+          4571,
+          27,
+          4598,
+          2973
+        ],
+        "axis": "v",
+        "role": "primary",
+        "priority": 2,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 2946,
+        "source": "D43 long seam; continuous to exterior boundary side",
+        "seamIndex": 4,
+        "centerMm": 4584,
+        "oracleId": 12,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-top",
+              "priority": 1
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2973,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-concave",
+              "priority": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "outer-inner",
+        "rectMm": [
+          3173,
+          3000,
+          3200,
+          4773
+        ],
+        "axis": "v",
+        "role": "custom",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 1773,
+        "source": "start touches boundary extension: effective stop priority 2 (I22)",
+        "oracleId": 13,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 3000,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-concave",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4773,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-bottom",
+              "priority": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "outer-left",
+        "rectMm": [
+          0,
+          27,
+          27,
+          4773
+        ],
+        "axis": "v",
+        "role": "primary",
+        "priority": 2,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 4746,
+        "source": "outer edge parallel to primary axis",
+        "oracleId": 14,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-top",
+              "priority": 1
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4773,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-bottom",
+              "priority": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "outer-right",
+        "rectMm": [
+          4973,
+          27,
+          5000,
+          2973
+        ],
+        "axis": "v",
+        "role": "primary",
+        "priority": 2,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 2946,
+        "source": "outer edge parallel to primary axis",
+        "oracleId": 15,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-top",
+              "priority": 1
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2973,
+            "stop": {
+              "kind": "timber",
+              "key": "boundary-concave",
+              "priority": 1
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1097-1847-2273",
+        "rectMm": [
+          1847,
+          1084,
+          2273,
+          1111
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "367 jig mark",
+        "centerMm": 1097,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 16,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1097-2300-2700",
+        "rectMm": [
+          2300,
+          1084,
+          2700,
+          1111
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "367 jig mark",
+        "centerMm": 1097,
+        "stopKeys": [
+          "column-left",
+          "column-right"
+        ],
+        "oracleId": 17,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1097-27-903",
+        "rectMm": [
+          27,
+          1084,
+          903,
+          1111
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "367 jig mark",
+        "centerMm": 1097,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 18,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1097-2764-3654",
+        "rectMm": [
+          2764,
+          1084,
+          3654,
+          1111
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 1097,
+        "stopKeys": [
+          "main-2",
+          "main-3"
+        ],
+        "oracleId": 19,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3654,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1097-3681-4571",
+        "rectMm": [
+          3681,
+          1084,
+          4571,
+          1111
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 1097,
+        "stopKeys": [
+          "main-3",
+          "main-4"
+        ],
+        "oracleId": 20,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 3681,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4571,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1097-4598-4973",
+        "rectMm": [
+          4598,
+          1084,
+          4973,
+          1111
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 375,
+        "source": "367 jig mark",
+        "centerMm": 1097,
+        "stopKeys": [
+          "main-4",
+          "outer-right"
+        ],
+        "oracleId": 21,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 4598,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4973,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1097-930-1820",
+        "rectMm": [
+          930,
+          1084,
+          1820,
+          1111
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 1097,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 22,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1464-1847-2273",
+        "rectMm": [
+          1847,
+          1451,
+          2273,
+          1478
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "367 jig mark",
+        "centerMm": 1464,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 23,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1464-27-903",
+        "rectMm": [
+          27,
+          1451,
+          903,
+          1478
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "367 jig mark",
+        "centerMm": 1464,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 24,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1464-2764-3654",
+        "rectMm": [
+          2764,
+          1451,
+          3654,
+          1478
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 1464,
+        "stopKeys": [
+          "main-2",
+          "main-3"
+        ],
+        "oracleId": 25,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3654,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1464-3681-4571",
+        "rectMm": [
+          3681,
+          1451,
+          4571,
+          1478
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 1464,
+        "stopKeys": [
+          "main-3",
+          "main-4"
+        ],
+        "oracleId": 26,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 3681,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4571,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1464-4598-4973",
+        "rectMm": [
+          4598,
+          1451,
+          4973,
+          1478
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 375,
+        "source": "367 jig mark",
+        "centerMm": 1464,
+        "stopKeys": [
+          "main-4",
+          "outer-right"
+        ],
+        "oracleId": 27,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 4598,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4973,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1464-930-1820",
+        "rectMm": [
+          930,
+          1451,
+          1820,
+          1478
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 1464,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 28,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1831-1847-2273",
+        "rectMm": [
+          1847,
+          1818,
+          2273,
+          1845
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "board-end seam",
+        "centerMm": 1831,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 29,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1831-2300-2700",
+        "rectMm": [
+          2300,
+          1818,
+          2700,
+          1845
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "board-end seam",
+        "centerMm": 1831,
+        "stopKeys": [
+          "column-left",
+          "column-right"
+        ],
+        "oracleId": 30,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1831-27-903",
+        "rectMm": [
+          27,
+          1818,
+          903,
+          1845
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "board-end seam",
+        "centerMm": 1831,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 31,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1831-2764-3654",
+        "rectMm": [
+          2764,
+          1818,
+          3654,
+          1845
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "board-end seam",
+        "centerMm": 1831,
+        "stopKeys": [
+          "main-2",
+          "main-3"
+        ],
+        "oracleId": 32,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3654,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1831-3681-4571",
+        "rectMm": [
+          3681,
+          1818,
+          4571,
+          1845
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "board-end seam",
+        "centerMm": 1831,
+        "stopKeys": [
+          "main-3",
+          "main-4"
+        ],
+        "oracleId": 33,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 3681,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4571,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1831-4598-4973",
+        "rectMm": [
+          4598,
+          1818,
+          4973,
+          1845
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 375,
+        "source": "board-end seam",
+        "centerMm": 1831,
+        "stopKeys": [
+          "main-4",
+          "outer-right"
+        ],
+        "oracleId": 34,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 4598,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4973,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-1831-930-1820",
+        "rectMm": [
+          930,
+          1818,
+          1820,
+          1845
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "board-end seam",
+        "centerMm": 1831,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 35,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2198-1847-2273",
+        "rectMm": [
+          1847,
+          2185,
+          2273,
+          2212
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "367 jig mark",
+        "centerMm": 2198,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 36,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2198-2300-2700",
+        "rectMm": [
+          2300,
+          2185,
+          2700,
+          2212
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "367 jig mark",
+        "centerMm": 2198,
+        "stopKeys": [
+          "column-left",
+          "column-right"
+        ],
+        "oracleId": 37,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2198-27-903",
+        "rectMm": [
+          27,
+          2185,
+          903,
+          2212
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "367 jig mark",
+        "centerMm": 2198,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 38,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2198-2764-3654",
+        "rectMm": [
+          2764,
+          2185,
+          3654,
+          2212
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 2198,
+        "stopKeys": [
+          "main-2",
+          "main-3"
+        ],
+        "oracleId": 39,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3654,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2198-3681-4571",
+        "rectMm": [
+          3681,
+          2185,
+          4571,
+          2212
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 2198,
+        "stopKeys": [
+          "main-3",
+          "main-4"
+        ],
+        "oracleId": 40,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 3681,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4571,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2198-4598-4973",
+        "rectMm": [
+          4598,
+          2185,
+          4973,
+          2212
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 375,
+        "source": "367 jig mark",
+        "centerMm": 2198,
+        "stopKeys": [
+          "main-4",
+          "outer-right"
+        ],
+        "oracleId": 41,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 4598,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4973,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2198-930-1820",
+        "rectMm": [
+          930,
+          2185,
+          1820,
+          2212
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 2198,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 42,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2565-1847-2273",
+        "rectMm": [
+          1847,
+          2552,
+          2273,
+          2579
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "367 jig mark",
+        "centerMm": 2565,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 43,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2565-2300-2700",
+        "rectMm": [
+          2300,
+          2552,
+          2700,
+          2579
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "367 jig mark",
+        "centerMm": 2565,
+        "stopKeys": [
+          "column-left",
+          "column-right"
+        ],
+        "oracleId": 44,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2565-27-903",
+        "rectMm": [
+          27,
+          2552,
+          903,
+          2579
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "367 jig mark",
+        "centerMm": 2565,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 45,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2565-2764-3654",
+        "rectMm": [
+          2764,
+          2552,
+          3654,
+          2579
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 2565,
+        "stopKeys": [
+          "main-2",
+          "main-3"
+        ],
+        "oracleId": 46,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3654,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2565-3681-4571",
+        "rectMm": [
+          3681,
+          2552,
+          4571,
+          2579
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 2565,
+        "stopKeys": [
+          "main-3",
+          "main-4"
+        ],
+        "oracleId": 47,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 3681,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4571,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2565-4598-4973",
+        "rectMm": [
+          4598,
+          2552,
+          4973,
+          2579
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 375,
+        "source": "367 jig mark",
+        "centerMm": 2565,
+        "stopKeys": [
+          "main-4",
+          "outer-right"
+        ],
+        "oracleId": 48,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 4598,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4973,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2565-930-1820",
+        "rectMm": [
+          930,
+          2552,
+          1820,
+          2579
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 2565,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 49,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2932-1847-2273",
+        "rectMm": [
+          1847,
+          2919,
+          2273,
+          2946
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "367 jig mark",
+        "centerMm": 2932,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 50,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2932-2300-2700",
+        "rectMm": [
+          2300,
+          2919,
+          2700,
+          2946
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "367 jig mark",
+        "centerMm": 2932,
+        "stopKeys": [
+          "column-left",
+          "column-right"
+        ],
+        "oracleId": 51,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2932-27-903",
+        "rectMm": [
+          27,
+          2919,
+          903,
+          2946
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "367 jig mark",
+        "centerMm": 2932,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 52,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2932-2764-3654",
+        "rectMm": [
+          2764,
+          2919,
+          3654,
+          2946
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 2932,
+        "stopKeys": [
+          "main-2",
+          "main-3"
+        ],
+        "oracleId": 53,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3654,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2932-3681-4571",
+        "rectMm": [
+          3681,
+          2919,
+          4571,
+          2946
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 2932,
+        "stopKeys": [
+          "main-3",
+          "main-4"
+        ],
+        "oracleId": 54,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 3681,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4571,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2932-4598-4973",
+        "rectMm": [
+          4598,
+          2919,
+          4973,
+          2946
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 375,
+        "source": "367 jig mark",
+        "centerMm": 2932,
+        "stopKeys": [
+          "main-4",
+          "outer-right"
+        ],
+        "oracleId": 55,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 4598,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4973,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-2932-930-1820",
+        "rectMm": [
+          930,
+          2919,
+          1820,
+          2946
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 2932,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 56,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-3299-1847-2273",
+        "rectMm": [
+          1847,
+          3286,
+          2273,
+          3313
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "367 jig mark",
+        "centerMm": 3299,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 57,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-3299-2300-2700",
+        "rectMm": [
+          2300,
+          3286,
+          2700,
+          3313
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "367 jig mark",
+        "centerMm": 3299,
+        "stopKeys": [
+          "column-left",
+          "column-right"
+        ],
+        "oracleId": 58,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-3299-27-903",
+        "rectMm": [
+          27,
+          3286,
+          903,
+          3313
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "367 jig mark",
+        "centerMm": 3299,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 59,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-3299-2764-3173",
+        "rectMm": [
+          2764,
+          3286,
+          3173,
+          3313
+        ],
+        "axis": "u",
+        "role": "custom",
+        "priority": 4,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 409,
+        "source": "367 jig mark",
+        "centerMm": 3299,
+        "stopKeys": [
+          "main-2",
+          "outer-inner"
+        ],
+        "oracleId": 60,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3173,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-inner",
+              "priority": 3
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-3299-930-1820",
+        "rectMm": [
+          930,
+          3286,
+          1820,
+          3313
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 3299,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 61,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-363-1847-2273",
+        "rectMm": [
+          1847,
+          350,
+          2273,
+          377
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "367 jig mark",
+        "centerMm": 363,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 62,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-363-2300-2700",
+        "rectMm": [
+          2300,
+          350,
+          2700,
+          377
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "367 jig mark",
+        "centerMm": 363,
+        "stopKeys": [
+          "column-left",
+          "column-right"
+        ],
+        "oracleId": 63,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-363-27-903",
+        "rectMm": [
+          27,
+          350,
+          903,
+          377
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "367 jig mark",
+        "centerMm": 363,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 64,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-363-2764-3654",
+        "rectMm": [
+          2764,
+          350,
+          3654,
+          377
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 363,
+        "stopKeys": [
+          "main-2",
+          "main-3"
+        ],
+        "oracleId": 65,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3654,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-363-3681-4571",
+        "rectMm": [
+          3681,
+          350,
+          4571,
+          377
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 363,
+        "stopKeys": [
+          "main-3",
+          "main-4"
+        ],
+        "oracleId": 66,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 3681,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4571,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-363-4598-4973",
+        "rectMm": [
+          4598,
+          350,
+          4973,
+          377
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 375,
+        "source": "367 jig mark",
+        "centerMm": 363,
+        "stopKeys": [
+          "main-4",
+          "outer-right"
+        ],
+        "oracleId": 67,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 4598,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4973,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-363-930-1820",
+        "rectMm": [
+          930,
+          350,
+          1820,
+          377
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 363,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 68,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-3663-1847-2273",
+        "rectMm": [
+          1847,
+          3650,
+          2273,
+          3677
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "board-end seam",
+        "centerMm": 3663,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 69,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-3663-2300-2700",
+        "rectMm": [
+          2300,
+          3650,
+          2700,
+          3677
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "board-end seam",
+        "centerMm": 3663,
+        "stopKeys": [
+          "column-left",
+          "column-right"
+        ],
+        "oracleId": 70,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-3663-27-903",
+        "rectMm": [
+          27,
+          3650,
+          903,
+          3677
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "board-end seam",
+        "centerMm": 3663,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 71,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-3663-2764-3173",
+        "rectMm": [
+          2764,
+          3650,
+          3173,
+          3677
+        ],
+        "axis": "u",
+        "role": "custom",
+        "priority": 4,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 409,
+        "source": "board-end seam",
+        "centerMm": 3663,
+        "stopKeys": [
+          "main-2",
+          "outer-inner"
+        ],
+        "oracleId": 72,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3173,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-inner",
+              "priority": 3
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-3663-930-1820",
+        "rectMm": [
+          930,
+          3650,
+          1820,
+          3677
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "board-end seam",
+        "centerMm": 3663,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 73,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4030-1847-2273",
+        "rectMm": [
+          1847,
+          4017,
+          2273,
+          4044
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "367 jig mark",
+        "centerMm": 4030,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 74,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4030-2300-2700",
+        "rectMm": [
+          2300,
+          4017,
+          2700,
+          4044
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "367 jig mark",
+        "centerMm": 4030,
+        "stopKeys": [
+          "column-left",
+          "column-right"
+        ],
+        "oracleId": 75,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4030-27-903",
+        "rectMm": [
+          27,
+          4017,
+          903,
+          4044
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "367 jig mark",
+        "centerMm": 4030,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 76,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4030-2764-3173",
+        "rectMm": [
+          2764,
+          4017,
+          3173,
+          4044
+        ],
+        "axis": "u",
+        "role": "custom",
+        "priority": 4,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 409,
+        "source": "367 jig mark",
+        "centerMm": 4030,
+        "stopKeys": [
+          "main-2",
+          "outer-inner"
+        ],
+        "oracleId": 77,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3173,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-inner",
+              "priority": 3
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4030-930-1820",
+        "rectMm": [
+          930,
+          4017,
+          1820,
+          4044
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 4030,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 78,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4397-1847-2273",
+        "rectMm": [
+          1847,
+          4384,
+          2273,
+          4411
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "367 jig mark",
+        "centerMm": 4397,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 79,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4397-2300-2700",
+        "rectMm": [
+          2300,
+          4384,
+          2700,
+          4411
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "367 jig mark",
+        "centerMm": 4397,
+        "stopKeys": [
+          "column-left",
+          "column-right"
+        ],
+        "oracleId": 80,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4397-27-903",
+        "rectMm": [
+          27,
+          4384,
+          903,
+          4411
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "367 jig mark",
+        "centerMm": 4397,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 81,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4397-2764-3173",
+        "rectMm": [
+          2764,
+          4384,
+          3173,
+          4411
+        ],
+        "axis": "u",
+        "role": "custom",
+        "priority": 4,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 409,
+        "source": "367 jig mark",
+        "centerMm": 4397,
+        "stopKeys": [
+          "main-2",
+          "outer-inner"
+        ],
+        "oracleId": 82,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3173,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-inner",
+              "priority": 3
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4397-930-1820",
+        "rectMm": [
+          930,
+          4384,
+          1820,
+          4411
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 4397,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 83,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4599-1847-2273",
+        "rectMm": [
+          1847,
+          4586,
+          2273,
+          4613
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "367 jig mark",
+        "centerMm": 4599,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 84,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4599-2300-2700",
+        "rectMm": [
+          2300,
+          4586,
+          2700,
+          4613
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "367 jig mark",
+        "centerMm": 4599,
+        "stopKeys": [
+          "column-left",
+          "column-right"
+        ],
+        "oracleId": 85,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4599-27-903",
+        "rectMm": [
+          27,
+          4586,
+          903,
+          4613
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "367 jig mark",
+        "centerMm": 4599,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 86,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4599-2764-3173",
+        "rectMm": [
+          2764,
+          4586,
+          3173,
+          4613
+        ],
+        "axis": "u",
+        "role": "custom",
+        "priority": 4,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 409,
+        "source": "367 jig mark",
+        "centerMm": 4599,
+        "stopKeys": [
+          "main-2",
+          "outer-inner"
+        ],
+        "oracleId": 87,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3173,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-inner",
+              "priority": 3
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-4599-930-1820",
+        "rectMm": [
+          930,
+          4586,
+          1820,
+          4613
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 4599,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 88,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-730-1847-2273",
+        "rectMm": [
+          1847,
+          717,
+          2273,
+          744
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 426,
+        "source": "367 jig mark",
+        "centerMm": 730,
+        "stopKeys": [
+          "main-1",
+          "column-left"
+        ],
+        "oracleId": 89,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 1847,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2273,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-730-2300-2700",
+        "rectMm": [
+          2300,
+          717,
+          2700,
+          744
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 400,
+        "source": "367 jig mark",
+        "centerMm": 730,
+        "stopKeys": [
+          "column-left",
+          "column-right"
+        ],
+        "oracleId": 90,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2300,
+            "stop": {
+              "kind": "timber",
+              "key": "column-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 2700,
+            "stop": {
+              "kind": "timber",
+              "key": "column-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-730-27-903",
+        "rectMm": [
+          27,
+          717,
+          903,
+          744
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 876,
+        "source": "367 jig mark",
+        "centerMm": 730,
+        "stopKeys": [
+          "outer-left",
+          "main-0"
+        ],
+        "oracleId": 91,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 27,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-left",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 903,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-730-2764-3654",
+        "rectMm": [
+          2764,
+          717,
+          3654,
+          744
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 730,
+        "stopKeys": [
+          "main-2",
+          "main-3"
+        ],
+        "oracleId": 92,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 2764,
+            "stop": {
+              "kind": "timber",
+              "key": "main-2",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 3654,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-730-3681-4571",
+        "rectMm": [
+          3681,
+          717,
+          4571,
+          744
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 730,
+        "stopKeys": [
+          "main-3",
+          "main-4"
+        ],
+        "oracleId": 93,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 3681,
+            "stop": {
+              "kind": "timber",
+              "key": "main-3",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4571,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-730-4598-4973",
+        "rectMm": [
+          4598,
+          717,
+          4973,
+          744
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 375,
+        "source": "367 jig mark",
+        "centerMm": 730,
+        "stopKeys": [
+          "main-4",
+          "outer-right"
+        ],
+        "oracleId": 94,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 4598,
+            "stop": {
+              "kind": "timber",
+              "key": "main-4",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 4973,
+            "stop": {
+              "kind": "timber",
+              "key": "outer-right",
+              "priority": 2
+            }
+          }
+        ]
+      },
+      {
+        "key": "row-730-930-1820",
+        "rectMm": [
+          930,
+          717,
+          1820,
+          744
+        ],
+        "axis": "u",
+        "role": "secondary",
+        "priority": 3,
+        "sectionMm": [
+          27,
+          33
+        ],
+        "lengthMm": 890,
+        "source": "367 jig mark",
+        "centerMm": 730,
+        "stopKeys": [
+          "main-0",
+          "main-1"
+        ],
+        "oracleId": 95,
+        "endpoints": [
+          {
+            "end": "start",
+            "coordinateMm": 930,
+            "stop": {
+              "kind": "timber",
+              "key": "main-0",
+              "priority": 2
+            }
+          },
+          {
+            "end": "end",
+            "coordinateMm": 1820,
+            "stop": {
+              "kind": "timber",
+              "key": "main-1",
+              "priority": 2
+            }
+          }
+        ]
+      }
+    ],
+    "independentGeometryChecks": {
+      "status": "PASS",
+      "errors": [],
+      "memberCount": 95,
+      "pairwiseOverlapComparisons": 4465,
+      "scope": "Independent interval checks only; not a native D7/DAG acceptance claim"
+    },
+    "productCoreValidated": false,
+    "materialIdentity": "source template timber; product material ID not asserted"
+  },
+  "bearing": {
+    "status": "INSUFFICIENT",
+    "thresholdMm": 8,
+    "insufficientSegmentCount": 2,
+    "insufficientSegments": [
+      {
+        "axis": "v",
+        "centerMm": 1831,
+        "sourceSeamIndex": 0,
+        "rangeMm": [
+          2727,
+          2737
+        ],
+        "negativeMm": 0,
+        "positiveMm": 0,
+        "supported": false
+      },
+      {
+        "axis": "v",
+        "centerMm": 3663,
+        "sourceSeamIndex": 1,
+        "rangeMm": [
+          2727,
+          2737
+        ],
+        "negativeMm": 0,
+        "positiveMm": 0,
+        "supported": false
+      }
+    ],
+    "seams": [
+      {
+        "axis": "u",
+        "sourceSeamIndex": 0,
+        "centerMm": 916,
+        "segments": [
+          {
+            "rangeMm": [
+              0,
+              27
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              27,
+              350
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              350,
+              377
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              377,
+              717
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              717,
+              744
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              744,
+              1084
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1084,
+              1111
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1111,
+              1451
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1451,
+              1478
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1478,
+              1818
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1818,
+              1830
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1832,
+              1845
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1845,
+              2185
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2185,
+              2212
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2212,
+              2552
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2552,
+              2579
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2579,
+              2919
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2919,
+              2946
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2946,
+              3286
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3286,
+              3313
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3313,
+              3650
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3650,
+              3662
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3664,
+              3677
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3677,
+              4017
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4017,
+              4044
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4044,
+              4384
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4384,
+              4411
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4411,
+              4586
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4586,
+              4613
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4613,
+              4773
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4773,
+              4800
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          }
+        ]
+      },
+      {
+        "axis": "u",
+        "sourceSeamIndex": 1,
+        "centerMm": 1833,
+        "segments": [
+          {
+            "rangeMm": [
+              0,
+              27
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              27,
+              350
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              350,
+              377
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              377,
+              717
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              717,
+              744
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              744,
+              1084
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1084,
+              1111
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1111,
+              1451
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1451,
+              1478
+            ],
+            "negativeMm": 915,
+            "positiveMm": 466,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1478,
+              1818
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1818,
+              1830
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1832,
+              1845
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1845,
+              2185
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2185,
+              2212
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2212,
+              2552
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2552,
+              2579
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2579,
+              2919
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2919,
+              2946
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2946,
+              3286
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3286,
+              3313
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3313,
+              3650
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3650,
+              3662
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3664,
+              3677
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3677,
+              4017
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4017,
+              4044
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4044,
+              4384
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4384,
+              4411
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4411,
+              4586
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4586,
+              4613
+            ],
+            "negativeMm": 915,
+            "positiveMm": 893,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4613,
+              4773
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4773,
+              4800
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          }
+        ]
+      },
+      {
+        "axis": "u",
+        "sourceSeamIndex": 2,
+        "centerMm": 2750,
+        "segments": [
+          {
+            "rangeMm": [
+              0,
+              27
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              27,
+              350
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              350,
+              377
+            ],
+            "negativeMm": 12,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              377,
+              717
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              717,
+              744
+            ],
+            "negativeMm": 12,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              744,
+              1084
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1084,
+              1111
+            ],
+            "negativeMm": 12,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1111,
+              1451
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1451,
+              1478
+            ],
+            "negativeMm": 12,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1478,
+              1818
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1818,
+              1830
+            ],
+            "negativeMm": 12,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1832,
+              1845
+            ],
+            "negativeMm": 12,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1845,
+              2185
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2185,
+              2212
+            ],
+            "negativeMm": 12,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2212,
+              2552
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2552,
+              2579
+            ],
+            "negativeMm": 12,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2579,
+              2919
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2919,
+              2946
+            ],
+            "negativeMm": 12,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2946,
+              2973
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2973,
+              3000
+            ],
+            "negativeMm": 12,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3000,
+              3286
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3286,
+              3313
+            ],
+            "negativeMm": 12,
+            "positiveMm": 449,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3313,
+              3650
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3650,
+              3662
+            ],
+            "negativeMm": 12,
+            "positiveMm": 449,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3664,
+              3677
+            ],
+            "negativeMm": 12,
+            "positiveMm": 449,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3677,
+              4017
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4017,
+              4044
+            ],
+            "negativeMm": 12,
+            "positiveMm": 449,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4044,
+              4384
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4384,
+              4411
+            ],
+            "negativeMm": 12,
+            "positiveMm": 449,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4411,
+              4586
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4586,
+              4613
+            ],
+            "negativeMm": 12,
+            "positiveMm": 449,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4613,
+              4773
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4773,
+              4800
+            ],
+            "negativeMm": 915,
+            "positiveMm": 449,
+            "supported": true
+          }
+        ]
+      },
+      {
+        "axis": "u",
+        "sourceSeamIndex": 3,
+        "centerMm": 3667,
+        "segments": [
+          {
+            "rangeMm": [
+              0,
+              27
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              27,
+              350
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              350,
+              377
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              377,
+              717
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              717,
+              744
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              744,
+              1084
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1084,
+              1111
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1111,
+              1451
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1451,
+              1478
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1478,
+              1818
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1818,
+              1830
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1832,
+              1845
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1845,
+              2185
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2185,
+              2212
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2212,
+              2552
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2552,
+              2579
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2579,
+              2919
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2919,
+              2946
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2946,
+              2973
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2973,
+              3000
+            ],
+            "negativeMm": 915,
+            "positiveMm": 915,
+            "supported": true
+          }
+        ]
+      },
+      {
+        "axis": "u",
+        "sourceSeamIndex": 4,
+        "centerMm": 4584,
+        "segments": [
+          {
+            "rangeMm": [
+              0,
+              27
+            ],
+            "negativeMm": 915,
+            "positiveMm": 415,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              27,
+              350
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              350,
+              377
+            ],
+            "negativeMm": 915,
+            "positiveMm": 415,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              377,
+              717
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              717,
+              744
+            ],
+            "negativeMm": 915,
+            "positiveMm": 415,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              744,
+              1084
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1084,
+              1111
+            ],
+            "negativeMm": 915,
+            "positiveMm": 415,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1111,
+              1451
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1451,
+              1478
+            ],
+            "negativeMm": 915,
+            "positiveMm": 415,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1478,
+              1818
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1818,
+              1830
+            ],
+            "negativeMm": 915,
+            "positiveMm": 415,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1832,
+              1845
+            ],
+            "negativeMm": 915,
+            "positiveMm": 415,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1845,
+              2185
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2185,
+              2212
+            ],
+            "negativeMm": 915,
+            "positiveMm": 415,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2212,
+              2552
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2552,
+              2579
+            ],
+            "negativeMm": 915,
+            "positiveMm": 415,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2579,
+              2919
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2919,
+              2946
+            ],
+            "negativeMm": 915,
+            "positiveMm": 415,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2946,
+              2973
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2973,
+              3000
+            ],
+            "negativeMm": 915,
+            "positiveMm": 415,
+            "supported": true
+          }
+        ]
+      },
+      {
+        "axis": "v",
+        "sourceSeamIndex": 0,
+        "centerMm": 1831,
+        "segments": [
+          {
+            "rangeMm": [
+              0,
+              27
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1830,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              27,
+              903
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              903,
+              915
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1830,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              917,
+              930
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1830,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              930,
+              1820
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1820,
+              1832
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1830,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1834,
+              1847
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1830,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1847,
+              2273
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2273,
+              2300
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1830,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2300,
+              2700
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2700,
+              2727
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1830,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2727,
+              2737
+            ],
+            "negativeMm": 0,
+            "positiveMm": 0,
+            "supported": false
+          },
+          {
+            "rangeMm": [
+              2737,
+              2749
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1830,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2751,
+              2764
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1830,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2764,
+              3654
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3654,
+              3666
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1168,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3668,
+              3681
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1168,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3681,
+              4571
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4571,
+              4583
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1168,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4585,
+              4598
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1168,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4598,
+              4973
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              4973,
+              5000
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1168,
+            "supported": true
+          }
+        ]
+      },
+      {
+        "axis": "v",
+        "sourceSeamIndex": 1,
+        "centerMm": 3663,
+        "segments": [
+          {
+            "rangeMm": [
+              0,
+              27
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1136,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              27,
+              903
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              903,
+              915
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1136,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              917,
+              930
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1136,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              930,
+              1820
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1820,
+              1832
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1136,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1834,
+              1847
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1136,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              1847,
+              2273
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2273,
+              2300
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1136,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2300,
+              2700
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2700,
+              2727
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1136,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2727,
+              2737
+            ],
+            "negativeMm": 0,
+            "positiveMm": 0,
+            "supported": false
+          },
+          {
+            "rangeMm": [
+              2737,
+              2749
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1136,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2751,
+              2764
+            ],
+            "negativeMm": 1830,
+            "positiveMm": 1136,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              2764,
+              3173
+            ],
+            "negativeMm": 12,
+            "positiveMm": 13,
+            "supported": true
+          },
+          {
+            "rangeMm": [
+              3173,
+              3200
+            ],
+            "negativeMm": 689,
+            "positiveMm": 1136,
+            "supported": true
+          }
+        ]
+      }
+    ],
+    "fullTemplateAcceptance": false,
+    "legalTrialMayBeSaved": true,
+    "interpretation": "R43 has no positive-length short-gap exception. Policy R-nosliver does not change R43. D44 still allows a legal red trial to be saved."
+  },
+  "billOfMaterials": {
+    "timberSectionMm": [
+      27,
+      33
+    ],
+    "timberPieceCount": 95,
+    "timberTotalLengthMm": 102904,
+    "timberTotalVolumeMm3": 91687464,
+    "timberRows": [
+      {
+        "lengthMm": 375,
+        "count": 8
+      },
+      {
+        "lengthMm": 400,
+        "count": 14
+      },
+      {
+        "lengthMm": 409,
+        "count": 5
+      },
+      {
+        "lengthMm": 426,
+        "count": 13
+      },
+      {
+        "lengthMm": 876,
+        "count": 13
+      },
+      {
+        "lengthMm": 890,
+        "count": 29
+      },
+      {
+        "lengthMm": 1773,
+        "count": 1
+      },
+      {
+        "lengthMm": 2236,
+        "count": 1
+      },
+      {
+        "lengthMm": 2946,
+        "count": 3
+      },
+      {
+        "lengthMm": 3200,
+        "count": 1
+      },
+      {
+        "lengthMm": 4746,
+        "count": 6
+      },
+      {
+        "lengthMm": 5000,
+        "count": 1
+      }
+    ],
+    "panelSizeMm": [
+      915,
+      1830,
+      6
+    ],
+    "panelSourceCount": 16,
+    "panelFragmentCount": 16,
+    "purchaseSheetCount": null,
+    "qualification": "Expected material list of the independently constructed policy candidate, which fails two R43 intervals; not a saved App BOM or approved construction plan."
+  },
+  "cutting": {
+    "status": "INCOMPLETE",
+    "diagnostics": [
+      {
+        "code": "MISSING_INPUT",
+        "fields": [
+          "stockLengthMm",
+          "kerfMm",
+          "allowanceMm",
+          "endTrimMm",
+          "minKeepMm",
+          "declaredRemnants"
+        ]
+      }
+    ],
+    "newStockCount": null,
+    "boards": null
+  },
+  "missingForEndToEnd": [
+    "Verified actual site geometry, openings, column/beam elevations and ceiling conditions",
+    "Supported general App construction path for the L-shaped F1 with column hole and B1",
+    "A fully supported layout under adopted rules: this 95-piece policy construction has two clear R43 failures and must not be assumed to be full template success; no axiom gap or change is implied",
+    "Explicit stock length, saw kerf, allowance, end trimming, keep threshold and remnant inventory"
+  ]
+}
