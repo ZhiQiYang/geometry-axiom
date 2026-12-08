@@ -67,6 +67,10 @@ node geometry-app/cutting-plan2-cli.js solve --project project.gcanvas --input s
 
 ## 正式 CI
 
-三份新增 suite 使用原登錄工具建立，正式計數／成本必須來自 `Native suite measurement` 真 artifact；`pending-ci-census` 不能算驗收通過。Architecture evidence、Mutation evidence 及正式 Geometry integration 仍使用 repository 原守門，不覆寫舊證據、不手填成本或執行收據。
+三份新增 suite 使用原登錄工具建立，並已由 `Native suite measurement` 真 artifact 採入正式計數與成本：原生 11／11、集合 24／24、保存 4／4，全部零 skip，來源為產品 head `c56b0cea1de07ae82b4a2d59e40506bbce42c513`。原件、run 連結與傳輸適配說明見 [正式量測證據](../s1-native-ci/README.md)。首次量測的 `acceptance: false` 不代表正式六片完整驗收。
+
+[Architecture evidence 48033717420](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48033717420) 在同一產品 head 通過原掃描（379 owned、885 edges、0 diagnostics）、scanner 205 項與產品 18 項；官方原始 bundle 已按內容定址採入 `.github/evidence/architecture/`。後續 R06 突變掛點修正改了受管來源，這份原件保留為該來源版本的歷史證據，不能冒充修正後版本的新架構收據。
+
+第一輪 R06 在 baseline 通過後發現本片保存格式使既有突變字串掛點過期，尚未真正執行突變。修正僅同步掛點、保留破壞意圖與原斷言，並更新該受管 runner 的單一來源 pin；原始紅／綠掛點核對見 `ci-r06/`。正式 R06、Mutation evidence 及完整 Geometry integration 仍使用 repository 原守門；靜態掛點命中不算 killed，不覆寫舊證據、不手填成本或執行收據。
 
 **#540 未進 main 前本片不得合併。** 即使本機與遠端檢查通過，本片仍只有原生／CLI，沒有 App 入口。App 後續片列在條文說明末節。

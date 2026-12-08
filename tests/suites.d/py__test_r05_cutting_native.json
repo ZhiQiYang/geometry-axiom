@@ -16,7 +16,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 11,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_r05_cutting_native.py"

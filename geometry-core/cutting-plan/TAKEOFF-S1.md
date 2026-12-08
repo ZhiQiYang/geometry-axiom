@@ -14,7 +14,7 @@
 | 相依與合併 | 疊在 #540 上；**#540 未進 main 前，本片 PR 不得合併**。只推本包指定分支，不合併、不刪分支。 |
 | 舊能力 | `/1` 請求、完整輸出、CSV 及保存行為不變；舊檔不自動升級、建立計量集合或補寫歷史記號。 |
 | 差分界線 | `/1` 完整 bytes 回歸；共同合法且排序對齊的單表示案例，另比 `/2` 與 `/1` 共用裁切本體 bytes。`/2` 必備追溯欄位另驗，不能宣稱完整 wire／CSV 與 `/1` 相同。 |
-| 層級 | 規格已核可；本片有實作 PR 後才記 L2。未合併不記 L3，未提供並實走 App 入口不記 L4，未經使用者驗收不記 L5。 |
+| 層級 | 規格已核可；[實作草稿 PR #575](https://github.com/ZhiQiYang/geometry-axiom/pull/575) 為 L2。未合併不記 L3，未提供並實走 App 入口不記 L4，未經使用者驗收不記 L5。 |
 
 ### 原生、Node 與 CLI 的實際分工
 
@@ -184,7 +184,7 @@ Node 載入完整附件 owner；現行 App 未加入新的 script。沒有 `Geom
 
 ## T → P 與差分邊界
 
-第一份提交先加入測試並取得具名行為失敗及原始輸出，第二份提交提供實作並以同測試通過；沒有親自執行的測試標「未查證」。不得改舊 golden 或放寬斷言以取得綠燈。
+先提交測試並取得具名行為失敗及原始輸出，再提供產品實作並以同測試通過；初步實作中發現的具體風險，另先記錄紅、提交補強 T，再修正 P。各階段提交與原件見 [T → P 紀錄](evidence/s1/README.md)。沒有親自執行的測試標「未查證」；不得改舊 golden 或放寬斷言以取得綠燈。
 
 差分分開驗：
 
@@ -201,7 +201,7 @@ Node 載入完整附件 owner；現行 App 未加入新的 script。沒有 `Geom
 
 本片 storage 的同指令原始證據：新增 `test_r05_takeoff_storage.js` 四項先 4/4 行為失敗，P 後 4/4 通過；涵蓋取消不重用、uint32 耗盡、舊 browser 未裝 owner 及 definition-import 不攜帶附件。`test_r05_cutting_plan2.js` 的宣告／canonical／高水位／容量／完整保存／舊檔／未知 schema／ContextHistory 八項通過。六份既有保存與裁切套件最初 68/69，唯一失敗是固定 `supportedFormats` 預期只列到 `/20`；經授權只將全等期待名單精確增加 `/21`，同指令達 69/69、零 skip。舊 `/1` golden 未改，沒有刪除或放寬斷言。
 
-上述 raw 位於本輪 `/tmp/r05-s1-evidence/`：`storage-T-red.stdout/.stderr`、`storage-P-green.stdout/.stderr`、`storage-shared-P-green.stdout/.stderr`、`storage-existing-P.stdout/.stderr`（68/69）與 `storage-existing-P-green.stdout/.stderr`（69/69）。提交的完整證據位置由本片最終原生／CLI 驗收紀錄補列；不能以這些 storage 綠燈代替原生重播或 App 驗收。
+上述 raw 已保存於 [本片證據目錄](evidence/s1/README.md)：`storage-T-red.log`、`storage-P-green.log`、`declarations-and-layering-P-green.log`、`storage-existing-format-red.log`（68/69）與 `storage-existing-P-green.log`（69/69）。不能以這些 storage 綠燈代替原生重播或 App 驗收。
 
 ## App 後續片：一頁
 

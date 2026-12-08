@@ -13,7 +13,9 @@
     "timeout": 300
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 4,
+    "mode": "count",
+    "unit": "node test"
   },
   "files": [
     "tests/test_r05_takeoff_storage.js"
