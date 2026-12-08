@@ -1,0 +1,129 @@
+✔ T1 exact FFD coordinates, procurement, kerf and both leftover classes (13.026344ms)
+✔ T2 T3 T3b original end, shortened last kerf, and last-cut expectation (3.551542ms)
+✔ T4 T11 T13 T25 finish trim, allowance, usable threshold and nonnegative usable (7.056535ms)
+✔ T5 T5b smallest usable remnant first; unused remnants have no cuts or CSV rows (5.016462ms)
+✔ T6 T6b union uses timber identity including zero, never dimensions (0.841714ms)
+✔ T7 T18 T21 T22 request phases reject wrong world, capacities, stale selection, and empty scope (60.812931ms)
+✔ T8 T8b T9 material triplets and unordered section determine stock, never path (22.11118ms)
+✔ T10 T10b T10c unresolved, mixed and missing terminal remain distinct (4.89557ms)
+✔ T15 T15b canonical settings, candidate order and CSV ignore input/view ordering (11.54882ms)
+✔ R1.1 R5 canonical fingerprints ignore both declaration array orders (8.137188ms)
+✔ T19 T28 missing settings follow overlength diagnostics and severity (11.015871ms)
+✔ R47 material diagnostics precede overlength and missing-setting phases (0.685289ms)
+✔ T23 T23b exhaustion is per-group first failure, and overlength considers every remnant (1.16496ms)
+✔ T26 T27 fingerprint mismatch precedes section mismatch; unnamed material is not inferred (2.521747ms)
+✔ typed derive errors preserve old messages; no empty-scope second diagnosis (3.402009ms)
+✔ conservation detects corrupted positions and repeated demand identity (1.364638ms)
+✔ E1 E2 engineering proposal lengths produce overlength or six exact stocks (11.860258ms)
+✔ CSV fixed 30 columns, empty end/piece cells, mm, escaping; all computation is read-only (1.55146ms)
+✔ F4a CSV byte equality removes terminal while owned rows retain the native slot terminal (21.032721ms)
+✔ R1.1 each exhausted material group contributes its first unplaced demand (4.706958ms)
+✔ portable project retains full source bytes, calibration and unknown records (157.167567ms)
+✔ v9 review receipts retain source basis and require real page and face references; old formats refuse receipts (54.424128ms)
+✔ rejects damaged scene, source, unknown version, duplicate paths and missing source (143.251032ms)
+✔ rejects inconsistent, out-of-page and non-finite reference data (8.320343ms)
+✔ serialized references discard runtime URLs and derived display fields (6.052177ms)
+✔ boundary incarnations survive undo/redo but a reused id does not inherit a source (1.976468ms)
+✔ scene contexts follow grouped transactions and transactional import (5.762854ms)
+✔ project-open action follows its transaction through undo/redo without leaking to ordinary edits (0.346931ms)
+✔ delete and same-id recreation in a group never inherit the old reference (0.414833ms)
+✔ history failures, previews, canvas positions and capacity do not lose context (0.363236ms)
+✔ native candidate boundary changes enter attachment history only on exact confirmation (3.576591ms)
+✔ cancel and session-unknown confirmations cannot revive room associations (1.42558ms)
+✔ current group rollback preserves its frame lease while undo creates a fresh frame (5.867541ms)
+✔ R_STORE_REJECTED_LOCAL_WRITE_PRESERVES_HISTORY: failed local writes leave frame, undo, redo and preview untouched (0.813231ms)
+✔ R_STORE_CORE_UNDO_FALLBACK_PRESERVES_SCENARIO_CATALOG_AND_ASSET_CLOSURE: core-only fallback keeps the catalog and its sources (1.407863ms)
+✔ R_STORE_NATIVE_OBJECT_REFS_REJECT_DUPLICATE_IDS: duplicate native ids reject regardless of order (0.289885ms)
+✔ R_STORE_SCENE_REFS_HONOR_INLINE_COMMENT_RESET: scene reference parser follows the native # comment rule (0.729706ms)
+✔ R_STORE_ACCEPTED_PROJECTION_WRITE_ROUND_TRIPS_LOCAL_HISTORY: changeFaceProjections then local undo and redo (0.384607ms)
+✔ R_STORE_ACCEPTED_REPLACE_ROUND_TRIPS_CORE_HISTORY: replace then core undo and redo keeps label, preview and redo gate (0.341532ms)
+✔ R_STORE_CORE_UNDO_FALLBACK_KEEPS_A_SAVABLE_SCENARIO_CATALOG: validated catalog and its asset survive pack and unpack (52.002532ms)
+✔ formal /14 ZIP deduplicates evidence-only original assets and preserves complete independent leaf projects (195.433173ms)
+✔ root catalog cannot downgrade, strip capabilities, recurse, forge scope or retain unknown metadata (117.883242ms)
+✔ tampered scene, complete closure hashes and missing original bytes reject before publishing the root ZIP (94.91514ms)
+✖ known formats /1 through /13 remain distinct and cannot contain the new root field (44.297693ms)
+✔ capacity, duplicate IDs and forged copy origins reject instead of partially retaining data (115.688897ms)
+✔ one native context replacement carries catalog and original source closure through undo/redo (30.345835ms)
+✔ scenario namespaces require explicit strings without coercing null, booleans or numeric IDs (102.489899ms)
+✔ aggregate JSON bytes are bounded before stringify or copying repeated strings (88.576308ms)
+✔ supported native Unicode spec identifiers survive typed copy-origin without becoming scenario IDs (37.805585ms)
+✔ actual ZIP rejects duplicate JSON keys before schema/capability data can disappear (27.48518ms)
+✔ complete A/fork B ZIP reopens in a fresh archive with all portable data and original bytes (50.225113ms)
+✔ caller, verifier, list, project and returned record mutations cannot modify saved snapshots or bytes (36.517251ms)
+✔ replacing B keeps A and its exact basis, deduplicates bytes, then collects unreferenced assets (29.682459ms)
+✔ only explicit fork establishes origins; even byte-identical replacement retires them before reopen and diff (40.661704ms)
+✔ held verifier cannot inject capture origins, another project basis or late namespace and label (84.517323ms)
+✔ held verifier preserves explicit fork options and private origins despite late caller mutation (26.539529ms)
+✔ rehashed ZIP cannot retain edited-copy origins, cross-project basis or remapped same-kind IDs (47.656076ms)
+✔ reader format selector is required and retained unused capabilities do not upgrade valid legacy data (12.138956ms)
+✔ incomplete original source inventory and altered bytes/scene fail before archive writes (9.812113ms)
+✔ unknown feature attachments report missing closure capability and unsupported fields are never dropped (9.942097ms)
+✔ scene capability stripping, generation marker stripping and native capability loss reject honestly (37.802901ms)
+✔ plain JSON boundary rejects accessors, symbols, hidden fields, hooks, cycles and nonfinite values without invoking them (23.411954ms)
+✔ lowered caps fail atomically before writes; limits cannot be enlarged or guessed (15.45804ms)
+✔ actual ZIP missing/tampered bytes, descriptors and typed identities never replace a retained archive (43.437431ms)
+✔ actual ZIP duplicate, unknown, traversal and unlisted allowed paths reject (35.870259ms)
+✔ actual ZIP forged declared sizes, damaged central directory and truncated streams reject within bounds (12.264325ms)
+✔ capture copies caller bytes before waiting and blocked/missing context never reaches the verifier (2.612333ms)
+✔ late context changes during async verification retain every previous snapshot and pool byte (33.703466ms)
+✔ cancel and a newer generation supersede capture/unpack without leaking partially verified assets (40.71295ms)
+ℹ tests 69
+ℹ suites 0
+ℹ pass 68
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1109.342166
+
+✖ failing tests:
+
+test at tests/test_scenario_project_store.js:41:1
+✖ known formats /1 through /13 remain distinct and cannot contain the new root field (44.297693ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      'geometry-canvas/1',
+      'geometry-canvas/2',
+      'geometry-canvas/3',
+      'geometry-canvas/4',
+  ...
+      'geometry-canvas/20',
+  +   'geometry-canvas/21'
+    ]
+  
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_scenario_project_store.js:42:34)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'geometry-canvas/1',  'geometry-canvas/2',
+      'geometry-canvas/3',  'geometry-canvas/4',
+      'geometry-canvas/5',  'geometry-canvas/6',
+      'geometry-canvas/7',  'geometry-canvas/8',
+      'geometry-canvas/9',  'geometry-canvas/10',
+      'geometry-canvas/11', 'geometry-canvas/12',
+      'geometry-canvas/13', 'geometry-canvas/14',
+      'geometry-canvas/15', 'geometry-canvas/16',
+      'geometry-canvas/17', 'geometry-canvas/18',
+      'geometry-canvas/19', 'geometry-canvas/20',
+      'geometry-canvas/21'
+    ],
+    expected: [
+      'geometry-canvas/1',  'geometry-canvas/2',
+      'geometry-canvas/3',  'geometry-canvas/4',
+      'geometry-canvas/5',  'geometry-canvas/6',
+      'geometry-canvas/7',  'geometry-canvas/8',
+      'geometry-canvas/9',  'geometry-canvas/10',
+      'geometry-canvas/11', 'geometry-canvas/12',
+      'geometry-canvas/13', 'geometry-canvas/14',
+      'geometry-canvas/15', 'geometry-canvas/16',
+      'geometry-canvas/17', 'geometry-canvas/18',
+      'geometry-canvas/19', 'geometry-canvas/20'
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

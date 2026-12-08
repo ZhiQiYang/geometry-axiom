@@ -1,0 +1,15 @@
+test_000_product_advertises_explicit_takeoff_and_both_plan_versions (__main__.R05NativeCLI.test_000_product_advertises_explicit_takeoff_and_both_plan_versions) ... ok
+test_changed_native_content_invalidates_the_whole_collection (__main__.R05NativeCLI.test_changed_native_content_invalidates_the_whole_collection) ... ok
+test_cli_does_not_auto_create_collection_from_legacy_scopes (__main__.R05NativeCLI.test_cli_does_not_auto_create_collection_from_legacy_scopes) ... ok
+test_complete_csv_preserves_one_item_and_both_native_aliases (__main__.R05NativeCLI.test_complete_csv_preserves_one_item_and_both_native_aliases) ... ok
+test_complete_model_replay_rejects_forgery_even_with_a_new_record_hash (__main__.R05NativeCLI.test_complete_model_replay_rejects_forgery_even_with_a_new_record_hash) ... ok
+test_duplicate_source_across_keys_requires_review_without_partial_plan (__main__.R05NativeCLI.test_duplicate_source_across_keys_requires_review_without_partial_plan) ... ok
+test_identity_is_reported_per_root_before_geometry_lookup (__main__.R05NativeCLI.test_identity_is_reported_per_root_before_geometry_lookup) ... ok
+test_native_actor_rejects_mutation_commands (__main__.R05NativeCLI.test_native_actor_rejects_mutation_commands) ... ok
+test_old_project_opens_without_promotion_and_requires_explicit_scopes (__main__.R05NativeCLI.test_old_project_opens_without_promotion_and_requires_explicit_scopes) ... ok
+test_same_dimensions_do_not_merge_and_explicit_aliases_count_once (__main__.R05NativeCLI.test_same_dimensions_do_not_merge_and_explicit_aliases_count_once) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 43.557s
+
+OK

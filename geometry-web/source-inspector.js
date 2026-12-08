@@ -308,5 +308,5 @@
     }
     body.addEventListener('click',onClick);body.addEventListener('change',onChange);if(snapshotOnly)detail.open=true;else if(detail.open)load();return {detail,selectSnapshot,cancel(){onSchedule(null);if(navigationLease&&(record||!navigationLease.transferred))navigationLease.cancelled=true;active=false;++loadSequence;session.cancel();detail.removeEventListener('toggle',onToggle);body.removeEventListener('click',onClick);body.removeEventListener('change',onChange);}};
   }
-  return {key,index,nearby,resolveLocation,modelRoots,untrackedModelRoots,continuityOf,modelTimberIds,deriveModelSchedule,modelScheduleCSV,freshness,createSession,mount,LIMIT,DEPTH};
+  return {key,index,nearby,resolveLocation,modelRoots,untrackedModelRoots,continuityOf,modelTimberIds,checkDimensionSources,deriveModelSchedule,modelScheduleCSV,freshness,createSession,mount,LIMIT,DEPTH};
 });
