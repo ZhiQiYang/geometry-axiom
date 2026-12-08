@@ -61,7 +61,15 @@ module.exports = async function gridWorkspaceDrafts({send,eval_,sleep,click,wait
   await expectNativeDialog(()=>ctl('#igClose'),{message:leaveMessage,accept:false});
   check('取消退出也完整保留兩類邊界草稿',await eval_(`$('infiniteGridWorkspace').open && $('igGrowLeft').value==='120' && document.querySelector(${JSON.stringify(vertexSelector)}).value==='90'`));
   await expectNativeDialog(()=>choose('#igBoundary','802'),{message:switchMessage,accept:true});await wait(`$('igVertex').options.length===5 && [...$('igVertex').options].some(o=>o.textContent.endsWith('(0, 600)'))`);
+  try {
   check('明示捨棄後新邊界不沿用舊頂點或擴大量且原始配置可保存',await eval_(`$('igBoundary').value==='802' && ['Left','Right','Top','Bottom'].every(a=>$('igGrow'+a).value==='0') && !document.querySelector(${JSON.stringify(vertexSelector)}) && !document.querySelector('#projectBar [data-project-action="save"]').disabled && ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===$('infiniteGridWorkspace').dataset.draftId).rawForm.igBoundary==='802'`)&&(await dump())===baseline);
+  } catch (error) {
+    try {
+      const conditions=await eval_(`(()=>{const draft=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===$('infiniteGridWorkspace').dataset.draftId);return {boundary:$('igBoundary').value,grow:Object.fromEntries(['Left','Right','Top','Bottom'].map(a=>[a,$('igGrow'+a).value])),oldVertexPresent:!!document.querySelector(${JSON.stringify(vertexSelector)}),saveDisabled:document.querySelector('#projectBar [data-project-action="save"]').disabled,draftPresent:!!draft,rawBoundary:draft?.rawForm?.igBoundary};})()`);
+      console.error('P73B_AFTER_FAILURE_CHILD_CONDITIONS '+JSON.stringify({conditions,worldUnchanged:(await dump())===baseline}));
+    } catch (diagnosticError) { console.error('P73B_DIAGNOSTIC_UNAVAILABLE '+String(diagnosticError)); }
+    throw error;
+  }
   await discardDraft({message:discardMessage,accept:true});
   check('退出全部草稿後原生世界逐字未變',(await dump())===baseline);
 };
