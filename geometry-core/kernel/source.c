@@ -146,7 +146,7 @@ inline static bool geo_source_key_equal(const void *a,const void *b,size_t size)
     }
     return !memcmp(a,b,size);
 }
-static bool geo_source_ref_equal(GeoSourceRef a,GeoSourceRef b)
+inline static bool geo_source_ref_equal(GeoSourceRef a,GeoSourceRef b)
 {
     return a.provider==b.provider&&a.key_size==b.key_size&&
         (!a.key_size||geo_source_key_equal(a.key,b.key,a.key_size));
