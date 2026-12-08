@@ -24,18 +24,19 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from tests.test_geo261_native_kernel import NativeBuild
 
-FOUR_FIVE = "        return x==y&&(size==4||((const unsigned char*)a)[4]==((const unsigned char*)b)[4]);"
-SEVENTEEN = "        return x0==y0&&x1==y1&&((const unsigned char*)a)[16]==((const unsigned char*)b)[16];"
+FOUR = "        return x==y;"
+FIVE = "        return !((x^y)|(uint32_t)(((const unsigned char*)a)[4]^((const unsigned char*)b)[4]));"
+SEVENTEEN = ("        return !((x0^y0)|(x1^y1)|\n"
+             "                 (uint64_t)(((const unsigned char*)a)[16]^((const unsigned char*)b)[16]));")
 CONTROLS = (
-    ("four-middle-byte", FOUR_FIVE,
-     "        return (size==4?((const unsigned char*)a)[0]==((const unsigned char*)b)[0]&&"
+    ("four-middle-byte", FOUR,
+     "        return ((const unsigned char*)a)[0]==((const unsigned char*)b)[0]&&"
      "((const unsigned char*)a)[2]==((const unsigned char*)b)[2]&&"
-     "((const unsigned char*)a)[3]==((const unsigned char*)b)[3]:x==y)&&"
-     "(size==4||((const unsigned char*)a)[4]==((const unsigned char*)b)[4]);", 4, 1),
-    ("five-tail-byte", FOUR_FIVE, "        return x==y;", 5, 4),
+     "((const unsigned char*)a)[3]==((const unsigned char*)b)[3];", 4, 1),
+    ("five-tail-byte", FIVE, "        return !(x^y);", 5, 4),
     ("seventeen-second-word", SEVENTEEN,
-     "        return x0==y0&&((const unsigned char*)a)[16]==((const unsigned char*)b)[16];", 17, 8),
-    ("seventeen-tail-byte", SEVENTEEN, "        return x0==y0&&x1==y1;", 17, 16),
+     "        return !((x0^y0)|(uint64_t)(((const unsigned char*)a)[16]^((const unsigned char*)b)[16]));", 17, 8),
+    ("seventeen-tail-byte", SEVENTEEN, "        return !((x0^y0)|(x1^y1));", 17, 16),
 )
 
 

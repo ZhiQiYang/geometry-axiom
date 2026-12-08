@@ -132,17 +132,23 @@ inline static bool geo_source_key_equal(const void *a,const void *b,size_t size)
 {
     /* Exact short-key identity. memcpy permits unaligned keys without aliasing
      * or reading past their size; integer equality preserves every key bit. */
-    if(size==4||size==5){
+    if(size==5){
         uint32_t x,y;
         memcpy(&x,a,sizeof x);memcpy(&y,b,sizeof y);
-        return x==y&&(size==4||((const unsigned char*)a)[4]==((const unsigned char*)b)[4]);
+        return !((x^y)|(uint32_t)(((const unsigned char*)a)[4]^((const unsigned char*)b)[4]));
+    }
+    if(size==4){
+        uint32_t x,y;
+        memcpy(&x,a,sizeof x);memcpy(&y,b,sizeof y);
+        return x==y;
     }
     if(size==17){
         uint64_t x0,x1,y0,y1;
         memcpy(&x0,a,sizeof x0);memcpy(&y0,b,sizeof y0);
         memcpy(&x1,(const unsigned char*)a+8,sizeof x1);
         memcpy(&y1,(const unsigned char*)b+8,sizeof y1);
-        return x0==y0&&x1==y1&&((const unsigned char*)a)[16]==((const unsigned char*)b)[16];
+        return !((x0^y0)|(x1^y1)|
+                 (uint64_t)(((const unsigned char*)a)[16]^((const unsigned char*)b)[16]));
     }
     return !memcmp(a,b,size);
 }
