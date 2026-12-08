@@ -49,6 +49,16 @@ MUTATIONS = [
      'Math.min(14, Math.max(10, 14 / z))', 'Math.max(10, 14 / z)', "D06_HANDLE_SCREEN_HIT"),
     ("D06-W14-fixed-fourteen-at-high-zoom", APP,
      'Math.min(14, Math.max(10, 14 / z))', '14', "D06_HANDLE_HIGH_ZOOM"),
+    # P480-1: camera refresh and camera-aware freshness.
+    ("D06-W15-no-camera-refresh", APP,
+     'feDraftPreviewMove(fePoint({clientX:cx.last.x, clientY:cx.last.y}));\n    cxCancelPaint(cx); cxRender(cx, cx.last.x, cx.last.y, cxAlt, cxShift);',
+     'void 0;', "D06_ZOOM_INVALIDATES_SOURCE"),
+    ("D06-W16-no-camera-refresh-grid", APP,
+     '(pv.snapZoom !== fe.zoom || pv.snapPanX !== fe.panX || pv.snapPanY !== fe.panY)) {',
+     '(pv.snapZoom !== fe.zoom || pv.snapPanX !== fe.panX || pv.snapPanY !== fe.panY) && false) {', "D06_ZOOM_GRID_POINT_MATCHES_CLICK"),
+    ("D06-W17-camera-blind-freshness", APP,
+     'pv.snapZoom === fe.zoom && pv.snapPanX === fe.panX && pv.snapPanY === fe.panY && (!pv.pdfTarget ||',
+     '(!pv.pdfTarget ||', "D06_CAMERA_STALE_WITHOUT_POINTER"),
 ]
 
 def named_failure(output, judge):
