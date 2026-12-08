@@ -140,8 +140,8 @@ R443_ADDED_ORDERS = {
     'node:face_length_overlay': 'new/node__face_length_overlay',
 }
 R443_ADDED_COSTS = {
-    'node:engineering_override_display': 120000,
-    'node:face_length_overlay': 120000,
+    'node:engineering_override_display': 5000,
+    'node:face_length_overlay': 5000,
 }
 
 W1_ADDED_SUITES = frozenset({
@@ -169,7 +169,7 @@ Z2_ADDED_ORDERS = {
     'py:test_r03_composition': 'new/py__test_r03_composition',
 }
 Z2_ADDED_COSTS = {
-    'py:test_r03_composition': 120000,
+    'py:test_r03_composition': 60000,
 }
 
 U1_ADDED_ORDERS = {
@@ -190,9 +190,9 @@ W7_ADDED_ORDERS = {
     'py:test_r03_beam_oracle': 'new/py__test_r03_beam_oracle',
 }
 W7_ADDED_COSTS = {
-    'node:framing_beam_session': 120000,
-    'py:test_r03_beam_native': 120000,
-    'py:test_r03_beam_oracle': 120000,
+    'node:framing_beam_session': 5000,
+    'py:test_r03_beam_native': 60000,
+    'py:test_r03_beam_oracle': 60000,
 }
 
 # X1-S1 (#501): the two existing-fill suites, with their adopted formal census and costs.
@@ -205,8 +205,8 @@ X1_ADDED_ORDERS = {
     'py:test_x1_existing_fill': 'new/py__test_x1_existing_fill',
 }
 X1_ADDED_COSTS = {
-    'node:x1_existing_fill_session': 120000,
-    'py:test_x1_existing_fill': 120000,
+    'node:x1_existing_fill_session': 5000,
+    'py:test_x1_existing_fill': 60000,
 }
 X1_ADDED_COUNTS = {
     'node:x1_existing_fill_session': 5,
@@ -983,8 +983,14 @@ class NativeShardCoverage(unittest.TestCase):
         # validator before they leave this historical 321-suite scope.
         # Merely inventing a new/ row and an added-cost dictionary is not proof.
         verified = native_registry.timing_profile(run_all.ROOT)['added']
-        fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES)
+        rows = (native_registry.load_registry(run_all.ROOT)
+                if native_registry.active(run_all.ROOT) else [])
+        # No per-PR blacklist: only declarations with original strict-verified
+        # source/cost receipts may leave the fixed historical scope. Intersect
+        # with verified names so a forged row+cost at a mock seam still fails.
+        fragment_additions = {row['name'] for row in rows
+                              if row['order'].startswith('new/')
+                              and row['name'] in verified}
         self.assertFalse(
             (set(added) & U1_ADDED_SUITES) - fragment_additions,
             'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
@@ -998,10 +1004,8 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,
             'W7_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
-        # Only explicitly reviewed additions may leave the 321-suite history.
+        # Existing named ownership/count/cost assertions remain independent.
         # A fabricated new/ row with a matching cost is never an exemption.
-        rows = (native_registry.load_registry(run_all.ROOT)
-                if native_registry.active(run_all.ROOT) else [])
         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]
         self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),
                          'PF6_NEW_SUITES_REGISTERED_ONCE')
@@ -1079,6 +1083,8 @@ class NativeShardCoverage(unittest.TestCase):
             - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES
             - R03_ADDED_SUITES,
             'Z2_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        # This equality guards an injected/replaced cost mapping at the seam.
+        # The strict timing_profile call above validates original receipts.
         self.assertEqual(verified, added,
                          'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY')
         historical_names = set(profiles[0]) - set(added)

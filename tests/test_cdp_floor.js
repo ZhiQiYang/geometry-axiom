@@ -6,6 +6,72 @@ const fs = require('node:fs');
 const path = require('node:path');
 const F = require('../geometry-web/cdp_floor.js');
 
+// The document driver owns a separate browser run. Its startup must not need
+// Canvas measurement receipts, while the complete Canvas entry points still do.
+const os = require('node:os');
+const vm = require('node:vm');
+const {createRequire} = require('node:module');
+const driver = require('../geometry-web/cdp_test.js');
+const canvasShards = require('../geometry-web/canvas_shards.js');
+const isolatedEnvironment = () => ({
+  GEOMETRY_TEST_URL:'http://127.0.0.1:18839/',
+  GEOMETRY_FEEDBACK_DIR:path.join(os.tmpdir(),'documents-configuration-regression')
+});
+function documentConfiguration(env) {
+  const file=path.join(__dirname,'../geometry-web/documents_browser_test.js');
+  const source=fs.readFileSync(file,'utf8'),end=source.indexOf('const output=');
+  assert.ok(end>0,'DOCUMENTS_BOOTSTRAP_BOUNDARY');
+  const previous=process.env;
+  try {
+    process.env=env;
+    return vm.runInNewContext(source.slice(0,end)+'\n;cfg;',{
+      require:createRequire(file),process
+    },{filename:file});
+  } finally {process.env=previous;}
+}
+function withMissingCanvasReceipt(check) {
+  const original=canvasShards.loadPlan;
+  const missing=Object.assign(Error('R386_CANVAS_COST_RECEIPT_REQUIRED: fixture'),{
+    code:'R386_CANVAS_COST_RECEIPT_REQUIRED'
+  });
+  let calls=0;
+  canvasShards.loadPlan=()=>{calls++;throw missing;};
+  try {check(missing,()=>calls);} finally {canvasShards.loadPlan=original;}
+}
+
+test('DOCUMENTS_STARTUP_INDEPENDENT_OF_CANVAS_RECEIPTS',()=>{
+  withMissingCanvasReceipt((_missing,calls)=>{
+    const env=isolatedEnvironment(),cfg=documentConfiguration(env);
+    assert.equal(cfg.url,env.GEOMETRY_TEST_URL);
+    assert.equal(cfg.feedbackDirectory,env.GEOMETRY_FEEDBACK_DIR);
+    assert.equal(calls(),0,'documents must not load a Canvas shard plan');
+  });
+});
+
+test('CANVAS_FULL_AND_SHARD_KEEP_MISSING_RECEIPT_GATE',()=>{
+  withMissingCanvasReceipt((missing,calls)=>{
+    const env=isolatedEnvironment();
+    for(const config of [env,{...env,GEOMETRY_CDP_SHARD:'1/2'}])
+      assert.throws(()=>driver.runConfiguration(config),error=>error===missing);
+    assert.equal(calls(),2,'both formal Canvas paths must verify their plan');
+  });
+});
+
+test('DOCUMENTS_STARTUP_KEEP_ISOLATED_SERVICE_GATES',()=>{
+  for(const [overrides,reason] of [
+    [{GEOMETRY_TEST_URL:undefined},/GEOMETRY_TEST_URL is required/],
+    [{GEOMETRY_TEST_URL:'file:///tmp/scene'},/HTTP\(S\)/],
+    [{GEOMETRY_CDP_PORT:'0'},/integer from 1 to 65535/],
+    [{GEOMETRY_CDP_PORT:'65536'},/integer from 1 to 65535/],
+    [{GEOMETRY_FEEDBACK_DIR:undefined},/isolated server feedback/],
+    [{GEOMETRY_FEEDBACK_DIR:'relative-feedback'},/isolated server feedback/],
+    [{GEOMETRY_FEEDBACK_DIR:os.tmpdir()},/dedicated directory under TEMP/],
+    [{GEOMETRY_FEEDBACK_DIR:path.dirname(os.tmpdir())},/dedicated directory under TEMP/]
+  ]) {
+    assert.throws(()=>documentConfiguration({...isolatedEnvironment(),...overrides}),reason);
+  }
+});
+
 const golden = () => ({schema: F.GOLDEN_SCHEMA, mode: 'full', total: 60, sections: {Setup: 5, '1': 10, P3: 20, P48: 25}});
 const actualOf = sections => ({sections});
 

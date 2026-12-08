@@ -1,5 +1,26 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-08 #550：來源名稱與狀態列換行候選
+
+- 依本次明確指示，只處理 `#smSourceSummary strong` 與 `#smStatus` 的長模型名稱：加 `overflow-wrap:anywhere`，保留全文與既有垂直捲動；不改 renderer、輸入上限、資料或狀態。
+- **拿掉／合併（GEO-219）**：無；沒有新增入口、按鈕、可見文字或常駐說明。
+- 新增 `tests/diagnostics/r13_model_name_fields_browser.cjs`，以真 App 的範例建立／重開流程準備 1400×900、390×844，短名、100 字元 ASCII／中文與 50 個 emoji。量測文字行框、內層水平溢出、裁切與全文；`BASE_SHORT_JSON` 比較修前短名幾何，未提供時明示沒有比對。
+- **未驗**：本次 Chromium 啟動失敗，系統啟動檔所指的 `/usr/lib/chromium/chromium` 不存在，沒有取得產品斷言紅燈或任何版面量測。CSS 是待真瀏覽器驗證的候選；修前紅、修後綠、逐項撤回、短名版面及正式 CI 均需要維護方重跑，不宣稱 L4 或可合併。
+- **2026-12-08 雲端 Claude 真瀏覽器驗證（上列「未驗」之後的實測）**：分支 `claude/pr549-chatgpt-1796719799`，Chromium＋原生橋接，1400×900／390×844。`r13_model_name_fields_browser.cjs` 原 CSS 紅（97 檢查 8 紅，全在 100 字元 ASCII：狀態列 633／814 px、來源名稱容器 765／930 px），新 CSS 綠（97／97，短名四份快照與原 CSS 相同）。撤回：拿掉 `#smSourceSummary strong` 4 紅、拿掉 `#smStatus` 4 紅、改省略號 38 紅、改 `overflow-x:hidden` 6 紅；改 `break-word` 不紅（兩節點都是 block，量測與 `anywhere` 逐值相同）。中文、emoji、ZWJ 名稱原 CSS 就會斷行，前後皆 0，字素沒有被拆開。牆高更新訊息（space-workspace.js:919）633／814 → 0。
+- **已量到、未處理**：390 px 寬、100 字元 ASCII 名稱時，狀態列內容高由 75 變 150 px，超過框高 77 px，訊息後半要在框內捲動才看得到（原 CSS 是名稱橫向溢出 814 px、後半可見）。全文仍在，沒有截斷；100 字中文在原 CSS 已是 150／77。1400 px 不需捲動。是否調整框高是版面決定，本分支不動。
+- **本批落地狀態（2026-12-08）**：來源名稱／狀態列兩處 CSS 修正及診斷已接進 PR #570，到 L2、尚未進 main；原分支尚無實作 PR 的記錄是當時狀態。正式 CI 與 Windows 結果以 #570 的對應 head 為準。實機尚未驗收；其他顯示面的已知紅線仍保留，框高仍待使用者決定。
+
+## 2026-12-08 #550 使用者命名文字水平溢出清查（L1；驗證受阻）
+
+- 出處：2026-12-08 使用者獨立任務，交付至 [#550](https://github.com/ZhiQiYang/geometry-axiom/issues/550)。以 `claude/pr549-summary4-1796529398` 的 `972a9675deef2a8eda12f9626878e45646cfd606` 為固定基底，保留 #549 兩輪既有名稱／摘要修正。
+- 範圍：使用者命名欄位及其各個顯示位置；分開記錄正式資料、合法匯入、未提交草稿、原生控制項及 SVG。依實際 UTF-8／UTF-16 上限產生無斷點 ASCII、CJK、emoji，在 1400／390 px 比較元素及容器 scrollWidth/clientWidth、文字行框，以及短名稱修補前後座標。沒有獨立上限的外部檔名只列壓力案例，不冒稱最長。
+- 已回報的兩處：`#smSourceSummary strong` 與 `#smStatus`。P 候選只對這兩個輸出容器加 `overflow-wrap:anywhere`，沒有套用至本工作樹；其餘顯示面的溢出量、修法及短名稱相容性尚未查證，不能宣稱全面修好。
+- 測試候選：`tests/diagnostics/user_name_layout_browser.cjs` 與 `user_name_layout_{reference,surfaces,extras,more}.cjs`。沿既有 R13 真 App 診斷，以真 validator／原生交易／renderer 建立夾具；有使用公開 API 或載入資料的部分均揭露，不當成純 UI L4 驗收。環境啟動失敗以 `blocked`、exit 3 回報，量測通過數為 0，不能算「先紅」或「轉綠」。
+- 本輪 Chromium 本體缺失，官方安裝下載回 403，套件安裝無可用權限；原始輸出隨 #550 交付。需要維護方在可用且獲授權的瀏覽器環境，先跑未套 P 的 T，保留紅燈原件，再逐項套 CSS、重啟同版服務並跑綠燈及短名比較。原生 input/select、prompt 和已在 SVG renderer 截短的字，不能以 CSS 換行宣稱解決。
+- **拿掉或合併了什麼：無。** 候選只修改既有文字的換行方式，沒有新增入口、按鈕、常駐說明或改寫名稱。公理層未改；本輪沒有推碼、合併、刪分支或刪資料，尚未到 L2–L5。
+- **2026-12-08 雲端 Claude 真瀏覽器量測**：五個測具檔已套進分支 `claude/pr549-chatgpt-1796719799`，另修三個讓它跑不完的夾具缺陷（原生預覽確認對話框沒有人按、夾具沒有總時限、匯入對話框關不掉）。space 模組：原 CSS 112 量測 12 紅，新 CSS 112／112、短名 20 份快照相同。P 候選的父層選擇器沒有套用，以較晚的 `#smSourceSummary strong,#smStatus` 為準；兩種寫法量測逐值相同。其餘模組只量不修，新 CSS 下仍紅：reference＋surfaces 538 量測 152 紅，extras＋more 360 量測 49 紅。紅的集中在既有省略號欄位（專案名稱、物件清單、網格標題與綁定欄位、文件檔名）與沒有換行規則的標題（組構、工程變更預覽、方案比較與試改標題、匯入定義對話框、網格草稿選擇、參數引用晶片）。中文與 emoji 除省略號欄位外都是 0。逐欄溢出量在交付報告。
+- 未量：保存快照料單標題、房間確認、面內網格來源摘要、網格變更預覽標題、面內子規則摘要、角材實例、工程來源摘要、試改中斷狀態（測具沒有對應量測）；參數影響清單在 390 px（夾具點不到預覽鈕）。
+
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
 
 - issue #507 W7，交付到 #205。開工 main `f9c911cb17028e1fac633f15a0823f839de00ede`；T／P 疊在 Z2 #497 `39a7217d76c6003460fe31f77d857eb6b4ac2b6d`。產品新增 `flat-ceiling/7`，限定明設水平完成面、單一直通樑、無孔矩形與原第二片固定治具偏好；分開判板層／木層，低面逐支維持 /2，高面取原生 R41 兩分量生成，先沿 RC 貼料再承接跨內通長主支。規則、PF-5／R13 介面與未採納的後續轉角政策見 [R03-BEAM-W7.md](geometry-web/docs/R03-BEAM-W7.md)。
@@ -26,6 +47,43 @@
 - 全流程診斷及第一片 canvas `P4921` 見 `tests/diagnostics/X1-WORKFLOW.md`。R13、D07 快照頂面轉 live、派生宿主面內呈現與料單入口、保存模型裁切均為剩餘接縫；局部 bridge 走通到採購不等於 App 全鏈完成。
 - 本條為可套用 T／P 候選；沒有推送、PR 或合併，不調高需求帳層級。Chromium、`.gcanvas` fresh browser cold open、正式 native census／canvas 成本／完整 CI 與突變及架構證據仍待套用端依原流程取得，未手填任何正式收據或 golden。
 - **與 W7 合流（2026-12-01，#508 S1）**：沿用既有鏈只開放 `flat-ceiling/1`、`/2`；`flat-ceiling/7`（單一直樑）的 read 不提供 `existing`，generate 帶 `existing` 以 `UNSUPPORTED_SCOPE` 具名拒絕（前端 PROFILES 的 `reuse` 欄位同步以完整 (id, version) 判斷）。
+## 2026-12-05 R13 改回 I63c 形狀（決策包第 13 題，549-29／549-25）
+
+- 549-29：RC 柱、RC 樑與房間高度同屬 `reconstruction-data/1` 一份附件、一項同名能力，格式 `/21`（I63c，`公理層.md:1949`；D51c，`:1012`）。拿掉 `reconstruction-rc-data/1` 與 `/22`；兩者都未進過 main。
+- 549-25：模型核對讀取端接受 1–256 筆不重複範圍列，可表示 D51b 的「未納入」列與五種原因（I63c `:1951`；D51b `:1004`–`:1008`）。寫入端仍一次明選一筆。
+- 可見文字：只改既有模型核對摘要那一行，依實際筆數寫「明選 N 筆」，並列出未納入紀錄與原因。沒有新增入口、按鈕或常駐說明。
+- 549-25 補完（驗證者阻擋項）：讀取端接受多筆已採用列。每列的供值欄位是該紀錄已確認的底高、高度、牆厚的子集，可以為空，即僅供人工核對來源（D51b `:1006`）。同一欄位仍只能一列供值；有列宣稱供值的欄位才和模型輸入比對（I63c `:1955`）。底高或高度沒有列供值時只能是已定子集。RC 列只能僅供核對來源。
+- 摘要那一行另寫「名稱：僅供人工核對來源，未供值」；多列供值時逐欄加紀錄名稱。仍沒有新增入口、按鈕或常駐說明。
+- 549-25 補完二（驗證者 v549b 阻擋項）：每個已採用列都做矛盾判斷。供底高或高度的列，底高＋高度≠頂高仍整份拒絕（D51c `:1020` 阻擋相關採用）；僅核對來源與只供牆厚的列不拒絕，三欄逐欄列為需複核（矛盾），整份只能是已定子集（D51c `:1020`；D51b `:1008`；R58b `:2819`）。不供值的未確認牆厚逐欄列為需複核，不再整份拒絕（D51b `:1004`）。
+- 寫入端與讀取端一致：寫入端只比對它宣稱供值的欄位，紀錄沒有牆厚時不再要求模型牆厚為 null（D51b `:1006`；I63c `:1955`）。寫入端仍拒絕「牆厚有輸入但未確認」，讀取端把它當需複核開啟，讀取端比寫入端寬。
+- 摘要那一行：範圍不全是房間高度時，「房間高度已核對／已過期／缺失」改稱「補資料」（D51c `:1012`）；僅核對來源的列在名稱後括號列出缺值、矛盾、需複核（R58b `:2819`、`:2829`）。只改既有那一行，沒有新增入口、按鈕或常駐說明，所以沒有要拿掉或合併的東西。
+- 未修（記帳）：`tests/mutation_r13_reconstruction.py` 跑不起來（基線寫死 22/22，現為 25；4 個錨點 `R13_REVIEW_STALENESS_REMOVED`、`R13_E1_COMPLETENESS_VALIDATION_REMOVED`、`R13_E1_OMITTED_REASONS_VALIDATION_REMOVED`、`R13_E1_TOP_CHECK_HASH_TRUSTED` 自 `a064a2f6d` 起出現 0 次）。沒有任何 workflow、測試或文件引用它，依規則不改 tests/ 頂層 .py。`tests/mutation_r13_ui.py` 的基線同樣寫死 19＋14，`tests/diagnostics/test_r13_ui_withdrawal_baseline.py` 因此不綠，也沒有 workflow 引用。兩者待維護方決定重釘或退役。
+- 突變錨點隨格式清單少一項同步移轉；`run_archive_mutations.py` 的架構 exclusion 雜湊同步重釘。
+- 549-25 補測試（驗證 549c 的測試缺口）：只補斷言，不改產品碼。關係判斷的各分支（只供高度或只供底高的列遇矛盾須拒、不能解析不算矛盾、基準未知不相減、RC 樑矛盾）與摘要名詞、供值列的「矛盾」字樣都有測試守住。沒有新增入口、按鈕或常駐說明。
+- I63a 摘要差值（已處理，2026-12-05；原為另案缺口）：I63a `公理層.md:1937` 要求衝突時列出涉及欄位、各自來源、預期關係與實際差異。模型核對摘要原本只寫「底高：矛盾、頂高：矛盾、高度：矛盾」。現在矛盾列在同一行末另寫「名稱矛盾，關係：底高＋高度＝頂高。底高 … mm（人工輸入）＋高度 … mm（人工輸入）＝… mm，與頂高 … mm（人工輸入）不符；頂高－（底高＋高度）的實際差值為 … mm」（RC 樑用樑底、樑深、樑頂）。值取自核對當時的快照：來源紀錄改過（過期）或已刪（缺失）時，編輯區已看不到這個衝突，摘要仍照列。這句與編輯區 `#rdPlanStatus` 共用 `geometry-web/reconstruction-workspace.js` 的 `relationText`，編輯區文字逐字不變。只在既有摘要那一行補內容，沒有新增入口、按鈕或常駐說明，所以沒有要拿掉或合併的東西。測試：`tests/test_r13_reconstruction_ui.js` 的 `R13_I63C_SOURCE_ONLY_ROW_FIELDS_VISIBLE`、`R13_I63C_SUPPLIED_ROW_CONTRADICTION_VISIBLE`、`R13_I63A_STALE_SUMMARY_KEEPS_SNAPSHOT_DIFFERENCE`、`R13_I63A_MISSING_SUMMARY_KEEPS_SNAPSHOT_DIFFERENCE`、`R13_I63A_BEAM_SUMMARY_RELATION_AND_DIFFERENCE`。
+- I63a 摘要差值後續（2026-12-05，驗證 fu549s 非阻擋）：核對過期或缺失時，矛盾句寫的是快照值，現改寫「乙核對當時矛盾，關係：…」；目前有效時不加（D51b `公理層.md:1008` 當時已核對與現在仍有效不可合成同一標記；I63c `:1955` 保留原資料並顯示過期／缺失）。已採用列的來源紀錄已刪時，名稱改取快照名稱，不再只剩紀錄 id（I63c `:1955`）；紀錄仍在時照舊用現行名稱，現行名稱為空時寫紀錄 id（同編輯區清單；改名不推進修訂，I63b `:1941`，狀態仍目前有效，不取快照舊名）。只在既有句內補字，沒有新增入口、按鈕或常駐說明，所以沒有要拿掉或合併的東西。補測試：編輯區衝突句逐字（含句尾「請核對三欄原件；不自動選擇或覆蓋任何一欄。」，`R13_CONFLICT_EDITOR_TEXT_EXACT`，base 與舊 head 也綠，證明編輯區輸出未變）、兩列矛盾以句號分隔（`R13_I63A_CLASH_ROWS_SENTENCE_SEPARATED`）、缺失時名稱取快照（`R13_I63A_MISSING_SUMMARY_NAMES_FROM_SNAPSHOT`）、紀錄仍在時用現行名稱或 id（`R13_I63C_PRESENT_RECORD_USES_CURRENT_NAME`）。
+- 既有缺口（另案，未修）：範圍內未納入列的紀錄已刪時，摘要取不到紀錄種類，純房間範圍也會寫成「補資料來源資料缺失」（實測：客廳已採用、臥室未納入後刪除）。範圍內未納入列的紀錄已刪時，名稱也只剩紀錄 id（例：`rd-2`）：未納入列不存快照，沒有名稱可取。已採用列的名稱已改取快照（見上一條）。原記的長名稱水平溢出已修，見下一條。
+- 長名稱水平溢出（已修，2026-12-06）：紀錄名稱可為 96 位元組不斷行字串（`reconstruction-data.js` 只限長度），模型核對摘要照全文寫出名稱（I63a `公理層.md:1937` 列出涉及欄位，不截斷）。修正前實測（兩個 96 位元組名稱，真 App＋Chromium）：1400 px 設定欄摘要溢出 457 px；390 px 設定欄摘要 622 px、模型庫卡片 569 px、模型庫面板 553 px。現在 `geometry-web/space-workspace.css` 對 `#smReconstructionSummary` 與模型庫卡片的 `[data-sm-reconstruction-model]` 加 `overflow-wrap:anywhere`，只換行，文字不變。同畫面的補資料編輯區（`.rd-note` 原本就有 `overflow-wrap:anywhere`，`relationText` 不含名稱，選單與名稱欄寬度 100%）實測不溢出，沒改。拿掉或合併：無（沒有新增入口、按鈕或常駐說明）。測試：`tests/diagnostics/r13_summary_long_name_browser.cjs`（需隔離服務，`GEOMETRY_TEST_URL`），量 1400／390 px 的 scrollWidth≤clientWidth，並確認兩個名稱全文都在。
+- 模型庫卡片：模型名稱溢出與摘要並排（已修，2026-12-06；驗證 fu549u 非阻擋，base 就有）：(1) 卡片 `<h3>` 是模型名稱（`#smModelName` maxlength=100，`space-workspace.js:50`；卡片 `:977`），100 字元不斷行時修正前實測卡片溢出 1400 px 525 px、390 px 1118 px。(2) 日期／來源 `<small>` 與核對摘要 `<small>`（I63a `公理層.md:1937`）是相鄰 inline，摘要接在「來源範例」後面讀成一串。現在 `geometry-web/space-workspace.css` 加 `.sm-model-card h3{overflow-wrap:anywhere}`（只換行，名稱全文不變、不截斷）與 `.sm-model-card [data-sm-reconstruction-model]{display:block}`（摘要另起一行；`hidden` 仍由 `.sm-workspace [hidden]{display:none!important}` 生效）。沒有加任何分隔文字。短名稱版面：沒有摘要時卡片與設定欄逐點相同；有摘要時摘要改成區塊、行距由 20.3 px 變 15.95 px（改用 `<small>` 自己的行高），1400 px 的「修改模型」按鈕不再被擠成兩行。`h3` 規則同時套到拉伸件卡片（`section-profile-workspace.js:105` 同用 `.sm-model-card`，斷面名稱），未另測。拿掉或合併：無（沒有新增入口、按鈕或常駐說明）。測試：`tests/diagnostics/r13_library_card_layout_browser.cjs`（需隔離服務，`GEOMETRY_TEST_URL`）。同畫面另見未修（另案記帳）：重開模型後設定欄 `#smSourceSummary strong`（模型名稱）不換行，1400 px 撐出 777 px、`.sm-setup-scroll` 溢出 738 px，390 px 942／913 px；建立後的狀態列 `#smStatus`（「名稱」已加入目前專案…）出現內部水平捲動，1400 px 633 px、390 px 814 px。
+
+## 2026-11-28 R13 N1 補交重驗（#43，ChatGPT 實作 v4 候選）
+
+- 基底固定 PR #468 E1 `366365b89528809e0a33e9cc7f7e76691e72990a`。承接 #43 7230545802 的 v3 原件，保留目前 E1 的 textarea／原文投影、跨案草稿及歷史等待修正，對柱樑動態欄位補回歸與具名撤回。本次實跑另封存，不把舊工作樹、舊原件的輸出或 195 項報告冒充本次證據。
+- **具體拿掉／合併（GEO-219）**：原「新增房間高度資料」專用鈕合併為一個「資料種類」選擇與「新增資料」，房間、RC 柱、RC 樑共用既有 `#rdPanel`、逐欄確認、狀態及刪除列；不並排三套編輯器，也不增加常駐說明塊或頂層入口。RC 模式隱藏房間的「帶入 3D」鈕；兩段原說明在同位置依模板替換。
+- 只接人工 RC 待補原文、單位、世界軸基準、確認、有限推導與既有保存／歷史。研究 G adapter 是純資料函式，不載入 App，也不建立 World RC 或模型障礙。R10 活來源、正式採用及 D07 多筆範圍仍屬 N2–N4。
+- `/1`–`/21` 政策逐值保留，含 RC 的主案或方案使用 `/22` 並保留兩項宿主能力；未知 `/23` 仍拒絕。舊格式與 reader 能力精確清單、E1 oracle 的當前版本欄位及原 K1/R06 撤回 anchor 同步移轉，沒有減計數、歷史例外或改舊 canvas golden。
+- 新四套 Node suite 維持 pending-ci-census；P4314 為未量測候選，P4313 與全 CI／ME／架構收據依原流程重產。沒有產品 PR，這份補丁不宣稱 L2/L3/L4；實體觸控、IME、Windows 與檔案對話框待真實裝置核對。
+- **併入 H6 後的現況（2026-12-05 補記）**：上面是候選階段原文。本片已由 H6 資料列車 [#549](https://github.com/ZhiQiYang/geometry-axiom/pull/549)（draft）以 H6 原件帶入，基底為 main `16f64b65`，不再固定 #468；H6 原件不等於 #468 head，#468 的審查結論不直接沿用。產品層級改以需求帳 R13 為準（#549 的 L2，未進 main，非 L4）。P4313／P4314 的成本收據承繼 #468 正式量測，P5356 仍待量測。
+
+## 2026-11-26 R13 C／D 第一產品片 v2（#461 R4，ChatGPT 候選）
+
+- 基底 `b3c4b981bb96b118c1c05b7a1bd98062d710c8b2`；承接 [issue #43](https://github.com/ZhiQiYang/geometry-axiom/issues/43)，本 v2 回應 [#455 預審 7171270204](https://github.com/ZhiQiYang/geometry-axiom/issues/455#issuecomment-7171270204)，取代未套用的 v1。依已採納 D51a–c／I63a–c／R58a–b／D63，接人工房間高度原文、精確確認／有限推導、完整 `.gcanvas/21`、歷史及明選供值進 D07；未改公理層。明確資料契約與可執行 oracle 見 `geometry-web/docs/RECONSTRUCTION-E1-CONTRACT.md` 與 `tests/oracles/r13_e1_contract.json`。
+- **具體減項／合併（GEO-219）**：舊「來源紀錄與待補資訊」原節點移入同一「來源與補資料」群組，與房間高度共用位置；原紀錄、R10 資料及控制不刪。新入口留在底圖頁，沒有新增主工具列鈕、候選主工作區或保存列。3D 沿用原 D07 的預覽、核對與建立；R13 供值模式將既有高度／厚度自由輸入改為唯讀，不並排兩套供值表單。
+- 原手動 D07 的 3000／100 預設與舊草稿路徑保持；R13 候選禁止借用它們。模型＋核對同一歷史；改牆高／F1b 的明選解除及刪模型一起收口。附件是宿主能力；舊專案未使用本功能不升格式，`/1`–`/20` 原能力與拒絕規則保持。
+- v2 明示單位初始未知；觀察確認與 World Z 採用資格分離；底頂用途初始尚未指定。四欄紀錄有缺值／需複核時必明選已定子集，逐欄列原因並顯示條件結果；頂高只供人工核對，不能偽稱模型供值。編輯與保存仍共用既有歷史／保存入口，沒有另外增加字串管理器或保存列。
+- 第一片只接人工來源；R10 證據引用、RC 樑柱正式採用、多筆部分 3D、R09b 來源重新關聯及骨架生成留在後續片。後續片等首片套用結果，不因本候選提升為產品 L2／L3／L4。
+- 新 native suite 用候選片段等正式 census／cost；P4313 由 Canvas section measurement 實跑，再由有權下載官方 artifact 的 grokbot／本機 Claude 原樣 import-cost。Node／native 本地證據不能替代正式六片、canvas 或 L4，衍生帳本與架構收據由正式流程重產。
+- **併入 H6 後的現況（2026-12-05 補記）**：同上節，本片由 [#549](https://github.com/ZhiQiYang/geometry-axiom/pull/549) 帶入；上文「不因本候選提升為產品 L2」只描述候選當時，現行層級見需求帳 R13。
 
 ## 2026-11-15 R12／Q38j(a/b/c) App 接線（ChatGPT 實作候選）
 

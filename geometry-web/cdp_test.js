@@ -19,10 +19,8 @@ SCOPE_FLAGS.push('GEOMETRY_GRID_CARD_ENTRY_ONLY','GEOMETRY_PANEL_FILL_ONLY','GEO
 /* main() 以 inSequence(n)/notOtherShard(n) 把完整序列切成這麼多個連續區段;canvas_shards.json 的片數必須相同。 */
 const CANVAS_SHARDS=2;
 const isCanvasShard=value=>value.mode==='shard'||value.mode==='capture-shard';
-function runConfiguration(env = process.env) {
-  const capture=Object.hasOwn(env,'GEOMETRY_CDP_CAPTURE_P1161');
-  if(capture&&(env.GEOMETRY_CDP_CAPTURE_P1161!=='1'||env.GEOMETRY_CDP_SHARD===undefined))
-    throw Error('CAPTURE_CONFIGURATION: P1161 observation requires flag 1 and an original contiguous shard');
+// Shared service isolation only; independent browser groups have no Canvas plan.
+function isolatedBrowserConfiguration(env = process.env) {
   if (!env.GEOMETRY_TEST_URL) throw Error('GEOMETRY_TEST_URL is required: use an explicitly isolated test service. No browser or reset was started.');
   const url = new URL(env.GEOMETRY_TEST_URL);
   if (!['http:','https:'].includes(url.protocol)) throw Error('GEOMETRY_TEST_URL must be an HTTP(S) test service');
@@ -30,6 +28,13 @@ function runConfiguration(env = process.env) {
   if (!env.GEOMETRY_FEEDBACK_DIR || !path.isAbsolute(env.GEOMETRY_FEEDBACK_DIR)) throw Error('GEOMETRY_FEEDBACK_DIR must name the isolated server feedback directory under TEMP');
   const relative = path.relative(os.tmpdir(),path.resolve(env.GEOMETRY_FEEDBACK_DIR));
   if (!relative || relative==='..' || relative.startsWith('..'+path.sep) || path.isAbsolute(relative)) throw Error('GEOMETRY_FEEDBACK_DIR must be a dedicated directory under TEMP');
+  return {url:url.href,feedbackDirectory:path.resolve(env.GEOMETRY_FEEDBACK_DIR)};
+}
+function runConfiguration(env = process.env) {
+  const capture=Object.hasOwn(env,'GEOMETRY_CDP_CAPTURE_P1161');
+  if(capture&&(env.GEOMETRY_CDP_CAPTURE_P1161!=='1'||env.GEOMETRY_CDP_SHARD===undefined))
+    throw Error('CAPTURE_CONFIGURATION: P1161 observation requires flag 1 and an original contiguous shard');
+  const isolated=isolatedBrowserConfiguration(env),url=new URL(isolated.url);
   const filters=SCOPE_FLAGS.filter(name=>env[name]);
   const modifiers=ENGINEERING_MODIFIERS.filter(name=>env[name]);
   if([...filters,...modifiers].some(name=>env[name]!=='1'))throw Error('Scope flags accept only 1; remove a flag to disable it');
@@ -4842,15 +4847,20 @@ async function main() {
     !dump8.includes('底圖') && !dump8.includes('data:image'),
     { ul8, dumpLen: dump8.length });
 
-  /* (9) 移除底圖的調整欄位；通用描面／保存／放置入口仍保留。 */
+  /* (9) 移除底圖的調整欄位；通用描面／保存／放置入口仍保留。
+     D51a 的人工補資料屬專案層，不隨目前底圖移除；只排除其 #rdPanel。
+     底圖調整欄位即使誤放入補資料區，也不得殘留。 */
   const ul9 = await eval_(`(()=>{
     feUnderlayRemove(1);
     const pane=document.querySelector('[data-fi-pane="underlay"]');
-    const others=pane ? [...pane.querySelectorAll('input,select,button')].filter(el=>!['ulFile','refImport','refDrawOutline','refGoPlace','refChoosePage','refCalibrateStep'].includes(el.id)&&el.dataset.projectAction!=='save') : ['no-pane'];
-    return {imgGone: !document.getElementById('feUnderlay'), othersLeft: others.length, importKept:!!pane?.querySelector('#refImport')};
+    const others=pane ? [...pane.querySelectorAll('input,select,button')].filter(el=>!el.closest('#rdPanel')&&!['ulFile','refImport','refDrawOutline','refGoPlace','refChoosePage','refCalibrateStep'].includes(el.id)&&el.dataset.projectAction!=='save') : ['no-pane'];
+    const underlayControls=['ulCalibStart','ulCalibDist','ulCalibUnit','ulCalibApply','ulOpacity','ulLock','ulX','ulY','ulRot','ulRemove'];
+    const underlayLeft=underlayControls.filter(id=>pane?.querySelector('#'+id)).length;
+    return {imgGone: !document.getElementById('feUnderlay'), othersLeft: others.length, importKept:!!pane?.querySelector('#refImport'),
+      underlayLeft, recordsKept:!!pane?.querySelector('#rdSourceGroup #rdPanel #rdAdd')&&!!pane?.querySelector('#rdPanel #rdSelect')};
   })()`);
   check('P42-9 feUnderlayRemove 後底圖與調整欄位移除，保留匯入入口',
-    ul9.imgGone && ul9.othersLeft === 0 && ul9.importKept, ul9);
+    ul9.imgGone && ul9.othersLeft === 0 && ul9.importKept && ul9.underlayLeft === 0 && ul9.recordsKept, ul9);
 
   console.log('=== P43. 面內角材可選取(GEO-191) ===');
   await setupRemaining([
@@ -7493,4 +7503,4 @@ if(require.main===module){
     (async()=>{await assertPortAvailable(PORT);chrome=startBrowser();chrome.on('error',fatal);_log('CDP_SCOPE '+JSON.stringify(scope));await main();})().catch(fatal);
   }
   catch(error){_log('CDP preflight failed:',error.message);process.exitCode=1;}
-} else module.exports={runConfiguration,isCanvasShard,assertionVerdicts,evaluationValue,explicitVerdict,assertPortAvailable,verifyBrowserOwnership};
+} else module.exports={runConfiguration,isolatedBrowserConfiguration,isCanvasShard,assertionVerdicts,evaluationValue,explicitVerdict,assertPortAvailable,verifyBrowserOwnership};

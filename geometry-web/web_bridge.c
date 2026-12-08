@@ -1046,31 +1046,48 @@ static void emit_dump_text(bool deidentified)
     FILE *tmp = tmpfile();
 
     if (tmp == NULL) {
-        fputs("{\"ok\":false,\"error\":\"暫存檔失敗\"}\n", stdout);
+        /* 與下方寫出／讀回失敗同一份 IO 拒絕契約。 */
+        fputs("{\"ok\":false,\"code\":\"IO\",\"error\":\"暫存檔失敗，未存檔\"}\n", stdout);
         return;
     }
     bool saved_marks = g_identity_include_marks;
     if (deidentified) g_identity_include_marks = false;
     world_dump_dsl(&g_world, tmp);
     g_identity_include_marks = saved_marks;
-    fflush(tmp);
-    rewind(tmp);
+    /* 先把整份文字讀回、確認寫出與讀回都沒有錯，才回 ok:true。
+     * 寫出失敗（磁碟滿、檔案大小上限…）若照舊回 ok:true,text:"",
+     * 存檔端會把空字串當成「空場景」存下去（Y7 seed 7002 case 11）。
+     * 讀回方式與 cmd_load_prepare 相同。 */
+    char *text = NULL;
+    long size = -1;
+    if (!ferror(tmp) && !fflush(tmp) && !fseek(tmp, 0, SEEK_END)) size = ftell(tmp);
+    if (size >= 0 && (uint64_t)size < SIZE_MAX && !fseek(tmp, 0, SEEK_SET)) {
+        text = malloc((size_t)size + 1);
+        if (text) {
+            size_t got = fread(text, 1, (size_t)size, tmp);
+            if (got != (size_t)size || ferror(tmp)) { free(text); text = NULL; }
+            else {
+                /* 去掉 CR(文字模式的痕跡),其餘交給 js_string_body:
+                 * 跟 error / command 欄同一道 UTF-8 檢查,防線不留單點(GEO-174)。 */
+                char *w = text;
+                for (size_t i = 0; i < got; ++i) if (text[i] != '\r') *w++ = text[i];
+                *w = '\0';
+            }
+        }
+    }
+    if (fclose(tmp) != 0) {
+        free(text);
+        text = NULL;
+    }
+    if (text == NULL) {
+        fputs("{\"ok\":false,\"code\":\"IO\",\"error\":\"場景文字寫出失敗，未存檔\"}\n", stdout);
+        return;
+    }
 
     fputs("{\"ok\":true,\"text\":", stdout);
-    char buf[2048];
-    /* JSON 字串逐段輸出，先寫開頭引號。 */
-    putchar('"');
-    while (fgets(buf, sizeof buf, tmp) != NULL) {
-        /* 去掉 CR(文字模式的痕跡),其餘交給 js_string_body:
-         * 跟 error / command 欄同一道 UTF-8 檢查,防線不留單點(GEO-174)。 */
-        char *w = buf;
-        for (const char *r = buf; *r; ++r) {
-            if (*r != '\r') *w++ = *r;
-        }
-        *w = '\0';
-        js_string_body(buf);
-    }
-    fputs("\",",stdout);json_engineering_capabilities(&g_world);
+    js_string(text);
+    free(text);
+    fputs(",",stdout);json_engineering_capabilities(&g_world);
     printf(",\"revision\":%llu",(unsigned long long)g_definition_revision);
     char hash[65];if(eng_definition_hash(&g_world,hash))printf(",\"definition_sha256\":\"%s\"",hash);
     if (deidentified && !complete) {
@@ -1078,7 +1095,6 @@ static void emit_dump_text(bool deidentified)
         js_string("身分帳不完整，此輸出不能還原記號");
     }
     fputs("}\n", stdout);
-    fclose(tmp);
 }
 static void cmd_dump(void) { emit_dump_text(false); }
 static void cmd_dump_deidentified(void) { emit_dump_text(true); }
@@ -1169,6 +1185,15 @@ static bool view_coord_in_range(Coord value)
     return value >= -4 * COORD_LIMIT && value <= 4 * COORD_LIMIT;
 }
 
+static bool flush_response(void)
+{
+    if (fflush(stdout) != 0 || ferror(stdout)) {
+        fputs("橋接回覆寫出失敗，已停止處理後續指令。\n", stderr);
+        return false;
+    }
+    return true;
+}
+
 #ifndef GEOMETRY_BRIDGE_ENTRYPOINT
 #define GEOMETRY_BRIDGE_ENTRYPOINT main
 #endif
@@ -1191,13 +1216,13 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
             int ch;
             while ((ch = getchar()) != '\n' && ch != EOF) { }
             fputs("{\"ok\":false,\"error\":\"指令超過單行上限\"}\n", stdout);
-            fflush(stdout);
+            if (!flush_response()) return 1;
             continue;
         }
         while (n > 0 && (line[n - 1] == '\n' || line[n - 1] == '\r')) line[--n] = '\0';
         if (n == 0 || strspn(line, " \t") == n) {
             fputs("{\"ok\":false,\"error\":\"橋接指令不得為空\"}\n", stdout);
-            fflush(stdout);
+            if (!flush_response()) return 1;
             continue;
         }
 
@@ -1390,7 +1415,7 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
         } else {
             fputs("{\"ok\":false,\"error\":\"不認得的橋接指令\"}\n", stdout);
         }
-        fflush(stdout);
+        if (!flush_response()) return 1;
     }
     return 0;
 }
