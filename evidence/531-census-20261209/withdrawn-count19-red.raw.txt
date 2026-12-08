@@ -1,0 +1,15 @@
+test_partition_covers_actual_suite_registry_once (test_unittest_runner.NativeShardCoverage.test_partition_covers_actual_suite_registry_once) ... FAIL
+
+======================================================================
+FAIL: test_partition_covers_actual_suite_registry_once (test_unittest_runner.NativeShardCoverage.test_partition_covers_actual_suite_registry_once)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/train1-pr531-snapshot/tests/test_unittest_runner.py", line 397, in test_partition_covers_actual_suite_registry_once
+    self.assertEqual({
+AssertionError: {'py:test_boundary_pair_host': {'mode': 'co[278 chars]st'}} != {'node:boundary_pair_ui': {'count': 12, 'mo[278 chars]st'}}
+Diff is 661 characters long. Set self.maxDiff to None to see it. : R17_COMPLETE_EXPECTED_REGISTRY
+
+----------------------------------------------------------------------
+Ran 1 test in 0.104s
+
+FAILED (failures=1)
