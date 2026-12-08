@@ -1,0 +1,470 @@
+{
+  "api_originals": {
+    "artifact": "{\"id\":16185633563,\"node_id\":\"MDg6QXJ0aWZhY3QxNjE4NTYzMzU2Mw==\",\"name\":\"native-suite-measurement\",\"size_in_bytes\":1532,\"url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/16185633563\",\"archive_download_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/16185633563/zip\",\"expired\":false,\"digest\":\"sha256:40604ad3037170a2055c4f87cdc07ac72b51389eee7d1778a3593fbcbd6dc413\",\"created_at\":\"2026-12-08T16:01:02Z\",\"updated_at\":\"2026-12-08T16:01:02Z\",\"expires_at\":\"2026-12-22T16:01:01Z\",\"workflow_run\":{\"id\":48082939268,\"repository_id\":1375165580,\"head_repository_id\":1375165580,\"head_branch\":\"codex/h2-01-04-intake-20261208\",\"head_sha\":\"7a5c9ca66ef4ff0271998af9f3c9b31494594655\"}}",
+    "checkout": "{\"sha\":\"7a5c9ca66ef4ff0271998af9f3c9b31494594655\",\"node_id\":\"C_kwDOUfdcjNoAKDdhNWM5Y2E2NmVmNGZmMDI3MTk5OGFmOWYzYzliMzE0OTQ1OTQ2NTU\",\"url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/commits/7a5c9ca66ef4ff0271998af9f3c9b31494594655\",\"html_url\":\"https://github.com/ZhiQiYang/geometry-axiom/commit/7a5c9ca66ef4ff0271998af9f3c9b31494594655\",\"author\":{\"name\":\"ZhiQiYang\",\"email\":\"59477728+ZhiQiYang@users.noreply.github.com\",\"date\":\"2026-12-08T12:08:39Z\"},\"committer\":{\"name\":\"ZhiQiYang\",\"email\":\"59477728+ZhiQiYang@users.noreply.github.com\",\"date\":\"2026-12-08T12:08:39Z\"},\"tree\":{\"sha\":\"c37016db77b70585a8f3185d8f78db8902527c65\",\"url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/trees/c37016db77b70585a8f3185d8f78db8902527c65\"},\"message\":\"ci(native): adopt official suite receipts for PR #566\\n\\nUse the unchanged native_registry.py import_ci_cost with official API originals\\nand original native-suite-measurement ZIPs. Full suite source/execution bindings\\nmatch the current branch; counts and observed seconds come from the originals.\\n\\npy:test_r03_notch_checker\\n  source head: 22e4f85d0e076034ee083fb183c6a9f1a708de7a\\n  run/job/artifact: 46204506451 / 141163962410 / 15287630162\\n  original ZIP SHA-256: d31776346bbecb6a9cb1031de99beaa0a265a6c87ecefba32084c151b17ebd17\\n  original report SHA-256: 94ae0c186959bc5382d0cfea073d4fc94f2780a47aea1c9120de004fb4265ad8\\n  observed seconds: 1.6947062015533447\\n  count: 13\\n\\nPlanning upper margins use max(1000, ceil(original seconds * 2) * 1000).\\nThe content-addressed evidence retains original API JSON, original ZIP bytes\\nand complete report bindings.\\n\\nValidation: original importer and every imported receipt recheck passed;\\nload_registry(allow_pending=True) passed; git diff --cached --check passed.\\nload_registry: blocked: R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session\\ntiming_profile: blocked: R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session\\nRemaining pending suites: node:framing_openings_session, node:framing_template_notch_session, node:framing_template_rbutt_session, node:h2_recipe_dispatch, py:test_framing_openings, py:test_framing_openings_composition, py:test_framing_template_notch, py:test_framing_template_rbutt, py:test_h2_recipe_dispatch, py:test_h2_shape_combinations.\\n\\nOnly importer-generated census, cost and source-receipt files change.\",\"parents\":[{\"sha\":\"76208916897a35ed38139f1871f07ff4c50e28bc\",\"url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/commits/76208916897a35ed38139f1871f07ff4c50e28bc\",\"html_url\":\"https://github.com/ZhiQiYang/geometry-axiom/commit/76208916897a35ed38139f1871f07ff4c50e28bc\"}],\"verification\":{\"verified\":false,\"reason\":\"unsigned\",\"signature\":null,\"payload\":null,\"verified_at\":null}}",
+    "job": "{\"id\":147535590189,\"run_id\":48082939268,\"workflow_name\":\"Native suite measurement\",\"head_branch\":\"codex/h2-01-04-intake-20261208\",\"run_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268\",\"run_attempt\":1,\"node_id\":\"CR_kwDOUfdcjM8AAAAiWc5zLQ\",\"head_sha\":\"7a5c9ca66ef4ff0271998af9f3c9b31494594655\",\"url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/jobs/147535590189\",\"html_url\":\"https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48082939268/job/147535590189\",\"status\":\"completed\",\"conclusion\":\"success\",\"created_at\":\"2026-12-08T14:34:06Z\",\"started_at\":\"2026-12-08T15:59:25Z\",\"completed_at\":\"2026-12-08T16:01:04Z\",\"name\":\"Measure one native suite\",\"steps\":[{\"name\":\"Set up job\",\"status\":\"completed\",\"conclusion\":\"success\",\"number\":1,\"started_at\":\"2026-12-08T15:59:25Z\",\"completed_at\":\"2026-12-08T15:59:26Z\"},{\"name\":\"Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\",\"status\":\"completed\",\"conclusion\":\"success\",\"number\":2,\"started_at\":\"2026-12-08T15:59:26Z\",\"completed_at\":\"2026-12-08T16:00:18Z\"},{\"name\":\"Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020\",\"status\":\"completed\",\"conclusion\":\"success\",\"number\":3,\"started_at\":\"2026-12-08T16:00:18Z\",\"completed_at\":\"2026-12-08T16:00:19Z\"},{\"name\":\"Run the exact suite and preserve its original result\",\"status\":\"completed\",\"conclusion\":\"success\",\"number\":4,\"started_at\":\"2026-12-08T16:00:19Z\",\"completed_at\":\"2026-12-08T16:01:01Z\"},{\"name\":\"Collect the exact suite logs beside its report\",\"status\":\"completed\",\"conclusion\":\"success\",\"number\":5,\"started_at\":\"2026-12-08T16:01:01Z\",\"completed_at\":\"2026-12-08T16:01:01Z\"},{\"name\":\"Preserve original measurement and suite logs\",\"status\":\"completed\",\"conclusion\":\"success\",\"number\":6,\"started_at\":\"2026-12-08T16:01:01Z\",\"completed_at\":\"2026-12-08T16:01:02Z\"},{\"name\":\"Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020\",\"status\":\"completed\",\"conclusion\":\"success\",\"number\":11,\"started_at\":\"2026-12-08T16:01:02Z\",\"completed_at\":\"2026-12-08T16:01:02Z\"},{\"name\":\"Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683\",\"status\":\"completed\",\"conclusion\":\"success\",\"number\":12,\"started_at\":\"2026-12-08T16:01:02Z\",\"completed_at\":\"2026-12-08T16:01:02Z\"},{\"name\":\"Complete job\",\"status\":\"completed\",\"conclusion\":\"success\",\"number\":13,\"started_at\":\"2026-12-08T16:01:02Z\",\"completed_at\":\"2026-12-08T16:01:02Z\"}],\"check_run_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/check-runs/147535590189\",\"labels\":[\"ubuntu-latest\"],\"runner_id\":1000038353,\"runner_name\":\"GitHub Actions 1000038353\",\"runner_group_id\":0,\"runner_group_name\":\"GitHub Actions\"}",
+    "run": "{\"id\":48082939268,\"name\":\"Native suite measurement\",\"node_id\":\"WFR_kwLOUfdcjM8AAAALMfdthA\",\"head_branch\":\"codex/h2-01-04-intake-20261208\",\"head_sha\":\"7a5c9ca66ef4ff0271998af9f3c9b31494594655\",\"path\":\".github/workflows/native-suite-measure.yml\",\"display_title\":\"Native suite measurement\",\"run_number\":254,\"event\":\"workflow_dispatch\",\"status\":\"completed\",\"conclusion\":\"success\",\"workflow_id\":426277400,\"check_suite_id\":129986123472,\"check_suite_node_id\":\"CS_kwDOUfdcjM8AAAAeQ8bW0A\",\"url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268\",\"html_url\":\"https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48082939268\",\"pull_requests\":[{\"url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/pulls/566\",\"id\":5707450740,\"number\":566,\"head\":{\"ref\":\"codex/h2-01-04-intake-20261208\",\"sha\":\"7a5c9ca66ef4ff0271998af9f3c9b31494594655\",\"repo\":{\"id\":1375165580,\"url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom\",\"name\":\"geometry-axiom\"}},\"base\":{\"ref\":\"main\",\"sha\":\"16f64b652bf9100c8db1d563dbba5b1c7f42a459\",\"repo\":{\"id\":1375165580,\"url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom\",\"name\":\"geometry-axiom\"}}}],\"created_at\":\"2026-12-08T14:34:05Z\",\"updated_at\":\"2026-12-08T16:01:05Z\",\"actor\":{\"login\":\"ZhiQiYang\",\"id\":59477728,\"node_id\":\"MDQ6VXNlcjU5NDc3NzI4\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/59477728?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/ZhiQiYang\",\"html_url\":\"https://github.com/ZhiQiYang\",\"followers_url\":\"https://api.github.com/users/ZhiQiYang/followers\",\"following_url\":\"https://api.github.com/users/ZhiQiYang/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/ZhiQiYang/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/ZhiQiYang/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/ZhiQiYang/subscriptions\",\"organizations_url\":\"https://api.github.com/users/ZhiQiYang/orgs\",\"repos_url\":\"https://api.github.com/users/ZhiQiYang/repos\",\"events_url\":\"https://api.github.com/users/ZhiQiYang/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/ZhiQiYang/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"run_attempt\":1,\"referenced_workflows\":[],\"run_started_at\":\"2026-12-08T14:34:05Z\",\"triggering_actor\":{\"login\":\"ZhiQiYang\",\"id\":59477728,\"node_id\":\"MDQ6VXNlcjU5NDc3NzI4\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/59477728?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/ZhiQiYang\",\"html_url\":\"https://github.com/ZhiQiYang\",\"followers_url\":\"https://api.github.com/users/ZhiQiYang/followers\",\"following_url\":\"https://api.github.com/users/ZhiQiYang/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/ZhiQiYang/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/ZhiQiYang/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/ZhiQiYang/subscriptions\",\"organizations_url\":\"https://api.github.com/users/ZhiQiYang/orgs\",\"repos_url\":\"https://api.github.com/users/ZhiQiYang/repos\",\"events_url\":\"https://api.github.com/users/ZhiQiYang/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/ZhiQiYang/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"jobs_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268/attempts/1/jobs\",\"logs_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268/attempts/1/logs\",\"check_suite_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/check-suites/129986123472\",\"artifacts_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268/artifacts\",\"cancel_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268/cancel\",\"rerun_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268/rerun\",\"previous_attempt_url\":null,\"workflow_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/workflows/426277400\",\"head_commit\":{\"id\":\"7a5c9ca66ef4ff0271998af9f3c9b31494594655\",\"tree_id\":\"c37016db77b70585a8f3185d8f78db8902527c65\",\"message\":\"ci(native): adopt official suite receipts for PR #566\\n\\nUse the unchanged native_registry.py import_ci_cost with official API originals\\nand original native-suite-measurement ZIPs. Full suite source/execution bindings\\nmatch the current branch; counts and observed seconds come from the originals.\\n\\npy:test_r03_notch_checker\\n  source head: 22e4f85d0e076034ee083fb183c6a9f1a708de7a\\n  run/job/artifact: 46204506451 / 141163962410 / 15287630162\\n  original ZIP SHA-256: d31776346bbecb6a9cb1031de99beaa0a265a6c87ecefba32084c151b17ebd17\\n  original report SHA-256: 94ae0c186959bc5382d0cfea073d4fc94f2780a47aea1c9120de004fb4265ad8\\n  observed seconds: 1.6947062015533447\\n  count: 13\\n\\nPlanning upper margins use max(1000, ceil(original seconds * 2) * 1000).\\nThe content-addressed evidence retains original API JSON, original ZIP bytes\\nand complete report bindings.\\n\\nValidation: original importer and every imported receipt recheck passed;\\nload_registry(allow_pending=True) passed; git diff --cached --check passed.\\nload_registry: blocked: R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session\\ntiming_profile: blocked: R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session\\nRemaining pending suites: node:framing_openings_session, node:framing_template_notch_session, node:framing_template_rbutt_session, node:h2_recipe_dispatch, py:test_framing_openings, py:test_framing_openings_composition, py:test_framing_template_notch, py:test_framing_template_rbutt, py:test_h2_recipe_dispatch, py:test_h2_shape_combinations.\\n\\nOnly importer-generated census, cost and source-receipt files change.\",\"timestamp\":\"2026-12-08T12:08:39Z\",\"author\":{\"name\":\"ZhiQiYang\",\"email\":\"59477728+ZhiQiYang@users.noreply.github.com\"},\"committer\":{\"name\":\"ZhiQiYang\",\"email\":\"59477728+ZhiQiYang@users.noreply.github.com\"}},\"repository\":{\"id\":1375165580,\"node_id\":\"R_kgDOUfdcjA\",\"name\":\"geometry-axiom\",\"full_name\":\"ZhiQiYang/geometry-axiom\",\"private\":false,\"owner\":{\"login\":\"ZhiQiYang\",\"id\":59477728,\"node_id\":\"MDQ6VXNlcjU5NDc3NzI4\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/59477728?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/ZhiQiYang\",\"html_url\":\"https://github.com/ZhiQiYang\",\"followers_url\":\"https://api.github.com/users/ZhiQiYang/followers\",\"following_url\":\"https://api.github.com/users/ZhiQiYang/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/ZhiQiYang/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/ZhiQiYang/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/ZhiQiYang/subscriptions\",\"organizations_url\":\"https://api.github.com/users/ZhiQiYang/orgs\",\"repos_url\":\"https://api.github.com/users/ZhiQiYang/repos\",\"events_url\":\"https://api.github.com/users/ZhiQiYang/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/ZhiQiYang/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"html_url\":\"https://github.com/ZhiQiYang/geometry-axiom\",\"description\":\"Geometry model and editor governed by explicit axioms, with reference-based placement and verified implementation.\",\"fork\":false,\"url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom\",\"forks_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/forks\",\"keys_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/keys{/key_id}\",\"collaborators_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/collaborators{/collaborator}\",\"teams_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/teams\",\"hooks_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/hooks\",\"issue_events_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/issues/events{/number}\",\"events_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/events\",\"assignees_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/assignees{/user}\",\"branches_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/branches{/branch}\",\"tags_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/tags\",\"blobs_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/blobs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/tags{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/refs{/sha}\",\"trees_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/trees{/sha}\",\"statuses_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/statuses/{sha}\",\"languages_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/languages\",\"stargazers_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/stargazers\",\"contributors_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/contributors\",\"subscribers_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/subscribers\",\"subscription_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/subscription\",\"commits_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/commits{/sha}\",\"git_commits_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/commits{/sha}\",\"comments_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/comments{/number}\",\"issue_comment_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/issues/comments{/number}\",\"contents_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/contents/{+path}\",\"compare_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/compare/{base}...{head}\",\"merges_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/merges\",\"archive_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/{archive_format}{/ref}\",\"downloads_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/downloads\",\"issues_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/issues{/number}\",\"pulls_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/pulls{/number}\",\"milestones_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/notifications{?since,all,participating}\",\"labels_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/labels{/name}\",\"releases_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/releases{/id}\",\"deployments_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/deployments\"},\"head_repository\":{\"id\":1375165580,\"node_id\":\"R_kgDOUfdcjA\",\"name\":\"geometry-axiom\",\"full_name\":\"ZhiQiYang/geometry-axiom\",\"private\":false,\"owner\":{\"login\":\"ZhiQiYang\",\"id\":59477728,\"node_id\":\"MDQ6VXNlcjU5NDc3NzI4\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/59477728?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/ZhiQiYang\",\"html_url\":\"https://github.com/ZhiQiYang\",\"followers_url\":\"https://api.github.com/users/ZhiQiYang/followers\",\"following_url\":\"https://api.github.com/users/ZhiQiYang/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/ZhiQiYang/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/ZhiQiYang/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/ZhiQiYang/subscriptions\",\"organizations_url\":\"https://api.github.com/users/ZhiQiYang/orgs\",\"repos_url\":\"https://api.github.com/users/ZhiQiYang/repos\",\"events_url\":\"https://api.github.com/users/ZhiQiYang/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/ZhiQiYang/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"html_url\":\"https://github.com/ZhiQiYang/geometry-axiom\",\"description\":\"Geometry model and editor governed by explicit axioms, with reference-based placement and verified implementation.\",\"fork\":false,\"url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom\",\"forks_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/forks\",\"keys_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/keys{/key_id}\",\"collaborators_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/collaborators{/collaborator}\",\"teams_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/teams\",\"hooks_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/hooks\",\"issue_events_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/issues/events{/number}\",\"events_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/events\",\"assignees_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/assignees{/user}\",\"branches_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/branches{/branch}\",\"tags_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/tags\",\"blobs_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/blobs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/tags{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/refs{/sha}\",\"trees_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/trees{/sha}\",\"statuses_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/statuses/{sha}\",\"languages_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/languages\",\"stargazers_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/stargazers\",\"contributors_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/contributors\",\"subscribers_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/subscribers\",\"subscription_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/subscription\",\"commits_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/commits{/sha}\",\"git_commits_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/commits{/sha}\",\"comments_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/comments{/number}\",\"issue_comment_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/issues/comments{/number}\",\"contents_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/contents/{+path}\",\"compare_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/compare/{base}...{head}\",\"merges_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/merges\",\"archive_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/{archive_format}{/ref}\",\"downloads_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/downloads\",\"issues_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/issues{/number}\",\"pulls_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/pulls{/number}\",\"milestones_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/notifications{?since,all,participating}\",\"labels_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/labels{/name}\",\"releases_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/releases{/id}\",\"deployments_url\":\"https://api.github.com/repos/ZhiQiYang/geometry-axiom/deployments\"}}"
+  },
+  "archive_base64": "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",
+  "artifact": {
+    "archive_download_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/16185633563/zip",
+    "created_at": "2026-12-08T16:01:02Z",
+    "digest": "sha256:40604ad3037170a2055c4f87cdc07ac72b51389eee7d1778a3593fbcbd6dc413",
+    "expired": false,
+    "expires_at": "2026-12-22T16:01:01Z",
+    "id": 16185633563,
+    "name": "native-suite-measurement",
+    "node_id": "MDg6QXJ0aWZhY3QxNjE4NTYzMzU2Mw==",
+    "size_in_bytes": 1532,
+    "updated_at": "2026-12-08T16:01:02Z",
+    "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/artifacts/16185633563",
+    "workflow_run": {
+      "head_branch": "codex/h2-01-04-intake-20261208",
+      "head_repository_id": 1375165580,
+      "head_sha": "7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+      "id": 48082939268,
+      "repository_id": 1375165580
+    }
+  },
+  "checkout": {
+    "author": {
+      "date": "2026-12-08T12:08:39Z",
+      "email": "59477728+ZhiQiYang@users.noreply.github.com",
+      "name": "ZhiQiYang"
+    },
+    "committer": {
+      "date": "2026-12-08T12:08:39Z",
+      "email": "59477728+ZhiQiYang@users.noreply.github.com",
+      "name": "ZhiQiYang"
+    },
+    "html_url": "https://github.com/ZhiQiYang/geometry-axiom/commit/7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+    "message": "ci(native): adopt official suite receipts for PR #566\n\nUse the unchanged native_registry.py import_ci_cost with official API originals\nand original native-suite-measurement ZIPs. Full suite source/execution bindings\nmatch the current branch; counts and observed seconds come from the originals.\n\npy:test_r03_notch_checker\n  source head: 22e4f85d0e076034ee083fb183c6a9f1a708de7a\n  run/job/artifact: 46204506451 / 141163962410 / 15287630162\n  original ZIP SHA-256: d31776346bbecb6a9cb1031de99beaa0a265a6c87ecefba32084c151b17ebd17\n  original report SHA-256: 94ae0c186959bc5382d0cfea073d4fc94f2780a47aea1c9120de004fb4265ad8\n  observed seconds: 1.6947062015533447\n  count: 13\n\nPlanning upper margins use max(1000, ceil(original seconds * 2) * 1000).\nThe content-addressed evidence retains original API JSON, original ZIP bytes\nand complete report bindings.\n\nValidation: original importer and every imported receipt recheck passed;\nload_registry(allow_pending=True) passed; git diff --cached --check passed.\nload_registry: blocked: R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session\ntiming_profile: blocked: R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session\nRemaining pending suites: node:framing_openings_session, node:framing_template_notch_session, node:framing_template_rbutt_session, node:h2_recipe_dispatch, py:test_framing_openings, py:test_framing_openings_composition, py:test_framing_template_notch, py:test_framing_template_rbutt, py:test_h2_recipe_dispatch, py:test_h2_shape_combinations.\n\nOnly importer-generated census, cost and source-receipt files change.",
+    "node_id": "C_kwDOUfdcjNoAKDdhNWM5Y2E2NmVmNGZmMDI3MTk5OGFmOWYzYzliMzE0OTQ1OTQ2NTU",
+    "parents": [
+      {
+        "html_url": "https://github.com/ZhiQiYang/geometry-axiom/commit/76208916897a35ed38139f1871f07ff4c50e28bc",
+        "sha": "76208916897a35ed38139f1871f07ff4c50e28bc",
+        "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/commits/76208916897a35ed38139f1871f07ff4c50e28bc"
+      }
+    ],
+    "sha": "7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+    "tree": {
+      "sha": "c37016db77b70585a8f3185d8f78db8902527c65",
+      "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/trees/c37016db77b70585a8f3185d8f78db8902527c65"
+    },
+    "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/commits/7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+    "verification": {
+      "payload": null,
+      "reason": "unsigned",
+      "signature": null,
+      "verified": false,
+      "verified_at": null
+    }
+  },
+  "job": {
+    "check_run_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/check-runs/147535590189",
+    "completed_at": "2026-12-08T16:01:04Z",
+    "conclusion": "success",
+    "created_at": "2026-12-08T14:34:06Z",
+    "head_branch": "codex/h2-01-04-intake-20261208",
+    "head_sha": "7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+    "html_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48082939268/job/147535590189",
+    "id": 147535590189,
+    "labels": [
+      "ubuntu-latest"
+    ],
+    "name": "Measure one native suite",
+    "node_id": "CR_kwDOUfdcjM8AAAAiWc5zLQ",
+    "run_attempt": 1,
+    "run_id": 48082939268,
+    "run_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268",
+    "runner_group_id": 0,
+    "runner_group_name": "GitHub Actions",
+    "runner_id": 1000038353,
+    "runner_name": "GitHub Actions 1000038353",
+    "started_at": "2026-12-08T15:59:25Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completed_at": "2026-12-08T15:59:26Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-12-08T15:59:25Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-08T16:00:18Z",
+        "conclusion": "success",
+        "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 2,
+        "started_at": "2026-12-08T15:59:26Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-08T16:00:19Z",
+        "conclusion": "success",
+        "name": "Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "number": 3,
+        "started_at": "2026-12-08T16:00:18Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-08T16:01:01Z",
+        "conclusion": "success",
+        "name": "Run the exact suite and preserve its original result",
+        "number": 4,
+        "started_at": "2026-12-08T16:00:19Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-08T16:01:01Z",
+        "conclusion": "success",
+        "name": "Collect the exact suite logs beside its report",
+        "number": 5,
+        "started_at": "2026-12-08T16:01:01Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-08T16:01:02Z",
+        "conclusion": "success",
+        "name": "Preserve original measurement and suite logs",
+        "number": 6,
+        "started_at": "2026-12-08T16:01:01Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-08T16:01:02Z",
+        "conclusion": "success",
+        "name": "Post Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+        "number": 11,
+        "started_at": "2026-12-08T16:01:02Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-08T16:01:02Z",
+        "conclusion": "success",
+        "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+        "number": 12,
+        "started_at": "2026-12-08T16:01:02Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-12-08T16:01:02Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 13,
+        "started_at": "2026-12-08T16:01:02Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/jobs/147535590189",
+    "workflow_name": "Native suite measurement"
+  },
+  "member": "report.json",
+  "report": {
+    "acceptance": false,
+    "census_pending": true,
+    "ci_job": "measure",
+    "ci_run_attempt": "1",
+    "ci_run_id": "48082939268",
+    "commit_sha": "7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+    "exit_code": 0,
+    "expected_candidate": {
+      "count": 16,
+      "mode": "count",
+      "unit": "test"
+    },
+    "expected_problems": [],
+    "expected_sha256": "61ebd433d34c6c22ab9ea780b258e48d2763ca25c72e8ccf8cc25c059b4fe24f",
+    "registry_errors": [],
+    "rows": [
+      {
+        "allowed_skips": 0,
+        "counted": true,
+        "crashed": false,
+        "env_problem": false,
+        "expected_problem": "",
+        "failed": 0,
+        "name": "py:test_framing_template_notch",
+        "passed": 16,
+        "process_exit_code": 0,
+        "ran": true,
+        "seconds": 20.650877475738525,
+        "skipped": 0,
+        "total": 16
+      }
+    ],
+    "schema": "geometry-native-measurement/1",
+    "seconds": 41.533306149,
+    "selected": [
+      "py:test_framing_template_notch"
+    ],
+    "shard": null,
+    "source_stable": true,
+    "suite_binding": {
+      "declaration_sha256": "c072b7cc16668340ce3f160662214cfdf29ea1ed32f4fd025e8336d6cf011fea",
+      "files": {
+        "tests/test_framing_template_notch.py": {
+          "bytes": 28665,
+          "lf_sha256": "cccb1d7f6a3f6c5e73c741b072b709a03db23aa2aeb5864fbbf27a85fbc4c7fc",
+          "sha256": "cccb1d7f6a3f6c5e73c741b072b709a03db23aa2aeb5864fbbf27a85fbc4c7fc"
+        }
+      },
+      "name": "py:test_framing_template_notch"
+    },
+    "timings_sha256": null,
+    "universe": [
+      "py:test_framing_template_notch"
+    ]
+  },
+  "run": {
+    "actor": {
+      "avatar_url": "https://avatars.githubusercontent.com/u/59477728?v=4",
+      "events_url": "https://api.github.com/users/ZhiQiYang/events{/privacy}",
+      "followers_url": "https://api.github.com/users/ZhiQiYang/followers",
+      "following_url": "https://api.github.com/users/ZhiQiYang/following{/other_user}",
+      "gists_url": "https://api.github.com/users/ZhiQiYang/gists{/gist_id}",
+      "gravatar_id": "",
+      "html_url": "https://github.com/ZhiQiYang",
+      "id": 59477728,
+      "login": "ZhiQiYang",
+      "node_id": "MDQ6VXNlcjU5NDc3NzI4",
+      "organizations_url": "https://api.github.com/users/ZhiQiYang/orgs",
+      "received_events_url": "https://api.github.com/users/ZhiQiYang/received_events",
+      "repos_url": "https://api.github.com/users/ZhiQiYang/repos",
+      "site_admin": false,
+      "starred_url": "https://api.github.com/users/ZhiQiYang/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/ZhiQiYang/subscriptions",
+      "type": "User",
+      "url": "https://api.github.com/users/ZhiQiYang",
+      "user_view_type": "public"
+    },
+    "artifacts_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268/artifacts",
+    "cancel_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268/cancel",
+    "check_suite_id": 129986123472,
+    "check_suite_node_id": "CS_kwDOUfdcjM8AAAAeQ8bW0A",
+    "check_suite_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/check-suites/129986123472",
+    "conclusion": "success",
+    "created_at": "2026-12-08T14:34:05Z",
+    "display_title": "Native suite measurement",
+    "event": "workflow_dispatch",
+    "head_branch": "codex/h2-01-04-intake-20261208",
+    "head_commit": {
+      "author": {
+        "email": "59477728+ZhiQiYang@users.noreply.github.com",
+        "name": "ZhiQiYang"
+      },
+      "committer": {
+        "email": "59477728+ZhiQiYang@users.noreply.github.com",
+        "name": "ZhiQiYang"
+      },
+      "id": "7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+      "message": "ci(native): adopt official suite receipts for PR #566\n\nUse the unchanged native_registry.py import_ci_cost with official API originals\nand original native-suite-measurement ZIPs. Full suite source/execution bindings\nmatch the current branch; counts and observed seconds come from the originals.\n\npy:test_r03_notch_checker\n  source head: 22e4f85d0e076034ee083fb183c6a9f1a708de7a\n  run/job/artifact: 46204506451 / 141163962410 / 15287630162\n  original ZIP SHA-256: d31776346bbecb6a9cb1031de99beaa0a265a6c87ecefba32084c151b17ebd17\n  original report SHA-256: 94ae0c186959bc5382d0cfea073d4fc94f2780a47aea1c9120de004fb4265ad8\n  observed seconds: 1.6947062015533447\n  count: 13\n\nPlanning upper margins use max(1000, ceil(original seconds * 2) * 1000).\nThe content-addressed evidence retains original API JSON, original ZIP bytes\nand complete report bindings.\n\nValidation: original importer and every imported receipt recheck passed;\nload_registry(allow_pending=True) passed; git diff --cached --check passed.\nload_registry: blocked: R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session\ntiming_profile: blocked: R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session\nRemaining pending suites: node:framing_openings_session, node:framing_template_notch_session, node:framing_template_rbutt_session, node:h2_recipe_dispatch, py:test_framing_openings, py:test_framing_openings_composition, py:test_framing_template_notch, py:test_framing_template_rbutt, py:test_h2_recipe_dispatch, py:test_h2_shape_combinations.\n\nOnly importer-generated census, cost and source-receipt files change.",
+      "timestamp": "2026-12-08T12:08:39Z",
+      "tree_id": "c37016db77b70585a8f3185d8f78db8902527c65"
+    },
+    "head_repository": {
+      "archive_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/{archive_format}{/ref}",
+      "assignees_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/assignees{/user}",
+      "blobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/blobs{/sha}",
+      "branches_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/branches{/branch}",
+      "collaborators_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/collaborators{/collaborator}",
+      "comments_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/comments{/number}",
+      "commits_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/commits{/sha}",
+      "compare_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/compare/{base}...{head}",
+      "contents_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/contents/{+path}",
+      "contributors_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/contributors",
+      "deployments_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/deployments",
+      "description": "Geometry model and editor governed by explicit axioms, with reference-based placement and verified implementation.",
+      "downloads_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/downloads",
+      "events_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/events",
+      "fork": false,
+      "forks_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/forks",
+      "full_name": "ZhiQiYang/geometry-axiom",
+      "git_commits_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/commits{/sha}",
+      "git_refs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/refs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/tags{/sha}",
+      "hooks_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/hooks",
+      "html_url": "https://github.com/ZhiQiYang/geometry-axiom",
+      "id": 1375165580,
+      "issue_comment_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/issues/comments{/number}",
+      "issue_events_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/issues/events{/number}",
+      "issues_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/issues{/number}",
+      "keys_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/keys{/key_id}",
+      "labels_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/labels{/name}",
+      "languages_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/languages",
+      "merges_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/merges",
+      "milestones_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/milestones{/number}",
+      "name": "geometry-axiom",
+      "node_id": "R_kgDOUfdcjA",
+      "notifications_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/notifications{?since,all,participating}",
+      "owner": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/59477728?v=4",
+        "events_url": "https://api.github.com/users/ZhiQiYang/events{/privacy}",
+        "followers_url": "https://api.github.com/users/ZhiQiYang/followers",
+        "following_url": "https://api.github.com/users/ZhiQiYang/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ZhiQiYang/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/ZhiQiYang",
+        "id": 59477728,
+        "login": "ZhiQiYang",
+        "node_id": "MDQ6VXNlcjU5NDc3NzI4",
+        "organizations_url": "https://api.github.com/users/ZhiQiYang/orgs",
+        "received_events_url": "https://api.github.com/users/ZhiQiYang/received_events",
+        "repos_url": "https://api.github.com/users/ZhiQiYang/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/ZhiQiYang/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ZhiQiYang/subscriptions",
+        "type": "User",
+        "url": "https://api.github.com/users/ZhiQiYang",
+        "user_view_type": "public"
+      },
+      "private": false,
+      "pulls_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/pulls{/number}",
+      "releases_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/releases{/id}",
+      "stargazers_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/stargazers",
+      "statuses_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/statuses/{sha}",
+      "subscribers_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/subscribers",
+      "subscription_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/subscription",
+      "tags_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/tags",
+      "teams_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/teams",
+      "trees_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/trees{/sha}",
+      "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom"
+    },
+    "head_sha": "7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+    "html_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48082939268",
+    "id": 48082939268,
+    "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268/attempts/1/jobs",
+    "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268/attempts/1/logs",
+    "name": "Native suite measurement",
+    "node_id": "WFR_kwLOUfdcjM8AAAALMfdthA",
+    "path": ".github/workflows/native-suite-measure.yml",
+    "previous_attempt_url": null,
+    "pull_requests": [
+      {
+        "base": {
+          "ref": "main",
+          "repo": {
+            "id": 1375165580,
+            "name": "geometry-axiom",
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom"
+          },
+          "sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+        },
+        "head": {
+          "ref": "codex/h2-01-04-intake-20261208",
+          "repo": {
+            "id": 1375165580,
+            "name": "geometry-axiom",
+            "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom"
+          },
+          "sha": "7a5c9ca66ef4ff0271998af9f3c9b31494594655"
+        },
+        "id": 5707450740,
+        "number": 566,
+        "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/pulls/566"
+      }
+    ],
+    "referenced_workflows": [],
+    "repository": {
+      "archive_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/{archive_format}{/ref}",
+      "assignees_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/assignees{/user}",
+      "blobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/blobs{/sha}",
+      "branches_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/branches{/branch}",
+      "collaborators_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/collaborators{/collaborator}",
+      "comments_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/comments{/number}",
+      "commits_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/commits{/sha}",
+      "compare_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/compare/{base}...{head}",
+      "contents_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/contents/{+path}",
+      "contributors_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/contributors",
+      "deployments_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/deployments",
+      "description": "Geometry model and editor governed by explicit axioms, with reference-based placement and verified implementation.",
+      "downloads_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/downloads",
+      "events_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/events",
+      "fork": false,
+      "forks_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/forks",
+      "full_name": "ZhiQiYang/geometry-axiom",
+      "git_commits_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/commits{/sha}",
+      "git_refs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/refs{/sha}",
+      "git_tags_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/tags{/sha}",
+      "hooks_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/hooks",
+      "html_url": "https://github.com/ZhiQiYang/geometry-axiom",
+      "id": 1375165580,
+      "issue_comment_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/issues/comments{/number}",
+      "issue_events_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/issues/events{/number}",
+      "issues_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/issues{/number}",
+      "keys_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/keys{/key_id}",
+      "labels_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/labels{/name}",
+      "languages_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/languages",
+      "merges_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/merges",
+      "milestones_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/milestones{/number}",
+      "name": "geometry-axiom",
+      "node_id": "R_kgDOUfdcjA",
+      "notifications_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/notifications{?since,all,participating}",
+      "owner": {
+        "avatar_url": "https://avatars.githubusercontent.com/u/59477728?v=4",
+        "events_url": "https://api.github.com/users/ZhiQiYang/events{/privacy}",
+        "followers_url": "https://api.github.com/users/ZhiQiYang/followers",
+        "following_url": "https://api.github.com/users/ZhiQiYang/following{/other_user}",
+        "gists_url": "https://api.github.com/users/ZhiQiYang/gists{/gist_id}",
+        "gravatar_id": "",
+        "html_url": "https://github.com/ZhiQiYang",
+        "id": 59477728,
+        "login": "ZhiQiYang",
+        "node_id": "MDQ6VXNlcjU5NDc3NzI4",
+        "organizations_url": "https://api.github.com/users/ZhiQiYang/orgs",
+        "received_events_url": "https://api.github.com/users/ZhiQiYang/received_events",
+        "repos_url": "https://api.github.com/users/ZhiQiYang/repos",
+        "site_admin": false,
+        "starred_url": "https://api.github.com/users/ZhiQiYang/starred{/owner}{/repo}",
+        "subscriptions_url": "https://api.github.com/users/ZhiQiYang/subscriptions",
+        "type": "User",
+        "url": "https://api.github.com/users/ZhiQiYang",
+        "user_view_type": "public"
+      },
+      "private": false,
+      "pulls_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/pulls{/number}",
+      "releases_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/releases{/id}",
+      "stargazers_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/stargazers",
+      "statuses_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/statuses/{sha}",
+      "subscribers_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/subscribers",
+      "subscription_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/subscription",
+      "tags_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/tags",
+      "teams_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/teams",
+      "trees_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/git/trees{/sha}",
+      "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom"
+    },
+    "rerun_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268/rerun",
+    "run_attempt": 1,
+    "run_number": 254,
+    "run_started_at": "2026-12-08T14:34:05Z",
+    "status": "completed",
+    "triggering_actor": {
+      "avatar_url": "https://avatars.githubusercontent.com/u/59477728?v=4",
+      "events_url": "https://api.github.com/users/ZhiQiYang/events{/privacy}",
+      "followers_url": "https://api.github.com/users/ZhiQiYang/followers",
+      "following_url": "https://api.github.com/users/ZhiQiYang/following{/other_user}",
+      "gists_url": "https://api.github.com/users/ZhiQiYang/gists{/gist_id}",
+      "gravatar_id": "",
+      "html_url": "https://github.com/ZhiQiYang",
+      "id": 59477728,
+      "login": "ZhiQiYang",
+      "node_id": "MDQ6VXNlcjU5NDc3NzI4",
+      "organizations_url": "https://api.github.com/users/ZhiQiYang/orgs",
+      "received_events_url": "https://api.github.com/users/ZhiQiYang/received_events",
+      "repos_url": "https://api.github.com/users/ZhiQiYang/repos",
+      "site_admin": false,
+      "starred_url": "https://api.github.com/users/ZhiQiYang/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/ZhiQiYang/subscriptions",
+      "type": "User",
+      "url": "https://api.github.com/users/ZhiQiYang",
+      "user_view_type": "public"
+    },
+    "updated_at": "2026-12-08T16:01:05Z",
+    "url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48082939268",
+    "workflow_id": 426277400,
+    "workflow_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/workflows/426277400"
+  },
+  "schema": "geometry-native-ci-receipt/1"
+}

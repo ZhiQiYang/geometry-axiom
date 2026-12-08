@@ -1,0 +1,315 @@
+{
+  "guideCount": 2,
+  "id": "rectangle_seed_v2",
+  "input": {
+    "ceiling_z": 2500,
+    "layout": {
+      "A": "x",
+      "a_start": "min",
+      "b_start": "min"
+    },
+    "obstacles": [],
+    "outer": [
+      [
+        0,
+        0
+      ],
+      [
+        3740,
+        0
+      ],
+      [
+        3740,
+        1000
+      ],
+      [
+        0,
+        1000
+      ]
+    ],
+    "params": {
+      "L": 1830,
+      "M": 367,
+      "P": 915,
+      "X": 8,
+      "gap": 2,
+      "h": 33,
+      "min_piece": 27,
+      "t": 6,
+      "w": 27
+    }
+  },
+  "kind": null,
+  "marks": [
+    367,
+    734
+  ],
+  "members": [
+    {
+      "axis": "x",
+      "kind": "boundary",
+      "length": 3740,
+      "priority": 1,
+      "rect": [
+        0,
+        0,
+        3740,
+        27
+      ],
+      "role": "boundary"
+    },
+    {
+      "axis": "x",
+      "kind": "boundary",
+      "length": 3740,
+      "priority": 1,
+      "rect": [
+        0,
+        973,
+        3740,
+        1000
+      ],
+      "role": "boundary"
+    },
+    {
+      "axis": "y",
+      "kind": "main",
+      "length": 946,
+      "priority": 2,
+      "rect": [
+        903,
+        27,
+        930,
+        973
+      ],
+      "role": "primary"
+    },
+    {
+      "axis": "y",
+      "kind": "main",
+      "length": 946,
+      "priority": 2,
+      "rect": [
+        1820,
+        27,
+        1847,
+        973
+      ],
+      "role": "primary"
+    },
+    {
+      "axis": "y",
+      "kind": "main",
+      "length": 946,
+      "priority": 2,
+      "rect": [
+        2737,
+        27,
+        2764,
+        973
+      ],
+      "role": "primary"
+    },
+    {
+      "axis": "y",
+      "kind": "main",
+      "length": 946,
+      "priority": 2,
+      "rect": [
+        3654,
+        27,
+        3681,
+        973
+      ],
+      "role": "primary"
+    },
+    {
+      "axis": "y",
+      "kind": "rc_parallel",
+      "length": 946,
+      "priority": 2,
+      "rect": [
+        0,
+        27,
+        27,
+        973
+      ],
+      "role": "primary"
+    },
+    {
+      "axis": "y",
+      "kind": "rc_parallel",
+      "length": 946,
+      "priority": 2,
+      "rect": [
+        3713,
+        27,
+        3740,
+        973
+      ],
+      "role": "primary"
+    },
+    {
+      "axis": "x",
+      "kind": "secondary:mark",
+      "length": 876,
+      "priority": 3,
+      "rect": [
+        27,
+        354,
+        903,
+        381
+      ],
+      "role": "secondary"
+    },
+    {
+      "axis": "x",
+      "kind": "secondary:mark",
+      "length": 876,
+      "priority": 3,
+      "rect": [
+        27,
+        721,
+        903,
+        748
+      ],
+      "role": "secondary"
+    },
+    {
+      "axis": "x",
+      "kind": "secondary:mark",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        930,
+        354,
+        1820,
+        381
+      ],
+      "role": "secondary"
+    },
+    {
+      "axis": "x",
+      "kind": "secondary:mark",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        930,
+        721,
+        1820,
+        748
+      ],
+      "role": "secondary"
+    },
+    {
+      "axis": "x",
+      "kind": "secondary:mark",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        1847,
+        354,
+        2737,
+        381
+      ],
+      "role": "secondary"
+    },
+    {
+      "axis": "x",
+      "kind": "secondary:mark",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        1847,
+        721,
+        2737,
+        748
+      ],
+      "role": "secondary"
+    },
+    {
+      "axis": "x",
+      "kind": "secondary:mark",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        2764,
+        354,
+        3654,
+        381
+      ],
+      "role": "secondary"
+    },
+    {
+      "axis": "x",
+      "kind": "secondary:mark",
+      "length": 890,
+      "priority": 3,
+      "rect": [
+        2764,
+        721,
+        3654,
+        748
+      ],
+      "role": "secondary"
+    },
+    {
+      "axis": "x",
+      "kind": "secondary:mark",
+      "length": 32,
+      "priority": 3,
+      "rect": [
+        3681,
+        354,
+        3713,
+        381
+      ],
+      "role": "secondary"
+    },
+    {
+      "axis": "x",
+      "kind": "secondary:mark",
+      "length": 32,
+      "priority": 3,
+      "rect": [
+        3681,
+        721,
+        3713,
+        748
+      ],
+      "role": "secondary"
+    }
+  ],
+  "oracle": {
+    "independentFailures": [],
+    "policies": {
+      "mark_mode": "fixed_jig",
+      "opening_rule": "g_research",
+      "r_butt": false,
+      "seam_retreat": "none"
+    },
+    "status": "geometry_ok"
+  },
+  "rect": null,
+  "schema": "r03q-y1-seed-fixture/1",
+  "sources": {
+    "geometry-core/framing-template/oracle/framing_oracle.py": "7aa56990aa36abab695aee816c64710ffa60974cf1880879634885259406b359",
+    "tests/diagnostics/r03_openings_q_oracle/adapter.py": "c3ce14bcc102928f998b4f648602960508a9bcb474480575de15b4f61879daae",
+    "tests/diagnostics/r03_openings_q_oracle/fixtures.py": "7f3b3ace0dfbc9dcc8e0a009c3519bf264df2dad2af63c70b1fe877695c2eb07",
+    "tests/diagnostics/r03_openings_q_oracle/obstacle_check.py": "e5a906eb986cab31485287235b838c51c829f3a1d976b4c5fcc02f9ec170ef26",
+    "tests/diagnostics/r03_openings_q_oracle/obstacle_oracle.py": "40458176160c02a1c119bf791f1466512e9ba096965f79292cabb14c35c73f55",
+    "tests/diagnostics/r03q_seed_fixture.py": "52661ca5af682cc01e89717ce8b9eb424d0aa321464a529391349c4cf0f98841",
+    "tests/r03_composition/__init__.py": "44f2425dc3a741e7fe4c5d8f35454e00ce80d6e1b51c240614dfaa20808a5e5c",
+    "tests/r03_composition/api.py": "8be626c271678d4c157acf233e3cf313b0f59e8bf82d4802948e23455ffd9855",
+    "tests/r03_composition/checker.py": "b2471fde0ef1a020893c40aae0d5f5f242017f7803b013e98bba3d37b8caf465",
+    "tests/r03_composition/checker_geometry.py": "c158c4fe3c4c500716c42e4d58a07d3736e769486c2c6966e0b25f5e69102f59",
+    "tests/r03_composition/contract.py": "b419fcf4ccc5895f9be013e7e42abca20bdc10dfc7f5c2d8ff64f027bd98e111",
+    "tests/r03_composition/generator.py": "0dae38aae1871d0741e3d7611958a73df029b7c96b32696af5e32a6a4bb24e4f",
+    "tests/r03_composition/geometry_helpers.py": "b2c4abe5033c2236c121a793ee59b7b9dff65f7fc75cc9fd64a18d4892d2cde2"
+  },
+  "template": {
+    "id": "flat-ceiling",
+    "policyFingerprint": "3641dec4060cfcf062e2f1d55f341ecb5ae5023da4a4d8a3aba2c3c4110b6d58",
+    "version": 2
+  }
+}

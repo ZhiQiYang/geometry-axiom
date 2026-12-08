@@ -300,7 +300,7 @@ test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   const before=JSON.stringify(current),expected=structuredClone(current.golden);
   // P2057 (W7 beam, main 2676756a) is a later registered module that the original
   // registeredBeforeTouch projects away like every non-retained extension.
-  for(const id of ['P2055','P20551','P9998','P1231','P2057','P5121','P4921','P5191']){expected.total-=expected.sections[id];delete expected.sections[id];}
+  for(const id of ['P2055','P20551','P9998','P1231','P2057','P5121','P4921','P5191','P2053','P20531','P20550']){expected.total-=expected.sections[id];delete expected.sections[id];}
   for(const file of ['tests/test_canvas_shards.js','tests/test_boundary_pair_browser_scope.js']){
     const text=fs.readFileSync(path.join(root,file),'utf8'),line=text.split('\n').find(row=>/^\s*const touchInput\s*=/.test(row));
     assert.ok(line,'R205D_HISTORY_ORIGINAL_CALL_SITE');
