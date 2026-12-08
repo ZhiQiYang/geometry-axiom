@@ -233,7 +233,7 @@
     const recordName=scope=>{const record=value.records.find(item=>item.id===scope.recordId);return record?(record.name||record.id):(scope.snapshot?.name||scope.recordId);};
     // D51c（:1012）同一附件有房間高度與 RC 紀錄；範圍不全是房間高度時改稱「補資料」（面板名稱）。D51c（:1020）矛盾逐欄寫明。
     const noun=review.scope.every(scope=>(scope.snapshot?.kind||value.records.find(item=>item.id===scope.recordId)?.kind)==='room-height')?'房間高度':'補資料';
-    const why=item=>item.reason==='missing-value'?'缺值':item.detail==='contradiction'?'矛盾':'需複核';
+    const why=item=>item.detail==='contradiction'?'矛盾':reasons[item.reason];
     // D51b（:1006）已採用列可只供部分欄位或僅供人工核對來源；多列供值時逐欄標出紀錄名稱。決策包第 13 題。
     const supplying=adopted.filter(scope=>scope.uses.length),sourceOnly=adopted.filter(scope=>!scope.uses.length);
     const prefix=scope=>supplying.length>1?recordName(scope)+' ':'';

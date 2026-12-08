@@ -145,11 +145,14 @@
   function relationCheck(record){
     const values=relationFor(record).map(key=>{
       const field=record.fields[key];
-      if(field.raw!=='')return directValue(field,key);
+      if(field.raw!==''){
+        try{return directValue(field,key);}
+        catch(error){if(['EXACT_DECIMAL_LITERAL','EXACT_DECIMAL_UNIT','EXACT_INTEGER_MM','EXACT_DOMAIN'].includes(error.code))return null;throw error;}
+      }
       return field.confirmation?.kind==='derived'?field.confirmation.value:null;
     });
-    // Parse every entered observation. Only comparable World Z coordinates may be subtracted.
-    // A valid unknown-basis top remains explicit omitted evidence, never a guessed coordinate.
+    // Only exact, comparable observations participate in the relation. Unusable optional
+    // observations remain explicit omissions; confirmed supply is validated separately.
     if(values.every(value=>value!==null)&&['bottom','top'].every(key=>record.fields[key].basis.kind==='world-z'))K.solve(...values);
   }
   // D51c（公理層.md:1020）三個已提供值矛盾：只判斷，不拋錯。不能解析或基準不是世界 Z 的值無從比較（D51c :1016、:1018）。
@@ -165,6 +168,17 @@
     }
     return values[0]+values[1]!==values[2];
   }
+  function omittedField(record,key,datum){
+    const field=record.fields[key];
+    if(field.raw==='')return {field:key,reason:'missing-value',detail:'empty'};
+    try{directValue(field,key);}catch(error){
+      if(error.code==='EXACT_DECIMAL_UNIT')return {field:key,reason:'needs-review',detail:'unit-unconfirmed'};
+      if(['EXACT_DECIMAL_LITERAL','EXACT_INTEGER_MM','EXACT_DOMAIN'].includes(error.code))
+        return {field:key,reason:'invalid-value',detail:error.code};
+      throw error;
+    }
+    return {field:key,reason:'needs-review',detail:datum?'unconfirmed':'world-basis-unconfirmed'};
+  }
   function planRecord(record){
     if(record.kind!=='room-height')fail('R13_ROOM_ONLY','RC 待補資料沒有正式採用或房間建模入口。');
     relationCheck(record);
@@ -175,27 +189,25 @@
     }
     let wallThickness=null;
     const wall=record.fields.wallThickness;
-    if(wall.raw!==''||wall.confirmation!==null){
-      if(wall.confirmation?.kind!=='direct')fail('R13_PLAN_CONFIRMATION','有輸入的牆厚須先有效確認，或明確清空。');
+    if(wall.confirmation?.kind==='direct'){
       wallThickness=wall.confirmation.value;uses.push({field:'wallThickness',revision:wall.revision,value:wallThickness});
     }
     const bottom=uses[0].value,height=uses[1].value;
     K.integer(bottom);K.integer(height,true);K.integer(bottom+height);
     const checks=[],omitted=[],top=record.fields.top;
     if(top.confirmation&&top.basis.kind==='world-z')checks.push({field:'top',revision:top.revision,value:top.confirmation.value});
-    else omitted.push({field:'top',reason:top.raw===''?'missing-value':'needs-review',
-      detail:top.raw===''?'empty':top.basis.kind!=='world-z'?'world-basis-unconfirmed':'unconfirmed'});
-    if(wallThickness===null)omitted.push({field:'wallThickness',reason:'missing-value',detail:'empty'});
+    else omitted.push(omittedField(record,'top',top.basis.kind==='world-z'));
+    if(wallThickness===null)omitted.push(omittedField(record,'wallThickness',true));
     return {bottom,height,wallThickness,recordId:record.id,revision:record.revision,fields:uses,checks,omitted,
       completeness:omitted.length?'defined-subset':'selected-scope-reviewed'};
   }
   // D51b（公理層.md:1006）已採用列記實際用途：供哪幾個模型欄位，可為空＝僅供人工核對來源。
   // 不供值的已確認欄位只供人工核對；其餘逐欄列未納入原因。決策包第 13 題 549-25。
-  // D51c（:1020）矛盾只「阻擋相關採用」：供底高或高度的列沿用 planRecord 的 relationCheck，矛盾或無法解析即拒絕；
+  // D51c（:1020）矛盾只「阻擋相關採用」：供底高或高度的列沿用 planRecord 的 relationCheck，可比較的三值矛盾即拒絕；
   // 其餘列（僅核對來源、只供牆厚）保留三者，三欄逐欄列為需複核（矛盾），不算已核對（D51b :1008；R58b :2819）。
   // 牆厚只在該列供牆厚時必須已確認；不供時未確認的牆厚逐欄列為需複核（D51b :1004）。
   // 寫入端仍只由 planRecord 產生一列（必供底高與高度）；planRecord 接受的紀錄，本函式結果與它逐項相同，所以寫入端產出的檔都能開。
-  // 讀取端比寫入端寬：寫入端仍拒絕「牆厚有輸入但未確認」（R58b :2823 只帶入有效確認值），讀取端把它當需複核開啟。
+  // R58b（:2823）只帶入有效確認值；writer / reader 共用缺值、非法值與需複核的分類，未採用原字串完整保留。
   function adoptedRow(record,fields){
     if(fields.length&&record.kind!=='room-height')fail('R13_ROOM_ONLY','RC 待補資料沒有正式採用或房間建模入口。');
     const related=fields.some(key=>relationFor(record).includes(key));
@@ -211,8 +223,7 @@
       if(conflict&&relationFor(record).includes(key)){omitted.push({field:key,reason:'needs-review',detail:'contradiction'});continue;}
       let datum=true;try{assertDatum(field,key,record);}catch{datum=false;}
       if(field.confirmation&&datum)checks.push({field:key,revision:field.revision,value:field.confirmation.value});
-      else omitted.push({field:key,reason:field.raw===''?'missing-value':'needs-review',
-        detail:field.raw===''?'empty':!datum?'world-basis-unconfirmed':'unconfirmed'});
+      else omitted.push(omittedField(record,key,datum));
     }
     return {uses,checks,omitted};
   }

@@ -379,7 +379,7 @@ window.SpaceModelWorkspace = (() => {
     for(const id of ['smBottom','smHeight','smWallsEnabled','smMode','smBottomZero'])$(id).disabled=adopted;
     $('smThickness').disabled=adopted||!$('smWallsEnabled').checked;
     $('smReconstructionEntry').hidden=!adopted;
-    const plan=state.reconstruction?.plan,labels={top:'頂高',wallThickness:'牆厚'},reasons={'missing-value':'缺值','needs-review':'需複核'};
+    const plan=state.reconstruction?.plan,labels={top:'頂高',wallThickness:'牆厚'},reasons={'missing-value':'缺值','invalid-value':'非法值','needs-review':'需複核'};
     const omissions=(plan?.omitted||[]).map(item=>`${labels[item.field]}：${reasons[item.reason]}`).join('；');
     $('smReconstructionSubsetWrap').hidden=!adopted||plan?.completeness!=='defined-subset';
     $('smReconstructionSubset').disabled=!!state.readonly||['loading','creating','previewing'].includes(state.phase);
