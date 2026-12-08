@@ -1,0 +1,32 @@
+{
+  "after": {
+    "execution": {
+      "cmd": [
+        "{python}",
+        "{root}/tests/_unittest_runner.py",
+        "{root}/tests/test_boundary_pair_host.py"
+      ],
+      "extra_env": {},
+      "kind": "unittest",
+      "label": "tests/test_boundary_pair_host.py",
+      "needs": [
+        "bridge"
+      ],
+      "needs_node": false,
+      "timeout": 1200
+    },
+    "expected": {
+      "count": 20,
+      "mode": "count",
+      "unit": "test"
+    },
+    "files": [
+      "tests/test_boundary_pair_host.py"
+    ],
+    "order": "legacy/000017"
+  },
+  "before_sha256": "241dd6393f998e22e3a13a295a416fdaa7a953fb82725fb65443118d3afdad0f",
+  "name": "py:test_boundary_pair_host",
+  "reason": "#531: retain test_H02b_dsl_route_settles_host_built_pair_by_token (R4:2158/2160); the original runner measured 20 tests at 9493bd5af84c57de5799ab6fd5b9cd81c280d3e9, so amend the exact count from 19 to 20 without changing tests or execution.",
+  "schema": "geometry-native-legacy-amendment/1"
+}
