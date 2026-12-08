@@ -18,7 +18,14 @@ const report={head:execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'u
 let browser,page,label='啟動';
 const wait=(fn,arg,frame=page)=>frame.waitForFunction(fn,arg,{timeout:20000});
 async function ready(frame=page){await wait(()=>typeof connection!=='undefined'&&connection.phase==='ready'&&!oc.busy&&!ReferenceWorkspace.busy&&!ReferenceWorkspace.history.group,null,frame);await frame.waitForTimeout(120);}
-async function lesson(frame=page){for(const selector of ['#paramGridLessonClose','.guidance-dismiss']){const e=frame.locator(selector);for(let n=0;n<3&&await e.first().isVisible();n++)await e.first().click();}const button=frame.getByRole('button',{name:'知道了',exact:true});if(await button.first().isVisible())await button.first().click();}
+async function lesson(frame=page,expectParameter=false){
+  // The parameter action may finish before its asynchronous render mounts this
+  // lesson. Wait for that known UI state before deciding whether to dismiss it.
+  if(expectParameter)await frame.locator('#paramGridLesson').waitFor({state:'visible',timeout:20000});
+  for(const selector of ['#paramGridLessonClose','.guidance-dismiss']){const e=frame.locator(selector);for(let n=0;n<3&&await e.first().isVisible();n++)await e.first().click();}
+  const button=frame.getByRole('button',{name:'知道了',exact:true});if(await button.first().isVisible())await button.first().click();
+  if(expectParameter)await frame.locator('#paramGridLesson.is-collapsed').waitFor({state:'visible',timeout:20000});
+}
 async function reveal(control){const a=control.locator('xpath=ancestor::details');for(let i=(await a.count())-1;i>=0;i--){const d=a.nth(i);if(!await d.evaluate(e=>e.open))await d.locator(':scope > summary').click();}}
 async function click(selector,frame=page){const e=typeof selector==='string'?frame.locator(selector).first():selector;await reveal(e);await e.click();await ready(frame);}
 async function fill(selector,value,frame=page){const e=frame.locator(selector).first();await reveal(e);await e.fill(value);}
@@ -53,7 +60,7 @@ async function scenario(viewport,name,fn){
 }
 async function newParameter(frame=page){
   await click(await frame.evaluate(()=>innerWidth<=900)?'#mobileCreateObject':'#btnCreateObject',frame);
-  await click('#btnNewParameter',frame);await lesson(frame);
+  await click('#btnNewParameter',frame);await lesson(frame,true);
   await fill('#paramName','DOM 方案參數',frame);await fill('#paramFields [data-input]','200',frame);
   await click('#paramPreview',frame);await wait(()=>!document.getElementById('paramConfirm').disabled,null,frame);
   await click('#paramConfirm',frame);await wait(()=>!ParameterUI.pending,null,frame);
@@ -108,7 +115,7 @@ async function completeScenarios(){
   const child=page.frames().find(f=>f.url().includes('scenario='));if(!child)throw Error('沒有真方案 iframe');
   await ready(child);await lesson(child);
   await inventory('scenario-iframe-ready','#scenarioEditorDialog');await inventory('scenario-child-document','body',child);
-  await click(child.locator('.ocard[data-kind="parameter"]').first(),child);await lesson(child);
+  await click(child.locator('.ocard[data-kind="parameter"]').first(),child);await lesson(child,true);
   await fill('#paramFields [data-input]','300',child);await inventory('scenario-child-draft','#inspectorContent',child);
   await click('#paramPreview',child);await wait(()=>!document.getElementById('paramConfirm').disabled,null,child);
   await inventory('scenario-child-preview','#inspectorContent',child);await click('#paramConfirm',child);await wait(()=>!ParameterUI.pending,null,child);
