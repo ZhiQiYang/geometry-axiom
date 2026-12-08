@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/integration/axiom_gaps_core_modeling.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/integration/axiom_gaps_core_modeling.py",
+    "needs": [
+      "model-base"
+    ],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/integration/axiom_gaps_core_modeling.py"
+  ],
+  "name": "py:axiom_gaps_core_modeling",
+  "order": "new/py__axiom_gaps_core_modeling",
+  "schema": "geometry-native-suite/1"
+}

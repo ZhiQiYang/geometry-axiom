@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/integration/axiom_gaps_persistence.cjs"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/integration/axiom_gaps_persistence.cjs",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/integration/axiom_gaps_persistence.cjs"
+  ],
+  "name": "node:axiom_gaps_persistence",
+  "order": "new/node__axiom_gaps_persistence",
+  "schema": "geometry-native-suite/1"
+}
