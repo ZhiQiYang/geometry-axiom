@@ -41,6 +41,10 @@ class WorkspaceViewServer(unittest.TestCase):
                 body = json.dumps(request).encode(); paths = []; commands = []
                 def native(value):
                     commands.append(value.split(' ', 1)[0])
+                    if value == 'view-capabilities':
+                        return json.dumps({'ok': True, 'schema': 'workspace-view-capabilities/1',
+                                           'workspace_view': {'schema': 'workspace-view/1',
+                                                              'maxHiddenRoots': 720}}).encode()
                     kind, path = value.split(' ', 1); self.assertEqual(kind, command)
                     paths.append(Path(path)); self.assertEqual(paths[-1].read_bytes(), body)
                     return b'{"ok":true}'
