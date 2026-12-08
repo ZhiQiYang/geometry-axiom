@@ -1,5 +1,12 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-08 #550：來源名稱與狀態列換行候選
+
+- 依本次明確指示，只處理 `#smSourceSummary strong` 與 `#smStatus` 的長模型名稱：加 `overflow-wrap:anywhere`，保留全文與既有垂直捲動；不改 renderer、輸入上限、資料或狀態。
+- **拿掉／合併（GEO-219）**：無；沒有新增入口、按鈕、可見文字或常駐說明。
+- 新增 `tests/diagnostics/r13_model_name_fields_browser.cjs`，以真 App 的範例建立／重開流程準備 1400×900、390×844，短名、100 字元 ASCII／中文與 50 個 emoji。量測文字行框、內層水平溢出、裁切與全文；`BASE_SHORT_JSON` 比較修前短名幾何，未提供時明示沒有比對。
+- **未驗**：本次 Chromium 啟動失敗，系統啟動檔所指的 `/usr/lib/chromium/chromium` 不存在，沒有取得產品斷言紅燈或任何版面量測。CSS 是待真瀏覽器驗證的候選；修前紅、修後綠、逐項撤回、短名版面及正式 CI 均需要維護方重跑，不宣稱 L4 或可合併。
+
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
 
 - issue #507 W7，交付到 #205。開工 main `f9c911cb17028e1fac633f15a0823f839de00ede`；T／P 疊在 Z2 #497 `39a7217d76c6003460fe31f77d857eb6b4ac2b6d`。產品新增 `flat-ceiling/7`，限定明設水平完成面、單一直通樑、無孔矩形與原第二片固定治具偏好；分開判板層／木層，低面逐支維持 /2，高面取原生 R41 兩分量生成，先沿 RC 貼料再承接跨內通長主支。規則、PF-5／R13 介面與未採納的後續轉角政策見 [R03-BEAM-W7.md](geometry-web/docs/R03-BEAM-W7.md)。
