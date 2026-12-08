@@ -119,7 +119,7 @@ class RequirementLedgerKeepsItsShape(unittest.TestCase):
                          "AGENT_TEXT_LEDGER_SCALE: 需求帳.md must define levels L0–L5 exactly once.")
 
     def test_every_open_requirement_states_a_level(self):
-        start = next(i for i, line in enumerate(self.lines) if line.startswith("## 尚未到 L4 的需求"))
+        start = next(i for i, line in enumerate(self.lines) if line.startswith("## 各需求的已驗子範圍與剩餘工作"))
         end = next(i for i in range(start + 1, len(self.lines)) if self.lines[i].startswith("## "))
         rows = [line for line in self.lines[start:end] if re.match(r"\| R\d+\w* \|", line)]
         self.assertGreaterEqual(len(rows), 10, "AGENT_TEXT_LEDGER_ROWS: requirement rows went missing")
