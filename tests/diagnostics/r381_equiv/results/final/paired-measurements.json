@@ -1,0 +1,370 @@
+{
+  "schema": "r381-equivalence-result-summary/1",
+  "generated_date": "2026-12-08",
+  "status": "L2-draft-not-adopted",
+  "verdict": "Both complete paired GCC 13.3 experiments preserved every compared byte but failed the fixed 5.4% median user-CPU gate. No replacement runs or threshold changes.",
+  "fixed_base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "threshold_percent": 5.4,
+  "pair_orders": [
+    [
+      "before",
+      "after"
+    ],
+    [
+      "after",
+      "before"
+    ],
+    [
+      "before",
+      "after"
+    ]
+  ],
+  "trials": [
+    {
+      "id": "v1",
+      "head": "f9ecf56b74f59924c78492814a5e2e9b1bbd6993",
+      "run": 48037140479,
+      "job": 147376690901,
+      "artifact": 16159855249,
+      "artifact_bytes": 2883508,
+      "artifact_sha256": "cf7ce047528219b7fbd9e30d3c2540eda911cc2be1a59ec1b65b0974b765c984",
+      "cpu": "AMD EPYC 7763",
+      "runner": "GitHub Actions 1000037164",
+      "driver_exit": 1,
+      "all_streams_identical": true,
+      "f1_111": [
+        {
+          "pair": 1,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": [
+            0.505695,
+            0.137734,
+            0.657272225000014,
+            121640
+          ],
+          "after": [
+            0.516977,
+            0.131758,
+            0.6632464360000085,
+            121604
+          ],
+          "user_reduction_percent": -2.2309890348925765
+        },
+        {
+          "pair": 2,
+          "order": [
+            "after",
+            "before"
+          ],
+          "before": [
+            0.521759,
+            0.129436,
+            0.674606764999993,
+            121492
+          ],
+          "after": [
+            0.510527,
+            0.128378,
+            0.6518457610000041,
+            121616
+          ],
+          "user_reduction_percent": 2.1527180173221776
+        },
+        {
+          "pair": 3,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": [
+            0.515262,
+            0.132553,
+            0.6609142739999925,
+            121704
+          ],
+          "after": [
+            0.515493,
+            0.132612,
+            0.6612584920000018,
+            121640
+          ],
+          "user_reduction_percent": -0.0448315614192355
+        }
+      ],
+      "single512": [
+        {
+          "pair": 1,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": [
+            207.530541,
+            17.527116,
+            225.31745994800002,
+            500784
+          ],
+          "after": [
+            197.831413,
+            17.752511,
+            215.84542150999994,
+            500856
+          ],
+          "user_reduction_percent": 4.673590669240342,
+          "tail200": [
+            98.12004952300055,
+            93.47445007400131
+          ]
+        },
+        {
+          "pair": 2,
+          "order": [
+            "after",
+            "before"
+          ],
+          "before": [
+            211.319744,
+            17.919469,
+            229.49953708700014,
+            500664
+          ],
+          "after": [
+            198.302975,
+            17.539024,
+            216.08464587100002,
+            500804
+          ],
+          "user_reduction_percent": 6.159750505849554,
+          "tail200": [
+            99.71583386699922,
+            94.91378139499966
+          ]
+        },
+        {
+          "pair": 3,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": [
+            210.745452,
+            18.047469,
+            229.06545074199994,
+            500776
+          ],
+          "after": [
+            201.256893,
+            17.685024,
+            219.2003697959999,
+            500728
+          ],
+          "user_reduction_percent": 4.50237901219335,
+          "tail200": [
+            99.08110424099982,
+            94.58722524600057
+          ]
+        }
+      ],
+      "f1_111_statistics": {
+        "median_user_reduction_percent": -0.0448315614192355,
+        "range": [
+          -2.230989034892576,
+          2.1527180173221776
+        ],
+        "sample_stdev_percentage_points": 2.1918559931972137
+      },
+      "single512_statistics": {
+        "median_user_reduction_percent": 4.673590669240342,
+        "range": [
+          4.502379012193349,
+          6.159750505849555
+        ],
+        "sample_stdev_percentage_points": 0.9114882298968816
+      },
+      "gate_passed": false
+    },
+    {
+      "id": "v2",
+      "head": "961dd08c738daed22ca08cdc4ed009e217e20bfa",
+      "run": 48042478208,
+      "job": 147395072155,
+      "artifact": 16161710070,
+      "artifact_bytes": 2884852,
+      "artifact_sha256": "bcabbab4544be60f46b43e944b22d6f0e4a1bbe62420442a7843de09b0a94738",
+      "cpu": "Intel Xeon Platinum 8573C",
+      "runner": "GitHub Actions 1000037253",
+      "driver_exit": 1,
+      "all_streams_identical": true,
+      "f1_111": [
+        {
+          "pair": 1,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": [
+            0.781737,
+            0.137601,
+            0.9442977850000034,
+            121704
+          ],
+          "after": [
+            0.777747,
+            0.12828799999999999,
+            0.9193143700000235,
+            121656
+          ],
+          "user_reduction_percent": 0.5104018359115724
+        },
+        {
+          "pair": 2,
+          "order": [
+            "after",
+            "before"
+          ],
+          "before": [
+            0.787642,
+            0.125101,
+            0.9278001710000012,
+            121584
+          ],
+          "after": [
+            0.7775059999999999,
+            0.125081,
+            0.9154446969999981,
+            121568
+          ],
+          "user_reduction_percent": 1.286879064346497
+        },
+        {
+          "pair": 3,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": [
+            0.784233,
+            0.13287,
+            0.9300503130000095,
+            121776
+          ],
+          "after": [
+            0.776331,
+            0.131055,
+            0.9201712189999967,
+            121588
+          ],
+          "user_reduction_percent": 1.0076087081262795
+        }
+      ],
+      "single512": [
+        {
+          "pair": 1,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": [
+            196.248416,
+            14.070456,
+            210.557754693,
+            500796
+          ],
+          "after": [
+            190.486585,
+            14.053633,
+            204.78424253100002,
+            500816
+          ],
+          "user_reduction_percent": 2.935988538118953,
+          "tail200": [
+            88.18849800700008,
+            84.54774431300075
+          ]
+        },
+        {
+          "pair": 2,
+          "order": [
+            "after",
+            "before"
+          ],
+          "before": [
+            193.942513,
+            14.006459,
+            208.18122591300005,
+            500732
+          ],
+          "after": [
+            189.28525,
+            13.907459,
+            203.4303148109999,
+            500736
+          ],
+          "user_reduction_percent": 2.401362614085546,
+          "tail200": [
+            86.94046913900104,
+            85.00919116700027
+          ]
+        },
+        {
+          "pair": 3,
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": [
+            194.76675,
+            13.985694,
+            208.9893851270001,
+            500724
+          ],
+          "after": [
+            191.808925,
+            14.090449,
+            206.144312034,
+            500832
+          ],
+          "user_reduction_percent": 1.5186498722189563,
+          "tail200": [
+            88.42568816000062,
+            85.25675005800167
+          ]
+        }
+      ],
+      "f1_111_statistics": {
+        "median_user_reduction_percent": 1.0076087081262795,
+        "range": [
+          0.5104018359115724,
+          1.2868790643464827
+        ],
+        "sample_stdev_percentage_points": 0.3933029985305755
+      },
+      "single512_statistics": {
+        "median_user_reduction_percent": 2.401362614085546,
+        "range": [
+          1.518649872218956,
+          2.9359885381189526
+        ],
+        "sample_stdev_percentage_points": 0.7157578218407616
+      },
+      "gate_passed": false
+    }
+  ],
+  "metrics_order": [
+    "user_s",
+    "sys_s",
+    "wall_s",
+    "maxrss_kib"
+  ],
+  "limitations": [
+    "This is an explicitly derived summary, not a replacement for original ZIP evidence.",
+    "The two trials used different CPUs; only within-trial before/after pairs are comparable.",
+    "Quota/memory counters unavailable on CI must not be interpreted as zero.",
+    "No full X7, Windows MSVC runtime, App L4, or six-shard acceptance claim."
+  ],
+  "source_c_sha256": "1782c72d0ec93e93ab39e7750b6ba9ea9400ac44d0b555052134434c6ae0367d",
+  "final_test_sha256": "c6138e853810f55bcfcf97a92dde47831f9aa32f01163c7a1655493c0032ff83"
+}

@@ -1,5 +1,9 @@
 # #381 等價優化：固定場景、原始位元組與配對計時
 
+**本輪結論（2026-12-08）：L2 draft，暫不採入。** 兩個候選的完整 bytes 差分通過，
+512 三組 paired user CPU 中位數 4.67359%／2.40136% 都未達固定 5.4%。
+原始數值、有效撤回、未確認項目與封存索引見 [RESULTS.md](RESULTS.md)。
+
 這是診斷量測 driver，不編譯產品、不修改正式測試，也不調整任何既有期限或斷言。
 給定兩支已編譯好的 bridge，以同一份 repo 資料、同一個 logical CPU 依序跑
 **before → after / after → before / before → after**。每個主場景各有三次 before 與三次 after，
