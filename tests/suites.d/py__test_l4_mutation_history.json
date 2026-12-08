@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_l4_mutation_history.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_l4_mutation_history.py",
+    "needs": [],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 12,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_l4_mutation_history.py"
+  ],
+  "name": "py:test_l4_mutation_history",
+  "order": "new/py__test_l4_mutation_history",
+  "schema": "geometry-native-suite/1"
+}
