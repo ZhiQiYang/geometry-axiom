@@ -182,7 +182,12 @@ async function propose(box=false) {
   await panel();
 }
 async function confirm(){await ctl('#refRoomReviewed');await ctl('#refRoomConfirm');await wait(`!RoomOutlineWorkspace.hasWork&&fe.tool==='select'&&ReferenceWorkspace.reconstructionState(${bid})==='confirmed'`);}
-async function history(which){await ctl(which==='undo'?'#faceUndoButton':'#faceRedoButton');await settle();}
+async function history(which) {
+ await ctl(which==='undo'?'#faceUndoButton':'#faceRedoButton');await settle();
+ // Restoring a persisted collection draft reads the current D3 fingerprints.
+ // Wait for that read, not for an obsolete in-memory session to stay stale.
+ await wait('!RoomCollectionWorkspace.candidateSnapshot()?.nativePending');
+}
 async function save(name) {
   await check(current+': uses real download capability',
     await read(`typeof showSaveFilePicker==='undefined'&&isSecureContext`));
@@ -231,6 +236,21 @@ async function historyValue(label) {
   nativePending:value.session?.nativePending??null,contextToken:value.contextToken,
   operation:value.operation,undoLabel:value.undoLabel,redoLabel:value.redoLabel}));
  return value;
+}
+// I65: parking is its own metadata history step; undo/redo restores saved values.
+// R51/R52: a retired runtime owner is not the restored draft's freshness verdict.
+function restoredHistory(actual,expected,previous) {
+ if(actual.scene!==expected.scene||!equal(actual.rooms,expected.rooms)||!equal(actual.draft,expected.draft)||
+    actual.contextToken===previous.contextToken)return false;
+ if(expected.draft===null)return actual.session===null;
+ const s=actual.session;
+ return !!s&&s.ownerToken===actual.contextToken&&s.parked&&s.active===null&&!s.stale&&!s.nativePending&&
+  s.draftId===expected.draft.draftId&&s.candidates.length===expected.draft.rows.length&&
+  s.candidates.every((row,index)=>{
+   const saved=expected.draft.rows[index];
+   return row.id===saved.rowKey&&row.reviewed===false&&equal(row.points,saved.pointsMm)&&
+    equal(row.rawInputs,saved.rawInputs)&&row.status===(saved.status==='existing'?'accepted':saved.status);
+  });
 }
 // Hold genuine native Worker events at the consumer seam. Release after
 // terminate is explicitly injected; it does not simulate the geometry engine.
@@ -346,9 +366,18 @@ async function main(){
  const manifest=JSON.parse(Buffer.from(archive['manifest.json']).toString());
  await check('ZIP contains exact accepted rooms only, one original source and no candidate session',equal(manifest.featureAttachments.records.find(r=>r.kind==='source-rooms').value,await attachment())&&manifest.sources.length===1&&!JSON.stringify(manifest).includes('candidateId')&&!JSON.stringify(manifest).includes('unapplied B raw'));
  const parkedC=await historyValue('after-C-park-and-save');
- await history('undo');await historyValue('undo-C-park');await wait(`RoomCollectionWorkspace.candidateSnapshot()?.stale`);
- await check('undo invalidates parked session and atomically removes B',(await attachment()).rooms.length===1&&(await session()).stale);
- await history('redo');await check('redo restores B with stale candidate list',(await attachment()).rooms.length===2&&(await session()).stale);
+ await history('undo');const undoPark=await historyValue('undo-C-park');
+ await history('undo');const undoB=await historyValue('undo-B-accept');
+ await check('undo restores parked draft then atomically removes B without reviving old work',
+  undoPark.rooms.rooms.length===2&&undoB.rooms.rooms.length===1&&
+  restoredHistory(undoPark,acceptedB,parkedC)&&restoredHistory(undoB,beforeB,undoPark),
+  {park:undoPark,acceptance:undoB});
+ await history('redo');const redoB=await historyValue('redo-B-accept');
+ await history('redo');const redoPark=await historyValue('redo-C-park');
+ await check('redo restores B and parked C as separate complete history steps',
+  redoB.rooms.rooms.length===2&&redoPark.rooms.rooms.length===2&&
+  restoredHistory(redoB,acceptedB,undoB)&&restoredHistory(redoPark,parkedC,redoB),
+  {acceptance:redoB,park:redoPark});
  await panel();await ctl('#roomCandidatesDiscard');await workerRaces();
  current='accept-C';await ctl('#roomNew');await wait(`RoomCollectionWorkspace.candidateSnapshot()?.total===3`);
  await ctl('[data-room-candidate="2"]');await ctl('#refRoomReviewed');await ctl('#refRoomConfirm');await wait(`$('roomConfirm')`);await ctl('#roomConfirm');
