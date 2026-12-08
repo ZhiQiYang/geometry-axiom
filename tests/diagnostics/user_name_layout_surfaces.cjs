@@ -82,7 +82,12 @@ async function seed(page,n) {
     for(const command of [
       `grid-system ${ID.grid} name-hex ${hex(n.grid)} main-along none card-reference ${ID.card} 1 2 u repeat 0 card v repeat 0 card`,
       `grid-system ${ID.fieldGrid} name-hex ${hex(n.grid2)} main-along none u repeat 0 param:${ID.card}:1 v repeat 0 param:${ID.card}:2`
-    ]){const r=await api('line '+command);if(!r.ok)throw Error('Grid fixture rejected: '+JSON.stringify(r));}
+    ]){
+      // api() 遇到原生預覽會開影響確認對話框並等人按；夾具改走 apiRequest＋confirm token（同 grid_rule_editor_test.js）。
+      let r=await apiRequest('line '+command);
+      if(r.preview){if(!r.preview.valid)throw Error('Grid fixture rejected: '+JSON.stringify(r));r=await apiRequest('line confirm '+r.preview.token);}
+      if(!r.ok)throw Error('Grid fixture rejected: '+JSON.stringify(r));
+    }
     const rule={id:ID.rule,version:1,name:n.rule,slots:[{id:1,name:n.field},{id:2,name:n.field2}],
       members:[{id:1,slotId:1},{id:2,slotId:2}],
       joints:[{id:1,kind:'end-to-side',scope:'one',targetMember:1,terminatedMember:2,end:'start',side:'+u',dir:'u'}]};
