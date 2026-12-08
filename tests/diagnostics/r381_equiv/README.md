@@ -79,5 +79,37 @@ child 的整體 wall 包含啟動、對話往返、Python 檢查與退出等等�
 **至少 5.4%**，否則 exit nonzero。F1 三次原值與改善率完整列出，沒有另訂或放寬 F1 時限。
 通過這個診斷門檻只表示本次測量與 bytes 差分支持 A1，不能代替正式測試、獨立審查或其他 gate。
 
+## 原設計編譯器的單機 CI 量測
+
+`.github/workflows/r381-equivalence-measure.yml` 只在本片分支的指定產品／量測檔變動時啟動。
+`ci_measure.py` 在同一個 Ubuntu 24.04 runner 核對 GCC **13.3.0**，分別建置固定 main
+`16f64b652bf9100c8db1d563dbba5b1c7f42a459` 與觸發提交。各自在自己的 checkout cwd，使用同一個
+相對 entry 與 `gcc-13 -std=c11 -O2 geometry-web/web_bridge.c -lm -o ...`；產物置於 checkout 外。
+另以 `-MM` 取得實際產品 include 閉包，要求內容差異只有 `geometry-core/kernel/source.c`。
+
+此流程直接執行上面的 driver，沒有另一套門檻。保留所有命令、完整 compiler 版本、兩棵 tree、
+來源與 binary SHA-256、機器／可取得的 quota 資訊，以及每輪原始資料。成功或失敗都上傳原件；
+driver 的非零退出保留為失敗。GCC 14.2 的共享環境嘗試與 GCC 13.3 的 CI 結果必須分開報告。
+部分取樣、外部終止、逾時或門檻未過，都不能補算成完整三組成功。
+
+## T、撤回與原始證據
+
+`test_geo381_key_exact.py` 的 111／512 圖差分使用官方 `geo300_scene_generator` 的 single 場景；
+計時 driver 的 111 則是上表 F1 layout 7，兩者明確分開。T 保存完整來源圖的 canonical bytes，
+不序列化指標或 C padding。大型圖先完整 gzip 保存，再釋放 plain 暫存；比較時逐塊解壓，核對
+每一 byte、原始大小、實際解壓總長與 EOF，沒有改用 hash 取代差分。
+
+在 Linux 將 stack 設為 16 MiB 後，執行原 suite、`withdrawal.py`、再執行原 suite，可重現
+**0／1／0**。每次使用新 evidence 目錄。撤回腳本只把私有拷貝的 comparator 換回固定原版；
+三個原 test method、斷言與期限不變。有效的中間紅燈必須是 3 tests、2 pass、1 個具名工作量
+failure、0 errors／skips，且 111／512 的完整 bytes 差分都先通過；`summary.json` 的
+`accepted_withdrawal` 必須為 true。退出 2、崩潰、編譯失敗或缺少完整證據都不算有效撤回。
+`negative_controls.py` 另外保存四個漏比 byte 的獨立 0／1／0，不能拿它們代替優化撤回。
+
+正式 Native suite measurement 的 census／排程成本由原 importer 導入；目前與歷史原件分別在
+`results/ci-current/`、`results/ci-historical/`。排程成本用於分片規劃，原 suite 的 **1,200 秒**
+timeout、child 的 **600 秒**及客戶端的 **30 秒**皆保持。完整原始證據與結果的具體版本、
+有效／失敗嘗試及未驗項目，另見結果報告；不可用舊 head 的通過代替新版驗收。
+
 **沒有宣稱 X7 預算通過。** 本 driver 沒有執行 #496 的全部場景／排料／CSV 量測，也未修改或
 重新解釋 `x7_budgets.json` 的既定操作上限。T 的效能預算測試與正式全套驗證須另外執行。

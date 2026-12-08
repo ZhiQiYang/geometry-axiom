@@ -1,0 +1,45 @@
+{
+  "schema": "r381-native-cost-source-binding-check/1",
+  "suite": "py:test_geo381_key_exact",
+  "measurement_head": "1da3b15470f94b402294be0bf657057688521713",
+  "measured_binding": {
+    "name": "py:test_geo381_key_exact",
+    "declaration_sha256": "bf04181bc8a6e4e65eeae48da1457ff295dbdb4a32c60b7f961fd8badd9b1994",
+    "files": {
+      "tests/test_geo381_key_exact.py": {
+        "bytes": 13454,
+        "sha256": "a5fc9eda3d6001e61123fcb190e3e06cf0050419019359c6b7fc70d2dcc6012d",
+        "lf_sha256": "a5fc9eda3d6001e61123fcb190e3e06cf0050419019359c6b7fc70d2dcc6012d"
+      }
+    }
+  },
+  "current_binding": {
+    "name": "py:test_geo381_key_exact",
+    "declaration_sha256": "bf04181bc8a6e4e65eeae48da1457ff295dbdb4a32c60b7f961fd8badd9b1994",
+    "files": {
+      "tests/test_geo381_key_exact.py": {
+        "bytes": 13454,
+        "sha256": "a5fc9eda3d6001e61123fcb190e3e06cf0050419019359c6b7fc70d2dcc6012d",
+        "lf_sha256": "a5fc9eda3d6001e61123fcb190e3e06cf0050419019359c6b7fc70d2dcc6012d"
+      }
+    }
+  },
+  "binding_matches": true,
+  "bound_files": [
+    "tests/test_geo381_key_exact.py"
+  ],
+  "product_source_is_in_cost_binding": false,
+  "expected_from_official_report": {
+    "count": 3,
+    "mode": "count",
+    "unit": "test"
+  },
+  "checks_performed": [
+    "original measurement_binding equality before and after byte-preserving stage adoption",
+    "stage expected equals original report expected_candidate",
+    "copied files equal originals byte for byte"
+  ],
+  "cpu_suites_or_benchmarks_run": false,
+  "current_product_acceptance": false,
+  "scope": "Native count/cost source binding only; measurement head is not acceptance of a later product source revision."
+}

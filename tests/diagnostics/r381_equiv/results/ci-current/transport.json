@@ -1,0 +1,79 @@
+{
+  "schema": "r381-native-import-transport/1",
+  "success": true,
+  "run_id": 48034518962,
+  "job_id": 147367752021,
+  "artifact_id": 16155568265,
+  "measurement_head": "41e0a8e4de2f817e3e93a218c7fd9432a17fd4ab",
+  "transport_precondition": {
+    "previous_direct_cli_run_id": 48030274002,
+    "previous_direct_cli_exit_code": 1,
+    "previous_failure": "HTTP 401 at artifact ZIP endpoint",
+    "direct_cli_retried_for_current_run": false,
+    "zip_only_callback_authorized_for_current_run": true
+  },
+  "archive": {
+    "path": "native-suite-measurement-48034518962.zip",
+    "bytes": 1813,
+    "sha256": "dd25aaf4fc14a19cf8f36d2d77d232ce7dfb383e21891dbbe26171990e714756",
+    "transport": "GitHub connector download_workflow_artifact; returned file reference fetched with urllib",
+    "official_digest_verified": true
+  },
+  "planning": {
+    "measured_seconds": 34.702239751815796,
+    "margin_policy": "ceil(measured_seconds + 30) * 1000",
+    "planning_upper_ms": 65000
+  },
+  "api_calls": [
+    {
+      "endpoint": "/actions/jobs/147367752021",
+      "transport": "original native_registry._github_bytes",
+      "path": "official-api-originals/job.json",
+      "bytes": 2651,
+      "sha256": "15c9c1779a5de45d4cde4c113dde190a2ea8505b0efcd05355b5a8a4ca15b64e"
+    },
+    {
+      "endpoint": "/actions/artifacts/16155568265",
+      "transport": "original native_registry._github_bytes",
+      "path": "official-api-originals/artifact.json",
+      "bytes": 722,
+      "sha256": "9753409a3b16368fb5421bacc0bd80f13c289312a0f13ea61fe8b6f38f57823f"
+    },
+    {
+      "endpoint": "/actions/artifacts/16155568265/zip",
+      "transport": "verified original connector ZIP",
+      "bytes": 1813,
+      "sha256": "dd25aaf4fc14a19cf8f36d2d77d232ce7dfb383e21891dbbe26171990e714756"
+    },
+    {
+      "endpoint": "/actions/runs/48034518962/attempts/1",
+      "transport": "original native_registry._github_bytes",
+      "path": "official-api-originals/run.json",
+      "bytes": 13327,
+      "sha256": "d7c28e38bb4e7c6950ca18f962f85df4435ac4a55c33fd226a93216610230356"
+    },
+    {
+      "endpoint": "/git/commits/41e0a8e4de2f817e3e93a218c7fd9432a17fd4ab",
+      "transport": "original native_registry._github_bytes",
+      "path": "official-api-originals/checkout.json",
+      "bytes": 1226,
+      "sha256": "3efb061d9217c0279ad8ecdc56191f0c73674a6bf94b327791b5922ea0e2927a"
+    }
+  ],
+  "importer": "unmodified tests/native_registry.py::import_ci_cost, with ZIP-only transport callback",
+  "importer_sha256": "aede3536cae91ff53ca17b1548562ecdda4e41f1cecbf4c3b9651ad1cd777eac",
+  "stage": "/home/agent/r381-equiv-evidence/ci-import-stage-current",
+  "measurement_is_full_product_acceptance": false,
+  "generated_files": [
+    {
+      "path": "tests/native-costs.d/py__test_geo381_key_exact.json",
+      "bytes": 219,
+      "sha256": "306c00494bb2efcea904920ce23c1b3d05bb6d118cfed481e5fde621ba8cf6e0"
+    },
+    {
+      "path": "tests/registry-evidence/native/405ec385bd138c080f14fd4d7124be7aab0f9f4821ffb62150ab9b844cdba66b.json",
+      "bytes": 44594,
+      "sha256": "405ec385bd138c080f14fd4d7124be7aab0f9f4821ffb62150ab9b844cdba66b"
+    }
+  ]
+}
