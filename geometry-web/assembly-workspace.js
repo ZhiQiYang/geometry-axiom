@@ -492,6 +492,10 @@ window.AssemblyWorkspace=(()=>{
       }else if(read.state.rules.some(r=>r.value.id===d.data.id))throw Error('新規則身分已被占用；草稿仍保留，請另建或複製規則。');
     }
     const generation=operations.some(o=>o.op.endsWith('-instance'));
+    const retiringGrid=window.InfiniteGridWorkspace?.retireForExternalPreview?.();
+    if(retiringGrid)await retiringGrid;
+    if(!current(x)||g!==x.generation||seq!==serial)return;
+    ReferenceWorkspace.assertEditable();
     const response=await fetch(generation?'/assembly/generate-preview':'/assembly/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({schema:generation?'assembly-generation-transaction/1':'assembly-transaction/1',expectedRevision:read.revision,operations}),signal:AbortSignal.timeout(30000)});checkApiSession(response);if(!response.ok)throw Error('預覽服務失敗（'+response.status+'）。');const p=checked(await response.json()).preview;
     if(!current(x)||g!==x.generation||seq!==serial){command('assembly-cancel '+p.token).catch(()=>{});return;}
     if(p.impact?.schema!=='candidate-geometry/1'||!Array.isArray(p.impact.timbers)||!Array.isArray(p.impact.guides)){await command('assembly-cancel '+p.token);throw Error('原生服務缺少完整幾何預覽，請更新服務再預覽；草稿仍保留。');}

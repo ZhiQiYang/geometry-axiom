@@ -158,10 +158,14 @@ window.BoundaryPairWorkspace = (() => {
   }
   async function preview(kind='upsert'){
     const value=form;if(!value||value.busy||!current(value.stamp))return false;
-    const proposed=operation(value,kind);
+    const proposed=operation(value,kind),input=JSON.stringify(value.rows),entry=entrySequence;
+    ReferenceWorkspace.assertEditable();
+    const retiringGrid=window.InfiniteGridWorkspace?.retireForExternalPreview?.();
+    if(retiringGrid)await retiringGrid;
+    if(form!==value||!current(value.stamp)||value.busy||entry!==entrySequence||JSON.stringify(value.rows)!==input)return false;
     value.operation=proposed.op;
-    // Acquire before every await. R11's candidate retains its own lease and
-    // is never cancelled merely because this separate entry was requested.
+    // The grid has retired before this owner acquires its lease. Other
+    // timber owners retain their leases and reject this separate entry.
     value.lease=ReferenceWorkspace.beginTimberPreview();value.busy=true;lock();
     try{
       const result=await read(value.stamp);

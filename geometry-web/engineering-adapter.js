@@ -48,9 +48,12 @@ window.EngineeringAdapter = (() => {
       specs:last.state?.specs || references.specs || []});
   }
   async function preview({operations,expectedRevision}) {
-    const expected=project();
+    const expected=project(),body=JSON.stringify({schema:'engineering-transaction/1',expectedRevision,operations});
+    const retiringGrid=window.InfiniteGridWorkspace?.retireForExternalPreview?.();
+    if(retiringGrid)await retiringGrid;
+    assertContext(expected);
     const response=await fetch('/engineering/preview',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({schema:'engineering-transaction/1',expectedRevision,operations}),signal:AbortSignal.timeout(30000)});
+      body,signal:AbortSignal.timeout(30000)});
     checkApiSession(response);
     if(!response.ok)throw new Error(`無法建立預覽（HTTP ${response.status}）。`);
     const result=checked(await response.json());

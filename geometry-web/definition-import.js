@@ -357,6 +357,9 @@
       syncNameRows(collidingNames(state.state.specs || []));
       if (!(await cancelToken())) return;
       const at = gate.snapshot();
+      const retiringGrid = root.InfiniteGridWorkspace?.retireForExternalPreview?.();
+      if (retiringGrid) await retiringGrid;
+      if (!sameProject() || at !== gate.snapshot()) return;
       const response = await fetch("/definition-import/preview", {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Geometry-Version": runtimeVersion() },
