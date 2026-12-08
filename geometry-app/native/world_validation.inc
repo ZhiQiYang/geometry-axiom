@@ -66,7 +66,14 @@ typedef struct {
     uint32_t host_id;
     PlacementSurface host;
     SpaceBoundarySurface boundary;
+#ifdef GEO381_INCREMENTAL_PROTOTYPE
+    uint64_t prototype_pass;
+#endif
 } AppValidationInputs;
+#ifdef GEO381_INCREMENTAL_PROTOTYPE
+/* Research branch only. The regular product does not compile this hook. */
+#include "../../geometry-guide/proposals/381-incremental-revalidate/prototype/receipt.inc"
+#endif
 static bool app_validation_domain(void *user,uint32_t id,const GeoRect2 *footprint,AppValidationDomain *out)
 {
     AppValidationInputs *inputs=user;
@@ -104,7 +111,12 @@ static bool app_validation_place(void *user,uint32_t id,WoodMember *member,GeoPo
     AppValidationDomain domain;bool from_source=false;
     if(!app_validation_domain(user,id,NULL,&domain)||!app_reference_member_geometry(((AppValidationInputs *)user)->world,member,&from_source))return false;
     if(from_source)uv=geo_frame_project_uv(&domain.p->frame,member->origin);
+#ifdef GEO381_INCREMENTAL_PROTOTYPE
+    AppValidationInputs *inputs=user;
+    return geo381_validate_place(inputs->prototype_pass,inputs->world,member,domain.p,domain.b,uv,direction,depth);
+#else
     return timber_place_a0_on_surface(member,domain.p,domain.b,uv,(SurfaceDirection)direction,(SurfaceDepthSide)depth);
+#endif
 }
 static size_t app_validation_stops(void *user,uint32_t id,const GeoRect2 *footprint,bool along_v,
     const WoodMember *exclude,WoodStopFace *out,size_t capacity)
@@ -138,6 +150,9 @@ static WoodWorldValidationContext app_world_validation_context(const World *worl
 {
     inputs->world=world;inputs->host_valid=false;app_footprint_memo_begin(&inputs->footprints,world);
     app_anchor_memo_begin(&inputs->anchors,world);
+#ifdef GEO381_INCREMENTAL_PROTOTYPE
+    inputs->prototype_pass=geo381_begin_pass();
+#endif
     WoodWorldValidationContext context={0};context.grids=app_grid_context(world);context.user=inputs;
     context.member_count=world->wood.timber_count;context.placement_count=world_placement_count(world);
     context.member_at=app_validation_member;context.placement_id=app_validation_placement_id;

@@ -1,0 +1,27 @@
+{
+  "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "phase": "T",
+  "expected_exit": 1,
+  "observed_exit": 1,
+  "command": [
+    "cc",
+    "-std=c11",
+    "-O2",
+    "-Igeometry-core/kernel",
+    "-Igeometry-templates/woodworking/native",
+    "geometry-guide/proposals/381-incremental-revalidate/prototype/receipt_test.c",
+    "-lm",
+    "-o",
+    "/tmp/geometry381-incremental-build/receipt-red"
+  ],
+  "run_env": {
+    "GEOMETRY_381_REVALIDATE_MODE": "incremental"
+  },
+  "files": {
+    "geometry-app/native/world_validation.inc": "087ac22cfeb78b39f5ba2ec2a0f47a3ec34bcbf5d9c3e3559f631cc14a64bfca",
+    "geometry-guide/proposals/381-incremental-revalidate/prototype/bridge.c": "966b419fd15a5faadac12cb1c32a2c3b433267c43d355da9d19bdd9e8ce558bc",
+    "geometry-guide/proposals/381-incremental-revalidate/prototype/receipt.inc": "1b561c40ea59839577c48924ce70b0da0793655c2d7f3a3912ca2046b3892cb4",
+    "geometry-guide/proposals/381-incremental-revalidate/prototype/receipt_test.c": "36c837143ea783dfac98f8d9d72c94b69315128563a41ac0ae257b00a4032ad2"
+  },
+  "binary_sha256": "f7c571d6b4ea784ed70f194a70820f0e810f4f19ad6a63697704d63780edfe04"
+}
