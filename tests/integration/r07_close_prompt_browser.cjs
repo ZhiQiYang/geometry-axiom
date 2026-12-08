@@ -423,8 +423,9 @@ const need=(fx,key)=>{if(!fx[key])throw Error('前置專案 '+key+' 未產生');
       await parkDone(page);
       check('R07-32 明選暫停：專案草稿核對邊是 3',await storedEdge(page),'3');
       check('R07-32 值改了：新增一筆復原步驟',(await project(page)).undo-before.undo,1);});
-    // 候選編輯中按「儲存專案」：保存前同步先把本分頁的候選寫入專案（reference-workspace.js saveProjectFile 先呼叫 flushRoomCandidates），
-    // 接著因編輯器在用而拒絕寫檔（assertSaveReady）。這裡只看同步寫進專案的值與步驟。
+    // R07-33 沿用 main 現況：候選編輯中按「儲存專案」，saveProjectFile 先呼叫 flushRoomCandidates，
+    // 再因編輯器在用而由 assertSaveReady 拒絕寫檔（main 16f64b652bf9100c8db1d563dbba5b1c7f42a459 的順序相同）。
+    // 這裡只核對既有同步路徑的值與步驟；「拒絕寫檔前仍同步並可能新增一步」不是條文唯一推論，也不是本輪產品修正。
     const saveAttempt=async p=>{const seq=await p.evaluate(()=>ReferenceWorkspace.saveOutcome.seq);
       await menu(p,'#btnSaveProject');await until(p,seq=>ReferenceWorkspace.saveOutcome.seq>seq,seq);
       return p.evaluate(()=>ReferenceWorkspace.saveOutcome.ok);};
