@@ -277,9 +277,38 @@ async function workerRaces(){
  await page.evaluate(()=>window.__multiWorkers.release(1));await wait(`RoomCollectionWorkspace.candidateSnapshot()?.total===3`);
  await check('new batch survives late predecessor and uses actual native Worker result',await read(`!RoomOutlineWorkspace.hasWork&&window.__multiWorkers.entries[1].terminated===1`) && await native()===scene);
  await ctl('#roomNew');await wait(`window.__multiWorkers.entries[2]?.event`);
+ const workerState=()=>read(`(()=>{const e=window.__multiWorkers.entries[2];return {
+  delivered:e.delivered,terminated:e.terminated,event:e.event.data,
+  working:RoomOutlineWorkspace.hasWork,status:$('refRoomStatus').textContent};})()`);
+ const held=await historyValue('worker-held-before-opacity'),heldWorker=await workerState();
  await disclose('#ulOpacity');await page.locator('#ulOpacity').focus();await page.locator('#ulOpacity').press('ArrowLeft');await settle();
+ await wait(`!RoomCollectionWorkspace.candidateSnapshot()?.nativePending`);
+ const changed=await historyValue('worker-held-after-opacity'),changedWorker=await workerState();
  await page.evaluate(()=>window.__multiWorkers.release(2));await wait(`!RoomOutlineWorkspace.hasWork`);
- await check('changed source display/history refuses old batch result and keeps native rooms', (await session()).stale && await native()===scene && await read(`$('refRoomStatus').textContent.includes('變更')`));
+ const rejected=await historyValue('worker-rejected-after-opacity'),rejectedWorker=await workerState();
+ const expectedRooms=structuredClone(held.rooms),display=expectedRooms.rooms.find(room=>room.boundaryRef.id===bid).display;
+ display.opacity=Number((display.opacity-0.01).toFixed(2));
+ // The in-flight result owns the complete pre-change operation stamp. R51 excludes
+ // opacity from the anchor: unchanged idle rows remain fresh, while that result is refused.
+ const idleValue=s=>{if(!s)return null;const {stamp,nativePending=false,reason='',...value}=s;return {...value,nativePending,reason};};
+ const verdict={
+  heldRealResult:heldWorker.working&&!heldWorker.delivered&&heldWorker.terminated===0&&
+   heldWorker.event.ok===true&&heldWorker.event.result.total===3&&heldWorker.event.result.candidates.length===3,
+  displayHistoryChanged:equal(changed.rooms,expectedRooms)&&changed.operation.revision===held.operation.revision+1&&
+   changed.operation.undo!==held.operation.undo&&changed.operation.context===held.operation.context&&
+   changed.operation.frame===held.operation.frame&&changed.operation.contextToken===held.operation.contextToken,
+  idleRowsPreserved:!!held.session&&!!changed.session&&!changed.session.stale&&!changed.session.nativePending&&
+   equal(idleValue(changed.session),idleValue(held.session))&&
+   changed.session.stamp.planePin===held.session.stamp.planePin&&changed.session.stamp.roomsPin===held.session.stamp.roomsPin&&
+   changed.session.stamp.owner.revision===changed.operation.revision&&equal(changed.draft,held.draft),
+  deliveredAndRefused:changedWorker.working&&!changedWorker.delivered&&changedWorker.terminated===0&&
+   equal(changedWorker.event,heldWorker.event)&&rejectedWorker.delivered&&rejectedWorker.terminated===1&&
+   !rejectedWorker.working&&equal(rejectedWorker.event,heldWorker.event)&&
+   !changedWorker.status.includes('未採用晚到候選')&&rejectedWorker.status.includes('未採用晚到候選'),
+  resultDidNotWrite:equal(rejected,changed)&&held.scene===scene&&changed.scene===scene&&rejected.scene===scene
+ };
+ await check('changed source display/history refuses old batch result and keeps native rooms',
+  Object.values(verdict).every(value=>value===true),{verdict,heldWorker,changedWorker,rejectedWorker});
  await ctl('#roomCandidatesDiscard');await page.evaluate(()=>window.__multiWorkers.restore());
 }
 async function previewRecovery(){
