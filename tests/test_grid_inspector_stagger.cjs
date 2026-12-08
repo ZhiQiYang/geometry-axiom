@@ -119,9 +119,9 @@ async function run(testContext) {
       const intSource=slice('  const int = (id, title, min = -LIMIT, max = LIMIT) => {','  const signed =');
       const draftSource=slice('  function sourceDraft(s) {','  function anchor(');
       const removeSource=slice('      const a = b.dataset.igRemoveStagger,','\n    };\n    $(\'igSourceForm\')');
-      const inputContext={axes:['u','v'],TextEncoder,LIMIT:100000000,state:s,quietDraft:false,
+      const inputContext={axes:['u','v'],TextEncoder,LIMIT:100000000,state:s,quietDraft:false,dialog:{},
         rawField:(_s,id)=>fields.get(id).value,$:id=>fields.get(id),canEdit:()=>true,
-        window:{ParameterUI:{sourceRef:id=>refs.get(id)}},Event:class {constructor(type){this.type=type;}},
+        window:{ParameterUI:{sourceRef:(_root,id)=>refs.get(id)}},Event:class {constructor(type){this.type=type;}},
         b:{dataset:{igRemoveStagger:'u'}},s};
       vm.createContext(inputContext);
       vm.runInContext('(function(){'+removeSource+'})()',inputContext);

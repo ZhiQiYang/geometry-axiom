@@ -68,10 +68,6 @@ def main():
                 mock.patch.object(registry, '_paths', side_effect=without_pending_costs):
             expect_target_rejection(pending)
     else:
-        # Start from a fully validated registry. Remove one actual cost only
-        # during the explicit check under test, after the unmocked baseline.
-        replay()
-        costs = shards.added_suite_costs()
         original_paths = registry._paths
         cost_name = registry.key(NODE_SUITE) + '.json'
 
@@ -82,6 +78,33 @@ def main():
                 return [path for path in paths if path.name != cost_name]
             return paths
 
+        try:
+            # Retain the complete unmocked replay when current receipts exist.
+            replay()
+        except ValueError as error:
+            frames = traceback.extract_tb(error.__traceback__)
+            if not (str(error) == 'R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: ' + NODE_SUITE
+                    and any(
+                        Path(frame.filename).resolve() == Path(registry.__file__).resolve()
+                        and frame.name == '_new_receipt'
+                        and frame.line == "raise ValueError('R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: ' + row['name'])"
+                        for frame in frames)):
+                raise
+            # A changed suite cannot already own a receipt for this new source.
+            # In this negative fixture only, validate every OTHER declaration
+            # and current cost with the original reader. SOURCES is untouched:
+            # it still validates our retained original artifact and CI identity.
+            # Missing/stale/corrupt receipts of any other suite still fail here.
+            accepted = [row for row in rows if row['name'] != NODE_SUITE]
+            with mock.patch.object(registry, 'load_registry', return_value=accepted), \
+                    mock.patch.object(registry, '_paths', side_effect=during_check):
+                costs = shards.added_suite_costs()
+            # This value belongs only to the deliberately rejected dictionary
+            # below; it is the existing pinned fixture bound, not a new cost.
+            costs = {**costs, NODE_SUITE: checks.A1V4_ADDED_COSTS[NODE_SUITE]}
+        else:
+            costs = shards.added_suite_costs()
+        assert NODE_SUITE in costs, 'R205D_ADVERSARY_CLAIMED_COST_REQUIRED'
         with mock.patch.object(shards, 'added_suite_costs', return_value=costs), \
                 mock.patch.object(registry, '_paths', side_effect=during_check):
             expect_target_rejection({NODE_SUITE})

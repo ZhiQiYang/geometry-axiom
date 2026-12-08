@@ -179,6 +179,13 @@ U1_ADDED_ORDERS = {
 }
 U1_ADDED_SUITES = frozenset(U1_ADDED_ORDERS)
 
+# Inspector pane capture/restore is one reviewed addition, not part of the
+# frozen 315/321-suite replay. Other new/ names still require explicit review.
+INSPECTOR_SCOPED_ADDED_ORDERS = {
+    'node:inspector_scoped_restore': 'new/node__inspector_scoped_restore',
+}
+INSPECTOR_SCOPED_ADDED_SUITES = frozenset(INSPECTOR_SCOPED_ADDED_ORDERS)
+
 W7_ADDED_SUITES = frozenset({
     'node:framing_beam_session',
     'py:test_r03_beam_native',
@@ -984,7 +991,8 @@ class NativeShardCoverage(unittest.TestCase):
         # Merely inventing a new/ row and an added-cost dictionary is not proof.
         verified = native_registry.timing_profile(run_all.ROOT)['added']
         fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES)
+                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES
+                              | INSPECTOR_SCOPED_ADDED_SUITES)
         self.assertFalse(
             (set(added) & U1_ADDED_SUITES) - fragment_additions,
             'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
@@ -994,6 +1002,16 @@ class NativeShardCoverage(unittest.TestCase):
                          'U1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
         self.assertEqual(U1_ADDED_SUITES, set(added) & U1_ADDED_SUITES,
                          'U1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        inspector_rows = [row for row in native_registry.load_registry(run_all.ROOT)
+                          if row['name'] in INSPECTOR_SCOPED_ADDED_SUITES]
+        self.assertEqual(len(INSPECTOR_SCOPED_ADDED_SUITES), len(inspector_rows),
+                         'INSPECTOR_SCOPED_NEW_SUITE_REGISTERED_ONCE')
+        self.assertEqual(INSPECTOR_SCOPED_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in inspector_rows},
+                         'INSPECTOR_SCOPED_NEW_SUITE_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(INSPECTOR_SCOPED_ADDED_SUITES,
+                         set(verified) & INSPECTOR_SCOPED_ADDED_SUITES,
+                         'INSPECTOR_SCOPED_NEW_SUITE_HAS_CURRENT_CI_COST')
         historical_additions = set(added) - fragment_additions
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,

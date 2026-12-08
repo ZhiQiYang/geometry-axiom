@@ -1,0 +1,214 @@
+name: Inspector pane-ID census
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/inspector-pane-ids.yml'
+      - '.github/actions/install-cjk-fonts/**'
+      - 'geometry-web/**'
+      - 'geometry-core/**'
+      - 'geometry-app/**'
+      - 'geometry-templates/**'
+      - 'current_geometry.c'
+      - 'tests/binaries.py'
+      - 'tests/_bridge.py'
+      - 'tests/__init__.py'
+      - 'tests/test_inspector_scoped_restore.cjs'
+      - 'tests/suites.d/node__inspector_scoped_restore.json'
+      - 'tests/room_outline_fixture.js'
+      - 'tests/reference_pdf_fixture.js'
+      - 'tests/diagnostics/dom_id_room_audit.cjs'
+      - 'tests/diagnostics/dom_id_face_audit.cjs'
+      - 'tests/diagnostics/dom_id_space_place_audit.cjs'
+      - 'tests/diagnostics/dom_id_workspaces_audit.cjs'
+      - 'tests/diagnostics/dom_id_common_audit.cjs'
+      - 'tests/diagnostics/dom_id_auxiliary_audit.cjs'
+      - 'tests/diagnostics/inspector_scoped_app_vm.cjs'
+      - 'tests/diagnostics/inspector_scoped_characterization.cjs'
+      - 'tests/diagnostics/inspector_scoped_runs.json'
+      - 'tests/diagnostics/inspector_scoped_baseline_coverage.json'
+      - 'tests/diagnostics/inspector_scoped_coverage.md'
+      - 'tests/diagnostics/inspector-scoped-restore.md'
+      - 'tests/diagnostics/run_dom_id_audit.py'
+      - 'tests/diagnostics/run_inspector_scoped_characterization.py'
+      - 'tests/diagnostics/run_inspector_scoped_withdrawals.py'
+      - 'tests/diagnostics/verify_inspector_pane_ids.py'
+      - 'tests/diagnostics/test_inspector_pane_ids_verifier.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/inspector-pane-ids.yml'
+      - '.github/actions/install-cjk-fonts/**'
+      - 'geometry-web/**'
+      - 'geometry-core/**'
+      - 'geometry-app/**'
+      - 'geometry-templates/**'
+      - 'current_geometry.c'
+      - 'tests/binaries.py'
+      - 'tests/_bridge.py'
+      - 'tests/__init__.py'
+      - 'tests/test_inspector_scoped_restore.cjs'
+      - 'tests/suites.d/node__inspector_scoped_restore.json'
+      - 'tests/room_outline_fixture.js'
+      - 'tests/reference_pdf_fixture.js'
+      - 'tests/diagnostics/dom_id_room_audit.cjs'
+      - 'tests/diagnostics/dom_id_face_audit.cjs'
+      - 'tests/diagnostics/dom_id_space_place_audit.cjs'
+      - 'tests/diagnostics/dom_id_workspaces_audit.cjs'
+      - 'tests/diagnostics/dom_id_common_audit.cjs'
+      - 'tests/diagnostics/dom_id_auxiliary_audit.cjs'
+      - 'tests/diagnostics/inspector_scoped_app_vm.cjs'
+      - 'tests/diagnostics/inspector_scoped_characterization.cjs'
+      - 'tests/diagnostics/inspector_scoped_runs.json'
+      - 'tests/diagnostics/inspector_scoped_baseline_coverage.json'
+      - 'tests/diagnostics/inspector_scoped_coverage.md'
+      - 'tests/diagnostics/inspector-scoped-restore.md'
+      - 'tests/diagnostics/run_dom_id_audit.py'
+      - 'tests/diagnostics/run_inspector_scoped_characterization.py'
+      - 'tests/diagnostics/run_inspector_scoped_withdrawals.py'
+      - 'tests/diagnostics/verify_inspector_pane_ids.py'
+      - 'tests/diagnostics/test_inspector_pane_ids_verifier.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inspector-pane-ids-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pane-id-census:
+    name: Pane IDs (54 work-screen walks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      CHROMIUM_EXECUTABLE: /usr/bin/google-chrome
+      GEOMETRY_TEST_BRIDGE: /tmp/geometry-inspector-native/bridge
+      GEOMETRY_BRIDGE: /tmp/geometry-inspector-native/bridge
+      GEOMETRY_BRIDGE_EXECUTABLE: /tmp/geometry-inspector-native/bridge
+      GEOMETRY_MODEL_UPDATE_BRIDGE: /tmp/geometry-inspector-native/bridge
+      GEOMETRY_SCENARIO_BRIDGE: /tmp/geometry-inspector-native/bridge
+      GEOMETRY_MODEL_BASE: /tmp/geometry-inspector-native/model-base
+      GEOMETRY_SCENARIO_BASE: /tmp/geometry-inspector-native/model-base
+      GEOMETRY_TEST_CORE: /tmp/geometry-inspector-native/core
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Prepare independent evidence directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/inspector-pane-ids"
+          git rev-parse HEAD > "$RUNNER_TEMP/inspector-pane-ids/head.txt"
+          cp .github/workflows/inspector-pane-ids.yml "$RUNNER_TEMP/inspector-pane-ids/workflow.source.yml"
+      - name: Verify the verifier's positive and negative controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -B tests/diagnostics/test_inspector_pane_ids_verifier.py 2>&1 | tee "$RUNNER_TEMP/inspector-pane-ids/verifier-controls.log"
+      - name: Install fixed Playwright outside the repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/inspector-playwright" --no-save --no-package-lock playwright@1.62.1 2>&1 | tee "$RUNNER_TEMP/inspector-pane-ids/playwright-install.log"
+          printf 'NODE_PATH=%s\n' "$RUNNER_TEMP/inspector-playwright/node_modules" >> "$GITHUB_ENV"
+          "$CHROMIUM_EXECUTABLE" --version | tee "$RUNNER_TEMP/inspector-pane-ids/chrome-version.txt"
+      - name: Build and verify private native executables
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          python3 -u geometry-web/start_local.py --build-only --binary-dir /tmp/geometry-inspector-native 2>&1 | tee "$RUNNER_TEMP/inspector-pane-ids/native-build.log"
+      - name: Install Chinese fonts for actual rendering
+        timeout-minutes: 8
+        uses: ./.github/actions/install-cjk-fonts
+      - name: Collect all 54 original walks and retain their actual exit
+        id: census
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 16384
+          # This step collects evidence. It does not declare the original audit passed.
+          # No --select, --baseline, retry, or altered original assertion is allowed here.
+          set +e
+          python3 -u -B tests/diagnostics/run_inspector_scoped_characterization.py --out "$RUNNER_TEMP/inspector-pane-ids/census" 2>&1 | tee "$RUNNER_TEMP/inspector-pane-ids/collector.log"
+          inspector_pipeline_status=("${PIPESTATUS[@]}")
+          set -e
+          inspector_collector_exit="${inspector_pipeline_status[0]}"
+          printf '%s\n' "$inspector_collector_exit" > "$RUNNER_TEMP/inspector-pane-ids/collector-exit.txt"
+          printf 'collector_exit=%s\n' "$inspector_collector_exit" >> "$GITHUB_OUTPUT"
+          if [ "$inspector_collector_exit" -ne 0 ]; then
+            echo "::warning title=Original inspector audit remains red::Collector exit $inspector_collector_exit is retained. The next verifier decides only the independent pane-ID scope."
+          fi
+          if [ "${inspector_pipeline_status[1]}" -ne 0 ]; then
+            echo '::error::Could not preserve the complete original collector log.'
+            exit "${inspector_pipeline_status[1]}"
+          fi
+      - name: Verify complete pane-ID scope against the frozen baseline
+        if: always() && steps.census.outputs.collector_exit != ''
+        shell: bash
+        env:
+          INSPECTOR_COLLECTOR_EXIT: ${{ steps.census.outputs.collector_exit }}
+        run: |
+          set -euo pipefail
+          # A missing baseline is a failure. Test-only preparation cannot accept itself.
+          if [ -f tests/diagnostics/inspector_scoped_baseline_coverage.json ]; then
+            cp tests/diagnostics/inspector_scoped_baseline_coverage.json "$RUNNER_TEMP/inspector-pane-ids/coverage.source.json"
+          fi
+          python3 -B tests/diagnostics/verify_inspector_pane_ids.py verify \
+            --census "$RUNNER_TEMP/inspector-pane-ids/census" \
+            --collector-exit "$INSPECTOR_COLLECTOR_EXIT" \
+            --collector-log "$RUNNER_TEMP/inspector-pane-ids/collector.log" \
+            --coverage tests/diagnostics/inspector_scoped_baseline_coverage.json \
+            --out "$RUNNER_TEMP/inspector-pane-ids/pane-id-verdict.json" \
+            2>&1 | tee "$RUNNER_TEMP/inspector-pane-ids/verifier.log"
+      - name: Report original audit and independent scope separately
+        if: always()
+        shell: bash
+        run: |
+          python3 -B - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          evidence = Path(os.environ['RUNNER_TEMP']) / 'inspector-pane-ids'
+          exit_file = evidence / 'collector-exit.txt'
+          original_exit = exit_file.read_text().strip() if exit_file.is_file() else 'not run'
+          verdict_file = evidence / 'pane-id-verdict.json'
+          verdict = json.loads(verdict_file.read_text()) if verdict_file.is_file() else {}
+          pane_pass = verdict.get('pane_id_census_passed') is True
+          lines = [
+              '## Inspector pane-ID scope',
+              '',
+              '| Result | Status |',
+              '|---|---|',
+              '| Original 54-walk audit | ' + ('PASS' if original_exit == '0' else 'RED / not completed') + ' (exit `' + original_exit + '`) |',
+              '| Independent pane-ID verifier | ' + ('PASS' if pane_pass else 'FAIL / not run') + ' |',
+              '',
+              'A pane-ID pass does not turn any retained original audit failure into a pass.',
+              'Only the frozen, named placement-focus diagnostics may explain an original nonzero exit; missing coverage, new failures and duplicate IDs remain failures.',
+          ]
+          if verdict.get('error'):
+              lines.extend(['', 'Verifier rejection: `' + str(verdict['error']).replace('`', "'") + '`'])
+          if verdict.get('known_baseline_focus_diagnostics'):
+              lines.append('')
+          for diagnostic in verdict.get('known_baseline_focus_diagnostics', []):
+              lines.append('- Retained original failure: `' + diagnostic['run'] + '` / `' + diagnostic['assertion']['name'] + '`.')
+          with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as summary:
+              summary.write('\n'.join(lines) + '\n')
+          PY
+      - name: Preserve all original raw output, traces, reports and scope verdict
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: inspector-pane-ids-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/inspector-pane-ids/
+          if-no-files-found: error
+          retention-days: 14

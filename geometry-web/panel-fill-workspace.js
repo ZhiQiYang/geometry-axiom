@@ -333,7 +333,7 @@ window.PanelFillWorkspace = (() => {
       target[parts.at(-1)]=el.type==='checkbox'?el.checked:el.value;
       if(parts.at(-1)==='kind'){target.value='';target.original=undefined;}}
     if(key?.startsWith('select')||['fill','host','pattern','createGrid'].includes(key)||key?.endsWith('.kind')){
-      display();document.querySelector(`[data-pf-field="${key}"]`)?.focus({preventScroll:true});
+      display();document.getElementById('faceInspectorContent')?.querySelector(`[data-pf-field="${key}"]`)?.focus({preventScroll:true});
     }else{
       const region=el.closest('[data-pf-workspace]');region.querySelector('[data-pf-action="confirm"]').disabled=true;
       region.querySelector('[data-pf-action="preview"]').disabled=false;

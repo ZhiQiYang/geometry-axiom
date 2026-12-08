@@ -4,6 +4,9 @@ window.ParameterUI = (() => {
   const esc = ReferenceWorkspace.escape, clone = x => structuredClone(x);
   const $ = id => document.getElementById(id);
   let state = null, serial = 0, timer = null, sourcePreparation = null, createRequest = 0;
+  // Shell ids are document-owned; editor fields belong to the pane rendered here.
+  let editorPane = null;
+  const paramField = id => editorPane?.querySelector('#' + id) || null;
   const cards = () => (oc.parameters || []).map(o => o.card);
   const current = s => state === s && s.context === ReferenceWorkspace.context();
   const types = [['dimension','尺寸 mm'],['count','數量'],['ratio','比例']];
@@ -38,12 +41,12 @@ window.ParameterUI = (() => {
     const key=ref?`${ref.parameterId}:${ref.fieldId}`:'';
     return `<span class="param-source"><select id="${id}Source" aria-label="引用來源"><option value="">直接輸入</option>${options({dimensions:dimension}).map(o=>`<option value="${o.ref.parameterId}:${o.ref.fieldId}"${key===o.ref.parameterId+':'+o.ref.fieldId?' selected':''}>${esc(o.text)}</option>`).join('')}</select><button type="button" class="param-jump btn" data-param-jump-for="${id}Source"${ref?'':' hidden'}>查看來源</button></span>`;
   }
-  function sourceRef(id) {
-    const key=$(id+'Source')?.value;if(!key)return null;const [parameterId,fieldId]=key.split(':').map(Number);return {kind:'parameter',parameterId,fieldId};
+  function sourceRef(root,id) {
+    const key=root.querySelector('#'+id+'Source')?.value;if(!key)return null;const [parameterId,fieldId]=key.split(':').map(Number);return {kind:'parameter',parameterId,fieldId};
   }
-  function bindSource(id,onChange,{preserveValue=false}={}) {
-    const select=$(id+'Source'),input=$(id);if(!select||!input)return;
-    const sync=(resolveValue=true)=>{const ref=sourceRef(id);input.readOnly=!!ref;input.setAttribute('aria-readonly',String(!!ref));const jump=document.querySelector(`[data-param-jump-for="${id}Source"]`);if(jump)jump.hidden=!ref;
+  function bindSource(root,id,onChange,{preserveValue=false}={}) {
+    const select=root.querySelector('#'+id+'Source'),input=root.querySelector('#'+id);if(!select||!input)return;
+    const sync=(resolveValue=true)=>{const ref=sourceRef(root,id);input.readOnly=!!ref;input.setAttribute('aria-readonly',String(!!ref));const jump=root.querySelector(`[data-param-jump-for="${id}Source"]`);if(jump)jump.hidden=!ref;
       if(ref&&resolveValue){const f=cards().find(c=>c.id===ref.parameterId)?.fields.find(f=>f.id===ref.fieldId);input.value=f?.value?.den==='1'?f.value.num:'';}
     };
     sync(!preserveValue);select.addEventListener('change',()=>{sync();onChange?.();});
@@ -262,14 +265,14 @@ window.ParameterUI = (() => {
   }
 
   function status(text, error = false, tone = error ? 'error' : 'wait') {
-    const node = $('paramStatus');
+    const node = paramField('paramStatus');
     if (!node) return;
     (node.querySelector('[data-status-text]') || node).textContent = text;
     node.classList.toggle('param-error', error);
     node.dataset.tone = tone;
   }
   function paintBadge(s) {
-    const badge = $('parameterEditor')?.querySelector('.param-badge');
+    const badge = paramField('parameterEditor')?.querySelector('.param-badge');
     if (!badge) return;
     const [state, text] = s.fresh ? ['draft', '草稿 · 未套用'] : s.changed ? ['changed', '有未套用修改'] : ['applied', '已套用'];
     badge.dataset.state = state;
@@ -319,7 +322,7 @@ window.ParameterUI = (() => {
   }
   /* 選中列（焦點在列內任一控制）才展開引用晶片與上移／移除；失焦不收合，避免點按鈕時版面位移。 */
   function activate(s, fieldId) {
-    const root = $('parameterEditor');
+    const root = paramField('parameterEditor');
     const row = root?.querySelector(`[data-param-field="${fieldId}"]`);
     if (!row || !current(s)) return;
     const tools = row.querySelector('[data-tools]');
@@ -334,11 +337,11 @@ window.ParameterUI = (() => {
   }
   /* 只重繪欄位列，不動標頭、範本與快速輸入；focus = {id, target, select} 指定重繪後的焦點。 */
   function renderFields(s, focus = null) {
-    const root = $('parameterEditor');
+    const root = paramField('parameterEditor');
     if (!root || !current(s)) return;
-    $('paramFields').innerHTML = s.card.fields.map(f => fieldRowHtml(s, f)).join('');
+    paramField('paramFields').innerHTML = s.card.fields.map(f => fieldRowHtml(s, f)).join('');
     root.querySelector('[data-field-count]').textContent = `${s.card.fields.length} / ${MAX_FIELDS}`;
-    $('paramAdd').disabled = s.card.fields.length >= MAX_FIELDS;
+    paramField('paramAdd').disabled = s.card.fields.length >= MAX_FIELDS;
     if (s.activeId != null && s.card.fields.some(f => f.id === s.activeId)) activate(s, s.activeId);
     else s.activeId = null;
     if (!focus) return;
@@ -347,7 +350,7 @@ window.ParameterUI = (() => {
     if (focus.select) target?.select();
   }
   function paintResults(s) {
-    const root = $('parameterEditor');
+    const root = paramField('parameterEditor');
     if (!root || !current(s) || !s.results) return;
     for (const row of root.querySelectorAll('[data-param-field]')) {
       const view = resultView(s.results.get(Number(row.dataset.paramField)));
@@ -364,7 +367,7 @@ window.ParameterUI = (() => {
     paintDraft(s);
   }
   function refreshChipValues(s) {
-    const root = $('parameterEditor');
+    const root = paramField('parameterEditor');
     if (!root) return;
     for (const chip of root.querySelectorAll('[data-insert-ref]')) {
       const [parameterId, fieldId] = chip.dataset.insertRef.split(':').map(Number);
@@ -378,12 +381,12 @@ window.ParameterUI = (() => {
     s.failure = null;
     s.results = pendingResults(s.card);
     paintResults(s);
-    $('paramResult')?.setAttribute('data-stale', '');
+    paramField('paramResult')?.setAttribute('data-stale', '');
     status('試算中…', false, 'wait');
     paintBadge(s);
   }
   function paintTemplates(s) {
-    $('parameterEditor')?.querySelectorAll('[data-param-template]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.paramTemplate === s.template)));
+    paramField('parameterEditor')?.querySelectorAll('[data-param-template]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.paramTemplate === s.template)));
   }
   function quickSample() {
     const panel = TEMPLATES.panel, section = TEMPLATES.section;
@@ -405,20 +408,20 @@ window.ParameterUI = (() => {
     return false;
   }
   function paintQuick() {
-    const input = $('paramQuick'), hint = $('paramQuickHint');
+    const input = paramField('paramQuick'), hint = paramField('paramQuickHint');
     if (!input || !hint) return;
     const plan = quickPlan(input.value);
-    $('paramParse').disabled = !plan;
+    paramField('paramParse').disabled = !plan;
     hint.dataset.state = plan === false ? 'error' : plan ? 'ok' : '';
     if (plan === false) hint.textContent = `看不懂這個格式，試試 ${quickSample()} 或單一數字`;
     else if (plan) hint.textContent = `按 Enter 建立 ${plan.numbers.length} 欄：${TEMPLATES[plan.kind].names.map((n, i) => n + ' ' + plan.numbers[i]).join('、')}`;
     else hint.textContent = '';
   }
   function applyQuick(s) {
-    const plan = quickPlan($('paramQuick')?.value || '');
+    const plan = quickPlan(paramField('paramQuick')?.value || '');
     if (!plan) return;
     template(s, plan.kind, plan.numbers, true);
-    $('paramQuick').value = '';
+    paramField('paramQuick').value = '';
     paintQuick();
   }
 
@@ -426,7 +429,7 @@ window.ParameterUI = (() => {
     const previous = s.preview;
     s.preview = null;
     s.previewRequest = null;
-    if (current(s)) $('paramConfirm')?.setAttribute('disabled', '');
+    if (current(s)) paramField('paramConfirm')?.setAttribute('disabled', '');
     if (previous) {
       ReferenceWorkspace.cancelEvidenceConfirmation?.(previous.token);
       EngineeringAdapter.cancel({token: previous.token}).catch(() => {});
@@ -448,7 +451,7 @@ window.ParameterUI = (() => {
        !field||field.type!=='dimension'||/^[=＝]/.test(String(field.input).trim())||field.expression?.op!=='literal'||
        intent.field?.type!==field.type||JSON.stringify(intent.field?.expression)!==JSON.stringify(field.expression))
       throw new Error('請先完成或捨棄參數草稿；只能採用目前仍為尺寸字面值的同一欄位。');
-    const input=document.querySelector(`[data-param-field="${field.id}"] [data-input]`);
+    const input=editorPane?.querySelector(`[data-param-field="${field.id}"] [data-input]`);
     if(!input)throw new Error('參數欄位尚未開啟，未預填採用值。');
     // This creates ordinary editor raw only. Existing native preview/confirm
     // owns the candidate; any later manual edit retires this adoption intent.
@@ -456,9 +459,9 @@ window.ParameterUI = (() => {
     invalidate(s,frozen);input.scrollIntoView({block:'nearest'});return clone(plan);
   }
   function capture(s) {
-    const root = $('parameterEditor');
+    const root = paramField('parameterEditor');
     if (!root || !current(s) || s.busy) return;
-    s.card.name = $('paramName').value;
+    s.card.name = paramField('paramName').value;
     for (const row of root.querySelectorAll('[data-param-field]')) {
       const f = s.card.fields.find(f => f.id === Number(row.dataset.paramField));
       f.name = row.querySelector('[data-name]').value;
@@ -542,14 +545,14 @@ window.ParameterUI = (() => {
     return html;
   }
   function showPreview(s, p) {
-    if (!current(s) || !$('paramResult')) return;
+    if (!current(s) || !paramField('paramResult')) return;
     if (s.previewKind === 'put') applyFieldResults(s, p);
     else s.failure = null;
     paintResults(s);
-    $('paramResult').removeAttribute('data-stale');
-    $('paramResult').innerHTML = impactHtml(s, p);
-    appendSectionProfileImpact($('paramResult'), p, p.valid ? null : p.diagnostics);
-    $('paramConfirm').disabled = !p.valid;
+    paramField('paramResult').removeAttribute('data-stale');
+    paramField('paramResult').innerHTML = impactHtml(s, p);
+    appendSectionProfileImpact(paramField('paramResult'), p, p.valid ? null : p.diagnostics);
+    paramField('paramConfirm').disabled = !p.valid;
     if (p.valid) status(s.previewKind !== 'put' ? '試算完成，確認後整筆套用。' : s.fresh ? '全部欄位有效，可建立卡片' : '全部欄位有效，可套用', false, 'ok');
     else status(s.failure?.fieldId != null ? '請修正標紅的欄位' : (p.diagnostics || []).some(d => stillReferenced(d?.message ?? d)) ? '未刪除：還有地方引用。' : '未套用：請修正欄位或引用。', true, 'error');
     refreshChipValues(s);
@@ -588,14 +591,14 @@ window.ParameterUI = (() => {
     } catch (e) {
       if (current(s) && request === serial && s.previewRequest === request) {
         status(e.message, true);
-        if (!quiet) $('paramStatus')?.scrollIntoView({block: 'nearest'});
+        if (!quiet) paramField('paramStatus')?.scrollIntoView({block: 'nearest'});
       }
     } finally {
       if (s.previewRequest === request) s.previewRequest = null;
     }
   }
   function lockConfirmation(s) {
-    const root = $('parameterEditor');
+    const root = paramField('parameterEditor');
     if (!s.confirmControls) {
       s.confirmRoot = root;
       s.confirmControls = new Map();
@@ -668,7 +671,7 @@ window.ParameterUI = (() => {
           toast(message, 'error');
         } else if (!committed && ownsPresentation()) {
           status(e.message, true);
-          if ($('paramConfirm')) $('paramConfirm').disabled = true;
+          if (paramField('paramConfirm')) paramField('paramConfirm').disabled = true;
         }
       }
     } finally {
@@ -683,10 +686,10 @@ window.ParameterUI = (() => {
       unlockConfirmation(s);
       // A failed refresh can leave the retired editor in the DOM. Its status
       // explains the committed result; do not accept input into ownerless raw.
-      if (retiredRoot && !state && retiredRoot === $('parameterEditor')) {
+      if (retiredRoot && !state && retiredRoot === paramField('parameterEditor')) {
         for (const control of retiredRoot.querySelectorAll('button,input,select,textarea')) control.disabled = true;
       }
-      if (current(s) && $('paramConfirm')) $('paramConfirm').disabled = !s.preview?.valid;
+      if (current(s) && paramField('paramConfirm')) paramField('paramConfirm').disabled = !s.preview?.valid;
     }
   }
 
@@ -850,6 +853,7 @@ window.ParameterUI = (() => {
     });
   }
   function render(pane, object = null) {
+    editorPane = pane;
     if (state?.legacyOnly && current(state) && pane.querySelector('#parameterEditor')) return;
     if (state && current(state) && state.card.id === (object?.id ?? state.card.id) && pane.querySelector('#parameterEditor')) return;
     if (!state || !current(state) || object && state.card.id !== object.id) {
@@ -865,17 +869,17 @@ window.ParameterUI = (() => {
     }
     const s = state, c = s.card;
     pane.innerHTML = editorHtml(s);
-    const root = $('parameterEditor');
+    const root = paramField('parameterEditor');
     bindEditor(s, root);
     renderFields(s);
     paintBadge(s);
     paintQuick();
     paintDraft(s);
-    $('paramResult').innerHTML = idleImpactHtml(s);
+    paramField('paramResult').innerHTML = idleImpactHtml(s);
     status(s.changed ? '草稿尚未套用。' : '沒有未套用的修改。', false, 'wait');
-    $('paramAdd').onclick = () => addField(s);
-    $('paramPreview').onclick = () => preview(s);
-    $('paramConfirm').onclick = () => confirm(s);
+    paramField('paramAdd').onclick = () => addField(s);
+    paramField('paramPreview').onclick = () => preview(s);
+    paramField('paramConfirm').onclick = () => confirm(s);
     const preparation = sourcePreparation?.parameterId===c.id ? sourcePreparation : null;
     const returnToSource = async (discardDraft = false) => {
       if (!current(s) || s.busy || !preparation) return;
@@ -885,21 +889,21 @@ window.ParameterUI = (() => {
       sourcePreparation = null;
       try { await preparation.onReturn(); } catch (e) { toast(e.message, 'error'); }
     };
-    $('paramReturnToPanelFill')?.addEventListener('click', () => returnToSource());
-    $('paramDiscard').onclick = () => {
+    paramField('paramReturnToPanelFill')?.addEventListener('click', () => returnToSource());
+    paramField('paramDiscard').onclick = () => {
       if (!preparation) return discard(s);
       if (!current(s) || s.busy) return;
       returnToSource(true);
     };
-    $('paramParse')?.addEventListener('click', () => applyQuick(s));
-    $('paramExport')?.addEventListener('click', () => exportPackage([c.id]));
-    $('paramDelete')?.addEventListener('click', () => {
+    paramField('paramParse')?.addEventListener('click', () => applyQuick(s));
+    paramField('paramExport')?.addEventListener('click', () => exportPackage([c.id]));
+    paramField('paramDelete')?.addEventListener('click', () => {
       s.changed = true;
       paintBadge(s);
       preview(s, false, [{op: 'delete-parameter', id: c.id}]);
     });
-    $('paramImport').onclick = () => $('paramFile').click();
-    $('paramFile').onchange = async e => {
+    paramField('paramImport').onclick = () => paramField('paramFile').click();
+    paramField('paramFile').onchange = async e => {
       try {
         const file = e.target.files[0];
         if (!file) return;
@@ -958,7 +962,7 @@ window.ParameterUI = (() => {
     if(!owns())return;
     sourcePreparation=preparation?{...preparation,parameterId:ids.parameter}:null;
     closePanels();ocSetSelection([]);oc.parameterCreating=true;state={context,card:{id:ids.parameter,name:preparation?'鋪排承接門檻':'參數',nextFieldId:2,fields:[{id:1,name:preparation?'X':'尺寸',type:'dimension',input:preparation?'8':'0'}]},fresh:true,changed:true,generation:0,busy:false,preview:null,results:new Map(),failure:null,template:'single',activeId:null,previewKind:'put',draftPos:canvasPosition ? {...canvasPosition} : null};
-    drawObjects();if(innerWidth<=900)openPanel('right',$('toggleRight'));$('paramName')?.focus();
+    drawObjects();if(innerWidth<=900)openPanel('right',$('toggleRight'));paramField('paramName')?.focus();
   }
   async function jump(kind,id) {
     if(!mayLeave())return;
@@ -974,18 +978,19 @@ window.ParameterUI = (() => {
     }catch(e){if(context===ReferenceWorkspace.context())toast(e.message||'無法開啟引用來源。','error');}
   }
   async function loadLegacy(s) {
-    const r=await apiRequest('references');if(!current(s)||!$('paramLegacy')||!r.ok)return;
-    $('paramLegacy').innerHTML=`<label>既有具名規格<select id="paramSpec"><option value="">選擇原規格</option>${r.specs.map(x=>`<option value="${esc(x.name)}">${esc(x.name)} · ${x.value} mm</option>`).join('')}</select></label><label>數值 mm<input id="paramSpecValue" type="number" step="1"></label><button class="btn" id="paramSpecSave">預覽更新原規格</button>`;
+    const r=await apiRequest('references');if(!current(s)||!paramField('paramLegacy')||!r.ok)return;
+    paramField('paramLegacy').innerHTML=`<label>既有具名規格<select id="paramSpec"><option value="">選擇原規格</option>${r.specs.map(x=>`<option value="${esc(x.name)}">${esc(x.name)} · ${x.value} mm</option>`).join('')}</select></label><label>數值 mm<input id="paramSpecValue" type="number" step="1"></label><button class="btn" id="paramSpecSave">預覽更新原規格</button>`;
     if (s.busy) lockConfirmation(s);
-    $('paramSpec').onchange=e=>{if(s.busy)return;$('paramSpecValue').value=r.specs.find(x=>x.name===e.target.value)?.value??'';};
-    $('paramSpecSave').onclick=async()=>{if(s.busy)return;const name=$('paramSpec').value,raw=$('paramSpecValue').value;if(!name||!/^[-+]?\d+$/.test(raw)){status('請選規格並輸入整數 mm。',true);return;}if(s.changed){status('請先完成或捨棄參數草稿，再更新原規格。',true);return;}if(await emitLine(`spec ${name} ${raw}`)){state=null;await refreshActive();}};
+    paramField('paramSpec').onchange=e=>{if(s.busy)return;paramField('paramSpecValue').value=r.specs.find(x=>x.name===e.target.value)?.value??'';};
+    paramField('paramSpecSave').onclick=async()=>{if(s.busy)return;const name=paramField('paramSpec').value,raw=paramField('paramSpecValue').value;if(!name||!/^[-+]?\d+$/.test(raw)){status('請選規格並輸入整數 mm。',true);return;}if(s.changed){status('請先完成或捨棄參數草稿，再更新原規格。',true);return;}if(await emitLine(`spec ${name} ${raw}`)){state=null;await refreshActive();}};
   }
   async function openLegacy() {
     if(!mayLeave())return;
     const pane=oc.focus?.t==='face'?$('faceInspectorContent'):$('inspectorContent');if(!pane)return;
+    editorPane=pane;
     state={context:ReferenceWorkspace.context(),legacyOnly:true,changed:false,busy:false,card:{id:null},generation:0};
     pane.hidden=false;pane.innerHTML='<section id="parameterEditor" class="parameter-editor"><h2>參數與具名規格</h2><button type="button" id="paramNewFromLegacy" class="btn">＋ 建立參數卡</button><div id="paramLegacy"></div><p id="paramStatus" role="status"></p><button type="button" class="btn" id="paramLegacyBack">返回物件設定</button></section>';
-    $('paramNewFromLegacy').onclick=create;$('paramLegacyBack').onclick=()=>{state=null;if(oc.focus?.t==='face')renderFaceInspector();else renderInspector();};
+    paramField('paramNewFromLegacy').onclick=create;paramField('paramLegacyBack').onclick=()=>{state=null;if(oc.focus?.t==='face')renderFaceInspector();else renderInspector();};
     await loadLegacy(state);if(innerWidth<=900)openPanel('right',oc.focus?$('workspaceToggleRight'):$('toggleRight'));
   }
   function exportPackage(selected) {
@@ -1003,9 +1008,9 @@ window.ParameterUI = (() => {
       el('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#8b7bb5','stroke-width':2,'stroke-dasharray':'5 4'},group);
     }
   }
-  document.addEventListener('click',e=>{const b=e.target.closest('[data-param-jump-for]');if(!b)return;const [id]=$ (b.dataset.paramJumpFor).value.split(':');jump('parameter',Number(id));});
+  document.addEventListener('click',e=>{const b=e.target.closest('[data-param-jump-for]');if(!b)return;const input=b.closest('.param-source')?.querySelector('#'+b.dataset.paramJumpFor);if(!input)return;const [id]=input.value.split(':');jump('parameter',Number(id));});
   window.addEventListener('beforeunload',e=>{if(state?.changed){e.preventDefault();e.returnValue='';}});
-  window.addEventListener('geometry-definition-changed',()=>{if(state&&!state.busy){retirePreview(state);state.generation++;++serial;clearTimeout(timer);if(!state.changed)state=null;else{markPending(state);status('來源或物件已變更，請重新試算。');}if($('paramConfirm'))$('paramConfirm').disabled=true;}});
+  window.addEventListener('geometry-definition-changed',()=>{if(state&&!state.busy){retirePreview(state);state.generation++;++serial;clearTimeout(timer);if(!state.changed)state=null;else{markPending(state);status('來源或物件已變更，請重新試算。');}if(paramField('paramConfirm'))paramField('paramConfirm').disabled=true;}});
   document.addEventListener('click',e=>{if(e.target.closest('#parameterSelectionExport'))exportPackage(oc.selection.filter(s=>s.kind==='parameter').map(s=>s.id));});
   window.addEventListener('project-info-changed',()=>{if(sourcePreparation&&!sourcePreparation.isCurrent())sourcePreparation=null;if(state&&!current(state)){clearTimeout(timer);state=null;paintDraft(null);oc.parameterCreating=false;++serial;}});
   $('btnNewParameter').onclick=()=>{ $('createObjectPop').hidden=true;create(); };

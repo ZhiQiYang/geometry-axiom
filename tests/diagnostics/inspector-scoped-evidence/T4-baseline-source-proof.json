@@ -1,0 +1,46 @@
+{
+  "schema": "geometry-inspector-t4-before-recovery/1",
+  "run": 48059627503,
+  "job": 147454013903,
+  "artifact": 16168598864,
+  "triggerHead": "36983967810d9940dc4614dbfd57c4a911fe6cf1",
+  "actualSourceHead": "95e79737246b69361a038119c83e10b74e4b6462",
+  "runs": 54,
+  "states": 820,
+  "originalCollectorExit": 1,
+  "zeroExitRuns": 52,
+  "nonzeroRuns": [
+    {
+      "id": "space_place-placement-1400",
+      "exit": 1,
+      "states": 7
+    },
+    {
+      "id": "space_place-placement-390",
+      "exit": 1,
+      "states": 7
+    }
+  ],
+  "fullOriginalAuditPassed": false,
+  "sourceProductFiles": 165,
+  "all165ProductJSByteIdenticalToBase": true,
+  "producerFiles": 12,
+  "allProducerHashesMatchT4GitBlobs": true,
+  "coverageBytes": 411999,
+  "coverageSHA256": "260d50b297b6e4e93bc876b3c665bdbde25724407fddd36f06884078b290b67a",
+  "originalT4VerifierSHA256": "5f4447a8741134a15ce0e76942e7bbac37770b5b3697dc0ddc293003c9b35e24",
+  "originalT4FreezeRecomputedExit": 0,
+  "coverageRecomputedByteIdentical": true,
+  "actualTriggerWorkflowSHA256": "44b7167a8e7b1278a4b07f8a6fd9d80b484ff664f4e638765fdc8e94358fabc4",
+  "originalCensusWorkflowSHA256": "d56393c70e448ce84c0f81eb1a2f89b2c2e1fbe464c41edfc539bc8e48fea9f0",
+  "faceDriverSHA256": "ba3bda720e0dcdf8be329a793c3989ddaf72320ffd0c9d8d16d0165999752d3f",
+  "coverageForAdoption": "/tmp/inspector-ci-20261209/baseline-48059627503/coverage.source.json",
+  "ZIP": "/tmp/inspector-ci-20261209/baseline-48059627503.zip",
+  "ZIPBytes": 56104755,
+  "ZIPSHA256": "bee26b5dad14f260c6d203e1a0f9bdc482d026dea99355f1109beb7adc81478c",
+  "noRepoChanges": true,
+  "runtimeServices": 54,
+  "allRuntimeHeadsMatchT4": true,
+  "allRuntimeFresh": true,
+  "allRawProbesMatchRecordedRuntime": true
+}

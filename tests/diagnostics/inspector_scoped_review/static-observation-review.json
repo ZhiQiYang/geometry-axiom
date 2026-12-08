@@ -1,0 +1,225 @@
+{
+  "schema": "geometry-inspector-static-observation-independent-review/1",
+  "reviewer": "scope_audit",
+  "acceptance": false,
+  "case": "auxiliary-rule-cases-1400 / rule-cases-retained",
+  "originalEvidence": {
+    "before": {
+      "traceFile": "/tmp/inspector-ci-20261209/baseline-48059627503/census/auxiliary-rule-cases-1400/inspector-characterization.json",
+      "traceFileSHA256": "dea6cdadd10374903882c30c46ec5ed7220c3b1f64b3a15e5fc3d7e9f8fa8267",
+      "traceKey": "1400x900-rule-cases / rule-cases-retained / 1400 / 900 / main / #assemblyWorkspace",
+      "scope": "#assemblyWorkspace",
+      "renderer": null,
+      "reason": "Modal observed; reconstruction is tested through its original UI workflow transition.",
+      "expectedCoverage": null,
+      "modal": {
+        "id": "assemblyWorkspace",
+        "tag": "DIALOG"
+      },
+      "mutations": {
+        "records": 0,
+        "addedElements": 0,
+        "removedElements": 0,
+        "targets": [],
+        "panes": {}
+      },
+      "coverage": "no-field-or-subtree-reconstruction-observed",
+      "reconstructionEvidence": {
+        "targetPane": "#assemblyWorkspace",
+        "fieldsBefore": 0,
+        "detachedFields": 0,
+        "actualCoverage": "no-field-or-subtree-reconstruction-observed",
+        "childListsChanged": false
+      },
+      "inventoryFile": "/tmp/inspector-ci-20261209/baseline-48059627503/census/auxiliary-rule-cases-1400/1400x900-rule-cases-rule-cases-retained.json",
+      "inventorySHA256": "0ea0ab8c6bfbf720b7b0683031fb167bc68568d1a6d8eef8982ce20eba1b5953",
+      "inventoryKeys": [
+        "url",
+        "viewport",
+        "scope",
+        "scopeDuplicates",
+        "globalDuplicates",
+        "openDialogs",
+        "status"
+      ],
+      "status": [
+        "有未保存的變更",
+        "案例與原始結果已保留，可一步復原。",
+        ""
+      ],
+      "assertions": [
+        {
+          "label": "1400x900-rule-cases",
+          "name": "AUX_UNIQUE_rule-cases-retained",
+          "ok": true,
+          "actual": [],
+          "expected": []
+        }
+      ]
+    },
+    "after": {
+      "traceFile": "/tmp/inspector-ci-20261209/after-48066320366/census/auxiliary-rule-cases-1400/inspector-characterization.json",
+      "traceFileSHA256": "d04a84ab0e9dc86ce67be2209c92b70b46dd56e3434d8892066d1838dab35837",
+      "traceKey": "1400x900-rule-cases / rule-cases-retained / 1400 / 900 / main / #assemblyWorkspace",
+      "scope": "#assemblyWorkspace",
+      "renderer": null,
+      "reason": "Modal observed; reconstruction is tested through its original UI workflow transition.",
+      "expectedCoverage": null,
+      "modal": {
+        "id": "assemblyWorkspace",
+        "tag": "DIALOG"
+      },
+      "mutations": {
+        "records": 1,
+        "addedElements": 2,
+        "removedElements": 1,
+        "targets": [
+          "#asmCasePanel"
+        ],
+        "panes": {
+          "#assemblyWorkspace": {
+            "records": 1,
+            "addedElements": 2,
+            "removedElements": 1,
+            "targets": [
+              "#asmCasePanel"
+            ]
+          }
+        }
+      },
+      "coverage": "subtree-mutated-without-field-reconstruction",
+      "reconstructionEvidence": {
+        "targetPane": "#assemblyWorkspace",
+        "fieldsBefore": 0,
+        "detachedFields": 0,
+        "actualCoverage": "subtree-mutated-without-field-reconstruction",
+        "childListsChanged": true
+      },
+      "inventoryFile": "/tmp/inspector-ci-20261209/after-48066320366/census/auxiliary-rule-cases-1400/1400x900-rule-cases-rule-cases-retained.json",
+      "inventorySHA256": "4c9f359038095fe87167744c7d38af649b9c3d50d5d07fda6092eb8f7b57f049",
+      "inventoryKeys": [
+        "url",
+        "viewport",
+        "scope",
+        "scopeDuplicates",
+        "globalDuplicates",
+        "openDialogs",
+        "status"
+      ],
+      "status": [
+        "有未保存的變更",
+        "案例與原始結果已保留，可一步復原。",
+        ""
+      ],
+      "assertions": [
+        {
+          "label": "1400x900-rule-cases",
+          "name": "AUX_UNIQUE_rule-cases-retained",
+          "ok": true,
+          "actual": [],
+          "expected": []
+        }
+      ]
+    }
+  },
+  "productSourcePins": [
+    {
+      "path": "geometry-web/rule-case-host.js",
+      "beforeSHA256": "22e1b5895e8cd45f142c5cf8e8b825d98ce1878372afaed88d1cd08f72774673",
+      "afterSHA256": "22e1b5895e8cd45f142c5cf8e8b825d98ce1878372afaed88d1cd08f72774673",
+      "beforeGitBlob": "6f3bef0d23328d301b16639ec8e99677bd855a10",
+      "afterGitBlob": "6f3bef0d23328d301b16639ec8e99677bd855a10",
+      "bytesIdentical": true,
+      "matchesBothOriginalCensusSourceManifests": true
+    },
+    {
+      "path": "geometry-web/rule-case-workbench.js",
+      "beforeSHA256": "991eb401ad19ffbd40d5956d7f4ff55854d4854c804c31292ff60b41bc4f52d7",
+      "afterSHA256": "991eb401ad19ffbd40d5956d7f4ff55854d4854c804c31292ff60b41bc4f52d7",
+      "beforeGitBlob": "f4b7b6f95234344df5eebd3d133a4f3a56946049",
+      "afterGitBlob": "f4b7b6f95234344df5eebd3d133a4f3a56946049",
+      "bytesIdentical": true,
+      "matchesBothOriginalCensusSourceManifests": true
+    },
+    {
+      "path": "geometry-web/assembly-workspace.js",
+      "beforeSHA256": "1163e1e8209eaa7c000bc67cb8f0c49b2a441b9ea6d037709b91b8d6a3db3a67",
+      "afterSHA256": "19d8457d2d77f8a01152992cdc70cd6589027f5961e3dd95d1aae9419b1bd267",
+      "beforeGitBlob": "d3c79a65f3b02b8a560f04c481c8a5d502811ade",
+      "afterGitBlob": "47a12c7b8b72d6cf112effc67ed4e9f0e6b31c0f",
+      "bytesIdentical": false,
+      "matchesBothOriginalCensusSourceManifests": true
+    }
+  ],
+  "originalHelper": {
+    "sha256": "3d7209c3dd6dfd1a4b4cb1b933a037fcfc0dd124cb5669d2ee7ef178425a7fd0",
+    "byteIdenticalAtT3AndB38AndArchivedSource": true,
+    "comparisonContractLines": "175-179",
+    "observerLines": "119-172",
+    "modalRouteLines": "154",
+    "changeToComparator": false
+  },
+  "screenshots": {
+    "bytes": 43482,
+    "sha256": "314b3200d03eeeb4ff903b4f6d810f0daadf2e0398a28aacacc65780c6032f8a",
+    "byteIdentical": true,
+    "scope": "只證 inventory 後、capture 前的截圖時點；不證整個兩 rAF 觀察窗的 DOM 或文字相同。"
+  },
+  "inventory": {
+    "differingKeys": [
+      "url"
+    ],
+    "sameStatus": [
+      "有未保存的變更",
+      "案例與原始結果已保留，可一步復原。",
+      ""
+    ],
+    "hasBodyText": false
+  },
+  "sourceChain": [
+    {
+      "path": "geometry-web/rule-case-host.js",
+      "lines": "53-61",
+      "function": "retainCaseData",
+      "observation": "原 metadata commit 後 retire，queueMicrotask 重新 open 同 element。"
+    },
+    {
+      "path": "geometry-web/rule-case-host.js",
+      "lines": "22-27",
+      "function": "retire",
+      "observation": "原子清理舊 children 後放入單一完成訊息 p。"
+    },
+    {
+      "path": "geometry-web/rule-case-host.js",
+      "lines": "29-48",
+      "function": "open",
+      "observation": "等待 cleanup 與 binding GET/create；以 notice p 與 mount section 取代原單一 p，對應 addedElements=2/removedElements=1。"
+    },
+    {
+      "path": "geometry-web/rule-case-workbench.js",
+      "lines": "225-239,279-285",
+      "function": "retain/renderMount",
+      "observation": "原 guard 與 async initialize 未變；host 先置 mount，表單建立另待 initialize。"
+    },
+    {
+      "path": "tests/diagnostics/dom_id_auxiliary_audit.cjs",
+      "lines": "183-184",
+      "function": "rule-cases workflow",
+      "observation": "等待 feature attachment 存在，未等待非同步新 host mount 完成。"
+    },
+    {
+      "path": "tests/diagnostics/dom_id_auxiliary_audit.cjs",
+      "lines": "30-42",
+      "function": "inventory",
+      "observation": "inventory 與 PNG 在 characterization.capture 之前取得。"
+    }
+  ],
+  "inference": "現有 retain→非同步 reopen 恰跨兩 rAF 觀察窗，與唯一 childList 記錄的 target/增減數精確相容。來源與記錄支持此判讀；不是完整 async 時序的逐事件 trace。",
+  "conclusion": "未找到此次 scope 重構新增可見行為差異的證據；具名保留這筆 metadata 差，原 exact 輸出、欄位/焦點/捲動/details 比較及原 assertion 未修改。",
+  "limits": [
+    "0 fields 不足以推出整窗所有可見 DOM 或文字一致。",
+    "原 inventory 沒有 bodyText，沒有補造該資料。",
+    "AssemblyWorkspace 全檔並非相同；差異限 inspector 按鈕 lookup，retain/open 來源未改。",
+    "metadata 旗標從 T3 原 comparable 定義即未列入；沒有新增忽略規則。"
+  ]
+}

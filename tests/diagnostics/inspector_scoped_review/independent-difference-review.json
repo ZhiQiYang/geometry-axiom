@@ -1,0 +1,22 @@
+{
+  "schema": "geometry-inspector-clause-annotation-independent-review/1",
+  "reviewer": "scope_audit",
+  "acceptance": false,
+  "rawExactLeaves": 584,
+  "namedRows": 584,
+  "duplicateOrMissingRows": false,
+  "groups": 22,
+  "groupMembershipExact": true,
+  "operationCounts": {
+    "workflow-transition": 208,
+    "pure-render-or-ui-reselection": 248,
+    "static-observation": 128
+  },
+  "D53": "逐項保留原字串，未宣稱 UUID 註記可豁免 D53 候選列原字串保存；此條對欄位還原的保存要求與跨獨立專案身分對應分開。",
+  "I65": "純呈現另以同次 persistence 觀察驗零寫入，workflow/static 不宣稱同草稿純重畫；沒有從跨 run UUID 差異推出新增修訂或決定 draftRevision 數值。",
+  "conclusion": "未見過度豁免；原 10 run exact=1 與全部 raw 保留，584 葉逐項說明不轉成原 exact 全綠。",
+  "checkedClauseLines": [
+    "公理層.md:1057",
+    "公理層.md:1977-1978"
+  ]
+}

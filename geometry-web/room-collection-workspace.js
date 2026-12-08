@@ -542,8 +542,8 @@ const RoomCollectionWorkspace = (() => {
     if(!s||s.active===null)return;
     const value=RoomOutlineWorkspace.snapshot(),row=s.candidates[s.active];
     if(!value||value.candidateId!==row.id)throw Error('候選編輯器身份已變更，未覆寫其他候選。');
-    const raw={...value.rawInputs};
-    for(const id of ['refRoomVertices','refRoomLength','refRoomEdge']){const el=document.getElementById(id);if(el)raw[id]=el.value;}
+    const raw={...value.rawInputs},pane=document.getElementById('faceInspectorContent');
+    for(const id of ['refRoomVertices','refRoomLength','refRoomEdge']){const el=pane?.querySelector('#'+id);if(el)raw[id]=el.value;}
     if(Object.values(raw).some(v=>v.length>20000))throw Error('候選輸入超過容量；請縮短後再暫停。');
     const next={points:value.points,dimensions:value.dimensions,rawInputs:raw};
     Object.assign(row,next,{revision:revisionAfterEdit(row,next,value.revision),reviewed:false});
@@ -595,7 +595,7 @@ const RoomCollectionWorkspace = (() => {
     activeBid=bid;s.active=index;s.parked=false;row.status='pending';
     feSetTool('redraw');RoomOutlineWorkspace.loadCandidate(bid,row);fiShowTab('underlay');
     if(innerWidth<=680)openPanel('right',document.getElementById('workspaceToggleRight'));
-    document.getElementById('refRoomVertices')?.focus();
+    document.getElementById('faceInspectorContent')?.querySelector('#refRoomVertices')?.focus();
   }
   async function parkCandidates() {
     const s=assertCandidates(),actionStamp=s.stamp;

@@ -1,0 +1,119 @@
+{
+  "schema": "geometry-inspector-final-characterization-review/1",
+  "baselineProductCommit": "76dcb05af21687ad5739ae2b1d91cc4c366272f1",
+  "beforeTestCommit": "95e79737246b69361a038119c83e10b74e4b6462",
+  "afterHead": "b38ea1457d83674539493545ee4bffb0580fa1b2",
+  "afterRuntimeMergeHead": "1118fcd8d91fd35d834c9f1eb4e638ebaa2ef823",
+  "afterRuntimeMergeTree": "e74255bef5fad65c71a94f433986ce7ba9734ccb",
+  "artifacts": {
+    "before": {
+      "run": 48059627503,
+      "job": 147454013903,
+      "artifact": 16168598864,
+      "zipBytes": 56104755,
+      "zipSHA256": "bee26b5dad14f260c6d203e1a0f9bdc482d026dea99355f1109beb7adc81478c",
+      "runURL": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48059627503"
+    },
+    "after": {
+      "run": 48066320366,
+      "job": 147477168875,
+      "artifact": 16170809016,
+      "zipBytes": 56129250,
+      "zipSHA256": "718a8be21ca4f77c0a57960bb590adf6b4998dc19e6378d8fb6a21e9b6ee83d6",
+      "runURL": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48066320366"
+    }
+  },
+  "originalAudit": {
+    "beforeCollectorExit": 1,
+    "afterCollectorExit": 1,
+    "zeroExitRunsPerSide": 52,
+    "nonzeroRunsPerSide": 2,
+    "completeOriginalAuditPassed": false,
+    "retainedFocusFailures": [
+      {
+        "run": "space_place-placement-1400",
+        "auditExit": 1,
+        "assertion": "PLACE_NEXT_FOCUSES_VISIBLE_FACE_ORIGIN",
+        "state": "place-after-next"
+      },
+      {
+        "run": "space_place-placement-390",
+        "auditExit": 1,
+        "assertion": "PLACE_NEXT_FOCUSES_VISIBLE_FACE_ORIGIN",
+        "state": "place-after-next"
+      }
+    ]
+  },
+  "independentPaneGate": {
+    "beforeFreezeRecomputedExit": 0,
+    "afterVerifierRecomputedExit": 0,
+    "bothOriginalJSONOutputsByteIdenticalToRecomputed": true,
+    "paneIdCensusPassed": true
+  },
+  "rawExactComparison": {
+    "runs": 54,
+    "beforeStates": 820,
+    "afterStates": 820,
+    "exactEqualRuns": 44,
+    "exactDifferentRuns": 10,
+    "unchangedStates": 720,
+    "changedStates": 100,
+    "exactDifferenceCount": 584,
+    "identityDifferenceCount": 584,
+    "residualDifferenceCount": 0,
+    "sourceIssues": [],
+    "exactAllEqual": false,
+    "acceptance": false
+  },
+  "identityAnnotation": {
+    "mappingPairs": 18,
+    "fieldGroups": 22,
+    "mappingRuns": 10,
+    "globalUUIDStringOccurrencesChecked": 584,
+    "actualFixedIdentityTokens": 0,
+    "mappingConflicts": 0,
+    "positiveControls": 2,
+    "negativeControls": 3,
+    "independentlyReviewed": true,
+    "notAnExactPassOverride": true
+  },
+  "pureRedraw": {
+    "states": 292,
+    "actualCoverageBefore": {
+      "no-field-or-subtree-reconstruction-observed": 70,
+      "all-pane-fields-reconstructed": 132,
+      "some-pane-fields-reconstructed": 40,
+      "subtree-mutated-without-field-reconstruction": 50
+    },
+    "actualCoverageAfter": {
+      "no-field-or-subtree-reconstruction-observed": 70,
+      "all-pane-fields-reconstructed": 132,
+      "some-pane-fields-reconstructed": 40,
+      "subtree-mutated-without-field-reconstruction": 50
+    },
+    "detachedFieldObservationOccurrencesPerSide": 6262,
+    "noWriteViolationsPerSide": 0,
+    "duplicateIdViolationsPerSide": 0,
+    "rendererErrorsPerSide": 0,
+    "existingDifferenceStates": 55,
+    "existingDifferencePaths": 153,
+    "existingDifferencesJSONByteIdentical": true,
+    "existingDifferencesSHA256": "442249ce53e5e42ef6525dd547da96395737551dc6a5dd5d033c00df13e298e7",
+    "existingDifferenceCategories": {
+      "focus": 92,
+      "textSelection": 40,
+      "scroll": 17,
+      "detailsExpanded": 2,
+      "checkbox": 2
+    }
+  },
+  "otherCoverage": {
+    "staticObservationsPerSide": 224,
+    "workflowTransitionsPerSide": 304,
+    "staticObservationMetadataDifferences": 1
+  },
+  "staticObservationLimit": "auxiliary-rule-cases-1400 / rule-cases-retained 的 #asmCasePanel childList 觀察旗標不同。原欄位/焦點/捲動/details 端點、inventory statuses 及 capture 前 PNG 相同；既有 retain 後非同步重開跨觀察窗是來源支持的推論，並非整個觀察窗文字/DOM相同證明。原 comparable 從凍結版本即未包含這項觀察旗標，沒有新增忽略規則。",
+  "historical22": "先前 T3→L 的 22 條 timber loading 採樣差異與原 exact 紅保留；T4 只補原操作完成等待，兩產品均重新跑完整54，未混拼舊52＋新2。",
+  "draftRevision": "本次不決定 draftRevision 的數值、增量、持久化 schema 或相等判準；既有相依測試清單見 ../inspector-scoped-restore.md。",
+  "conclusionScope": "在已記錄的欄位、焦點、文字選取、捲動及展開狀態比較中，584條獨立fixture的SELECT識別字串差異均有逐path雙射證據，其餘residual為0；保留原exact紅及一項靜態DOM觀察限制，不宣稱整個可見DOM或未觀察過程全面等同。"
+}

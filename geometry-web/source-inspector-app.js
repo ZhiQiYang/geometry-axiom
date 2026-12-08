@@ -38,7 +38,7 @@
       }
       if(!selectObject(n.kind,id)||!isCurrent())return;
       centerOnNode(n.kind,id);
-      if(n.hasField){const row=document.querySelector(`[data-param-field="${n.fieldId}"]`);row?.scrollIntoView({block:'nearest'});row?.querySelector('[data-input]')?.focus({preventScroll:true});}
+      if(n.hasField){const row=document.getElementById('inspectorContent')?.querySelector(`[data-param-field="${n.fieldId}"]`);row?.scrollIntoView({block:'nearest'});row?.querySelector('[data-input]')?.focus({preventScroll:true});}
       if(innerWidth<=900)openPanel('right',document.getElementById('toggleRight'));return;
     }
     throw Error('此來源保留具型別身分；目前尚無欄位定位入口。');
