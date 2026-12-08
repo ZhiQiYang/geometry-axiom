@@ -63,6 +63,16 @@
       "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047982711/job/147413996162",
       "artifact": 16163466765,
       "artifactZipSHA256": "cb535b1d1f878546c7bb3805b2617571d57900feb6d1c2ca9bf1baf5f4c73a40"
+    },
+    {
+      "path": "tests/evidence/browser-test-fixes-20261209/raw/P-initial-auxiliary-147428842658.log",
+      "sha": "4e19dd081b42c64f722400aa30a95e8edce1833e",
+      "run": 48052298826,
+      "job": 147428842658,
+      "head": "8e025fc4965957f83205520e79df804008623d36",
+      "artifact": 16169325964,
+      "artifactZipSHA256": "14cea2b3e848d36061a875fcd427b29fc115fcb64dc19feb6fe674cc8302db7d",
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48052298826/job/147428842658"
     }
   ],
   "architecture": {
@@ -210,5 +220,27 @@
       "fullBrowserRuns": 0,
       "job": 147413996162
     }
+  },
+  "auxiliaryFollowup": {
+    "testHead": "8e025fc4965957f83205520e79df804008623d36",
+    "runId": 48052298826,
+    "jobId": 147428842658,
+    "helper": {
+      "passed": 4,
+      "failed": 0
+    },
+    "originalFullRuns": 10,
+    "eachRun": {
+      "pass": 70,
+      "fail": 0,
+      "blocked": 1,
+      "pageErrors": 0,
+      "snapshots": 70
+    },
+    "blockedAt": "390x844-documents: fileChooser.setFiles timeout 30000ms",
+    "artifactId": 16169325964,
+    "artifactZipSHA256": "14cea2b3e848d36061a875fcd427b29fc115fcb64dc19feb6fe674cc8302db7d",
+    "fixScope": "Test-driver native window bounds only; original CSS/visual viewport, real file chooser, original fixture path, 72 assertions and ten-run gate preserved.",
+    "currentHeadEvidence": "See PR #580 current natural CI; no pending probe or run is claimed passed here."
   }
 }

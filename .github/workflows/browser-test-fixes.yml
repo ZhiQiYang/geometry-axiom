@@ -36,11 +36,11 @@ jobs:
       max-parallel: 2
       matrix:
         include:
+          - {suite: auxiliary, minutes: 45}
           - {suite: locale, minutes: 10}
           - {suite: room-c, locale: C, minutes: 20}
           - {suite: room-utf8, locale: C.UTF-8, minutes: 20}
           - {suite: focus, minutes: 20}
-          - {suite: auxiliary, minutes: 45}
     env:
       LC_ALL: C.UTF-8
       LANG: C.UTF-8
@@ -67,6 +67,33 @@ jobs:
           echo "NODE_PATH=$PWD/.github/browser-diagnostics/node_modules" >> "$GITHUB_ENV"
           mkdir -p "$BROWSER_FIXES_OUT"
           google-chrome --version
+      - name: Prove the directory window control preserves the narrow viewport
+        if: matrix.suite == 'auxiliary'
+        run: |
+          GEOMETRY_CASE_PROBE_OUT="$BROWSER_FIXES_OUT/directory-probe" node tests/diagnostics/probe_case_directory_events.cjs 2>&1 | tee "$BROWSER_FIXES_OUT/directory-probe.raw"
+          python3 - "$BROWSER_FIXES_OUT/directory-probe/report.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_bytes())
+          assert not report.get("error"), report.get("error")
+          assert len(report["attempts"]) == 10, len(report["attempts"])
+          controls = [row for row in report["attempts"] if row["pair"] == "outer1400-390-390"]
+          assert len(controls) == 2
+          for row in controls:
+              assert row["setFiles"] == "resolved", row
+              assert row["viewportBefore"]["innerWidth"] == row["viewport"]["innerWidth"] == 390
+              assert row["viewportBefore"]["innerHeight"] == row["viewport"]["innerHeight"] == 844
+              assert row["viewportBefore"]["visualViewport"] == row["viewport"]["visualViewport"]
+              assert row["windowAfter"]["bounds"]["width"] >= 400
+              assert row["windowAfter"]["bounds"]["height"] >= 300
+              assert row["after"]["connected"] and row["after"]["dialogOpen"], row
+              events = [event for event in row["events"] if event["target"] == "input"]
+              assert any(event["type"] == "input" and len(event["files"]) == 2 for event in events), row
+              assert any(event["type"] == "change" for event in events), row
+              assert not any(event["type"] == "cancel" for event in events), row
+              assert not row["warnings"], row
+          print("Verified both directory controls: native window is large enough; CSS and visual viewport remain 390x844.")
+          PY
       - name: Install Chinese screenshot fonts
         if: matrix.suite != 'locale'
         uses: ./.github/actions/install-cjk-fonts

@@ -49,3 +49,15 @@ T auxiliary 在 helper 紅後停止，沒有執行十回合，不能冒稱有十
 此目錄封存取得的 T 與初次 P 原件，`manifest.json` 記錄 head／run／job／Git blob。最終自然 CI 的 head、run、job 與 artifact 連結在 [PR #580 正文](https://github.com/ZhiQiYang/geometry-axiom/pull/580)逐項列出，不為補最後日誌而再製造一次文件 commit／CI。queued、取消或單獨架構綠燈都不能當作全套綠燈。
 
 本機可用的 VM／helper／語法檢查不冒充真 App 驗收；本機 Chromium 執行檔缺失，真瀏覽器結論採原 Actions。PR 為 L2 draft；沒有合併、關閉其他 PR、修改公理或替待決設計作決定。
+
+## 初次 auxiliary 十連跑與目錄選取控制
+
+[8e025fc4 的原 job 147428842658](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48052298826/job/147428842658) 實際跑完十回：教學卡 helper 4/4，但每一回都是 70 過、0 fail、1 BLOCKED、0 pageErrors、70 snapshots。十個 BLOCKED 都在 390x844 documents 的案例資料夾 `fileChooser.setFiles` 等待 30 秒。這輪不算通過；原失敗日誌保存為 `raw/P-initial-auxiliary-147428842658.log`，原 artifact 16169325964 的 ZIP SHA-256 為 `14cea2b3e848d36061a875fcd427b29fc115fcb64dc19feb6fe674cc8302db7d`。
+
+失敗截圖顯示資料夾選取後 Documents dialog 關閉。官方 [Playwright v1.62.1 directory 上傳程式](https://github.com/microsoft/playwright/blob/v1.62.1/packages/playwright-core/src/server/dom.ts#L748-L758) 等待的是該 input 的一次 input 事件。官方 [Chromium 158.0.8127.88 FileSelectHelper](https://github.com/chromium/chromium/blob/158.0.8127.88/chrome/browser/file_select_helper.cc#L80-L108) 有桌面頂層視窗 400x300 的門檻，[目錄列舉也套用同一門檻](https://github.com/chromium/chromium/blob/158.0.8127.88/chrome/browser/file_select_helper.cc#L892-L917)。因此加入真瀏覽器對照探針，區分視窗門檻與共用實體資料夾的假說，不把猜測當已測結果。
+
+後續 P 只調整測具的 native browser window：在真正目錄 chooser 之前，必要時把桌面外窗設為至少 1400x900；Playwright requested viewport 保持原值。前後真 innerWidth／innerHeight 必須等於要求的1400x900或390x844，visual viewport 的 width／height／scale／offset 也必須逐值相同，否則直接 BLOCKED。同一自撰資料夾、真 filechooser、原產品 input/change/cancel、原30秒等待及全部72條斷言都保留；沒有修改 Documents 產品事件，也沒有關閉 Chromium 的視窗門檻功能。
+
+新增 `probe_case_directory_events.cjs` 在同一版本瀏覽器中比較共用／獨立資料夾、1400／390順序，以及桌面外窗1400但內容390的兩個正控制。CI 要求這兩個正控制實際送出2檔的 input/change、dialog維持開啟、無cancel或相關warning，且 CSS／visual viewport仍是390x844，才進入原正式十回驗收。探針的5秒只屬獨立事件觀察窗口，沒有改原App測試的30秒或其他timeout。
+
+auxiliary 在matrix排第一，讓較長的十回驗收及早開始；各job仍相同，原34、10、10x72守門完全保留。本節記錄原紅與修法；本批最終通過結論及逐回合原件，以PR當前head的實際CI為準。

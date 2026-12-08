@@ -18,6 +18,31 @@ const report={head:execFileSync('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'u
 let browser,page,label='啟動';
 const wait=(fn,arg,frame=page)=>frame.waitForFunction(fn,arg,{timeout:20000});
 async function ready(frame=page){await wait(()=>typeof connection!=='undefined'&&connection.phase==='ready'&&!oc.busy&&!ReferenceWorkspace.busy&&!ReferenceWorkspace.history.group,null,frame);await frame.waitForTimeout(120);}
+async function directoryChooserWindow(){
+  // Chromium 158 checks the desktop top-level window against 400x300 even for
+  // CDP directory enumeration. Keep the audited CSS/visual viewport unchanged;
+  // give the native chooser a sufficiently large desktop window.
+  const requested=page.viewportSize(),session=await page.context().newCDPSession(page);
+  const viewport=()=>page.evaluate(()=>({innerWidth,innerHeight,visualViewport:window.visualViewport?{
+    width:visualViewport.width,height:visualViewport.height,scale:visualViewport.scale,
+    offsetLeft:visualViewport.offsetLeft,offsetTop:visualViewport.offsetTop}:null}));
+  const receipt={requested};
+  try{
+    receipt.before={window:await session.send('Browser.getWindowForTarget'),viewport:await viewport()};
+    const {windowId,bounds}=receipt.before.window;
+    if(bounds.width<400||bounds.height<300)await session.send('Browser.setWindowBounds',{
+      windowId,bounds:{width:Math.max(1400,bounds.width),height:Math.max(900,bounds.height)}});
+    receipt.after={window:await session.send('Browser.getWindowForTarget'),viewport:await viewport()};
+  }finally{await session.detach();}
+  const sameSize=value=>requested&&value.innerWidth===requested.width&&value.innerHeight===requested.height;
+  const before=receipt.before.viewport,after=receipt.after.viewport;
+  if(!sameSize(before)||!sameSize(after)||!before.visualViewport||
+      JSON.stringify(before.visualViewport)!==JSON.stringify(after.visualViewport))
+    throw Error('DIRECTORY_CHOOSER_CHANGED_AUDIT_VIEWPORT '+JSON.stringify(receipt));
+  const bounds=receipt.after.window.bounds;
+  if(bounds.width<400||bounds.height<300)throw Error('DIRECTORY_CHOOSER_WINDOW_TOO_SMALL '+JSON.stringify(receipt));
+  console.log('CASE_FOLDER_WINDOW '+JSON.stringify({label,...receipt}));return receipt;
+}
 async function lesson(frame=page,expectParameter=false){
   // The parameter action may finish before its asynchronous render mounts this
   // lesson. Wait for that known UI state before deciding whether to dismiss it.
@@ -93,7 +118,39 @@ async function documents(){
   const png=Buffer.from(await page.evaluate(async()=>{const canvas=new OffscreenCanvas(32,32),g=canvas.getContext('2d');g.fillStyle='white';g.fillRect(0,0,32,32);g.strokeStyle='black';g.strokeRect(4,4,24,24);return Array.from(new Uint8Array(await(await canvas.convertToBlob({type:'image/png'})).arrayBuffer()));}));
   fs.writeFileSync(path.join(bundle,'cases/D001/plan.png'),png);
   fs.writeFileSync(path.join(bundle,'case_index.json'),JSON.stringify([{schema_version:'1.0',id:'D001',title:'自撰 DOM 案例',source_url:'https://example.invalid/no-fetch',license:'Self-authored',assets:[{id:'D001_A01',kind:'plan',path:'cases/D001/plan.png',caption:'像素測試',pixels:[32,32]}]}]));
-  const choosingFolder=page.waitForEvent('filechooser');await click(page.getByRole('button',{name:'開啟案例資料夾',exact:true}));await(await choosingFolder).setFiles(bundle);
+  const folderInput=await page.locator('.doc-case-root input[webkitdirectory]').elementHandle();
+  const folderReceipt={label,bundle,events:[],warnings:[]};
+  folderReceipt.window=await directoryChooserWindow();
+  const recordFolderEvent=message=>{
+    if(message.type()==='warning'&&message.text().includes('File chooser')){
+      folderReceipt.warnings.push(message.text());console.log('CASE_FOLDER_WARNING '+JSON.stringify({label,message:message.text()}));return;
+    }
+    if(!message.text().startsWith('CASE_FOLDER_EVENT '))return;
+    const event=JSON.parse(message.text().slice('CASE_FOLDER_EVENT '.length));
+    folderReceipt.events.push(event);console.log('CASE_FOLDER_EVENT '+JSON.stringify({label,...event}));
+  };
+  page.on('console',recordFolderEvent);
+  folderReceipt.before=await folderInput.evaluate(input=>{
+    const dialog=input.closest('dialog');
+    const state=()=>({connected:input.isConnected,dialogOpen:dialog?.open,files:[...input.files].map(file=>({name:file.name,path:file.webkitRelativePath,size:file.size}))});
+    for(const type of ['input','change','cancel','close'])document.addEventListener(type,event=>{
+      if(event.target===input||event.target===dialog)console.log('CASE_FOLDER_EVENT '+JSON.stringify({event:event.type,
+        target:event.target===input?'folder-input':'dialog',trusted:event.isTrusted,...state()}));
+    },true);
+    return state();
+  });
+  try{
+    const choosingFolder=page.waitForEvent('filechooser');await click(page.getByRole('button',{name:'開啟案例資料夾',exact:true}));
+    const folderChoice=await choosingFolder;
+    folderReceipt.chooser=await folderChoice.element().evaluate(input=>({connected:input.isConnected,dialogOpen:input.closest('dialog')?.open,
+      sameInput:input===document.querySelector('.doc-case-root input[webkitdirectory]'),directory:input.webkitdirectory,files:input.files.length}));
+    await folderChoice.setFiles(bundle);
+  }finally{
+    folderReceipt.after=await folderInput.evaluate(input=>({connected:input.isConnected,dialogOpen:input.closest('dialog')?.open,
+      files:[...input.files].map(file=>({name:file.name,path:file.webkitRelativePath,size:file.size}))}));
+    (report.folderChoices??=[]).push(folderReceipt);console.log('CASE_FOLDER_RECEIPT '+JSON.stringify(folderReceipt));
+    page.off('console',recordFolderEvent);
+  }
   await wait(()=>!!document.querySelector('.doc-case-note-input'));
   await inventory('cases-loaded-two-panes','#documentsDialog');await fill('.doc-case-note-input','尚未匯出的案例筆記');
   await inventory('cases-note-draft','#documentsDialog');await click('#documentsClose');
