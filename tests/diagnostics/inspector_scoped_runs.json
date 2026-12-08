@@ -1,0 +1,760 @@
+{
+  "schema": "geometry-inspector-characterization-runs/1",
+  "description": "Run each entry in a separate process/browser, sequentially, against its own private real App service. Repeat this same manifest for baseline and candidate; compare every matching inspector-characterization.json. This is a run list, not a result or an official cost/evidence receipt.",
+  "runs": [
+    {
+      "id": "room-rooms-1400",
+      "script": "tests/diagnostics/dom_id_room_audit.cjs",
+      "family": "rooms",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400"
+      }
+    },
+    {
+      "id": "room-rooms-390",
+      "script": "tests/diagnostics/dom_id_room_audit.cjs",
+      "family": "rooms",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390"
+      }
+    },
+    {
+      "id": "face-unplaced-1400",
+      "script": "tests/diagnostics/dom_id_face_audit.cjs",
+      "family": "unplaced",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_FLOW": "unplaced"
+      }
+    },
+    {
+      "id": "face-unplaced-390",
+      "script": "tests/diagnostics/dom_id_face_audit.cjs",
+      "family": "unplaced",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_FLOW": "unplaced"
+      }
+    },
+    {
+      "id": "face-face-1400",
+      "script": "tests/diagnostics/dom_id_face_audit.cjs",
+      "family": "face",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_FLOW": "face"
+      }
+    },
+    {
+      "id": "face-face-390",
+      "script": "tests/diagnostics/dom_id_face_audit.cjs",
+      "family": "face",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_FLOW": "face"
+      }
+    },
+    {
+      "id": "face-grid-1400",
+      "script": "tests/diagnostics/dom_id_face_audit.cjs",
+      "family": "grid",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_FLOW": "grid"
+      }
+    },
+    {
+      "id": "face-grid-390",
+      "script": "tests/diagnostics/dom_id_face_audit.cjs",
+      "family": "grid",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_FLOW": "grid"
+      }
+    },
+    {
+      "id": "face-existingTimber-1400",
+      "script": "tests/diagnostics/dom_id_face_audit.cjs",
+      "family": "existingTimber",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_FLOW": "existingTimber"
+      }
+    },
+    {
+      "id": "face-existingTimber-390",
+      "script": "tests/diagnostics/dom_id_face_audit.cjs",
+      "family": "existingTimber",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_FLOW": "existingTimber"
+      }
+    },
+    {
+      "id": "face-pair-1400",
+      "script": "tests/diagnostics/dom_id_face_audit.cjs",
+      "family": "pair",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_FLOW": "pair"
+      }
+    },
+    {
+      "id": "face-pair-390",
+      "script": "tests/diagnostics/dom_id_face_audit.cjs",
+      "family": "pair",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_FLOW": "pair"
+      }
+    },
+    {
+      "id": "space_place-section-1400",
+      "script": "tests/diagnostics/dom_id_space_place_audit.cjs",
+      "family": "section",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_FLOW": "section"
+      }
+    },
+    {
+      "id": "space_place-section-390",
+      "script": "tests/diagnostics/dom_id_space_place_audit.cjs",
+      "family": "section",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_FLOW": "section"
+      }
+    },
+    {
+      "id": "space_place-models-1400",
+      "script": "tests/diagnostics/dom_id_space_place_audit.cjs",
+      "family": "models",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_FLOW": "models"
+      }
+    },
+    {
+      "id": "space_place-models-390",
+      "script": "tests/diagnostics/dom_id_space_place_audit.cjs",
+      "family": "models",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_FLOW": "models"
+      }
+    },
+    {
+      "id": "space_place-legacySpace-1400",
+      "script": "tests/diagnostics/dom_id_space_place_audit.cjs",
+      "family": "legacySpace",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_FLOW": "legacySpace"
+      }
+    },
+    {
+      "id": "space_place-legacySpace-390",
+      "script": "tests/diagnostics/dom_id_space_place_audit.cjs",
+      "family": "legacySpace",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_FLOW": "legacySpace"
+      }
+    },
+    {
+      "id": "space_place-placement-1400",
+      "script": "tests/diagnostics/dom_id_space_place_audit.cjs",
+      "family": "placement",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_FLOW": "placement"
+      }
+    },
+    {
+      "id": "space_place-placement-390",
+      "script": "tests/diagnostics/dom_id_space_place_audit.cjs",
+      "family": "placement",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_FLOW": "placement"
+      }
+    },
+    {
+      "id": "workspaces-parameters-1400",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "parameters",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "parameters"
+      }
+    },
+    {
+      "id": "workspaces-parameters-390",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "parameters",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "parameters"
+      }
+    },
+    {
+      "id": "workspaces-grids-1400",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "grids",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "grids"
+      }
+    },
+    {
+      "id": "workspaces-grids-390",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "grids",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "grids"
+      }
+    },
+    {
+      "id": "workspaces-engineering-1400",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "engineering",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "engineering"
+      }
+    },
+    {
+      "id": "workspaces-engineering-390",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "engineering",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "engineering"
+      }
+    },
+    {
+      "id": "workspaces-assembly-1400",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "assembly",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "assembly"
+      }
+    },
+    {
+      "id": "workspaces-assembly-390",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "assembly",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "assembly"
+      }
+    },
+    {
+      "id": "workspaces-generation-1400",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "generation",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "generation"
+      }
+    },
+    {
+      "id": "workspaces-generation-390",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "generation",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "generation"
+      }
+    },
+    {
+      "id": "workspaces-repeatedBays-1400",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "repeatedBays",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "repeatedBays"
+      }
+    },
+    {
+      "id": "workspaces-repeatedBays-390",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "repeatedBays",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "repeatedBays"
+      }
+    },
+    {
+      "id": "workspaces-panelFill-1400",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "panelFill",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "panelFill"
+      }
+    },
+    {
+      "id": "workspaces-panelFill-390",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "panelFill",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "panelFill"
+      }
+    },
+    {
+      "id": "workspaces-framing-1400",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "framing",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "framing"
+      }
+    },
+    {
+      "id": "workspaces-framing-390",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "framing",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "framing"
+      }
+    },
+    {
+      "id": "workspaces-cutting-1400",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "cutting",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "cutting"
+      }
+    },
+    {
+      "id": "workspaces-cutting-390",
+      "script": "tests/diagnostics/dom_id_workspaces_audit.cjs",
+      "family": "cutting",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "cutting"
+      }
+    },
+    {
+      "id": "common-datums-1400",
+      "script": "tests/diagnostics/dom_id_common_audit.cjs",
+      "family": "datums",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "datums"
+      }
+    },
+    {
+      "id": "common-datums-390",
+      "script": "tests/diagnostics/dom_id_common_audit.cjs",
+      "family": "datums",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "datums"
+      }
+    },
+    {
+      "id": "common-localGuide-1400",
+      "script": "tests/diagnostics/dom_id_common_audit.cjs",
+      "family": "localGuide",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "localGuide"
+      }
+    },
+    {
+      "id": "common-localGuide-390",
+      "script": "tests/diagnostics/dom_id_common_audit.cjs",
+      "family": "localGuide",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "localGuide"
+      }
+    },
+    {
+      "id": "common-finiteGrid-1400",
+      "script": "tests/diagnostics/dom_id_common_audit.cjs",
+      "family": "finiteGrid",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "finiteGrid"
+      }
+    },
+    {
+      "id": "common-finiteGrid-390",
+      "script": "tests/diagnostics/dom_id_common_audit.cjs",
+      "family": "finiteGrid",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "finiteGrid"
+      }
+    },
+    {
+      "id": "common-views-1400",
+      "script": "tests/diagnostics/dom_id_common_audit.cjs",
+      "family": "views",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "views"
+      }
+    },
+    {
+      "id": "common-views-390",
+      "script": "tests/diagnostics/dom_id_common_audit.cjs",
+      "family": "views",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "views"
+      }
+    },
+    {
+      "id": "auxiliary-documents-1400",
+      "script": "tests/diagnostics/dom_id_auxiliary_audit.cjs",
+      "family": "documents",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "documents"
+      }
+    },
+    {
+      "id": "auxiliary-documents-390",
+      "script": "tests/diagnostics/dom_id_auxiliary_audit.cjs",
+      "family": "documents",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "documents"
+      }
+    },
+    {
+      "id": "auxiliary-scenarios-1400",
+      "script": "tests/diagnostics/dom_id_auxiliary_audit.cjs",
+      "family": "scenarios",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "scenarios"
+      }
+    },
+    {
+      "id": "auxiliary-scenarios-390",
+      "script": "tests/diagnostics/dom_id_auxiliary_audit.cjs",
+      "family": "scenarios",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "scenarios"
+      }
+    },
+    {
+      "id": "auxiliary-rule-cases-1400",
+      "script": "tests/diagnostics/dom_id_auxiliary_audit.cjs",
+      "family": "rule-cases",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "rule-cases"
+      }
+    },
+    {
+      "id": "auxiliary-rule-cases-390",
+      "script": "tests/diagnostics/dom_id_auxiliary_audit.cjs",
+      "family": "rule-cases",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "rule-cases"
+      }
+    },
+    {
+      "id": "auxiliary-definition-import-1400",
+      "script": "tests/diagnostics/dom_id_auxiliary_audit.cjs",
+      "family": "definition-import",
+      "viewport": {
+        "width": 1400,
+        "height": 900
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "1400",
+        "GEOMETRY_DOM_AUDIT_ONLY": "definition-import"
+      }
+    },
+    {
+      "id": "auxiliary-definition-import-390",
+      "script": "tests/diagnostics/dom_id_auxiliary_audit.cjs",
+      "family": "definition-import",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "env": {
+        "GEOMETRY_INSPECTOR_CHARACTERIZE": "1",
+        "GEOMETRY_DOM_AUDIT_WIDTH": "390",
+        "GEOMETRY_DOM_AUDIT_ONLY": "definition-import"
+      }
+    }
+  ]
+}
