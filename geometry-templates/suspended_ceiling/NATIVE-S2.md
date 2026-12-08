@@ -60,10 +60,10 @@ A 的料單明細是：周邊 2400×2、3600×2；主架 2400×3；橫副架 600
 
 | 驗證 | 原始結果 |
 |---|---|
-| 原生 T | 18 個方法中，獨立手算案例核對通過；另外 17 個方法共 43 個 subtest 斷言為 `R15_NATIVE_TEMPLATE_MISSING`。exit 1；不是 import／setup／compile error。 |
+| 原生 T | 18 個方法中，獨立手算案例核對通過；另外 17 個方法共 43 筆 failure 記錄（33 筆 subtest、10 筆方法層級）為 `R15_NATIVE_TEMPLATE_MISSING`。exit 1；不是 import／setup／compile error。 |
 | 方向守門 T | 8 項中 5 綠、3 個具名 `R15_SECOND_TEMPLATE_W_REGISTRATION` 紅。既有 scanner 本來可守住任一 W，T 紅的是本片 provider 與登錄尚未存在。 |
 | 原生 P | 同一份 18 個方法全部通過，0 skip。逐件核對完整座標、跨度、角色、來源與 BOM，另驗範圍／容量／原子拒絕、原環邊索引及重算後舊值不變。 |
-| 方向守門 P | 同一份 8 項全部通過，0 skip。全部 70 個 K 來源、真木工／rectangular／明架 C header、Python／JavaScript 以及未知第三域皆有負控制，未登錄來源也被擋。 |
+| 方向守門 P | 同一份 8 項全部通過，0 skip。70 個 K 來源逐 bytes 複製後全量基準掃描；負控制分別注入 `geometry.c`、`geometry.h`、`canonical.py`、`interval-allocation.js` 四個入口，覆蓋真木工／rectangular／明架 C header、Python／JavaScript 與未知第三域，未登錄來源也被擋。不是對 70 檔逐一注入。 |
 | 三個原生語意撤回 | `main_every` 硬寫 2、世界 x 偏 1 mm、BOM 總跨度偏 1 mm：均 0／1／0。九個 phase 的編譯、連結與 client 全正常 exit 0，僅既有完整 oracle 在突變 phase 產生普通 AssertionError。 |
 | 架構掃描 | 原 `architecture_contract.py` 全產品掃描 `ok=true`、diagnostics=[]；原 scanner 205 項單元驗證亦通過。未修改 scanner 或方向表。 |
 | 舊測試基準與 P 回歸 | main 與最終 P 的原 runner 各跑相同30套344項，全綠、0 skip；20套明名木工240項、rectangular三套24項、其餘來源／域／保存80項。P 的重建、鎖阻擋與補跑原件均保留；30份有效 P 報告仍為局部 `acceptance=false`。 |
@@ -78,10 +78,13 @@ A 的料單明細是：周邊 2400×2、3600×2；主架 2400×3；橫副架 600
 | [依賴守門量測 48031438572](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48031438572) | 8/8；0 fail/skip；1.9022598266601562秒 | 原 census 為8；規劃上界10000ms是明示餘裕，不是實測耗時。 |
 | [原生 oracle 量測 48031570251](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48031570251) | 18/18；0 fail/skip；0.5229096412658691秒 | 原 census 為18；規劃上界5000ms。 |
 | [Architecture evidence 48031133910](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48031133910) | success；原完整架構命令通過 | 不可變 bundle 原樣新增採入，原 `evidence_architecture.py check` exit0；固定歷史三檔不動。 |
+| [完整 Mutation evidence 48034578420](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48034578420) | 七個分片與原 aggregate verify 全部 success；152 ID／149 active | 原完整帳本為143 killed、1 crashed、5 equivalent、3 retired；stale／blocked／unrun／invalid／survived全0。原執行核驗 binary bytes，採入後原 freshness 入口亦通過。 |
 
 兩份量測仍標 `acceptance=false`，不代表完整六片驗收。採入後，原共用歷史預算測試在 R396 對兩個未列名稱產生普通斷言紅；只加本片兩套的精確 name/order/count/cost 後，同一測試轉綠，歷史集合與等式不變。未知第三套即使有同名正成本，在已驗證 timing_profile 的 checkpoint 之後仍被原 R396 普通斷言擋住（0/1/0）。這是守門擴充，沒有放寬木工測試。
 
-新增根層測試會改變 bridge mutation 的 oracle 閉包，既有突變收據必須由最終來源重跑；已啟動 [Mutation evidence 48034578420](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48034578420)，固定來源 head `725ba1c7621fae67cf10c535ff1550dba11ad5fa`。整張 PR 的 freshness／六片／browser 結果另以當前 head 的正式 CI 判斷，不能用上述三個綠燈替代。
+新增根層測試改變 bridge mutation 的 oracle 閉包，因此已用來源凍結 head `725ba1c7621fae67cf10c535ff1550dba11ad5fa` 真跑上述完整 Mutation 工作流程。官方 artifact `16158342803` 的 ZIP digest 逐 bytes 相符；在程式／oracle／工具輸入相同的 `499d0c6af98f4998a04889106cf4bcef1d8a18fd` 上，原 `adopt`、`check`、`materialize`、`mutate --check` 四個入口皆 exit0，152 筆 strict 通過。採入保留74筆有效舊引用、更新78筆過期引用，只新增158份不可變 store 原件，沒有替換或刪除既有原件；固定 `tests/mutants_results.json` seed 在物化檢查後逐 bytes 還原。
+
+原 CI 的 `origin_binary_bytes_verified=true` 與本次採入的 `binary_bytes_reverified=false` 分開保留：前者是真執行時的二進位核驗，後者是本次來源／收據新鮮度核對，沒有宣稱在採入環境又重跑一次二進位。官方 API、digest、命令、輸出、來源同一性與158檔差異清單見[最後補證封存](../../tests/evidence/r15-second-template-s2-final/README.md)。首輪 F 的 native 在物化步驟被78筆 stale 擋住的原 logs 亦保留；整張 PR 的 freshness／六片／browser 仍以當前 head 的正式 CI 判斷，不能將單套量測或完整 Mutation 綠燈改稱完整整合 CI 綠燈。
 
 重跑本片測試：
 
@@ -100,7 +103,7 @@ python -B tests/architecture_contract.py --root . --manifest geometry-core/domai
 | ID | 檔案與 LF 行號（固定 main） | 假設／會造成的誤用 | 對應條文 | 現在在哪一層、是否已隔離 | 該怎麼搬／本片處理 |
 |---|---|---|---|---|---|
 | A1 | `geometry-templates/woodworking/native/boundary_policy.c:2–4`；`boundary_policy.h:8–15` | 沒寫邊屬性時全部 FIXED，並帶木工空間分類。明架選中的閉面若借這個 constructor，就會帶入 RC／固定邊的產品含義。 | D3(W) `:111–113`、I3(K/W) `:1240–1244`；分層 `:69,73` | **已在 W**；K `GeoRegionView` 不含 fixity。 | 規則留 W；第二模板傳中性區域，若要端部支承方式由自己的明示研究規格給定，缺現場規則則列待提供。 |
-| A2 | `geometry-templates/woodworking/native/members.c:66–103`，尤其 `:77–82,94–96`；`members.h:22–27` | 角材只收 A/B，自動跨距，禁止明示料長；角色 boundary／primary／secondary／custom 決定 cut priority。 | D7(W) `:233–246`、D15 `:412–427`；K 掃掠 `:229` | **已在 W**；不能把 wood member 當 K 的通用梁型別。 | 規則留 W；明架提供自身角色／profile，K 只接受解析後的幾何；不要新增鋼架 enum 到 K 或擴充 `WoodMember`。 |
+| A2 | `geometry-templates/woodworking/native/members.c:66–103`，尤其 `:77–82,94–96`；`members.h:22–27` | 角材只收 A/B，自動跨距，禁止明示料長；角色 boundary／primary／secondary／custom 決定 cut priority。 | D7(W) `:233–246`、D15 `:412–427`；K 掃掠 `:229` | **已在 W**；不能把 wood member 當 K 的通用梁型別。 | 規則留 W；明架提供自身角色與顯式配方，本片只輸出幾何協調線段，尚無型材截面；不要新增鋼架 enum 到 K 或擴充 `WoodMember`。 |
 | A3 | `geometry-templates/woodworking/native/contacts.c:38–88` | 只有 boundary 可頂到外輪廓 RC，側面阻擋由嚴格裁切優先決定，boundary 對 boundary 有例外。 | D15、I19 `:1442` 起、I20 `:1464–1467`、R6(K/W) `:2181` 起 | **已在 W**，屬木工接觸與端點接受政策。 | 留 W；明架在本片只保留連接軸協調端點，不採木工頂接裁料；真扣接、收邊端部扣除待規則。 |
 | A4 | `geometry-templates/woodworking/native/member_reference.c:209` 起、`:306` 起、`:374` 起；H `current_geometry.c:6241–6256` | 主方向、一致角色、A0 接觸面與引用放材語意。若把 main/cross 對映成 wood primary/secondary，會連帶引進先有主向、邊材及木工放置條件。 | D7(W) `:239–246`、D17 `:451–456`、I20/I21 `:1464–1471` | **實質政策已在 W**，H 函式轉接；尚有 legacy timber 名稱不等於 K 政策。 | 留 W；新 provider 的沿軸選擇為顯式模板資料，直接用 K `GeoFrame`，不呼叫 `timber_place_*`。 |
 | A5 | `geometry-templates/woodworking/native/engineering.c:142,219–231,272–281` | 材料種類僅 timber/panel，欄位 A/B/width/length，做法角色僅 boundary／primary／secondary。 | D26(K/W) `:589–600`、D27 `:604–609`、分層 `:71,73` | **已在 W**；版本化／typed key 的機制與材料 schema 的政策不同。 | schema 留 W；明架輸入自己的顯式研究規格；若日後接 K 來源圖，使用 typed、不透明來源，不能把顯示名稱當身分。 |
@@ -125,12 +128,12 @@ python -B tests/architecture_contract.py --root . --manifest geometry-core/domai
 | 順序 | 既有 K API 與行號 | 模板應自行提供的部分 |
 |---|---|---|
 | 1 | `geometry.h:21–24` 的 `GeoFrame`、`GeoLoop2View`、`GeoRegionView`；`:38–39,63` 的 `geo_frame_is_valid`／`geo_loop_is_valid`／`geo_region_is_valid` | 選中的來源識別、顯式區域和框架、矩形無孔研究範圍檢查。只靠 bbox 不夠，先驗真閉區域。 |
-| 2 | `grid.h:17–22,39–41` 的 `GeoLattice`、`GeoLatticeWindow`、`geo_lattice_window` | 主架方向、每向 pitch／phase／signed anchor index、有限查詢窗、主副架角色分配；全數顯式。 |
+| 2 | `grid.h:17–22,39–41` 的 `GeoLattice`、`GeoLatticeWindow`、`geo_lattice_window` | 呼叫者明示主架方向、每向 pitch 與第一條 offset；本片以首線為 index 0，只查首線之後的有限範圍。主副架角色分配留模板，沒有對外提供 signed anchor index 參數。 |
 | 3 | `geometry.h:55–62` 的 `geo_loop_clip_line`；若未來需要完整域含孔與障礙則 `:81–87` 的 `geo_strip_intervals` | 哪些格線生成哪種構件，副架在哪些連接軸之間分段；本片僅用核可研究契約，不能新增現場政策。 |
 | 4 | `geometry.h:72–74` 的 `geo_frame_point`／`geo_frame_direction`／`geo_frame_project_uv` | 將每件保留的局部端點映射世界；呼叫端必須驗 D1 世界範圍，不能僅驗局部值。 |
-| 5 | 模板內部資料結構與料單輸出，不需要新 K API | 每件具穩定研究身分、角色、profile、來源格線／span；分組計數與總跨度，清楚註記 coordination span。 |
+| 5 | 模板內部資料結構與料單輸出，不需要新 K API | 每件保留角色、格線索引、分段序、端點與 span，結果保留面／配方來源；分組計數與總跨度，清楚註記 coordination span。此片沒有型材截面或正式成員身分圖。 |
 
-最小編譯閉包可以只包括新模板 C 檔、測試 harness、`geometry-core/kernel/geometry.c` 與 `grid.c` 以及它們已宣告的 K headers。#502 的 `grid_client.c` 已示範直接連這兩個 K 實作；不需 `current_geometry.c`、`WoodDocument`、`timber`、App parser 或其他模板。這個結論是 API 足以支援設計；實際建置／斷言／隔離收據由本片實作者另交，不能以本文件代替。
+最小編譯閉包只包括新模板 C 檔、測試 harness、`geometry-core/kernel/geometry.c` 與 `grid.c` 以及它們已宣告的 K headers。#502 的 `grid_client.c` 已示範直接連這兩個 K 實作；本片的實體隔離建置與完整原生 oracle 又驗證不需 `current_geometry.c`、`WoodDocument`、`timber`、App parser 或其他模板。實際建置／斷言／隔離收據見第 2 節與證據索引，不以本文件代替執行原件。
 
 模板角色與分件是領域政策，留在第二模板；K 格線、裁切和座標轉換是共用機制。不能在 template 用自己的 range／除法／裁切實作替代已有 K 然後只對房間呼叫一次 K，宣稱整條排架已靠 K。
 
@@ -140,7 +143,7 @@ python -B tests/architecture_contract.py --root . --manifest geometry-core/domai
 
 | 待提供項 | 缺它會影響什麼 | S2 可交到哪裡 |
 |---|---|---|
-| 具名系統／廠牌型號與版本、T/L 型材完整截面／實際尺寸 | 型材真實幾何、供應商相容性、哪個商品料號 | 顯式理想整數正交 profile；不宣稱商品實物。 |
+| 具名系統／廠牌型號與版本、T/L 型材完整截面／實際尺寸 | 型材真實幾何、供應商相容性、哪個商品料號 | 此片未建立型材截面，只輸出協調線段；#502 另有理想整數正交 profile 的研究原件。 |
 | 主副架實際模數、主架方向的選擇、第一條位置、周邊裁邊及窄格策略 | 哪種排法是現場合格、何時改向／置中 | 任意顯式研究參數的有限、確定生成；600／1200 僅作 #502 對照 fixture。 |
 | 扣片／插口／孔距／端接及搭接長度、收邊高差 | 主副架實際可相接、協調跨度如何換成製造裁切長度 | 只保留連接軸端點／跨度，不扣出未定接頭長度。 |
 | 商品段長與接長位置、接頭數量規則、包裝／採購單位 | 商品支數、料號、下料及採購表 | 幾何跨度料單；不同跨度同身分保留，不等於一段商品。 |
@@ -153,6 +156,6 @@ python -B tests/architecture_contract.py --root . --manifest geometry-core/domai
 ## 6. 仍須分開驗收的項目
 
 - 本片最小路徑沒有接入完整 K typed graph、候選、取消／提交／復原、正式 World、保存或 App。不能據此宣稱整個 R15 已完成。
-- Windows／MSVC、真手機／瀏覽器、商品型材、端接、錨固、力學／消防／抗震與施工可行性未查證；這片沒有新增 UI，故無新增 App 驗收入口。
-- 正式 suite census／成本與 architecture bundle 已有上述原件；fresh mutation 證據及整張 PR CI 仍由原守門判斷。若正式執行受阻，交付留言列出當下 run／首個失敗，不把局部綠燈改稱完整 CI 綠燈。
+- 新明架模板的 Windows／MSVC 編譯、商品型材、端接、錨固、力學／消防／抗震與施工可行性未查證；既有 Win32 build 的綠燈不涵蓋新模板。這片沒有新增 UI，故沒有新 App／真手機／瀏覽器操作路徑可驗收。
+- 正式 suite census／成本、architecture bundle 與完整 fresh mutation 證據已有上述原件；整張 PR 的當前 head CI 仍由原守門判斷。若正式執行受阻，交付留言列出當下 run／首個失敗，不把局部綠燈改稱完整 CI 綠燈。
 - 未合併、不刪分支；後續獨立審查仍須固定當下 head/main，作者不自批可合併。
