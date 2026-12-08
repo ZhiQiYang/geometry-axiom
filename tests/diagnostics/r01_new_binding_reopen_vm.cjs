@@ -54,7 +54,7 @@ async function fixture({commitResult=true}={}){
   seam=env.window.InfiniteGridWorkspace.__reopenTest;
   const pins=await seam.catalogPins(objects,P.Features.GRID_SCHEMA),boundaryRef=await seam.boundaryPin(42,boundary);
   const draft={schema:P.Features.GRID_SCHEMA,draftId:'user-selected-new-binding',kind:'binding',intent:'create',baseRef:null,
-    inputRefs:[clone(pins.get('grid-system:17')),clone(boundaryRef)],rawForm:{igSystem:'17',igBoundary:'42',igVertex:'key:1',
+    inputRefs:[clone(pins.get('grid-system:17')),clone(boundaryRef)],rawForm:{igSystem:'17',igBoundary:'42',igVertex:'outer:0',
       igCellI:' 001 ',igCellJ:' -2 ',igAnchorUN:'0',igAnchorUD:'1',igAnchorVN:'0',igAnchorVD:'1'}};
   P.Features.validateGridDraft(draft);
   const other=clone(draft);other.draftId='another-independent-create';other.rawForm.igCellI='7';
