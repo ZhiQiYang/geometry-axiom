@@ -1,0 +1,96 @@
+✔ R205D_CANVAS_HISTORICAL_TAIL_REALLY_REJECTS_UNPROJECTED_SECTION (3.965585ms)
+✔ R205D_CANVAS_EXACT_PROJECTION_PRESERVES_EVERY_OLD_VALUE (0.955934ms)
+✔ R205D_CANVAS_WRONG_COUNT_IS_REJECTED (0.393981ms)
+✔ R205D_CANVAS_MISSING_DUPLICATE_OR_WRONG_OWNER_IS_REJECTED (0.628729ms)
+✔ R205D_CANVAS_WRONG_NEIGHBORS_ARE_REJECTED (0.23071ms)
+✔ R205D_CANVAS_TOTAL_DRIFT_IS_REJECTED (0.236666ms)
+✔ R205D_NONRECTANGULAR_CARD_LABEL_AND_FOOTER (2.778335ms)
+✔ R205D_EMPTY_CARD_AND_INSPECTOR_HAVE_NO_FAKE_SIZE (2.216287ms)
+✔ R205D_ORDINARY_RECTANGLE_AND_TYPED_ID_STAY_COMPATIBLE (2.237928ms)
+✔ R205D_CANVAS_MENU_NAMES_DERIVED_AND_ORDINARY_SEPARATELY (1.419822ms)
+✔ R205D_CANVAS_MULTI_MENU_KEEPS_TYPED_VARIANT_NAMES (1.137056ms)
+✔ R205D_VIEW_MENU_NAMES_DERIVED_HOST (1.049065ms)
+✔ R205D_HIDDEN_ROOT_NAMES_DERIVED_HOST (1.12803ms)
+✔ R205D_THREE_VIEW_PICK_AND_ARIA_KEEP_DERIVED_KIND (1.355828ms)
+✔ R205D_OPEN_REJECTION_IS_NOT_RECTANGLE_AND_WRITES_NOTHING (0.916359ms)
+✔ R205D_USAGE_NATIVE_SOURCE_NOT_RECOUNTED_BY_FRONTEND (2.330609ms)
+✔ R205D_THREE_REAL_SLOTS_AND_CARD_REFERENCE_UNIT (1.018819ms)
+✔ R205D_RELATIONS_DEDUP_TARGETS_WITHOUT_DEDUP_SLOTS (0.848729ms)
+✔ R205D_USAGE_BUTTONS_USE_TYPED_NAVIGATION_TARGETS (1.555964ms)
+✔ R205D_USE_LABEL_FOLLOWS_CURRENT_OWNER_NAME (0.853814ms)
+✔ R205D_USAGE_NAVIGATION_BOUNDARY_IS_INSPECTOR_ONLY (0.918761ms)
+✔ R205D_USAGE_NAVIGATION_PLACEMENT_IS_INSPECTOR_ONLY (0.713723ms)
+✔ R205D_USAGE_NAVIGATION_SECTION-PROFILE (0.72306ms)
+✔ R205D_USAGE_NAVIGATION_PROFILE-MEMBER (0.566143ms)
+✔ R205D_USAGE_NAVIGATION_PROFILE-RUN (0.556102ms)
+✔ R205D_BROWSER_PAN_USES_TRUSTED_MIDDLE_INPUT_WITHOUT_MUTATING_OBSERVATIONS (8.862019ms)
+✔ R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE (3.444213ms)
+✔ R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS (727.948586ms)
+✖ R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION (599.767598ms)
+✔ R205D_PENDING_BROWSER_DECLARATION_REMAINS_OUTSIDE_FORMAL_ACCEPTANCE (623.172244ms)
+✔ R205D_PARAM_USAGE_SURVIVES_SOURCE_INSPECTOR_MOUNT (4.955999ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 30
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2056.894793
+
+✖ failing tests:
+
+test at tests/test_derived_host_presentation.js:314:1
+✖ R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION (599.767598ms)
+  AssertionError [ERR_ASSERTION]: R205D_FAKE_COST_ORIGINAL_RECEIPT_JUDGE
+  Traceback (most recent call last):
+    File "/home/runner/work/geometry-axiom/geometry-axiom/tests/diagnostics/derived_host_registry_adversary.py", line 91, in <module>
+      main()
+      ~~~~^^
+    File "/home/runner/work/geometry-axiom/geometry-axiom/tests/diagnostics/derived_host_registry_adversary.py", line 73, in main
+      replay()
+      ~~~~~~^^
+    File "/home/runner/work/geometry-axiom/geometry-axiom/tests/diagnostics/derived_host_registry_adversary.py", line 19, in replay
+      checks.NativeShardCoverage('test_workspace_historical_budget').test_workspace_historical_budget()
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    File "/home/runner/work/geometry-axiom/geometry-axiom/tests/test_unittest_runner.py", line 1068, in test_workspace_historical_budget
+      self.assertEqual(A1V4_ADDED_COSTS,
+      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                       {name: added.get(name) for name in A1V4_ADDED_SUITES},
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                       'A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/usr/lib/python3.14/unittest/case.py", line 925, in assertEqual
+      assertion_func(first, second, msg=msg)
+      ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/usr/lib/python3.14/unittest/case.py", line 1224, in assertDictEqual
+      self.fail(self._formatMessage(msg, standardMsg))
+      ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/usr/lib/python3.14/unittest/case.py", line 750, in fail
+      raise self.failureException(msg)
+  AssertionError: {'nod[15 chars]presentation': 30000, 'py:test_derived_host_read_model': 21000} != {'nod[15 chars]presentation': 6000, 'py:test_derived_host_read_model': 21000}
+  - {'node:derived_host_presentation': 30000,
+  ?                                    ^^
+  
+  + {'node:derived_host_presentation': 6000,
+  ?                                    ^
+  
+     'py:test_derived_host_read_model': 21000} : A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/tests/test_derived_host_presentation.js:319:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

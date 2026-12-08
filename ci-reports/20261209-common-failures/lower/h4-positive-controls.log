@@ -1,0 +1,21 @@
+{
+  "acceptance": false,
+  "controls": [
+    {
+      "control": "missing-current-H4-declaration",
+      "rejected_by": "H4_NEW_SUITES_REGISTERED_ONCE"
+    },
+    {
+      "control": "wrong-current-H4-order",
+      "rejected_by": "H4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT"
+    },
+    {
+      "control": "missing-all-current-H4-receipts",
+      "rejected_by": "H4_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS"
+    },
+    {
+      "control": "actual-current-receipt-judge",
+      "rejected_by": "R386_NATIVE_EXACT_EXPECTED: node:h4_pf4b_bridge"
+    }
+  ]
+}

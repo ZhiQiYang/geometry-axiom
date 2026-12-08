@@ -1,0 +1,41 @@
+from pathlib import Path
+import os,sys,json,time,subprocess,hashlib
+ROOT=Path("/dev/shm/geometry-ci-0765/geo318-543")
+DATA=Path("/dev/shm/geometry-ci-0765/geo318-data")
+BIN=Path("/tmp/geometry-ci-0765/binaries/geo318-543")
+TMP=Path("/tmp/geometry-ci-0765/geo318-temp")
+sys.path.insert(0,str(ROOT/"tests"))
+import binaries
+binaries.OUT_DIR=BIN
+TMP.mkdir(parents=True,exist_ok=True)
+def emit(s):print(s,flush=True)
+if sys.argv[1]=="build":
+    results={}
+    for name in ("core","bridge"):
+        started=time.monotonic()
+        result=binaries.build_one(binaries.BY_NAME[name],log=emit)
+        info=binaries.inspect_one(binaries.BY_NAME[name])
+        results[name]={"build":vars(result),"info":info.as_dict(),"fingerprint":info.fingerprint,"seconds":round(time.monotonic()-started,3)}
+        emit(json.dumps(results[name],ensure_ascii=False))
+        if info.state!="fresh":raise SystemExit(2)
+    (DATA/"build-attestation.json").write_text(json.dumps(results,indent=2,ensure_ascii=False))
+    raise SystemExit(0)
+mode=sys.argv[1]
+env={k:v for k,v in os.environ.items() if not k.startswith("GEOMETRY_")}
+env.update(PYTHONUTF8="1",PYTHONIOENCODING="utf-8",PYTHONDONTWRITEBYTECODE="1",TMPDIR=str(TMP))
+infos=binaries.inspect_all(["core","bridge"])
+if any(i.state!="fresh" for i in infos.values()):raise RuntimeError({k:v.as_dict() for k,v in infos.items()})
+env.update(binaries.env_vars(infos))
+row=json.loads((ROOT/"tests/suites.d/py__test_geo318_reading_a_oracle.json").read_text())
+command=[a.replace("{python}",sys.executable).replace("{root}",str(ROOT)) for a in row["execution"]["cmd"]]
+command += ["--json-out",str(DATA/(mode+"-result.json")),"--log",str(DATA/(mode+"-unittest.log"))]
+emit(json.dumps({"phase":mode,"head":"8f521106d7782731e9beff7fb9c03ffe2e7f0c62","command":command,"timeout":row["execution"]["timeout"],"env":{k:v for k,v in env.items() if k.startswith("GEOMETRY_") or k=="TMPDIR"}},ensure_ascii=False))
+start=time.monotonic()
+with (DATA/(mode+".log")).open("w") as log:
+    result=subprocess.run(command,cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,timeout=row["execution"]["timeout"])
+after={k:binaries.inspect_one(binaries.BY_NAME[k]).as_dict() for k in ("core","bridge")}
+proof={"phase":mode,"command":command,"timeout":row["execution"]["timeout"],"exit_code":result.returncode,"seconds":round(time.monotonic()-start,3),"binary_before":{k:v.as_dict() for k,v in infos.items()},"binary_after":after,"source_test_sha256":hashlib.sha256((ROOT/"tests/test_geo318_reading_a_oracle.py").read_bytes()).hexdigest()}
+(DATA/(mode+"-attestation.json")).write_text(json.dumps(proof,indent=2,ensure_ascii=False))
+emit(json.dumps(proof,ensure_ascii=False))
+emit((DATA/(mode+".log")).read_text())
+raise SystemExit(result.returncode)

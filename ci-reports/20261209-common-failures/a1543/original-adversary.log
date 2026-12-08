@@ -1,0 +1,16 @@
+R205D_TARGET_NATIVE_RECEIPT: R386_NATIVE_EXACT_COST_COVERAGE: missing=['node:derived_host_presentation'] extra=[]
+Traceback (most recent call last):
+  File "/tmp/geometry-ci-0765/lower-native/tests/diagnostics/derived_host_registry_adversary.py", line 91, in <module>
+    main()
+  File "/tmp/geometry-ci-0765/lower-native/tests/diagnostics/derived_host_registry_adversary.py", line 87, in main
+    expect_target_rejection({NODE_SUITE})
+  File "/tmp/geometry-ci-0765/lower-native/tests/diagnostics/derived_host_registry_adversary.py", line 25, in expect_target_rejection
+    replay()
+  File "/tmp/geometry-ci-0765/lower-native/tests/diagnostics/derived_host_registry_adversary.py", line 19, in replay
+    checks.NativeShardCoverage('test_workspace_historical_budget').test_workspace_historical_budget()
+  File "/tmp/geometry-ci-0765/lower-native/tests/test_unittest_runner.py", line 998, in test_workspace_historical_budget
+    verified = native_registry.timing_profile(run_all.ROOT)['added']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/geometry-ci-0765/lower-native/tests/native_registry.py", line 1103, in timing_profile
+    raise ValueError('R386_NATIVE_EXACT_COST_COVERAGE: missing=%r extra=%r' %
+ValueError: R386_NATIVE_EXACT_COST_COVERAGE: missing=['node:derived_host_presentation'] extra=[]

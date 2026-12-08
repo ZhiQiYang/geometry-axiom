@@ -1,0 +1,64 @@
+{
+  "original_blob": "24604c636f31a37cf76072c07df000a0090a5b18",
+  "generated_blob": "9d61088b91abf1c161e37d43ec0e4e0e18f2a767",
+  "original_chars": 5610864,
+  "generated_chars": 5610988,
+  "char_delta": 124,
+  "original_bytes": 7628926,
+  "generated_bytes": 7629051,
+  "byte_delta": 125,
+  "diff_chars": 45783,
+  "hunks": [
+    {
+      "kind": "replace",
+      "old_lines": [
+        405,
+        405
+      ],
+      "new_lines": [
+        405,
+        405
+      ],
+      "old_block_chars": 1923,
+      "new_block_chars": 2019,
+      "prefix": "ve/reference_sources.inc · reference_asm_position\">reference_asm_position</code> <code title=\"geometry-core/references.inc · reference_capture_trial\">reference_capture_trial</code>",
+      "removed": "",
+      "inserted": " <code title=\"current_geometry.c · scene_guide_capacity_error\">scene_guide_capacity_error</code>",
+      "suffix": "</div><div class=\"trace-row\"><b>夾具</b><code>_ax_i7_guide_out_of_range.scene</code> <code>_test_hole.scene</code> <code>_wit_d6_guide_segments.scene</code></div></details><section c"
+    },
+    {
+      "kind": "replace",
+      "old_lines": [
+        418,
+        418
+      ],
+      "new_lines": [
+        418,
+        418
+      ],
+      "old_block_chars": 4993,
+      "new_block_chars": 5011,
+      "prefix": "s.h · (檔案層)\">(檔案層)</code> <code title=\"geometry-core/references.inc · reference_compute_guide\">reference_compute_guide</code> <code title=\"geometry-core/references.inc · reference_",
+      "removed": "quantity_raw\">reference",
+      "inserted": "geometry_quantity_raw\">reference_geometry",
+      "suffix": "_quantity_raw</code></div></details><section class=\"relation-section\"><h3>被哪些條文引用</h3><div class=\"relation-links\"><a class=\"reference-link\" data-ref=\"D6\" href=\"#D6\">D6</a><a class="
+    },
+    {
+      "kind": "replace",
+      "old_lines": [
+        636,
+        636
+      ],
+      "new_lines": [
+        636,
+        636
+      ],
+      "old_block_chars": 1742,
+      "new_block_chars": 1752,
+      "prefix": "_edge_segment</code> <code title=\"geometry-core/references.inc · reference_capture_trial\">reference_capture_trial</code> <code title=\"geometry-core/references.inc · reference_dump_",
+      "removed": "guide\">reference_dump_guid",
+      "inserted": "id_compare\">reference_dump_id_compar",
+      "suffix": "e</code><span class=\"muted\">…共 9 處</span></div><div class=\"trace-row\"><b>夾具</b><code>_test_grid_redeclare.scene</code> <code>_wit_d6c_datum_shared.scene</code></div></details><sect"
+    }
+  ]
+}

@@ -1,0 +1,775 @@
+{
+  "head": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+  "source_root": "/dev/shm/geometry-ci-0765/h543-http",
+  "files": [
+    {
+      "path": "geometry-app/application.js",
+      "sha": "cfe0a27a1a6db6f6cdff41eb5ee3af11369f5bd2",
+      "bytes": 986,
+      "verified": true
+    },
+    {
+      "path": "geometry-core/interval-allocation.js",
+      "sha": "ddbb7839bd6e4c4af03084fc4b930597ed6c267a",
+      "bytes": 6483,
+      "verified": true
+    },
+    {
+      "path": "geometry-guide/PRODUCT-VISION.md",
+      "sha": "83e1fad7f425f23e9b47641cb5546823bbd7adad",
+      "bytes": 7579,
+      "verified": true
+    },
+    {
+      "path": "geometry-guide/docs/finish-surface-dependencies.md",
+      "sha": "2629acef6c8ca5fa27b0baf1802920bd51aa0366",
+      "bytes": 6465,
+      "verified": true
+    },
+    {
+      "path": "geometry-guide/公理層-閱讀器.html",
+      "sha": "24604c636f31a37cf76072c07df000a0090a5b18",
+      "bytes": 7628926,
+      "verified": true
+    },
+    {
+      "path": "geometry-templates/woodworking/cutting.js",
+      "sha": "c96da33a0bf914aa47fb8db9c092fce29b5e197f",
+      "bytes": 11259,
+      "verified": true
+    },
+    {
+      "path": "geometry-templates/woodworking/frontend.js",
+      "sha": "4cbb391fd75275bf605125bb7019e21df5cdb56f",
+      "bytes": 8580,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/app.css",
+      "sha": "7d2ee97e92a20b1ccc24c499ec126ff58da9e708",
+      "bytes": 194285,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/app.js",
+      "sha": "8ba477ac1f2f21ac70eac9159c13ae108017193f",
+      "bytes": 691967,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/assembly-provenance.js",
+      "sha": "a9937b53568541ebd62fce55e55ad565cf817b97",
+      "bytes": 4274,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/assembly-workspace.css",
+      "sha": "3ca158e88c53a65fe06abbb71fee1e587bdbac59",
+      "bytes": 5133,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/assembly-workspace.js",
+      "sha": "d3c79a65f3b02b8a560f04c481c8a5d502811ade",
+      "bytes": 77651,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/boundary-pair-workspace.js",
+      "sha": "7be7e4b03cb55e81fbda078a2830aa0e23e01518",
+      "bytes": 20364,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/canvas-context-menu.js",
+      "sha": "9025a092a4993c7878647baa433c91e8dbe3b5fd",
+      "bytes": 14636,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/canvas-labels.css",
+      "sha": "c2c8cbc7914a0440c8b48c2dd3d4c4a1bd65e782",
+      "bytes": 844,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/context-menu-shell.js",
+      "sha": "7bea9d8945dd8bdb1e30aebc62a887a165f1d5e2",
+      "bytes": 18464,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/context-operations.js",
+      "sha": "52a1ac9420a614777d55e1335bf5a7b9bfdd1abc",
+      "bytes": 5410,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/cursor-v2.js",
+      "sha": "232b3a4c3255417ada8a263a9aaa817437aaf1ee",
+      "bytes": 15042,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/cutting-plan.js",
+      "sha": "73c90818bc910b4284bcb530178970bb166c7246",
+      "bytes": 4093,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/cutting-settings.js",
+      "sha": "17e12213c323257ec7e916ba7c44719dbbc9b300",
+      "bytes": 3983,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/cutting-workspace.js",
+      "sha": "38726299250c974774ff7b7e5d8f8eee46e98f40",
+      "bytes": 15931,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/definition-import.js",
+      "sha": "de4c84d4ac39b5e931700d4554df272783a537e4",
+      "bytes": 18979,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/docs/DOCUMENTS.md",
+      "sha": "822db2a6c51b80ec6b241eb6ca1787035690e49f",
+      "bytes": 4813,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/docs/ENGINEERING-SPEC-USE.md",
+      "sha": "5edec9bd7cdff6ce245076b64b34098b8be1e916",
+      "bytes": 4680,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/document-cases.css",
+      "sha": "8c63f78442d4973a39a51c53114017b8ce647494",
+      "bytes": 11044,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/document-cases.js",
+      "sha": "c6936f32f280f9cf8a5002036a9a8cfd93deadcc",
+      "bytes": 41713,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/document-format.js",
+      "sha": "f442cff81f2dc70015729a482771a25e8d174b4d",
+      "bytes": 5902,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/documents.css",
+      "sha": "50e28b407deedde56634150d0fa774b07601b4e7",
+      "bytes": 11826,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/documents.js",
+      "sha": "e33017ca26d005c92cd315758f85dcbd36531ecc",
+      "bytes": 25551,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/engineering-adapter.js",
+      "sha": "4b7ae98ad22149314b6c929adb7d782c9c440b56",
+      "bytes": 14937,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/engineering-workspace.css",
+      "sha": "ce6cd2475c1fc8f333352829c1010394a468e1cb",
+      "bytes": 11387,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/engineering-workspace.js",
+      "sha": "fd08cb46ea1980af82c99f19243896e74de0ed1b",
+      "bytes": 106260,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/evidence-links-app.js",
+      "sha": "8eab4063522a30fb40c589070ddd87da70d50387",
+      "bytes": 18720,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/evidence-links-ui.js",
+      "sha": "8373038e8662876b0c939e96f19dda231c9136aa",
+      "bytes": 19183,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/evidence-links.js",
+      "sha": "24a333071e7193145e2efc889501b07b8c61e50c",
+      "bytes": 32671,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/examples/assembly-generation-v1.gcanvas",
+      "sha": "f20376780cafaf90c3e7fdb1dd1ff8137e45e5fa",
+      "bytes": 1977,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/examples/assembly-rules-v1.gcanvas",
+      "sha": "432e79302f82ff71c67ce79e18566fde82117269",
+      "bytes": 1932,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/examples/engineering-spec-v1.gcanvas",
+      "sha": "263aa463ec6a618cc49dc4361d0480b788e1fc61",
+      "bytes": 116869,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/face-context-menu.css",
+      "sha": "628f48754399b58ac686f34252ec3636b8009821",
+      "bytes": 9155,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/face-context-menu.js",
+      "sha": "48559825c65d94b854a0bd066814c577bafed7ea",
+      "bytes": 15026,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/face-menu-icons.js",
+      "sha": "6ea61e62af3ddc5b2c83bd86c44d8ce023a943de",
+      "bytes": 972,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/feature-attachments.js",
+      "sha": "09a15fdb787bf44e4139d67baaadfdc6c690e76b",
+      "bytes": 30544,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/feedback.js",
+      "sha": "50a5538b0588b2ae8bfa87ba6919a46a05454a6f",
+      "bytes": 20574,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/feedback_store.py",
+      "sha": "bb738f8fb07dd9cd3fde73c3697eb36346cee66e",
+      "bytes": 10814,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/framing-recipes.js",
+      "sha": "6d856a7bfe652766cff895890b3d34f9d843ddaa",
+      "bytes": 6832,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/framing-template-session.js",
+      "sha": "b3b8ed3e6ef78765e375477786104e9c8168defc",
+      "bytes": 19894,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/framing-template-workspace.css",
+      "sha": "7fa0b03991f3041cf43397662a84f72736dda14a",
+      "bytes": 1254,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/framing-template-workspace.js",
+      "sha": "b06d7e32a559da889ed36a83790f99a2bd2db60e",
+      "bytes": 25330,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/grid-anchor-positions.js",
+      "sha": "c6e7a47e934123337420eaf488109f58d0246f5b",
+      "bytes": 596,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/grid-inspector.css",
+      "sha": "967e3e9aeb45058707de5d3a4cab80f4b0ebd5ce",
+      "bytes": 6472,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/grid-inspector.js",
+      "sha": "0fe991ee6fd3d0a5c0baf7558ef7b26b62acca6f",
+      "bytes": 21971,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/grid-rule-lines.js",
+      "sha": "626aeace96dc8dc03883c36649c9c721974308e8",
+      "bytes": 17402,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/grid-system-workspace.css",
+      "sha": "e3884b1e1c2fd92344728096f6b2e366c1adb3b2",
+      "bytes": 23738,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/grid-system-workspace.js",
+      "sha": "c4532321895cd0344a5b3d59668ea5d17c9a8b96",
+      "bytes": 145457,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/grid-trial.js",
+      "sha": "550464c2aaa98477b89a4de62c9e17745a3da3ae",
+      "bytes": 11540,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/identity-ledger.js",
+      "sha": "635760c62aee70a4a5d3dc0cedbc4e30867f2712",
+      "bytes": 11381,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/index.html",
+      "sha": "548d946a7c4cd15491cc0462fbd755c8dbf9dba8",
+      "bytes": 55293,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/model-update-app.js",
+      "sha": "0dffadc7c00211d67017e7689bc66ea5570a5711",
+      "bytes": 52632,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/model-update.css",
+      "sha": "681960780fac7594e8027aadc141810dae9ce31c",
+      "bytes": 5983,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/model-update.js",
+      "sha": "60db94aeb234df16ea9304f5c54ef9520690bcd1",
+      "bytes": 16659,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/model-viewer.js",
+      "sha": "ae9a21e21c51ddea58c10e5d3417b73ca45756c3",
+      "bytes": 28124,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/native-transport.js",
+      "sha": "b8c7b830badc9b104d3c07161760bffdfd03cce9",
+      "bytes": 794,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/native_context.py",
+      "sha": "1e30dd95bdfeb4819144374fd9fae281d25b20e9",
+      "bytes": 2237,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/panel-fill-adapter.js",
+      "sha": "e11f612c321c9d0b46db162bee6684c0c072a534",
+      "bytes": 28762,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/panel-fill-workspace.css",
+      "sha": "fc8b42a928dd312a261af348e42846ff2506b403",
+      "bytes": 3873,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/panel-fill-workspace.js",
+      "sha": "47db13053858ecb3bdc2135a29eb82e2b544ac5d",
+      "bytes": 45301,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/parameters.css",
+      "sha": "b01b59189770bfb08feadd79f6d320d96d3bb850",
+      "bytes": 16119,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/parameters.js",
+      "sha": "ce9eb091dd720e94073a7dd261f3ee973552fa84",
+      "bytes": 78921,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/polydraft.js",
+      "sha": "c7241c9961008b4d347141d8b74a65963bb4f407",
+      "bytes": 26858,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/project-store.js",
+      "sha": "2bcd4e25d766c212401d1ef47991ba7e01093754",
+      "bytes": 121171,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/project-ui.css",
+      "sha": "2f8a248270dfb7047642405b9f0071ce165e3d0a",
+      "bytes": 6268,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/project-ui.js",
+      "sha": "a3fd43e195a29eea9d7a2f649cebe9a382a2813c",
+      "bytes": 4873,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/reference-display.js",
+      "sha": "8210d4428e44a9b8edf0dd4c4073ba6667076f0e",
+      "bytes": 1122,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/reference-ui.js",
+      "sha": "db7faaeba8dbe771be2c1e13ba40644bf7cb9e8b",
+      "bytes": 56889,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/reference-workspace.js",
+      "sha": "7b1c93c9d4e16b71d52635bc24ffd4ad1eada255",
+      "bytes": 178602,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/room-candidate-draft.js",
+      "sha": "d710d0f9d9a5c1cc457b2d19457f0d7a7f61de19",
+      "bytes": 14003,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/room-collection-workspace.js",
+      "sha": "b52757f598384c0036e845663be1962b120ee488",
+      "bytes": 77121,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/room-collection.js",
+      "sha": "6a27ec06b7a7a8c328f4d17fbd8211809a8168d3",
+      "bytes": 18711,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/room-outline-workspace.js",
+      "sha": "7bc30ccc6e973d0b84e80b779a1146b94e50f035",
+      "bytes": 27216,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/room-outline.js",
+      "sha": "8339d8889e2feb1e61c45acd930a61b2907dff11",
+      "bytes": 21854,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/rule-case-data.js",
+      "sha": "694c8d32643145145efaa896b19438f284b9cb42",
+      "bytes": 19661,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/rule-case-host.js",
+      "sha": "6f3bef0d23328d301b16639ec8e99677bd855a10",
+      "bytes": 6239,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/rule-case-workbench.css",
+      "sha": "cffbb29ed5a7ba85e29ad4e360bbb812d9406d60",
+      "bytes": 2296,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/rule-case-workbench.js",
+      "sha": "f4b7b6f95234344df5eebd3d133a4f3a56946049",
+      "bytes": 24044,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/runtime_version.py",
+      "sha": "d52d3c4520cfd81f5f4d8f08d1403e3ca2a2559b",
+      "bytes": 10365,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/scenario-catalog.js",
+      "sha": "db66db751f10b6f6cfa549c08d61b9e38fa77213",
+      "bytes": 7737,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/scenario-diff.js",
+      "sha": "119937a8f98e90b1aaae1d069e9a0a5a4b69e461",
+      "bytes": 13219,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/scenario-integration.js",
+      "sha": "b485f31b8f9496a4eb5bc8919a126b0d49600f90",
+      "bytes": 4753,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/scenario-snapshots.js",
+      "sha": "e43c6385fc36eb2ef3c3b43cc4a8bf8a9962994e",
+      "bytes": 33089,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/scenario-workspace.css",
+      "sha": "e4d15382cdd42efc69dfc0146a8e462ed729f5a0",
+      "bytes": 2425,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/scenario-workspace.js",
+      "sha": "770c7032270c458e1d4102cb5544e42fe99ea561",
+      "bytes": 25530,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/section-profile-workspace.css",
+      "sha": "16a3a04e99f83b341b9a8f8ef641eda98b2e066f",
+      "bytes": 5121,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/section-profile-workspace.js",
+      "sha": "4f88be98a00050504a605dc3f95ef9c47ebce93c",
+      "bytes": 34424,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/serve.py",
+      "sha": "8d5d6c4552aa546529d0dbadee92f3e76ddb462c",
+      "bytes": 47402,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/source-inspector-app.js",
+      "sha": "0aa70e522fd7e8a56b97347b4a6419d133239218",
+      "bytes": 7640,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/source-inspector.css",
+      "sha": "de8bc4571fda767b80109aee75f6a499192da4c3",
+      "bytes": 1830,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/source-inspector.js",
+      "sha": "fba75bbbdcf9ce7bf97c7280f5ec94aba0447ceb",
+      "bytes": 39010,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/source-plane.js",
+      "sha": "5f985604472f4dda5c0000318326b08dc33e44cd",
+      "bytes": 18205,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/space-context-menu.css",
+      "sha": "942b7cce675c974ee86509d3685aaefabed4e7dd",
+      "bytes": 1313,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/space-context-menu.js",
+      "sha": "057f27a0322009f54d3a577c8680eaa33c168936",
+      "bytes": 19690,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/space-workspace.css",
+      "sha": "e09dea1376ffb47fb4fdb55fb8e607adfa378e0e",
+      "bytes": 27246,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/space-workspace.js",
+      "sha": "02b23c44d21d7a6a2d21f4017d15a7b5a3253bb3",
+      "bytes": 114889,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/timber-edit.js",
+      "sha": "af5672a3709428719684b967633a5145d80adedb",
+      "bytes": 41913,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/timber-schedule.js",
+      "sha": "943900521f27cbf6bdeb9da214ab77e1f7814dff",
+      "bytes": 10734,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/timber-supports.js",
+      "sha": "e2a92a89798628e5e060dee1b1528ee9bb7e060b",
+      "bytes": 7863,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/touch-gestures.js",
+      "sha": "48cdb5e6e5a91b35d1f08e3f1a73042015648c41",
+      "bytes": 10328,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/vendor/fflate/umd/index.js",
+      "sha": "df762372e3ff721a72a8e9b5cf1e58f2f3ee4ea8",
+      "bytes": 33044,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/view-context-menu.js",
+      "sha": "37b0288611ed4cd54ec364f4f5f2798aaef8fc03",
+      "bytes": 10695,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/wait_trace.py",
+      "sha": "cdc2eb274dbded70552a44cf553969447391e183",
+      "bytes": 7923,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/workspace-guidance.css",
+      "sha": "5512b06351eaf66e845b1e24b9d80eb4b0c7fd89",
+      "bytes": 2933,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/workspace-guidance.js",
+      "sha": "4880237cf3fba08ab7b3ad57efd84739a3ed3fc7",
+      "bytes": 3091,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/workspace-height-dialogs.css",
+      "sha": "8a5996cd96a289c9ec644d1189dd068db49c9377",
+      "bytes": 7743,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/workspace-height.css",
+      "sha": "3ee71114531f59744f231431837b82cac2be1e14",
+      "bytes": 19292,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/workspace-height.js",
+      "sha": "b977ccc0f74e2aa0f0c6e8aae67af4166275650e",
+      "bytes": 4228,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/workspace-properties.css",
+      "sha": "9f7bd09b9fc36726a0b28f2025985c21bc46fdf1",
+      "bytes": 248,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/workspace-properties.js",
+      "sha": "975aa53901a67e281d13326193200c08eac3fb00",
+      "bytes": 9466,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/workspace-shell.css",
+      "sha": "ac303450da89110ecfc052bfb9b36154342994ff",
+      "bytes": 3252,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/workspace-shell.js",
+      "sha": "2a6822c0c7a5c3e073a12a581735a24bf8104e22",
+      "bytes": 9556,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/workspace-view.css",
+      "sha": "19f719b2cfafeba59758cb7c50b910aca3515376",
+      "bytes": 789,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/workspace-view.js",
+      "sha": "0efc134f6392820a2b3c89fc0101843557afc827",
+      "bytes": 18286,
+      "verified": true
+    },
+    {
+      "path": "geometry-web/workspace_view_transport.py",
+      "sha": "2932cc7a86ad0cd7e83bcb77d1c22af7f572825e",
+      "bytes": 6021,
+      "verified": true
+    },
+    {
+      "path": "tests/__init__.py",
+      "sha": "679e83a8ef1077d03023bf46ed214e91574299bd",
+      "bytes": 344,
+      "verified": true
+    },
+    {
+      "path": "tests/_unittest_runner.py",
+      "sha": "aa4c0193fd10c0f7a1aa73932e82b145786821db",
+      "bytes": 14941,
+      "verified": true
+    },
+    {
+      "path": "tests/binaries.py",
+      "sha": "972615734fa48868df62c8f62651e6276c53795e",
+      "bytes": 33058,
+      "verified": true
+    },
+    {
+      "path": "tests/test_serve.py",
+      "sha": "f0c52626031f2361aa7412c26107c8ab6d680afb",
+      "bytes": 63673,
+      "verified": true
+    },
+    {
+      "path": "tests/test_timber_edit.py",
+      "sha": "39845831b9623400edd37a2472218d5a5f40f168",
+      "bytes": 32236,
+      "verified": true
+    },
+    {
+      "path": "tests/test_workspace_view.py",
+      "sha": "e7806a6c6c3866ca95bd4f1363fa48a9ccd302aa",
+      "bytes": 19996,
+      "verified": true
+    },
+    {
+      "path": "tests/test_workspace_view_server.py",
+      "sha": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "bytes": 3065,
+      "verified": true
+    }
+  ],
+  "note": "Exact source/fixture/static dependency export; all Git blob SHAs verified; no production or test changes."
+}

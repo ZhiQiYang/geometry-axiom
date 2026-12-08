@@ -1,0 +1,81 @@
+{
+  "scope": "Read-only full-source comparison; no new test execution",
+  "variantChecks": [
+    {
+      "variant": "pr567",
+      "old": "c6c7720c09f0a3ce67a80aaf2da18c4d8a05abb8",
+      "new": "df62f58e215ca674d3f488cc874da4fd57257928",
+      "exactMinimalTransformation": true,
+      "markersIdentical": true,
+      "markerCount": 231,
+      "testMethodNamesIdentical": true,
+      "testMethods": 19,
+      "positiveMarkersPresent": true,
+      "named": [
+        "R13_NEW_SUITES_REGISTERED_ONCE",
+        "R13_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT",
+        "R13_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+        "H2_NEW_SUITES_REGISTERED_ONCE",
+        "H2_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT",
+        "H2_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS"
+      ],
+      "oldUnion": "fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES\n                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES\n                              | set(R13_ADDED_ORDERS) | set(H2_ADDED_ORDERS))"
+    },
+    {
+      "variant": "pr543",
+      "old": "2df7f044617a9db43f7a6f497186e43678f259df",
+      "new": "b9915f6f3e03b037a73f4fca5b023fc11add1338",
+      "exactMinimalTransformation": true,
+      "markersIdentical": true,
+      "markerCount": 233,
+      "testMethodNamesIdentical": true,
+      "testMethods": 19,
+      "positiveMarkersPresent": true,
+      "named": [
+        "V1_NEW_SUITES_REGISTERED_ONCE",
+        "V1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT",
+        "V1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS",
+        "H1_NEW_SUITES_REGISTERED_ONCE",
+        "H1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT",
+        "H1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS"
+      ],
+      "oldUnion": "fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES\n                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES\n                              | X1_ADDED_SUITES | U1_ADDED_SUITES | V1_ADDED_SUITES\n                              | H1_ADDED_SUITES)"
+    }
+  ],
+  "markerExtraction": "quoted uppercase identifiers matching ['\"]([A-Z][A-Z0-9_]{3,})['\"]; full old/new ordered arrays compared, not merely counts",
+  "canonicalCommits": [
+    {
+      "kind": "canonical",
+      "sha": "0c069d5d3d0e4a8fb315790ffdd2db08dee9be40",
+      "parents": [
+        "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+      ],
+      "files": [
+        {
+          "path": "tests/test_unittest_runner.py",
+          "blob": "2603146597bd0319f590f8f8c714183d0e608f9a",
+          "additions": 11,
+          "deletions": 5,
+          "patch": "@@ -983,8 +983,14 @@ def test_workspace_historical_budget(self):\n         # validator before they leave this historical 321-suite scope.\n         # Merely inventing a new/ row and an added-cost dictionary is not proof.\n         verified = native_registry.timing_profile(run_all.ROOT)['added']\n-        fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES\n-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES)\n+        rows = (native_registry.load_registry(run_all.ROOT)\n+                if native_registry.active(run_all.ROOT) else [])\n+        # No per-PR blacklist: only declarations with original strict-verified\n+        # source/cost receipts may leave the fixed historical scope. Intersect\n+        # with verified names so a forged row+cost at a mock seam still fails.\n+        fragment_additions = {row['name'] for row in rows\n+                              if row['order'].startswith('new/')\n+                              and row['name'] in verified}\n         self.assertFalse(\n             (set(added) & U1_ADDED_SUITES) - fragment_additions,\n             'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')\n@@ -998,10 +1004,8 @@ def test_workspace_historical_budget(self):\n         self.assertFalse(\n             (set(added) & W7_ADDED_SUITES) - fragment_additions,\n             'W7_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')\n-        # Only explicitly reviewed additions may leave the 321-suite history.\n+        # Existing named ownership/count/cost assertions remain independent.\n         # A fabricated new/ row with a matching cost is never an exemption.\n-        rows = (native_registry.load_registry(run_all.ROOT)\n-                if native_registry.active(run_all.ROOT) else [])\n         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]\n         self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),\n                          'PF6_NEW_SUITES_REGISTERED_ONCE')\n@@ -1079,6 +1083,8 @@ def test_workspace_historical_budget(self):\n             - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES\n             - R03_ADDED_SUITES,\n             'Z2_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')\n+        # This equality guards an injected/replaced cost mapping at the seam.\n+        # The strict timing_profile call above validates original receipts.\n         self.assertEqual(verified, added,\n                          'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY')\n         historical_names = set(profiles[0]) - set(added)"
+        }
+      ]
+    },
+    {
+      "kind": "reportCarrier",
+      "sha": "9b1ae10ad0258c6e1b7f701861fbba5f2e22deec",
+      "parents": [
+        "20eaaae467d0b8988405e7f69356da0fd8c6e60e"
+      ],
+      "files": [
+        {
+          "path": "tests/test_unittest_runner.py",
+          "blob": "2603146597bd0319f590f8f8c714183d0e608f9a",
+          "additions": 11,
+          "deletions": 5,
+          "patch": "@@ -983,8 +983,14 @@ def test_workspace_historical_budget(self):\n         # validator before they leave this historical 321-suite scope.\n         # Merely inventing a new/ row and an added-cost dictionary is not proof.\n         verified = native_registry.timing_profile(run_all.ROOT)['added']\n-        fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES\n-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES)\n+        rows = (native_registry.load_registry(run_all.ROOT)\n+                if native_registry.active(run_all.ROOT) else [])\n+        # No per-PR blacklist: only declarations with original strict-verified\n+        # source/cost receipts may leave the fixed historical scope. Intersect\n+        # with verified names so a forged row+cost at a mock seam still fails.\n+        fragment_additions = {row['name'] for row in rows\n+                              if row['order'].startswith('new/')\n+                              and row['name'] in verified}\n         self.assertFalse(\n             (set(added) & U1_ADDED_SUITES) - fragment_additions,\n             'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')\n@@ -998,10 +1004,8 @@ def test_workspace_historical_budget(self):\n         self.assertFalse(\n             (set(added) & W7_ADDED_SUITES) - fragment_additions,\n             'W7_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')\n-        # Only explicitly reviewed additions may leave the 321-suite history.\n+        # Existing named ownership/count/cost assertions remain independent.\n         # A fabricated new/ row with a matching cost is never an exemption.\n-        rows = (native_registry.load_registry(run_all.ROOT)\n-                if native_registry.active(run_all.ROOT) else [])\n         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]\n         self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),\n                          'PF6_NEW_SUITES_REGISTERED_ONCE')\n@@ -1079,6 +1083,8 @@ def test_workspace_historical_budget(self):\n             - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES\n             - R03_ADDED_SUITES,\n             'Z2_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')\n+        # This equality guards an injected/replaced cost mapping at the seam.\n+        # The strict timing_profile call above validates original receipts.\n         self.assertEqual(verified, added,\n                          'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY')\n         historical_names = set(profiles[0]) - set(added)"
+        }
+      ]
+    }
+  ],
+  "decision": "Both variant blobs preserve all other source bytes and all H2/R13/V1/H1 positive contracts, applying only the same reviewed dynamic fragment accounting and rows relocation; approved for parent-controlled propagation."
+}

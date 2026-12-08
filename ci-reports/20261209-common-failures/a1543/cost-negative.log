@@ -1,0 +1,10 @@
+EXPECTED_A1_COST_SEAM_REJECTION: A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS
+{'py:[14 chars]ost_read_model': 21000, 'node:derived_host_presentation': 6000} != {'py:[14 chars]ost_read_model': 21000, 'node:derived_host_presentation': 6001}
+- {'node:derived_host_presentation': 6000,
+?                                       ^
+
++ {'node:derived_host_presentation': 6001,
+?                                       ^
+
+   'py:test_derived_host_read_model': 21000} : A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS
+{"baseline_after": "pass", "baseline_before": "pass", "injected_added_cost": 6001, "original_strict_cost": 6000, "strict_receipts_unchanged": true}

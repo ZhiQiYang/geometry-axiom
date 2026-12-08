@@ -1,0 +1,318 @@
+{
+  "heads": [
+    {
+      "pr": 560,
+      "head": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "branch": "codex/line4-stage1-integration-20261203",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+    },
+    {
+      "pr": 562,
+      "head": "66f97dbde41b7ca37ea370da2f5f3d929597d1ff",
+      "branch": "codex/line4-space11-seam-20261203",
+      "base": "43ef9d1d5374075126d7ee70dc43af2a0adf4ba7"
+    },
+    {
+      "pr": 563,
+      "head": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb",
+      "branch": "codex/line4-h3-source-seam-2642119c",
+      "base": "0679074353d3518c3a1d1de6ffb6f33380fa4c8c"
+    },
+    {
+      "pr": 561,
+      "head": "6d77f09f549039543c871f0229ad1069db8f4d56",
+      "branch": "codex/line4-r18-stagger-refusal-20261203",
+      "base": "1ced3f4acea8218f88a61b6e41624db1f9557c74"
+    },
+    {
+      "pr": 566,
+      "head": "e83f42516f3c48227f19cbcb3d0b68abe0b5a453",
+      "branch": "codex/h2-01-04-intake-20261208",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+    },
+    {
+      "pr": 567,
+      "head": "5485958c7602b58110343e73f8b445fabd48630b",
+      "branch": "codex/h2-05-06-intake-20261208",
+      "base": "e83f42516f3c48227f19cbcb3d0b68abe0b5a453"
+    },
+    {
+      "pr": 570,
+      "head": "75d17bb57acdad36a69280b6b72fd601b5aa739d",
+      "branch": "codex/pr549-i63-merge-20261208",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+    },
+    {
+      "pr": 574,
+      "head": "43a5c8265a048d5e3f119476888deec96551443b",
+      "branch": "codex/r03-beam-wrap-s2-20261209",
+      "base": "5485958c7602b58110343e73f8b445fabd48630b"
+    },
+    {
+      "pr": 575,
+      "head": "88f6e9ee559e5f2de2fd2b96dfb5c3e8972e1847",
+      "branch": "codex/r05-cutting-plan2-s1-20261209",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+    },
+    {
+      "pr": 565,
+      "head": "0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9",
+      "branch": "claude/j3-pr2-1796469000",
+      "base": "99f59a8609cafef832c01109fcc24ff5f7d3f25a"
+    },
+    {
+      "pr": 569,
+      "head": "25b5e5c804025f9c62a2e6db394d105d7e1bf111",
+      "branch": "codex/r05-s1-source-diagnosis-20261209",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+    },
+    {
+      "pr": 543,
+      "head": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+      "branch": "claude/h1-capacity128-20261202",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+    },
+    {
+      "pr": 542,
+      "head": "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
+      "branch": "claude/j5-apply-20261202",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+    }
+  ],
+  "sources": [
+    {
+      "pr": 560,
+      "head": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "branch": "codex/line4-stage1-integration-20261203",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "6a41fd7a794922b2b2311cf7e911092d24cbac13",
+      "has_capability_call": false
+    },
+    {
+      "pr": 560,
+      "head": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "branch": "codex/line4-stage1-integration-20261203",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    },
+    {
+      "pr": 562,
+      "head": "66f97dbde41b7ca37ea370da2f5f3d929597d1ff",
+      "branch": "codex/line4-space11-seam-20261203",
+      "base": "43ef9d1d5374075126d7ee70dc43af2a0adf4ba7",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "6a41fd7a794922b2b2311cf7e911092d24cbac13",
+      "has_capability_call": false
+    },
+    {
+      "pr": 562,
+      "head": "66f97dbde41b7ca37ea370da2f5f3d929597d1ff",
+      "branch": "codex/line4-space11-seam-20261203",
+      "base": "43ef9d1d5374075126d7ee70dc43af2a0adf4ba7",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    },
+    {
+      "pr": 563,
+      "head": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb",
+      "branch": "codex/line4-h3-source-seam-2642119c",
+      "base": "0679074353d3518c3a1d1de6ffb6f33380fa4c8c",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "6a41fd7a794922b2b2311cf7e911092d24cbac13",
+      "has_capability_call": false
+    },
+    {
+      "pr": 563,
+      "head": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb",
+      "branch": "codex/line4-h3-source-seam-2642119c",
+      "base": "0679074353d3518c3a1d1de6ffb6f33380fa4c8c",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    },
+    {
+      "pr": 561,
+      "head": "6d77f09f549039543c871f0229ad1069db8f4d56",
+      "branch": "codex/line4-r18-stagger-refusal-20261203",
+      "base": "1ced3f4acea8218f88a61b6e41624db1f9557c74",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "6a41fd7a794922b2b2311cf7e911092d24cbac13",
+      "has_capability_call": false
+    },
+    {
+      "pr": 561,
+      "head": "6d77f09f549039543c871f0229ad1069db8f4d56",
+      "branch": "codex/line4-r18-stagger-refusal-20261203",
+      "base": "1ced3f4acea8218f88a61b6e41624db1f9557c74",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    },
+    {
+      "pr": 566,
+      "head": "e83f42516f3c48227f19cbcb3d0b68abe0b5a453",
+      "branch": "codex/h2-01-04-intake-20261208",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "6a41fd7a794922b2b2311cf7e911092d24cbac13",
+      "has_capability_call": false
+    },
+    {
+      "pr": 566,
+      "head": "e83f42516f3c48227f19cbcb3d0b68abe0b5a453",
+      "branch": "codex/h2-01-04-intake-20261208",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    },
+    {
+      "pr": 567,
+      "head": "5485958c7602b58110343e73f8b445fabd48630b",
+      "branch": "codex/h2-05-06-intake-20261208",
+      "base": "e83f42516f3c48227f19cbcb3d0b68abe0b5a453",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "6a41fd7a794922b2b2311cf7e911092d24cbac13",
+      "has_capability_call": false
+    },
+    {
+      "pr": 567,
+      "head": "5485958c7602b58110343e73f8b445fabd48630b",
+      "branch": "codex/h2-05-06-intake-20261208",
+      "base": "e83f42516f3c48227f19cbcb3d0b68abe0b5a453",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    },
+    {
+      "pr": 570,
+      "head": "75d17bb57acdad36a69280b6b72fd601b5aa739d",
+      "branch": "codex/pr549-i63-merge-20261208",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "d45e2d04b52ca9bc3b6a6dda2b223ac3033324cd",
+      "has_capability_call": false
+    },
+    {
+      "pr": 570,
+      "head": "75d17bb57acdad36a69280b6b72fd601b5aa739d",
+      "branch": "codex/pr549-i63-merge-20261208",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    },
+    {
+      "pr": 574,
+      "head": "43a5c8265a048d5e3f119476888deec96551443b",
+      "branch": "codex/r03-beam-wrap-s2-20261209",
+      "base": "5485958c7602b58110343e73f8b445fabd48630b",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "6a41fd7a794922b2b2311cf7e911092d24cbac13",
+      "has_capability_call": false
+    },
+    {
+      "pr": 574,
+      "head": "43a5c8265a048d5e3f119476888deec96551443b",
+      "branch": "codex/r03-beam-wrap-s2-20261209",
+      "base": "5485958c7602b58110343e73f8b445fabd48630b",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    },
+    {
+      "pr": 575,
+      "head": "88f6e9ee559e5f2de2fd2b96dfb5c3e8972e1847",
+      "branch": "codex/r05-cutting-plan2-s1-20261209",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "6a41fd7a794922b2b2311cf7e911092d24cbac13",
+      "has_capability_call": false
+    },
+    {
+      "pr": 575,
+      "head": "88f6e9ee559e5f2de2fd2b96dfb5c3e8972e1847",
+      "branch": "codex/r05-cutting-plan2-s1-20261209",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    },
+    {
+      "pr": 565,
+      "head": "0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9",
+      "branch": "claude/j3-pr2-1796469000",
+      "base": "99f59a8609cafef832c01109fcc24ff5f7d3f25a",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "6a41fd7a794922b2b2311cf7e911092d24cbac13",
+      "has_capability_call": false
+    },
+    {
+      "pr": 565,
+      "head": "0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9",
+      "branch": "claude/j3-pr2-1796469000",
+      "base": "99f59a8609cafef832c01109fcc24ff5f7d3f25a",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    },
+    {
+      "pr": 569,
+      "head": "25b5e5c804025f9c62a2e6db394d105d7e1bf111",
+      "branch": "codex/r05-s1-source-diagnosis-20261209",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "6a41fd7a794922b2b2311cf7e911092d24cbac13",
+      "has_capability_call": false
+    },
+    {
+      "pr": 569,
+      "head": "25b5e5c804025f9c62a2e6db394d105d7e1bf111",
+      "branch": "codex/r05-s1-source-diagnosis-20261209",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    },
+    {
+      "pr": 543,
+      "head": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+      "branch": "claude/h1-capacity128-20261202",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "2932cc7a86ad0cd7e83bcb77d1c22af7f572825e",
+      "has_capability_call": true
+    },
+    {
+      "pr": 543,
+      "head": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+      "branch": "claude/h1-capacity128-20261202",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    },
+    {
+      "pr": 542,
+      "head": "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
+      "branch": "claude/j5-apply-20261202",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "geometry-web/workspace_view_transport.py",
+      "blob": "6a41fd7a794922b2b2311cf7e911092d24cbac13",
+      "has_capability_call": false
+    },
+    {
+      "pr": 542,
+      "head": "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
+      "branch": "claude/j5-apply-20261202",
+      "base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "path": "tests/test_workspace_view_server.py",
+      "blob": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "fixture_handles_capability": false
+    }
+  ]
+}

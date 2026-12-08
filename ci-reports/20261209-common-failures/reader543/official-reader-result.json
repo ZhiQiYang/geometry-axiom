@@ -1,0 +1,65 @@
+{
+ "file": "tests/test_axiom_reader.py",
+ "total": 53,
+ "run": 53,
+ "passed": 44,
+ "failed": 9,
+ "skipped": 0,
+ "explicit_skipped": 0,
+ "unrun_skipped": 0,
+ "blocked_by_error": 0,
+ "expected_failed": 0,
+ "expected_failures": [],
+ "failures": [
+  {
+   "test": "test_axiom_reader.CanonicalReader.test_color_contract_allows_unrelated_properties_and_untracked_selectors",
+   "kind": "failure",
+   "message": "AssertionError: '<!do[338979 chars]code> <code title=\"current_geometry.c · scene_[5301893 chars]tml>' != '<!do[338979 chars]code></div><div class=\"trace-row\"><b>夾具</b><co[5301769 chars]tml>'"
+  },
+  {
+   "test": "test_axiom_reader.CanonicalReader.test_current_layout_change_does_not_relock_historical_migration_tests",
+   "kind": "failure",
+   "message": "AssertionError: '<!do[339713 chars]code></div><div class=\"trace-row\"><b>夾具</b><co[5301445 chars]tml>' != '<!do[339713 chars]code> <code title=\"current_geometry.c · scene_[5301569 chars]tml>'"
+  },
+  {
+   "test": "test_axiom_reader.CanonicalReader.test_every_patch_actually_lands",
+   "kind": "failure",
+   "message": "AssertionError: False is not true : R374_TEMPLATE_IDEMPOTENT"
+  },
+  {
+   "test": "test_axiom_reader.CanonicalReader.test_legacy_image_handler_retires_without_changing_live_svg_handler",
+   "kind": "failure",
+   "message": "AssertionError: '<!do[338979 chars]code> <code title=\"current_geometry.c · scene_[5301569 chars]tml>' != '<!do[338979 chars]code></div><div class=\"trace-row\"><b>夾具</b><co[5301445 chars]tml>'"
+  },
+  {
+   "test": "test_axiom_reader.CanonicalReader.test_rebuild_is_byte_idempotent_and_keeps_reviews",
+   "kind": "failure",
+   "message": "AssertionError: '<!do[338979 chars]code></div><div class=\"trace-row\"><b>夾具</b><co[5301445 chars]tml>' != '<!do[338979 chars]code> <code title=\"current_geometry.c · scene_[5301569 chars]tml>'"
+  },
+  {
+   "test": "test_axiom_reader.CanonicalReader.test_retired_color_migrations_allow_format_and_unrelated_layout_changes",
+   "kind": "failure",
+   "message": "AssertionError: '<!do[339713 chars]code></div><div class=\"trace-row\"><b>夾具</b><co[5301445 chars]tml>' != '<!do[339713 chars]code> <code title=\"current_geometry.c · scene_[5301569 chars]tml>'"
+  },
+  {
+   "test": "test_axiom_reader.CanonicalReader.test_source_line_shift_keeps_reader_bytes",
+   "kind": "failure",
+   "message": "AssertionError: 產品原始碼行號位移改動了閱讀器 bytes,首差 338573: 're_trial\">reference_capture_trial</code></div><div class=\"trace-row\"><b>夾具</b><c' → 're_trial\">reference_capture_trial</code> <code title=\"current_geometry.c · scene'"
+  },
+  {
+   "test": "test_axiom_reader.CanonicalReader.test_source_section_patch_markers_and_legacy_slots_migrate_once",
+   "kind": "failure",
+   "message": "AssertionError: '<!do[338979 chars]code> <code title=\"current_geometry.c · scene_[5301569 chars]tml>' != '<!do[338979 chars]code></div><div class=\"trace-row\"><b>夾具</b><co[5301445 chars]tml>'"
+  },
+  {
+   "test": "test_axiom_reader.CanonicalReader.test_trace_titles_use_path_and_function_only",
+   "kind": "failure",
+   "message": "AssertionError: '<details class=\"trace-section\"><summary>三向連結 · 原始碼 / 夾具 / 變異</summary><div class=\"trace-row\"><b>原始碼</b><code title=\"geometry-core/references.inc · apply_reference_guide\">apply_reference_guide</code> <code title=\"current_geometry.c · guide_line_get_local_segments\">guide_line_get_loca"
+  }
+ ],
+ "skip_reasons": {},
+ "skip_items": [],
+ "import_error": null,
+ "extra_errors": 0,
+ "seconds": 143.26
+}

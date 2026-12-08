@@ -1,0 +1,38 @@
+✔ Z3 host unsent confirmation has cleanup but no fictitious receipt (16.074788ms)
+✔ Z3 host unsent cancellation remains retryable exact cleanup (3.228371ms)
+✔ Z3 host unverified empty service epoch never sends or discards old candidate (2.362611ms)
+✔ Z3 host verified replacement epoch retires a known unsubmitted candidate without sending old token (2.178143ms)
+✔ Z3 host unknown sent confirmation is not cleared by epoch replacement or foreign receipt (2.592486ms)
+✔ Z3 host transport stale flag overrides native-looking terminal code (2.573367ms)
+✔ Z3 host only native terminal consumption releases after rejected confirmation (6.332617ms)
+✔ Z3 host pre-dispatch stale rejection retains actual lease while confirm capability is revoked (1.818092ms)
+✔ Z3 host rejected cancellation retains cleanup ownership and cannot re-confirm (2.323802ms)
+✔ Z3 actual Workspace wrapper turns untracked transport error into cancellable not-sent (6.311921ms)
+✔ Z3 actual Workspace wrapper keeps tracked transport error unknown without resend (4.61149ms)
+✔ T9 editor-lock owner retires one abandoned native candidate once per page and service session (2.611045ms)
+✔ T9 readonly tab never clears another tab native candidate (1.713606ms)
+✔ T9 unknown recovery result remains retryable and app orders it before object reads (4.134726ms)
+✔ H4_R03_MALFORMED_SESSION_missing-token retains the unresolved lease without a guessed cancel (11.081812ms)
+✔ H4_R03_MALFORMED_SESSION_zero-token retains the unresolved lease without a guessed cancel (5.235602ms)
+✔ H4_R03_MALFORMED_SESSION_overflow-token retains the unresolved lease without a guessed cancel (7.990184ms)
+✔ H4_R03_MALFORMED_SESSION_fraction-token retains the unresolved lease without a guessed cancel (4.318112ms)
+✔ H4_R03_MALFORMED_SESSION_string-token retains the unresolved lease without a guessed cancel (6.935647ms)
+✔ H4_R03_MALFORMED_SESSION_missing-owner retains the unresolved lease without a guessed cancel (4.973938ms)
+✔ H4_R03_MALFORMED_SESSION_invalid-owner retains the unresolved lease without a guessed cancel (6.734545ms)
+✔ H4_R03_MALFORMED_RECEIPT keeps command and owner until corrected exact cleanup arrives (30.541257ms)
+✔ H4_R03_CLEANUP_UINT32_BOUNDARIES valid cleanup survives an invalid display contract (9.239692ms)
+✔ H4_R03_MALFORMED_CLEANUP_UNKNOWN keeps the exact cancel receipt pending without resending (6.868957ms)
+✔ H4_R03_LATE_PREVIEW_CLEANUP_UNKNOWN preserves the cancel receipt and unresolved status (7.799907ms)
+✔ H4_R03_MALFORMED_POST_direct keeps its original receipt ID unacknowledged (5.239577ms)
+✔ H4_R03_MALFORMED_POST_lookup keeps its original receipt ID unacknowledged (4.277341ms)
+✔ H4_R03_MALFORMED_POST_CORRECTED_LOOKUP acknowledges only a complete original receipt (5.945639ms)
+✔ H4_R03_RECOVERY_MALFORMED_CONTINUES other receipts without observing or acknowledging the bad one (10.857955ms)
+✔ H4_R03_RECOVERY_MALFORMED_NO_ABORT defers history abort while any preview receipt is incomplete (3.41917ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 30
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 303.504395

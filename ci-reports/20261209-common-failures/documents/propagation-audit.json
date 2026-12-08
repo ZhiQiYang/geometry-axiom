@@ -1,0 +1,642 @@
+{
+  "scope": "Independent read-only comparison of original and updated PR heads; excludes CI conclusions.",
+  "repository": "ZhiQiYang/geometry-axiom",
+  "sharedTestCommit": "da1733b73f27f02d91d50f87a5548dde3316620d",
+  "sharedFixCommit": "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba",
+  "results": [
+    {
+      "pr": 560,
+      "original": "a4bead8a42f7c83a0508c042f93bd18130020454",
+      "head": "c34acd6caea00be56b5bfd0cf85e3864cbccd3b9",
+      "originalRetained": true,
+      "commonTandPInAncestry": true,
+      "commonChanges": [
+        {
+          "path": "geometry-web/cdp_test.js",
+          "sha": "eff429b090a679c35011daa5fa13e5f7983f1020",
+          "add": 10,
+          "del": 5,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "geometry-web/documents_browser_test.js",
+          "sha": "eca672adec0bc45af39d273be5fa0c82d87ca673",
+          "add": 1,
+          "del": 1,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "tests/test_cdp_floor.js",
+          "sha": "989786c3c5dfa57436103551b48673a9c478b7d3",
+          "add": 66,
+          "del": 0,
+          "patchEqualsCommon": true
+        }
+      ],
+      "otherChangedFiles": []
+    },
+    {
+      "pr": 562,
+      "original": "2c0e0adc42d6c43fedda84cdb7fcca3ca06d3383",
+      "head": "fbb56f9f7f6ef90be1544adeeb06cc1efab11020",
+      "originalRetained": true,
+      "commonTandPInAncestry": true,
+      "commonChanges": [
+        {
+          "path": "geometry-web/cdp_test.js",
+          "sha": "eff429b090a679c35011daa5fa13e5f7983f1020",
+          "add": 10,
+          "del": 5,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "geometry-web/documents_browser_test.js",
+          "sha": "eca672adec0bc45af39d273be5fa0c82d87ca673",
+          "add": 1,
+          "del": 1,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "tests/test_cdp_floor.js",
+          "sha": "989786c3c5dfa57436103551b48673a9c478b7d3",
+          "add": 66,
+          "del": 0,
+          "patchEqualsCommon": true
+        }
+      ],
+      "otherChangedFiles": [
+        "tests/test_z3_frontend_lifecycle.js"
+      ]
+    },
+    {
+      "pr": 563,
+      "original": "6b192f409cb2bd771a3a62af177a28f541ed8b73",
+      "head": "29f133ab7b24e377e7ac87556cd6248849e86bda",
+      "originalRetained": true,
+      "commonTandPInAncestry": true,
+      "commonChanges": [
+        {
+          "path": "geometry-web/cdp_test.js",
+          "sha": "1ff2535f714a0c1a360076393b9de99f5d932fde",
+          "add": 10,
+          "del": 5,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "geometry-web/documents_browser_test.js",
+          "sha": "eca672adec0bc45af39d273be5fa0c82d87ca673",
+          "add": 1,
+          "del": 1,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "tests/test_cdp_floor.js",
+          "sha": "989786c3c5dfa57436103551b48673a9c478b7d3",
+          "add": 66,
+          "del": 0,
+          "patchEqualsCommon": true
+        }
+      ],
+      "otherChangedFiles": []
+    },
+    {
+      "pr": 561,
+      "original": "83124ee1986de64e908d1921e7c12123c9d648e2",
+      "head": "a84294a7c9f6545571f701c9c13f8510eb4b61ad",
+      "originalRetained": true,
+      "commonTandPInAncestry": true,
+      "commonChanges": [
+        {
+          "path": "geometry-web/cdp_test.js",
+          "sha": "eff429b090a679c35011daa5fa13e5f7983f1020",
+          "add": 10,
+          "del": 5,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "geometry-web/documents_browser_test.js",
+          "sha": "eca672adec0bc45af39d273be5fa0c82d87ca673",
+          "add": 1,
+          "del": 1,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "tests/test_cdp_floor.js",
+          "sha": "989786c3c5dfa57436103551b48673a9c478b7d3",
+          "add": 66,
+          "del": 0,
+          "patchEqualsCommon": true
+        }
+      ],
+      "otherChangedFiles": []
+    },
+    {
+      "pr": 566,
+      "original": "f595a341068fb7a316753a4bba9e57d1dfb9bc22",
+      "head": "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe",
+      "originalRetained": true,
+      "commonTandPInAncestry": true,
+      "commonChanges": [
+        {
+          "path": "geometry-web/cdp_test.js",
+          "sha": "eff429b090a679c35011daa5fa13e5f7983f1020",
+          "add": 10,
+          "del": 5,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "geometry-web/documents_browser_test.js",
+          "sha": "eca672adec0bc45af39d273be5fa0c82d87ca673",
+          "add": 1,
+          "del": 1,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "tests/test_cdp_floor.js",
+          "sha": "989786c3c5dfa57436103551b48673a9c478b7d3",
+          "add": 66,
+          "del": 0,
+          "patchEqualsCommon": true
+        }
+      ],
+      "otherChangedFiles": []
+    },
+    {
+      "pr": 567,
+      "original": "754d880a890d8628d88628e0e416b58ee1d97998",
+      "head": "eb89b67ce3c9aa8beffbb1228e8b0af135a0e36c",
+      "originalRetained": true,
+      "commonTandPInAncestry": true,
+      "commonChanges": [
+        {
+          "path": "geometry-web/cdp_test.js",
+          "sha": "a0ed71af888e6a6bb4f09fa9405d7ebb9d9a6ba6",
+          "add": 10,
+          "del": 5,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "geometry-web/documents_browser_test.js",
+          "sha": "eca672adec0bc45af39d273be5fa0c82d87ca673",
+          "add": 1,
+          "del": 1,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "tests/test_cdp_floor.js",
+          "sha": "989786c3c5dfa57436103551b48673a9c478b7d3",
+          "add": 66,
+          "del": 0,
+          "patchEqualsCommon": true
+        }
+      ],
+      "otherChangedFiles": []
+    },
+    {
+      "pr": 570,
+      "original": "238f51dbcdb25f1103595864191ebbda32f2de40",
+      "head": "36c78606eaa197768db63e9481c2da22ddde60a8",
+      "originalRetained": true,
+      "commonTandPInAncestry": true,
+      "commonChanges": [
+        {
+          "path": "geometry-web/cdp_test.js",
+          "sha": "eff429b090a679c35011daa5fa13e5f7983f1020",
+          "add": 10,
+          "del": 5,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "geometry-web/documents_browser_test.js",
+          "sha": "eca672adec0bc45af39d273be5fa0c82d87ca673",
+          "add": 1,
+          "del": 1,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "tests/test_cdp_floor.js",
+          "sha": "989786c3c5dfa57436103551b48673a9c478b7d3",
+          "add": 66,
+          "del": 0,
+          "patchEqualsCommon": true
+        }
+      ],
+      "otherChangedFiles": [
+        ".github/browser-diagnostics/.gitignore",
+        ".github/browser-diagnostics/README.md",
+        ".github/browser-diagnostics/package-lock.json",
+        ".github/browser-diagnostics/package.json",
+        ".github/scripts/test_browser_diagnostics.py",
+        ".github/workflows/integration-tests.yml",
+        "BACKLOG.md",
+        "geometry-web/space-workspace.css",
+        "tests/diagnostics/pr570-adoption-20261208/README.md",
+        "tests/diagnostics/pr570-adoption-20261208/c1-redgreen.tar.xz",
+        "tests/diagnostics/r13_model_name_fields_browser.cjs",
+        "tests/diagnostics/user_name_layout_browser.cjs",
+        "tests/diagnostics/user_name_layout_extras.cjs",
+        "tests/diagnostics/user_name_layout_more.cjs",
+        "tests/diagnostics/user_name_layout_reference.cjs",
+        "tests/diagnostics/user_name_layout_surfaces.cjs",
+        "需求帳.md"
+      ]
+    },
+    {
+      "pr": 574,
+      "original": "df366a33bb5deabacb43fd009414747211bb0495",
+      "head": "c04bb8ea99d55e70d83ee0d6ebd6270a1d54f015",
+      "originalRetained": true,
+      "commonTandPInAncestry": true,
+      "commonChanges": [
+        {
+          "path": "geometry-web/cdp_test.js",
+          "sha": "a0ed71af888e6a6bb4f09fa9405d7ebb9d9a6ba6",
+          "add": 10,
+          "del": 5,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "geometry-web/documents_browser_test.js",
+          "sha": "eca672adec0bc45af39d273be5fa0c82d87ca673",
+          "add": 1,
+          "del": 1,
+          "patchEqualsCommon": true
+        },
+        {
+          "path": "tests/test_cdp_floor.js",
+          "sha": "989786c3c5dfa57436103551b48673a9c478b7d3",
+          "add": 66,
+          "del": 0,
+          "patchEqualsCommon": true
+        }
+      ],
+      "otherChangedFiles": []
+    }
+  ],
+  "sharedChangePatches": [
+    {
+      "path": "geometry-web/cdp_test.js",
+      "patch": "@@ -19,17 +19,22 @@ SCOPE_FLAGS.push('GEOMETRY_GRID_CARD_ENTRY_ONLY','GEOMETRY_PANEL_FILL_ONLY','GEO\n /* main() 以 inSequence(n)/notOtherShard(n) 把完整序列切成這麼多個連續區段;canvas_shards.json 的片數必須相同。 */\n const CANVAS_SHARDS=2;\n const isCanvasShard=value=>value.mode==='shard'||value.mode==='capture-shard';\n-function runConfiguration(env = process.env) {\n-  const capture=Object.hasOwn(env,'GEOMETRY_CDP_CAPTURE_P1161');\n-  if(capture&&(env.GEOMETRY_CDP_CAPTURE_P1161!=='1'||env.GEOMETRY_CDP_SHARD===undefined))\n-    throw Error('CAPTURE_CONFIGURATION: P1161 observation requires flag 1 and an original contiguous shard');\n+// Shared service isolation only; independent browser groups have no Canvas plan.\n+function isolatedBrowserConfiguration(env = process.env) {\n   if (!env.GEOMETRY_TEST_URL) throw Error('GEOMETRY_TEST_URL is required: use an explicitly isolated test service. No browser or reset was started.');\n   const url = new URL(env.GEOMETRY_TEST_URL);\n   if (!['http:','https:'].includes(url.protocol)) throw Error('GEOMETRY_TEST_URL must be an HTTP(S) test service');\n   if(env.GEOMETRY_CDP_PORT && (!/^\\d+$/.test(env.GEOMETRY_CDP_PORT) || Number(env.GEOMETRY_CDP_PORT)<1 || Number(env.GEOMETRY_CDP_PORT)>65535))throw Error('GEOMETRY_CDP_PORT must be an integer from 1 to 65535');\n   if (!env.GEOMETRY_FEEDBACK_DIR || !path.isAbsolute(env.GEOMETRY_FEEDBACK_DIR)) throw Error('GEOMETRY_FEEDBACK_DIR must name the isolated server feedback directory under TEMP');\n   const relative = path.relative(os.tmpdir(),path.resolve(env.GEOMETRY_FEEDBACK_DIR));\n   if (!relative || relative==='..' || relative.startsWith('..'+path.sep) || path.isAbsolute(relative)) throw Error('GEOMETRY_FEEDBACK_DIR must be a dedicated directory under TEMP');\n+  return {url:url.href,feedbackDirectory:path.resolve(env.GEOMETRY_FEEDBACK_DIR)};\n+}\n+function runConfiguration(env = process.env) {\n+  const capture=Object.hasOwn(env,'GEOMETRY_CDP_CAPTURE_P1161');\n+  if(capture&&(env.GEOMETRY_CDP_CAPTURE_P1161!=='1'||env.GEOMETRY_CDP_SHARD===undefined))\n+    throw Error('CAPTURE_CONFIGURATION: P1161 observation requires flag 1 and an original contiguous shard');\n+  const isolated=isolatedBrowserConfiguration(env),url=new URL(isolated.url);\n   const filters=SCOPE_FLAGS.filter(name=>env[name]);\n   const modifiers=ENGINEERING_MODIFIERS.filter(name=>env[name]);\n   if([...filters,...modifiers].some(name=>env[name]!=='1'))throw Error('Scope flags accept only 1; remove a flag to disable it');\n@@ -7493,4 +7498,4 @@ if(require.main===module){\n     (async()=>{await assertPortAvailable(PORT);chrome=startBrowser();chrome.on('error',fatal);_log('CDP_SCOPE '+JSON.stringify(scope));await main();})().catch(fatal);\n   }\n   catch(error){_log('CDP preflight failed:',error.message);process.exitCode=1;}\n-} else module.exports={runConfiguration,isCanvasShard,assertionVerdicts,evaluationValue,explicitVerdict,assertPortAvailable,verifyBrowserOwnership};\n+} else module.exports={runConfiguration,isolatedBrowserConfiguration,isCanvasShard,assertionVerdicts,evaluationValue,explicitVerdict,assertPortAvailable,verifyBrowserOwnership};"
+    },
+    {
+      "path": "geometry-web/documents_browser_test.js",
+      "patch": "@@ -2,7 +2,7 @@\n 'use strict';\n const fs=require('fs'),path=require('path'),os=require('os'),{spawn}=require('child_process');\n const harness=require('./cdp_test.js');\n-const cfg=harness.runConfiguration(),port=+(process.env.GEOMETRY_CDP_PORT||9366);\n+const cfg=harness.isolatedBrowserConfiguration(),port=+(process.env.GEOMETRY_CDP_PORT||9366);\n const output=process.env.GEOMETRY_DOCUMENT_SCREENSHOT_DIR||path.join(os.tmpdir(),'geometry-document-screens');\n const delay=ms=>new Promise(r=>setTimeout(r,ms));\n let browser,ws,endpoint='',id=0,checks=0;const pending=new Map(),exceptions=[],failures=[],remoteRequests=[];"
+    },
+    {
+      "path": "tests/test_cdp_floor.js",
+      "patch": "@@ -6,6 +6,72 @@ const fs = require('node:fs');\n const path = require('node:path');\n const F = require('../geometry-web/cdp_floor.js');\n \n+// The document driver owns a separate browser run. Its startup must not need\n+// Canvas measurement receipts, while the complete Canvas entry points still do.\n+const os = require('node:os');\n+const vm = require('node:vm');\n+const {createRequire} = require('node:module');\n+const driver = require('../geometry-web/cdp_test.js');\n+const canvasShards = require('../geometry-web/canvas_shards.js');\n+const isolatedEnvironment = () => ({\n+  GEOMETRY_TEST_URL:'http://127.0.0.1:18839/',\n+  GEOMETRY_FEEDBACK_DIR:path.join(os.tmpdir(),'documents-configuration-regression')\n+});\n+function documentConfiguration(env) {\n+  const file=path.join(__dirname,'../geometry-web/documents_browser_test.js');\n+  const source=fs.readFileSync(file,'utf8'),end=source.indexOf('const output=');\n+  assert.ok(end>0,'DOCUMENTS_BOOTSTRAP_BOUNDARY');\n+  const previous=process.env;\n+  try {\n+    process.env=env;\n+    return vm.runInNewContext(source.slice(0,end)+'\\n;cfg;',{\n+      require:createRequire(file),process\n+    },{filename:file});\n+  } finally {process.env=previous;}\n+}\n+function withMissingCanvasReceipt(check) {\n+  const original=canvasShards.loadPlan;\n+  const missing=Object.assign(Error('R386_CANVAS_COST_RECEIPT_REQUIRED: fixture'),{\n+    code:'R386_CANVAS_COST_RECEIPT_REQUIRED'\n+  });\n+  let calls=0;\n+  canvasShards.loadPlan=()=>{calls++;throw missing;};\n+  try {check(missing,()=>calls);} finally {canvasShards.loadPlan=original;}\n+}\n+\n+test('DOCUMENTS_STARTUP_INDEPENDENT_OF_CANVAS_RECEIPTS',()=>{\n+  withMissingCanvasReceipt((_missing,calls)=>{\n+    const env=isolatedEnvironment(),cfg=documentConfiguration(env);\n+    assert.equal(cfg.url,env.GEOMETRY_TEST_URL);\n+    assert.equal(cfg.feedbackDirectory,env.GEOMETRY_FEEDBACK_DIR);\n+    assert.equal(calls(),0,'documents must not load a Canvas shard plan');\n+  });\n+});\n+\n+test('CANVAS_FULL_AND_SHARD_KEEP_MISSING_RECEIPT_GATE',()=>{\n+  withMissingCanvasReceipt((missing,calls)=>{\n+    const env=isolatedEnvironment();\n+    for(const config of [env,{...env,GEOMETRY_CDP_SHARD:'1/2'}])\n+      assert.throws(()=>driver.runConfiguration(config),error=>error===missing);\n+    assert.equal(calls(),2,'both formal Canvas paths must verify their plan');\n+  });\n+});\n+\n+test('DOCUMENTS_STARTUP_KEEP_ISOLATED_SERVICE_GATES',()=>{\n+  for(const [overrides,reason] of [\n+    [{GEOMETRY_TEST_URL:undefined},/GEOMETRY_TEST_URL is required/],\n+    [{GEOMETRY_TEST_URL:'file:///tmp/scene'},/HTTP\\(S\\)/],\n+    [{GEOMETRY_CDP_PORT:'0'},/integer from 1 to 65535/],\n+    [{GEOMETRY_CDP_PORT:'65536'},/integer from 1 to 65535/],\n+    [{GEOMETRY_FEEDBACK_DIR:undefined},/isolated server feedback/],\n+    [{GEOMETRY_FEEDBACK_DIR:'relative-feedback'},/isolated server feedback/],\n+    [{GEOMETRY_FEEDBACK_DIR:os.tmpdir()},/dedicated directory under TEMP/],\n+    [{GEOMETRY_FEEDBACK_DIR:path.dirname(os.tmpdir())},/dedicated directory under TEMP/]\n+  ]) {\n+    assert.throws(()=>documentConfiguration({...isolatedEnvironment(),...overrides}),reason);\n+  }\n+});\n+\n const golden = () => ({schema: F.GOLDEN_SCHEMA, mode: 'full', total: 60, sections: {Setup: 5, '1': 10, P3: 20, P48: 25}});\n const actualOf = sections => ({sections});\n "
+    }
+  ],
+  "pr562ExtraPatch": "@@ -20,7 +20,7 @@ async function pending(deliver){\n     calls.push(command);return deliver(command,f);\n   }};\n   const s=new Session({host:f.w,transport,boundaryId:1});\n-  s.lease=f.w.beginTimberPreview();f.w.bindTimberPreview(s.lease,TOKEN);\n+  s.lease=f.w.beginTimberPreview('framing-template');f.w.bindTimberPreview(s.lease,TOKEN);\n   s.candidate={token:TOKEN};s.ownerKey=OWNER;s.phase='confirmable';\n   const pin={frame:f.w.history.frame,undo:f.w.history.undo.slice(),redo:f.w.history.redo.slice(),project:f.w.getProjectState()};\n   return {...f,s,calls,pin};",
+  "pr570SharedMerge": {
+    "head": "444704505af86cb7e598f2964eee1287da6c64ac",
+    "files": [
+      {
+        "path": "geometry-web/cdp_test.js",
+        "sha": "eff429b090a679c35011daa5fa13e5f7983f1020",
+        "additions": 10,
+        "deletions": 5
+      },
+      {
+        "path": "geometry-web/documents_browser_test.js",
+        "sha": "eca672adec0bc45af39d273be5fa0c82d87ca673",
+        "additions": 1,
+        "deletions": 1
+      },
+      {
+        "path": "tests/test_cdp_floor.js",
+        "sha": "989786c3c5dfa57436103551b48673a9c478b7d3",
+        "additions": 66,
+        "deletions": 0
+      }
+    ],
+    "laterHead": "36c78606eaa197768db63e9481c2da22ddde60a8"
+  },
+  "ancestry": [
+    {
+      "pr": 560,
+      "commits": [
+        {
+          "sha": "da1733b73f27f02d91d50f87a5548dde3316620d",
+          "parents": [
+            "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+          ],
+          "message": "test: expose documents startup coupling to Canvas receipts"
+        },
+        {
+          "sha": "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba",
+          "parents": [
+            "da1733b73f27f02d91d50f87a5548dde3316620d"
+          ],
+          "message": "fix: decouple document browser startup from Canvas receipts"
+        },
+        {
+          "sha": "c34acd6caea00be56b5bfd0cf85e3864cbccd3b9",
+          "parents": [
+            "a4bead8a42f7c83a0508c042f93bd18130020454",
+            "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba"
+          ],
+          "message": "fix(ci): integrate shared documents bootstrap isolation into line 4"
+        }
+      ]
+    },
+    {
+      "pr": 562,
+      "commits": [
+        {
+          "sha": "da1733b73f27f02d91d50f87a5548dde3316620d",
+          "parents": [
+            "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+          ],
+          "message": "test: expose documents startup coupling to Canvas receipts"
+        },
+        {
+          "sha": "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba",
+          "parents": [
+            "da1733b73f27f02d91d50f87a5548dde3316620d"
+          ],
+          "message": "fix: decouple document browser startup from Canvas receipts"
+        },
+        {
+          "sha": "59d046842b71287be349978b9cc409c14d69fb8e",
+          "parents": [
+            "43ef9d1d5374075126d7ee70dc43af2a0adf4ba7"
+          ],
+          "message": "Fix Z3 host fixture to acquire a framing-template preview lease"
+        },
+        {
+          "sha": "fbb56f9f7f6ef90be1544adeeb06cc1efab11020",
+          "parents": [
+            "2c0e0adc42d6c43fedda84cdb7fcca3ca06d3383",
+            "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba",
+            "59d046842b71287be349978b9cc409c14d69fb8e"
+          ],
+          "message": "fix(ci): inherit shared documents and H4 fixture-owner corrections in #562"
+        }
+      ]
+    },
+    {
+      "pr": 563,
+      "commits": [
+        {
+          "sha": "da1733b73f27f02d91d50f87a5548dde3316620d",
+          "parents": [
+            "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+          ],
+          "message": "test: expose documents startup coupling to Canvas receipts"
+        },
+        {
+          "sha": "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba",
+          "parents": [
+            "da1733b73f27f02d91d50f87a5548dde3316620d"
+          ],
+          "message": "fix: decouple document browser startup from Canvas receipts"
+        },
+        {
+          "sha": "29f133ab7b24e377e7ac87556cd6248849e86bda",
+          "parents": [
+            "6b192f409cb2bd771a3a62af177a28f541ed8b73",
+            "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba"
+          ],
+          "message": "fix(ci): carry the shared documents bootstrap fix through #563"
+        }
+      ]
+    },
+    {
+      "pr": 561,
+      "commits": [
+        {
+          "sha": "da1733b73f27f02d91d50f87a5548dde3316620d",
+          "parents": [
+            "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+          ],
+          "message": "test: expose documents startup coupling to Canvas receipts"
+        },
+        {
+          "sha": "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba",
+          "parents": [
+            "da1733b73f27f02d91d50f87a5548dde3316620d"
+          ],
+          "message": "fix: decouple document browser startup from Canvas receipts"
+        },
+        {
+          "sha": "a84294a7c9f6545571f701c9c13f8510eb4b61ad",
+          "parents": [
+            "83124ee1986de64e908d1921e7c12123c9d648e2",
+            "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba"
+          ],
+          "message": "fix(ci): inherit common documents startup correction in #561"
+        }
+      ]
+    },
+    {
+      "pr": 566,
+      "commits": [
+        {
+          "sha": "da1733b73f27f02d91d50f87a5548dde3316620d",
+          "parents": [
+            "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+          ],
+          "message": "test: expose documents startup coupling to Canvas receipts"
+        },
+        {
+          "sha": "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba",
+          "parents": [
+            "da1733b73f27f02d91d50f87a5548dde3316620d"
+          ],
+          "message": "fix: decouple document browser startup from Canvas receipts"
+        },
+        {
+          "sha": "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe",
+          "parents": [
+            "f595a341068fb7a316753a4bba9e57d1dfb9bc22",
+            "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba"
+          ],
+          "message": "fix(ci): inherit common documents startup correction in #566"
+        }
+      ]
+    },
+    {
+      "pr": 567,
+      "commits": [
+        {
+          "sha": "da1733b73f27f02d91d50f87a5548dde3316620d",
+          "parents": [
+            "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+          ],
+          "message": "test: expose documents startup coupling to Canvas receipts"
+        },
+        {
+          "sha": "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba",
+          "parents": [
+            "da1733b73f27f02d91d50f87a5548dde3316620d"
+          ],
+          "message": "fix: decouple document browser startup from Canvas receipts"
+        },
+        {
+          "sha": "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe",
+          "parents": [
+            "f595a341068fb7a316753a4bba9e57d1dfb9bc22",
+            "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba"
+          ],
+          "message": "fix(ci): inherit common documents startup correction in #566"
+        },
+        {
+          "sha": "eb89b67ce3c9aa8beffbb1228e8b0af135a0e36c",
+          "parents": [
+            "754d880a890d8628d88628e0e416b58ee1d97998",
+            "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe"
+          ],
+          "message": "fix(ci): carry the shared documents bootstrap fix through #567"
+        }
+      ]
+    },
+    {
+      "pr": 570,
+      "commits": [
+        {
+          "sha": "da1733b73f27f02d91d50f87a5548dde3316620d",
+          "parents": [
+            "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+          ],
+          "message": "test: expose documents startup coupling to Canvas receipts"
+        },
+        {
+          "sha": "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba",
+          "parents": [
+            "da1733b73f27f02d91d50f87a5548dde3316620d"
+          ],
+          "message": "fix: decouple document browser startup from Canvas receipts"
+        },
+        {
+          "sha": "444704505af86cb7e598f2964eee1287da6c64ac",
+          "parents": [
+            "238f51dbcdb25f1103595864191ebbda32f2de40",
+            "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba"
+          ],
+          "message": "fix(ci): inherit common documents startup correction in #570"
+        },
+        {
+          "sha": "1553e885480031f70fc659adfb247e49aaf712f1",
+          "parents": [
+            "444704505af86cb7e598f2964eee1287da6c64ac"
+          ],
+          "message": "CI：瀏覽器診斷接線測試（C1-T，套用 ChatGPT 補丁）"
+        },
+        {
+          "sha": "f4fdfe5f2ffcca458e3597f0c4873de7cce54a65",
+          "parents": [
+            "1553e885480031f70fc659adfb247e49aaf712f1"
+          ],
+          "message": "CI：瀏覽器診斷接入既有 browser 矩陣（C1-P，套用 ChatGPT 補丁）"
+        },
+        {
+          "sha": "ca7666ece265614024c60b56ac52bd883f25ebb6",
+          "parents": [
+            "f4fdfe5f2ffcca458e3597f0c4873de7cce54a65"
+          ],
+          "message": "R13 #550：套用 ChatGPT 的來源名稱／狀態列診斷測具（T）"
+        },
+        {
+          "sha": "7903a4553839aed62a9fdc5cdc24cea9d6a34f87",
+          "parents": [
+            "ca7666ece265614024c60b56ac52bd883f25ebb6"
+          ],
+          "message": "R13 #550：套用 ChatGPT 的來源名稱／狀態列換行修正（P）"
+        },
+        {
+          "sha": "6bf31821cea4768d2c9cc84cfb9458ae06de0e9f",
+          "parents": [
+            "7903a4553839aed62a9fdc5cdc24cea9d6a34f87"
+          ],
+          "message": "#550：套用 ChatGPT 的使用者命名文字全量版面診斷候選（T 1/3–3/3）"
+        },
+        {
+          "sha": "01fe13a9f5278b5ca61eeb417c7e6b97ad7648fe",
+          "parents": [
+            "6bf31821cea4768d2c9cc84cfb9458ae06de0e9f"
+          ],
+          "message": "#550：套用 ChatGPT 的記帳補丁（D：BACKLOG 與需求帳）"
+        },
+        {
+          "sha": "6858b9c15c590e6da1cc17f19d087bba50b494ea",
+          "parents": [
+            "01fe13a9f5278b5ca61eeb417c7e6b97ad7648fe"
+          ],
+          "message": "#550 全量版面診斷：修三個讓測具跑不完的夾具缺陷"
+        },
+        {
+          "sha": "b03b446f50fc3e13b5ca7ae6603ba24f621fed11",
+          "parents": [
+            "6858b9c15c590e6da1cc17f19d087bba50b494ea"
+          ],
+          "message": "#550：補記雲端 Claude 的真瀏覽器驗證結果（BACKLOG、需求帳）"
+        },
+        {
+          "sha": "bbaed5dfb28f1ac052a347bb641757fdccc73faf",
+          "parents": [
+            "b03b446f50fc3e13b5ca7ae6603ba24f621fed11"
+          ],
+          "message": "docs: UI-550 明標原話待補並保留既有轉述"
+        },
+        {
+          "sha": "1efe6f37f1635abf855630037330ff3c5844e5aa",
+          "parents": [
+            "bbaed5dfb28f1ac052a347bb641757fdccc73faf"
+          ],
+          "message": "docs: UI-550 同步 #570 的 L2 狀態與窄範圍驗證界線"
+        },
+        {
+          "sha": "36c78606eaa197768db63e9481c2da22ddde60a8",
+          "parents": [
+            "1efe6f37f1635abf855630037330ff3c5844e5aa"
+          ],
+          "message": "test: preserve #570 C1 wiring red-green raw output and source mapping"
+        }
+      ]
+    },
+    {
+      "pr": 574,
+      "commits": [
+        {
+          "sha": "da1733b73f27f02d91d50f87a5548dde3316620d",
+          "parents": [
+            "16f64b652bf9100c8db1d563dbba5b1c7f42a459"
+          ],
+          "message": "test: expose documents startup coupling to Canvas receipts"
+        },
+        {
+          "sha": "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba",
+          "parents": [
+            "da1733b73f27f02d91d50f87a5548dde3316620d"
+          ],
+          "message": "fix: decouple document browser startup from Canvas receipts"
+        },
+        {
+          "sha": "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe",
+          "parents": [
+            "f595a341068fb7a316753a4bba9e57d1dfb9bc22",
+            "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba"
+          ],
+          "message": "fix(ci): inherit common documents startup correction in #566"
+        },
+        {
+          "sha": "eb89b67ce3c9aa8beffbb1228e8b0af135a0e36c",
+          "parents": [
+            "754d880a890d8628d88628e0e416b58ee1d97998",
+            "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe"
+          ],
+          "message": "fix(ci): carry the shared documents bootstrap fix through #567"
+        },
+        {
+          "sha": "c04bb8ea99d55e70d83ee0d6ebd6270a1d54f015",
+          "parents": [
+            "df366a33bb5deabacb43fd009414747211bb0495",
+            "eb89b67ce3c9aa8beffbb1228e8b0af135a0e36c"
+          ],
+          "message": "fix(ci): carry the shared documents bootstrap fix through #574"
+        }
+      ]
+    }
+  ]
+}

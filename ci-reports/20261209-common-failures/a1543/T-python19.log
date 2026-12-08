@@ -1,0 +1,39 @@
+test_browser_jobs_skip_only_on_explicit_path_scope_false (test_unittest_runner.BrowserPathScopeWiring.test_browser_jobs_skip_only_on_explicit_path_scope_false) ... ok
+test_added_suite_provenance_rejects_named_mutations (test_unittest_runner.NativeShardCoverage.test_added_suite_provenance_rejects_named_mutations) ... ok
+test_cross_shard_report_rejects_inconsistent_counters (test_unittest_runner.NativeShardCoverage.test_cross_shard_report_rejects_inconsistent_counters) ... ok
+test_cross_shard_report_requires_all_rows (test_unittest_runner.NativeShardCoverage.test_cross_shard_report_requires_all_rows) ... ok
+test_invalid_shards_are_rejected (test_unittest_runner.NativeShardCoverage.test_invalid_shards_are_rejected) ... ok
+test_inventory_keeps_zero_assertions_and_requires_real_child_exit (test_unittest_runner.NativeShardCoverage.test_inventory_keeps_zero_assertions_and_requires_real_child_exit) ... ok
+test_orphan_expected_entry_is_rejected_for_shard (test_unittest_runner.NativeShardCoverage.test_orphan_expected_entry_is_rejected_for_shard) ... ok
+test_partition_covers_actual_suite_registry_once (test_unittest_runner.NativeShardCoverage.test_partition_covers_actual_suite_registry_once) ... ok
+test_partition_is_deterministic (test_unittest_runner.NativeShardCoverage.test_partition_is_deterministic) ... ok
+test_partition_rejects_missing_duplicate_and_unknown (test_unittest_runner.NativeShardCoverage.test_partition_rejects_missing_duplicate_and_unknown) ... ok
+test_profile_balances_measured_work (test_unittest_runner.NativeShardCoverage.test_profile_balances_measured_work) ... ok
+test_r03_workspace_cost_provenance (test_unittest_runner.NativeShardCoverage.test_r03_workspace_cost_provenance) ... ok
+test_r12_receipt_provenance_rejects_named_mutations (test_unittest_runner.NativeShardCoverage.test_r12_receipt_provenance_rejects_named_mutations) ... ok
+test_r14_historical_budget (test_unittest_runner.NativeShardCoverage.test_r14_historical_budget) ... ok
+test_selected_count_mismatch_is_rejected (test_unittest_runner.NativeShardCoverage.test_selected_count_mismatch_is_rejected) ... ok
+test_shards_cannot_update_or_filter_expected (test_unittest_runner.NativeShardCoverage.test_shards_cannot_update_or_filter_expected) ... ok
+test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL
+test_workspace_receipt_provenance_rejects_named_mutations (test_unittest_runner.NativeShardCoverage.test_workspace_receipt_provenance_rejects_named_mutations) ... ok
+test_synthetic_parent_outcomes (test_unittest_runner.RunnerClassification.test_synthetic_parent_outcomes) ... ok
+
+======================================================================
+FAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/geometry-ci-0765/lower-native/tests/test_unittest_runner.py", line 1070, in test_workspace_historical_budget
+    self.assertEqual(A1V4_ADDED_COSTS,
+AssertionError: {'nod[15 chars]presentation': 30000, 'py:test_derived_host_read_model': 21000} != {'nod[15 chars]presentation': 6000, 'py:test_derived_host_read_model': 21000}
+- {'node:derived_host_presentation': 30000,
+?                                    ^^
+
++ {'node:derived_host_presentation': 6000,
+?                                    ^
+
+   'py:test_derived_host_read_model': 21000} : A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS
+
+----------------------------------------------------------------------
+Ran 19 tests in 25.701s
+
+FAILED (failures=1)

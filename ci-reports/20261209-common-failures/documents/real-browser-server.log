@@ -1,0 +1,11 @@
+http://localhost:18963  （Ctrl-C 結束；版本=f2e4119c9812；bridge=/tmp/geometry-ci-0765/binaries/lower563/bridge）
+Traceback (most recent call last):
+  File "/tmp/geometry-ci-0765/lower-native/geometry-web/serve.py", line 917, in <module>
+    server.serve_forever()
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 235, in serve_forever
+    ready = selector.select(poll_interval)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/selectors.py", line 415, in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt

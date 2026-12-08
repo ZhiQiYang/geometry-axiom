@@ -1,0 +1,230 @@
+{
+  "scope": "Final author-pin propagation and H4 integration: read-only commit/diff audit, no new source execution",
+  "commonCommit": "20eaaae467d0b8988405e7f69356da0fd8c6e60e",
+  "results": [
+    {
+      "pr": 560,
+      "head": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "firstParent": "c34acd6caea00be56b5bfd0cf85e3864cbccd3b9",
+      "parents": [
+        "c34acd6caea00be56b5bfd0cf85e3864cbccd3b9",
+        "20eaaae467d0b8988405e7f69356da0fd8c6e60e"
+      ],
+      "onlyExpectedFiles": true,
+      "allGeneratedBlobsMatch": true,
+      "files": [
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+          "sha": "1f46cd62b630e9c2a7644125ea3b20c332fcd45c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/cdp_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver cdp_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0683a5a818a5aa0badca82d8624d9cec8fec5b17f433a5543cf01bfe8c701bca\"\n+    \"sha256\": \"797f69f61bad656746d57005f96f570025b302a5c37cedfb1f465280a88d26b4\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        },
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+          "sha": "8f52287ce17d9e21451a93e08f715101d3be981c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/documents_browser_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver documents_browser_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0ab5cec0dd5f497e9501c68dce6970658f1d39c1f8a2c62183744b47b5826886\"\n+    \"sha256\": \"2396bbf0cd34fede97611e90f92b8df7678831ceb7ac048c783bd2048148a701\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        }
+      ]
+    },
+    {
+      "pr": 562,
+      "head": "66f97dbde41b7ca37ea370da2f5f3d929597d1ff",
+      "firstParent": "fbb56f9f7f6ef90be1544adeeb06cc1efab11020",
+      "parents": [
+        "fbb56f9f7f6ef90be1544adeeb06cc1efab11020",
+        "20eaaae467d0b8988405e7f69356da0fd8c6e60e",
+        "378391e6ec34e7a3495b8d8e2953521fb6906898"
+      ],
+      "onlyExpectedFiles": true,
+      "allGeneratedBlobsMatch": true,
+      "files": [
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+          "sha": "1f46cd62b630e9c2a7644125ea3b20c332fcd45c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/cdp_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver cdp_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0683a5a818a5aa0badca82d8624d9cec8fec5b17f433a5543cf01bfe8c701bca\"\n+    \"sha256\": \"797f69f61bad656746d57005f96f570025b302a5c37cedfb1f465280a88d26b4\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        },
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+          "sha": "8f52287ce17d9e21451a93e08f715101d3be981c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/documents_browser_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver documents_browser_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0ab5cec0dd5f497e9501c68dce6970658f1d39c1f8a2c62183744b47b5826886\"\n+    \"sha256\": \"2396bbf0cd34fede97611e90f92b8df7678831ceb7ac048c783bd2048148a701\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        },
+        {
+          "path": "tests/test_unittest_runner.py",
+          "sha": "470173778ceefd7f0baa0d10adbb77eafa154004",
+          "additions": 5,
+          "deletions": 10,
+          "patch": "@@ -1011,15 +1011,18 @@ def test_added_suite_provenance_rejects_named_mutations(self):\n                          digest, 'R379_PROFILE_DIGEST_BINDS_R14_SOURCE')\n \n     def test_h4_new_suite_declarations(self):\n-        # Pending declarations are reviewable before official CI measurement.\n-        # This does not relax timing_profile() or the historical budget gate.\n+        # H4's positive contract belongs to the current checkout. Frozen\n+        # historical replays predate H4 and still use the original receipt judge.\n         rows = native_registry.load_registry(run_all.ROOT, allow_pending=True)\n         h4_rows = [row for row in rows if row['name'] in H4_ADDED_SUITES]\n         self.assertEqual(len(H4_ADDED_SUITES), len(h4_rows),\n                          'H4_NEW_SUITES_REGISTERED_ONCE')\n         self.assertEqual(H4_ADDED_ORDERS,\n                          {row['name']: row['order'] for row in h4_rows},\n                          'H4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')\n+        added = native_shards.added_suite_costs()\n+        self.assertEqual(H4_ADDED_SUITES, set(added) & H4_ADDED_SUITES,\n+                         'H4_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')\n \n     def test_workspace_historical_budget(self):\n         # Keep the PR's 321-suite/four-shard proof separate from R379's\n@@ -1036,14 +1039,6 @@ def test_workspace_historical_budget(self):\n                          'U1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')\n         self.assertEqual(U1_ADDED_SUITES, set(added) & U1_ADDED_SUITES,\n                          'U1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')\n-        h4_rows = [row for row in rows if row['name'] in H4_ADDED_SUITES]\n-        self.assertEqual(len(H4_ADDED_SUITES), len(h4_rows),\n-                         'H4_NEW_SUITES_REGISTERED_ONCE')\n-        self.assertEqual(H4_ADDED_ORDERS,\n-                         {row['name']: row['order'] for row in h4_rows},\n-                         'H4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')\n-        self.assertEqual(H4_ADDED_SUITES, set(added) & H4_ADDED_SUITES,\n-                         'H4_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')\n         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]\n         self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),\n                          'PF6_NEW_SUITES_REGISTERED_ONCE')"
+        }
+      ]
+    },
+    {
+      "pr": 563,
+      "head": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb",
+      "firstParent": "29f133ab7b24e377e7ac87556cd6248849e86bda",
+      "parents": [
+        "29f133ab7b24e377e7ac87556cd6248849e86bda",
+        "20eaaae467d0b8988405e7f69356da0fd8c6e60e"
+      ],
+      "onlyExpectedFiles": true,
+      "allGeneratedBlobsMatch": true,
+      "files": [
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+          "sha": "e0b6b3ef15ccd3dc78cae4399a1b5778eb30d9f8",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/cdp_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver cdp_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"891df55beeed21c7721700c85a89f847320d4b36ef26920f3978b9da4247dbca\"\n+    \"sha256\": \"696c4c244352cee96c4829a3ac4f3745efc8002a14f820a1df9385cba283af58\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        },
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+          "sha": "8f52287ce17d9e21451a93e08f715101d3be981c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/documents_browser_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver documents_browser_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0ab5cec0dd5f497e9501c68dce6970658f1d39c1f8a2c62183744b47b5826886\"\n+    \"sha256\": \"2396bbf0cd34fede97611e90f92b8df7678831ceb7ac048c783bd2048148a701\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        }
+      ]
+    },
+    {
+      "pr": 561,
+      "head": "6d77f09f549039543c871f0229ad1069db8f4d56",
+      "firstParent": "a84294a7c9f6545571f701c9c13f8510eb4b61ad",
+      "parents": [
+        "a84294a7c9f6545571f701c9c13f8510eb4b61ad",
+        "20eaaae467d0b8988405e7f69356da0fd8c6e60e"
+      ],
+      "onlyExpectedFiles": true,
+      "allGeneratedBlobsMatch": true,
+      "files": [
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+          "sha": "1f46cd62b630e9c2a7644125ea3b20c332fcd45c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/cdp_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver cdp_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0683a5a818a5aa0badca82d8624d9cec8fec5b17f433a5543cf01bfe8c701bca\"\n+    \"sha256\": \"797f69f61bad656746d57005f96f570025b302a5c37cedfb1f465280a88d26b4\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        },
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+          "sha": "8f52287ce17d9e21451a93e08f715101d3be981c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/documents_browser_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver documents_browser_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0ab5cec0dd5f497e9501c68dce6970658f1d39c1f8a2c62183744b47b5826886\"\n+    \"sha256\": \"2396bbf0cd34fede97611e90f92b8df7678831ceb7ac048c783bd2048148a701\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        }
+      ]
+    },
+    {
+      "pr": 566,
+      "head": "e83f42516f3c48227f19cbcb3d0b68abe0b5a453",
+      "firstParent": "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe",
+      "parents": [
+        "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe",
+        "20eaaae467d0b8988405e7f69356da0fd8c6e60e"
+      ],
+      "onlyExpectedFiles": true,
+      "allGeneratedBlobsMatch": true,
+      "files": [
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+          "sha": "1f46cd62b630e9c2a7644125ea3b20c332fcd45c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/cdp_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver cdp_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0683a5a818a5aa0badca82d8624d9cec8fec5b17f433a5543cf01bfe8c701bca\"\n+    \"sha256\": \"797f69f61bad656746d57005f96f570025b302a5c37cedfb1f465280a88d26b4\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        },
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+          "sha": "8f52287ce17d9e21451a93e08f715101d3be981c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/documents_browser_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver documents_browser_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0ab5cec0dd5f497e9501c68dce6970658f1d39c1f8a2c62183744b47b5826886\"\n+    \"sha256\": \"2396bbf0cd34fede97611e90f92b8df7678831ceb7ac048c783bd2048148a701\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        }
+      ]
+    },
+    {
+      "pr": 567,
+      "head": "5485958c7602b58110343e73f8b445fabd48630b",
+      "firstParent": "eb89b67ce3c9aa8beffbb1228e8b0af135a0e36c",
+      "parents": [
+        "eb89b67ce3c9aa8beffbb1228e8b0af135a0e36c",
+        "e83f42516f3c48227f19cbcb3d0b68abe0b5a453"
+      ],
+      "onlyExpectedFiles": true,
+      "allGeneratedBlobsMatch": true,
+      "files": [
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+          "sha": "7c6ced55d460fdd66c9e1fc648013ac925514336",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/cdp_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver cdp_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"74a5f1d62603ae296760d1323c38167a313ea67793f1719640bd2584fd315869\"\n+    \"sha256\": \"7db9f2575f31728ee41de2ad0b16b00486701aff06576129d3d903def487799a\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        },
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+          "sha": "8f52287ce17d9e21451a93e08f715101d3be981c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/documents_browser_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver documents_browser_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0ab5cec0dd5f497e9501c68dce6970658f1d39c1f8a2c62183744b47b5826886\"\n+    \"sha256\": \"2396bbf0cd34fede97611e90f92b8df7678831ceb7ac048c783bd2048148a701\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        }
+      ]
+    },
+    {
+      "pr": 570,
+      "head": "75d17bb57acdad36a69280b6b72fd601b5aa739d",
+      "firstParent": "36c78606eaa197768db63e9481c2da22ddde60a8",
+      "parents": [
+        "36c78606eaa197768db63e9481c2da22ddde60a8",
+        "20eaaae467d0b8988405e7f69356da0fd8c6e60e"
+      ],
+      "onlyExpectedFiles": true,
+      "allGeneratedBlobsMatch": true,
+      "files": [
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+          "sha": "1f46cd62b630e9c2a7644125ea3b20c332fcd45c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/cdp_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver cdp_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0683a5a818a5aa0badca82d8624d9cec8fec5b17f433a5543cf01bfe8c701bca\"\n+    \"sha256\": \"797f69f61bad656746d57005f96f570025b302a5c37cedfb1f465280a88d26b4\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        },
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+          "sha": "8f52287ce17d9e21451a93e08f715101d3be981c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/documents_browser_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver documents_browser_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0ab5cec0dd5f497e9501c68dce6970658f1d39c1f8a2c62183744b47b5826886\"\n+    \"sha256\": \"2396bbf0cd34fede97611e90f92b8df7678831ceb7ac048c783bd2048148a701\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        }
+      ]
+    },
+    {
+      "pr": 574,
+      "head": "43a5c8265a048d5e3f119476888deec96551443b",
+      "firstParent": "c04bb8ea99d55e70d83ee0d6ebd6270a1d54f015",
+      "parents": [
+        "c04bb8ea99d55e70d83ee0d6ebd6270a1d54f015",
+        "5485958c7602b58110343e73f8b445fabd48630b"
+      ],
+      "onlyExpectedFiles": true,
+      "allGeneratedBlobsMatch": true,
+      "files": [
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+          "sha": "7c6ced55d460fdd66c9e1fc648013ac925514336",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/cdp_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver cdp_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"74a5f1d62603ae296760d1323c38167a313ea67793f1719640bd2584fd315869\"\n+    \"sha256\": \"7db9f2575f31728ee41de2ad0b16b00486701aff06576129d3d903def487799a\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        },
+        {
+          "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+          "sha": "8f52287ce17d9e21451a93e08f715101d3be981c",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -4,7 +4,7 @@\n     \"hashMode\": \"lf\",\n     \"path\": \"geometry-web/documents_browser_test.js\",\n     \"reason\": \"Dedicated acceptance/test driver documents_browser_test.js; invoked by test harnesses, not by product runtime or served application entry points.\",\n-    \"sha256\": \"0ab5cec0dd5f497e9501c68dce6970658f1d39c1f8a2c62183744b47b5826886\"\n+    \"sha256\": \"2396bbf0cd34fede97611e90f92b8df7678831ceb7ac048c783bd2048148a701\"\n   },\n   \"schema\": \"geometry-architecture-entry/1\"\n }"
+        }
+      ]
+    }
+  ]
+}

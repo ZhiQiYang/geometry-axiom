@@ -1,0 +1,139 @@
+{
+  "checked_at_utc": "2026-12-08 11:20:04 UTC",
+  "pr": 569,
+  "initial_head": "c43ac7be2260495afd32bee3ed5f45d1bcacb31c",
+  "current_head": "25b5e5c804025f9c62a2e6db394d105d7e1bf111",
+  "direct_parents": [
+    "c43ac7be2260495afd32bee3ed5f45d1bcacb31c"
+  ],
+  "commit_url": "https://github.com/ZhiQiYang/geometry-axiom/commit/25b5e5c804025f9c62a2e6db394d105d7e1bf111",
+  "message": "ci: adopt #569 native census and architecture originals\n\nUse the unchanged native_registry.import_ci_cost with its supported fetch transport for the official GitHub connector JSON and original artifact ZIP. Counts and observed seconds come only from the original measurement; planning_upper_ms=max(1000,ceil(seconds*2)*1000), not a test timeout.\n\nNative: run 48022622012, attempt 1, job 147327240287, artifact 16150498935.\nZIP sha256: 6b64183d8df5d20369e0cf951d3a8134cca5b5d89582dc9fc92957e42ee0f096\nreport.json sha256: b939efe2d833cbaf3809c9229b1cce5c4b382f61a5e3d40107a86d947f2e4997\nsuite log sha256: 92de4105df8a2dd16ee2884df645703497a74087228419f8ce15038fcf3f3e17\n\nArchitecture: run 48021983329, attempt 1, job 147325073236, artifact 16149254674.\nZIP sha256: 9d45fbbd3da29a88b15d6ab7503771c72377e317727492cb99f5a9b23aa75c81\nReceipt sha256: 2f2657fc876d29e27a467a8947e687b2c6fccfd6f9f9105a8343bc6469a959fd\nCopy all ten bundle members byte for byte; the original architecture check passes input key 9f60f385e45f720d565745d6f3d39387d1fe28ed362ea9f42db95df8ebd56dfc.\n\nBefore: R386_NATIVE_EXACT_EXPECTED and architecture STALE.\nAfter local: registry loading/timing profile pass, architecture check passes, selected Node suite 16/16. Full acceptance belongs to the new head's natural CI.\nOnly receipts, the measured suite count and planning cost change. No product, test assertion, workflow, timeout, or axiom changes.",
+  "changed_files": [
+    {
+      "path": ".github/evidence/architecture/9f60f385e45f720d565745d6f3d39387d1fe28ed362ea9f42db95df8ebd56dfc/2f2657fc876d29e27a467a8947e687b2c6fccfd6f9f9105a8343bc6469a959fd/PRODUCT-ARCHITECTURE.md",
+      "status": "added",
+      "sha": "96947e05af3979a7717270d303433b5cd5131be8",
+      "changes": 16
+    },
+    {
+      "path": ".github/evidence/architecture/9f60f385e45f720d565745d6f3d39387d1fe28ed362ea9f42db95df8ebd56dfc/2f2657fc876d29e27a467a8947e687b2c6fccfd6f9f9105a8343bc6469a959fd/architecture-cli.stderr",
+      "status": "added",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "changes": 0
+    },
+    {
+      "path": ".github/evidence/architecture/9f60f385e45f720d565745d6f3d39387d1fe28ed362ea9f42db95df8ebd56dfc/2f2657fc876d29e27a467a8947e687b2c6fccfd6f9f9105a8343bc6469a959fd/architecture-cli.stdout",
+      "status": "added",
+      "sha": "1a8f3976e3d247a9029b32e097f2f42ba8919ed7",
+      "changes": 4715
+    },
+    {
+      "path": ".github/evidence/architecture/9f60f385e45f720d565745d6f3d39387d1fe28ed362ea9f42db95df8ebd56dfc/2f2657fc876d29e27a467a8947e687b2c6fccfd6f9f9105a8343bc6469a959fd/architecture-product.stderr",
+      "status": "added",
+      "sha": "7269147805c15a50b6cea889120f14495ed0c2a7",
+      "changes": 5
+    },
+    {
+      "path": ".github/evidence/architecture/9f60f385e45f720d565745d6f3d39387d1fe28ed362ea9f42db95df8ebd56dfc/2f2657fc876d29e27a467a8947e687b2c6fccfd6f9f9105a8343bc6469a959fd/architecture-product.stdout",
+      "status": "added",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "changes": 0
+    },
+    {
+      "path": ".github/evidence/architecture/9f60f385e45f720d565745d6f3d39387d1fe28ed362ea9f42db95df8ebd56dfc/2f2657fc876d29e27a467a8947e687b2c6fccfd6f9f9105a8343bc6469a959fd/architecture-unit.stderr",
+      "status": "added",
+      "sha": "6a5a5c6e9e00d0f987733a396fc3dc3031ead7f5",
+      "changes": 210
+    },
+    {
+      "path": ".github/evidence/architecture/9f60f385e45f720d565745d6f3d39387d1fe28ed362ea9f42db95df8ebd56dfc/2f2657fc876d29e27a467a8947e687b2c6fccfd6f9f9105a8343bc6469a959fd/architecture-unit.stdout",
+      "status": "added",
+      "sha": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "changes": 0
+    },
+    {
+      "path": ".github/evidence/architecture/9f60f385e45f720d565745d6f3d39387d1fe28ed362ea9f42db95df8ebd56dfc/2f2657fc876d29e27a467a8947e687b2c6fccfd6f9f9105a8343bc6469a959fd/bundle.json",
+      "status": "added",
+      "sha": "2cdc62a6eb0400e1abc89803d220b29084ae34e6",
+      "changes": 2807
+    },
+    {
+      "path": ".github/evidence/architecture/9f60f385e45f720d565745d6f3d39387d1fe28ed362ea9f42db95df8ebd56dfc/2f2657fc876d29e27a467a8947e687b2c6fccfd6f9f9105a8343bc6469a959fd/product-architecture-receipt.json",
+      "status": "added",
+      "sha": "642f6da5f003a11e5574d0ccf2cb772507e9892b",
+      "changes": 2816
+    },
+    {
+      "path": ".github/evidence/architecture/9f60f385e45f720d565745d6f3d39387d1fe28ed362ea9f42db95df8ebd56dfc/2f2657fc876d29e27a467a8947e687b2c6fccfd6f9f9105a8343bc6469a959fd/product-architecture-scan.json",
+      "status": "added",
+      "sha": "1a8f3976e3d247a9029b32e097f2f42ba8919ed7",
+      "changes": 4715
+    },
+    {
+      "path": "tests/native-costs.d/node__j5_r05_source_diagnostics.json",
+      "status": "added",
+      "sha": "77df68081ef7f264d1c65fd9cd35c055aa7fe277",
+      "changes": 7
+    },
+    {
+      "path": "tests/registry-evidence/native/23b78590ecacca793628b5e4396c54d3c814af8168866e6ec3b43464b77d9f5d.json",
+      "status": "added",
+      "sha": "d93ac48e8d3cbbe819cfae16a22b65ccccdb5631",
+      "changes": 470
+    },
+    {
+      "path": "tests/suites.d/node__j5_r05_source_diagnostics.json",
+      "status": "modified",
+      "sha": "16fdfee153c3dd4d248c30211a6754ab7181f706",
+      "changes": 4
+    }
+  ],
+  "source_test_paths_unchanged": [
+    "geometry-web/source-inspector.js",
+    "geometry-web/project-store.js",
+    "geometry-web/timber-supports.js",
+    "geometry-web/timber-schedule.js",
+    "tests/fixtures/model_snapshot_schedule.json",
+    "tests/fixtures/r05_source_checks.json",
+    "tests/test_j5_r05_source_diagnostics.cjs",
+    "geometry-web/identity-ledger.js",
+    "geometry-web/model-update-app.js",
+    "geometry-web/assembly-provenance.js",
+    "geometry-web/feature-attachments.js",
+    "geometry-web/scenario-catalog.js",
+    "geometry-app/application.js",
+    "geometry-web/source-plane.js",
+    "geometry-web/evidence-links.js",
+    "geometry-web/rule-case-data.js",
+    "geometry-web/room-candidate-draft.js",
+    "geometry-web/cutting-settings.js",
+    "geometry-web/framing-recipes.js",
+    "geometry-templates/woodworking/frontend.js",
+    "geometry-templates/woodworking/cutting.js",
+    "geometry-web/reference-display.js",
+    "geometry-core/interval-allocation.js"
+  ],
+  "node_diagnosis_head": "c43ac7be2260495afd32bee3ed5f45d1bcacb31c",
+  "node_diagnosis_result": {
+    "tests": 16,
+    "passed": 16,
+    "failed": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "exit": 0
+  },
+  "natural_ci": [
+    {
+      "id": 48048154070,
+      "name": "Geometry integration",
+      "status": "queued",
+      "conclusion": null,
+      "run_number": 2706,
+      "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48048154070/jobs",
+      "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48048154070/logs",
+      "workflow_id": 372360895
+    }
+  ],
+  "issue_comments_count": 0,
+  "skip": "census and architecture receipts adopted by existing commit; no duplicate change"
+}

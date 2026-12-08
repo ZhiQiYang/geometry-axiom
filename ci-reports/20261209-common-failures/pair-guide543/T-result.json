@@ -1,0 +1,25 @@
+{
+ "file": "tests/test_geo318_reading_a_oracle.py",
+ "total": 21,
+ "run": 21,
+ "passed": 20,
+ "failed": 1,
+ "skipped": 0,
+ "explicit_skipped": 0,
+ "unrun_skipped": 0,
+ "blocked_by_error": 0,
+ "expected_failed": 0,
+ "expected_failures": [],
+ "failures": [
+  {
+   "test": "test_geo318_reading_a_oracle.BoundaryPairNative.test_BP_named_withdrawals_fail_exact_assertions_then_restore (control='pair-guide-order')",
+   "kind": "failure",
+   "message": "AssertionError: withdrawal must change exactly one site:         if (ti>=0 && !placed[ti] && boundary_pair_index(w,(uint32_t)id)>=0) return false;"
+  }
+ ],
+ "skip_reasons": {},
+ "skip_items": [],
+ "import_error": null,
+ "extra_errors": 0,
+ "seconds": 93.64
+}

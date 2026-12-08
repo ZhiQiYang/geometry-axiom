@@ -1,0 +1,24 @@
+✔ DOCUMENTS_STARTUP_INDEPENDENT_OF_CANVAS_RECEIPTS (2.499217ms)
+✔ CANVAS_FULL_AND_SHARD_KEEP_MISSING_RECEIPT_GATE (0.744169ms)
+✔ DOCUMENTS_STARTUP_KEEP_ISOLATED_SERVICE_GATES (7.061687ms)
+✔ 全等 → 無差異 (0.722886ms)
+✔ 某段數字變小 → 有差異,訊息指名該段與兩個數字 (0.263847ms)
+✔ 某段數字變大 → 有差異(嚴格相等,新增斷言須明確更新 golden) (0.27272ms)
+✔ 某段消失 → 有差異 (0.255495ms)
+✔ 多出 golden 沒有的段 → 有差異 (0.239651ms)
+✔ 多種差異同時出現 → 逐條列出,不只報第一條 (0.424098ms)
+✔ 段被保留但計數為 0 與整段消失是兩回事,0 也要與 golden 相等 (3.536777ms)
+✔ {min:N} 下限:達到(含超過)通過,低於才算差異;消失仍算差異 (0.257447ms)
+✔ golden 缺 sections 或 actual 缺 sections 不會丟例外 (0.161813ms)
+✔ sectionOf 只取主編號,子標頭歸到同一段 (0.383827ms)
+✔ buildGolden 總數等於各段加總,且自己通過 validateGolden 與 compare (0.247332ms)
+✔ validateGolden 擋下格式錯誤 (0.174222ms)
+✔ 已提交的 cdp_sections.golden.json 結構合格,且 total 等於各段加總(無 min 段時) (1014.855836ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1144.070116

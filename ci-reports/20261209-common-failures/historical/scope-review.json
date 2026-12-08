@@ -1,0 +1,214 @@
+{
+  "repository": "ZhiQiYang/geometry-axiom",
+  "scope": [
+    {
+      "pr": 560,
+      "head": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "branch": "codex/line4-stage1-integration-20261203",
+      "base": "main",
+      "blob": "110df6faa471fdd98b883300d07c9833630f2dcb",
+      "generic": true,
+      "h4InsideHistorical": false,
+      "kind": "existing-source-pinned-classifier"
+    },
+    {
+      "pr": 562,
+      "head": "66f97dbde41b7ca37ea370da2f5f3d929597d1ff",
+      "branch": "codex/line4-space11-seam-20261203",
+      "base": "codex/line4-space11-integration-base-20261203",
+      "blob": "470173778ceefd7f0baa0d10adbb77eafa154004",
+      "generic": true,
+      "h4InsideHistorical": false,
+      "kind": "existing-source-pinned-classifier"
+    },
+    {
+      "pr": 563,
+      "head": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb",
+      "branch": "codex/line4-h3-source-seam-2642119c",
+      "base": "codex/line4-h3-witness-base-2642119c",
+      "blob": "110df6faa471fdd98b883300d07c9833630f2dcb",
+      "generic": true,
+      "h4InsideHistorical": false,
+      "kind": "existing-source-pinned-classifier"
+    },
+    {
+      "pr": 561,
+      "head": "6d77f09f549039543c871f0229ad1069db8f4d56",
+      "branch": "codex/line4-r18-stagger-refusal-20261203",
+      "base": "codex/line4-h5-witness-base-20261203",
+      "blob": "2603146597bd0319f590f8f8c714183d0e608f9a",
+      "generic": false,
+      "h4InsideHistorical": false,
+      "kind": "existing-strict-verified-dynamic-fragments"
+    },
+    {
+      "pr": 566,
+      "head": "e83f42516f3c48227f19cbcb3d0b68abe0b5a453",
+      "branch": "codex/h2-01-04-intake-20261208",
+      "base": "main",
+      "blob": "d69d92c5758efbb853914108a9aa4fc370c4ad88",
+      "generic": false,
+      "h4InsideHistorical": false,
+      "kind": "manual-union-identical-to-main"
+    },
+    {
+      "pr": 567,
+      "head": "5485958c7602b58110343e73f8b445fabd48630b",
+      "branch": "codex/h2-05-06-intake-20261208",
+      "base": "codex/h2-01-04-intake-20261208",
+      "blob": "c6c7720c09f0a3ce67a80aaf2da18c4d8a05abb8",
+      "generic": false,
+      "h4InsideHistorical": false,
+      "kind": "manual-union-with-branch-positive-contracts"
+    },
+    {
+      "pr": 570,
+      "head": "75d17bb57acdad36a69280b6b72fd601b5aa739d",
+      "branch": "codex/pr549-i63-merge-20261208",
+      "base": "main",
+      "blob": "d69d92c5758efbb853914108a9aa4fc370c4ad88",
+      "generic": false,
+      "h4InsideHistorical": false,
+      "kind": "manual-union-identical-to-main"
+    },
+    {
+      "pr": 574,
+      "head": "43a5c8265a048d5e3f119476888deec96551443b",
+      "branch": "codex/r03-beam-wrap-s2-20261209",
+      "base": "codex/h2-05-06-intake-20261208",
+      "blob": "c6c7720c09f0a3ce67a80aaf2da18c4d8a05abb8",
+      "generic": false,
+      "h4InsideHistorical": false,
+      "kind": "manual-union-with-branch-positive-contracts"
+    },
+    {
+      "pr": 575,
+      "head": "88f6e9ee559e5f2de2fd2b96dfb5c3e8972e1847",
+      "branch": "codex/r05-cutting-plan2-s1-20261209",
+      "base": "main",
+      "blob": "d69d92c5758efbb853914108a9aa4fc370c4ad88",
+      "generic": false,
+      "h4InsideHistorical": false,
+      "kind": "manual-union-identical-to-main"
+    },
+    {
+      "pr": 565,
+      "head": "0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9",
+      "branch": "claude/j3-pr2-1796469000",
+      "base": "claude/l4-derived-fixtures-20261202",
+      "blob": "110df6faa471fdd98b883300d07c9833630f2dcb",
+      "generic": true,
+      "h4InsideHistorical": false,
+      "kind": "existing-source-pinned-classifier"
+    },
+    {
+      "pr": 569,
+      "head": "25b5e5c804025f9c62a2e6db394d105d7e1bf111",
+      "branch": "codex/r05-s1-source-diagnosis-20261209",
+      "base": "main",
+      "blob": "d69d92c5758efbb853914108a9aa4fc370c4ad88",
+      "generic": false,
+      "h4InsideHistorical": false,
+      "kind": "manual-union-identical-to-main"
+    },
+    {
+      "pr": 543,
+      "head": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+      "branch": "claude/h1-capacity128-20261202",
+      "base": "main",
+      "blob": "2df7f044617a9db43f7a6f497186e43678f259df",
+      "generic": false,
+      "h4InsideHistorical": false,
+      "kind": "manual-union-with-branch-positive-contracts"
+    },
+    {
+      "pr": 542,
+      "head": "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
+      "branch": "claude/j5-apply-20261202",
+      "base": "main",
+      "blob": "d69d92c5758efbb853914108a9aa4fc370c4ad88",
+      "generic": false,
+      "h4InsideHistorical": false,
+      "kind": "manual-union-identical-to-main"
+    }
+  ],
+  "smallExistingFix": {
+    "sourceCommit": "1ced3f4acea8218f88a61b6e41624db1f9557c74",
+    "parent": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "file": {
+      "sha": "2603146597bd0319f590f8f8c714183d0e608f9a",
+      "filename": "tests/test_unittest_runner.py",
+      "status": "modified",
+      "additions": 11,
+      "deletions": 5,
+      "changes": 16,
+      "blob_url": "https://github.com/ZhiQiYang/geometry-axiom/blob/1ced3f4acea8218f88a61b6e41624db1f9557c74/tests%2Ftest_unittest_runner.py",
+      "raw_url": "https://github.com/ZhiQiYang/geometry-axiom/raw/1ced3f4acea8218f88a61b6e41624db1f9557c74/tests%2Ftest_unittest_runner.py",
+      "contents_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/contents/tests%2Ftest_unittest_runner.py?ref=1ced3f4acea8218f88a61b6e41624db1f9557c74",
+      "patch": "@@ -983,8 +983,14 @@ def test_workspace_historical_budget(self):\n         # validator before they leave this historical 321-suite scope.\n         # Merely inventing a new/ row and an added-cost dictionary is not proof.\n         verified = native_registry.timing_profile(run_all.ROOT)['added']\n-        fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES\n-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES)\n+        rows = (native_registry.load_registry(run_all.ROOT)\n+                if native_registry.active(run_all.ROOT) else [])\n+        # No per-PR blacklist: only declarations with original strict-verified\n+        # source/cost receipts may leave the fixed historical scope. Intersect\n+        # with verified names so a forged row+cost at a mock seam still fails.\n+        fragment_additions = {row['name'] for row in rows\n+                              if row['order'].startswith('new/')\n+                              and row['name'] in verified}\n         self.assertFalse(\n             (set(added) & U1_ADDED_SUITES) - fragment_additions,\n             'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')\n@@ -998,10 +1004,8 @@ def test_workspace_historical_budget(self):\n         self.assertFalse(\n             (set(added) & W7_ADDED_SUITES) - fragment_additions,\n             'W7_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')\n-        # Only explicitly reviewed additions may leave the 321-suite history.\n+        # Existing named ownership/count/cost assertions remain independent.\n         # A fabricated new/ row with a matching cost is never an exemption.\n-        rows = (native_registry.load_registry(run_all.ROOT)\n-                if native_registry.active(run_all.ROOT) else [])\n         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]\n         self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),\n                          'PF6_NEW_SUITES_REGISTERED_ONCE')\n@@ -1079,6 +1083,8 @@ def test_workspace_historical_budget(self):\n             - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES\n             - R03_ADDED_SUITES,\n             'Z2_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')\n+        # This equality guards an injected/replaced cost mapping at the seam.\n+        # The strict timing_profile call above validates original receipts.\n         self.assertEqual(verified, added,\n                          'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY')\n         historical_names = set(profiles[0]) - set(added)"
+    }
+  },
+  "review": {
+    "originalReceiptCallUnchanged": true,
+    "namedPositiveContractsUnchanged": true,
+    "noGrowingAllowlist": true,
+    "alreadyFixedPRs": [
+      560,
+      562,
+      563,
+      565,
+      561
+    ],
+    "requiresBranchSpecificPreservation": [
+      543,
+      567,
+      574
+    ],
+    "execution": "No new tests executed by this reviewer; lower agent owns current-head red/green repro.",
+    "scopeCaveat": "Absence of the #539 helper alone does not establish a defect; #561 already has the smaller verified-dynamic fix.",
+    "actualCandidate": {
+      "base": "25b5e5c804025f9c62a2e6db394d105d7e1bf111",
+      "changedFile": "tests/test_unittest_runner.py",
+      "sourceBlob": "2603146597bd0319f590f8f8c714183d0e608f9a",
+      "additions": 11,
+      "deletions": 5,
+      "otherChangedFiles": [],
+      "adversaryBlobUnchanged": "858b6fb81acff2fb59f13a2e290042602714d494"
+    },
+    "rawReadback": {
+      "before": {
+        "tests": 31,
+        "passed": 30,
+        "failed": 1,
+        "skipped": 0
+      },
+      "after": {
+        "tests": 31,
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      "originalReceiptGuard": {
+        "targetMarker": "R205D_TARGET_NATIVE_RECEIPT: R386_NATIVE_EXACT_COST_COVERAGE: missing=['node:derived_host_presentation'] extra=[]",
+        "originalCaller": "test_workspace_historical_budget:985",
+        "originalJudge": "native_registry.timing_profile:1103",
+        "errorType": "ValueError"
+      },
+      "additionalOriginalChecks": {
+        "names": [
+          "test_workspace_historical_budget",
+          "test_workspace_receipt_provenance_rejects_named_mutations"
+        ],
+        "passed": 2
+      }
+    },
+    "finalDecision": "The existing #561 single-file patch is sufficient for reproduced #569 failure; retain existing named assertions and original receipt judge; the broader #539 classifier/fixture adoption is not required for this fix."
+  },
+  "rootCause": {
+    "unexpectedHistorical": [
+      "node:j5_r05_source_diagnostics"
+    ],
+    "missingHistorical": [],
+    "specificCause": "A formally verified later suite was left in the fixed historical cohort by the old hand-maintained fragment_additions union."
+  }
+}

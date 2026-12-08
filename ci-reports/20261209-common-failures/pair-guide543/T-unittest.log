@@ -1,0 +1,17 @@
+...F.................
+======================================================================
+FAIL: test_BP_named_withdrawals_fail_exact_assertions_then_restore (test_geo318_reading_a_oracle.BoundaryPairNative.test_BP_named_withdrawals_fail_exact_assertions_then_restore) (control='pair-guide-order')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/dev/shm/geometry-ci-0765/geo318-543/tests/test_geo318_reading_a_oracle.py", line 606, in test_BP_named_withdrawals_fail_exact_assertions_then_restore
+    exe = build_withdrawn(Path(directory), "geometry-web/web_bridge.c", module, before, after, "bridge")
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/dev/shm/geometry-ci-0765/geo318-543/tests/test_geo318_reading_a_oracle.py", line 646, in build_withdrawn
+    raise AssertionError("withdrawal must change exactly one site: " + before)
+AssertionError: withdrawal must change exactly one site:         if (ti>=0 && !placed[ti] && boundary_pair_index(w,(uint32_t)id)>=0) return false;
+
+
+----------------------------------------------------------------------
+Ran 21 tests in 93.401s
+
+FAILED (failures=1)

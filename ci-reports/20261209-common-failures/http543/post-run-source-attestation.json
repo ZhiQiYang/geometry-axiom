@@ -1,0 +1,16 @@
+{
+  "head": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+  "source_root": "/dev/shm/geometry-ci-0765/h543-http",
+  "files_verified": 128,
+  "total_original_bytes": 11299983,
+  "actual_changes": [
+    {
+      "path": "tests/test_workspace_view_server.py",
+      "old": "bcf29279a380c24af69300a0ca034cc9f3784ef7",
+      "new": "636144d13483a0a34555b6b4a42e21cc05b0e214",
+      "bytes": 3695
+    }
+  ],
+  "unmodified_others": 127,
+  "note": "Verified after baseline, T, P, and related WorkspaceViewTransport class; all 127 other exact exported files retain original Git blob SHA."
+}

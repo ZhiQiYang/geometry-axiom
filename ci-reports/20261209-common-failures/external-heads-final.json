@@ -1,0 +1,317 @@
+{
+  "schema": "geometry-ci-external-head-readback/1",
+  "observed_at_utc": "2026-12-08T12:17:17Z",
+  "scope": "#561 #566 #567 外部新增提交，只讀核對",
+  "summary": "三張均在本輪修正 head 上新增一筆 native census/cost receipt 採入提交，未改本輪修正來源。現 head Geometry integration 全部 pending、零 jobs，尚無新失敗 log 可讀，未套用舊 head 的失敗判斷。",
+  "limitations": "已核對差異與收據物件、嵌入成功原件資訊；本次沒有重新執行正式收據裁判。新 head CI 尚未開始，不能宣稱已轉綠或無後續真失敗。",
+  "rows": [
+    {
+      "pr": 561,
+      "our_head": "6d77f09f549039543c871f0229ad1069db8f4d56",
+      "current_head": "5927a24033d3f9c81799f63ade35ce1db322eabe",
+      "base_sha": "1ced3f4acea8218f88a61b6e41624db1f9557c74",
+      "branch": "codex/line4-r18-stagger-refusal-20261203",
+      "compare_url": "https://github.com/ZhiQiYang/geometry-axiom/compare/6d77f09f549039543c871f0229ad1069db8f4d56...5927a24033d3f9c81799f63ade35ce1db322eabe",
+      "compare_status": "ahead",
+      "ahead_by": 1,
+      "behind_by": 0,
+      "merge_base_sha": "6d77f09f549039543c871f0229ad1069db8f4d56",
+      "new_commit_message": "ci(native): adopt official suite receipts for PR #561",
+      "changed_file_count": 12,
+      "changes_only_native_suite_declarations_costs_and_receipt_objects": true,
+      "our_source_fixes_preserved": true,
+      "source_preservation_evidence": "前一修正 head 為精確 merge base，僅前進 1 commit；完整 compare 無產品或本輪修正來源檔變動。",
+      "adopted_native_suites": [
+        {
+          "suite": "node:r16_grid_form_runtime",
+          "expected_count": 2,
+          "planning_upper_ms": 1000,
+          "receipt_sha256": "66e793d93145283803791da160b8e79c68e18c44a0380ab9c437931c37934272",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46204468181,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141163842371,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        },
+        {
+          "suite": "py:test_r16_grid_form_contract",
+          "expected_count": 8,
+          "planning_upper_ms": 1000,
+          "receipt_sha256": "cccdcef59055b72f918bbed6af86d0ba4f832fc3ac09ba1e5b3360748c51bcb3",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46204471329,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141163852236,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        },
+        {
+          "suite": "py:test_refusal_diagnostics",
+          "expected_count": 11,
+          "planning_upper_ms": 93000,
+          "receipt_sha256": "3648ae4295eb05d14d41791a18b55ebd20f94516d60466c9d26d9ca59cccea51",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46204580174,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141164192521,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        },
+        {
+          "suite": "py:test_refusal_inventory",
+          "expected_count": 16,
+          "planning_upper_ms": 1000,
+          "receipt_sha256": "9556efc9c988bb5bae9264095453ace12a6d199c3f8e8b279771e07aa66af0d4",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46204583357,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141164202532,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        }
+      ],
+      "geometry_integration": {
+        "run_id": 48056134054,
+        "run_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056134054",
+        "head_sha": "5927a24033d3f9c81799f63ade35ce1db322eabe",
+        "attempt": 1,
+        "status": "pending",
+        "conclusion": null,
+        "total_jobs": 0,
+        "failed_jobs": []
+      }
+    },
+    {
+      "pr": 566,
+      "our_head": "76208916897a35ed38139f1871f07ff4c50e28bc",
+      "current_head": "7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+      "base_sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "branch": "codex/h2-01-04-intake-20261208",
+      "compare_url": "https://github.com/ZhiQiYang/geometry-axiom/compare/76208916897a35ed38139f1871f07ff4c50e28bc...7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+      "compare_status": "ahead",
+      "ahead_by": 1,
+      "behind_by": 0,
+      "merge_base_sha": "76208916897a35ed38139f1871f07ff4c50e28bc",
+      "new_commit_message": "ci(native): adopt official suite receipts for PR #566",
+      "changed_file_count": 3,
+      "changes_only_native_suite_declarations_costs_and_receipt_objects": true,
+      "our_source_fixes_preserved": true,
+      "source_preservation_evidence": "前一修正 head 為精確 merge base，僅前進 1 commit；完整 compare 無產品或本輪修正來源檔變動。",
+      "adopted_native_suites": [
+        {
+          "suite": "py:test_r03_notch_checker",
+          "expected_count": 13,
+          "planning_upper_ms": 4000,
+          "receipt_sha256": "9eb7f7fb6380020ea2c3fec6a43794907ea262bf40e7d104060121a377d3f1cd",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46204506451,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141163962410,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        }
+      ],
+      "geometry_integration": {
+        "run_id": 48056639782,
+        "run_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056639782",
+        "head_sha": "7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+        "attempt": 1,
+        "status": "pending",
+        "conclusion": null,
+        "total_jobs": 0,
+        "failed_jobs": []
+      }
+    },
+    {
+      "pr": 567,
+      "our_head": "985a2aaed67660d0f52b72f13f64e30582f093c9",
+      "current_head": "ffa1025dbe03c250fece60b3be2c4fe88b3c631f",
+      "base_sha": "76208916897a35ed38139f1871f07ff4c50e28bc",
+      "branch": "codex/h2-05-06-intake-20261208",
+      "compare_url": "https://github.com/ZhiQiYang/geometry-axiom/compare/985a2aaed67660d0f52b72f13f64e30582f093c9...ffa1025dbe03c250fece60b3be2c4fe88b3c631f",
+      "compare_status": "ahead",
+      "ahead_by": 1,
+      "behind_by": 0,
+      "merge_base_sha": "985a2aaed67660d0f52b72f13f64e30582f093c9",
+      "new_commit_message": "ci(native): adopt official suite receipts for PR #567",
+      "changed_file_count": 24,
+      "changes_only_native_suite_declarations_costs_and_receipt_objects": true,
+      "our_source_fixes_preserved": true,
+      "source_preservation_evidence": "前一修正 head 為精確 merge base，僅前進 1 commit；完整 compare 無產品或本輪修正來源檔變動。",
+      "adopted_native_suites": [
+        {
+          "suite": "node:r13_rc_data",
+          "expected_count": 14,
+          "planning_upper_ms": 9000,
+          "receipt_sha256": "020f5ff45978bbfc09602a53e7071bb929038281f5b710d2d9c6427193b85d76",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46279645229,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141398680658,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        },
+        {
+          "suite": "node:r13_rc_geometry",
+          "expected_count": 4,
+          "planning_upper_ms": 5000,
+          "receipt_sha256": "b1d2d9e5fe0b855915498595374310a8ea0d6cef4aaefba438208a6b02b4dee7",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46279647654,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141398689385,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        },
+        {
+          "suite": "node:r13_rc_store",
+          "expected_count": 6,
+          "planning_upper_ms": 2000,
+          "receipt_sha256": "332457f74e4d28c2db4b7be83fde0a9da6fdfa1f6cb5482aee609d050020f203",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46279647466,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141398688179,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        },
+        {
+          "suite": "node:r13_rc_ui",
+          "expected_count": 14,
+          "planning_upper_ms": 1000,
+          "receipt_sha256": "e181297b48cbcb32eff41dd3c81c509536a2dc6dade57dfd8db1b12ae9414293",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46279647724,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141398688744,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        },
+        {
+          "suite": "node:r13_reconstruction",
+          "expected_count": 22,
+          "planning_upper_ms": 19000,
+          "receipt_sha256": "1404485a2024b3324bf20f125aecf5c988f9e223c892ffd2e5883a9299407b65",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46279647628,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141398688478,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        },
+        {
+          "suite": "node:r13_reconstruction_store",
+          "expected_count": 25,
+          "planning_upper_ms": 31000,
+          "receipt_sha256": "f709e473e4c3986738b5271ffe9b468457ffb4c206943ab8a190f45e0f2144fd",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46279647635,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141398688466,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        },
+        {
+          "suite": "node:r13_reconstruction_ui",
+          "expected_count": 19,
+          "planning_upper_ms": 1000,
+          "receipt_sha256": "5ad1ae11fb9387842c445993602623d474a666051f46cc4eddafeec38a1ce149",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46279647718,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141398690758,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        },
+        {
+          "suite": "py:test_r03_notch_checker",
+          "expected_count": 13,
+          "planning_upper_ms": 4000,
+          "receipt_sha256": "9eb7f7fb6380020ea2c3fec6a43794907ea262bf40e7d104060121a377d3f1cd",
+          "receipt_schema": "geometry-native-ci-receipt/1",
+          "embedded_run": {
+            "id": 46204506451,
+            "attempt": 1,
+            "conclusion": "success"
+          },
+          "embedded_job": {
+            "id": 141163962410,
+            "conclusion": "success"
+          },
+          "measurement_exit_code": 0
+        }
+      ],
+      "geometry_integration": {
+        "run_id": 48057014672,
+        "run_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48057014672",
+        "head_sha": "ffa1025dbe03c250fece60b3be2c4fe88b3c631f",
+        "attempt": 1,
+        "status": "pending",
+        "conclusion": null,
+        "total_jobs": 0,
+        "failed_jobs": []
+      }
+    }
+  ]
+}

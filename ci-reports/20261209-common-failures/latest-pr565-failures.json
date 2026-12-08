@@ -1,0 +1,74 @@
+[
+  {
+    "pr": 565,
+    "head": "0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9",
+    "run": 48050263986,
+    "job": "registry contract",
+    "jobId": 147421915368,
+    "first": {
+      "line": 266,
+      "text": "2026-12-08T11:41:01.0634754Z registry migration rejected: R386_NATIVE_EXACT_EXPECTED: node:o467_touch_controller"
+    },
+    "category": "a"
+  },
+  {
+    "pr": 565,
+    "head": "0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9",
+    "run": 48050263986,
+    "job": "native (1/6)",
+    "jobId": 147421915896,
+    "first": {
+      "line": 270,
+      "text": "2026-12-08T11:50:22.5751653Z ValueError: R386_NATIVE_EXACT_EXPECTED: node:o467_touch_controller"
+    },
+    "category": "a"
+  },
+  {
+    "pr": 565,
+    "head": "0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9",
+    "run": 48050263986,
+    "job": "native (5/6)",
+    "jobId": 147421915899,
+    "first": {
+      "line": 271,
+      "text": "2026-12-08T11:54:42.1624729Z ValueError: R386_NATIVE_EXACT_EXPECTED: node:o467_touch_controller"
+    },
+    "category": "a"
+  },
+  {
+    "pr": 565,
+    "head": "0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9",
+    "run": 48050263986,
+    "job": "native (4/6)",
+    "jobId": 147421915926,
+    "first": {
+      "line": 267,
+      "text": "2026-12-08T11:57:01.6453871Z ValueError: R386_NATIVE_EXACT_EXPECTED: node:o467_touch_controller"
+    },
+    "category": "a"
+  },
+  {
+    "pr": 565,
+    "head": "0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9",
+    "run": 48050263986,
+    "job": "native (3/6)",
+    "jobId": 147421915989,
+    "first": {
+      "line": 267,
+      "text": "2026-12-08T12:03:52.3487800Z ValueError: R386_NATIVE_EXACT_EXPECTED: node:o467_touch_controller"
+    },
+    "category": "a"
+  },
+  {
+    "pr": 565,
+    "head": "0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9",
+    "run": 48050263986,
+    "job": "native (6/6)",
+    "jobId": 147421916028,
+    "first": {
+      "line": 269,
+      "text": "2026-12-08T11:59:37.8568488Z ValueError: R386_NATIVE_EXACT_EXPECTED: node:o467_touch_controller"
+    },
+    "category": "a"
+  }
+]

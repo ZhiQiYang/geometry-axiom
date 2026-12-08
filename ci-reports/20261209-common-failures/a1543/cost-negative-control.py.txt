@@ -1,0 +1,33 @@
+"""Diagnostic only: original strict A1 receipts must reject an added-cost seam mutation."""
+import json
+import sys
+from pathlib import Path
+from unittest import mock
+
+root = Path("/tmp/geometry-ci-0765/lower-native")
+sys.path.insert(0, str(root / "tests"))
+import test_unittest_runner as checks
+
+suite = "node:derived_host_presentation"
+marker = "A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS"
+case = checks.NativeShardCoverage("test_workspace_historical_budget")
+case.test_workspace_historical_budget()
+original = dict(checks.native_shards.added_suite_costs())
+strict_before = checks.native_registry.timing_profile(checks.run_all.ROOT)["added"]
+assert strict_before[suite] == original[suite] == 6000
+mutant = {**original, suite: original[suite] + 1}
+with mock.patch.object(checks.native_shards, "added_suite_costs", return_value=mutant):
+    try:
+        case.test_workspace_historical_budget()
+    except AssertionError as error:
+        assert marker in str(error), str(error)
+        print("EXPECTED_A1_COST_SEAM_REJECTION: " + marker)
+        print(str(error))
+    else:
+        raise AssertionError("A1_COST_SEAM_MUTANT_ACCEPTED")
+case.test_workspace_historical_budget()
+strict_after = checks.native_registry.timing_profile(checks.run_all.ROOT)["added"]
+assert strict_after == strict_before
+print(json.dumps({"baseline_before": "pass", "original_strict_cost": strict_before[suite],
+                  "injected_added_cost": mutant[suite], "baseline_after": "pass",
+                  "strict_receipts_unchanged": True}, sort_keys=True))

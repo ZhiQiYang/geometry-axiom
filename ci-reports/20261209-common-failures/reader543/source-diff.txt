@@ -1,0 +1,35 @@
+--- main/current_geometry.c
++++ H1/current_geometry.c
+@@ -2736,7 +2736,7 @@
+  */
+ #define WORLD_MAX_BOUNDARIES  16
+ #define WORLD_MAX_PLACEMENTS  16
+-#define WORLD_MAX_GUIDES      16
++#define WORLD_MAX_GUIDES      GEO_GUIDE_CAPACITY
+ #define WORLD_MAX_GRIDS       16
+ #define WORLD_MAX_TIMBERS     WOOD_MEMBER_CAPACITY
+ #define WORLD_MAX_SPACES      GEO_ENCLOSURE_CAPACITY
+@@ -2952,6 +2952,7 @@
+  * 由互動入口（interactive_apply_line / web feed_line）攔截。
+  */
+ static void scene_error(const char *path, int line_no, const char *message);
++static void scene_guide_capacity_error(const char *path, int line_no, size_t used, size_t capacity);
+ 
+ #include "geometry-app/native/history_unity.inc"
+ #define HISTORY_MAX 32
+@@ -7772,6 +7773,15 @@
+ #include "geometry-core/assembly_generation.inc"
+ #include "geometry-core/section_profiles.inc"
+ #include "geometry-core/finish_surfaces.inc"
++static void scene_guide_capacity_error(const char *path, int line_no, size_t used, size_t capacity)
++{
++    char message[512];
++    g_fs_diagnostic=FS_DIAGNOSTIC_CAPACITY;
++    snprintf(message,sizeof message,
++        "D6: guide capacity exceeded (CAPACITY). 位置：輔助線。原因：目前 %zu 條，上限 %zu 條，本次需要新增 1 條。"
++        "修改：請刪除未被引用的輔助線，或拆分專案。",used,capacity);
++    scene_error(path,line_no,message);
++}
+ #include "geometry-core/panel_fill_layout.inc"
+ #include "geometry-core/derived_placements.inc"
+ #include "geometry-core/panel_fill_support.inc"

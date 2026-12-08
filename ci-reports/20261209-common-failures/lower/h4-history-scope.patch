@@ -1,0 +1,40 @@
+diff --git a/tests/test_unittest_runner.py b/tests/test_unittest_runner.py
+index d0ed80a9a..470173778 100644
+--- a/tests/test_unittest_runner.py
++++ b/tests/test_unittest_runner.py
+@@ -1011,8 +1011,8 @@ class NativeShardCoverage(unittest.TestCase):
+                          digest, 'R379_PROFILE_DIGEST_BINDS_R14_SOURCE')
+ 
+     def test_h4_new_suite_declarations(self):
+-        # Pending declarations are reviewable before official CI measurement.
+-        # This does not relax timing_profile() or the historical budget gate.
++        # H4's positive contract belongs to the current checkout. Frozen
++        # historical replays predate H4 and still use the original receipt judge.
+         rows = native_registry.load_registry(run_all.ROOT, allow_pending=True)
+         h4_rows = [row for row in rows if row['name'] in H4_ADDED_SUITES]
+         self.assertEqual(len(H4_ADDED_SUITES), len(h4_rows),
+@@ -1020,6 +1020,9 @@ class NativeShardCoverage(unittest.TestCase):
+         self.assertEqual(H4_ADDED_ORDERS,
+                          {row['name']: row['order'] for row in h4_rows},
+                          'H4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
++        added = native_shards.added_suite_costs()
++        self.assertEqual(H4_ADDED_SUITES, set(added) & H4_ADDED_SUITES,
++                         'H4_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+ 
+     def test_workspace_historical_budget(self):
+         # Keep the PR's 321-suite/four-shard proof separate from R379's
+@@ -1036,14 +1039,6 @@ class NativeShardCoverage(unittest.TestCase):
+                          'U1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+         self.assertEqual(U1_ADDED_SUITES, set(added) & U1_ADDED_SUITES,
+                          'U1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+-        h4_rows = [row for row in rows if row['name'] in H4_ADDED_SUITES]
+-        self.assertEqual(len(H4_ADDED_SUITES), len(h4_rows),
+-                         'H4_NEW_SUITES_REGISTERED_ONCE')
+-        self.assertEqual(H4_ADDED_ORDERS,
+-                         {row['name']: row['order'] for row in h4_rows},
+-                         'H4_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+-        self.assertEqual(H4_ADDED_SUITES, set(added) & H4_ADDED_SUITES,
+-                         'H4_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+         pf6_rows = [row for row in rows if row['name'] in PF6_ADDED_SUITES]
+         self.assertEqual(len(PF6_ADDED_SUITES), len(pf6_rows),
+                          'PF6_NEW_SUITES_REGISTERED_ONCE')

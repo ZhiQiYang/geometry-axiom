@@ -1,0 +1,242 @@
+{
+  "schema": "geometry-ci-final-failure-readback/1",
+  "scope": "Parent 指定的 9 個已失敗 job；不是所有 PR 或整個 workflow 的完成狀態",
+  "source": "GitHub Actions job decoded raw logs；run metadata 核對 head_sha 與 attempt",
+  "classification_counts": {
+    "a": 9,
+    "b": 0,
+    "c": 0,
+    "d": 0
+  },
+  "interpretation": "本批九份首因皆為 a。未見新的獨立 b 或 d 證據；被收據守門遮住而尚未執行的後續測試仍不能宣稱已通過。",
+  "rows": [
+    {
+      "pr": 560,
+      "head_sha": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "checkout_sha": "b9fc0719cfec3e1d419926ede76b85e93008fc0d",
+      "run_id": 48049981713,
+      "run_attempt": 1,
+      "job_id": 147428307548,
+      "job_name": "registry contract",
+      "job_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049981713/job/147428307548",
+      "classification": "a",
+      "root_cause_code": "R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION",
+      "receipt_kind": "native census/source receipt",
+      "first_failure_marker_line": 266,
+      "first_failure_marker": "2026-12-08T11:50:39.2416235Z registry migration rejected: R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:b183-walk-contract",
+      "first_cause_line": 266,
+      "first_cause": "2026-12-08T11:50:39.2416235Z registry migration rejected: R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:b183-walk-contract",
+      "notes": "node:b183-walk-contract 的正式來源／execution 收據已失效；屬 a，仍待包 35。",
+      "supporting_lines": [],
+      "raw_log_blob": "a5f44089a8497dc50a46cc805a9e7051b737e352",
+      "raw_log_lines": 293
+    },
+    {
+      "pr": 560,
+      "head_sha": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "checkout_sha": "b9fc0719cfec3e1d419926ede76b85e93008fc0d",
+      "run_id": 48049981713,
+      "run_attempt": 1,
+      "job_id": 147428307926,
+      "job_name": "native (4/6)",
+      "job_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049981713/job/147428307926",
+      "classification": "a",
+      "root_cause_code": "R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION",
+      "receipt_kind": "native census/source receipt",
+      "first_failure_marker_line": 257,
+      "first_failure_marker": "2026-12-08T11:58:15.2014669Z 分片規劃錯誤：R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:b183-walk-contract",
+      "first_cause_line": 257,
+      "first_cause": "2026-12-08T11:58:15.2014669Z 分片規劃錯誤：R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:b183-walk-contract",
+      "notes": "同 node:b183-walk-contract；分片規劃即停止，後續缺 artifact 不是獨立環境根因。",
+      "supporting_lines": [],
+      "raw_log_blob": "024388eace631e4ca181b6ee8bb8c1bd3ff5d11b",
+      "raw_log_lines": 297
+    },
+    {
+      "pr": 560,
+      "head_sha": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "checkout_sha": "b9fc0719cfec3e1d419926ede76b85e93008fc0d",
+      "run_id": 48049981713,
+      "run_attempt": 1,
+      "job_id": 147428307984,
+      "job_name": "native (6/6)",
+      "job_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049981713/job/147428307984",
+      "classification": "a",
+      "root_cause_code": "R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION",
+      "receipt_kind": "native census/source receipt",
+      "first_failure_marker_line": 258,
+      "first_failure_marker": "2026-12-08T11:52:57.5450174Z 分片規劃錯誤：R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:b183-walk-contract",
+      "first_cause_line": 258,
+      "first_cause": "2026-12-08T11:52:57.5450174Z 分片規劃錯誤：R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION: node:b183-walk-contract",
+      "notes": "同 node:b183-walk-contract；分片規劃即停止，後續缺 artifact 不是獨立環境根因。",
+      "supporting_lines": [],
+      "raw_log_blob": "e43b7940851d7fafddd24ce239f67f1ddda8d290",
+      "raw_log_lines": 298
+    },
+    {
+      "pr": 560,
+      "head_sha": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "checkout_sha": "b9fc0719cfec3e1d419926ede76b85e93008fc0d",
+      "run_id": 48049981713,
+      "run_attempt": 1,
+      "job_id": 147428308070,
+      "job_name": "repo evidence freshness",
+      "job_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049981713/job/147428308070",
+      "classification": "a",
+      "root_cause_code": "AE_STALE",
+      "receipt_kind": "architecture evidence",
+      "first_failure_marker_line": 282,
+      "first_failure_marker": "2026-12-08T11:57:25.4340538Z .......................{\"ok\": false, \"error\": \"STALE\", \"message\": \"no raw architecture bundle matches the complete current inputs: 257934bd0a47a7cba45bd920730ec9566afdb486e7e36113794d75d2193d8ae7\"}",
+      "first_cause_line": 282,
+      "first_cause": "2026-12-08T11:57:25.4340538Z .......................{\"ok\": false, \"error\": \"STALE\", \"message\": \"no raw architecture bundle matches the complete current inputs: 257934bd0a47a7cba45bd920730ec9566afdb486e7e36113794d75d2193d8ae7\"}",
+      "notes": "L281 ME 152 筆 strict_exit=0、stale=0；L362 self-tests exit=0、checkout freshness exit=1。整份 log 無 EXCLUSION_DIGEST，P2 後僅缺完整 current inputKey 的 AE 原件。",
+      "architecture_input_key": "257934bd0a47a7cba45bd920730ec9566afdb486e7e36113794d75d2193d8ae7",
+      "supporting_lines": [
+        {
+          "line": 281,
+          "text": "2026-12-08T11:57:24.0670472Z {\"binary_bytes_reverified\": false, \"counts\": {\"blocked\": 0, \"crashed\": 1, \"equivalent\": 5, \"invalid\": 0, \"killed\": 143, \"retired\": 3, \"stale\": 0, \"survived\": 0, \"unrun\": 0}, \"records\": 152, \"strict_exit\": 0}"
+        },
+        {
+          "line": 362,
+          "text": "2026-12-08T11:59:55.4627232Z evidence self-tests exit=0; checkout freshness exit=1"
+        }
+      ],
+      "raw_log_blob": "d32d5b6cf560876c0446a0edd2fb575ea7c29397",
+      "raw_log_lines": 376,
+      "exclusion_digest_present": false
+    },
+    {
+      "pr": 562,
+      "head_sha": "66f97dbde41b7ca37ea370da2f5f3d929597d1ff",
+      "checkout_sha": "1ee779b8959421c7861007cb6e5699486d0c222e",
+      "run_id": 48050049808,
+      "run_attempt": 1,
+      "job_id": 147430982436,
+      "job_name": "repo evidence freshness",
+      "job_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050049808/job/147430982436",
+      "classification": "a",
+      "root_cause_code": "ME_STALE_149",
+      "receipt_kind": "mutation evidence",
+      "first_failure_marker_line": 242,
+      "first_failure_marker": "2026-12-08T11:58:48.3042005Z ERROR: test_current_store_round_trip_uses_unchanged_strict_judge (__main__.OriginalJudgeRoundTrip.test_current_store_round_trip_uses_unchanged_strict_judge)",
+      "first_cause_line": 257,
+      "first_cause": "2026-12-08T11:58:48.3058209Z ValueError: original strict mutation check failed: {'killed': 0, 'crashed': 0, 'survived': 0, 'equivalent': 0, 'invalid': 0, 'stale': 149, 'blocked': 0, 'retired': 3, 'unrun': 0}; M01: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed; M02: #include 閉包內有檔案已變; M03: #include 閉包內有檔案已變; M04: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed; M05: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed; M06: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed",
+      "notes": "首個錯誤是 original strict judge 拒絕 149 stale、3 retired：include 閉包改變，部分 mutation tool changed。L270 cache-tamper 的 regex mismatch 是同一 stale 前置拒絕的連帶結果，不能當成已查證的新 b。此步 25 項、23 過、1 error、1 fail，尚未進後續 checkout freshness。",
+      "supporting_lines": [
+        {
+          "line": 270,
+          "text": "2026-12-08T11:58:48.3078171Z AssertionError: \"strict.*cached binary differs\" does not match \"original strict mutation check failed: {'killed': 0, 'crashed': 0, 'survived': 0, 'equivalent': 0, 'invalid': 0, 'stale': 149, 'blocked': 0, 'retired': 3, 'unrun': 0}; M01: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed; M02: #include 閉包內有檔案已變; M03: #include 閉包內有檔案已變; M04: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed; M05: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed; M06: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed\""
+        },
+        {
+          "line": 273,
+          "text": "2026-12-08T11:58:48.3082034Z Ran 25 tests in 147.800s"
+        },
+        {
+          "line": 275,
+          "text": "2026-12-08T11:58:48.3082405Z FAILED (failures=1, errors=1)"
+        }
+      ],
+      "raw_log_blob": "7b7ca7d662c46a9e52e20432e784cb822157a3be",
+      "raw_log_lines": 289
+    },
+    {
+      "pr": 562,
+      "head_sha": "66f97dbde41b7ca37ea370da2f5f3d929597d1ff",
+      "checkout_sha": "1ee779b8959421c7861007cb6e5699486d0c222e",
+      "run_id": 48050049808,
+      "run_attempt": 1,
+      "job_id": 147430982468,
+      "job_name": "native (3/6)",
+      "job_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050049808/job/147430982468",
+      "classification": "a",
+      "root_cause_code": "EVIDENCE_RECORDS_REFUSED_ME_STALE_149",
+      "receipt_kind": "mutation evidence",
+      "first_failure_marker_line": 252,
+      "first_failure_marker": "2026-12-08T11:59:56.5337955Z EVIDENCE_RECORDS_REFUSED: original strict mutation check failed: {'killed': 0, 'crashed': 0, 'survived': 0, 'equivalent': 0, 'invalid': 0, 'stale': 149, 'blocked': 0, 'retired': 3, 'unrun': 0}; M01: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed; M02: #include 閉包內有檔案已變; M03: #include 閉包內有檔案已變; M04: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed; M05: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed; M06: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed",
+      "first_cause_line": 252,
+      "first_cause": "2026-12-08T11:59:56.5337955Z EVIDENCE_RECORDS_REFUSED: original strict mutation check failed: {'killed': 0, 'crashed': 0, 'survived': 0, 'equivalent': 0, 'invalid': 0, 'stale': 149, 'blocked': 0, 'retired': 3, 'unrun': 0}; M01: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed; M02: #include 閉包內有檔案已變; M03: #include 閉包內有檔案已變; M04: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed; M05: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed; M06: #include 閉包內有檔案已變;execution receipt invalid: mutation tool changed",
+      "notes": "materialize 步即被 original strict judge 拒絕 149 stale、3 retired，與 freshness 同根因；原 native 測試尚未執行。後續缺 artifact 為連帶結果。",
+      "supporting_lines": [],
+      "raw_log_blob": "a390425e6ff0f3164a486747627e7b9e0d546c13",
+      "raw_log_lines": 292
+    },
+    {
+      "pr": 563,
+      "head_sha": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb",
+      "checkout_sha": "e3a0438adf219d128e81906b9050909d4f944710",
+      "run_id": 48050023142,
+      "run_attempt": 1,
+      "job_id": 147426316780,
+      "job_name": "repo evidence freshness",
+      "job_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050023142/job/147426316780",
+      "classification": "a",
+      "root_cause_code": "ME_STALE_78",
+      "receipt_kind": "mutation evidence",
+      "first_failure_marker_line": 243,
+      "first_failure_marker": "2026-12-08T11:57:11.2432863Z ERROR: test_current_store_round_trip_uses_unchanged_strict_judge (__main__.OriginalJudgeRoundTrip.test_current_store_round_trip_uses_unchanged_strict_judge)",
+      "first_cause_line": 258,
+      "first_cause": "2026-12-08T11:57:11.2447663Z ValueError: original strict mutation check failed: {'killed': 66, 'crashed': 1, 'survived': 0, 'equivalent': 4, 'invalid': 0, 'stale': 78, 'blocked': 0, 'retired': 3, 'unrun': 0}; M61: geometry-core/parameters.inc 已變(紀錄 e4a734bcf0 / 現行 25fb76c795);#include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M62: #include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M63: geometry-core/parameters.inc 已變(紀錄 e4a734bcf0 / 現行 25fb76c795);#include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M64: geometry-core/parameters.inc 已變(紀錄 e4a734bcf0 / 現行 25fb76c795);#include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M65: geometry-core/parameters.inc 已變(紀錄 e4a734bcf0 / 現行 25fb76c795);#include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline; M66: #include 閉包內有檔案已變;裁判已變(run_tests.py 或被 TESTS 引用的夾具內容不同);bridge restoration proof does not bind the tested baseline",
+      "notes": "原 strict judge 拒絕：78 stale、66 killed、1 crashed、4 equivalent、3 retired；include／parameters.inc／裁判與 restoration proof 的來源綁定失效。25 項、24 過、1 error。尚未進 checkout freshness。",
+      "supporting_lines": [
+        {
+          "line": 261,
+          "text": "2026-12-08T11:57:11.2452046Z Ran 25 tests in 155.323s"
+        },
+        {
+          "line": 263,
+          "text": "2026-12-08T11:57:11.2452282Z FAILED (errors=1)"
+        }
+      ],
+      "raw_log_blob": "d28ebb98d0f729ad7c752ec0cadc3df18179abda",
+      "raw_log_lines": 277
+    },
+    {
+      "pr": 563,
+      "head_sha": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb",
+      "checkout_sha": "e3a0438adf219d128e81906b9050909d4f944710",
+      "run_id": 48050023142,
+      "run_attempt": 1,
+      "job_id": 147426316822,
+      "job_name": "registry contract",
+      "job_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48050023142/job/147426316822",
+      "classification": "a",
+      "root_cause_code": "R386_NATIVE_EXACT_EXPECTED",
+      "receipt_kind": "native census",
+      "first_failure_marker_line": 267,
+      "first_failure_marker": "2026-12-08T11:52:45.3133502Z registry migration rejected: R386_NATIVE_EXACT_EXPECTED: node:h3_skeleton_ui",
+      "first_cause_line": 267,
+      "first_cause": "2026-12-08T11:52:45.3133502Z registry migration rejected: R386_NATIVE_EXACT_EXPECTED: node:h3_skeleton_ui",
+      "notes": "node:h3_skeleton_ui 仍缺可正式接受的 expected/census，registry contract 拒絕，屬 a。",
+      "supporting_lines": [],
+      "raw_log_blob": "3757cbcb24f20406a66075d48041b91ed011d63c",
+      "raw_log_lines": 294
+    },
+    {
+      "pr": 561,
+      "head_sha": "6d77f09f549039543c871f0229ad1069db8f4d56",
+      "checkout_sha": "d6a47a2518498547c286902ed5a25ac5ca1dc494",
+      "run_id": 48049995597,
+      "run_attempt": 1,
+      "job_id": 147425322205,
+      "job_name": "repo evidence freshness",
+      "job_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049995597/job/147425322205",
+      "classification": "a",
+      "root_cause_code": "AE_STALE",
+      "receipt_kind": "architecture evidence",
+      "first_failure_marker_line": 339,
+      "first_failure_marker": "2026-12-08T11:49:10.8859239Z {\"ok\": false, \"error\": \"STALE\", \"message\": \"no raw architecture bundle matches the complete current inputs: e9326cb1c0cfb90f2ff8b1911cdeb2ccc49f6efb3b42b5bbe21e91996be3e0d7\"}",
+      "first_cause_line": 339,
+      "first_cause": "2026-12-08T11:49:10.8859239Z {\"ok\": false, \"error\": \"STALE\", \"message\": \"no raw architecture bundle matches the complete current inputs: e9326cb1c0cfb90f2ff8b1911cdeb2ccc49f6efb3b42b5bbe21e91996be3e0d7\"}",
+      "notes": "L338 ME 152 筆 strict_exit=0、stale=0；前面的自測全部通過。首個真拒絕為缺完整 current inputKey 的 AE 原件。",
+      "architecture_input_key": "e9326cb1c0cfb90f2ff8b1911cdeb2ccc49f6efb3b42b5bbe21e91996be3e0d7",
+      "supporting_lines": [
+        {
+          "line": 338,
+          "text": "2026-12-08T11:49:10.0507249Z {\"binary_bytes_reverified\": false, \"counts\": {\"blocked\": 0, \"crashed\": 1, \"equivalent\": 5, \"invalid\": 0, \"killed\": 143, \"retired\": 3, \"stale\": 0, \"survived\": 0, \"unrun\": 0}, \"records\": 152, \"strict_exit\": 0}"
+        }
+      ],
+      "raw_log_blob": "d8fd94848335bdfa04e270b268c76fcf1156b3c2",
+      "raw_log_lines": 353
+    }
+  ]
+}

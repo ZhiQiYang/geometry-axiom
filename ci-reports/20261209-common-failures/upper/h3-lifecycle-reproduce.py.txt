@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Diagnostic only: original registry builders and exact H3 lifecycle suite."""
+from pathlib import Path
+import datetime
+import hashlib
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+
+WORK = Path("/tmp/geometry-ci-0765/lower-native")
+HEAD = "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb"
+OUT = Path("/tmp/geometry-ci-0765/binaries/lower563")
+EVIDENCE = Path("/workspace/scratch/0765f6a4eaea/evidence/upper/h3-lifecycle")
+sys.path.insert(0, str(WORK))
+from tests import binaries
+
+assert binaries.ROOT.resolve() == WORK.resolve()
+binaries.OUT_DIR = OUT
+EVIDENCE.mkdir(parents=True, exist_ok=True)
+OUT.mkdir(parents=True, exist_ok=True)
+
+def utc():
+    return datetime.datetime.now(datetime.timezone.utc).isoformat()
+
+def source_state():
+    head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=WORK, text=True).strip()
+    status = subprocess.check_output(["git", "status", "--porcelain"], cwd=WORK, text=True)
+    if head != HEAD or status:
+        raise RuntimeError("Diagnostic requires exact clean source head: " + head + " " + status)
+    return {"head": head, "git_status_porcelain": status}
+
+def binary_info():
+    infos = {name: binaries.inspect_one(binaries.BY_NAME[name]) for name in ("bridge", "model-base")}
+    data = {}
+    for name, info in infos.items():
+        item = {"path": str(info.path), "state": info.state, "reason": info.reason,
+                "fingerprint": info.fingerprint,
+                "command": binaries.BY_NAME[name].command_string()}
+        sidecar = Path(str(info.path) + binaries.SIDECAR_SUFFIX)
+        if sidecar.is_file():
+            item["sidecar"] = json.loads(sidecar.read_text(encoding="utf-8"))
+        data[name] = item
+    return infos, data
+
+phase = sys.argv[1]
+state = source_state()
+row = json.loads((WORK / "tests/suites.d/node__h3_space_lifecycle.json").read_text(encoding="utf-8"))
+assert row["name"] == "node:h3_space_lifecycle"
+assert row["execution"]["needs"] == ["bridge", "model-base"]
+assert row["execution"]["cmd"] == ["--test", "--test-reporter=spec", "tests/test_h3_space_lifecycle.js"]
+assert row["execution"]["timeout"] == 300
+
+if phase == "build":
+    log_path = EVIDENCE / "build.log"
+    started = time.monotonic()
+    with log_path.open("w", encoding="utf-8") as fh:
+        def log(line):
+            print(line, flush=True)
+            fh.write(str(line) + "\n")
+            fh.flush()
+        log("head=" + HEAD)
+        log("builder=unchanged tests/binaries.py; dedicated OUT_DIR=" + str(OUT))
+        with binaries.ProcessLock("build"):
+            results = binaries.build(["bridge", "model-base"], log=log)
+        infos, data = binary_info()
+        report = {"started_head": state, "finished_at": utc(),
+                  "seconds": time.monotonic() - started,
+                  "results": {name: {"status": value.status, "detail": value.detail}
+                              for name, value in results.items()},
+                  "binaries": data, "finished_source": source_state()}
+        (EVIDENCE / "build.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({"build_results": report["results"],
+                          "states": {name: info.state for name, info in infos.items()},
+                          "seconds": report["seconds"]}, ensure_ascii=False), flush=True)
+    raise SystemExit(0 if all(value.ok for value in results.values()) and
+                     all(info.state == "fresh" for info in infos.values()) else 1)
+
+if phase != "run":
+    raise RuntimeError("Unknown phase " + phase)
+
+infos, data = binary_info()
+if any(info.state != "fresh" for info in infos.values()):
+    raise RuntimeError("Official binaries must be fresh before execution")
+env = {key: value for key, value in os.environ.items() if not key.upper().startswith("GEOMETRY_")}
+env.update({"PYTHONIOENCODING": "utf-8", "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"})
+env.update(binaries.env_vars(infos, only_fresh=True))
+temporary = OUT / "temp"
+temporary.mkdir(exist_ok=True)
+env["TMPDIR"] = str(temporary)
+cmd = ["node", *row["execution"]["cmd"]]
+start = utc()
+started = time.monotonic()
+with (EVIDENCE / "node.log").open("wb") as fh:
+    process = subprocess.Popen(cmd, cwd=WORK, env=env, stdout=fh, stderr=subprocess.STDOUT,
+                               start_new_session=True)
+    try:
+        result = {"exit": process.wait(timeout=row["execution"]["timeout"]), "outer_timeout": False}
+    except subprocess.TimeoutExpired:
+        os.killpg(process.pid, signal.SIGKILL)
+        process.wait()
+        result = {"exit": 124, "outer_timeout": True}
+report = {"head": HEAD, "started_at": start, "finished_at": utc(),
+          "seconds": time.monotonic() - started,
+          "command": cmd, "registry": row,
+          "note": "Diagnostic direct suite; original per-test timeouts unchanged; no formal census.",
+          "geometry_environment": {k: v for k, v in env.items() if k.startswith("GEOMETRY_")},
+          "binaries": data, "result": result, "finished_source": source_state()}
+(EVIDENCE / "result.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+print((EVIDENCE / "node.log").read_text(encoding="utf-8", errors="replace"), end="", flush=True)
+print(json.dumps({"result": result, "seconds": report["seconds"], "head": HEAD}, ensure_ascii=False), flush=True)
+raise SystemExit(result["exit"])
+

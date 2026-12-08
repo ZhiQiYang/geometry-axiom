@@ -1,0 +1,106 @@
+"""Re-encode only two reviewed driver exclusions; no formal AE is produced."""
+import copy
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+HERE = Path(__file__).resolve().parent
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(HERE / "tools"))
+import architecture_contract as architecture
+
+PREFIX = "geometry-core/domain-decoupling/"
+DRIVERS = ("geometry-web/cdp_test.js", "geometry-web/documents_browser_test.js")
+VARIANTS = {
+    "common": ("56a8ec6650bcfdcd7c0831a51109f2d4401a74ba", "eff429b090a679c35011daa5fa13e5f7983f1020", "dd3bbeea22a201368fc9d3107a1f7029d15ffbb8"),
+    "pr563": ("29f133ab7b24e377e7ac87556cd6248849e86bda", "1ff2535f714a0c1a360076393b9de99f5d932fde", "3d8c0fbc153608cd2e46b5c7e503aee8abae2468"),
+    "pr567": ("eb89b67ce3c9aa8beffbb1228e8b0af135a0e36c", "a0ed71af888e6a6bb4f09fa9405d7ebb9d9a6ba6", "61989874dea14395c4b470377d6d83d319bab21e"),
+}
+def git_blob(raw):
+    return hashlib.sha1(b"blob " + str(len(raw)).encode("ascii") + b"\0" + raw).hexdigest()
+
+assert git_blob((HERE / "tools/architecture_contract.py").read_bytes()) == "b9c227c647959e0f1789d7ade0a924a9bae3b370", "EXACT_OFFICIAL_ENCODER"
+root_raw = (HERE / "root-manifest.json").read_bytes()
+assert git_blob(root_raw) == "2637789f2b0627bdb63a8189811a318ab99fe5dc", "EXACT_ROOT_MANIFEST"
+config = json.loads(root_raw)["config"]
+results = []
+for variant, (ref, cdp_blob, old_cdp_fragment_blob) in VARIANTS.items():
+    tree = HERE / variant
+    entries, raw_entries, source_rows = [], {}, []
+    for driver, expected_source, expected_fragment in (
+        (DRIVERS[0], cdp_blob, old_cdp_fragment_blob),
+        (DRIVERS[1], "eca672adec0bc45af39d273be5fa0c82d87ca673", "51d916a5a0c3636709a3adf1ad06ddf1e273263b"),
+    ):
+        raw = (tree / driver).read_bytes()
+        assert git_blob(raw) == expected_source, "EXACT_REMOTE_SOURCE " + variant + " " + driver
+        relative = "product-architecture.d/exclusions/" + driver + ".json"
+        original = (tree / (PREFIX + relative)).read_bytes()
+        assert git_blob(original) == expected_fragment, "EXACT_REMOTE_FRAGMENT " + variant
+        document = json.loads(original)
+        assert document["collection"] == "exclusions"
+        assert document["entry"]["path"] == driver and document["entry"]["hashMode"] == "lf"
+        entries.append(document["entry"])
+        raw_entries[relative] = original
+        source_rows.append({"path": driver, "sourceGitBlob": expected_source,
+                            "lfBytes": len(raw.replace(b"\r\n", b"\n")),
+                            "lfSha256": hashlib.sha256(raw.replace(b"\r\n", b"\n")).hexdigest()})
+    manifest = dict(copy.deepcopy(config), sources=[], exclusions=copy.deepcopy(entries))
+    before = architecture.fragment_manifest_files(manifest)
+    for relative, original in raw_entries.items():
+        assert before[relative] == original, "BEFORE_ENCODER_REPRODUCES_EXACT_BYTES"
+    updated = copy.deepcopy(manifest)
+    for entry, source in zip(updated["exclusions"], source_rows):
+        entry["sha256"] = source["lfSha256"]
+    generated = architecture.fragment_manifest_files(updated)
+    changed = sorted(key for key in generated if generated[key] != before[key])
+    assert changed == sorted(raw_entries), "ONLY_TWO_REVIEWED_PINS"
+    assert generated["product-architecture.json"] == before["product-architecture.json"]
+    for old, new in zip(entries, updated["exclusions"]):
+        assert {k: v for k, v in old.items() if k != "sha256"} == {k: v for k, v in new.items() if k != "sha256"}
+
+    # This is a two-driver inventory probe only, not a full-repository AE scan.
+    probe = copy.deepcopy(updated)
+    probe["sourceRoots"] = []
+    probe["sourceFiles"] = list(DRIVERS)
+    probe["searchRoots"] = {"c": ["."], "python": ["."], "javascript": ["."]}
+    green = architecture.scan(tree, probe)
+    assert green.ok, green.to_dict()
+    guards = []
+    for index, driver in enumerate(DRIVERS):
+        old_pin = copy.deepcopy(probe)
+        old_pin["exclusions"][index]["sha256"] = entries[index]["sha256"]
+        red = architecture.scan(tree, old_pin)
+        assert not red.ok and any(d.code == "EXCLUSION_DIGEST" and d.path == driver for d in red.diagnostics), red.to_dict()
+        guards.append({"path": driver, "oldPinRejected": True,
+                       "oldPinDiagnostic": red.to_dict()["diagnostics"]})
+        original = (tree / driver).read_bytes()
+        try:
+            (tree / driver).write_bytes(original + b"\n")
+            altered = architecture.scan(tree, probe)
+            assert not altered.ok and any(d.code == "EXCLUSION_DIGEST" and d.path == driver for d in altered.diagnostics)
+            guards[-1]["alteredSourceRejected"] = True
+        finally:
+            (tree / driver).write_bytes(original)
+        assert git_blob((tree / driver).read_bytes()) == source_rows[index]["sourceGitBlob"]
+    output_rows = []
+    for index, relative in enumerate(changed):
+        raw = generated[relative]
+        target = HERE / "out" / variant / (PREFIX + relative)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(raw)
+        old = json.loads(raw_entries[relative])["entry"]
+        new = json.loads(raw)["entry"]
+        output_rows.append({"path": PREFIX + relative, "gitBlob": git_blob(raw),
+                            "bytes": len(raw), "fragmentSha256": hashlib.sha256(raw).hexdigest(),
+                            "beforeLfSha256": old["sha256"], "afterLfSha256": new["sha256"],
+                            "reasonUnchanged": new["reason"] == old["reason"], "hashMode": new["hashMode"]})
+    result = {"variant": variant, "sourceRef": ref, "sourceFiles": source_rows,
+              "onlyTwoPinFieldsChanged": True, "encoderReproducesBefore": True,
+              "twoDriverInventoryPassed": True, "guards": guards, "outputs": output_rows}
+    results.append(result)
+    print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+report = {"scope": "Reviewed author exclusions for two test drivers only; no repository-wide AE, source-review history, cost, census, or mutation receipt was generated.",
+          "officialEncoderGitBlob": "b9c227c647959e0f1789d7ade0a924a9bae3b370", "variants": results}
+(HERE / "review-pins-report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+print("PASS: official encoder; exact remote source bytes; unchanged exclusion classification/reason/hashMode; all three variants; each old pin and modified source rejected; no formal AE.")

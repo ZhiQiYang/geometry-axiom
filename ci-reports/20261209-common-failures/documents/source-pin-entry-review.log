@@ -1,0 +1,39 @@
+geometry-web/timber_reuse_test.js:2: * Run only through cdp_test.js. Native fixture setup is labelled separately from
+geometry-web/timber_reuse_test.js:330:      try{outcome=await new Promise((resolve,reject)=>{const child=spawn(process.execPath,[path.join(__dirname,'cdp_test.js')],{env,stdio:['ignore',log,log]});child.once('error',reject);child.once('close',(code,signal)=>resolve({code,signal,pid:child.pid}));});}
+geometry-web/room_candidate_browser_test.js:1:/* K2b-1 zero-room and room-candidate draft. Run through cdp_test.js:
+geometry-web/room_outline_test.js:1:/* Issue #54 browser integration. Public fixtures only. Run through cdp_test.js:
+geometry-web/panel_fill_workflow_test.js:1:/* R02 UI-1: real face entry and trusted input. Run through cdp_test.js.
+geometry-web/grid_card_entry_test.js:4: * No expected failure is converted to pass. Run via cdp_test.js, never standalone.
+geometry-web/grid_inspector_rename_test.js:4: * Loaded by cdp_test.js, never run this plugin as a standalone node script. */
+geometry-web/project_audit_test.js:3: * GEOMETRY_PROJECT_AUDIT_ONLY=1 node geometry-web/cdp_test.js
+geometry-web/generate_framing_jig_golden.js:56:  try{child=spawnSync(process.execPath,[path.join(__dirname,'cdp_test.js')],{cwd:ROOT,env:{...process.env,GEOMETRY_CDP_UPDATE_GOLDEN:'1'},stdio:['ignore',stdout,stderr]});}
+geometry-web/generate_framing_jig_golden.js:63:  const receipt={schema:'framing-jig-golden-generation/1',producer:'original complete cdp_test.js',section:extension.SECTION,observedAssertions:result.sections[extension.SECTION],before:{bytes:before.length,sha256:sha(before)},canonical:{bytes:original.length,sha256:sha(original)},after:{bytes:after.length,sha256:sha(after)},exit:child.status,originals:out};
+geometry-web/generate_framing_template_golden.js:20:  const result=spawnSync(process.execPath,[path.join(__dirname,'cdp_test.js')],{cwd:ROOT,env:{...process.env,GEOMETRY_CDP_UPDATE_GOLDEN:'1'},stdio:'inherit'});
+geometry-web/generate_framing_template_golden.js:23:  console.log('R03_GOLDEN_RECEIPT '+JSON.stringify({schema:'framing-template-golden-generation/1',...accepted,beforeBytes:before.length,beforeSha256:hash(before),afterBytes:after.length,afterSha256:hash(after),producer:'canonical complete cdp_test.js; observed full-mode counts; previous sections unchanged'}));
+geometry-web/engineering_workflow_test.js:2: * GEOMETRY_ENGINEERING_WORKFLOW_ONLY=1 node geometry-web/cdp_test.js
+geometry-web/canvas_registry.js:102:    /* Exact cdp_test.js text: the P205 statement, its closing brace and the
+geometry-web/canvas_registry.js:267:const DRIVER_COMMAND=Object.freeze(['node','geometry-web/cdp_test.js']);
+geometry-web/canvas_registry.js:430:  const relative='geometry-web/cdp_test.js',raw=lf(fs.readFileSync(relativeFile(root,relative,'R386_CANVAS_DRIVER_DISPATCH'))),text=raw.toString('utf8');
+geometry-web/canvas_registry.js:509: * script itself observed under cdp_test.js (not only the driver's own words). */
+geometry-web/canvas_registry.js:593:     measuring script's own process ledger under cdp_test.js. */
+geometry-web/canvas_registry.js:754:  requireThat(same(manifest.command,['node','geometry-web/cdp_test.js'])&&manifest.runtime_fresh===true,
+geometry-web/canvas_registry.js:807:    receipt.shard===unit+'/2'&&same(receipt.command,['node','geometry-web/cdp_test.js']),'R386_CANVAS_UNIT_RECEIPT');
+geometry-web/canvas_registry.js:854:const PROTOCOL_FILES=['geometry-web/canvas_registry.js','geometry-web/canvas_shards.js','geometry-web/cdp_test.js',
+geometry-web/canvas_registry.js:876:  requireThat(same(receipt.command,['node','geometry-web/cdp_test.js']),'R386_CANVAS_SLOT_COMMAND');
+geometry-web/canvas_registry.js:1056:      sourceFiles.push(...Object.keys(identity.files),'geometry-web/cdp_test.js');
+geometry-web/canvas_shards.js:3:   - cdp_test.js 以 GEOMETRY_CDP_SHARD=i/n 只跑第 i 片（完整模式的一個連續區段），本片逐段與 golden 嚴格比對。
+geometry-web/canvas_test.js:2: * 不執行 DOM 或瀏覽器點擊；實際介面操作由 cdp_test.js 驗證。
+geometry-web/project_import_final_objects_test.js:1:/* Loaded by cdp_test.js. Public PNG, real ZIP/native service and real file input. */
+geometry-web/cdp_bay_repeat_io.js:1:/* R06 formal archive I/O for cdp_test.js. No product functions are substituted.
+geometry-web/cdp_floor.js:1:/* cdp_test.js 的「每段斷言數」地板:純函式,不碰檔案、不碰瀏覽器。
+geometry-web/cdp_helpers.js:1:/* cdp_test.js 與各外掛模組(P67~P76)共用的樣板:斷言、按鍵、填值、點擊、截圖。
+geometry-web/cdp_room_candidate_io.js:1:/* R358 formal archive I/O for cdp_test.js.
+geometry-web/workspace_context_menu_test.js:4: * This module is loaded by cdp_test.js; it does not own or replace the service.
+geometry-web/boundary_pair_workflow_test.js:180:    try{await send('Page.navigate',{url:'about:blank'});const fd=fs.openSync(logPath,'wx');try{outcome=await new Promise((resolve,reject)=>{const child=spawn(process.execPath,[path.join(__dirname,'cdp_test.js')],{env,stdio:['ignore',fd,fd]});child.once('error',reject);child.once('close',(code,signal)=>resolve({code,signal,pid:child.pid}));});}finally{fs.closeSync(fd);}log=fs.readFileSync(logPath,'utf8');}
+geometry-web/browser_mutation_check.py:357:                test = subprocess.Popen([options.node, 'geometry-web/cdp_test.js'],
+geometry-web/browser_mutation_check.py:381:        result['command'] = [options.node, 'geometry-web/cdp_test.js']
+geometry-web/cutting_plan_test.js:1:/* P89: registered by cdp_test.js; actual app and native references. */
+geometry-web/definition_import_browser_test.js:4:   Because it wipes origin storage (seen-guidance flags included), cdp_test.js runs it last in full mode. */
+geometry-web/docs/issue123-feedback-overlay/run-gates.py:33:        command = ['node', 'geometry-web/cdp_test.js']
+geometry-web/docs/grid-2a-validation/combined-pr125/run-gates.py:13:    jobs[label] = (['node','geometry-web/cdp_test.js'], env)
+geometry-web/docs/issue123-c-pending-tests/repro/build_t3_json.py:17:out = {"sha": "d6b4b450d741fcbbfd75c51631915d3082926990", "invocation": "GEOMETRY_CDP_FROM_P31=1 node cdp_test.js (略過 P1–P30;P35 含 :3976 waitForFaceViewport)", "cap_seconds": 1200}

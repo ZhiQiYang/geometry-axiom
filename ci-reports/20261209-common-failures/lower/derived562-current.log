@@ -1,0 +1,103 @@
+✔ R205D_NONRECTANGULAR_CARD_LABEL_AND_FOOTER (3.139434ms)
+✔ R205D_EMPTY_CARD_AND_INSPECTOR_HAVE_NO_FAKE_SIZE (2.04583ms)
+✔ R205D_ORDINARY_RECTANGLE_AND_TYPED_ID_STAY_COMPATIBLE (3.528057ms)
+✔ R205D_CANVAS_MENU_NAMES_DERIVED_AND_ORDINARY_SEPARATELY (1.086432ms)
+✔ R205D_CANVAS_MULTI_MENU_KEEPS_TYPED_VARIANT_NAMES (0.911925ms)
+✔ R205D_VIEW_MENU_NAMES_DERIVED_HOST (1.084469ms)
+✔ R205D_HIDDEN_ROOT_NAMES_DERIVED_HOST (1.129548ms)
+✔ R205D_THREE_VIEW_PICK_AND_ARIA_KEEP_DERIVED_KIND (1.390687ms)
+✔ R205D_OPEN_REJECTION_IS_NOT_RECTANGLE_AND_WRITES_NOTHING (1.007531ms)
+✔ R205D_USAGE_NATIVE_SOURCE_NOT_RECOUNTED_BY_FRONTEND (2.560137ms)
+✔ R205D_THREE_REAL_SLOTS_AND_CARD_REFERENCE_UNIT (1.044959ms)
+✔ R205D_RELATIONS_DEDUP_TARGETS_WITHOUT_DEDUP_SLOTS (0.856781ms)
+✔ R205D_USAGE_BUTTONS_USE_TYPED_NAVIGATION_TARGETS (1.039981ms)
+✔ R205D_USE_LABEL_FOLLOWS_CURRENT_OWNER_NAME (0.844132ms)
+✔ R205D_USAGE_NAVIGATION_BOUNDARY_IS_INSPECTOR_ONLY (1.066291ms)
+✔ R205D_USAGE_NAVIGATION_PLACEMENT_IS_INSPECTOR_ONLY (0.69907ms)
+✔ R205D_USAGE_NAVIGATION_SECTION-PROFILE (0.67939ms)
+✔ R205D_USAGE_NAVIGATION_PROFILE-MEMBER (0.598696ms)
+✔ R205D_USAGE_NAVIGATION_PROFILE-RUN (0.58839ms)
+✔ R205D_BROWSER_PAN_USES_TRUSTED_MIDDLE_INPUT_WITHOUT_MUTATING_OBSERVATIONS (9.580238ms)
+✔ R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE (4.401734ms)
+✖ R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS (411.374792ms)
+✖ R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION (533.754368ms)
+✖ R205D_PENDING_BROWSER_DECLARATION_REMAINS_OUTSIDE_FORMAL_ACCEPTANCE (242.405606ms)
+✔ R205D_PARAM_USAGE_SURVIVES_SOURCE_INSPECTOR_MOUNT (7.608691ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 22
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1346.350963
+
+✖ failing tests:
+
+test at tests/test_derived_host_presentation.js:294:1
+✖ R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS (411.374792ms)
+  Error: R386_CANVAS_COST_SOURCE
+      at requireThat (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:26:23)
+      at verifyDriverMeasurement (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:532:3)
+      at verifyCost (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:1021:45)
+      at Object.load (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:1058:26)
+      at TestContext.<anonymous> (/tmp/geometry-ci-0765/lower-native/tests/test_derived_host_presentation.js:295:81)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12) {
+    code: 'R386_CANVAS_COST_SOURCE'
+  }
+
+test at tests/test_derived_host_presentation.js:320:1
+✖ R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION (533.754368ms)
+  AssertionError [ERR_ASSERTION]: R205D_FAKE_COST_ORIGINAL_RECEIPT_JUDGE
+  Traceback (most recent call last):
+    File "/tmp/geometry-ci-0765/lower-native/tests/diagnostics/derived_host_registry_adversary.py", line 131, in <module>
+      main()
+    File "/tmp/geometry-ci-0765/lower-native/tests/diagnostics/derived_host_registry_adversary.py", line 112, in main
+      replay()
+    File "/tmp/geometry-ci-0765/lower-native/tests/diagnostics/derived_host_registry_adversary.py", line 72, in replay
+      checks.NativeShardCoverage('test_workspace_historical_budget').test_workspace_historical_budget()
+    File "/tmp/geometry-ci-0765/lower-native/tests/test_unittest_runner.py", line 1040, in test_workspace_historical_budget
+      self.assertEqual(len(H4_ADDED_SUITES), len(h4_rows),
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 885, in assertEqual
+      assertion_func(first, second, msg=msg)
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/case.py", line 878, in _baseAssertEqual
+      raise self.failureException(msg)
+  AssertionError: 35 != 0 : H4_NEW_SUITES_REGISTERED_ONCE
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/tmp/geometry-ci-0765/lower-native/tests/test_derived_host_presentation.js:325:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_derived_host_presentation.js:328:1
+✖ R205D_PENDING_BROWSER_DECLARATION_REMAINS_OUTSIDE_FORMAL_ACCEPTANCE (242.405606ms)
+  Error: R386_CANVAS_COST_RECEIPT_REQUIRED: P1285
+      at requireThat (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:26:23)
+      at verifyCost (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:1006:3)
+      at Object.load (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:1069:26)
+      at TestContext.<anonymous> (/tmp/geometry-ci-0765/lower-native/tests/test_derived_host_presentation.js:331:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'R386_CANVAS_COST_RECEIPT_REQUIRED'
+  }

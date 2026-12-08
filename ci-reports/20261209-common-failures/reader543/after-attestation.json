@@ -1,0 +1,32 @@
+{
+  "fixed_original_head": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+  "verified_reader_closure_files": 388,
+  "changes": [
+    {
+      "path": "geometry-guide/公理層-閱讀器.html",
+      "old": "24604c636f31a37cf76072c07df000a0090a5b18",
+      "new": "9d61088b91abf1c161e37d43ec0e4e0e18f2a767"
+    }
+  ],
+  "baseline_failures_match_CI_all_9": true,
+  "baseline_counts": {
+    "total": 53,
+    "run": 53,
+    "passed": 44,
+    "failed": 9,
+    "skipped": 0
+  },
+  "P_counts": {
+    "total": 53,
+    "run": 53,
+    "passed": 53,
+    "failed": 0,
+    "skipped": 0
+  },
+  "axiom_unchanged": "3d30411cc29bd7d0b86a82bcb62d3639388f89bc",
+  "generator_unchanged": "69a09fdede84f778eab6cbb818a08db45e42abaf",
+  "matrix_unchanged": "0eec6db26a6200e678214a0d0910866e9c076439",
+  "test_unchanged": "87b68697d4a81639c087fb17b4fccef082cf9591",
+  "node_version": "v24.22.3",
+  "note": "Only generated HTML changed within reader closure. Prior independent HTTP fixture P is outside this reader closure and was not edited here."
+}

@@ -1,0 +1,25 @@
+{
+ "file": "tests/test_unittest_runner.py",
+ "total": 19,
+ "run": 19,
+ "passed": 18,
+ "failed": 1,
+ "skipped": 0,
+ "explicit_skipped": 0,
+ "unrun_skipped": 0,
+ "blocked_by_error": 0,
+ "expected_failed": 0,
+ "expected_failures": [],
+ "failures": [
+  {
+   "test": "test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget",
+   "kind": "failure",
+   "message": "'py:test_derived_host_read_model': 21000} : A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS"
+  }
+ ],
+ "skip_reasons": {},
+ "skip_items": [],
+ "import_error": null,
+ "extra_errors": 0,
+ "seconds": 22.22
+}

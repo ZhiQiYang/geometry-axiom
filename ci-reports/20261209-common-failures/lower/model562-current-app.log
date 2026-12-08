@@ -1,0 +1,15 @@
+✔ R362_UI_FACES exposes all native orientations, preserves ordered slots, previews and confirms through the shipped adapter (7477.796194ms)
+✔ R09F_REVIEW_KEY_ORDER key order alone never marks a review row as changed (176.854839ms)
+✔ R362_UI_UNKNOWN never prefills IDs and requires every explicit slot, rejecting duplicates (47.480788ms)
+✔ R362_UI_REPLACED use cannot be removed and needs a decision after the slot is explicitly selected (91.25839ms)
+✔ R362_UI_IDENTITY_PIN refuses a live identity read from a different native revision (68.464066ms)
+✔ R362_UI_ACTIVATE remains explicit and expires the current faces dialog (14.343836ms)
+✔ R362_LIBRARY_FACES existing modify entry invokes the real faces dispatch (2.328072ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8027.142986

@@ -1,0 +1,13 @@
+✔ R362_FACE_SELECTION admits only complete ordered distinct carrier IDs (3376.991923ms)
+✔ R362_NATIVE_FACES updates same record once with current identity and survives save reopen undo redo (8921.191034ms)
+✔ R362_FACE_RECEIPT refuses forged slot metadata and counts before any write (3283.98765ms)
+✔ R362_IDENTITY_RECEIPT is detached before SHA awaits and included in review pin (5285.019594ms)
+✔ R362_NATIVE_FACES current marks are rechecked even when status stays replaced (4832.256775ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25817.5119

@@ -1,0 +1,337 @@
+[
+  {
+    "pr": 560,
+    "run": 48046883062,
+    "id": 147410225695,
+    "job": "freshness",
+    "head": "c34acd6caea00be56b5bfd0cf85e3864cbccd3b9",
+    "run_attempt": 1,
+    "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48046883062/job/147410225695",
+    "first_failure": {
+      "line": 282,
+      "text": "2026-12-08T11:16:26.3731686Z .......................{\"ok\": false, \"error\": \"INVENTORY\", \"message\": \"geometry-web/cdp_test.js:1: EXCLUSION_DIGEST: immutable lf digest is absent or mismatched\"}"
+    },
+    "line": 282,
+    "category": "b: author source exclusion pin not updated",
+    "root_cause": "geometry-web/cdp_test.js:1: EXCLUSION_DIGEST: immutable lf digest is absent or mismatched",
+    "context_lines": [
+      281,
+      282,
+      285,
+      287,
+      329,
+      331,
+      334,
+      336,
+      344,
+      346,
+      349,
+      351,
+      359,
+      361,
+      362,
+      363
+    ],
+    "comparison": {
+      "initial_run": 47897024694,
+      "initial_job": 147239457362,
+      "initial_line": 282,
+      "initial_root": "a: architecture STALE: no raw bundle matches input 65504aade7f2d7545837a360943881f01ba852175550b9d59b48b55248c6024d"
+    },
+    "note": "New pin omission after helper edit; root has assigned legitimate author-pin correction. Separate from original missing formal architecture evidence (a). All self-tests and mutation strict check passed; correcting pins is not AE adoption.",
+    "context": [
+      {
+        "line": 281,
+        "text": "2026-12-08T11:16:25.8484214Z {\"binary_bytes_reverified\": false, \"counts\": {\"blocked\": 0, \"crashed\": 1, \"equivalent\": 5, \"invalid\": 0, \"killed\": 143, \"retired\": 3, \"stale\": 0, \"survived\": 0, \"unrun\": 0}, \"records\": 152, \"strict_exit\": 0}"
+      },
+      {
+        "line": 282,
+        "text": "2026-12-08T11:16:26.3731686Z .......................{\"ok\": false, \"error\": \"INVENTORY\", \"message\": \"geometry-web/cdp_test.js:1: EXCLUSION_DIGEST: immutable lf digest is absent or mismatched\"}"
+      },
+      {
+        "line": 285,
+        "text": "2026-12-08T11:18:23.2911160Z Ran 25 tests in 175.406s"
+      },
+      {
+        "line": 287,
+        "text": "2026-12-08T11:18:23.2911441Z OK"
+      },
+      {
+        "line": 329,
+        "text": "2026-12-08T11:18:25.1945729Z Ran 39 tests in 1.774s"
+      },
+      {
+        "line": 331,
+        "text": "2026-12-08T11:18:25.1945945Z OK"
+      },
+      {
+        "line": 334,
+        "text": "2026-12-08T11:18:31.0750784Z Ran 24 tests in 5.793s"
+      },
+      {
+        "line": 336,
+        "text": "2026-12-08T11:18:31.0751019Z OK"
+      },
+      {
+        "line": 344,
+        "text": "2026-12-08T11:18:31.4957434Z Ran 5 tests in 0.357s"
+      },
+      {
+        "line": 346,
+        "text": "2026-12-08T11:18:31.4957654Z OK"
+      },
+      {
+        "line": 349,
+        "text": "2026-12-08T11:18:41.1378720Z Ran 22 tests in 9.558s"
+      },
+      {
+        "line": 351,
+        "text": "2026-12-08T11:18:41.1378942Z OK"
+      },
+      {
+        "line": 359,
+        "text": "2026-12-08T11:18:41.2258001Z Ran 5 tests in 0.015s"
+      },
+      {
+        "line": 361,
+        "text": "2026-12-08T11:18:41.2258316Z OK"
+      },
+      {
+        "line": 362,
+        "text": "2026-12-08T11:18:41.2349439Z evidence self-tests exit=0; checkout freshness exit=1"
+      },
+      {
+        "line": 363,
+        "text": "2026-12-08T11:18:41.2361126Z ##[error]Process completed with exit code 1."
+      }
+    ]
+  },
+  {
+    "pr": 563,
+    "run": 48047419938,
+    "id": 147412069705,
+    "job": "registry",
+    "head": "29f133ab7b24e377e7ac87556cd6248849e86bda",
+    "run_attempt": 1,
+    "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047419938/job/147412069705",
+    "first_failure": {
+      "line": 266,
+      "text": "2026-12-08T11:19:15.5840187Z registry migration rejected: R386_NATIVE_EXACT_EXPECTED: node:h3_skeleton_ui"
+    },
+    "line": 266,
+    "category": "a: native census",
+    "root_cause": "R386_NATIVE_EXACT_EXPECTED: node:h3_skeleton_ui",
+    "comparison": {
+      "initial_job": 147239464162,
+      "initial_line": 266,
+      "initial_root": "same R386_NATIVE_EXACT_EXPECTED: node:h3_skeleton_ui"
+    }
+  },
+  {
+    "pr": 561,
+    "run": 48047069410,
+    "id": 147410864678,
+    "job": "native 2",
+    "head": "a84294a7c9f6545571f701c9c13f8510eb4b61ad",
+    "run_attempt": 1,
+    "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047069410/job/147410864678",
+    "first_failure": {
+      "line": 267,
+      "text": "2026-12-08T11:17:40.7337759Z ValueError: R386_NATIVE_EXACT_EXPECTED: node:d06_snap_labels"
+    },
+    "line": 267,
+    "traceback_start": 256,
+    "category": "a: native census",
+    "root_cause": "R386_NATIVE_EXACT_EXPECTED: node:d06_snap_labels",
+    "comparison": {
+      "initial_job": 145539124276,
+      "initial_line": 269,
+      "initial_root": "same R386_NATIVE_EXACT_EXPECTED: node:d06_snap_labels"
+    }
+  },
+  {
+    "pr": 561,
+    "run": 48047069410,
+    "id": 147410864759,
+    "job": "native 5",
+    "head": "a84294a7c9f6545571f701c9c13f8510eb4b61ad",
+    "run_attempt": 1,
+    "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047069410/job/147410864759",
+    "first_failure": {
+      "line": 271,
+      "text": "2026-12-08T11:18:08.8369295Z ValueError: R386_NATIVE_EXACT_EXPECTED: node:d06_snap_labels"
+    },
+    "line": 271,
+    "traceback_start": 260,
+    "category": "a: native census",
+    "root_cause": "R386_NATIVE_EXACT_EXPECTED: node:d06_snap_labels",
+    "comparison": {
+      "initial_job": 145539124361,
+      "initial_line": 271,
+      "initial_root": "same R386_NATIVE_EXACT_EXPECTED: node:d06_snap_labels"
+    }
+  },
+  {
+    "pr": 561,
+    "run": 48047069410,
+    "id": 147410864780,
+    "job": "registry",
+    "head": "a84294a7c9f6545571f701c9c13f8510eb4b61ad",
+    "run_attempt": 1,
+    "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047069410/job/147410864780",
+    "first_failure": {
+      "line": 267,
+      "text": "2026-12-08T11:20:15.1814890Z registry migration rejected: R386_NATIVE_EXACT_EXPECTED: node:d06_snap_labels"
+    },
+    "line": 267,
+    "category": "a: native census",
+    "root_cause": "R386_NATIVE_EXACT_EXPECTED: node:d06_snap_labels",
+    "comparison": {
+      "initial_job": 145539124299,
+      "initial_line": 266,
+      "initial_root": "same R386_NATIVE_EXACT_EXPECTED: node:d06_snap_labels"
+    }
+  },
+  {
+    "pr": 566,
+    "run": 48047039516,
+    "id": 147410762507,
+    "job": "native 1",
+    "head": "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe",
+    "run_attempt": 1,
+    "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047039516/job/147410762507",
+    "first_failure": {
+      "line": 248,
+      "text": "2026-12-08T11:12:51.7261025Z EVIDENCE_RECORDS_REFUSED: original strict mutation check failed: {'killed': 0, 'crashed': 0, 'survived': 0, 'equivalent': 0, 'invalid': 0, 'stale': 149, 'blocked': 0, 'retired': 3, 'unrun': 0}; M01: #include 閉包內有檔案已變; M02: #include 閉包內有檔案已變; M03: #include 閉包內有檔案已變; M04: #include 閉包內有檔案已變; M05: #include 閉包內有檔案已變; M06: #include 閉包內有檔案已變"
+    },
+    "line": 248,
+    "category": "a/c: inherited mutation evidence stale",
+    "root_cause": "original strict mutation check failed; 149 stale / 3 retired; M01-M06 include closure files changed"
+  },
+  {
+    "pr": 566,
+    "run": 48047039516,
+    "id": 147410762568,
+    "job": "freshness",
+    "head": "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe",
+    "run_attempt": 1,
+    "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047039516/job/147410762568",
+    "first_failure": {
+      "line": 242,
+      "text": "2026-12-08T11:14:40.5999572Z ERROR: test_current_store_round_trip_uses_unchanged_strict_judge (__main__.OriginalJudgeRoundTrip.test_current_store_round_trip_uses_unchanged_strict_judge)"
+    },
+    "line": 242,
+    "category": "a/c: inherited mutation evidence stale in self-test",
+    "root_cause_line": 257,
+    "root_cause": "OriginalJudgeRoundTrip.test_current_store_round_trip_uses_unchanged_strict_judge calls original strict mutation judge; 149 stale / 3 retired; M01-M06 include closure files changed",
+    "context_lines": [
+      231,
+      232,
+      240,
+      242,
+      243,
+      246,
+      247,
+      248,
+      249,
+      250,
+      251,
+      257,
+      260,
+      262,
+      263
+    ],
+    "comparison": {
+      "initial_run": 48007334350,
+      "initial_job": 147277261616,
+      "initial_line": 244,
+      "initial_root_line": 259,
+      "initial_root": "same OriginalJudgeRoundTrip error, same 149 stale / 3 retired, same 25 tests / 1 error"
+    },
+    "note": "This step was already red before the documents changes. Do not repair the assertion or treat it as a new product regression.",
+    "context": [
+      {
+        "line": 231,
+        "text": "2026-12-08T11:12:55.2216094Z ##[group]Run python3 -B .github/scripts/test_evidence_records.py"
+      },
+      {
+        "line": 232,
+        "text": "2026-12-08T11:12:55.2216672Z \u001b[36;1mpython3 -B .github/scripts/test_evidence_records.py\u001b[0m"
+      },
+      {
+        "line": 240,
+        "text": "2026-12-08T11:14:40.5997876Z .......................E."
+      },
+      {
+        "line": 242,
+        "text": "2026-12-08T11:14:40.5999572Z ERROR: test_current_store_round_trip_uses_unchanged_strict_judge (__main__.OriginalJudgeRoundTrip.test_current_store_round_trip_uses_unchanged_strict_judge)"
+      },
+      {
+        "line": 243,
+        "text": "2026-12-08T11:14:40.6001085Z Historical real receipts only: this does not execute product mutations."
+      },
+      {
+        "line": 246,
+        "text": "2026-12-08T11:14:40.6004384Z   File \"/home/runner/work/geometry-axiom/geometry-axiom/.github/scripts/test_evidence_records.py\", line 460, in test_current_store_round_trip_uses_unchanged_strict_judge"
+      },
+      {
+        "line": 247,
+        "text": "2026-12-08T11:14:40.6005940Z     report = value.materialize(ROOT, store, destination)"
+      },
+      {
+        "line": 248,
+        "text": "2026-12-08T11:14:40.6009158Z   File \"/home/runner/work/geometry-axiom/geometry-axiom/.github/scripts/evidence_records.py\", line 697, in materialize"
+      },
+      {
+        "line": 249,
+        "text": "2026-12-08T11:14:40.6010322Z     result = strict_records(root, records)"
+      },
+      {
+        "line": 250,
+        "text": "2026-12-08T11:14:40.6011502Z   File \"/home/runner/work/geometry-axiom/geometry-axiom/.github/scripts/evidence_records.py\", line 689, in strict_records"
+      },
+      {
+        "line": 251,
+        "text": "2026-12-08T11:14:40.6013036Z     _require(result[\"exit_code\"] == 0, \"original strict mutation check failed: \" +"
+      },
+      {
+        "line": 257,
+        "text": "2026-12-08T11:14:40.6019275Z ValueError: original strict mutation check failed: {'killed': 0, 'crashed': 0, 'survived': 0, 'equivalent': 0, 'invalid': 0, 'stale': 149, 'blocked': 0, 'retired': 3, 'unrun': 0}; M01: #include 閉包內有檔案已變; M02: #include 閉包內有檔案已變; M03: #include 閉包內有檔案已變; M04: #include 閉包內有檔案已變; M05: #include 閉包內有檔案已變; M06: #include 閉包內有檔案已變"
+      },
+      {
+        "line": 260,
+        "text": "2026-12-08T11:14:40.6021706Z Ran 25 tests in 105.269s"
+      },
+      {
+        "line": 262,
+        "text": "2026-12-08T11:14:40.6022066Z FAILED (errors=1)"
+      },
+      {
+        "line": 263,
+        "text": "2026-12-08T11:14:40.6698351Z ##[error]Process completed with exit code 1."
+      }
+    ]
+  },
+  {
+    "pr": 566,
+    "run": 48047039516,
+    "id": 147410762596,
+    "job": "registry",
+    "head": "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe",
+    "run_attempt": 1,
+    "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48047039516/job/147410762596",
+    "first_failure": {
+      "line": 266,
+      "text": "2026-12-08T11:16:05.7727742Z registry migration rejected: R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session"
+    },
+    "line": 266,
+    "category": "a/c: inherited native census",
+    "root_cause": "R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session",
+    "comparison": {
+      "initial_run": 48007334350,
+      "initial_job": 147277261463,
+      "initial_line": 266,
+      "initial_root": "same R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session"
+    }
+  }
+]

@@ -1,0 +1,11 @@
+{
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+    "-B",
+    "geometry-guide/sync_axiom_reader.py"
+  ],
+  "started_utc": "2026-12-08T12:15:22.975914+00:00",
+  "exit": 0,
+  "seconds": 4.655706132998603,
+  "stdout": "{\"clauses\": 225, \"blocks\": 1394, \"comments\": 5, \"witness\": 31, \"examples\": 63, \"textRevision\": 51, \"five_asserts\": \"pass\", \"independent_ssot\": \"pass\", \"source_sections\": \"pass\", \"patches\": 92, \"counts_single_source\": \"pass\", \"geo120\": \"pass\", \"search\": \"pass\", \"color_tokens\": \"pass\", \"documentHash\": \"93401dd686811b8005118336aa9edd95b59b3ab95d5703c08eb6599b2c03d942\"}\n"
+}

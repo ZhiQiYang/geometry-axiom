@@ -1,0 +1,44 @@
+{
+  "phase": "T-captured",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "/dev/shm/geometry-ci-0765/geo318-543/tests/_unittest_runner.py",
+    "/dev/shm/geometry-ci-0765/geo318-543/tests/test_geo318_reading_a_oracle.py",
+    "--json-out",
+    "/dev/shm/geometry-ci-0765/geo318-data/T-captured-result.json",
+    "--log",
+    "/dev/shm/geometry-ci-0765/geo318-data/T-captured-unittest.log"
+  ],
+  "timeout": 1200,
+  "exit_code": 1,
+  "seconds": 93.795,
+  "binary_before": {
+    "core": {
+      "name": "core",
+      "state": "fresh",
+      "reason": "來源與 binary SHA-256 相符（建於 2026-12-08T20:21:50+08:00）",
+      "path": "/tmp/geometry-ci-0765/binaries/geo318-543/core"
+    },
+    "bridge": {
+      "name": "bridge",
+      "state": "fresh",
+      "reason": "來源與 binary SHA-256 相符（建於 2026-12-08T20:22:14+08:00）",
+      "path": "/tmp/geometry-ci-0765/binaries/geo318-543/bridge"
+    }
+  },
+  "binary_after": {
+    "core": {
+      "name": "core",
+      "state": "fresh",
+      "reason": "來源與 binary SHA-256 相符（建於 2026-12-08T20:21:50+08:00）",
+      "path": "/tmp/geometry-ci-0765/binaries/geo318-543/core"
+    },
+    "bridge": {
+      "name": "bridge",
+      "state": "fresh",
+      "reason": "來源與 binary SHA-256 相符（建於 2026-12-08T20:22:14+08:00）",
+      "path": "/tmp/geometry-ci-0765/binaries/geo318-543/bridge"
+    }
+  },
+  "source_test_sha256": "e79c84c3a09725c5240a7f33d2fd02dfa41b5c2b349185857103fbe6dcccec87"
+}

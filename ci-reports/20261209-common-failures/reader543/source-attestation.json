@@ -1,0 +1,2335 @@
+{
+  "head": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+  "root": "/dev/shm/geometry-ci-0765/h543-http",
+  "required_files": [
+    {
+      "path": "_ax_d12_i14_canvas.scene",
+      "sha": "cc5521f371680f21c2556644d96439365ed148fa",
+      "bytes": 509,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_d16a_pair_not_butting.scene",
+      "sha": "11ef23f0b807389d97a150d563eb0e5a598e3fb0",
+      "bytes": 331,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_d16a_pair_requires.scene",
+      "sha": "47e4da919484cdb8d31bb7439f0995e5935932ab",
+      "bytes": 314,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_d16a_pair_single_place.scene",
+      "sha": "0440b845c8432fae6998e1e5636ab484f124e8cc",
+      "bytes": 358,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_d16a_pair_step.scene",
+      "sha": "d59a2cecccbddf70143ed1e8bbec1ca4f1a3b799",
+      "bytes": 366,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i12_auto_with_at.scene",
+      "sha": "017ac935037ee0a6ea6380a6b7c4e2c26279e272",
+      "bytes": 398,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i12_explicit_with_atgrid.scene",
+      "sha": "4560edea3ac415900847eb1b3f97163d5589e1b2",
+      "bytes": 404,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i14_canvas_missing.scene",
+      "sha": "ebe9bb4982045cb2026d559fe2399919fc4155a7",
+      "bytes": 466,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i16_beam_outside.scene",
+      "sha": "5905a0f59bcc92f6740faf6e3c4d7c6154fa9c08",
+      "bytes": 888,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i17_delete_space.scene",
+      "sha": "3a8aa3211fff49c4b3c9c4decef28a6af44a5b5b",
+      "bytes": 1154,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i18_nopriority.scene",
+      "sha": "e10bd3306cf71abe55eba377b783d83edb0e32bb",
+      "bytes": 232,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i18_norole.scene",
+      "sha": "7da216c0cdcf6d1412100f3c30290a66f5795122",
+      "bytes": 243,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i18_priority_misuse.scene",
+      "sha": "607e91f28108bd3abe85e23462eefb49ad4eba06",
+      "bytes": 269,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i1_frame_degenerate.scene",
+      "sha": "15d72b8ae713c90e44095020df38b303cc2efa74",
+      "bytes": 368,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i4_duplicate_boundary.scene",
+      "sha": "8f034bdd6fb2c07407a561240d4612dbeb1d9efe",
+      "bytes": 235,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i4_empty_space.scene",
+      "sha": "fefbaf1b3ef92d2c5644a0ea67c18bb0efbaea65",
+      "bytes": 404,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i4_missing_boundary.scene",
+      "sha": "81a2973d877121af049741358382bd9da0101eeb",
+      "bytes": 239,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i4_no_carrier.scene",
+      "sha": "a65fe59090fd7bac837154f1b275535fa9f02724",
+      "bytes": 337,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i5_collinear_vertex_rect_corner.scene",
+      "sha": "c2bf36b4acd47c4a632c9d62843803f97414e8f9",
+      "bytes": 476,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i5_hole_vertex_touches_rect_edge.scene",
+      "sha": "8b36fad1d088dffd38f23844a199ace2af4f3bff",
+      "bytes": 942,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i5_notch_cell_corners_on_ring.scene",
+      "sha": "a8d306cec7aaf4bd999202a6dd2f0052356b6a35",
+      "bytes": 760,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i5_notch_edge_cuts_interior.scene",
+      "sha": "1212b82c0c40388a08eb1de72dab4b0b24aad7ef",
+      "bytes": 930,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i5_notch_floor_flush_inside.scene",
+      "sha": "18bbd8f100a3e3f0a5de01affe759b41cfc2d051",
+      "bytes": 507,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i5_notch_wall_flush_inside.scene",
+      "sha": "642d9c16bebbc8ddcb82327b1cdb2c231d443b4c",
+      "bytes": 427,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i7_guide_out_of_range.scene",
+      "sha": "7d5e79d79350b8ff57250c87756187af39fb1755",
+      "bytes": 208,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i9_forward_ref.scene",
+      "sha": "9f50055504c46d54bcb5213428a9f93cdf50abc4",
+      "bytes": 427,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_i9_orphan_timber.scene",
+      "sha": "bdfc0d9d98aa3cf02bd6cc58fb1bd1e7ae812162",
+      "bytes": 396,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r08_snapshot.scene",
+      "sha": "730194aa443ee686c2982062bf01ca1328e1921b",
+      "bytes": 993,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r09_unplaced.scene",
+      "sha": "644287f6ed76861ea7dffc72573732b05994609d",
+      "bytes": 904,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r10_hole_follows_piece.scene",
+      "sha": "056a66292f25c3791985a375e332b2477fb48207",
+      "bytes": 848,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r10_hole_straddles_cut.scene",
+      "sha": "4a0f7f48d8da5c00f744d1224f7336f287c62582",
+      "bytes": 1030,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r12_prefix_beam.scene",
+      "sha": "6b9bd3f82793017fa0bbf349579009611f14c9cf",
+      "bytes": 958,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r12_prefix_col.scene",
+      "sha": "3c0125034a20fd3df938c989f090bb768f994201",
+      "bytes": 880,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r12_uncut_complex_strip.scene",
+      "sha": "469a1dcbfa5c59d33b391e3e77babc4223a6cf39",
+      "bytes": 255,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r13_anchor_follows.scene",
+      "sha": "484fe658bf33095850c4a5bb4883e860409841d5",
+      "bytes": 679,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r13_anchor_lost.scene",
+      "sha": "e2eb8c2f3ab85140f13b1d33ca7a43beb53e5392",
+      "bytes": 680,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r14_straddles_cut.scene",
+      "sha": "8ef93b5699b4b7b4bdba998bde92a7fa4048440f",
+      "bytes": 937,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r14_uncut_strip_multiple_pieces.scene",
+      "sha": "ec4539b75437bb969b99475666617ddbde0d7eb0",
+      "bytes": 284,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r15_missing_item.scene",
+      "sha": "17dc1c88400788dd0397c4d9f86a941a29f972b3",
+      "bytes": 810,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r15_uncut_strip_missing_item.scene",
+      "sha": "9a3bd0d317d0be44656a4ddf5299613de03741dd",
+      "bytes": 250,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r16_not_full_span.scene",
+      "sha": "b732b8532661c08f9c23428ef064f5d9d6da4121",
+      "bytes": 880,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r16_top_drop.scene",
+      "sha": "bca53e85bab95dbbfd2bcf0da0c227008781a55e",
+      "bytes": 973,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r17_wall_column_face.scene",
+      "sha": "165f4e9d5651ab324e2d0a261c70132c26ae9b3e",
+      "bytes": 1091,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r20_delete_cascade.scene",
+      "sha": "60ce0d5249d3f84e173886dfb3744be435b6a7bf",
+      "bytes": 328,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r7_notch_disconnected.scene",
+      "sha": "64977319340cf55aae5dadafcfe88242da866c29",
+      "bytes": 222,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r7_point_tangent.scene",
+      "sha": "c82df4a02279a0ec9ae4fe150490d15a8795d26a",
+      "bytes": 195,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r7_rectangle_plus_line.scene",
+      "sha": "95d8353a40bd846ba2b9c551a182e2be8d0d4dcb",
+      "bytes": 266,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r7_rectangle_plus_point.scene",
+      "sha": "adcdba3033101bc3ed73bdac2f6159cd929dddb8",
+      "bytes": 239,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r7_remote_flush_corner.scene",
+      "sha": "f779c90024ca328894920923ba97e8823d394045",
+      "bytes": 162,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r7_remote_flush_strip.scene",
+      "sha": "f99cd613816b1c07162f2523524e5f995bd7e59e",
+      "bytes": 231,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r7_ridge_crossing.scene",
+      "sha": "abf8d6c1e74dbe8ba7fc99d4346744704b6573e3",
+      "bytes": 220,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r7_ridge_strip.scene",
+      "sha": "f47429288302adae047bd749009467babfe0f931",
+      "bytes": 251,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r7_strip_plus_line.scene",
+      "sha": "0aaecbc5d0571ad8fb870277d83242db7ad76e03",
+      "bytes": 257,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r8_three_residual_components.scene",
+      "sha": "2ac6916a07e4f9be4c64e38610048dc2f8646009",
+      "bytes": 254,
+      "source": "existing-export"
+    },
+    {
+      "path": "_ax_r8_three_residual_strip.scene",
+      "sha": "ee67369144d0ba4099e6054f4aac5b93e5f9516a",
+      "bytes": 320,
+      "source": "existing-export"
+    },
+    {
+      "path": "_demo_ceiling.scene",
+      "sha": "de78ff25d1a844918cf1cd25baa4a36e2dd1574a",
+      "bytes": 1640,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_axis_violation.scene",
+      "sha": "855514d6a50db351b3f90014a277b58e83121ae5",
+      "bytes": 311,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_between_badref.scene",
+      "sha": "133f2a5ee9ed7c0130988f38c3ed14705b6e1dc9",
+      "bytes": 530,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_between_blocked.scene",
+      "sha": "9a7ce3b25df73ee29d98f2d25b5b9d8db9d18a5f",
+      "bytes": 545,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_between_conflict.scene",
+      "sha": "4a1c3d964cdf2d7ba152cf722d5bc50a2b34d8c5",
+      "bytes": 540,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_between_free.scene",
+      "sha": "f5d621f174ca662ba8115fe2c6b104fa5c490458",
+      "bytes": 382,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_concave.scene",
+      "sha": "4b1fea398bfc163554cefe3d872558126c69872f",
+      "bytes": 529,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_dir_violation.scene",
+      "sha": "7780304bc5cb3c17b3897267f10b15ee09b38405",
+      "bytes": 278,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_face_touch_only.scene",
+      "sha": "302a7f8d19834b013e327dfd20dc3afdc2905e92",
+      "bytes": 1060,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_free.scene",
+      "sha": "b4300931cb8b2311102decd99cb46c528eeab9f2",
+      "bytes": 413,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_freeze.scene",
+      "sha": "05feac3fe13a843819b07dde5a6e4f8cadebc88f",
+      "bytes": 419,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_at_border.scene",
+      "sha": "652c822786cac6e39c19cffb2c018df8a8d048ee",
+      "bytes": 242,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_locked.scene",
+      "sha": "cdb9f2dbb88039b9b0e9ac22346ec0a81b342a8d",
+      "bytes": 440,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_locked_other_axis.scene",
+      "sha": "c149498993fda0cada236aa53e386e6d21aaeb5b",
+      "bytes": 404,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_locked_shrink.scene",
+      "sha": "b662e0e5c6fd28f083ca4133f4aa949701c2073e",
+      "bytes": 439,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_overflow.scene",
+      "sha": "c0001702c41f71164c51fb9d3aaaf689fdc9b7f5",
+      "bytes": 563,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_panel_empty.scene",
+      "sha": "8c34f9875bf05abba508eb4c9ca4932c41770aee",
+      "bytes": 287,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_panel_empty_place.scene",
+      "sha": "8b89dcf1eb51c93253758f4bb5e700d45c815b0a",
+      "bytes": 262,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_panel_from.scene",
+      "sha": "f41841791cad11aba26516d8683b39803468c7af",
+      "bytes": 512,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_panel_index8.scene",
+      "sha": "0250787cdb0eaea159a792b0a4c690f5adf38e33",
+      "bytes": 268,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_panel_odd_gap.scene",
+      "sha": "bc3f11ef4281cf71002c9f7531dbd2096ac0b808",
+      "bytes": 195,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_panel_overflow.scene",
+      "sha": "a8ead6c249ffd5ffe4779d79d250d2e3bf7d30d5",
+      "bytes": 242,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_panel_shrink.scene",
+      "sha": "14e504554070e7d1dc3550f98235d1bd3ee54e84",
+      "bytes": 891,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_series_count0.scene",
+      "sha": "08d9eaa5a3c39c437d35fce96ce5f3305141510c",
+      "bytes": 159,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_series_out.scene",
+      "sha": "83cc8c50b87473d06a77c58b43a6bbe15bb2c2bc",
+      "bytes": 307,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_series_step0.scene",
+      "sha": "986dd0eb7cff33b66ea0a40314242c92ce5227fa",
+      "bytes": 192,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_grid_twoline.scene",
+      "sha": "3a0359d6dc614de36492ef42d61dcf144c5b22df",
+      "bytes": 637,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_gridref_midline.scene",
+      "sha": "90316922a7034e75b6666eeff1842bc81ca0bced",
+      "bytes": 353,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_gridref_no_support.scene",
+      "sha": "4050bb6a87732fbab16825055c42257fc34f8477",
+      "bytes": 157,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_gridref_wrong_axis.scene",
+      "sha": "4e193963f799bdecf2ba758ef74dcf746d5fe357",
+      "bytes": 396,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_gridref_wrong_face.scene",
+      "sha": "d54cb3ab421f11be3faa3ae6c93cf3ab5ef1fc74",
+      "bytes": 448,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_hole_anchor.scene",
+      "sha": "46972731d0b20a06d784a5060744ff76ed8c219f",
+      "bytes": 800,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_hole_bottom.scene",
+      "sha": "e9eed56513dc0d20c60a4846f55ff4a1a0239c3d",
+      "bytes": 548,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_i19_place_order.scene",
+      "sha": "abb6e4f98d16e3e72dc4de345371888c60af7195",
+      "bytes": 694,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_i8a_confirm.scene",
+      "sha": "59c26a0fb274c7adc044303604c869f424e3c475",
+      "bytes": 636,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_place_through_short.scene",
+      "sha": "bc993b8c66ef9270b13fd69e28a5ef4e68c77313",
+      "bytes": 431,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_rect_only.scene",
+      "sha": "b41b93285e34a4f7fc105aa02787a00b66779a17",
+      "bytes": 189,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_rect_stops.scene",
+      "sha": "17dd0067108eefcbbf8231708c23a8d0d7b8f5d9",
+      "bytes": 564,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_stop_ambiguous.scene",
+      "sha": "83dfc07fb7a6c64b6482b68aeee769f41a51f73e",
+      "bytes": 526,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_straddle.scene",
+      "sha": "197aaad59edc94c893672956c0f5a78f85bb0900",
+      "bytes": 448,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_straddle_hi.scene",
+      "sha": "37ed380b3dcd4af04a9e1467d857b6f353770c90",
+      "bytes": 890,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_two_holes.scene",
+      "sha": "ed6295ab4c39d3d0cb1378e0951ddb7f6a37741b",
+      "bytes": 578,
+      "source": "existing-export"
+    },
+    {
+      "path": "_edge_upper_seg.scene",
+      "sha": "79df4db2e582812b123feb1908dde6e04fd28246",
+      "bytes": 473,
+      "source": "existing-export"
+    },
+    {
+      "path": "_i11_two_surfaces_same_uv_accept.scene",
+      "sha": "1d0aa839fb2cfa695d8ca38c4225e164d68ef670",
+      "bytes": 1182,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_beam_diag.scene",
+      "sha": "32343ba62d52ccf32febd80465b236a79e7d5433",
+      "bytes": 309,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_col_noz.scene",
+      "sha": "0fd806cdc462a3c81c7c5cc3b203d184e006343a",
+      "bytes": 166,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_col_outside.scene",
+      "sha": "9a51a34f72a365322ad19b369873c5b37e70919e",
+      "bytes": 315,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_col_overlap.scene",
+      "sha": "13feb5d8c5fdd82e88a8d5df823ce882dcff4695",
+      "bytes": 377,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_edge_touch_only.scene",
+      "sha": "8f60b06ea33be476a1a789f30d5cf85865ce4dc7",
+      "bytes": 553,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_free_hole_end.scene",
+      "sha": "bdcbd798a0e941dd22263bbd3cbc15eaf9c58a94",
+      "bytes": 564,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_grid_dup.scene",
+      "sha": "596626cbdb7a1d2ed473d4a4fcaff354af1d2abe",
+      "bytes": 244,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_grid_panel_edge.scene",
+      "sha": "cb3c3f8fc2bb09fa0888d6a1f4063a6f7bf13e4d",
+      "bytes": 411,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_neg_hole_ref.scene",
+      "sha": "284b8c93107770fa58d23b98cafbcac9ce606960",
+      "bytes": 276,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_notch_straddle.scene",
+      "sha": "fb54fff6affa65496fd41cd3c0242abb8c62e261",
+      "bytes": 232,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_reval_free_hole.scene",
+      "sha": "ed7ae17aad168e636067907d53aa3e734520fdae",
+      "bytes": 706,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_through_boundary.scene",
+      "sha": "2f8646833690c9abf811652f169e6b8ca619194e",
+      "bytes": 533,
+      "source": "existing-export"
+    },
+    {
+      "path": "_mut_zero_len.scene",
+      "sha": "f2ef3eb8c9c0be7ea44415b9e7afa0ce7954e2df",
+      "bytes": 99,
+      "source": "existing-export"
+    },
+    {
+      "path": "_p2_source_navigation.scene",
+      "sha": "05f864071c16083427f990e8e16f00e6df9706cd",
+      "bytes": 216,
+      "source": "existing-export"
+    },
+    {
+      "path": "_rc_beam_cross.scene",
+      "sha": "0f8bc89c5e32cafeee1ad1080e08bac537dde0f9",
+      "bytes": 635,
+      "source": "existing-export"
+    },
+    {
+      "path": "_rc_beam_edge.scene",
+      "sha": "be16b70c9ac6fc24a1fea23bb42b4a80cf6fb0ff",
+      "bytes": 620,
+      "source": "existing-export"
+    },
+    {
+      "path": "_rc_col_corner.scene",
+      "sha": "d19816cdbfd3654bc1c88dd05b6a6f07b1608fe8",
+      "bytes": 607,
+      "source": "existing-export"
+    },
+    {
+      "path": "_rc_col_free.scene",
+      "sha": "15018e6b4676e0a9b77d8534941153ec3b05ae42",
+      "bytes": 745,
+      "source": "existing-export"
+    },
+    {
+      "path": "_rc_col_wall.scene",
+      "sha": "88b371f0f89bf428275883ce6f7636099d7642db",
+      "bytes": 600,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_axis_boundary_first.scene",
+      "sha": "ac38d2dd9a19bc3f807448ab4047fc3be76c4cc3",
+      "bytes": 442,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_axis_fallback.scene",
+      "sha": "ac38d2dd9a19bc3f807448ab4047fc3be76c4cc3",
+      "bytes": 442,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_axis_second_primary.scene",
+      "sha": "ac38d2dd9a19bc3f807448ab4047fc3be76c4cc3",
+      "bytes": 442,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_between_priority.scene",
+      "sha": "5555937f55b103c05d09a511cc67563665217572",
+      "bytes": 535,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_cover_short.scene",
+      "sha": "2f6e6526724858ea56750bbdb43dc855b5522cb4",
+      "bytes": 176,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_ext_stop_primary.scene",
+      "sha": "8808b9eac43b1f97a72bf3bab8c569685790cf10",
+      "bytes": 1368,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_priority_convex.scene",
+      "sha": "5ecb2f2f7c815ba5946113245a389182ad4b1154",
+      "bytes": 186,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_priority_ext_custom.scene",
+      "sha": "ff8e713953c2382d9bbc73914ac1b5ff5525aaae",
+      "bytes": 1631,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_priority_ext_primary.scene",
+      "sha": "2fcc9e258f18dbb93365684cc72ad043ed5c8d15",
+      "bytes": 975,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_priority_mutant.scene",
+      "sha": "10f18788011e4b3cda6339a00cdf2309840c990b",
+      "bytes": 434,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_priority_primary_rc.scene",
+      "sha": "a04345b4dedefe38d12bb324299499a8df45e3ad",
+      "bytes": 439,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_priority_primary_secondary.scene",
+      "sha": "abb6e4f98d16e3e72dc4de345371888c60af7195",
+      "bytes": 694,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_priority_secondary_rc.scene",
+      "sha": "88b96a6a0d8ea917e365dfcca3ea46531340d18e",
+      "bytes": 425,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_rc_boundary_ok.scene",
+      "sha": "560f37a834793ddb3d63dfad6258656ef1df3b13",
+      "bytes": 459,
+      "source": "existing-export"
+    },
+    {
+      "path": "_role_rc_custom_reject.scene",
+      "sha": "645f0f6c5e75f0cb812a734483b77e4d9b43ff26",
+      "bytes": 480,
+      "source": "existing-export"
+    },
+    {
+      "path": "_s1_p3_alcove_side_boundary_extension_accept.scene",
+      "sha": "6ebd6ccac6448324054e44b338b1b157a4b8da80",
+      "bytes": 1336,
+      "source": "existing-export"
+    },
+    {
+      "path": "_s1_p4_alcove_wall_primary_cut_priority.scene",
+      "sha": "8eb8906a759e5fb7d75400a0cb70dd398376287e",
+      "bytes": 1210,
+      "source": "existing-export"
+    },
+    {
+      "path": "_s1_p8_l_room_primary_through_reflex_extension.scene",
+      "sha": "301f326fe39b589a01e2b2d82191ffeeb88a3fb3",
+      "bytes": 1056,
+      "source": "existing-export"
+    },
+    {
+      "path": "_s1_p8b_l_room_primary_through_reflex_extension_hi.scene",
+      "sha": "a37964d885a0e847c71118f4a84e68de705be1fe",
+      "bytes": 858,
+      "source": "existing-export"
+    },
+    {
+      "path": "_s1_p9_l_room_custom_inner_wall_accept.scene",
+      "sha": "79410d4c42862bd78bbbb6602b0ea28b57aee7be",
+      "bytes": 1409,
+      "source": "existing-export"
+    },
+    {
+      "path": "_s7a_flush_inside_accept.scene",
+      "sha": "0a149b321f137fafda745bdfa0ed24a15d971c1c",
+      "bytes": 1247,
+      "source": "existing-export"
+    },
+    {
+      "path": "_s7b_poke_out_1mm_i5_reject.scene",
+      "sha": "5aadf01a8579953151e5cec33d0cf2ac3874860f",
+      "bytes": 1092,
+      "source": "existing-export"
+    },
+    {
+      "path": "_s7c_non_boundary_end_on_outline_cut_priority.scene",
+      "sha": "a05aa04f90d028b1e7fde5df172002bae521fdf5",
+      "bytes": 880,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_ambiguous.scene",
+      "sha": "83d801b9031dbef35f5e106df196e93fb20d1380",
+      "bytes": 348,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_between.scene",
+      "sha": "ae579301ec655201eac1053f3256a1e054ed5f6a",
+      "bytes": 778,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_collide.scene",
+      "sha": "241f03fe4e211da804a0bc6d2e3dbca2562680d8",
+      "bytes": 428,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_fixed.scene",
+      "sha": "3797116db3da46becbff807745feb4ef0df38b43",
+      "bytes": 541,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_free.scene",
+      "sha": "56a497b2941078655b6eaca8acdec44838677212",
+      "bytes": 475,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_grid.scene",
+      "sha": "9ecd4862f3caf4d5440eea428a5c980dd72a5b03",
+      "bytes": 544,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_grid_panel.scene",
+      "sha": "8e064f790859c756c2f933b5c65b415b027bc5ad",
+      "bytes": 645,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_grid_redeclare.scene",
+      "sha": "2e8eca3d612c3507cd5feeb5fb559057de655ab1",
+      "bytes": 591,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_grid_redeclare_series.scene",
+      "sha": "050b7756ab1fce6bc1c040b9185a17c8aae0d5b5",
+      "bytes": 406,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_grid_series.scene",
+      "sha": "defa12f36a7f97cb95408e2d3704ce54f22fc13e",
+      "bytes": 689,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_hole.scene",
+      "sha": "064c6447d48d043e2340c4239fe48a9a523b83e1",
+      "bytes": 812,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_hole_auto.scene",
+      "sha": "05f2ae9a9f909fa761e9cb0f59f8dccd64bf5214",
+      "bytes": 733,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_lshape.scene",
+      "sha": "b6e58c630c184854ffd7103db279017d2192617a",
+      "bytes": 635,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_tx.scene",
+      "sha": "8cb5f5d87d77c9eb0f2141d2a8a3a2ed12b9f811",
+      "bytes": 395,
+      "source": "existing-export"
+    },
+    {
+      "path": "_test_tx2.scene",
+      "sha": "1b64957042b937459ccfd002f9289b6de37b4d47",
+      "bytes": 403,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_d19_subgrid_cell.scene",
+      "sha": "2c8b4afba99cd9342d8f2ddbdb2234b4955f9b06",
+      "bytes": 761,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_d28_engineering_sources.scene",
+      "sha": "2daec7f2a94464b2f602a80d24afbff5c28a5991",
+      "bytes": 2100,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_d29_grid_system.scene",
+      "sha": "32339cfafe0b7e1ece4b785a710e96e1e4a1852b",
+      "bytes": 627,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_d2_wall_frame.scene",
+      "sha": "e19f75c65d896478af88d6dbc61be147bc9b609f",
+      "bytes": 797,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_d30_infinite_grid_binding.scene",
+      "sha": "902a2bab224667ab08cd48f0edb136eff1014e57",
+      "bytes": 804,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_d31_parameters.scene",
+      "sha": "b71c9471cd78106b3dd6d1183d84e844a1a476a1",
+      "bytes": 1622,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_d6_guide_segments.scene",
+      "sha": "9bc031801d7b45c0c7c3d9ed6855e3107383e7f3",
+      "bytes": 636,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_d6c_datum_shared.scene",
+      "sha": "e5be8a4dd73381200b762f1acc94dff8ea17e7bc",
+      "bytes": 1025,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_i13_odd_width.scene",
+      "sha": "fb55bae78b4e6f22e9c20889db8b89d0e162a164",
+      "bytes": 608,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_i35_engineering_zero_panel.scene",
+      "sha": "0d9a333fac11d4a2b8e7c8f6cd637220401bd82e",
+      "bytes": 2180,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_i37_grid_system_missing.scene",
+      "sha": "e72cb657e75f91d59c763d64685b5b532001d4bf",
+      "bytes": 183,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_i38_fractional_geometry.scene",
+      "sha": "4905ff7425fd0d660a60598f29ef2836c9f6b8c0",
+      "bytes": 1735,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_r19_edge_primary_2560.scene",
+      "sha": "6f5aca35c9ad81360f5bd63479a95319bc5d7c0f",
+      "bytes": 720,
+      "source": "existing-export"
+    },
+    {
+      "path": "_wit_r6_span_cells.scene",
+      "sha": "d5124ddd543cc3ab7075201b8ace8bf1aca4e352",
+      "bytes": 1068,
+      "source": "existing-export"
+    },
+    {
+      "path": "ceiling-a.scene",
+      "sha": "4494f7594992c28c09ee6f54d3a2d6b77e833e8b",
+      "bytes": 370,
+      "source": "existing-export"
+    },
+    {
+      "path": "demo-two-timbers.scene",
+      "sha": "7276e1f445259359ea0e22afb8fef4b28a01575d",
+      "bytes": 563,
+      "source": "existing-export"
+    },
+    {
+      "path": "room_a.scene",
+      "sha": "4494f7594992c28c09ee6f54d3a2d6b77e833e8b",
+      "bytes": 370,
+      "source": "existing-export"
+    },
+    {
+      "path": "room_box.scene",
+      "sha": "5a111afe88bc38b703c82cba75a00577e2f010cd",
+      "bytes": 466,
+      "source": "existing-export"
+    },
+    {
+      "path": "room_full.scene",
+      "sha": "9f9f3419466d3fb44d7e7502d176dc9b87e41d1c",
+      "bytes": 982,
+      "source": "existing-export"
+    },
+    {
+      "path": "subgrid-local.scene",
+      "sha": "48f702311fa62eab4738bf847d2c6ec4e1164c46",
+      "bytes": 852,
+      "source": "existing-export"
+    },
+    {
+      "path": "公理層.md",
+      "sha": "3d30411cc29bd7d0b86a82bcb62d3639388f89bc",
+      "bytes": 387655,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/axiom_matrix.py",
+      "sha": "0eec6db26a6200e678214a0d0910866e9c076439",
+      "bytes": 12410,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/sync_axiom_reader.py",
+      "sha": "69a09fdede84f778eab6cbb818a08db45e42abaf",
+      "bytes": 123713,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D10a.svg",
+      "sha": "0052a0c2df763b9cfe519acbc215d12182bfc635",
+      "bytes": 13644,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D11.svg",
+      "sha": "a1e01978456e1dbdc31ac9dc781708f3e9a08f07",
+      "bytes": 8591,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D15.svg",
+      "sha": "d1de97bf6675c5ac6e0ad8f364c40b3daed4b377",
+      "bytes": 21406,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D16.svg",
+      "sha": "49f6843615e361b082e3745708a28c3e374e3c31",
+      "bytes": 10813,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D17.svg",
+      "sha": "cd8c3e4889810bfb419f121885df6632a83c016f",
+      "bytes": 13055,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D19.svg",
+      "sha": "ac4979908189bdd41c68e33346b43d746d24aa43",
+      "bytes": 5255,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D2.svg",
+      "sha": "77f52adde610dbaebe5f9f9e6c9b45493986a402",
+      "bytes": 10747,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D28.svg",
+      "sha": "c4d89c37b88e7eb1a8008d6547be0ddc50f57732",
+      "bytes": 4730,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D29.svg",
+      "sha": "abf9b7bf43b9572c9abbbcf994b1b7d92546643c",
+      "bytes": 6486,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D30.svg",
+      "sha": "c9ec3381efc753086ebff93d4b087c4687d2a2cd",
+      "bytes": 6490,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D31.svg",
+      "sha": "c55dcaef3e172e50472ab9b5a99842362e9001a6",
+      "bytes": 4910,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D6.svg",
+      "sha": "7f755dead561df734fc04de51d6f3059aa8e6853",
+      "bytes": 4562,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/D6c.svg",
+      "sha": "85adfe974aa87242a1896716f8a912fdc80c06b7",
+      "bytes": 11701,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/I13.svg",
+      "sha": "4e45511afb9fec1cfa17fdd12f6935069d7caff9",
+      "bytes": 10653,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/I19.svg",
+      "sha": "264d420e81258c1c1d795782673181adb07ec02e",
+      "bytes": 8116,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/I22.svg",
+      "sha": "c6d5f277ec26d4fbea4be3fe12db99257bc13847",
+      "bytes": 10819,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/I25.svg",
+      "sha": "9a8a84e9421cee3a1716c15af6db72ab7d279b09",
+      "bytes": 5275,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/I35.svg",
+      "sha": "d8fd6b57f141a211331449f70085d427b823293d",
+      "bytes": 4372,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/I37.svg",
+      "sha": "7c558dc0f244753626fd2987a13e107be093c2d0",
+      "bytes": 4338,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/I38.svg",
+      "sha": "3ebdc93520e29090034a9440bcb546b0f511778e",
+      "bytes": 4938,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/I39.svg",
+      "sha": "009730b5f7a393122277ea708758a48186b349c7",
+      "bytes": 4938,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/R16.svg",
+      "sha": "93fdd5bf725eccf8b4f5f4533b069f6c7b3aec06",
+      "bytes": 6131,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/R17.svg",
+      "sha": "9a746345e8fae45fd7da296f8cc34a2e5f0a7c6b",
+      "bytes": 7318,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/R19.svg",
+      "sha": "3de13dfed621c723e450488a81fd5630d370744c",
+      "bytes": 16530,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/R21.svg",
+      "sha": "6d64b21f3df94ce42bcc9313a01aa05de8f2e87b",
+      "bytes": 16612,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/R23.svg",
+      "sha": "9ae2662434d6ca24735e45a12f3674ab1af300d3",
+      "bytes": 5278,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/R31.svg",
+      "sha": "ca7cd262efe2b4117ee02f3079a3ce611bf68ed2",
+      "bytes": 4715,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/R32.svg",
+      "sha": "016ab31695290746dc8e801b741345bf26e61012",
+      "bytes": 6493,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/R33.svg",
+      "sha": "a7cf4a2835b6807e83b76aabad9d21db8b879fee",
+      "bytes": 4927,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/R6.svg",
+      "sha": "0aae404591d56839c01ab8eea379de86d46d07b3",
+      "bytes": 15219,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/R7.svg",
+      "sha": "e8957f29acebd33bc7706916b336a240097ea2b8",
+      "bytes": 6048,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/witness/manifest.json",
+      "sha": "4db7a6cac6410ef4abbe111b8032c80aad995478",
+      "bytes": 7088,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/公理層-白話.md",
+      "sha": "38b1ace645c84054a833269a41091bfb80b60740",
+      "bytes": 194521,
+      "source": "existing-export"
+    },
+    {
+      "path": "tests/mutate.py",
+      "sha": "6125ffafbdf34049da9ac24c8d4496293133d160",
+      "bytes": 153679,
+      "source": "existing-export"
+    },
+    {
+      "path": "tests/test_axiom_reader.py",
+      "sha": "87b68697d4a81639c087fb17b4fccef082cf9591",
+      "bytes": 69867,
+      "source": "existing-export"
+    },
+    {
+      "path": "current_geometry.c",
+      "sha": "ee6277ab1bbb6f2de444420b88f671e5de0fc1e5",
+      "bytes": 423570,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/kernel_unity.inc",
+      "sha": "ab266f20113d83239283faa55f9bc755e0319341",
+      "bytes": 1440,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/codec.h",
+      "sha": "c45d028024ff6e58897558d1dd03c20e193d2218",
+      "bytes": 2393,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/exact.h",
+      "sha": "8046e2e1923810710df412e9cf290c3aed7b511c",
+      "bytes": 1104,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/types.h",
+      "sha": "1942edd61798d9edafc89682b33ccfe7b38dc442",
+      "bytes": 394,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/geometry.h",
+      "sha": "3b91ec7f17ecae540527ced17d1e6a2daec21899",
+      "bytes": 5583,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/clip.h",
+      "sha": "d768fef9e4eb43296629c8f73ff252e24ed74655",
+      "bytes": 1597,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/grid.h",
+      "sha": "24d02d170e1a2b7f15af9d4ab7508f1c6ae058c2",
+      "bytes": 2696,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/parameters.h",
+      "sha": "e991adb2069be7da02b164a5462d6a066d98d2d9",
+      "bytes": 6267,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/parameter_sources.h",
+      "sha": "3853bf9d591b733dfdfb04c533bbd4236a11c504",
+      "bytes": 3907,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/source.h",
+      "sha": "40d5f66a5f375106cb4c4406de5a567f25e34dc5",
+      "bytes": 5858,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/linear.h",
+      "sha": "5b4335616ccbef1678d79e901271e59337cfa5ca",
+      "bytes": 1619,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/named_values.h",
+      "sha": "2252ba3cbf25619457905f39c3ac32ac9e3e9dd1",
+      "bytes": 891,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/datums.h",
+      "sha": "50be94aca3e3fa99d8918b0b1f47a44e2292dc49",
+      "bytes": 1829,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/candidate.h",
+      "sha": "ecc0d88a3772fe79f75d44ecbbf217482b82e6d6",
+      "bytes": 4366,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/placements.h",
+      "sha": "19f96cc42adbbef565d1d82e470b49618cb128e3",
+      "bytes": 3593,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/regions.h",
+      "sha": "b3c21ab7418a8476d0a3c07cc399f2d8b9693eae",
+      "bytes": 3901,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/placement_sources.h",
+      "sha": "2935cc739f8c57287507d0e818a5f9054193d9f8",
+      "bytes": 3775,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/versions.h",
+      "sha": "a5089a717d88f8e8b391d45793ba0380dc3bca63",
+      "bytes": 5439,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/region_key_sources.h",
+      "sha": "8c6a62dd3e6fe39483befd294e5be2d3b49b9a87",
+      "bytes": 2876,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/linear_definition_sources.h",
+      "sha": "afe43a5a07a3d1659cef9b20c35238ec00109821",
+      "bytes": 2013,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/guides.h",
+      "sha": "2efc3fe58a3a580d95435f9500116da80e055323",
+      "bytes": 3116,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/version_sources.h",
+      "sha": "2d5e5c25e736a941d43052dd5f13e1399107e12f",
+      "bytes": 2496,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/grid_store.h",
+      "sha": "b17f44fd5d0f5c87fc318da6f305ae65cfa96d02",
+      "bytes": 8400,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/enclosure.h",
+      "sha": "56365a2bfedcc2d8fae9413a3bc7fc516c3de740",
+      "bytes": 3604,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/enclosure_sources.h",
+      "sha": "be76a232dbcc4950d36e6a1b14fb76a70cc2fcd4",
+      "bytes": 3799,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/document.h",
+      "sha": "527b3f63f36c7410855f7d400049e9410da43c61",
+      "bytes": 2016,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/codec.c",
+      "sha": "875ac625dc35384f1907d8d2671afce6f944c1ff",
+      "bytes": 24181,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/exact.c",
+      "sha": "49d76ea6005ebcc3afbde5122368284d2a6f3996",
+      "bytes": 3243,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/geometry.c",
+      "sha": "61221a6cbb0c39d1971836fc39769a36195d2c6d",
+      "bytes": 29994,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/clip.c",
+      "sha": "47a99f85aa8a4781d22627cddd0a258549a50b56",
+      "bytes": 7551,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/grid.c",
+      "sha": "694149d1b4ed5266ee6d7ee7fc8063b36dc53311",
+      "bytes": 8062,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/parameters.c",
+      "sha": "bfa16cc046d7633791cd4043f9e4b2bd3987fa8c",
+      "bytes": 18594,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/internal/parameter_store.h",
+      "sha": "d3275f1c0d71aee598321a1f8f4346f47f8a1535",
+      "bytes": 453,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/parameter_sources.c",
+      "sha": "2c15992bb8ebcdf1d411ee4ee3089c0e1ca2d61a",
+      "bytes": 21934,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/linear.c",
+      "sha": "181cc864ad3b620ce8ae2f54a05409cb353a73ef",
+      "bytes": 4333,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/named_values.c",
+      "sha": "8da04772039b24e67005a99cf4cc7d9eea128fe2",
+      "bytes": 2105,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/internal/named_values.h",
+      "sha": "da9abca50e5e9771c27607e6e81f8661aa8a7c5e",
+      "bytes": 219,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/datums.c",
+      "sha": "1f044a02f799c44406814948345f9c3a7f0c963e",
+      "bytes": 4222,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/internal/datums.h",
+      "sha": "59864a9a6b37d77f7e7644037807dbd40ca319bd",
+      "bytes": 178,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/source.c",
+      "sha": "9c263fd246d365af89edd8e54adb34e16f2dc3c8",
+      "bytes": 24464,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/candidate.c",
+      "sha": "6e676a67066780a3b9e022f2de0d5928ca64c2c9",
+      "bytes": 12611,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/placements.c",
+      "sha": "9008413e516b299caa3c91427b8938c3876b1396",
+      "bytes": 10229,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/internal/placements.h",
+      "sha": "0220141ef6aaf95ac66125fbd090c8dae28b291a",
+      "bytes": 301,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/placement_sources.c",
+      "sha": "75bf739592d3708a45de7605751401a4f853d8b3",
+      "bytes": 16248,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/versions.c",
+      "sha": "870b72e80c34e07aaae5bcfc3d9d7ea07a027c1e",
+      "bytes": 14772,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/internal/versions.h",
+      "sha": "16fa3832206c3823f9dbd17ec7b075a72a8dff2b",
+      "bytes": 704,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/regions.c",
+      "sha": "49f967ea2d8f04fab0cd9fbce13d112248fb26f4",
+      "bytes": 11576,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/internal/regions.h",
+      "sha": "88e6b62966577863ab1fb45d6aef2ba80b76f488",
+      "bytes": 410,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/region_key_sources.c",
+      "sha": "373f70f28a8a2afc5b2f0d2e0a39d751995a0c66",
+      "bytes": 9853,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/linear_definition_sources.c",
+      "sha": "a52d6b97df0e222f02c2fcd1e3879a4075501ed4",
+      "bytes": 11033,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/version_sources.c",
+      "sha": "1ad53bec2f8b31c760f131b32a0da362e88c6a06",
+      "bytes": 11550,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/guides.c",
+      "sha": "18adf993bc94ce5ede38b782c5de87ed747936e7",
+      "bytes": 6022,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/internal/guides.h",
+      "sha": "5d89c4c359df3a9b7d33ce2664d61676a4f3414e",
+      "bytes": 181,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/grid_store.c",
+      "sha": "079f1d87a46dae5d950669d3e7806ad601dd68f4",
+      "bytes": 24006,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/internal/grid_store.h",
+      "sha": "042a38c1342ed0e0b098fc37015ea160415103e5",
+      "bytes": 301,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/enclosure.c",
+      "sha": "611f2bf8d6d908df9853d311a1563145d5348018",
+      "bytes": 7871,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/internal/enclosures.h",
+      "sha": "27d052fb8f96383b01ef76ce24878305c7dac368",
+      "bytes": 273,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/enclosure_sources.c",
+      "sha": "0dbb0d9b0f32e23fc795cf9bb0f8a8ab90247836",
+      "bytes": 17213,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/document.c",
+      "sha": "ce93ad1234c1666c2508787ed35dcd5b6b01372a",
+      "bytes": 2636,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/kernel/internal/document.h",
+      "sha": "7e749fdd27088148d83e8935c794f1bca7b4a1ed",
+      "bytes": 897,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/legacy_json.inc",
+      "sha": "94f36f2edbb09697b513d11aed4b3f07eff94f17",
+      "bytes": 664,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/woodworking_unity.inc",
+      "sha": "4b281d60d633c2678a2591945a5a898b920d6875",
+      "bytes": 4344,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/members.h",
+      "sha": "391817b722b60fa3e8bf00ba1257fb10f2454a28",
+      "bytes": 2232,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/supports.h",
+      "sha": "13dca465a25dd576e0fb501b47cd5ee958f753fa",
+      "bytes": 2727,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/contacts.h",
+      "sha": "081cb5b0e33a181ed718faf5a71eab439c507c3f",
+      "bytes": 1670,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/contact_world.h",
+      "sha": "78cbc9d8a19832ec31a9e2d9a45733f82a963d38",
+      "bytes": 4203,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/domain_values.h",
+      "sha": "b731a7516152f4d2d26e45362c60a678c05ff188",
+      "bytes": 691,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/boundary_policy.h",
+      "sha": "3a5af9b793c09418dcc2e64957e789cb0979fdeb",
+      "bytes": 926,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/contact_sources.h",
+      "sha": "837968fa4dd66ccccb42450ac4f3d1498b441932",
+      "bytes": 2853,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/cut_list.h",
+      "sha": "bf76bd758c9b39ff39dad2da2d0d864f8f127968",
+      "bytes": 787,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/member_declaration.h",
+      "sha": "8a7893bfaf87ed3263413590acd295228749f188",
+      "bytes": 894,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/definition_sources.h",
+      "sha": "409fc90f011f40d36947e8700407d0e153495f18",
+      "bytes": 2767,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/document.h",
+      "sha": "979fd1209aad186b34258da5417828453ca1877d",
+      "bytes": 1831,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_application.h",
+      "sha": "68f357e94db5fb3c121185f0b0d80cdd89e7e547",
+      "bytes": 11800,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/engineering.h",
+      "sha": "e943995157d0b0f7bff9fdaed33c5e8ad3f3f275",
+      "bytes": 10766,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/member_placement.h",
+      "sha": "8da23bf549b5c32df38c32a27af27027d87eecc0",
+      "bytes": 1549,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/member_reference.h",
+      "sha": "ad527fd6812052198e7ca63bf26e1a9b1ec308ac",
+      "bytes": 7247,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/obstacles.h",
+      "sha": "aee726f7ae030f6bf802bf080a19c9b3a708943e",
+      "bytes": 682,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/section_profile.h",
+      "sha": "722f4a73f975b0ebb21dd22dceb756350b602e1c",
+      "bytes": 6289,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/assembly.h",
+      "sha": "b1a79caad41012855130c0a4402b2b2444ab3a45",
+      "bytes": 11471,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/finish.h",
+      "sha": "36f3b38bb4733a033163cb4d8554fa0bcab39f79",
+      "bytes": 6537,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/panel_layout.h",
+      "sha": "1422c924329662b30b05a39e2c775a3a6fac24b3",
+      "bytes": 1566,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/world_validation.h",
+      "sha": "25ebc37a177aff2646e957ff9903e30821fd54f0",
+      "bytes": 2380,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/engineering_sources.h",
+      "sha": "1f00edaa21f9c006a4702d4f02ea8693fdfff002",
+      "bytes": 3759,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/engineering_operations.h",
+      "sha": "1c4bbe0914732bf238bd0d629ce69a48d17c8632",
+      "bytes": 1359,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/panel_support.h",
+      "sha": "8da3ff0861ed7516f650fb44b728118b91fdccf0",
+      "bytes": 1440,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/section_profile_sources.h",
+      "sha": "a3b8c690b1bce3c3ad148e4492a82c259b634c4b",
+      "bytes": 2772,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/assembly_sources.h",
+      "sha": "c9f6c2b5316aa4d08dfc2344cd34fbf51e7da536",
+      "bytes": 3672,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/derived_placement.h",
+      "sha": "9fc7a6e22a664853b0c9907aa7752ba6aad10d4e",
+      "bytes": 3282,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/finish_sources.h",
+      "sha": "3473bae51b631e1cfc3e3a8b5a1f2cd0cfd6db66",
+      "bytes": 3568,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_sources.h",
+      "sha": "11aa8a87a943269ba999e35e9d7e3ee4770065f8",
+      "bytes": 3473,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_definition_codec.h",
+      "sha": "8837edb8c2953020971140738ef07d145b7ad5bf",
+      "bytes": 3186,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/members.c",
+      "sha": "3a7622d4ef12e231b7016acfb23f605a80517ebc",
+      "bytes": 3533,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/supports.c",
+      "sha": "f1f1a6ab682f5144ac8a39e1f099b0cc6611285e",
+      "bytes": 4658,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/contacts.c",
+      "sha": "74e65bb183bd9ada91b6e6a498edddd417030e88",
+      "bytes": 3301,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/contact_world.c",
+      "sha": "58627b30080b162025b6986083019f70cbeb3186",
+      "bytes": 27312,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/contact_sources.c",
+      "sha": "4291a00dee1d97243b5f236085308d3b079cea5f",
+      "bytes": 15517,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/cut_list.c",
+      "sha": "9a24e965c0cb76d2fea00e710c176ba1f1bdf505",
+      "bytes": 2308,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/member_declaration.c",
+      "sha": "3a9ab68eed7680ea4c7a7526cfa3b1980ff879bb",
+      "bytes": 2335,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/definition_sources.c",
+      "sha": "cec25676981e7f5e773d721c5599f4b4ea967cc5",
+      "bytes": 17633,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/world_validation.c",
+      "sha": "b60d5c7dd5a000520ed78e8beb8305bc4dcd80e0",
+      "bytes": 8468,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/boundary_policy.c",
+      "sha": "a376338a00927f7e02c232a715d86554afd462c9",
+      "bytes": 162,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/engineering.c",
+      "sha": "bfa0ea7baf00758c1b14c523ac8b2a376c877cd8",
+      "bytes": 46325,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/engineering_sources.c",
+      "sha": "32005372b97ec324fd166336d4441322d71eb83c",
+      "bytes": 34869,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/panel_layout.c",
+      "sha": "6dd14556b0637b40da185aba540f54279db4a682",
+      "bytes": 6045,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/panel_support.c",
+      "sha": "4eae0988c03c27327222a83e61d9813ed45677cf",
+      "bytes": 7069,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/section_profile.c",
+      "sha": "7d80bea2288bf9c311700a332218a1de1c79edcb",
+      "bytes": 24441,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/section_profile_sources.c",
+      "sha": "4fe9c5fedce1bc58e15944968c46960958d7c0cf",
+      "bytes": 29343,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/assembly.c",
+      "sha": "f0d9132d3cbb603e59a5b681a576dc277e40b33c",
+      "bytes": 80401,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/assembly_sources.c",
+      "sha": "eeeb4020078c4770ec4e00ff3f51acfe327df983",
+      "bytes": 50855,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/finish.c",
+      "sha": "4545ac42639e3c6c11634574fed7c5a90e9c9dd5",
+      "bytes": 28866,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/derived_placement.c",
+      "sha": "1f4b9e631efcf2d1fb0c951dae7fa6dd333fe995",
+      "bytes": 18770,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/finish_sources.c",
+      "sha": "6e526adf1fc40e66d61a01f8996103022745275a",
+      "bytes": 41102,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_application.c",
+      "sha": "0c4335154eac960be54027cdbb9068823f4362a9",
+      "bytes": 38662,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_sources.c",
+      "sha": "51d5466672a7786d4bfaa13db929d2d9808133de",
+      "bytes": 45700,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_definition_codec.c",
+      "sha": "30196eaf2887d3d0a7fd1439bf8988753061c6a6",
+      "bytes": 19138,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/member_reference.c",
+      "sha": "b981ec935b88be01940b70992db5f055ffc2130f",
+      "bytes": 36260,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_cells.c",
+      "sha": "f303dc99d3403a74109ef50233e2e68e44333fad",
+      "bytes": 22965,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/grid_rules.c",
+      "sha": "97209e2c22cffeb9f0e6a5ff95915794ed469570",
+      "bytes": 13801,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-templates/woodworking/native/engineering_operations.c",
+      "sha": "de566cc6f97db741efc6bd11dd09661fa2677e72",
+      "bytes": 7119,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-app/native/document.h",
+      "sha": "b4d7f1058d45ad0ec41e6bf81ffa28d4ed80f62a",
+      "bytes": 2337,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/definition_texts.h",
+      "sha": "30514b0bd8826fc677adaa36a5de1b7132a3786d",
+      "bytes": 567,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/reference_types.h",
+      "sha": "c0e17b3ee47db9ecf2f4b50a501dd021604e2ef9",
+      "bytes": 674,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/parameter_types.h",
+      "sha": "f3303a385f4b8d72935b464451b3f3b132b84194",
+      "bytes": 629,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/engineering_types.h",
+      "sha": "9ce94d4e875d18e7e90d9cd884e6941bf9f8edff",
+      "bytes": 121,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/assembly_types.h",
+      "sha": "faecb721a523091470ce1143c106148fa708322d",
+      "bytes": 205,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/section_profile_types.h",
+      "sha": "fcbe21d079678fd32aa6f306f845d1227b677490",
+      "bytes": 137,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/finish_surface_types.h",
+      "sha": "631d79d8530be15a1d24144f4e76fb18f7d99915",
+      "bytes": 134,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/panel_layout_math.h",
+      "sha": "a95e78ab7869e5a7e4f563cacacf2e8a68fc4f1a",
+      "bytes": 652,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/grid_lattice.inc",
+      "sha": "433cf093a57fdffb91ebfaa764f20b811a66aed5",
+      "bytes": 2943,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/subgrids.inc",
+      "sha": "118a07d29ad5c7bb7c5968e1c90654397bc695ac",
+      "bytes": 5477,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/domains.inc",
+      "sha": "b8b0edc9529b8e344a082e018756e49da88603f5",
+      "bytes": 8008,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/grid_adapter.inc",
+      "sha": "fec26910def0ba1a2841f31ebc770080de0b01f7",
+      "bytes": 1370,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/history_unity.inc",
+      "sha": "08912ef58743d2789d82fb06e213dbeba3a78cd2",
+      "bytes": 156,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/history.h",
+      "sha": "b26137668857c53277913ea3ac1a76ebaeae3dc6",
+      "bytes": 2512,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/history.c",
+      "sha": "364c5fe018a09de2672b3a5f0a839721433a12c8",
+      "bytes": 4293,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/world_candidate.inc",
+      "sha": "4aa29cfe45bab5cf613753de94a180eadc3cf744",
+      "bytes": 7605,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/candidate_unity.inc",
+      "sha": "b6ae508d736cf1cbdd9c3288f763adc2733b098a",
+      "bytes": 273,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/app_candidate.h",
+      "sha": "0bb27e32ac6f5400e2e942d9c82457a2afde77d6",
+      "bytes": 3141,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/app_candidate.c",
+      "sha": "a38b1c4cd34ace710b6ce09abf2a26bd416e8f09",
+      "bytes": 8674,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/grid_context.inc",
+      "sha": "118494567b62da47ce1b438cec59a546c89d89c0",
+      "bytes": 2969,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/subgrid_world.inc",
+      "sha": "d73c9a51e98b21e1902b6fe4ac5da1daf472ed84",
+      "bytes": 1518,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/world_validation.inc",
+      "sha": "181c0124de7e3f74981d218043f37c620a4c333d",
+      "bytes": 9791,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/grid_systems.inc",
+      "sha": "4542abe4398ff7c68a389d0df86e052253846ec4",
+      "bytes": 18655,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/subgrid_commands.inc",
+      "sha": "3c5c344cf809168478b0c7546ef83c5cf5a68782",
+      "bytes": 4794,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/parameters.inc",
+      "sha": "cadd364a23d6b64ae0037fadf84b7057899c123e",
+      "bytes": 65229,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/stagger_facts.inc",
+      "sha": "2335628f2c86448e0c54573e517467b13ec255f0",
+      "bytes": 4901,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/references.inc",
+      "sha": "72ed0ea8523aa89a5fe7d5ca402376fb53107650",
+      "bytes": 90419,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/reference_sources.inc",
+      "sha": "13edabc10a8f205f49a7fdff86d6d668388464ae",
+      "bytes": 75988,
+      "source": "shared-tree-exact-Git-blob"
+    },
+    {
+      "path": "geometry-app/native/enclosure_sources.inc",
+      "sha": "b1121c1c06c03629be9575ece26c881668aa5a37",
+      "bytes": 2790,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/engineering.inc",
+      "sha": "739999116e566eb3e05c2324e6187fe6eee9d415",
+      "bytes": 13949,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/versions_adapter.inc",
+      "sha": "f9dafe33dad0a68ea75e28c5ed66c819a72c8db3",
+      "bytes": 274,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/boundary_vertex_keys.inc",
+      "sha": "2723b0585bbc493976b18cb1bf92819accf87588",
+      "bytes": 16214,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/grid_bindings.inc",
+      "sha": "d93cd392d081da6282f2d31dcb44aef1d0e3456a",
+      "bytes": 15392,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/grid_subdivision.inc",
+      "sha": "99eaf2ff97e30441b9c04216bea1d7c2970cb28d",
+      "bytes": 10898,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/grid_subdivision_query.inc",
+      "sha": "59fcc0e1e0752668fa1ed725c97f023d60d0fa5a",
+      "bytes": 13965,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/engineering_commands.inc",
+      "sha": "18bd32062e24ea5f2a5eaf9b619a42c424f9e274",
+      "bytes": 8901,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/card_reference.inc",
+      "sha": "81f2bd1b813229aa52b1e4d93f565d8f4b79cfd8",
+      "bytes": 7907,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/assembly.inc",
+      "sha": "8b9da8584a5e7242fa1d7eeaf0859c0829a7db2d",
+      "bytes": 9793,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/assembly_generation.inc",
+      "sha": "9b7dbf7fabb3304fa6048ca187d98af7aef7ad42",
+      "bytes": 13506,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/section_profiles.inc",
+      "sha": "467e22bb5ed8fcdaa4b6e62dfa8294149f9cf431",
+      "bytes": 9343,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/section_profile_conversion.inc",
+      "sha": "7cfecc5be15f58f1f6b79605dbeb56208d13c113",
+      "bytes": 2077,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/finish_surfaces.inc",
+      "sha": "4c73880ef6a6c4bf37398a2e8019a79c84d78b7c",
+      "bytes": 11795,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/panel_fill_layout.inc",
+      "sha": "7335d1d9eab5f33ce33e09f82385507ab260590a",
+      "bytes": 2933,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/derived_placements.inc",
+      "sha": "893f4ec6d88aff17ab0648ec017683530e8f3a21",
+      "bytes": 4635,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/panel_fill_support.inc",
+      "sha": "20e99e26b64fcd95534635e0c05c6578d6297fae",
+      "bytes": 5085,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-app/native/identity_ledger.inc",
+      "sha": "13c88b7c6b376131ff543e15b3f04aab140d8746",
+      "bytes": 20269,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/subgrid_rebind.inc",
+      "sha": "abe8ff414e2508e6f056d4cd6f75faf79d9d1aa9",
+      "bytes": 2352,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-core/transactions.inc",
+      "sha": "ffdb165aa0aaedda8c31fa1e25c2fcdc5932fe7c",
+      "bytes": 78162,
+      "source": "existing-export"
+    },
+    {
+      "path": "geometry-guide/公理層-閱讀器.html",
+      "sha": "24604c636f31a37cf76072c07df000a0090a5b18",
+      "bytes": 7628926,
+      "source": "prior-exact-H1-HTTP-export"
+    },
+    {
+      "path": "tests/_unittest_runner.py",
+      "sha": "aa4c0193fd10c0f7a1aa73932e82b145786821db",
+      "bytes": 14941,
+      "source": "prior-exact-H1-HTTP-export"
+    },
+    {
+      "path": "tests/binaries.py",
+      "sha": "972615734fa48868df62c8f62651e6276c53795e",
+      "bytes": 33058,
+      "source": "prior-exact-H1-HTTP-export"
+    },
+    {
+      "path": "tests/__init__.py",
+      "sha": "679e83a8ef1077d03023bf46ed214e91574299bd",
+      "bytes": 344,
+      "source": "prior-exact-H1-HTTP-export"
+    }
+  ],
+  "missing_files": []
+}

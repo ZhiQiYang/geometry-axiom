@@ -1,0 +1,67 @@
+✔ R205D_NONRECTANGULAR_CARD_LABEL_AND_FOOTER (3.244968ms)
+✔ R205D_EMPTY_CARD_AND_INSPECTOR_HAVE_NO_FAKE_SIZE (2.691051ms)
+✔ R205D_ORDINARY_RECTANGLE_AND_TYPED_ID_STAY_COMPATIBLE (4.211336ms)
+✔ R205D_CANVAS_MENU_NAMES_DERIVED_AND_ORDINARY_SEPARATELY (2.369226ms)
+✔ R205D_CANVAS_MULTI_MENU_KEEPS_TYPED_VARIANT_NAMES (1.681288ms)
+✔ R205D_VIEW_MENU_NAMES_DERIVED_HOST (1.800327ms)
+✔ R205D_HIDDEN_ROOT_NAMES_DERIVED_HOST (2.230277ms)
+✔ R205D_THREE_VIEW_PICK_AND_ARIA_KEEP_DERIVED_KIND (2.453513ms)
+✔ R205D_OPEN_REJECTION_IS_NOT_RECTANGLE_AND_WRITES_NOTHING (1.880519ms)
+✔ R205D_USAGE_NATIVE_SOURCE_NOT_RECOUNTED_BY_FRONTEND (3.00761ms)
+✔ R205D_THREE_REAL_SLOTS_AND_CARD_REFERENCE_UNIT (1.044187ms)
+✔ R205D_RELATIONS_DEDUP_TARGETS_WITHOUT_DEDUP_SLOTS (0.830424ms)
+✔ R205D_USAGE_BUTTONS_USE_TYPED_NAVIGATION_TARGETS (0.964425ms)
+✔ R205D_USE_LABEL_FOLLOWS_CURRENT_OWNER_NAME (0.824444ms)
+✔ R205D_USAGE_NAVIGATION_BOUNDARY_IS_INSPECTOR_ONLY (1.09309ms)
+✔ R205D_USAGE_NAVIGATION_PLACEMENT_IS_INSPECTOR_ONLY (0.745064ms)
+✔ R205D_USAGE_NAVIGATION_SECTION-PROFILE (0.636591ms)
+✔ R205D_USAGE_NAVIGATION_PROFILE-MEMBER (0.599875ms)
+✔ R205D_USAGE_NAVIGATION_PROFILE-RUN (0.564001ms)
+✔ R205D_BROWSER_PAN_USES_TRUSTED_MIDDLE_INPUT_WITHOUT_MUTATING_OBSERVATIONS (9.543495ms)
+✔ R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE (4.372019ms)
+✖ R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS (693.79883ms)
+✔ R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION (1236.385414ms)
+✖ R205D_PENDING_BROWSER_DECLARATION_REMAINS_OUTSIDE_FORMAL_ACCEPTANCE (187.058908ms)
+✔ R205D_PARAM_USAGE_SURVIVES_SOURCE_INSPECTOR_MOUNT (6.982941ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 23
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2299.421003
+
+✖ failing tests:
+
+test at tests/test_derived_host_presentation.js:294:1
+✖ R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS (693.79883ms)
+  Error: R386_CANVAS_COST_SOURCE
+      at requireThat (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:26:23)
+      at verifyDriverMeasurement (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:532:3)
+      at verifyCost (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:1021:45)
+      at Object.load (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:1058:26)
+      at TestContext.<anonymous> (/tmp/geometry-ci-0765/lower-native/tests/test_derived_host_presentation.js:295:81)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12) {
+    code: 'R386_CANVAS_COST_SOURCE'
+  }
+
+test at tests/test_derived_host_presentation.js:328:1
+✖ R205D_PENDING_BROWSER_DECLARATION_REMAINS_OUTSIDE_FORMAL_ACCEPTANCE (187.058908ms)
+  Error: R386_CANVAS_COST_RECEIPT_REQUIRED: P1285
+      at requireThat (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:26:23)
+      at verifyCost (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:1006:3)
+      at Object.load (/tmp/geometry-ci-0765/lower-native/geometry-web/canvas_registry.js:1069:26)
+      at TestContext.<anonymous> (/tmp/geometry-ci-0765/lower-native/tests/test_derived_host_presentation.js:331:30)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'R386_CANVAS_COST_RECEIPT_REQUIRED'
+  }

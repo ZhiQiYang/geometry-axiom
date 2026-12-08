@@ -1,0 +1,354 @@
+--- main/geometry-core/references.inc
++++ H1/geometry-core/references.inc
+@@ -185,51 +185,24 @@
+ 
+ static char g_rule_reference_error[256];
+ static bool reference_face_parse(const char *,ReferenceFace *);
+-static bool reference_quantity_raw(ReferenceEval *ctx, const GuideLine *g, const char *text, Coord *out)
++/* Geometry-only branches own large host scratch. Keep it out of every
++ * recursive guide/spec frame, including compiler-inlined builds. */
++#if defined(_MSC_VER)
++#define REFERENCE_GEOMETRY_NOINLINE __declspec(noinline)
++#elif defined(__GNUC__) || defined(__clang__)
++#define REFERENCE_GEOMETRY_NOINLINE __attribute__((noinline))
++#else
++#define REFERENCE_GEOMETRY_NOINLINE
++#endif
++static REFERENCE_GEOMETRY_NOINLINE bool reference_geometry_quantity_raw(
++    ReferenceEval *ctx,const GuideLine *g,char **part,int n,int axis,Coord *out)
+ {
+     World *w=ctx->world;
+-    /* D6c deliberately permits only named specs, without a placement context. */
+-    if (!g) {
+-        if (strncmp(text,"spec:",5)) return false;
+-        return reference_named_quantity(ctx,text+5,out);
+-    }
+     const PlacementSurface *p=world_find_placement(w,g->placement_id);
+     if (!p) return false;
+     SpaceBoundarySurface effective;
+     const SpaceBoundarySurface *b=placement_effective_boundary(p,world_placement_boundary(w,p),&effective);
+-    int axis=g->direction==GUIDE_ALONG_V?0:1;
+-    if(!strncmp(text,"gridrule:",9)) {
+-        GridRuleLineRef ref;
+-        return grid_rule_ref_text(text,&ref) && ref.axis==axis &&
+-            (ctx->use_current_values?grid_rule_line(w,&ref,g->placement_id,out,NULL,g_rule_reference_error,sizeof g_rule_reference_error):
+-                wood_grid_sources_rule_line(ctx->grid_sources,&ref,g->placement_id,out,NULL,g_rule_reference_error,sizeof g_rule_reference_error));
+-    }
+-    char buf[REF_EXPR_MAX], *part[6]; int n=0;
+-    snprintf(buf,sizeof buf,"%s",text);
+-    char *cursor=buf;
+-    while (n<6) {
+-        part[n++]=cursor;
+-        char *sep=strchr(cursor,':');
+-        if (!sep || n==6) break;
+-        *sep='\0'; cursor=sep+1;
+-    }
+     uint32_t id;
+-    if (n==2 && !strcmp(part[0],"spec")) {
+-        return reference_named_quantity(ctx,part[1],out);
+-    }
+-    if (n==2 && !strcmp(part[0],"guide") && parse_u32(part[1],&id)) {
+-        for (size_t i=0;i<geo_guides_count(&w->geo.guide_lines);++i) {
+-            const GuideLine *q=&geo_guides_values(&w->geo.guide_lines)[i];
+-            if (q->id!=id) continue;
+-            GeoGuide definition;
+-            if(!ctx->use_current_values){if(!geo_linear_definition_sources_guide(ctx->linear_definition_sources,id,&definition))return false;q=&definition;}
+-            GeoAxisPosition position;
+-            if (q->placement_id!=g->placement_id || !reference_guide_position(ctx,i,&position) ||
+-                !position.context.has_placement||position.context.placement!=g->placement_id||position.context.axis!=axis) return false;
+-            *out=position.coordinate; return true;
+-        }
+-        return false;
+-    }
+     if ((n==3 || n==4 || n==6) &&
+         (!strcmp(part[0],"grid") || !strcmp(part[0],"panel") || !strcmp(part[0],"gap"))) {
+         if (!parse_u32(part[1],&id) || strcmp(part[2],axis==0?"u":"v")) return false;
+@@ -255,27 +228,6 @@
+         if (n!=3 || grid->axis[axis].source != GRID_SRC_PANEL) return false;
+         if(ctx->use_current_values){*out=!strcmp(part[0],"panel")?grid->axis[axis].body:grid->axis[axis].gap;return true;}
+         return wood_grid_sources_dimension(ctx->grid_sources,id,axis,!strcmp(part[0],"gap"),out,NULL,0);
+-    }
+-    if (n>=3 && !strcmp(part[0],"timber") && parse_u32(part[1],&id)) {
+-        int ti=reference_timber_index(w,id);
+-        if (ti<0) return false;
+-        Timber *t=&w->wood.timbers[ti];
+-        if(ctx->wanted[ti]){uint32_t placement=w->wood.anchors[ti].placement_id;
+-            if(!ctx->use_current_values){WoodMemberPlacement authored;
+-                if(!wood_definition_sources_placement(ctx->definition_sources,id,&authored))return false;placement=authored.placement_id;}
+-            if(placement!=g->placement_id)return false;
+-        }
+-        if (n==3 && (!strcmp(part[2],"A") || !strcmp(part[2],"B"))) {
+-            return reference_member_dimension(ctx,id,!strcmp(part[2],"B"),out);
+-        }
+-        if (n!=4 || strcmp(part[2],axis==0?"u":"v") ||
+-            (strcmp(part[3],"lo") && strcmp(part[3],"hi")) ||
+-            !reference_eval_timber(ctx,(size_t)ti)) return false;
+-        SurfaceRegion2 f;
+-        if (!reference_member_footprint(ctx,(size_t)ti,g->placement_id,&f)) return false;
+-        *out=axis==0 ? (!strcmp(part[3],"lo")?f.min_u:f.max_u)
+-                     : (!strcmp(part[3],"lo")?f.min_v:f.max_v);
+-        return true;
+     }
+     if (n==3 && (!strcmp(part[0],"edge") || !strcmp(part[0],"vertex") || !strcmp(part[0],"edge-key"))) {
+         if (strcmp(part[2],axis==0?"u":"v")) return false;
+@@ -312,6 +264,79 @@
+         if (strcmp(part[0],"vertex") && (axis==0 ? a.u!=z.u : a.v!=z.v)) return false;
+         *out=axis==0?a.u:a.v; return true;
+     }
++    return false;
++}
++#undef REFERENCE_GEOMETRY_NOINLINE
++static bool reference_quantity_raw(ReferenceEval *ctx, const GuideLine *g, const char *text, Coord *out)
++{
++    World *w=ctx->world;
++    /* D6c deliberately permits only named specs, without a placement context. */
++    if (!g) {
++        if (strncmp(text,"spec:",5)) return false;
++        return reference_named_quantity(ctx,text+5,out);
++    }
++    /* Presence is the only host fact needed by spec/guide/timber references.
++     * Do not materialize a PlacementSurface in each recursive guide frame. */
++    if (!geo_placements_find(&w->geo.placement_data,g->placement_id)) return false;
++    int axis=g->direction==GUIDE_ALONG_V?0:1;
++    if(!strncmp(text,"gridrule:",9)) {
++        GridRuleLineRef ref;
++        return grid_rule_ref_text(text,&ref) && ref.axis==axis &&
++            (ctx->use_current_values?grid_rule_line(w,&ref,g->placement_id,out,NULL,g_rule_reference_error,sizeof g_rule_reference_error):
++                wood_grid_sources_rule_line(ctx->grid_sources,&ref,g->placement_id,out,NULL,g_rule_reference_error,sizeof g_rule_reference_error));
++    }
++    char buf[REF_EXPR_MAX], *part[6]; int n=0;
++    snprintf(buf,sizeof buf,"%s",text);
++    char *cursor=buf;
++    while (n<6) {
++        part[n++]=cursor;
++        char *sep=strchr(cursor,':');
++        if (!sep || n==6) break;
++        *sep='\0'; cursor=sep+1;
++    }
++    uint32_t id;
++    if (n==2 && !strcmp(part[0],"spec")) {
++        return reference_named_quantity(ctx,part[1],out);
++    }
++    if (n==2 && !strcmp(part[0],"guide") && parse_u32(part[1],&id)) {
++        for (size_t i=0;i<geo_guides_count(&w->geo.guide_lines);++i) {
++            const GuideLine *q=&geo_guides_values(&w->geo.guide_lines)[i];
++            if (q->id!=id) continue;
++            GeoGuide definition;
++            if(!ctx->use_current_values){if(!geo_linear_definition_sources_guide(ctx->linear_definition_sources,id,&definition))return false;q=&definition;}
++            GeoAxisPosition position;
++            if (q->placement_id!=g->placement_id || !reference_guide_position(ctx,i,&position) ||
++                !position.context.has_placement||position.context.placement!=g->placement_id||position.context.axis!=axis) return false;
++            *out=position.coordinate; return true;
++        }
++        return false;
++    }
++    if ((n==3 || n==4 || n==6) &&
++        (!strcmp(part[0],"grid") || !strcmp(part[0],"panel") || !strcmp(part[0],"gap")))
++        return reference_geometry_quantity_raw(ctx,g,part,n,axis,out);
++    if (n>=3 && !strcmp(part[0],"timber") && parse_u32(part[1],&id)) {
++        int ti=reference_timber_index(w,id);
++        if (ti<0) return false;
++        Timber *t=&w->wood.timbers[ti];
++        if(ctx->wanted[ti]){uint32_t placement=w->wood.anchors[ti].placement_id;
++            if(!ctx->use_current_values){WoodMemberPlacement authored;
++                if(!wood_definition_sources_placement(ctx->definition_sources,id,&authored))return false;placement=authored.placement_id;}
++            if(placement!=g->placement_id)return false;
++        }
++        if (n==3 && (!strcmp(part[2],"A") || !strcmp(part[2],"B"))) {
++            return reference_member_dimension(ctx,id,!strcmp(part[2],"B"),out);
++        }
++        if (n!=4 || strcmp(part[2],axis==0?"u":"v") ||
++            (strcmp(part[3],"lo") && strcmp(part[3],"hi")) ||
++            !reference_eval_timber(ctx,(size_t)ti)) return false;
++        SurfaceRegion2 f;
++        if (!reference_member_footprint(ctx,(size_t)ti,g->placement_id,&f)) return false;
++        *out=axis==0 ? (!strcmp(part[3],"lo")?f.min_u:f.max_u)
++                     : (!strcmp(part[3],"lo")?f.min_v:f.max_v);
++        return true;
++    }
++    if (n==3 && (!strcmp(part[0],"edge") || !strcmp(part[0],"vertex") || !strcmp(part[0],"edge-key")))
++        return reference_geometry_quantity_raw(ctx,g,part,n,axis,out);
+     return false; /* A naked number is never a reference. */
+ }
+ 
+@@ -417,7 +442,7 @@
+     World *world=ctx->world;const GeoGuide *g=geo_guides_at(&world->geo.guide_lines,i);
+     if(ctx->use_current_values){*out=(GeoAxisPosition){g->offset,{true,g->placement_id,g->direction==GUIDE_ALONG_V?0:1}};return true;}
+     GeoGuide definition;if(!geo_linear_definition_sources_guide(ctx->linear_definition_sources,g->id,&definition))return false;g=&definition;
+-    const PlacementSurface *p=world_find_placement(world,g->placement_id);
++    const GeoPlacementDefinition *p=geo_placements_find(&world->geo.placement_data,g->placement_id);
+     GeoFrame source_frame;if(p&&!reference_placement_frame(ctx,p->id,&source_frame))return false;
+     const char *expression=app_guide_expression(world,g->id);
+     if(g->source==GUIDE_DATUM){
+@@ -868,9 +893,10 @@
+     if(!persistent)reference_sources_dispose(ctx);return ok;
+ }
+ 
+-/* GEO-300: only the scene-file replay frame sets this, for one buffered
+- * timber/place line at a time; the run is validated as a whole before any
+- * other line, any reported failure and the end of the file. */
++/* Scoped H staging only: the scene-file replay frame buffers timber/place
++ * lines; the framing-template adapter batches its fresh spec/guide marks.
++ * Both validate the complete run and replay its original per-line path on
++ * failure. The caller restores this flag before leaving its staging scope. */
+ static bool g_reference_validation_deferred;
+ static bool reference_checked(const char *p,int n,World *w)
+ {
+@@ -915,6 +941,9 @@
+     }else{
+         if(!lookup_keyword(tokens[3],GUIDE_DIRECTION_WORDS,&dir)||!reference_expression(tokens,4,count,expression))return false;
+         g.direction=(GuideDirection)dir;
++    }
++    if(!geo_guides_find(&w->geo.guide_lines,g.id)&&geo_guides_count(&w->geo.guide_lines)>=WORLD_MAX_GUIDES){
++        scene_guide_capacity_error(p,n,geo_guides_count(&w->geo.guide_lines),WORLD_MAX_GUIDES);return false;
+     }
+     if(!app_guide_put(w,&g,expression)){scene_error(p,n,"D6: guide capacity exceeded");return false;}
+     return reference_checked(p,n,w);
+@@ -1100,52 +1129,119 @@
+     return boundary_pair_refuse(p,n,"D16a: boundary-pair begin <a> <b>|end|confirm <token>|cancel|delete <a> <b>");
+ }
+ 
+-/* D9/R4: emit declarations first, then reference nodes in evaluation order. */
+-static void reference_dump_guide(const World *w,FILE *out,size_t i,bool *done)
++/* D9/R4: emit declarations first, then reference nodes in evaluation order.
++ * Lookup indices are local to this immutable dump, never persistent state.
++ * Readiness results are valid only while the placed[] frontier is unchanged. */
++typedef struct {uint32_t id;size_t index;} ReferenceDumpId;
++typedef struct {
++    ReferenceDumpId guides[WORLD_MAX_GUIDES],timbers[WORLD_MAX_TIMBERS];
++    const char *text[WORLD_MAX_GUIDES];
++    unsigned char state[WORLD_MAX_GUIDES]; /* 0 unknown, 1 visiting, 2 ready, 3 waiting */
++    bool grouped[WORLD_MAX_TIMBERS];
++    size_t guide_count,timber_count;
++} ReferenceDumpState;
++static int reference_dump_id_compare(const void *left,const void *right)
++{
++    const ReferenceDumpId *a=left,*b=right;
++    return (a->id>b->id)-(a->id<b->id);
++}
++static size_t reference_dump_find(const ReferenceDumpId *ids,size_t count,unsigned long id)
++{
++    size_t lo=0,hi=count;
++    /* Keep the old unsigned-long comparison: a wide parsed value must not
++     * wrap to an unrelated uint32_t guide identity. */
++    while (lo<hi) {
++        size_t mid=lo+(hi-lo)/2;
++        if ((unsigned long)ids[mid].id<id) lo=mid+1;
++        else hi=mid;
++    }
++    return lo<count && (unsigned long)ids[lo].id==id ? ids[lo].index : count;
++}
++static void reference_dump_prepare_guides(const World *w,ReferenceDumpId *guides,const char **text,size_t count)
++{
++    for (size_t i=0;i<count;++i) {
++        uint32_t id=geo_guides_values(&w->geo.guide_lines)[i].id;
++        guides[i]=(ReferenceDumpId){id,i};
++    }
++    qsort(guides,count,sizeof guides[0],reference_dump_id_compare);
++    /* Match app_guide_expression's first-id match and empty fallback, without
++     * rescanning the entire text table separately for each guide. */
++    for (size_t i=0;i<count;++i) {
++        size_t at=reference_dump_find(guides,count,w->app.guide_texts[i].id);
++        if (at<count && !text[at]) text[at]=w->app.guide_texts[i].expression;
++    }
++    for (size_t i=0;i<count;++i) if (!text[i]) text[i]="";
++}
++static void reference_dump_prepare(const World *w,ReferenceDumpState *ready)
++{
++    ready->guide_count=geo_guides_count(&w->geo.guide_lines);
++    ready->timber_count=w->wood.timber_count;
++    reference_dump_prepare_guides(w,ready->guides,ready->text,ready->guide_count);
++    for (size_t i=0;i<ready->timber_count;++i)
++        ready->timbers[i]=(ReferenceDumpId){w->wood.timbers[i].id,i};
++    qsort(ready->timbers,ready->timber_count,sizeof ready->timbers[0],reference_dump_id_compare);
++    for (size_t i=0;i<w->wood.boundary_pair_count;++i) {
++        const WoodBoundaryPair *pair=&w->wood.boundary_pairs[i];
++        size_t a=reference_dump_find(ready->timbers,ready->timber_count,pair->first);
++        size_t b=reference_dump_find(ready->timbers,ready->timber_count,pair->second);
++        if (a<ready->timber_count) ready->grouped[a]=true;
++        if (b<ready->timber_count) ready->grouped[b]=true;
++    }
++}
++static void reference_dump_guide(const World *w,FILE *out,size_t i,bool *done,const ReferenceDumpState *ready)
+ {
+     if (done[i]) return;
+     done[i]=true;
+-    const char *p=app_guide_expression(w,geo_guides_values(&w->geo.guide_lines)[i].id);
++    const char *p=ready->text[i];
+     while ((p=strstr(p,"guide:"))!=NULL) {
+         char *end; unsigned long id=strtoul(p+6,&end,10);
+-        for (size_t j=0;j<geo_guides_count(&w->geo.guide_lines);++j) if (geo_guides_values(&w->geo.guide_lines)[j].id==id) reference_dump_guide(w,out,j,done);
++        size_t j=reference_dump_find(ready->guides,ready->guide_count,id);
++        if (j<ready->guide_count) reference_dump_guide(w,out,j,done,ready);
+         p=end>p?end:p+6;
+     }
+     const GuideLine *g=&geo_guides_values(&w->geo.guide_lines)[i];
+     if (g->source==GUIDE_DATUM) fprintf(out,"guide %u %u datum %u\n",g->id,g->placement_id,g->datum_id);
+-    else fprintf(out,"guide %u %u %s %s\n",g->id,g->placement_id,g->direction==GUIDE_ALONG_U?"u":"v",app_guide_expression(w,g->id));
+-}
+-static bool reference_guide_ready(const World *w,size_t i,const bool *placed,unsigned depth)
++    else fprintf(out,"guide %u %u %s %s\n",g->id,g->placement_id,g->direction==GUIDE_ALONG_U?"u":"v",ready->text[i]);
++}
++static bool reference_guide_ready(const World *w,size_t i,const bool *placed,unsigned depth,ReferenceDumpState *ready)
+ {
+     if (depth>WORLD_MAX_GUIDES) return false;
+-    const char *p=app_guide_expression(w,geo_guides_values(&w->geo.guide_lines)[i].id);
++    if (ready->state[i]) return ready->state[i]==2;
++    ready->state[i]=1;
++    const char *p=ready->text[i];
+     while ((p=strstr(p,"timber:"))!=NULL) {
+         char *end; unsigned long id=strtoul(p+7,&end,10);
+-        int ti=reference_timber_index(w,(uint32_t)id);
+-        if (ti>=0 && end[0]==':' && end[1]!='A' && end[1]!='B' && !placed[ti]) return false;
+-        /* D16a/R4: a grouped member is declared inside its closed unit, so even an
+-         * A/B dimension reference waits until the whole group has been written. */
+-        if (ti>=0 && !placed[ti] && boundary_pair_index(w,(uint32_t)id)>=0) return false;
++        /* The historical timber path explicitly used a uint32_t identity. */
++        size_t ti=reference_dump_find(ready->timbers,ready->timber_count,(uint32_t)id);
++        if (ti<ready->timber_count && end[0]==':' && end[1]!='A' && end[1]!='B' && !placed[ti]) goto waiting;
++        /* D16a/R4: grouped dimensions wait for the complete closed unit. */
++        if (ti<ready->timber_count && !placed[ti] && ready->grouped[ti]) goto waiting;
+         p=end>p?end:p+7;
+     }
+-    p=app_guide_expression(w,geo_guides_values(&w->geo.guide_lines)[i].id);
++    p=ready->text[i];
+     while ((p=strstr(p,"guide:"))!=NULL) {
+         char *end; unsigned long id=strtoul(p+6,&end,10);
+-        for (size_t j=0;j<geo_guides_count(&w->geo.guide_lines);++j)
+-            if (geo_guides_values(&w->geo.guide_lines)[j].id==id && !reference_guide_ready(w,j,placed,depth+1)) return false;
++        size_t j=reference_dump_find(ready->guides,ready->guide_count,id);
++        if (j<ready->guide_count && !reference_guide_ready(w,j,placed,depth+1,ready)) goto waiting;
+         p=end>p?end:p+6;
+     }
++    ready->state[i]=2;
+     return true;
++waiting:
++    ready->state[i]=3;
++    return false;
+ }
+ static void reference_dump_place(const World *,FILE *,size_t,bool);
+ static void reference_dump(const World *w,FILE *out)
+ {
+     bool gd[WORLD_MAX_GUIDES]={0},placed[WORLD_MAX_TIMBERS]={0};
++    ReferenceDumpState ready={0};
++    reference_dump_prepare(w,&ready);
+     for (size_t i=0;i<geo_datums_count(&w->geo.datum_planes);++i)
+         fprintf(out,"datum %u %c %s\n",geo_datums_at(&w->geo.datum_planes,i)->id,"xyz"[geo_datums_at(&w->geo.datum_planes,i)->axis],app_datum_expression(w,geo_datums_at(&w->geo.datum_planes,i)->id));
+     for (size_t i=0;i<w->wood.timber_count;++i) {
+         const Timber *t=&w->wood.timbers[i];
+-        if (boundary_pair_index(w,t->id)>=0) continue;
++        if (ready.grouped[i]) continue;
+         if (engineering_dump_timber(w,t,out)) continue;
+         assembly_owned_prefix(w,t->id,"timber",out);
+         fprintf(out,"timber %u %lld %lld role %s",t->id,(long long)t->size_a,(long long)t->size_b,timber_role_name(t->role));
+@@ -1153,7 +1249,9 @@
+         fputc('\n',out);
+     }
+     for (size_t k=0;k<=w->wood.timber_count;++k) {
+-        for (size_t i=0;i<geo_guides_count(&w->geo.guide_lines);++i) if (!gd[i] && reference_guide_ready(w,i,placed,0)) reference_dump_guide(w,out,i,gd);
++        /* A newly emitted timber (or closed pair) advances the frontier. */
++        memset(ready.state,0,sizeof ready.state);
++        for (size_t i=0;i<ready.guide_count;++i) if (!gd[i] && reference_guide_ready(w,i,placed,0,&ready)) reference_dump_guide(w,out,i,gd,&ready);
+         size_t at=w->wood.timber_count; uint64_t order=UINT64_MAX;
+         for (size_t i=0;i<w->wood.timber_count;++i) if (w->wood.timbers[i].placed && !placed[i] && w->wood.anchors[i].order<order) { at=i; order=w->wood.anchors[i].order; }
+         if (at==w->wood.timber_count) break;

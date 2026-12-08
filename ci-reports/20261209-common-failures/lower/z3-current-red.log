@@ -1,0 +1,79 @@
+✔ Z3 host unsent confirmation has cleanup but no fictitious receipt (28.54659ms)
+✔ Z3 host unsent cancellation remains retryable exact cleanup (6.010974ms)
+✔ Z3 host unverified empty service epoch never sends or discards old candidate (5.089919ms)
+✔ Z3 host verified replacement epoch retires a known unsubmitted candidate without sending old token (6.111135ms)
+✔ Z3 host unknown sent confirmation is not cleared by epoch replacement or foreign receipt (4.120152ms)
+✖ Z3 host transport stale flag overrides native-looking terminal code (3.571878ms)
+✖ Z3 host only native terminal consumption releases after rejected confirmation (19.331933ms)
+✖ Z3 host pre-dispatch stale rejection retains actual lease while confirm capability is revoked (3.571027ms)
+✔ Z3 host rejected cancellation retains cleanup ownership and cannot re-confirm (2.9017ms)
+✔ Z3 actual Workspace wrapper turns untracked transport error into cancellable not-sent (5.879005ms)
+✔ Z3 actual Workspace wrapper keeps tracked transport error unknown without resend (5.009829ms)
+✔ T9 editor-lock owner retires one abandoned native candidate once per page and service session (5.51636ms)
+✔ T9 readonly tab never clears another tab native candidate (2.966478ms)
+✔ T9 unknown recovery result remains retryable and app orders it before object reads (6.457094ms)
+✔ H4_R03_MALFORMED_SESSION_missing-token retains the unresolved lease without a guessed cancel (11.924781ms)
+✔ H4_R03_MALFORMED_SESSION_zero-token retains the unresolved lease without a guessed cancel (10.898738ms)
+✔ H4_R03_MALFORMED_SESSION_overflow-token retains the unresolved lease without a guessed cancel (5.27003ms)
+✔ H4_R03_MALFORMED_SESSION_fraction-token retains the unresolved lease without a guessed cancel (15.000563ms)
+✔ H4_R03_MALFORMED_SESSION_string-token retains the unresolved lease without a guessed cancel (4.12555ms)
+✔ H4_R03_MALFORMED_SESSION_missing-owner retains the unresolved lease without a guessed cancel (5.364021ms)
+✔ H4_R03_MALFORMED_SESSION_invalid-owner retains the unresolved lease without a guessed cancel (4.24532ms)
+✔ H4_R03_MALFORMED_RECEIPT keeps command and owner until corrected exact cleanup arrives (5.326644ms)
+✔ H4_R03_CLEANUP_UINT32_BOUNDARIES valid cleanup survives an invalid display contract (13.00939ms)
+✔ H4_R03_MALFORMED_CLEANUP_UNKNOWN keeps the exact cancel receipt pending without resending (8.103037ms)
+✔ H4_R03_LATE_PREVIEW_CLEANUP_UNKNOWN preserves the cancel receipt and unresolved status (14.479119ms)
+✔ H4_R03_MALFORMED_POST_direct keeps its original receipt ID unacknowledged (9.315359ms)
+✔ H4_R03_MALFORMED_POST_lookup keeps its original receipt ID unacknowledged (10.885328ms)
+✔ H4_R03_MALFORMED_POST_CORRECTED_LOOKUP acknowledges only a complete original receipt (19.765063ms)
+✔ H4_R03_RECOVERY_MALFORMED_CONTINUES other receipts without observing or acknowledging the bad one (14.015082ms)
+✔ H4_R03_RECOVERY_MALFORMED_NO_ABORT defers history abort while any preview receipt is incomplete (3.691718ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 27
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 404.982794
+
+✖ failing tests:
+
+test at tests/test_z3_frontend_lifecycle.js:76:1
+✖ Z3 host transport stale flag overrides native-looking terminal code (3.571878ms)
+  Error: 候選來源與編輯權限不符，請重新預覽。
+      at assertTimberPreviewKind (evalmachine.<anonymous>:185:41)
+      at assertTimberPreviewToken (evalmachine.<anonymous>:189:20)
+      at Object.beginTimberConfirmation (evalmachine.<anonymous>:194:5)
+      at /tmp/geometry-ci-0765/lower-z3/tests/test_z3_frontend_lifecycle.js:79:24
+      at Object.command (/tmp/geometry-ci-0765/lower-z3/tests/test_z3_frontend_lifecycle.js:20:32)
+      at Session.confirm (/tmp/geometry-ci-0765/lower-z3/geometry-web/framing-template-session.js:158:41)
+      at TestContext.<anonymous> (/tmp/geometry-ci-0765/lower-z3/tests/test_z3_frontend_lifecycle.js:83:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/test_z3_frontend_lifecycle.js:87:1
+✖ Z3 host only native terminal consumption releases after rejected confirmation (19.331933ms)
+  Error: 候選來源與編輯權限不符，請重新預覽。
+      at assertTimberPreviewKind (evalmachine.<anonymous>:185:41)
+      at assertTimberPreviewToken (evalmachine.<anonymous>:189:20)
+      at Object.beginTimberConfirmation (evalmachine.<anonymous>:194:5)
+      at /tmp/geometry-ci-0765/lower-z3/tests/test_z3_frontend_lifecycle.js:89:68
+      at Object.command (/tmp/geometry-ci-0765/lower-z3/tests/test_z3_frontend_lifecycle.js:20:32)
+      at Session.confirm (/tmp/geometry-ci-0765/lower-z3/geometry-web/framing-template-session.js:158:41)
+      at TestContext.<anonymous> (/tmp/geometry-ci-0765/lower-z3/tests/test_z3_frontend_lifecycle.js:90:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/test_z3_frontend_lifecycle.js:94:1
+✖ Z3 host pre-dispatch stale rejection retains actual lease while confirm capability is revoked (3.571027ms)
+  Error: 候選來源與編輯權限不符，請重新預覽。
+      at assertTimberPreviewKind (evalmachine.<anonymous>:185:41)
+      at assertTimberPreviewToken (evalmachine.<anonymous>:189:20)
+      at Object.beginTimberConfirmation (evalmachine.<anonymous>:194:5)
+      at /tmp/geometry-ci-0765/lower-z3/tests/test_z3_frontend_lifecycle.js:97:24
+      at Object.command (/tmp/geometry-ci-0765/lower-z3/tests/test_z3_frontend_lifecycle.js:20:32)
+      at Session.confirm (/tmp/geometry-ci-0765/lower-z3/geometry-web/framing-template-session.js:158:41)
+      at TestContext.<anonymous> (/tmp/geometry-ci-0765/lower-z3/tests/test_z3_frontend_lifecycle.js:100:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

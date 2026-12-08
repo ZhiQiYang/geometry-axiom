@@ -1,0 +1,89 @@
+✔ R205D_CANVAS_HISTORICAL_TAIL_REALLY_REJECTS_UNPROJECTED_SECTION (4.909716ms)
+✔ R205D_CANVAS_EXACT_PROJECTION_PRESERVES_EVERY_OLD_VALUE (1.031374ms)
+✔ R205D_CANVAS_WRONG_COUNT_IS_REJECTED (0.440016ms)
+✔ R205D_CANVAS_MISSING_DUPLICATE_OR_WRONG_OWNER_IS_REJECTED (0.694953ms)
+✔ R205D_CANVAS_WRONG_NEIGHBORS_ARE_REJECTED (0.278144ms)
+✔ R205D_CANVAS_TOTAL_DRIFT_IS_REJECTED (0.17628ms)
+✔ R205D_NONRECTANGULAR_CARD_LABEL_AND_FOOTER (2.951698ms)
+✔ R205D_EMPTY_CARD_AND_INSPECTOR_HAVE_NO_FAKE_SIZE (2.31523ms)
+✔ R205D_ORDINARY_RECTANGLE_AND_TYPED_ID_STAY_COMPATIBLE (2.267519ms)
+✔ R205D_CANVAS_MENU_NAMES_DERIVED_AND_ORDINARY_SEPARATELY (1.269024ms)
+✔ R205D_CANVAS_MULTI_MENU_KEEPS_TYPED_VARIANT_NAMES (1.050316ms)
+✔ R205D_VIEW_MENU_NAMES_DERIVED_HOST (1.17329ms)
+✔ R205D_HIDDEN_ROOT_NAMES_DERIVED_HOST (1.134764ms)
+✔ R205D_THREE_VIEW_PICK_AND_ARIA_KEEP_DERIVED_KIND (1.289688ms)
+✔ R205D_OPEN_REJECTION_IS_NOT_RECTANGLE_AND_WRITES_NOTHING (1.104008ms)
+✔ R205D_USAGE_NATIVE_SOURCE_NOT_RECOUNTED_BY_FRONTEND (3.130217ms)
+✔ R205D_THREE_REAL_SLOTS_AND_CARD_REFERENCE_UNIT (1.230294ms)
+✔ R205D_RELATIONS_DEDUP_TARGETS_WITHOUT_DEDUP_SLOTS (0.884708ms)
+✔ R205D_USAGE_BUTTONS_USE_TYPED_NAVIGATION_TARGETS (1.696077ms)
+✔ R205D_USE_LABEL_FOLLOWS_CURRENT_OWNER_NAME (0.896986ms)
+✔ R205D_USAGE_NAVIGATION_BOUNDARY_IS_INSPECTOR_ONLY (0.9755ms)
+✔ R205D_USAGE_NAVIGATION_PLACEMENT_IS_INSPECTOR_ONLY (0.743372ms)
+✔ R205D_USAGE_NAVIGATION_SECTION-PROFILE (0.679612ms)
+✔ R205D_USAGE_NAVIGATION_PROFILE-MEMBER (0.580879ms)
+✔ R205D_USAGE_NAVIGATION_PROFILE-RUN (0.608397ms)
+✔ R205D_BROWSER_PAN_USES_TRUSTED_MIDDLE_INPUT_WITHOUT_MUTATING_OBSERVATIONS (9.396299ms)
+✔ R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE (4.043824ms)
+✔ R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS (743.850542ms)
+✖ R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION (427.448141ms)
+✔ R205D_PENDING_BROWSER_DECLARATION_REMAINS_OUTSIDE_FORMAL_ACCEPTANCE (626.570275ms)
+✔ R205D_PARAM_USAGE_SURVIVES_SOURCE_INSPECTOR_MOUNT (4.734449ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 30
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1910.837568
+
+✖ failing tests:
+
+test at tests/test_derived_host_presentation.js:314:1
+✖ R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION (427.448141ms)
+  AssertionError [ERR_ASSERTION]: R205D_FAKE_COST_ORIGINAL_RECEIPT_JUDGE
+  Traceback (most recent call last):
+    File "/home/runner/work/geometry-axiom/geometry-axiom/tests/diagnostics/derived_host_registry_adversary.py", line 91, in <module>
+      main()
+      ~~~~^^
+    File "/home/runner/work/geometry-axiom/geometry-axiom/tests/diagnostics/derived_host_registry_adversary.py", line 73, in main
+      replay()
+      ~~~~~~^^
+    File "/home/runner/work/geometry-axiom/geometry-axiom/tests/diagnostics/derived_host_registry_adversary.py", line 19, in replay
+      checks.NativeShardCoverage('test_workspace_historical_budget').test_workspace_historical_budget()
+      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    File "/home/runner/work/geometry-axiom/geometry-axiom/tests/test_unittest_runner.py", line 1068, in test_workspace_historical_budget
+      self.assertEqual(
+      ~~~~~~~~~~~~~~~~^
+          R396_ADDED_SUITES,
+          ^^^^^^^^^^^^^^^^^^
+      ...<2 lines>...
+          - R12_ADDED_SUITES - PF4A_ADDED_SUITES - R03_ADDED_SUITES,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+          'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/usr/lib/python3.14/unittest/case.py", line 925, in assertEqual
+      assertion_func(first, second, msg=msg)
+      ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/usr/lib/python3.14/unittest/case.py", line 918, in _baseAssertEqual
+      raise self.failureException(msg)
+  AssertionError: frozenset({'py:test_workspace_view_server[90 chars]te'}) != {'py:test_workspace_view', 'node:workspac[113 chars]ver'} : R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (/home/runner/work/geometry-axiom/geometry-axiom/tests/test_derived_host_presentation.js:319:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

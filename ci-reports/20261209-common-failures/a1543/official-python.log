@@ -1,0 +1,25 @@
+................F..
+======================================================================
+FAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/work/geometry-axiom/geometry-axiom/tests/test_unittest_runner.py", line 1068, in test_workspace_historical_budget
+    self.assertEqual(A1V4_ADDED_COSTS,
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+                     {name: added.get(name) for name in A1V4_ADDED_SUITES},
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     'A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'nod[15 chars]presentation': 30000, 'py:test_derived_host_read_model': 21000} != {'nod[15 chars]presentation': 6000, 'py:test_derived_host_read_model': 21000}
+- {'node:derived_host_presentation': 30000,
+?                                    ^^
+
++ {'node:derived_host_presentation': 6000,
+?                                    ^
+
+   'py:test_derived_host_read_model': 21000} : A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS
+
+----------------------------------------------------------------------
+Ran 19 tests in 22.081s
+
+FAILED (failures=1)

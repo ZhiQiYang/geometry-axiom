@@ -1,0 +1,500 @@
+﻿2026-12-08T11:57:07.8765540Z Current runner version: '2.338.2'
+2026-12-08T11:57:07.8784593Z ##[group]Runner Image Provisioner
+2026-12-08T11:57:07.8785222Z Hosted Compute Agent
+2026-12-08T11:57:07.8785751Z Version: 20261111.635
+2026-12-08T11:57:07.8786216Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T11:57:07.8786761Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T11:57:07.8787243Z Worker ID: {90589c88-6c6b-4d39-8d5f-f97f9445cd23}
+2026-12-08T11:57:07.8787743Z Region: us-east-1
+2026-12-08T11:57:07.8788142Z Cloud: AWS
+2026-12-08T11:57:07.8788519Z ##[endgroup]
+2026-12-08T11:57:07.8789414Z ##[group]Operating System
+2026-12-08T11:57:07.8789848Z Ubuntu
+2026-12-08T11:57:07.8790229Z 26.04.1
+2026-12-08T11:57:07.8790612Z LTS
+2026-12-08T11:57:07.8790985Z ##[endgroup]
+2026-12-08T11:57:07.8791377Z ##[group]Runner Image
+2026-12-08T11:57:07.8791799Z Image: ubuntu-26.04
+2026-12-08T11:57:07.8792219Z Version: 20261129.15.1
+2026-12-08T11:57:07.8793219Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-08T11:57:07.8794698Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-08T11:57:07.8795406Z ##[endgroup]
+2026-12-08T11:57:07.8796297Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T11:57:07.8797994Z Actions: write
+2026-12-08T11:57:07.8798389Z Contents: read
+2026-12-08T11:57:07.8798795Z Metadata: read
+2026-12-08T11:57:07.8799185Z ##[endgroup]
+2026-12-08T11:57:07.8800642Z Secret source: Actions
+2026-12-08T11:57:07.8801327Z Cache mode: write
+2026-12-08T11:57:07.8801802Z Prepare workflow directory
+2026-12-08T11:57:07.9032570Z Prepare all required actions
+2026-12-08T11:57:07.9069786Z Getting action download info
+2026-12-08T11:57:08.0398691Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-08T11:57:09.5384503Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-08T11:57:09.7200035Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-08T11:57:10.0024037Z Complete job name: native (2/6)
+2026-12-08T11:57:10.0821761Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-08T11:57:10.0823225Z with:
+2026-12-08T11:57:10.0824282Z   persist-credentials: false
+2026-12-08T11:57:10.0825224Z   repository: ZhiQiYang/geometry-axiom
+2026-12-08T11:57:10.0831893Z   token: ***
+2026-12-08T11:57:10.0832614Z   ssh-strict: true
+2026-12-08T11:57:10.0833670Z   ssh-user: git
+2026-12-08T11:57:10.0834458Z   clean: true
+2026-12-08T11:57:10.0835273Z   sparse-checkout-cone-mode: true
+2026-12-08T11:57:10.0836200Z   fetch-depth: 1
+2026-12-08T11:57:10.0836938Z   fetch-tags: false
+2026-12-08T11:57:10.0837786Z   show-progress: true
+2026-12-08T11:57:10.0838564Z   lfs: false
+2026-12-08T11:57:10.0839286Z   submodules: false
+2026-12-08T11:57:10.0840068Z   set-safe-directory: true
+2026-12-08T11:57:10.0841135Z ##[endgroup]
+2026-12-08T11:57:13.2144996Z Syncing repository: ZhiQiYang/geometry-axiom
+2026-12-08T11:57:13.2146452Z ##[group]Getting Git version info
+2026-12-08T11:57:13.2147089Z Working directory is '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-08T11:57:13.2147908Z [command]/usr/bin/git version
+2026-12-08T11:57:13.2158024Z git version 2.56.1
+2026-12-08T11:57:13.2176529Z ##[endgroup]
+2026-12-08T11:57:13.2181507Z Temporarily overriding HOME='/home/runner/work/_temp/e3715c29-bac9-4d89-b369-8a792764c212' before making global git config changes
+2026-12-08T11:57:13.2182577Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T11:57:13.2183666Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T11:57:13.2949225Z Deleting the contents of '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-08T11:57:13.2954453Z ##[group]Initializing the repository
+2026-12-08T11:57:13.2958393Z [command]/usr/bin/git init /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T11:57:13.3500372Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T11:57:13.3501131Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T11:57:13.3501627Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T11:57:13.3502012Z hint: call:
+2026-12-08T11:57:13.3502324Z hint:
+2026-12-08T11:57:13.3502726Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T11:57:13.3503136Z hint:
+2026-12-08T11:57:13.3503645Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T11:57:13.3504124Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T11:57:13.3504496Z hint:
+2026-12-08T11:57:13.3504773Z hint: 	git branch -m <name>
+2026-12-08T11:57:13.3505045Z hint:
+2026-12-08T11:57:13.3505404Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T11:57:13.3525177Z Initialized empty Git repository in /home/runner/work/geometry-axiom/geometry-axiom/.git/
+2026-12-08T11:57:13.3533955Z [command]/usr/bin/git remote add origin https://github.com/ZhiQiYang/geometry-axiom
+2026-12-08T11:57:13.3599837Z ##[endgroup]
+2026-12-08T11:57:13.3600406Z ##[group]Disabling automatic garbage collection
+2026-12-08T11:57:13.3602031Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T11:57:13.3625293Z ##[endgroup]
+2026-12-08T11:57:13.3625742Z ##[group]Setting up auth
+2026-12-08T11:57:13.3630695Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T11:57:13.3653143Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T11:57:13.7398549Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T11:57:13.7425827Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T11:57:13.7601191Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T11:57:13.7627718Z ##[endgroup]
+2026-12-08T11:57:13.7628259Z ##[group]Fetching the repository
+2026-12-08T11:57:13.7636149Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +1ad03cbbe51cb97e7c164501833d144849e7f30a:refs/remotes/pull/543/merge
+2026-12-08T11:57:43.2420016Z From https://github.com/ZhiQiYang/geometry-axiom
+2026-12-08T11:57:43.2421443Z  * [new ref]           1ad03cbbe51cb97e7c164501833d144849e7f30a -> pull/543/merge
+2026-12-08T11:57:43.2430784Z ##[endgroup]
+2026-12-08T11:57:43.2431309Z ##[group]Determining the checkout info
+2026-12-08T11:57:43.2431814Z ##[endgroup]
+2026-12-08T11:57:43.2432171Z [command]/usr/bin/git sparse-checkout disable
+2026-12-08T11:57:43.2476064Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-08T11:57:43.2500051Z ##[group]Checking out the ref
+2026-12-08T11:57:43.2514610Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/543/merge
+2026-12-08T11:57:44.3380266Z Updating files:  14% (7218/50922)
+2026-12-08T11:57:44.3562587Z Updating files:  15% (7639/50922)
+2026-12-08T11:57:44.3679129Z Updating files:  16% (8148/50922)
+2026-12-08T11:57:44.4041928Z Updating files:  17% (8657/50922)
+2026-12-08T11:57:44.4271199Z Updating files:  18% (9166/50922)
+2026-12-08T11:57:44.4404685Z Updating files:  19% (9676/50922)
+2026-12-08T11:57:44.4525426Z Updating files:  20% (10185/50922)
+2026-12-08T11:57:44.4647205Z Updating files:  21% (10694/50922)
+2026-12-08T11:57:44.4799302Z Updating files:  22% (11203/50922)
+2026-12-08T11:57:44.5925717Z Updating files:  23% (11713/50922)
+2026-12-08T11:57:45.0620099Z Updating files:  24% (12222/50922)
+2026-12-08T11:57:45.3595942Z Updating files:  25% (12731/50922)
+2026-12-08T11:57:45.8663294Z Updating files:  25% (12844/50922)
+2026-12-08T11:57:46.2810514Z Updating files:  26% (13240/50922)
+2026-12-08T11:57:46.2986717Z Updating files:  27% (13749/50922)
+2026-12-08T11:57:46.9279813Z Updating files:  27% (13799/50922)
+2026-12-08T11:57:46.9498315Z Updating files:  28% (14259/50922)
+2026-12-08T11:57:46.9757004Z Updating files:  29% (14768/50922)
+2026-12-08T11:57:47.0122435Z Updating files:  30% (15277/50922)
+2026-12-08T11:57:47.0524722Z Updating files:  31% (15786/50922)
+2026-12-08T11:57:47.0785397Z Updating files:  32% (16296/50922)
+2026-12-08T11:57:47.2235235Z Updating files:  33% (16805/50922)
+2026-12-08T11:57:47.3033616Z Updating files:  34% (17314/50922)
+2026-12-08T11:57:47.3148458Z Updating files:  34% (17679/50922)
+2026-12-08T11:57:47.3320323Z Updating files:  35% (17823/50922)
+2026-12-08T11:57:47.3510789Z Updating files:  36% (18332/50922)
+2026-12-08T11:57:47.5123860Z Updating files:  37% (18842/50922)
+2026-12-08T11:57:47.5222171Z Updating files:  38% (19351/50922)
+2026-12-08T11:57:47.6068962Z Updating files:  39% (19860/50922)
+2026-12-08T11:57:47.6349983Z Updating files:  40% (20369/50922)
+2026-12-08T11:57:47.6972223Z Updating files:  41% (20879/50922)
+2026-12-08T11:57:48.3036800Z Updating files:  42% (21388/50922)
+2026-12-08T11:57:48.4264051Z Updating files:  42% (21843/50922)
+2026-12-08T11:57:48.9464792Z Updating files:  43% (21897/50922)
+2026-12-08T11:57:49.1054297Z Updating files:  44% (22406/50922)
+2026-12-08T11:57:49.2610881Z Updating files:  45% (22915/50922)
+2026-12-08T11:57:49.2970585Z Updating files:  46% (23425/50922)
+2026-12-08T11:57:49.2995231Z Updating files:  46% (23820/50922)
+2026-12-08T11:57:49.3289173Z Updating files:  47% (23934/50922)
+2026-12-08T11:57:50.1304027Z Updating files:  48% (24443/50922)
+2026-12-08T11:57:50.1979425Z Updating files:  49% (24952/50922)
+2026-12-08T11:57:50.3044300Z Updating files:  50% (25461/50922)
+2026-12-08T11:57:50.5319155Z Updating files:  50% (25604/50922)
+2026-12-08T11:57:50.5655837Z Updating files:  51% (25971/50922)
+2026-12-08T11:57:50.6804738Z Updating files:  52% (26480/50922)
+2026-12-08T11:57:50.8398546Z Updating files:  53% (26989/50922)
+2026-12-08T11:57:50.9290140Z Updating files:  54% (27498/50922)
+2026-12-08T11:57:50.9802167Z Updating files:  55% (28008/50922)
+2026-12-08T11:57:51.0140901Z Updating files:  56% (28517/50922)
+2026-12-08T11:57:51.0210361Z Updating files:  57% (29026/50922)
+2026-12-08T11:57:51.0844087Z Updating files:  58% (29535/50922)
+2026-12-08T11:57:51.1737738Z Updating files:  59% (30044/50922)
+2026-12-08T11:57:51.2974528Z Updating files:  60% (30554/50922)
+2026-12-08T11:57:51.3069639Z Updating files:  60% (30983/50922)
+2026-12-08T11:57:51.4272444Z Updating files:  61% (31063/50922)
+2026-12-08T11:57:51.4839858Z Updating files:  62% (31572/50922)
+2026-12-08T11:57:51.6690074Z Updating files:  63% (32081/50922)
+2026-12-08T11:57:51.7461314Z Updating files:  64% (32591/50922)
+2026-12-08T11:57:51.8425055Z Updating files:  65% (33100/50922)
+2026-12-08T11:57:51.9448343Z Updating files:  66% (33609/50922)
+2026-12-08T11:57:52.0728570Z Updating files:  67% (34118/50922)
+2026-12-08T11:57:52.1092353Z Updating files:  68% (34627/50922)
+2026-12-08T11:57:52.2150549Z Updating files:  69% (35137/50922)
+2026-12-08T11:57:52.2988436Z Updating files:  70% (35646/50922)
+2026-12-08T11:57:52.4326399Z Updating files:  71% (36155/50922)
+2026-12-08T11:57:52.6574829Z Updating files:  72% (36664/50922)
+2026-12-08T11:57:52.7439330Z Updating files:  73% (37174/50922)
+2026-12-08T11:57:53.0884506Z Updating files:  74% (37683/50922)
+2026-12-08T11:57:53.2565324Z Updating files:  75% (38192/50922)
+2026-12-08T11:57:53.3043869Z Updating files:  76% (38701/50922)
+2026-12-08T11:57:53.5521028Z Updating files:  76% (38931/50922)
+2026-12-08T11:57:53.6174137Z Updating files:  77% (39210/50922)
+2026-12-08T11:57:53.7276734Z Updating files:  78% (39720/50922)
+2026-12-08T11:57:53.8259108Z Updating files:  79% (40229/50922)
+2026-12-08T11:57:53.9353148Z Updating files:  80% (40738/50922)
+2026-12-08T11:57:53.9607746Z Updating files:  81% (41247/50922)
+2026-12-08T11:57:53.9670908Z Updating files:  82% (41757/50922)
+2026-12-08T11:57:54.3279310Z Updating files:  83% (42266/50922)
+2026-12-08T11:57:54.7122728Z Updating files:  83% (42564/50922)
+2026-12-08T11:57:54.7376395Z Updating files:  84% (42775/50922)
+2026-12-08T11:57:54.8644440Z Updating files:  85% (43284/50922)
+2026-12-08T11:57:54.9137607Z Updating files:  86% (43793/50922)
+2026-12-08T11:57:55.2634114Z Updating files:  87% (44303/50922)
+2026-12-08T11:57:55.3027601Z Updating files:  88% (44812/50922)
+2026-12-08T11:57:55.3593251Z Updating files:  88% (45001/50922)
+2026-12-08T11:57:55.4297024Z Updating files:  89% (45321/50922)
+2026-12-08T11:57:55.5266913Z Updating files:  90% (45830/50922)
+2026-12-08T11:57:55.5716367Z Updating files:  91% (46340/50922)
+2026-12-08T11:57:55.7067984Z Updating files:  92% (46849/50922)
+2026-12-08T11:57:55.8398580Z Updating files:  93% (47358/50922)
+2026-12-08T11:57:55.9052121Z Updating files:  94% (47867/50922)
+2026-12-08T11:57:55.9616938Z Updating files:  95% (48376/50922)
+2026-12-08T11:57:56.3027899Z Updating files:  96% (48886/50922)
+2026-12-08T11:57:56.3213946Z Updating files:  96% (49293/50922)
+2026-12-08T11:57:56.3435058Z Updating files:  97% (49395/50922)
+2026-12-08T11:57:56.3589436Z Updating files:  98% (49904/50922)
+2026-12-08T11:57:56.3927162Z Updating files:  99% (50413/50922)
+2026-12-08T11:57:56.3928127Z Updating files: 100% (50922/50922)
+2026-12-08T11:57:56.3928549Z Updating files: 100% (50922/50922), done.
+2026-12-08T11:57:56.4477675Z Note: switching to 'refs/remotes/pull/543/merge'.
+2026-12-08T11:57:56.4478205Z 
+2026-12-08T11:57:56.4479175Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-08T11:57:56.4479920Z changes and commit them, and you can discard any commits you make in this
+2026-12-08T11:57:56.4480367Z state without impacting any branches by switching back to a branch.
+2026-12-08T11:57:56.4480576Z 
+2026-12-08T11:57:56.4480738Z If you want to create a new branch to retain commits you create, you may
+2026-12-08T11:57:56.4481203Z do so (now or later) by using -c with the switch command. Example:
+2026-12-08T11:57:56.4481423Z 
+2026-12-08T11:57:56.4481744Z   git switch -c <new-branch-name>
+2026-12-08T11:57:56.4481903Z 
+2026-12-08T11:57:56.4482020Z Or undo this operation with:
+2026-12-08T11:57:56.4482193Z 
+2026-12-08T11:57:56.4482281Z   git switch -
+2026-12-08T11:57:56.4482424Z 
+2026-12-08T11:57:56.4482611Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-08T11:57:56.4482879Z 
+2026-12-08T11:57:56.4483177Z HEAD is now at 1ad03cbb Merge 8f521106d7782731e9beff7fb9c03ffe2e7f0c62 into 16f64b652bf9100c8db1d563dbba5b1c7f42a459
+2026-12-08T11:57:56.4792122Z ##[endgroup]
+2026-12-08T11:57:56.4832698Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T11:57:56.4854224Z 1ad03cbbe51cb97e7c164501833d144849e7f30a
+2026-12-08T11:57:56.4861919Z ##[group]Removing auth
+2026-12-08T11:57:56.4865344Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T11:57:56.4888365Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T11:57:56.5151324Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T11:57:56.5167696Z http.https://github.com/.extraheader
+2026-12-08T11:57:56.5171774Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T11:57:56.5208195Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T11:57:56.5461765Z ##[endgroup]
+2026-12-08T11:57:56.5696864Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-08T11:57:56.5697201Z with:
+2026-12-08T11:57:56.5697414Z   node-version: 24
+2026-12-08T11:57:56.5697770Z   always-auth: false
+2026-12-08T11:57:56.5698005Z   check-latest: false
+2026-12-08T11:57:56.5699876Z   token: ***
+2026-12-08T11:57:56.5700084Z ##[endgroup]
+2026-12-08T11:57:56.9309564Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+2026-12-08T11:57:56.9313913Z (node:2396) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T11:57:56.9314796Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T11:57:56.9316411Z ##[group]Environment details
+2026-12-08T11:57:59.8860341Z node: v24.22.3
+2026-12-08T11:57:59.8860736Z npm: 11.19.1
+2026-12-08T11:57:59.8861232Z yarn: 1.22.22
+2026-12-08T11:57:59.8861828Z ##[endgroup]
+2026-12-08T11:57:59.8982855Z ##[group]Run python3 -B .github/scripts/evidence_records.py materialize --root .
+2026-12-08T11:57:59.8983698Z [36;1mpython3 -B .github/scripts/evidence_records.py materialize --root .[0m
+2026-12-08T11:57:59.9348342Z shell: /usr/bin/bash -e {0}
+2026-12-08T11:57:59.9348708Z ##[endgroup]
+2026-12-08T11:58:32.2602687Z {"binary_bytes_reverified": false, "bytes": 14795523, "counts": {"blocked": 0, "crashed": 1, "equivalent": 5, "invalid": 0, "killed": 143, "retired": 3, "stale": 0, "survived": 0, "unrun": 0}, "head": "1ad03cbbe51cb97e7c164501833d144849e7f30a", "path": "/home/runner/work/geometry-axiom/geometry-axiom/tests/mutants_results.json", "records": 152, "schema": "geometry-mutation-record-view/1", "sha256": "6af70295e2d4a30d652d5257af7b0b541dffd4dfd1c84ce95243918802d90ad5", "strict_exit": 0}
+2026-12-08T11:58:32.2859652Z ##[group]Run ulimit -s 16384
+2026-12-08T11:58:32.2859986Z [36;1mulimit -s 16384[0m
+2026-12-08T11:58:32.2860407Z [36;1mpython3 tests/run_all.py --build --shard '2/6' --report '/home/runner/work/_temp/native-shard-2/shard-2.json'[0m
+2026-12-08T11:58:32.2879422Z shell: /usr/bin/bash -e {0}
+2026-12-08T11:58:32.2879717Z ##[endgroup]
+2026-12-08T11:59:28.7105657Z 分片2/6：61／完整363個suite；完整登記檢查仍執行
+2026-12-08T11:59:28.7106864Z 二進位輸出目錄：/tmp/geometry-tests
+2026-12-08T11:59:28.7107536Z [build] 只建置 stale/missing：bridge, core, model-base
+2026-12-08T11:59:28.7108186Z   bridge：建置（找不到 /tmp/geometry-tests/bridge）…
+2026-12-08T11:59:28.7108698Z   core：建置（找不到 /tmp/geometry-tests/core）…
+2026-12-08T11:59:28.7110015Z   model-base：建置（找不到 /tmp/geometry-tests/model-base）…
+2026-12-08T11:59:28.7111078Z   bridge     built          建好 /tmp/geometry-tests/bridge
+2026-12-08T11:59:28.7111614Z   core       built          建好 /tmp/geometry-tests/core
+2026-12-08T11:59:28.7112316Z   model-base built          建好 /tmp/geometry-tests/model-base
+2026-12-08T11:59:28.7112728Z [binaries]
+2026-12-08T11:59:28.7113260Z   bridge     fresh    來源與 binary SHA-256 相符（建於 2026-12-08T11:58:57+00:00）
+2026-12-08T11:59:28.7114155Z   core       fresh    來源與 binary SHA-256 相符（建於 2026-12-08T11:59:12+00:00）
+2026-12-08T11:59:28.7114792Z   model-base fresh    來源與 binary SHA-256 相符（建於 2026-12-08T11:59:28+00:00）
+2026-12-08T11:59:28.7115413Z [環境] CC=未設定（繼承自外殼；僅影響 binaries.py 在非 Windows 的編譯）
+2026-12-08T11:59:28.7115895Z [環境] 已清除外殼繼承的 GEOMETRY_*：（無）
+2026-12-08T11:59:28.7116734Z [環境] run_all 設給子行程的 GEOMETRY_*：GEOMETRY_ENGINEERING_BRIDGE、GEOMETRY_MODEL_BASE、GEOMETRY_TEST_BRIDGE、GEOMETRY_TEST_CORE
+2026-12-08T11:59:28.7117358Z [1/61] core:run_tests …
+2026-12-08T11:59:54.4613708Z [2/61] py:test_domain_source_pins …
+2026-12-08T11:59:55.0715243Z [3/61] py:test_engineering_transport …
+2026-12-08T11:59:55.1890065Z [4/61] py:test_evidence_link_native …
+2026-12-08T11:59:56.8706814Z [5/61] py:test_geo261_assembly_sources …
+2026-12-08T12:00:00.4456489Z [6/61] py:test_geo261_domain_product …
+2026-12-08T12:00:07.8330379Z [7/61] py:test_geo261_enclosure_product …
+2026-12-08T12:00:15.6785636Z [8/61] py:test_geo261_grid_definition_authority …
+2026-12-08T12:00:18.4505256Z [9/61] py:test_geo261_grid_definitions_product …
+2026-12-08T12:00:27.0708097Z [10/61] py:test_geo261_host_placement_definition …
+2026-12-08T12:00:32.9373795Z [11/61] py:test_geo261_model_base_replay …
+2026-12-08T12:00:52.8622623Z [12/61] py:test_geo261_model_semantics_authority …
+2026-12-08T12:01:09.2742697Z [13/61] py:test_geo261_model_sources …
+2026-12-08T12:01:15.9236109Z [14/61] py:test_geo261_mutation_migration …
+2026-12-08T12:01:18.2761142Z [15/61] py:test_geo261_native_candidate …
+2026-12-08T12:01:20.8994379Z [16/61] py:test_geo261_native_parameters …
+2026-12-08T12:01:26.0714243Z [17/61] py:test_geo261_panel_native …
+2026-12-08T12:01:29.8324823Z [18/61] py:test_geo261_parameter_definition_sources …
+2026-12-08T12:01:32.0480484Z [19/61] py:test_geo261_region_edges …
+2026-12-08T12:01:38.2488031Z [20/61] py:test_geo261_region_key_sources …
+2026-12-08T12:01:39.8035484Z [21/61] py:test_geo261_regions_product …
+2026-12-08T12:01:44.5529486Z [22/61] py:test_geo261_section_profile_sources …
+2026-12-08T12:01:48.0461258Z [23/61] py:test_geo261_timber_capacity …
+2026-12-08T12:01:51.0908314Z [24/61] py:test_geo261_version_activation …
+2026-12-08T12:01:59.0921668Z [25/61] py:test_geo261_wood_contact_world …
+2026-12-08T12:02:11.9806030Z [26/61] py:test_geo261_wood_grid_cells …
+2026-12-08T12:02:17.2751213Z [27/61] py:test_geo261_wood_supports_product …
+2026-12-08T12:02:22.8699802Z [28/61] py:test_geo300_source_edge_scope …
+2026-12-08T12:02:25.2617853Z [29/61] py:test_geometry_kernel_session …
+2026-12-08T12:02:25.4622645Z [30/61] py:test_guide_panels …
+2026-12-08T12:02:25.6254402Z [31/61] py:test_identity_content_contract …
+2026-12-08T12:02:40.5828695Z [32/61] py:test_identity_definition_import_merge …
+2026-12-08T12:02:42.5125837Z [33/61] py:test_local_launcher …
+2026-12-08T12:02:44.3879644Z [34/61] py:test_model_update …
+2026-12-08T12:06:44.2171016Z [35/61] py:test_modeling_runtime …
+2026-12-08T12:06:49.5532997Z [36/61] py:test_modeling_transport …
+2026-12-08T12:06:51.9857004Z [37/61] py:test_parameters_candidate_value_history …
+2026-12-08T12:06:56.2792127Z [38/61] py:test_recorded_api_receipts …
+2026-12-08T12:06:56.5635905Z [39/61] py:test_rule_case_definition …
+2026-12-08T12:06:56.7976484Z [40/61] py:test_rule_case_request …
+2026-12-08T12:06:58.1165485Z [41/61] py:test_source_inspector …
+2026-12-08T12:07:05.3047808Z [42/61] node:model_viewer …
+2026-12-08T12:07:05.8889065Z [43/61] node:space_profile_ui …
+2026-12-08T12:07:06.2981172Z [44/61] node:pr353_compatibility …
+2026-12-08T12:07:06.8277825Z [45/61] node:cutting_project_store …
+2026-12-08T12:07:06.9481843Z [46/61] node:draw_annotation …
+2026-12-08T12:07:07.0296982Z [47/61] node:feedback_events …
+2026-12-08T12:07:07.1390542Z [48/61] node:space_library_actions …
+2026-12-08T12:07:07.2402965Z [49/61] node:model_identity_review …
+2026-12-08T12:07:07.3082096Z [50/61] node:context_operations …
+2026-12-08T12:07:07.3827469Z [51/61] node:cdp_settle …
+2026-12-08T12:07:07.4701388Z [52/61] node:canvas_creation_owner …
+2026-12-08T12:07:07.6928002Z [53/61] node:panel_fill_grid_read_compat …
+2026-12-08T12:07:07.7976390Z [54/61] node:evidence_ledger_links …
+2026-12-08T12:07:07.8833812Z [55/61] node:r363_archive_merge …
+2026-12-08T12:07:07.9945207Z [56/61] node:derived_host_presentation …
+2026-12-08T12:07:10.0777670Z [57/61] node:face_length_overlay …
+2026-12-08T12:07:10.1557916Z [58/61] py:test_panel_fill_builder …
+2026-12-08T12:07:48.8085910Z [59/61] py:test_r03_composition …
+2026-12-08T12:07:57.6750306Z [60/61] py:test_reference_dump_ready …
+2026-12-08T12:08:28.4905712Z [61/61] py:test_w1_derived_host_projection …
+2026-12-08T12:08:33.2481000Z 
+2026-12-08T12:08:33.2482253Z suite                                        測試數  pass  fail  skip     秒  備註
+2026-12-08T12:08:33.2483027Z ------------------------------------------------------------------------------
+2026-12-08T12:08:33.2483808Z core:run_tests                                  170   170     0     0   25.8
+2026-12-08T12:08:33.2484849Z py:test_domain_source_pins                       16    16     0     0    0.6
+2026-12-08T12:08:33.2485351Z py:test_engineering_transport                     7     7     0     0    0.1
+2026-12-08T12:08:33.2485755Z py:test_evidence_link_native                      6     6     0     0    1.7
+2026-12-08T12:08:33.2486212Z py:test_geo261_assembly_sources                   8     8     0     0    3.6
+2026-12-08T12:08:33.2486828Z py:test_geo261_domain_product                     9     9     0     0    7.4
+2026-12-08T12:08:33.2487251Z py:test_geo261_enclosure_product                  5     5     0     0    7.8
+2026-12-08T12:08:33.2487683Z py:test_geo261_grid_definition_authority         13    13     0     0    2.8
+2026-12-08T12:08:33.2488085Z py:test_geo261_grid_definitions_product           5     5     0     0    8.6
+2026-12-08T12:08:33.2488560Z py:test_geo261_host_placement_definition          7     7     0     0    5.9
+2026-12-08T12:08:33.2488998Z py:test_geo261_model_base_replay                  6     6     0     0   19.9
+2026-12-08T12:08:33.2489413Z py:test_geo261_model_semantics_authority         12    12     0     0   16.4
+2026-12-08T12:08:33.2489825Z py:test_geo261_model_sources                     12    12     0     0    6.6
+2026-12-08T12:08:33.2490247Z py:test_geo261_mutation_migration                15    15     0     0    2.4
+2026-12-08T12:08:33.2490680Z py:test_geo261_native_candidate                  17    17     0     0    2.6
+2026-12-08T12:08:33.2491094Z py:test_geo261_native_parameters                  9     9     0     0    5.2
+2026-12-08T12:08:33.2491491Z py:test_geo261_panel_native                      13    13     0     0    3.8
+2026-12-08T12:08:33.2491900Z py:test_geo261_parameter_definition_sources      20    20     0     0    2.2
+2026-12-08T12:08:33.2492327Z py:test_geo261_region_edges                       8     8     0     0    6.2
+2026-12-08T12:08:33.2492859Z py:test_geo261_region_key_sources                15    15     0     0    1.6
+2026-12-08T12:08:33.2493280Z py:test_geo261_regions_product                    2     2     0     0    4.7
+2026-12-08T12:08:33.2493871Z py:test_geo261_section_profile_sources            9     9     0     0    3.5
+2026-12-08T12:08:33.2494275Z py:test_geo261_timber_capacity                    7     7     0     0    3.0
+2026-12-08T12:08:33.2494711Z py:test_geo261_version_activation                10    10     0     0    8.0
+2026-12-08T12:08:33.2495155Z py:test_geo261_wood_contact_world                16    16     0     0   12.9
+2026-12-08T12:08:33.2495569Z py:test_geo261_wood_grid_cells                   13    13     0     0    5.3
+2026-12-08T12:08:33.2495992Z py:test_geo261_wood_supports_product              2     2     0     0    5.6
+2026-12-08T12:08:33.2496384Z py:test_geo300_source_edge_scope                 17    17     0     0    2.4
+2026-12-08T12:08:33.2496809Z py:test_geometry_kernel_session                   5     5     0     0    0.2
+2026-12-08T12:08:33.2497238Z py:test_guide_panels                              1     1     0     0    0.2
+2026-12-08T12:08:33.2497647Z py:test_identity_content_contract                 7     7     0     0   15.0
+2026-12-08T12:08:33.2498113Z py:test_identity_definition_import_merge          5     5     0     0    1.9
+2026-12-08T12:08:33.2498545Z py:test_local_launcher                           17    17     0     0    1.9
+2026-12-08T12:08:33.2498942Z py:test_model_update                             26    26     0     0  239.8
+2026-12-08T12:08:33.2499333Z py:test_modeling_runtime                         46    46     0     0    5.3
+2026-12-08T12:08:33.2499747Z py:test_modeling_transport                        3     3     0     0    2.4
+2026-12-08T12:08:33.2500174Z py:test_parameters_candidate_value_history       12    12     0     0    4.3
+2026-12-08T12:08:33.2500617Z py:test_recorded_api_receipts                    17    17     0     0    0.3
+2026-12-08T12:08:33.2501024Z py:test_rule_case_definition                     27    27     0     0    0.2
+2026-12-08T12:08:33.2501420Z py:test_rule_case_request                         5     5     0     0    1.3
+2026-12-08T12:08:33.2501887Z py:test_source_inspector                         18    18     0     0    7.2
+2026-12-08T12:08:33.2502523Z node:model_viewer                                 -    ok     -     -    0.6  僅結束碼：腳本式，無 test 級計數，以 exit code 判定
+2026-12-08T12:08:33.2502988Z node:space_profile_ui                            25    25     0     0    0.4
+2026-12-08T12:08:33.2503604Z node:pr353_compatibility                         10    10     0     0    0.5
+2026-12-08T12:08:33.2504018Z node:cutting_project_store                       12    12     0     0    0.1
+2026-12-08T12:08:33.2504446Z node:draw_annotation                              7     7     0     0    0.1
+2026-12-08T12:08:33.2504830Z node:feedback_events                             41    41     0     0    0.1
+2026-12-08T12:08:33.2505249Z node:space_library_actions                        9     9     0     0    0.1
+2026-12-08T12:08:33.2505667Z node:model_identity_review                        6     6     0     0    0.1
+2026-12-08T12:08:33.2506067Z node:context_operations                          12    12     0     0    0.1
+2026-12-08T12:08:33.2506480Z node:cdp_settle                                  10    10     0     0    0.1
+2026-12-08T12:08:33.2506867Z node:canvas_creation_owner                       22    22     0     0    0.2
+2026-12-08T12:08:33.2507296Z node:panel_fill_grid_read_compat                 11    11     0     0    0.1
+2026-12-08T12:08:33.2507718Z node:evidence_ledger_links                       16    16     0     0    0.1
+2026-12-08T12:08:33.2508115Z node:r363_archive_merge                           2     2     0     0    0.1
+2026-12-08T12:08:33.2508826Z node:derived_host_presentation                   31    30     1     0    2.1  日誌 /tmp/geometry-tests/run_all-logs/node_derived_host_presentation.log
+2026-12-08T12:08:33.2509382Z node:face_length_overlay                          7     7     0     0    0.1
+2026-12-08T12:08:33.2509828Z py:test_panel_fill_builder                       26    26     0     0   38.7
+2026-12-08T12:08:33.2510236Z py:test_r03_composition                          22    22     0     0    8.9
+2026-12-08T12:08:33.2510650Z py:test_reference_dump_ready                      6     6     0     0   30.8
+2026-12-08T12:08:33.2511072Z py:test_w1_derived_host_projection                6     6     0     0    4.6
+2026-12-08T12:08:33.2511506Z ------------------------------------------------------------------------------
+2026-12-08T12:08:33.2511948Z 合計(已執行、有計數者)                          919   918     1     0  544.4
+2026-12-08T12:08:33.2512809Z 未納入                                            -     -     -     -      -  需 Chrome，另行執行：geometry-web/cdp_test.js、geometry-web/space_model_test.js
+2026-12-08T12:08:33.2513561Z 必要 owner／browser 整合與模組驗證另驗（不計入上述 pass/skip）：
+2026-12-08T12:08:33.2514419Z   tests/test_issue123_create_feedback_browser.py：Explicit isolated Playwright mouse/touch first-center gate from #131; run with --url/--out, not a unittest suite；獨立執行，本 aggregate 未驗。
+2026-12-08T12:08:33.2515351Z   tests/integration/issue77_attachment_owner.js：5項 required；source-rooms owner 接口未實作時 exit3/pending_implementation，不是環境 skip或pass。
+2026-12-08T12:08:33.2516360Z   tests/scenario_browser_check.cjs：Required isolated scenario-module Chromium/ZIP harness; fresh receipt-backed native adapters and Playwright; run separately (INTEGRATION-GATES.md)；獨立執行，本 aggregate 未驗。
+2026-12-08T12:08:33.2517467Z   tests/test_issue77_browser.js：Required real app/native/Chromium room acceptance; formal owner exists, execute separately; see INTEGRATION-GATES.md；獨立執行，本 aggregate 未驗。
+2026-12-08T12:08:33.2518411Z   tests/test_issue77_exit_browser.js：Required real app/native/Chromium room draft-exit gate; formal owner exists, execute separately; see INTEGRATION-GATES.md；獨立執行，本 aggregate 未驗。
+2026-12-08T12:08:33.2519416Z   tests/test_issue77_recovery_browser.js：Required real app/native/Chromium room recovery gate; formal owner exists, execute separately; see INTEGRATION-GATES.md；獨立執行，本 aggregate 未驗。
+2026-12-08T12:08:33.2520444Z   tests/test_issue77_remove_browser.js：Required real app/native/Chromium room unlink/removal gate; formal owner exists, execute separately; see INTEGRATION-GATES.md；獨立執行，本 aggregate 未驗。
+2026-12-08T12:08:33.2521627Z   tests/test_scenario_grid_interface.js：Required real GridDraft owner-validator compatibility; PR104 is not on main; execute with actual owner validator, never count missing-injection skip as pass (INTEGRATION-GATES.md)；獨立執行，本 aggregate 未驗。
+2026-12-08T12:08:33.2522763Z   tests/k2a_drafts_browser.cjs：27 real 1280/390 collection continuation, source repin/cancel and lost save checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2523761Z   tests/k2a_native_browser.cjs：42 actual native confirmation/deletion receipts, history and permanent lost browser owner checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2524652Z   tests/k2a_source_repin_browser.cjs：14 explicit binding source selection, stale cancel and permanent same-ID lost rejection checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2525533Z   tests/k2a_zip_browser.cjs：89 true ZIP and cold isolated native reopen including permanent lost; distinct service sessions required checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2526501Z   tests/k2a_rule_repin_browser.cjs：35 actual D19a rule changed/deleted repin with valid/invalid raw, cancellation and close preservation checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2527553Z   tests/room_multi_candidate_browser.js：34 real same-page multiroom import/calibration/select/review/accept/park/save/new/Open; explicit late Worker and lost-response injections checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2528715Z   tests/test_section_profile_browser.js：68 real desktop/390 Q38 authoring, typed sources, exact models, source impact/cancel, placement conversion, shared history and /16 Save/Open checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2529987Z   tests/integration/q38_save_roundtrip.py：18 native-authored complete section fixture; real download/fresh-browser chooser, full World and exact mesh oracle; explicit download fallback, not OS picker checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2531050Z   tests/integration/model_library_history_browser.py：35 real model-library/native Undo, Web Locks, drafts and explicit late-owner injections checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2532046Z   tests/integration/save_roundtrip_acceptance.cjs：33 real form/native/model/download/file-chooser roundtrip and explicit save-failure injection checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2532937Z   tests/rule-case-workbench-browser.cjs：91 standalone component/native checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2533732Z   tests/test_rule_case_app_browser.js：76 formal app/native/ZIP/history checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2534353Z   tests/test_rule_case_app_races.js：30 formal app/native/context races checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2535131Z   tests/room_outline_keyboard_browser.js：396 real keyboard/click parity; synthetic composition and stale DOM guards checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2535919Z   tests/room_outline_acceptance_browser.js：253 formal room app/PDF-image/UI/ZIP/model checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2536669Z   tests/room_outline_pan_browser.js：32 real input/native preservation; API fixture and injected pointercancel checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2537485Z   tests/room_outline_worker_browser.js：78 native Worker/UI invalidation with injected late-consumer delivery checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2538447Z   geometry-web/feedback_resize_observer_test.js：38 real ResizeObserver/error/manual-report events; owned fresh/root/source/runtime identity required checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2539245Z   tests/test_grid_rule_reader_browser.js：34 formal app/native/grid/ZIP checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2539942Z   geometry-web/evidence_links_browser_check.js：67 independent injected-backend adapter checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2540628Z   geometry-web/evidence_links_integration_test.js：110 formal app/PDF/ZIP/history checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2541516Z   geometry-web/grid_raw_provenance_browser_test.py：207 formal raw enum/pin provenance, ZIP cold reopen, explicit correction and native Undo/Redo checks required；本 aggregate 未驗。
+2026-12-08T12:08:33.2541951Z 
+2026-12-08T12:08:33.2542249Z 失敗明細（每個 suite 至多前幾筆，完整內容見日誌）：
+2026-12-08T12:08:33.2542552Z   node:derived_host_presentation
+2026-12-08T12:08:33.2543029Z     - ✖ R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION (599.767598ms)
+2026-12-08T12:08:33.2543605Z     - ✖ failing tests:
+2026-12-08T12:08:33.2544055Z     - ✖ R205D_NEW_ROWS_PLUS_FAKE_COST_CANNOT_SKIP_ORIGINAL_RECEIPT_VALIDATION (599.767598ms)
+2026-12-08T12:08:33.2544324Z 
+2026-12-08T12:08:33.2544460Z ==== 部分／示範執行，不可當完整驗收 ====
+2026-12-08T12:08:33.2544740Z 使用了：--shard 2/6
+2026-12-08T12:08:33.2544888Z 
+2026-12-08T12:08:33.2545098Z exit 1：有 fail／預期數不符／未登記檔
+2026-12-08T12:08:33.2622816Z ##[error]Process completed with exit code 1.
+2026-12-08T12:08:33.2690747Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-08T12:08:33.2691113Z with:
+2026-12-08T12:08:33.2691320Z   name: native-shard-2
+2026-12-08T12:08:33.2691560Z   path: /home/runner/work/_temp/native-shard-2/
+2026-12-08T12:08:33.2691856Z   if-no-files-found: error
+2026-12-08T12:08:33.2692127Z   retention-days: 14
+2026-12-08T12:08:33.2692352Z   compression-level: 6
+2026-12-08T12:08:33.2692584Z   overwrite: false
+2026-12-08T12:08:33.2692809Z   include-hidden-files: false
+2026-12-08T12:08:33.2693095Z ##[endgroup]
+2026-12-08T12:08:33.3941072Z (node:10739) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T12:08:33.3942233Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T12:08:33.3977044Z With the provided path, there will be 1 file uploaded
+2026-12-08T12:08:33.3984002Z Artifact name is valid!
+2026-12-08T12:08:33.3994161Z Root directory input is valid!
+2026-12-08T12:08:33.7696050Z Beginning upload of artifact content to blob storage
+2026-12-08T12:08:33.8611013Z (node:10739) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T12:08:33.8948327Z Uploaded bytes 4803
+2026-12-08T12:08:33.9120525Z Finished uploading artifact content to blob storage!
+2026-12-08T12:08:33.9121494Z SHA256 digest of uploaded artifact zip is c1fb8c926c41f61fe1194ea64df553dd72bdb4c5a1a4a7a302554ab85da6f77a
+2026-12-08T12:08:33.9122121Z Finalizing artifact upload
+2026-12-08T12:08:34.2234922Z Artifact native-shard-2.zip successfully finalized. Artifact ID 16165887241
+2026-12-08T12:08:34.2235957Z Artifact native-shard-2 has been successfully uploaded! Final size is 4803 bytes. Artifact ID is 16165887241
+2026-12-08T12:08:34.2240086Z Artifact download URL: https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049723539/artifacts/16165887241
+2026-12-08T12:08:34.2362840Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-08T12:08:34.2363194Z with:
+2026-12-08T12:08:34.2363650Z   name: native-logs-2
+2026-12-08T12:08:34.2363908Z   path: /tmp/geometry-tests/run_all-logs/
+2026-12-08T12:08:34.2364211Z   if-no-files-found: error
+2026-12-08T12:08:34.2364556Z   retention-days: 14
+2026-12-08T12:08:34.2364805Z   compression-level: 6
+2026-12-08T12:08:34.2365052Z   overwrite: false
+2026-12-08T12:08:34.2365280Z   include-hidden-files: false
+2026-12-08T12:08:34.2365540Z ##[endgroup]
+2026-12-08T12:08:34.3613967Z (node:10752) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T12:08:34.3615067Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T12:08:34.3755396Z With the provided path, there will be 149 files uploaded
+2026-12-08T12:08:34.3756346Z Artifact name is valid!
+2026-12-08T12:08:34.3756908Z Root directory input is valid!
+2026-12-08T12:08:34.5717261Z Beginning upload of artifact content to blob storage
+2026-12-08T12:08:34.6490816Z (node:10752) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T12:08:34.6847351Z Uploaded bytes 50465
+2026-12-08T12:08:34.7018730Z Finished uploading artifact content to blob storage!
+2026-12-08T12:08:34.7019343Z SHA256 digest of uploaded artifact zip is 34b6481160d2baf0edf57a72973badda69cb4eb6ed835eeb67231e50626d3b46
+2026-12-08T12:08:34.7020090Z Finalizing artifact upload
+2026-12-08T12:08:35.0411936Z Artifact native-logs-2.zip successfully finalized. Artifact ID 16166285951
+2026-12-08T12:08:35.0412569Z Artifact native-logs-2 has been successfully uploaded! Final size is 50465 bytes. Artifact ID is 16166285951
+2026-12-08T12:08:35.0416608Z Artifact download URL: https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48049723539/artifacts/16166285951
+2026-12-08T12:08:35.0692628Z Post job cleanup.
+2026-12-08T12:08:35.1337239Z [command]/usr/bin/git version
+2026-12-08T12:08:35.1374054Z git version 2.56.1
+2026-12-08T12:08:35.1398071Z Temporarily overriding HOME='/home/runner/work/_temp/a9033926-5244-4540-badd-f25c7cf13adc' before making global git config changes
+2026-12-08T12:08:35.1399379Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T12:08:35.1400822Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T12:08:35.1429274Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T12:08:35.1453804Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T12:08:35.1730083Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T12:08:35.1755210Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T12:08:35.2169796Z Cleaning up orphan processes
+2026-12-08T12:08:35.2408360Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

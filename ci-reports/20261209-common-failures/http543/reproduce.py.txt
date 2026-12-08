@@ -1,0 +1,16 @@
+from pathlib import Path
+import json,os,subprocess,sys,time
+root=Path("/dev/shm/geometry-ci-0765/h543-http")
+out=Path("/workspace/scratch/0765f6a4eaea/evidence/upper/h543-http")
+out.mkdir(parents=True,exist_ok=True)
+phase=sys.argv[1]
+env={k:v for k,v in os.environ.items() if not k.upper().startswith("GEOMETRY_")}
+env["PYTHONDONTWRITEBYTECODE"]="1"
+cmd=[sys.executable,"-B","tests/_unittest_runner.py","tests/test_workspace_view_server.py","--json-out",str(out/(phase+".json")),"--log",str(out/(phase+".log"))]
+began=time.monotonic()
+r=subprocess.run(cmd,cwd=root,env=env,timeout=1200)
+report=json.loads((out/(phase+".json")).read_text())
+print((out/(phase+".log")).read_text() if (out/(phase+".log")).exists() else report.get("import_error"))
+print(json.dumps({"phase":phase,"exit":r.returncode,"seconds":time.monotonic()-began,"report":report},ensure_ascii=False))
+raise SystemExit(r.returncode)
+

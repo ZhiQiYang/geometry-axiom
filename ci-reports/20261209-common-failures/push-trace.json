@@ -1,0 +1,1047 @@
+{
+  "common": {
+    "documentsT": "da1733b73f27f02d91d50f87a5548dde3316620d",
+    "documentsP": "56a8ec6650bcfdcd7c0831a51109f2d4401a74ba",
+    "sourcePinsP": "20eaaae467d0b8988405e7f69356da0fd8c6e60e",
+    "historicalBase": "0c069d5d3d0e4a8fb315790ffdd2db08dee9be40",
+    "historicalCarrier": "9b1ae10ad0258c6e1b7f701861fbba5f2e22deec",
+    "z3Base": "59d046842b71287be349978b9cc409c14d69fb8e",
+    "h4Base": "378391e6ec34e7a3495b8d8e2953521fb6906898"
+  },
+  "direct": [
+    {
+      "n": 560,
+      "initial": {
+        "n": 560,
+        "head": "a4bead8a42f7c83a0508c042f93bd18130020454",
+        "branch": "codex/line4-stage1-integration-20261203",
+        "base": "main",
+        "baseSha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+        "mergeSha": "e86a4f661ed57f38708e00f434b6e38949e5357c",
+        "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/560"
+      },
+      "documents": "c34acd6caea00be56b5bfd0cf85e3864cbccd3b9",
+      "pins": {
+        "prior": "c34acd6caea00be56b5bfd0cf85e3864cbccd3b9",
+        "sha": "3269f1dd0822ddebb921d9026758fb14266df11d",
+        "tree": "97c652f493f2584a4fb0943978ae083545e3e20f",
+        "additionalParents": [
+          "20eaaae467d0b8988405e7f69356da0fd8c6e60e"
+        ],
+        "files": [
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "1f46cd62b630e9c2a7644125ea3b20c332fcd45c"
+          },
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "8f52287ce17d9e21451a93e08f715101d3be981c"
+          }
+        ]
+      },
+      "historical": null,
+      "latestPushed": "3269f1dd0822ddebb921d9026758fb14266df11d"
+    },
+    {
+      "n": 562,
+      "initial": {
+        "n": 562,
+        "head": "2c0e0adc42d6c43fedda84cdb7fcca3ca06d3383",
+        "branch": "codex/line4-space11-seam-20261203",
+        "base": "codex/line4-space11-integration-base-20261203",
+        "baseSha": "43ef9d1d5374075126d7ee70dc43af2a0adf4ba7",
+        "mergeSha": "58646b7b536774c11f8976fa95542a1e3be76623",
+        "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/562"
+      },
+      "documents": "fbb56f9f7f6ef90be1544adeeb06cc1efab11020",
+      "pins": {
+        "prior": "fbb56f9f7f6ef90be1544adeeb06cc1efab11020",
+        "sha": "66f97dbde41b7ca37ea370da2f5f3d929597d1ff",
+        "tree": "023740d84c96d66e449c46ff7c61e3c1988dcf9f",
+        "additionalParents": [
+          "20eaaae467d0b8988405e7f69356da0fd8c6e60e",
+          "378391e6ec34e7a3495b8d8e2953521fb6906898"
+        ],
+        "files": [
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "1f46cd62b630e9c2a7644125ea3b20c332fcd45c"
+          },
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "8f52287ce17d9e21451a93e08f715101d3be981c"
+          },
+          {
+            "path": "tests/test_unittest_runner.py",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "470173778ceefd7f0baa0d10adbb77eafa154004"
+          }
+        ]
+      },
+      "historical": null,
+      "latestPushed": "66f97dbde41b7ca37ea370da2f5f3d929597d1ff"
+    },
+    {
+      "n": 563,
+      "initial": {
+        "n": 563,
+        "head": "6b192f409cb2bd771a3a62af177a28f541ed8b73",
+        "branch": "codex/line4-h3-source-seam-2642119c",
+        "base": "codex/line4-h3-witness-base-2642119c",
+        "baseSha": "0679074353d3518c3a1d1de6ffb6f33380fa4c8c",
+        "mergeSha": "48b054141a68194f57d1b056d8a11c6e4fc941d5",
+        "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/563"
+      },
+      "documents": "29f133ab7b24e377e7ac87556cd6248849e86bda",
+      "pins": {
+        "prior": "29f133ab7b24e377e7ac87556cd6248849e86bda",
+        "sha": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb",
+        "tree": "b26a8ce544da7f78fc58ac87fb222451139f9488",
+        "additionalParents": [
+          "20eaaae467d0b8988405e7f69356da0fd8c6e60e"
+        ],
+        "files": [
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "e0b6b3ef15ccd3dc78cae4399a1b5778eb30d9f8"
+          },
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "8f52287ce17d9e21451a93e08f715101d3be981c"
+          }
+        ]
+      },
+      "historical": null,
+      "latestPushed": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb"
+    },
+    {
+      "n": 561,
+      "initial": {
+        "n": 561,
+        "head": "83124ee1986de64e908d1921e7c12123c9d648e2",
+        "branch": "codex/line4-r18-stagger-refusal-20261203",
+        "base": "codex/line4-h5-witness-base-20261203",
+        "baseSha": "1ced3f4acea8218f88a61b6e41624db1f9557c74",
+        "mergeSha": "e95de83691c9790b94ec51d0f03607ff8f3b2866",
+        "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/561"
+      },
+      "documents": "a84294a7c9f6545571f701c9c13f8510eb4b61ad",
+      "pins": {
+        "prior": "a84294a7c9f6545571f701c9c13f8510eb4b61ad",
+        "sha": "6d77f09f549039543c871f0229ad1069db8f4d56",
+        "tree": "c43e9c48a4af424d765d5f80ca5f44c8cd498710",
+        "additionalParents": [
+          "20eaaae467d0b8988405e7f69356da0fd8c6e60e"
+        ],
+        "files": [
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "1f46cd62b630e9c2a7644125ea3b20c332fcd45c"
+          },
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "8f52287ce17d9e21451a93e08f715101d3be981c"
+          }
+        ]
+      },
+      "historical": null,
+      "latestPushed": "6d77f09f549039543c871f0229ad1069db8f4d56"
+    },
+    {
+      "n": 566,
+      "initial": {
+        "n": 566,
+        "head": "f595a341068fb7a316753a4bba9e57d1dfb9bc22",
+        "branch": "codex/h2-01-04-intake-20261208",
+        "base": "main",
+        "baseSha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+        "mergeSha": "150a2255a1f76929595e38348089250f19159cbe",
+        "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/566"
+      },
+      "documents": "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe",
+      "pins": {
+        "prior": "562f94b736fadca1d74d4fc7c2e2d8d4cbc0ddbe",
+        "sha": "e83f42516f3c48227f19cbcb3d0b68abe0b5a453",
+        "tree": "b5f274f03999cd0a7c146c7fb952a1fd2f2711f2",
+        "additionalParents": [
+          "20eaaae467d0b8988405e7f69356da0fd8c6e60e"
+        ],
+        "files": [
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "1f46cd62b630e9c2a7644125ea3b20c332fcd45c"
+          },
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "8f52287ce17d9e21451a93e08f715101d3be981c"
+          }
+        ]
+      },
+      "historical": {
+        "pr": 566,
+        "prior": "e83f42516f3c48227f19cbcb3d0b68abe0b5a453",
+        "sha": "76208916897a35ed38139f1871f07ff4c50e28bc",
+        "tree": "c1d8d8dadaf0f5002020fd30f342234abada48e2",
+        "additionalParents": [
+          "0c069d5d3d0e4a8fb315790ffdd2db08dee9be40"
+        ],
+        "runner": "2603146597bd0319f590f8f8c714183d0e608f9a",
+        "branch": "codex/h2-01-04-intake-20261208"
+      },
+      "latestPushed": "76208916897a35ed38139f1871f07ff4c50e28bc"
+    },
+    {
+      "n": 567,
+      "initial": {
+        "n": 567,
+        "head": "754d880a890d8628d88628e0e416b58ee1d97998",
+        "branch": "codex/h2-05-06-intake-20261208",
+        "base": "codex/h2-01-04-intake-20261208",
+        "baseSha": "f595a341068fb7a316753a4bba9e57d1dfb9bc22",
+        "mergeSha": "7d76a5d839dcb3f9b92deecc76e383f550832d43",
+        "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/567"
+      },
+      "documents": "eb89b67ce3c9aa8beffbb1228e8b0af135a0e36c",
+      "pins": {
+        "prior": "eb89b67ce3c9aa8beffbb1228e8b0af135a0e36c",
+        "sha": "5485958c7602b58110343e73f8b445fabd48630b",
+        "tree": "14907b72bac9da65b360025bc5ca5427a93f9096",
+        "additionalParents": [
+          "e83f42516f3c48227f19cbcb3d0b68abe0b5a453"
+        ],
+        "files": [
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "7c6ced55d460fdd66c9e1fc648013ac925514336"
+          },
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "8f52287ce17d9e21451a93e08f715101d3be981c"
+          }
+        ]
+      },
+      "historical": {
+        "pr": 567,
+        "prior": "5485958c7602b58110343e73f8b445fabd48630b",
+        "sha": "985a2aaed67660d0f52b72f13f64e30582f093c9",
+        "tree": "efbee818791af21001246c665f79596df4809462",
+        "additionalParents": [
+          "76208916897a35ed38139f1871f07ff4c50e28bc"
+        ],
+        "runner": "df62f58e215ca674d3f488cc874da4fd57257928",
+        "branch": "codex/h2-05-06-intake-20261208"
+      },
+      "latestPushed": "985a2aaed67660d0f52b72f13f64e30582f093c9"
+    },
+    {
+      "n": 570,
+      "initial": {
+        "n": 570,
+        "head": "238f51dbcdb25f1103595864191ebbda32f2de40",
+        "branch": "codex/pr549-i63-merge-20261208",
+        "base": "main",
+        "baseSha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+        "mergeSha": "b199c2ae341aec5608ddf2bfa638de4313d525bb",
+        "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/570"
+      },
+      "documents": "444704505af86cb7e598f2964eee1287da6c64ac",
+      "pins": {
+        "prior": "36c78606eaa197768db63e9481c2da22ddde60a8",
+        "sha": "75d17bb57acdad36a69280b6b72fd601b5aa739d",
+        "tree": "f062974ad843e6d504cfbae1ada6820d97bba0d6",
+        "additionalParents": [
+          "20eaaae467d0b8988405e7f69356da0fd8c6e60e"
+        ],
+        "files": [
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "1f46cd62b630e9c2a7644125ea3b20c332fcd45c"
+          },
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "8f52287ce17d9e21451a93e08f715101d3be981c"
+          }
+        ]
+      },
+      "historical": {
+        "pr": 570,
+        "prior": "75d17bb57acdad36a69280b6b72fd601b5aa739d",
+        "sha": "fd68f19e70d4c52b933e51020619b27e5344cb6d",
+        "tree": "cd7326f15a7324b0a477de25ba665c87441bcde3",
+        "additionalParents": [
+          "0c069d5d3d0e4a8fb315790ffdd2db08dee9be40"
+        ],
+        "runner": "2603146597bd0319f590f8f8c714183d0e608f9a",
+        "branch": "codex/pr549-i63-merge-20261208"
+      },
+      "latestPushed": "fd68f19e70d4c52b933e51020619b27e5344cb6d"
+    },
+    {
+      "n": 574,
+      "initial": {
+        "n": 574,
+        "head": "df366a33bb5deabacb43fd009414747211bb0495",
+        "branch": "codex/r03-beam-wrap-s2-20261209",
+        "base": "codex/h2-05-06-intake-20261208",
+        "baseSha": "754d880a890d8628d88628e0e416b58ee1d97998",
+        "mergeSha": "99e58e638cbb1f57d40b36174a6683b4c1e4c9d4",
+        "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/574"
+      },
+      "documents": "c04bb8ea99d55e70d83ee0d6ebd6270a1d54f015",
+      "pins": {
+        "prior": "c04bb8ea99d55e70d83ee0d6ebd6270a1d54f015",
+        "sha": "43a5c8265a048d5e3f119476888deec96551443b",
+        "tree": "29a576cef8532038fc209b9d692ff98df61c6397",
+        "additionalParents": [
+          "5485958c7602b58110343e73f8b445fabd48630b"
+        ],
+        "files": [
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/cdp_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "7c6ced55d460fdd66c9e1fc648013ac925514336"
+          },
+          {
+            "path": "geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/documents_browser_test.js.json",
+            "mode": "100644",
+            "type": "blob",
+            "sha": "8f52287ce17d9e21451a93e08f715101d3be981c"
+          }
+        ]
+      },
+      "historical": {
+        "pr": 574,
+        "prior": "43a5c8265a048d5e3f119476888deec96551443b",
+        "sha": "cc9a8cbb31dfe03c9ab5276688cb56e1b165a6f0",
+        "tree": "a9aa8e758fac65244e53d27f5e6b9c425279f396",
+        "additionalParents": [
+          "985a2aaed67660d0f52b72f13f64e30582f093c9"
+        ],
+        "runner": "df62f58e215ca674d3f488cc874da4fd57257928",
+        "branch": "codex/r03-beam-wrap-s2-20261209"
+      },
+      "latestPushed": "cc9a8cbb31dfe03c9ab5276688cb56e1b165a6f0"
+    },
+    {
+      "n": 575,
+      "initial": {
+        "n": 575,
+        "head": "59f9094691e972309b50dc7abe7e56192ae06908",
+        "branch": "codex/r05-cutting-plan2-s1-20261209",
+        "base": "main",
+        "baseSha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+        "mergeSha": "7d047e348b43002b9fd4434639de0d6912dbc542",
+        "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/575"
+      },
+      "documents": null,
+      "pins": null,
+      "historical": {
+        "pr": 575,
+        "prior": "88f6e9ee559e5f2de2fd2b96dfb5c3e8972e1847",
+        "sha": "dd8d878301f3502fbc2a4c0ba5daf5db9a7603aa",
+        "tree": "0c759027c832c65a307746067209b8749918c7a0",
+        "additionalParents": [
+          "0c069d5d3d0e4a8fb315790ffdd2db08dee9be40"
+        ],
+        "runner": "2603146597bd0319f590f8f8c714183d0e608f9a",
+        "branch": "codex/r05-cutting-plan2-s1-20261209"
+      },
+      "latestPushed": "dd8d878301f3502fbc2a4c0ba5daf5db9a7603aa"
+    },
+    {
+      "n": 569,
+      "initial": {
+        "n": 569,
+        "head": "c43ac7be2260495afd32bee3ed5f45d1bcacb31c",
+        "branch": "codex/r05-s1-source-diagnosis-20261209",
+        "base": "main",
+        "baseSha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+        "mergeSha": "a84c474b73f993aa73ee0287036309b9f990f1e9",
+        "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/569"
+      },
+      "documents": null,
+      "pins": null,
+      "historical": {
+        "pr": 569,
+        "prior": "25b5e5c804025f9c62a2e6db394d105d7e1bf111",
+        "sha": "60bb54904e9183b75ee6ae6ba588baaa9cea9317",
+        "tree": "1abac276d7dd7816811487f22bc2906f42c45831",
+        "additionalParents": [
+          "0c069d5d3d0e4a8fb315790ffdd2db08dee9be40"
+        ],
+        "runner": "2603146597bd0319f590f8f8c714183d0e608f9a",
+        "branch": "codex/r05-s1-source-diagnosis-20261209"
+      },
+      "latestPushed": "60bb54904e9183b75ee6ae6ba588baaa9cea9317"
+    }
+  ],
+  "forks": [
+    {
+      "pr": 542,
+      "original": "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
+      "sha": "7bd75e5f5f2591097d37bfc2bbd269c652cd8e69",
+      "branch": "codex/claude/j5-apply-20261202-fix-20261209",
+      "tree": "4875b192251a0d765ccaa514904c607cc9ffcc5b",
+      "parents": [
+        "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
+        "0c069d5d3d0e4a8fb315790ffdd2db08dee9be40"
+      ],
+      "runner": "2603146597bd0319f590f8f8c714183d0e608f9a"
+    },
+    {
+      "pr": 543,
+      "original": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+      "sha": "95f09c62ed9174a4986d6998830ff0b436069dff",
+      "branch": "codex/claude/h1-capacity128-20261202-fix-20261209",
+      "tree": "d64ac66e8f0693a6171b6e860eeec4576a2a5c7c",
+      "parents": [
+        "97b3df62adcdd10708d0ecf70e657a10015795e2"
+      ],
+      "testCommit": "dbf07aef6c947b16179d00a8d4098b63f93d6576",
+      "runner": "2adeaa77249877c96e2bf62e31c256a637cf6fa4",
+      "httpFixture": "636144d13483a0a34555b6b4a42e21cc05b0e214",
+      "readerCommit": "1ee086ee3ce7368baa1a6593b67812d1b9b1a405",
+      "readerBlob": "9d61088b91abf1c161e37d43ec0e4e0e18f2a767",
+      "a1CostCommit": "97b3df62adcdd10708d0ecf70e657a10015795e2",
+      "initialFixParents": [
+        "dbf07aef6c947b16179d00a8d4098b63f93d6576",
+        "0c069d5d3d0e4a8fb315790ffdd2db08dee9be40"
+      ],
+      "httpFixCommit": "54109f0bb87706267ac581d9c4bd8702c5bb7c7e",
+      "pairGuideCommit": "95f09c62ed9174a4986d6998830ff0b436069dff",
+      "pairGuideFixture": "f27302937863287468ae9c2418c122ff72bd68f5",
+      "pairGuideValidation": "T 20/21; full P result unconfirmed after environment offline"
+    }
+  ],
+  "comments": [
+    {
+      "n": 542,
+      "id": 7516276188,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/542#issuecomment-7516276188"
+    },
+    {
+      "n": 543,
+      "id": 7516276676,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/543#issuecomment-7516276676"
+    },
+    {
+      "n": 543,
+      "id": 7517195086,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/543#issuecomment-7517195086"
+    }
+  ],
+  "reader543": {
+    "pr": 543,
+    "prior": "54109f0bb87706267ac581d9c4bd8702c5bb7c7e",
+    "sha": "1ee086ee3ce7368baa1a6593b67812d1b9b1a405",
+    "tree": "902c63d99138989179996cbf118c8c0ce5ab8a95",
+    "branch": "codex/claude/h1-capacity128-20261202-fix-20261209",
+    "path": "geometry-guide/公理層-閱讀器.html",
+    "blob": "9d61088b91abf1c161e37d43ec0e4e0e18f2a767"
+  },
+  "externalHeads": {
+    "schema": "geometry-ci-external-head-readback/1",
+    "observed_at_utc": "2026-12-08T12:17:17Z",
+    "scope": "#561 #566 #567 外部新增提交，只讀核對",
+    "summary": "三張均在本輪修正 head 上新增一筆 native census/cost receipt 採入提交，未改本輪修正來源。現 head Geometry integration 全部 pending、零 jobs，尚無新失敗 log 可讀，未套用舊 head 的失敗判斷。",
+    "limitations": "已核對差異與收據物件、嵌入成功原件資訊；本次沒有重新執行正式收據裁判。新 head CI 尚未開始，不能宣稱已轉綠或無後續真失敗。",
+    "rows": [
+      {
+        "pr": 561,
+        "our_head": "6d77f09f549039543c871f0229ad1069db8f4d56",
+        "current_head": "5927a24033d3f9c81799f63ade35ce1db322eabe",
+        "base_sha": "1ced3f4acea8218f88a61b6e41624db1f9557c74",
+        "branch": "codex/line4-r18-stagger-refusal-20261203",
+        "compare_url": "https://github.com/ZhiQiYang/geometry-axiom/compare/6d77f09f549039543c871f0229ad1069db8f4d56...5927a24033d3f9c81799f63ade35ce1db322eabe",
+        "compare_status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "merge_base_sha": "6d77f09f549039543c871f0229ad1069db8f4d56",
+        "new_commit_message": "ci(native): adopt official suite receipts for PR #561",
+        "changed_file_count": 12,
+        "changes_only_native_suite_declarations_costs_and_receipt_objects": true,
+        "our_source_fixes_preserved": true,
+        "source_preservation_evidence": "前一修正 head 為精確 merge base，僅前進 1 commit；完整 compare 無產品或本輪修正來源檔變動。",
+        "adopted_native_suites": [
+          {
+            "suite": "node:r16_grid_form_runtime",
+            "expected_count": 2,
+            "planning_upper_ms": 1000,
+            "receipt_sha256": "66e793d93145283803791da160b8e79c68e18c44a0380ab9c437931c37934272",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46204468181,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141163842371,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          },
+          {
+            "suite": "py:test_r16_grid_form_contract",
+            "expected_count": 8,
+            "planning_upper_ms": 1000,
+            "receipt_sha256": "cccdcef59055b72f918bbed6af86d0ba4f832fc3ac09ba1e5b3360748c51bcb3",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46204471329,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141163852236,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          },
+          {
+            "suite": "py:test_refusal_diagnostics",
+            "expected_count": 11,
+            "planning_upper_ms": 93000,
+            "receipt_sha256": "3648ae4295eb05d14d41791a18b55ebd20f94516d60466c9d26d9ca59cccea51",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46204580174,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141164192521,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          },
+          {
+            "suite": "py:test_refusal_inventory",
+            "expected_count": 16,
+            "planning_upper_ms": 1000,
+            "receipt_sha256": "9556efc9c988bb5bae9264095453ace12a6d199c3f8e8b279771e07aa66af0d4",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46204583357,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141164202532,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          }
+        ],
+        "geometry_integration": {
+          "run_id": 48056134054,
+          "run_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056134054",
+          "head_sha": "5927a24033d3f9c81799f63ade35ce1db322eabe",
+          "attempt": 1,
+          "status": "pending",
+          "conclusion": null,
+          "total_jobs": 0,
+          "failed_jobs": []
+        }
+      },
+      {
+        "pr": 566,
+        "our_head": "76208916897a35ed38139f1871f07ff4c50e28bc",
+        "current_head": "7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+        "base_sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+        "branch": "codex/h2-01-04-intake-20261208",
+        "compare_url": "https://github.com/ZhiQiYang/geometry-axiom/compare/76208916897a35ed38139f1871f07ff4c50e28bc...7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+        "compare_status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "merge_base_sha": "76208916897a35ed38139f1871f07ff4c50e28bc",
+        "new_commit_message": "ci(native): adopt official suite receipts for PR #566",
+        "changed_file_count": 3,
+        "changes_only_native_suite_declarations_costs_and_receipt_objects": true,
+        "our_source_fixes_preserved": true,
+        "source_preservation_evidence": "前一修正 head 為精確 merge base，僅前進 1 commit；完整 compare 無產品或本輪修正來源檔變動。",
+        "adopted_native_suites": [
+          {
+            "suite": "py:test_r03_notch_checker",
+            "expected_count": 13,
+            "planning_upper_ms": 4000,
+            "receipt_sha256": "9eb7f7fb6380020ea2c3fec6a43794907ea262bf40e7d104060121a377d3f1cd",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46204506451,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141163962410,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          }
+        ],
+        "geometry_integration": {
+          "run_id": 48056639782,
+          "run_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48056639782",
+          "head_sha": "7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+          "attempt": 1,
+          "status": "pending",
+          "conclusion": null,
+          "total_jobs": 0,
+          "failed_jobs": []
+        }
+      },
+      {
+        "pr": 567,
+        "our_head": "985a2aaed67660d0f52b72f13f64e30582f093c9",
+        "current_head": "ffa1025dbe03c250fece60b3be2c4fe88b3c631f",
+        "base_sha": "76208916897a35ed38139f1871f07ff4c50e28bc",
+        "branch": "codex/h2-05-06-intake-20261208",
+        "compare_url": "https://github.com/ZhiQiYang/geometry-axiom/compare/985a2aaed67660d0f52b72f13f64e30582f093c9...ffa1025dbe03c250fece60b3be2c4fe88b3c631f",
+        "compare_status": "ahead",
+        "ahead_by": 1,
+        "behind_by": 0,
+        "merge_base_sha": "985a2aaed67660d0f52b72f13f64e30582f093c9",
+        "new_commit_message": "ci(native): adopt official suite receipts for PR #567",
+        "changed_file_count": 24,
+        "changes_only_native_suite_declarations_costs_and_receipt_objects": true,
+        "our_source_fixes_preserved": true,
+        "source_preservation_evidence": "前一修正 head 為精確 merge base，僅前進 1 commit；完整 compare 無產品或本輪修正來源檔變動。",
+        "adopted_native_suites": [
+          {
+            "suite": "node:r13_rc_data",
+            "expected_count": 14,
+            "planning_upper_ms": 9000,
+            "receipt_sha256": "020f5ff45978bbfc09602a53e7071bb929038281f5b710d2d9c6427193b85d76",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46279645229,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141398680658,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          },
+          {
+            "suite": "node:r13_rc_geometry",
+            "expected_count": 4,
+            "planning_upper_ms": 5000,
+            "receipt_sha256": "b1d2d9e5fe0b855915498595374310a8ea0d6cef4aaefba438208a6b02b4dee7",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46279647654,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141398689385,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          },
+          {
+            "suite": "node:r13_rc_store",
+            "expected_count": 6,
+            "planning_upper_ms": 2000,
+            "receipt_sha256": "332457f74e4d28c2db4b7be83fde0a9da6fdfa1f6cb5482aee609d050020f203",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46279647466,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141398688179,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          },
+          {
+            "suite": "node:r13_rc_ui",
+            "expected_count": 14,
+            "planning_upper_ms": 1000,
+            "receipt_sha256": "e181297b48cbcb32eff41dd3c81c509536a2dc6dade57dfd8db1b12ae9414293",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46279647724,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141398688744,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          },
+          {
+            "suite": "node:r13_reconstruction",
+            "expected_count": 22,
+            "planning_upper_ms": 19000,
+            "receipt_sha256": "1404485a2024b3324bf20f125aecf5c988f9e223c892ffd2e5883a9299407b65",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46279647628,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141398688478,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          },
+          {
+            "suite": "node:r13_reconstruction_store",
+            "expected_count": 25,
+            "planning_upper_ms": 31000,
+            "receipt_sha256": "f709e473e4c3986738b5271ffe9b468457ffb4c206943ab8a190f45e0f2144fd",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46279647635,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141398688466,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          },
+          {
+            "suite": "node:r13_reconstruction_ui",
+            "expected_count": 19,
+            "planning_upper_ms": 1000,
+            "receipt_sha256": "5ad1ae11fb9387842c445993602623d474a666051f46cc4eddafeec38a1ce149",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46279647718,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141398690758,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          },
+          {
+            "suite": "py:test_r03_notch_checker",
+            "expected_count": 13,
+            "planning_upper_ms": 4000,
+            "receipt_sha256": "9eb7f7fb6380020ea2c3fec6a43794907ea262bf40e7d104060121a377d3f1cd",
+            "receipt_schema": "geometry-native-ci-receipt/1",
+            "embedded_run": {
+              "id": 46204506451,
+              "attempt": 1,
+              "conclusion": "success"
+            },
+            "embedded_job": {
+              "id": 141163962410,
+              "conclusion": "success"
+            },
+            "measurement_exit_code": 0
+          }
+        ],
+        "geometry_integration": {
+          "run_id": 48057014672,
+          "run_url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48057014672",
+          "head_sha": "ffa1025dbe03c250fece60b3be2c4fe88b3c631f",
+          "attempt": 1,
+          "status": "pending",
+          "conclusion": null,
+          "total_jobs": 0,
+          "failed_jobs": []
+        }
+      }
+    ]
+  },
+  "a1543": {
+    "pr": 543,
+    "prior": "1ee086ee3ce7368baa1a6593b67812d1b9b1a405",
+    "sha": "97b3df62adcdd10708d0ecf70e657a10015795e2",
+    "tree": "e36920ad7e2506f6939fd1f0486982c9174329d9",
+    "branch": "codex/claude/h1-capacity128-20261202-fix-20261209",
+    "blob": "2adeaa77249877c96e2bf62e31c256a637cf6fa4",
+    "path": "tests/test_unittest_runner.py"
+  },
+  "external574": {
+    "schema": "geometry-ci-external-head-readback/1",
+    "observed_at": "2026-12-08T12:25:47.739Z",
+    "pr": 574,
+    "our_head": "cc9a8cbb31dfe03c9ab5276688cb56e1b165a6f0",
+    "current_head": "f9fe94193c531e9bbf4be493c152475dcc8729ae",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "only_native_receipt_adoptions": true,
+    "our_source_fixes_preserved": true,
+    "files": [
+      {
+        "path": "tests/native-costs.d/node__r13_rc_data.json",
+        "sha": "fd9fa96ef8052bb51ce1f68a8f527f82f30073c9",
+        "status": "added"
+      },
+      {
+        "path": "tests/native-costs.d/node__r13_rc_geometry.json",
+        "sha": "02142adbbbc09b0acb99d6db0bfde308db842e70",
+        "status": "added"
+      },
+      {
+        "path": "tests/native-costs.d/node__r13_rc_store.json",
+        "sha": "9595f0645d4c26d4a6745781d3a2a08a89c777a8",
+        "status": "added"
+      },
+      {
+        "path": "tests/native-costs.d/node__r13_rc_ui.json",
+        "sha": "859eaa85144497043acc2f7296c14436e5051f5e",
+        "status": "added"
+      },
+      {
+        "path": "tests/native-costs.d/node__r13_reconstruction.json",
+        "sha": "cb066a85edabff94906bbade8471263fe61f4744",
+        "status": "added"
+      },
+      {
+        "path": "tests/native-costs.d/node__r13_reconstruction_store.json",
+        "sha": "bfdfabe181b1e15871a6ad3b894f532c8a2e8bb1",
+        "status": "added"
+      },
+      {
+        "path": "tests/native-costs.d/node__r13_reconstruction_ui.json",
+        "sha": "712f7f875296c5af631f9760020024d7bc001029",
+        "status": "added"
+      },
+      {
+        "path": "tests/native-costs.d/py__test_r03_notch_checker.json",
+        "sha": "f25f43938f473db751b2e339ef986d2913160703",
+        "status": "added"
+      },
+      {
+        "path": "tests/registry-evidence/native/020f5ff45978bbfc09602a53e7071bb929038281f5b710d2d9c6427193b85d76.json",
+        "sha": "ea097b7b4dbaaee4a3762073264126abca3b36c9",
+        "status": "added"
+      },
+      {
+        "path": "tests/registry-evidence/native/1404485a2024b3324bf20f125aecf5c988f9e223c892ffd2e5883a9299407b65.json",
+        "sha": "8399568d76bcf72bc63bafdbacc3e94be29a80b6",
+        "status": "added"
+      },
+      {
+        "path": "tests/registry-evidence/native/332457f74e4d28c2db4b7be83fde0a9da6fdfa1f6cb5482aee609d050020f203.json",
+        "sha": "55b836b20a4b8152d996ed1df623889511a58876",
+        "status": "added"
+      },
+      {
+        "path": "tests/registry-evidence/native/5ad1ae11fb9387842c445993602623d474a666051f46cc4eddafeec38a1ce149.json",
+        "sha": "a5184837ab28b441878e36fcc014c8272bf4e947",
+        "status": "added"
+      },
+      {
+        "path": "tests/registry-evidence/native/9eb7f7fb6380020ea2c3fec6a43794907ea262bf40e7d104060121a377d3f1cd.json",
+        "sha": "8644b36c9e964add53d897439c1e6fe453c1d079",
+        "status": "added"
+      },
+      {
+        "path": "tests/registry-evidence/native/b1d2d9e5fe0b855915498595374310a8ea0d6cef4aaefba438208a6b02b4dee7.json",
+        "sha": "dcae633518e4d296223d0852b729bdba6856f7f4",
+        "status": "added"
+      },
+      {
+        "path": "tests/registry-evidence/native/e181297b48cbcb32eff41dd3c81c509536a2dc6dade57dfd8db1b12ae9414293.json",
+        "sha": "366e0fbf8606111f7d5c0f3d023e13017f6892d3",
+        "status": "added"
+      },
+      {
+        "path": "tests/registry-evidence/native/f709e473e4c3986738b5271ffe9b468457ffb4c206943ab8a190f45e0f2144fd.json",
+        "sha": "ff69a9dd7e57bdec30f5d9f33bbe0edb39fde57a",
+        "status": "added"
+      },
+      {
+        "path": "tests/suites.d/node__r13_rc_data.json",
+        "sha": "94ba5cf7c6a0b0c3a2ae002b674ceec18fe6f337",
+        "status": "modified"
+      },
+      {
+        "path": "tests/suites.d/node__r13_rc_geometry.json",
+        "sha": "500135c143401c37e5de4f01415111f6e0daffb2",
+        "status": "modified"
+      },
+      {
+        "path": "tests/suites.d/node__r13_rc_store.json",
+        "sha": "11718ce3886fd814925b6056c41188bf8b5e7c29",
+        "status": "modified"
+      },
+      {
+        "path": "tests/suites.d/node__r13_rc_ui.json",
+        "sha": "7fc269da92649845649ceb9168863c70e2abb3d8",
+        "status": "modified"
+      },
+      {
+        "path": "tests/suites.d/node__r13_reconstruction.json",
+        "sha": "0e999470e0168d74b2377a98a227ef87be8117ff",
+        "status": "modified"
+      },
+      {
+        "path": "tests/suites.d/node__r13_reconstruction_store.json",
+        "sha": "37927027558d800fca644eca9a7467447530c888",
+        "status": "modified"
+      },
+      {
+        "path": "tests/suites.d/node__r13_reconstruction_ui.json",
+        "sha": "413060bece4c23ae77d589aa596b2507eae4b808",
+        "status": "modified"
+      },
+      {
+        "path": "tests/suites.d/py__test_r03_notch_checker.json",
+        "sha": "748ae342cd34a7aab12b6b07f6554c0cd8e6ba0b",
+        "status": "modified"
+      }
+    ],
+    "commit_message": "ci(native): adopt official suite receipts for PR #574\n\nUse the unchanged native_registry.py import_ci_cost with official API originals\nand original native-suite-measurement ZIPs. Full suite source/execution bindings\nmatch the current branch; counts and observed seconds come from the originals.\n\npy:test_r03_notch_checker\n  source head: 22e4f85d0e076034ee083fb183c6a9f1a708de7a\n  run/job/artifact: 46204506451 / 141163962410 / 15287630162\n  original ZIP SHA-256: d31776346bbecb6a9cb1031de99beaa0a265a6c87ecefba32084c151b17ebd17\n  original report SHA-256: 94ae0c186959bc5382d0cfea073d4fc94f2780a47aea1c9120de004fb4265ad8\n  observed seconds: 1.6947062015533447\n  count: 13\n\nnode:r13_rc_data\n  source head: b3cd8baa8f7e2e360eea10c92d3caeeea3813453\n  run/job/artifact: 46279645229 / 141398680658 / 15317278586\n  original ZIP SHA-256: 0c97a1b93567250d6c511355a45f2e81ca1f589be5c821253f84b178eba0229a\n  original report SHA-256: 8270f0a52cc7f3cc3870ae3b10f854e7384a30ed6c7a5104a5784c75811c38d8\n  observed seconds: 4.317532539367676\n  count: 14\n\nnode:r13_rc_geometry\n  source head: b3cd8baa8f7e2e360eea10c92d3caeeea3813453\n  run/job/artifact: 46279647654 / 141398689385 / 15317318190\n  original ZIP SHA-256: e3c62796e1d19fe6b9fa63f01c0232972da4a9ded8bbed383e317fa1f898f1ba\n  original report SHA-256: fba671ce8545dad1a5b55c7d5c9fda1be5e7a730536a4f769f6cb52c4cc26b57\n  observed seconds: 2.293945789337158\n  count: 4\n\nnode:r13_rc_store\n  source head: b3cd8baa8f7e2e360eea10c92d3caeeea3813453\n  run/job/artifact: 46279647466 / 141398688179 / 15316904515\n  original ZIP SHA-256: 1f438fcb75178a034a2b9e8980c759381d5f691db7e4b0a5abb7a10435af7ad7\n  original report SHA-256: aa48f56bee564d7438d67801d058e766ad1a1e1e0057c60befc5cf5d304f6f08\n  observed seconds: 0.5250811576843262\n  count: 6\n\nnode:r13_rc_ui\n  source head: b3cd8baa8f7e2e360eea10c92d3caeeea3813453\n  run/job/artifact: 46279647724 / 141398688744 / 15317442695\n  original ZIP SHA-256: c9dc08ebe37e3bc1852182137c6b17a5b4f87d0a23e1e913b38159c1c3a77691\n  original report SHA-256: fbb8dee4861476e4985653010a27ebccb0949875dd204d9a7976a3ee4cfa54f0\n  observed seconds: 0.2655484676361084\n  count: 14\n\nnode:r13_reconstruction\n  source head: b3cd8baa8f7e2e360eea10c92d3caeeea3813453\n  run/job/artifact: 46279647628 / 141398688478 / 15317572051\n  original ZIP SHA-256: 79777e1fb8d1f741bdde0fb79e75c2a9a157ff0b5f3db44e182e600a279e4eca\n  original report SHA-256: dee242c5e799dc34ac7fbfb06c5109684e55cc23c7eee8eb3e93f0410a678d84\n  observed seconds: 9.107168912887573\n  count: 22\n\nnode:r13_reconstruction_store\n  source head: b3cd8baa8f7e2e360eea10c92d3caeeea3813453\n  run/job/artifact: 46279647635 / 141398688466 / 15317164688\n  original ZIP SHA-256: 5c1a318d35b332cb42a4a653183a6b27e81c9de7744b843e3a3a9db9003e7d3d\n  original report SHA-256: cb1b5f9d977efab1f35cb3d5e16b9a3c691d2e9f093f96821bf2f9849cdbf07f\n  observed seconds: 15.253576040267944\n  count: 25\n\nnode:r13_reconstruction_ui\n  source head: b3cd8baa8f7e2e360eea10c92d3caeeea3813453\n  run/job/artifact: 46279647718 / 141398690758 / 15317592122\n  original ZIP SHA-256: a66e33f7bb99e16fc747cacbe3bbb1e1651f23a943766942139e467577f239a7\n  original report SHA-256: 47e6544077155ed44c4326d4f84325663ceab2d18e2c354889d4e4ff489ff145\n  observed seconds: 0.1833510398864746\n  count: 19\n\nPlanning upper margins preserve any existing cost budget and use max(old upper, 1000, ceil(original seconds * 2) * 1000).\nThe content-addressed evidence retains original API JSON, original ZIP bytes\nand complete report bindings.\n\nValidation: original importer and every imported receipt recheck passed;\nload_registry(allow_pending=True) passed; git diff --cached --check passed.\nload_registry: blocked: R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session\ntiming_profile: blocked: R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session\nRemaining pending suites: node:framing_openings_session, node:framing_rc_column_session, node:framing_template_batch_session, node:framing_template_notch_session, node:framing_template_rbutt_session, node:h2_recipe_dispatch, node:r13_space_entry, py:test_framing_openings, py:test_framing_openings_composition, py:test_framing_template_batch, py:test_framing_template_notch, py:test_framing_template_rbutt, py:test_framing_template_rc_column, py:test_framing_template_rc_column_w, py:test_h2_batch_scope, py:test_h2_column_scope, py:test_h2_r13_underlay_owner, py:test_h2_rbutt_combinations, py:test_h2_recipe_dispatch, py:test_h2_shape_combinations, py:test_r03_beam_wrap_geometry_oracle.\n\nOnly importer-generated census, cost and source-receipt files change.",
+    "current_CI": {
+      "n": 574,
+      "head": "f9fe94193c531e9bbf4be493c152475dcc8729ae",
+      "branch": "codex/r03-beam-wrap-s2-20261209",
+      "base": "codex/h2-05-06-intake-20261208",
+      "baseSha": "985a2aaed67660d0f52b72f13f64e30582f093c9",
+      "updated_at": "2026-12-08T12:16:26Z",
+      "ourCommit": "cc9a8cbb31dfe03c9ab5276688cb56e1b165a6f0",
+      "fixFork": null,
+      "runs": [
+        {
+          "id": 48057950585,
+          "name": "Geometry integration",
+          "status": "pending",
+          "conclusion": null,
+          "run_number": 2749,
+          "jobs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48057950585/jobs",
+          "logs_url": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48057950585/logs",
+          "workflow_id": 372360895
+        }
+      ],
+      "jobs": [],
+      "readAt": "2026-12-08T12:25:25.794Z"
+    }
+  },
+  "pairGuide543": {
+    "pr": 543,
+    "prior": "97b3df62adcdd10708d0ecf70e657a10015795e2",
+    "sha": "95f09c62ed9174a4986d6998830ff0b436069dff",
+    "tree": "d64ac66e8f0693a6171b6e860eeec4576a2a5c7c",
+    "branch": "codex/claude/h1-capacity128-20261202-fix-20261209",
+    "path": "tests/test_geo318_reading_a_oracle.py",
+    "blob": "f27302937863287468ae9c2418c122ff72bd68f5",
+    "validation": "T 20/21; full P result unconfirmed after environment offline"
+  },
+  "finalReadAt": "2026-12-08T12:34:12.510Z",
+  "finalCurrentHeads": [
+    {
+      "pr": 560,
+      "head": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "ourCommit": "3269f1dd0822ddebb921d9026758fb14266df11d",
+      "branch": "codex/line4-stage1-integration-20261203"
+    },
+    {
+      "pr": 562,
+      "head": "66f97dbde41b7ca37ea370da2f5f3d929597d1ff",
+      "ourCommit": "66f97dbde41b7ca37ea370da2f5f3d929597d1ff",
+      "branch": "codex/line4-space11-seam-20261203"
+    },
+    {
+      "pr": 563,
+      "head": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb",
+      "ourCommit": "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb",
+      "branch": "codex/line4-h3-source-seam-2642119c"
+    },
+    {
+      "pr": 561,
+      "head": "5927a24033d3f9c81799f63ade35ce1db322eabe",
+      "ourCommit": "6d77f09f549039543c871f0229ad1069db8f4d56",
+      "branch": "codex/line4-r18-stagger-refusal-20261203"
+    },
+    {
+      "pr": 566,
+      "head": "7a5c9ca66ef4ff0271998af9f3c9b31494594655",
+      "ourCommit": "76208916897a35ed38139f1871f07ff4c50e28bc",
+      "branch": "codex/h2-01-04-intake-20261208"
+    },
+    {
+      "pr": 567,
+      "head": "ffa1025dbe03c250fece60b3be2c4fe88b3c631f",
+      "ourCommit": "985a2aaed67660d0f52b72f13f64e30582f093c9",
+      "branch": "codex/h2-05-06-intake-20261208"
+    },
+    {
+      "pr": 570,
+      "head": "fd68f19e70d4c52b933e51020619b27e5344cb6d",
+      "ourCommit": "fd68f19e70d4c52b933e51020619b27e5344cb6d",
+      "branch": "codex/pr549-i63-merge-20261208"
+    },
+    {
+      "pr": 574,
+      "head": "f9fe94193c531e9bbf4be493c152475dcc8729ae",
+      "ourCommit": "cc9a8cbb31dfe03c9ab5276688cb56e1b165a6f0",
+      "branch": "codex/r03-beam-wrap-s2-20261209"
+    },
+    {
+      "pr": 575,
+      "head": "dd8d878301f3502fbc2a4c0ba5daf5db9a7603aa",
+      "ourCommit": "dd8d878301f3502fbc2a4c0ba5daf5db9a7603aa",
+      "branch": "codex/r05-cutting-plan2-s1-20261209"
+    },
+    {
+      "pr": 565,
+      "head": "0eda6bb32e47a41e5c57580b39b2ad1ced3b12f9",
+      "ourCommit": null,
+      "branch": "claude/j3-pr2-1796469000"
+    },
+    {
+      "pr": 569,
+      "head": "60bb54904e9183b75ee6ae6ba588baaa9cea9317",
+      "ourCommit": "60bb54904e9183b75ee6ae6ba588baaa9cea9317",
+      "branch": "codex/r05-s1-source-diagnosis-20261209"
+    },
+    {
+      "pr": 543,
+      "head": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+      "ourCommit": null,
+      "branch": "claude/h1-capacity128-20261202"
+    },
+    {
+      "pr": 542,
+      "head": "b234a5b9565cf8d6e4f92b637165274fe57e8ede",
+      "ourCommit": null,
+      "branch": "claude/j5-apply-20261202"
+    }
+  ]
+}

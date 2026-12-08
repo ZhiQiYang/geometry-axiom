@@ -1,0 +1,114 @@
+import hashlib, importlib.util, json, os, pathlib, resource, shutil, signal, socket, subprocess, sys, time
+from urllib.request import urlopen
+ROOT = pathlib.Path("/tmp/geometry-ci-0765/lower-native")
+OUT = pathlib.Path("/dev/shm/geometry-ci-0765/documents-real-563")
+OUT.mkdir(parents=True, exist_ok=True)
+TMP = OUT / "tmp"
+TMP.mkdir(exist_ok=True)
+PORT, CDP = 18963, 9463
+CHROME = "/tmp/octo-workstation-0bc47c1d3ee4/headless/chrome-headless-shell-linux64/chrome-headless-shell"
+EXPECTED_HEAD = "5ae2b49e582e4e2c59c4f4eb1a72bb2aba04f6bb"
+BIN = pathlib.Path("/tmp/geometry-ci-0765/binaries/lower563")
+def command(argv, env=None):
+    r = subprocess.run(argv, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    if r.returncode: raise RuntimeError("command failed: " + repr(argv) + "\n" + r.stdout)
+    return r.stdout.strip()
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+def blob(path):
+    raw=path.read_bytes()
+    return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+def write(name, data):
+    (OUT/name).write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+head=command(["git","rev-parse","HEAD"])
+assert head == EXPECTED_HEAD
+before_status=command(["git","status","--porcelain"])
+assert before_status == "", before_status
+for port in (PORT,CDP):
+    with socket.socket() as probe: probe.bind(("127.0.0.1",port))
+soft, hard=resource.getrlimit(resource.RLIMIT_STACK)
+resource.setrlimit(resource.RLIMIT_STACK,(max(soft,16*1024*1024) if soft != resource.RLIM_INFINITY else soft,hard))
+sys.dont_write_bytecode=True
+spec=importlib.util.spec_from_file_location("documents_native_registry",ROOT/"tests/binaries.py")
+registry=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(registry)
+registry.OUT_DIR=BIN
+paths={name:registry.require_fresh(name,BIN/name) for name in ("bridge","model-base")}
+env={k:v for k,v in os.environ.items() if not k.startswith("GEOMETRY_")}
+env.update(PYTHONDONTWRITEBYTECODE="1",PYTHONIOENCODING="utf-8",PYTHONUTF8="1",TMPDIR=str(TMP),
+           GEOMETRY_BRIDGE=paths["bridge"],GEOMETRY_BRIDGE_EXECUTABLE=paths["bridge"],
+           GEOMETRY_TEST_BRIDGE=paths["bridge"],GEOMETRY_ENGINEERING_BRIDGE=paths["bridge"],
+           GEOMETRY_MODEL_BASE=paths["model-base"],GEOMETRY_MODEL_UPDATE_BRIDGE=paths["bridge"],
+           GEOMETRY_SCENARIO_BRIDGE=paths["bridge"],GEOMETRY_SCENARIO_BASE=paths["model-base"],
+           GEOMETRY_TEST_URL=f"http://127.0.0.1:{PORT}/",
+           GEOMETRY_CDP_PORT=str(CDP),GEOMETRY_FEEDBACK_DIR=str(TMP/"feedback"),
+           GEOMETRY_CHROME=CHROME,GEOMETRY_CHROME_FLAGS="--no-sandbox",
+           GEOMETRY_DOCUMENT_SCREENSHOT_DIR=str(OUT/"screenshots"))
+source_paths=["geometry-web/documents_browser_test.js","geometry-web/cdp_test.js",
+              "geometry-web/serve.py","geometry-web/runtime_version.py","tests/binaries.py",
+              "geometry-web/index.html","geometry-web/documents.js","geometry-web/document-cases.js"]
+source={}
+for relative in source_paths:
+    p=ROOT/relative
+    if p.is_file(): source[relative]={"gitBlob":blob(p),"sha256":sha(p),"bytes":p.stat().st_size}
+identity={"head":head,"root":str(ROOT),"gitStatusBefore":before_status,"command":["node","geometry-web/documents_browser_test.js"],
+          "node":command(["node","--version"]),"chrome":command([CHROME,"--version"]),"chromePath":CHROME,
+          "chromeSha256":sha(pathlib.Path(CHROME)),"source":source,
+          "binaryRegistry":"original tests/binaries.py require_fresh for bridge and model-base",
+          "binaries":{name:{"path":path,"sha256":sha(pathlib.Path(path)),
+                           "receipt":json.loads(pathlib.Path(path+".fingerprint.json").read_text())} for name,path in paths.items()},
+          "explicitEnvironment":{k:v for k,v in env.items() if k.startswith("GEOMETRY_") or k in ("TMPDIR","PYTHONDONTWRITEBYTECODE")},
+          "scope":"Original documents driver on exact PR563 source with isolated service/profile; no Canvas run; no source, timeout, golden or receipt alteration; local diagnostic, not GitHub CI"}
+write("identity.json",identity)
+print("DOCUMENTS_LOCAL_SOURCE "+json.dumps({k:identity[k] for k in ("head","root","node","chrome","command")}),flush=True)
+server=None
+result={"started":False,"driverExit":None}
+try:
+    log=(OUT/"server.log").open("w",encoding="utf-8")
+    server=subprocess.Popen([sys.executable,"-B","-u","geometry-web/serve.py",str(PORT)],cwd=ROOT,env=env,stdout=log,stderr=subprocess.STDOUT,start_new_session=True)
+    result["serverPid"]=server.pid
+    for attempt in range(30):
+        if server.poll() is not None:
+            raise RuntimeError("isolated server exited:\n"+(OUT/"server.log").read_text())
+        probe=subprocess.run([sys.executable,"-B","geometry-web/runtime_version.py","--probe",str(PORT)],cwd=ROOT,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+        (OUT/"runtime-probe.log").write_text(probe.stdout,encoding="utf-8")
+        if probe.returncode == 0: break
+        time.sleep(1)
+    else: raise RuntimeError("original runtime probe failed:\n"+probe.stdout)
+    runtime_before=json.loads(probe.stdout)
+    write("runtime-before.json",runtime_before)
+    result["started"]=True
+    print("DOCUMENTS_RUNTIME "+probe.stdout.strip(),flush=True)
+    child=subprocess.Popen(["node","geometry-web/documents_browser_test.js"],cwd=ROOT,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,start_new_session=True)
+    result["driverPid"]=child.pid
+    with (OUT/"documents.log").open("w",encoding="utf-8") as output:
+        for line in child.stdout:
+            output.write(line);output.flush()
+            print(line,end="",flush=True)
+    result["driverExit"]=child.wait()
+    finalprobe=subprocess.run([sys.executable,"-B","geometry-web/runtime_version.py","--probe",str(PORT)],cwd=ROOT,env=env,text=True,stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
+    (OUT/"runtime-after.log").write_text(finalprobe.stdout,encoding="utf-8")
+    result["finalRuntimeProbeExit"]=finalprobe.returncode
+    if finalprobe.returncode == 0:
+        write("runtime-after.json",json.loads(finalprobe.stdout))
+        result["runtimeUnchanged"]=json.loads(finalprobe.stdout)==runtime_before
+except Exception as error:
+    result["error"]=str(error)
+    print("DOCUMENTS_LOCAL_ERROR "+str(error),flush=True)
+finally:
+    if server is not None:
+        if server.poll() is None:
+            os.kill(server.pid,signal.SIGINT)
+            try: server.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                os.killpg(server.pid,signal.SIGTERM)
+                try: server.wait(timeout=5)
+                except subprocess.TimeoutExpired: os.killpg(server.pid,signal.SIGKILL);server.wait()
+        log.close()
+    result["gitStatusAfter"]=command(["git","status","--porcelain"])
+    result["sourceUnchanged"]=all(blob(ROOT/p)==row["gitBlob"] for p,row in source.items())
+    result["headAfter"]=command(["git","rev-parse","HEAD"])
+    result["screenshots"]=[{"path":str(p.relative_to(OUT)),"bytes":p.stat().st_size,"sha256":sha(p)} for p in sorted((OUT/"screenshots").glob("*.png"))]
+    write("result.json",result)
+    print("DOCUMENTS_LOCAL_RESULT "+json.dumps(result,ensure_ascii=False),flush=True)
+sys.exit(0 if result.get("driverExit")==0 and result.get("finalRuntimeProbeExit")==0 and result.get("sourceUnchanged") and result.get("gitStatusAfter")=="" else 1)

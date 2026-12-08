@@ -1,0 +1,142 @@
+{
+  "schema": "geometry-ci-independent-patch-review/1",
+  "scope": {
+    "pr": 543,
+    "original_head": "8f521106d7782731e9beff7fb9c03ffe2e7f0c62",
+    "reviewed_fix_base": "54109f0bb87706267ac581d9c4bd8702c5bb7c7e",
+    "reviewer": "triage_upper_stack",
+    "source_mutations_performed": false
+  },
+  "A1": {
+    "conclusion": "已完成獨立核對，未見阻擋；親讀來源、完整差異與實跑原始輸出。",
+    "source": {
+      "before_blob": "b9915f6f3e03b037a73f4fca5b023fc11add1338",
+      "after_blob": "2adeaa77249877c96e2bf62e31c256a637cf6fa4",
+      "after_blob_recomputed_from_tested_file": true,
+      "path": "tests/test_unittest_runner.py"
+    },
+    "exact_patch": "兩行註解，加上將A1成本assert左側A1V4_ADDED_COSTS改為{name: verified.get(name) for name in A1V4_ADDED_SUITES}；其他全文未改。",
+    "preserved": [
+      "原strict native_registry.timing_profile先驗成本/declaration完整對應與原API/ZIP/report、source binding、數量及實測秒數安全幅度",
+      "A1 suite存在與數量",
+      "A1既有order",
+      "歷史scope與generic來源判定",
+      "最後verified == added",
+      "原R205D adversary",
+      "原A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS marker"
+    ],
+    "authoritative_cost": {
+      "cost_blob": "698723e6b9b7ef1427641b696a5af133a41040fa",
+      "source_sha256": "76c43beb78956ea766831f9cb93549f2504567dd15aebe9817aca4a0f3595cb5",
+      "planning_upper_ms": 6000,
+      "measured_seconds": 2.8221025466918945,
+      "expected_count": 31,
+      "receipt_bound_files": [
+        "tests/diagnostics/derived_host_canvas_contract.cjs",
+        "tests/test_derived_host_presentation.js"
+      ],
+      "receipt_bound_files_unchanged": true
+    },
+    "raw_read": [
+      {
+        "file": "runner-before.log",
+        "total": 19,
+        "passed": 18,
+        "failed": 1,
+        "reason": "30000 != 6000，A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS"
+      },
+      {
+        "file": "runner-after.log",
+        "total": 19,
+        "passed": 19,
+        "failed": 0,
+        "result": "OK"
+      },
+      {
+        "file": "derived-before.log",
+        "total": 31,
+        "passed": 30,
+        "failed": 1,
+        "reason": "同一成本硬碼使R205D原adversary的baseline先紅"
+      },
+      {
+        "file": "derived-after.log",
+        "total": 31,
+        "passed": 31,
+        "failed": 0,
+        "cancelled": 0,
+        "skipped": 0
+      },
+      {
+        "file": "adversary-after.log",
+        "expected_rejection": "R386_NATIVE_EXACT_COST_COVERAGE: missing=['node:derived_host_presentation'] extra=[]",
+        "rejects_at": "native_registry.timing_profile"
+      },
+      {
+        "file": "cost-seam-after.log",
+        "baseline_before": "pass",
+        "injected_added_cost": 6001,
+        "strict_original_cost": 6000,
+        "expected_rejection": "A1V4_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS",
+        "baseline_after": "pass",
+        "strict_receipts_unchanged": true
+      },
+      {
+        "file": "cost-seam-control.py",
+        "read_full": true,
+        "change": "只mock native_shards.added_suite_costs；strict原件與正式成本不動"
+      }
+    ],
+    "raw_directory_read": "/dev/shm/geometry-ci-0765/evidence/pr543",
+    "limit": "這是原19項與31項、兩個負控的局部實跑獨核，不是原PR整個CI轉綠。"
+  },
+  "pair_guide_order": {
+    "conclusion": "靜態語義核對與T證據完成；P沒有取得正常結束，不能宣稱21項全綠。",
+    "source": {
+      "before_blob": "b7a401e667ec9ef0068cdb5edb6496ae6ee41c02",
+      "after_blob": "f27302937863287468ae9c2418c122ff72bd68f5",
+      "after_blob_recomputed_from_local_file": true,
+      "path": "tests/test_geo318_reading_a_oracle.py",
+      "product_references_blob": "72ed0ea8523aa89a5fe7d5ca402376fb53107650"
+    },
+    "exact_patch": {
+      "old_literal": "        if (ti>=0 && !placed[ti] && boundary_pair_index(w,(uint32_t)id)>=0) return false;\\n",
+      "new_literal": "        if (ti<ready->timber_count && !placed[ti] && ready->grouped[ti]) goto waiting;\\n",
+      "old_literal_occurrences_in_original_fixture": 1,
+      "all_other_source_text_identical": true
+    },
+    "semantic_check": [
+      "ready->grouped由每個boundary pair的兩個member原indices預算",
+      "ti<ready->timber_count是新查找的有效索引條件，對應舊ti>=0",
+      "goto waiting先設waiting狀態後return false，仍為未完成pair的dump等待守門",
+      "撤去新整行仍針對同一個pair-guide-order負控"
+    ],
+    "preserved": [
+      "count(before)==1的唯一掛點要求",
+      "原scene與runner",
+      "assert_guide_roundtrip檢查end<guide、load成功、再次dump逐字相同",
+      "具名BOUNDARY_PAIR_GUIDE_ROUNDTRIP判準",
+      "baseline/withdrawn/restored原流程",
+      "其他全部測具文字"
+    ],
+    "T_raw_read": {
+      "file": "/dev/shm/geometry-ci-0765/geo318-data/T-captured-result.json",
+      "total": 21,
+      "run": 21,
+      "passed": 20,
+      "failed": 1,
+      "skipped": 0,
+      "seconds": 93.64,
+      "only_failure": "BoundaryPairNative.test_BP_named_withdrawals_fail_exact_assertions_then_restore (control='pair-guide-order')",
+      "message": "withdrawal must change exactly one site: 舊literal"
+    },
+    "P_status": {
+      "started": true,
+      "normal_exit_observed": false,
+      "complete_result_observed": false,
+      "interruption": "exec-server transport disconnected；執行環境offline",
+      "all_green_claimed": false
+    },
+    "limit": "待P按原21項與原時限完整重跑，取得具名withdrawal 0/1/0及21/21原始結果，才可把此修正標為實測完成。"
+  }
+}

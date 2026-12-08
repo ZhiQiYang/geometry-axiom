@@ -1,0 +1,42 @@
+✖ DOCUMENTS_STARTUP_INDEPENDENT_OF_CANVAS_RECEIPTS (5.284465ms)
+✔ CANVAS_FULL_AND_SHARD_KEEP_MISSING_RECEIPT_GATE (0.965293ms)
+✔ DOCUMENTS_STARTUP_KEEP_ISOLATED_SERVICE_GATES (13.812741ms)
+✔ 全等 → 無差異 (1.719084ms)
+✔ 某段數字變小 → 有差異,訊息指名該段與兩個數字 (0.510379ms)
+✔ 某段數字變大 → 有差異(嚴格相等,新增斷言須明確更新 golden) (0.383085ms)
+✔ 某段消失 → 有差異 (0.317684ms)
+✔ 多出 golden 沒有的段 → 有差異 (0.324045ms)
+✔ 多種差異同時出現 → 逐條列出,不只報第一條 (0.570741ms)
+✔ 段被保留但計數為 0 與整段消失是兩回事,0 也要與 golden 相等 (0.385037ms)
+✔ {min:N} 下限:達到(含超過)通過,低於才算差異;消失仍算差異 (0.299837ms)
+✔ golden 缺 sections 或 actual 缺 sections 不會丟例外 (0.363485ms)
+✔ sectionOf 只取主編號,子標頭歸到同一段 (1.446958ms)
+✔ buildGolden 總數等於各段加總,且自己通過 validateGolden 與 compare (0.472151ms)
+✔ validateGolden 擋下格式錯誤 (0.48479ms)
+✔ 已提交的 cdp_sections.golden.json 結構合格,且 total 等於各段加總(無 min 段時) (1140.194551ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 15
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1399.330625
+
+✖ failing tests:
+
+test at tests/test_cdp_floor.js:42:1
+✖ DOCUMENTS_STARTUP_INDEPENDENT_OF_CANVAS_RECEIPTS (5.284465ms)
+  /tmp/geometry-ci-0765/documents-work/tests/test_cdp_floor.js:38
+    canvasShards.loadPlan=()=>{calls++;throw missing;};
+                                       ^
+  
+  Error: R386_CANVAS_COST_RECEIPT_REQUIRED: fixture
+      at withMissingCanvasReceipt (/tmp/geometry-ci-0765/documents-work/tests/test_cdp_floor.js:34:31)
+      at TestContext.<anonymous> (/tmp/geometry-ci-0765/documents-work/tests/test_cdp_floor.js:43:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    code: 'R386_CANVAS_COST_RECEIPT_REQUIRED'
+  }
