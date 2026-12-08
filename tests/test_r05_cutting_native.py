@@ -7,7 +7,9 @@ not a missing-module exception. Successful facts below come only from C replies.
 from __future__ import annotations
 
 from copy import deepcopy
+import csv
 import hashlib
+import io
 import json
 import os
 from pathlib import Path
@@ -296,6 +298,53 @@ class R05NativeCLI(unittest.TestCase):
         self.assertNotEqual(refused.returncode, 0, "R05_OLD_ARCHIVE_NEEDS_EXPLICIT_SCOPE")
         self.assertEqual(refused.stdout, b"")
         self.assertEqual(archive.read_bytes(), saved)
+
+    def test_complete_csv_preserves_one_item_and_both_native_aliases(self):
+        self.require_cli()
+        request = self.request([[self.member(0), self.member(0, "model")]])
+        target = self.out / "complete.csv"
+        result = self.run_cli("csv", request, output=target)
+        self.assertEqual(result.returncode, 0, result.stderr.decode())
+        self.assertEqual(result.stdout, b"", "R05_CSV_FILE_MODE_HAS_NO_PARTIAL_STDOUT")
+        raw = target.read_bytes()
+        self.assertTrue(raw.startswith(b"\xef\xbb\xbf"), "R05_CSV_UTF8_BOM")
+        self.assertTrue(raw.endswith(b"\r\n"), "R05_CSV_TRAILING_CRLF")
+        self.assertNotIn(b"\n", raw.replace(b"\r\n", b""), "R05_CSV_ONLY_CRLF")
+        rows = list(csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline="")))
+        header, body = rows[0], rows[1:]
+        self.assertTrue(body)
+        self.assertTrue(all(len(row) == len(header) for row in body), "R05_CSV_EVERY_ROW_MATCHES_HEADER")
+        records = [dict(zip(header, row)) for row in body]
+        pieces = [row for row in records if row["row_kind"] == "piece"]
+        self.assertEqual(len(pieces), 1, "R05_CSV_ALIASES_NEVER_DUPLICATE_DEMAND")
+        piece = pieces[0]
+        self.assertEqual((piece["schema"], piece["units"], piece["itemKey"]), ("cutting-plan/2", "mm", "1"))
+        self.assertEqual((piece["surface_id"], piece["finished_length_mm"], piece["section_mm"]), ("0", "4000", "27x33"))
+        self.assertEqual(json.loads(piece["representative"]), request["takeoff"]["items"][0]["representative"])
+        aliases = json.loads(piece["aliases"])
+        self.assertEqual(len(aliases), 2)
+        declared = request["takeoff"]["items"][0]["members"]
+        self.assertEqual([{key: value for key, value in alias.items() if key != "sourceFingerprint"} for alias in aliases], declared)
+        self.assertTrue(all(len(alias["sourceFingerprint"]) == 64 for alias in aliases))
+        self.assertEqual(aliases[0]["sourceFingerprint"], self.graph["sourceFingerprint"])
+        self.assertEqual(list(self.out.glob(".complete.csv.*.tmp")), [], "R05_CSV_ONE_ATOMIC_OUTPUT")
+
+    def test_old_model_identity_without_optional_definition_pins_still_proves_marks(self):
+        self.require_cli()
+        request = self.request([[self.member(0, "model")]])
+        record = request["models"][0]
+        for root in record["sourceIdentity"]["roots"]:
+            root.pop("definitionPin")
+        request["takeoff"]["items"][0]["members"][0]["recordSha256"] = record_hash(record)
+        before = encoded(request)
+        read = self.inspect(request)
+        self.assertEqual((read["status"], read["itemCount"]), ("COMPLETE", 1),
+                         "R05_OLD_K3_OPTIONAL_CONTENT_PIN: " + encoded(read["diagnostics"]))
+        self.assertEqual(read["items"][0]["L"], 4000)
+        self.assertEqual(encoded(request), before, "R05_OLD_MODEL_NO_SOURCE_IDENTITY_REWRITE")
+        self.assertEqual([root["incarnation"] for root in record["sourceIdentity"]["roots"]],
+                         [root["incarnation"] for root in self.record["sourceIdentity"]["roots"]])
+        self.assertTrue(all("definitionPin" not in root for root in record["sourceIdentity"]["roots"]))
 
 
 if __name__ == "__main__":
