@@ -1,0 +1,51 @@
+{
+  "service_command": [
+    "python3",
+    "-u",
+    "geometry-web/start_local.py",
+    "--port",
+    "18757",
+    "--binary-dir",
+    "/tmp/b557-native"
+  ],
+  "service_pid": 6,
+  "service_exit_code": -15,
+  "runs": [
+    {
+      "command": [
+        "node",
+        "/tmp/b557-guide-repo/evidence/b557-guide-corrections-20261208/recheck.cjs",
+        "01",
+        "1400"
+      ],
+      "exit_code": 2
+    },
+    {
+      "command": [
+        "node",
+        "/tmp/b557-guide-repo/evidence/b557-guide-corrections-20261208/recheck.cjs",
+        "01",
+        "390"
+      ],
+      "exit_code": 2
+    },
+    {
+      "command": [
+        "node",
+        "/tmp/b557-guide-repo/evidence/b557-guide-corrections-20261208/recheck.cjs",
+        "05",
+        "1400"
+      ],
+      "exit_code": 2
+    },
+    {
+      "command": [
+        "node",
+        "/tmp/b557-guide-repo/evidence/b557-guide-corrections-20261208/recheck.cjs",
+        "05",
+        "390"
+      ],
+      "exit_code": 2
+    }
+  ]
+}
