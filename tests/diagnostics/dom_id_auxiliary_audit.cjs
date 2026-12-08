@@ -89,9 +89,47 @@ async function documents(){
   const png=Buffer.from(await page.evaluate(async()=>{const canvas=new OffscreenCanvas(32,32),g=canvas.getContext('2d');g.fillStyle='white';g.fillRect(0,0,32,32);g.strokeStyle='black';g.strokeRect(4,4,24,24);return Array.from(new Uint8Array(await(await canvas.convertToBlob({type:'image/png'})).arrayBuffer()));}));
   fs.writeFileSync(path.join(bundle,'cases/D001/plan.png'),png);
   fs.writeFileSync(path.join(bundle,'case_index.json'),JSON.stringify([{schema_version:'1.0',id:'D001',title:'自撰 DOM 案例',source_url:'https://example.invalid/no-fetch',license:'Self-authored',assets:[{id:'D001_A01',kind:'plan',path:'cases/D001/plan.png',caption:'像素測試',pixels:[32,32]}]}]));
-  // 真目錄交給原 file input 與 change handler；本輪不驗原生選擇器的開啟、取消或焦點回歸。
-  await page.locator('#documentsCaseHost .doc-case-root > input[type="file"][webkitdirectory]').setInputFiles(bundle);
-  await wait(()=>!!document.querySelector('.doc-case-note-input'));
+  // 窄版只在資料建立時借用1400寬真目錄input；還原viewport後才清查loaded/note/redraw。
+  // 原390匯入在CI穩定blocked，保留原件；本流程不宣稱390目錄匯入或原生picker通過。
+  const folderSelector='#documentsCaseHost .doc-case-root > input[type="file"][webkitdirectory]';
+  const originalViewport=page.viewportSize(),wideSetup=originalViewport.width===390;
+  const setupViewport=wideSetup?{width:1400,height:900}:originalViewport;
+  const folderEvents=await page.evaluateHandle(selector=>{
+    const input=document.querySelector(selector),dialog=input.closest('dialog'),started=performance.now(),events=[];
+    const describe=e=>e?{tag:e.tagName||null,id:e.id||null,connected:e.isConnected??null}:null;
+    const record=(type,event)=>events.push({type,elapsedMs:performance.now()-started,
+      target:describe(event?.target),folderTarget:event?.target===input,trusted:event?.isTrusted??null,
+      bubbles:event?.bubbles??null,defaultPrevented:event?.defaultPrevented??null,
+      dialogOpen:dialog.open,folderConnected:input.isConnected,sameFolder:document.querySelector(selector)===input,
+      files:input.files.length,active:describe(document.activeElement),viewport:{width:innerWidth,height:innerHeight}});
+    const hear=event=>record(event.type,event),types=['cancel','input','change','close','focusin','focusout'];
+    for(const type of types)document.addEventListener(type,hear,true);
+    for(const type of ['blur','focus'])window.addEventListener(type,hear,true);
+    record('armed');
+    return {finish(){
+      for(const type of types)document.removeEventListener(type,hear,true);
+      for(const type of ['blur','focus'])window.removeEventListener(type,hear,true);
+      record('finished');return events;
+    }};
+  },folderSelector);
+  let folderLoaded=false;
+  try {
+    try {
+      if(wideSetup){await page.setViewportSize(setupViewport);await ready();}
+      await page.locator(folderSelector).setInputFiles(bundle);
+      await wait(()=>document.getElementById('documentsDialog').open&&!!document.querySelector('.doc-case-note-input'));
+      folderLoaded=true;
+    } finally {
+      if(wideSetup){await page.setViewportSize(originalViewport);await ready();}
+    }
+    await wait(({width,height})=>innerWidth===width&&innerHeight===height&&
+      document.getElementById('documentsDialog').open&&!!document.querySelector('.doc-case-note-input'),originalViewport);
+  } finally {
+    try {
+      const events=await folderEvents.evaluate(observer=>observer.finish());
+      (report.folderSetups??=[]).push({label,originalViewport,setupViewport,folderLoaded,events});
+    } finally {await folderEvents.dispose();}
+  }
   await inventory('cases-loaded-two-panes','#documentsDialog');await fill('.doc-case-note-input','尚未匯出的案例筆記');
   await inventory('cases-note-draft','#documentsDialog');
   await inspectorCharacterization.presentation(page,{family:label,state:'cases-current-item-redraw',out:OUT,

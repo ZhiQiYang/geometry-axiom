@@ -45,12 +45,14 @@
 | `finiteGrid` | 舊有限網格與套用 | `renderInspector()`；原有 impact transition | 當前 pane 的真 GridSystemEditor path，原空白／raw／確認流程不變。 |
 | `views` | project 與 space 三視圖顯示設定 | `WorkspaceView.redraw(WorkspaceView.activeScope())` | 正確 active scope 的公開 redraw；設定 input 多保留原節點，列表／畫面重畫按實證標示。 |
 | `documents` | 文件庫、Markdown、PDF | 原有分類／搜尋、開啟文件、PDF 翻頁 UI transition | PDF 會重建 canvas／文字 details 並按原行為捲至頂部；這是翻頁流程，不冒充同頁草稿重畫。 |
-| `documents` | 雙窗格案例與 session 筆記 | 原 folder input 接受真資料夾；點目前 `.doc-case-list-item[aria-current=true]` | 原 change handler 載入檔案；`showCase` 真重建兩 pane 控制與 note，筆記已由 input 存 session map。原本 details／scroll 重設保留為基底行為。原生目錄選擇器的開啟、取消與焦點回歸不在本輪覆蓋內。 |
+| `documents` | 雙窗格案例與 session 筆記 | 1400 setup 的原 folder input 接受真資料夾，還原目標 viewport；點目前 `.doc-case-list-item[aria-current=true]` | 原 change handler 載入檔案；`showCase` 真重建兩 pane 控制與 note，筆記已由 input 存 session map。原本 details／scroll 重設保留為基底行為。390 寬匯入及原生目錄選擇器的開啟、取消與焦點回歸不在本輪覆蓋內。 |
 | `scenarios` | 方案列表、分支、比較、採用；真 iframe App | 原有 capture／fork／compare／adopt transition；子 Document 走其真正 App renderer | 父／子 Document 分開 id map；不重新 open 清除 comparison。跨 iframe／切工作畫面只證明相同操作特徵，不稱同草稿純重畫。 |
 | `rule-cases` | 有限規則案例工作台 | 採用表單修改完成後點同一 `[data-case-id][aria-current=true]`；原有 run／retain transition | `select→subscriber` 真重建 form／details。未採用的 DOM-only 草稿不插入重選，避免測具改壞原流程。 |
 | `definition-import` | 定義匯入根選擇、空集合拒絕、映射預覽、確認 | 原有 preview／confirm transition | 私有 renderMap 真執行；未重新匯入來重置勾選。來源 assembly 表單另隨原發布流程記錄。 |
 
-案例目錄輸入用 Playwright `locator.setInputFiles(bundle)` 定位原 `#documentsCaseHost .doc-case-root > input[type="file"][webkitdirectory]`，交入真實檔案並走原 change handler；沒有以 `page.evaluate` 假造 File、改 DOM 或回填 snapshot。本輪只驗檔案交入後的原 UI 與 note 重畫。CI run `48036747067` 的 390 寬原件記錄到 `fileChooser.setFiles` timeout 及 dialog 已關閉，沒有記錄 cancel event，不能把取消事件定為已證實根因；該原件仍保留其 blocked 結果。新入口的焦點照實記錄，不補回原 picker 路徑的焦點。
+案例目錄輸入用 Playwright `locator.setInputFiles(bundle)` 定位原 `#documentsCaseHost .doc-case-root > input[type="file"][webkitdirectory]`，交入真實檔案並走原 change handler；沒有以 `page.evaluate` 假造 File、改 DOM 或回填 snapshot。390 寬案例只在資料建立階段切到 1400×900，等原 note 控制出現後，在 `finally` 還原 390×844，等原 App ready、viewport 與 dialog/note 控制確認後，才記錄 loaded、note、同案例重畫；1400 寬流程不切換。這仍驗證 390 寬實際兩窗格與筆記重畫，但 **不驗證 390 寬目錄匯入**；兩個尺寸的原生目錄選擇器開啟、取消與焦點回歸也未涵蓋。焦點照實記錄，不補回。
+
+CI run `48036747067` 的 390 寬原件在 `fileChooser.setFiles` blocked；run `48040016570` attempts 1、2 改用原 input 的 `setInputFiles` 後仍在相同位置 timeout。三次原件都保留為失敗，不因本 setup 路徑而改判通過。原圖／trace 只證明 dialog 在等待期間關閉並回到 fileMenuBtn，沒有 cancel event 紀錄，所以不能把 bubbling cancel 或 viewport 限制定為已確診原因。新版只讀紀錄原 input 的 cancel/input/change、dialog close、focus 與 input 連接狀態，保存在 report.folderSetups；不 preventDefault、不發送事件，不改 handler，觀察 callback 為同步且觀察結果以 awaited handle 取得，讀取失敗照常使流程失敗。
 
 ## draftRevision 與同步點
 
