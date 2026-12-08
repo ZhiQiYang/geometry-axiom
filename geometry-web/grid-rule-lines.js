@@ -53,6 +53,7 @@
   if(typeof window==='undefined')return;
   window.GridRuleLines=api;
   let owner=null,sequence=0,reload=null;
+  const faceField=id=>$('faceInspectorContent')?.querySelector('#'+id)||null;
   const presentationState=()=>{const {blocked,...state}=ReferenceWorkspace.getEvidenceState();return state;};
   const stamp=()=>JSON.stringify([presentationState(),ReferenceWorkspace.history.frame,
     [...ReferenceWorkspace.context().groups||[]].map(([id,g])=>[id,g.activePageId])]);
@@ -76,7 +77,7 @@
     const s=owner={context:ReferenceWorkspace.context(),edit:oc.edit,focus:oc.focus,stamp:mark,key:k,rows:[],messages:[],ticket:++sequence};
     s.timer=setTimeout(()=>query(s),80);
   }
-  const focusInputs=()=>JSON.stringify(['gridRuleFocusKey','gridRuleCellI','gridRuleCellJ'].map(id=>$(id)?.value));
+  const focusInputs=()=>JSON.stringify(['gridRuleFocusKey','gridRuleCellI','gridRuleCellJ'].map(id=>faceField(id)?.value));
   function paintQuery(){
     drawFaceEditor();
     // Read completion owns rule presentation, not a nested editor that the
@@ -174,7 +175,7 @@
       }catch(error){feedback(error.message);}finally{
         if(retainFocus)for(const type of focusEvents)document.removeEventListener(type,interrupt,true);
         if(button.isConnected)button.disabled=false;
-        const target=$('gridRuleExact');
+        const target=faceField('gridRuleExact');
         if(retainFocus&&!interrupted&&focusOwner&&focusOwner===owner&&current(focusOwner)&&
            focusOwner.request===focusRequest&&focusInput===focusInputs()&&
            document.activeElement===document.body&&target&&!target.disabled&&target.getClientRects().length)

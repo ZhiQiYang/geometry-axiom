@@ -160,7 +160,7 @@ window.EngineeringAdapter = (() => {
     } else if(target.kind==='guide') {
       if(!fe.guides.some(g=>g.id===target.id))throw new Error('這條參考線已變更，請重新檢查後定位。');
       fiShowTab('guide');
-      const row=document.querySelector(`[data-guide-edit="${target.id}"]`);
+      const row=document.getElementById('faceInspectorContent')?.querySelector(`[data-guide-edit="${target.id}"]`);
       row?.scrollIntoView({block:'nearest'});row?.focus({preventScroll:true});
     } else fiShowTab('prop');
     if(innerWidth<=680)openPanel('right',document.getElementById('workspaceToggleRight'));
