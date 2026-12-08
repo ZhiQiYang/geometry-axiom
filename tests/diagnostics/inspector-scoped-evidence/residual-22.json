@@ -1,0 +1,473 @@
+[
+  {
+    "index": 1,
+    "path": "$.after.panes[0].nestedScroll[3]",
+    "before": "<key absent>",
+    "after": {
+      "key": "section:nth-child(4)>main:nth-child(2)>div:nth-child(1)>aside:nth-child(4)",
+      "path": "section:nth-child(4)>main:nth-child(2)>div:nth-child(1)>aside:nth-child(4)",
+      "left": 0,
+      "top": 0
+    }
+  },
+  {
+    "index": 2,
+    "path": "$.after.panes[4].fields[0]",
+    "before": "<key absent>",
+    "after": {
+      "key": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(1)>legend:nth-child(1)>label:nth-child(1)>input:nth-child(1)",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(1)>legend:nth-child(1)>label:nth-child(1)>input:nth-child(1)",
+      "tag": "INPUT",
+      "type": "checkbox",
+      "name": null,
+      "value": "on",
+      "checked": false,
+      "disabled": false,
+      "readOnly": false,
+      "selected": null,
+      "selection": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "index": 3,
+    "path": "$.after.panes[4].fields[1]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditAMode",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(1)>div:nth-child(3)>label:nth-child(1)>select:nth-child(1)",
+      "tag": "SELECT",
+      "type": null,
+      "name": null,
+      "value": "",
+      "checked": null,
+      "disabled": true,
+      "readOnly": false,
+      "selected": [
+        {
+          "value": "",
+          "label": "明選定義方式"
+        }
+      ],
+      "selection": null
+    }
+  },
+  {
+    "index": 4,
+    "path": "$.after.panes[4].fields[2]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditAValue",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(1)>div:nth-child(3)>label:nth-child(2)>input:nth-child(1)",
+      "tag": "INPUT",
+      "type": "number",
+      "name": null,
+      "value": "",
+      "checked": false,
+      "disabled": true,
+      "readOnly": false,
+      "selected": null,
+      "selection": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "index": 5,
+    "path": "$.after.panes[4].fields[3]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditASource",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(1)>div:nth-child(3)>label:nth-child(3)>select:nth-child(1)",
+      "tag": "SELECT",
+      "type": null,
+      "name": null,
+      "value": "",
+      "checked": null,
+      "disabled": true,
+      "readOnly": false,
+      "selected": [
+        {
+          "value": "",
+          "label": "明選來源"
+        }
+      ],
+      "selection": null
+    }
+  },
+  {
+    "index": 6,
+    "path": "$.after.panes[4].fields[4]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditAOverrideMode",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(1)>div:nth-child(3)>label:nth-child(4)>select:nth-child(1)",
+      "tag": "SELECT",
+      "type": null,
+      "name": null,
+      "value": "none",
+      "checked": null,
+      "disabled": true,
+      "readOnly": false,
+      "selected": [
+        {
+          "value": "none",
+          "label": "沒有覆寫"
+        }
+      ],
+      "selection": null
+    }
+  },
+  {
+    "index": 7,
+    "path": "$.after.panes[4].fields[5]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditAOverrideSource",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(1)>div:nth-child(3)>label:nth-child(5)>select:nth-child(1)",
+      "tag": "SELECT",
+      "type": null,
+      "name": null,
+      "value": "",
+      "checked": null,
+      "disabled": true,
+      "readOnly": false,
+      "selected": [
+        {
+          "value": "",
+          "label": "明選來源"
+        }
+      ],
+      "selection": null
+    }
+  },
+  {
+    "index": 8,
+    "path": "$.after.panes[4].fields[6]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditAOverrideValue",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(1)>div:nth-child(3)>label:nth-child(6)>input:nth-child(1)",
+      "tag": "INPUT",
+      "type": "number",
+      "name": null,
+      "value": "",
+      "checked": false,
+      "disabled": true,
+      "readOnly": false,
+      "selected": null,
+      "selection": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "index": 9,
+    "path": "$.after.panes[4].fields[7]",
+    "before": "<key absent>",
+    "after": {
+      "key": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(2)>legend:nth-child(1)>label:nth-child(1)>input:nth-child(1)",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(2)>legend:nth-child(1)>label:nth-child(1)>input:nth-child(1)",
+      "tag": "INPUT",
+      "type": "checkbox",
+      "name": null,
+      "value": "on",
+      "checked": false,
+      "disabled": false,
+      "readOnly": false,
+      "selected": null,
+      "selection": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "index": 10,
+    "path": "$.after.panes[4].fields[8]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditBMode",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(2)>div:nth-child(3)>label:nth-child(1)>select:nth-child(1)",
+      "tag": "SELECT",
+      "type": null,
+      "name": null,
+      "value": "",
+      "checked": null,
+      "disabled": true,
+      "readOnly": false,
+      "selected": [
+        {
+          "value": "",
+          "label": "明選定義方式"
+        }
+      ],
+      "selection": null
+    }
+  },
+  {
+    "index": 11,
+    "path": "$.after.panes[4].fields[9]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditBValue",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(2)>div:nth-child(3)>label:nth-child(2)>input:nth-child(1)",
+      "tag": "INPUT",
+      "type": "number",
+      "name": null,
+      "value": "",
+      "checked": false,
+      "disabled": true,
+      "readOnly": false,
+      "selected": null,
+      "selection": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "index": 12,
+    "path": "$.after.panes[4].fields[10]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditBSource",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(2)>div:nth-child(3)>label:nth-child(3)>select:nth-child(1)",
+      "tag": "SELECT",
+      "type": null,
+      "name": null,
+      "value": "",
+      "checked": null,
+      "disabled": true,
+      "readOnly": false,
+      "selected": [
+        {
+          "value": "",
+          "label": "明選來源"
+        }
+      ],
+      "selection": null
+    }
+  },
+  {
+    "index": 13,
+    "path": "$.after.panes[4].fields[11]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditBOverrideMode",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(2)>div:nth-child(3)>label:nth-child(4)>select:nth-child(1)",
+      "tag": "SELECT",
+      "type": null,
+      "name": null,
+      "value": "none",
+      "checked": null,
+      "disabled": true,
+      "readOnly": false,
+      "selected": [
+        {
+          "value": "none",
+          "label": "沒有覆寫"
+        }
+      ],
+      "selection": null
+    }
+  },
+  {
+    "index": 14,
+    "path": "$.after.panes[4].fields[12]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditBOverrideSource",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(2)>div:nth-child(3)>label:nth-child(5)>select:nth-child(1)",
+      "tag": "SELECT",
+      "type": null,
+      "name": null,
+      "value": "",
+      "checked": null,
+      "disabled": true,
+      "readOnly": false,
+      "selected": [
+        {
+          "value": "",
+          "label": "明選來源"
+        }
+      ],
+      "selection": null
+    }
+  },
+  {
+    "index": 15,
+    "path": "$.after.panes[4].fields[13]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditBOverrideValue",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(2)>div:nth-child(3)>label:nth-child(6)>input:nth-child(1)",
+      "tag": "INPUT",
+      "type": "number",
+      "name": null,
+      "value": "",
+      "checked": false,
+      "disabled": true,
+      "readOnly": false,
+      "selected": null,
+      "selection": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "index": 16,
+    "path": "$.after.panes[4].fields[14]",
+    "before": "<key absent>",
+    "after": {
+      "key": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(3)>legend:nth-child(1)>label:nth-child(1)>input:nth-child(1)",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(3)>legend:nth-child(1)>label:nth-child(1)>input:nth-child(1)",
+      "tag": "INPUT",
+      "type": "checkbox",
+      "name": null,
+      "value": "on",
+      "checked": false,
+      "disabled": false,
+      "readOnly": false,
+      "selected": null,
+      "selection": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "index": 17,
+    "path": "$.after.panes[4].fields[15]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditRole",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(3)>div:nth-child(3)>select:nth-child(1)",
+      "tag": "SELECT",
+      "type": null,
+      "name": null,
+      "value": "",
+      "checked": null,
+      "disabled": true,
+      "readOnly": false,
+      "selected": [
+        {
+          "value": "",
+          "label": "明選角色"
+        }
+      ],
+      "selection": null
+    }
+  },
+  {
+    "index": 18,
+    "path": "$.after.panes[4].fields[16]",
+    "before": "<key absent>",
+    "after": {
+      "key": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(4)>legend:nth-child(1)>label:nth-child(1)>input:nth-child(1)",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(4)>legend:nth-child(1)>label:nth-child(1)>input:nth-child(1)",
+      "tag": "INPUT",
+      "type": "checkbox",
+      "name": null,
+      "value": "on",
+      "checked": false,
+      "disabled": false,
+      "readOnly": false,
+      "selected": null,
+      "selection": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "index": 19,
+    "path": "$.after.panes[4].fields[17]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditPriority",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(4)>div:nth-child(3)>input:nth-child(1)",
+      "tag": "INPUT",
+      "type": "text",
+      "name": null,
+      "value": "",
+      "checked": false,
+      "disabled": true,
+      "readOnly": false,
+      "selected": null,
+      "selection": [
+        0,
+        0,
+        "forward"
+      ]
+    }
+  },
+  {
+    "index": 20,
+    "path": "$.after.panes[4].fields[18]",
+    "before": "<key absent>",
+    "after": {
+      "key": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(5)>legend:nth-child(1)>label:nth-child(1)>input:nth-child(1)",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(5)>legend:nth-child(1)>label:nth-child(1)>input:nth-child(1)",
+      "tag": "INPUT",
+      "type": "checkbox",
+      "name": null,
+      "value": "on",
+      "checked": false,
+      "disabled": false,
+      "readOnly": false,
+      "selected": null,
+      "selection": [
+        null,
+        null,
+        null
+      ]
+    }
+  },
+  {
+    "index": 21,
+    "path": "$.after.panes[4].fields[19]",
+    "before": "<key absent>",
+    "after": {
+      "key": "#timberEditDirection",
+      "path": "section:nth-child(1)>div:nth-child(2)>fieldset:nth-child(5)>div:nth-child(3)>select:nth-child(1)",
+      "tag": "SELECT",
+      "type": null,
+      "name": null,
+      "value": "",
+      "checked": null,
+      "disabled": true,
+      "readOnly": false,
+      "selected": [
+        {
+          "value": "",
+          "label": "明選方向"
+        }
+      ],
+      "selection": null
+    }
+  },
+  {
+    "index": 22,
+    "path": "$.after.panes[4].details[0]",
+    "before": "<key absent>",
+    "after": {
+      "key": "section:nth-child(1)>details:nth-child(3)",
+      "path": "section:nth-child(1)>details:nth-child(3)",
+      "open": false
+    }
+  }
+]

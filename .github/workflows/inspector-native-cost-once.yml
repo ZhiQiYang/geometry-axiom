@@ -26,7 +26,7 @@ jobs:
           node-version: '24'
       - name: Run the exact suite and preserve its original result
         env:
-          MEASURE_SUITE: node:inspector_scoped_restore
+          MEASURE_SUITE: node:derived_host_presentation
         run: |
           ulimit -s 16384
           python3 -B tests/run_all.py --build --measure-suite "$MEASURE_SUITE" --report '${{ runner.temp }}/native-suite-measure/report.json'
