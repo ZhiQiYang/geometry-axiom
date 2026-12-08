@@ -134,6 +134,9 @@ class Dialogue:
 
     def finish(self, error):
         """Always preserve partial streams and usage, including failures/timeouts."""
+        cleanup_kill_sent = False
+        reaped_at_error = reaped_before_cleanup_kill = None
+        wait_status_before_cleanup_kill = exit_code_before_cleanup_kill = None
         try:
             self.process.stdin.close()
             if error:
@@ -155,9 +158,17 @@ class Dialogue:
             require(self.process.returncode == 0, f"bridge exited {self.process.returncode}")
         except BaseException as failure:
             error = error or f"{type(failure).__name__}: {failure}"
+            reaped_at_error = self.usage is not None
+            if self.usage is None:
+                self.reap(os.WNOHANG)
+            reaped_before_cleanup_kill = self.usage is not None
+            wait_status_before_cleanup_kill = self.status
+            exit_code_before_cleanup_kill = self.process.returncode
             if self.usage is None:
                 try:
                     os.killpg(self.process.pid, signal.SIGKILL)
+                    # A successful send can race with exit; it is not proof of cause.
+                    cleanup_kill_sent = True
                 except ProcessLookupError:
                     pass
                 self.reap(0)
@@ -172,6 +183,11 @@ class Dialogue:
             self.stdout.close()
             self.stderr.close()
         meta = {"success": error is None, "error": error, "exit_code": self.process.returncode,
+                "cleanup_kill_sent": cleanup_kill_sent,
+                "reaped_at_error": reaped_at_error,
+                "reaped_before_cleanup_kill": reaped_before_cleanup_kill,
+                "wait_status_before_cleanup_kill": wait_status_before_cleanup_kill,
+                "exit_code_before_cleanup_kill": exit_code_before_cleanup_kill,
                 "wait_status": self.status, "user_s": self.usage.ru_utime,
                 "sys_s": self.usage.ru_stime, "wall_s": wall,
                 "peak_rss_kib": self.usage.ru_maxrss, "commands": self.rows,
@@ -264,7 +280,9 @@ def f1_workload(d, fixture):
     d.command("loadfile " + str(final_path), "native_load")
     require(d.command("dump", "bridge_dump")["text"].encode("utf-8") == final, "F1 load changed canonical bytes")
     objects = d.command("objects", "bridge_objects")
-    require([row["id"] for row in objects["timbers"]] == [row["id"] for row in fixture["f1_expected"]], "F1 objects differ")
+    declared = [int(line.split()[1]) for line in final.decode("utf-8").splitlines() if line.startswith("timber ")]
+    require(len(declared) == 111 and set(declared) == {row["id"] for row in fixture["f1_expected"]}, "F1 declaration identities differ")
+    require([row["id"] for row in objects["timbers"]] == declared, "F1 objects differ from canonical declaration order")
     verify_f1(d.command("references", "bridge_references"), fixture["f1_expected"])
     started = time.monotonic()
     saved = d.command("dump", "native_save_dump")["text"].encode("utf-8")

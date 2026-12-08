@@ -4,6 +4,9 @@ The reference build changes ONLY the exact comparator back to main's memcmp.
 Private copies count C-level comparisons and serialize live graphs; production
 has no counters, tracing, flags or alternative validation path. Wall-clock
 acceptance belongs to diagnostics/r381_equiv, not this deterministic budget.
+Each complete product graph is retained as gzip before its plain trace is
+removed, so paired builds do not retain two large plain traces simultaneously.
+The differential compares every decompressed byte and the original byte counts.
 """
 from pathlib import Path
 import gzip
@@ -195,8 +198,17 @@ class ExactShortKeys(unittest.TestCase):
         self.assertEqual(count, len(replies[6]["timbers"]), "References must cover the whole placed scene")
         work = json.loads(counts.read_text())
         self.assertTrue(trace.is_file() and trace.stat().st_size > 100)
+        trace_bytes = trace.stat().st_size
         self.record(path.name, label, result, payload, trace, work)
-        return result.stdout, result.stderr, trace, work
+        if self.log:
+            compressed = self.log / path.name / "graph.bin.gz"
+        else:
+            compressed = trace.with_name(trace.name + ".gz")
+            with trace.open("rb") as src, compressed.open("wb") as raw:
+                with gzip.GzipFile(filename="", mode="wb", fileobj=raw, mtime=0, compresslevel=1) as dst:
+                    shutil.copyfileobj(src, dst)
+        trace.unlink()
+        return result.stdout, result.stderr, (compressed, trace_bytes), work
 
     def test_real_512_history_terminal_byte_equivalence_and_work_budget(self):
         observations = []
@@ -223,7 +235,7 @@ class ExactShortKeys(unittest.TestCase):
             self.assertGreater(old[3]["compares"][1], 0)
             self.assertGreater(old[3]["compares"][2], 0)
             print(WORK_MARKER, "n=" + str(count), "before=" + json.dumps(old[3]),
-                  "after=" + json.dumps(new[3]), "graph_bytes=" + str(new[2].stat().st_size), flush=True)
+                  "after=" + json.dumps(new[3]), "graph_bytes=" + str(new[2][1]), flush=True)
             observations.append((count, new[3]))
         # Zero generic short-key comparisons is fixed before P, not selected
         # after timing. All bytes still pass through the full identity oracle.
@@ -240,15 +252,20 @@ def file_hash(path):
 
 
 def compare_files(case, left, right, marker):
-    case.assertEqual(left.stat().st_size, right.stat().st_size, marker + " size")
-    with left.open("rb") as a, right.open("rb") as b:
+    left, left_bytes = left
+    right, right_bytes = right
+    case.assertEqual(left_bytes, right_bytes, marker + " size")
+    with gzip.open(left, "rb") as a, gzip.open(right, "rb") as b:
         offset = 0
         while chunk := a.read(1024 * 1024):
             other = b.read(len(chunk))
             if chunk != other:
-                different = next(i for i, (x, y) in enumerate(zip(chunk, other)) if x != y)
+                different = next((i for i, (x, y) in enumerate(zip(chunk, other)) if x != y),
+                                 min(len(chunk), len(other)))
                 case.fail(marker + " first_different_byte=" + str(offset + different))
             offset += len(chunk)
+        case.assertEqual(offset, left_bytes, marker + " uncompressed size")
+        case.assertEqual(b"", b.read(1), marker + " EOF")
 
 
 if __name__ == "__main__":
