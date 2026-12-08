@@ -26,9 +26,19 @@ CASES=[
      "const objects=list(state.snapshot.sources??state.snapshot.bindings).filter",
      "^D09 discovery separates actual object", "D09_DISCOVERY_OBJECT_SCOPE"),
     ("D09_DISCOVERY_REMOVE_EXPLICIT_REVEAL",
-     "if(details){details.open=true;const control=face?",
-     "if(false&&details){details.open=true;const control=face?",
+     # Whole reveal withdrawn: the ancestor loop alone also opens the section.
+     "details.open=true;\n      const focusTarget=control||details?.querySelector('summary');",
+     "false;\n      const focusTarget=null;",
      "^D09 discovery reveal is", "D09_DISCOVERY_EXPLICIT_REVEAL"),
+    # P479-1: restore the head 3d68e8f selector (first .value, else first select).
+    ("D09_DISCOVERY_REVEAL_FIRST_FORM_FIELD",
+     "const control=face?appliedFaceOverrideControl(details):",
+     "const control=face?(details?.querySelector('.ew-override [data-ew-field$=\".value\"]')||details?.querySelector('.ew-override select')):",
+     "^D09 discovery reveal targets the applied fixed", "D09_DISCOVERY_REVEAL_FIXED_MATERIAL_TARGET"),
+    ("D09_DISCOVERY_REVEAL_SKIP_DIRECTION",
+     "for(const field of ['longAxis','mainAlong'])if(application?.[field]!=null)",
+     "for(const field of [])if(application?.[field]!=null)",
+     "^D09 discovery reveal targets an applied direction", "D09_DISCOVERY_REVEAL_DIRECTION_TARGET"),
     ("D09_DISCOVERY_RESTORE_NEAREST",
      "scrollIntoView({block:'center',inline:'nearest'})",
      "scrollIntoView({block:'nearest',inline:'nearest'})",
@@ -85,7 +95,7 @@ def main():
         return {'exit':code,'seconds':time.monotonic()-start,'command':command,
                 'sourceSha256':sha(target.read_bytes())},stdout+stderr
     baseline,log=run('baseline',product)
-    result['baseline']=baseline;result['ok']=baseline['exit']==0 and '# pass 12' in log and '# skipped 0' in log
+    result['baseline']=baseline;result['ok']=baseline['exit']==0 and '# pass 14' in log and '# skipped 0' in log
     if result['ok']:
         all_cases=[(product,'GEOMETRY_D09_DISCOVERY_SOURCE',case) for case in CASES]+[(driver,'GEOMETRY_D09_COLD_DRIVER_SOURCE',case) for case in DRIVER_CASES]
         for target,source_env,(name,old,new,pattern,assertion) in all_cases:
@@ -102,7 +112,7 @@ def main():
                 changed,failure=run(name,mutant,pattern,source_env)
             restored,restored_log=run(name+'-restored',target,source_env=source_env)
             killed=changed['exit']==1 and named_failure(failure,pattern,assertion) and '# fail 1' in failure
-            green=restored['exit']==0 and '# pass 12' in restored_log and '# skipped 0' in restored_log
+            green=restored['exit']==0 and '# pass 14' in restored_log and '# skipped 0' in restored_log
             row.update({'withdrawal':changed,'restored':restored,'exitSequence':[baseline['exit'],changed['exit'],restored['exit']],
                         'status':'killed' if killed and green else 'unverified'})
             result['ok']=result['ok'] and killed and green;result['cases'].append(row)
