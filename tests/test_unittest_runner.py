@@ -236,6 +236,10 @@ R13_ADDED_COSTS = {
 
 
 H2_ADDED_ORDERS = {
+    'py:test_framing_template_batch': 'new/py__test_framing_template_batch',
+    'py:test_h2_batch_scope': 'new/py__test_h2_batch_scope',
+    'py:test_h2_rbutt_combinations': 'new/py__test_h2_rbutt_combinations',
+    'node:framing_template_batch_session': 'new/node__framing_template_batch_session',
     'py:test_h2_r13_underlay_owner': 'new/py__test_h2_r13_underlay_owner',
     'node:framing_rc_column_session': 'new/node__framing_rc_column_session',
     'py:test_framing_template_rc_column': 'new/py__test_framing_template_rc_column',

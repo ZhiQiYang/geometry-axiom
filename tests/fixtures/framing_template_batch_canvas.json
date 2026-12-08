@@ -1,0 +1,915 @@
+{
+  "faces": [
+    {
+      "expected": {
+        "marks": [
+          363,
+          730,
+          1097,
+          1464
+        ],
+        "members": [
+          [
+            "boundary",
+            "boundary",
+            [
+              0,
+              0,
+              3740,
+              27
+            ],
+            3740
+          ],
+          [
+            "boundary",
+            "boundary",
+            [
+              0,
+              1973,
+              3740,
+              2000
+            ],
+            3740
+          ],
+          [
+            "rc_parallel",
+            "primary",
+            [
+              3713,
+              27,
+              3740,
+              1973
+            ],
+            1946
+          ],
+          [
+            "rc_parallel",
+            "primary",
+            [
+              0,
+              27,
+              27,
+              1973
+            ],
+            1946
+          ],
+          [
+            "main",
+            "primary",
+            [
+              903,
+              27,
+              930,
+              1973
+            ],
+            1946
+          ],
+          [
+            "main",
+            "primary",
+            [
+              1820,
+              27,
+              1847,
+              1973
+            ],
+            1946
+          ],
+          [
+            "main",
+            "primary",
+            [
+              2737,
+              27,
+              2764,
+              1973
+            ],
+            1946
+          ],
+          [
+            "main",
+            "primary",
+            [
+              3654,
+              27,
+              3681,
+              1973
+            ],
+            1946
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              27,
+              350,
+              903,
+              377
+            ],
+            876
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              27,
+              717,
+              903,
+              744
+            ],
+            876
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              27,
+              1084,
+              903,
+              1111
+            ],
+            876
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              27,
+              1451,
+              903,
+              1478
+            ],
+            876
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              27,
+              1818,
+              903,
+              1845
+            ],
+            876
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              930,
+              350,
+              1820,
+              377
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              930,
+              717,
+              1820,
+              744
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              930,
+              1084,
+              1820,
+              1111
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              930,
+              1451,
+              1820,
+              1478
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              930,
+              1818,
+              1820,
+              1845
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              1847,
+              350,
+              2737,
+              377
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              1847,
+              717,
+              2737,
+              744
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              1847,
+              1084,
+              2737,
+              1111
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              1847,
+              1451,
+              2737,
+              1478
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              1847,
+              1818,
+              2737,
+              1845
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              2764,
+              350,
+              3654,
+              377
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              2764,
+              717,
+              3654,
+              744
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              2764,
+              1084,
+              3654,
+              1111
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              2764,
+              1451,
+              3654,
+              1478
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              2764,
+              1818,
+              3654,
+              1845
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              3681,
+              350,
+              3713,
+              377
+            ],
+            32
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              3681,
+              717,
+              3713,
+              744
+            ],
+            32
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              3681,
+              1084,
+              3713,
+              1111
+            ],
+            32
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              3681,
+              1451,
+              3713,
+              1478
+            ],
+            32
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              3681,
+              1818,
+              3713,
+              1845
+            ],
+            32
+          ]
+        ],
+        "seams": {
+          "u": [
+            916,
+            1833,
+            2750,
+            3667
+          ],
+          "v": [
+            1831
+          ]
+        }
+      },
+      "input": {
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "legacy_common",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              2000
+            ],
+            [
+              0,
+              2000
+            ]
+          ]
+        },
+        "schema": "r03-composition/1",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "version": 1
+    },
+    {
+      "expected": {
+        "marks": [
+          363,
+          730,
+          1097,
+          1464
+        ],
+        "members": [
+          [
+            "boundary",
+            "boundary",
+            [
+              0,
+              0,
+              3740,
+              27
+            ],
+            3740
+          ],
+          [
+            "boundary",
+            "boundary",
+            [
+              0,
+              1973,
+              3740,
+              2000
+            ],
+            3740
+          ],
+          [
+            "rc_parallel",
+            "primary",
+            [
+              3713,
+              27,
+              3740,
+              1973
+            ],
+            1946
+          ],
+          [
+            "rc_parallel",
+            "primary",
+            [
+              0,
+              27,
+              27,
+              1973
+            ],
+            1946
+          ],
+          [
+            "main",
+            "primary",
+            [
+              903,
+              27,
+              930,
+              1973
+            ],
+            1946
+          ],
+          [
+            "main",
+            "primary",
+            [
+              1820,
+              27,
+              1847,
+              1973
+            ],
+            1946
+          ],
+          [
+            "main",
+            "primary",
+            [
+              2737,
+              27,
+              2764,
+              1973
+            ],
+            1946
+          ],
+          [
+            "main",
+            "primary",
+            [
+              3654,
+              27,
+              3681,
+              1973
+            ],
+            1946
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              27,
+              350,
+              903,
+              377
+            ],
+            876
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              27,
+              717,
+              903,
+              744
+            ],
+            876
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              27,
+              1084,
+              903,
+              1111
+            ],
+            876
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              27,
+              1451,
+              903,
+              1478
+            ],
+            876
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              27,
+              1818,
+              903,
+              1845
+            ],
+            876
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              930,
+              350,
+              1820,
+              377
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              930,
+              717,
+              1820,
+              744
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              930,
+              1084,
+              1820,
+              1111
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              930,
+              1451,
+              1820,
+              1478
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              930,
+              1818,
+              1820,
+              1845
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              1847,
+              350,
+              2737,
+              377
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              1847,
+              717,
+              2737,
+              744
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              1847,
+              1084,
+              2737,
+              1111
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              1847,
+              1451,
+              2737,
+              1478
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              1847,
+              1818,
+              2737,
+              1845
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              2764,
+              350,
+              3654,
+              377
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              2764,
+              717,
+              3654,
+              744
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              2764,
+              1084,
+              3654,
+              1111
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              2764,
+              1451,
+              3654,
+              1478
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              2764,
+              1818,
+              3654,
+              1845
+            ],
+            890
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              3681,
+              350,
+              3713,
+              377
+            ],
+            32
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              3681,
+              717,
+              3713,
+              744
+            ],
+            32
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              3681,
+              1084,
+              3713,
+              1111
+            ],
+            32
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              3681,
+              1451,
+              3713,
+              1478
+            ],
+            32
+          ],
+          [
+            "secondary",
+            "secondary",
+            [
+              3681,
+              1818,
+              3713,
+              1845
+            ],
+            32
+          ]
+        ],
+        "seams": {
+          "u": [
+            916,
+            1833,
+            2750,
+            3667
+          ],
+          "v": [
+            1831
+          ]
+        }
+      },
+      "input": {
+        "ceiling_z": 2500,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              2000
+            ],
+            [
+              0,
+              2000
+            ]
+          ]
+        },
+        "schema": "r03-composition/1",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "version": 2
+    }
+  ],
+  "oracle": {
+    "entry": "tests/r03_composition/api.py:evaluate",
+    "sha256": {
+      "tests/r03_composition/__init__.py": "44f2425dc3a741e7fe4c5d8f35454e00ce80d6e1b51c240614dfaa20808a5e5c",
+      "tests/r03_composition/adversarial.py": "b2d44182498dfbdd14a8ceeb86887871ade70d49a5114cc2f28dc74d2dffed40",
+      "tests/r03_composition/api.py": "a7d2c0e1f61476089876346bd2185e238e61ee8ab3d376d6c30a1e71bf72665d",
+      "tests/r03_composition/beam_api.py": "1af158925263e953ff6f2a8e4c5f917c0e7aaad86ee9bc5e44c46830ce8a1308",
+      "tests/r03_composition/beam_cases.py": "6aa62024d3b10cef92a67a92fca80c94c0eb84aa0024e65ea3e09f5cc640ae94",
+      "tests/r03_composition/beam_checker.py": "894b3c59a553ebeca99fbb4106e21298eeaa3166d5db5554f81c599636abe882",
+      "tests/r03_composition/beam_contract.py": "f5c44b532ff8084cdcc901f053ec9f88fe3a0ba8ef4654ef157e07484ed2a193",
+      "tests/r03_composition/beam_oracle.py": "95a6e8aee4a03567d15c63ff271de6c3300fc0d954e36a1403f0632427b88e84",
+      "tests/r03_composition/cases.py": "ed5184cbe0ec2313015d058ad06d5ba0b250f8bd79f5c39bef32edbb9a588225",
+      "tests/r03_composition/checker.py": "b2471fde0ef1a020893c40aae0d5f5f242017f7803b013e98bba3d37b8caf465",
+      "tests/r03_composition/checker_geometry.py": "c158c4fe3c4c500716c42e4d58a07d3736e769486c2c6966e0b25f5e69102f59",
+      "tests/r03_composition/conformance.py": "4aebcadfe3c91ea93e3fcee9231cc64cbed882df3e0fa309e8c83ee622025620",
+      "tests/r03_composition/contract.py": "b419fcf4ccc5895f9be013e7e42abca20bdc10dfc7f5c2d8ff64f027bd98e111",
+      "tests/r03_composition/generator.py": "0dae38aae1871d0741e3d7611958a73df029b7c96b32696af5e32a6a4bb24e4f",
+      "tests/r03_composition/geometry_helpers.py": "b2c4abe5033c2236c121a793ee59b7b9dff65f7fc75cc9fd64a18d4892d2cde2",
+      "tests/r03_composition/legacy/g/fixtures.py": "7f3b3ace0dfbc9dcc8e0a009c3519bf264df2dad2af63c70b1fe877695c2eb07",
+      "tests/r03_composition/legacy/g/obstacle_check.py": "e5a906eb986cab31485287235b838c51c829f3a1d976b4c5fcc02f9ec170ef26",
+      "tests/r03_composition/legacy/g/obstacle_oracle.py": "40458176160c02a1c119bf791f1466512e9ba096965f79292cabb14c35c73f55",
+      "tests/r03_composition/legacy/repo/geometry-core/framing-template/oracle/framing_oracle.py": "7aa56990aa36abab695aee816c64710ffa60974cf1880879634885259406b359",
+      "tests/r03_composition/legacy/repo/tests/diagnostics/r03_notch_oracle.py": "bd0274911113ff4332e337293411838014977223f02d4cb7e3a6b6c8ca012bec",
+      "tests/r03_composition/legacy/repo/tests/diagnostics/r03_retreat_oracle.py": "49b5f718b81c2c65af4039facbd307374dce9f29c0cd7ddf1e80af362656f0a5",
+      "tests/r03_composition/scan.py": "8aae194f1487ce3e142b4a8ae1eab118a8d986639f61f0de5ad6391e76c8dc5d",
+      "tests/r03_composition/withdrawals.py": "90625229b226f614483e66168484397f346763ff1a7a10c1c6ab4fe76cef6f75"
+    }
+  },
+  "schema": "h2-framing-batch-canvas-fixture/1"
+}
