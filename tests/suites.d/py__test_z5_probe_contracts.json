@@ -15,7 +15,9 @@
     "timeout": 90
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 3,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_z5_probe_contracts.py"

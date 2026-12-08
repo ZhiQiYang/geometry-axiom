@@ -13,7 +13,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 5,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_x3_r43_kernel.py"
