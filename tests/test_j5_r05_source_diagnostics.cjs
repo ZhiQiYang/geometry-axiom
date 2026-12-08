@@ -306,3 +306,41 @@ test('R05_S1_INVALID_READ_CANNOT_CONFIRM: unchanged unknown marks cannot hide a 
     assert.equal(JSON.stringify([legacy,current.data]),before,'R05_S1_CONFIRM_CHECK_READONLY');
   }
 });
+
+test('R05_S1_READ_FAULT_MESSAGE: invalid reads request another read, not retarget or remove',async()=>{
+  const L=require('../geometry-web/identity-ledger.js');
+  const source=fs.readFileSync(require.resolve('../geometry-web/model-update-app.js'),'utf8');
+  const start=source.indexOf('  function createController(current) {');
+  const end=source.indexOf('  function ensureDialog() {',start);
+  assert.ok(start>=0&&end>start,'R05_S1_SHIPPED_CONTROLLER_PRESENT');
+  const controller=source.slice(start,end);
+  function harness(mode){
+    const graph=sourceReadFault(['legacy','absent'].includes(mode)?'valid':mode),identity=placementIdentity();
+    if(mode==='legacy')identity.roots[0].incarnation=null;
+    if(mode==='absent'){
+      graph.nodes.delete('placement:0');
+      graph.data.nodes=graph.data.nodes.filter(n=>n.key!=='placement:0');
+    }
+    const current={ledgerActive:true,before:{sourceIdentity:identity}};
+    const unexpected=()=>assert.fail('R05_S1_UNEXPECTED_PRODUCER_OR_COMMIT');
+    const env={IdentityLedger:L,current,ModelUpdate:{create:options=>options},
+      hostState:()=>({}),record:()=>null,readIdentityGraph:async()=>graph,
+      withDecisions:roots=>roots,readPinnedSource:unexpected,fetch:unexpected,
+      ReferenceWorkspace:{updateSpaceModel:unexpected},
+      GeometryProject:{validateSpaceModel:unexpected,sha:unexpected}};
+    return {current,hooks:vm.runInNewContext(controller+'\ncreateController(current);',env)};
+  }
+  const next={input:{mode:'plan',placement_id:0},source:{boundary_id:0}},fault=harness('wrong-kind');
+  await assert.rejects(fault.hooks.inspectIdentity(next),error=>{
+    assert.match(error.message,/來源讀取.*重新.*檢查/,'R05_S1_READ_FAULT_MESSAGE_REQUESTS_REREAD');
+    assert.doesNotMatch(error.message,/移除|改指/,'R05_S1_READ_FAULT_MESSAGE_NO_INVALID_DECISION');
+    return true;
+  });
+  assert.equal(fault.current.builtIdentity,undefined,'R05_S1_READ_FAULT_NO_NEW_PIN');
+  const absent=harness('absent');
+  await assert.rejects(absent.hooks.inspectIdentity(next),/有來源已不存在、已重建或衝突。請明確移除或改指後再預覽。/,'R05_S1_VALID_ABSENT_MESSAGE_RETAINED');
+  assert.equal(absent.current.builtIdentity,undefined);
+  const legacy=harness('legacy'),value=await legacy.hooks.inspectIdentity(next);
+  assert.equal(value.schema,'geometry-model-update-candidate/2');
+  assert.equal(legacy.current.builtIdentity.roots[0].incarnation,sourceReadFault('valid').nodes.get('placement:0').incarnation,'R05_S1_VALID_UNKNOWN_STILL_MANUAL');
+});
