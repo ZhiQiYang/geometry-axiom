@@ -370,3 +370,15 @@ test('D06_ZOOM_GRID_POINT_MATCHES_CLICK: zoom-dependent grid marker follows the 
   f.move(73, 113);
   assert.equal(afterWheel, w.painted(), 'D06_ZOOM_GRID_POINT_MATCHES_CLICK painted marks equal a fresh real move');
 });
+
+test('D06_CAMERA_STALE_WITHOUT_POINTER: a camera change while the pointer is away invalidates the old source', () => {
+  const f = fixture({segments:[segment([402,799], [602,799])]});
+  assert.deepEqual(f.move(409.5, 799), ['PDF 端點']);
+  f.host.last = null;                       // pointer left the canvas: no refresh is possible
+  f.fe.zoom = 1.15;                          // e.g. fit or keyboard zoom
+  assert.deepEqual(f.labels(409.5 * 1.15, 799 * 1.15), [], 'D06_CAMERA_STALE_WITHOUT_POINTER zoom');
+  f.fe.zoom = 1; f.fe.panX = 30;
+  assert.deepEqual(f.labels(439.5, 799), [], 'D06_CAMERA_STALE_WITHOUT_POINTER pan');
+  f.fe.panX = 0;
+  assert.deepEqual(f.labels(409.5, 799), ['PDF 端點'], 'D06_CAMERA_STALE_WITHOUT_POINTER same camera stays fresh');
+});
