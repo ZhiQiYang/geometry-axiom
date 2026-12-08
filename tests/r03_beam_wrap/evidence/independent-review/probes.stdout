@@ -1,0 +1,3312 @@
+{
+  "schema": "r03-wrap-independent-review/2",
+  "run_utc": "2026-12-08T09:28:07.912734+00:00",
+  "repo": "/workspace/scratch/7fc8b8152ac3/geometry-axiom",
+  "source_before": {
+    "head": "78b67e78c4792a21e4c2d6144e69bbffbb65d8b2",
+    "git_blobs": {
+      "oracle.py": "c5e6d62af3cb357f390f665f0a1a3081008ead02",
+      "cases.json": "1e87447c641d8af0726bdbd955e9c14dbed65afe",
+      "test_r03_beam_wrap_geometry_oracle.py": "db10aa46216f9b103346c2f2d33eee29ed1afc31",
+      "README.md": "a0653f6d5a7c71397ddae76fcd8f8298c86d20e0"
+    },
+    "sha256": {
+      "oracle.py": "a7f6acd8262e7919bf990fcafd0863017d386234173419eecf90920b78382764",
+      "cases.json": "60cdc0b04822155b65d08685259a459ca8ec5b355ae03229ffd16f5df0d72a61",
+      "test_r03_beam_wrap_geometry_oracle.py": "915d36c9d17a03192d9061a4352006339333ee8062166b9fb113db470ea7fe19",
+      "README.md": "9788503bacb11845efa5535d6ff3163c1a4c43d1c4f5d5772849749a747607a4"
+    }
+  },
+  "source_after": {
+    "head": "78b67e78c4792a21e4c2d6144e69bbffbb65d8b2",
+    "git_blobs": {
+      "oracle.py": "c5e6d62af3cb357f390f665f0a1a3081008ead02",
+      "cases.json": "1e87447c641d8af0726bdbd955e9c14dbed65afe",
+      "test_r03_beam_wrap_geometry_oracle.py": "db10aa46216f9b103346c2f2d33eee29ed1afc31",
+      "README.md": "a0653f6d5a7c71397ddae76fcd8f8298c86d20e0"
+    },
+    "sha256": {
+      "oracle.py": "a7f6acd8262e7919bf990fcafd0863017d386234173419eecf90920b78382764",
+      "cases.json": "60cdc0b04822155b65d08685259a459ca8ec5b355ae03229ffd16f5df0d72a61",
+      "test_r03_beam_wrap_geometry_oracle.py": "915d36c9d17a03192d9061a4352006339333ee8062166b9fb113db470ea7fe19",
+      "README.md": "9788503bacb11845efa5535d6ff3163c1a4c43d1c4f5d5772849749a747607a4"
+    }
+  },
+  "probes_sha256": "7d92bc37ba25e57b2b3e4c664897886c6b1bcf2e9637148dcc254bf995cfb4f6",
+  "scope": "partial geometry research oracle; no product/native/App acceptance",
+  "valid": 11,
+  "invalid": 37,
+  "passed": 48,
+  "checks": [
+    {
+      "name": "horizontal_negative_N_and_side",
+      "kind": "valid",
+      "result": "pass",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            1800,
+            1487,
+            2361
+          ],
+          "U": [
+            -1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            -1
+          ],
+          "side": -1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "expected": {
+        "geometry.face.projected_beam": {
+          "u": [
+            0,
+            1800
+          ],
+          "v": [
+            0,
+            26
+          ],
+          "q": [
+            39,
+            339
+          ]
+        },
+        "geometry.face.board_back_bounds": [
+          0,
+          -26,
+          1800,
+          0
+        ],
+        "geometry.face.board_back_frame": {
+          "origin": [
+            1800,
+            1487,
+            2367
+          ],
+          "U": [
+            -1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            -1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ]
+        }
+      },
+      "observed": {
+        "geometry.face.projected_beam": {
+          "u": [
+            0,
+            1800
+          ],
+          "v": [
+            0,
+            26
+          ],
+          "q": [
+            39,
+            339
+          ]
+        },
+        "geometry.face.board_back_bounds": [
+          0,
+          -26,
+          1800,
+          0
+        ],
+        "geometry.face.board_back_frame": {
+          "origin": [
+            1800,
+            1487,
+            2367
+          ],
+          "U": [
+            -1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            -1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ]
+        }
+      }
+    },
+    {
+      "name": "transverse_width_u_signed_frame",
+      "kind": "valid",
+      "result": "pass",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            0,
+            1,
+            0
+          ],
+          "V": [
+            1,
+            0,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            -1
+          ],
+          "side": -1,
+          "bounds": [
+            0,
+            0,
+            26,
+            1800
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "u"
+        }
+      },
+      "expected": {
+        "geometry.face.projected_beam": {
+          "u": [
+            0,
+            26
+          ],
+          "v": [
+            0,
+            1800
+          ],
+          "q": [
+            39,
+            339
+          ]
+        },
+        "geometry.face.board_back_bounds": [
+          0,
+          -1800,
+          26,
+          0
+        ],
+        "geometry.face.stock_width_check.face_width": 26
+      },
+      "observed": {
+        "geometry.face.projected_beam": {
+          "u": [
+            0,
+            26
+          ],
+          "v": [
+            0,
+            1800
+          ],
+          "q": [
+            39,
+            339
+          ]
+        },
+        "geometry.face.board_back_bounds": [
+          0,
+          -1800,
+          26,
+          0
+        ],
+        "geometry.face.stock_width_check.face_width": 26
+      }
+    },
+    {
+      "name": "y_beam_negative_x_side_tangent",
+      "kind": "valid",
+      "result": "pass",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            -300,
+            -200,
+            0
+          ],
+          "max": [
+            2700,
+            1600,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "y",
+          "start": -200,
+          "end": 1600,
+          "center": -100,
+          "width": 101,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "side",
+          "origin": [
+            -10,
+            -200,
+            2400
+          ],
+          "U": [
+            0,
+            1,
+            0
+          ],
+          "V": [
+            0,
+            0,
+            1
+          ],
+          "N": [
+            1,
+            0,
+            0
+          ],
+          "side": -1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            300
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": null
+        }
+      },
+      "expected": {
+        "geometry.face.projected_beam": {
+          "u": [
+            0,
+            1800
+          ],
+          "v": [
+            0,
+            300
+          ],
+          "q": [
+            39,
+            140
+          ]
+        },
+        "geometry.face.board_back_frame": {
+          "origin": [
+            -16,
+            -200,
+            2400
+          ],
+          "U": [
+            0,
+            1,
+            0
+          ],
+          "V": [
+            0,
+            0,
+            -1
+          ],
+          "N": [
+            -1,
+            0,
+            0
+          ]
+        },
+        "geometry.face.board_intersects": false,
+        "geometry.face.timber_intersects": false
+      },
+      "observed": {
+        "geometry.face.projected_beam": {
+          "u": [
+            0,
+            1800
+          ],
+          "v": [
+            0,
+            300
+          ],
+          "q": [
+            39,
+            140
+          ]
+        },
+        "geometry.face.board_back_frame": {
+          "origin": [
+            -16,
+            -200,
+            2400
+          ],
+          "U": [
+            0,
+            1,
+            0
+          ],
+          "V": [
+            0,
+            0,
+            -1
+          ],
+          "N": [
+            -1,
+            0,
+            0
+          ]
+        },
+        "geometry.face.board_intersects": false,
+        "geometry.face.timber_intersects": false
+      }
+    },
+    {
+      "name": "board_only_at_interface",
+      "kind": "valid",
+      "result": "pass",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2367,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "expected": {
+        "geometry.face.projected_beam.q": [
+          -294,
+          6
+        ],
+        "geometry.face.board_intersects": true,
+        "geometry.face.timber_intersects": false
+      },
+      "observed": {
+        "geometry.face.projected_beam.q": [
+          -294,
+          6
+        ],
+        "geometry.face.board_intersects": true,
+        "geometry.face.timber_intersects": false
+      }
+    },
+    {
+      "name": "beam_touches_design_plane",
+      "kind": "valid",
+      "result": "pass",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2361,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "expected": {
+        "geometry.face.projected_beam.q": [
+          -300,
+          0
+        ],
+        "geometry.face.board_intersects": false,
+        "geometry.face.timber_intersects": false
+      },
+      "observed": {
+        "geometry.face.projected_beam.q": [
+          -300,
+          0
+        ],
+        "geometry.face.board_intersects": false,
+        "geometry.face.timber_intersects": false
+      }
+    },
+    {
+      "name": "both_layers_positive",
+      "kind": "valid",
+      "result": "pass",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2666,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "expected": {
+        "geometry.face.projected_beam.q": [
+          5,
+          305
+        ],
+        "geometry.face.board_intersects": true,
+        "geometry.face.timber_intersects": true
+      },
+      "observed": {
+        "geometry.face.projected_beam.q": [
+          5,
+          305
+        ],
+        "geometry.face.board_intersects": true,
+        "geometry.face.timber_intersects": true
+      }
+    },
+    {
+      "name": "planar_corner_touch",
+      "kind": "valid",
+      "result": "pass",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 100,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "independent",
+          "origin": [
+            -100,
+            1350,
+            2500
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": null
+        }
+      },
+      "expected": {
+        "geometry.face.planar_relation": "touching",
+        "geometry.face.board_intersects": false,
+        "geometry.face.timber_intersects": false
+      },
+      "observed": {
+        "geometry.face.planar_relation": "touching",
+        "geometry.face.board_intersects": false,
+        "geometry.face.timber_intersects": false
+      }
+    },
+    {
+      "name": "one_axis_touch_other_separate",
+      "kind": "valid",
+      "result": "pass",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 100,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "independent",
+          "origin": [
+            -101,
+            1350,
+            2500
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            100,
+            100
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": null
+        }
+      },
+      "expected": {
+        "geometry.face.planar_relation": "separated",
+        "geometry.face.board_intersects": false,
+        "geometry.face.timber_intersects": false
+      },
+      "observed": {
+        "geometry.face.planar_relation": "separated",
+        "geometry.face.board_intersects": false,
+        "geometry.face.timber_intersects": false
+      }
+    },
+    {
+      "name": "outside_room_is_observation",
+      "kind": "valid",
+      "result": "pass",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": -10,
+          "width": 100,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": null
+      },
+      "expected": {
+        "geometry.beam.room_footprint_inside": false,
+        "geometry.beam.transverse_clearances": [
+          -60,
+          2960
+        ]
+      },
+      "observed": {
+        "geometry.beam.room_footprint_inside": false,
+        "geometry.beam.transverse_clearances": [
+          -60,
+          2960
+        ]
+      }
+    },
+    {
+      "name": "negative_elevations",
+      "kind": "valid",
+      "result": "pass",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            -1000
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 100,
+          "top": -100,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": null
+      },
+      "expected": {
+        "geometry.beam.bottom": -400,
+        "geometry.beam.world_min": [
+          0,
+          1450,
+          -400
+        ],
+        "geometry.beam.world_max": [
+          1800,
+          1550,
+          -100
+        ]
+      },
+      "observed": {
+        "geometry.beam.bottom": -400,
+        "geometry.beam.world_min": [
+          0,
+          1450,
+          -400
+        ],
+        "geometry.beam.world_max": [
+          1800,
+          1550,
+          -100
+        ]
+      }
+    },
+    {
+      "name": "one_mm_odd_width_negative_center",
+      "kind": "valid",
+      "result": "pass",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": -1,
+          "width": 1,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": null
+      },
+      "expected": {
+        "geometry.beam.world_min": [
+          0,
+          -1,
+          2400
+        ],
+        "geometry.beam.world_max": [
+          1800,
+          0,
+          2700
+        ]
+      },
+      "observed": {
+        "geometry.beam.world_min": [
+          0,
+          -1,
+          2400
+        ],
+        "geometry.beam.world_max": [
+          1800,
+          0,
+          2700
+        ]
+      }
+    },
+    {
+      "name": "room:{\"unknown\": 0}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_SCHEMA",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ],
+          "unknown": 0
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_SCHEMA: room has unknown fields unknown"
+    },
+    {
+      "name": "beam:{\"unknown\": 0}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_SCHEMA",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300,
+          "unknown": 0
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_SCHEMA: beam has unknown fields unknown"
+    },
+    {
+      "name": "face:{\"unknown\": 0}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_SCHEMA",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v",
+          "unknown": 0
+        }
+      },
+      "error": "S2_SCHEMA: face has unknown fields unknown"
+    },
+    {
+      "name": "beam:{\"width\": -1}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_BEAM_SIZE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": -1,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_BEAM_SIZE: beam.width must be positive"
+    },
+    {
+      "name": "beam:{\"depth\": -1}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_BEAM_SIZE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": -1
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_BEAM_SIZE: beam.depth must be positive"
+    },
+    {
+      "name": "beam:{\"depth\": 0}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_BEAM_SIZE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 0
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_BEAM_SIZE: beam.depth must be positive"
+    },
+    {
+      "name": "beam:{\"width\": 1.0}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_INTEGER",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 1.0,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_INTEGER: beam.width must be an integer, without coercion"
+    },
+    {
+      "name": "beam:{\"width\": true}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_INTEGER",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": true,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_INTEGER: beam.width must be an integer, without coercion"
+    },
+    {
+      "name": "beam:{\"end\": 0, \"start\": 0}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_BEAM_SIZE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 0,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_BEAM_SIZE: beam start must be less than end"
+    },
+    {
+      "name": "beam:{\"end\": 100000000, \"start\": -100000000}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_RANGE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": -100000000,
+          "end": 100000000,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_RANGE: beam length exceeds D1 integer range"
+    },
+    {
+      "name": "beam:{\"depth\": 2, \"top\": -99999999}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_RANGE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": -99999999,
+          "depth": 2
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_RANGE: beam bottom exceeds D1 integer range"
+    },
+    {
+      "name": "beam:{\"center\": -100000000, \"width\": 3}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_RANGE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": -100000000,
+          "width": 3,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_RANGE: beam negative side exceeds D1 integer range"
+    },
+    {
+      "name": "beam:{\"center\": 100000000, \"width\": 1}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_RANGE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 100000000,
+          "width": 1,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_RANGE: beam positive side exceeds D1 integer range"
+    },
+    {
+      "name": "room:{\"max\": [100000000, 3000, 2800], \"min\": [-100000000, 0, 0]}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_RANGE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            -100000000,
+            0,
+            0
+          ],
+          "max": [
+            100000000,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_RANGE: room span exceeds D1 integer range"
+    },
+    {
+      "name": "room:{\"min\": [false, 0, 0]}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_INTEGER",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            false,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_INTEGER: room.min must be an integer, without coercion"
+    },
+    {
+      "name": "face:{\"side\": true}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_INTEGER",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": true,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_INTEGER: face.side must be an integer, without coercion"
+    },
+    {
+      "name": "face:{\"side\": 0}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_SIDE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 0,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_SIDE: structure side must be explicitly -1 or +1"
+    },
+    {
+      "name": "face:{\"side\": 2}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_SIDE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 2,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_SIDE: structure side must be explicitly -1 or +1"
+    },
+    {
+      "name": "face:{\"U\": [true, 0, 0]}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_INTEGER",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            true,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_INTEGER: face.U must be an integer, without coercion"
+    },
+    {
+      "name": "face:{\"origin\": [0.0, 1487, 2361]}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_INTEGER",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0.0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_INTEGER: face.origin must be an integer, without coercion"
+    },
+    {
+      "name": "face:{\"bounds\": [0, 0, 1800, true]}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_INTEGER",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            true
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_INTEGER: face.bounds must be an integer, without coercion"
+    },
+    {
+      "name": "face:{\"bounds\": [-100000000, 0, 100000000, 26]}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_RANGE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            -100000000,
+            0,
+            100000000,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_RANGE: face side length exceeds D1 integer range"
+    },
+    {
+      "name": "face:{\"panel_thickness\": -1}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_FACE_SIZE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": -1,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_FACE_SIZE: panel thickness must be positive"
+    },
+    {
+      "name": "face:{\"timber_depth\": 0}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_FACE_SIZE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 0,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_FACE_SIZE: timber depth must be positive"
+    },
+    {
+      "name": "face:{\"panel_thickness\": 60000000, \"timber_depth\": 60000000}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_RANGE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 60000000,
+          "timber_depth": 60000000,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_RANGE: combined normal interval endpoint exceeds D1 integer range"
+    },
+    {
+      "name": "face:{\"origin\": [100000000, 0, 2361]}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_RANGE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            100000000,
+            0,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_RANGE: explicit face layer world endpoint exceeds D1 integer range"
+    },
+    {
+      "name": "face:{\"origin\": [0, 1487, 99999990]}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_RANGE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            99999990
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_RANGE: explicit face layer world endpoint exceeds D1 integer range"
+    },
+    {
+      "name": "face:{\"V\": [1, 0, 0]}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_FRAME",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            1,
+            0,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_FRAME: U cross V must equal N"
+    },
+    {
+      "name": "face:{\"N\": [0, 0, -1]}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_FRAME",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            -1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_FRAME: U cross V must equal N"
+    },
+    {
+      "name": "face:{\"kind\": \"side\", \"width_axis\": null}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_FACE_KIND",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "side",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": null
+        }
+      },
+      "error": "S2_FACE_KIND: a declared side face must have a horizontal normal"
+    },
+    {
+      "name": "face:{\"kind\": \"independent\", \"width_axis\": \"u\"}",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_WIDTH_AXIS",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "independent",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "u"
+        }
+      },
+      "error": "S2_WIDTH_AXIS: only the explicitly selected bottom face receives this width observation"
+    },
+    {
+      "name": "root-array",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_SCHEMA",
+      "input_unchanged": true,
+      "input": [],
+      "error": "S2_SCHEMA: input must be an object"
+    },
+    {
+      "name": "face-array",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_SCHEMA",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": []
+      },
+      "error": "S2_SCHEMA: face must be an object"
+    },
+    {
+      "name": "beam-array",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_SCHEMA",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": [],
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_SCHEMA: beam must be an object"
+    },
+    {
+      "name": "root-missing-face",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_REQUIRED_INPUT",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27
+      },
+      "error": "S2_REQUIRED_INPUT: input missing face"
+    },
+    {
+      "name": "root-extra",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_SCHEMA",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": 27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        },
+        "extra": 0
+      },
+      "error": "S2_SCHEMA: input has unknown fields extra"
+    },
+    {
+      "name": "stock-negative",
+      "kind": "invalid",
+      "result": "rejected",
+      "code": "S2_TIMBER_SIZE",
+      "input_unchanged": true,
+      "input": {
+        "schema": "r03-beam-wrap-geometry/1",
+        "room": {
+          "min": [
+            0,
+            0,
+            0
+          ],
+          "max": [
+            1800,
+            3000,
+            2800
+          ]
+        },
+        "beam": {
+          "axis": "x",
+          "start": 0,
+          "end": 1800,
+          "center": 1500,
+          "width": 26,
+          "top": 2700,
+          "depth": 300
+        },
+        "timber_width": -27,
+        "face": {
+          "kind": "bottom",
+          "origin": [
+            0,
+            1487,
+            2361
+          ],
+          "U": [
+            1,
+            0,
+            0
+          ],
+          "V": [
+            0,
+            1,
+            0
+          ],
+          "N": [
+            0,
+            0,
+            1
+          ],
+          "side": 1,
+          "bounds": [
+            0,
+            0,
+            1800,
+            26
+          ],
+          "panel_thickness": 6,
+          "timber_depth": 33,
+          "width_axis": "v"
+        }
+      },
+      "error": "S2_TIMBER_SIZE: timber_width must be positive"
+    }
+  ]
+}

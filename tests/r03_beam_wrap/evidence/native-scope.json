@@ -1,0 +1,8086 @@
+{
+  "binary_sha256": "72aec666742e031d433bcf82351305ae4b307a2abfa9aff71e11277ebb837554",
+  "complete_wrap_verified": false,
+  "product_change": false,
+  "rows": [
+    {
+      "after_sha256": "61a0f983dde5a58d9783e58b39cba2b91536d4eef063be631d674a79d3779a2c",
+      "app_verified": false,
+      "before_sha256": "61a0f983dde5a58d9783e58b39cba2b91536d4eef063be631d674a79d3779a2c",
+      "cancel": {
+        "cancelled": true,
+        "history_changed": false,
+        "ok": true,
+        "revision": "17"
+      },
+      "case": "explicit-low-whole-room",
+      "commands": [],
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2361,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "reply": {
+        "history_changed": false,
+        "ok": true,
+        "ownerKey": "06f1769312460541daed982e9e87f6842f38bf3ac07c719e3a113b62818967eb",
+        "preview": {
+          "beam": {
+            "components": [
+              [
+                0,
+                0,
+                3740,
+                3301
+              ]
+            ],
+            "mode": "clear",
+            "normalInterval": [
+              39,
+              339
+            ],
+            "panelIntersects": false,
+            "projectedRect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "ref": "b20",
+            "timberIntersects": false,
+            "world": {
+              "max": [
+                3740,
+                1700,
+                2700
+              ],
+              "min": [
+                0,
+                1600,
+                2400
+              ]
+            }
+          },
+          "definitionChain": [
+            "finish-surface",
+            "panel-fill",
+            "derived-placement",
+            "from-fill",
+            "guide",
+            "timber",
+            "place"
+          ],
+          "definitionFingerprint": "707eec26b86fcfab6b0d227df1a10cb9d197187b23e2659cc2ffb1e7b751d0d6",
+          "marks": [
+            363,
+            730,
+            1097,
+            1464,
+            2198,
+            2565,
+            2932,
+            3117
+          ],
+          "members": [
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 13,
+                "dir": "+u",
+                "length": 3740,
+                "origin": [
+                  0,
+                  0,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 0,
+                "v": 0
+              },
+              "handle": "new:0",
+              "kind": "boundary",
+              "length": 3740,
+              "rect": [
+                0,
+                0,
+                3740,
+                27
+              ],
+              "role": "boundary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    -1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    -1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3287,
+                "dir": "-u",
+                "length": 3740,
+                "origin": [
+                  3740,
+                  3301,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3740,
+                "v": 3301
+              },
+              "handle": "new:1",
+              "kind": "boundary",
+              "length": 3740,
+              "rect": [
+                0,
+                3274,
+                3740,
+                3301
+              ],
+              "role": "boundary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 916,
+                "dir": "+v",
+                "length": 3247,
+                "origin": [
+                  930,
+                  27,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 27
+              },
+              "handle": "new:2",
+              "kind": "main",
+              "length": 3247,
+              "rect": [
+                903,
+                27,
+                930,
+                3274
+              ],
+              "role": "primary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1833,
+                "dir": "+v",
+                "length": 3247,
+                "origin": [
+                  1847,
+                  27,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 27
+              },
+              "handle": "new:3",
+              "kind": "main",
+              "length": 3247,
+              "rect": [
+                1820,
+                27,
+                1847,
+                3274
+              ],
+              "role": "primary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2750,
+                "dir": "+v",
+                "length": 3247,
+                "origin": [
+                  2764,
+                  27,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 27
+              },
+              "handle": "new:4",
+              "kind": "main",
+              "length": 3247,
+              "rect": [
+                2737,
+                27,
+                2764,
+                3274
+              ],
+              "role": "primary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3667,
+                "dir": "+v",
+                "length": 3247,
+                "origin": [
+                  3681,
+                  27,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 27
+              },
+              "handle": "new:5",
+              "kind": "main",
+              "length": 3247,
+              "rect": [
+                3654,
+                27,
+                3681,
+                3274
+              ],
+              "role": "primary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    0,
+                    -1,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 13,
+                "dir": "-v",
+                "length": 3247,
+                "origin": [
+                  0,
+                  3274,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 0,
+                "v": 3274
+              },
+              "handle": "new:6",
+              "kind": "rc_parallel",
+              "length": 3247,
+              "rect": [
+                0,
+                27,
+                27,
+                3274
+              ],
+              "role": "primary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3726,
+                "dir": "+v",
+                "length": 3247,
+                "origin": [
+                  3740,
+                  27,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3740,
+                "v": 27
+              },
+              "handle": "new:7",
+              "kind": "rc_parallel",
+              "length": 3247,
+              "rect": [
+                3713,
+                27,
+                3740,
+                3274
+              ],
+              "role": "primary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 363,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  350,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 350
+              },
+              "handle": "new:8",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                350,
+                903,
+                377
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 730,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  717,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 717
+              },
+              "handle": "new:9",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                717,
+                903,
+                744
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1097,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  1084,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 1084
+              },
+              "handle": "new:10",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                1084,
+                903,
+                1111
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1464,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  1451,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 1451
+              },
+              "handle": "new:11",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                1451,
+                903,
+                1478
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2198,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  2185,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 2185
+              },
+              "handle": "new:12",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                2185,
+                903,
+                2212
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2565,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  2552,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 2552
+              },
+              "handle": "new:13",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                2552,
+                903,
+                2579
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2932,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  2919,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 2919
+              },
+              "handle": "new:14",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                2919,
+                903,
+                2946
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3117,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  3104,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 3104
+              },
+              "handle": "new:15",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                3104,
+                903,
+                3131
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 363,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  350,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 350
+              },
+              "handle": "new:16",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                350,
+                1820,
+                377
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 730,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  717,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 717
+              },
+              "handle": "new:17",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                717,
+                1820,
+                744
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1097,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  1084,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 1084
+              },
+              "handle": "new:18",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                1084,
+                1820,
+                1111
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1464,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  1451,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 1451
+              },
+              "handle": "new:19",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                1451,
+                1820,
+                1478
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2198,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  2185,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 2185
+              },
+              "handle": "new:20",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                2185,
+                1820,
+                2212
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2565,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  2552,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 2552
+              },
+              "handle": "new:21",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                2552,
+                1820,
+                2579
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2932,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  2919,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 2919
+              },
+              "handle": "new:22",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                2919,
+                1820,
+                2946
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3117,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  3104,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 3104
+              },
+              "handle": "new:23",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                3104,
+                1820,
+                3131
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 363,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  350,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 350
+              },
+              "handle": "new:24",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                350,
+                2737,
+                377
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 730,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  717,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 717
+              },
+              "handle": "new:25",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                717,
+                2737,
+                744
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1097,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  1084,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 1084
+              },
+              "handle": "new:26",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                1084,
+                2737,
+                1111
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1464,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  1451,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 1451
+              },
+              "handle": "new:27",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                1451,
+                2737,
+                1478
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2198,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  2185,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 2185
+              },
+              "handle": "new:28",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                2185,
+                2737,
+                2212
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2565,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  2552,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 2552
+              },
+              "handle": "new:29",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                2552,
+                2737,
+                2579
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2932,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  2919,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 2919
+              },
+              "handle": "new:30",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                2919,
+                2737,
+                2946
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3117,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  3104,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 3104
+              },
+              "handle": "new:31",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                3104,
+                2737,
+                3131
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 363,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  350,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 350
+              },
+              "handle": "new:32",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                350,
+                3654,
+                377
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 730,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  717,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 717
+              },
+              "handle": "new:33",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                717,
+                3654,
+                744
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1097,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  1084,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 1084
+              },
+              "handle": "new:34",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                1084,
+                3654,
+                1111
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1464,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  1451,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 1451
+              },
+              "handle": "new:35",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                1451,
+                3654,
+                1478
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2198,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  2185,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 2185
+              },
+              "handle": "new:36",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                2185,
+                3654,
+                2212
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2565,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  2552,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 2552
+              },
+              "handle": "new:37",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                2552,
+                3654,
+                2579
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2932,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  2919,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 2919
+              },
+              "handle": "new:38",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                2919,
+                3654,
+                2946
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3117,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  3104,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 3104
+              },
+              "handle": "new:39",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                3104,
+                3654,
+                3131
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 363,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  350,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 350
+              },
+              "handle": "new:40",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                350,
+                3713,
+                377
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 730,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  717,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 717
+              },
+              "handle": "new:41",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                717,
+                3713,
+                744
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1097,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  1084,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 1084
+              },
+              "handle": "new:42",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                1084,
+                3713,
+                1111
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1464,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  1451,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 1451
+              },
+              "handle": "new:43",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                1451,
+                3713,
+                1478
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2198,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  2185,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 2185
+              },
+              "handle": "new:44",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                2185,
+                3713,
+                2212
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2565,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  2552,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 2552
+              },
+              "handle": "new:45",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                2552,
+                3713,
+                2579
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2932,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  2919,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 2919
+              },
+              "handle": "new:46",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                2919,
+                3713,
+                2946
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3117,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  3104,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 3104
+              },
+              "handle": "new:47",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                3104,
+                3713,
+                3131
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1831,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  1818,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 1818
+              },
+              "handle": "new:48",
+              "kind": "secondary:seam",
+              "length": 876,
+              "rect": [
+                27,
+                1818,
+                903,
+                1845
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1831,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  1818,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 1818
+              },
+              "handle": "new:49",
+              "kind": "secondary:seam",
+              "length": 890,
+              "rect": [
+                930,
+                1818,
+                1820,
+                1845
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1831,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  1818,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 1818
+              },
+              "handle": "new:50",
+              "kind": "secondary:seam",
+              "length": 890,
+              "rect": [
+                1847,
+                1818,
+                2737,
+                1845
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1831,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  1818,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 1818
+              },
+              "handle": "new:51",
+              "kind": "secondary:seam",
+              "length": 890,
+              "rect": [
+                2764,
+                1818,
+                3654,
+                1845
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1831,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  1818,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 1818
+              },
+              "handle": "new:52",
+              "kind": "secondary:seam",
+              "length": 32,
+              "rect": [
+                3681,
+                1818,
+                3713,
+                1845
+              ],
+              "role": "secondary"
+            }
+          ],
+          "revision": "17",
+          "schema": "framing-template-preview/1",
+          "seams": {
+            "u": [
+              916,
+              1833,
+              2750,
+              3667
+            ],
+            "v": [
+              1831
+            ]
+          },
+          "sources": {
+            "obstacles": [
+              "b20"
+            ],
+            "panel": {
+              "id": "r03-board",
+              "version": 1
+            },
+            "threshold": {
+              "fieldId": 1,
+              "parameterId": 90
+            }
+          },
+          "support": [
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                0,
+                27
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                27,
+                350
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                350,
+                377
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                377,
+                717
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                717,
+                744
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                744,
+                1084
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                1084,
+                1111
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                1111,
+                1451
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                1451,
+                1478
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                1478,
+                1818
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                1818,
+                1830
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                1832,
+                1845
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                1845,
+                2185
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                2185,
+                2212
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                2212,
+                2552
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                2552,
+                2579
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                2579,
+                2919
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                2919,
+                2946
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                2946,
+                3104
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                3104,
+                3131
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                3131,
+                3274
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                3274,
+                3301
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                0,
+                27
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                27,
+                350
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                350,
+                377
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                377,
+                717
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                717,
+                744
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                744,
+                1084
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                1084,
+                1111
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                1111,
+                1451
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                1451,
+                1478
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                1478,
+                1818
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                1818,
+                1830
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                1832,
+                1845
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                1845,
+                2185
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                2185,
+                2212
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                2212,
+                2552
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                2552,
+                2579
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                2579,
+                2919
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                2919,
+                2946
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                2946,
+                3104
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                3104,
+                3131
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                3131,
+                3274
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                3274,
+                3301
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                0,
+                27
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                27,
+                350
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                350,
+                377
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                377,
+                717
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                717,
+                744
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                744,
+                1084
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                1084,
+                1111
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                1111,
+                1451
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                1451,
+                1478
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                1478,
+                1818
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                1818,
+                1830
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                1832,
+                1845
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                1845,
+                2185
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                2185,
+                2212
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                2212,
+                2552
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                2552,
+                2579
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                2579,
+                2919
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                2919,
+                2946
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                2946,
+                3104
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                3104,
+                3131
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                3131,
+                3274
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                3274,
+                3301
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                0,
+                27
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                27,
+                350
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                350,
+                377
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                377,
+                717
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                717,
+                744
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                744,
+                1084
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                1084,
+                1111
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                1111,
+                1451
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                1451,
+                1478
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                1478,
+                1818
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                1818,
+                1830
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                1832,
+                1845
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                1845,
+                2185
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                2185,
+                2212
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                2212,
+                2552
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                2552,
+                2579
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                2579,
+                2919
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                2919,
+                2946
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                2946,
+                3104
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                3104,
+                3131
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                3131,
+                3274
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                3274,
+                3301
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                0,
+                27
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 12,
+              "range": [
+                27,
+                903
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                903,
+                915
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                917,
+                930
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 12,
+              "range": [
+                930,
+                1820
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                1820,
+                1832
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                1834,
+                1847
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 12,
+              "range": [
+                1847,
+                2737
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                2737,
+                2749
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                2751,
+                2764
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 12,
+              "range": [
+                2764,
+                3654
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                3654,
+                3666
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                3668,
+                3681
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 12,
+              "range": [
+                3681,
+                3713
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                3713,
+                3740
+              ],
+              "right": 1469,
+              "supported": true
+            }
+          ],
+          "supportComplete": true,
+          "template": {
+            "id": "flat-ceiling",
+            "policyFingerprint": "927938b689f2422c2ad5ab2f30870b4fbd504fc81047c0b4874dfd8702ba4f15",
+            "version": 7
+          },
+          "token": 3,
+          "valid": true
+        }
+      },
+      "request": {
+        "boundaryId": 1,
+        "contextKey": "000d9be989a25365f8c16247d0e2add3565bf7fd32c1960ed57dd25ee3f7562a",
+        "definitionFingerprint": "567140ee366c52ed4690a90867161f770279c426606ee5174a74a73e1a898da5",
+        "expectedRevision": "17",
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "material": {
+          "boundary": "rc",
+          "timber": "literal"
+        },
+        "on": 1,
+        "parameters": {
+          "gap": 2,
+          "maxSecondarySpacing": 367,
+          "panelLength": 1830,
+          "panelWidth": 915,
+          "timberDepth": 33,
+          "timberWidth": 27
+        },
+        "schema": "framing-template-generate/1",
+        "sources": {
+          "obstacles": [
+            "b20"
+          ],
+          "panel": {
+            "id": "r03-board",
+            "version": 1
+          },
+          "threshold": {
+            "fieldId": 1,
+            "parameterId": 90
+          }
+        },
+        "template": {
+          "id": "flat-ceiling",
+          "policyFingerprint": "927938b689f2422c2ad5ab2f30870b4fbd504fc81047c0b4874dfd8702ba4f15",
+          "version": 7
+        }
+      },
+      "zero_write": true
+    },
+    {
+      "after_sha256": "ab3c446fdfc871cef6ebc9dbd59bd7328246f1817396e4c1ac61ff2d75a195d7",
+      "app_verified": false,
+      "before_sha256": "ab3c446fdfc871cef6ebc9dbd59bd7328246f1817396e4c1ac61ff2d75a195d7",
+      "cancel": null,
+      "case": "vertical-side",
+      "commands": [
+        "line surface 1 origin 0 1600 2400 u +x v +z outline 0,0 3740,0 3740,300 0,300"
+      ],
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2361,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "reply": {
+        "code": "UNSUPPORTED_SCOPE",
+        "error": "平釘天花首片只接受結構側朝上的水平框架",
+        "ok": false
+      },
+      "request": {
+        "boundaryId": 1,
+        "contextKey": "53a2dd49690006f90552873294f98d69b6c8fc79e5d358fe543469af5e54adcd",
+        "definitionFingerprint": "23f887945ad8d1909a94a55a0969f828949c08fba14ff5960668ca90677f95f2",
+        "expectedRevision": "18",
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "material": {
+          "boundary": "rc",
+          "timber": "literal"
+        },
+        "on": 1,
+        "parameters": {
+          "gap": 2,
+          "maxSecondarySpacing": 367,
+          "panelLength": 1830,
+          "panelWidth": 915,
+          "timberDepth": 33,
+          "timberWidth": 27
+        },
+        "schema": "framing-template-generate/1",
+        "sources": {
+          "obstacles": [
+            "b20"
+          ],
+          "panel": {
+            "id": "r03-board",
+            "version": 1
+          },
+          "threshold": {
+            "fieldId": 1,
+            "parameterId": 90
+          }
+        },
+        "template": {
+          "id": "flat-ceiling",
+          "policyFingerprint": "927938b689f2422c2ad5ab2f30870b4fbd504fc81047c0b4874dfd8702ba4f15",
+          "version": 7
+        }
+      },
+      "zero_write": true
+    },
+    {
+      "after_sha256": "dd0ba45f200deb465e8e06f78e1f46bd3967f1129f5d4b0413ee1615f9ce70e0",
+      "app_verified": false,
+      "before_sha256": "dd0ba45f200deb465e8e06f78e1f46bd3967f1129f5d4b0413ee1615f9ce70e0",
+      "cancel": null,
+      "case": "wall-beam",
+      "commands": [
+        "line beam 20 along x from 0 to 3740 at 50 width 100 depth 300 top 2700"
+      ],
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2361,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "reply": {
+        "code": "BEAM_SCOPE",
+        "error": "本片需單樑貫穿整個房間，且兩側都留在房間內；短樑、貼牆樑及斜樑另片",
+        "ok": false
+      },
+      "request": {
+        "boundaryId": 1,
+        "contextKey": "9222b91c20d2e484e56a89e6ce7637ae2067c5525e2fef5e8cb59508fc2d6c8b",
+        "definitionFingerprint": "57a224799ac7f20b63b29137a4b63ed13500a602cd2c3910484ad61b9b142267",
+        "expectedRevision": "18",
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "material": {
+          "boundary": "rc",
+          "timber": "literal"
+        },
+        "on": 1,
+        "parameters": {
+          "gap": 2,
+          "maxSecondarySpacing": 367,
+          "panelLength": 1830,
+          "panelWidth": 915,
+          "timberDepth": 33,
+          "timberWidth": 27
+        },
+        "schema": "framing-template-generate/1",
+        "sources": {
+          "obstacles": [
+            "b20"
+          ],
+          "panel": {
+            "id": "r03-board",
+            "version": 1
+          },
+          "threshold": {
+            "fieldId": 1,
+            "parameterId": 90
+          }
+        },
+        "template": {
+          "id": "flat-ceiling",
+          "policyFingerprint": "927938b689f2422c2ad5ab2f30870b4fbd504fc81047c0b4874dfd8702ba4f15",
+          "version": 7
+        }
+      },
+      "zero_write": true
+    },
+    {
+      "after_sha256": "667bc6c6b9a3621c9c420e04a10b67f2e1ab8a944bce0ea7c9d72839160da5b4",
+      "app_verified": false,
+      "before_sha256": "667bc6c6b9a3621c9c420e04a10b67f2e1ab8a944bce0ea7c9d72839160da5b4",
+      "cancel": null,
+      "case": "explicit-bottom-footprint",
+      "commands": [
+        "line surface 1 origin 0 0 2361 u +x v +y outline 0,1600 3740,1600 3740,1700 0,1700"
+      ],
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2361,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "reply": {
+        "code": "BEAM_SCOPE",
+        "error": "本片需單樑貫穿整個房間，且兩側都留在房間內；短樑、貼牆樑及斜樑另片",
+        "ok": false
+      },
+      "request": {
+        "boundaryId": 1,
+        "contextKey": "fd194eed26054fbabe605665b367c1259e3e19b33d08613e01a9e55467672387",
+        "definitionFingerprint": "f07dfb790cc587d02994f4b432ef33a8fc9baef80f963af53d2423fa5f317b81",
+        "expectedRevision": "18",
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "material": {
+          "boundary": "rc",
+          "timber": "literal"
+        },
+        "on": 1,
+        "parameters": {
+          "gap": 2,
+          "maxSecondarySpacing": 367,
+          "panelLength": 1830,
+          "panelWidth": 915,
+          "timberDepth": 33,
+          "timberWidth": 27
+        },
+        "schema": "framing-template-generate/1",
+        "sources": {
+          "obstacles": [
+            "b20"
+          ],
+          "panel": {
+            "id": "r03-board",
+            "version": 1
+          },
+          "threshold": {
+            "fieldId": 1,
+            "parameterId": 90
+          }
+        },
+        "template": {
+          "id": "flat-ceiling",
+          "policyFingerprint": "927938b689f2422c2ad5ab2f30870b4fbd504fc81047c0b4874dfd8702ba4f15",
+          "version": 7
+        }
+      },
+      "zero_write": true
+    },
+    {
+      "after_sha256": "e2a1fea240f6254a8cb2e28f31f56c2358ee390c8f63c1f61bb5b11ebea39ef0",
+      "app_verified": false,
+      "before_sha256": "e2a1fea240f6254a8cb2e28f31f56c2358ee390c8f63c1f61bb5b11ebea39ef0",
+      "cancel": {
+        "cancelled": true,
+        "history_changed": false,
+        "ok": true,
+        "revision": "18"
+      },
+      "case": "narrow-26-low-whole-room",
+      "commands": [
+        "line beam 20 along x from 0 to 3740 at 1650 width 26 depth 300 top 2700"
+      ],
+      "input": {
+        "beam_policy": "single-through-explicit-finish",
+        "ceiling_z": 2361,
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "limits": {
+          "members": 512,
+          "panels": 4225,
+          "seams_per_axis": 64
+        },
+        "obstacles": [
+          {
+            "bottom_z": 2400,
+            "id": "b20",
+            "rect": [
+              0,
+              1600,
+              3740,
+              1700
+            ],
+            "top_z": 2700,
+            "type": "beam"
+          }
+        ],
+        "parameters": {
+          "L": 1830,
+          "M": 367,
+          "P": 915,
+          "gap": 2,
+          "h": 33,
+          "min_piece": 27,
+          "t": 6,
+          "w": 27
+        },
+        "policies": {
+          "mark_mode": "fixed_jig",
+          "opening_rule": "reject",
+          "r_butt": false,
+          "seam_retreat": "none"
+        },
+        "room": {
+          "outer": [
+            [
+              0,
+              0
+            ],
+            [
+              3740,
+              0
+            ],
+            [
+              3740,
+              3301
+            ],
+            [
+              0,
+              3301
+            ]
+          ]
+        },
+        "schema": "r03-composition/2",
+        "threshold": {
+          "den": 1,
+          "num": 8
+        }
+      },
+      "reply": {
+        "history_changed": false,
+        "ok": true,
+        "ownerKey": "81912035dfe70269226250b494da831e08e181803efa0f84561de4876eafb0a1",
+        "preview": {
+          "beam": {
+            "components": [
+              [
+                0,
+                0,
+                3740,
+                3301
+              ]
+            ],
+            "mode": "clear",
+            "normalInterval": [
+              39,
+              339
+            ],
+            "panelIntersects": false,
+            "projectedRect": [
+              0,
+              1637,
+              3740,
+              1663
+            ],
+            "ref": "b20",
+            "timberIntersects": false,
+            "world": {
+              "max": [
+                3740,
+                1663,
+                2700
+              ],
+              "min": [
+                0,
+                1637,
+                2400
+              ]
+            }
+          },
+          "definitionChain": [
+            "finish-surface",
+            "panel-fill",
+            "derived-placement",
+            "from-fill",
+            "guide",
+            "timber",
+            "place"
+          ],
+          "definitionFingerprint": "b60d0e92772c8114bb809b88a9ceef58730681852afc0faaee1587e73e84db63",
+          "marks": [
+            363,
+            730,
+            1097,
+            1464,
+            2198,
+            2565,
+            2932,
+            3117
+          ],
+          "members": [
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 13,
+                "dir": "+u",
+                "length": 3740,
+                "origin": [
+                  0,
+                  0,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 0,
+                "v": 0
+              },
+              "handle": "new:0",
+              "kind": "boundary",
+              "length": 3740,
+              "rect": [
+                0,
+                0,
+                3740,
+                27
+              ],
+              "role": "boundary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    -1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    -1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3287,
+                "dir": "-u",
+                "length": 3740,
+                "origin": [
+                  3740,
+                  3301,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3740,
+                "v": 3301
+              },
+              "handle": "new:1",
+              "kind": "boundary",
+              "length": 3740,
+              "rect": [
+                0,
+                3274,
+                3740,
+                3301
+              ],
+              "role": "boundary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 916,
+                "dir": "+v",
+                "length": 3247,
+                "origin": [
+                  930,
+                  27,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 27
+              },
+              "handle": "new:2",
+              "kind": "main",
+              "length": 3247,
+              "rect": [
+                903,
+                27,
+                930,
+                3274
+              ],
+              "role": "primary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1833,
+                "dir": "+v",
+                "length": 3247,
+                "origin": [
+                  1847,
+                  27,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 27
+              },
+              "handle": "new:3",
+              "kind": "main",
+              "length": 3247,
+              "rect": [
+                1820,
+                27,
+                1847,
+                3274
+              ],
+              "role": "primary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2750,
+                "dir": "+v",
+                "length": 3247,
+                "origin": [
+                  2764,
+                  27,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 27
+              },
+              "handle": "new:4",
+              "kind": "main",
+              "length": 3247,
+              "rect": [
+                2737,
+                27,
+                2764,
+                3274
+              ],
+              "role": "primary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3667,
+                "dir": "+v",
+                "length": 3247,
+                "origin": [
+                  3681,
+                  27,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 27
+              },
+              "handle": "new:5",
+              "kind": "main",
+              "length": 3247,
+              "rect": [
+                3654,
+                27,
+                3681,
+                3274
+              ],
+              "role": "primary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    0,
+                    -1,
+                    0
+                  ],
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 13,
+                "dir": "-v",
+                "length": 3247,
+                "origin": [
+                  0,
+                  3274,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 0,
+                "v": 3274
+              },
+              "handle": "new:6",
+              "kind": "rc_parallel",
+              "length": 3247,
+              "rect": [
+                0,
+                27,
+                27,
+                3274
+              ],
+              "role": "primary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    -1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3726,
+                "dir": "+v",
+                "length": 3247,
+                "origin": [
+                  3740,
+                  27,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3740,
+                "v": 27
+              },
+              "handle": "new:7",
+              "kind": "rc_parallel",
+              "length": 3247,
+              "rect": [
+                3713,
+                27,
+                3740,
+                3274
+              ],
+              "role": "primary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 363,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  350,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 350
+              },
+              "handle": "new:8",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                350,
+                903,
+                377
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 730,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  717,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 717
+              },
+              "handle": "new:9",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                717,
+                903,
+                744
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1097,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  1084,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 1084
+              },
+              "handle": "new:10",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                1084,
+                903,
+                1111
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1464,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  1451,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 1451
+              },
+              "handle": "new:11",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                1451,
+                903,
+                1478
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2198,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  2185,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 2185
+              },
+              "handle": "new:12",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                2185,
+                903,
+                2212
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2565,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  2552,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 2552
+              },
+              "handle": "new:13",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                2552,
+                903,
+                2579
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2932,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  2919,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 2919
+              },
+              "handle": "new:14",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                2919,
+                903,
+                2946
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3117,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  3104,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 3104
+              },
+              "handle": "new:15",
+              "kind": "secondary:mark",
+              "length": 876,
+              "rect": [
+                27,
+                3104,
+                903,
+                3131
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 363,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  350,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 350
+              },
+              "handle": "new:16",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                350,
+                1820,
+                377
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 730,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  717,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 717
+              },
+              "handle": "new:17",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                717,
+                1820,
+                744
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1097,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  1084,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 1084
+              },
+              "handle": "new:18",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                1084,
+                1820,
+                1111
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1464,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  1451,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 1451
+              },
+              "handle": "new:19",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                1451,
+                1820,
+                1478
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2198,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  2185,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 2185
+              },
+              "handle": "new:20",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                2185,
+                1820,
+                2212
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2565,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  2552,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 2552
+              },
+              "handle": "new:21",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                2552,
+                1820,
+                2579
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2932,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  2919,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 2919
+              },
+              "handle": "new:22",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                2919,
+                1820,
+                2946
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3117,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  3104,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 3104
+              },
+              "handle": "new:23",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                930,
+                3104,
+                1820,
+                3131
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 363,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  350,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 350
+              },
+              "handle": "new:24",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                350,
+                2737,
+                377
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 730,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  717,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 717
+              },
+              "handle": "new:25",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                717,
+                2737,
+                744
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1097,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  1084,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 1084
+              },
+              "handle": "new:26",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                1084,
+                2737,
+                1111
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1464,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  1451,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 1451
+              },
+              "handle": "new:27",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                1451,
+                2737,
+                1478
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2198,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  2185,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 2185
+              },
+              "handle": "new:28",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                2185,
+                2737,
+                2212
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2565,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  2552,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 2552
+              },
+              "handle": "new:29",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                2552,
+                2737,
+                2579
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2932,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  2919,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 2919
+              },
+              "handle": "new:30",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                2919,
+                2737,
+                2946
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3117,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  3104,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 3104
+              },
+              "handle": "new:31",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                1847,
+                3104,
+                2737,
+                3131
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 363,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  350,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 350
+              },
+              "handle": "new:32",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                350,
+                3654,
+                377
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 730,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  717,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 717
+              },
+              "handle": "new:33",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                717,
+                3654,
+                744
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1097,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  1084,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 1084
+              },
+              "handle": "new:34",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                1084,
+                3654,
+                1111
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1464,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  1451,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 1451
+              },
+              "handle": "new:35",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                1451,
+                3654,
+                1478
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2198,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  2185,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 2185
+              },
+              "handle": "new:36",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                2185,
+                3654,
+                2212
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2565,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  2552,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 2552
+              },
+              "handle": "new:37",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                2552,
+                3654,
+                2579
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2932,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  2919,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 2919
+              },
+              "handle": "new:38",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                2919,
+                3654,
+                2946
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3117,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  3104,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 3104
+              },
+              "handle": "new:39",
+              "kind": "secondary:mark",
+              "length": 890,
+              "rect": [
+                2764,
+                3104,
+                3654,
+                3131
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 363,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  350,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 350
+              },
+              "handle": "new:40",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                350,
+                3713,
+                377
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 730,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  717,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 717
+              },
+              "handle": "new:41",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                717,
+                3713,
+                744
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1097,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  1084,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 1084
+              },
+              "handle": "new:42",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                1084,
+                3713,
+                1111
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1464,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  1451,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 1451
+              },
+              "handle": "new:43",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                1451,
+                3713,
+                1478
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2198,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  2185,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 2185
+              },
+              "handle": "new:44",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                2185,
+                3713,
+                2212
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2565,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  2552,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 2552
+              },
+              "handle": "new:45",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                2552,
+                3713,
+                2579
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 2932,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  2919,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 2919
+              },
+              "handle": "new:46",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                2919,
+                3713,
+                2946
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 3117,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  3104,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 3104
+              },
+              "handle": "new:47",
+              "kind": "secondary:mark",
+              "length": 32,
+              "rect": [
+                3681,
+                3104,
+                3713,
+                3131
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1831,
+                "dir": "+u",
+                "length": 876,
+                "origin": [
+                  27,
+                  1818,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 27,
+                "v": 1818
+              },
+              "handle": "new:48",
+              "kind": "secondary:seam",
+              "length": 876,
+              "rect": [
+                27,
+                1818,
+                903,
+                1845
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1831,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  930,
+                  1818,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 930,
+                "v": 1818
+              },
+              "handle": "new:49",
+              "kind": "secondary:seam",
+              "length": 890,
+              "rect": [
+                930,
+                1818,
+                1820,
+                1845
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1831,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  1847,
+                  1818,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 1847,
+                "v": 1818
+              },
+              "handle": "new:50",
+              "kind": "secondary:seam",
+              "length": 890,
+              "rect": [
+                1847,
+                1818,
+                2737,
+                1845
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1831,
+                "dir": "+u",
+                "length": 890,
+                "origin": [
+                  2764,
+                  1818,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 2764,
+                "v": 1818
+              },
+              "handle": "new:51",
+              "kind": "secondary:seam",
+              "length": 890,
+              "rect": [
+                2764,
+                1818,
+                3654,
+                1845
+              ],
+              "role": "secondary"
+            },
+            {
+              "A": 27,
+              "B": 33,
+              "geometry": {
+                "A": 27,
+                "B": 33,
+                "axes": [
+                  [
+                    1,
+                    0,
+                    0
+                  ],
+                  [
+                    0,
+                    1,
+                    0
+                  ],
+                  [
+                    0,
+                    0,
+                    1
+                  ]
+                ],
+                "centerline": 1831,
+                "dir": "+u",
+                "length": 32,
+                "origin": [
+                  3681,
+                  1818,
+                  2367
+                ],
+                "side": "+n",
+                "surface": 2,
+                "u": 3681,
+                "v": 1818
+              },
+              "handle": "new:52",
+              "kind": "secondary:seam",
+              "length": 32,
+              "rect": [
+                3681,
+                1818,
+                3713,
+                1845
+              ],
+              "role": "secondary"
+            }
+          ],
+          "revision": "18",
+          "schema": "framing-template-preview/1",
+          "seams": {
+            "u": [
+              916,
+              1833,
+              2750,
+              3667
+            ],
+            "v": [
+              1831
+            ]
+          },
+          "sources": {
+            "obstacles": [
+              "b20"
+            ],
+            "panel": {
+              "id": "r03-board",
+              "version": 1
+            },
+            "threshold": {
+              "fieldId": 1,
+              "parameterId": 90
+            }
+          },
+          "support": [
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                0,
+                27
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                27,
+                350
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                350,
+                377
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                377,
+                717
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                717,
+                744
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                744,
+                1084
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                1084,
+                1111
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                1111,
+                1451
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                1451,
+                1478
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                1478,
+                1818
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                1818,
+                1830
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                1832,
+                1845
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                1845,
+                2185
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                2185,
+                2212
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                2212,
+                2552
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                2552,
+                2579
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                2579,
+                2919
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                2919,
+                2946
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                2946,
+                3104
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                3104,
+                3131
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 12,
+              "range": [
+                3131,
+                3274
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "0",
+              "left": 915,
+              "range": [
+                3274,
+                3301
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                0,
+                27
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                27,
+                350
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                350,
+                377
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                377,
+                717
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                717,
+                744
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                744,
+                1084
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                1084,
+                1111
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                1111,
+                1451
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                1451,
+                1478
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                1478,
+                1818
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                1818,
+                1830
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                1832,
+                1845
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                1845,
+                2185
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                2185,
+                2212
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                2212,
+                2552
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                2552,
+                2579
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                2579,
+                2919
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                2919,
+                2946
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                2946,
+                3104
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                3104,
+                3131
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 12,
+              "range": [
+                3131,
+                3274
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "1",
+              "left": 915,
+              "range": [
+                3274,
+                3301
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                0,
+                27
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                27,
+                350
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                350,
+                377
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                377,
+                717
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                717,
+                744
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                744,
+                1084
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                1084,
+                1111
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                1111,
+                1451
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                1451,
+                1478
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                1478,
+                1818
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                1818,
+                1830
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                1832,
+                1845
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                1845,
+                2185
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                2185,
+                2212
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                2212,
+                2552
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                2552,
+                2579
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                2579,
+                2919
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                2919,
+                2946
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                2946,
+                3104
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                3104,
+                3131
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 12,
+              "range": [
+                3131,
+                3274
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "2",
+              "left": 915,
+              "range": [
+                3274,
+                3301
+              ],
+              "right": 915,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                0,
+                27
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                27,
+                350
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                350,
+                377
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                377,
+                717
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                717,
+                744
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                744,
+                1084
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                1084,
+                1111
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                1111,
+                1451
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                1451,
+                1478
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                1478,
+                1818
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                1818,
+                1830
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                1832,
+                1845
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                1845,
+                2185
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                2185,
+                2212
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                2212,
+                2552
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                2552,
+                2579
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                2579,
+                2919
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                2919,
+                2946
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                2946,
+                3104
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                3104,
+                3131
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 12,
+              "range": [
+                3131,
+                3274
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "u",
+              "k": "3",
+              "left": 915,
+              "range": [
+                3274,
+                3301
+              ],
+              "right": 72,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                0,
+                27
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 12,
+              "range": [
+                27,
+                903
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                903,
+                915
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                917,
+                930
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 12,
+              "range": [
+                930,
+                1820
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                1820,
+                1832
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                1834,
+                1847
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 12,
+              "range": [
+                1847,
+                2737
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                2737,
+                2749
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                2751,
+                2764
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 12,
+              "range": [
+                2764,
+                3654
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                3654,
+                3666
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                3668,
+                3681
+              ],
+              "right": 1469,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 12,
+              "range": [
+                3681,
+                3713
+              ],
+              "right": 13,
+              "supported": true
+            },
+            {
+              "axis": "v",
+              "k": "0",
+              "left": 1830,
+              "range": [
+                3713,
+                3740
+              ],
+              "right": 1469,
+              "supported": true
+            }
+          ],
+          "supportComplete": true,
+          "template": {
+            "id": "flat-ceiling",
+            "policyFingerprint": "927938b689f2422c2ad5ab2f30870b4fbd504fc81047c0b4874dfd8702ba4f15",
+            "version": 7
+          },
+          "token": 3,
+          "valid": true
+        }
+      },
+      "request": {
+        "boundaryId": 1,
+        "contextKey": "44f570d538c20ff048ae54b43c9169297c3523c9bfa62775e5d5394b668082b0",
+        "definitionFingerprint": "73807454f4a914583a532b8705b777cc217048cc3d6b84a3c8dba6929faefb83",
+        "expectedRevision": "18",
+        "layout": {
+          "corner": "min-min",
+          "lengthAlong": "v"
+        },
+        "material": {
+          "boundary": "rc",
+          "timber": "literal"
+        },
+        "on": 1,
+        "parameters": {
+          "gap": 2,
+          "maxSecondarySpacing": 367,
+          "panelLength": 1830,
+          "panelWidth": 915,
+          "timberDepth": 33,
+          "timberWidth": 27
+        },
+        "schema": "framing-template-generate/1",
+        "sources": {
+          "obstacles": [
+            "b20"
+          ],
+          "panel": {
+            "id": "r03-board",
+            "version": 1
+          },
+          "threshold": {
+            "fieldId": 1,
+            "parameterId": 90
+          }
+        },
+        "template": {
+          "id": "flat-ceiling",
+          "policyFingerprint": "927938b689f2422c2ad5ab2f30870b4fbd504fc81047c0b4874dfd8702ba4f15",
+          "version": 7
+        }
+      },
+      "zero_write": true
+    }
+  ],
+  "schema": "r03-beam-wrap-existing-scope/1"
+}

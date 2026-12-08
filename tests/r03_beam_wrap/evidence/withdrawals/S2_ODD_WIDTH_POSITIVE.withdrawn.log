@@ -1,0 +1,72 @@
+test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) ... 
+  test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) (case='odd-width-positive-side') ... FAIL
+  test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) (case='equal-27-explicit-bottom-27') ... FAIL
+  test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) (case='y-beam-negative-coordinates') ... FAIL
+test_invalid_face_and_unselected_width_axis_refuse (__main__.BeamWrapGeometryOracleTests.test_invalid_face_and_unselected_width_axis_refuse) ... ok
+test_invalid_inputs_refuse_without_coercion (__main__.BeamWrapGeometryOracleTests.test_invalid_inputs_refuse_without_coercion) ... ok
+test_missing_members_are_unknown_not_zero (__main__.BeamWrapGeometryOracleTests.test_missing_members_are_unknown_not_zero) ... ok
+test_no_face_is_not_an_implicit_finish (__main__.BeamWrapGeometryOracleTests.test_no_face_is_not_an_implicit_finish) ... ok
+test_oracle_is_standalone_and_cannot_call_product (__main__.BeamWrapGeometryOracleTests.test_oracle_is_standalone_and_cannot_call_product) ... ok
+test_same_narrow_beam_does_not_choose_a_bottom_width (__main__.BeamWrapGeometryOracleTests.test_same_narrow_beam_does_not_choose_a_bottom_width) ... ok
+
+======================================================================
+FAIL: test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) (case='odd-width-positive-side')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r03-s2-withdrawal-c8gvnvdx/test_r03_beam_wrap_geometry_oracle.py", line 34, in test_hand_calculated_complete_geometry_values
+    self.assertEqual(case["expected"], actual["geometry"],
+AssertionError: {'bea[53 chars], 1551, 2700], 'bottom': 2400, 'room_footprint[64 chars]None} != {'bea[53 chars], 1550, 2700], 'bottom': 2400, 'room_footprint[64 chars]None}
+  {'beam': {'bottom': 2400,
+            'room_footprint_inside': True,
+-           'transverse_clearances': [1450, 1449],
+?                                             ^^
+
++           'transverse_clearances': [1450, 1450],
+?                                             ^^
+
+-           'world_max': [1800, 1551, 2700],
+?                                  ^
+
++           'world_max': [1800, 1550, 2700],
+?                                  ^
+
+            'world_min': [0, 1450, 2400]},
+   'face': None} : S2_HAND_GEOMETRY_EVERY_VALUE: odd-width-positive-side
+
+======================================================================
+FAIL: test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) (case='equal-27-explicit-bottom-27')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r03-s2-withdrawal-c8gvnvdx/test_r03_beam_wrap_geometry_oracle.py", line 34, in test_hand_calculated_complete_geometry_values
+    self.assertEqual(case["expected"], actual["geometry"],
+AssertionError: {'bea[53 chars], 1514, 2700], 'bottom': 2400, 'room_footprint[578 chars]se}}} != {'bea[53 chars], 1513, 2700], 'bottom': 2400, 'room_footprint[578 chars]se}}}
+Diff is 1608 characters long. Set self.maxDiff to None to see it. : S2_HAND_GEOMETRY_EVERY_VALUE: equal-27-explicit-bottom-27
+
+======================================================================
+FAIL: test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) (case='y-beam-negative-coordinates')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r03-s2-withdrawal-c8gvnvdx/test_r03_beam_wrap_geometry_oracle.py", line 34, in test_hand_calculated_complete_geometry_values
+    self.assertEqual(case["expected"], actual["geometry"],
+AssertionError: {'bea[48 chars]': [-49, 1600, 2700], 'bottom': 2400, 'room_fo[70 chars]None} != {'bea[48 chars]': [-50, 1600, 2700], 'bottom': 2400, 'room_fo[70 chars]None}
+  {'beam': {'bottom': 2400,
+            'room_footprint_inside': True,
+-           'transverse_clearances': [150, 2749],
+?                                            ^^
+
++           'transverse_clearances': [150, 2750],
+?                                            ^^
+
+-           'world_max': [-49, 1600, 2700],
+?                          ^^
+
++           'world_max': [-50, 1600, 2700],
+?                          ^^
+
+            'world_min': [-150, -200, 2400]},
+   'face': None} : S2_HAND_GEOMETRY_EVERY_VALUE: y-beam-negative-coordinates
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.023s
+
+FAILED (failures=3)

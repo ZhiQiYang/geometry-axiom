@@ -1,0 +1,32 @@
+test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) ... 
+  test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) (case='vertical-side-tangent-negative-side') ... FAIL
+  test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) (case='vertical-side-penetrates-one-mm') ... FAIL
+test_invalid_face_and_unselected_width_axis_refuse (__main__.BeamWrapGeometryOracleTests.test_invalid_face_and_unselected_width_axis_refuse) ... ok
+test_invalid_inputs_refuse_without_coercion (__main__.BeamWrapGeometryOracleTests.test_invalid_inputs_refuse_without_coercion) ... ok
+test_missing_members_are_unknown_not_zero (__main__.BeamWrapGeometryOracleTests.test_missing_members_are_unknown_not_zero) ... ok
+test_no_face_is_not_an_implicit_finish (__main__.BeamWrapGeometryOracleTests.test_no_face_is_not_an_implicit_finish) ... ok
+test_oracle_is_standalone_and_cannot_call_product (__main__.BeamWrapGeometryOracleTests.test_oracle_is_standalone_and_cannot_call_product) ... ok
+test_same_narrow_beam_does_not_choose_a_bottom_width (__main__.BeamWrapGeometryOracleTests.test_same_narrow_beam_does_not_choose_a_bottom_width) ... ok
+
+======================================================================
+FAIL: test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) (case='vertical-side-tangent-negative-side')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r03-s2-withdrawal-osztq5wr/test_r03_beam_wrap_geometry_oracle.py", line 34, in test_hand_calculated_complete_geometry_values
+    self.assertEqual(case["expected"], actual["geometry"],
+AssertionError: {'bea[215 chars]q': [39, 139]}, 'planar_relation': 'interior-o[273 chars]one}} != {'bea[215 chars]q': [-139, -39]}, 'planar_relation': 'interior[276 chars]one}}
+Diff is 1226 characters long. Set self.maxDiff to None to see it. : S2_HAND_GEOMETRY_EVERY_VALUE: vertical-side-tangent-negative-side
+
+======================================================================
+FAIL: test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) (case='vertical-side-penetrates-one-mm')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r03-s2-withdrawal-osztq5wr/test_r03_beam_wrap_geometry_oracle.py", line 34, in test_hand_calculated_complete_geometry_values
+    self.assertEqual(case["expected"], actual["geometry"],
+AssertionError: {'bea[215 chars]q': [38, 138]}, 'planar_relation': 'interior-o[272 chars]one}} != {'bea[215 chars]q': [-138, -38]}, 'planar_relation': 'interior[276 chars]one}}
+Diff is 1342 characters long. Set self.maxDiff to None to see it. : S2_HAND_GEOMETRY_EVERY_VALUE: vertical-side-penetrates-one-mm
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.029s
+
+FAILED (failures=2)
