@@ -76,7 +76,7 @@ GitHub connector 無法保留原 bundle commit 的完整原始 metadata，因此
 | 還原 bundle 測試 | 32／32 `named-kill`，各 0／1／0 | `a32/bundle-restored/` |
 | 本輪六檔凍結後 | 32／32 `named-kill`，各 0／1／0 | `a32/final/` |
 
-一般 Error 改由 `assert.doesNotThrow(..., named_marker)` 等明確成功路徑斷言攔住，使撤回命中 `AssertionError`／`ERR_ASSERTION`，保留原本拒絕條件。不能只以 process exit 1 宣稱殺死正確行為。
+原 bundle 的三處非同步成功路徑使用 `assert.doesNotReject(..., named_marker)` 攔住一般 Error，使撤回命中 `AssertionError`／`ERR_ASSERTION`，保留原本拒絕條件。不能只以 process exit 1 宣稱殺死正確行為。
 
 原八套由本輪實作方親跑，**125／125，fail 0、skip 0，exit 0**：`test_r13_reconstruction.js`、`test_r13_reconstruction_store.js`、`test_r13_reconstruction_ui.js`、`test_r13_space_entry.js`、`test_r13_rc_data.js`、`test_r13_rc_geometry.js`、`test_r13_rc_store.js`、`test_r13_rc_ui.js`。原始輸出在執行目錄 `evidence/subset/all-eight-final/`，archive 對應 `pr549-evidence/subset/all-eight-final/`。
 
