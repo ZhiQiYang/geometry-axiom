@@ -213,6 +213,54 @@ X1_ADDED_COUNTS = {
     'py:test_x1_existing_fill': 14,
 }
 
+R13_ADDED_ORDERS = {
+    'node:r13_rc_data': 'new/node__r13_rc_data',
+    'node:r13_rc_geometry': 'new/node__r13_rc_geometry',
+    'node:r13_rc_store': 'new/node__r13_rc_store',
+    'node:r13_rc_ui': 'new/node__r13_rc_ui',
+    'node:r13_reconstruction': 'new/node__r13_reconstruction',
+    'node:r13_reconstruction_store': 'new/node__r13_reconstruction_store',
+    'node:r13_reconstruction_ui': 'new/node__r13_reconstruction_ui',
+    'node:r13_space_entry': 'new/node__r13_space_entry',
+}
+R13_ADDED_COSTS = {
+    'node:r13_rc_data': 10000,
+    'node:r13_rc_geometry': 6000,
+    'node:r13_rc_store': 5000,
+    'node:r13_rc_ui': 5000,
+    'node:r13_reconstruction': 20000,
+    'node:r13_reconstruction_store': 32000,
+    'node:r13_reconstruction_ui': 5000,
+    'node:r13_space_entry': 5000,
+}
+
+
+H2_ADDED_ORDERS = {
+    'py:test_framing_template_batch': 'new/py__test_framing_template_batch',
+    'py:test_h2_batch_scope': 'new/py__test_h2_batch_scope',
+    'py:test_h2_rbutt_combinations': 'new/py__test_h2_rbutt_combinations',
+    'node:framing_template_batch_session': 'new/node__framing_template_batch_session',
+    'py:test_h2_r13_underlay_owner': 'new/py__test_h2_r13_underlay_owner',
+    'node:framing_rc_column_session': 'new/node__framing_rc_column_session',
+    'py:test_framing_template_rc_column': 'new/py__test_framing_template_rc_column',
+    'py:test_framing_template_rc_column_w': 'new/py__test_framing_template_rc_column_w',
+    'py:test_h2_column_scope': 'new/py__test_h2_column_scope',
+    'node:h2_recipe_dispatch': 'new/node__h2_recipe_dispatch',
+    'py:test_h2_recipe_dispatch': 'new/py__test_h2_recipe_dispatch',
+    'script:r03_notch_oracle': 'new/script__r03_notch_oracle',
+    'py:test_r03_notch_checker': 'new/py__test_r03_notch_checker',
+    'script:framing_template_notch_mutations': 'new/script__framing_template_notch_mutations',
+    'node:framing_template_notch_session': 'new/node__framing_template_notch_session',
+    'py:test_framing_template_notch': 'new/py__test_framing_template_notch',
+    'script:r03_notch_checker_source_mutations': 'new/script__r03_notch_checker_source_mutations',
+    'py:test_framing_template_rbutt': 'new/py__test_framing_template_rbutt',
+    'node:framing_template_rbutt_session': 'new/node__framing_template_rbutt_session',
+    'py:test_framing_openings': 'new/py__test_framing_openings',
+    'py:test_framing_openings_composition': 'new/py__test_framing_openings_composition',
+    'py:test_h2_shape_combinations': 'new/py__test_h2_shape_combinations',
+    'node:framing_openings_session': 'new/node__framing_openings_session',
+}
+
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
 
@@ -1023,6 +1071,23 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_COSTS,
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        r13_rows = [row for row in rows if row['name'] in R13_ADDED_ORDERS]
+        self.assertEqual(len(R13_ADDED_ORDERS), len(r13_rows),
+                         'R13_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(R13_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in r13_rows},
+                         'R13_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(R13_ADDED_COSTS,
+                         {name: added.get(name) for name in R13_ADDED_COSTS},
+                         'R13_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        h2_rows = [row for row in rows if row['name'] in H2_ADDED_ORDERS]
+        self.assertEqual(len(H2_ADDED_ORDERS), len(h2_rows),
+                         'H2_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(H2_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in h2_rows},
+                         'H2_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(set(H2_ADDED_ORDERS), set(added) & set(H2_ADDED_ORDERS),
+                         'H2_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         w1_rows = [row for row in rows if row['name'] in W1_ADDED_SUITES]
         self.assertEqual(len(W1_ADDED_SUITES), len(w1_rows),
                          'W1_NEW_SUITES_REGISTERED_ONCE')

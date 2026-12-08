@@ -1161,6 +1161,7 @@ static void cmd_host_gate_check(const char *arg)
 #include "workspace_view_bridge.inc"
 #include "boundary_pair_bridge.inc"
 #include "framing_template_bridge.inc"
+#include "framing_template_batch_bridge.inc"
 #include "panel_fill_builder_bridge.inc"
 
 /* 視圖點已包含 frame 原點與構件尺寸；不能套用局部定義的單項上限。 */
@@ -1268,6 +1269,14 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
             cmd_timber_edit_cancel(arg);
         } else if (strcmp(line,"framing-template-read")==0 && arg) {
             cmd_framing_template_read(arg);
+        } else if (strcmp(line,"framing-template-batch-read")==0 && !arg) {
+            cmd_framing_template_batch_read();
+        } else if (strcmp(line,"framing-template-batch-preview")==0 && arg) {
+            cmd_framing_template_batch_preview(arg);
+        } else if (strcmp(line,"framing-template-batch-confirm")==0) {
+            cmd_framing_template_batch_token(arg,false);
+        } else if (strcmp(line,"framing-template-batch-cancel")==0) {
+            cmd_framing_template_batch_token(arg,true);
         } else if (strcmp(line,"framing-template-preview")==0 && arg) {
             cmd_framing_template_preview(arg);
         } else if (strcmp(line,"framing-template-confirm")==0) {

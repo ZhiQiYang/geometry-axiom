@@ -523,8 +523,12 @@ static bool parameter_reference_edit(const World *w,char **tokens,int count)
     }
     return false;
 }
+static bool reference_framing_batch_pending(void)
+{return g_preview.ready&&!strcmp(g_preview.command,"framing-template-batch-transaction");}
 static bool reference_stage(AppWorldCandidate *transaction,char **tokens,int count,bool valid)
 {
+    /* W8_OWNER_PRESERVED: another preview cannot destroy the retained batch. */
+    if(reference_framing_batch_pending())return false;
     /* Every public preview/load token shares this non-reusing namespace. */
     if(g_preview_serial==UINT32_MAX)return false;
     if(g_preview.transaction!=transaction)app_world_candidate_destroy(g_preview.transaction);
@@ -655,6 +659,7 @@ static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens
         if (count!=1) return false;
         if(g_preview.ready&&g_preview.pf6_batch){scene_error(path,line_no,"PF-6 cancellation requires its own token");return false;}
         if(g_preview.ready&&!strcmp(g_preview.command,"framing-template-transaction")){scene_error(path,line_no,"Framing template cancellation requires its own token and owner key");return false;}
+        if(g_preview.ready&&!strcmp(g_preview.command,"framing-template-batch-transaction")){scene_error(path,line_no,"Framing template cancellation requires its own token and owner key");return false;}
         if(g_preview.ready&&g_preview.timber_batch){scene_error(path,line_no,"Timber cancellation requires its own token");return false;}
         if(g_preview.ready&&g_preview.pair_batch&&!g_pair_internal){scene_error(path,line_no,"D16a: boundary-pair 預覽請用 boundary-pair cancel");return false;}
         g_preview.ready=false;
@@ -722,7 +727,9 @@ static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens
         if(ok&&!app_world_candidate_seal(transaction)){ok=false;scene_error(path,line_no,"I8: candidate seal failed; World unchanged");}
         if(!ok)transaction->after=g_reference_trial;
         if(!reference_stage(transaction,tokens,count,ok)){
-            scene_error(path,line_no,"I8a: preview token capacity exhausted; restart service before another preview (World unchanged)");
+            scene_error(path,line_no,reference_framing_batch_pending()?
+                "PENDING: 整批骨架仍待確認或取消；請先由原操作處理，原候選保持可用":
+                "I8a: preview token capacity exhausted; restart service before another preview (World unchanged)");
             return false;
         }
         *retained=true;
