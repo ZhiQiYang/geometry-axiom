@@ -15,7 +15,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 11,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_y6_native_refusals.py"
