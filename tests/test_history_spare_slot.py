@@ -142,7 +142,9 @@ class HistorySpareSlot(unittest.TestCase):
 
 def withdrawals():
     """Run only after P; every kill must be a normal, named assertion."""
-    source = (MODULE / "history.c").read_bytes()
+    # Line ends are checkout policy, not source content (AGENTS.md, GEO-153):
+    # normalize so CRLF checkouts hit the same unique withdrawal targets.
+    source = (MODULE / "history.c").read_bytes().replace(b"\r\n", b"\n")
     controls = (
         ("H382_SPARE_ADDRESS", b"return history->evicted;", b"return history->undo;", "semantic", "H382_LOGICAL_BYTES"),
         ("H382_RECORD_HEAD", b"history->undo_head = (history->undo_head + 1) % (history->capacity + 1);",
