@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_r05_cutting_plan2.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_r05_cutting_plan2.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_r05_cutting_plan2.js"
+  ],
+  "name": "node:r05_cutting_plan2",
+  "order": "new/node__r05_cutting_plan2",
+  "schema": "geometry-native-suite/1"
+}
