@@ -213,6 +213,9 @@ X1_ADDED_COUNTS = {
     'py:test_x1_existing_fill': 14,
 }
 
+R2054_ADDED_SUITES = frozenset({'node:r03_preview_length'})
+
+
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
 
@@ -984,7 +987,7 @@ class NativeShardCoverage(unittest.TestCase):
         # Merely inventing a new/ row and an added-cost dictionary is not proof.
         verified = native_registry.timing_profile(run_all.ROOT)['added']
         fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
-                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES)
+                              | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES | R2054_ADDED_SUITES)
         self.assertFalse(
             (set(added) & U1_ADDED_SUITES) - fragment_additions,
             'U1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
@@ -1065,6 +1068,14 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(X1_ADDED_COSTS,
                          {name: added.get(name) for name in X1_ADDED_SUITES},
                          'X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        r2054_rows = [row for row in rows if row['name'] in R2054_ADDED_SUITES]
+        self.assertEqual(len(R2054_ADDED_SUITES), len(r2054_rows),
+                         'R2054_NEW_SUITE_REGISTERED_ONCE')
+        self.assertEqual({'node:r03_preview_length': 'new/node__r03_preview_length'},
+                         {row['name']: row['order'] for row in r2054_rows},
+                         'R2054_NEW_SUITE_EXACT_ORDER')
+        self.assertEqual(R2054_ADDED_SUITES, set(added) & R2054_ADDED_SUITES,
+                         'R2054_NEW_SUITE_INDEPENDENT_COST')
         self.assertEqual(
             R396_ADDED_SUITES,
             historical_additions
