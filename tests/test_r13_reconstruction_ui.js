@@ -237,6 +237,16 @@ test('R13 saved-model status keeps conditional scope and human-only top checks v
   const partial=f.UI.reviewSummary('display-model');
   assert.match(partial,/僅依本次已定資料的條件結果/,'R13_PARTIAL_MODEL_IS_NOT_FULLY_REVIEWED');
   assert.match(partial,/頂高：缺值/,'R13_PARTIAL_TOP_REASON_VISIBLE');assert.match(partial,/牆厚（選用）：缺值/,'R13_PARTIAL_WALL_REASON_VISIBLE');
+  for(const [top,wall,topReason,wallReason] of [['?','100','非法值','需複核'],['','?','缺值','非法值']]){
+    const pending=clone(value);pending.reviews=[];
+    const edited=R.edit(pending,{type:'edit',id,fields:{top:{raw:top,unit:'mm',basis:{kind:'world-z',note:''}},wallThickness:{raw:wall,unit:'mm'}}});
+    edited.reviews.push(await R.makeReview(edited,id,model(null)));f.value=edited;
+    const summary=f.UI.reviewSummary('display-model');
+    assert.match(summary,new RegExp('頂高：'+topReason),'R13_549_15_INVALID_TOP_REASON_VISIBLE');
+    assert.match(summary,new RegExp('牆厚（選用）：'+wallReason),'R13_549_16_PENDING_WALL_REASON_VISIBLE');
+    assert.match(summary,/僅依本次已定資料的條件結果/,'R13_549_PENDING_SUMMARY_STAYS_CONDITIONAL');
+    assert.equal(edited.records[0].fields.top.raw,top);assert.equal(edited.records[0].fields.wallThickness.raw,wall);
+  }
   value.reviews=[];value=R.edit(value,{type:'edit',id,fields:{top:{raw:'2531',unit:'mm',basis:{kind:'world-z',note:''}},wallThickness:{raw:'137',unit:'mm'}}});
   for(const field of ['top','wallThickness'])value=R.edit(value,{type:'confirm',id,field});
   value.reviews.push(await R.makeReview(value,id,model(137)));f.value=value;

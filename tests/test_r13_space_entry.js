@@ -66,6 +66,24 @@ test('R13_ENTRY explicit height input uses the real source reader without defaul
   assert.throws(()=>f.makeInput(),/用途|已定資料/,'R13_UNSELECTED_PURPOSE_BLOCKS_PREVIEW');f.choosePurposes();
   const input=f.makeInput();assert.equal(input.settings.bottom,-100);assert.equal(input.settings.height,2700);assert.equal(input.settings.wall_thickness,null);
   assert.equal(input.settings.floor,'none');assert.equal(input.settings.ceiling,'none');assert.equal(f.writes.length,0);
+  for(const [field,raw,label,reason] of [['top','?','頂高','非法值'],['wallThickness','100','牆厚','需複核'],['wallThickness','?','牆厚','非法值']]){
+    const pending=fixture();pending.data=pending.R.edit(pending.data,{type:'edit',id:pending.id,
+      fields:{[field]:{raw,unit:'mm',basis:{kind:field==='top'?'world-z':'distance',note:''}}}});
+    const before=clone(pending.data);
+    await assert.doesNotReject(()=>pending.openReconstruction(pending.id,1),'R13_549_PENDING_ENTRY_ACCEPTS_DEFINED_SUBSET');
+    assert.match(pending.element('smReconstructionEntry').textContent,new RegExp(label+'：'+reason),'R13_549_PENDING_ENTRY_REASON_VISIBLE');
+    assert.equal(pending.element('smReconstructionSubsetWrap').hidden,false,'R13_549_SUBSET_CHOICE_VISIBLE');
+    assert.equal(pending.element('smReconstructionSubset').checked,false,'R13_549_SUBSET_NOT_AUTOMATIC');
+    assert.equal(pending.element('smWallsEnabled').checked,false,'R13_549_PENDING_WALL_NOT_ENABLED');
+    assert.equal(pending.element('smThickness').value,'','R13_549_PENDING_WALL_NO_DEFAULT');
+    assert.throws(()=>pending.makeInput(),/只建立已定資料/,'R13_549_EXPLICIT_SUBSET_CONSENT_REQUIRED');
+    assert.deepEqual(pending.data,before,'R13_549_PENDING_ENTRY_ZERO_WRITE');
+    pending.preview();await pending.create();
+    assert.equal(pending.commits.length,1,'R13_549_EXPLICIT_SUBSET_ONE_COMMIT');
+    assert.equal(pending.commits[0].model.input.settings.wall_thickness,null,'R13_549_PENDING_WALL_NOT_IN_MODEL');
+    assert.deepEqual(pending.commits[0].review.scope[0].snapshot,before.records[0],'R13_549_PENDING_RAW_IN_SAME_COMMIT');
+    assert.equal(pending.commits[0].review.completeness,'defined-subset','R13_549_COMMITTED_RESULT_IS_CONDITIONAL');
+  }
 });
 
 test('R13_ENTRY manual source navigation retains its established default and draft semantics',async()=>{

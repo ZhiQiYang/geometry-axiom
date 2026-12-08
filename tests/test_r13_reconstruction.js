@@ -213,7 +213,43 @@ test('R13_E1_SCOPE missing or unreviewed fields are explicit and confirmed top i
   assert.equal(review.scope[0].checks[0].value,2700);assert.ok(!review.scope[0].uses.some(use=>use.field==='top'),'R13_E1_TOP_NEVER_SUPPLIES_SETTING');
   assert.ok(!Object.hasOwn(saved.input.settings,'top'),'R13_E1_PRODUCER_TOP_UNCHANGED');
   const bad=input(value,{top:'2701'});rejection(()=>R.plan(bad,id),'R13_E1_CONTRADICTORY_TOP_BLOCKED');
-  const invalid=input(value,{top:'?'});rejection(()=>R.plan(invalid,id),'R13_E1_INVALID_TOP_BLOCKED');
+  // D51a / D51b / R58b: an invalid observation is retained and explicitly omitted;
+  // it is not a third comparable value and cannot veto the confirmed bottom/height subset.
+  for(const [raw,code] of [['?','EXACT_DECIMAL_LITERAL'],['非法頂高','EXACT_DECIMAL_LITERAL'],['2,700','EXACT_DECIMAL_LITERAL'],
+      ['2700.1','EXACT_INTEGER_MM'],['1e3','EXACT_DECIMAL_LITERAL'],['100000001','EXACT_DOMAIN']]){
+    const invalid=input(value,{top:raw}),before=clone(invalid);let subset;
+    assert.doesNotThrow(()=>{subset=R.plan(invalid,id);},'R13_549_15_INVALID_TOP_DEFINED_SUBSET '+raw);
+    assert.deepEqual(invalid,before,'R13_549_15_RAW_AND_CONFIRMATIONS_UNCHANGED');
+    assert.equal(subset.bottom,0);assert.equal(subset.height,2700);assert.equal(subset.wallThickness,137);
+    assert.equal(subset.completeness,'defined-subset','R13_549_15_NOT_FULL_REVIEW');
+    assert.deepEqual(subset.omitted,[{field:'top',reason:'invalid-value',detail:code}],'R13_549_15_INVALID_REASON');
+    assert.deepEqual(subset.checks,[],'R13_549_15_INVALID_TOP_NOT_CHECKED');
+    assert.ok(!subset.fields.some(field=>field.field==='top'),'R13_549_15_INVALID_TOP_NOT_ADOPTED');
+    assert.throws(()=>confirm(invalid,'top'),error=>error.code===code,'R13_549_15_INVALID_TOP_CANNOT_CONFIRM');
+    assert.equal(R.derivation(record(invalid)),null,'R13_549_15_ENTERED_INVALID_TOP_NOT_DERIVED_OVER');
+    assert.throws(()=>R.edit(invalid,{type:'confirm-derived',id,field:'top'}),error=>error.code==='R13_NO_UNIQUE_DERIVATION','R13_549_15_INVALID_TOP_NOT_REPLACED_BY_DERIVATION');
+    const savedSubset=model(invalid),receipt=await R.makeReview(invalid,id,savedSubset),withReview=clone(invalid);
+    withReview.reviews.push(receipt);
+    assert.deepEqual(await R.verifyReviews(withReview,[savedSubset]),withReview,'R13_549_15_REVIEW_REOPENS');
+    assert.deepEqual(receipt.scope[0].snapshot,record(invalid),'R13_549_15_RAW_IN_REVIEW');
+    assert.deepEqual(receipt.scope[0].omitted,subset.omitted,'R13_549_15_WRITER_READER_SAME_REASON');
+    for(const reason of ['needs-review','missing-value']){
+      const forged=clone(withReview);forged.reviews[0].scope[0].omitted[0].reason=reason;
+      assert.throws(()=>R.validate(forged),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_549_15_INVALID_REASON_CANNOT_BE_HIDDEN');
+    }
+    const forged=clone(withReview),field=record(forged).fields.top;
+    field.confirmation={kind:'direct',value:2700,revision:field.revision,input:{raw:field.raw,unit:field.unit,basis:clone(field.basis),source:clone(field.source)}};
+    assert.throws(()=>R.validate(forged),error=>error.code===code,'R13_549_15_FORGED_INVALID_CONFIRMATION_REJECTED');
+  }
+  const unknownUnit=R.edit(input(value,{top:'2700'}),{type:'edit',id,fields:{top:{unit:null}}}),beforeUnknown=clone(unknownUnit);
+  assert.deepEqual(R.plan(unknownUnit,id).omitted,[{field:'top',reason:'needs-review',detail:'unit-unconfirmed'}],'R13_549_15_UNIT_UNCONFIRMED_NOT_GUESSED');
+  assert.throws(()=>confirm(unknownUnit,'top'),error=>error.code==='EXACT_DECIMAL_UNIT','R13_549_15_UNSELECTED_UNIT_CANNOT_CONFIRM');
+  assert.deepEqual(unknownUnit,beforeUnknown,'R13_549_15_UNKNOWN_UNIT_RAW_PRESERVED');
+  for(const raw of ['2699','2701']){
+    const conflict=input(value,{top:raw}),before=clone(conflict);
+    assert.throws(()=>R.plan(conflict,id),error=>error.code==='SUM_CONFLICT','R13_549_15_COMPARABLE_CONFLICT_BLOCKED');
+    assert.deepEqual(conflict,before,'R13_549_15_CONFLICT_PRESERVES_ALL_VALUES');
+  }
 });
 
 test('R13_E1_SCOPE_FORGERY review completeness, omitted reasons and top confirmation cannot be forged',async()=>{
@@ -254,12 +290,40 @@ test('R13_FORGED_CONFIRMATION values, raw inputs, revisions and derivation evide
   }
 });
 
-test('R13_PLAN copies only effective explicit values, keeps missing thickness null and never supplies a default',()=>{
+test('R13_PLAN copies only effective explicit values, keeps missing thickness null and never supplies a default',async()=>{
   const R=owner();let value=ready({bottom:'-100',height:'2700'}),plan=R.plan(value,record(value).id);
   assert.equal(plan.bottom,-100);assert.equal(plan.height,2700);assert.equal(plan.wallThickness,null,'R13_NULL_THICKNESS');
   assert.deepEqual(plan.fields.map(x=>x.field).sort(),['bottom','height']);
   for(const raw of ['', '-', '0', '0.1']){const bad=input(value,{height:raw});rejection(()=>R.plan(bad,record(bad).id),'R13_NO_DEFAULT_HEIGHT');}
-  value=input(value,{wallThickness:'100'});rejection(()=>R.plan(value,record(value).id),'R13_THICKNESS_NEEDS_CONFIRMATION');
+  for(const [raw,reason,detail] of [['100','needs-review','unconfirmed'],['0','invalid-value','EXACT_DOMAIN'],
+      ['-1','invalid-value','EXACT_DOMAIN'],['0.1','invalid-value','EXACT_INTEGER_MM'],['?','invalid-value','EXACT_DECIMAL_LITERAL']]){
+    const pending=input(value,{wallThickness:raw}),before=clone(pending);let subset;
+    assert.doesNotThrow(()=>{subset=R.plan(pending,record(pending).id);},'R13_549_16_PENDING_WALL_DEFINED_SUBSET '+raw);
+    assert.deepEqual(pending,before,'R13_549_16_RAW_AND_CONFIRMATIONS_UNCHANGED');
+    assert.equal(subset.wallThickness,null,'R13_549_16_PENDING_WALL_NOT_ADOPTED');
+    assert.deepEqual(subset.fields.map(field=>field.field),['bottom','height'],'R13_549_16_ONLY_CONFIRMED_SUPPLY');
+    assert.equal(subset.completeness,'defined-subset','R13_549_16_NOT_FULL_REVIEW');
+    assert.deepEqual(subset.omitted,[{field:'top',reason:'missing-value',detail:'empty'},
+      {field:'wallThickness',reason,detail}],'R13_549_16_PENDING_WALL_REASON');
+    const savedSubset=model(pending),receipt=await R.makeReview(pending,record(pending).id,savedSubset),withReview=clone(pending);
+    withReview.reviews.push(receipt);
+    assert.deepEqual(await R.verifyReviews(withReview,[savedSubset]),withReview,'R13_549_16_REVIEW_REOPENS');
+    assert.deepEqual(receipt.scope[0].snapshot,record(pending),'R13_549_16_RAW_IN_REVIEW');
+    assert.deepEqual(receipt.scope[0].omitted,subset.omitted,'R13_549_16_WRITER_READER_SAME_REASON');
+    const forged=clone(withReview);forged.reviews[0].scope[0].omitted.pop();
+    assert.throws(()=>R.validate(forged),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_549_16_PENDING_WALL_CANNOT_DISAPPEAR');
+    if(reason==='invalid-value'){
+      assert.throws(()=>confirm(pending,'wallThickness'),error=>error.code===detail,'R13_549_16_INVALID_WALL_CANNOT_CONFIRM');
+      const forged=clone(withReview),field=record(forged).fields.wallThickness;
+      field.confirmation={kind:'direct',value:100,revision:field.revision,input:{raw:field.raw,unit:field.unit,basis:clone(field.basis),source:clone(field.source)}};
+      assert.throws(()=>R.validate(forged),error=>error.code===detail,'R13_549_16_FORGED_INVALID_WALL_CONFIRMATION_REJECTED');
+    }
+  }
+  const unknownUnit=R.edit(input(value,{wallThickness:'100'}),{type:'edit',id:record(value).id,fields:{wallThickness:{unit:null}}});
+  assert.deepEqual(R.plan(unknownUnit,record(unknownUnit).id).omitted.at(-1),{field:'wallThickness',reason:'needs-review',detail:'unit-unconfirmed'},'R13_549_16_UNSELECTED_UNIT_NOT_GUESSED');
+  assert.equal(R.plan(unknownUnit,record(unknownUnit).id).wallThickness,null,'R13_549_16_NO_IMPLICIT_WALL_UNIT');
+  assert.throws(()=>confirm(unknownUnit,'wallThickness'),error=>error.code==='EXACT_DECIMAL_UNIT','R13_549_16_UNSELECTED_UNIT_CANNOT_CONFIRM');
+  value=input(value,{wallThickness:'100'});
   value=confirm(value,'wallThickness');plan=R.plan(value,record(value).id);assert.equal(plan.wallThickness,100);
   assert.deepEqual(plan.fields.map(x=>x.field).sort(),['bottom','height','wallThickness']);
 });
@@ -518,7 +582,7 @@ test('R13_I63C_ROW_RELATIONS every adopted row lists contradictions; only relate
     ...(model.input.settings.wall_thickness===null?{}:{wallThickness:model.input.settings.wall_thickness})}),'rd-1',model);
   const SET={bottom:'bottom',height:'height',wallThickness:'wall_thickness'};
   const miss=field=>({field,reason:'missing-value',detail:'empty'}),clash=field=>({field,reason:'needs-review',detail:'contradiction'}),
-    pending=field=>({field,reason:'needs-review',detail:'unconfirmed'});
+    pending=field=>({field,reason:'needs-review',detail:'unconfirmed'}),invalid=field=>({field,reason:'invalid-value',detail:'EXACT_DECIMAL_LITERAL'});
   const row=(value,id,uses,checks,omitted)=>{
     const snapshot=clone(value.records.find(item=>item.id===id)),pinOf=key=>sha(snapshot.fields[key].confirmation);
     const entry=key=>({field:key,revision:snapshot.fields[key].revision,value:snapshot.fields[key].confirmation.value});
@@ -549,19 +613,23 @@ test('R13_I63C_ROW_RELATIONS every adopted row lists contradictions; only relate
   await opens(rcListed,saved,'R13_I63C_RC_SOURCE_ONLY_CONTRADICTION_LISTED');
   {const hidden=review(rcValue,[row(rcValue,'rd-1',['bottom','height','wallThickness'],['top'],[]),row(rcValue,'rd-3',[],['x','y','width','depth','bottom','top','height'],[])],'selected-scope-reviewed');
     assert.throws(()=>R.validate(hidden),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_I63C_RC_CONTRADICTION_NOT_CHECKED_AWAY');}
-  // 2. 相關採用仍阻擋：供底高或高度的列，其底高／高度／頂高矛盾或未能解析時整份拒絕。
+  // 2. 相關三值矛盾仍阻擋；未確認且無法解析的頂高保留並明列非法，不阻擋已確認的底高／高度子集。
   {const bad=review(clashed,[row(clashed,'rd-2',['bottom','height','wallThickness'],[],[clash('top')])]);
     assert.throws(()=>R.validate(bad),error=>error.code==='SUM_CONFLICT','R13_I63C_RELATED_SUPPLY_CONTRADICTION_BLOCKED');}
   {const odd=two({bottom:0,height:2700,top:'27OO'},{},['bottom','height']);
-    const bad=review(odd,[row(odd,'rd-1',['bottom','height'],[],[pending('top'),miss('wallThickness')])],'defined-subset',await pinned(modelOf(null)));
-    assert.throws(()=>R.validate(bad),error=>error.code==='EXACT_DECIMAL_LITERAL','R13_I63C_RELATED_SUPPLY_UNREADABLE_BLOCKED');}
+    const listed=review(odd,[row(odd,'rd-1',['bottom','height'],[],[invalid('top'),miss('wallThickness')])],'defined-subset',await pinned(modelOf(null)));
+    assert.doesNotThrow(()=>R.validate(listed),'R13_549_15_READER_RETAINS_INVALID_TOP');
+    await opens(listed,modelOf(null),'R13_549_15_READER_OPENS_DEFINED_SUBSET');
+    assert.equal(listed.reviews[0].scope[0].snapshot.fields.top.raw,'27OO','R13_549_15_READER_PRESERVES_INVALID_RAW');
+    const hidden=clone(listed);hidden.reviews[0].scope[0].omitted[0]=pending('top');
+    assert.throws(()=>R.validate(hidden),error=>error.code==='R13_REVIEW_COMPLETENESS','R13_549_15_READER_REJECTS_MISCLASSIFIED_INVALID');}
   // 3. 與供值無關的欄位不阻擋：只供牆厚的列，底高／高度／頂高矛盾或原字串未完成，逐欄列出即可；只供底高的列，牆厚未確認列為需複核。
   {const wallOnly=review(clashed,[row(clashed,'rd-1',['bottom','height'],['top','wallThickness'],[]),
       row(clashed,'rd-2',['wallThickness'],[],[clash('bottom'),clash('top'),clash('height')])]);
     await opens(wallOnly,saved,'R13_I63C_UNRELATED_CONTRADICTION_DOES_NOT_BLOCK_WALL');}
   {const draft=two({bottom:0,height:2700,top:2700},{bottom:'2,700',wallThickness:120},undefined,['wallThickness']);
     const wallOnly=review(draft,[row(draft,'rd-1',['bottom','height'],['top'],[miss('wallThickness')]),
-      row(draft,'rd-2',['wallThickness'],[],[pending('bottom'),miss('top'),miss('height')])]);
+      row(draft,'rd-2',['wallThickness'],[],[invalid('bottom'),miss('top'),miss('height')])]);
     await opens(wallOnly,saved,'R13_I63C_UNFINISHED_RAW_DOES_NOT_BLOCK_WALL');}
   {const nullModel=modelOf(null),pin=await pinned(nullModel),loose=two({bottom:0,wallThickness:120},{height:2700},['bottom'],['height']);
     const split=review(loose,[row(loose,'rd-1',['bottom'],[],[miss('top'),miss('height'),pending('wallThickness')]),
@@ -605,11 +673,11 @@ test('R13_I63C_ROW_RELATIONS every adopted row lists contradictions; only relate
   // 7b. D51c（:1016）原始字串可含未完成內容：底高、頂高都是世界 Z 時，不能解析的原字串既不阻擋無關供值，也不算矛盾。
   {const draft=two({bottom:0,height:2700,top:2700},{bottom:'2,700',top:9999,wallThickness:120},undefined,['wallThickness']);
     const wallOnly=review(draft,[row(draft,'rd-1',['bottom','height'],['top'],[miss('wallThickness')]),
-      row(draft,'rd-2',['wallThickness'],[],[pending('bottom'),pending('top'),miss('height')])]);
+      row(draft,'rd-2',['wallThickness'],[],[invalid('bottom'),pending('top'),miss('height')])]);
     await opens(wallOnly,saved,'R13_I63C_UNPARSEABLE_WORLD_Z_DOES_NOT_BLOCK_WALL');
     const loose=two({bottom:0,height:2700,top:2700,wallThickness:120},{bottom:0,top:9999,height:'2,700'},undefined,['bottom','top']);
     const sourceOnly=review(loose,[row(loose,'rd-1',['bottom','height','wallThickness'],['top'],[]),
-      row(loose,'rd-2',[],['bottom','top'],[pending('height'),miss('wallThickness')])]);
+      row(loose,'rd-2',[],['bottom','top'],[invalid('height'),miss('wallThickness')])]);
     await opens(sourceOnly,saved,'R13_I63C_UNPARSEABLE_IS_NOT_CONTRADICTION');
     {const bad=review(loose,[row(loose,'rd-1',['bottom','height','wallThickness'],['top'],[]),
       row(loose,'rd-2',[],[],[clash('bottom'),clash('top'),clash('height'),miss('wallThickness')])]);
