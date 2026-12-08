@@ -1,0 +1,71 @@
+name: B557 guide walkthrough
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/b557-guide-recheck.yml'
+      - 'evidence/b557-guide-ci-20261209/**'
+      - 'evidence/b557-guide-corrections-20261208/recheck.cjs'
+      - 'evidence/l5-guide-check-20261128/inputs/01.gcanvas'
+      - 'evidence/l5-guide-check-20261128/inputs/05.gcanvas'
+      - 'evidence/l4-cloud-20261122r03a/scripts/lib.js'
+      - 'docs/L5-acceptance.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: b557-guide-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  walkthrough:
+    name: B557 original red and corrected green
+    runs-on: ubuntu-latest
+    # Same 20-minute ceiling as the existing timber browser group.
+    timeout-minutes: 20
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      APP_URL: http://127.0.0.1:18757/
+      CHROME: /usr/bin/google-chrome
+      GEOMETRY_FEEDBACK_DIR: ${{ runner.temp }}/b557-feedback
+      B557_OUT: ${{ runner.temp }}/b557-guide-ci
+      EXPECTED_EXECUTION_SHA: ${{ github.sha }}
+      PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Prove expected-red classification rejects setup failures and wrong assertions
+        run: python3 -B evidence/b557-guide-ci-20261209/run.py --self-test
+      - name: Install the pinned browser driver without downloading another browser
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm install --prefix "$RUNNER_TEMP/b557-node" --no-package-lock --ignore-scripts --no-audit --no-fund playwright@1.56.1
+          printf 'NODE_PATH=%s\n' "$RUNNER_TEMP/b557-node/node_modules" >> "$GITHUB_ENV"
+      - name: Build current native executables through the original launcher
+        run: |
+          mkdir -p "$B557_OUT/environment"
+          npm run build 2>&1 | tee "$B557_OUT/environment/build.log"
+      - name: Install Chinese fonts for visual verification
+        timeout-minutes: 8
+        uses: ./.github/actions/install-cjk-fonts
+      - name: Recheck both guides at both widths against the same runtime
+        run: |
+          ulimit -s 16384
+          test -x "$CHROME"
+          python3 -B evidence/b557-guide-ci-20261209/run.py
+      - name: Preserve all original logs, runtime identities and screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: b557-guide-red-green
+          path: ${{ runner.temp }}/b557-guide-ci/
+          if-no-files-found: error
+          retention-days: 14
