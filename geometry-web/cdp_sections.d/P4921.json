@@ -13,8 +13,15 @@
     "export": "default"
   },
   "provenance": {
-    "kind": "candidate"
+    "kind": "ci-capture",
+    "executionSha": "d653c2fbe89fa079c403981ad89d802eccebee1c",
+    "headSha": "d653c2fbe89fa079c403981ad89d802eccebee1c",
+    "runId": "48095618957",
+    "attempt": "1"
   },
-  "cost": null,
+  "cost": {
+    "receipt": "geometry-web/canvas-registry/costs/P4921/16183268912/receipt.json",
+    "sha256": "e2c468cbac22508495f04e04083282a1f970f4c450778e6225b5e9e9703133ce"
+  },
   "balance": null
 }
