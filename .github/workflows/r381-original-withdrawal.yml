@@ -1,0 +1,46 @@
+name: R381 original suite withdrawal proof
+
+on:
+  push:
+    branches:
+      - codex/381-equiv-opt-20261209
+    paths:
+      - .github/workflows/r381-original-withdrawal.yml
+      - tests/diagnostics/r381_equiv/ci_withdrawal.py
+      - tests/diagnostics/r381_equiv/withdrawal.py
+      - tests/test_geo381_key_exact.py
+      - geometry-core/kernel/source.c
+
+permissions:
+  contents: read
+
+jobs:
+  original-withdrawal:
+    name: Original suite, original withdrawal, original suite
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Run the original three phases with unchanged limits
+        env:
+          R381_EXPECTED_HEAD: ${{ github.sha }}
+        run: |
+          ulimit -s 16384
+          mkdir -p "$RUNNER_TEMP/r381-tmp"
+          export TMPDIR="$RUNNER_TEMP/r381-tmp"
+          python3 -B tests/diagnostics/r381_equiv/ci_withdrawal.py \
+            --out "$RUNNER_TEMP/r381-original-withdrawal"
+      - name: Preserve complete original traces and failure state
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: r381-original-withdrawal-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/r381-original-withdrawal.tar.gz
+            ${{ runner.temp }}/r381-original-withdrawal.tar.gz.receipt.json
+            ${{ runner.temp }}/r381-original-withdrawal/manifest.json
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

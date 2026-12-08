@@ -128,10 +128,34 @@ static uint64_t geo_source_edge_hash(GeoSourceEdge edge)
     hash=geo_source_hash_size(hash,edge.source);
     return geo_source_hash_size(hash,(size_t)edge.kind);
 }
-static bool geo_source_ref_equal(GeoSourceRef a,GeoSourceRef b)
+inline static bool geo_source_key_equal(const void *a,const void *b,size_t size)
+{
+    /* Exact short-key identity. memcpy permits unaligned keys without aliasing
+     * or reading past their size; integer equality preserves every key bit. */
+    if(size==5){
+        uint32_t x,y;
+        memcpy(&x,a,sizeof x);memcpy(&y,b,sizeof y);
+        return !((x^y)|(uint32_t)(((const unsigned char*)a)[4]^((const unsigned char*)b)[4]));
+    }
+    if(size==4){
+        uint32_t x,y;
+        memcpy(&x,a,sizeof x);memcpy(&y,b,sizeof y);
+        return x==y;
+    }
+    if(size==17){
+        uint64_t x0,x1,y0,y1;
+        memcpy(&x0,a,sizeof x0);memcpy(&y0,b,sizeof y0);
+        memcpy(&x1,(const unsigned char*)a+8,sizeof x1);
+        memcpy(&y1,(const unsigned char*)b+8,sizeof y1);
+        return !((x0^y0)|(x1^y1)|
+                 (uint64_t)(((const unsigned char*)a)[16]^((const unsigned char*)b)[16]));
+    }
+    return !memcmp(a,b,size);
+}
+inline static bool geo_source_ref_equal(GeoSourceRef a,GeoSourceRef b)
 {
     return a.provider==b.provider&&a.key_size==b.key_size&&
-        (!a.key_size||!memcmp(a.key,b.key,a.key_size));
+        (!a.key_size||geo_source_key_equal(a.key,b.key,a.key_size));
 }
 static bool geo_source_edge_equal(GeoSourceEdge a,GeoSourceEdge b)
 {return a.consumer==b.consumer&&a.source==b.source&&a.kind==b.kind;}

@@ -1,0 +1,52 @@
+{
+  "schema": "geometry-native-measurement/1",
+  "shard": null,
+  "commit_sha": "961dd08c738daed22ca08cdc4ed009e217e20bfa",
+  "universe": [
+    "py:test_geo261_timber_capacity_host"
+  ],
+  "selected": [
+    "py:test_geo261_timber_capacity_host"
+  ],
+  "rows": [
+    {
+      "name": "py:test_geo261_timber_capacity_host",
+      "counted": true,
+      "total": 10,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 458.31942343711853,
+      "ran": true,
+      "process_exit_code": 0,
+      "allowed_skips": 0,
+      "env_problem": false,
+      "crashed": false,
+      "expected_problem": ""
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 556.095494506,
+  "registry_errors": [],
+  "expected_problems": [],
+  "expected_sha256": "e899a05631a39ec2cb0033c4768a56931f378bdde630d85b06cfa9b8f747d34c",
+  "timings_sha256": null,
+  "acceptance": false,
+  "census_pending": false,
+  "expected_candidate": null,
+  "suite_binding": {
+    "name": "py:test_geo261_timber_capacity_host",
+    "declaration_sha256": "376269bac072aec41bf24e8ce503006111ea9172a7004aec2ab424f095fa3972",
+    "files": {
+      "tests/test_geo261_timber_capacity_host.py": {
+        "bytes": 43840,
+        "sha256": "3584d30a9424e1f84fc94744afbf26deb077c3e7ddad4bdd67e43e064879649e",
+        "lf_sha256": "3584d30a9424e1f84fc94744afbf26deb077c3e7ddad4bdd67e43e064879649e"
+      }
+    }
+  },
+  "source_stable": true,
+  "ci_run_id": "48043461399",
+  "ci_run_attempt": "1",
+  "ci_job": "measure"
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "r381-original-withdrawal-ci/1",
+  "success": true,
+  "started_utc": "2026-12-08T10:58:44.385158+00:00",
+  "suite_timeout_seconds": 1200,
+  "phases": [
+    {
+      "phase": "before",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_geo381_key_exact"
+      ],
+      "started_utc": "2026-12-08T10:58:44.388576+00:00",
+      "returncode": 0,
+      "wall_s": 31.393104685999987,
+      "finished_utc": "2026-12-08T10:59:15.781837+00:00",
+      "inputs_after": {
+        "geometry-core/kernel/source.c": "1782c72d0ec93e93ab39e7750b6ba9ea9400ac44d0b555052134434c6ae0367d",
+        "tests/test_geo381_key_exact.py": "c6138e853810f55bcfcf97a92dde47831f9aa32f01163c7a1655493c0032ff83",
+        "tests/geo381_key_exact_harness.c": "667874b17d47834efa9f9f16b9d630a79d018105ae045c8fd67c311265009008",
+        "tests/geo381_source_trace.h": "36d86fa23751d98b17b5bb39be43ff3e0b5f312d0659b232dd8849b229a31864",
+        "tests/diagnostics/r381_equiv/withdrawal.py": "63e5338bccfa9b46e16745dc9b13ddb1eb73463c608b5e37d0e88426d01166db"
+      },
+      "original_three_tests_passed": true
+    },
+    {
+      "phase": "withdrawn",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "tests/diagnostics/r381_equiv/withdrawal.py",
+        "--out",
+        "/home/runner/work/_temp/r381-original-withdrawal/withdrawn/withdrawal"
+      ],
+      "started_utc": "2026-12-08T10:59:15.782760+00:00",
+      "returncode": 1,
+      "wall_s": 27.588282815000014,
+      "finished_utc": "2026-12-08T10:59:43.371256+00:00",
+      "inputs_after": {
+        "geometry-core/kernel/source.c": "1782c72d0ec93e93ab39e7750b6ba9ea9400ac44d0b555052134434c6ae0367d",
+        "tests/test_geo381_key_exact.py": "c6138e853810f55bcfcf97a92dde47831f9aa32f01163c7a1655493c0032ff83",
+        "tests/geo381_key_exact_harness.c": "667874b17d47834efa9f9f16b9d630a79d018105ae045c8fd67c311265009008",
+        "tests/geo381_source_trace.h": "36d86fa23751d98b17b5bb39be43ff3e0b5f312d0659b232dd8849b229a31864",
+        "tests/diagnostics/r381_equiv/withdrawal.py": "63e5338bccfa9b46e16745dc9b13ddb1eb73463c608b5e37d0e88426d01166db"
+      }
+    },
+    {
+      "phase": "restored",
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_geo381_key_exact"
+      ],
+      "started_utc": "2026-12-08T10:59:43.371944+00:00",
+      "returncode": 0,
+      "wall_s": 27.427052074000017,
+      "finished_utc": "2026-12-08T11:00:10.799259+00:00",
+      "inputs_after": {
+        "geometry-core/kernel/source.c": "1782c72d0ec93e93ab39e7750b6ba9ea9400ac44d0b555052134434c6ae0367d",
+        "tests/test_geo381_key_exact.py": "c6138e853810f55bcfcf97a92dde47831f9aa32f01163c7a1655493c0032ff83",
+        "tests/geo381_key_exact_harness.c": "667874b17d47834efa9f9f16b9d630a79d018105ae045c8fd67c311265009008",
+        "tests/geo381_source_trace.h": "36d86fa23751d98b17b5bb39be43ff3e0b5f312d0659b232dd8849b229a31864",
+        "tests/diagnostics/r381_equiv/withdrawal.py": "63e5338bccfa9b46e16745dc9b13ddb1eb73463c608b5e37d0e88426d01166db"
+      },
+      "original_three_tests_passed": true
+    }
+  ],
+  "inputs_before": {
+    "geometry-core/kernel/source.c": "1782c72d0ec93e93ab39e7750b6ba9ea9400ac44d0b555052134434c6ae0367d",
+    "tests/test_geo381_key_exact.py": "c6138e853810f55bcfcf97a92dde47831f9aa32f01163c7a1655493c0032ff83",
+    "tests/geo381_key_exact_harness.c": "667874b17d47834efa9f9f16b9d630a79d018105ae045c8fd67c311265009008",
+    "tests/geo381_source_trace.h": "36d86fa23751d98b17b5bb39be43ff3e0b5f312d0659b232dd8849b229a31864",
+    "tests/diagnostics/r381_equiv/withdrawal.py": "63e5338bccfa9b46e16745dc9b13ddb1eb73463c608b5e37d0e88426d01166db"
+  },
+  "head": "49a838553ded3bc216e8bc23cfa70ce92ae07419",
+  "tree": "e2a43be3f7b04423dc5d1a3099dbe5db378f35c4",
+  "runner": {
+    "GITHUB_SHA": "49a838553ded3bc216e8bc23cfa70ce92ae07419",
+    "GITHUB_RUN_ID": "48044905156",
+    "GITHUB_RUN_ATTEMPT": "1",
+    "RUNNER_NAME": "GitHub Actions 1000037294",
+    "ImageVersion": "20261129.29.1"
+  },
+  "withdrawal_accepted": true,
+  "original_suite_passes": true,
+  "observed_exits": [
+    0,
+    1,
+    0
+  ],
+  "finished_utc": "2026-12-08T11:00:10.799961+00:00",
+  "inputs_after": {
+    "geometry-core/kernel/source.c": "1782c72d0ec93e93ab39e7750b6ba9ea9400ac44d0b555052134434c6ae0367d",
+    "tests/test_geo381_key_exact.py": "c6138e853810f55bcfcf97a92dde47831f9aa32f01163c7a1655493c0032ff83",
+    "tests/geo381_key_exact_harness.c": "667874b17d47834efa9f9f16b9d630a79d018105ae045c8fd67c311265009008",
+    "tests/geo381_source_trace.h": "36d86fa23751d98b17b5bb39be43ff3e0b5f312d0659b232dd8849b229a31864",
+    "tests/diagnostics/r381_equiv/withdrawal.py": "63e5338bccfa9b46e16745dc9b13ddb1eb73463c608b5e37d0e88426d01166db"
+  },
+  "inputs_stable": true
+}

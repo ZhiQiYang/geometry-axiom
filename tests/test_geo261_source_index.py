@@ -214,7 +214,7 @@ class SourceIndex(unittest.TestCase):
     def test_node_compare_ignoring_key_bytes_mutant_reports_merged_node(self):
         # 相等判斷只比 provider 與 key_size：同長度的不同鍵被併成同一個節點。
         self.kill("node-key-bytes-ignored", "nodes", "merged-node",
-                  self.inject("||!memcmp(a.key,b.key,a.key_size)", "||1"))
+                  self.inject("||geo_source_key_equal(a.key,b.key,a.key_size)", "||1"))
 
     def test_node_probe_stopping_at_first_occupied_slot_mutant_reports_duplicate(self):
         # 起始槽被別的鍵占用就當作沒找到：被推到後面槽位的鍵永遠查不到，再加入就重複。
@@ -350,7 +350,7 @@ class SourceIndex(unittest.TestCase):
                     self.assertEqual("", result.stderr)
         controls = (
             ("full-provider", "a.provider==b.provider", "(uint8_t)a.provider==(uint8_t)b.provider", "provider-hint-full-width-provider"),
-            ("middle-key", "||!memcmp(a.key,b.key,a.key_size)", "||1", "provider-hint-middle-byte-identity"),
+            ("middle-key", "||geo_source_key_equal(a.key,b.key,a.key_size)", "||1", "provider-hint-middle-byte-identity"),
         )
         for name, anchor, replacement, marker in controls:
             with self.subTest(control=name):

@@ -1,0 +1,66 @@
+name: R381 equivalent optimization measurement
+
+on:
+  push:
+    branches:
+      - codex/381-equiv-opt-20261209
+    paths:
+      - .github/workflows/r381-equivalence-measure.yml
+      - geometry-core/kernel/source.c
+      - tests/diagnostics/r381_equiv/drive.py
+
+permissions:
+  contents: read
+
+concurrency:
+  group: r381-equivalence-measure-${{ github.ref }}
+  # Finish the running three-pair experiment; a newer push waits its turn.
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    name: GCC 13.3 fixed-base paired measurement
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      LC_ALL: C.UTF-8
+    steps:
+      - name: Reserve evidence even if checkout or compiler setup fails
+        run: |
+          R381_MEASURE_OUT="$RUNNER_TEMP/r381-equivalence-measure"
+          mkdir -p "$R381_MEASURE_OUT/setup"
+          printf 'R381_MEASURE_OUT=%s\n' "$R381_MEASURE_OUT" >> "$GITHUB_ENV"
+          printf 'repository=%s\nref=%s\nsha=%s\nrun_id=%s\nrun_attempt=%s\njob=%s\nrunner=%s\n' \
+            "$GITHUB_REPOSITORY" "$GITHUB_REF" "$GITHUB_SHA" "$GITHUB_RUN_ID" \
+            "$GITHUB_RUN_ATTEMPT" "$GITHUB_JOB" "$RUNNER_NAME" \
+            > "$R381_MEASURE_OUT/setup/workflow-context.txt"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Make GCC 13 available without substituting another compiler
+        timeout-minutes: 3
+        run: |
+          if ! command -v gcc-13 > "$R381_MEASURE_OUT/setup/compiler-path.txt"; then
+            sudo apt-get update > "$R381_MEASURE_OUT/setup/apt-update.stdout" 2> "$R381_MEASURE_OUT/setup/apt-update.stderr"
+            sudo apt-get install --yes --no-install-recommends gcc-13 > "$R381_MEASURE_OUT/setup/apt-install.stdout" 2> "$R381_MEASURE_OUT/setup/apt-install.stderr"
+          fi
+      - name: Build exact revisions and run the unchanged paired driver
+        # Leave time for artifact upload after a failed or interrupted measurement.
+        timeout-minutes: 40
+        env:
+          R381_EXPECTED_HEAD: ${{ github.sha }}
+          R381_REPOSITORY_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B tests/diagnostics/r381_equiv/ci_measure.py \
+            --root "$GITHUB_WORKSPACE" --out "$R381_MEASURE_OUT"
+      - name: Preserve complete build and measurement evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: r381-equivalence-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/r381-equivalence-measure/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 1

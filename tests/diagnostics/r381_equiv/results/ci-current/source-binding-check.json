@@ -1,0 +1,45 @@
+{
+  "schema": "r381-native-cost-source-binding-check/1",
+  "suite": "py:test_geo381_key_exact",
+  "measurement_head": "41e0a8e4de2f817e3e93a218c7fd9432a17fd4ab",
+  "measured_binding": {
+    "name": "py:test_geo381_key_exact",
+    "declaration_sha256": "bf04181bc8a6e4e65eeae48da1457ff295dbdb4a32c60b7f961fd8badd9b1994",
+    "files": {
+      "tests/test_geo381_key_exact.py": {
+        "bytes": 14398,
+        "sha256": "c6138e853810f55bcfcf97a92dde47831f9aa32f01163c7a1655493c0032ff83",
+        "lf_sha256": "c6138e853810f55bcfcf97a92dde47831f9aa32f01163c7a1655493c0032ff83"
+      }
+    }
+  },
+  "current_binding": {
+    "name": "py:test_geo381_key_exact",
+    "declaration_sha256": "bf04181bc8a6e4e65eeae48da1457ff295dbdb4a32c60b7f961fd8badd9b1994",
+    "files": {
+      "tests/test_geo381_key_exact.py": {
+        "bytes": 14398,
+        "sha256": "c6138e853810f55bcfcf97a92dde47831f9aa32f01163c7a1655493c0032ff83",
+        "lf_sha256": "c6138e853810f55bcfcf97a92dde47831f9aa32f01163c7a1655493c0032ff83"
+      }
+    }
+  },
+  "binding_matches": true,
+  "bound_files": [
+    "tests/test_geo381_key_exact.py"
+  ],
+  "product_source_is_in_cost_binding": false,
+  "existing_descriptor_matches_new_official_census": true,
+  "descriptor_action": "preserved original descriptor bytes; importer emitted only cost and receipt because local expected was already count=3",
+  "descriptor_sha256": "f24c6eaf5d69fb9ea276231ec2f7e6ae46da5f6487a4bb26898b3b904f312b02",
+  "expected_from_official_report": {
+    "mode": "count",
+    "count": 3,
+    "unit": "test"
+  },
+  "old_cost_source_retained_as_history": "c6aa72624bc9607c92c91d207800dab76b19d6b2fdab6612aeaa05225507edae",
+  "new_active_cost_source": "405ec385bd138c080f14fd4d7124be7aab0f9f4821ffb62150ab9b844cdba66b",
+  "cpu_suites_or_benchmarks_run_locally": false,
+  "complete_product_acceptance": false,
+  "scope": "Current registered test definition matches this new official count/cost measurement; no claim of complete native/browser/performance acceptance."
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "geometry-native-measurement/1",
+  "shard": null,
+  "commit_sha": "961dd08c738daed22ca08cdc4ed009e217e20bfa",
+  "universe": [
+    "py:test_geo381_key_exact"
+  ],
+  "selected": [
+    "py:test_geo381_key_exact"
+  ],
+  "rows": [
+    {
+      "name": "py:test_geo381_key_exact",
+      "counted": true,
+      "total": 3,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 20.105302095413208,
+      "ran": true,
+      "process_exit_code": 0,
+      "allowed_skips": 0,
+      "env_problem": false,
+      "crashed": false,
+      "expected_problem": ""
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 100.25840152699999,
+  "registry_errors": [],
+  "expected_problems": [],
+  "expected_sha256": "e899a05631a39ec2cb0033c4768a56931f378bdde630d85b06cfa9b8f747d34c",
+  "timings_sha256": null,
+  "acceptance": false,
+  "census_pending": false,
+  "expected_candidate": null,
+  "suite_binding": {
+    "name": "py:test_geo381_key_exact",
+    "declaration_sha256": "bf04181bc8a6e4e65eeae48da1457ff295dbdb4a32c60b7f961fd8badd9b1994",
+    "files": {
+      "tests/test_geo381_key_exact.py": {
+        "bytes": 14398,
+        "sha256": "c6138e853810f55bcfcf97a92dde47831f9aa32f01163c7a1655493c0032ff83",
+        "lf_sha256": "c6138e853810f55bcfcf97a92dde47831f9aa32f01163c7a1655493c0032ff83"
+      }
+    }
+  },
+  "source_stable": true,
+  "ci_run_id": "48043083355",
+  "ci_run_attempt": "1",
+  "ci_job": "measure"
+}

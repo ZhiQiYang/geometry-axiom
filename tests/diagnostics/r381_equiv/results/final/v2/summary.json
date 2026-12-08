@@ -1,0 +1,165 @@
+{
+  "source": "measurement/report.json",
+  "source_sha256": "e631f2325f78e71fdd2eda024d6530d1b478b4a5418b37c78cbcb20c7d6d323a",
+  "driver_success": false,
+  "adoption_gate": {
+    "scenario": "single512",
+    "metric": "median paired bridge user CPU reduction percent",
+    "minimum_percent": 5.4,
+    "all_three_pairs_must_improve": true,
+    "passed": false
+  },
+  "sample_selection": "all completed samples in the original report; partial/failing raw files are retained; no replacement runs",
+  "scenarios": {
+    "f1_111": {
+      "before": {
+        "user_s": {
+          "samples": [
+            0.781737,
+            0.787642,
+            0.784233
+          ],
+          "n": 3,
+          "mean": 0.7845373333333333,
+          "sample_stdev": 0.0029642402624168573
+        },
+        "sys_s": {
+          "samples": [
+            0.137601,
+            0.125101,
+            0.13287
+          ],
+          "n": 3,
+          "mean": 0.13185733333333333,
+          "sample_stdev": 0.006311229700568139
+        },
+        "wall_s": {
+          "samples": [
+            0.9442977850000034,
+            0.9278001710000012,
+            0.9300503130000095
+          ],
+          "n": 3,
+          "mean": 0.9340494230000047,
+          "sample_stdev": 0.008946366721597824
+        }
+      },
+      "after": {
+        "user_s": {
+          "samples": [
+            0.777747,
+            0.7775059999999999,
+            0.776331
+          ],
+          "n": 3,
+          "mean": 0.7771946666666666,
+          "sample_stdev": 0.0007576016983437242
+        },
+        "sys_s": {
+          "samples": [
+            0.12828799999999999,
+            0.125081,
+            0.131055
+          ],
+          "n": 3,
+          "mean": 0.12814133333333333,
+          "sample_stdev": 0.002989699371731772
+        },
+        "wall_s": {
+          "samples": [
+            0.9193143700000235,
+            0.9154446969999981,
+            0.9201712189999967
+          ],
+          "n": 3,
+          "mean": 0.9183100953333394,
+          "sample_stdev": 0.002518219263433024
+        }
+      },
+      "paired_user_reduction_percent": {
+        "samples": [
+          0.5104018359115724,
+          1.286879064346497,
+          1.0076087081262795
+        ],
+        "n": 3,
+        "sample_stdev": 0.3933029985305818
+      }
+    },
+    "single512": {
+      "before": {
+        "user_s": {
+          "samples": [
+            196.248416,
+            193.942513,
+            194.76675
+          ],
+          "n": 3,
+          "mean": 194.985893,
+          "sample_stdev": 1.1684669024790555
+        },
+        "sys_s": {
+          "samples": [
+            14.070456,
+            14.006459,
+            13.985694
+          ],
+          "n": 3,
+          "mean": 14.020869666666666,
+          "sample_stdev": 0.04418030835489184
+        },
+        "wall_s": {
+          "samples": [
+            210.557754693,
+            208.18122591300005,
+            208.9893851270001
+          ],
+          "n": 3,
+          "mean": 209.24278857766672,
+          "sample_stdev": 1.20835931831112
+        }
+      },
+      "after": {
+        "user_s": {
+          "samples": [
+            190.486585,
+            189.28525,
+            191.808925
+          ],
+          "n": 3,
+          "mean": 190.52692,
+          "sample_stdev": 1.2623209023758564
+        },
+        "sys_s": {
+          "samples": [
+            14.053633,
+            13.907459,
+            14.090449
+          ],
+          "n": 3,
+          "mean": 14.017180333333332,
+          "sample_stdev": 0.09678808142190523
+        },
+        "wall_s": {
+          "samples": [
+            204.78424253100002,
+            203.4303148109999,
+            206.144312034
+          ],
+          "n": 3,
+          "mean": 204.78628979199996,
+          "sample_stdev": 1.3569997697388363
+        }
+      },
+      "paired_user_reduction_percent": {
+        "samples": [
+          2.935988538118953,
+          2.401362614085546,
+          1.5186498722189563
+        ],
+        "n": 3,
+        "sample_stdev": 0.7157578218407618
+      }
+    }
+  }
+}
