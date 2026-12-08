@@ -4,6 +4,7 @@
 #include "../geometry-templates/woodworking/native/flat_ceiling.h"
 #include "../geometry-templates/woodworking/native/flat_ceiling_jig.h"
 #include "../geometry-templates/woodworking/native/flat_ceiling_beam.h"
+#include "../geometry-templates/woodworking/native/flat_ceiling_notch.h"
 /* L511-2 W7_EXPLICIT_TEMPLATE_DISPATCH: every shipped (id, version) pair is listed with
  * its policy, read shape, generator and candidate contract. A pair not listed is refused
  * by name (SCHEMA) before any generator runs; there is no default generator or version. */
@@ -17,14 +18,15 @@ static const FramingTemplateProfile g_framing_profiles[]={
     {"flat-ceiling",1,1,WOOD_FLAT_POLICY,"rectangle-common-policy",false,FRAMING_GENERATOR_COMMON,false,false,true,true},
     {"flat-ceiling",2,2,WOOD_FLAT_JIG_POLICY,"rectangle-fixed-jig-no-retreat",true,FRAMING_GENERATOR_FIXED_JIG,true,false,true,true},
     {"flat-ceiling",7,7,WOOD_FLAT_BEAM_POLICY,"single-through-beam",true,FRAMING_GENERATOR_FIXED_JIG,true,true,true,false},
-    {"flat-ceiling",3,3,"8d734a5128ac6e9e7ed486dbd7f86fc22997bb9a0f38cefd2ad314ecf14f87fc","rectangle-or-single-notch-l-centered-no-retreat",true,FRAMING_GENERATOR_NOTCH,true,false,false,false},
+    {"flat-ceiling",3,3,"8d734a5128ac6e9e7ed486dbd7f86fc22997bb9a0f38cefd2ad314ecf14f87fc","rectangle-or-single-notch-l-centered-no-retreat",true,FRAMING_GENERATOR_NOTCH,true,false,true,false},
     {"flat-ceiling-rbutt",1,2,"2e4d5dc2507d00558dfd5a02389391101210c999bed8265bbee0a2656e2b9de7","rectangle-rc-parallel-rbutt-no-retreat",true,FRAMING_GENERATOR_RBUTT,true,false,false,false},
     {"flat-ceiling",4,4,"48b9a2a1800955ccaa9c2b1421c5d94698021770d27292f0e7fcf34609185225","rectangle-ordinary-openings-no-obstacles",true,FRAMING_GENERATOR_OPENINGS,true,false,false,false},
     {"flat-ceiling-rc-column",1,2,"c168340bcb42fda02fc7b5207db0e33ee08a5d404153b731a5e568ed9091dbbf","rectangle-explicit-rc-column",true,FRAMING_GENERATOR_COLUMN,true,false,false,false},
 };
 #define FRAMING_PROFILE_COUNT (sizeof g_framing_profiles/sizeof *g_framing_profiles)
 typedef struct {
-    WoodFlatParameters parameters;WoodFlatPlan plan;
+    WoodFlatParameters parameters;WoodFlatPlan plan;WoodNotchPlan notch;
+    bool notch_placed[WOOD_FLAT_MEMBERS];
     const FramingTemplateProfile *profile;char candidate_fingerprint[65];
     uint32_t boundary,on,finish,fill,host,grid,ids[WOOD_FLAT_MEMBERS],guides[WOOD_FLAT_LINES];
     EngVersionRef panel;ParameterRef threshold;bool reuse;
@@ -109,10 +111,10 @@ static void framing_template_beam_json(const RcBeam *b)
 static void cmd_framing_template_read(const char *path)
 {
     GeoJson j;char *text;if(!framing_template_document(path,&j,&text))return;
-    uint32_t boundary;char hash[65];const SpaceBoundarySurface *surface;
+    uint32_t boundary;char hash[65];SpaceBoundarySurface read_surface;const SpaceBoundarySurface *surface;
     const FramingTemplateProfile *profile=framing_template_read_profile(&j);
     if(!profile||
-       !eng_u32(&j,geo_json_member(&j,0,"boundaryId"),&boundary,false)||!(surface=world_find_boundary(&g_world,boundary))){
+       !eng_u32(&j,geo_json_member(&j,0,"boundaryId"),&boundary,false)||!(surface=app_boundary_read(&g_world,boundary,&read_surface)) /* R03B_READ_SURFACE_LIFETIME */){
         eng_bridge_error("SCHEMA",profile?"需明選的現有邊界（uint32 boundaryId）"
             :"未列出的模板組合：read schema、模板 id、版本與政策指紋必須是同一個已出貨模板的完整身分；不代換成其他版本");goto done;
     }
@@ -283,15 +285,16 @@ static bool framing_template_scope(FramingTemplateCall *c)
         if(c->beam_selected){c->failure_code="BEAM_COMBINATION";return eng_fail("本片不接受樑與孔的組合");}
         return eng_fail("無樑路徑只接受無孔矩形");
     }
-    if(b->hole_count||b->outline.count!=4||(!c->profile->beam&&(g_world.wood.column_count||g_world.wood.beam_count))) /* R03_WHOLE_MAIN_SCOPE */
-        return eng_fail("第一片只接受無孔矩形、且 World 無柱樑；主支不因障礙被切成多段");
+    bool notch=c->profile->generator==FRAMING_GENERATOR_NOTCH;
+    if(b->hole_count||(notch?(b->outline.count!=4&&b->outline.count!=6):b->outline.count!=4)||(!c->profile->beam&&(g_world.wood.column_count||g_world.wood.beam_count))) /* R03_WHOLE_MAIN_SCOPE */
+        return eng_fail(notch?"第三片只接受無孔矩形或單一角落凹口 L 形、且 World 無柱樑；U 形與多凹口尚未支援":"第一片只接受無孔矩形、且 World 無柱樑；主支不因障礙被切成多段");
     if(p->frame.normal.z!=1||p->frame.axis_u.z||p->frame.axis_v.z)return eng_fail("平釘天花首片只接受結構側朝上的水平框架");
     int64_t bounds[4]={INT64_MAX,INT64_MAX,INT64_MIN,INT64_MIN};
-    for(size_t i=0;i<4;++i){SurfacePoint2 q=b->outline.v[i],r=b->outline.v[(i+1)%4];
-        if(b->outline.fixity[i]!=EDGE_FIXED||(q.u!=r.u&&q.v!=r.v)||(q.u==r.u&&q.v==r.v))return eng_fail("邊界需恰四個正長軸向 FIXED RC 邊");
+    for(size_t i=0;i<b->outline.count;++i){SurfacePoint2 q=b->outline.v[i],r=b->outline.v[(i+1)%b->outline.count];
+        if(b->outline.fixity[i]!=EDGE_FIXED||(q.u!=r.u&&q.v!=r.v)||(q.u==r.u&&q.v==r.v))return eng_fail(notch?"每條輪廓邊都須為正長軸向 FIXED RC 邊":"邊界需恰四個正長軸向 FIXED RC 邊");
         if(q.u<bounds[0])bounds[0]=q.u;if(q.v<bounds[1])bounds[1]=q.v;if(q.u>bounds[2])bounds[2]=q.u;if(q.v>bounds[3])bounds[3]=q.v;
     }
-    for(size_t i=0;i<4;++i){SurfacePoint2 q=b->outline.v[i];if((q.u!=bounds[0]&&q.u!=bounds[2])||(q.v!=bounds[1]&&q.v!=bounds[3]))return eng_fail("不是完整軸向矩形");}
+    if(!notch)for(size_t i=0;i<4;++i){SurfacePoint2 q=b->outline.v[i];if((q.u!=bounds[0]&&q.u!=bounds[2])||(q.v!=bounds[1]&&q.v!=bounds[3]))return eng_fail("不是完整軸向矩形");}
     if(c->profile->beam&&c->beam_selected){
         c->failure_code="BEAM_SCOPE";
         if(c->beam.axis!=0&&c->beam.axis!=1)return eng_fail("本片只接受與牆平行的水平直樑；不接受斜樑");
@@ -310,6 +313,15 @@ static bool framing_template_scope(FramingTemplateCall *c)
     if(c->reuse&&!framing_template_reuse_check(c,p,bounds,&selected))return false;
     if(!c->reuse)for(size_t i=0;i<g_world.wood.finish_surfaces.count;++i)if(g_world.wood.finish_surfaces.items[i].boundary_id==c->boundary)
         return eng_fail("邊界已有完成面或已生成骨架；第一片不在另一宿主重複排同一邊界");
+    if(notch){
+        int64_t points[6][2];GeoQuantity threshold;
+        for(size_t i=0;i<b->outline.count;++i){points[i][0]=b->outline.v[i].u;points[i][1]=b->outline.v[i].v;}
+        if(!parameter_value(&g_world,c->threshold,&threshold))return eng_fail(g_parameter_error);
+        bool built=wood_notch_build(points,b->outline.count,&c->parameters,threshold.num,threshold.den,&c->notch);
+        c->plan=c->notch.base;
+        if(!built){c->failure_code=c->plan.code;return eng_fail(c->plan.reason);}
+        return true;
+    }
     bool built=false;
     switch(c->profile->generator){
     case FRAMING_GENERATOR_COMMON:built=wood_flat_build(bounds,&c->parameters,&c->plan);break;
@@ -462,6 +474,52 @@ static bool framing_template_beam_edge_key(const World *w,uint32_t host,const Wo
     }
     return found?true:eng_fail("R41: member has no unique complete FIXED component edge");
 }
+/* Derived rings may rotate their first vertex. Match the entire source edge,
+ * not its old array index or a supporting infinite line. */
+static bool framing_template_notch_edge(const World *w,uint32_t host,const SpaceBoundarySurface *boundary,int edge,char key[256],bool *positive)
+{
+    const PlacementSurface *p=world_find_placement(w,host);
+    if(!p||p->component_count!=1||edge<0||(size_t)edge>=boundary->outline.count)return false;
+    SurfacePoint2 a=boundary->outline.v[edge],b=boundary->outline.v[(edge+1)%boundary->outline.count];
+    const PolygonLoop2 *ring=&p->components[0].outline;int match=-1;
+    for(size_t i=0;i<ring->count;++i){SurfacePoint2 q=ring->v[i],r=ring->v[(i+1)%ring->count];
+        bool same=(a.u==q.u&&a.v==q.v&&b.u==r.u&&b.v==r.v)||(a.u==r.u&&a.v==r.v&&b.u==q.u&&b.v==q.v);
+        if(same){if(match>=0)return false;match=(int)i;}}
+    if(match<0||!framing_template_edge_key(w,host,match,key))return false;
+    if(positive){SurfacePoint2 q=ring->v[match],r=ring->v[(match+1)%ring->count];*positive=q.u==r.u?r.v>q.v:r.u>q.u;}
+    return true;
+}
+static bool framing_template_notch_member(World *w,FramingTemplateCall *c,size_t k,const SpaceBoundarySurface *boundary)
+{
+    const WoodFlatMember *m=&c->plan.members[k];const WoodNotchSource *s=&c->notch.source[k];
+    const char *roles[]={"boundary","primary","secondary","custom"};
+    char text[4096],anchor[256],stops[2][256];bool positive=true;int axis=m->axis,cross=1-axis;
+    if(s->role<0||s->role>3)return eng_fail("R03B: invalid candidate role");
+    WORLD_NEXT_ID(c->ids[k],w->wood.timbers,w->wood.timber_count,false);
+    if(s->role==3)snprintf(text,sizeof text,"timber %u %lld %lld role custom priority %d",c->ids[k],(long long)c->parameters.width,(long long)c->parameters.depth,s->priority);
+    else snprintf(text,sizeof text,"timber %u %lld %lld role %s",c->ids[k],(long long)c->parameters.width,(long long)c->parameters.depth,roles[s->role]);
+    if(!framing_template_line(w,text))return false;
+    if(s->anchor_edge>=0){
+        if((size_t)s->anchor_edge>=boundary->outline.count)return eng_fail("R03B: candidate edge is outside source ring");
+        char key[256];if(!framing_template_notch_edge(w,c->host,boundary,s->anchor_edge,key,&positive))return eng_fail("R03B: exact derived edge is unavailable");
+        snprintf(anchor,sizeof anchor,"at-face %.240s",key);
+    }else if(m->kind==3){
+        size_t mark=0;while(mark<c->plan.mark_count&&c->plan.marks[mark]!=m->center)++mark;
+        if(mark==c->plan.mark_count)return eng_fail("R03B: accepted jig mark has no source");
+        snprintf(anchor,sizeof anchor,"at-line guide %u",c->guides[mark]);
+    }else snprintf(anchor,sizeof anchor,"at-line grid %u %c %lld",c->grid,cross?'v':'u',(long long)framing_template_k(c,cross,m->center));
+    for(int end=0;end<2;++end){
+        int index=s->stop_index[end];
+        if(s->stop_kind[end]==0){
+            if(!framing_template_notch_edge(w,c->host,boundary,index,stops[end],NULL))return eng_fail("R03B: candidate wall stop has no exact edge source");
+        }else if(s->stop_kind[end]==1){
+            if(index<0||(size_t)index>=c->plan.count||!c->notch_placed[index])return eng_fail("R03B: candidate stops must precede their user");
+            snprintf(stops[end],sizeof stops[end],"t%u",c->ids[index]);
+        }else return eng_fail("R03B: candidate stop kind is invalid");
+    }
+    snprintf(text,sizeof text,"place %u on %u %s between %s %s %c%c +n",c->ids[k],c->host,anchor,stops[0],stops[1],positive?'+':'-',axis?'v':'u');
+    bool ok=framing_template_line(w,text);if(ok)c->notch_placed[k]=true;return ok;
+}
 static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *opaque)
 {
     (void)sources;FramingTemplateCall *c=opaque;World *w=after;const PlacementSurface *source=world_find_placement(c->before,c->on);
@@ -506,7 +564,9 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
         else snprintf(text,sizeof text,"guide %u %u %c spec:%s",c->guides[k],c->host,b?'u':'v',name);
         ok=framing_template_line(w,text);
     }
-    for(size_t k=0;k<c->plan.count&&ok;++k){
+    for(size_t position=0;position<c->plan.count&&ok;++position){
+        size_t k=c->profile->generator==FRAMING_GENERATOR_NOTCH?c->notch.order[position]:position;
+        if(c->profile->generator==FRAMING_GENERATOR_NOTCH){ok=framing_template_notch_member(w,c,k,boundary);continue;}
         const WoodFlatMember *m=&c->plan.members[k];int axis=m->axis,cross=1-axis;char anchor[256],stop0[256],stop1[256];
         WORLD_NEXT_ID(c->ids[k],w->wood.timbers,w->wood.timber_count,false);
         const char *role=m->kind==0?"boundary":m->kind<3?"primary":"secondary";
@@ -578,7 +638,7 @@ static void framing_template_json_preview(const FramingTemplateCall *c,const Wor
     for(size_t k=0;k<c->plan.count;++k){const WoodFlatMember *m=&c->plan.members[k];int i=reference_timber_index(w,c->ids[k]);
         printf("%s{\"handle\":\"new:%zu\",\"kind\":\"%s\",\"role\":\"%s\",\"rect\":[%lld,%lld,%lld,%lld],\"length\":%lld,\"A\":%lld,\"B\":%lld,\"geometry\":",k?",":"",k,kind[m->kind],timber_role_name(w->wood.timbers[i].role),
             (long long)m->rect[0],(long long)m->rect[1],(long long)m->rect[2],(long long)m->rect[3],(long long)w->wood.timbers[i].length,(long long)w->wood.timbers[i].size_a,(long long)w->wood.timbers[i].size_b);
-        json_reference_geometry(w,i);putchar('}');
+        json_reference_geometry(w,i);if(c->profile->generator==FRAMING_GENERATOR_NOTCH)printf(",\"priority\":%d",c->notch.source[k].priority);putchar('}');
     }
     fputs("],\"seams\":{",stdout);
     for(int axis=0;axis<2;++axis){printf("%s\"%c\":[",axis?",":"",axis?'v':'u');for(size_t k=0;k<c->plan.seam_count[axis];++k)printf("%s%lld",k?",":"",(long long)c->plan.seams[axis][k]);putchar(']');}
