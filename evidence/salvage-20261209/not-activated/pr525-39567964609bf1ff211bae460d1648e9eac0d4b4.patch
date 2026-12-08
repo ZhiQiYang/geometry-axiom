@@ -1,0 +1,1920 @@
+diff --git a/geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-core/framing-template/oracle/u4_stagger_checker.py.json b/geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-core/framing-template/oracle/u4_stagger_checker.py.json
+new file mode 100644
+--- /dev/null
++++ b/geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-core/framing-template/oracle/u4_stagger_checker.py.json
+@@ -0,0 +1,10 @@
++{
++  "collection": "exclusions",
++  "entry": {
++    "hashMode": "lf",
++    "path": "geometry-core/framing-template/oracle/u4_stagger_checker.py",
++    "reason": "U4 研究參考的獨立檢查器；不載入建構器或產品幾何輔助函式，自輸入重建 signed 板片並逐板四邊驗連續承接、碰撞、來源及完整治具義務。僅由研究 oracle 與測試載入，不是產品入口或受管產品模組。",
++    "sha256": "a686a65eb5dc35ad95b10a73a00749c0a26d2ad13d56e8ff4c85d5136ac85fbe"
++  },
++  "schema": "geometry-architecture-entry/1"
++}
+diff --git a/geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-core/framing-template/oracle/u4_stagger_oracle.py.json b/geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-core/framing-template/oracle/u4_stagger_oracle.py.json
+new file mode 100644
+--- /dev/null
++++ b/geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-core/framing-template/oracle/u4_stagger_oracle.py.json
+@@ -0,0 +1,10 @@
++{
++  "collection": "exclusions",
++  "entry": {
++    "hashMode": "lf",
++    "path": "geometry-core/framing-template/oracle/u4_stagger_oracle.py",
++    "reason": "U4 已確認交丁鋪排的研究幾何參考；僅由獨立測試及研究統一 oracle 載入，產生完整候選後再交由獨立檢查器驗收。不是產品 W 層產生器，不被產品入口或受管產品模組載入。",
++    "sha256": "db64e0181e4b884c1fc47c3af91adccbe14fd43429b9fe1573412d9dce94983f"
++  },
++  "schema": "geometry-architecture-entry/1"
++}
+diff --git a/geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5194.js.json b/geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5194.js.json
+new file mode 100644
+--- /dev/null
++++ b/geometry-core/domain-decoupling/product-architecture.d/exclusions/geometry-web/canvas_sections/P5194.js.json
+@@ -0,0 +1,10 @@
++{
++  "collection": "exclusions",
++  "entry": {
++    "hashMode": "lf",
++    "path": "geometry-web/canvas_sections/P5194.js",
++    "reason": "U4 P5194 independent CDP candidate test for the finish surface, staggered R02 fill and R03 reuse flow. Loaded only by the Canvas test registry; not part of the served application runtime.",
++    "sha256": "fd12454ea037d5a61e00d0be2487c74a2c54568f4e414242ab176f9af806672e"
++  },
++  "schema": "geometry-architecture-entry/1"
++}
+diff --git a/geometry-core/framing-template/oracle/u4_stagger_checker.py b/geometry-core/framing-template/oracle/u4_stagger_checker.py
+new file mode 100644
+--- /dev/null
++++ b/geometry-core/framing-template/oracle/u4_stagger_checker.py
+@@ -0,0 +1,307 @@
++"""U4 獨立檢查器：只讀明示輸入及候選實體，不載入建構器。
++
++自行按 D43 枚舉 signed 板片及 band，逐邊量連續承接；同時驗 I5/I11、
++真端面接觸、完整主支、FT04 必需記號與 C9 全室對齊。
++候選自稱的 panels/bands/marks/source 不能授權自己。
++"""
++from __future__ import annotations
++
++from itertools import combinations
++
++
++def _inputs(case):
++    required = {"schema", "bounds", "panel", "gap", "width", "depth", "maximum",
++                "length_axis", "start_max", "stagger_axis", "delta", "threshold", "limits"}
++    if not isinstance(case, dict) or set(case) != required or case["schema"] != "r03-stagger/1":
++        raise ValueError("input fields")
++    b = case["length_axis"]
++    if type(b) is not int or b not in (0, 1) or type(case["stagger_axis"]) is not int or case["stagger_axis"] != b:
++        raise ValueError("stagger axis must be secondary")
++    bounds, panel, gap = case["bounds"], case["panel"], case["gap"]
++    if (not isinstance(bounds, list) or len(bounds) != 4 or not isinstance(panel, list) or len(panel) != 2
++            or any(type(v) is not int or abs(v) > 100_000_000 for v in bounds+panel)
++            or any(bounds[i] >= bounds[i+2] for i in (0, 1)) or min(panel) <= 0):
++        raise ValueError("integer rectangle and material")
++    if (any(type(case[k]) is not int or not 0 < case[k] <= 100_000_000 for k in ("width", "depth", "maximum"))
++            or type(gap) is not int or not 0 <= gap <= 100_000_000
++            or type(case["delta"]) is not int or not abs(case["delta"]) <= 100_000_000
++            or case["delta"] % (panel[b]+gap) == 0):
++        raise ValueError("integer dimensions / noncoincident stagger")
++    if (not isinstance(case["start_max"], list) or len(case["start_max"]) != 2
++            or any(type(v) is not bool for v in case["start_max"])):
++        raise ValueError("explicit corner")
++    if any(abs(bounds[i+2]-panel[i] if case["start_max"][i] else bounds[i]) > 100_000_000
++           for i in (0, 1)):
++        raise ValueError("origin outside D1")
++    x = case["threshold"]
++    if not isinstance(x, dict) or set(x) != {"num", "den"} or any(type(v) is not int or not 0 < v <= 2**63-1 for v in x.values()):
++        raise ValueError("positive exact threshold")
++    maxima = {"members": 512, "guides": 16, "seams_per_axis": 64, "panels": 4225}
++    if (not isinstance(case["limits"], dict) or set(case["limits"]) != set(maxima)
++            or any(type(v) is not int or not 0 < v <= maxima[k] for k, v in case["limits"].items())):
++        raise ValueError("finite capacity")
++    return 1-b, b
++
++
++def _derive(case, a, b):
++    """由本體索引列板；接縫由兩個相鄰本體的真邊重建。"""
++    lo, size, gap = case["bounds"], case["panel"], case["gap"]
++    pitch = [size[0]+gap, size[1]+gap]
++    origin = [lo[i+2]-size[i] if case["start_max"][i] else lo[i] for i in (0, 1)]
++    def strips(axis, shift):
++        start = (lo[axis]-origin[axis]-shift)//pitch[axis]-1
++        finish = (lo[axis+2]-origin[axis]-shift)//pitch[axis]+1
++        if finish-start > 68:
++            raise ValueError("capacity before enumeration")
++        out = []
++        for index in range(start, finish+1):
++            first = origin[axis]+index*pitch[axis]+shift
++            last = first+size[axis]
++            if first < lo[axis+2] and last > lo[axis]:
++                out.append((index, max(first, lo[axis]), min(last, lo[axis+2]), first, last))
++        return out
++    cross = strips(a, 0)
++    main_seams = []
++    for first, second in zip(cross, cross[1:]):
++        if first[0]+1 == second[0]:
++            main_seams.append(dict(k=first[0], coordinate=first[4]+gap//2))
++    boards, bands = [], []
++    for row in cross:
++        p = row[0]
++        along = strips(b, case["delta"] if p % 2 else 0)
++        short = []
++        for first, second in zip(along, along[1:]):
++            if first[0]+1 == second[0]:
++                short.append(dict(k=first[0], coordinate=first[4]+gap//2))
++        band_range = [row[3]-(gap-gap//2), row[4]+gap//2]
++        bands.append(dict(band=p, span=band_range, body=[row[1], row[2]], seams=short))
++        for column in along:
++            ij = [p, column[0]] if a == 0 else [column[0], p]
++            rect = [row[1], column[1], row[2], column[2]] if a == 0 else [column[1], row[1], column[2], row[2]]
++            boards.append(dict(board=ij, band=p, rect=rect))
++    return origin, main_seams, bands, boards
++
++
++def _required_marks(case, band):
++    """用距離步進重驗 FT04；不呼叫任何建構器或候選資料。"""
++    b, w, step = case["length_axis"], case["width"], case["maximum"]
++    events = [(case["bounds"][b], None)]
++    events += [(s["coordinate"], s["k"]) for s in band["seams"]]
++    events += [(case["bounds"][b+2], None)]
++    rows = []
++    for index in range(len(events)-1):
++        left, right = events[index], events[index+1]
++        if left[1] is None and right[1] is not None:
++            anchor, stop, sign = right, left, -1
++        elif right[1] is None and left[1] is not None:
++            anchor, stop, sign = left, right, 1
++        elif case["start_max"][b]:
++            anchor, stop, sign = right, left, -1
++        else:
++            anchor, stop, sign = left, right, 1
++        length = abs(stop[0]-anchor[0])
++        distance, positions = step, []
++        while distance < length:
++            if len(positions) >= 64:
++                raise ValueError("mark capacity before enumeration")
++            positions.append(distance)
++            distance += step
++        if positions:
++            center = anchor[0]+sign*positions[-1]
++            if stop[1] is not None:
++                obstacle = [stop[0]-w//2, stop[0]+(w+1)//2]
++            elif sign == 1:
++                obstacle = [stop[0]-w, stop[0]]
++            else:
++                obstacle = [stop[0], stop[0]+w]
++            if max(center-w//2, obstacle[0]) < min(center+(w+1)//2, obstacle[1]):
++                previous = positions[-2] if len(positions) > 1 else 0
++                positions[-1] = previous+(length-previous+1)//2
++        for distance in positions:
++            coordinate = anchor[0]+sign*distance
++            rows.append(dict(coordinate=coordinate, anchor=anchor[0], delta=coordinate-anchor[0],
++                             k=anchor[1], band=band["band"], anchored=anchor[1] is not None))
++    return rows
++
++
++def _intersect(a, b):
++    return max(a[0], b[0]) < min(a[2], b[2]) and max(a[1], b[1]) < min(a[3], b[3])
++
++
++def _exact_data(left, right):
++    """輸出證據也必須同型別；True/1、1.0/1 不算同一精確來源。"""
++    if type(left) is not type(right):
++        return False
++    if isinstance(left, dict):
++        return set(left) == set(right) and all(_exact_data(left[k], right[k]) for k in left)
++    if isinstance(left, list):
++        return len(left) == len(right) and all(_exact_data(x, y) for x, y in zip(left, right))
++    return left == right
++
++
++def _depth(rect, axis, sign, tangent2, members):
++    """從板邊向內走木料聯集，遇第一個真空隙便停止；不把離島加總。"""
++    along = 1-axis
++    at = rect[axis] if sign == -1 else rect[axis+2]
++    cap = rect[axis+2]-rect[axis]
++    intervals = []
++    for member in members:
++        r = member["rect"]
++        if not 2*r[along] < tangent2 < 2*r[along+2]:
++            continue
++        low, high = (r[axis]-at, r[axis+2]-at) if sign == -1 else (at-r[axis+2], at-r[axis])
++        low, high = max(0, low), min(cap, high)
++        if low < high:
++            intervals.append((low, high))
++    covered = 0
++    for low, high in sorted(intervals):
++        if low > covered:
++            break
++        covered = max(covered, high)
++    return covered
++
++
++def check(case, result):
++    """回傳完整具名違規；錯誤輸出、checker例外均不能冒充檢查通過。"""
++    failures = []
++    def fail(code, **details):
++        failures.append(dict(code=code, **details))
++    try:
++        a, b = _inputs(case)
++        origin, mains, bands, panels = _derive(case, a, b)
++        members = result["members"]
++        if not isinstance(members, list):
++            raise ValueError("members array")
++        for member in members:
++            if (not isinstance(member, dict) or not {"id", "kind", "axis", "rect", "center", "length", "source"} <= set(member)
++                    or any(type(member[k]) is not int for k in ("id", "kind", "axis", "center", "length"))
++                    or member["id"] < 0 or member["kind"] not in range(5) or member["axis"] not in (0, 1)
++                    or not isinstance(member["rect"], list) or len(member["rect"]) != 4
++                    or any(type(x) is not int for x in member["rect"])
++                    or any(member["rect"][i] >= member["rect"][i+2] for i in (0, 1))):
++                raise ValueError("exact member schema")
++        if len({m["id"] for m in members}) != len(members):
++            fail("U4_MEMBER_DUPLICATE_ID")
++    except (KeyError, TypeError, ValueError, IndexError, ZeroDivisionError) as exc:
++        return [dict(code="U4_CHECK_SCHEMA", detail=str(exc))]
++    bounds, w, gap = case["bounds"], case["width"], case["gap"]
++    expected_marks = {}
++    try:
++        for band in bands:
++            band["marks"] = _required_marks(case, band)
++            for row in band["marks"]:
++                expected_marks.setdefault(row["coordinate"], row)
++    except ValueError as exc:
++        return [dict(code="U4_CHECK_CAPACITY", detail=str(exc))]
++    if not _exact_data(result.get("origin"), origin):
++        fail("U4_ORIGIN", expected=origin, got=result.get("origin"))
++    if not _exact_data(result.get("panels"), panels):
++        fail("U4_PANEL_INVENTORY", expected=panels, got=result.get("panels"))
++    if not _exact_data(result.get("bands"), bands):
++        fail("U4_BAND_REPORT")
++    if not _exact_data(result.get("marks"), [expected_marks[k] for k in sorted(expected_marks)]):
++        fail("U4_MARK_REPORT")
++    for key, count in (("members", len(members)), ("guides", len(expected_marks)), ("panels", len(panels))):
++        if count > case["limits"][key]:
++            fail("U4_"+key.upper()+"_CAPACITY", count=count, limit=case["limits"][key])
++    short_union = set()
++    for band in bands:
++        short_union.update(seam["coordinate"] for seam in band["seams"])
++    if max(len(mains), len(short_union)) > case["limits"]["seams_per_axis"]:
++        fail("U4_SEAM_CAPACITY", main_count=len(mains), short_union_count=len(short_union),
++             limit=case["limits"]["seams_per_axis"])
++    by_band = {row["band"]: row for row in bands}
++    main_at = {row["coordinate"]: row for row in mains}
++    A0, A1, B0, B1 = bounds[a], bounds[a+2], bounds[b], bounds[b+2]
++    for member in members:
++        r, kind, axis, c = member["rect"], member["kind"], member["axis"], member["center"]
++        if any(r[i] < bounds[i] or r[i+2] > bounds[i+2] for i in (0, 1)):
++            fail("U4_I5_FOOTPRINT", member=member["id"], rect=r)
++        if member["length"] != r[axis+2]-r[axis] or r[3-axis]-r[1-axis] != w:
++            fail("U4_MEMBER_DIMENSIONS", member=member["id"])
++        if axis != (a if kind in (0, 3, 4) else b):
++            fail("U4_I21_AXIS", member=member["id"])
++        if kind == 0:
++            legal = member["source"] is None and r[a] == A0 and r[a+2] == A1 and (r[b], r[b+2], c) in ((B0, B0+w, B0), (B1-w, B1, B1))
++        elif kind == 2:
++            legal = member["source"] is None and r[b] == B0+w and r[b+2] == B1-w and (r[a], r[a+2], c) in ((A0, A0+w, A0), (A1-w, A1, A1))
++        elif kind == 1:
++            seam = main_at.get(c)
++            legal = (seam is not None and r[a] == c-w//2 and r[a+2] == c+(w+1)//2
++                     and r[b] == B0+w and r[b+2] == B1-w
++                     and _exact_data(member["source"], dict(k=seam["k"], axis=a, band=None)))
++        else:
++            legal = r[b] == c-w//2 and r[b+2] == c+(w+1)//2
++            if kind == 3:
++                legal = legal and c in expected_marks and _exact_data(member["source"], expected_marks.get(c))
++            else:
++                source = member["source"]
++                source_band = source.get("band") if isinstance(source, dict) else None
++                band = by_band.get(source_band) if type(source_band) is int else None
++                legal = (legal and band is not None
++                         and any(_exact_data(source, dict(k=s["k"], axis=b, band=band["band"]))
++                                 and s["coordinate"] == c for s in band["seams"])
++                         and band["span"][0] <= r[a] < r[a+2] <= band["span"][1])
++        if not legal:
++            fail("U4_MEMBER_SOURCE_OR_WHOLE_SPAN", member=member["id"], kind=kind, source=member["source"])
++        if kind in (1, 3, 4):
++            for end in (0, 1):
++                coordinate = r[axis+2*end]
++                supporters = [q for q in members if q["id"] != member["id"]
++                              and q["rect"][axis+(2 if end == 0 else 0)] == coordinate
++                              and q["rect"][1-axis] <= r[1-axis]
++                              and q["rect"][3-axis] >= r[3-axis]
++                              and (q["kind"] == 0 if kind == 1 else q["kind"] in (1, 2))]
++                if not supporters:
++                    fail("U4_TRUE_END_SUPPORT", member=member["id"], end=end, coordinate=coordinate)
++    for left, right in combinations(members, 2):
++        if _intersect(left["rect"], right["rect"]):
++            fail("U4_I11_COLLISION", members=[left["id"], right["id"]],
++                 centers=[left["center"], right["center"]], sources=[left["source"], right["source"]])
++    for band in bands:
++        left = max(A0+w, band["span"][0]+(w+1)//2)
++        right = min(A1-w, band["span"][1]-w//2)
++        if right-left < w:
++            continue
++        present = {m["center"] for m in members if m["kind"] in (3, 4)
++                   and m["rect"][a] == left and m["rect"][a+2] == right}
++        for c in sorted(expected_marks):
++            if c not in present:
++                fail("U4_C9_COMMON_MARK_MISSING", band=band["band"], coordinate=c, range=[left, right])
++        for seam in band["seams"]:
++            if seam["coordinate"] not in present:
++                fail("U4_BOARD_SEAM_MEMBER_MISSING", band=band["band"], **seam, range=[left, right])
++        support = [(B0, B0+w), (B1-w, B1)]
++        support += [(m["rect"][b], m["rect"][b+2]) for m in members if m["kind"] in (3, 4)
++                    and m["rect"][a] <= left and m["rect"][a+2] >= right]
++        end = B0
++        for low, high in sorted(support):
++            if low-end > case["maximum"]-w:
++                fail("U4_SECONDARY_SPACING", band=band["band"], range=[end, low], limit=case["maximum"]-w)
++            end = max(end, high)
++    # Every actual board edge is rebuilt from inputs. No reported seam or
++    # support list authorizes bearing, and no short-bridge exception hides R43.
++    for panel in panels:
++        r = panel["rect"]
++        for axis, sign in ((0, -1), (0, 1), (1, -1), (1, 1)):
++            along = 1-axis
++            cuts = {r[along], r[along+2]}
++            for member in members:
++                for value in (member["rect"][along], member["rect"][along+2]):
++                    if r[along] < value < r[along+2]:
++                        cuts.add(value)
++            coordinates = sorted(cuts)
++            bad = []
++            for low, high in zip(coordinates, coordinates[1:]):
++                depth = _depth(r, axis, sign, low+high, members)
++                if depth*case["threshold"]["den"] < case["threshold"]["num"]:
++                    if bad and bad[-1][1] == low and bad[-1][2] == depth:
++                        bad[-1][1] = high
++                    else:
++                        bad.append([low, high, depth])
++            for low, high, depth in bad:
++                fail("U4_PANEL_EDGE_SUPPORT", scope="policy_A_all_edges_no_R43_exemption",
++                     board=panel["board"], band=panel["band"], axis="uv"[axis], side=sign,
++                     coordinate=r[axis] if sign == -1 else r[axis+2], range=[low, high],
++                     actual_depth=depth, required=case["threshold"])
++    return failures
+diff --git a/geometry-core/framing-template/oracle/u4_stagger_oracle.py b/geometry-core/framing-template/oracle/u4_stagger_oracle.py
+new file mode 100644
+--- /dev/null
++++ b/geometry-core/framing-template/oracle/u4_stagger_oracle.py
+@@ -0,0 +1,281 @@
++"""U4：已確認交丁鋪排的矩形骨架研究 oracle。
++
++來源是 D42/D43 的明示鋪排；不把 straight/2 的 FT01 偏好改成新公理。
++各 band 的 FT04 必需記號取聯集，所有可放料的跨共用它（保留 C9）。
++本檔建構候選；接受與否由另一個、不 import 本檔的 checker 決定。
++沒有產品 World 寫入，不載入舊 oracle，也不更改既有 byte pin。
++"""
++from __future__ import annotations
++
++import argparse
++from copy import deepcopy
++import hashlib
++import importlib.util
++import json
++from pathlib import Path
++import time
++
++
++SCHEMA = "r03-stagger/1"
++D1 = 100_000_000
++FIELDS = {"schema", "bounds", "panel", "gap", "width", "depth", "maximum",
++          "length_axis", "start_max", "stagger_axis", "delta", "threshold",
++          "limits"}
++HARD_LIMITS = {"members": 512, "guides": 16, "seams_per_axis": 64, "panels": 4225}
++
++
++def example_case():
++    """明示的固定測試向量，並非產品預設。"""
++    return dict(schema=SCHEMA, bounds=[0, 0, 3740, 3000], panel=[915, 1830],
++                gap=2, width=27, depth=33, maximum=367, length_axis=1,
++                start_max=[False, False], stagger_axis=1, delta=916,
++                threshold={"num": 8, "den": 1}, limits=dict(HARD_LIMITS))
++
++
++def validate(case):
++    if not isinstance(case, dict) or set(case) != FIELDS or case["schema"] != SCHEMA:
++        raise ValueError("U4_INPUT_FIELDS")
++    def scalar(value):
++        return type(value) is int and abs(value) <= D1
++    if (not isinstance(case["bounds"], list) or len(case["bounds"]) != 4
++            or not all(scalar(x) for x in case["bounds"])
++            or any(case["bounds"][i] >= case["bounds"][i+2] for i in (0, 1))):
++        raise ValueError("U4_BOUNDS")
++    if (not isinstance(case["panel"], list) or len(case["panel"]) != 2
++            or not all(scalar(x) and x > 0 for x in case["panel"])
++            or not all(scalar(case[k]) and case[k] > 0 for k in ("width", "depth", "maximum"))
++            or not scalar(case["gap"]) or case["gap"] < 0):
++        raise ValueError("U4_DIMENSIONS")
++    if (type(case["length_axis"]) is not int or case["length_axis"] not in (0, 1)
++            or type(case["stagger_axis"]) is not int
++            or case["stagger_axis"] != case["length_axis"]):
++        raise ValueError("U4_STAGGER_PRIMARY_AXIS_UNSUPPORTED")
++    if (not isinstance(case["start_max"], list) or len(case["start_max"]) != 2
++            or any(type(x) is not bool for x in case["start_max"])):
++        raise ValueError("U4_CORNER")
++    if any(not scalar(case["bounds"][i+2]-case["panel"][i] if case["start_max"][i]
++                      else case["bounds"][i]) for i in (0, 1)):
++        raise ValueError("U4_ORIGIN_D1")
++    if (not scalar(case["delta"]) or not case["delta"]
++            or case["delta"] % (case["panel"][case["stagger_axis"]] + case["gap"]) == 0):
++        raise ValueError("U4_D10B_COINCIDENT_ROWS")
++    x = case["threshold"]
++    if (not isinstance(x, dict) or set(x) != {"num", "den"}
++            or any(type(v) is not int or not 0 < v <= 2**63-1 for v in x.values())):
++        raise ValueError("U4_THRESHOLD")
++    limits = case["limits"]
++    if (not isinstance(limits, dict) or set(limits) != set(HARD_LIMITS)
++            or any(type(v) is not int or not 0 < v <= HARD_LIMITS[k] for k, v in limits.items())):
++        raise ValueError("U4_LIMITS")
++    return deepcopy(case)
++
++
++def _seams(lo, hi, origin, panel, gap, shift, limit):
++    pitch, base = panel + gap, origin + panel + gap // 2 + shift
++    first = (lo + gap // 2 - base) // pitch + 1
++    last = (hi - (gap - gap // 2) - base - 1) // pitch
++    if last-first+1 > limit:
++        raise ValueError("U4_SEAM_CAPACITY")
++    return [dict(k=k, coordinate=base+k*pitch) for k in range(first, last+1)]
++
++
++def _bodies(lo, hi, origin, panel, gap, shift):
++    pitch = panel + gap
++    first = (lo-panel-origin-shift)//pitch+1
++    last = (hi-origin-shift-1)//pitch
++    if last-first+1 > 66:
++        raise ValueError("U4_PANEL_CAPACITY")
++    return [(k, max(lo, origin+shift+k*pitch), min(hi, origin+shift+k*pitch+panel))
++            for k in range(first, last+1)]
++
++
++def _marks(case, seams, band):
++    b, w, maximum = case["length_axis"], case["width"], case["maximum"]
++    lo, hi = case["bounds"][b], case["bounds"][b+2]
++    ends = [(lo, None)] + [(row["coordinate"], row["k"]) for row in seams] + [(hi, None)]
++    answer = []
++    for (begin, left), (end, right) in zip(ends, ends[1:]):
++        forward = (not case["start_max"][b] if left is not None and right is not None
++                   else True if left is not None else False if right is not None
++                   else not case["start_max"][b])
++        anchor, anchor_k, terminal = (begin, left, end) if forward else (end, right, begin)
++        terminal_k = right if forward else left
++        direction = 1 if forward else -1
++        length = end-begin
++        count = max(1, (length+maximum-1)//maximum)
++        if count > 65:
++            raise ValueError("U4_MARK_CAPACITY")
++        for j in range(1, count):
++            distance = maximum*j
++            if j == count-1:
++                c = anchor+direction*distance
++                if terminal_k is not None:
++                    occupied = (terminal-w//2, terminal+w-w//2)
++                else:
++                    occupied = (terminal-w, terminal) if forward else (terminal, terminal+w)
++                if c+w-w//2 > occupied[0] and c-w//2 < occupied[1]:
++                    remainder = length-maximum*(count-1)
++                    distance = maximum*(count-2)+(maximum+remainder+1)//2
++            at = anchor+direction*distance
++            answer.append(dict(coordinate=at, anchor=anchor, delta=at-anchor,
++                               k=anchor_k, band=band, anchored=anchor_k is not None))
++    return answer
++
++
++def construct(case):
++    """完整建構；不以建構成功冒充每條板邊已承接。"""
++    case = validate(case)
++    bounds, panels, g, w = case["bounds"], case["panel"], case["gap"], case["width"]
++    b, a = case["length_axis"], 1-case["length_axis"]
++    origin = [bounds[i+2]-panels[i] if case["start_max"][i] else bounds[i] for i in (0, 1)]
++    result = dict(schema="r03-stagger-result/1", origin=origin, members=[], panels=[],
++                  bands=[], marks=[], diagnostics=[], status="candidate", scope="research_only",
++                  product_authorized=False, native_world_validation="not_run",
++                  structural_validation="outside_scope")
++    try:
++        a_seams = _seams(bounds[a], bounds[a+2], origin[a], panels[a], g, 0, case["limits"]["seams_per_axis"])
++        a_bodies = _bodies(bounds[a], bounds[a+2], origin[a], panels[a], g, 0)
++        all_marks = {}
++        for p, p0, p1 in a_bodies:
++            shift = case["delta"] if p & 1 else 0
++            short = _seams(bounds[b], bounds[b+2], origin[b], panels[b], g, shift,
++                           case["limits"]["seams_per_axis"])
++            cuts = [origin[a]+(p-1)*(panels[a]+g)+panels[a]+g//2,
++                    origin[a]+p*(panels[a]+g)+panels[a]+g//2]
++            marks = _marks(case, short, p)
++            for mark in marks:
++                all_marks.setdefault(mark["coordinate"], mark)
++            result["bands"].append(dict(band=p, span=cuts, body=[p0, p1], seams=short, marks=marks))
++            for k, q0, q1 in _bodies(bounds[b], bounds[b+2], origin[b], panels[b], g, shift):
++                rect = [p0, q0, p1, q1] if a == 0 else [q0, p0, q1, p1]
++                ij = [p, k] if a == 0 else [k, p]
++                result["panels"].append(dict(board=ij, band=p, rect=rect))
++        result["marks"] = [all_marks[c] for c in sorted(all_marks)]
++        def add(kind, axis, rect, center, source=None):
++            result["members"].append(dict(kind=kind, axis=axis, rect=rect, center=center,
++                                          source=source, length=rect[axis+2]-rect[axis]))
++        def rect(a0, b0, a1, b1):
++            return [a0, b0, a1, b1] if a == 0 else [b0, a0, b1, a1]
++        A0, A1, B0, B1 = bounds[a], bounds[a+2], bounds[b], bounds[b+2]
++        add(0, a, rect(A0, B0, A1, B0+w), B0)
++        add(0, a, rect(A0, B1-w, A1, B1), B1)
++        for seam in a_seams:
++            c = seam["coordinate"]
++            add(1, b, rect(c-w//2, B0+w, c+w-w//2, B1-w), c,
++                dict(k=seam["k"], axis=a, band=None))
++        add(2, b, rect(A0, B0+w, A0+w, B1-w), A0)
++        add(2, b, rect(A1-w, B0+w, A1, B1-w), A1)
++        for band in result["bands"]:
++            p = band["band"]
++            left = max(A0+w, band["span"][0]+w-w//2)
++            right = min(A1-w, band["span"][1]-w//2)
++            if right-left < w:
++                continue
++            seam_at = {s["coordinate"]: s for s in band["seams"]}
++            for mark in result["marks"]:
++                c = mark["coordinate"]
++                if c not in seam_at:
++                    add(3, a, rect(left, c-w//2, right, c+w-w//2), c, deepcopy(mark))
++            for c, seam in seam_at.items():
++                add(4, a, rect(left, c-w//2, right, c+w-w//2), c,
++                    dict(k=seam["k"], axis=b, band=p))
++        result["members"].sort(key=lambda m: (m["kind"], *m["rect"]))
++        for i, member in enumerate(result["members"]):
++            member["id"] = i
++        short_coordinates = {s["coordinate"] for band in result["bands"] for s in band["seams"]}
++        if len(short_coordinates) > case["limits"]["seams_per_axis"]:
++            result["diagnostics"].append(dict(code="U4_SEAM_CAPACITY", count=len(short_coordinates),
++                                               limit=case["limits"]["seams_per_axis"], scope="coordinate_union"))
++        if len(result["members"]) > case["limits"]["members"]:
++            result["diagnostics"].append(dict(code="U4_MEMBER_CAPACITY", count=len(result["members"])))
++        if len(result["marks"]) > case["limits"]["guides"]:
++            result["diagnostics"].append(dict(code="U4_GUIDE_CAPACITY", count=len(result["marks"])))
++        if len(result["panels"]) > case["limits"]["panels"]:
++            result["diagnostics"].append(dict(code="U4_PANEL_CAPACITY", count=len(result["panels"])))
++    except ValueError as exc:
++        result["diagnostics"].append(dict(code=str(exc)))
++        result["status"] = "not_constructed"
++    return result
++
++
++_CHECKER = None
++
++
++def evaluate(case):
++    """供 #501 產品測試及 #497 統一入口使用的同一個接受入口。"""
++    global _CHECKER
++    if _CHECKER is None:
++        path = Path(__file__).with_name("u4_stagger_checker.py")
++        spec = importlib.util.spec_from_file_location("u4_stagger_independent_checker", path)
++        _CHECKER = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(_CHECKER)
++    try:
++        result = construct(case)
++    except ValueError as exc:
++        return dict(schema="r03-stagger-result/1", status="rejected", scope="research_only",
++                    diagnostics=[dict(code=str(exc))], independent_failures=[],
++                    independent_check_status="not_constructed", members=[], panels=[],
++                    product_authorized=False)
++    checked = result["status"] != "not_constructed"
++    failures = _CHECKER.check(case, result) if checked else []
++    result["independent_failures"] = failures
++    result["independent_check_status"] = "checked" if checked else "not_constructed"
++    result["status"] = "geometry_ok" if checked and not failures and not result["diagnostics"] else "rejected"
++    return result
++
++
++def geometry_rows(result):
++    """逐支比較固定有序的實幾何；來源引用另由 checker 及原生測試驗。"""
++    return [[m["kind"], m["axis"], *m["rect"], m["center"], m["length"]]
++            for m in result["members"]]
++
++
++def scan(out, case=None):
++    """完整掃描正負一個週期的每個合法 1 mm 位移；不抽樣。"""
++    case = example_case() if case is None else validate(case)
++    out = Path(out)
++    out.mkdir(parents=True, exist_ok=False)
++    period = case["panel"][case["stagger_axis"]] + case["gap"]
++    expected = 2*(period-1)
++    sources = [Path(__file__), Path(__file__).with_name("u4_stagger_checker.py")]
++    before = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
++    started, accepted, rejected, codes = time.monotonic(), 0, 0, {}
++    with (out/"rows.jsonl").open("w", encoding="utf-8") as stream:
++        for delta in range(-period+1, period):
++            if not delta:
++                continue
++            if time.monotonic()-started > 1200:
++                raise TimeoutError("U4_SCAN_1200_SECONDS")
++            item = deepcopy(case)
++            item["delta"] = delta
++            result = evaluate(item)
++            failures = result["diagnostics"] + result["independent_failures"]
++            for code in {x["code"] for x in failures}:
++                codes[code] = codes.get(code, 0)+1
++            accepted += result["status"] == "geometry_ok"
++            rejected += result["status"] != "geometry_ok"
++            row = dict(delta=delta, status=result["status"], members=len(result["members"]),
++                       guides=len(result.get("marks", [])), failures=failures,
++                       result_sha256=hashlib.sha256(json.dumps(result, sort_keys=True, separators=(",", ":")).encode()).hexdigest())
++            stream.write(json.dumps(row, ensure_ascii=False, sort_keys=True)+"\n")
++    after = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
++    summary = dict(schema="u4-stagger-scan/1", case=case, expected=expected,
++                   observed=accepted+rejected, accepted=accepted, rejected=rejected,
++                   codes=codes, seconds=time.monotonic()-started,
++                   source_sha256=before, complete=before == after and accepted+rejected == expected)
++    (out/"summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
++    return summary
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--scan-out")
++    parser.add_argument("--delta", type=int, default=916)
++    args = parser.parse_args()
++    if args.scan_out:
++        summary = scan(args.scan_out)
++        print(json.dumps(summary, ensure_ascii=False, sort_keys=True))
++        raise SystemExit(0 if summary["complete"] else 1)
++    case = example_case()
++    case["delta"] = args.delta
++    print(json.dumps(evaluate(case), ensure_ascii=False, indent=2))
+diff --git a/geometry-web/canvas_sections/P5194.js b/geometry-web/canvas_sections/P5194.js
+new file mode 100644
+--- /dev/null
++++ b/geometry-web/canvas_sections/P5194.js
+@@ -0,0 +1,208 @@
++/* U4: the R02 -> R03 seam through actual forms and trusted Chromium input.
++ * Only a room, its placement and engineering sources are fixture setup.
++ * Finish, staggered fill, host, grid and framing are all committed through UI.
++ * Screenshots are emitted to the separate diagnostic wrapper; no golden changes.
++ */
++'use strict';
++const {isDeepStrictEqual: same} = require('node:util');
++
++module.exports = async helpers => {
++  const {send, eval_, sleep, click, waitForUI, makeCheck, exceptionCount} = helpers;
++  const check = makeCheck({prefix: 'P5194 ', throwOnFail: true});
++  const initialExceptions = exceptionCount();
++  const read = async expression => {
++    const value = await eval_(expression);
++    if (value?.__err) throw Error(value.__err);
++    return value;
++  };
++  const wait = expression => waitForUI(expression, 15000);
++  const key = async (name, code, vk, modifiers = 0) => {
++    for (const type of ['keyDown', 'keyUp'])
++      await send('Input.dispatchKeyEvent', {type, key: name, code, windowsVirtualKeyCode: vk, modifiers});
++  };
++  const ctl = async selector => {
++    await wait('!!document.querySelector(' + JSON.stringify(selector) + ')');
++    for (let attempt = 0; attempt < 8; attempt++) {
++      const summary = await read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)});let closed;
++        for(let p=e?.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS'&&!p.open)closed=p;
++        const s=closed?.querySelector(':scope > summary');if(!s)return null;s.scrollIntoView({block:'center'});
++        const r=s.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
++      if (!summary) break;
++      await click(summary.x, summary.y); await sleep(60);
++    }
++    await read('document.querySelector(' + JSON.stringify(selector) + ').scrollIntoView({block:"center"});void 0');
++    await sleep(60);
++    const point = await read(`(()=>{const e=document.querySelector(${JSON.stringify(selector)}),r=e.getBoundingClientRect();
++      const x=r.x+r.width/2,y=r.y+r.height/2;return {x,y,ready:r.width>0&&r.height>0&&!e.disabled&&e.contains(document.elementFromPoint(x,y))};})()`);
++    if (!point.ready) throw Error('P5194 control unreachable: ' + selector + ' ' + JSON.stringify(point));
++    await click(point.x, point.y); await sleep(60);
++  };
++  const fill = async (selector, value) => {
++    await ctl(selector); await key('a', 'KeyA', 65, 2);
++    await send('Input.insertText', {text: String(value)}); await sleep(40);
++    check('TRUSTED_VALUE ' + selector, await read(`document.querySelector(${JSON.stringify(selector)}).value===${JSON.stringify(String(value))}`));
++  };
++  const choose = async (selector, value) => {
++    const index = await read(`[...document.querySelector(${JSON.stringify(selector)}).options].findIndex(o=>o.value===${JSON.stringify(String(value))})`);
++    if (index < 0) throw Error('P5194 missing option ' + selector + ' ' + value);
++    await ctl(selector); await key('Home', 'Home', 36);
++    for (let i = 0; i < index; i++) await key('ArrowDown', 'ArrowDown', 40);
++    await key('Enter', 'Enter', 13); await sleep(60);
++    check('TRUSTED_CHOICE ' + selector, await read(`document.querySelector(${JSON.stringify(selector)}).value===${JSON.stringify(String(value))}`));
++  };
++  const field = (family, name) => '[data-' + family + '-field="' + name + '"]';
++  const action = (family, name) => '[data-' + family + '-action="' + name + '"]';
++  const phase = (family, name) => `!!document.querySelector('[data-${family}-status="${name}"]')`;
++  const status = family => read(`document.querySelector('[data-${family}-status]')?.textContent`);
++  const snapshot = () => read(`(async()=>({world:(await apiRequest('dump')).text,
++    revision:(await apiRequest('engineering-read')).revision,ids:await apiRequest('newid'),
++    panel:(await apiRequest('panel-fill-read')).state,refs:await apiRequest('references')}))()`);
++  const chain = scene => scene.split('\n').filter(line => /^(finish-surface|panel-fill|derived-placement|grid) /.test(line));
++  const unchanged = (before, after) => before.world === after.world && before.revision === after.revision && same(before.ids, after.ids);
++  const history = () => read(`(()=>{const h=ReferenceWorkspace.history;
++    window.__u4History={undo:h.undo.slice(),redo:h.redo.slice(),limit:h.limit,frame:h.frame};return true;})()`);
++  const historySame = () => read(`(()=>{const h=ReferenceWorkspace.history,b=window.__u4History;
++    return h.limit===b.limit&&h.frame===b.frame&&h.undo.length===b.undo.length&&h.redo.length===b.redo.length&&
++      h.undo.every((e,i)=>e===b.undo.at(i))&&h.redo.every((e,i)=>e===b.redo.at(i));})()`);
++  const historyOne = () => read(`(()=>{const h=ReferenceWorkspace.history,b=window.__u4History,
++    retained=b.undo.slice(Math.max(0,b.undo.length+1-b.limit));
++    return h.group===null&&h.limit===b.limit&&h.redo.length===0&&h.undo.length===retained.length+1&&
++      h.undo.slice(0,-1).every((e,i)=>e===retained.at(i))&&!b.undo.includes(h.undo.at(-1));})()`);
++  const lastPreview = () => read(`window.__u4Wire.filter(r=>r.url==='/framing-template/preview').at(-1)`);
++  const screenshot = async (width, stage, selector) => {
++    await read('document.querySelector(' + JSON.stringify(selector) + ').scrollIntoView({block:"center"});void 0');
++    await sleep(80);
++    const response = await send('Page.captureScreenshot', {format: 'png'}), data = response.result?.data;
++    check('SCREENSHOT_' + stage + ' ' + width, typeof data === 'string' && data.startsWith('iVBORw0KGgo') && data.length > 100);
++    console.log('U4_BROWSER_SCREENSHOT ' + JSON.stringify({width, stage, data}));
++  };
++  const previewPF = async label => {
++    const before = await snapshot(); await history();
++    await ctl(action('pf', 'preview'));
++    await wait(phase('pf', 'confirmable') + '||' + phase('pf', 'invalid'));
++    check('R02_CANDIDATE ' + label, await read(phase('pf', 'confirmable')), await status('pf'));
++    check('R02_PREVIEW_ZERO_WRITE ' + label, unchanged(before, await snapshot()) && await historySame());
++    await ctl(action('pf', 'confirm')); await wait(phase('pf', 'committed'));
++    check('R02_ONE_HISTORY ' + label, await historyOne());
++    return snapshot();
++  };
++  console.log('=== P5194. U4 完成面→交丁鋪排→R03明選沿用→確認 ===');
++  await read(`(()=>{window.__u4Fetch=window.fetch;window.__u4Wire=[];
++    window.fetch=async(...args)=>{const request=new Request(...args),url=new URL(request.url),
++      watched=url.pathname==='/framing-template/preview'||url.pathname==='/framing-template/read',
++      body=watched?await request.clone().json():null,row={url:url.pathname,body};
++      if(watched)window.__u4Wire.push(row);const response=await window.__u4Fetch(...args);
++      if(watched)row.reply=await response.clone().json();return response;};return true;})()`);
++  try {
++    for (const size of [{width: 1400, height: 900}, {width: 390, height: 844}]) {
++      const label = String(size.width);
++      await send('Emulation.setDeviceMetricsOverride', {...size, deviceScaleFactor: 1, mobile: size.width < 560});
++      const fixture = await read(`(async()=>{
++        for(const d of document.querySelectorAll('dialog[open]'))d.close();resetSceneFocus();await setView3(false);closePanels();
++        const ok=async cmd=>{const r=await apiRequest(cmd);if(!r.ok)throw Error('P5194 fixture '+JSON.stringify(r));return r;};
++        await ok('reset');window.__u4Wire=[];const ids=await ok('newid 1'),on=ids.surfaces.at(0);
++        await ok('line boundary '+on+' outline 0,0 3740,0 3740,3000 0,3000 kind room_plan');
++        await ok('line placement '+on+' on boundary '+on+' origin 0 0 2500 u +x v +y');
++        const parameter=(await ok('newid 1')).parameter,revision=(await ok('engineering-read')).revision;
++        const reply=await(await fetch('/engineering/preview',{method:'POST',headers:{'Content-Type':'application/json'},
++          body:JSON.stringify({schema:'engineering-transaction/1',expectedRevision:revision,operations:[
++            {op:'publish-material',value:{id:'u4-board',version:1,name:'U4 已確認板材',kind:'panel',width:915,length:1830,thickness:'6'}},
++            {op:'put-parameter',value:{id:parameter,name:'U4 承接',fields:[{id:1,name:'X',type:'dimension',input:'8'}]}}
++          ]})})).json();
++        if(!reply.ok||!reply.preview.valid)throw Error('P5194 engineering fixture '+JSON.stringify(reply));
++        await ok('engineering-confirm '+reply.preview.token);if(!await renderObjects())throw Error('P5194 fixture render');
++        setOcTool('select');return {on,parameter};})()`);
++      const empty = await snapshot();
++      check('FIXTURE_HAS_NO_R02_CHAIN ' + label, empty.panel.finishSurfaces.length === 0 && empty.panel.panelFills.length === 0 && empty.refs.timbers.length === 0);
++      await ctl('.ocard[data-kind="boundary"][data-id="' + fixture.on + '"] .card-enter');
++      await wait(`oc.focus?.t==='face'&&oc.focus.id===${fixture.on}`);
++      if (await read(`(()=>{const e=document.querySelector('#workspaceToggleRight');return !!e?.getClientRects().length&&getComputedStyle(e).visibility==='visible'&&e.getAttribute('aria-expanded')==='false';})()`))
++        await ctl('#workspaceToggleRight');
++      await ctl('[data-fi-tab="prop"]');
++      await ctl('[data-face-settings="' + fixture.on + '"]');
++      await ctl('[data-panel-fill-open="' + fixture.on + '"]');
++      await wait(phase('pf', 'editing'));
++      check('REAL_R02_ENTRY ' + label, await read(`!!document.querySelector('[data-pf-workspace="${fixture.on}"]')`));
++      await fill(field('pf', 'name'), 'U4 交丁完成面');
++      for (const entry of [['origin.0', 0], ['origin.1', 0], ['origin.2', 2500]]) await fill(field('pf', entry.at(0)), entry.at(1));
++      for (const entry of [['U', '+X'], ['V', '+Y'], ['N', '+Z'], ['side', '1']]) await choose(field('pf', entry.at(0)), entry.at(1));
++      await ctl(field('pf', 'fill'));
++      await choose(field('pf', 'panel'), '["u4-board",1]'); await choose(field('pf', 'lengthAlong'), 'v');
++      await fill(field('pf', 'fillOrigin.0'), 0); await fill(field('pf', 'fillOrigin.1'), 0);
++      await choose(field('pf', 'pattern'), 'stagger'); await choose(field('pf', 'threshold'), fixture.parameter + ':1');
++      await fill(field('pf', 'gap.value'), 2); await choose(field('pf', 'staggerAxis'), 'v');
++      await fill(field('pf', 'stagger.value'), 1);
++      await ctl(field('pf', 'host')); await fill(field('pf', 'h.value'), 33);
++      const defined = await previewPF('DEFINITIONS ' + label);
++      const fillId = defined.panel.panelFills.at(0).definition.id, hostId = defined.panel.derivedPlacements.at(0).id;
++      check('R02_STAGGER_FROM_FORM ' + label, same(defined.panel.panelFills.at(0).definition.stagger, {axis: 'v', value: 1}));
++      await ctl(field('pf', 'createGrid')); await choose(field('pf', 'gridMainAlong'), 'v');
++      const gridded = await previewPF('GRID ' + label), gridId = gridded.panel.fillGrids.at(0).id;
++      check('R02_EXACT_FROM_FILL_GRID ' + label, same(gridded.panel.fillGrids.at(0).definition, {id: gridId, fillId, hostId, mainAlong: 'v'}), gridded.panel.fillGrids.at(0));
++      await choose('[data-face-product-mode]', 'framing-fixed'); await wait(phase('ft', 'ready'));
++      await ctl(action('ft', 'new')); await ctl(action('ft', 'save')); await wait(phase('ft', 'ready'));
++      const recipeId = await read(`document.querySelector('[data-ft-field="recipe"]').value`);
++      const selected = 'existing:' + fillId + ':' + hostId + ':' + gridId + ':' + fixture.on;
++      const selectSource = async () => {
++        check('REQUIRES_EXPLICIT_SELECTION ' + label, await read(`document.querySelector('[data-ft-field="on"]').value===''`));
++        await choose(field('ft', 'on'), selected);
++        await ctl(field('ft', 'materials'));
++        check('SOURCE_REFS_LOCKED ' + label, await read(`(()=>{const p=document.querySelector('[data-ft-field="panel"]'),x=document.querySelector('[data-ft-field="threshold"]');
++          return p.disabled&&x.disabled&&p.value==='["u4-board",1]'&&x.value===${JSON.stringify(fixture.parameter + ':1')};})()`));
++      };
++      await selectSource();
++      const beforeRefusal = await snapshot(); await history();
++      await ctl(action('ft', 'preview')); await wait(phase('ft', 'rejected') + '||' + phase('ft', 'confirmable'));
++      const refusal = await lastPreview(), message = await status('ft');
++      check('UNSUPPORTED_AMOUNT_NATIVE_REFUSAL ' + label, refusal?.reply?.ok === false && refusal.reply.code === 'STAGGER_MARK_CONFLICT', refusal);
++      check('REFUSAL_NATIVE_EDGE_IDENTITY ' + label, refusal.reply.edge?.fillId === fillId && refusal.reply.edge.reason === 'mark-overlap' && same(refusal.reply.edge.positions, [363, 364]), refusal.reply.edge);
++      check('ACTIONABLE_BOARD_EDGE ' + label, message.includes('位置：') && message.includes('鋪排 ' + fillId) && message.includes('板片') && /[uv].*mm/.test(message) && message.includes('原因：') && message.includes('修改：') && message.includes('交丁量'), message);
++      check('REFUSAL_DISABLED_CONFIRM ' + label, await read(`document.querySelector('[data-ft-action="confirm"]').disabled`));
++      check('REFUSAL_ZERO_WRITE ' + label, unchanged(beforeRefusal, await snapshot()) && await historySame());
++      check('READABLE_REFUSAL_LINES ' + label, await read(`getComputedStyle(document.querySelector('[data-ft-status]')).whiteSpace==='pre-line'`));
++      await screenshot(size.width, 'refusal', '[data-ft-status]');
++      await ctl(action('ft', 'cancel')); await wait(phase('ft', 'ready'));
++      check('REFUSAL_CANCEL_ZERO_WRITE ' + label, unchanged(beforeRefusal, await snapshot()) && await historySame());
++      await choose('[data-face-product-mode]', 'finish'); await wait(phase('pf', 'editing'));
++      await fill(field('pf', 'stagger.value'), 916);
++      const corrected = await previewPF('CORRECT_OFFSET ' + label);
++      check('R02_CORRECTED_SAME_CHAIN ' + label, corrected.panel.panelFills.at(0).definition.id === fillId && corrected.panel.derivedPlacements.at(0).id === hostId && corrected.panel.fillGrids.at(0).id === gridId && same(corrected.panel.panelFills.at(0).definition.stagger, {axis: 'v', value: 916}));
++      await choose('[data-face-product-mode]', 'framing-fixed'); await wait(phase('ft', 'ready'));
++      await choose(field('ft', 'recipe'), recipeId);
++      await selectSource(); await history();
++      await ctl(action('ft', 'preview')); await wait(phase('ft', 'confirmable') + '||' + phase('ft', 'rejected'));
++      const native = (await lastPreview()).reply;
++      check('ACCEPTS_CONFIRMED_STAGGER ' + label, native.ok === true && native.preview?.valid === true && await read(phase('ft', 'confirmable')), native);
++      check('STAGGER_SCOPE_NOTICE ' + label, await read(`(()=>{const text=document.querySelector('[data-ft-workspace] > .ft-source-note').textContent;
++        return text.includes('交丁')&&text.includes('v2')&&text.includes('板長軸');})()`));
++      check('EXACT_SELECTED_CHAIN ' + label, same(native.preview.existing, {fillId, hostId, gridId}));
++      const visible = await read(`[...document.querySelectorAll('[data-ft-member-row]')].map(row=>[...row.querySelectorAll('td')].slice(1).map(cell=>cell.textContent))`);
++      check('PREVIEW_MATCHES_NATIVE_MEMBERS ' + label, same(visible, native.preview.members.map(m => [m.rect.join(', '), String(m.length), m.A + ' × ' + m.B])), {visible, native: native.preview.members});
++      check('PREVIEW_ZERO_WRITE ' + label, unchanged(corrected, await snapshot()) && await historySame());
++      await screenshot(size.width, 'candidate', '[data-ft-member-row="0"]');
++      await ctl(action('ft', 'cancel')); await wait(phase('ft', 'ready'));
++      check('CANCEL_RETAINS_CONFIRMED_STAGGER ' + label, unchanged(corrected, await snapshot()) && await historySame());
++      await selectSource(); await ctl(action('ft', 'preview')); await wait(phase('ft', 'confirmable'));
++      check('RETRY_EXACT_MEMBERS ' + label, same((await lastPreview()).reply.preview.members, native.preview.members));
++      await history(); await ctl(action('ft', 'confirm')); await wait(phase('ft', 'committed'));
++      const committed = await snapshot();
++      check('CONFIRM_ONE_HISTORY ' + label, await historyOne());
++      check('CONFIRM_RETAINS_R02_BYTES ' + label, same(chain(corrected.world), chain(committed.world)));
++      check('FORMAL_MEMBERS_ON_EXISTING_HOST ' + label, committed.refs.timbers.length === native.preview.members.length && committed.refs.timbers.every(t => t.geometry.surface === hostId));
++      check('WORKSPACE_FITS_VIEWPORT ' + label, await read(`(()=>{const e=document.querySelector('[data-ft-workspace]');return e.getBoundingClientRect().width<=innerWidth&&e.scrollWidth<=e.clientWidth+1;})()`));
++      await screenshot(size.width, 'committed', '[data-ft-status]');
++      await ctl(action('ft', 'close')); await ctl('#faceUndoButton'); await wait('!oc.busy&&!ReferenceWorkspace.busy');
++      check('UNDO_ONLY_FRAMING ' + label, (await snapshot()).world === corrected.world);
++      await ctl('#faceRedoButton'); await wait('!oc.busy&&!ReferenceWorkspace.busy');
++      check('REDO_EXACT ' + label, (await snapshot()).world === committed.world);
++      console.log('U4_BROWSER_CASE ' + JSON.stringify({width: size.width, source: fixture, fillId, hostId, gridId,
++        rejectedOffset: 1, acceptedOffset: 916, refusal: refusal.reply, nativeMembers: native.preview.members,
++        fullFlowComplete: false, notCovered: ['PDF/R13/D07 handoff', '.gcanvas cold-open', 'other scopes or templates']}));
++    }
++    check('NO_BROWSER_EXCEPTIONS', exceptionCount() === initialExceptions);
++  } finally {
++    await read(`(()=>{if(window.__u4Fetch)window.fetch=window.__u4Fetch;delete window.__u4Fetch;delete window.__u4Wire;delete window.__u4History;
++      for(const d of document.querySelectorAll('dialog[open]'))d.close();resetSceneFocus();closePanels();return true;})()`);
++    await send('Emulation.setDeviceMetricsOverride', {width: 1382, height: 804, deviceScaleFactor: 1, mobile: false});
++  }
++};
+diff --git a/geometry-web/cdp_sections.d/P5194.json b/geometry-web/cdp_sections.d/P5194.json
+new file mode 100644
+--- /dev/null
++++ b/geometry-web/cdp_sections.d/P5194.json
+@@ -0,0 +1,20 @@
++{
++  "schema": "geometry-canvas-section/1",
++  "id": "P5194",
++  "assertions": 0,
++  "unit": 2,
++  "order": {
++    "after": [],
++    "before": []
++  },
++  "execution": {
++    "kind": "module",
++    "module": "geometry-web/canvas_sections/P5194.js",
++    "export": "default"
++  },
++  "provenance": {
++    "kind": "candidate"
++  },
++  "cost": null,
++  "balance": null
++}
+diff --git a/tests/diagnostics/u4_stagger_browser.cjs b/tests/diagnostics/u4_stagger_browser.cjs
+new file mode 100644
+--- /dev/null
++++ b/tests/diagnostics/u4_stagger_browser.cjs
+@@ -0,0 +1,86 @@
++/* Executable U4 candidate driver. Reuses the unchanged CDP harness and P5194.
++ * GEOMETRY_TEST_URL=http://127.0.0.1:PORT/ GEOMETRY_U4_ISOLATED=1 \
++ * GEOMETRY_FEEDBACK_DIR=/tmp/u4-feedback GEOMETRY_CHROME=/usr/bin/chromium \
++ * GEOMETRY_U4_OUT=/tmp/u4-browser-new node tests/diagnostics/u4_stagger_browser.cjs
++ * The service must use this checkout and the same dedicated feedback directory.
++ * Candidate execution is acceptance=false; official count/cost stays unfilled.
++ */
++'use strict';
++const fs = require('node:fs');
++const path = require('node:path');
++const os = require('node:os');
++const crypto = require('node:crypto');
++const {spawn} = require('node:child_process');
++const ROOT = path.resolve(__dirname, '../..');
++const address = new URL(process.env.GEOMETRY_TEST_URL || 'about:blank');
++const output = process.env.GEOMETRY_U4_OUT;
++if (process.env.GEOMETRY_U4_ISOLATED !== '1' || !output || !['http:', 'https:'].includes(address.protocol) ||
++    !['127.0.0.1', 'localhost', '[::1]'].includes(address.hostname))
++  throw Error('Explicit isolated loopback service, GEOMETRY_U4_ISOLATED=1 and a new output directory are required.');
++const relative = path.relative(os.tmpdir(), path.resolve(output));
++if (!relative || relative.startsWith('..') || path.isAbsolute(relative) || fs.existsSync(output))
++  throw Error('GEOMETRY_U4_OUT must be a new dedicated directory beneath os.tmpdir().');
++fs.mkdirSync(output, {recursive: true});
++const hash = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
++const report = {schema: 'u4-stagger-browser/1', acceptance: false, fullFlowComplete: false,
++  source: {driver: hash(__filename), module: hash(path.join(ROOT, 'geometry-web/canvas_sections/P5194.js'))},
++  screenshots: [], cases: [], errors: []};
++const reportPath = path.join(output, 'report.json');
++
++async function main() {
++  const response = await fetch(new URL('/runtime', address));
++  if (!response.ok) throw Error('U4_RUNTIME_HTTP: ' + response.status);
++  report.runtime = await response.json();
++  if (report.runtime.fresh !== true || fs.realpathSync(report.runtime.root) !== fs.realpathSync(ROOT))
++    throw Error('U4_RUNTIME_NOT_FRESH_FOR_CHECKOUT: ' + JSON.stringify(report.runtime));
++  const command = [process.execPath, path.join(ROOT, 'geometry-web/cdp_test.js')];
++  const environment = {...process.env, GEOMETRY_CANVAS_MODULE_ONLY: '1', GEOMETRY_CANVAS_MODULE: 'P5194'};
++  report.command = command;
++  const stdout = fs.createWriteStream(path.join(output, 'stdout.log'));
++  const stderr = fs.createWriteStream(path.join(output, 'stderr.log'));
++  const child = spawn(command[0], command.slice(1), {cwd: ROOT, env: environment, stdio: ['ignore', 'pipe', 'pipe']});
++  let buffer = '';
++  child.stdout.on('data', bytes => {
++    stdout.write(bytes); buffer += bytes.toString();
++    while (buffer.includes('\n')) {
++      const end = buffer.indexOf('\n'), line = buffer.slice(0, end); buffer = buffer.slice(end + 1);
++      try {
++        if (line.startsWith('U4_BROWSER_SCREENSHOT ')) {
++          const capture = JSON.parse(line.slice('U4_BROWSER_SCREENSHOT '.length));
++          if (![1400, 390].includes(capture.width) || !['refusal', 'candidate', 'committed'].includes(capture.stage)) throw Error('Invalid screenshot identity');
++          const name = capture.width + '-' + capture.stage + '.png', file = path.join(output, name);
++          fs.writeFileSync(file, Buffer.from(capture.data, 'base64'));
++          report.screenshots.push({file: name, sha256: hash(file)});
++          console.log('SCREENSHOT ' + name);
++        } else if (line.startsWith('U4_BROWSER_CASE ')) {
++          report.cases.push(JSON.parse(line.slice('U4_BROWSER_CASE '.length)));
++          console.log('CASE ' + report.cases.at(-1).width);
++        } else {
++          console.log(line);
++          if (line.startsWith('CDP_RESULT ')) report.cdp = JSON.parse(line.slice('CDP_RESULT '.length));
++        }
++      } catch (error) { report.errors.push(error.message); }
++    }
++  });
++  child.stderr.on('data', bytes => { stderr.write(bytes); process.stderr.write(bytes); });
++  const result = await new Promise((resolve, reject) => {
++    child.once('error', reject);
++    child.once('close', (code, signal) => resolve({code, signal}));
++  });
++  await Promise.all([new Promise(resolve => stdout.end(resolve)), new Promise(resolve => stderr.end(resolve))]);
++  Object.assign(report, result);
++  report.completed = result.code === 0 && report.errors.length === 0 && report.cdp?.completed === true &&
++    report.cdp.failedAssertions === 0 && report.cdp.unexpectedBrowserExceptions === 0 &&
++    report.cdp.scope?.mode === 'partial' && report.cdp.scope.module === 'P5194' && report.cdp.scope.acceptance === false &&
++    report.cases.length === 2 && new Set(report.cases.map(row => row.width)).size === 2 &&
++    report.screenshots.length === 6 && new Set(report.screenshots.map(row => row.file)).size === 6;
++  process.exitCode = report.completed ? 0 : result.code || 1;
++}
++
++main().catch(error => {
++  report.errors.push(error.stack || error.message); report.completed = false; process.exitCode = 2;
++  console.error(error.stack || error.message);
++}).finally(() => {
++  fs.writeFileSync(reportPath, JSON.stringify(report, null, 2) + '\n');
++  console.log('U4_BROWSER_REPORT ' + reportPath);
++});
+diff --git a/tests/helpers/u4_session_bridge.py b/tests/helpers/u4_session_bridge.py
+new file mode 100644
+--- /dev/null
++++ b/tests/helpers/u4_session_bridge.py
+@@ -0,0 +1,126 @@
++"""U4 Session test plumbing: every geometric answer comes from a fresh bridge.
++
++The JSON-lines protocol only adapts test calls to the shipping bridge and the
++shipping framing transport. It does not construct or judge framing members.
++"""
++from __future__ import annotations
++
++import json
++from pathlib import Path
++import sys
++import tempfile
++import traceback
++
++ROOT = Path(__file__).resolve().parents[2]
++sys.path.insert(0, str(ROOT))
++sys.path.insert(0, str(ROOT / "geometry-web"))
++
++from tests._bridge import BridgeSession, find_bridge
++import framing_template_transport
++
++
++def run(bridge: BridgeSession, directory: Path):
++    fill = None
++
++    def ok(command):
++        result = bridge.command(command)
++        if result.get("ok") is not True:
++            raise AssertionError("U4_SESSION_FIXTURE_COMMAND: " + repr(result))
++        return result
++
++    def packet(command, value):
++        path = directory / "packet.json"
++        path.write_text(json.dumps(value, ensure_ascii=False), encoding="utf-8")
++        return bridge.command(command + " " + str(path))
++
++    def batch(family, operations):
++        result = packet(family + "-preview", {
++            "schema": family + "-transaction/1",
++            "expectedRevision": ok("engineering-read")["revision"],
++            "operations": operations,
++        })
++        if result.get("ok") is not True or result.get("preview", {}).get("valid") is not True:
++            raise AssertionError("U4_SESSION_FIXTURE_CANDIDATE: " + repr(result))
++        return ok(family + "-confirm " + str(result["preview"]["token"]))
++
++    def state():
++        return {
++            "world": ok("dump")["text"],
++            "revision": ok("engineering-read")["revision"],
++            "ids": ok("newid"),
++        }
++
++    def dispatch(request):
++        nonlocal fill
++        operation = request["operation"]
++        if operation == "seed":
++            value = request["value"]
++            width, height = value["width"], value["height"]
++            ok("reset")
++            ok(f"line surface 1 origin 0 0 2500 u +x v +y outline 0,0 {width},0 {width},{height} 0,{height}")
++            batch("engineering", [
++                {"op": "publish-material", "value": {
++                    "id": "u4-board", "version": 1, "name": "U4 已確認板材",
++                    "kind": "panel", "width": 915, "length": 1830, "thickness": "6",
++                }},
++                {"op": "put-parameter", "value": {
++                    "id": 90, "name": "U4 承接", "fields": [
++                        {"id": 1, "name": "X", "type": "dimension", "input": "8"},
++                    ],
++                }},
++            ])
++            finish = {
++                "id": 7, "name": "U4 已確認完成面", "boundaryId": 1,
++                "frame": {"origin": [0, 0, 2500], "U": "+X", "V": "+Y", "N": "+Z"},
++                "structureSide": 1, "obstacles": [],
++            }
++            fill = {
++                "id": 9, "finishSurfaceId": 7, "panel": {"id": "u4-board", "version": 1},
++                "lengthAlong": "v", "origin": [0, 0], "gap": 2, "pattern": "stagger",
++                "stagger": {"axis": "v", "value": value["offset"]},
++                "threshold": {"parameterId": 90, "fieldId": 1},
++            }
++            batch("panel-fill", [
++                {"op": "put-finish-surface", "value": finish},
++                {"op": "put-panel-fill", "value": fill},
++                {"op": "put-derived-placement", "value": {"id": 12, "fillId": 9, "h": 33}},
++            ])
++            ok("line grid 14 on 12 from-fill 9 main-along v")
++            return state()
++        if operation == "set-offset":
++            if fill is None:
++                raise ValueError("seed must precede set-offset")
++            fill = {**fill, "stagger": {"axis": "v", "value": request["value"]}}
++            batch("panel-fill", [{"op": "put-panel-fill", "value": fill}])
++            return state()
++        if operation == "state":
++            return state()
++        if operation == "command":
++            return bridge.command(request["value"])
++        if operation == "post":
++            mode = request["url"].removeprefix("/framing-template/")
++            body = json.dumps(request["value"], ensure_ascii=False).encode("utf-8")
++            def ask_bridge(command):
++                return json.dumps(bridge.command(command), ensure_ascii=False).encode("utf-8")
++            return json.loads(framing_template_transport.request(body, ask_bridge, mode=mode))
++        raise ValueError("unknown operation: " + str(operation))
++
++    for line in sys.stdin:
++        try:
++            result = dispatch(json.loads(line))
++        except Exception as error:
++            traceback.print_exc(file=sys.stderr)
++            result = {"helperError": {"type": type(error).__name__, "message": str(error)}}
++        print(json.dumps(result, ensure_ascii=False), flush=True)
++
++
++if __name__ == "__main__":
++    try:
++        with tempfile.TemporaryDirectory(prefix="u4-session-") as temporary:
++            with BridgeSession(find_bridge(), cwd=temporary) as native:
++                run(native, Path(temporary))
++    except Exception as error:
++        traceback.print_exc(file=sys.stderr)
++        print(json.dumps({"helperError": {"type": type(error).__name__, "message": str(error)}},
++                         ensure_ascii=False), flush=True)
++        sys.exit(2)
+diff --git a/tests/suites.d/node__u4_existing_stagger_session.json b/tests/suites.d/node__u4_existing_stagger_session.json
+new file mode 100644
+--- /dev/null
++++ b/tests/suites.d/node__u4_existing_stagger_session.json
+@@ -0,0 +1,26 @@
++{
++  "execution": {
++    "cmd": [
++      "--test",
++      "--test-reporter=spec",
++      "tests/test_u4_existing_stagger_session.js"
++    ],
++    "extra_env": {},
++    "kind": "node-test",
++    "label": "tests/test_u4_existing_stagger_session.js",
++    "needs": [
++      "bridge"
++    ],
++    "needs_node": true,
++    "timeout": 300
++  },
++  "expected": {
++    "mode": "pending-ci-census"
++  },
++  "files": [
++    "tests/test_u4_existing_stagger_session.js"
++  ],
++  "name": "node:u4_existing_stagger_session",
++  "order": "new/node__u4_existing_stagger_session",
++  "schema": "geometry-native-suite/1"
++}
+diff --git a/tests/suites.d/py__test_r03_u4_oracle.json b/tests/suites.d/py__test_r03_u4_oracle.json
+new file mode 100644
+--- /dev/null
++++ b/tests/suites.d/py__test_r03_u4_oracle.json
+@@ -0,0 +1,24 @@
++{
++  "execution": {
++    "cmd": [
++      "{python}",
++      "{root}/tests/_unittest_runner.py",
++      "{root}/tests/test_r03_u4_oracle.py"
++    ],
++    "extra_env": {},
++    "kind": "unittest",
++    "label": "tests/test_r03_u4_oracle.py",
++    "needs": [],
++    "needs_node": false,
++    "timeout": 1200
++  },
++  "expected": {
++    "mode": "pending-ci-census"
++  },
++  "files": [
++    "tests/test_r03_u4_oracle.py"
++  ],
++  "name": "py:test_r03_u4_oracle",
++  "order": "new/py__test_r03_u4_oracle",
++  "schema": "geometry-native-suite/1"
++}
+diff --git a/tests/suites.d/py__test_u4_stagger_existing_fill.json b/tests/suites.d/py__test_u4_stagger_existing_fill.json
+new file mode 100644
+--- /dev/null
++++ b/tests/suites.d/py__test_u4_stagger_existing_fill.json
+@@ -0,0 +1,26 @@
++{
++  "execution": {
++    "cmd": [
++      "{python}",
++      "{root}/tests/_unittest_runner.py",
++      "{root}/tests/test_u4_stagger_existing_fill.py"
++    ],
++    "extra_env": {},
++    "kind": "unittest",
++    "label": "tests/test_u4_stagger_existing_fill.py",
++    "needs": [
++      "bridge"
++    ],
++    "needs_node": false,
++    "timeout": 1200
++  },
++  "expected": {
++    "mode": "pending-ci-census"
++  },
++  "files": [
++    "tests/test_u4_stagger_existing_fill.py"
++  ],
++  "name": "py:test_u4_stagger_existing_fill",
++  "order": "new/py__test_u4_stagger_existing_fill",
++  "schema": "geometry-native-suite/1"
++}
+diff --git a/tests/test_r03_u4_oracle.py b/tests/test_r03_u4_oracle.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_r03_u4_oracle.py
+@@ -0,0 +1,208 @@
++"""U4：獨立板邊／來源／共同記號 oracle 的正例與真幾何負控。"""
++import ast
++from copy import deepcopy
++import importlib.util
++from itertools import product
++from pathlib import Path
++import unittest
++
++
++ROOT = Path(__file__).resolve().parents[1]
++DIRECTORY = ROOT / "geometry-core/framing-template/oracle"
++
++
++def load(name):
++    spec = importlib.util.spec_from_file_location(name, DIRECTORY / (name + ".py"))
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++oracle = load("u4_stagger_oracle")
++checker = load("u4_stagger_checker")
++
++
++class U4OracleTests(unittest.TestCase):
++    def setUp(self):
++        self.case = oracle.example_case()
++
++    def result(self):
++        value = oracle.evaluate(self.case)
++        self.assertEqual(value["status"], "geometry_ok", value)
++        return value
++
++    def codes(self, result):
++        return {row["code"] for row in checker.check(self.case, result)}
++
++    def test_half_pitch_80_members_and_thirteen_common_guides(self):
++        value = self.result()
++        self.assertEqual(len(value["members"]), 80)
++        self.assertEqual([m["coordinate"] for m in value["marks"]],
++                         [181, 363, 548, 730, 1097, 1282, 1464, 1649,
++                          2016, 2198, 2383, 2565, 2932])
++        self.assertEqual(value["independent_failures"], [])
++        self.assertFalse(value["product_authorized"])
++        self.assertEqual(value["native_world_validation"], "not_run")
++
++    def test_one_mm_offset_rejects_preserving_every_conflicting_mark(self):
++        self.case["delta"] = 1
++        value = oracle.evaluate(self.case)
++        self.assertEqual(value["status"], "rejected")
++        hits = [r for r in value["independent_failures"] if r["code"] == "U4_I11_COLLISION"]
++        self.assertTrue(any(r["centers"] == [363, 364] for r in hits))
++        self.assertIn(363, [r["coordinate"] for r in value["marks"]])
++        self.assertIn(364, [r["coordinate"] for r in value["marks"]])
++
++    def test_terminal_merge_split_conflict_is_not_silently_coalesced(self):
++        self.case["bounds"][3] = 3301
++        value = oracle.evaluate(self.case)
++        self.assertEqual(value["status"], "rejected")
++        hits = [r for r in value["independent_failures"] if r["code"] == "U4_I11_COLLISION"]
++        self.assertTrue(any(r["centers"] == [3114, 3117] for r in hits), hits)
++
++    def test_both_axes_all_corners_and_negative_bands(self):
++        for axis, start in product((0, 1), product((False, True), repeat=2)):
++            with self.subTest(axis=axis, start=start):
++                case = oracle.example_case()
++                case["length_axis"] = case["stagger_axis"] = axis
++                case["start_max"] = list(start)
++                if axis == 0:
++                    case["bounds"] = [0, 0, 3000, 3740]
++                    case["panel"] = [1830, 915]
++                value = oracle.evaluate(case)
++                self.assertEqual(value["status"], "geometry_ok", value["independent_failures"])
++                self.assertEqual(len(value["members"]), 80)
++                if start[1-axis]:
++                    self.assertTrue(any(p["band"] < 0 for p in value["panels"]))
++        self.case["start_max"][0] = True
++        value = self.result()
++        self.assertIn(dict(board=[-1, -1], band=-1, rect=[1908, 0, 2823, 914]), value["panels"])
++
++    def test_negative_half_pitch_has_same_geometry_but_preserves_signed_source(self):
++        positive = self.result()
++        self.case["delta"] = -916
++        negative = self.result()
++        self.assertEqual(oracle.geometry_rows(positive), oracle.geometry_rows(negative))
++        self.assertNotEqual(positive["panels"], negative["panels"])
++        self.assertNotEqual([m["source"] for m in positive["members"]],
++                            [m["source"] for m in negative["members"]])
++
++    def test_removed_odd_band_short_seam_reports_real_board_edge_and_zero_depth(self):
++        value = self.result()
++        value["members"] = [m for m in value["members"] if not
++                            (m["kind"] == 4 and m["source"]["band"] == 1 and m["center"] == 915)]
++        hits = checker.check(self.case, value)
++        self.assertTrue(any(r["code"] == "U4_PANEL_EDGE_SUPPORT" and r["board"] == [1, -1]
++                            and r["axis"] == "v" and r["coordinate"] == 914
++                            and r["range"] == [930, 1820] and r["actual_depth"] == 0 for r in hits), hits)
++        self.assertIn("U4_BOARD_SEAM_MEMBER_MISSING", {r["code"] for r in hits})
++
++    def test_removed_one_cross_common_mark_fails_c9(self):
++        value = self.result()
++        target = next(m for m in value["members"] if m["kind"] == 3 and m["center"] == 181)
++        value["members"].remove(target)
++        self.assertIn("U4_C9_COMMON_MARK_MISSING", self.codes(value))
++
++    def test_split_main_and_unfixed_secondary_do_not_pass(self):
++        value = self.result()
++        main = next(m for m in value["members"] if m["kind"] == 1)
++        main["rect"][3] -= 1
++        main["length"] -= 1
++        codes = self.codes(value)
++        self.assertIn("U4_MEMBER_SOURCE_OR_WHOLE_SPAN", codes)
++        self.assertIn("U4_TRUE_END_SUPPORT", codes)
++        value = self.result()
++        secondary = next(m for m in value["members"] if m["kind"] == 4)
++        secondary["rect"][0] += 1
++        secondary["length"] -= 1
++        self.assertIn("U4_TRUE_END_SUPPORT", self.codes(value))
++
++    def test_candidate_panel_reports_cannot_remove_input_obligations(self):
++        value = self.result()
++        value["panels"] = []
++        value["members"] = [m for m in value["members"] if m["kind"] != 4]
++        codes = self.codes(value)
++        self.assertIn("U4_PANEL_INVENTORY", codes)
++        self.assertIn("U4_PANEL_EDGE_SUPPORT", codes)
++
++    def test_forged_band_and_mark_origin_are_rejected(self):
++        value = self.result()
++        short = next(m for m in value["members"] if m["kind"] == 4 and m["source"]["band"] == 1)
++        short["source"]["band"] = 0
++        self.assertIn("U4_MEMBER_SOURCE_OR_WHOLE_SPAN", self.codes(value))
++        value = self.result()
++        mark = next(m for m in value["members"] if m["kind"] == 3)
++        mark["source"]["anchor"] += 1
++        self.assertIn("U4_MEMBER_SOURCE_OR_WHOLE_SPAN", self.codes(value))
++
++    def test_boolean_band_and_forged_band_report_are_not_exact_sources(self):
++        value = self.result()
++        short = next(m for m in value["members"] if m["kind"] == 4 and m["source"]["band"] == 1)
++        short["source"]["band"] = True
++        self.assertIn("U4_MEMBER_SOURCE_OR_WHOLE_SPAN", self.codes(value))
++        value = self.result()
++        value["bands"][1]["seams"][0]["coordinate"] += 1
++        self.assertIn("U4_BAND_REPORT", self.codes(value))
++
++    def test_exact_rational_threshold_is_not_rounded(self):
++        self.case["threshold"] = dict(num=12, den=1)
++        self.result()
++        self.case["threshold"] = dict(num=25, den=2)
++        value = oracle.evaluate(self.case)
++        self.assertEqual(value["status"], "rejected")
++        hits = [r for r in value["independent_failures"] if r["code"] == "U4_PANEL_EDGE_SUPPORT"]
++        self.assertTrue(hits)
++        self.assertTrue(any(r["actual_depth"] == 12 and r["required"] == dict(num=25, den=2) for r in hits))
++
++    def test_capacity_refusal_keeps_complete_candidate_and_no_truncation(self):
++        self.case["limits"]["guides"] = 12
++        value = oracle.evaluate(self.case)
++        self.assertEqual(value["status"], "rejected")
++        self.assertEqual(len(value["marks"]), 13)
++        self.assertEqual(len(value["members"]), 80)
++        self.assertIn("U4_GUIDE_CAPACITY", {r["code"] for r in value["diagnostics"]})
++
++    def test_illegal_zero_pitch_multiple_primary_axis_and_boolean_delta_refuse(self):
++        for delta in (0, 1832, -1832, True, 1.5):
++            with self.subTest(delta=delta):
++                case = deepcopy(self.case)
++                case["delta"] = delta
++                result = oracle.evaluate(case)
++                self.assertEqual(result["status"], "rejected")
++                self.assertEqual(result["independent_check_status"], "not_constructed")
++        self.case["stagger_axis"] = 0
++        self.assertEqual(oracle.evaluate(self.case)["diagnostics"],
++                         [dict(code="U4_STAGGER_PRIMARY_AXIS_UNSUPPORTED")])
++
++    def test_short_seam_coordinate_union_obeys_existing_axis_capacity(self):
++        self.case["bounds"][3] = 61000
++        self.case["maximum"] = 100000
++        value = oracle.evaluate(self.case)
++        self.assertEqual(value["status"], "rejected")
++        self.assertEqual(max(len(b["seams"]) for b in value["bands"]), 33)
++        self.assertEqual(len({s["coordinate"] for b in value["bands"] for s in b["seams"]}), 66)
++        self.assertEqual(len(value["members"]), 173)
++        self.assertEqual(value["marks"], [])
++        self.assertIn("U4_SEAM_CAPACITY", {r["code"] for r in value["diagnostics"]})
++        value["diagnostics"] = []
++        self.assertIn("U4_SEAM_CAPACITY", self.codes(value))
++
++    def test_checker_has_no_generator_or_legacy_import_and_does_not_mutate(self):
++        source = (DIRECTORY / "u4_stagger_checker.py").read_text(encoding="utf-8")
++        names = []
++        for node in ast.walk(ast.parse(source)):
++            if isinstance(node, ast.Import):
++                names.extend(alias.name for alias in node.names)
++            elif isinstance(node, ast.ImportFrom):
++                names.append(node.module)
++            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
++                self.assertNotIn(node.func.id, ("eval", "exec", "__import__"))
++        self.assertEqual(names, ["__future__", "itertools"])
++        value = self.result()
++        before = deepcopy((self.case, value))
++        checker.check(self.case, value)
++        self.assertEqual((self.case, value), before)
++
++
++if __name__ == "__main__":
++    unittest.main(verbosity=2)
+diff --git a/tests/test_u4_existing_stagger_session.js b/tests/test_u4_existing_stagger_session.js
+new file mode 100644
+--- /dev/null
++++ b/tests/test_u4_existing_stagger_session.js
+@@ -0,0 +1,156 @@
++'use strict';
++// Real bridge + shipping Python transport + production Session. The VM fixture
++// supplies project/lease ownership only; it does not supply geometry answers.
++const {test} = require('node:test');
++const assert = require('node:assert/strict');
++const {spawn} = require('node:child_process');
++const {createInterface} = require('node:readline');
++const path = require('node:path');
++const {fixture} = require('./fixtures/reference_workspace_vm.cjs');
++const F = require('../geometry-web/framing-recipes.js');
++const {Session} = require('../geometry-web/framing-template-session.js');
++const PanelFill = require('../geometry-web/panel-fill-adapter.js');
++
++const existing = Object.freeze({fillId: 9, hostId: 12, gridId: 14});
++const sources = Object.freeze({panel: {id: 'u4-board', version: 1}, threshold: {parameterId: 90, fieldId: 1}});
++const material = Object.freeze({boundary: 'rc', timber: 'literal'});
++const room = Object.freeze({width: 3740, height: 3000});
++const acceptedOffset = 916;
++const rejectedOffset = 1;
++
++function native(t) {
++  const child = spawn(process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3'),
++    ['-B', path.join(__dirname, 'helpers/u4_session_bridge.py')], {stdio: ['pipe', 'pipe', 'pipe']});
++  let errors = '', waiting = null, exited = false;
++  const output = createInterface({input: child.stdout});
++  child.stderr.on('data', bytes => { errors += bytes.toString(); });
++  output.on('line', line => {
++    const pending = waiting; waiting = null;
++    if (!pending) return;
++    try {
++      const value = JSON.parse(line);
++      if (value.helperError) throw Error('U4_SESSION_INFRASTRUCTURE: ' + JSON.stringify(value.helperError) + '\n' + errors);
++      pending.resolve(value);
++    } catch (error) { pending.reject(error); }
++  });
++  const stop = reason => {
++    exited = true;
++    if (waiting) { waiting.reject(Error('U4_SESSION_BRIDGE_EXIT: ' + reason + '\n' + errors)); waiting = null; }
++  };
++  child.on('error', error => stop(error.message));
++  child.on('exit', (code, signal) => stop('code=' + code + ' signal=' + signal));
++  t.after(async () => {
++    child.stdin.end();
++    if (!exited) await new Promise(resolve => {
++      const timeout = setTimeout(() => { child.kill(); resolve(); }, 1000);
++      child.once('exit', () => { clearTimeout(timeout); resolve(); });
++    });
++    output.close();
++  });
++  const request = value => {
++    if (waiting || exited) throw Error('U4_SESSION_PROTOCOL: bridge requests must be serial and live');
++    return new Promise((resolve, reject) => {
++      waiting = {resolve, reject}; child.stdin.write(JSON.stringify(value) + '\n');
++    });
++  };
++  return {
++    seed: offset => request({operation: 'seed', value: {...room, offset}}),
++    setOffset: value => request({operation: 'set-offset', value}),
++    state: () => request({operation: 'state'}),
++    command: value => request({operation: 'command', value}),
++    post: (url, value) => request({operation: 'post', url, value}),
++  };
++}
++
++async function ready(t, offset) {
++  const bridge = native(t); await bridge.seed(offset);
++  const f = await fixture(); f.env.connection.session = 'u4-native-session';
++  const session = new Session({host: f.w, transport: bridge, boundaryId: 1, template: F.TEMPLATES.find(t => t.version === 2)});
++  await session.open();
++  session.save(F.create('u4', '沿用已確認交丁', {...F.DEFAULTS}, {corner: 'min-min', lengthAlong: 'v'}, 2));
++  session.selectSource(1, material, sources, existing);
++  return {bridge, session, ...f};
++}
++
++function chain(world) {
++  return world.split('\n').filter(line => /^(finish-surface|panel-fill|derived-placement|grid) /.test(line));
++}
++
++test('U4_SESSION_REAL_STAGGER reuses the exact R02 chain, cancels without writes and confirms one native history entry', {timeout: 30000}, async t => {
++  const {bridge, session, w} = await ready(t, acceptedOffset);
++  const before = await bridge.state(), saved = structuredClone(w.readFeatureAttachment(F.KIND));
++  assert.deepEqual(session.payload().existing, existing);
++  let preview;
++  try { preview = await session.preview(); }
++  catch (error) { assert.fail('U4_SESSION_ACCEPTS_CONFIRMED_STAGGER: ' + error.message); }
++  assert.equal(session.phase, 'confirmable');
++  assert.deepEqual(preview.existing, existing, 'U4_SESSION_EXACT_NATIVE_CHAIN');
++  assert.ok(preview.members.length > 0 && preview.members.every(m => m.geometry.surface === existing.hostId));
++  assert.deepEqual(await bridge.state(), before, 'U4_SESSION_PREVIEW_ZERO_WRITE');
++  await session.cancel();
++  assert.equal(session.pending, false, 'U4_SESSION_CANCEL_RELEASES_LEASE');
++  assert.deepEqual(await bridge.state(), before, 'U4_SESSION_CANCEL_ZERO_WRITE');
++  assert.deepEqual(w.readFeatureAttachment(F.KIND), saved, 'U4_SESSION_EXISTING_FILL_NOT_IN_RECIPE');
++  const second = await session.preview();
++  assert.deepEqual(second.members, preview.members, 'U4_SESSION_CANCEL_CONSUMES_NO_IDS');
++  const result = await session.confirm();
++  assert.equal(result.ok, true);
++  assert.equal(result.history_changed, true, 'U4_SESSION_NATIVE_CONFIRM_HISTORY');
++  assert.equal(BigInt(result.revision), BigInt(before.revision) + 1n, 'U4_SESSION_ONE_NATIVE_REVISION');
++  assert.equal(session.phase, 'committed');
++  assert.equal(session.pending, false);
++  const after = await bridge.state();
++  assert.deepEqual(chain(after.world), chain(before.world), 'U4_SESSION_KEEP_CONFIRMED_FILL_BYTES');
++  assert.equal((await bridge.command('references')).timbers.length, preview.members.length);
++  assert.equal((await bridge.command('line undo')).ok, true);
++  assert.equal((await bridge.state()).world, before.world, 'U4_SESSION_UNDO_RETAINS_R02');
++  assert.equal((await bridge.command('line redo')).ok, true);
++  assert.equal((await bridge.state()).world, after.world, 'U4_SESSION_REDO_EXACT');
++  assert.equal(session.selectedSource, null, 'U4_SESSION_NO_AUTO_REBIND_AFTER_COMMIT');
++});
++
++test('U4_SESSION_REAL_REFUSAL identifies the board edge causing a jig-mark conflict, writes nothing and permits a corrected fresh selection', {timeout: 30000}, async t => {
++  const {bridge, session} = await ready(t, rejectedOffset);
++  const before = await bridge.state();
++  await assert.rejects(() => session.preview(), error => {
++    assert.equal(error.code, 'STAGGER_MARK_CONFLICT', 'U4_SESSION_NATIVE_EDGE_CODE');
++    assert.match(error.message, /位置：/);
++    assert.match(error.message, /鋪排\s*9/);
++    assert.match(error.message, /板片/);
++    assert.match(error.message, /[uv].*mm/);
++    assert.match(error.message, /原因：/);
++    assert.match(error.message, /修改：/);
++    assert.match(error.message, /交丁量/);
++    return true;
++  }, 'U4_SESSION_ACTIONABLE_STAGGER_EDGE');
++  assert.equal(session.phase, 'rejected');
++  assert.equal(session.pending, false, 'U4_SESSION_REFUSAL_RELEASES_LEASE');
++  assert.deepEqual(await bridge.state(), before, 'U4_SESSION_REFUSAL_ZERO_WRITE');
++  await assert.rejects(() => session.confirm(), /FT_NOT_CONFIRMABLE/);
++  await session.cancel();
++  assert.deepEqual(await bridge.state(), before, 'U4_SESSION_REFUSAL_CANCEL_ZERO_WRITE');
++  await bridge.setOffset(acceptedOffset);
++  await session.open(); session.select('u4');
++  assert.equal(session.selectedSource, null, 'U4_SESSION_CORRECTION_REQUIRES_RESELECT');
++  session.selectSource(1, material, sources, existing);
++  const preview = await session.preview();
++  assert.equal(preview.supportComplete, true, 'U4_SESSION_CORRECTED_NATIVE_CANDIDATE');
++  await session.cancel();
++});
++
++test('U4_ADAPTER_REAL_STAGGER retains native signed board and band keys without converting or reconstructing geometry', {timeout: 30000}, async t => {
++  const bridge = native(t); await bridge.seed(acceptedOffset);
++  const reply = await bridge.command('panel-fill-read');
++  const actual = PanelFill.contract(reply).state;
++  assert.deepEqual(actual, reply.uiContract.state, 'U4_ADAPTER_EXACT_NATIVE_STATE');
++  const fill = actual.panelFills.find(row => row.definition.id === existing.fillId);
++  assert.deepEqual(fill.definition.stagger, {axis: 'v', value: acceptedOffset});
++  assert.ok(fill.derived.tiles.some(tile => tile.i === '1' && tile.j === '-1'), 'U4_ADAPTER_NEGATIVE_BOARD_INDEX_RETAINED');
++  assert.ok(fill.derived.seamLines.some(seam => seam.axis === 'v' && seam.band === '1'), 'U4_ADAPTER_BAND_RETAINED');
++  const grid = actual.fillGrids.find(row => row.id === existing.gridId);
++  assert.equal(grid.derived.staggerAxis, 'v');
++  assert.equal(grid.derived.staggerDelta, String(acceptedOffset));
++  const broken = structuredClone(reply);
++  broken.uiContract.state.fillGrids.find(row => row.id === existing.gridId).derived.staggerDelta = acceptedOffset;
++  assert.throws(() => PanelFill.contract(broken), /來源主格索引與結構側/, 'U4_ADAPTER_NO_IMPLICIT_INTEGER_COERCION');
++});
+diff --git a/tests/test_u4_stagger_existing_fill.py b/tests/test_u4_stagger_existing_fill.py
+new file mode 100644
+--- /dev/null
++++ b/tests/test_u4_stagger_existing_fill.py
+@@ -0,0 +1,347 @@
++"""U4: true R02 stagger -> immutable R03 policy A, native candidate only.
++
++The baseline deliberately reaches a valid authored stagger fill before asserting
++the missing handoff.  No existing test, policy pin, golden or timeout is changed.
++"""
++import copy
++import importlib.util
++import json
++from pathlib import Path
++import sys
++import tempfile
++import unittest
++
++ROOT = Path(__file__).resolve().parents[1]
++sys.path.insert(0, str(ROOT))
++from tests._bridge import BridgeSession, find_bridge
++
++POLICY_A = '3641dec4060cfcf062e2f1d55f341ecb5ae5023da4a4d8a3aba2c3c4110b6d58'
++CHAIN = dict(fillId=9, hostId=12, gridId=14)
++PARAMETERS = dict(panelWidth=915, panelLength=1830, gap=2, timberWidth=27,
++                  timberDepth=33, maxSecondarySpacing=367)
++COMMON_MARKS = [181, 363, 548, 730, 1097, 1282, 1464, 1649, 2016,
++                2198, 2383, 2565, 2932]
++
++
++class StaggerExistingFill(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.binary = find_bridge()
++
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory(prefix='u4-stagger-')
++        self.addCleanup(self.tmp.cleanup)
++        self.directory = Path(self.tmp.name)
++        self.bridge = BridgeSession(self.binary, cwd=self.directory)
++        self.addCleanup(self.bridge.stop)
++        self.seed()
++
++    def ok(self, command, bridge=None):
++        result = (bridge or self.bridge).command(command)
++        self.assertIs(result.get('ok'), True, 'U4_FIXTURE_COMMAND: ' + repr(result))
++        return result
++
++    def packet(self, command, value, bridge=None):
++        path = self.directory / 'request.json'
++        path.write_text(json.dumps(value, ensure_ascii=False), encoding='utf-8')
++        return (bridge or self.bridge).command(command + ' ' + str(path))
++
++    def batch(self, family, operations):
++        result = self.packet(family + '-preview', dict(schema=family + '-transaction/1',
++            expectedRevision=self.ok('engineering-read')['revision'], operations=operations))
++        self.assertTrue(result.get('ok') and result.get('preview', {}).get('valid'),
++                        'U4_AUTHORED_R02_FIXTURE: ' + repr(result))
++        self.ok(family + '-confirm ' + str(result['preview']['token']))
++
++    def seed(self, width=3740, height=3000, x=0, y=0, corner='min-min', axis='v', delta=916):
++        self.ok('reset')
++        self.ok(f'line surface 1 origin 0 0 2500 u +x v +y outline {x},{y} {x+width},{y} {x+width},{y+height} {x},{y+height}')
++        self.batch('engineering', [
++            dict(op='publish-material', value=dict(id='u4-board', version=1, kind='panel',
++                 name='U4 明選板材', width=915, length=1830, thickness='6')),
++            dict(op='put-parameter', value=dict(id=90, name='U4 sources', fields=[
++                 dict(id=1, name='承接', type='dimension', input='8'),
++                 dict(id=2, name='同值門檻', type='dimension', input='8'),
++                 dict(id=3, name='縫寬', type='dimension', input='2'),
++                 dict(id=4, name='高度', type='dimension', input='33'),
++                 dict(id=5, name='交丁量', type='dimension', input='916')]))])
++        self.corner, self.axis = corner, axis
++        panel = [915, 1830] if axis == 'v' else [1830, 915]
++        self.finish = dict(id=7, name='U4 完成面', boundaryId=1,
++            frame=dict(origin=[0, 0, 2500], U='+X', V='+Y', N='+Z'),
++            structureSide=1, obstacles=[])
++        self.fill = dict(id=9, finishSurfaceId=7, panel=dict(id='u4-board', version=1),
++            lengthAlong=axis, origin=[x+width-panel[0] if corner.startswith('max') else x,
++                                     y+height-panel[1] if corner.endswith('max') else y],
++            gap=2, pattern='stagger', stagger=dict(axis=axis, value=delta),
++            threshold=dict(parameterId=90, fieldId=1))
++        self.batch('panel-fill', [dict(op='put-finish-surface', value=self.finish),
++            dict(op='put-panel-fill', value=self.fill),
++            dict(op='put-derived-placement', value=dict(id=12, fillId=9, h=33))])
++        self.ok('line grid 14 on 12 from-fill 9 main-along ' + axis)
++
++    def state(self):
++        return self.ok('dump')['text'], self.ok('engineering-read')['revision'], self.ok('newid')
++
++    def read(self, bridge=None):
++        return self.packet('framing-template-read', dict(schema='framing-template-read/2',
++            boundaryId=1, template=dict(id='flat-ceiling', version=2, policyFingerprint=POLICY_A)), bridge)
++
++    def request(self):
++        read = self.read()
++        self.assertIs(read.get('ok'), True, 'U4_READ_REAL_SOURCE')
++        return dict(schema='framing-template-generate/1', expectedRevision=read['revision'],
++            contextKey=read['contextKey'], definitionFingerprint=read['definitionFingerprint'],
++            boundaryId=1, on=1, template=dict(id='flat-ceiling', version=2, policyFingerprint=POLICY_A),
++            parameters=copy.deepcopy(PARAMETERS), layout=dict(corner=self.corner, lengthAlong=self.axis),
++            material=dict(boundary='rc', timber='literal'),
++            sources=dict(panel=dict(id='u4-board', version=1), threshold=dict(parameterId=90, fieldId=1)),
++            existing=copy.deepcopy(CHAIN))
++
++    def accepted(self):
++        result = self.packet('framing-template-preview', self.request())
++        self.assertTrue(result.get('ok') and result.get('preview', {}).get('valid'),
++                        'U4_STAGGER_R02_R03_ACCEPTED: ' + repr(result))
++        self.assertEqual(CHAIN, result['preview'].get('existing'), 'U4_EXACT_CHAIN_ECHO')
++        return result
++
++    def terminal(self, result, action):
++        return self.ok('framing-template-' + action + ' ' + str(result['preview']['token']) + ' ' + result['ownerKey'])
++
++    @staticmethod
++    def chain(scene):
++        return '\n'.join(line for line in scene.splitlines() if line.startswith(
++            ('finish-surface ', 'panel-fill ', 'derived-placement ', 'grid ')))
++
++    @staticmethod
++    def hand_checked_members():
++        rows = [('boundary', (0, 0, 3740, 27)), ('boundary', (0, 2973, 3740, 3000)),
++                ('rc_parallel', (0, 27, 27, 2973)), ('rc_parallel', (3713, 27, 3740, 2973))]
++        for center in [916, 1833, 2750, 3667]:
++            rows.append(('main', (center-13, 27, center+14, 2973)))
++        for band, (left, right) in enumerate([(27, 903), (930, 1820), (1847, 2737),
++                                              (2764, 3654), (3681, 3713)]):
++            for center in COMMON_MARKS:
++                rows.append(('secondary:mark', (left, center-13, right, center+14)))
++            for center in ([915, 2747] if band & 1 else [1831]):
++                rows.append(('secondary:seam', (left, center-13, right, center+14)))
++        return sorted(rows)
++
++    def test_3740x3000_half_stagger_matches_hand_checked_geometry_and_real_support(self):
++        before = self.state()
++        result = self.accepted()
++        preview = result['preview']
++        self.assertEqual(before, self.state(), 'U4_PREVIEW_ZERO_WRITE')
++        self.assertEqual(self.hand_checked_members(), sorted((m['kind'], tuple(m['rect']))
++                         for m in preview['members']), 'U4_NATIVE_EIGHTY_MEMBERS_EXACT')
++        self.assertEqual(COMMON_MARKS, preview['marks'], 'U4_COMMON_JIG_UNION_THIRTEEN')
++        self.assertEqual(80, len(preview['members']))
++        self.assertTrue(all(m['geometry']['surface'] == 12 for m in preview['members']))
++        self.assertIs(preview['supportComplete'], True)
++        self.assertIs(preview.get('panelEdgeSupportComplete'), True, 'U4_TRUE_NATIVE_EVERY_EDGE_CHECK')
++        self.assertTrue(preview['support'] and all(s['supported'] for s in preview['support']),
++                        'U4_TRUE_R43_ALL_SUBSEGMENTS_SUPPORTED')
++        staggered = [s for s in preview['support'] if s['axis'] == 'v']
++        self.assertTrue(staggered and all('band' in s for s in staggered), 'U4_TRUE_SIGNED_BAND_ECHO')
++        self.terminal(result, 'cancel')
++        self.assertEqual(before, self.state(), 'U4_CANCEL_ZERO_WRITE')
++
++    def test_confirm_one_history_undo_redo_and_fresh_native_replay_preserve_chain(self):
++        before = self.state()
++        result = self.accepted()
++        done = self.terminal(result, 'confirm')
++        self.assertEqual(int(before[1])+1, int(done['revision']), 'U4_ONE_HISTORY_STEP')
++        after = self.ok('dump')['text']
++        self.assertEqual(self.chain(before[0]), self.chain(after), 'U4_R02_DEFINITIONS_BYTE_IDENTICAL')
++        self.assertIn('band ', after, 'U4_ACTUAL_SHORT_SEAMS_RETAIN_BAND_ANCHORS')
++        self.ok('line undo')
++        self.assertEqual(before[0], self.ok('dump')['text'], 'U4_UNDO_ONLY_REMOVES_GENERATED_MEMBERS')
++        self.ok('line redo')
++        self.assertEqual(after, self.ok('dump')['text'], 'U4_REDO_EXACT')
++        scene = self.directory / 'confirmed.scene'
++        scene.write_text(after, encoding='utf-8')
++        with BridgeSession(self.binary, cwd=self.directory) as fresh:
++            self.ok('loadfile ' + str(scene), fresh)
++            self.assertEqual(after, self.ok('dump', fresh)['text'], 'U4_COLD_SCENE_EXACT')
++            self.assertEqual(0, self.read(fresh)['generatorInvocations'], 'U4_COLD_NO_GENERATOR')
++
++    def test_3301_collision_names_true_board_edge_and_preserves_world(self):
++        self.seed(height=3301)
++        before = self.state()
++        result = self.packet('framing-template-preview', self.request())
++        self.assertIs(result.get('ok'), False, 'U4_COLLIDING_MARKS_NOT_MERGED')
++        self.assertEqual('STAGGER_MARK_CONFLICT', result.get('code'), 'U4_COLLISION_CODE')
++        self.assertEqual(before, self.state(), 'U4_COLLISION_ZERO_WRITE')
++        self.assertNotIn('preview', result, 'U4_NO_PARTIAL_CANDIDATE')
++        self.assertIn('位置：', result.get('error', ''), 'U4_DIAGNOSTIC_LOCATION')
++        self.assertIn('原因：', result.get('error', ''), 'U4_DIAGNOSTIC_REASON')
++        self.assertIn('修改：', result.get('error', ''), 'U4_DIAGNOSTIC_RECOVERY')
++        edge = result.get('edge', {})
++        self.assertEqual(9, edge.get('fillId'), 'U4_DIAGNOSTIC_TYPED_FILL')
++        self.assertEqual('mark-overlap', edge.get('reason'), 'U4_COLLISION_IS_NOT_MISLABELLED_UNSUPPORTED_EDGE')
++        self.assertEqual([3114, 3117], edge.get('positions'), 'U4_ACTUAL_CONFLICT_POSITIONS')
++        self.assertEqual(2, len(edge.get('board', [])), 'U4_SIGNED_BOARD_IDENTITY')
++        self.assertEqual(2, len(edge.get('range', [])), 'U4_EXACT_BOARD_EDGE_RANGE')
++        self.assertIn(edge.get('axis'), ['u', 'v'])
++        self.assertIs(type(edge.get('band')), int)
++
++    def test_stagger_source_parameter_remains_authored_and_live(self):
++        self.fill['stagger']['value'] = dict(parameterId=90, fieldId=5)
++        self.batch('panel-fill', [dict(op='put-panel-fill', value=self.fill)])
++        before = self.state()
++        result = self.accepted()
++        self.assertEqual(self.hand_checked_members(), sorted((m['kind'], tuple(m['rect']))
++                         for m in result['preview']['members']), 'U4_PARAMETER_PHASE_SAME_VALUES')
++        self.terminal(result, 'confirm')
++        self.assertEqual(self.chain(before[0]), self.chain(self.ok('dump')['text']),
++                         'U4_PARAMETER_PHASE_NOT_REPLACED_BY_LITERAL')
++
++    def test_cancel_retry_and_capacity_have_no_hidden_writes(self):
++        before = self.state()
++        first = self.accepted()
++        self.terminal(first, 'cancel')
++        second = self.accepted()
++        self.assertEqual(first['preview']['members'], second['preview']['members'], 'U4_RETRY_IDS_EXACT')
++        self.terminal(second, 'cancel')
++        self.assertEqual(before, self.state(), 'U4_REPEATED_CANCEL_NO_IDS_OR_REVISION')
++        # The host remains empty. Four unrelated ordinary guides leave only
++        # twelve slots; the true common union needs thirteen. Capacity must not
++        # be raised, truncated, deferred until confirmation or silently shared.
++        self.ok('line spec u4_capacity_position 100')
++        for identifier in range(30, 34):
++            self.ok(f'line guide {identifier} 1 u spec:u4_capacity_position')
++        before = self.state()
++        result = self.packet('framing-template-preview', self.request())
++        self.assertIs(result.get('ok'), False, 'U4_EXISTING_GUIDE_CAPACITY_REMAINS')
++        self.assertIn('CAPACITY', result.get('error', '') + result.get('code', ''))
++        self.assertEqual(before, self.state(), 'U4_CAPACITY_ZERO_WRITE')
++
++    def test_other_seven_narrow_guards_and_wrong_stagger_axis_remain(self):
++        accepted = self.accepted()
++        self.terminal(accepted, 'cancel')
++        cases = [
++            ('gap-source', dict(op='put-panel-fill', value=dict(self.fill, gap=dict(parameterId=90, fieldId=3)))),
++            ('height-source', dict(op='put-derived-placement', value=dict(id=12, fillId=9, h=dict(kind='parameter', parameterId=90, fieldId=4)))),
++            ('second-finish', dict(op='put-finish-surface', value=dict(self.finish, id=8))),
++            ('second-fill', dict(op='put-panel-fill', value=dict(self.fill, id=10))),
++            ('different-frame', dict(op='put-finish-surface', value=dict(self.finish,
++                 frame=dict(self.finish['frame'], origin=[10, 0, 2500])))),
++            ('negative-side', dict(op='put-finish-surface', value=dict(self.finish, structureSide=-1))),
++            ('wrong-stagger-axis', dict(op='put-panel-fill', value=dict(self.fill,
++                 stagger=dict(axis='u', value=100))))]
++        for label, operation in cases:
++            with self.subTest(guard=label):
++                self.seed()
++                self.batch('panel-fill', [operation])
++                before = self.state()
++                result = self.packet('framing-template-preview', self.request())
++                self.assertIs(result.get('ok'), False, 'U4_NARROW_GUARD_' + label)
++                self.assertEqual('EXISTING_LAYOUT_MISMATCH', result.get('code'), 'U4_GUARD_CODE_' + label)
++                self.assertEqual(before, self.state(), 'U4_GUARD_ZERO_WRITE_' + label)
++        self.seed()
++        self.ok('line guide 19 12 v grid:14:u:0')
++        before = self.state()
++        result = self.packet('framing-template-preview', self.request())
++        self.assertEqual('EXISTING_CONTENT', result.get('code'), 'U4_EMPTY_HOST_STILL_REQUIRED')
++        self.assertEqual(before, self.state())
++
++    def test_outer_edges_checked_even_when_r43_has_no_effective_seam(self):
++        self.seed(width=900, height=1800)
++        self.batch('engineering', [dict(op='put-parameter', value=dict(id=90,
++            name='Explicit X30', fields=[dict(id=1, name='承接', type='dimension', input='30')]))])
++        read = self.ok('panel-fill-read')
++        derived = read['state']['panelFills'][0]['derived']
++        self.assertEqual([], derived['effectiveSeams'], 'U4_FIXTURE_R43_EMPTY_NOT_AN_ERROR')
++        before = self.state()
++        result = self.packet('framing-template-preview', self.request())
++        self.assertEqual('STAGGER_EDGE_UNSUPPORTED', result.get('code'),
++                         'U4_OUTER_EDGE_CANNOT_HIDE_BEHIND_EMPTY_R43: ' + repr(result))
++        edge = result.get('edge', {})
++        self.assertEqual('edge-support', edge.get('reason'))
++        self.assertEqual('D43 / D44 / FT1', edge.get('clause'),
++                         'U4_SUPPORT_DIAGNOSTIC_CITES_SUPPORT_NOT_COLLISION')
++        self.assertEqual([0, 0], edge.get('board'), 'U4_TRUE_SINGLE_PANEL_IDENTITY')
++        self.assertEqual(27, edge.get('actualDepth'), 'U4_ACTUAL_NATIVE_FOOTPRINT_DEPTH')
++        self.assertEqual(dict(num=30, den=1), edge.get('threshold'), 'U4_TYPED_EXACT_THRESHOLD')
++        self.assertEqual(before, self.state(), 'U4_EVERY_EDGE_FAILURE_ZERO_WRITE')
++
++    def test_narrow_skipped_span_reports_actual_uncovered_panel_edge(self):
++        self.seed(width=3720)
++        before = self.state()
++        result = self.packet('framing-template-preview', self.request())
++        self.assertEqual('STAGGER_EDGE_UNSUPPORTED', result.get('code'),
++                         'U4_NO_SHORT_BRIDGE_SUPPORT_EXEMPTION: ' + repr(result))
++        edge = result.get('edge', {})
++        self.assertEqual('edge-support', edge.get('reason'))
++        self.assertEqual(0, edge.get('actualDepth'), 'U4_MISSING_BONE_IS_ZERO')
++        self.assertEqual(4, edge.get('band'), 'U4_NARROW_LAST_SIGNED_BAND')
++        self.assertEqual(before, self.state(), 'U4_EDGE_FAILURE_ZERO_WRITE')
++
++    def test_one_mm_thresholds_isolated_coincidences_and_eight_layouts_match_oracle(self):
++        spec = importlib.util.spec_from_file_location('u4_oracle_native',
++            ROOT / 'geometry-core/framing-template/oracle/u4_stagger_oracle.py')
++        oracle = importlib.util.module_from_spec(spec)
++        spec.loader.exec_module(oracle)
++        cases = []
++        for delta in [39, 40, 41, 42, 337, 338, 393, 394, 915, 916, 917,
++                      1127, 1128, 1129, 1464, 1465, 1466, -40, -41, -916]:
++            case = oracle.example_case()
++            case['delta'] = delta
++            cases.append(case)
++        for axis in [0, 1]:
++            for corner in [[False, False], [False, True], [True, False], [True, True]]:
++                case = oracle.example_case()
++                case['length_axis'] = case['stagger_axis'] = axis
++                case['panel'] = [915, 1830] if axis else [1830, 915]
++                width, height = (3740, 3000) if axis else (3000, 3740)
++                case['bounds'] = [-1200, 3300, -1200+width, 3300+height]
++                case['start_max'] = corner
++                cases.append(case)
++        kinds = ['boundary', 'main', 'rc_parallel', 'secondary:mark', 'secondary:seam']
++        for case in cases:
++            with self.subTest(delta=case['delta'], axis=case['length_axis'], corner=case['start_max']):
++                expected = oracle.evaluate(case)
++                x, y, x1, y1 = case['bounds']
++                corner = '-'.join('max' if value else 'min' for value in case['start_max'])
++                self.seed(x1-x, y1-y, x, y, corner, 'uv'[case['length_axis']], case['delta'])
++                before = self.state()
++                actual = self.packet('framing-template-preview', self.request())
++                self.assertEqual(expected['status'] == 'geometry_ok', bool(actual.get('ok')),
++                                 'U4_ONE_MM_ORACLE_STATUS: ' + repr(actual))
++                self.assertEqual(before, self.state(), 'U4_SCAN_PREVIEW_ZERO_WRITE')
++                if actual.get('ok'):
++                    projected = sorted((kinds[m['kind']], tuple(m['rect']), m['length']) for m in expected['members'])
++                    self.assertEqual(projected, sorted((m['kind'], tuple(m['rect']), m['length'])
++                                     for m in actual['preview']['members']), 'U4_ORACLE_EVERY_MEMBER_VALUE')
++                    self.assertEqual([row['coordinate'] for row in expected['marks']], actual['preview']['marks'])
++                    self.terminal(actual, 'cancel')
++                else:
++                    self.assertIn(actual.get('code'), ['STAGGER_MARK_CONFLICT', 'STAGGER_SEAM_CONFLICT', 'STAGGER_EDGE_UNSUPPORTED'])
++                    self.assertEqual(9, actual.get('edge', {}).get('fillId'), 'U4_SCAN_REFUSAL_HAS_TRUE_EDGE')
++
++    def test_straight_self_created_and_existing_chain_are_identical_native_paths(self):
++        self.fill = {k: v for k, v in self.fill.items() if k != 'stagger'}
++        self.fill['pattern'] = 'straight'
++        self.batch('panel-fill', [dict(op='put-panel-fill', value=self.fill)])
++        reused = self.packet('framing-template-preview', self.request())
++        self.assertIs(reused.get('ok'), True, 'U4_EXISTING_STRAIGHT_PATH')
++        canonical = lambda result: sorted((m['kind'], tuple(m['rect']), m['length'], m['A'], m['B'])
++                                         for m in result['preview']['members'])
++        expected = canonical(reused)
++        self.terminal(reused, 'cancel')
++        scene = '\n'.join(line for line in self.ok('dump')['text'].splitlines()
++                          if not line.startswith(('finish-surface ', 'panel-fill ', 'derived-placement ', 'grid '))) + '\n'
++        self.ok('reset')
++        path = self.directory / 'ordinary-source.scene'
++        path.write_text(scene, encoding='utf-8')
++        self.ok('loadfile ' + str(path))
++        request = self.request()
++        del request['existing']
++        own = self.packet('framing-template-preview', request)
++        self.assertIs(own.get('ok'), True, 'U4_SELF_CREATED_STRAIGHT_PATH: ' + repr(own))
++        self.assertEqual(expected, canonical(own), 'U4_TWO_REAL_NATIVE_PATHS_SAME_LAYOUT_SAME_FRAMING')
++        self.terminal(own, 'cancel')
++
++
++if __name__ == '__main__':
++    unittest.main(verbosity=2)
