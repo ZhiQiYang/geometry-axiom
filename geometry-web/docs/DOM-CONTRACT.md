@@ -1,17 +1,17 @@
 # DOM 合約(測試依賴清單)
 
-## 2026-11-29 確認後骨架唯讀呈現 W1／A2（候選，L2；未登錄 canvas 段）
+## 2026-12-02 確認後骨架唯讀呈現 W1／A2（L2；正式段 P5121，G2 補充段 P5344 待量測）
 
 - 物件卡 `.ocard[data-kind="boundary"|"placement"]` 的預覽區內，`g.oc-skeleton[data-skeleton-card="<kind>:<id>"]` 畫出派生宿主上全部已確認角材：
   `rect[data-skeleton-visual]` 只供顯示（`pointer-events:none`），`rect.oc-skeleton-hit[data-skeleton-timber="<timber id>"]` 是命中目標。
-  宿主卡用宿主 UV；來源面卡經兩個 frame 的世界座標換算（R41：板背 (u, s·v)），不假設 +1。
+  宿主卡用宿主 UV；來源面卡直接用原生 `sourceVSign` 作 R41 的 (u, v) → (u, s·v) 映射，不假設 +1，也不取同邊界上其他一般 placement 的 frame。
 - 單擊命中目標 = 選取該卡並記 `oc.skeletonPick`（與面內 `fe.timberSelection` 無關）；檢查器 `#inspectorContent [data-skeleton-inspector="<id>"]`
   只顯示 `[data-skeleton-length]`、`[data-skeleton-section]`、角色與 `[data-skeleton-source]`（角材→派生宿主→鋪排→完成面→來源面）。
   選取後捲入視野；任何選取變更（含從物件清單改選）都清除所選的一支。
-- **D16 決定 A（2026-11-29 使用者拍板，#512 7254126737）**：支數 `[data-skeleton-count]` 與構件清單 `[data-skeleton-list] [data-skeleton-member]` 併入既有 `#mainFaceTechnicalDetails`「詳細資料」，不另設常駐骨架區塊；逐支選取是重疊或窄版時的替代路徑。卡片含骨架清單時，「詳細資料」的展開狀態在檢查器重繪後保留（`oc.skeletonListOpen`）。只有選中單支時才多出暫時唯讀的 `[data-skeleton-inspector]` 區塊。
-- 來源面沒有一般 placement 時，來源面卡改用原生 `sourceVSign` 把板背 (u, v) 映回 (u, s·v)。
+- **D16 決定 A（2026-11-29 使用者拍板，#512 7254126737）**：支數 `[data-skeleton-count]` 與構件清單 `[data-skeleton-list] [data-skeleton-member]` 併入既有 `#mainFaceTechnicalDetails`「詳細資料」，不另設常駐骨架區塊；逐支選取是重疊或窄版時的替代路徑。卡片含骨架清單時，「詳細資料」的展開狀態依專案識別與 `<kind>:<id>` 分別記錄，在該卡的檢查器重繪後保留；其他卡片或新專案的同號卡不沿用它的展開狀態。只有選中單支時才多出暫時唯讀的 `[data-skeleton-inspector]` 區塊。
+- 上述來源面映射不依賴一般 placement 是否存在；來源鏈一律是派生宿主 → 鋪排 → 完成面 → 來源邊界。
 - 唯讀：已選一支骨架時 Delete／Backspace（`ocDeleteKey`）只提示「確認後骨架為唯讀」，不刪角材、宿主或卡片；未選骨架時沿用原本刪卡行為。
-- 作者端真 Chromium 診斷：`tests/diagnostics/w1_skeleton_browser.cjs`（1400／390，確認／復原／重做／另存後新服務＋新 Chromium 冷開）；Node：`tests/test_w1_skeleton_presentation.js`。
+- 正式 canvas：`geometry-web/canvas_sections/P5121.js`（1400／390，確認後讀取、命中選取、Delete 零寫入與讀取失敗）；`P5344.js` 補 390 px 既有控制可點及依卡片展開狀態，宣告維持 candidate，待正式量測。作者端診斷 `tests/diagnostics/w1_skeleton_browser.cjs` 另含復原／重做與新服務＋新 Chromium 冷開；Node：`tests/test_w1_skeleton_presentation.js`、`tests/test_g2_w1_followup.js`。候選段與 Node 通過不等同 L4。
 
 ## 2026-11-27 派生宿主 A1 v3（候選，P2055）
 
@@ -110,6 +110,14 @@ S2 接續：`#igBoundarySection/#igBoundaryView` 是右側 `#igBindingForm` 第 
 - 3D 建模：`#smClose` 在左並保留返回畫布動作；歡迎區只常顯示 `#smWelcomeTry` 主要範例，原三個範例 ID 搬入 `#smOtherExamples` disclosure。唯一三步 trail 保留編號，移除各節重複編號。沒有結果時收起 `.sm-view-tools`、`#smViewDirection`、`.sm-display-options` 與 `.sm-metrics`；真預覽／已保存結果才顯示，設定變更仍標舊預覽並禁止未重新核對的建立。保留既有 ≤900px 短高度版面及 #119 完整性診斷，不以排版修正代替真預覽／建立／保存重開。
 
 新增實際掛點是 `#faceComponentSwitch`、`[data-component-tab]`、`#faceTimberSchedule`、`#spacePlanMetrics`、`[data-plan-grid]`、`data-plan-grid-step`、`.v3-annotation-layer` 及 `#smOtherExamples`；採納規格中的 `spacePlanReadout` 等提議名稱不冒充現行 DOM。既有 DOM ID、幾何來源、預覽／確認／取消、保存與 Undo/Redo 契約不變。正式整合閘門及本輪實跑結果另記，局部 source／probe 不代替完整 CDP／Space。
+
+### 18-3 手機操作控制的遮擋補正（來源契約；真 Chromium 待驗）
+
+面內寬度 ≤560px 時，原 `#workspaceProjectActions` 排到同一 `.object-workspace-actions` 橫向捲動列前端；檔案、保存、歷史、面板與回報仍使用原節點及事件。沒有另加檔案入口或常駐說明，也不縮小既有控制。
+
+主畫布寬度 ≤680px 的普通選取顯示底部檢查器後，`renderInspector()` 在版面更新完成後呼叫既有取景路徑；`keepObjectVisible()` 以相交且有尺寸的檢查器上緣及原縮放列共同限制卡片下緣。可容納的卡片含原 `.card-enter`「進入」留在可視區。只平移相機，不改縮放、canvas-pos、幾何或歷史；拖卡、平移及框選途中不搶相機。寬版普通選取沿原行為。這不改下節正常態畫布高度；真實指標命中仍須另驗。
+
+`tests/test_b183_phone_layout.js` 在 Node 執行出貨取景函式與 CSS 來源契約，不代表瀏覽器排版或點擊已通過。
 
 ### R16 U123-H:A 正常態畫布高度（2026-11-21，來源契約；實測另記）
 
@@ -233,7 +241,7 @@ GEO-219 實際減項：移除新建 ready 與 Resume-ready 分支在同一 `#sce
 `#faceLayerList` 的 `[data-timber-id]` 列保留定位／選取與刪除；料單控制及完成尺寸移入構件→角材的唯一 `#faceTimberSchedule`，不另建清單工作區。
 `[data-schedule-timber]` 是可鍵盤操作的定位按鈕，`aria-pressed` 與畫布角材選取同步。
 `#timberScheduleScope` 明選承載面全部或當次選取的 ID 集合；`#timberScheduleUnit` 只格式化 mm/cm；
-`#timberScheduleOrder` 合併為「料單檢視」：`id`／`length` 按身分或完成長度排序，`cutting` 開啟裁切並加入當次範圍。`#timberScheduleCSV` 導出同一集合的精確 mm，
+「構件 → 角材」頂端的 `#timberScheduleCutting` 以目前料單範圍開啟裁切。`#timberScheduleOrder` 保留「料單檢視」：`id`／`length` 按身分或完成長度排序，`cutting` 開啟裁切並加入當次範圍。`#timberScheduleCSV` 導出同一集合的精確 mm，
 `#timberScheduleStatus` 顯示正式件數／失效原因。來源細節在 `.timber-schedule-source` 展開。
 數據契約與剩餘追溯限制見 [TIMBER-SCHEDULE.md](TIMBER-SCHEDULE.md)。
 
@@ -1269,7 +1277,7 @@ centerline, length, u, v, dir, side, A, B, origin, axes}}`(`json_reference_geome
 - **一致性**：常駐操作說明維持 3 塊（`.param-help`、`#paramResult`、`#paramStatus`）；`#paramQuickHint` 是輸入時才出現的即時預告，不計入。所有可點控制（含晶片、上移、移除、範本鈕、種類下拉、`summary`）最小 44px，390px 無水平溢出。樣式只用 `app.css :root` 既有 token，不載入外部字型。
 - **畫布草稿卡**（GEO-224 最後一步）：建立新卡期間畫布顯示 `.parameter-card.is-draft`（虛線外框、右上角「草稿」標），內容跟著草稿欄位與試算結果更新；位置取 `nextCardPosition`（在右側欄版面定案之後才排，並平移視圖使草稿完整落在未被欄遮住的畫布內），確認時以同一組座標寫入真卡的 canvas-pos，所以真卡落在草稿卡的位置；不寫 canvas-pos、不進 `oc.parameters`、不影響保存內容與歷史，不可選取、不畫關係線；捨棄或確認後消失。
 - **測試**：`parameter_workflow_test.js`（P76）新增斷言（第二輪追加：多層循環與草稿 token 建邊、草稿位置＝真卡位置、選中卡不被右欄遮住、離開路徑清 class、特殊字元、過期回應、可及名稱、多筆違規與訊息解析、窄畫面面板高度、輸入法 Enter）：範本鈕與 `aria-pressed`、快速輸入預告與 Enter、每欄核心值、`=1/0` 只標該欄且不可套用、循環來源不出現於晶片、點晶片後試算成功、1280px 右側固定欄與頁尾可見（含離開後其他檢視器仍在下方）、390px 控制項 ≥44px 且無水平溢出、草稿卡出現／消失且不進保存內容。
-- GEO-227：參數編輯時同一張 `#paramGridLesson` 放在 `#canvasViewport`（不進 `#parameterEditor`，避免把 `#paramFields` 擠出窄畫面可視區），並避開上方繪圖工具。寬度 ≤900px 且展開時改為貼在視窗下方。知道了之後只留 `#paramGridLessonOpen`，窄螢幕時這顆鈕留在畫布內。圖解不是第四塊常駐說明。圖上的欄名、預設值、第二張的寬（預設寬 × 4/3）與來源控制的無障礙名稱，畫的時候向 `ParameterUI.panelTemplate`、`sourceControl` 標記與 `InfiniteGridWorkspace.lessonSurface` 讀；卡片標題向 `#btnNewParameter strong` 讀。`FeatureLessons.check()` 對不上時以教學 id `param-grid` 失敗。
+- GEO-227：參數編輯時同一張 `#paramGridLesson` 放在 `#canvasViewport`（不進 `#parameterEditor`，避免把 `#paramFields` 擠出窄畫面可視區），並避開上方繪圖工具。寬度 ≤900px 且展開時，以剩餘畫布為定位及高度上限，內容沿原圖解卡捲動；不得再固定到視窗底部，蓋住下方表單的重新試算、確認或返回。知道了之後只留 `#paramGridLessonOpen`，窄螢幕時這顆鈕留在畫布內。圖解不是第四塊常駐說明。圖上的欄名、預設值、第二張的寬（預設寬 × 4/3）與來源控制的無障礙名稱，畫的時候向 `ParameterUI.panelTemplate`、`sourceControl` 標記與 `InfiniteGridWorkspace.lessonSurface` 讀；卡片標題向 `#btnNewParameter strong` 讀。`FeatureLessons.check()` 對不上時以教學 id `param-grid` 失敗。
 
 ## GEO-214 舊有限網格相容介面
 
@@ -1351,3 +1359,12 @@ DSL、工程規格、參數卡及斷面工作區沿同一 `appendSectionProfileI
 - `panel_fill_grid_workflow_test.js` 為 `cdp_test.js` 的 **P1284** 外掛，緊接既有 **P128**、先於 P353／P359；P359 仍是最後一段。新段需由原 full CDP 實跑產生 golden，再連同 `geometry-web/canvas_shards.json` 的唯一歸屬核對。既有 P128=381 及其餘每段計數不得更改；未取得新段完整收據前，不得宣告 canvas 通過。
 
 本片沒有 PF-4 的 D29 獨立值快照、PF-6 R45 建議集合／外層可組合 builder、PF-5 空間整合。全域 `complete:false` 保留；段計數、原生／Node 測試均不是 L4 實機核對的替代品。
+
+## #386 18-3：完成面框架明設與來源往返
+
+- 新完成面的 `origin.0`～`origin.2`／`U`／`V`／`N`／`side` 全部留空，由使用者明設；不讀 `surfaces`，不從來源面的放置帶入（D41，`公理層.md:853`「位置及方向由框架明示，沒有高度預設」；決策包 2026-12-05 第 6 題第 2 項撤回原預填）。legend 維持「明設完成面框架（值快照，不會改寫投影定義）」。既有完成面沿用自己的正式框架。開表單不送寫入、預覽或確認命令；只有原有預覽／確認入口能提交。
+- `[data-pf-action="sources"]` 使用既有工程規格 modal，`#ewClose` 改用本次來源回程文字，關閉與 Escape 共用一次性的 context 所有者回呼。返回時重讀材料／參數／具名尺寸／物件與原生契約；原完成面、鋪排與宿主定義未變才保留完整原始輸入，外部變更時依目前定義重讀、不帶回（見下一項）；同一面內焦點不重複疊入導航。新建正式來源仍獨立保存，取消鋪排不撤銷它；不自動改選新面材。
+- `[data-pf-action="propose-threshold"]` 仍沿原獨立 D31 參數流程；確認或捨棄後回程保留名稱、框架、面材及其餘草稿。只有本次已確認且重讀後完全相同的尺寸欄位更新 `threshold`；其餘欄位不重設。來源操作若耗用了新定義 id，尚未建立的完成面／鋪排／宿主改用重讀的原生 `newid`；既有定義若在外部變更，依目前定義重讀並重選原完成面，舊草稿不帶回、表單不退役（同 main 16f64b652；決策包第 6 題第 3 項，I8a 只要求重新預覽）。
+- 所有回程都丟棄舊候選，須重新預覽。reset／load／來源面刪除重建／連線 session 替換或較新的表單與導航，不得被晚到回呼拉回。來源開啟在原所有者及導航未變時遭拒絕或失敗，恢復原表單；若本次門檻卡其實已確認並帶入，狀態只報「已建立來源」，不報「來源未開啟」；門檻提議的常駐句同時寫明保留與外部變更不帶回兩種結果（決策包第 6 題第 3 項）；重讀失敗則保留輸入、禁止確認，沿既有「預覽」按鈕改為「重新讀取來源」。缺失的選項仍以原值及「目前無此選項」顯示，不把原引用悄悄換成第一項。
+- 回程票據同時綁定 `navigationSequence`、焦點物件與其 type／id／placementId；進入與等候原生讀取前後都須仍屬本次導航。工程規格排入微任務的回呼，在真正執行時重驗開啟世代及專案 context。來源重讀重試沿同一延續處理，再驗本次已確認門檻的 owner／card／field；使用者取消失敗的重讀表單即退役票據，只有同一票據的內部重讀能保留它。
+- UI 減重：未新增入口、按鈕或常駐說明區。更新原門檻說明段與來源回程按鈕文字（框架 legend 維持 main 原文）；錯誤重讀沿同一預覽按鈕，缺失來源沿同一 select 的條件選項。真 Chromium 的指標、焦點、modal 與完整走查仍須另行實跑；Node 的 HTML 與 transport 替身不是實機核對。

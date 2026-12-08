@@ -1,6 +1,6 @@
 /* W1/A2: execute the shipping app.js skeleton functions in a VM. This proves the
  * projection/inspector contract only; layout, hit testing and history are the
- * real-Chromium diagnostic's job (tests/diagnostics/w1_skeleton_browser.cjs). */
+ * registered P5121/P5344 canvas sections' job. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
@@ -13,16 +13,24 @@ function between(start, end) {
 }
 function load() {
   const source = between('function emptyConfirmedSkeleton', 'function pickConfirmedSkeleton') + '\n' +
-    between('function feTimberRect', '\n}\n') + '\n}\n';
+    between('function feTimberRect', '\n}\n') + '\n}\n' +
+    between('document.addEventListener("toggle"', '\ndocument.addEventListener("click"');
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const calls = [];
+  const calls = [], events = new Map();
   const context = vm.createContext({oc: {sel: null, selection: [], skeleton: null, skeletonPick: null, skeletonListOpen: false},
-    ReferenceWorkspace: {escape: esc}, Map, JSON, Math, calls,
+    ReferenceWorkspace: {escape: esc, context: () => ({id: 'w1-project'})}, Map, JSON, Math, calls,
+    document: {addEventListener: (name, handler) => events.set(name, handler)},
     toast: m => calls.push(['toast', m]), deleteObject: async (k, i) => calls.push(['delete', k, i]),
     drawObjects: () => calls.push(['draw']), renderInspector: () => calls.push(['inspector']), $: () => null,
     // Stand-in for the shipping ocSetSelection effect: any selection change clears the pick.
     selectObject(kind, id) { calls.push(['select', kind, id]); context.oc.skeletonPick = null; context.oc.sel = {kind, id}; context.oc.selection = [context.oc.sel]; }});
-  vm.runInContext(source + '\nthis.api={buildConfirmedSkeleton,confirmedSkeletonHTML,skeletonPickFor,ocDeleteKey,ocCardClickSelect,...(typeof skeletonTechnicalHTML === "function" ? {skeletonTechnicalHTML, skeletonTechnicalOpen} : {})};', context);
+  // This is the shipping state initializer and toggle listener, not a test-owned
+  // second implementation of the disclosure state representation.
+  vm.runInContext('oc.skeletonListOpen=' + between('  skeletonListOpen: ', ', /* W1/A2').slice('  skeletonListOpen: '.length) + ';\n' + source + '\nthis.api={buildConfirmedSkeleton,confirmedSkeletonHTML,skeletonPickFor,ocDeleteKey,ocCardClickSelect,...(typeof skeletonTechnicalHTML === "function" ? {skeletonTechnicalHTML, skeletonTechnicalOpen} : {})};', context);
+  context.toggleSkeleton = (key, open) => events.get('toggle')({target: {
+    matches: selector => selector === '#mainFaceTechnicalDetails',
+    querySelector: () => ({dataset: {skeletonList: key}}), open
+  }});
   return context;
 }
 const plain = v => JSON.parse(JSON.stringify(v));
@@ -107,7 +115,7 @@ test('W1_UI_MEMBER_LIST_KEEPS_OPEN_STATE', () => {
   oc.sel = {kind: 'boundary', id: 1}; oc.selection = [oc.sel];
   assert.equal(typeof api.skeletonTechnicalOpen, 'function', 'W1_UI_LIST_KEEPS_OPEN');
   assert.equal(api.skeletonTechnicalOpen(oc.sel), '', 'W1_UI_LIST_DEFAULT_CLOSED');
-  oc.skeletonListOpen = true;
+  context.toggleSkeleton('boundary:1', true);
   assert.equal(api.skeletonTechnicalOpen(oc.sel), ' open', 'W1_UI_LIST_KEEPS_OPEN');
   // Only a card that holds a skeleton list keeps 「詳細資料」 open; other cards are unchanged.
   assert.equal(api.skeletonTechnicalOpen({kind: 'boundary', id: 9}), '', 'W1_UI_OPEN_STATE_ONLY_WITH_SKELETON');

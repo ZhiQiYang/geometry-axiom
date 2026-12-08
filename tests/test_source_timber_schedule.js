@@ -53,6 +53,22 @@ test('U1_SOURCE_UNION_IS_EXPLICIT_AND_PRESERVES_SINGLE_HOST_API',()=>{
     assert.deepEqual(aggregate.rows,hostRows,'U1_SOURCE_UNION_PRESERVES_NATIVE_SUPPORT_ROWS');
     assert.equal(aggregate.supportSourceFingerprint,r.sourceFingerprint,'U1_SOURCE_UNION_SUPPORT_RECEIPT');
   }
+  // Exercise the source-face reader installed in the App, not only the
+  // host-exact support test. Each malformed key is otherwise well typed.
+  const nativeEndpoint=r.timberSupports.entries.find(e=>e.id===11).start;
+  nativeEndpoint.relation={...nativeEndpoint.relation,kind:'derived-edge',
+    edgeKey:[['e0',0,1]]};
+  delete nativeEndpoint.relation.edgeIndex;delete nativeEndpoint.relation.holeIndex;
+  assert.deepEqual(browserSchedule.deriveSource(r,1).rows.find(row=>row.id===11).supports.start,
+    nativeEndpoint,'G2_F3_SOURCE_VALID_DERIVED_EDGE_PRESERVED');
+  for(const edgeKey of [[['e0',0,1],['e0',0,1]],[['e0',0,2],['e0',1,2]]]){
+    const malformed=structuredClone(r);
+    malformed.timberSupports.entries.find(e=>e.id===11).start.relation.edgeKey=edgeKey;
+    const before=JSON.stringify(malformed);
+    assert.throws(()=>browserSchedule.deriveSource(malformed,1),/支撐衍生邊身分無法核對/,
+      'G2_F3_SOURCE_REJECTS_DUPLICATE_EDGE_SOURCE '+JSON.stringify(edgeKey));
+    assert.equal(JSON.stringify(malformed),before,'G2_F3_SOURCE_REJECTION_ZERO_WRITE');
+  }
   r.timberSupports.sourceFingerprint='b'.repeat(64);
   assert.throws(()=>browserSchedule.deriveSource(r,1),/支撐來源版本不一致/,
     'U1_SOURCE_UNION_REJECTS_STALE_NATIVE_SUPPORTS');
