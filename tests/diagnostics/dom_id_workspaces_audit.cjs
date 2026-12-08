@@ -208,7 +208,10 @@ async function assembly(page) {
   await select(page,'#asmTerm1','3');await select(page,'#asmTarget1','1');await page.locator('#asmAddJoint').click();await select(page,'#asmTerm2','3');await select(page,'#asmTarget2','2');await select(page,'#asmEnd2','finish');await select(page,'#asmSide2','-u');await fill(page,'#asmScope2','junction-2');
   await inventory(page,'assembly-rule','draft');await sameAssemblyDraft(page,'assembly-rule','rule');
   const publish=async family=>{await page.locator('#asmPreview').click();await page.waitForFunction(()=>document.querySelector('#asmConfirm')?.disabled===false);await inventory(page,family,'review');await page.locator('#asmConfirm').click();await page.waitForFunction(()=>document.querySelector('#asmStatus')?.textContent.includes('已套用'));await inventory(page,family,'confirmed');};
-  await publish('assembly-rule');await page.locator('[data-asm-rule="1:1"]').click();await inventory(page,'assembly-rule','published-view');await page.locator('#asmBind').click();await inventory(page,'assembly-binding','empty');
+  await publish('assembly-rule');await page.locator('[data-asm-rule="1:1"]').click();await inventory(page,'assembly-rule','published-view');await page.locator('#asmBind').click();
+  // newDraft awaits source reads, then flushes the new draft before bindingForm
+  // creates this control. Do not observe the preceding creation as a redraw.
+  await page.locator('#asmBindingRule').waitFor();await inventory(page,'assembly-binding','empty');
   await fill(page,'#asmName','DOM角材配置');
   for(const id of [1,2]) {for(const axis of ['A','B']){await select(page,`#asmSource${id}${axis}`,'literal');await fill(page,`#asmValue${id}${axis}`,axis==='A'?27:33);}await select(page,'#asmContact'+id,'A');await select(page,'#asmOrientation'+id,'B');}
   await inventory(page,'assembly-binding','draft');await sameAssemblyDraft(page,'assembly-binding','binding');await publish('assembly-binding');await page.locator('[data-asm-binding="1"]').click();await inventory(page,'assembly-binding','published-view');

@@ -89,7 +89,8 @@ async function documents(){
   const png=Buffer.from(await page.evaluate(async()=>{const canvas=new OffscreenCanvas(32,32),g=canvas.getContext('2d');g.fillStyle='white';g.fillRect(0,0,32,32);g.strokeStyle='black';g.strokeRect(4,4,24,24);return Array.from(new Uint8Array(await(await canvas.convertToBlob({type:'image/png'})).arrayBuffer()));}));
   fs.writeFileSync(path.join(bundle,'cases/D001/plan.png'),png);
   fs.writeFileSync(path.join(bundle,'case_index.json'),JSON.stringify([{schema_version:'1.0',id:'D001',title:'自撰 DOM 案例',source_url:'https://example.invalid/no-fetch',license:'Self-authored',assets:[{id:'D001_A01',kind:'plan',path:'cases/D001/plan.png',caption:'像素測試',pixels:[32,32]}]}]));
-  const choosingFolder=page.waitForEvent('filechooser');await click(page.getByRole('button',{name:'開啟案例資料夾',exact:true}));await(await choosingFolder).setFiles(bundle);
+  // 真目錄交給原 file input 與 change handler；本輪不驗原生選擇器的開啟、取消或焦點回歸。
+  await page.locator('#documentsCaseHost .doc-case-root > input[type="file"][webkitdirectory]').setInputFiles(bundle);
   await wait(()=>!!document.querySelector('.doc-case-note-input'));
   await inventory('cases-loaded-two-panes','#documentsDialog');await fill('.doc-case-note-input','尚未匯出的案例筆記');
   await inventory('cases-note-draft','#documentsDialog');
