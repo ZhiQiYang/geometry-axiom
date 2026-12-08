@@ -57,10 +57,16 @@ def request(body, ask_bridge, *, mode):
             raise ValueError('需 1 MiB 內完整 read／preview JSON')
         value = json.loads(body.decode('utf-8'), object_pairs_hook=_pairs, parse_constant=_constant)
         _strings(value)
+        template = value.get('template') if type(value) is dict else None
+        openings_profile = (mode == 'preview' and type(template) is dict
+                            and type(template.get('version')) is int
+                            and (template.get('id'), template.get('version')) == ('flat-ceiling', 4))
         versioned = mode == 'read' and type(value) is dict and 'template' in value
         keys = ({'schema', 'boundaryId', 'template'} if versioned else {'schema', 'boundaryId'}) if mode == 'read' else {
             'schema', 'boundaryId', 'on', 'contextKey', 'definitionFingerprint',
             'expectedRevision', 'template', 'parameters', 'layout', 'material', 'sources'}
+        if openings_profile:
+            keys.add('openings')
         if mode == 'preview' and type(value) is dict and 'existing' in value:
             keys.add('existing')
             existing = value['existing']
@@ -91,6 +97,8 @@ def request(body, ask_bridge, *, mode):
             # The transport rejects non-object substitutions before any file.
             if any(type(value[key]) is not dict for key in ('template', 'parameters', 'layout', 'material', 'sources')):
                 raise ValueError('模板、參數、排向、材料與來源必須是完整物件')
+            if openings_profile and type(value['openings']) is not list:
+                raise ValueError('普通開口需完整用途陣列；數量及真孔對應由原生判定')
     except (ValueError, UnicodeError, RecursionError, TypeError, KeyError) as error:
         return json.dumps({'ok': False, 'code': 'SCHEMA', 'error': str(error)}, ensure_ascii=False).encode()
     path = None
