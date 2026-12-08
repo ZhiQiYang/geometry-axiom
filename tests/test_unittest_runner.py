@@ -402,12 +402,20 @@ class NativeShardCoverage(unittest.TestCase):
             'node:workspace_context_menu_state': {'mode': 'exit-code-only'},
         }, {name: expected['suites'].get(name) for name in R396_ADDED_SUITES},
                          'R396_COMPLETE_EXPECTED_REGISTRY')
+        # #531 adds test_H02b_dsl_route_settles_host_built_pair_by_token.
+        # Project only that one addition; retain R17's exact 19/12/8/7
+        # census and named kill while requiring the current host count of 20.
+        r17_before_531 = deepcopy({name: expected['suites'].get(name)
+                                  for name in R17_ADDED_SUITES})
+        host = r17_before_531.get('py:test_boundary_pair_host')
+        if isinstance(host, dict) and type(host.get('count')) is int:
+            host['count'] -= 1
         self.assertEqual({
             'py:test_boundary_pair_host': {'mode': 'count', 'count': 19, 'unit': 'test'},
             'node:boundary_pair_ui': {'mode': 'count', 'count': 12, 'unit': 'node test'},
             'node:boundary_pair_project': {'mode': 'count', 'count': 8, 'unit': 'node test'},
             'node:boundary_pair_browser_scope': {'mode': 'count', 'count': 7, 'unit': 'node test'},
-        }, {name: expected['suites'].get(name) for name in R17_ADDED_SUITES},
+        }, r17_before_531,
                          'R17_COMPLETE_EXPECTED_REGISTRY')
         self.assertEqual(R12_ADDED_SUITES, R12_ADDED_SUITES & expected['suites'].keys(),
                          'R12_COMPLETE_EXPECTED_REGISTRY')

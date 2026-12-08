@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import shutil
 import socket
 import subprocess
 import sys
@@ -32,6 +33,52 @@ def member(edge, a=27, b=20, direction='+u', side='+n'):
 
 def operation():
     return {'op': 'create', 'on': 1, 'members': [member('e0'), member('e2')]}
+
+
+def build_candidate_fault_bridge(directory):
+    """The real bridge plus one private command, built outside the repo.
+
+    Same private-build pattern as tests/_identity_fault_bridge.py. The command
+    does not exist in production and replaces no allocator: while armed, the
+    next World-candidate block request returns NULL once, exactly as calloc
+    does when memory is exhausted. Every route under test is the shipped one.
+    """
+    cc = shutil.which(os.environ.get('CC', 'cc'))
+    if not cc:
+        raise RuntimeError('Candidate allocation fault verification requires a C compiler')
+    directory = Path(directory)
+    world = (ROOT / 'geometry-app/native/world_candidate.inc').read_text(encoding='utf-8')
+    marker = '        return calloc(1,sizeof(AppWorldCandidate));'
+    assert world.count(marker) == 1
+    world = 'static bool g_candidate_alloc_fault;\n' + world.replace(marker,
+        '        return g_candidate_alloc_fault?(g_candidate_alloc_fault=false,(AppWorldCandidate*)NULL):'
+        'calloc(1,sizeof(AppWorldCandidate));')
+    world_path = directory / 'candidate_fault_world.inc'
+    world_path.write_text(world, encoding='utf-8', newline='\n')
+    core = (ROOT / 'current_geometry.c').read_bytes().decode('utf-8')
+    include = '#include "geometry-app/native/world_candidate.inc"'
+    assert core.count(include) == 1
+    core_path = directory / 'candidate_fault_core.c'
+    core_path.write_bytes(core.replace(include, '#include "' + world_path.as_posix() + '"').encode('utf-8'))
+    bridge = (ROOT / 'geometry-web/web_bridge.c').read_text(encoding='utf-8')
+    include = '#include "../current_geometry.c"'
+    assert bridge.count(include) == 1
+    bridge = bridge.replace(include, '#include "' + core_path.as_posix() + '"')
+    marker = '        if (strcmp(line, "render") == 0) {'
+    assert bridge.count(marker) == 1
+    bridge = bridge.replace(marker, r'''
+        if (strcmp(line, "__candidate_alloc_fault") == 0 && arg && (!strcmp(arg, "on") || !strcmp(arg, "off"))) {
+            printf("{\"ok\":true,\"was\":%s}\n", g_candidate_alloc_fault ? "true" : "false");
+            g_candidate_alloc_fault = !strcmp(arg, "on");
+        } else if (strcmp(line, "render") == 0) {''')
+    source = directory / 'candidate_fault_bridge.c'
+    source.write_text(bridge, encoding='utf-8', newline='\n')
+    binary = directory / ('candidate_fault_bridge.exe' if os.name == 'nt' else 'candidate_fault_bridge')
+    result = subprocess.run([cc, '-std=c11', '-O0', '-I', str(ROOT), '-I', str(ROOT / 'geometry-web'),
+        '-I', str(ROOT / 'geometry-app/native'), str(source), '-lm', '-o', str(binary)], capture_output=True, text=True)
+    if result.returncode:
+        raise AssertionError('Candidate fault bridge compilation failed: ' + result.stderr)
+    return str(binary)
 
 
 class BoundaryPairHostNative(unittest.TestCase):
@@ -150,6 +197,123 @@ class BoundaryPairHostNative(unittest.TestCase):
         self.assertFalse(self.cmd('line cancel-preview')['ok'])
         self.assertEqual(before, self.snapshot(), 'R17_HOST_FOREIGN_TOKEN_ZERO_WRITE')
         self.confirm(pending)
+        self.ownership_marks_end_with_their_candidate()
+
+    def ownership_marks_end_with_their_candidate(self, allocation_fault=False):
+        """#531 建議 1: the runtime ownership marks never outlive the candidate they name.
+
+        Each row ends a host-owned candidate another way. Afterwards the old
+        host token and owner key settle nothing, a pure DSL pair is cancelled
+        and confirmed by the DSL route, and a new host candidate is again
+        cancelled by its owner.
+        """
+        scene = self.directory / 'ownership.scene'
+
+        def replaced(command):
+            def run(pending):
+                self.ok(command)
+                if command == 'default':  # the default World is not this fixture
+                    self.assertEqual('TOKEN', self.token(pending).get('code'), marker + 'default')
+                    self.ok('reset')
+                self.ok('line ' + SURFACE)
+            return run
+
+        def loadfile(pending):
+            self.ok('loadfile ' + str(scene))
+
+        def load_confirm(pending):
+            prepared = self.ok('load-prepare ' + str(scene))
+            self.ok('load-confirm ' + str(prepared['token']))
+
+        def undo_redo(pending):
+            self.ok('line undo')
+            self.ok('line redo')
+
+        def group_rollback(pending):
+            self.ok('line history-begin')
+            self.ok('line spec ownership_group 1')
+            self.assertFalse(self.cmd('line no-such-command')['ok'])
+            self.assertFalse(self.cmd('line history-end')['ok'], marker + 'the refused line already rolled the group back')
+
+        def group_confirm(pending):
+            self.ok('line history-begin')
+            self.assertEqual('HISTORY_GROUP', self.token(pending).get('code'))
+            self.ok('line history-end')
+
+        def direct_commit(pending):
+            self.ok('line spec ownership_direct 1')
+
+        def confirm_allocation_failure(pending):
+            # Private fault bridge only (R531-1): the owner's own confirm, asked next, fails before settling.
+            self.assertFalse(self.ok('__candidate_alloc_fault on')['was'])
+
+        marker = 'R17_HOST_OWNERSHIP_MARK_LIFECYCLE: '
+        rows = (('reset', replaced('reset'), 'TOKEN'), ('default', replaced('default'), 'TOKEN'),
+                ('loadfile', loadfile, 'TOKEN'), ('load-confirm', load_confirm, 'TOKEN'),
+                ('undo-redo', undo_redo, 'STALE_OR_INVALID'), ('history-group-rollback', group_rollback, 'STALE_OR_INVALID'),
+                ('history-group-host-confirm', group_confirm, 'TOKEN'), ('direct-commit', direct_commit, 'STALE_OR_INVALID'))
+        if allocation_fault:
+            rows = (('host-confirm-allocation-failure', confirm_allocation_failure, 'STALE_OR_INVALID'),)
+        for name, transition, first_code in rows:
+            with self.subTest(transition=name):
+                self.ok('reset')
+                self.ok('line ' + SURFACE)
+                self.ok('line spec ownership_history 1')
+                scene.write_text(self.ok('dump')['text'], encoding='utf-8', newline='\n')
+                old = self.accepted()
+                transition(old)
+                # A candidate that is still staged but stale ends at its owner; a discarded one is already gone.
+                self.assertEqual(first_code, self.token(old).get('code'), marker + name)
+                for cancel in (False, True):
+                    self.assertEqual('TOKEN', self.token(old, cancel=cancel).get('code'), marker + name + ': old host token')
+                before = self.snapshot()
+                staged = self.dsl_pair()
+                self.assertTrue(staged.get('ok') and staged['preview']['valid'], marker + name + ': ' + repr(staged)[:300])
+                token = staged['preview']['token']
+                self.assertNotEqual(old['preview']['token'], token, marker + name + ': tokens never reused')
+                for cancel in (False, True):
+                    for candidate in (token, old['preview']['token']):
+                        self.assertEqual('TOKEN', self.token(old, cancel=cancel, token=candidate).get('code'),
+                                         marker + name + ': old owner key cannot settle a DSL pair')
+                self.assertEqual(before, self.snapshot(), marker + name + ': zero write')
+                self.assertTrue(self.cmd('line boundary-pair cancel').get('ok'), marker + name + ': DSL pair cancels by DSL')
+                self.assertEqual(before, self.snapshot(), marker + name + ': cancel zero write')
+                staged = self.dsl_pair()
+                done = self.cmd('line boundary-pair confirm ' + str(staged['preview']['token']))
+                self.assertTrue(done.get('ok') and done.get('history_changed'), marker + name + ': DSL pair confirms by DSL: ' + repr(done)[:300])
+                group = self.read()['groups'][0]
+                self.assertEqual([40, 41], group['ids'], marker + name)
+                fresh = self.accepted({'op': 'delete', 'ids': group['ids']})
+                cancelled = self.token(fresh, cancel=True)
+                self.assertTrue(cancelled.get('ok') and cancelled.get('cancelled'), marker + name + ': ' + repr(cancelled))
+
+    def test_H02b_dsl_route_settles_host_built_pair_by_token(self):
+        """R4 (公理層.md:2158, 2160): the DSL route settles a pair candidate by token alone.
+
+        `boundary-pair confirm <token>` confirms the same candidate and
+        `boundary-pair cancel` cancels the preview; the clause names no other
+        condition, so a candidate staged by the host is no exception (#531
+        item 6 withdrawn, decision 12). Afterwards the token is spent: the
+        owner's own confirm or cancel settles nothing a second time.
+        """
+        marker = 'R4_DSL_SETTLES_HOST_BUILT_PAIR: '
+        before = self.snapshot()
+        pending = self.accepted()
+        cancelled = self.cmd('line boundary-pair cancel')
+        self.assertTrue(cancelled.get('ok'), marker + 'cancel: ' + repr(cancelled)[:300])
+        self.assertEqual(before, self.snapshot(), marker + 'cancel zero write')
+        for cancel in (False, True):
+            self.assertEqual('TOKEN', self.token(pending, cancel=cancel).get('code'), marker + 'token spent by cancel')
+        pending = self.accepted()
+        done = self.cmd('line boundary-pair confirm ' + str(pending['preview']['token']))
+        self.assertTrue(done.get('ok') and done.get('history_changed'), marker + 'confirm: ' + repr(done)[:300])
+        after = self.snapshot()
+        self.assertEqual(str(before[1] + 1), str(after[1]), marker + 'one publication')
+        for cancel in (False, True):
+            self.assertEqual('TOKEN', self.token(pending, cancel=cancel).get('code'), marker + 'token spent by confirm')
+        self.assertFalse(self.cmd('line boundary-pair confirm ' + str(pending['preview']['token'])).get('ok'),
+                         marker + 'no second commit')
+        self.assertEqual(after, self.snapshot(), marker + 'no second commit')
 
     def test_H03_cancel_expires_owned_token_without_world_or_identity_write(self):
         before = self.snapshot()
@@ -202,10 +366,18 @@ class BoundaryPairHostNative(unittest.TestCase):
         self.ok('line timber 0 27 20 role boundary')
         self.ok('line place 0 on 3 at-face e0 +u +n')
 
-    def ordinary_preview(self):
+    def ordinary_preview(self, value=25):
         return self.packet('timber-edit-preview', {'schema': 'timber-edit-transaction/1',
             'boundaryId': 3, 'expectedRevision': str(self.ok('engineering-read')['revision']),
-            'operations': [{'op': 'update-timber-fields', 'id': 0, 'fields': {'B': {'mode': 'direct', 'value': 25}}}]})
+            'operations': [{'op': 'update-timber-fields', 'id': 0, 'fields': {'B': {'mode': 'direct', 'value': value}}}]})
+
+    def dsl_pair(self, first=40, second=41):
+        self.ok('line boundary-pair begin %d %d' % (first, second))
+        for identifier in (first, second):
+            self.ok('line timber %d 27 20 role boundary' % identifier)
+        for identifier, edge in ((first, 'e0'), (second, 'e2')):
+            self.ok('line place %d on 1 at-face %s +u +n' % (identifier, edge))
+        return self.cmd('line boundary-pair end')
 
     def test_H06_foreign_timber_pending_survives_pair_read_preview_confirm_cancel(self):
         self.seed_ordinary()
@@ -220,6 +392,18 @@ class BoundaryPairHostNative(unittest.TestCase):
             self.assertEqual('TOKEN', self.cmd('boundary-pair-%s %s %s' % (action, token, '0' * 64))['code'])
         self.assertEqual(before, self.snapshot(), 'R17_HOST_FOREIGN_PENDING_PRESERVED')
         self.ok('timber-edit-confirm ' + str(token))
+        # Observed policy, pinned without deciding it (#531 M531-1): a timber
+        # candidate carries no owner key, so a second timber-edit preview is its
+        # own family restaging. It supersedes the first; the first token ends.
+        first, second = self.ordinary_preview(26), self.ordinary_preview(27)
+        marker = 'TX_TIMBER_EDIT_REPREVIEW_SUPERSEDES_OWN_FAMILY: '
+        self.assertTrue(first.get('ok') and second.get('ok') and second['preview']['valid'], marker + repr(second)[:300])
+        self.assertEqual(first['preview']['token'] + 1, second['preview']['token'], marker + 'one token per staging')
+        before = self.snapshot()
+        self.assertFalse(self.ok('timber-edit-cancel ' + str(first['preview']['token']))['cancelled'], marker + 'first token ended')
+        self.assertEqual('TOKEN', self.cmd('timber-edit-confirm ' + str(first['preview']['token'])).get('code'), marker + 'first token ended')
+        self.assertEqual(before, self.snapshot(), marker + 'zero write')
+        self.assertEqual([0], self.ok('timber-edit-confirm ' + str(second['preview']['token']))['changedIds'], marker + 'second settles')
 
     def test_H07_pair_pending_survives_timber_preview_and_cancel(self):
         self.seed_ordinary()
@@ -249,6 +433,7 @@ class BoundaryPairHostNative(unittest.TestCase):
         self.assertEqual(before, self.snapshot(), 'R17_HOST_CONFIRM_NOT_ABSORBED_IN_OTHER_HISTORY_GROUP')
         self.assertFalse(self.token(pending)['ok'])
         self.ok('line history-end')
+        self.host_confirm_early_failure_keeps_candidate_and_owner_paired()
 
     def test_H09_scope_and_literal_only_refusals_do_not_stage_candidate(self):
         self.ok('line surface 3 origin 0 0 5000 u +x v +y outline 0,0 1000,0 1000,1000 0,1000')
@@ -394,6 +579,75 @@ class BoundaryPairHostNative(unittest.TestCase):
         self.ok('line boundary-pair begin 100 101')
         self.ok('line boundary-pair cancel')
         self.assertEqual(before, self.snapshot(), 'R17_HOST_FAILURE_SINGLE_JSON_AND_NO_PENDING_INPUT')
+
+    def host_confirm_early_failure_keeps_candidate_and_owner_paired(self):
+        """#531 R531-1: a host confirm that fails before it reaches the candidate never splits candidate from owner.
+
+        Run from H08 (the other refused host confirms), on a private fault bridge.
+
+        The confirm line first asks for a second World candidate. When that
+        request fails, nothing has settled or discarded the staged one, so the
+        host ends the candidate together with the owner key that names it:
+        R4 retires a token after a failed confirm (the client drops its owner
+        key on each such reply). Nobody can settle it afterwards.
+        """
+        marker = 'R17_HOST_CONFIRM_EARLY_FAILURE_KEEPS_CANDIDATE_AND_OWNER_PAIRED: '
+        build = tempfile.TemporaryDirectory(prefix='r17-candidate-fault-')
+        self.addCleanup(build.cleanup)
+        binary = build_candidate_fault_bridge(build.name)
+        self.session.stop()
+        self.session = Session(binary)
+
+        def observed():
+            return self.snapshot(), self.ok('identity-read'), self.ok('newid')['timber']
+
+        self.ok('reset')
+        self.ok('line ' + SURFACE)
+        base = self.snapshot()[0]
+        self.ok('line spec early_failure_history 1')
+        recorded = self.snapshot()[0]
+        # Cancel discards directly: it asks for no candidate, so it has no such early failure.
+        pending = self.accepted()
+        before = observed()
+        self.assertFalse(self.ok('__candidate_alloc_fault on')['was'])
+        cancelled = self.token(pending, cancel=True)
+        self.assertTrue(cancelled.get('ok') and cancelled.get('cancelled'), marker + 'cancel: ' + repr(cancelled))
+        self.assertTrue(self.ok('__candidate_alloc_fault off')['was'], marker + 'cancel allocates no candidate')
+        self.assertEqual(before, observed(), marker + 'cancel zero write')
+
+        pending = self.accepted()
+        token = str(pending['preview']['token'])
+        before = observed()
+        self.assertFalse(self.ok('__candidate_alloc_fault on')['was'])
+        failed = self.token(pending)
+        self.assertFalse(self.ok('__candidate_alloc_fault off')['was'], marker + 'the confirm itself met the failed allocation')
+        self.assertFalse(failed.get('ok'), marker + 'true failure reply: ' + repr(failed))
+        self.assertEqual('STALE_OR_INVALID', failed.get('code'), marker + repr(failed))
+        self.assertIn('candidate World allocation failed', failed.get('error', ''), marker + repr(failed))
+        self.assertFalse(failed.get('history_changed'), marker + repr(failed))
+        self.assertEqual(failed.get('before_revision'), failed.get('revision'), marker + repr(failed))
+        self.assertEqual(before, observed(), marker + 'World, revision, identity and ids unwritten')
+        # Paired: no settlement by anyone, through either route, with or without the old owner key.
+        for cancel in (False, True):
+            self.assertEqual('TOKEN', self.token(pending, cancel=cancel).get('code'), marker + 'old owner')
+        dsl = self.cmd('line boundary-pair confirm ' + token)
+        self.assertFalse(dsl.get('ok'), marker + 'DSL confirm settled a host candidate whose owner marks were cleared: ' + repr(dsl)[:300])
+        self.assertFalse(self.cmd('line confirm ' + token).get('ok'), marker + 'plain confirm')
+        self.assertFalse(self.cmd('line boundary-pair cancel').get('ok'), marker + 'no candidate is left for the DSL route to cancel')
+        self.assertEqual(before, observed(), marker + 'zero write after every refused settlement')
+        # The slot is free again and a new host candidate is owned as before.
+        fresh = self.accepted()
+        self.assertNotEqual(pending['preview']['token'], fresh['preview']['token'], marker + 'tokens never reused')
+        self.assertNotEqual(pending['ownerKey'], fresh['ownerKey'], marker)
+        self.assertEqual('TOKEN', self.token(fresh, owner=pending['ownerKey']).get('code'), marker + 'old owner key on the new candidate')
+        self.assertEqual(before, observed(), marker + 'refused old owner key zero write')
+        self.assertTrue(self.confirm(fresh)['history_changed'], marker)
+        # History holds exactly the two real commits: the failed confirm recorded nothing.
+        self.ok('line undo')
+        self.assertEqual(recorded, self.snapshot()[0], marker + 'history: one undo is the later confirm')
+        self.ok('line undo')
+        self.assertEqual(base, self.snapshot()[0], marker + 'history: no stray record')
+        self.ownership_marks_end_with_their_candidate(allocation_fault=True)
 
     def test_H19_downstream_typed_sources_survive_invalid_geometry_and_equal_value_rebinding(self):
         group = self.create()
