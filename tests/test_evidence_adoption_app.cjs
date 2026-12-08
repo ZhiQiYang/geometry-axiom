@@ -15,6 +15,10 @@ function harness(){
   const p={valid:true,token:7,after:{parameters:[{id:2,fields:[{...clone(field),expression:{op:'literal',num:'10',den:'3',unit:'mm'},value:{num:'10',den:'3',unit:'mm'}}]}]}};
   const state={bundle:{schema:E.SCHEMA_V2,links:[before]},document,identityGate:null,sourceGate:null,preparations:[],prefills:[],jumps:[],calls:[],hosts:[],listeners:new Map(),referenceHost:null,cancels:0};
   const input={value:'3200',dispatchEvent(){}};
+  const mainPane={querySelector:selector=>selector.includes('data-param-field')?input:null,
+    querySelectorAll:selector=>selector==='[data-object-evidence-host]'?state.hosts.filter(host=>host.dataset.evidenceKind==='boundary'):[]};
+  const facePane={querySelector:selector=>selector.includes('#refRecordDetails')?state.referenceHost:null,
+    querySelectorAll:selector=>selector==='[data-object-evidence-host]'?state.hosts.filter(host=>host.dataset.evidenceKind==='timber'):[]};
   function element(tag){return {tag,dataset:{},children:[],isConnected:true,textContent:'',append(...x){this.children.push(...x);},replaceChildren(...x){this.children=x;},setAttribute(){}};}
   const R={getEvidenceState:()=>clone(stamp),getEvidenceNavigationStamp:()=>({}),getReferenceNavigationStamp:()=>({}),active:()=>null,
     context:()=>({sources:new Map()}),readEvidenceDocument:()=>clone(state.document),readFeatureAttachment:()=>clone(state.bundle),setFeatureAttachment:(_kind,value)=>{state.bundle=clone(value);},
@@ -24,7 +28,7 @@ function harness(){
   const realmEvidence={...E,createController(options){const readTarget=options.ledger.readTarget;
     return E.createController({...options,ledger:{...options.ledger,readTarget:async target=>clone(await readTarget(target))}});}};
   const env={ReferenceWorkspace:R,SourceInspector:S,EvidenceLinks:realmEvidence,EvidenceLinksUI:UI,structuredClone,console,queueMicrotask(){},MutationObserver:class{observe(){}},Event:class{},toast(){},
-    document:{getElementById:()=>null,querySelector:selector=>selector.includes('data-param-field')?input:selector.includes('#refRecordDetails')?state.referenceHost:null,querySelectorAll:selector=>selector==='[data-object-evidence-host]'?state.hosts:[],createElement:element},
+    document:{getElementById:id=>id==='inspectorContent'?mainPane:id==='faceInspectorContent'?facePane:null,querySelector:selector=>selector.includes('data-param-field')?input:selector.includes('#refRecordDetails')?state.referenceHost:null,querySelectorAll:selector=>selector==='[data-object-evidence-host]'?state.hosts:[],createElement:element},
     oc:{sel:null,edit:null},fe:{sel:null},fePoint(){},addEventListener(name,fn){state.listeners.set(name,fn);},
     ParameterUI:{pending:false,async jump(kind,id){state.jumps.push([kind,id]);env.oc.sel={kind,id};},prefillEvidenceAdoption(intent){state.prefills.push(clone(intent));return clone(intent.plan);}},
     async apiRequest(command){state.calls.push(command);

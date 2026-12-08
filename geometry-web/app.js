@@ -368,26 +368,56 @@ function showCommand(open) {
   (open ? $("cmd") : $("cmdToggle")).focus();
 }
 
-/* Rebuild only the presentation: preserve drafts, current keyboard target and scroll. */
+/* Rebuild only the presentation: preserve drafts, current keyboard target and scroll.
+   The pane is part of every saved key. A duplicate inside one pane is an
+   invalid view, not a second value allowed to overwrite the first field. */
+function inspectorField(pane, id) {
+  if (!pane) return null;
+  if (pane === document || pane.nodeType === 9) throw new Error('INSPECTOR_PANE_REQUIRED');
+  const fields = pane.querySelectorAll('#' + CSS.escape(id));
+  if (fields.length > 1 || (id === pane.id && fields.length)) throw new Error(`INSPECTOR_DUPLICATE_ID: ${pane.id} / ${id}`);
+  return fields[0] || null;
+}
+function faceInspectorField(id) { return inspectorField($('faceInspectorContent'), id); }
+function inspectorElements(pane) {
+  const fields = new Map();
+  for (const field of pane.querySelectorAll('[id]')) {
+    if (field.id === pane.id || fields.has(field.id)) throw new Error(`INSPECTOR_DUPLICATE_ID: ${pane.id} / ${field.id}`);
+    fields.set(field.id, field);
+  }
+  return fields;
+}
+function inspectorScope(pane) { return { pane: pane.id, bid: pane.dataset.bid }; }
+function ownsInspectorState(pane, state) {
+  return !!pane && !!state && state.scope?.pane === pane.id && state.scope.bid === pane.dataset.bid;
+}
+function inspectorKey(pane, id) { return { pane: pane.id, id }; }
+function inspectorElement(pane, key, fields) {
+  return key?.pane === pane.id ? fields.get(key.id) : null;
+}
 function inspectorState(pane, bid) {
   if (pane.dataset.bid !== String(bid)) return null;
+  inspectorElements(pane);
   const a = document.activeElement;
-  return { focus: pane.contains(a) ? a.id : "", scroll: pane.parentElement.scrollTop,
-    ownScroll: pane.scrollTop,
+  return { scope: inspectorScope(pane), focus: pane.contains(a) && a.id ? inspectorKey(pane, a.id) : null,
+    scroll: pane.parentElement.scrollTop, ownScroll: pane.scrollTop,
     placement: pane.dataset.placement, timberRoleManual: pane.dataset.tbRoleManual,
     timberDirManual: pane.dataset.tbDirManual, timberSectionManual:pane.dataset.tbSectionManual,
     referencePage: pane.dataset.referencePage, calibrationPoints: pane.dataset.calibrationPoints,
     gridIdentity: pane.dataset.gridIdentity,
     drafts: [...pane.querySelectorAll("input[id],select[id]")]
-      .filter(e => !e.matches("[data-room-edge-length]") && /^(tb|ref|grid|subgrid|place[OUV]|ulCalib)/.test(e.id)).map(e => [e.id, e.value, e.selectedOptions?.[0]?.textContent]),
-    details: [...pane.querySelectorAll("details[id]")].map(e => [e.id, e.open]) };
+      .filter(e => !e.matches("[data-room-edge-length]") && /^(tb|ref|grid|subgrid|place[OUV]|ulCalib)/.test(e.id))
+      .map(e => [inspectorKey(pane, e.id), e.value, e.selectedOptions?.[0]?.textContent]),
+    details: [...pane.querySelectorAll("details[id]")].map(e => [inspectorKey(pane, e.id), e.open]) };
 }
 function restoreInspectorState(pane, state) {
-  if (!state) return;
+  if (!ownsInspectorState(pane, state)) return;
+  const fields = inspectorElements(pane);
   pane.dataset.tbRoleManual = state.timberRoleManual || "false";
   pane.dataset.tbDirManual = state.timberDirManual || "false";
   pane.dataset.tbSectionManual = state.timberSectionManual || "false";
-  for (const [id, value, label] of state.drafts) {
+  for (const [key, value, label] of state.drafts) {
+    const id = key.id;
     /* A model change (including undo) replaces placement values; ordinary
        redraws still preserve an unfinished placement draft. */
     if (/^place[OUV]/.test(id) && state.placement !== pane.dataset.placement) continue;
@@ -395,7 +425,7 @@ function restoreInspectorState(pane, state) {
     if (/^(ref|ulCalib)/.test(id) && state.referencePage !== pane.dataset.referencePage) continue;
     if (/^ulCalib/.test(id) && state.calibrationPoints !== pane.dataset.calibrationPoints) continue;
     if (/^(grid|subgrid)/.test(id) && state.gridIdentity !== pane.dataset.gridIdentity) continue;
-    const e = pane.querySelector(`#${id}`);
+    const e = inspectorElement(pane, key, fields);
     // A native rollback publishes metadata before its reference snapshot is
     // reloaded. Retain the full typed raw reference as unavailable, rather
     // than silently clearing it when rebuilding the select in that interval.
@@ -404,11 +434,11 @@ function restoreInspectorState(pane, state) {
     }
     if (e) e.value = value;
   }
-  for (const [id, open] of state.details) {
-    if (/^ref/.test(id) && state.referencePage !== pane.dataset.referencePage) continue;
-    const e = pane.querySelector(`#${id}`); if (e) e.open = open;
+  for (const [key, open] of state.details) {
+    if (/^ref/.test(key.id) && state.referencePage !== pane.dataset.referencePage) continue;
+    const e = inspectorElement(pane, key, fields); if (e) e.open = open;
   }
-  if (state.focus) pane.querySelector(`#${state.focus}`)?.focus({ preventScroll: true });
+  inspectorElement(pane, state.focus, fields)?.focus({ preventScroll: true });
   pane.parentElement.scrollTop = state.scroll; pane.scrollTop = state.ownScroll;
 }
 /* Some fields, including the advanced guide expression, are hidden until later
@@ -416,8 +446,8 @@ function restoreInspectorState(pane, state) {
    snapshot target only after its visibility is final, and leave a different
    control in this pane alone so a late read cannot take the keyboard back. */
 function reapplyInspectorFocus(pane, state) {
-  if (!state?.focus) return;
-  const target = pane.querySelector("#" + state.focus);
+  if (!ownsInspectorState(pane, state) || !state.focus) return;
+  const target = inspectorElement(pane, state.focus, inspectorElements(pane));
   if (!target || target.disabled || !target.getClientRects().length || document.activeElement === target) return;
   if (pane.contains(document.activeElement)) return;
   target.focus({ preventScroll: true });
@@ -437,16 +467,18 @@ function trackEdgeInput(input) {
   input.addEventListener("input", () => { input.dataset.edgeRevision = String(++edgeInputSequence); });
 }
 function beginEdgeSubmission(pane, input) {
+  if (!pane.contains(input) || inspectorField(pane, input.id) !== input)
+    throw new Error(`INSPECTOR_FIELD_OWNER: ${pane.id} / ${input.id}`);
   const submission = String(++edgeInputSequence);
   input.dataset.edgePending = input.value;
   input.dataset.edgeSubmission = submission;
-  return { pane, owner: pane.dataset.redrawOwner, id: input.id, submission,
+  return { pane, scope: inspectorScope(pane), owner: pane.dataset.redrawOwner, id: input.id, submission,
     revision: input.dataset.edgeRevision || "", value: input.value };
 }
 function finishEdgeSubmission(submitted, rejected = false) {
   const { pane, owner, id, submission, revision, value } = submitted;
-  if (pane.dataset.redrawOwner !== owner) return false;
-  const input = pane.querySelector("#" + id);
+  if (!ownsInspectorState(pane, submitted) || pane.dataset.redrawOwner !== owner) return false;
+  const input = inspectorField(pane, id);
   if (!input || input.dataset.edgeSubmission !== submission) return false;
   // The DOM node may have been replaced. Submission and input generations
   // travel with its draft; typing the same string again is still a new draft.
@@ -458,20 +490,22 @@ function finishEdgeSubmission(submitted, rejected = false) {
 }
 function captureDirtyInputs(pane) {
   if (!pane) return null;
+  inspectorElements(pane);
   const active = document.activeElement;
   const edits = [];
   for (const input of pane.querySelectorAll("input[data-edge-len][id]")) {
     if (!/^[A-Za-z][\w-]*$/.test(input.id) || (input.value === input.defaultValue && !input.dataset.edgeSubmission)) continue;
-    edits.push({ id: input.id, value: input.value, model: input.defaultValue,
+    edits.push({ key: inspectorKey(pane, input.id), value: input.value, model: input.defaultValue,
       pending: input.dataset.edgePending || "", submission: input.dataset.edgeSubmission || "",
       revision: input.dataset.edgeRevision || "", focus: active === input });
   }
-  return { owner: pane.dataset.redrawOwner || "", edits };
+  return { scope: inspectorScope(pane), owner: pane.dataset.redrawOwner || "", edits };
 }
 function restoreDirtyInputs(pane, snap) {
-  if (!pane || !snap?.owner || pane.dataset.redrawOwner !== snap.owner) return;
+  if (!ownsInspectorState(pane, snap) || !snap.owner || pane.dataset.redrawOwner !== snap.owner) return;
+  const fields = inspectorElements(pane);
   for (const edit of snap.edits) {
-    const input = pane.querySelector("#" + edit.id);
+    const input = inspectorElement(pane, edit.key, fields);
     if (!input) continue;
     const modelUnchanged = input.value === edit.model;
     const appliedPending = edit.pending !== "" && input.value === edit.pending && edit.value !== edit.pending;
@@ -1137,12 +1171,12 @@ const V3_LAYER_STYLES = { face: [2, 3, 4, 5], guide: [7, 8],
                           timber: [9, 10, 11], rc: [13, 14] };
 function v3ViewsOn() {
   return [0, 1, 2].filter(v => {
-    const c = document.querySelector(`[data-v3-view="${v}"]`);
+    const c = $("v3ViewSettings").querySelector(`[data-v3-view="${v}"]`);
     return !c || c.checked;
   });
 }
 function v3LayersOn() {
-  const on = new Set([...document.querySelectorAll("[data-v3-layer]")]
+  const on = new Set([...$("v3ViewSettings").querySelectorAll("[data-v3-layer]")]
     .filter(c => c.checked).map(c => c.dataset.v3Layer));
   return s => {
     for (const [k, arr] of Object.entries(V3_LAYER_STYLES))
@@ -1990,7 +2024,7 @@ $("v3ZoomIn").addEventListener("click", () => v3ZoomStep(1.25));
 $("v3ZoomLevel").addEventListener("click", () => { zoom = 1; panX = panY = 0; applyTransform(); });
 $("v3ZoomFit").addEventListener("click", () => { zoom = 1; panX = panY = 0; applyTransform(); });
 /* D1:視圖/圖層勾選 → 重放過濾後的 ops */
-for (const c of document.querySelectorAll("[data-v3-view],[data-v3-layer]"))
+for (const c of $("v3ViewSettings").querySelectorAll("[data-v3-view],[data-v3-layer]"))
   c.addEventListener("change", () => {
     if (window.WorkspaceView) WorkspaceView.controlsChanged().catch(error => toast(error.message));
     else if (view3) render();
@@ -3504,7 +3538,7 @@ function gridAnchorCoordinate(grid, axis, index, band) {
   return entry.coordinate;
 }
 function feChooseTimberAnchor(anchor) {
-  const select=$("tbAnchor");if(!select)return;
+  const select=faceInspectorField("tbAnchor");if(!select)return;
   if(![...select.options].some(o=>o.value===anchor) && (gridAnchorParts(anchor)||GridRuleLines.parseAnchor(anchor)) && feAnchorLineInfo(oc.edit?.bid,anchor))
     select.add(new Option(feTimberAnchorLabel(oc.edit?.bid,feSurf(oc.edit?.bid),anchor),anchor));
   select.value=anchor;
@@ -4347,7 +4381,7 @@ function renderSpaceInspector(sp) {
     `<div class="inspector-block"><div class="ib-title">操作</div><div class="btn-col">` +
     `<button class="btn" id="spEditMembers">編輯成員</button>` +
     `</div></div>`;
-  $("spEditMembers").addEventListener("click", () => openMemberDialog(sp.id));
+  inspectorField(pane, "spEditMembers").addEventListener("click", () => openMemberDialog(sp.id));
   /* 佔用槽 → 進該面;空槽 → 找游離面(未放置的邊界面)直達放置區,
      預設帶入該槽對應方位(Q4 六預設表);多個游離面時取清單第一個(最早建立)並在狀態列說明。 */
   for (const b of pane.querySelectorAll("[data-slot-face]"))
@@ -5621,14 +5655,14 @@ function feTimberSuggestion(bid, anchor) {
 }
 function feTimberSuggestForm({ direction = true, forceRole = false } = {}) {
   const pane = $("faceInspectorContent");
-  const suggestion = feTimberSuggestion(oc.edit?.bid, $("tbAnchor")?.value);
+  const suggestion = feTimberSuggestion(oc.edit?.bid, faceInspectorField("tbAnchor")?.value);
   if (forceRole) pane.dataset.tbRoleManual = "false";
   if (suggestion) {
-    if (direction&&!suggestion.sourceRule) { $("tbDir").value = suggestion.dir; $("tbDir").classList.remove("invalid"); pane.dataset.tbDirManual = "false"; }
+    if (direction&&!suggestion.sourceRule) { faceInspectorField("tbDir").value = suggestion.dir; faceInspectorField("tbDir").classList.remove("invalid"); pane.dataset.tbDirManual = "false"; }
     if (suggestion.role && pane.dataset.tbRoleManual !== "true") {
-      $("tbRole").innerHTML = feTimberRoleOptionsHTML(oc.edit.bid, $("tbDir").value, suggestion.role);
-      $("tbRole").value = suggestion.role;
-      $("tbRole").classList.remove("invalid");
+      faceInspectorField("tbRole").innerHTML = feTimberRoleOptionsHTML(oc.edit.bid, faceInspectorField("tbDir").value, suggestion.role);
+      faceInspectorField("tbRole").value = suggestion.role;
+      faceInspectorField("tbRole").classList.remove("invalid");
     }
   }
   feTimberSyncRoleOptions(pane);
@@ -5641,14 +5675,14 @@ function feTimberAutoBadges(pane) {
   if (role) role.hidden = pane.dataset.tbRoleManual === "true";
 }
 function feTimberShowSuggestion() {
-  const suggestion = feTimberSuggestion(oc.edit?.bid, $("tbAnchor")?.value);
-  const label = $("tbSuggestion");
+  const suggestion = feTimberSuggestion(oc.edit?.bid, faceInspectorField("tbAnchor")?.value);
+  const label = faceInspectorField("tbSuggestion");
   if (label) label.textContent = suggestion?.subgrid
     ? suggestion.sourceRule ? '請明確選擇角色並輸入截面 A/B。角材須完整留在父格內，兩端仍須有實際支撐。' : `子線預設副支 3。${feSubgridRoleWarning(oc.edit?.bid, suggestion.dir, "secondary") || "角材須完整留在父格內，兩端仍須有實際支撐。"}`
     : suggestion?.role
     ? `建議：${suggestion.dir} · ${TB_ROLE_OPTS.find(([v]) => v === suggestion.role)[1]}`
     : "目前無法推導建議，請檢查定位引用與角色。";
-  if ($("tbUseSuggestion")) $("tbUseSuggestion").disabled = !suggestion?.role || !feSid(oc.edit?.bid);
+  if (faceInspectorField("tbUseSuggestion")) faceInspectorField("tbUseSuggestion").disabled = !suggestion?.role || !feSid(oc.edit?.bid);
 }
 function feSubgridRoleWarning(bid, direction, role) {
   return GeometryApplication.woodworking.subgridRoleWarning(fePrimaryAxisInfo(bid), direction, role);
@@ -5700,8 +5734,8 @@ function feTimberHintRefresh() {
   if (bid == null) return;
   const surf = feSurf(bid);
   if (!surf) return;
-  const label = feTimberAnchorLabel(bid, surf, $("tbAnchor")?.value);
-  const A = $("tbA")?.value || GeometryApplication.woodworking.section.A, B = $("tbB")?.value || GeometryApplication.woodworking.section.B;
+  const label = feTimberAnchorLabel(bid, surf, faceInspectorField("tbAnchor")?.value);
+  const A = faceInspectorField("tbA")?.value || GeometryApplication.woodworking.section.A, B = faceInspectorField("tbB")?.value || GeometryApplication.woodworking.section.B;
   /* GEO-196:提示改講新路徑——點一條邊或參考線＝直接以那條線為定位引用放置;
      G196-R02:點擊的左右位置不再決定厚度方向(+n/-n 由右欄「深度」欄位決定),
      不再承諾「點在哪一側就放哪一側」;點面內空白才是舊路徑(依右欄目前設定)。 */
@@ -5717,7 +5751,7 @@ function feTimberHintRefresh() {
 function feTimberPlaceErrorMessage(err, bid, surf, anchorValue) {
   if (!err) return err;
   if (err.includes("中線上沒有任何合法跨距")) {
-    feMarkInvalid($("tbAnchor"));
+    feMarkInvalid(faceInspectorField("tbAnchor"));
     const entries = referenceAnchorEntries(bid, surf);
     const hit = entries.find(x => x.value === anchorValue);
     const anchorLabel = hit ? hit.label : anchorValue;
@@ -5729,7 +5763,7 @@ function feTimberPlaceErrorMessage(err, bid, surf, anchorValue) {
     return prefix + "\n" + err;
   }
   if (err.includes("V_PRIMARY_AXIS")) {
-    feMarkInvalid($("tbRole"));
+    feMarkInvalid(faceInspectorField("tbRole"));
     /* G196-R04:與下拉/自動點選共用同一份 fePrimaryAxisInfo,不再各自算一版;
        矛盾時明說矛盾,未定義時明說未定義(不再是「?」)。 */
     const info = fePrimaryAxisInfo(bid);
@@ -5738,7 +5772,7 @@ function feTimberPlaceErrorMessage(err, bid, surf, anchorValue) {
     return `主支軸${info.axis && !info.conflict ? `是 ${axisDesc}` : `目前${axisDesc}`}：沿主支軸放只能選主支；邊框材與副支要垂直於它\n${err}`;
   }
   if (err.includes("V_CUT_PRIORITY")) {
-    feMarkInvalid($("tbRole"));
+    feMarkInvalid(faceInspectorField("tbRole"));
     return `貼外輪廓邊的角材要選「邊框材」\n${err}`;
   }
   return err;
@@ -5751,8 +5785,8 @@ function faceReferenceOperation(bid,inputIds) {
   const context=ReferenceWorkspace.context(),edit=oc.edit,focus=oc.focus,frame=ReferenceWorkspace.history.frame,
     session=connection.session,mark=JSON.stringify(ReferenceWorkspace.getModelOperationState()),
     nativeRevision=fe.referenceRevision,fingerprint=fe.timberReferenceData?.sourceFingerprint;
-  const raw=()=>JSON.stringify(inputIds.map(id=>[id,$(id)?.value]));const inputs=raw();let group=null;
-  const ruleReference=inputIds.map(id=>GridRuleLines.parseAnchor($(id)?.value)||GridRuleLines.parseExpression($(id)?.value)).find(Boolean);
+  const raw=()=>JSON.stringify(inputIds.map(id=>[id,faceInspectorField(id)?.value]));const inputs=raw();let group=null;
+  const ruleReference=inputIds.map(id=>GridRuleLines.parseAnchor(faceInspectorField(id)?.value)||GridRuleLines.parseExpression(faceInspectorField(id)?.value)).find(Boolean);
   const ownsPresentation=()=>context===ReferenceWorkspace.context()&&edit===oc.edit&&edit?.bid===bid&&focus===oc.focus&&
     frame===ReferenceWorkspace.history.frame&&session===connection.session;
   const sameOwner=()=>ownsPresentation()&&inputs===raw();
@@ -5773,15 +5807,15 @@ async function fePlaceTimberFromForm(bid) {
   if (oc.busy) return false;
   const sid = feSid(bid);
   if (!sid) { toast("請先放置這片面，再放角材"); return false; }
-  const A = Number($("tbA")?.value), B = Number($("tbB")?.value);
+  const A = Number(faceInspectorField("tbA")?.value), B = Number(faceInspectorField("tbB")?.value);
   if (!Number.isSafeInteger(A) || !Number.isSafeInteger(B) || A <= 0 || B <= 0) {
     toast("角材截面 A/B 須為正整數 mm");
-    if (!Number.isSafeInteger(A) || A <= 0) feMarkInvalid($("tbA"));
-    if (!Number.isSafeInteger(B) || B <= 0) feMarkInvalid($("tbB"));
+    if (!Number.isSafeInteger(A) || A <= 0) feMarkInvalid(faceInspectorField("tbA"));
+    if (!Number.isSafeInteger(B) || B <= 0) feMarkInvalid(faceInspectorField("tbB"));
     return false;
   }
-  const anchor = $("tbAnchor")?.value;
-  if (!anchor) { toast("請先選擇定位邊、參考線或格線"); feMarkInvalid($("tbAnchor")); return false; }
+  const anchor = faceInspectorField("tbAnchor")?.value;
+  if (!anchor) { toast("請先選擇定位邊、參考線或格線"); feMarkInvalid(faceInspectorField("tbAnchor")); return false; }
   if(GridRuleLines.parseAnchor(anchor)){
     if(!GridRuleLines.find(GridRuleLines.parseAnchor(anchor))){toast('來源規則子線已過期，請重新完整定位。');return false;}
     if($("faceInspectorContent").dataset.tbRoleManual!=='true'||$("faceInspectorContent").dataset.tbSectionManual!=='true'){
@@ -5791,21 +5825,21 @@ async function fePlaceTimberFromForm(bid) {
   if (anchor.startsWith("at-line grid ") && !feTimberSuggestion(bid, anchor)?.role &&
       $("faceInspectorContent")?.dataset.tbRoleManual !== "true") {
     toast("這座網格尚未設定主支方向，請明確選擇角材角色");
-    feMarkInvalid($("tbRole"));
+    feMarkInvalid(faceInspectorField("tbRole"));
     return false;
   }
-  const dir = $("tbDir")?.value || "+u";
-  const side = $("tbSide")?.value || "+n";
-  const role = $("tbRole")?.value || "primary";
+  const dir = faceInspectorField("tbDir")?.value || "+u";
+  const side = faceInspectorField("tbSide")?.value || "+n";
+  const role = faceInspectorField("tbRole")?.value || "primary";
   if (feTimberSuggestion(bid,anchor)?.subgrid) {
     const warning=feSubgridRoleWarning(bid,dir,role);
-    if(warning) {toast(warning);feMarkInvalid($("tbRole"));feTimberShowSuggestion();return false;}
+    if(warning) {toast(warning);feMarkInvalid(faceInspectorField("tbRole"));feTimberShowSuggestion();return false;}
   }
-  const pri = Math.round(+($("tbPri")?.value || 0));
+  const pri = Math.round(+(faceInspectorField("tbPri")?.value || 0));
   if (role === "custom" && !(pri >= 1)) {
-    toast("自訂角色須填優先序（≥1 的整數）"); feMarkInvalid($("tbPri")); return false;
+    toast("自訂角色須填優先序（≥1 的整數）"); feMarkInvalid(faceInspectorField("tbPri")); return false;
   }
-  const selector = $("tbSelector")?.value.trim() || "";
+  const selector = faceInspectorField("tbSelector")?.value.trim() || "";
   const operation=faceReferenceOperation(bid,['tbA','tbB','tbAnchor','tbSelector','tbDir','tbSide','tbRole','tbPri']);
   const ids = await api("newid");
   if (!ids.ok||!operation.current()||!await operation.verify()) {toast('放置來源或輸入已變更，請重新核對後放置。');return false;}
@@ -5922,7 +5956,7 @@ function feUlCalibAddPoint(ix, iy) {
   drawFaceEditor(); renderFaceInspector();
   if (fe.ulCalib.pts.length === 2) {
     if (innerWidth <= 680) openPanel("right",$("workspaceToggleRight"));
-    $("ulCalibDist")?.focus({preventScroll:true});
+    faceInspectorField("ulCalibDist")?.focus({preventScroll:true});
   }
 }
 function feUnderlayCalibPoint(pt) { feUlCalibAddPoint(pt[0], pt[1]); }
@@ -5946,7 +5980,7 @@ function feUnderlayApplyScale(distMm, inputValue = distMm, inputUnit = "mm") {
   drawFaceEditor(); renderFaceInspector();
   // Inspector restoration preserves a user's previous disclosure state. A new
   // calibration explicitly reveals the next step after that restoration.
-  document.getElementById("refOutlineDetails")?.setAttribute("open", "");
+  faceInspectorField("refOutlineDetails")?.setAttribute("open", "");
   return true;
 }
 function feUnderlayRemove(bid) {
@@ -6270,7 +6304,7 @@ function drawFaceEditor() {
   window.BoundaryPairWorkspace?.draw(refRoot,el);
   if ((fe.tool === "timber" || fe.anchorPreview) && feSid(e.bid) && !globalThis.BoundaryPairWorkspace?.active(e.bid)) {
     const hoverAnchor = fe.tool === "timber" ? fe.timberHoverAnchor : null;
-    const anchorVal = hoverAnchor || $("tbAnchor")?.value;
+    const anchorVal = hoverAnchor || faceInspectorField("tbAnchor")?.value;
     const info = anchorVal && ReferenceVisibility.anchorVisible(anchorVal) ? feAnchorLineInfo(e.bid, anchorVal) : null;
     if (info) {
       const localBounds=info.bounds || gb;
@@ -6279,7 +6313,7 @@ function drawFaceEditor() {
         : [localBounds[0], info.value, localBounds[2], info.value];
       for(const piece of info.segments || [seg])
         el("line", { x1: piece[0], y1: piece[1], x2: piece[2], y2: piece[3], class: "fe-anchor-hi" }, refRoot);
-      const A2 = Number($("tbA")?.value) || 0;
+      const A2 = Number(faceInspectorField("tbA")?.value) || 0;
       const cr = feAnchorCrossRange(e.bid, anchorVal, A2);
       if (cr) {
         const ranges=info.segments ? info.segments.map(piece=>info.constAxis==="u"
@@ -6579,11 +6613,11 @@ async function feDown(pt, ev) {
     if (sid==null) { toast("游離面不能放角材——先在檢視器「放置」"); return; }
     const pairHit=ev.target?.closest?.('[data-face-hit]')?.dataset.faceHit.split(':');
     if(window.BoundaryPairWorkspace?.pickHit(pairHit))return;
-    const A = Number($("tbA")?.value), B = Number($("tbB")?.value);
+    const A = Number(faceInspectorField("tbA")?.value), B = Number(faceInspectorField("tbB")?.value);
     if (!Number.isSafeInteger(A) || !Number.isSafeInteger(B) || A <= 0 || B <= 0) {
       toast("角材截面 A/B 須為正整數 mm");
-      if (!Number.isSafeInteger(A) || A <= 0) feMarkInvalid($("tbA"));
-      if (!Number.isSafeInteger(B) || B <= 0) feMarkInvalid($("tbB"));
+      if (!Number.isSafeInteger(A) || A <= 0) feMarkInvalid(faceInspectorField("tbA"));
+      if (!Number.isSafeInteger(B) || B <= 0) feMarkInvalid(faceInspectorField("tbB"));
       return;
     }
     /* GEO-196:點畫布上的邊/參考線直接放置——命中孔邊不送指令(G196-R02:訊息只說明
@@ -6613,7 +6647,7 @@ async function feDown(pt, ev) {
       if (!info) { toast("這條線的定位引用已失效——請重新選擇"); return; }
       {
         const { dir: clickDir, role: clickRole } = feTimberSuggestion(e.bid, clickAnchor);
-        const anchorSel = $("tbAnchor"), dirSel = $("tbDir"), roleSel = $("tbRole");
+        const anchorSel = faceInspectorField("tbAnchor"), dirSel = faceInspectorField("tbDir"), roleSel = faceInspectorField("tbRole");
         if (anchorSel) feChooseTimberAnchor(clickAnchor);
         if (dirSel) dirSel.value = clickDir;
         if (clickRole == null) {
@@ -6633,7 +6667,7 @@ async function feDown(pt, ev) {
           if (!manualGridRole) $("faceInspectorContent").dataset.tbRoleManual = "false";
           $("faceInspectorContent").dataset.tbDirManual = "false";
           feTimberAutoBadges($("faceInspectorContent"));
-          const pl = $("tbPriLabel");
+          const pl = faceInspectorField("tbPriLabel");
           if (pl) pl.hidden = clickRole !== "custom";
         }
       }
@@ -7030,7 +7064,7 @@ async function feCommitDraft(pts, dropped = []) {
       hint.querySelector("#referenceNextPlace").addEventListener("click", () => {
         fiShowTab("prop");
         if (innerWidth <= 680) openPanel("right", $("workspaceToggleRight"));
-        $("faceInspectorContent")?.querySelector("#placeOX")?.focus();
+        faceInspectorField("placeOX")?.focus();
       });
     }
     /* GEO-193:自動補角把草稿裡畫過的轉折併掉(共線去點)時只提示、不擋——
@@ -7646,7 +7680,7 @@ async function feRunAction(act, { timberFields = false } = {}) {
     const anchor = `at-face e${fe.sel.i}`;
     if (!feAnchorLineInfo(bid, anchor)) { toast("這條邊的定位引用已失效——請重新選擇"); return; }
     fiShowTab("timber");
-    $("tbAnchor").value = anchor;
+    faceInspectorField("tbAnchor").value = anchor;
     const suggestion = feTimberSuggestion(bid, anchor);
     if (!suggestion?.role) { toast("目前無法推導角材角色，請在右欄確認方向與角色"); return; }
     feTimberSuggestForm({ forceRole: true });
@@ -7665,7 +7699,7 @@ async function feRunAction(act, { timberFields = false } = {}) {
     }
     fiShowTab("timber");
     if (innerWidth <= 680) openPanel("right", $("workspaceToggleRight"));
-    $("tbEditAnchor")?.focus();
+    faceInspectorField("tbEditAnchor")?.focus();
     return;
   }
   if (act === "delete" && fe.sel && fe.sel.kind === "timber") {
@@ -8175,7 +8209,7 @@ function feBindUnderlayPane(pane, bid) {
   if (ca) ca.addEventListener("click", () => {
     if (!feUnderlayEditable(bid, ul)) return;
     const distInp = pane.querySelector("#ulCalibDist");
-    const value = distInp && +distInp.value, unit = $("ulCalibUnit").value;
+    const value = distInp && +distInp.value, unit = inspectorField(pane, "ulCalibUnit").value;
     const dist = value * (unit === "cm" ? 10 : 1);
     if (!Number.isSafeInteger(dist) || dist <= 0 || dist > 1e8) { toast("實際距離須能換算成正整數 mm，且不超過 100 km。"); feMarkInvalid(distInp); return; }
     if (!feUnderlayApplyScale(dist, value, unit)) toast("請先在圖上點兩個不同的點");
@@ -8298,7 +8332,7 @@ async function feExportTimberSchedule() {
 }
 const faceProjectionDrafts = new WeakMap();
 function feProjectionDraft() {
-  const pane=$('faceProjectionEditor');
+  const pane=faceInspectorField('faceProjectionEditor');
   if (!pane || pane._projectionEdit !== oc.edit) return faceProjectionDrafts.get(oc.edit) || null;
   const draft={edit:oc.edit,checks:new Map([...pane.querySelectorAll('.fe-ob-check')].map(c=>[c.dataset.itemType+':'+c.dataset.itemId,c.checked])),cut:!!pane.querySelector('#feCutStrip')?.checked};
   faceProjectionDrafts.set(oc.edit,draft);return draft;
@@ -8307,8 +8341,8 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
   const e = oc.edit;
   const list = $("faceLayerList");
   if (!e || !list) return;
-  const schedulePane=$('faceTimberSchedule');if(schedulePane)schedulePane.replaceChildren();
-  const projectionPane=$('faceProjectionEditor');if(projectionPane){projectionPane.replaceChildren();projectionPane._projectionEdit=e;}
+  const schedulePane=faceInspectorField('faceTimberSchedule');if(schedulePane)schedulePane.replaceChildren();
+  const projectionPane=faceInspectorField('faceProjectionEditor');if(projectionPane){projectionPane.replaceChildren();projectionPane._projectionEdit=e;}
   if (feReadonly()) {
     list.replaceChildren();
     $("faceLayerCount").textContent=String(fe.skeleton.members.length);
@@ -8517,7 +8551,7 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
         if (dependentText) {
           GridEditor.open(g.id);
           const msg = `無法刪除網格 ${g.id}：${dependentText} 仍引用格線／父格。請先處理這些依賴（I23）。`;
-          const status=$("gridPreviewStatus");if(status){status.textContent=msg;status.classList.add("invalid");} toast(msg); return;
+          const status=faceInspectorField("gridPreviewStatus");if(status){status.textContent=msg;status.classList.add("invalid");} toast(msg); return;
         }
         if (await emitLine(`delete grid ${g.id}`)) await feAfterChange();
       };
@@ -8577,9 +8611,9 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
 
 /* 勾選狀態 → 套用按鈕文案(勾選即確認清單)。 */
 function feSyncObApply() {
-  const btn = $("feApplyProj");
+  const btn = faceInspectorField("feApplyProj");
   if (!btn) return;
-  const n = document.querySelectorAll(".fe-ob-check:checked").length;
+  const n = (faceInspectorField("faceProjectionEditor")?.querySelectorAll(".fe-ob-check:checked") || []).length;
   btn.textContent = n ? `套用 ${n} 項投影` : "套用投影";
   btn.disabled = n === 0;
 }
@@ -8590,11 +8624,11 @@ async function feApplyProj() {
   if (!e || !fe.obstacles) return;
   const owner=presentationCurrent(),work=fe.work,drag=fe.drag,panHold=fe.panHold,faceTool=fe.tool,draft=fe.draft;
   const sameDraft=()=>fe.tool===faceTool && fe.draft===draft;
-  const ids = [...document.querySelectorAll(".fe-ob-check:checked")]
+  const ids = [...(faceInspectorField("faceProjectionEditor")?.querySelectorAll(".fe-ob-check:checked") || [])]
     .map(c => (c.dataset.itemType === "beam" ? "b" : "c") + c.dataset.itemId);
   if (!ids.length) { toast("先勾選要套用的投影項"); return; }
   let line = `apply-proj ${e.bid} ${ids.join(" ")}`;
-  if ($("feCutStrip") && $("feCutStrip").checked) line += " cut-strip";
+  if (faceInspectorField("feCutStrip") && faceInspectorField("feCutStrip").checked) line += " cut-strip";
   if (await emitLine(line) && owner() && sameDraft() && fe.work === work && fe.drag === drag && fe.panHold === panHold) {
     fe.work = null; fe.drag = null; fe.panHold = null;
     await feLoadGuides();
@@ -9015,7 +9049,7 @@ const GridEditor = (() => {
     const newChild=get(s.pane,"subgridNew");if(newChild){newChild.disabled=!s.grid || mode!=="applied" || s.saving;newChild.title=mode==="applied" ? "選擇主網格中的一格" : "先套用或重設主網格草稿，再建立子格";}
   }
   function highlight(axis,index) {
-    for(const n of document.querySelectorAll("[data-grid-line-key]")) n.classList.toggle("grid-line-highlight",n.dataset.gridLineKey === `${axis}:${index}`);
+    for(const root of [$("faceEditorRoot"), $("faceInspectorContent")]) for(const n of root?.querySelectorAll("[data-grid-line-key]") || []) n.classList.toggle("grid-line-highlight",n.dataset.gridLineKey === `${axis}:${index}`);
   }
   function chips(s,g) {
     for(const a of axes) {
@@ -9265,20 +9299,20 @@ const GridEditor = (() => {
     if(!match) return;
     const anchor=fe.timberHoverAnchor, g=fe.grids.find(g=>g.id===+match.id);if(!g)return;
     if(!ReferenceVisibility.anchorVisible(anchor)) {box?.remove();return;}
-    const signature=JSON.stringify([anchor,$("tbA")?.value,$("tbB")?.value,$("tbSide")?.value,$("tbRole")?.value,$("faceInspectorContent")?.dataset.tbRoleManual]);
+    const signature=JSON.stringify([anchor,faceInspectorField("tbA")?.value,faceInspectorField("tbB")?.value,faceInspectorField("tbSide")?.value,faceInspectorField("tbRole")?.value,$("faceInspectorContent")?.dataset.tbRoleManual]);
     if(box?.dataset.signature === signature) return;
     box?.remove();box=document.createElement("div");box.id="gridTimberPopover";box.className="grid-timber-popover";box.dataset.anchor=anchor;
     box.dataset.signature=signature;
     box.setAttribute("role","group");box.setAttribute("aria-label","沿網格線放置角材");
     const a=match.axis, i=match.index, suggestion=feTimberSuggestion(oc.edit.bid,anchor), manual=$("faceInspectorContent").dataset.tbRoleManual === "true";
     if(!suggestion){box.remove();return;}
-    const selectedRole=manual ? $("tbRole").value : suggestion.role;
+    const selectedRole=manual ? faceInspectorField("tbRole").value : suggestion.role;
     const warning=suggestion.subgrid ? feSubgridRoleWarning(oc.edit.bid,suggestion.dir,selectedRole) : "";
-    box.innerHTML=`<strong>${suggestion.subgrid ? "子網格" : "網格"} ${g.id} · ${gridLineLabel(g,a,i)}${match.band!=null ? ` · ${gridBandLabel(g,match.band)}` : ""} · ${a}=${gridAnchorCoordinate(g,a,i,match.band) ?? "—"} mm</strong><label>角材角色<select aria-label="格線角材角色">${feTimberRoleOptionsHTML(oc.edit.bid,suggestion.dir,selectedRole)}</select></label><p>${suggestion.role ? `格線預設${roleName(suggestion.role)}；可明確改選。` : "格線未設定角色預設，請先明確選擇角色。"}</p>${suggestion.subgrid ? `<p class="subgrid-role-warning">${esc(warning || "角材須完整留在父格內，兩端仍須有實際支撐。")}</p>` : ""}<p>截面 ${esc($("tbA").value)} × ${esc($("tbB").value)} mm · ${esc($("tbSide").selectedOptions[0]?.textContent)}</p><button type="button" class="primary-button" data-grid-place-timber>沿此線放置角材</button><button type="button" class="btn" data-grid-timber-close>關閉</button>`;
+    box.innerHTML=`<strong>${suggestion.subgrid ? "子網格" : "網格"} ${g.id} · ${gridLineLabel(g,a,i)}${match.band!=null ? ` · ${gridBandLabel(g,match.band)}` : ""} · ${a}=${gridAnchorCoordinate(g,a,i,match.band) ?? "—"} mm</strong><label>角材角色<select aria-label="格線角材角色">${feTimberRoleOptionsHTML(oc.edit.bid,suggestion.dir,selectedRole)}</select></label><p>${suggestion.role ? `格線預設${roleName(suggestion.role)}；可明確改選。` : "格線未設定角色預設，請先明確選擇角色。"}</p>${suggestion.subgrid ? `<p class="subgrid-role-warning">${esc(warning || "角材須完整留在父格內，兩端仍須有實際支撐。")}</p>` : ""}<p>截面 ${esc(faceInspectorField("tbA").value)} × ${esc(faceInspectorField("tbB").value)} mm · ${esc(faceInspectorField("tbSide").selectedOptions[0]?.textContent)}</p><button type="button" class="primary-button" data-grid-place-timber>沿此線放置角材</button><button type="button" class="btn" data-grid-timber-close>關閉</button>`;
     box.addEventListener("pointerdown",e=>e.stopPropagation());box.addEventListener("pointermove",e=>e.stopPropagation());
     const select=box.querySelector("select"), place=box.querySelector("[data-grid-place-timber]");
     place.disabled=oc.busy || !!warning || (!suggestion.role && !manual);
-    select.onchange=()=>{feChooseTimberAnchor(anchor);$("tbDir").value=suggestion.dir;$("tbRole").innerHTML=select.innerHTML;$("tbRole").value=select.value;$("tbRole").dispatchEvent(new Event("change"));place.disabled=oc.busy || (suggestion.subgrid && !!feSubgridRoleWarning(oc.edit.bid,suggestion.dir,select.value));};
+    select.onchange=()=>{feChooseTimberAnchor(anchor);faceInspectorField("tbDir").value=suggestion.dir;faceInspectorField("tbRole").innerHTML=select.innerHTML;faceInspectorField("tbRole").value=select.value;faceInspectorField("tbRole").dispatchEvent(new Event("change"));place.disabled=oc.busy || (suggestion.subgrid && !!feSubgridRoleWarning(oc.edit.bid,suggestion.dir,select.value));};
     place.onclick=async()=>{if(oc.busy)return;place.disabled=true;feChooseTimberAnchor(anchor);feTimberSuggestForm();await fePlaceTimberFromForm(oc.edit.bid);box.remove();};
     box.querySelector("[data-grid-timber-close]").onclick=()=>{box.remove();fe.timberHoverAnchor=null;drawFaceEditor();};
     $("faceEditorViewport").append(box);
@@ -9567,7 +9601,7 @@ const GridSystemEditor = (() => {
       oc.search="";$("searchInput").value="";drawObjects();selectObject("grid-system",id);centerOnNode("grid-system",id);
     }
     closePanels();if(innerWidth<=900)openPanel("right",$("toggleRight"));
-    $("gsName")?.focus();
+    inspectorField($("inspectorContent"), "gsName")?.focus();
   }
   return {card,render,open,appliedHTML};
 })();
@@ -9581,9 +9615,9 @@ function renderGridObjectInspector(pane, object) {
   const source=binding ? oc.gridSystems.find(g=>g.id === object.system) : object;
   const definitions=source ? ["u","v"].map(a=>{const d=source[a+"Definition"];return `${a}：${!d || d.source === "none" ? "未設定" : d.source === "repeat" ? `每 ${d.step} mm · 基準 ${d.phase} mm` : `面材 ${d.panel}＋縫 ${d.gap} mm · 起點 ${d.anchor} mm`}`;}) : [];
   pane.innerHTML=`<section class="inspector-block ig-inspector-summary"><h2>${binding ? "網格配置 "+object.id : esc(object.name)}</h2><p>${binding ? `引用「${esc(source?.name || object.system)}」 · 面 ${object.boundary}` : "每條格線向兩端無限延伸，兩軸按固定規則重複。"}</p>${definitions.map(t=>`<p>${t}</p>`).join("")}${binding ? `<p>頂點 key ${object.vertexKey} ↔ cell (${object.cell.join(", ")})<br>格內比例 ${object.anchor.map(a=>a.num+"/"+a.den).join(", ")}</p>` : `<p>${oc.gridBindings.filter(b=>b.system === object.id).length} 個配置 · ${object.applications.length} 個承載面套用</p>`}<button type="button" id="gridObjectOpen" class="primary-button">開啟${binding ? "配置" : "網格"}工作區</button>${!binding ? '<button type="button" id="gridObjectNewBinding" class="btn wide">＋ 選邊界建立配置</button>' : ''}<button type="button" id="gridObjectDelete" class="btn danger wide">刪除${binding ? "配置" : "來源"}</button></section>`;
-  $("gridObjectOpen").onclick=()=>binding ? window.InfiniteGridWorkspace.openBinding(object.id) : window.InfiniteGridWorkspace.openSystem(object.id);
-  $("gridObjectNewBinding")?.addEventListener("click",()=>window.InfiniteGridWorkspace.createBinding(object.id));
-  $("gridObjectDelete").onclick=()=>deleteObject(object.kind,object.id);
+  inspectorField(pane, "gridObjectOpen").onclick=()=>binding ? window.InfiniteGridWorkspace.openBinding(object.id) : window.InfiniteGridWorkspace.openSystem(object.id);
+  inspectorField(pane, "gridObjectNewBinding")?.addEventListener("click",()=>window.InfiniteGridWorkspace.createBinding(object.id));
+  inspectorField(pane, "gridObjectDelete").onclick=()=>deleteObject(object.kind,object.id);
 }
 
 /* 右欄檢視器（§5.5.3 + 5.5.3a 放置 + 5.5.4 投影） */
@@ -9708,8 +9742,8 @@ function renderFaceInspector() {
      方向/角色的預填讀舊 DOM 的既有值(pane.innerHTML 替換前,$() 還讀得到上一輪渲染)。 */
   const tbAnchorEntries = surf ? referenceAnchorEntries(bid, surf) : [];
   const tbAllAnchorsOccupied = tbAnchorEntries.length > 0 && tbAnchorEntries.every(a => a.occupied != null);
-  const tbPrevDir = saved?.drafts.find(([id]) => id === "tbDir")?.[1] || "+u";
-  const tbPrevRole = saved?.drafts.find(([id]) => id === "tbRole")?.[1] || "primary";
+  const tbPrevDir = saved?.drafts.find(([key]) => key.id === "tbDir")?.[1] || "+u";
+  const tbPrevRole = saved?.drafts.find(([key]) => key.id === "tbRole")?.[1] || "primary";
   html += `<section data-component-section="timber" aria-label="角材"><button class="btn" type="button" id="timberScheduleCutting">裁切與採購…</button>` +
     feTbSelectedHTML(bid) +
     `<div class="inspector-block"><div class="ib-title">角材放置</div>` +
@@ -9785,17 +9819,17 @@ function renderFaceInspector() {
   pane.querySelector("#refParameterOpen")?.addEventListener("click",()=>window.ParameterUI?.openLegacy());
   const specSave = pane.querySelector("#refSpecSave");
   if (specSave) specSave.onclick = async () => {
-    const name = $("refSpecName").value.trim(), value = Number($("refSpecValue").value);
-    if (!name || !/^[\p{L}\p{N}_]+$/u.test(name) || !Number.isSafeInteger(value) || $("refSpecValue").value === "") {
+    const name = faceInspectorField("refSpecName").value.trim(), value = Number(faceInspectorField("refSpecValue").value);
+    if (!name || !/^[\p{L}\p{N}_]+$/u.test(name) || !Number.isSafeInteger(value) || faceInspectorField("refSpecValue").value === "") {
       toast("請填寫規格名稱與整數 mm"); return;
     }
     if (await emitLine(`spec ${name} ${value}`)) {
       await feAfterChange();
-      if (oc.edit?.bid === bid && $("refGuideSource")) {
-        $("refGuideMode").value = "source";
-        $("refGuideSource").value = `spec:${name}`;
-        $("refGuideRatio").value = "1";
-        $("refGuideSource").dispatchEvent(new Event("change"));
+      if (oc.edit?.bid === bid && faceInspectorField("refGuideSource")) {
+        faceInspectorField("refGuideMode").value = "source";
+        faceInspectorField("refGuideSource").value = `spec:${name}`;
+        faceInspectorField("refGuideRatio").value = "1";
+        faceInspectorField("refGuideSource").dispatchEvent(new Event("change"));
       }
     }
   };
@@ -9804,7 +9838,7 @@ function renderFaceInspector() {
     button.onclick = () => editReferenceGuide(Number(button.dataset.guideEdit));
   });
   if (guideCreate) guideCreate.onclick = async () => {
-    const expr = $("refGuideExpr").value.trim(), axis = $("refGuideAxis").value;
+    const expr = faceInspectorField("refGuideExpr").value.trim(), axis = faceInspectorField("refGuideAxis").value;
     if (!expr || /[\r\n#]/.test(expr)) { toast("請選擇位置來源，或在進階模式填寫合法引用式"); return; }
     const edit = oc.edit, sid = feSid(bid);
     const operation=faceReferenceOperation(bid,['refGuideExpr','refGuideAxis','refGuideSource','refGuideRatio','refGuideMode']);
@@ -9903,7 +9937,7 @@ function renderFaceInspector() {
   if (fe.projOpen) feRenderProjection();
   restoreInspectorState(pane, saved);
   if (guideCreate) {
-    const source = $("refGuideSource"), axis = $("refGuideAxis"), mode = $("refGuideMode"), ratio = $("refGuideRatio");
+    const source = faceInspectorField("refGuideSource"), axis = faceInspectorField("refGuideAxis"), mode = faceInspectorField("refGuideMode"), ratio = faceInspectorField("refGuideRatio");
     const updateGuideSource = (rebuild = false, preferred = source.value) => {
       if (rebuild) {
         source.replaceChildren(...referenceGuideSources(bid,axis.value).map(([value,label]) => {
@@ -9912,16 +9946,16 @@ function renderFaceInspector() {
         if ([...source.options].some(o => o.value === preferred)) source.value = preferred;
       }
       const advanced = mode.value === "advanced";
-      $("refGuideSourceFields").hidden = advanced;
-      $("refGuideExprLabel").hidden = !advanced;
-      if (!advanced) $("refGuideExpr").value = source.value ? `${ratio.value === "1" ? "" : ratio.value + "*"}${source.value}` : "";
-      $("refGuideSourceSummary").textContent = advanced ? "由核心檢查引用關係與連動影響。" :
+      faceInspectorField("refGuideSourceFields").hidden = advanced;
+      faceInspectorField("refGuideExprLabel").hidden = !advanced;
+      if (!advanced) faceInspectorField("refGuideExpr").value = source.value ? `${ratio.value === "1" ? "" : ratio.value + "*"}${source.value}` : "";
+      faceInspectorField("refGuideSourceSummary").textContent = advanced ? "由核心檢查引用關係與連動影響。" :
         source.value ? `位置取自：${source.selectedOptions[0].textContent}${ratio.value === "1" ? "" : ` × ${ratio.value}`}` : "此方向尚無可用來源，請先儲存具名規格。";
-      $("refGuideParameterLinks").replaceChildren();appendParameterSourceLinks($("refGuideParameterLinks"),source.value);
+      faceInspectorField("refGuideParameterLinks").replaceChildren();appendParameterSourceLinks(faceInspectorField("refGuideParameterLinks"),source.value);
     };
     axis.onchange = () => updateGuideSource(true);
     source.onchange = mode.onchange = ratio.onchange = () => updateGuideSource();
-    updateGuideSource(true, saved?.drafts.find(([id]) => id === "refGuideSource")?.[1]);
+    updateGuideSource(true, saved?.drafts.find(([key]) => key.id === "refGuideSource")?.[1]);
   }
   GridEditor.bind(pane, bid, currentGrid, surf);
   for(const button of pane.querySelectorAll('[data-component-tab]'))button.onclick=()=>fiShowTab(button.dataset.componentTab);
@@ -10138,7 +10172,7 @@ function feDefaultView(bid) {
 }
 async function feRenderProjection() {
   hoverPickScheduler.cancel();
-  const box = $("projViews");
+  const box = faceInspectorField("projViews");
   if (!box || !fe.projOpen) return;
   const r = await api("render");
   if (!r.ok) { box.textContent = "（無可投影的表面）"; return; }
@@ -10996,7 +11030,7 @@ function renderRcInspector(pane, kind, o, {readonly = false} = {}) {
    (對齊空間工作區 renderSpaceRc 構件列 ✕ 的既有做法)。 */
 async function deleteObject(kind, id) {
   if(kind.startsWith("assembly-")){await AssemblyWorkspace.remove(kind,id);return;}
-  if(kind === "parameter"){selectObject(kind,id);document.getElementById("paramDelete")?.click();return;}
+  if(kind === "parameter"){selectObject(kind,id);inspectorField($("inspectorContent"), "paramDelete")?.click();return;}
   if (oc.selection.length > 1) { toast("請先單選一個物件，再編輯或刪除"); return; }
   const name = kind === "space" ? `空間 ${id}`
     : kind === "column" ? `柱 ${id}` : kind === "beam" ? `樑 ${id}`

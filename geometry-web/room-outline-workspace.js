@@ -37,7 +37,7 @@ const RoomOutlineWorkspace=(()=>{
     if(!p?.calibration)throw Error(`位置：面 #${bid} 的房間輪廓／目前底圖。\n原因：來源頁尚未校準，無法把圖上距離換成毫米。\n修改：先在底圖上選兩個不同的點，填入實際距離完成校準，再重新選房間。\n診斷：請先校準目前來源頁，再取得房間候選。`);
     return {bid,contextToken:W.getProjectState().contextToken,incarnation:W.history.frame.ids.get(bid),pageId:p.id,basis:P.reviewBasis(p),baseGeometry:P.outlineFingerprint(oc.bmap[bid])};
   }
-  function refresh(){if(oc.edit){drawFaceEditor();renderFaceInspector();document.getElementById('refOutlineDetails')?.setAttribute('open','');}W.present();}
+  function refresh(){if(oc.edit){drawFaceEditor();renderFaceInspector();document.getElementById('faceInspectorContent')?.querySelector('#refOutlineDetails')?.setAttribute('open','');}W.present();}
   function notice(text){message=text;setStatus(text);refresh();}
   function calibrated(){message='';}
   function reset(clear=true){generation++;stopAnalysis();picking=null;acquiring=null;draft=null;barriers=[];barrierStamp=null;options=null;message='';if(clear&&typeof fe!=='undefined'){fe.draft=PolyDraft.createState();fe.draftPreview=null;feSyncDraftMirror();feLenShow();}}
@@ -155,7 +155,7 @@ const RoomOutlineWorkspace=(()=>{
     // different editor, even on that same page. Do not inherit its edge/raw input.
     const pane=document.getElementById('faceInspectorContent');if(pane)pane.dataset.referencePage='';
     refresh();
-    for(const [id,value] of Object.entries(draft.rawInputs)){const input=document.getElementById(id);if(input)input.value=value;}
+    for(const [id,value] of Object.entries(draft.rawInputs)){const input=pane?.querySelector('#'+id);if(input)input.value=value;}
   }
   function editPoints(points,dimensions=[],keepRows=false,appliedEdge=null) {
     W.assertEditable();if(!current(draft))throw Error('候選已過期，請重新取得。');

@@ -3,6 +3,7 @@
 window.BoundaryPairWorkspace = (() => {
   'use strict';
   const $=id=>document.getElementById(id),esc=value=>ReferenceWorkspace.escape(value);
+  const faceField=id=>$('faceInspectorContent')?.querySelector('#'+id)||null;
   let form=null,cache=null,reading=null,entrySequence=0;
   const stamp=()=>({context:ReferenceWorkspace.context(),frame:ReferenceWorkspace.history.frame,
     edit:oc.edit,bid:oc.edit?.bid,sid:feSid(oc.edit?.bid),session:connection.session,
@@ -13,7 +14,7 @@ window.BoundaryPairWorkspace = (() => {
   const active=bid=>!!form&&owns(form.stamp)&&form.stamp.bid===bid;
   const hasWork=()=>!!form&&(form.dirty||form.busy||form.preview||form.uncertain||form.confirming);
   const rowDefault=()=>({edge:'',A:String(GeometryApplication.woodworking.section.A),B:String(GeometryApplication.woodworking.section.B),direction:'+u',side:'+n'});
-  function report(message,error=false){const node=$('tbPairStatus');if(node){node.textContent=message;node.classList.toggle('fi-error',error);}else if(error)toast(message);}
+  function report(message,error=false){const node=faceField('tbPairStatus');if(node){node.textContent=message;node.classList.toggle('fi-error',error);}else if(error)toast(message);}
   const safe=run=>async()=>{try{await run();}catch(error){report(error.message,true);}};
   async function post(path,body){
     const session=connection.session;
@@ -62,7 +63,7 @@ window.BoundaryPairWorkspace = (() => {
     return (surf?.outerEdges||[]).filter(edge=>Number.isInteger(edge.edge)&&fixity[edge.edge]===1);
   }
   function renderPair(){
-    const root=$('tbBoundaryPair');if(!root||!active(oc.edit?.bid))return;
+    const root=faceField('tbBoundaryPair');if(!root||!active(oc.edit?.bid))return;
     const value=form,surf=oc.surfs.find(surface=>surface.id===value.stamp.sid),edges=fixedEdges(surf);
     const select=(id,field,options,selected)=>`<select id="${id}" data-field="${field}">${options.map(([key,label])=>`<option value="${esc(key)}"${key===selected?' selected':''}>${esc(label)}</option>`).join('')}</select>`;
     root.innerHTML=`<p id="tbPairOperation">${value.ids?'編輯互頂組 '+value.ids.join('＋'):'新增兩支互頂壁邊材'}</p>`+
@@ -86,23 +87,23 @@ window.BoundaryPairWorkspace = (() => {
       value.rows[index][field]=node.value;value.dirty=true;
       if(field==='edge'){
         const edge=edges.find(edge=>'e'+edge.edge===node.value);
-        if(edge){value.rows[index].direction='+'+edge.axis;$('tbPair'+(index+1)+'Dir').value='+'+edge.axis;}
+        if(edge){value.rows[index].direction='+'+edge.axis;faceField('tbPair'+(index+1)+'Dir').value='+'+edge.axis;}
       }
       report('輸入尚未保存；預覽確認後才寫入場景。');drawFaceEditor();
     });
-    for(let index=0;index<2;index++)$('tbPairPick'+(index+1)).onclick=()=>{
+    for(let index=0;index<2;index++)faceField('tbPairPick'+(index+1)).onclick=()=>{
       if(value.busy)return;value.pick=index;
-      for(let k=0;k<2;k++)$('tbPairPick'+(k+1)).setAttribute('aria-pressed',String(k===index));
+      for(let k=0;k<2;k++)faceField('tbPairPick'+(k+1)).setAttribute('aria-pressed',String(k===index));
       feSetTool('timber');report(`下一次點選會填入第 ${index+1} 條邊；不會提交。`);
     };
-    $('tbPairPreview').onclick=safe(()=>preview('upsert'));
-    $('tbPairCancel').onclick=safe(()=>close());
-    $('tbPairDelete')?.addEventListener('click',safe(()=>preview('delete')));
+    faceField('tbPairPreview').onclick=safe(()=>preview('upsert'));
+    faceField('tbPairCancel').onclick=safe(()=>close());
+    faceField('tbPairDelete')?.addEventListener('click',safe(()=>preview('delete')));
     lock();
   }
   function lock(){
-    for(const node of $('tbBoundaryPair')?.querySelectorAll('button,input,select')||[])node.disabled=!!form?.busy;
-    if($('tbPlacementMode'))$('tbPlacementMode').disabled=!!form?.busy;
+    for(const node of faceField('tbBoundaryPair')?.querySelectorAll('button,input,select')||[])node.disabled=!!form?.busy;
+    if(faceField('tbPlacementMode'))faceField('tbPlacementMode').disabled=!!form?.busy;
   }
   async function openGroup(id,operation='edit'){
     if(form?.busy)throw Error('請先完成目前互頂候選。');
@@ -116,7 +117,7 @@ window.BoundaryPairWorkspace = (() => {
     form={stamp:s,rows:rowsFrom(group),ids:[group.first,group.second],dirty:false,pick:0,busy:false};
     fiShowTab('timber');renderFaceInspector();
     if(innerWidth<=680)openPanel('right',$('workspaceToggleRight'));
-    if(operation==='delete')await preview('delete');else $('tbPair1Anchor')?.focus();
+    if(operation==='delete')await preview('delete');else faceField('tbPair1Anchor')?.focus();
     return true;
   }
   async function close(){
@@ -203,7 +204,7 @@ window.BoundaryPairWorkspace = (() => {
     }finally{value.busy=!!value.uncertain;if(form===value)lock();}
   }
   function afterInspectorRender(pane){
-    const mode=$('tbPlacementMode'),root=$('tbBoundaryPair'),single=$('tbSinglePlacement');if(!mode||!root||!single)return;
+    const mode=faceField('tbPlacementMode'),root=faceField('tbBoundaryPair'),single=faceField('tbSinglePlacement');if(!mode||!root||!single)return;
     if(form&&!owns(form.stamp)&&!form.busy)form=null;
     const pair=active(oc.edit?.bid);mode.value=pair?'boundary-pair':'single';single.hidden=pair;root.hidden=!pair;
     mode.onchange=async()=>{
@@ -217,7 +218,7 @@ window.BoundaryPairWorkspace = (() => {
       }catch(error){mode.value='single';toast(error.message);}
     };
     if(pair)renderPair();
-    $('tbPairEdit')?.addEventListener('click',safe(()=>openGroup(fe.sel.id)));
+    faceField('tbPairEdit')?.addEventListener('click',safe(()=>openGroup(fe.sel.id)));
     const s=stamp();
     if(!reading&&(!cache||!current(cache.stamp))&&s.sid!=null&&connection.phase==='ready'){
       reading=read(s).then(()=>{if(current(s)&&fe.sel?.kind==='timber'&&groupFor(fe.sel.id))renderFaceInspector();}).catch(()=>{}).finally(()=>{reading=null;});

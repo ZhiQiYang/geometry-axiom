@@ -147,8 +147,8 @@
     else if (a.act==='guide-u' || a.act==='guide-v') {
       const p = target.point; feGuidePickShow(p.x,p.y,target.x,target.y);
       document.querySelector(`#feGuidePick [data-axis="${a.act==='guide-u'?'u':'v'}"]`).click();
-    } else if (a.act==='guide-edit') {fiShowTab('guide'); document.querySelector(`[data-guide-edit="${target.id}"]`)?.click();}
-    else if (a.act==='guide-timber') {fiShowTab('timber'); $('tbAnchor').value=`at-line guide ${target.id}`; feTimberSuggestForm({forceRole:true}); await fePlaceTimberFromForm(oc.edit.bid);}
+    } else if (a.act==='guide-edit') {fiShowTab('guide'); $('faceInspectorContent')?.querySelector(`[data-guide-edit="${target.id}"]`)?.click();}
+    else if (a.act==='guide-timber') {fiShowTab('timber'); $('faceInspectorContent').querySelector('#tbAnchor').value=`at-line guide ${target.id}`; feTimberSuggestForm({forceRole:true}); await fePlaceTimberFromForm(oc.edit.bid);}
     else if (['fixity','timber','edit','delete'].includes(a.act)) await feRunAction(a.act,{timberFields:a.act==='edit'});
   }
   function decoratePanel() {

@@ -532,12 +532,12 @@ window.AssemblyWorkspace=(()=>{
   }
   function card(o){const g=el('g',{class:'ocard assembly-card','data-kind':o.kind,'data-id':o.id,transform:`translate(${o.cx},${o.cy})`,cursor:'pointer'});g.classList.toggle('selected',ocSelected(o.kind,o.id));el('rect',{width:OC_W,height:OC_H,rx:12,fill:'#fff',stroke:'#9299b2','stroke-width':1.5},g);const t=el('text',{x:14,y:28,'font-size':14,fill:'#343e58'},g);t.textContent=Array.from(o.name).slice(0,16).join('');el('title',{},t).textContent=o.name;el('text',{x:14,y:65,'font-size':13,fill:'#667085'},g).textContent=o.kind==='assembly-rule'?`組構規則 #${o.id} v${o.version}`:`材料配置 #${o.id}`;el('text',{x:14,y:95,'font-size':13,fill:'#667085'},g).textContent=o.kind==='assembly-rule'?'局部接合 · 固定版本':o.complete?'配置完整':'未完成配置';return g;}
   function inspector(pane,o){
-    if(o.kind!=='assembly-rule'){pane.innerHTML=`<h3>${esc(o.name)}</h3><p>${o.complete?'材料配置完整':'材料配置未完成'}</p>${btn('asmInspectorOpen','開啟組構工作區')}`;bind('asmInspectorOpen','click',()=>open(o.kind,o.id));return;}
+    if(o.kind!=='assembly-rule'){pane.innerHTML=`<h3>${esc(o.name)}</h3><p>${o.complete?'材料配置完整':'材料配置未完成'}</p>${btn('asmInspectorOpen','開啟組構工作區')}`;pane.querySelector('#asmInspectorOpen')?.addEventListener('click',safe(()=>open(o.kind,o.id)));return;}
     const selection={kind:o.kind,id:o.id,version:o.version,fingerprint:o.fingerprint},context=token();
     const valid=validRuleRef(selection),operation=window.ContextOperations.getOperation('assembly-binding.create');
     pane.innerHTML=`<h3>${esc(o.name)}</h3><p>組構規則 v${esc(String(o.version))} · ${valid?'材料與接觸方向可在配置中補齊；配置本身不產生角材。':'缺少固定來源，請更新服務後重新選取。'}</p>${btn('asmInspectorOpen',operation.label,!valid,'primary-button')}`;
-    const button=$('asmInspectorOpen'),selected=()=>pane.isConnected!==false&&pane.contains(button)&&context===token()&&typeof oc!=='undefined'&&oc.selection.length===1&&oc.sel?.kind===o.kind&&oc.sel.id===o.id&&ocFind(o.kind,o.id)===o;
-    bind('asmInspectorOpen','click',async()=>{button.disabled=true;try{await createBindingFromRule(selection,selected);}finally{if(pane.contains(button))button.disabled=!valid;}});
+    const button=pane.querySelector('#asmInspectorOpen'),selected=()=>pane.isConnected!==false&&pane.contains(button)&&context===token()&&typeof oc!=='undefined'&&oc.selection.length===1&&oc.sel?.kind===o.kind&&oc.sel.id===o.id&&ocFind(o.kind,o.id)===o;
+    button?.addEventListener('click',safe(async()=>{button.disabled=true;try{await createBindingFromRule(selection,selected);}finally{if(pane.contains(button))button.disabled=!valid;}}));
   }
   async function remove(kind,id){if(confirming())return;await open(kind,id);if(!s?.record||confirming())return;s.operations=[kind==='assembly-rule'?{op:'delete-rule',id,version:s.record.value.version}:{op:'delete-binding',id}];await preview();}
   window.addEventListener('project-local-history',event=>{

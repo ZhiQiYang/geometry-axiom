@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   const $ = id => document.getElementById(id), esc = value => ReferenceWorkspace.escape(value);
+  const faceField = id => $('faceInspectorContent')?.querySelector('#' + id) || null;
   const clone = value => structuredClone(value);
   const canonical = value => JSON.stringify(value, function (_key, item) {
     return item && !Array.isArray(item) && typeof item === 'object'
@@ -257,37 +258,37 @@
   function report(value, message, error = false) {
     value.message = message;
     if (form !== value) return;
-    const node = $('timberEditStatus'); if (node) {node.textContent = message; node.classList.toggle('fi-error',error);}
+    const node = faceField('timberEditStatus'); if (node) {node.textContent = message; node.classList.toggle('fi-error',error);}
   }
   function updateActions(value) {
     if (form !== value) return;
-    const root = $('timberEditForm'); if (!root) return;
+    const root = faceField('timberEditForm'); if (!root) return;
     for (const field of root.querySelectorAll('[data-timber-field]')) {
       const checked = field.querySelector('[data-timber-patch]').checked;
       field.querySelector('[data-timber-patch]').disabled = !!value.busy || !value.read?.eligible;
       for (const control of field.querySelectorAll('.timber-edit-controls input,.timber-edit-controls select')) control.disabled = !checked || !!value.busy || !value.read?.eligible;
       if (['A','B'].includes(field.dataset.timberField)) {
-        const prefix = 'timberEdit'+field.dataset.timberField, source = $(prefix+'Mode').value === 'source', override = $(prefix+'OverrideMode').value;
-        $(prefix+'Value').parentElement.hidden = source;
-        for (const suffix of ['Source','OverrideMode']) $(prefix+suffix).parentElement.hidden = !source;
-        $(prefix+'OverrideSource').parentElement.hidden = !source || override !== 'source';
-        $(prefix+'OverrideValue').parentElement.hidden = !source || override !== 'literal';
+        const prefix = 'timberEdit'+field.dataset.timberField, source = faceField(prefix+'Mode').value === 'source', override = faceField(prefix+'OverrideMode').value;
+        faceField(prefix+'Value').parentElement.hidden = source;
+        for (const suffix of ['Source','OverrideMode']) faceField(prefix+suffix).parentElement.hidden = !source;
+        faceField(prefix+'OverrideSource').parentElement.hidden = !source || override !== 'source';
+        faceField(prefix+'OverrideValue').parentElement.hidden = !source || override !== 'literal';
       }
     }
-    $('timberEditPreview').disabled = !!value.busy || !(value.mode === 'create' || value.read?.eligible);
-    $('timberEditPreview').hidden = !!value.preview?.valid && !value.preview.noOp;
-    $('timberEditConfirm').hidden = !value.preview?.valid || !!value.preview.noOp;
-    $('timberEditConfirm').disabled = !!value.busy || !live(value);
-    $('timberEditCancel').disabled = !!value.confirming;
+    faceField('timberEditPreview').disabled = !!value.busy || !(value.mode === 'create' || value.read?.eligible);
+    faceField('timberEditPreview').hidden = !!value.preview?.valid && !value.preview.noOp;
+    faceField('timberEditConfirm').hidden = !value.preview?.valid || !!value.preview.noOp;
+    faceField('timberEditConfirm').disabled = !!value.busy || !live(value);
+    faceField('timberEditCancel').disabled = !!value.confirming;
     if (value.mode === 'create') for (const control of root.querySelectorAll('input,select')) control.disabled = !!value.busy;
   }
   function bind(value) {
-    const root = $('timberEditForm');
+    const root = faceField('timberEditForm');
     value.node = root;
     root.addEventListener('input',()=>changed(value)); root.addEventListener('change',()=>changed(value));
-    $('timberEditPreview').onclick = () => safe(()=>preview(value));
-    $('timberEditConfirm').onclick = () => safe(()=>confirm(value));
-    $('timberEditCancel').onclick = () => close(true);
+    faceField('timberEditPreview').onclick = () => safe(()=>preview(value));
+    faceField('timberEditConfirm').onclick = () => safe(()=>confirm(value));
+    faceField('timberEditCancel').onclick = () => close(true);
     updateActions(value);
   }
   function cancelCandidate(value) {
@@ -334,7 +335,7 @@
       value.busy = true;
       cancelCandidate(value).then(()=>{if(form===value){value.busy=false;updateActions(value);}}).catch(error=>report(value,error.message,true));
     }
-    $('timberEditImpact')?.replaceChildren();
+    faceField('timberEditImpact')?.replaceChildren();
     report(value,'輸入已變更，請重新預覽。'); updateActions(value);
   }
   function start(mode) {
@@ -372,7 +373,7 @@
     fiShowTab('timber');renderBatch(value);
     if (innerWidth <= 680) openPanel('right',$('workspaceToggleRight'));
     await loadBatch(value);
-    if (live(value)) $('timberEditForm')?.querySelector('[data-timber-patch]')?.focus();
+    if (live(value)) faceField('timberEditForm')?.querySelector('[data-timber-patch]')?.focus();
   }
   function openCreate(action) {
     const blocked = writeReason(); if (blocked) throw Error(blocked);
@@ -383,7 +384,7 @@
     value.message = '明選承載面與新定位，再預覽完整影響。';
     fiShowTab('timber');renderFaceInspector();
     if (innerWidth <= 680) openPanel('right',$('workspaceToggleRight'));
-    $('timberEditPlacement')?.focus();
+    faceField('timberEditPlacement')?.focus();
   }
   const cloneRecipe = value => ({...value,definition:clone(value.definition),effective:clone(value.effective)});
   function renderInspector(pane) {
@@ -412,30 +413,30 @@
     return Number(text);
   }
   function dimension(field) {
-    const prefix = 'timberEdit'+field, mode = $(prefix+'Mode').value;
-    if (mode === 'direct') return {mode:'direct',value:integer($(prefix+'Value').value,field)};
-    if (mode !== 'source' || !$(prefix+'Source').value) throw Error('請明選 '+field+' 的完整型別來源。');
-    const source = JSON.parse($(prefix+'Source').value), overrideMode = $(prefix+'OverrideMode').value;
+    const prefix = 'timberEdit'+field, mode = faceField(prefix+'Mode').value;
+    if (mode === 'direct') return {mode:'direct',value:integer(faceField(prefix+'Value').value,field)};
+    if (mode !== 'source' || !faceField(prefix+'Source').value) throw Error('請明選 '+field+' 的完整型別來源。');
+    const source = JSON.parse(faceField(prefix+'Source').value), overrideMode = faceField(prefix+'OverrideMode').value;
     let override = null;
     if (overrideMode === 'source') {
-      if (!$(prefix+'OverrideSource').value) throw Error('請明選 '+field+' 的覆寫來源。');
-      override = JSON.parse($(prefix+'OverrideSource').value);
-    } else if (overrideMode === 'literal') override = {kind:'literal',value:integer($(prefix+'OverrideValue').value,field+' 覆寫')};
+      if (!faceField(prefix+'OverrideSource').value) throw Error('請明選 '+field+' 的覆寫來源。');
+      override = JSON.parse(faceField(prefix+'OverrideSource').value);
+    } else if (overrideMode === 'literal') override = {kind:'literal',value:integer(faceField(prefix+'OverrideValue').value,field+' 覆寫')};
     return {mode:'source',source,override};
   }
   function operations(value) {
     if (value.mode === 'create') {
-      const on = $('timberEditPlacement').value, anchor = $('tbAnchor').value;
+      const on = faceField('timberEditPlacement').value, anchor = faceField('tbAnchor').value;
       if (on === '' || !anchor) throw Error('請明選本面的承載面與新定位引用。');
       return [{op:'create-from-recipe',recipeKey:value.recipe.key,placement:{on:Number(on),anchor,
-        selector:$('tbSelector').value.trim(),direction:$('tbDir').value,side:$('tbSide').value}}];
+        selector:faceField('tbSelector').value.trim(),direction:faceField('tbDir').value,side:faceField('tbSide').value}}];
     }
     const fields = {};
-    for (const input of $('timberEditForm').querySelectorAll('[data-timber-patch]:checked')) {
+    for (const input of faceField('timberEditForm').querySelectorAll('[data-timber-patch]:checked')) {
       const field = input.dataset.timberPatch;
       if (field === 'A' || field === 'B') fields[field] = dimension(field);
-      else if (field === 'priority') fields.priority = priorityText({priorityText:$('timberEditPriority').value.trim()});
-      else fields[field] = $(field === 'role' ? 'timberEditRole' : 'timberEditDirection').value;
+      else if (field === 'priority') fields.priority = priorityText({priorityText:faceField('timberEditPriority').value.trim()});
+      else fields[field] = faceField(field === 'role' ? 'timberEditRole' : 'timberEditDirection').value;
     }
     if (!Object.keys(fields).length) return [];
     if (Object.hasOwn(fields,'role') && !roles.some(([role])=>role===fields.role)) throw Error('請明選角色。');
@@ -444,10 +445,10 @@
     return value.ids.map(id=>({op:'update-timber-fields',id,fields:clone(fields)}));
   }
   function rawForm() {
-    return canonical([...($('timberEditForm')?.querySelectorAll('input,select') || [])].map(node=>[node.id,node.dataset.timberPatch,node.value,node.checked]));
+    return canonical([...(faceField('timberEditForm')?.querySelectorAll('input,select') || [])].map(node=>[node.id,node.dataset.timberPatch,node.value,node.checked]));
   }
   function impact(value) {
-    const preview = value.preview, node = $('timberEditImpact');if(!node)return;
+    const preview = value.preview, node = faceField('timberEditImpact');if(!node)return;
     const rows = preview.after.map((row,i)=>`<section><h3>${row?.id == null ? '新角材' : '角材 '+esc(row.id)}</h3><details open><summary>原定義</summary>${rowHTML(preview.before[i])}</details><details open><summary>候選定義</summary>${rowHTML(row)}</details></section>`).join('');
     node.innerHTML = rows + `<details><summary>完整連動影響</summary><pre>${esc(JSON.stringify(preview.dependencies,null,2))}</pre></details>` +
       (preview.violations.length ? `<ul class="fi-error">${preview.violations.map(issue=>`<li>${esc(issue.timber == null ? issue.handle || '' : '角材 '+issue.timber)} ${esc(issue.clause || issue.code)}：${esc(issue.message)}</li>`).join('')}</ul>` : '');
@@ -576,30 +577,30 @@
     // A handled refusal must not fall through to the legacy command writer.
     const blocked = readonlyReason(); if (blocked) {toast(blocked);return true;}
     const stamp=snapshot(), ids=selectedIds();if(ids.length!==1||ids[0]!==id)return false;
-    const input=Object.fromEntries(['A','B','Dir','Side','Role','Pri','Anchor','Selector'].map(key=>[key,$('tbEdit'+key)?.value ?? '']));
-    const priorityEdited=input.Pri!==$('tbEditPri')?.getAttribute('value');
+    const input=Object.fromEntries(['A','B','Dir','Side','Role','Pri','Anchor','Selector'].map(key=>[key,faceField('tbEdit'+key)?.value ?? '']));
+    const priorityEdited=input.Pri!==faceField('tbEditPri')?.getAttribute('value');
     try {
       const result=await read(ids,stamp);if(!result.eligible)throw Error(result.reason);
       const old=result.timbers[0],placement=old.definition.placement;
-      if(!current(stamp) || Object.entries(input).some(([key,text])=>$('tbEdit'+key)?.value!==text))throw Error('輸入已變更，請重新核對。');
+      if(!current(stamp) || Object.entries(input).some(([key,text])=>faceField('tbEdit'+key)?.value!==text))throw Error('輸入已變更，請重新核對。');
       if(input.Anchor!==placement.anchor || input.Selector.trim()!==placement.selector || input.Side!==placement.side)return false;
       // Validate while the original fields still exist. A rejected value
       // must not replace its editor or acquire a candidate owner.
       const dimensions={A:Number(input.A),B:Number(input.B)};
       const invalidDimensions=['A','B'].filter(field=>!Number.isSafeInteger(dimensions[field]) || dimensions[field]<=0);
       if(invalidDimensions.length){
-        for(const field of invalidDimensions)feMarkInvalid($('tbEdit'+field));
+        for(const field of invalidDimensions)feMarkInvalid(faceField('tbEdit'+field));
         throw Error('角材截面 A/B 須為正整數 mm');
       }
       let changedPriority=null;
       if(input.Role==='custom' && (input.Role!==old.definition.role || priorityEdited)){
         try {changedPriority=priorityText({priorityText:input.Pri.trim()});}
-        catch(error){feMarkInvalid($('tbEditPri'));throw error;}
+        catch(error){feMarkInvalid(faceField('tbEditPri'));throw error;}
       }
       releasePreflight();
       const value=start('batch');value.read=result;renderBatch(value);
-      const set=(field,id,text)=>{document.querySelector(`[data-timber-patch="${field}"]`).checked=true;$(id).value=text;};
-      for(const field of ['A','B'])if(dimensions[field]!==old.effective[field]){set(field,'timberEdit'+field+'Mode','direct');$('timberEdit'+field+'Value').value=String(dimensions[field]);}
+      const set=(field,id,text)=>{faceField('timberEditForm').querySelector(`[data-timber-patch="${field}"]`).checked=true;faceField(id).value=text;};
+      for(const field of ['A','B'])if(dimensions[field]!==old.effective[field]){set(field,'timberEdit'+field+'Mode','direct');faceField('timberEdit'+field+'Value').value=String(dimensions[field]);}
       if(input.Dir!==placement.direction)set('direction','timberEditDirection',input.Dir);
       if(input.Role!==old.definition.role)set('role','timberEditRole',input.Role);
       if(changedPriority!==null && (input.Role!==old.definition.role || changedPriority!==priorityText(old.definition)))set('priority','timberEditPriority',changedPriority);

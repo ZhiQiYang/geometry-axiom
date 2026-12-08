@@ -24,6 +24,7 @@ function editor(){
 function harness({hold=null,renderFailure=null,nativeFailure=false,hasCard=true,realAdapter=false,adapterRefreshFailure=null,face=false}={}){
   let context={id:'same-project'},activeEditor=editor(),nativeReject=nativeFailure;
   const originalEditor=activeEditor,entered=deferred(),release=deferred(),calls=[],effects=[],notices=[],listeners=new Map();
+  const pane={id:'inspectorContent',querySelector:selector=>activeEditor.nodes.get(selector.slice(1))||null};
   let confirms=0,commits=0,renderCount=0,adapterRefreshes=0,gate;
   const nativeReceipt={ok:true,revision:2};
   const oc={parameters:[],parameterCreating:true,navigationSequence:4,focus:null,edit:null,sel:null,selection:[]};
@@ -32,7 +33,7 @@ function harness({hold=null,renderFailure=null,nativeFailure=false,hasCard=true,
   const pause=async stage=>{if(hold===stage){entered.resolve();await release.promise;}};
   const sandbox={structuredClone,console,oc,connection:{session:'native-session'},clearTimeout(){},setTimeout:()=>1,
     window:{addEventListener:(name,fn)=>listeners.set(name,fn),confirm:()=>false,DraftGate:{register:fn=>gate=fn}},
-    document:{getElementById:id=>activeEditor.nodes.get(id)||null,addEventListener(){}},
+    document:{getElementById:id=>id==='inspectorContent'?pane:activeEditor.nodes.get(id)||null,addEventListener(){}},
     ReferenceWorkspace:{escape:value=>value,context:()=>context},
     EngineeringAdapter:{confirm:async({token})=>{confirms++;calls.push(['confirm',token]);await pause('confirm');if(nativeReject)throw Error('native rejected');commits++;},cancel:async()=>{}},
     api:async command=>{calls.push(['api',command]);await pause('layout');return {ok:true};},
@@ -75,6 +76,8 @@ function harness({hold=null,renderFailure=null,nativeFailure=false,hasCard=true,
   }
   vm.runInNewContext(executable,sandbox,{filename:'parameters.production.js'});
   const ui=sandbox.window.ParameterUI,seam=ui.__confirmationTest;seam.setState(s);
+  // The existing editor takes the real render early return and binds its pane.
+  ui.render(pane);
   function replace(kind){
     // Expire each ownership premise independently. A replaced draft/context
     // need not also increment navigation to invalidate the former receipt.

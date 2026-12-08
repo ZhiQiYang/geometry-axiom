@@ -105,7 +105,7 @@
     }
     // All detached reads precede the final, synchronous selection transition.
     resetSceneFocus();drawObjects();selectObject(kind,id);centerOnNode(kind,id);
-    if(kind==='parameter')document.querySelector(`[data-param-field="${target.fieldId}"]`)?.scrollIntoView({block:'nearest'});
+    if(kind==='parameter')document.getElementById('inspectorContent')?.querySelector(`[data-param-field="${target.fieldId}"]`)?.scrollIntoView({block:'nearest'});
     if(innerWidth<=900)openPanel('right',document.getElementById('toggleRight'));
     return {ok:true};
   }
@@ -145,10 +145,11 @@
     try {
       if(stamp().nativeRevision===null){await apiRequest('source-inspect');if(request!==sequence)return;}
       getController();
-      const host=document.querySelector('#refRecordDetails [data-evidence-host]');installReference(host);
+      const face=document.getElementById('faceInspectorContent'),main=document.getElementById('inspectorContent');
+      const host=face?.querySelector('#refRecordDetails [data-evidence-host]');installReference(host);
       if(refreshReference&&!stamp().blocked){refreshReference=false;referenceUI?.refresh({preserveInput:true});}
-      const target=document.querySelector('#paramUsage [data-parameter-evidence-host]');
-      const objects=[...document.querySelectorAll('[data-object-evidence-host]')];
+      const target=main?.querySelector('#paramUsage [data-parameter-evidence-host]');
+      const objects=[main,face].flatMap(pane=>pane?[...pane.querySelectorAll('[data-object-evidence-host]')]:[]);
       if(parameterHost!==target||objects.length!==objectHosts.length||objects.some((h,i)=>h!==objectHosts[i])){
         parameterHost=target;objectHosts=objects;const initial=stamp(),targets=[];
         if(target&&oc.sel?.kind==='parameter')targets.push([target,{projectScope:initial.projectScope,kind:'parameter-field',parameterId:oc.sel.id}]);

@@ -1493,11 +1493,11 @@ const ReferenceWorkspace = (() => {
       const p = active(bid), records = [...p.records,{ id: uuid(), label, value, unit: pane.querySelector("#refRecordUnit").value,
         location: pane.querySelector("#refRecordLocation").value, datum: pane.querySelector("#refRecordDatum").value }];
       assertPageCapacity(bid,{...p,records});p.records = records;
-      dirty(); redraw(); document.getElementById("refRecordDetails").open = true;
+      dirty(); redraw(); pane.querySelector("#refRecordDetails").open = true;
     }));
     for (const b of pane.querySelectorAll("[data-ref-remove-record]")) b.addEventListener("click", safe(() => {
       assertReferenceEditable();
-      const p = active(bid); p.records = p.records.filter(r => r.id !== b.dataset.refRemoveRecord); dirty(); redraw(); document.getElementById("refRecordDetails").open = true;
+      const p = active(bid); p.records = p.records.filter(r => r.id !== b.dataset.refRemoveRecord); dirty(); redraw(); pane.querySelector("#refRecordDetails").open = true;
     }));
   }
   function chooseFile(bid = null) {
