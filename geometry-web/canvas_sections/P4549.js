@@ -199,7 +199,11 @@ module.exports=async helpers=>{
       await send('Page.navigate',{url:'about:blank'});await waitForUI('location.href==="about:blank"',20000);
       await send('Storage.clearDataForOrigin',{origin:sourceOrigin,storageTypes:'all'});
       await send('Emulation.setDeviceMetricsOverride',{width,height:width===390?844:900,deviceScaleFactor:1,mobile:width===390});
-      await send('Page.navigate',{url:sourceURL});await idle();await settle();
+      // The new realm is still parsing scripts right after navigate; wait with
+      // the same typeof-guarded readiness probe as the harness start-up before
+      // reading app globals (a bare connection.phase throws ReferenceError).
+      await send('Page.navigate',{url:sourceURL});
+      await waitForUI("typeof api==='function'&&typeof oc==='object'&&typeof ReferenceWorkspace==='object'&&connection.phase==='ready'",20000);await idle();await settle();
       check('D09_MATERIAL_COLD_NEW_REALM '+width,await read('!("__p4549History" in window)')&&await dump()==='');
       await send('Page.setInterceptFileChooserDialog',{enabled:true});
       try{
