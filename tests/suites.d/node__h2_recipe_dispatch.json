@@ -1,0 +1,24 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_h2_recipe_dispatch.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_h2_recipe_dispatch.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "pending-ci-census"
+  },
+  "files": [
+    "tests/test_h2_recipe_dispatch.js"
+  ],
+  "name": "node:h2_recipe_dispatch",
+  "order": "new/node__h2_recipe_dispatch",
+  "schema": "geometry-native-suite/1"
+}
