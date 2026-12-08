@@ -12,16 +12,15 @@ async function confirmReferenceImpact(preview, adapter = null) {
   /* Train 3: one options object serves three callers — R11 passes
      current/ownsPreview, R17 passes boundaryPair + confirm/cancel, R01 passes
      confirm(token)/cancel(token)/isCurrent. Absent members keep the line route. */
-  const {current = () => true, ownsPreview = () => true} = adapter || {};
-  if (!current()) {
-    if (ownsPreview()) await apiRequest('line cancel-preview');
-    return {ok:false,error:'操作情境已變更，未確認連動變更'};
-  }
-  const {
+  const {current = () => true, ownsPreview = () => true,
     confirm = token => apiRequest(`line confirm ${token}`),
     cancel: cancelPreview = () => apiRequest('line cancel-preview'),
     isCurrent = () => true
   } = adapter || {};
+  if (!current()) {
+    if (ownsPreview()) await cancelPreview(preview.token);
+    return {ok:false,error:'操作情境已變更，未確認連動變更'};
+  }
   const token = preview.token;
   const repeat=(preview.timbers||[]).some(row=>row.owner?.identity)||
     ['before','after'].some(side=>preview.assembly?.[side]?.instances?.some(r=>r.value.source.layout==='bay-repeat'));

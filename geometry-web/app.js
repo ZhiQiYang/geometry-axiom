@@ -724,9 +724,18 @@ document.addEventListener("keydown", e => {
     if (!e.target.closest?.("#connectionNotice")) e.preventDefault();
   }
 }, true);
-async function apiRequest(cmd, roomLease = null) {
+async function apiRequest(cmd, roomLease = null, gridCandidate = null) {
+  // W4: retire the grid editor's own candidate before another native owner
+  // prepares or mutates. Idle reads keep their synchronous preflight.
+  try {
+    const pending = window.InfiniteGridWorkspace?.beforeNativeRequest?.(cmd, gridCandidate);
+    if (pending) await pending;
+  } catch (error) { return {ok:false,error:error.message}; }
   const rollback = cmd === "line history-abort";
-  if (/^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm )/.test(cmd)) {
+  // Only the retiring grid owner may cancel its own preview while a scene
+  // transaction is opening. This never grants a prepare or confirmation.
+  const gridCleanup = window.InfiniteGridWorkspace?.ownsCandidateCleanup?.(cmd, gridCandidate) === true;
+  if (!gridCleanup && /^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm )/.test(cmd)) {
     try {
       window.BoundaryPairWorkspace?.assertWorldMutation();
       // Idle UI preflight must not move synchronous confirmation ownership to
@@ -737,7 +746,7 @@ async function apiRequest(cmd, roomLease = null) {
     }
     catch (error) { return {ok:false,error:error.message}; }
   }
-  if (/^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |boundary-pair-confirm |framing-template-confirm )/.test(cmd)) {
+  if (!gridCleanup && /^(line |drag |reset$|default$|undo$|redo$|loadfile |engineering-confirm |assembly-confirm |section-profile-confirm |panel-fill-confirm |definition-import-confirm |timber-edit-confirm |boundary-pair-confirm |framing-template-confirm )/.test(cmd)) {
     try { if (/^(boundary-pair|framing-template)-confirm /.test(cmd)) ReferenceWorkspace.assertTimberPreviewToken(cmd.split(' ')[1]);
       else if (cmd.startsWith('timber-edit-confirm ')) ReferenceWorkspace.assertTimberPreviewToken(cmd.slice(20));
       else if (roomLease) RoomCollectionWorkspace.assertTransaction(roomLease); else { ReferenceWorkspace.assertAssemblyIdle(); if (!rollback) ReferenceWorkspace.assertEditable?.(); } }
@@ -752,7 +761,10 @@ async function apiRequest(cmd, roomLease = null) {
     return { ok: false, transport: true, error: connection.error || "場景尚未讀取完成" };
   const localHistory = ReferenceWorkspace.tryLocalHistory?.(cmd);
   if (localHistory) return localHistory;
-  const releaseNativeOperation = ReferenceWorkspace.beginNativeOperation?.(cmd);
+  // These exact owned operations only prepare/drop a candidate. Keep raw
+  // input's R54 local history writable while their network replies are pending.
+  const gridPreview = window.InfiniteGridWorkspace?.ownsCandidatePreview?.(cmd, gridCandidate) === true;
+  const releaseNativeOperation = gridCleanup || gridPreview ? null : ReferenceWorkspace.beginNativeOperation?.(cmd);
   const settleRoomNative = window.RoomCollectionWorkspace?.beginNativeRequest?.(cmd);
   let roomNativeResult;
   try {

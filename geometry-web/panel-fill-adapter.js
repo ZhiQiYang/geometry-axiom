@@ -252,6 +252,9 @@
       const generation=this.generation;this.phase='previewing';this.reason='原生正在計算候選；尚未套用。';this.emit();
       let result;
       try {
+        const retiringGrid=root.InfiniteGridWorkspace?.retireForExternalPreview?.();
+        if(retiringGrid)await retiringGrid;
+        if(!this.current(generation))return null;
         const response=await fetch('/panel-fill/preview',{method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({schema:'panel-fill-transaction/1',expectedRevision:this.revision,operations}),signal:AbortSignal.timeout(30000)});
         checkApiSession(response);if(!response.ok)throw new Error(`無法建立預覽（HTTP ${response.status}）。`);

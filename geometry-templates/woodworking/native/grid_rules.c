@@ -24,7 +24,11 @@ bool wood_grid_rules_valid(const GeoGridSystem *s,char *err,size_t cap)
     case GEO_GRID_STORE_RULE_SOURCE:code="SOURCE_KIND";break;
     case GEO_GRID_STORE_RULE_NAME:code="RULE_NAME";break;
     case GEO_GRID_STORE_RULE_DIVISIONS:code="DIVISION_RANGE";break;
-    case GEO_GRID_STORE_RULE_NOT_DIVISIBLE:code="DIVISION_NOT_EXACT";break;
+    case GEO_GRID_STORE_RULE_NOT_DIVISIBLE:
+        /* Report K's failing quantity; presentation must not recompute it. */
+        if(err)snprintf(err,cap,"I25a: DIVISION_NOT_EXACT source %u rule %u axis %c pitch %lld divisions %lld",
+            s?s->id:0,detail.rule_key,detail.axis?'v':'u',(long long)detail.pitch,(long long)detail.value);
+        return false;
     case GEO_GRID_STORE_RULE_CELL_RANGE:code="CELL_RANGE";break;
     case GEO_GRID_STORE_RULE_OVERLAP:
         if(err)snprintf(err,cap,"I25a: RULE_OVERLAP source %u rules %u/%u",s->id,detail.other_rule_key,detail.rule_key);return false;

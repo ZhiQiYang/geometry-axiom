@@ -351,6 +351,153 @@
   }
   const ruleIds={name:'igRuleName',selector:'igRuleSelector',cellI:'igRuleCellI',cellJ:'igRuleCellJ',divisionsU:'igRuleU',divisionsV:'igRuleV'};
   const panelRules=source=>axes.some(a=>source?.[a+'Definition']?.source==='repeat-panel');
+  // Only native preview/query owns candidate geometry. This queue serializes
+  // prepare/query/cancel, including a response arriving after its editor left.
+  let candidateQueue=Promise.resolve(),candidateOwner=null;
+  const queueCandidate=run=>{const next=candidateQueue.then(run);candidateQueue=next.catch(()=>{});return next;};
+  const candidateInput=s=>JSON.stringify([rawForm(s),ruleDraftValue(s)]);
+  const candidateSelector=s=>s.sel?`cell ${s.sel.map(String).join(' ')}`:
+    `rect ${s.camera.map((n,i)=>Math.max(-LIMIT,Math.min(LIMIT,i<2?Math.floor(n):Math.ceil(n)))).join(' ')} mode sample limit 32`;
+  const candidateKey=s=>JSON.stringify([candidateInput(s),candidateSelector(s)]);
+  const candidateCurrent=job=>current(job.s)&&job.session===connection.session&&!job.s.nativeChanged&&
+    job.generation===job.s.candidateGeneration&&job.key===candidateKey(job.s);
+  function clearCandidate(s,note=''){
+    if(!s)return;
+    clearTimeout(s.candidateTimer);s.candidateTimer=null;s.candidateGeneration=(s.candidateGeneration||0)+1;
+    s.candidate=null;s.candidateNote=note;
+  }
+  async function cancelCandidateOwner(){
+    const job=candidateOwner;if(!job)return {ok:true};
+    // A different native session/project must never receive an old, unscoped cancel.
+    if(job.session!==connection.session||job.s.context!==ReferenceWorkspace.context()||
+       job.s.contextToken!==ReferenceWorkspace.getProjectState().contextToken){candidateOwner=null;return {ok:true};}
+    if(ReferenceWorkspace.getProjectInfo().editingBlocked)throw Error('目前編輯權限或專案狀態已暫停，未取消候選。');
+    const result=await apiRequest('line cancel-preview',null,job);
+    if(!result.ok)throw Error(result.error||'候選取消尚未確認，請重新連線後再操作。');
+    if(candidateOwner===job)candidateOwner=null;
+    return result;
+  }
+  function endCandidate(s,note=''){
+    if(!s)return Promise.resolve({ok:true});
+    clearCandidate(s,note);s.candidateSuppressed=candidateInput(s);
+    return queueCandidate(()=>candidateOwner?.s===s?cancelCandidateOwner():{ok:true});
+  }
+  const ownsCandidateCleanup=(cmd,permit)=>cmd==='line cancel-preview'&&!!permit&&permit===candidateOwner;
+  const ownsCandidatePreview=(cmd,permit)=>!!permit&&permit===candidateOwner&&cmd==='line preview '+permit.command;
+  function beforeNativeRequest(cmd,permit){
+    if(permit&&permit===candidateOwner)return null;
+    if(!/^(?:line(?:\s|$)|drag |reset$|default$|undo$|redo$|loadfile |load-(?:prepare|confirm|cancel)\b|(?:engineering|assembly|section-profile|panel-fill|definition-import|timber-edit|boundary-pair|framing-template)-(?:preview|prepare|confirm|cancel)\b|pf6-)/.test(cmd))return null;
+    const s=candidateOwner?.s||state;
+    if(!s||!candidateOwner&&!s.candidateTimer&&!s.candidate&&!s.candidatePending)return null;
+    return retireForExternalPreview();
+  }
+  function retireForExternalPreview(){
+    // HTTP prepare entry points call this before obtaining their own lease.
+    // Await even after close(): a retired prepare may still own the queue.
+    for(const s of new Set([candidateOwner?.s,state].filter(Boolean))){
+      clearCandidate(s,'候選已取消；重新修改輸入即可再預覽。');
+      s.candidateSuppressed=candidateInput(s);
+      if(current(s))drawGrid(s);
+    }
+    return queueCandidate(cancelCandidateOwner);
+  }
+  function candidateRejection(preview){
+    const messages=(preview.violations||[]).map(v=>[v.message,v.actual,v.expected,v.code].filter(Boolean).join(' · '));
+    const text=messages.join('；')||'原生候選未通過完整依賴檢查。';
+    const detail=text.match(/DIVISION_NOT_EXACT source (\d+) rule (\d+) axis ([uv]) pitch (-?\d+) divisions (\d+)/);
+    return detail?`${detail[3]} 方向完整格距 ${detail[4]} mm 無法整除 ${detail[5]} 份（來源 ${detail[1]}／規則 ${detail[2]}）；請檢查面材尺寸、縫寬或等分數。`:text;
+  }
+  function scheduleCandidate(s){
+    if(!current(s)||s.initializing||s.busy||s.mode!=='source'||!s.source||
+       !s.source.rules?.length&&!s.ruleDraft)return;
+    const key=candidateKey(s);
+    if(candidateInput(s)===s.candidateSuppressed)return;
+    s.candidateSuppressed=null;
+    if(key===s.candidateKey)return;
+    clearCandidate(s);s.candidateKey=key;
+    if(!s.sourceDirty&&!s.ruleDraft){void queueCandidate(cancelCandidateOwner).catch(e=>status(e.message,true));return;}
+    s.candidateNote='正在讀取候選子線；已確認子線仍以紫色實線顯示。';
+    s.candidateTimer=setTimeout(()=>{s.candidateTimer=null;void prepareCandidate(s).catch(error=>{
+      if(current(s)&&s.candidateKey===key){s.candidateNote=error.message;drawGrid(s);}
+    });},160);
+  }
+  async function prepareCandidate(s,line=null){
+    clearTimeout(s.candidateTimer);s.candidateTimer=null;
+    const key=candidateKey(s),input=candidateInput(s),selector=candidateSelector(s),generation=s.candidateGeneration;
+    const ownsInput=()=>current(s)&&s.candidateGeneration===generation&&candidateKey(s)===key;
+    s.candidatePending=(s.candidatePending||0)+1;
+    return queueCandidate(async()=>{
+      if(!ownsInput())return null;
+      if(s.candidate?.key===key&&s.candidate.ready&&(!line||s.candidate.command===line)&&
+         (!s.candidate.preview.valid||candidateOwner===s.candidate)&&candidateCurrent(s.candidate))return s.candidate;
+      await cancelCandidateOwner();
+      if(!ownsInput())return null;
+      let command;
+      quietDraft=true;
+      try{
+        if(s.orphaned)throw Error(ruleUnsupported(s));
+        requireOnlyDraft(s,s.ruleDraft?'rule':'source');
+        command=line||(s.ruleDraft?ruleCommand(s):sourceCommand(sourceDraft(s),s.source.id));
+      }finally{quietDraft=false;}
+      ReferenceWorkspace.assertEditable();
+      await validateDraftPins(s);if(!ownsInput())return null;
+      await stillSame(s);if(!ownsInput()||candidateInput(s)!==input)return null;
+      // Reject an existing timber/room/confirmation lease before installing
+      // ours: apiRequest must not recursively cancel another owner in this queue.
+      ReferenceWorkspace.assertEditable();
+      const job={s,key,command,selector,generation,session:connection.session,rows:[],ready:false};
+      candidateOwner=job;
+      try{
+        const result=await apiRequest('line preview '+command,null,job);
+        job.preview=result.preview;
+        if(!candidateCurrent(job)){await cancelCandidateOwner();return null;}
+        if(!job.preview)throw Error(result.error||'原生服務未提供候選。');
+        s.candidate=job;
+        if(!job.preview.valid){
+          job.ready=true;s.candidateNote=candidateRejection(job.preview);
+          await cancelCandidateOwner();drawGrid(s);return job;
+        }
+        const source=job.preview.gridSystems?.find(row=>row.id===s.source.id)?.after;
+        if(!source||!Array.isArray(source.rules))throw Error('原生候選缺少完整來源規則，不能顯示子線。');
+        const rows=[],notes=[];
+        for(const rule of source.rules){
+          if(s.sel&&rule.selector.kind==='cell'&&rule.selector.cell.some((v,i)=>String(v)!==String(s.sel[i])))continue;
+          const result=await apiRequest(`grid-rule-candidate-query reference ${job.preview.token} side after system ${s.source.id} rule ${rule.ruleKey} ${selector}`,null,job);
+          if(!candidateCurrent(job)){await cancelCandidateOwner();return null;}
+          if(!result.ok)throw Error(result.error||'原生服務不支援確認前子線查詢。');
+          const identity=result.candidate;
+          if(identity?.kind!=='reference'||identity.token!==job.preview.token||identity.side!=='after'||
+             !/^(0|[1-9]\d*)$/.test(identity.revision)||result.source?.id!==s.source.id||
+             job.revision!=null&&identity.revision!==job.revision)throw Error('候選子線的令牌、來源、側別或修訂不符，請重新預覽。');
+          job.revision=identity.revision;
+          rows.push(...GridRuleLines.rows(result.query,{kind:'system',id:s.source.id,systemId:s.source.id,ruleKey:rule.ruleKey,...(s.sel?{cell:s.sel.map(String)}:{})}));
+          if(result.query.complete===false)notes.push(`規則 ${rule.ruleKey} 抽樣未完整：共 ${result.query.requiredCells} 格，每 ${result.query.stride} 格顯示一格；點選主格可完整檢視。`);
+        }
+        if(!candidateCurrent(job)){await cancelCandidateOwner();return null;}
+        job.rows=rows;job.ready=true;
+        const segments=rows.reduce((count,row)=>count+row.segments.length,0);
+        s.candidateNote=`紫色實線：已確認；橙色虛線：候選 ${segments} 段，尚未寫入場景。${notes.join(' ')}`;
+        drawGrid(s);return job;
+      }catch(error){
+        if(candidateOwner===job)await cancelCandidateOwner();
+        if(current(s)&&candidateKey(s)===key){s.candidate=null;s.candidateNote=error.message;drawGrid(s);}
+        throw error;
+      }
+    }).finally(()=>{s.candidatePending--;});
+  }
+  function drawCandidate(s,plot,px,py){
+    const job=s.candidate;
+    if(job?.ready&&job.preview.valid&&candidateCurrent(job)&&candidateOwner===job){
+      for(const line of job.rows)for(const segment of line.segments){
+        const node=svg('line',{x1:px(segment[0][0]),y1:py(segment[0][1]),x2:px(segment[1][0]),y2:py(segment[1][1]),
+          stroke:'#b75512','stroke-width':2,'stroke-dasharray':'7 4','pointer-events':'none',
+          'data-ig-candidate-line':line.ruleKey,'data-ig-cell':line.cell.join(','),'data-ig-axis':line.axis,
+          'data-ig-inner-index':line.innerIndex,'data-ig-segment':JSON.stringify(segment),'data-ig-rule-ref':'none'},plot);
+        svg('title',{},node).textContent=`未確認 · 規則 ${line.ruleKey} · cell (${line.cell.join(', ')}) · ${line.axis} 子線 ${line.innerIndex}`;
+      }
+    }
+    const note=$('igCandidateNote');if(note){note.textContent=s.candidateNote||'';note.hidden=!note.textContent;}
+  }
   function ruleDraftValue(s){
     if(!s.ruleDraft)return null;
     return {...s.ruleDraft,rawForm:Object.fromEntries(F.ruleFields.map(field=>[field,rawField(s,ruleIds[field])]))};
@@ -399,7 +546,7 @@
     }
     $('igRuleAdd').onclick=()=>startRule(s,'create');
     $('igRulePreview').onclick=()=>operation(s,()=>saveRule(s));
-    $('igRuleCancel').onclick=()=>{if(!canEdit(s))return;s.ruleDraft=null;syncRuleEditor(s);capture(s);};
+    $('igRuleCancel').onclick=()=>{if(!canEdit(s))return;void endCandidate(s).catch(e=>status(e.message,true));s.ruleDraft=null;syncRuleEditor(s);capture(s);drawGrid(s);};
     $('igRuleUseCell').onclick=()=>{if(!canEdit(s)||!s.sel)return;$('igRuleSelector').value='cell';$('igRuleCellI').value=s.sel[0].toString();$('igRuleCellJ').value=s.sel[1].toString();syncRuleEditor(s);capture(s);};
     if(s.ruleDraft)restoreRaw(s,Object.fromEntries(F.ruleFields.map(field=>[ruleIds[field],s.ruleDraft.rawForm[field]])));
     syncRuleEditor(s);
@@ -425,7 +572,15 @@
     }
     const unsupported=ruleUnsupported(s);if(unsupported)throw Error(unsupported);
     if(sourceFormKey(sourceDraft(s))!==sourceFormKey(s.source))throw Error('網格來源仍有未確認輸入，請先確認來源變更，再編輯規則。');
-    const rule=ruleDraftValue(s);await validateDraftPins(s);await stillSame(s);
+    const command=ruleCommand(s);await validateDraftPins(s);await stillSame(s);
+    s.publishTarget={kind:'grid-system',id:s.source.id};
+    if(await commit(s,command,`來源 ${s.source.id} 的共用子規則；確認才改全部配置`,null,true))await reopen(s);
+  }
+  function ruleCommand(s){
+    const unsupported=ruleUnsupported(s);if(unsupported)throw Error(unsupported);
+    if(sourceFormKey(sourceDraft(s))!==sourceFormKey(s.source))throw Error('網格來源仍有未確認輸入，請先確認來源變更，再編輯規則。');
+    const rule=ruleDraftValue(s);
+    if(!rule)throw Error('請明選來源規則。');
     let command;
     if(rule.intent==='delete')command=`grid-source-rule ${s.source.id} delete ${rule.ruleKey}`;
     else{
@@ -436,8 +591,7 @@
       const hex=Array.from(new TextEncoder().encode(name),b=>b.toString(16).padStart(2,'0')).join('');
       command=`grid-source-rule ${s.source.id} ${rule.intent==='create'?'create':'key '+rule.ruleKey} name-hex ${hex} selector ${selector} divide ${u} ${v}`;
     }
-    s.publishTarget={kind:'grid-system',id:s.source.id};
-    if(await commit(s,command,`來源 ${s.source.id} 的共用子規則；確認才改全部配置`,null,true))await reopen(s);
+    return command;
   }
   function syncOrphanDraft(s){
     if(!s.orphaned||!current(s))return;
@@ -518,6 +672,8 @@
       const a = node.closest('[data-ig-axis]').dataset.igAxis, key = node.dataset.igField;
       if (s.defFocus.a !== a || s.defFocus.key !== key) { s.defFocus = {a, key}; syncDefinition(s); }
     });
+    const candidateNote=document.createElement('p');candidateNote.id='igCandidateNote';candidateNote.className='ig-density';candidateNote.setAttribute('role','status');candidateNote.hidden=true;
+    $('igDensity').after(candidateNote);
     $('igClose').onclick = () => close();
     $('igSaveSource').onclick = () => operation(s, () => saveSource(s));
     $('igNewBinding')?.addEventListener('click', () => open({system: s.source.id, mode: 'binding', expectedSource:sourceKey(s.source)}));
@@ -621,7 +777,7 @@
     s.initializing=false;dialog.classList.remove('ig-busy');for(const [node,disabled] of loadingControls)node.disabled=disabled;capture(s);
     WorkspaceShell.attach(dialog, {saveBlocked:()=>!current(s) || s.initializing || s.busy || !!s.heldControls || !!s.rawError || draftState(s).boundary || draftState(s).application,
       saveReason:()=>s.busy?'正在處理網格變更，完成後即可保存。':'先預覽並確認未套用的設定，再保存專案。', describedBy:'igDraftNote'});
-    syncDraftState(s);
+    syncDraftState(s);drawGrid(s);
     window.ParamGridLesson?.place();
   }
   // R01: show the card mapping, lock the two length inputs to the card values and explain why.
@@ -861,7 +1017,7 @@
     const dirty = !s.source || !!s.sourceDirty, tone = count ? 'error' : dirty||s.ruleDraft ? 'pending' : 'ok';
     const pill = $('igSourcePill'); pill.dataset.tone = !s.source ? 'idle' : dirty ? 'pending' : 'ok'; pill.textContent = !s.source ? '建立' : dirty ? '已變更' : '已在場景';
     $('igStateLine').dataset.tone = tone;
-    $('igStateText').textContent = count ? `${count} 個欄位需要修正` : !s.source ? '草稿 · 尚未建立' : dirty ? '有變更，尚未預覽' : s.ruleDraft ? '來源已在場景 · 規則輸入尚未確認' : '已在目前場景';
+    $('igStateText').textContent = count ? `${count} 個欄位需要修正` : !s.source ? '草稿 · 尚未建立' : dirty ? '有變更，尚未確認' : s.ruleDraft ? '來源已在場景 · 規則輸入尚未確認' : '已在目前場景';
     $('igStateDetail').hidden = !noAxis; $('igStateDetail').textContent = noAxis ? '至少設定一軸。' : '';
     $('igMainNote').textContent = mainError || (s.mainAlongValue === 'u' ? '沿 u 的主支來自 v 座標線。' : s.mainAlongValue === 'v' ? '沿 v 的主支來自 u 座標線。' : '');
     drawDefinition(s, data);
@@ -1037,8 +1193,9 @@
       const note=[sampled?'稀疏顯示：部分格線暫時省略。點選仍依真正格距決定 cell，放大可看完整密度。':'',s.base.some(n=>n>9007199254740991n||n< -9007199254740991n)?'此為大索引的局部視窗，標籤保持精確整數。':''].filter(Boolean).join(' ');
       $('igDensity').textContent=note;$('igDensity').hidden=!note;
       cellExtras(s,defs,px,py,scale,plot,bands);
-      drawConfirmedRules(s,plot,px,py);
     } catch(e) { if($('igNewBinding'))$('igNewBinding').disabled=true;error=e.message;s.defs=null;s.sourceDirty=true;$('igInfoCell').textContent='';$('igInfoRows').replaceChildren(); } finally { quietDraft=false; }
+    // Retain live geometry even when the new raw input is invalid.
+    drawConfirmedRules(s,plot,px,py);scheduleCandidate(s);drawCandidate(s,plot,px,py);
     const trialVisible=s.trial?.render({svg,label,plot,px,py,scale},trialCommand,error,trialFingerprint);
     if(trialVisible)for(const node of plot.querySelectorAll('[data-ig-origin],[data-ig-origin-label],[data-ig-selected],[data-ig-hover]'))plot.append(node);
     $('igZoom').textContent=zoomText;
@@ -1109,12 +1266,15 @@
     }catch(error){if(owns())$('igResultNote').textContent+=' '+error.message;}
   }
   function drawConfirmedRules(s,plot,px,py){
-    if(s.mode!=='source'||!s.source?.rules?.length||s.sourceDirty||s.base.some(n=>n!==0n))return;
-    const rect=s.camera.map((n,i)=>Math.max(-LIMIT,Math.min(LIMIT,i<2?Math.floor(n):Math.ceil(n)))),cell=s.sel?.map(String),mark=JSON.stringify(GridRuleLines.presentationState());
-    const key=JSON.stringify([rect,cell,sourceKey(s.source),mark,ReferenceWorkspace.history.frame]);
+    if(s.mode!=='source'||!s.source?.rules?.length||s.nativeChanged||s.base.some(n=>n!==0n))return;
+    // Raw draft edits have their own local history. They do not change this
+    // confirmed native geometry or invalidate its already displayed lines.
+    const nativeStamp=()=>{const p=GridRuleLines.presentationState();return JSON.stringify([p.projectScope,p.contextToken,p.session,p.nativeRevision]);};
+    const rect=s.camera.map((n,i)=>Math.max(-LIMIT,Math.min(LIMIT,i<2?Math.floor(n):Math.ceil(n)))),cell=s.sel?.map(String),mark=nativeStamp();
+    const key=JSON.stringify([cell?{cell}:{rect},sourceKey(s.source),mark]);
     if(s.ruleDisplay?.key!==key){
       clearTimeout(s.ruleDisplay?.timer);const query=s.ruleDisplay={key,rows:[],note:''};
-      const owns=()=>current(s)&&s.ruleDisplay===query&&mark===JSON.stringify(GridRuleLines.presentationState());
+      const owns=()=>current(s)&&!s.nativeChanged&&s.ruleDisplay===query&&mark===nativeStamp();
       query.timer=setTimeout(async()=>{try{
         const out=[],notes=[];
         for(const rule of s.source.rules){
@@ -1125,7 +1285,7 @@
         if(!owns())return;query.rows=out;query.note=notes.join(' ');drawGrid(s);syncRuleEditor(s);
       }catch(error){if(owns()){query.note=error.message;syncRuleEditor(s);}}},80);
     }
-    for(const l of s.ruleDisplay.rows)for(const segment of l.segments){const n=svg('line',{x1:px(segment[0][0]),y1:py(segment[0][1]),x2:px(segment[1][0]),y2:py(segment[1][1]),stroke:'#8654b2','stroke-width':1.5,'stroke-dasharray':'3 3','data-ig-source-rule':l.ruleKey,'data-ig-rule-ref':'none'},plot);svg('title',{},n).textContent=`來源 ${l.systemId}／rule ${l.ruleKey} · cell (${l.cell.join(', ')}) · ${l.axis} 子線 ${l.innerIndex}；來源檢視未提供放置引用`;}
+    for(const l of s.ruleDisplay.rows)for(const segment of l.segments){const n=svg('line',{x1:px(segment[0][0]),y1:py(segment[0][1]),x2:px(segment[1][0]),y2:py(segment[1][1]),stroke:'#8654b2','stroke-width':1.5,'data-ig-source-rule':l.ruleKey,'data-ig-rule-ref':'none'},plot);svg('title',{},n).textContent=`已確認 · 來源 ${l.systemId}／rule ${l.ruleKey} · cell (${l.cell.join(', ')}) · ${l.axis} 子線 ${l.innerIndex}；來源檢視未提供放置引用`;}
   }
   function keyedEditor(s) {
     const hasKeys=s.vertices.length&&s.vertices.every(v=>v.key!=null);
@@ -1232,7 +1392,10 @@
   }
   async function commit(s,line,title,expectNew=null,clearDraft=false) {
     status('正在檢查完整依賴，場景尚未改動…');
-    const result=await apiRequest('line preview '+line);
+    const withOverlay=s.mode==='source'&&s.source&&(s.source.rules?.length||s.ruleDraft);
+    const candidate=withOverlay?await prepareCandidate(s,line):null;
+    if(withOverlay&&!candidate)return false;
+    const result=candidate?{preview:candidate.preview}:await apiRequest('line preview '+line);
     // Cancellation is unscoped in native. An old editor must not cancel a
     // newer context's candidate after its delayed preview response arrives.
     if(!current(s))return false;
@@ -1241,12 +1404,18 @@
     try{if(clearDraft&&result.preview.valid){await validateDraftPins(s);await stillSame(s);
       const draft=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
       if(draft)ReferenceWorkspace.prepareFeatureConfirmation(result.preview.token,rawKind,draft,s.contextToken);}}
-    catch(error){if(!current(s))throw error;const cancelled=await apiRequest('line cancel-preview');
+    catch(error){if(!current(s))throw error;const cancelled=candidate?await endCandidate(s):await apiRequest('line cancel-preview');
       if(!cancelled.ok)throw Error(error.message+' 預覽取消结果尚未確認，請重新連線。');throw error;}
-    const promise=confirmReferenceImpact(result.preview),impact=document.querySelector('dialog.reference-impact:last-of-type');
+    const adapter=candidate?{
+      current:()=>candidateCurrent(candidate),ownsPreview:()=>candidateOwner===candidate,
+      confirm:async token=>{const value=await apiRequest('line confirm '+token,null,candidate);if(value.ok&&candidateOwner===candidate)candidateOwner=null;return value;},
+      cancel:async()=>{const value=await endCandidate(s,'候選已取消；保留原始輸入，可修改後重新預覽或捨棄草稿。');if(current(s))drawGrid(s);return value;}
+    }:null;
+    const promise=confirmReferenceImpact(result.preview,adapter),impact=document.querySelector('dialog.reference-impact:last-of-type');
     if(impact){const p=document.createElement('p');p.className='ig-impact-title';p.textContent=title;impact.querySelector('h2')?.after(p);const code=impact.querySelector(':scope > code');if(code){const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='進階：完整指令';details.append(summary);code.replaceWith(details);details.append(code);}}
-    let done;try{done=await promise;}catch(error){if(!ReferenceWorkspace.featureConfirmationPending())await apiRequest('line cancel-preview');throw error;}
-    finally{ReferenceWorkspace.cancelFeatureConfirmation(result.preview.token);}
+    let done;try{done=await promise;}catch(error){if(!ReferenceWorkspace.featureConfirmationPending()){if(candidate)await endCandidate(s);else await apiRequest('line cancel-preview');}throw error;}
+    finally{ReferenceWorkspace.cancelFeatureConfirmation(result.preview.token);
+      if(candidate){clearCandidate(s);s.candidateSuppressed=candidateInput(s);if(current(s))drawGrid(s);}}
     if(!done.ok){status(done.error||'未套用',true);return false;}return true;
   }
   async function operation(s,run) {
@@ -1331,6 +1500,8 @@
       transferred=true;commitSourceCanvasNavigation();
     }
     setOcTool('select');oc.gridSystemCreating=false;oc.parameters=final.parameters||[];
+    if(state)await endCandidate(state);
+    if(!ownsEntry())return;
     if(source&&source.mode!=='infinite'&&!restored){if(dialog.open)dialog.close();GridSystemEditor.open(source.id);return;}
     closePanels();
     state?.selectionAbort?.abort();state?.trial?.dispose();
@@ -1371,14 +1542,14 @@
       else if(event.key==='Tab'){const buttons=[...prompt.querySelectorAll('button')],index=buttons.indexOf(document.activeElement);event.preventDefault();buttons[(index+(event.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}};
     prompt.querySelector('#igDiscardCancel').focus();
   }
-  function close(force=false,discard=false) { if(!force && (state?.busy || state?.initializing || state?.projectControls || !mayLeave(state)))return false;state?.discardCleanup?.();if(!discard&&!state?.heldControls)capture(state);state?.selectionAbort?.abort();state?.trial?.dispose();state=null;++serial;dialog.close();WorkspaceShell.detach(dialog);window.ParamGridLesson?.place();return true; }
+  function close(force=false,discard=false) { if(!force && (state?.busy || state?.initializing || state?.projectControls || !mayLeave(state)))return false;state?.discardCleanup?.();if(!discard&&!state?.heldControls)capture(state);void endCandidate(state).catch(e=>toast(e.message));state?.selectionAbort?.abort();state?.trial?.dispose();state=null;++serial;dialog.close();WorkspaceShell.detach(dialog);window.ParamGridLesson?.place();return true; }
   dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
   window.addEventListener('face-projections-changed',()=>{if(state&&state.context!==ReferenceWorkspace.context())close(true);});
   window.addEventListener('project-info-changed',()=>{if(state&&!current(state))close(true,true);else if(state)void releaseHeldControls(state);});
   // An equal definition after delete/recreate is still a different live edit.
   // This is an in-session revision guard, never a persistent identity ledger.
   window.addEventListener('geometry-definition-changed',async()=>{
-    const s=state;if(!current(s))return;s.nativeChanged=true;const ticket=s.pinRefresh=(s.pinRefresh||0)+1;
+    const s=state;if(!current(s))return;void endCandidate(s).catch(e=>status(e.message,true));s.nativeChanged=true;const ticket=s.pinRefresh=(s.pinRefresh||0)+1;
     try{const objects=await apiRequest('objects');if(!current(s)||ticket!==s.pinRefresh||!objects.ok)return;
       const pins=await catalogPins(objects,s.draftSchema);if(!current(s)||ticket!==s.pinRefresh)return;s.pins=pins;syncDraftState(s);
     }catch(error){if(current(s))status(error.message,true);}
@@ -1446,6 +1617,6 @@
       }
     })().catch(error=>{if(chooser.isConnected)toast(error.message);});
   }
-  window.InfiniteGridWorkspace={openSystem:(id,options={})=>selectedOpen({...options,system:id}),openBinding:id=>selectedOpen({binding:id}),create,createBinding:id=>selectedOpen({system:id,mode:'binding'}),cardBinding,close,flush,setProjectBusy,lessonSurface,get isOpen(){return dialog.open;}};
+  window.InfiniteGridWorkspace={openSystem:(id,options={})=>selectedOpen({...options,system:id}),openBinding:id=>selectedOpen({binding:id}),create,createBinding:id=>selectedOpen({system:id,mode:'binding'}),cardBinding,close,flush,setProjectBusy,lessonSurface,beforeNativeRequest,retireForExternalPreview,ownsCandidateCleanup,ownsCandidatePreview,get isOpen(){return dialog.open;}};
   if(oc.gridBindings.length)drawObjects();
 })();
