@@ -217,6 +217,21 @@ function multiPDF(){
 }
 const session=()=>read('RoomCollectionWorkspace.candidateSnapshot()');
 const attachment=()=>read(`ReferenceWorkspace.readFeatureAttachment('source-rooms',ReferenceWorkspace.getProjectState().contextToken)`);
+const candidateDraft=()=>read("ReferenceWorkspace.readFeatureAttachment('room-candidates',ReferenceWorkspace.getProjectState().contextToken)");
+async function historyValue(label) {
+ const value={scene:await native(),rooms:await attachment(),draft:await candidateDraft(),session:await session(),
+  contextToken:await read('ReferenceWorkspace.getProjectState().contextToken'),
+  operation:await read('ReferenceWorkspace.getModelOperationState()'),
+  undoLabel:await read("ReferenceWorkspace.historyActionLabel('undo')"),
+  redoLabel:await read("ReferenceWorkspace.historyActionLabel('redo')")};
+ (run.historyTrace??=[]).push({label,...value});
+ console.log('HISTORY '+label+' '+JSON.stringify({rooms:value.rooms?.rooms.length,
+  draftId:value.draft?.draftId??null,rowStatus:value.draft?.rows.map(row=>row.status)??null,
+  ownerToken:value.session?.ownerToken??null,stale:value.session?.stale??null,
+  nativePending:value.session?.nativePending??null,contextToken:value.contextToken,
+  operation:value.operation,undoLabel:value.undoLabel,redoLabel:value.redoLabel}));
+ return value;
+}
 // Hold genuine native Worker events at the consumer seam. Release after
 // terminate is explicitly injected; it does not simulate the geometry engine.
 function workerGate(){
@@ -317,9 +332,11 @@ async function main(){
  await ctl('#refRoomReviewed');await ctl('#refRoomConfirm');await wait(`$('roomConfirm')`);await page.keyboard.press('Escape');await wait(`!RoomCollectionWorkspace.hasWork`);
  await check('cancelled native preview leaves A and pending B intact',await native()===old&&(await session()).candidates[1].status==='pending');
  await ctl('[data-room-candidate="1"]');await previewRecovery();
+ const beforeB=await historyValue('before-B-accept');
  await ctl('#refRoomReviewed');await ctl('#refRoomConfirm');await wait(`$('roomConfirm')`);
  await ctl('#roomConfirm');await wait(`!RoomCollectionWorkspace.hasWork&&!RoomOutlineWorkspace.hasWork`);
  s=await session();await check('B accepted, A preserved, C still available',s.candidates[1].status==='accepted'&&!s.stale&&s.candidates[2].status==='pending'&&(await attachment()).rooms.length===2&&equal(await read(`api('boundary ${bid}')`),aNative),s);
+ const acceptedB=await historyValue('after-B-accept');
  await shot('desktop-accepted-B');
  current='mobile-C';await page.setViewportSize({width:390,height:844});await panel();await ctl('[data-room-candidate="2"]');
  await fill('#refRoomLength','3900');await page.locator('#refRoomLength').press('Enter');
@@ -328,7 +345,8 @@ async function main(){
  const archive=require(path.join(ROOT,'geometry-web/vendor/fflate/umd/index.js')).unzipSync(fs.readFileSync(saved));
  const manifest=JSON.parse(Buffer.from(archive['manifest.json']).toString());
  await check('ZIP contains exact accepted rooms only, one original source and no candidate session',equal(manifest.featureAttachments.records.find(r=>r.kind==='source-rooms').value,await attachment())&&manifest.sources.length===1&&!JSON.stringify(manifest).includes('candidateId')&&!JSON.stringify(manifest).includes('unapplied B raw'));
- await history('undo');await wait(`RoomCollectionWorkspace.candidateSnapshot()?.stale`);
+ const parkedC=await historyValue('after-C-park-and-save');
+ await history('undo');await historyValue('undo-C-park');await wait(`RoomCollectionWorkspace.candidateSnapshot()?.stale`);
  await check('undo invalidates parked session and atomically removes B',(await attachment()).rooms.length===1&&(await session()).stale);
  await history('redo');await check('redo restores B with stale candidate list',(await attachment()).rooms.length===2&&(await session()).stale);
  await panel();await ctl('#roomCandidatesDiscard');await workerRaces();
