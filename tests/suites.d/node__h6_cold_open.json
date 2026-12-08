@@ -16,7 +16,9 @@
     "timeout": 300
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 3,
+    "mode": "count",
+    "unit": "node test"
   },
   "files": [
     "tests/test_h6_cold_open.js"

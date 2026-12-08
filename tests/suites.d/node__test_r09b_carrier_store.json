@@ -16,7 +16,9 @@
     "timeout": 300
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 12,
+    "mode": "count",
+    "unit": "node test"
   },
   "files": [
     "tests/test_r09b_carrier_store.js"

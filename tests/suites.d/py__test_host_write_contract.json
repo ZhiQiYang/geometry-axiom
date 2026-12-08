@@ -13,7 +13,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 4,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_host_write_contract.py"
