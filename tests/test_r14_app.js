@@ -28,6 +28,13 @@ function harness(){
   const native={ok:true,state:{capabilities:[V1,V2]}},seam='window.InfiniteGridWorkspace={';
   assert.equal(workspace.split(seam).length,2,'one production workspace export');
   const executable=workspace.replace(seam,seam+`__r14:{ruleUnsupported,saveRule,drawConfirmedRules,
+    endCandidate:typeof endCandidate==='function'?endCandidate:null,
+    scheduleCandidate:typeof scheduleCandidate==='function'?scheduleCandidate:null,
+    fitCamera:typeof fitCamera==='function'?fitCamera:null,
+    candidateKey:typeof candidateKey==='function'?candidateKey:null,
+    cancelCandidateOwner:typeof cancelCandidateOwner==='function'?cancelCandidateOwner:null,
+    setCandidateOwner:typeof candidateOwner!=='undefined'?job=>{candidateOwner=job;}:null,
+    getCandidateOwner:typeof candidateOwner!=='undefined'?()=>candidateOwner:null,
     setState:s=>{state=s;dialog.open=true;},
     ports:p=>{requireOnlyDraft=()=>{};sourceDraft=()=>p.source;
       validateDraftPins=async()=>{};stillSame=async()=>{};commit=p.commit;reopen=async()=>{};
@@ -87,6 +94,58 @@ test('R14 App draws native full-pitch coordinates and retains preview-only ident
   assert.deepEqual([lines[6].attributes.x1,lines[6].attributes.x2,lines[6].attributes.y1].map(Number),[916,1833,200]);
   assert.ok(lines.every(n=>n.attributes['data-ig-rule-ref']==='none'));
   assert.equal(h.requests[0].query,'cell 0 0');assert.equal(h.requests[0].target.kind,'system');
+  // A camera-only redraw must not reacquire the native candidate slot after
+  // cancellation or handoff. Only a changed source/rule input restarts it.
+  for(const name of ['endCandidate','scheduleCandidate','fitCamera','candidateKey'])
+    assert.equal(typeof h.api[name],'function','W4_CANCEL_RESIZE_ENTRY_'+name);
+  h.state.sel=null;h.state.sourceDirty=true;h.state.candidateKey=h.api.candidateKey(h.state);
+  await h.api.endCandidate(h.state);
+  const timersAfterCancel=h.timers.length,cameraBeforeResize=plain(h.state.camera);
+  h.api.fitCamera(h.state,{pw:320,ph:420});
+  assert.notDeepEqual(plain(h.state.camera),cameraBeforeResize,'W4_CANCEL_RESIZE_REAL_CAMERA_CHANGE');
+  h.api.scheduleCandidate(h.state);
+  assert.equal(h.timers.length,timersAfterCancel,'W4_CANCEL_RESIZE_ZERO_NEW_TIMER');
+  assert.equal(h.state.candidateTimer,null,'W4_CANCEL_RESIZE_REMAINS_RETIRED');
+  h.fields.get('igRuleU').value='8';h.api.scheduleCandidate(h.state);
+  assert.equal(h.timers.length,timersAfterCancel+1,'W4_CANCEL_INPUT_EDIT_RESUMES_PREVIEW');
+  assert.notEqual(h.state.candidateTimer,null,'W4_CANCEL_INPUT_EDIT_HAS_TIMER');
+  // Same-context cleanup keeps the editor/conflict guard before the unscoped
+  // native cancel. An expired identity drops only the former local owner.
+  const cleanup=harness(),calls=[];
+  for(const name of ['cancelCandidateOwner','setCandidateOwner','getCandidateOwner'])
+    assert.equal(typeof cleanup.api[name],'function','W4_CANCEL_EDITOR_GUARD_ENTRY_'+name);
+  cleanup.sandbox.connection={session:'w4-cleanup-session'};
+  let editingBlocked=true;
+  cleanup.sandbox.ReferenceWorkspace.getProjectInfo=()=>({editingBlocked});
+  cleanup.sandbox.apiRequest=async(cmd,roomLease,permit)=>{calls.push({cmd,roomLease,permit});return {ok:true};};
+  const owner={s:{...cleanup.state},session:cleanup.sandbox.connection.session};
+  cleanup.api.setCandidateOwner(owner);
+  await assert.rejects(()=>cleanup.api.cancelCandidateOwner(),/編輯權限.*暫停/,'W4_CANCEL_BLOCKED_EDITOR_REJECTS');
+  assert.equal(calls.length,0,'W4_CANCEL_BLOCKED_EDITOR_ZERO_NATIVE');
+  assert.equal(cleanup.api.getCandidateOwner(),owner,'W4_CANCEL_BLOCKED_EDITOR_RETAINS_OWNER');
+  const getProjectInfo=cleanup.sandbox.ReferenceWorkspace.getProjectInfo;
+  cleanup.sandbox.ReferenceWorkspace.getProjectInfo=undefined;
+  await assert.rejects(()=>cleanup.api.cancelCandidateOwner(),/getProjectInfo/,'W4_CANCEL_UNKNOWN_EDITOR_STATE_REJECTS');
+  assert.equal(calls.length,0,'W4_CANCEL_UNKNOWN_EDITOR_STATE_ZERO_NATIVE');
+  assert.equal(cleanup.api.getCandidateOwner(),owner,'W4_CANCEL_UNKNOWN_EDITOR_STATE_RETAINS_OWNER');
+  cleanup.sandbox.ReferenceWorkspace.getProjectInfo=getProjectInfo;editingBlocked=false;
+  await cleanup.api.cancelCandidateOwner();
+  assert.equal(calls.length,1,'W4_CANCEL_RECOVERED_EDITOR_SENDS_ONCE');
+  assert.equal(calls[0].cmd,'line cancel-preview','W4_CANCEL_RECOVERED_EDITOR_EXACT_COMMAND');
+  assert.equal(calls[0].roomLease,null,'W4_CANCEL_RECOVERED_EDITOR_PRESERVES_ROOM_ARGUMENT');
+  assert.equal(calls[0].permit,owner,'W4_CANCEL_RECOVERED_EDITOR_EXACT_PERMIT');
+  assert.equal(cleanup.api.getCandidateOwner(),null,'W4_CANCEL_RECOVERED_EDITOR_RELEASES_OWNER');
+  editingBlocked=true;
+  for(const mismatch of ['session','context','contextToken']){
+    const stale={s:{...cleanup.state},session:cleanup.sandbox.connection.session};
+    if(mismatch==='session')stale.session='former-session';
+    else if(mismatch==='context')stale.s.context={id:'former-context'};
+    else stale.s.contextToken='former-context-token';
+    cleanup.api.setCandidateOwner(stale);
+    assert.equal((await cleanup.api.cancelCandidateOwner()).ok,true,'W4_CANCEL_STALE_'+mismatch+'_SUCCEEDS_LOCALLY');
+    assert.equal(calls.length,1,'W4_CANCEL_STALE_'+mismatch+'_ZERO_NATIVE');
+    assert.equal(cleanup.api.getCandidateOwner(),null,'W4_CANCEL_STALE_'+mismatch+'_DROPS_LOCAL_OWNER');
+  }
 });
 function impact(value,valid=true){
   const document={createElement:tag=>element(tag),getElementById:()=>element('button')},dialog=element('dialog');

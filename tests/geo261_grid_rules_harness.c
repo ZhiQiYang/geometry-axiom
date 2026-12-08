@@ -152,7 +152,8 @@ static int validation(void)
        fails SOURCE_KIND before an independently invalid division is examined. */
     s.axis[0].source=GEO_GRID_SOURCE_EXPLICIT;s.rules[0].divisions[0]=0;
     CHECK(!wood_grid_rules_valid(&s,error,sizeof error));CHECK(!strcmp(error,"I25a: SOURCE_KIND source 5 rule 0"));
-    s=system_value();s.rules[0].divisions[0]=7;CHECK(!wood_grid_rules_valid(&s,error,sizeof error));CHECK(!strcmp(error,"I25a: DIVISION_NOT_EXACT source 5 rule 7"));
+    s=system_value();s.rules[0].divisions[0]=7;CHECK(!wood_grid_rules_valid(&s,error,sizeof error));CHECK(!strcmp(error,"I25a: DIVISION_NOT_EXACT source 5 rule 7 axis u pitch 120 divisions 7"));
+    s=system_value();s.rules[0].divisions[1]=3;CHECK(!wood_grid_rules_valid(&s,error,sizeof error));CHECK(!strcmp(error,"I25a: DIVISION_NOT_EXACT source 5 rule 7 axis v pitch 80 divisions 3"));
     s=system_value();s.rule_count=2;s.next_rule_key=9;s.rules[1]=s.rules[0];s.rules[1].key=8;
     CHECK(!wood_grid_rules_valid(&s,error,sizeof error));CHECK(!strcmp(error,"I25a: RULE_OVERLAP source 5 rules 7/8"));return 0;
 }
