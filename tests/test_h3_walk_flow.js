@@ -95,6 +95,26 @@ test('H3_MESH_EIGHT_NATIVE_CORNERS_BOUNDS_LENGTH_AND_VOLUME_EXACT', () => {
   const mirrored={...row,origin:[10,120,2500],axes:[[0,-1,0],[-1,0,0],[0,0,1]]};
   assert.equal(H3.geometryFacts([mirrored],record()).pass,true,'H3_REFLECTED_NATIVE_AXES');
 });
+// R29 (公理層.md 2412/2413/2416): one request shares one cut grid. Member 2
+// crosses member 1's x range, so member 1 is cut at x=40 and x=50 and member 2
+// at y=0 and y=10. Each has 16 surface points and 14 rectangles, so 28
+// triangles, counted by hand. A per-box 8/12 mesh breaks R29.
+test('H3_MESH_R29_SHARED_GRID_ACROSS_SELECTED_MEMBERS', () => {
+  const first={id:1,length:100,A:10,B:10,origin:[0,0,0],axes:[[1,0,0],[0,1,0],[0,0,1]],worldBounds:{min:[0,0,0],max:[100,10,10]}};
+  const second={id:2,length:50,A:10,B:10,origin:[40,-20,0],axes:[[0,1,0],[1,0,0],[0,0,1]],worldBounds:{min:[40,-20,0],max:[50,30,10]}};
+  const grid=(xs,ys,zs)=>xs.flatMap(x=>ys.flatMap(y=>zs.map(z=>[x,y,z])));
+  const mesh=(id,vertices,count)=>({root:{kind:'timber',id},vertices_mm:vertices,triangles:Array.from({length:count},(_,i)=>[0,1+i%(vertices.length-2),2+i%(vertices.length-2)]),volume_mm3:'10000'});
+  const build=objects=>({id:'space-2',input:{mode:'plan',placement_id:1,settings:{edges:[0,1,2,3]},timbers:[{kind:'timber',id:1},{kind:'timber',id:2}]},
+    result:{timbers:{derived:{objects}}}});
+  const shared=build([mesh(1,grid([0,40,50,100],[0,10],[0,10]),28),mesh(2,grid([40,50],[-20,0,10,30],[0,10]),28)]);
+  shared.result.timbers.derived.objects[1].volume_mm3='5000';
+  assert.equal(H3.geometryFacts([first,second],shared).pass,true,'H3_R29_SHARED_GRID_ACCEPTED');
+  const perBox=build([mesh(1,grid([0,100],[0,10],[0,10]),12),mesh(2,grid([40,50],[-20,30],[0,10]),12)]);
+  perBox.result.timbers.derived.objects[1].volume_mm3='5000';
+  const facts=H3.geometryFacts([first,second],perBox);
+  assert.equal(facts.pass,false,'H3_R29_PER_BOX_GRID_REJECTED');
+  assert.deepEqual(facts.members.map(m=>[m.exactVertices,m.triangleIndices]),[[false,false],[false,false]]);
+});
 test('H3_CHANGED_GEOMETRY_IDS_BOUNDS_AND_INCLUSION_ARE_NEVER_REUSED', () => {
   const shortened={...row,length:99};
   assert.equal(H3.geometryFacts([shortened],record()).pass,false,'H3_NATIVE_LENGTH_CHANGED');

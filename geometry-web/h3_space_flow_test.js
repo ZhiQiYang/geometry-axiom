@@ -5,31 +5,51 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const sortedIds = rows => rows.map(row => Number(row.id)).sort((a, b) => a - b);
 const pointKey = point => point.join(',');
 
+const vector = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
+function boxCorners(row) {
+  const axes = row.axes, origin = row.origin, corners = [];
+  if (!(vector(origin) && Array.isArray(axes) && axes.length === 3 && axes.every(vector) &&
+    [row.length, row.A, row.B].every(value => Number.isSafeInteger(value) && value > 0))) return null;
+  for (const l of [0, row.length]) for (const a of [0, row.A]) for (const b of [0, row.B]) {
+    corners.push(origin.map((value, axis) => value + axes.at(0).at(axis) * l + axes.at(1).at(axis) * a + axes.at(2).at(axis) * b));
+  }
+  return corners;
+}
+// R29（公理層.md 2412／2413／2416）：同一請求的全部選定根共用一套 X/Y/Z 切分網格，
+// 各箱仍獨立求值；箱面依網格切成矩形片（2415），每片固定分成兩個三角形（2418）。
+function sharedGridBox(corners, cuts) {
+  const lo = [0, 1, 2].map(axis => Math.min(...corners.map(point => point.at(axis))));
+  const hi = [0, 1, 2].map(axis => Math.max(...corners.map(point => point.at(axis))));
+  const values = [0, 1, 2].map(axis => cuts.at(axis).filter(value => value >= lo.at(axis) && value <= hi.at(axis)));
+  const points = [];
+  for (const x of values.at(0)) for (const y of values.at(1)) for (const z of values.at(2)) {
+    if ([x, y, z].some((value, axis) => value === lo.at(axis) || value === hi.at(axis))) points.push([x, y, z]);
+  }
+  const k = values.map(axis => axis.length - 1);
+  return {points, triangles: 4 * (k.at(0) * k.at(1) + k.at(1) * k.at(2) + k.at(0) * k.at(2))};
+}
+
 function geometryFacts(native, record) {
   const input = record?.input?.timbers || [], objects = record?.result?.timbers?.derived?.objects || [];
   const expected = native.map(row => ({id: Number(row.id), ...(row.geometry || row)}));
   const ids = sortedIds(expected), inputIds = sortedIds(input), roots = objects.map(item => item.root || {});
   const exactIds = ids.length > 0 && new Set(ids).size === ids.length &&
     same(ids, inputIds) && same(ids, sortedIds(roots)) && roots.every(root => root.kind === 'timber');
-  const members = expected.map(row => {
+  const allCorners = expected.map(boxCorners);
+  const cuts = [0, 1, 2].map(axis => [...new Set(allCorners.flatMap(corners => (corners || []).map(point => point.at(axis))))].sort((a, b) => a - b));
+  const members = expected.map((row, index) => {
     const item = objects.find(object => object.root?.kind === 'timber' && object.root.id === row.id);
     const vertices = item?.vertices_mm || [], triangles = item?.triangles || [];
-    const axes = row.axes, origin = row.origin;
-    const vector = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite);
-    const numeric = vector(origin) && Array.isArray(axes) && axes.length === 3 && axes.every(vector) &&
-      [row.length, row.A, row.B].every(value => Number.isSafeInteger(value) && value > 0);
-    const corners = [];
-    if (numeric) for (const l of [0, row.length]) for (const a of [0, row.A]) for (const b of [0, row.B]) {
-      corners.push(origin.map((value, axis) => value + axes.at(0).at(axis) * l + axes.at(1).at(axis) * a + axes.at(2).at(axis) * b));
-    }
+    const corners = allCorners.at(index), numeric = corners !== null;
+    const grid = numeric ? sharedGridBox(corners, cuts) : {points: [], triangles: -1};
     const actualBounds = vertices.length && vertices.every(vector) ? {
       min: [0, 1, 2].map(axis => Math.min(...vertices.map(point => point.at(axis)))),
       max: [0, 1, 2].map(axis => Math.max(...vertices.map(point => point.at(axis))))
     } : null;
-    const exactVertices = numeric && vertices.length === 8 && new Set(vertices.map(pointKey)).size === 8 &&
-      same(vertices.map(pointKey).sort(), corners.map(pointKey).sort());
-    const triangleIndices = triangles.length === 12 && triangles.every(triangle => Array.isArray(triangle) &&
-      triangle.length === 3 && new Set(triangle).size === 3 && triangle.every(index => Number.isSafeInteger(index) && index >= 0 && index < 8));
+    const exactVertices = numeric && vertices.length === grid.points.length && new Set(vertices.map(pointKey)).size === vertices.length &&
+      same(vertices.map(pointKey).sort(), grid.points.map(pointKey).sort());
+    const triangleIndices = triangles.length === grid.triangles && triangles.every(triangle => Array.isArray(triangle) &&
+      triangle.length === 3 && new Set(triangle).size === 3 && triangle.every(index => Number.isSafeInteger(index) && index >= 0 && index < vertices.length));
     const volume = numeric ? String(BigInt(row.length) * BigInt(row.A) * BigInt(row.B)) : null;
     return {id: row.id, length: row.length, A: row.A, B: row.B, exactVertices,
       exactBounds: same(actualBounds, row.worldBounds), triangleIndices,

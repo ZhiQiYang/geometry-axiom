@@ -43,6 +43,26 @@ def corners(geometry):
                     sum(bits[k]*sizes[k]*geometry["axes"][k][axis] for k in range(3))
                     for axis in range(3)] for bits in itertools.product((0, 1), repeat=3)])
 
+def r29_box_mesh(geometry, selected):
+    """Independent R29 oracle for one box root in a request selecting `selected`.
+
+    R29 (公理層.md 2412/2413/2416): one request shares one X/Y/Z cut grid taken
+    from every vertex of the selected closure; each root is still evaluated on
+    its own. A box surface is cut into the grid-aligned rectangles (2415), each
+    split into two triangles (2418). Returns (sorted surface grid points,
+    triangle count). The selected timber roots here carry no other geometry in
+    their closure; the single-root case in the caller pins that down.
+    """
+    own = corners(geometry)
+    lo = [min(p[a] for p in own) for a in range(3)]
+    hi = [max(p[a] for p in own) for a in range(3)]
+    cuts = [sorted({p[a] for g in selected for p in corners(g)} | {lo[a], hi[a]}) for a in range(3)]
+    axes = [[c for c in cuts[a] if lo[a] <= c <= hi[a]] for a in range(3)]
+    points = sorted([x, y, z] for x, y, z in itertools.product(*axes)
+                    if x in (lo[0], hi[0]) or y in (lo[1], hi[1]) or z in (lo[2], hi[2]))
+    k = [len(axis) - 1 for axis in axes]
+    return points, 4*(k[0]*k[1] + k[1]*k[2] + k[0]*k[2])
+
 def world_bounds(points):
     return {"min": [min(p[a] for p in points) for a in range(3)],
             "max": [max(p[a] for p in points) for a in range(3)]}
@@ -125,11 +145,24 @@ class H3SpaceSkeleton(unittest.TestCase):
                 self.assertEqual([{"kind": "timber", "id": i} for i in (1, 2, 3)],
                                  [o["root"] for o in objects], "H3_SPACE_TYPED_ROOTS_EXACT")
                 volume = 0
+                selected = [timber["geometry"] for timber in refs["timbers"]]
+                cut_by_others = 0
                 for timber, obj in zip(refs["timbers"], objects):
                     g = timber["geometry"]
-                    self.assertEqual(corners(g), sorted(obj["vertices_mm"]), "H3_SPACE_NATIVE_VERTICES_EXACT")
-                    self.assertEqual(12, len(obj["triangles"]), "H3_SPACE_CLOSED_NATIVE_MESH")
+                    points, triangles = r29_box_mesh(g, selected)
+                    self.assertEqual(points, sorted(obj["vertices_mm"]), "H3_SPACE_R29_SHARED_GRID_VERTICES")
+                    self.assertEqual(triangles, len(obj["triangles"]), "H3_SPACE_R29_SHARED_GRID_TRIANGLES")
+                    self.assertTrue(all(p in obj["vertices_mm"] for p in corners(g)), "H3_SPACE_NATIVE_CORNERS_KEPT")
+                    cut_by_others += triangles > 12
                     volume += g["length"]*g["A"]*g["B"]
+                # The fixture's two boundary members span the primary member's
+                # x range, so the shared grid must visibly cut them.
+                self.assertEqual(2, cut_by_others, "H3_SPACE_R29_OTHER_ROOTS_CUT_BOXES")
+                # Unselected roots never join the grid (MODELING-CONTRACT 5).
+                alone = self.preview(before[0], [1])["timbers"]["derived"]["objects"]
+                g = refs["timbers"][0]["geometry"]
+                self.assertEqual((corners(g), 12), (sorted(alone[0]["vertices_mm"]), len(alone[0]["triangles"])),
+                                 "H3_SPACE_R29_UNSELECTED_ROOTS_EXCLUDED")
                 self.assertEqual(str(volume), result["summary"]["timber_volume_mm3"], "H3_SPACE_DIMENSIONS_VOLUME_EXACT")
                 for name in update.PACKAGES:
                     package = result.get(name)
@@ -350,9 +383,13 @@ class H3SpaceSkeleton(unittest.TestCase):
         self.assertLessEqual(elapsed, deadline, "H3_SPACE_500_EXISTING_VIEWER_DEADLINE")
         print(f"H3_SPACE_500_MEASURED_PREVIEW_SECONDS={elapsed:.6f}; EXISTING_VIEWER_DEADLINE={deadline}", file=sys.stderr)
         self.assertEqual(list(range(1, 501)), [o["root"]["id"] for o in objects], "H3_SPACE_500_NO_TRUNCATION")
+        selected = [timber["geometry"] for timber in refs["timbers"]]
+        expected = 0
         for timber, obj in zip(refs["timbers"], objects):
-            self.assertEqual(corners(timber["geometry"]), sorted(obj["vertices_mm"]), "H3_SPACE_500_EXACT_NATIVE_CORNERS")
-        self.assertEqual(6000, sum(len(o["triangles"]) for o in objects), "H3_SPACE_500_FULL_TRIANGLE_COUNT")
+            points, triangles = r29_box_mesh(timber["geometry"], selected)
+            self.assertEqual(points, sorted(obj["vertices_mm"]), "H3_SPACE_500_R29_SHARED_GRID_VERTICES")
+            expected += triangles
+        self.assertEqual(expected, sum(len(o["triangles"]) for o in objects), "H3_SPACE_500_R29_TRIANGLE_COUNT")
         self.assertEqual(before, case.snapshot(), "H3_SPACE_500_ZERO_WRITE")
 
 if __name__ == "__main__":

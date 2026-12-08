@@ -79,7 +79,7 @@ const ReferenceWorkspace = (() => {
   // grant reference metadata writes through that id; save/history stay global.
   function assertReferenceEditable() {
     assertEditable();
-    if (oc.edit?.readonly) throw new Error("派生承載面僅供查看，請返回來源面編輯參考資料。");
+    if (oc.edit?.readonly) throw new Error("這一版還沒開放在派生承載面上編輯參考資料；此頁僅供查看。");
   }
   function beginSceneTransaction(){assertWritableLease();if(sceneTransaction||preparingSceneLoad||pendingLoad)throw new Error("請先確認上一筆場景載入結果再開啟。");return sceneTransaction={};}
   function finishSceneTransaction(owner){if(sceneTransaction===owner){sceneTransaction=null;schedulePresentation();}}

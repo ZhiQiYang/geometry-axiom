@@ -193,6 +193,16 @@ def world_corners(geometry):
                    for k in range(3)) for axis in range(3)]
                   for bit in itertools.product((0, 1), repeat=3))
 
+def r29_surface_points(geometry, selected):
+    """R29（公理層.md 2412/2413/2416）：同一請求的選定角材共用切分網格，回傳此箱表面格點。"""
+    own = world_corners(geometry)
+    lo = [min(p[a] for p in own) for a in range(3)]
+    hi = [max(p[a] for p in own) for a in range(3)]
+    axes = [sorted({p[a] for g in selected for p in world_corners(g) if lo[a] <= p[a] <= hi[a]} | {lo[a], hi[a]})
+            for a in range(3)]
+    return sorted([x, y, z] for x, y, z in itertools.product(*axes)
+                  if x in (lo[0], hi[0]) or y in (lo[1], hi[1]) or z in (lo[2], hi[2]))
+
 def projected_rect(points, origin, u, v):
     local = [[sum((p[i] - origin[i]) * axis[i] for i in range(3)) for axis in (u, v)] for p in points]
     return [min(p[0] for p in local), min(p[1] for p in local),
@@ -311,9 +321,10 @@ class H3Reflection(unittest.TestCase):
                                  "H3_REFLECTION_LOCATOR_PAINTED_WORLD_PROJECTION_EXACT")
             if model is not None:
                 mesh, = [r for r in view["model"] if r["root"] == {"kind": "timber", "id": identifier}]
-                self.assertEqual(points, sorted(mesh["vertices"]), "H3_REFLECTION_3D_WORLD_VERTICES_EXACT")
+                grid = r29_surface_points(geometry, [r["geometry"] for r in data["references"]["timbers"]])
+                self.assertEqual(grid, sorted(mesh["vertices"]), "H3_REFLECTION_3D_WORLD_VERTICES_EXACT")
                 moved, = [r for r in view["changedModel"] if r["root"] == mesh["root"]]
-                self.assertEqual(sorted([[p[0]+97, p[1]-53, p[2]+29] for p in points]), sorted(moved["vertices"]),
+                self.assertEqual(sorted([[p[0]+97, p[1]-53, p[2]+29] for p in grid]), sorted(moved["vertices"]),
                                  "H3_REFLECTION_3D_FOLLOWS_NATIVE_REPLY")
         self.assertEqual(before, case.command("dump")["text"], "H3_REFLECTION_ALL_VIEWS_ZERO_WRITE")
         return data

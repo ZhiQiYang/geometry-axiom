@@ -16,9 +16,10 @@
   // Keep its token/lease until an affirmative reply, including through the
   // caller's synchronous handoff to the next mutation.
   let retiringCandidate = null, mutationPreflight = null;
+  // 範圍限制（決策包第 10 題 H3-3），不是條文規定：D45 921 確認後的是一般 D7 角材，R41 2597 允許在派生承載面上放置。
   function readonlyReason() {
-    if (oc.edit?.readonly) return '派生承載面僅供查看，請回來源面修改。';
-    if (fe.sel?.kind === 'skeleton') return '骨架疊圖僅供查看，不能作為普通角材修改或重用。';
+    if (oc.edit?.readonly) return '這一版還沒開放在派生承載面上編輯角材；此頁僅供查看。';
+    if (fe.sel?.kind === 'skeleton') return '這一版還沒開放從骨架疊圖編輯這支角材；疊圖僅供查看。';
     return '';
   }
   const selectedIds = () => readonlyReason() ? [] : fe.timberSelection.size ? [...fe.timberSelection] : fe.sel?.kind === 'timber' ? [fe.sel.id] : [];

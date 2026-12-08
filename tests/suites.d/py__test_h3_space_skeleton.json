@@ -16,7 +16,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 12,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_h3_space_skeleton.py"
