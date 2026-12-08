@@ -1,0 +1,256 @@
+{
+  "app_verified": false,
+  "artifacts": {
+    "bridge-build.log": {
+      "bytes": 176,
+      "sha256": "fd6eeda5b63b680db26f64ad07d1da2cca81978541fccdf69589b0de40adebac"
+    },
+    "bridge.fingerprint.json": {
+      "bytes": 25059,
+      "sha256": "928a58b15ed5cbb585ffa39b51f6ced5a28770c98d989e4a50ca60b440b7767e"
+    },
+    "existing-native.log": {
+      "bytes": 2253,
+      "sha256": "38d88a21c3584e0a2981102262b4cd354dd337be77274a1cfe4380496b3c7e35"
+    },
+    "existing-oracle.log": {
+      "bytes": 1401,
+      "sha256": "252dd9ae58c37f44596efcda92d28429065a7dbd1e05fa1832eb3feddf16e766"
+    },
+    "existing-vertical-native.log": {
+      "bytes": 424,
+      "sha256": "6d895c1fd301052c962ef7b5101d8d7f6206971d71c12751e0ab788a3d6e06c7"
+    },
+    "independent-review/commands.json": {
+      "bytes": 661,
+      "sha256": "d89f5a658b573d6eaefbcc192600446b0a394ade78bf95b67d8269257603bab1"
+    },
+    "independent-review/fixture-suite.exit-code": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "independent-review/fixture-suite.stderr": {
+      "bytes": 1070,
+      "sha256": "a83381f4304af5fe1e259abc6519c5b5ddd2e840ac32322ff6c4c3e1d0f6a523"
+    },
+    "independent-review/fixture-suite.stdout": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "independent-review/probes.exit-code": {
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    "independent-review/probes.py": {
+      "bytes": 11095,
+      "sha256": "7d92bc37ba25e57b2b3e4c664897886c6b1bcf2e9637148dcc254bf995cfb4f6"
+    },
+    "independent-review/probes.stderr": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "independent-review/probes.stdout": {
+      "bytes": 66144,
+      "sha256": "16043f1adae923d4f3102a71feb1564dfe76e320fd2c55eb692149e88a561460"
+    },
+    "independent-review/review.md": {
+      "bytes": 4356,
+      "sha256": "1016b2f0f850428c0f04377e26669afe9b9b5977518d4d496de536ca125d91c3"
+    },
+    "native-scope.json": {
+      "bytes": 191814,
+      "sha256": "d551f4252465740c302d6b5783f3a220bd841c57f223fb1e6254034e29f88aad"
+    },
+    "native-scope.log": {
+      "bytes": 853,
+      "sha256": "abe8ca71c204c596139e698b7da233b1715f22b8051e4350c637fb195eb1ccfd"
+    },
+    "oracle-O-green.log": {
+      "bytes": 1070,
+      "sha256": "7dd9d0b9f09f300ac8310d84aa0a9f322f23025ad6a36348ec8cbd9fdd1587ef"
+    },
+    "oracle-T-red.log": {
+      "bytes": 5538,
+      "sha256": "e9ead4cbd4214cf4b01baff85ec4d968fe224f0c9cfc605cba55724c0434c1e8"
+    },
+    "registry.log": {
+      "bytes": 79,
+      "sha256": "cb6b7e61055fb0fddf1c798a42bdfaa088a10662f0731365b1e2ee2f172b0db7"
+    },
+    "withdrawals.log": {
+      "bytes": 503,
+      "sha256": "eae8aedea796edf3040939181294f7802f8be958ef385a024d3b310cff8c18a3"
+    },
+    "withdrawals/S2_ODD_WIDTH_POSITIVE.baseline.log": {
+      "bytes": 1070,
+      "sha256": "5f3b6ed459d8d0ff2547ffa886d8900fda997068dd7b8dcff663083df50a0dd3"
+    },
+    "withdrawals/S2_ODD_WIDTH_POSITIVE.restored.log": {
+      "bytes": 1070,
+      "sha256": "5f3b6ed459d8d0ff2547ffa886d8900fda997068dd7b8dcff663083df50a0dd3"
+    },
+    "withdrawals/S2_ODD_WIDTH_POSITIVE.withdrawn.log": {
+      "bytes": 5005,
+      "sha256": "0531ef150ec98b4750c8f72b8c4626de9964f0a5cac69650229479113e47c6a5"
+    },
+    "withdrawals/S2_OPEN_INTERVAL_CONTACT.baseline.log": {
+      "bytes": 1070,
+      "sha256": "441c7cdd56992cbc33692d66aa10e4f7b3def51ead473121991536dcb04b4f3f"
+    },
+    "withdrawals/S2_OPEN_INTERVAL_CONTACT.restored.log": {
+      "bytes": 1070,
+      "sha256": "5f3b6ed459d8d0ff2547ffa886d8900fda997068dd7b8dcff663083df50a0dd3"
+    },
+    "withdrawals/S2_OPEN_INTERVAL_CONTACT.withdrawn.log": {
+      "bytes": 5235,
+      "sha256": "311bc86c83ced8ef4bcb6b8edb8f2692650b413c2781554de957743dd29de624"
+    },
+    "withdrawals/S2_SELECTED_FACE_WIDTH.baseline.log": {
+      "bytes": 1070,
+      "sha256": "ac093b7d7ccc124881d9005d52f94531c0e91176b169f3522b96db09c464573c"
+    },
+    "withdrawals/S2_SELECTED_FACE_WIDTH.restored.log": {
+      "bytes": 1070,
+      "sha256": "ac093b7d7ccc124881d9005d52f94531c0e91176b169f3522b96db09c464573c"
+    },
+    "withdrawals/S2_SELECTED_FACE_WIDTH.withdrawn.log": {
+      "bytes": 2760,
+      "sha256": "5b816ceb097ec37d9041f7612df6262c87e608f27f61a3c11b0bfc97476273d1"
+    },
+    "withdrawals/S2_STRUCTURE_NORMAL.baseline.log": {
+      "bytes": 1070,
+      "sha256": "5f3b6ed459d8d0ff2547ffa886d8900fda997068dd7b8dcff663083df50a0dd3"
+    },
+    "withdrawals/S2_STRUCTURE_NORMAL.restored.log": {
+      "bytes": 1070,
+      "sha256": "620de83496ac03c14bd0d1169c92cd10f927debfd3dbe91ac07a82c2cc2aeef6"
+    },
+    "withdrawals/S2_STRUCTURE_NORMAL.withdrawn.log": {
+      "bytes": 3183,
+      "sha256": "88f16fbba4d8bc78307860305a87d8588efa89dab95b49accfac1f7995c00ab1"
+    },
+    "withdrawals/S2_UNKNOWN_NOT_ZERO.baseline.log": {
+      "bytes": 1070,
+      "sha256": "ac093b7d7ccc124881d9005d52f94531c0e91176b169f3522b96db09c464573c"
+    },
+    "withdrawals/S2_UNKNOWN_NOT_ZERO.restored.log": {
+      "bytes": 1070,
+      "sha256": "dc1444578d9f41e2577ac6eacbc6b61af7bb0a5202812f7bab7ab3e4c625eaf5"
+    },
+    "withdrawals/S2_UNKNOWN_NOT_ZERO.withdrawn.log": {
+      "bytes": 11797,
+      "sha256": "5b5c663c222246bd5007501cc132eefced3045b74995ebce26b10a0c89453f6b"
+    },
+    "withdrawals/receipt.json": {
+      "bytes": 5338,
+      "sha256": "bd25dacf38ff74f9a4e0e863fe8e83622d614dac142e5790f068caf08bae42bc"
+    }
+  },
+  "bridge_sha256": "72aec666742e031d433bcf82351305ae4b307a2abfa9aff71e11277ebb837554",
+  "captured_at_head": "78b67e78c4792a21e4c2d6144e69bbffbb65d8b2",
+  "captured_at_utc": "2026-12-08T09:31:27.491248+00:00",
+  "complete_wrap_verified": false,
+  "formal_ci_passed": false,
+  "new_product_implemented": false,
+  "oracle_commit": "78b67e78c4792a21e4c2d6144e69bbffbb65d8b2",
+  "product_source_base": "754d880a890d8628d88628e0e416b58ee1d97998",
+  "registry": {
+    "allow_pending_shape_errors": [],
+    "new_suite_pending_ci_census": true,
+    "strict_first_error": "R386_NATIVE_EXACT_EXPECTED: node:framing_openings_session"
+  },
+  "runs": [
+    {
+      "command": "python -B tests/r03_beam_wrap/test_r03_beam_wrap_geometry_oracle.py -v",
+      "errors": 0,
+      "exit": 1,
+      "failures": 7,
+      "name": "new-oracle-T",
+      "reason": "S2_ORACLE_ENTRY; oracle absent at T",
+      "tests": 7
+    },
+    {
+      "command": "python -B tests/r03_beam_wrap/test_r03_beam_wrap_geometry_oracle.py -v",
+      "exit": 0,
+      "name": "new-oracle-O",
+      "note": "T assertions and hand expected unchanged; source bytes match O",
+      "tests": 7
+    },
+    {
+      "command": "GEOMETRY_TEST_BRIDGE=/tmp/r03-beam-wrap-s2/binaries/bridge python -B tests/test_r03_beam_native.py -v",
+      "exit": 0,
+      "name": "existing-native",
+      "tests": 15
+    },
+    {
+      "command": "python -B tests/test_r03_beam_oracle.py -v",
+      "exit": 0,
+      "name": "existing-oracle",
+      "tests": 10
+    },
+    {
+      "command": "GEOMETRY_TEST_BRIDGE=/tmp/r03-beam-wrap-s2/binaries/bridge python -B -m unittest -v tests.test_panel_fill_support.PanelFillSupport.test_R43_negative_structure_side_and_vertical_frame_real_footprints tests.test_panel_fill_host.PanelFillHost.test_R41_vertical_frame_uses_normal_depth",
+      "exit": 0,
+      "name": "existing-vertical-native",
+      "tests": 2
+    },
+    {
+      "command": "GEOMETRY_TEST_BRIDGE=/tmp/r03-beam-wrap-s2/binaries/bridge python -B tests/diagnostics/r03_beam_wrap_scope.py --out /tmp/r03-beam-wrap-s2/native-scope.json",
+      "exit": 0,
+      "name": "existing-scope",
+      "probes": 5
+    },
+    {
+      "command": "python -B tests/diagnostics/r03_beam_wrap_withdrawals.py --out /tmp/r03-beam-wrap-s2/withdrawals",
+      "each": [
+        0,
+        1,
+        0
+      ],
+      "exit": 0,
+      "groups": 5,
+      "name": "named-withdrawals"
+    }
+  ],
+  "schema": "r03-beam-wrap-s2-local-evidence/1",
+  "source_files": {
+    "tests/diagnostics/r03_beam_wrap_scope.py": {
+      "git_blob": "6e8f5de0df9b3f19a57bc36bdaca4fd80f85812c",
+      "sha256": "15c743519fac37ecc64fdf5c90898ad29d43b3c1dad353e18b8c8671cc9aa0d4"
+    },
+    "tests/diagnostics/r03_beam_wrap_withdrawals.py": {
+      "git_blob": "a9e921d9d2206939b8d4505a49b36427fa38fe06",
+      "sha256": "9687601ee3856bfc289c239cf304cc8cb74f3a6e7937f9c15d7881383bd14413"
+    },
+    "tests/r03_beam_wrap/cases.json": {
+      "git_blob": "1e87447c641d8af0726bdbd955e9c14dbed65afe",
+      "sha256": "60cdc0b04822155b65d08685259a459ca8ec5b355ae03229ffd16f5df0d72a61"
+    },
+    "tests/r03_beam_wrap/oracle.py": {
+      "git_blob": "c5e6d62af3cb357f390f665f0a1a3081008ead02",
+      "sha256": "a7f6acd8262e7919bf990fcafd0863017d386234173419eecf90920b78382764"
+    },
+    "tests/r03_beam_wrap/test_r03_beam_wrap_geometry_oracle.py": {
+      "git_blob": "db10aa46216f9b103346c2f2d33eee29ed1afc31",
+      "sha256": "915d36c9d17a03192d9061a4352006339333ee8062166b9fb113db470ea7fe19"
+    },
+    "tests/test_panel_fill_host.py": {
+      "git_blob": "4df027c7f202244115bd968bd872e83c9a3baca4",
+      "sha256": "4ca444c39b5816f5ffefd968ee77ea11f105b797147d9ea4304bb170fd6584cd"
+    },
+    "tests/test_panel_fill_support.py": {
+      "git_blob": "e116096f1b23bc17c657749ab0394d041ece83c0",
+      "sha256": "fc4183f20270cb19c3207cec17b41f42825525c0a629be0d094ea467b5d90136"
+    },
+    "tests/test_r03_beam_native.py": {
+      "git_blob": "c19eb84d19cc0737958a80550a6eacf3ae8039cf",
+      "sha256": "3de4d2d6548f89d935666aa9e2f3cb591c14bfb20a456fb09f5c084032d1fcc4"
+    },
+    "tests/test_r03_beam_oracle.py": {
+      "git_blob": "f56462f573058f643e67c1268967c31de6ef3fdc",
+      "sha256": "6c084b7ef389971de9bdc6edf269b0ebb22f440241f199522acbcc3321fcce57"
+    }
+  },
+  "ssot_lf_sha256": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+  "test_commit": "a887644a3019b09875047b533a67a8578f2856bc"
+}

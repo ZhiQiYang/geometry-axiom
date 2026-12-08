@@ -1,0 +1,24 @@
+[
+  {
+    "name": "probes",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "/tmp/r03-beam-wrap-s2/independent-review/probes.py",
+      "/workspace/scratch/7fc8b8152ac3/geometry-axiom"
+    ],
+    "cwd": "/workspace/scratch/7fc8b8152ac3/geometry-axiom",
+    "exit_code": 0
+  },
+  {
+    "name": "fixture-suite",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "tests/r03_beam_wrap/test_r03_beam_wrap_geometry_oracle.py",
+      "-v"
+    ],
+    "cwd": "/workspace/scratch/7fc8b8152ac3/geometry-axiom",
+    "exit_code": 0
+  }
+]

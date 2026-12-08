@@ -1,0 +1,20 @@
+test_N01_read_has_measured_formal_beams_and_no_default_depth (__main__.BeamNative.test_N01_read_has_measured_formal_beams_and_no_default_depth) ... ok
+test_N02_split_both_axes_and_four_corners_every_member (__main__.BeamNative.test_N02_split_both_axes_and_four_corners_every_member) ... ok
+test_N03_no_beam_is_exact_v2_wire_and_clear_beam_is_exact_v2_geometry (__main__.BeamNative.test_N03_no_beam_is_exact_v2_wire_and_clear_beam_is_exact_v2_geometry) ... ok
+test_N04_layers_and_rule_refusal_are_named_zero_write (__main__.BeamNative.test_N04_layers_and_rule_refusal_are_named_zero_write) ... ok
+test_N05_short_multiple_cross_hole_column_and_bad_source_refused (__main__.BeamNative.test_N05_short_multiple_cross_hole_column_and_bad_source_refused) ... ok
+test_N05a_hole_without_selected_beam_is_named_scope_zero_write (__main__.BeamNative.test_N05a_hole_without_selected_beam_is_named_scope_zero_write) ... ok
+test_N06_unselected_objects_do_not_expand_obstacle_scope (__main__.BeamNative.test_N06_unselected_objects_do_not_expand_obstacle_scope) ... ok
+test_N07_source_revision_change_refuses_old_candidate (__main__.BeamNative.test_N07_source_revision_change_refuses_old_candidate) ... ok
+test_N08_confirm_once_undo_redo_and_native_cold_load (__main__.BeamNative.test_N08_confirm_once_undo_redo_and_native_cold_load) ... ok
+test_N09_explicit_low_finish_uses_its_real_height (__main__.BeamNative.test_N09_explicit_low_finish_uses_its_real_height) ... ok
+test_N10_transport_v7_reaches_authoritative_native (__main__.BeamNative.test_N10_transport_v7_reaches_authoritative_native) ... ok
+test_N11_unselected_rc_crossing_a_layer_is_refused_whole_face (__main__.BeamNative.test_N11_unselected_rc_crossing_a_layer_is_refused_whole_face) ... ok
+test_N11a_unselected_rc_layer_and_touch_boundaries (__main__.BeamNative.test_N11a_unselected_rc_layer_and_touch_boundaries) ... ok
+test_N11b_far_unselected_rc_is_separate_not_a_source_error (__main__.BeamNative.test_N11b_far_unselected_rc_is_separate_not_a_source_error) ... ok
+test_N12_unshipped_template_pairs_are_refused_by_name (__main__.BeamNative.test_N12_unshipped_template_pairs_are_refused_by_name) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 13.429s
+
+OK

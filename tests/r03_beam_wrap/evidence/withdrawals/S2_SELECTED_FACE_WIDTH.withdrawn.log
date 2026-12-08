@@ -1,0 +1,30 @@
+test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) ... 
+  test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) (case='same-26-explicit-bottom-104') ... FAIL
+test_invalid_face_and_unselected_width_axis_refuse (__main__.BeamWrapGeometryOracleTests.test_invalid_face_and_unselected_width_axis_refuse) ... ok
+test_invalid_inputs_refuse_without_coercion (__main__.BeamWrapGeometryOracleTests.test_invalid_inputs_refuse_without_coercion) ... ok
+test_missing_members_are_unknown_not_zero (__main__.BeamWrapGeometryOracleTests.test_missing_members_are_unknown_not_zero) ... ok
+test_no_face_is_not_an_implicit_finish (__main__.BeamWrapGeometryOracleTests.test_no_face_is_not_an_implicit_finish) ... ok
+test_oracle_is_standalone_and_cannot_call_product (__main__.BeamWrapGeometryOracleTests.test_oracle_is_standalone_and_cannot_call_product) ... ok
+test_same_narrow_beam_does_not_choose_a_bottom_width (__main__.BeamWrapGeometryOracleTests.test_same_narrow_beam_does_not_choose_a_bottom_width) ... FAIL
+
+======================================================================
+FAIL: test_hand_calculated_complete_geometry_values (__main__.BeamWrapGeometryOracleTests.test_hand_calculated_complete_geometry_values) (case='same-26-explicit-bottom-104')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r03-s2-withdrawal-wxphmm94/test_r03_beam_wrap_geometry_oracle.py", line 34, in test_hand_calculated_complete_geometry_values
+    self.assertEqual(case["expected"], actual["geometry"],
+AssertionError: {'bea[623 chars]can_fit_full_width': True, 'sufficient_for_skeleton': False}}} != {'bea[623 chars]can_fit_full_width': False, 'sufficient_for_skeleton': False}}}
+Diff is 1295 characters long. Set self.maxDiff to None to see it. : S2_HAND_GEOMETRY_EVERY_VALUE: same-26-explicit-bottom-104
+
+======================================================================
+FAIL: test_same_narrow_beam_does_not_choose_a_bottom_width (__main__.BeamWrapGeometryOracleTests.test_same_narrow_beam_does_not_choose_a_bottom_width)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r03-s2-withdrawal-wxphmm94/test_r03_beam_wrap_geometry_oracle.py", line 65, in test_same_narrow_beam_does_not_choose_a_bottom_width
+    self.assertIs(wide["geometry"]["face"]["stock_width_check"]["can_fit_full_width"], True,
+AssertionError: False is not True : S2_WIDER_SELECTED_FACE_ONLY_NECESSARY
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.018s
+
+FAILED (failures=2)

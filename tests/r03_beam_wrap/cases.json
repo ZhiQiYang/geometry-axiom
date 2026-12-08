@@ -1,0 +1,182 @@
+[
+  {
+    "id": "room-center-x",
+    "manual": "寬100的負側50、正側50；1500±50=1450/1550；2700−300=2400。距房間兩側1450/1450。沒有指定任何完成面。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [0, 0, 0], "max": [1800, 3000, 2800]},
+      "beam": {"axis": "x", "start": 0, "end": 1800, "center": 1500, "width": 100, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": null
+    },
+    "expected": {"beam": {"world_min": [0, 1450, 2400], "world_max": [1800, 1550, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [1450, 1450]}, "face": null}
+  },
+  {
+    "id": "beam-touches-room-side",
+    "manual": "中線50、寬100，側界0/100；與房間y=0邊界恰接，兩側距0/2900。接觸不自動創建側封。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [0, 0, 0], "max": [1800, 3000, 2800]},
+      "beam": {"axis": "x", "start": 0, "end": 1800, "center": 50, "width": 100, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": null
+    },
+    "expected": {"beam": {"world_min": [0, 0, 2400], "world_max": [1800, 100, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [0, 2900]}, "face": null}
+  },
+  {
+    "id": "beam-one-mm-from-room-side",
+    "manual": "中線51、寬100，側界1/101；左側仍有正間隙1，不可當成貼牆。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [0, 0, 0], "max": [1800, 3000, 2800]},
+      "beam": {"axis": "x", "start": 0, "end": 1800, "center": 51, "width": 100, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": null
+    },
+    "expected": {"beam": {"world_min": [0, 1, 2400], "world_max": [1800, 101, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [1, 2899]}, "face": null}
+  },
+  {
+    "id": "odd-width-positive-side",
+    "manual": "101=50+51，奇數多1在正側；側界1450/1551，距房界1450/1449。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [0, 0, 0], "max": [1800, 3000, 2800]},
+      "beam": {"axis": "x", "start": 0, "end": 1800, "center": 1500, "width": 101, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": null
+    },
+    "expected": {"beam": {"world_min": [0, 1450, 2400], "world_max": [1800, 1551, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [1450, 1449]}, "face": null}
+  },
+  {
+    "id": "narrow-26-explicit-bottom-26",
+    "manual": "26=13+13，樑y=1487..1513。明選底面也寬26；26<27，該面寬向容不下一個27寬帶，不能推成整支樑無解。2400−2361=39；木層6..39只在39與樑接觸。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [0, 0, 0], "max": [1800, 3000, 2800]},
+      "beam": {"axis": "x", "start": 0, "end": 1800, "center": 1500, "width": 26, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": {"kind": "bottom", "origin": [0, 1487, 2361], "U": [1, 0, 0], "V": [0, 1, 0], "N": [0, 0, 1], "side": 1, "bounds": [0, 0, 1800, 26], "panel_thickness": 6, "timber_depth": 33, "width_axis": "v"}
+    },
+    "expected": {
+      "beam": {"world_min": [0, 1487, 2400], "world_max": [1800, 1513, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [1487, 1487]},
+      "face": {"projected_beam": {"u": [0, 1800], "v": [0, 26], "q": [39, 339]}, "planar_relation": "interior-overlap", "board_layer": [0, 6], "timber_layer": [6, 39], "board_intersects": false, "timber_intersects": false, "board_back_frame": {"origin": [0, 1487, 2367], "U": [1, 0, 0], "V": [0, 1, 0], "N": [0, 0, 1]}, "board_back_bounds": [0, 0, 1800, 26], "stock_width_check": {"scope": "selected_bare_bottom_only", "axis": "v", "face_width": 26, "timber_width": 27, "can_fit_full_width": false, "sufficient_for_skeleton": false}}
+    }
+  },
+  {
+    "id": "same-26-explicit-bottom-104",
+    "manual": "與前案完全同一樑；本案另外明選底面y=1448..1552（寬104），不是程式自動外擴。樑投影v=39..65，板背z=2367，木層頂仍與樑底相切。104≥27僅為必要條件。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [0, 0, 0], "max": [1800, 3000, 2800]},
+      "beam": {"axis": "x", "start": 0, "end": 1800, "center": 1500, "width": 26, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": {"kind": "bottom", "origin": [0, 1448, 2361], "U": [1, 0, 0], "V": [0, 1, 0], "N": [0, 0, 1], "side": 1, "bounds": [0, 0, 1800, 104], "panel_thickness": 6, "timber_depth": 33, "width_axis": "v"}
+    },
+    "expected": {
+      "beam": {"world_min": [0, 1487, 2400], "world_max": [1800, 1513, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [1487, 1487]},
+      "face": {"projected_beam": {"u": [0, 1800], "v": [39, 65], "q": [39, 339]}, "planar_relation": "interior-overlap", "board_layer": [0, 6], "timber_layer": [6, 39], "board_intersects": false, "timber_intersects": false, "board_back_frame": {"origin": [0, 1448, 2367], "U": [1, 0, 0], "V": [0, 1, 0], "N": [0, 0, 1]}, "board_back_bounds": [0, 0, 1800, 104], "stock_width_check": {"scope": "selected_bare_bottom_only", "axis": "v", "face_width": 104, "timber_width": 27, "can_fit_full_width": true, "sufficient_for_skeleton": false}}
+    }
+  },
+  {
+    "id": "equal-27-explicit-bottom-27",
+    "manual": "樑寬27負13正14，側界1487/1514。明選底面寬27恰能放一個27寬帶，但不能推出四邊骨架或任何支數。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [0, 0, 0], "max": [1800, 3000, 2800]},
+      "beam": {"axis": "x", "start": 0, "end": 1800, "center": 1500, "width": 27, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": {"kind": "bottom", "origin": [0, 1487, 2361], "U": [1, 0, 0], "V": [0, 1, 0], "N": [0, 0, 1], "side": 1, "bounds": [0, 0, 1800, 27], "panel_thickness": 6, "timber_depth": 33, "width_axis": "v"}
+    },
+    "expected": {
+      "beam": {"world_min": [0, 1487, 2400], "world_max": [1800, 1514, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [1487, 1486]},
+      "face": {"projected_beam": {"u": [0, 1800], "v": [0, 27], "q": [39, 339]}, "planar_relation": "interior-overlap", "board_layer": [0, 6], "timber_layer": [6, 39], "board_intersects": false, "timber_intersects": false, "board_back_frame": {"origin": [0, 1487, 2367], "U": [1, 0, 0], "V": [0, 1, 0], "N": [0, 0, 1]}, "board_back_bounds": [0, 0, 1800, 27], "stock_width_check": {"scope": "selected_bare_bottom_only", "axis": "v", "face_width": 27, "timber_width": 27, "can_fit_full_width": true, "sufficient_for_skeleton": false}}
+    }
+  },
+  {
+    "id": "y-beam-negative-coordinates",
+    "manual": "沿y的起終點−200/1600；橫向x中線−100、寬101給−150/−49。房間x界−300/2700，所以兩側距150/2749。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [-300, -200, 0], "max": [2700, 1600, 2800]},
+      "beam": {"axis": "y", "start": -200, "end": 1600, "center": -100, "width": 101, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": null
+    },
+    "expected": {"beam": {"world_min": [-150, -200, 2400], "world_max": [-49, 1600, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [150, 2749]}, "face": null}
+  },
+  {
+    "id": "bottom-timber-penetrates-one-mm",
+    "manual": "完成面2362、板6、木33，木層世界2368..2401，樑底2400；正體積相交厚1。q=38..338，板0..6不交，木6..39相交。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [0, 0, 0], "max": [1800, 3000, 2800]},
+      "beam": {"axis": "x", "start": 0, "end": 1800, "center": 1500, "width": 100, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": {"kind": "bottom", "origin": [0, 1450, 2362], "U": [1, 0, 0], "V": [0, 1, 0], "N": [0, 0, 1], "side": 1, "bounds": [0, 0, 1800, 100], "panel_thickness": 6, "timber_depth": 33, "width_axis": "v"}
+    },
+    "expected": {
+      "beam": {"world_min": [0, 1450, 2400], "world_max": [1800, 1550, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [1450, 1450]},
+      "face": {"projected_beam": {"u": [0, 1800], "v": [0, 100], "q": [38, 338]}, "planar_relation": "interior-overlap", "board_layer": [0, 6], "timber_layer": [6, 39], "board_intersects": false, "timber_intersects": true, "board_back_frame": {"origin": [0, 1450, 2368], "U": [1, 0, 0], "V": [0, 1, 0], "N": [0, 0, 1]}, "board_back_bounds": [0, 0, 1800, 100], "stock_width_check": {"scope": "selected_bare_bottom_only", "axis": "v", "face_width": 100, "timber_width": 27, "can_fit_full_width": true, "sufficient_for_skeleton": false}}
+    }
+  },
+  {
+    "id": "vertical-side-tangent-negative-side",
+    "manual": "U=+x,V=+z故N=−y，明選side=−1使n=+y。O.y=1411到樑y1450距39，木層只相切。板背O.y=1417，板背V=−z，原v[0,300]映成[−300,0]。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [0, 0, 0], "max": [1800, 3000, 2800]},
+      "beam": {"axis": "x", "start": 0, "end": 1800, "center": 1500, "width": 100, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": {"kind": "side", "origin": [0, 1411, 2400], "U": [1, 0, 0], "V": [0, 0, 1], "N": [0, -1, 0], "side": -1, "bounds": [0, 0, 1800, 300], "panel_thickness": 6, "timber_depth": 33, "width_axis": null}
+    },
+    "expected": {
+      "beam": {"world_min": [0, 1450, 2400], "world_max": [1800, 1550, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [1450, 1450]},
+      "face": {"projected_beam": {"u": [0, 1800], "v": [0, 300], "q": [39, 139]}, "planar_relation": "interior-overlap", "board_layer": [0, 6], "timber_layer": [6, 39], "board_intersects": false, "timber_intersects": false, "board_back_frame": {"origin": [0, 1417, 2400], "U": [1, 0, 0], "V": [0, 0, -1], "N": [0, 1, 0]}, "board_back_bounds": [0, -300, 1800, 0], "stock_width_check": null}
+    }
+  },
+  {
+    "id": "vertical-side-penetrates-one-mm",
+    "manual": "前案O.y改1412；沿n=+y距樑38，木層q6..39侵入1。z區間仍相同，必須由法向y判，不能只比z。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [0, 0, 0], "max": [1800, 3000, 2800]},
+      "beam": {"axis": "x", "start": 0, "end": 1800, "center": 1500, "width": 100, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": {"kind": "side", "origin": [0, 1412, 2400], "U": [1, 0, 0], "V": [0, 0, 1], "N": [0, -1, 0], "side": -1, "bounds": [0, 0, 1800, 300], "panel_thickness": 6, "timber_depth": 33, "width_axis": null}
+    },
+    "expected": {
+      "beam": {"world_min": [0, 1450, 2400], "world_max": [1800, 1550, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [1450, 1450]},
+      "face": {"projected_beam": {"u": [0, 1800], "v": [0, 300], "q": [38, 138]}, "planar_relation": "interior-overlap", "board_layer": [0, 6], "timber_layer": [6, 39], "board_intersects": false, "timber_intersects": true, "board_back_frame": {"origin": [0, 1418, 2400], "U": [1, 0, 0], "V": [0, 0, -1], "N": [0, 1, 0]}, "board_back_bounds": [0, -300, 1800, 0], "stock_width_check": null}
+    }
+  },
+  {
+    "id": "planar-touch-no-layer-cut",
+    "manual": "明設獨立水平面y1350..1450，樑y1450..1550只共邊。q=−100..200雖含兩層，平面內部交集空，所以兩層都不扣。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [0, 0, 0], "max": [1800, 3000, 2800]},
+      "beam": {"axis": "x", "start": 0, "end": 1800, "center": 1500, "width": 100, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": {"kind": "independent", "origin": [0, 1350, 2500], "U": [1, 0, 0], "V": [0, 1, 0], "N": [0, 0, 1], "side": 1, "bounds": [0, 0, 1800, 100], "panel_thickness": 6, "timber_depth": 33, "width_axis": null}
+    },
+    "expected": {
+      "beam": {"world_min": [0, 1450, 2400], "world_max": [1800, 1550, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [1450, 1450]},
+      "face": {"projected_beam": {"u": [0, 1800], "v": [100, 200], "q": [-100, 200]}, "planar_relation": "touching", "board_layer": [0, 6], "timber_layer": [6, 39], "board_intersects": false, "timber_intersects": false, "board_back_frame": {"origin": [0, 1350, 2506], "U": [1, 0, 0], "V": [0, 1, 0], "N": [0, 0, 1]}, "board_back_bounds": [0, 0, 1800, 100], "stock_width_check": null}
+    }
+  },
+  {
+    "id": "planar-separated-no-layer-cut",
+    "manual": "明設獨立水平面y0..100，樑y1450..1550，平面分離；即使z層重疊也不扣。",
+    "input": {
+      "schema": "r03-beam-wrap-geometry/1",
+      "room": {"min": [0, 0, 0], "max": [1800, 3000, 2800]},
+      "beam": {"axis": "x", "start": 0, "end": 1800, "center": 1500, "width": 100, "top": 2700, "depth": 300},
+      "timber_width": 27,
+      "face": {"kind": "independent", "origin": [0, 0, 2500], "U": [1, 0, 0], "V": [0, 1, 0], "N": [0, 0, 1], "side": 1, "bounds": [0, 0, 1800, 100], "panel_thickness": 6, "timber_depth": 33, "width_axis": null}
+    },
+    "expected": {
+      "beam": {"world_min": [0, 1450, 2400], "world_max": [1800, 1550, 2700], "bottom": 2400, "room_footprint_inside": true, "transverse_clearances": [1450, 1450]},
+      "face": {"projected_beam": {"u": [0, 1800], "v": [1450, 1550], "q": [-100, 200]}, "planar_relation": "separated", "board_layer": [0, 6], "timber_layer": [6, 39], "board_intersects": false, "timber_intersects": false, "board_back_frame": {"origin": [0, 0, 2506], "U": [1, 0, 0], "V": [0, 1, 0], "N": [0, 0, 1]}, "board_back_bounds": [0, 0, 1800, 100], "stock_width_check": null}
+    }
+  }
+]

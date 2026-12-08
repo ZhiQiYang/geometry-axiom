@@ -1,0 +1,5 @@
+{"case": "explicit-low-whole-room", "ok": true, "code": null, "error": null, "member_count": 53, "zero_write": true}
+{"case": "vertical-side", "ok": false, "code": "UNSUPPORTED_SCOPE", "error": "平釘天花首片只接受結構側朝上的水平框架", "member_count": null, "zero_write": true}
+{"case": "wall-beam", "ok": false, "code": "BEAM_SCOPE", "error": "本片需單樑貫穿整個房間，且兩側都留在房間內；短樑、貼牆樑及斜樑另片", "member_count": null, "zero_write": true}
+{"case": "explicit-bottom-footprint", "ok": false, "code": "BEAM_SCOPE", "error": "本片需單樑貫穿整個房間，且兩側都留在房間內；短樑、貼牆樑及斜樑另片", "member_count": null, "zero_write": true}
+{"case": "narrow-26-low-whole-room", "ok": true, "code": null, "error": null, "member_count": 53, "zero_write": true}

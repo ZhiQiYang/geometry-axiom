@@ -1,0 +1,15 @@
+test_01_known_split_and_ordered_values (__main__.BeamOracle.test_01_known_split_and_ordered_values) ... ok
+test_02_no_beam_equals_fixed_v2_and_comparator_negative_control (__main__.BeamOracle.test_02_no_beam_equals_fixed_v2_and_comparator_negative_control) ... ok
+test_03_input_v1_beam_result_is_unchanged (__main__.BeamOracle.test_03_input_v1_beam_result_is_unchanged) ... ok
+test_04_explicit_version_policy_and_unknown_fields (__main__.BeamOracle.test_04_explicit_version_policy_and_unknown_fields) ... ok
+test_05_named_refusal_domains (__main__.BeamOracle.test_05_named_refusal_domains) ... ok
+test_06_checker_rejects_geometry_and_source_pollution (__main__.BeamOracle.test_06_checker_rejects_geometry_and_source_pollution) ... ok
+test_07_checker_import_independence_including_relative_import (__main__.BeamOracle.test_07_checker_import_independence_including_relative_import) ... ok
+test_08_one_millimetre_scan_accepted_outputs_are_checked (__main__.BeamOracle.test_08_one_millimetre_scan_accepted_outputs_are_checked) ... ok
+test_09_clear_beam_and_explicit_lower_finish_do_not_rephase (__main__.BeamOracle.test_09_clear_beam_and_explicit_lower_finish_do_not_rephase) ... ok
+test_10_exact_bearing_threshold_is_not_rounded (__main__.BeamOracle.test_10_exact_bearing_threshold_is_not_rounded) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.659s
+
+OK

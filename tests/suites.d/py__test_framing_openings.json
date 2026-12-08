@@ -15,7 +15,9 @@
     "timeout": 1200
   },
   "expected": {
-    "mode": "pending-ci-census"
+    "count": 17,
+    "mode": "count",
+    "unit": "test"
   },
   "files": [
     "tests/test_framing_openings.py"
