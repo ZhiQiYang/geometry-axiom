@@ -15,6 +15,7 @@
  * NAME_LAYOUT_CSS=/path/app.css       只替換 app.css；不能與 CSS_DIR 同時使用。
  * NAME_LAYOUT_MODULES=space,reference 只供分段診斷；raw 記錄 selected/omitted，不代表全域通過。
  * NAME_LAYOUT_FAMILIES=short,ascii    同上；完整模式不設此旗標。
+ * NAME_LAYOUT_FIXTURE_TIMEOUT_MS=900000 單一 module×viewport×family 的總時限（預設 15 分鐘）；逾時記為夾具失敗。
  * Exit 0：所有選定量測通過且無未查證項；1：斷言或 fixture 失敗；2：仍有未查證項；3：瀏覽器環境受阻。
  * fixture 使用公開 API／附件注入處均留存說明；本檔不是純 UI L4 驗收宣告。
  */
@@ -28,6 +29,8 @@ const {chromium} = require('playwright');
 const VIEWPORTS = [{width: 1400, height: 900}, {width: 390, height: 844}];
 const FAMILIES = ['short', 'ascii', 'cjk', 'emoji'];
 const FIXED_DATE = '2026/1/1 上午10:00:00 · 來源範例';
+// 單一 module×viewport×family 的總時限；只供夾具卡住時收尾，不是放寬任何既有等待。
+const FIXTURE_TIMEOUT_MS = Number(process.env.NAME_LAYOUT_FIXTURE_TIMEOUT_MS) || 900000;
 const sha = value => crypto.createHash('sha256').update(value).digest('hex');
 const list = value => (value || '').split(',').map(s => s.trim()).filter(Boolean);
 const statistics = value => ({utf8: Buffer.byteLength(value, 'utf8'), utf16: value.length, codepoints: [...value].length});
@@ -434,7 +437,12 @@ async function main() {
       try{
         console.log('USER_NAME_FIXTURE_BEGIN '+key);
         await page.goto(url);await ready(page);
-        await module.run(harness(page,viewport,family,module.id,output));
+        // page.evaluate 沒有時限；夾具卡住時整輪會停在這裡。逾時記為夾具失敗，關掉 context 後繼續下一格。
+        let timer;
+        try{
+          await Promise.race([module.run(harness(page,viewport,family,module.id,output)),
+            new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('USER_NAME_FIXTURE_TIMEOUT '+FIXTURE_TIMEOUT_MS+'ms')),FIXTURE_TIMEOUT_MS);})]);
+        }finally{clearTimeout(timer);}
         console.log('USER_NAME_FIXTURE_END '+key);
       }catch(error){
         const row={key,message:error.message,stack:error.stack};output.fixtureErrors.push(row);

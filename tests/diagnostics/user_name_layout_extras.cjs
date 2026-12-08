@@ -13,6 +13,15 @@ async function part(h, label, action) {
   try { await action(); }
   catch (error) { h.check('USER_NAME_FIXTURE_' + label, false, error.stack || error.message); }
 }
+// 匯入對話框在預覽或釋放 token 進行中（busy）會忽略「關閉」；只按一次會碰到這個競態。
+// 仍走產品自己的關閉鈕，重按到對話框真的關上為止，不直接 close()。
+async function closeDefinitionImport(page) {
+  await page.waitForFunction(()=>{
+    const dialog=document.getElementById('definitionImportDialog');
+    if(dialog.open)document.getElementById('definitionImportClose').click();
+    return !dialog.open;
+  },null,{timeout:30000,polling:500});
+}
 async function closeDialogs(page) {
   await page.evaluate(() => {
     if(document.getElementById('documentsDialog')?.open)window.Documents?.close();
@@ -20,10 +29,7 @@ async function closeDialogs(page) {
     if(document.getElementById('scenarioDialog')?.open)document.querySelector('[data-scenario-close]').click();
     closeMenus(); closePanels();
   });
-  if(await page.locator('#definitionImportDialog').isVisible()){
-    await page.locator('#definitionImportClose').click();
-    await page.waitForFunction(()=>!document.getElementById('definitionImportDialog').open);
-  }
+  if(await page.locator('#definitionImportDialog').isVisible())await closeDefinitionImport(page);
   const pending=await page.evaluate(()=>[...document.querySelectorAll('dialog[open]')].map(node=>node.id));
   assert.deepEqual(pending,[],'fixture must close through each actual owner, not force-close a pending dialog');
 }
@@ -171,8 +177,7 @@ async function specsAndImport(h) {
   await h.runCase({label:'import.spec-conflict',selector:'#definitionImportNames legend',expected:spec});
   await h.captureShort('import.layout',['#definitionImportSource','#definitionImportRules','#definitionImportBindings','#definitionImportNames','#definitionImportNames legend']);
   h.note('import.filename-unbounded','外部專案 File.name 沒有應用層 cap；本組4096單位是壓力值。');
-  await page.locator('#definitionImportClose').click();
-  await page.waitForFunction(()=>!document.getElementById('definitionImportDialog').open);
+  await closeDefinitionImport(page);
 }
 async function scenarios(h) {
   const {page}=h, first=h.name(200,'utf16',{short:'方案甲'}),second=h.name(200,'utf16',{
