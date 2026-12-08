@@ -3540,7 +3540,9 @@ function feApply(keepFit = false) {
   feLenShow();
   /* D06：縮放／平移／fit 改變吸附取樣基礎（螢幕 PDF 半徑、zoom 相依格距、指標下的場景點）。
      依原取樣路徑在最後指標位置重建預覽並重解游標標記，不讓舊來源標籤或舊落點留在畫面上。 */
-  const cx = cxUI.fe, pv = fe.draftPreview;
+  /* 游標宿主是這段重採樣的明確前提：尚未建立宿主（或只載入相機更新的隔離情境）時沒有最後指標可重採樣，
+     相機更新照常完成、不宣稱任何吸附來源。 */
+  const cx = typeof cxUI !== "undefined" ? cxUI.fe : null, pv = fe.draftPreview;
   if (fe.tool === "redraw" && fe.draft && pv && cx?.last &&
       (pv.snapZoom !== fe.zoom || pv.snapPanX !== fe.panX || pv.snapPanY !== fe.panY)) {
     feDraftPreviewMove(fePoint({clientX:cx.last.x, clientY:cx.last.y}));
