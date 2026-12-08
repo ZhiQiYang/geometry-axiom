@@ -114,6 +114,31 @@ class HistorySpareSlot(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "ASSERT:H382_METER_PRODUCT_CALLS"):
             Build(self.temp.name).compile("product-uncounted-control", source)
 
+    def test_named_withdrawals_survive_crlf_checkout(self):
+        # P471-3: .gitattributes does not pin history.c to LF, so a Windows
+        # (core.autocrlf=true) checkout has CRLF line ends. The withdrawal run
+        # must still reach every named assertion with 0/1/0 instead of stopping
+        # at "withdrawal target changed ... count=0".
+        with tempfile.TemporaryDirectory(prefix="geometry-h382-crlf-") as directory:
+            tree = Path(directory)
+            for relative in ("tests/test_history_spare_slot.py", "tests/history_spare_slot_harness.c",
+                             "geometry-app/native/history.h", "geometry-app/native/history.c"):
+                target = tree / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                data = (ROOT / relative).read_bytes()
+                if relative.endswith("history.c"):
+                    data = data.replace(b"\r\n", b"\n").replace(b"\n", b"\r\n")
+                target.write_bytes(data)
+            self.assertIn(b"\r\n", (tree / "geometry-app/native/history.c").read_bytes())
+            result = subprocess.run([sys.executable, "-B", str(tree / "tests/test_history_spare_slot.py"),
+                                     "--withdrawals"], capture_output=True, text=True, timeout=600)
+            self.assertEqual(0, result.returncode, "ASSERT:H382_CRLF_WITHDRAWALS " + result.stderr[-2000:])
+            rows = {row["marker"]: row for row in json.loads(result.stdout)["results"]}
+            self.assertEqual(8, len(rows), "ASSERT:H382_CRLF_WITHDRAWALS")
+            redo = rows["H382_RECORD_REDO"]
+            self.assertEqual([0, 1, 0], [row["exit"] for row in redo["results"]], "ASSERT:H382_CRLF_WITHDRAWALS")
+            self.assertIn("ASSERT:H382_HISTORY_COUNTS", redo["results"][1]["stderr"], "ASSERT:H382_CRLF_WITHDRAWALS")
+
 
 def withdrawals():
     """Run only after P; every kill must be a normal, named assertion."""
