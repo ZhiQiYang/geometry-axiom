@@ -135,6 +135,44 @@ def judge_node(completed, phase, name):
     return summaries[0]
 
 
+def judge_browser(completed, phase, name):
+    """Require all 15 real checks; only the two 1400px line checks may fail."""
+    marker = 'R03_LENGTH_BROWSER_RESULT: ' + name + ' ' + phase
+    try:
+        output = completed.stdout.decode('utf-8')
+        lines = output.splitlines()
+        results = [json.loads(line[11:]) for line in lines if line.startswith('CDP_RESULT ')]
+    except (ValueError, UnicodeError) as error:
+        raise AssertionError(marker + ': malformed result') from error
+    assert len(results) == 1 and type(results[0]) is dict, marker + ': one complete CDP_RESULT required'
+    result = results[0]
+    assert (result.get('schema') == 'geometry-cdp-result/1' and result.get('completed') is True
+            and result.get('sectionOrder') == ['P2054'] and result.get('skipped') == []
+            and result.get('unexpectedBrowserExceptions') == 0
+            and result.get('uncaughtBrowserExceptions') == 0 and 'fatal' not in result), marker + ': incomplete or exceptional run'
+    assert (result.get('firstTransportFailure') is None and result.get('firstNetworkFailure') is None
+            and result.get('apiTransportFailures') == []
+            and result.get('apiTransportTraceComplete') is True), marker + ': transport failure or incomplete trace'
+    planned = {'R03_PREVIEW_LENGTH_' + kind + ' v' + str(version) + ' ' + str(width)
+               for version in (1, 2) for width in (1400, 390)
+               for kind in ('VALUES', 'SINGLE_LINE', 'UNCLIPPED')}
+    planned |= {'R03_PREVIEW_CANCEL_ZERO v1', 'R03_PREVIEW_CANCEL_ZERO v2',
+                'R03_PREVIEW_LENGTH_NO_EXCEPTIONS'}
+    checks = [match.groups() for line in lines
+              if (match := re.match(r'^P2054 (.+?) ([✓✗])(?:\s|$)', line))]
+    assert len(checks) == 15 and {label for label, _ in checks} == planned, marker + ': exact assertion identity and census'
+    expected = {'R03_PREVIEW_LENGTH_SINGLE_LINE v1 1400',
+                'R03_PREVIEW_LENGTH_SINGLE_LINE v2 1400'} if phase == 'withdrawn' else set()
+    assert {label for label, verdict in checks if verdict == '✗'} == expected, marker + ': exact failing assertion set'
+    count = len(expected)
+    assert (type(result.get('passedAssertions')) is int and result['passedAssertions'] == 15-count
+            and type(result.get('failedAssertions')) is int and result['failedAssertions'] == count
+            and result.get('sections') == {'P2054': 15-count}
+            and result.get('sectionsFailed', {}) == ({'P2054': count} if count else {})), marker + ': exact result counts'
+    assert completed.returncode == int(bool(expected)), marker + ': exit/result mismatch'
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--browser", action="store_true")
@@ -184,19 +222,7 @@ def main():
                        "stdout_sha256": sha(completed.stdout), "stderr_sha256": sha(completed.stderr)}
                 if args.browser:
                     row['ownedRuntime'] = runtime
-                    lines = [line[11:] for line in output.splitlines() if line.startswith("CDP_RESULT ")]
-                    if len(lines) != 1:
-                        raise AssertionError(name + " " + phase + " lacks one complete CDP_RESULT")
-                    result = json.loads(lines[0])
-                    if not (result["completed"] is True and result["sectionOrder"] == ["P2054"] and
-                            result["unexpectedBrowserExceptions"] == 0 and result["uncaughtBrowserExceptions"] == 0):
-                        raise AssertionError(name + " " + phase + " is not a clean P2054 execution")
-                    if phase == "withdrawn":
-                        if "P2054 R03_PREVIEW_LENGTH_SINGLE_LINE v2 1400 ✗" not in output:
-                            raise AssertionError(name + " wrong browser failure; a crash is not a kill")
-                    elif result["sections"] != {"P2054": 15} or result["failedAssertions"] != 0:
-                        raise AssertionError(name + " " + phase + " is not all 15 planned assertions")
-                    row["cdp_result"] = result
+                    row['cdp_result'] = judge_browser(completed, phase, name)
                 else:
                     row['node_result'] = judge_node(completed, phase, name)
                 phases.append(row)

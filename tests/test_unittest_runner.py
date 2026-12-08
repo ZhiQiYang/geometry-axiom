@@ -985,6 +985,10 @@ class NativeShardCoverage(unittest.TestCase):
         # New fragments must pass the original receipt/declaration/source
         # validator before they leave this historical 321-suite scope.
         # Merely inventing a new/ row and an added-cost dictionary is not proof.
+        # In an unmocked active registry, added_suite_costs() already returns
+        # this same loader's `added` mapping. The equality below is a seam guard
+        # against a fabricated/replaced cost mapping, not a second independent
+        # measurement. The strict timing_profile() call owns receipt validation.
         verified = native_registry.timing_profile(run_all.ROOT)['added']
         fragment_additions = (PF6_ADDED_SUITES | R443_ADDED_SUITES | Z2_ADDED_SUITES
                               | W7_ADDED_SUITES | A1V4_ADDED_SUITES | W1_ADDED_SUITES | X1_ADDED_SUITES | U1_ADDED_SUITES | R2054_ADDED_SUITES)
