@@ -1,0 +1,176 @@
+"""Transport official GitHub originals into the unchanged native registry importer.
+
+The connector permits workflow collection GETs but rejects the individual job
+and artifact GET endpoints. Their complete objects are selected as exact UTF-8
+byte slices of the authorized official collection bodies. They are never
+re-serialized, and this adapter does not claim to have fetched single endpoints.
+"""
+from pathlib import Path
+import hashlib
+import json
+import sys
+import zipfile
+
+ROOT = Path('/tmp/r05-cutting-plan2-17b88eee3fb0')
+WORK = Path('/tmp/r05-s1-evidence')
+STAGE = WORK / 'native-ci-stage'
+AUDIT = WORK / 'native-ci-transport'
+HEAD = 'c56b0cea1de07ae82b4a2d59e40506bbce42c513'
+API_BASE = 'https://api.github.com/repos/ZhiQiYang/geometry-axiom'
+sys.path.insert(0, str(ROOT / 'tests'))
+import native_registry
+
+SPECS = [
+    ('py:test_r05_cutting_native', 48034000098, 147365980181, 16155732422, 90000),
+    ('node:r05_cutting_plan2', 48034849412, 147368896966, 16155602367, 5000),
+    ('node:r05_takeoff_storage', 48035010358, 147369461701, 16155879667, 5000),
+]
+originals = json.loads((WORK / 'measurement-all-api-cache.json').read_text())
+decoder = json.JSONDecoder(object_pairs_hook=native_registry._unique_keys)
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def space(text, at):
+    while at < len(text) and text[at] in ' \t\r\n':
+        at += 1
+    return at
+
+
+def property_span(text, name):
+    """Parse root properties while retaining the original value boundaries."""
+    whole = decoder.decode(text)
+    if not isinstance(whole, dict) or name not in whole:
+        raise ValueError('required official collection property is absent')
+    at = space(text, 0)
+    if text[at] != '{':
+        raise ValueError('official collection must be an object')
+    at += 1
+    while True:
+        at = space(text, at)
+        if text[at] == '}':
+            break
+        key, at = decoder.raw_decode(text, at)
+        at = space(text, at)
+        if text[at] != ':':
+            raise ValueError('invalid collection delimiter')
+        start = space(text, at + 1)
+        _, end = decoder.raw_decode(text, start)
+        if key == name:
+            return start, end
+        at = space(text, end)
+        if text[at] == '}':
+            break
+        if text[at] != ',':
+            raise ValueError('invalid collection separator')
+        at += 1
+    raise ValueError('collection property could not be located')
+
+
+def exact_object(text, field, identifier):
+    array_start, array_end = property_span(text, field)
+    if text[array_start] != '[':
+        raise ValueError('official collection field is not an array')
+    selected = []
+    at = array_start + 1
+    while True:
+        at = space(text, at)
+        if text[at] == ']':
+            if at + 1 != array_end:
+                raise ValueError('collection boundary mismatch')
+            break
+        start = at
+        value, end = decoder.raw_decode(text, start)
+        if isinstance(value, dict) and value.get('id') == identifier:
+            selected.append((start, end, value))
+        at = space(text, end)
+        if text[at] == ']':
+            continue
+        if text[at] != ',':
+            raise ValueError('invalid array separator')
+        at += 1
+    if len(selected) != 1:
+        raise ValueError('official object id must occur exactly once')
+    start, end, value = selected[0]
+    raw = text.encode('utf-8')
+    begin_byte, end_byte = len(text[:start].encode('utf-8')), len(text[:end].encode('utf-8'))
+    selected_bytes = raw[begin_byte:end_byte]
+    if selected_bytes != text[start:end].encode('utf-8') or decoder.decode(selected_bytes.decode('utf-8')) != value:
+        raise ValueError('exact-byte object extraction did not roundtrip')
+    return selected_bytes, value, {'byteStart': begin_byte, 'byteEndExclusive': end_byte,
+                                   'bytes': len(selected_bytes), 'sha256': sha(selected_bytes)}
+
+
+def main():
+    if STAGE.exists() or AUDIT.exists():
+        raise ValueError('stage and audit directories must be new')
+    AUDIT.mkdir()
+    cached = {endpoint: raw.encode('utf-8') for endpoint, raw in originals.items()}
+    reports, selections, imports, calls = [], [], [], []
+    for name, run, job, artifact, upper in SPECS:
+        fields = [('jobs', job, '/actions/jobs/' + str(job)),
+                  ('artifacts', artifact, '/actions/artifacts/' + str(artifact))]
+        proofs = {}
+        for field, identifier, endpoint in fields:
+            collection = '/actions/runs/' + str(run) + '/' + field
+            text = originals[collection]
+            raw = text.encode('utf-8')
+            path = AUDIT / (str(run) + '-' + field + '.collection.json')
+            path.write_bytes(raw)
+            sliced, value, proof = exact_object(text, field, identifier)
+            cached[endpoint] = sliced
+            proofs[field] = {'id': identifier, 'collectionUrl': API_BASE + collection,
+                             'collectionPath': path.name, 'collectionBytes': len(raw),
+                             'collectionSha256': sha(raw), 'selection': proof,
+                             'singleObjectEndpointFetched': False}
+            if field == 'jobs' and (value['run_id'] != run or value['head_sha'] != HEAD):
+                raise ValueError('job belongs to another run/head')
+            if field == 'artifacts' and (value['workflow_run']['id'] != run or value['workflow_run']['head_sha'] != HEAD):
+                raise ValueError('artifact belongs to another run/head')
+        archive = (WORK / ('r05-native-' + str(run) + '.zip')).read_bytes()
+        artifact_value = json.loads(cached['/actions/artifacts/' + str(artifact)])
+        if artifact_value.get('digest') != 'sha256:' + sha(archive):
+            raise ValueError('original artifact bytes do not match GitHub digest')
+        cached['/actions/artifacts/' + str(artifact) + '/zip'] = archive
+        with zipfile.ZipFile(WORK / ('r05-native-' + str(run) + '.zip')) as bundle:
+            report = json.loads(bundle.read('report.json'))
+        if report['commit_sha'] != HEAD:
+            raise ValueError('original report has another checkout')
+        row = report['rows'][0]
+        reports.append({'name': name, 'runId': run, 'jobId': job, 'artifactId': artifact,
+                        'measured': row, 'planningUpperMs': upper})
+        selections.append({'name': name, 'runId': run, 'jobId': job, 'artifactId': artifact,
+                           'objects': proofs, 'artifactZip': {'bytes': len(archive), 'sha256': sha(archive)}})
+
+    def fetch(endpoint):
+        calls.append(endpoint)
+        if endpoint not in cached:
+            raise ValueError('uncached original endpoint: ' + endpoint)
+        return cached[endpoint]
+
+    for name, run, job, artifact, upper in SPECS:
+        result = native_registry.import_ci_cost(ROOT, STAGE, name=name, run_id=run,
+                                               job_id=job, artifact_id=artifact,
+                                               member='report.json', planning_upper_ms=upper,
+                                               fetch=fetch)
+        declaration = json.loads((STAGE / 'tests/suites.d' / (native_registry.key(name) + '.json')).read_bytes())
+        if declaration['execution']['needs_node'] is not True:
+            raise ValueError('the original needs_node=true declaration was not preserved')
+        imports.append({'name': name, 'result': result})
+    audit = {'schema': 'r05-native-ci-transport-provenance/1', 'acceptance': False,
+             'sourceHead': HEAD, 'method': 'Exact UTF-8 byte slices of full objects in authorized GitHub API collection responses; no re-serialization and no single-object endpoint response claimed.',
+             'singleObjectEndpointsFetched': False, 'importer': 'unchanged tests/native_registry.py::import_ci_cost',
+             'importerLfSha256': sha((ROOT / 'tests/native_registry.py').read_bytes().replace(b'\r\n', b'\n')),
+             'adapterSha256': sha(Path(__file__).read_bytes()), 'selections': selections,
+             'measurements': reports, 'importResults': imports, 'fetchCalls': calls}
+    (AUDIT / 'transport-provenance.json').write_text(json.dumps(audit, ensure_ascii=False, indent=2) + '\n')
+    # Keep the exact adapter source as non-executable audit text, outside product roots.
+    (AUDIT / 'selection-adapter.py.txt').write_bytes(Path(__file__).read_bytes())
+    print(json.dumps({'stage': str(STAGE), 'audit': str(AUDIT), 'measurements': reports,
+                      'importResults': imports}, ensure_ascii=False, indent=2))
+
+
+if __name__ == '__main__':
+    main()

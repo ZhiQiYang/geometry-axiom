@@ -1,0 +1,62 @@
+[
+  {
+    "step": "adopt",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      ".github/scripts/evidence_records.py",
+      "adopt",
+      "--root",
+      ".",
+      "--artifact",
+      "/dev/shm/r05-s1-mutation-evidence-17b88eee3fb0/aggregate"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 96.288,
+    "stdout_sha256": "8bfa3f5ed4b3acc9f632ebd5f32c4e20805c36ff7751c40ca9b02399596fd075",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "step": "check",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      ".github/scripts/evidence_records.py",
+      "check",
+      "--root",
+      "."
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 74.084,
+    "stdout_sha256": "c3b7077682d7cc928498e23d382c1af0cfeb26ee010e62aa1b911b8116e02dfc",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "step": "materialize",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      ".github/scripts/evidence_records.py",
+      "materialize",
+      "--root",
+      "."
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 78.169,
+    "stdout_sha256": "73e6f2066c9635f2e10cb470fb830aa9ec2ba838cbcb740cc3a4585c72dbbf44",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  {
+    "step": "strict",
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+      "-B",
+      "tests/mutate.py",
+      "--check"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 9.81,
+    "stdout_sha256": "098685cab6d388596a36e476d51c687f8cb885d5c4caf389dcb60d3ba3c4c0d7",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+]

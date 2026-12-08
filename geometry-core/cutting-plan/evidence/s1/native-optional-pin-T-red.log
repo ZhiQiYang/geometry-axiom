@@ -1,0 +1,25 @@
+test_old_model_identity_without_optional_definition_pins_still_proves_marks (tests.test_r05_cutting_native.R05NativeCLI.test_old_model_identity_without_optional_definition_pins_still_proves_marks) ... FAIL
+
+======================================================================
+FAIL: test_old_model_identity_without_optional_definition_pins_still_proves_marks (tests.test_r05_cutting_native.R05NativeCLI.test_old_model_identity_without_optional_definition_pins_still_proves_marks)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_native.py", line 341, in test_old_model_identity_without_optional_definition_pins_still_proves_marks
+    self.assertEqual((read["status"], read["itemCount"]), ("COMPLETE", 1),
+AssertionError: Tuples differ: ('INCOMPLETE', None) != ('COMPLETE', 1)
+
+First differing element 0:
+'INCOMPLETE'
+'COMPLETE'
+
+- ('INCOMPLETE', None)
+?   --           ^^^^
+
++ ('COMPLETE', 1)
+?              ^
+ : R05_OLD_K3_OPTIONAL_CONTENT_PIN: [{"severity":"INCOMPLETE","code":"TAKEOFF_MODEL_SOURCE_IDENTITY_CHANGED","member":["model","native-model","timber",0,"placement",0]}]
+
+----------------------------------------------------------------------
+Ran 1 test in 7.616s
+
+FAILED (failures=1)

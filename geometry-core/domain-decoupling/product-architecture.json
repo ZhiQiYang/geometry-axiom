@@ -79,6 +79,38 @@
           ],
           "name": "ctypes",
           "purpose": "Windows-only file change-time stat for the host source-inventory memo in geometry-app/geometry_app/source_closure.py (import ctypes and from ctypes import wintypes under os.name == \"nt\"); exact H-only allowance, not available to K/W"
+        },
+        {
+          "language": "javascript",
+          "layers": [
+            "H"
+          ],
+          "name": "node:child_process",
+          "purpose": "R05 cutting-plan2-cli.js isolated native reader process lifecycle and bounded transport; H only, not available to K/W"
+        },
+        {
+          "language": "javascript",
+          "layers": [
+            "H"
+          ],
+          "name": "node:crypto",
+          "purpose": "R05 cutting-plan2-cli.js unpredictable private temporary output filename for atomic CSV replacement; H only, not available to K/W"
+        },
+        {
+          "language": "javascript",
+          "layers": [
+            "H"
+          ],
+          "name": "node:fs",
+          "purpose": "R05 cutting-plan2-cli.js bounded source file reads, freshness pins and atomic CSV output; H only, not available to K/W"
+        },
+        {
+          "language": "javascript",
+          "layers": [
+            "H"
+          ],
+          "name": "node:path",
+          "purpose": "R05 cutting-plan2-cli.js explicit input/output/native actor path resolution; H only, not available to K/W"
         }
       ],
       "forbiddenIdentifiers": [

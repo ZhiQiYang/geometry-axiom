@@ -1,0 +1,279 @@
+{
+  "schema": "r05-native-ci-transport-provenance/1",
+  "acceptance": false,
+  "sourceHead": "c56b0cea1de07ae82b4a2d59e40506bbce42c513",
+  "method": "Exact UTF-8 byte slices of full objects in authorized GitHub API collection responses; no re-serialization and no single-object endpoint response claimed.",
+  "singleObjectEndpointsFetched": false,
+  "importer": "unchanged tests/native_registry.py::import_ci_cost",
+  "importerLfSha256": "aede3536cae91ff53ca17b1548562ecdda4e41f1cecbf4c3b9651ad1cd777eac",
+  "adapterSha256": "7ae6a396a5a4c48f0c562e1c72bdc10f18231e0e3a4915ab6ee064df35faa7fc",
+  "selections": [
+    {
+      "name": "py:test_r05_cutting_native",
+      "runId": 48034000098,
+      "jobId": 147365980181,
+      "artifactId": 16155732422,
+      "objects": {
+        "jobs": {
+          "id": 147365980181,
+          "collectionUrl": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48034000098/jobs",
+          "collectionPath": "48034000098-jobs.collection.json",
+          "collectionBytes": 2685,
+          "collectionSha256": "83731f490a5fab1fac2430d4d629bd2c293ca8d0552a68ef7b738d10dc18c697",
+          "selection": {
+            "byteStart": 25,
+            "byteEndExclusive": 2683,
+            "bytes": 2658,
+            "sha256": "2df76d4ce76cced5300773225f0b9ff97d5056f3d9c48b7c101d3f57ca7cb517"
+          },
+          "singleObjectEndpointFetched": false
+        },
+        "artifacts": {
+          "id": 16155732422,
+          "collectionUrl": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48034000098/artifacts",
+          "collectionPath": "48034000098-artifacts.collection.json",
+          "collectionBytes": 761,
+          "collectionSha256": "2a4de1beb1a0b5fbbce16f46aa44a96c8f299647ffc51196c3b1f6116b24a92c",
+          "selection": {
+            "byteStart": 30,
+            "byteEndExclusive": 759,
+            "bytes": 729,
+            "sha256": "01a7747a2167604b97de0a95b8796ddb5ceb7d329fa41c206907dce02c5f99a9"
+          },
+          "singleObjectEndpointFetched": false
+        }
+      },
+      "artifactZip": {
+        "bytes": 1503,
+        "sha256": "841cc06fec47783296c913d1ebf4cece1ef25f499f86ffe3cac502a0257a5309"
+      }
+    },
+    {
+      "name": "node:r05_cutting_plan2",
+      "runId": 48034849412,
+      "jobId": 147368896966,
+      "artifactId": 16155602367,
+      "objects": {
+        "jobs": {
+          "id": 147368896966,
+          "collectionUrl": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48034849412/jobs",
+          "collectionPath": "48034849412-jobs.collection.json",
+          "collectionBytes": 2685,
+          "collectionSha256": "f142135a2f2da2d0e64b5b13de9714a26ef8ab4df05c1c2d68879a6e53d350f4",
+          "selection": {
+            "byteStart": 25,
+            "byteEndExclusive": 2683,
+            "bytes": 2658,
+            "sha256": "91934224562455a0b0e0b38b218f1fed57366ee95c479f2e54a44b1442ad5189"
+          },
+          "singleObjectEndpointFetched": false
+        },
+        "artifacts": {
+          "id": 16155602367,
+          "collectionUrl": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48034849412/artifacts",
+          "collectionPath": "48034849412-artifacts.collection.json",
+          "collectionBytes": 761,
+          "collectionSha256": "4a10c8cdf7028bbba98dfcef70eba34a4f18dec06f8de060306b99ef81b9f14b",
+          "selection": {
+            "byteStart": 30,
+            "byteEndExclusive": 759,
+            "bytes": 729,
+            "sha256": "43a6cfbf669fbbfd00a0dcdd3beb8f6320999dd79191820a6e599639d8deebb0"
+          },
+          "singleObjectEndpointFetched": false
+        }
+      },
+      "artifactZip": {
+        "bytes": 2230,
+        "sha256": "7bada4f598a22bd357511efacd67e16432f047b0f2ce6143e238406f3e0f7ae2"
+      }
+    },
+    {
+      "name": "node:r05_takeoff_storage",
+      "runId": 48035010358,
+      "jobId": 147369461701,
+      "artifactId": 16155879667,
+      "objects": {
+        "jobs": {
+          "id": 147369461701,
+          "collectionUrl": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48035010358/jobs",
+          "collectionPath": "48035010358-jobs.collection.json",
+          "collectionBytes": 2685,
+          "collectionSha256": "8a2842662cab817cac6060628802d2d13c595b67437d392c50e66a237ecf30db",
+          "selection": {
+            "byteStart": 25,
+            "byteEndExclusive": 2683,
+            "bytes": 2658,
+            "sha256": "4deb163f9963ac6df6e3a2843fccbc46e19c01e481309a433873b6fb6e161f27"
+          },
+          "singleObjectEndpointFetched": false
+        },
+        "artifacts": {
+          "id": 16155879667,
+          "collectionUrl": "https://api.github.com/repos/ZhiQiYang/geometry-axiom/actions/runs/48035010358/artifacts",
+          "collectionPath": "48035010358-artifacts.collection.json",
+          "collectionBytes": 761,
+          "collectionSha256": "66dc1d81cc3d0d568ac00a2acadf01ba9c23bc0180dcb9c035ce590d600910b6",
+          "selection": {
+            "byteStart": 30,
+            "byteEndExclusive": 759,
+            "bytes": 729,
+            "sha256": "3cf23d5e1fb5aa04feaf365d4dc008f2b1e24b4c249d47048ee493bbd284c62a"
+          },
+          "singleObjectEndpointFetched": false
+        }
+      },
+      "artifactZip": {
+        "bytes": 1263,
+        "sha256": "1c07c0fc8ac25a5c61a4a6b090c54be2200a0297f5d44ed32937ef9b5d19d397"
+      }
+    }
+  ],
+  "measurements": [
+    {
+      "name": "py:test_r05_cutting_native",
+      "runId": 48034000098,
+      "jobId": 147365980181,
+      "artifactId": 16155732422,
+      "measured": {
+        "name": "py:test_r05_cutting_native",
+        "counted": true,
+        "total": 11,
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 41.41749691963196,
+        "ran": true,
+        "process_exit_code": 0,
+        "allowed_skips": 0,
+        "env_problem": false,
+        "crashed": false,
+        "expected_problem": ""
+      },
+      "planningUpperMs": 90000
+    },
+    {
+      "name": "node:r05_cutting_plan2",
+      "runId": 48034849412,
+      "jobId": 147368896966,
+      "artifactId": 16155602367,
+      "measured": {
+        "name": "node:r05_cutting_plan2",
+        "counted": true,
+        "total": 24,
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 0.4132981300354004,
+        "ran": true,
+        "process_exit_code": 0,
+        "allowed_skips": 0,
+        "env_problem": false,
+        "crashed": false,
+        "expected_problem": ""
+      },
+      "planningUpperMs": 5000
+    },
+    {
+      "name": "node:r05_takeoff_storage",
+      "runId": 48035010358,
+      "jobId": 147369461701,
+      "artifactId": 16155879667,
+      "measured": {
+        "name": "node:r05_takeoff_storage",
+        "counted": true,
+        "total": 4,
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 0.23932194709777832,
+        "ran": true,
+        "process_exit_code": 0,
+        "allowed_skips": 0,
+        "env_problem": false,
+        "crashed": false,
+        "expected_problem": ""
+      },
+      "planningUpperMs": 5000
+    }
+  ],
+  "importResults": [
+    {
+      "name": "py:test_r05_cutting_native",
+      "result": [
+        {
+          "path": "tests/native-costs.d/py__test_r05_cutting_native.json",
+          "bytes": 221,
+          "sha256": "0c1d8713a3b19dbfb14b2e4574912528dfb0bf85c3cf797f77e6d63a9ee92786"
+        },
+        {
+          "path": "tests/registry-evidence/native/0d103b6148b5e17c28664f0a521f8c531127564d88aec21624289e85c1aa8dba.json",
+          "bytes": 45434,
+          "sha256": "0d103b6148b5e17c28664f0a521f8c531127564d88aec21624289e85c1aa8dba"
+        },
+        {
+          "path": "tests/suites.d/py__test_r05_cutting_native.json",
+          "bytes": 608,
+          "sha256": "4d0a2c0089c1eeaf4ea17ff1786adff378779f46f6fd585a04649f203b48d1c9"
+        }
+      ]
+    },
+    {
+      "name": "node:r05_cutting_plan2",
+      "result": [
+        {
+          "path": "tests/native-costs.d/node__r05_cutting_plan2.json",
+          "bytes": 216,
+          "sha256": "29d6a3fa3d6d6d259577c318dab143abf4a7c304f34019c58f8a6e7033c178e0"
+        },
+        {
+          "path": "tests/registry-evidence/native/811e1425136ae6a3af1807b71106f6538b884780ebdbbb2cd60048027de1f6dc.json",
+          "bytes": 46391,
+          "sha256": "811e1425136ae6a3af1807b71106f6538b884780ebdbbb2cd60048027de1f6dc"
+        },
+        {
+          "path": "tests/suites.d/node__r05_cutting_plan2.json",
+          "bytes": 541,
+          "sha256": "1e662fc37e21988c307b5b5293aa1fc356f9d48d716e7efe7dfe5a7353a73200"
+        }
+      ]
+    },
+    {
+      "name": "node:r05_takeoff_storage",
+      "result": [
+        {
+          "path": "tests/native-costs.d/node__r05_takeoff_storage.json",
+          "bytes": 218,
+          "sha256": "24a6346f6777802cf63e461821a81c3aa61e74264948b9f46b267cf4d9f0660b"
+        },
+        {
+          "path": "tests/registry-evidence/native/1777e6af8d413eb10765d95ede0379f5cd798fba3e245b11ae5019247902aa90.json",
+          "bytes": 45106,
+          "sha256": "1777e6af8d413eb10765d95ede0379f5cd798fba3e245b11ae5019247902aa90"
+        },
+        {
+          "path": "tests/suites.d/node__r05_takeoff_storage.json",
+          "bytes": 550,
+          "sha256": "69fa9cf0dce293a98a629e53d17524704eb0a96a5567bab089420144faa61256"
+        }
+      ]
+    }
+  ],
+  "fetchCalls": [
+    "/actions/jobs/147365980181",
+    "/actions/artifacts/16155732422",
+    "/actions/artifacts/16155732422/zip",
+    "/actions/runs/48034000098/attempts/1",
+    "/git/commits/c56b0cea1de07ae82b4a2d59e40506bbce42c513",
+    "/actions/jobs/147368896966",
+    "/actions/artifacts/16155602367",
+    "/actions/artifacts/16155602367/zip",
+    "/actions/runs/48034849412/attempts/1",
+    "/git/commits/c56b0cea1de07ae82b4a2d59e40506bbce42c513",
+    "/actions/jobs/147369461701",
+    "/actions/artifacts/16155879667",
+    "/actions/artifacts/16155879667/zip",
+    "/actions/runs/48035010358/attempts/1",
+    "/git/commits/c56b0cea1de07ae82b4a2d59e40506bbce42c513"
+  ]
+}

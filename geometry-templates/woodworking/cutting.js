@@ -37,35 +37,55 @@
   for(const s of old.stockTypes){const n=next.stockTypes.find(n=>n.key===s.key);if(n&&old.remnants.some(r=>r.stockType===s.key)&&stockIdentity(s)!==stockIdentity(n))fail('STOCK_TYPE_IN_USE','被宣告餘料引用的截面與材料鍵不可修改。');}
   return true;
  }
- function evaluateRows(rows,settings,p){
+ function classifyRowMaterial(row,identity={timberId:row.id}){
+  const terminals=[],diagnostics=[];let bad=false;
+  const diagnose=(status,code,detail)=>diagnostics.push({status,code,detail});
+  const fields=['A','B'];for(const field of fields){const source=row.sources.find(s=>s.target?.field===field);
+   if(!source){terminals.push({kind:'literal'});continue;}
+   if(!Object.hasOwn(source,'terminal')){diagnose('UNSUPPORTED','NATIVE_CAPABILITY',{...identity,field});bad=true;continue;}
+   if(source.terminal===null){diagnose('INCOMPLETE','MATERIAL_UNRESOLVED',{...identity,field});bad=true;continue;}
+   terminals.push(source.terminal);
+  }
+  if(bad)return {material:null,diagnostics};
+  let material=null;const [a,b]=terminals;
+  if(a.kind==='material'||b.kind==='material'){
+   if(a.kind!=='material'||b.kind!=='material'||!sameMaterial(a,b))diagnose('INCOMPLETE','MATERIAL_MIXED',identity);
+   else material={id:a.id,version:a.version,fingerprint:a.fingerprint};
+  }
+  return {material,diagnostics};
+ }
+ const legacyIdentity=Object.freeze({type:'timber'});
+ const itemIdentity=Object.freeze({type:'takeoff-item'});
+ const rowKey=(row,identity)=>identity===itemIdentity?row.itemKey:row.id;
+ const pieceKey=(piece,identity)=>identity===itemIdentity?piece.itemKey:piece.timberId;
+ const identityField=(id,identity)=>identity===itemIdentity?{itemKey:id}:{timberId:id};
+ const evaluateRows=(rows,settings,p)=>evaluate(rows,settings,p,legacyIdentity);
+ function evaluateItems(rows,settings,p){
+  if(!Array.isArray(rows))fail('DEMAND_IDENTITY','計量需求必須是清單。');
+  if(rows.length>4096){p.status='UNSUPPORTED';p.diagnostics.push({status:'UNSUPPORTED',code:'CAPACITY',detail:'計量件至多 4096 件，不截斷。'});p.groups=[];return p;}
+  const ids=new Set();for(const row of rows){if(!key(row.itemKey)||ids.has(row.itemKey))fail('DEMAND_IDENTITY','itemKey 必須為不重複的正 uint32。');ids.add(row.itemKey);}
+  return evaluate(rows,settings,p,itemIdentity);
+ }
+ function evaluate(rows,settings,p,identity){
   if(!validSettingsFields(settings))fail('SETTINGS_INVALID','裁切設定欄位或整數不合法。');
   validateDeclarations(settings.stockTypes,settings.remnants);
   const rank=new Map([['INCOMPLETE',1],['UNSUPPORTED',2],['INVALID',3]]);
   const diagnose=(status,code,detail)=>{p.diagnostics.push({status,code,detail});if((rank.get(status)||0)>(rank.get(p.status)||0))p.status=status;};
   const demands=new Map(),overlength=[];
-  for(const row of Array.from(rows).sort((a,b)=>a.id-b.id)){
-   const terminals=[];let bad=false;
-   const fields=['A','B'];for(const field of fields){const source=row.sources.find(s=>s.target?.field===field);
-    if(!source){terminals.push({kind:'literal'});continue;}
-    if(!Object.hasOwn(source,'terminal')){diagnose('UNSUPPORTED','NATIVE_CAPABILITY',{timberId:row.id,field});bad=true;continue;}
-    if(source.terminal===null){diagnose('INCOMPLETE','MATERIAL_UNRESOLVED',{timberId:row.id,field});bad=true;continue;}
-    terminals.push(source.terminal);
-   }
-   if(bad)continue;
-   let material=null;const [a,b]=terminals;
-   if(a.kind==='material'||b.kind==='material'){
-    if(a.kind!=='material'||b.kind!=='material'||!sameMaterial(a,b)){diagnose('INCOMPLETE','MATERIAL_MIXED',{timberId:row.id});continue;}
-    material={id:a.id,version:a.version,fingerprint:a.fingerprint};
-   }
+  for(const row of Array.from(rows).sort((a,b)=>rowKey(a,identity)-rowKey(b,identity))){
+   const classification=classifyRowMaterial(row,identityField(rowKey(row,identity),identity));
+   for(const entry of classification.diagnostics)diagnose(entry.status,entry.code,entry.detail);
+   if(classification.diagnostics.length)continue;
+   const material=classification.material;
    const section=[row.A,row.B],stock=settings.stockTypes.find(s=>sectionKey(s.section)===sectionKey(section)&&sameMaterial(s.material,material));
-   if(!stock){const detail={timberId:row.id,section,material};
+   if(!stock){const detail={...identityField(rowKey(row,identity),identity),section,material};
     if(material&&settings.stockTypes.some(s=>s.material?.id===material.id&&s.material.version===material.version&&s.material.fingerprint!==material.fingerprint))diagnose('INCOMPLETE','MATERIAL_FINGERPRINT_MISMATCH',detail);
     else if(material&&settings.stockTypes.some(s=>sameMaterial(s.material,material)))diagnose('INCOMPLETE','STOCK_SECTION_MISMATCH',detail);
     else diagnose('INCOMPLETE','NO_STOCK',detail);continue;
    }
    const C=row.L+(settings.allowance??0),maximum=Math.max(stock.length-2*stock.endTrim,...settings.remnants.filter(r=>r.stockType===stock.key).map(r=>r.length-r.headTrim-r.tailTrim));
-   if(C>maximum)overlength.push({timberId:row.id,C,maximum});
-   if(!demands.has(stock.key))demands.set(stock.key,[]);demands.get(stock.key).push({timberId:row.id,surface:row.surface,L:row.L,allowance:settings.allowance,C});
+   if(C>maximum)overlength.push({...identityField(rowKey(row,identity),identity),C,maximum});
+   if(!demands.has(stock.key))demands.set(stock.key,[]);demands.get(stock.key).push({...identityField(rowKey(row,identity),identity),surface:row.surface,L:row.L,allowance:settings.allowance,C});
   }
   for(const detail of overlength)diagnose('INVALID','OVER_LENGTH',detail);
   const missing=[['kerf',settings.kerf],['allowance',settings.allowance],['minRemnant',settings.minRemnant]].filter(([,value])=>value===null).map(([key])=>key);if(missing.length)diagnose('INCOMPLETE','MISSING_SETTING',missing);
@@ -76,10 +96,10 @@
     .map(r=>({label:'R'+r.key,key:r.key,length:r.length,headTrim:r.headTrim,tailTrim:r.tailTrim,pieces:[]}));
    const group={stockTypeKey:stockType.key,stockType:JSON.parse(JSON.stringify(stockType)),kerf:settings.kerf,newStockCount:0,stocks:[],unusedRemnants:[],kerfLoss:0,trimLoss:0};
    let failed=false;
-   for(const demand of Array.from(pieces).sort((a,b)=>b.C-a.C||a.timberId-b.timberId)){
+   for(const demand of Array.from(pieces).sort((a,b)=>b.C-a.C||pieceKey(a,identity)-pieceKey(b,identity))){
     const start=s=>s.pieces.length?s.pieces.at(-1).end+settings.kerf:s.headTrim;
     let s=candidates.find(s=>start(s)+demand.C<=s.length-s.tailTrim);
-    if(!s){if(demand.C>stockType.length-2*stockType.endTrim){diagnose('INCOMPLETE','REMNANT_EXHAUSTED',{stockTypeKey:stockType.key,timberId:demand.timberId,reason:'本次找到的方案無法排入。'});failed=true;break;}
+    if(!s){if(demand.C>stockType.length-2*stockType.endTrim){diagnose('INCOMPLETE','REMNANT_EXHAUSTED',{stockTypeKey:stockType.key,...identityField(pieceKey(demand,identity),identity),reason:'本次找到的方案無法排入。'});failed=true;break;}
      s={label:`S${stockType.key}-N${++group.newStockCount}`,length:stockType.length,headTrim:stockType.endTrim,tailTrim:stockType.endTrim,pieces:[]};candidates.push(s);
     }
     const x=start(s);s.pieces.push({...demand,seq:s.pieces.length+1,start:x,end:x+demand.C});
@@ -95,18 +115,21 @@
    p.groups.push(group);
   }
   if(p.diagnostics.length){p.groups=[];return p;}
-  p.status='COMPLETE';verify(p,rows.map(row=>row.id));return p;
+  p.status='COMPLETE';verifyIdentities(p,rows.map(row=>rowKey(row,identity)),identity);return p;
  }
- function verify(plan,expectedIds=null){
+ const verify=(plan,expectedIds=null)=>verifyIdentities(plan,expectedIds,legacyIdentity);
+ const verifyItems=(plan,expectedKeys=null)=>verifyIdentities(plan,expectedKeys,itemIdentity);
+ function verifyIdentities(plan,expectedIds,identity){
   const containers=[],observed=[],identities=Core.createIdentityTracker();
   const checked=action=>{try{return action();}catch(error){if(error.code==='DEMAND_IDENTITY')throw Error(error.reason==='duplicate'?'DEMAND_IDENTITY：需求件重複。':'DEMAND_IDENTITY：需求件遺失。');throw Error('CONSERVATION：件的位置或加工長度不守恆。');}};
   for(const g of plan.groups){let kerfLoss=0,trimLoss=0;
    for(const s of g.stocks){let y=s.headTrim;const allocations=[],consumptions=[{start:0,end:s.headTrim}];
     for(const [i,p]of s.pieces.entries()){
-     const key={type:'timber',id:p.timberId};checked(()=>identities.add(key));observed.push(key);
+     if(identity===itemIdentity&&!key(p.itemKey))fail('DEMAND_IDENTITY','itemKey 必須是正 uint32。');
+     const demandKey={type:identity.type,id:pieceKey(p,identity)};checked(()=>identities.add(demandKey));observed.push(demandKey);
      if(![p.C,p.start,p.end].every(Number.isSafeInteger)||p.C!==p.L+p.allowance||p.seq!==i+1||p.start!==y+(i?g.kerf:0))throw Error('CONSERVATION：件的位置或加工長度不守恆。');
      if(i)consumptions.push({start:y,end:p.start});
-     const allocation={key,length:p.C,start:p.start,end:p.end};checked(()=>Core.verifyAllocation(allocation,[s.headTrim,s.length-s.tailTrim]));
+     const allocation={key:demandKey,length:p.C,start:p.start,end:p.end};checked(()=>Core.verifyAllocation(allocation,[s.headTrim,s.length-s.tailTrim]));
      allocations.push(allocation);y=p.end;
     }
     const trim=y===s.length-s.tailTrim,consumed=trim?s.tailTrim:Math.min(g.kerf,s.length-y),left=s.length-y-consumed;
@@ -117,10 +140,10 @@
    }if(g.kerfLoss!==kerfLoss||g.trimLoss!==trimLoss)throw Error('CONSERVATION：耗損彙總不守恆。');
   }
   checked(()=>Core.verify({expected:observed,containers}));
-  if(expectedIds&&(identities.size!==expectedIds.length||expectedIds.some(id=>!checked(()=>identities.has({type:'timber',id})))))throw Error('DEMAND_IDENTITY：需求件遺失。');
+  if(expectedIds&&(identities.size!==expectedIds.length||expectedIds.some(id=>!checked(()=>identities.has({type:identity.type,id})))))throw Error('DEMAND_IDENTITY：需求件遺失。');
   return true;
  }
- const api={id:'woodworking/1',materialKey,sectionKey,stockIdentity,validSettingsFields,validateDeclarations,validateStockTransition,evaluateRows,verify};
+ const api={id:'woodworking/1',materialKey,sectionKey,stockIdentity,validSettingsFields,validateDeclarations,validateStockTransition,classifyRowMaterial,evaluateRows,evaluateItems,verify,verifyItems};
  Object.values(api).filter(value=>typeof value==='function').forEach(Object.freeze);
  return Object.freeze(api);
 });

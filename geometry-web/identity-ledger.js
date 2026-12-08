@@ -200,6 +200,7 @@
   }
 
   return {
+    validMark,
     compareStatus,
     settleKey,
     SCHEMA,

@@ -1,0 +1,454 @@
+✖ R05 D<T1> declaration admits exact typed members and no cached geometry or verdict (1.937455ms)
+✖ R05 D49/I<T1> canonical declarations never merge equal source, size, name or content (0.20429ms)
+✖ R05 D<T1> removal and undo retain positive uint32 itemKey high-water, including exhaustion (0.177399ms)
+✖ R05 D<T1>/I<T1> capacity is bounded without trimming items, models or representations (0.328367ms)
+✖ R05 reader seam D49/I<T1> explicit same-source live/model is one item; identical dimensions elsewhere remain two (0.293134ms)
+✖ R05 reader seam I<T1> same K3 source under distinct itemKeys is INCOMPLETE and never silently merged (0.207524ms)
+✖ R05 reader seam I<T1> equal geometry cannot license grouping distinct typed source identities (0.229678ms)
+✖ R05 reader seam I<T1> K3 unknown, replaced and conflict retain both typed verdicts and refuse the whole set (0.255267ms)
+✖ R05 reader seam I<T1> a valid representative cannot conceal a failed model alias (0.347777ms)
+✖ R05 reader seam I<T1> exact support-source definition changes cannot hide behind equal row dimensions (0.364592ms)
+✖ R05 reader seam I62 EMPTY needs no native read; stale and cancelled receipts cannot authorize planning (0.234165ms)
+✔ R05 I62 all 53 inherited cutting-plan/1 JSON outputs and CSV bytes remain exact (60.35154ms)
+✖ R05 planner seam D49/R48 no-alias common-domain /2 cutting body matches /1 byte for byte (0.411743ms)
+✖ R05 planner seam R48 equal lengths order by itemKey, independent of typed timber id (0.175486ms)
+✖ R05 planner seam D<T1>/R50 schema and provenance retain aliases without adding cutting demands (0.188124ms)
+✖ R05 planner seam I62 rejects partial plans with required severity; EMPTY stays empty (0.208565ms)
+✖ R05 planner seam R49/R50 verifier rejects duplicated keys and corrupted conservation before CSV (0.161865ms)
+✖ R05 W itemKey is distinct from native row id and aliases never duplicate shared K demand (0.573819ms)
+✖ R05 D<T1>/I62 native archive persists declarations while changed source is deferred to recheck (0.213152ms)
+✖ R05 I62 old /1 project opens without adding takeoff declarations or changing scene/settings bytes (0.168916ms)
+✖ R05 I62 unknown schema, downgraded archive and saved runtime state reject atomically (0.169417ms)
+✖ R05 D<T1> ContextHistory undo restores declarations without rewinding issued itemKey (0.263048ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 1
+ℹ fail 21
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 189.867527
+
+✖ failing tests:
+
+test at tests/test_r05_cutting_plan2.js:15:1
+✖ R05 D<T1> declaration admits exact typed members and no cached geometry or verdict (1.937455ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at declaration (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:5:23)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:16:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:29:1
+✖ R05 D49/I<T1> canonical declarations never merge equal source, size, name or content (0.20429ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at declaration (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:5:23)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:30:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:38:1
+✖ R05 D<T1> removal and undo retain positive uint32 itemKey high-water, including exhaustion (0.177399ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at declaration (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:5:23)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:39:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:53:1
+✖ R05 D<T1>/I<T1> capacity is bounded without trimming items, models or representations (0.328367ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at declaration (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:5:23)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:54:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:65:1
+✖ R05 reader seam D49/I<T1> explicit same-source live/model is one item; identical dimensions elsewhere remain two (0.293134ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff-native.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at reader (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:6:18)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:66:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:77:1
+✖ R05 reader seam I<T1> same K3 source under distinct itemKeys is INCOMPLETE and never silently merged (0.207524ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff-native.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at reader (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:6:18)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:78:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:85:1
+✖ R05 reader seam I<T1> equal geometry cannot license grouping distinct typed source identities (0.229678ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff-native.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at reader (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:6:18)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:86:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:92:1
+✖ R05 reader seam I<T1> K3 unknown, replaced and conflict retain both typed verdicts and refuse the whole set (0.255267ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff-native.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at reader (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:6:18)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:93:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:108:1
+✖ R05 reader seam I<T1> a valid representative cannot conceal a failed model alias (0.347777ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff-native.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at reader (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:6:18)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:109:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:115:1
+✖ R05 reader seam I<T1> exact support-source definition changes cannot hide behind equal row dimensions (0.364592ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff-native.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at reader (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:6:18)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:116:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:124:1
+✖ R05 reader seam I62 EMPTY needs no native read; stale and cancelled receipts cannot authorize planning (0.234165ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff-native.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at reader (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:6:18)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:125:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:148:1
+✖ R05 planner seam D49/R48 no-alias common-domain /2 cutting body matches /1 byte for byte (0.411743ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-app/cutting-plan2.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at planner (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:7:19)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:149:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:163:1
+✖ R05 planner seam R48 equal lengths order by itemKey, independent of typed timber id (0.175486ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-app/cutting-plan2.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at planner (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:7:19)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:164:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:172:1
+✖ R05 planner seam D<T1>/R50 schema and provenance retain aliases without adding cutting demands (0.188124ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-app/cutting-plan2.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at planner (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:7:19)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:173:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:186:1
+✖ R05 planner seam I62 rejects partial plans with required severity; EMPTY stays empty (0.208565ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-app/cutting-plan2.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at planner (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:7:19)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:187:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:196:1
+✖ R05 planner seam R49/R50 verifier rejects duplicated keys and corrupted conservation before CSV (0.161865ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-app/cutting-plan2.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at planner (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:7:19)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:197:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:204:1
+✖ R05 W itemKey is distinct from native row id and aliases never duplicate shared K demand (0.573819ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability geometry-templates/woodworking/cutting.js exports evaluateItems
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:20:35)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:205:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:214:1
+✖ R05 D<T1>/I62 native archive persists declarations while changed source is deferred to recheck (0.213152ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at declaration (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:5:23)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:215:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:225:1
+✖ R05 I62 old /1 project opens without adding takeoff declarations or changing scene/settings bytes (0.168916ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at declaration (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:5:23)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:226:2)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:238:1
+✖ R05 I62 unknown schema, downgraded archive and saved runtime state reject atomically (0.169417ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at declaration (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:5:23)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:239:2)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_cutting_plan2.js:250:1
+✖ R05 D<T1> ContextHistory undo restores declarations without rewinding issued itemKey (0.263048ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at declaration (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:5:23)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_cutting_plan2.js:251:2)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

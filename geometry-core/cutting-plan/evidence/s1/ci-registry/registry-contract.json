@@ -1,0 +1,170 @@
+{
+  "architecture_exclusions": 313,
+  "architecture_inputs_sha256": "13568b864a46c08273a2a259e2afd4963b5b7fa699f270af7e5495dda54e95b6",
+  "architecture_sources": 379,
+  "canvas": {
+    "acceptance": false,
+    "assertions": 7347,
+    "ciSources": {
+      "inherited_from_base": [
+        {
+          "artifactId": 14737557625,
+          "receipt": "geometry-web/canvas-registry/costs/P2052/14737557625/receipt.json",
+          "sha256": "53144873a22f38f817ce3b7dc37085396e3eee3b7e77a42dd4a6df2bdcd57666"
+        },
+        {
+          "artifactId": 15318390986,
+          "receipt": "geometry-web/canvas-registry/costs/P2055/15318390986/receipt.json",
+          "sha256": "bb81d72a027a870d740d27a88aeed738cb2d46ed6c00f0af7781110499eb5c66"
+        },
+        {
+          "artifactId": 15318356938,
+          "receipt": "geometry-web/canvas-registry/costs/P20551/15318356938/receipt.json",
+          "sha256": "89a10dbae2d26972ec18b440c5d00acb44743600e4a549669f4ad9a101dff207"
+        },
+        {
+          "artifactId": 14986010926,
+          "receipt": "geometry-web/canvas-registry/costs/P1162/14986010926/receipt.json",
+          "sha256": "0201caa56614eb8d03617926c6012aee35520ca18592a4095b3caf4ad7c88f5c"
+        },
+        {
+          "artifactId": 14979994206,
+          "receipt": "geometry-web/canvas-registry/costs/P1231/14979994206/receipt.json",
+          "sha256": "17f51659f706178e95ed51815c8e2f83b7d6a8a462870f377e567d1cf7375fd2"
+        },
+        {
+          "artifactId": 15293439247,
+          "receipt": "geometry-web/canvas-registry/costs/P2057/15293439247/receipt.json",
+          "sha256": "e6f8f8c2351af8204ddd92ee32a2873ed8c737016d6da7f5ab0d4308d1e3457d"
+        },
+        {
+          "artifactId": 15286564180,
+          "receipt": "geometry-web/canvas-registry/costs/P4921/15286564180/receipt.json",
+          "sha256": "8ab19d069a1e3edc6e617fb3ff8fd432de8dec2c9931fd0f5cf31d2a506a73a3"
+        },
+        {
+          "artifactId": 15455702042,
+          "receipt": "geometry-web/canvas-registry/costs/P5121/15455702042/receipt.json",
+          "sha256": "08a0bf42ae2aa1544b7338c47c29612a7dc6574f7035c3e6e941acb62fcc5e96"
+        },
+        {
+          "artifactId": 15446138127,
+          "receipt": "geometry-web/canvas-registry/costs/P5191/15446138127/receipt.json",
+          "sha256": "19096242b6ec43b3604307ca63f6f21fd46336fe5d9857c87d59a768bc7b0926"
+        }
+      ],
+      "status": "verified",
+      "trusted_base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "verified_online": []
+    },
+    "data_contract_verified": true,
+    "declarations_complete": true,
+    "goldenSha256": "823a35298a39814e42da7bfa916e796660e40dfe2da78b78b385f8c63ee8ec9a",
+    "planSha256": "c4946c6891456e64e91df6098c16a5f873eda9b168d5671d3dfdce3bcaf2b7e8",
+    "planning": {
+      "automaticBalanceAcceptance": false,
+      "mode": "fixed-proven-units",
+      "reason": "No independent module has an adopted two-slot proof; the original two stateful units are not repartitioned."
+    },
+    "schema": "geometry-canvas-registry/1",
+    "sections": 109,
+    "units": [
+      {
+        "index": 1,
+        "sections": 70
+      },
+      {
+        "index": 2,
+        "sections": 39
+      }
+    ]
+  },
+  "immutable_architecture_boundary": {
+    "present": true,
+    "reader_sha256": "6dbb5f853a7b894b1be23aedc21819cbf399e7fc14b969107a45da9806d95b1a",
+    "storage_protocol": "geometry-architecture-manifest-closure/1"
+  },
+  "native_cost_source_verification": {
+    "inherited_from_base": 26,
+    "legacy_anchor": {
+      "execution": {
+        "sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+        "source": "trusted-base-catalog-blob",
+        "suites": 341
+      },
+      "sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+      "source": "trusted-base-catalog-blob"
+    },
+    "legacy_inherited": 8,
+    "status": "verified",
+    "trusted_base": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "verified_online": 3
+  },
+  "native_expected_sha256": "9a02d1c72e501bb67d680aaf4c50ddaea9e70e2d0db8dbddeb9361fb8326e450",
+  "native_profiles": 4,
+  "native_sources_sha256": "1bf5acb87ed11fe28a8a12580cbb062fc1d4073bd58f332ede1145832df27ecb",
+  "native_suites": 361,
+  "schema": "geometry-test-registry-check/1",
+  "self_test": [
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "tests/diagnostics/native_registry_contract_check.py"
+      ],
+      "exit_code": 0,
+      "stderr": "test_cost_import_requires_original_archive_and_run_job_identity (__main__.NativeRegistryContract.test_cost_import_requires_original_archive_and_run_job_identity) ... ok\ntest_cost_missing_or_without_original_receipt_is_rejected (__main__.NativeRegistryContract.test_cost_missing_or_without_original_receipt_is_rejected) ... ok\ntest_crlf_unknown_extension_and_nested_directory_are_rejected (__main__.NativeRegistryContract.test_crlf_unknown_extension_and_nested_directory_are_rejected) ... ok\ntest_duplicate_json_keys_duplicate_order_and_boolean_counts_are_rejected (__main__.NativeRegistryContract.test_duplicate_json_keys_duplicate_order_and_boolean_counts_are_rejected) ... ok\ntest_existing_suite_execution_is_sealed_against_trusted_base (__main__.NativeRegistryContract.test_existing_suite_execution_is_sealed_against_trusted_base)\nReview 7056059753 problem A: data-only edits cannot weaken a legacy suite. ... ok\ntest_expected_count_mismatch_still_uses_existing_runner_guard (__main__.NativeRegistryContract.test_expected_count_mismatch_still_uses_existing_runner_guard) ... ok\ntest_fragments_check_out_as_lf_on_every_platform (__main__.NativeRegistryContract.test_fragments_check_out_as_lf_on_every_platform)\nReview 7056059753 problem B: readers reject CR, so autocrlf must not apply. ... ok\ntest_legitimate_count_and_needs_change_goes_through_named_amendment (__main__.NativeRegistryContract.test_legitimate_count_and_needs_change_goes_through_named_amendment)\n#437-style change: py:test_gdi_contract count 5->10 and needs gdi->+core,bridge,model-base. ... ok\ntest_live_authentication_rejects_self_filled_or_changed_receipt_bytes (__main__.NativeRegistryContract.test_live_authentication_rejects_self_filled_or_changed_receipt_bytes) ... ok\ntest_marker_forbids_legacy_fallback_even_when_all_fragments_disappear (__main__.NativeRegistryContract.test_marker_forbids_legacy_fallback_even_when_all_fragments_disappear) ... ok\ntest_migration_is_lossless_and_idempotent (__main__.NativeRegistryContract.test_migration_is_lossless_and_idempotent) ... ok\ntest_migration_preserves_every_actual_timing_scenario (__main__.NativeRegistryContract.test_migration_preserves_every_actual_timing_scenario) ... ok\ntest_missing_fragment_and_missing_disk_suite_are_rejected (__main__.NativeRegistryContract.test_missing_fragment_and_missing_disk_suite_are_rejected) ... ok\ntest_new_script_suites_are_bound_to_their_own_file (__main__.NativeRegistryContract.test_new_script_suites_are_bound_to_their_own_file) ... ok\ntest_new_suite_measurement_discovers_count_without_changing_existing_baselines (__main__.NativeRegistryContract.test_new_suite_measurement_discovers_count_without_changing_existing_baselines) ... ok\ntest_original_receipt_bytes_are_content_addressed (__main__.NativeRegistryContract.test_original_receipt_bytes_are_content_addressed) ... ok\ntest_partial_update_cannot_rewrite_counts (__main__.NativeRegistryContract.test_partial_update_cannot_rewrite_counts) ... ok\ntest_pending_import_updates_only_the_new_suite_from_original_census (__main__.NativeRegistryContract.test_pending_import_updates_only_the_new_suite_from_original_census) ... ok\ntest_plan_rejects_missing_cost_and_overlap (__main__.NativeRegistryContract.test_plan_rejects_missing_cost_and_overlap) ... ok\ntest_source_digest_binds_execution_expected_and_original_cost_bytes (__main__.NativeRegistryContract.test_source_digest_binds_execution_expected_and_original_cost_bytes) ... ok\ntest_symlink_file_and_parent_directory_are_rejected (__main__.NativeRegistryContract.test_symlink_file_and_parent_directory_are_rejected) ... ok\ntest_two_new_suites_touch_distinct_files_and_require_independent_costs (__main__.NativeRegistryContract.test_two_new_suites_touch_distinct_files_and_require_independent_costs) ... ok\n\n----------------------------------------------------------------------\nRan 22 tests in 13.078s\n\nOK\n",
+      "stdout": "",
+      "tests": 22
+    },
+    {
+      "command": [
+        "node",
+        "--test",
+        "--test-reporter=tap",
+        "tests/diagnostics/canvas_registry_contract_check.cjs"
+      ],
+      "exit_code": 0,
+      "stderr": "",
+      "stdout": "TAP version 13\n# R386_CANVAS_MISSING_FRAGMENT 0/1/0\n# R386_CANVAS_COUNT_DRIFT 0/1/0\n# R386_CANVAS_OVERLAPPING_OWNER 0/1/0\n# R386_CANVAS_UNRECEIPTED_COST 0/1/0\n# R386_CANVAS_LEGACY_BYTE_PIN 0/1/0\n# R386_CANVAS_DUPLICATE_ID 0/1/0\n# R386_CANVAS_ORPHAN_MODULE 0/1/0\n# R386_CANVAS_UNKNOWN_KEYS 0/1/0\n# R386_CANVAS_DUPLICATE_JSON_KEY 0/1/0\n# R386_CANVAS_FRAGMENT_LF 0/1/0\n# R386_INTERRUPTED_MIGRATION 0/1/0\n# R386_CANVAS_PARENT_SYMLINK 0/1/0\n# R445_OWNERSHIP_UNIT_ONE 0/1/0 R386_CANVAS_DRIVER_UNREVIEWED\n# R445_ORDER_DISPATCH_MOVED 0/1/0 R386_CANVAS_DRIVER_DISPATCH\n# R445_ORDER_FRAGMENT_ANCHOR 0/1/0 R386_CANVAS_DRIVER_UNREVIEWED\n# R445_SOURCE_CLOSURE_DYNAMIC 0/1/0 R386_CANVAS_DRIVER_CLOSURE_DYNAMIC\n# R445_SOURCE_CLOSURE_HASH 0/1/0 R386_CANVAS_COST_SOURCE\n# R445_RECEIPT_NAMED_CHECK_MISSING 0/1/0 R386_CANVAS_DRIVER_NAMED_CHECKS\n# R445_COLD_OPEN_FORGED 0/1/0 R386_CANVAS_DRIVER_COLD_OPEN\n# R445_ESCAPE_UNREVIEWED_DRIVER 0/1/0 R386_CANVAS_DRIVER_UNREVIEWED\n# R445_ESCAPE_UNREVIEWED_ID 0/1/0 R386_CANVAS_DRIVER_UNREVIEWED\n# R445_ASSERTION_NAMES 0/1/0 R386_CANVAS_DRIVER_ASSERTIONS\n# R445_N2_SPELLED_CONSTRUCTOR 0/1/0 R386_CANVAS_DRIVER_CLOSURE_DYNAMIC_PROPERTY\n# R445_N2_DESTRUCTURED_CONSTRUCTOR 0/1/0 R386_CANVAS_DRIVER_CLOSURE_REFLECTIVE\n# R445_N2_ASSIGNED_PATTERN_CONSTRUCTOR 0/1/0 R386_CANVAS_DRIVER_CLOSURE_REFLECTIVE\n# R445_N2_CONSTRUCTOR_STRING 0/1/0 R386_CANVAS_DRIVER_CLOSURE_REFLECTIVE\n# R445_N2_ENV_WRITE 0/1/0 R386_CANVAS_DRIVER_PROCESS_CAPABILITY\n# R445_N2_UNPINNED_CHILD_PROCESS 0/1/0 R386_CANVAS_DRIVER_SUBPROCESS\n# R445_N2_UNPINNED_SPAWN_SITE 0/1/0 R386_CANVAS_DRIVER_SUBPROCESS\n# R445_N2_EXECUTED_SCRIPT_HASH 0/1/0 R386_CANVAS_COST_SOURCE\n# R445_N3_DOUBLE_QUOTED_SECOND_DISPATCH 0/1/0 R386_CANVAS_DRIVER_DISPATCH\n# R445_N3_EXTENSIONLESS_SECOND_DISPATCH 0/1/0 R386_CANVAS_DRIVER_DISPATCH\n# R445_N3_EXTRA_NODE_CALL 0/1/0 R386_CANVAS_DRIVER_DISPATCH\n# R445_F1_FORGED_SOURCE_SERVICE 0/1/0 R386_CANVAS_DRIVER_COLD_OPEN\n# R445_F1_UNOBSERVED_COLD_SERVICE 0/1/0 R386_CANVAS_DRIVER_COLD_OPEN\n# R445_F1_UNOBSERVED_COLD_CHROME 0/1/0 R386_CANVAS_DRIVER_COLD_OPEN\n# R445_F2_TRIMMED_STDOUT 0/1/0 R386_CANVAS_DRIVER_LOG_STRUCTURE\n# R445_F3_EMPTY_TAMPERED 0/1/0 R386_CANVAS_DRIVER_TAMPERED\n# R445_F3_TAMPERED_IS_UNCHANGED_COPY 0/1/0 R386_CANVAS_DRIVER_TAMPERED\n# R445_F4_SAVED_NOT_GCANVAS 0/1/0 R386_CANVAS_DRIVER_ARCHIVE\n# Subtest: R386 canvas fragments preserve every legacy assertion, pin, owner and handoff\nok 1 - R386 canvas fragments preserve every legacy assertion, pin, owner and handoff\n  ---\n  duration_ms: 21436.39302\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 21487.112253\n",
+      "tests": 1
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "tests/diagnostics/architecture_registry_contract_check.py"
+      ],
+      "exit_code": 0,
+      "stderr": "...................................\n----------------------------------------------------------------------\nRan 35 tests in 0.070s\n\nOK\n",
+      "stdout": "",
+      "tests": 35
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        "tests/diagnostics/registry_migration_contract_check.py"
+      ],
+      "exit_code": 0,
+      "stderr": "test_atomic_validation_precedes_any_source_write (__main__.MigrationContract.test_atomic_validation_precedes_any_source_write) ... ok\ntest_canonical_lf_and_order (__main__.MigrationContract.test_canonical_lf_and_order) ... ok\ntest_changed_source_between_plan_and_apply_refused (__main__.MigrationContract.test_changed_source_between_plan_and_apply_refused) ... ok\ntest_changes_during_overlay_validation_are_not_overwritten (__main__.MigrationContract.test_changes_during_overlay_validation_are_not_overwritten) ... ok\ntest_ci_trust_requires_real_test_merge_second_parent (__main__.MigrationContract.test_ci_trust_requires_real_test_merge_second_parent) ... ok\ntest_ci_trust_uses_first_parent_after_identity_check (__main__.MigrationContract.test_ci_trust_uses_first_parent_after_identity_check) ... ok\ntest_duplicate_json_key_is_not_last_writer_wins (__main__.MigrationContract.test_duplicate_json_key_is_not_last_writer_wins) ... ok\ntest_existing_canvas_layout_cannot_regenerate_a_missing_archive (__main__.MigrationContract.test_existing_canvas_layout_cannot_regenerate_a_missing_archive) ... ok\ntest_immutable_receipt_v1_cannot_be_silently_relabelled (__main__.MigrationContract.test_immutable_receipt_v1_cannot_be_silently_relabelled) ... ok\ntest_killed_preparation_has_a_safe_recovery_path (__main__.MigrationContract.test_killed_preparation_has_a_safe_recovery_path) ... ok\ntest_manifest_carries_real_git_blob_identity (__main__.MigrationContract.test_manifest_carries_real_git_blob_identity) ... ok\ntest_manual_capture_has_no_implicit_trust_anchor (__main__.MigrationContract.test_manual_capture_has_no_implicit_trust_anchor) ... ok\ntest_mid_write_failure_restores_sources (__main__.MigrationContract.test_mid_write_failure_restores_sources) ... ok\ntest_no_timestamp_or_absolute_directory_in_export (__main__.MigrationContract.test_no_timestamp_or_absolute_directory_in_export) ... ok\ntest_overlay_keeps_inventoried_source_inside_nested_evidence (__main__.MigrationContract.test_overlay_keeps_inventoried_source_inside_nested_evidence) ... ok\ntest_recover_refuses_to_destroy_subsequent_edits (__main__.MigrationContract.test_recover_refuses_to_destroy_subsequent_edits) ... ok\ntest_recovery_removes_only_reserved_interrupted_write_files (__main__.MigrationContract.test_recovery_removes_only_reserved_interrupted_write_files) ... ok\ntest_two_branches_add_different_fragments_merge_in_both_orders (__main__.MigrationContract.test_two_branches_add_different_fragments_merge_in_both_orders) ... ok\ntest_unsafe_and_symlink_paths (__main__.MigrationContract.test_unsafe_and_symlink_paths) ... ok\n\n----------------------------------------------------------------------\nRan 19 tests in 0.228s\n\nOK\n",
+      "stdout": "",
+      "tests": 19
+    },
+    {
+      "command": [
+        "/usr/bin/python3",
+        "-B",
+        ".github/scripts/test_canvas_slot_proof.py"
+      ],
+      "exit_code": 0,
+      "stderr": ".....................\n----------------------------------------------------------------------\nRan 21 tests in 0.222s\n\nOK\n",
+      "stdout": "",
+      "tests": 21
+    }
+  ],
+  "trusted_base": {
+    "sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "source": "verified-test-merge-first-parent"
+  }
+}

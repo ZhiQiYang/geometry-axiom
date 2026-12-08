@@ -1,0 +1,85 @@
+✖ R05 D<T1> cancelled owner-held reservations never reissue an exposed itemKey (1.357068ms)
+✖ R05 D<T1> cancelled final uint32 reservation remains exhausted and cannot cross owners (0.225441ms)
+✖ R05 I32/I62 legacy browser without takeoff script retains old capability and refuses /21 data (5.230951ms)
+✖ R05 I62 definition import reads a validated /21 source without carrying takeoff declarations (0.363158ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.336497
+
+✖ failing tests:
+
+test at tests/test_r05_takeoff_storage.js:9:1
+✖ R05 D<T1> cancelled owner-held reservations never reissue an exposed itemKey (1.357068ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at declaration (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_takeoff_storage.js:6:23)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_takeoff_storage.js:10:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_takeoff_storage.js:22:1
+✖ R05 D<T1> cancelled final uint32 reservation remains exhausted and cannot cross owners (0.225441ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at declaration (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_takeoff_storage.js:6:23)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_takeoff_storage.js:23:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/test_r05_takeoff_storage.js:43:1
+✖ R05 I32/I62 legacy browser without takeoff script retains old capability and refuses /21 data (5.230951ms)
+  Error: 服務原生子能力清單不合法。
+      at fail (project-store.js:77:35)
+      at Object.readerCapabilities (project-store.js:512:167)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_takeoff_storage.js:45:29)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/test_r05_takeoff_storage.js:56:1
+✖ R05 I62 definition import reads a validated /21 source without carrying takeoff declarations (0.363158ms)
+  AssertionError [ERR_ASSERTION]: R05 S1 capability must exist: geometry-web/timber-takeoff.js
+      at capability (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/fixtures/r05_cutting_plan2_cases.cjs:18:9)
+      at declaration (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_takeoff_storage.js:6:23)
+      at TestContext.<anonymous> (/tmp/r05-cutting-plan2-17b88eee3fb0/tests/test_r05_takeoff_storage.js:57:2)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

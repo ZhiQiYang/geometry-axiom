@@ -1,0 +1,48 @@
+{
+  "predicate": "original run_archive_mutations.py:43 text.count(old)==1",
+  "all_exact": false,
+  "rows": [
+    {
+      "name": "A01-format",
+      "before": "if(card && (![CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format) || !manifest.requiredCapabilities?.includes(CARD_CAPABILITY)) || manifest.format === CARD_FORMAT && !card)",
+      "matches": 0,
+      "expected": 1
+    },
+    {
+      "name": "A02-manifest",
+      "before": "if(card && (![CARD_FORMAT, ROOM_CANDIDATE_FORMAT, PROFILE_RUN_FORMAT].includes(manifest.format) || !manifest.requiredCapabilities?.includes(CARD_CAPABILITY)) || manifest.format === CARD_FORMAT && !card)",
+      "matches": 0,
+      "expected": 1
+    },
+    {
+      "name": "A02-manifest",
+      "before": "needed.some(c => c !== IDENTITY_CAPABILITY && !manifest.requiredCapabilities?.includes(c))",
+      "matches": 1,
+      "expected": 1
+    },
+    {
+      "name": "A03-source-markers",
+      "before": "if (usesCard && (!declared.has(CARD_CAPABILITY) || !declared.has(PARAMETER_CAPABILITY)))",
+      "matches": 1,
+      "expected": 1
+    },
+    {
+      "name": "A04-reader",
+      "before": "SECTION_CAPABILITY, PANEL_FILL_CAPABILITY, CARD_CAPABILITY, BAY_REPEAT_CAPABILITY, IDENTITY_CAPABILITY];",
+      "matches": 1,
+      "expected": 1
+    },
+    {
+      "name": "A05-version",
+      "before": "const CARD_FORMAT = \"geometry-canvas/18\"",
+      "matches": 1,
+      "expected": 1
+    },
+    {
+      "name": "A06-nested",
+      "before": "if(manifest.scenarioCatalog?.scenarios.some(s=>projectCapabilities(s.snapshot.projectManifest,s.snapshot.worldScene).includes(CARD_CAPABILITY)))",
+      "matches": 1,
+      "expected": 1
+    }
+  ]
+}

@@ -1,0 +1,537 @@
+﻿2026-12-08T10:11:15.1196123Z Current runner version: '2.338.2'
+2026-12-08T10:11:15.1214729Z ##[group]Runner Image Provisioner
+2026-12-08T10:11:15.1215392Z Hosted Compute Agent
+2026-12-08T10:11:15.1215857Z Version: 20261111.635
+2026-12-08T10:11:15.1216304Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-08T10:11:15.1216851Z Build Date: 2026-11-11T01:49:01Z
+2026-12-08T10:11:15.1217364Z Worker ID: {36db6f24-26af-44fe-995e-65bf3c85c062}
+2026-12-08T10:11:15.1217866Z Region: us-west-2
+2026-12-08T10:11:15.1218275Z Cloud: AWS
+2026-12-08T10:11:15.1218648Z ##[endgroup]
+2026-12-08T10:11:15.1219504Z ##[group]Operating System
+2026-12-08T10:11:15.1219970Z Ubuntu
+2026-12-08T10:11:15.1220332Z 26.04.1
+2026-12-08T10:11:15.1220695Z LTS
+2026-12-08T10:11:15.1221064Z ##[endgroup]
+2026-12-08T10:11:15.1221456Z ##[group]Runner Image
+2026-12-08T10:11:15.1221900Z Image: ubuntu-26.04
+2026-12-08T10:11:15.1222295Z Version: 20261129.15.1
+2026-12-08T10:11:15.1223424Z Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261129.15/images/ubuntu/Ubuntu2604-Readme.md
+2026-12-08T10:11:15.1224571Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261129.15
+2026-12-08T10:11:15.1225254Z ##[endgroup]
+2026-12-08T10:11:15.1226074Z ##[group]GITHUB_TOKEN Permissions
+2026-12-08T10:11:15.1227643Z Actions: write
+2026-12-08T10:11:15.1228039Z Contents: read
+2026-12-08T10:11:15.1228446Z Metadata: read
+2026-12-08T10:11:15.1228837Z ##[endgroup]
+2026-12-08T10:11:15.1230292Z Secret source: Actions
+2026-12-08T10:11:15.1230943Z Cache mode: write
+2026-12-08T10:11:15.1231440Z Prepare workflow directory
+2026-12-08T10:11:15.1496670Z Prepare all required actions
+2026-12-08T10:11:15.1533724Z Getting action download info
+2026-12-08T10:11:15.4928698Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-08T10:11:16.9339921Z Download action repository 'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-12-08T10:11:17.0165501Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-08T10:11:17.3648907Z Complete job name: browser-mutations
+2026-12-08T10:11:17.4246730Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-08T10:11:17.4247383Z with:
+2026-12-08T10:11:17.4247721Z   persist-credentials: false
+2026-12-08T10:11:17.4248059Z   ref: 59f9094691e972309b50dc7abe7e56192ae06908
+2026-12-08T10:11:17.4248417Z   repository: ZhiQiYang/geometry-axiom
+2026-12-08T10:11:17.4250548Z   token: ***
+2026-12-08T10:11:17.4250810Z   ssh-strict: true
+2026-12-08T10:11:17.4251081Z   ssh-user: git
+2026-12-08T10:11:17.4251329Z   clean: true
+2026-12-08T10:11:17.4251601Z   sparse-checkout-cone-mode: true
+2026-12-08T10:11:17.4251936Z   fetch-depth: 1
+2026-12-08T10:11:17.4252193Z   fetch-tags: false
+2026-12-08T10:11:17.4252504Z   show-progress: true
+2026-12-08T10:11:17.4252761Z   lfs: false
+2026-12-08T10:11:17.4253306Z   submodules: false
+2026-12-08T10:11:17.4253598Z   set-safe-directory: true
+2026-12-08T10:11:17.4254027Z env:
+2026-12-08T10:11:17.4254306Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T10:11:17.4254742Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T10:11:17.4255230Z ##[endgroup]
+2026-12-08T10:11:20.7998057Z Syncing repository: ZhiQiYang/geometry-axiom
+2026-12-08T10:11:20.8000211Z ##[group]Getting Git version info
+2026-12-08T10:11:20.8001008Z Working directory is '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-08T10:11:20.8002093Z [command]/usr/bin/git version
+2026-12-08T10:11:20.8002559Z git version 2.56.1
+2026-12-08T10:11:20.8011770Z ##[endgroup]
+2026-12-08T10:11:20.8022511Z Temporarily overriding HOME='/home/runner/work/_temp/4124bf66-d22a-4425-9d3a-3e34e98af942' before making global git config changes
+2026-12-08T10:11:20.8023984Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T10:11:20.8026153Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T10:11:20.8442389Z Deleting the contents of '/home/runner/work/geometry-axiom/geometry-axiom'
+2026-12-08T10:11:20.8444161Z ##[group]Initializing the repository
+2026-12-08T10:11:20.8444881Z [command]/usr/bin/git init /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T10:11:20.8952688Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-08T10:11:20.8953754Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-08T10:11:20.8954283Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-08T10:11:20.8954754Z hint: call:
+2026-12-08T10:11:20.8954993Z hint:
+2026-12-08T10:11:20.8955338Z hint: 	git config --global init.defaultBranch <name>
+2026-12-08T10:11:20.8955683Z hint:
+2026-12-08T10:11:20.8956051Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-08T10:11:20.8956548Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-08T10:11:20.8956993Z hint:
+2026-12-08T10:11:20.8957233Z hint: 	git branch -m <name>
+2026-12-08T10:11:20.8957524Z hint:
+2026-12-08T10:11:20.8957875Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-08T10:11:20.8973714Z Initialized empty Git repository in /home/runner/work/geometry-axiom/geometry-axiom/.git/
+2026-12-08T10:11:20.8981543Z [command]/usr/bin/git remote add origin https://github.com/ZhiQiYang/geometry-axiom
+2026-12-08T10:11:20.9054227Z ##[endgroup]
+2026-12-08T10:11:20.9054878Z ##[group]Disabling automatic garbage collection
+2026-12-08T10:11:20.9058059Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-08T10:11:20.9079218Z ##[endgroup]
+2026-12-08T10:11:20.9079956Z ##[group]Setting up auth
+2026-12-08T10:11:20.9085263Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T10:11:20.9108517Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T10:11:21.2152043Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T10:11:21.2177828Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T10:11:21.2355971Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-08T10:11:21.2382652Z ##[endgroup]
+2026-12-08T10:11:21.2383538Z ##[group]Fetching the repository
+2026-12-08T10:11:21.2389086Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 59f9094691e972309b50dc7abe7e56192ae06908
+2026-12-08T10:12:12.2072201Z From https://github.com/ZhiQiYang/geometry-axiom
+2026-12-08T10:12:12.2072732Z  * branch              59f9094691e972309b50dc7abe7e56192ae06908 -> FETCH_HEAD
+2026-12-08T10:12:12.2075042Z ##[endgroup]
+2026-12-08T10:12:12.2075537Z ##[group]Determining the checkout info
+2026-12-08T10:12:12.2077945Z ##[endgroup]
+2026-12-08T10:12:12.2081646Z [command]/usr/bin/git sparse-checkout disable
+2026-12-08T10:12:12.2144544Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-08T10:12:12.2165049Z ##[group]Checking out the ref
+2026-12-08T10:12:12.2168149Z [command]/usr/bin/git checkout --progress --force 59f9094691e972309b50dc7abe7e56192ae06908
+2026-12-08T10:12:13.2719456Z Updating files:  13% (7042/50834)
+2026-12-08T10:12:13.3190959Z Updating files:  14% (7117/50834)
+2026-12-08T10:12:13.3288601Z Updating files:  15% (7626/50834)
+2026-12-08T10:12:13.3419425Z Updating files:  16% (8134/50834)
+2026-12-08T10:12:13.3853650Z Updating files:  17% (8642/50834)
+2026-12-08T10:12:13.4002259Z Updating files:  18% (9151/50834)
+2026-12-08T10:12:13.4180843Z Updating files:  19% (9659/50834)
+2026-12-08T10:12:13.4274437Z Updating files:  20% (10167/50834)
+2026-12-08T10:12:13.4440424Z Updating files:  21% (10676/50834)
+2026-12-08T10:12:13.4552500Z Updating files:  22% (11184/50834)
+2026-12-08T10:12:13.6160156Z Updating files:  23% (11692/50834)
+2026-12-08T10:12:14.2706176Z Updating files:  24% (12201/50834)
+2026-12-08T10:12:14.3731737Z Updating files:  24% (12624/50834)
+2026-12-08T10:12:15.0575919Z Updating files:  25% (12709/50834)
+2026-12-08T10:12:15.2672173Z Updating files:  26% (13217/50834)
+2026-12-08T10:12:15.4188725Z Updating files:  26% (13465/50834)
+2026-12-08T10:12:15.9808134Z Updating files:  27% (13726/50834)
+2026-12-08T10:12:15.9999694Z Updating files:  28% (14234/50834)
+2026-12-08T10:12:16.0552497Z Updating files:  29% (14742/50834)
+2026-12-08T10:12:16.0645525Z Updating files:  30% (15251/50834)
+2026-12-08T10:12:16.1058912Z Updating files:  31% (15759/50834)
+2026-12-08T10:12:16.1840903Z Updating files:  32% (16267/50834)
+2026-12-08T10:12:16.2755113Z Updating files:  33% (16776/50834)
+2026-12-08T10:12:16.3006500Z Updating files:  33% (16918/50834)
+2026-12-08T10:12:16.3848163Z Updating files:  34% (17284/50834)
+2026-12-08T10:12:16.4020033Z Updating files:  35% (17792/50834)
+2026-12-08T10:12:16.4415718Z Updating files:  36% (18301/50834)
+2026-12-08T10:12:16.5880028Z Updating files:  37% (18809/50834)
+2026-12-08T10:12:16.5977408Z Updating files:  38% (19317/50834)
+2026-12-08T10:12:16.6139900Z Updating files:  39% (19826/50834)
+2026-12-08T10:12:16.6344603Z Updating files:  40% (20334/50834)
+2026-12-08T10:12:16.7994354Z Updating files:  41% (20842/50834)
+2026-12-08T10:12:17.2687519Z Updating files:  42% (21351/50834)
+2026-12-08T10:12:17.4503249Z Updating files:  42% (21693/50834)
+2026-12-08T10:12:17.9721665Z Updating files:  43% (21859/50834)
+2026-12-08T10:12:18.0911448Z Updating files:  44% (22367/50834)
+2026-12-08T10:12:18.2348877Z Updating files:  45% (22876/50834)
+2026-12-08T10:12:18.2503872Z Updating files:  46% (23384/50834)
+2026-12-08T10:12:18.2652011Z Updating files:  47% (23892/50834)
+2026-12-08T10:12:18.2675589Z Updating files:  47% (24245/50834)
+2026-12-08T10:12:19.1652487Z Updating files:  48% (24401/50834)
+2026-12-08T10:12:19.2769322Z Updating files:  49% (24909/50834)
+2026-12-08T10:12:19.3191295Z Updating files:  49% (25352/50834)
+2026-12-08T10:12:19.6024223Z Updating files:  50% (25417/50834)
+2026-12-08T10:12:19.6622741Z Updating files:  51% (25926/50834)
+2026-12-08T10:12:19.7806662Z Updating files:  52% (26434/50834)
+2026-12-08T10:12:19.9368893Z Updating files:  53% (26943/50834)
+2026-12-08T10:12:20.0160020Z Updating files:  54% (27451/50834)
+2026-12-08T10:12:20.0536017Z Updating files:  55% (27959/50834)
+2026-12-08T10:12:20.0864943Z Updating files:  56% (28468/50834)
+2026-12-08T10:12:20.1006546Z Updating files:  57% (28976/50834)
+2026-12-08T10:12:20.1547602Z Updating files:  58% (29484/50834)
+2026-12-08T10:12:20.2084675Z Updating files:  59% (29993/50834)
+2026-12-08T10:12:20.2654132Z Updating files:  60% (30501/50834)
+2026-12-08T10:12:20.3436088Z Updating files:  60% (30811/50834)
+2026-12-08T10:12:20.5058163Z Updating files:  61% (31009/50834)
+2026-12-08T10:12:20.5624382Z Updating files:  62% (31518/50834)
+2026-12-08T10:12:20.7597048Z Updating files:  63% (32026/50834)
+2026-12-08T10:12:20.8404082Z Updating files:  64% (32534/50834)
+2026-12-08T10:12:20.9383775Z Updating files:  65% (33043/50834)
+2026-12-08T10:12:21.0432281Z Updating files:  66% (33551/50834)
+2026-12-08T10:12:21.1632959Z Updating files:  67% (34059/50834)
+2026-12-08T10:12:21.2079445Z Updating files:  68% (34568/50834)
+2026-12-08T10:12:21.2727589Z Updating files:  69% (35076/50834)
+2026-12-08T10:12:21.3160160Z Updating files:  69% (35349/50834)
+2026-12-08T10:12:21.3864604Z Updating files:  70% (35584/50834)
+2026-12-08T10:12:21.5196698Z Updating files:  71% (36093/50834)
+2026-12-08T10:12:21.7337461Z Updating files:  72% (36601/50834)
+2026-12-08T10:12:21.8167995Z Updating files:  73% (37109/50834)
+2026-12-08T10:12:22.1499011Z Updating files:  74% (37618/50834)
+2026-12-08T10:12:22.2659419Z Updating files:  75% (38126/50834)
+2026-12-08T10:12:22.3083647Z Updating files:  75% (38526/50834)
+2026-12-08T10:12:22.6105859Z Updating files:  76% (38634/50834)
+2026-12-08T10:12:22.6582241Z Updating files:  77% (39143/50834)
+2026-12-08T10:12:22.7674058Z Updating files:  78% (39651/50834)
+2026-12-08T10:12:22.8526747Z Updating files:  79% (40159/50834)
+2026-12-08T10:12:22.9591526Z Updating files:  80% (40668/50834)
+2026-12-08T10:12:22.9863930Z Updating files:  81% (41176/50834)
+2026-12-08T10:12:22.9925305Z Updating files:  82% (41684/50834)
+2026-12-08T10:12:23.2727057Z Updating files:  83% (42193/50834)
+2026-12-08T10:12:23.7122711Z Updating files:  83% (42436/50834)
+2026-12-08T10:12:23.7308474Z Updating files:  84% (42701/50834)
+2026-12-08T10:12:23.8509201Z Updating files:  85% (43209/50834)
+2026-12-08T10:12:23.9034852Z Updating files:  86% (43718/50834)
+2026-12-08T10:12:24.2575624Z Updating files:  87% (44226/50834)
+2026-12-08T10:12:24.2718737Z Updating files:  88% (44734/50834)
+2026-12-08T10:12:24.3442476Z Updating files:  88% (44841/50834)
+2026-12-08T10:12:24.4146192Z Updating files:  89% (45243/50834)
+2026-12-08T10:12:24.4919730Z Updating files:  90% (45751/50834)
+2026-12-08T10:12:24.5467001Z Updating files:  91% (46259/50834)
+2026-12-08T10:12:24.6880366Z Updating files:  92% (46768/50834)
+2026-12-08T10:12:24.8279836Z Updating files:  93% (47276/50834)
+2026-12-08T10:12:24.8992082Z Updating files:  94% (47784/50834)
+2026-12-08T10:12:24.9575302Z Updating files:  95% (48293/50834)
+2026-12-08T10:12:25.2908301Z Updating files:  96% (48801/50834)
+2026-12-08T10:12:25.3191820Z Updating files:  96% (49207/50834)
+2026-12-08T10:12:25.3470477Z Updating files:  97% (49309/50834)
+2026-12-08T10:12:25.3558766Z Updating files:  98% (49818/50834)
+2026-12-08T10:12:25.4013200Z Updating files:  99% (50326/50834)
+2026-12-08T10:12:25.4013927Z Updating files: 100% (50834/50834)
+2026-12-08T10:12:25.4014196Z Updating files: 100% (50834/50834), done.
+2026-12-08T10:12:25.4535535Z Note: switching to '59f9094691e972309b50dc7abe7e56192ae06908'.
+2026-12-08T10:12:25.4535850Z 
+2026-12-08T10:12:25.4536139Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-08T10:12:25.4536543Z changes and commit them, and you can discard any commits you make in this
+2026-12-08T10:12:25.4537174Z state without impacting any branches by switching back to a branch.
+2026-12-08T10:12:25.4537412Z 
+2026-12-08T10:12:25.4537568Z If you want to create a new branch to retain commits you create, you may
+2026-12-08T10:12:25.4538025Z do so (now or later) by using -c with the switch command. Example:
+2026-12-08T10:12:25.4538235Z 
+2026-12-08T10:12:25.4538362Z   git switch -c <new-branch-name>
+2026-12-08T10:12:25.4538507Z 
+2026-12-08T10:12:25.4538628Z Or undo this operation with:
+2026-12-08T10:12:25.4538754Z 
+2026-12-08T10:12:25.4538885Z   git switch -
+2026-12-08T10:12:25.4539016Z 
+2026-12-08T10:12:25.4539207Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-08T10:12:25.4539475Z 
+2026-12-08T10:12:25.4539893Z HEAD is now at 59f90946 test(R05): 採入正式量測並同步既有突變掛點
+2026-12-08T10:12:25.4886498Z ##[endgroup]
+2026-12-08T10:12:25.4919713Z [command]/usr/bin/git log -1 --format=%H
+2026-12-08T10:12:25.4941852Z 59f9094691e972309b50dc7abe7e56192ae06908
+2026-12-08T10:12:25.4953677Z ##[group]Removing auth
+2026-12-08T10:12:25.4954174Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T10:12:25.4978187Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T10:12:25.5245636Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T10:12:25.5268388Z http.https://github.com/.extraheader
+2026-12-08T10:12:25.5273120Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-08T10:12:25.5318821Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T10:12:25.5572380Z ##[endgroup]
+2026-12-08T10:12:25.5806770Z ##[group]Run actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+2026-12-08T10:12:25.5807106Z with:
+2026-12-08T10:12:25.5807330Z   node-version: 24
+2026-12-08T10:12:25.5807547Z   always-auth: false
+2026-12-08T10:12:25.5807864Z   check-latest: false
+2026-12-08T10:12:25.5809638Z   token: ***
+2026-12-08T10:12:25.5809843Z env:
+2026-12-08T10:12:25.5810078Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T10:12:25.5810358Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T10:12:25.5810612Z ##[endgroup]
+2026-12-08T10:12:25.8471032Z Found in cache @ /opt/hostedtoolcache/node/24.22.3/x64
+2026-12-08T10:12:25.8475352Z (node:2483) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T10:12:25.8475956Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T10:12:25.8477544Z ##[group]Environment details
+2026-12-08T10:12:29.9402196Z node: v24.22.3
+2026-12-08T10:12:29.9402695Z npm: 11.19.1
+2026-12-08T10:12:29.9403534Z yarn: 1.22.22
+2026-12-08T10:12:29.9404192Z ##[endgroup]
+2026-12-08T10:12:29.9572282Z Prepare all required actions
+2026-12-08T10:12:29.9572977Z Getting action download info
+2026-12-08T10:12:30.0894018Z Download action repository 'actions/cache@5a3ec84eff668545956fd18022155c47e93e2684' (SHA:5a3ec84eff668545956fd18022155c47e93e2684)
+2026-12-08T10:12:30.4685847Z ##[group]Run ./.github/actions/install-cjk-fonts
+2026-12-08T10:12:30.4686164Z env:
+2026-12-08T10:12:30.4686416Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T10:12:30.4686790Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T10:12:30.4687061Z ##[endgroup]
+2026-12-08T10:12:30.4736299Z ##[start-action display=Restore cached CJK font package;id=__self.__actions_cache]
+2026-12-08T10:12:30.4843673Z ##[group]Run actions/cache@5a3ec84eff668545956fd18022155c47e93e2684
+2026-12-08T10:12:30.4844037Z with:
+2026-12-08T10:12:30.4844283Z   path: /home/runner/work/_temp/cjk-font-debs
+2026-12-08T10:12:30.4844586Z   key: fonts-noto-cjk-noble-1:20230817+repack1-3
+2026-12-08T10:12:30.4844892Z   enableCrossOsArchive: false
+2026-12-08T10:12:30.4845238Z   fail-on-cache-miss: false
+2026-12-08T10:12:30.4845505Z   lookup-only: false
+2026-12-08T10:12:30.4845751Z   save-always: false
+2026-12-08T10:12:30.4845958Z env:
+2026-12-08T10:12:30.4846185Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T10:12:30.4846473Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T10:12:30.4846729Z ##[endgroup]
+2026-12-08T10:12:30.5637525Z (node:2517) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T10:12:30.5638432Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T10:12:30.9015560Z Cache hit for: fonts-noto-cjk-noble-1:20230817+repack1-3
+2026-12-08T10:12:30.9106860Z (node:2517) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T10:12:32.2486884Z Received 0 of 61224111 (0.0%), 0.0 MBs/sec
+2026-12-08T10:12:33.2496425Z Received 57029807 of 61224111 (93.1%), 27.2 MBs/sec
+2026-12-08T10:12:33.3347319Z Received 61224111 of 61224111 (100.0%), 28.0 MBs/sec
+2026-12-08T10:12:33.3348497Z Cache Size: ~58 MB (61224111 B)
+2026-12-08T10:12:33.3389796Z [command]/usr/bin/tar -xf /home/runner/work/_temp/57dba0cc-5590-4f87-8785-ce4acbfb5e00/cache.tzst -P -C /home/runner/work/geometry-axiom/geometry-axiom --use-compress-program unzstd
+2026-12-08T10:12:33.3786750Z Cache restored successfully
+2026-12-08T10:12:33.6945817Z Cache restored from key: fonts-noto-cjk-noble-1:20230817+repack1-3
+2026-12-08T10:12:33.7034223Z ##[end-action id=__self.__actions_cache;outcome=success;conclusion=success;duration_ms=3229]
+2026-12-08T10:12:33.7037053Z ##[start-action display=Install Chinese fonts;id=__self.__run]
+2026-12-08T10:12:33.7068079Z ##[group]Run set -euo pipefail
+2026-12-08T10:12:33.7068596Z [36;1mset -euo pipefail[0m
+2026-12-08T10:12:33.7068903Z [36;1mcache_dir="/home/runner/work/_temp/cjk-font-debs"[0m
+2026-12-08T10:12:33.7069293Z [36;1mmkdir -p "$cache_dir"[0m
+2026-12-08T10:12:33.7069564Z [36;1mshopt -s nullglob[0m
+2026-12-08T10:12:33.7069836Z [36;1mdebs=("$cache_dir"/fonts-noto-cjk*.deb)[0m
+2026-12-08T10:12:33.7070137Z [36;1mecho "CJK_CACHE_DIR=$cache_dir"[0m
+2026-12-08T10:12:33.7070423Z [36;1mecho "CJK_DEB_COUNT=${#debs[@]}"[0m
+2026-12-08T10:12:33.7070732Z [36;1mif [ "${#debs[@]}" -gt 0 ]; then[0m
+2026-12-08T10:12:33.7070991Z [36;1m  ls -la "${debs[@]}"[0m
+2026-12-08T10:12:33.7071240Z [36;1m  for deb in "${debs[@]}"; do[0m
+2026-12-08T10:12:33.7071582Z [36;1m    echo "CJK_DEB=$(basename "$deb") bytes=$(wc -c <"$deb")"[0m
+2026-12-08T10:12:33.7071875Z [36;1m  done[0m
+2026-12-08T10:12:33.7072148Z [36;1m  echo "CJK_INSTALL_BRANCH=cached-deb"[0m
+2026-12-08T10:12:33.7072569Z [36;1m  # Install only the local archives; dependency/configuration errors must fail.[0m
+2026-12-08T10:12:33.7074528Z [36;1m  # Keep the mirror guard, without an apt repair/fallback on a cache hit.[0m
+2026-12-08T10:12:33.7075061Z [36;1m  log="$(mktemp)"[0m
+2026-12-08T10:12:33.7075322Z [36;1m  sudo dpkg -i "${debs[@]}" 2>&1 | tee "$log"[0m
+2026-12-08T10:12:33.7075797Z [36;1m  if grep -E "https?://azure\.archive\.ubuntu\.com|Need to get .* of archives" "$log"; then[0m
+2026-12-08T10:12:33.7076204Z [36;1m    echo "CJK_CACHE_HIT_STILL_MIRRORED=1" >&2[0m
+2026-12-08T10:12:33.7076574Z [36;1m    echo "cache-hit path contacted apt mirror; see log above" >&2[0m
+2026-12-08T10:12:33.7076928Z [36;1m    exit 1[0m
+2026-12-08T10:12:33.7077162Z [36;1m  fi[0m
+2026-12-08T10:12:33.7077408Z [36;1m  echo "CJK_CACHE_HIT_STILL_MIRRORED=0"[0m
+2026-12-08T10:12:33.7077674Z [36;1melse[0m
+2026-12-08T10:12:33.7077934Z [36;1m  echo "CJK_INSTALL_BRANCH=apt-miss"[0m
+2026-12-08T10:12:33.7078353Z [36;1m  sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update[0m
+2026-12-08T10:12:33.7079065Z [36;1m  sudo apt-get -o Acquire::Retries=2 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 install -y --no-install-recommends fonts-noto-cjk[0m
+2026-12-08T10:12:33.7079662Z [36;1m  cp /var/cache/apt/archives/fonts-noto-cjk*.deb "$cache_dir/"[0m
+2026-12-08T10:12:33.7080006Z [36;1m  ls -la "$cache_dir"/fonts-noto-cjk*.deb || true[0m
+2026-12-08T10:12:33.7080308Z [36;1mfi[0m
+2026-12-08T10:12:33.7080526Z [36;1mdpkg -s fonts-noto-cjk[0m
+2026-12-08T10:12:33.7081015Z [36;1m# Collect stdout before grep -q so a closed pipe cannot mimic missing fonts.[0m
+2026-12-08T10:12:33.7081387Z [36;1mcjk_fonts="$(fc-list :lang=zh)"[0m
+2026-12-08T10:12:33.7081658Z [36;1mif ! grep -q . <<< "$cjk_fonts"; then[0m
+2026-12-08T10:12:33.7081984Z [36;1m  echo "fc-list :lang=zh found no fonts" >&2[0m
+2026-12-08T10:12:33.7082305Z [36;1m  exit 1[0m
+2026-12-08T10:12:33.7082528Z [36;1mfi[0m
+2026-12-08T10:12:33.7119015Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T10:12:33.7119407Z env:
+2026-12-08T10:12:33.7119634Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T10:12:33.7119966Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T10:12:33.7120221Z ##[endgroup]
+2026-12-08T10:12:33.7203029Z CJK_CACHE_DIR=/home/runner/work/_temp/cjk-font-debs
+2026-12-08T10:12:33.7203609Z CJK_DEB_COUNT=1
+2026-12-08T10:12:33.7228202Z -rw-r--r-- 1 runner runner 61229778 Nov  7 00:47 /home/runner/work/_temp/cjk-font-debs/fonts-noto-cjk_1%3a20230817+repack1-3_all.deb
+2026-12-08T10:12:33.7286020Z CJK_DEB=fonts-noto-cjk_1%3a20230817+repack1-3_all.deb bytes=61229778
+2026-12-08T10:12:33.7286516Z CJK_INSTALL_BRANCH=cached-deb
+2026-12-08T10:12:33.7988972Z Selecting previously unselected package fonts-noto-cjk.
+2026-12-08T10:12:38.7237343Z (Reading database ... 214064 files and directories currently installed.)
+2026-12-08T10:12:38.7279733Z Preparing to unpack .../fonts-noto-cjk_1%3a20230817+repack1-3_all.deb ...
+2026-12-08T10:12:38.7367765Z Unpacking fonts-noto-cjk (1:20230817+repack1-3) ...
+2026-12-08T10:12:39.2897533Z Setting up fonts-noto-cjk (1:20230817+repack1-3) ...
+2026-12-08T10:12:39.2969240Z Processing triggers for fontconfig (2.17.1-3ubuntu1) ...
+2026-12-08T10:12:39.4697935Z CJK_CACHE_HIT_STILL_MIRRORED=0
+2026-12-08T10:12:39.4794984Z Package: fonts-noto-cjk
+2026-12-08T10:12:39.4795413Z Status: install ok installed
+2026-12-08T10:12:39.4795772Z Priority: optional
+2026-12-08T10:12:39.4796101Z Section: fonts
+2026-12-08T10:12:39.4796446Z Installed-Size: 90994
+2026-12-08T10:12:39.4796900Z Maintainer: Ubuntu Developers <ubuntu-devel-discuss@lists.ubuntu.com>
+2026-12-08T10:12:39.4797411Z Architecture: all
+2026-12-08T10:12:39.4797731Z Multi-Arch: foreign
+2026-12-08T10:12:39.4798120Z Version: 1:20230817+repack1-3
+2026-12-08T10:12:39.4798537Z Suggests: fonts-noto-cjk-extra
+2026-12-08T10:12:39.4799016Z Description: "No Tofu" font families with large Unicode coverage (CJK regular and bold)
+2026-12-08T10:12:39.4799680Z  Noto is a collection of font families, each visually harmonized across
+2026-12-08T10:12:39.4800104Z  scripts.
+2026-12-08T10:12:39.4800386Z  .
+2026-12-08T10:12:39.4801134Z  This package contains Noto font families for Traditional Chinese,
+2026-12-08T10:12:39.4802102Z  Simplified Chinese, Japanese and Korean:
+2026-12-08T10:12:39.4802473Z  .
+2026-12-08T10:12:39.4802725Z   * Noto Sans CJK JP
+2026-12-08T10:12:39.4803278Z   * Noto Sans CJK KR
+2026-12-08T10:12:39.4803550Z   * Noto Sans CJK SC
+2026-12-08T10:12:39.4803860Z   * Noto Sans CJK TC
+2026-12-08T10:12:39.4804132Z   * Noto Sans Mono CJK JP
+2026-12-08T10:12:39.4804412Z   * Noto Sans Mono CJK KR
+2026-12-08T10:12:39.4804714Z   * Noto Sans Mono CJK SC
+2026-12-08T10:12:39.4804948Z   * Noto Sans Mono CJK TC
+2026-12-08T10:12:39.4805222Z   * Noto Serif CJK JP
+2026-12-08T10:12:39.4805451Z   * Noto Serif CJK KR
+2026-12-08T10:12:39.4805677Z   * Noto Serif CJK SC
+2026-12-08T10:12:39.4805957Z   * Noto Serif CJK TC
+2026-12-08T10:12:39.4806162Z  .
+2026-12-08T10:12:39.4806488Z  These fonts are derived from the font family Source Han Sans.
+2026-12-08T10:12:39.4806817Z  .
+2026-12-08T10:12:39.4807154Z  The name "Noto" is short for "No Tofu", describing the aim of covering
+2026-12-08T10:12:39.4807496Z  all living Unicode scripts.
+2026-12-08T10:12:39.4807788Z  .
+2026-12-08T10:12:39.4808395Z  Tofu (豆腐) is Japanese jargon for unicode replacement character "�"
+2026-12-08T10:12:39.4809083Z  (U+FFFD) often displayed as replacement for unassigned or unknown
+2026-12-08T10:12:39.4809555Z  characters.
+2026-12-08T10:12:39.4809823Z  .
+2026-12-08T10:12:39.4810166Z  This package contains regular and bold fonts.
+2026-12-08T10:12:39.4810766Z Original-Maintainer: Debian Fonts Team <debian-fonts@lists.debian.org>
+2026-12-08T10:12:39.4811312Z Homepage: https://github.com/notofonts/noto-cjk
+2026-12-08T10:12:39.5521283Z ##[end-action id=__self.__run;outcome=success;conclusion=success;duration_ms=5848]
+2026-12-08T10:12:39.5555730Z ##[group]Run set -euo pipefail
+2026-12-08T10:12:39.5556078Z [36;1mset -euo pipefail[0m
+2026-12-08T10:12:39.5556375Z [36;1mtest -x "$GEOMETRY_CHROME"[0m
+2026-12-08T10:12:39.5556656Z [36;1m"$GEOMETRY_CHROME" --version[0m
+2026-12-08T10:12:39.5557007Z [36;1mprofile="$(mktemp -d "$RUNNER_TEMP/chrome-warmup-profile-XXXXXX")"[0m
+2026-12-08T10:12:39.5557411Z [36;1mlog="$RUNNER_TEMP/chrome-warmup.stderr"[0m
+2026-12-08T10:12:39.5557713Z [36;1mstart="$(date +%s%N)"[0m
+2026-12-08T10:12:39.5558046Z [36;1m# Same launch flags as cdp_test.js; port 0 lets Chrome choose a free port.[0m
+2026-12-08T10:12:39.5558540Z [36;1m"$GEOMETRY_CHROME" --headless=new --disable-gpu --no-first-run --remote-debugging-port=0 \[0m
+2026-12-08T10:12:39.5559086Z [36;1m  --window-size=1400,900 --user-data-dir="$profile" $GEOMETRY_CHROME_FLAGS about:blank 2> "$log" &[0m
+2026-12-08T10:12:39.5559506Z [36;1mchrome=$![0m
+2026-12-08T10:12:39.5559738Z [36;1mready=0[0m
+2026-12-08T10:12:39.5560069Z [36;1mfor attempt in $(seq 1 150); do[0m
+2026-12-08T10:12:39.5560413Z [36;1m  if grep -q "DevTools listening on ws://" "$log"; then ready=1; break; fi[0m
+2026-12-08T10:12:39.5561031Z [36;1m  if ! kill -0 "$chrome" 2>/dev/null; then break; fi[0m
+2026-12-08T10:12:39.5561349Z [36;1m  sleep 1[0m
+2026-12-08T10:12:39.5561559Z [36;1mdone[0m
+2026-12-08T10:12:39.5561824Z [36;1mend="$(date +%s%N)"[0m
+2026-12-08T10:12:39.5562063Z [36;1mcat "$log"[0m
+2026-12-08T10:12:39.5562394Z [36;1mkill "$chrome" 2>/dev/null || true[0m
+2026-12-08T10:12:39.5562726Z [36;1mwait "$chrome" 2>/dev/null || true[0m
+2026-12-08T10:12:39.5563269Z [36;1m# Chrome children may still be writing Default/ after the parent exits.[0m
+2026-12-08T10:12:39.5563718Z [36;1m# Retry only transient profile cleanup; a persistent error remains fatal.[0m
+2026-12-08T10:12:39.5564087Z [36;1mcleanup=0[0m
+2026-12-08T10:12:39.5564383Z [36;1mfor attempt in 1 2 3 4 5 6 7 8 9 10; do[0m
+2026-12-08T10:12:39.5564702Z [36;1m  if rm -rf -- "$profile"; then cleanup=1; break; fi[0m
+2026-12-08T10:12:39.5564991Z [36;1m  sleep 0.2[0m
+2026-12-08T10:12:39.5565251Z [36;1mdone[0m
+2026-12-08T10:12:39.5565471Z [36;1mtest "$cleanup" = 1[0m
+2026-12-08T10:12:39.5565771Z [36;1mecho "CHROME_WARMUP_READY=$ready"[0m
+2026-12-08T10:12:39.5566093Z [36;1mecho "CHROME_WARMUP_MS=$(( (end - start) / 1000000 ))"[0m
+2026-12-08T10:12:39.5566435Z [36;1mtest "$ready" = 1[0m
+2026-12-08T10:12:39.5585039Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T10:12:39.5585385Z env:
+2026-12-08T10:12:39.5585633Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T10:12:39.5585958Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T10:12:39.5586216Z ##[endgroup]
+2026-12-08T10:12:43.8926777Z Google Chrome 158.0.8127.88 
+2026-12-08T10:12:53.2861210Z [2587:2622:1208/101247.476909:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-08T10:12:53.2863044Z [2587:2622:1208/101247.511244:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-08T10:12:53.2864593Z [2587:2622:1208/101247.619219:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-08T10:12:53.2866536Z [2587:2626:1208/101247.842736:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-08T10:12:53.2876828Z [2587:2626:1208/101247.842758:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-08T10:12:53.2878634Z [2587:2626:1208/101247.842767:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-08T10:12:53.2880394Z [2587:2622:1208/101250.537930:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-08T10:12:53.2882029Z [2587:2622:1208/101251.077936:ERROR:dbus/bus.cc:405] Failed to connect to the bus: Could not parse server address: Unknown address type (examples of valid types are "tcp" and on UNIX "unix")
+2026-12-08T10:12:53.2882706Z 
+2026-12-08T10:12:53.2883411Z DevTools listening on ws://127.0.0.1:41895/devtools/browser/41d8fa26-37f3-4161-abfa-34e0b137a3ca
+2026-12-08T10:12:53.7151177Z CHROME_WARMUP_READY=1
+2026-12-08T10:12:53.7151580Z CHROME_WARMUP_MS=9041
+2026-12-08T10:12:53.7327172Z ##[group]Run ulimit -s 16384
+2026-12-08T10:12:53.7327503Z [36;1mulimit -s 16384[0m
+2026-12-08T10:12:53.7327822Z [36;1mmkdir -p /tmp/r06-native-cancel-evidence[0m
+2026-12-08T10:12:53.7328193Z [36;1mgit rev-parse HEAD > /tmp/r06-native-cancel-evidence/head-sha.txt[0m
+2026-12-08T10:12:53.7328935Z [36;1mpython3 -B .github/scripts/test_r06_native_baseline.py > /tmp/r06-native-cancel-evidence/partition-controls.stdout 2> /tmp/r06-native-cancel-evidence/partition-controls.stderr[0m
+2026-12-08T10:12:53.7329615Z [36;1mset +e[0m
+2026-12-08T10:12:53.7330342Z [36;1mpython3 -u tests/bay_repeat_mutation_check.py --kind native --case r06_br13_confirm_cancelled_candidate --out /tmp/r06-native-cancel-evidence/mutations > /tmp/r06-native-cancel-evidence/runner.stdout 2> /tmp/r06-native-cancel-evidence/runner.stderr[0m
+2026-12-08T10:12:53.7331140Z [36;1mstatus=$?[0m
+2026-12-08T10:12:53.7331466Z [36;1mprintf '%s\n' "$status" > /tmp/r06-native-cancel-evidence/runner-exit-code.txt[0m
+2026-12-08T10:12:53.7331978Z [36;1mcat /tmp/r06-native-cancel-evidence/runner.stdout[0m
+2026-12-08T10:12:53.7332327Z [36;1mcat /tmp/r06-native-cancel-evidence/runner.stderr[0m
+2026-12-08T10:12:53.7332667Z [36;1mexit "$status"[0m
+2026-12-08T10:12:53.7351266Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T10:12:53.7351600Z env:
+2026-12-08T10:12:53.7351899Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T10:12:53.7352190Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T10:12:53.7352444Z ##[endgroup]
+2026-12-08T10:16:18.5432946Z native: baseline pass/green
+2026-12-08T10:16:18.5433673Z r06_br13_confirm_cancelled_candidate: killed/exact-assertion
+2026-12-08T10:16:18.5434060Z native: restored pass/green
+2026-12-08T10:16:18.5434526Z {"ok": true, "checkoutUnchanged": true, "phases": [{"kind": "native", "ok": true, "reason": null}]}
+2026-12-08T10:16:18.5507487Z ##[group]Run ulimit -s 16384
+2026-12-08T10:16:18.5507816Z [36;1mulimit -s 16384[0m
+2026-12-08T10:16:18.5508084Z [36;1mtest -x "$GEOMETRY_CHROME"[0m
+2026-12-08T10:16:18.5508364Z [36;1mmkdir -p /tmp/r06-browser-evidence[0m
+2026-12-08T10:16:18.5508727Z [36;1mgit rev-parse HEAD | tee /tmp/r06-browser-evidence/head-sha.txt[0m
+2026-12-08T10:16:18.5509402Z [36;1mnode --test tests/test_transport_failure_trace.js > /tmp/r06-browser-evidence/transport-controls.stdout 2> /tmp/r06-browser-evidence/transport-controls.stderr[0m
+2026-12-08T10:16:18.5510258Z [36;1mpython3 -m unittest tests.test_bay_repeat_mutation_check > /tmp/r06-browser-evidence/judge-controls.stdout 2> /tmp/r06-browser-evidence/judge-controls.stderr[0m
+2026-12-08T10:16:18.5510813Z [36;1mset +e[0m
+2026-12-08T10:16:18.5511477Z [36;1mpython3 -u tests/bay_repeat_mutation_check.py --kind browser --out /tmp/r06-browser-evidence/mutations > /tmp/r06-browser-evidence/runner.stdout 2> /tmp/r06-browser-evidence/runner.stderr[0m
+2026-12-08T10:16:18.5512114Z [36;1mstatus=$?[0m
+2026-12-08T10:16:18.5512429Z [36;1mprintf '%s\n' "$status" > /tmp/r06-browser-evidence/runner-exit-code.txt[0m
+2026-12-08T10:16:18.5512996Z [36;1mcat /tmp/r06-browser-evidence/runner.stdout[0m
+2026-12-08T10:16:18.5513362Z [36;1mcat /tmp/r06-browser-evidence/runner.stderr[0m
+2026-12-08T10:16:18.5513659Z [36;1mexit "$status"[0m
+2026-12-08T10:16:18.5776607Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-08T10:16:18.5777044Z env:
+2026-12-08T10:16:18.5777293Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T10:16:18.5777587Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T10:16:18.5777837Z ##[endgroup]
+2026-12-08T10:16:18.5869955Z 59f9094691e972309b50dc7abe7e56192ae06908
+2026-12-08T10:41:16.7974485Z browser: baseline pass/green
+2026-12-08T10:41:16.7975298Z r06_browser_omit_checkbox_loses_tuple: killed/exact-assertion
+2026-12-08T10:41:16.7975830Z r06_browser_repeat_archive_downgrade: killed/exact-assertion
+2026-12-08T10:41:16.7977196Z r06_browser_hide_created_owned_rows: killed/exact-assertion
+2026-12-08T10:41:16.7977754Z r06_main_browser_drop_workspace_cutting: killed/exact-assertion
+2026-12-08T10:41:16.7978305Z r06_browser_legacy_member_identity_rejected: killed/exact-assertion
+2026-12-08T10:41:16.7978763Z browser: restored pass/green
+2026-12-08T10:41:16.7979386Z {"ok": true, "checkoutUnchanged": true, "phases": [{"kind": "browser", "ok": true, "reason": null}]}
+2026-12-08T10:41:16.8047759Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-08T10:41:16.8048269Z with:
+2026-12-08T10:41:16.8048622Z   name: r06-browser-mutations-7d047e348b43002b9fd4434639de0d6912dbc542
+2026-12-08T10:41:16.8049261Z   path: /tmp/r06-browser-evidence/
+!/tmp/r06-browser-evidence/**/chrome-profile/**
+/tmp/r06-formal-archive-*/
+/tmp/r06-native-cancel-evidence/
+
+2026-12-08T10:41:16.8049799Z   if-no-files-found: error
+2026-12-08T10:41:16.8050053Z   retention-days: 14
+2026-12-08T10:41:16.8050295Z   compression-level: 6
+2026-12-08T10:41:16.8050577Z   overwrite: false
+2026-12-08T10:41:16.8050817Z   include-hidden-files: false
+2026-12-08T10:41:16.8051072Z env:
+2026-12-08T10:41:16.8051301Z   GEOMETRY_CHROME: /usr/bin/google-chrome
+2026-12-08T10:41:16.8051642Z   GEOMETRY_CHROME_FLAGS: --no-sandbox
+2026-12-08T10:41:16.8051911Z ##[endgroup]
+2026-12-08T10:41:16.9338505Z (node:27747) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T10:41:16.9339507Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T10:41:17.3323115Z With the provided path, there will be 278 files uploaded
+2026-12-08T10:41:17.3328137Z Artifact name is valid!
+2026-12-08T10:41:17.3328517Z Root directory input is valid!
+2026-12-08T10:41:17.7708188Z Beginning upload of artifact content to blob storage
+2026-12-08T10:41:18.3178073Z (node:27747) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-08T10:41:19.4503091Z Uploaded bytes 8388608
+2026-12-08T10:41:19.7394813Z Uploaded bytes 14579813
+2026-12-08T10:41:19.8322932Z Finished uploading artifact content to blob storage!
+2026-12-08T10:41:19.8323611Z SHA256 digest of uploaded artifact zip is db188c25a2d595a24e0b30b633310cf7195cd6bda5012562d4cee63264802641
+2026-12-08T10:41:19.8324604Z Finalizing artifact upload
+2026-12-08T10:41:20.2550045Z Artifact r06-browser-mutations-7d047e348b43002b9fd4434639de0d6912dbc542.zip successfully finalized. Artifact ID 16158283062
+2026-12-08T10:41:20.2551239Z Artifact r06-browser-mutations-7d047e348b43002b9fd4434639de0d6912dbc542 has been successfully uploaded! Final size is 14579813 bytes. Artifact ID is 16158283062
+2026-12-08T10:41:20.2556341Z Artifact download URL: https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48037021827/artifacts/16158283062
+2026-12-08T10:41:20.2726063Z Post job cleanup.
+2026-12-08T10:41:20.2729323Z ##[start-action display=Restore cached CJK font package;id=__7777f69d-422f-4ea6-b68a-5a17955eed85.__actions_cache]
+2026-12-08T10:41:20.2757539Z Post job cleanup.
+2026-12-08T10:41:20.3547689Z Cache hit occurred on the primary key fonts-noto-cjk-noble-1:20230817+repack1-3, not saving cache.
+2026-12-08T10:41:20.3548815Z (node:27761) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T10:41:20.3549528Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T10:41:20.3588386Z ##[end-action id=__7777f69d-422f-4ea6-b68a-5a17955eed85.__actions_cache;outcome=success;conclusion=success;duration_ms=85]
+2026-12-08T10:41:20.3628667Z Post job cleanup.
+2026-12-08T10:41:20.4572083Z (node:27769) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-08T10:41:20.4573164Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-08T10:41:20.4702517Z Post job cleanup.
+2026-12-08T10:41:20.5410374Z [command]/usr/bin/git version
+2026-12-08T10:41:20.5474694Z git version 2.56.1
+2026-12-08T10:41:20.5500343Z Temporarily overriding HOME='/home/runner/work/_temp/6026cc74-5de1-4da0-9e12-bc63a1a775b4' before making global git config changes
+2026-12-08T10:41:20.5501268Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-08T10:41:20.5504951Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/geometry-axiom/geometry-axiom
+2026-12-08T10:41:20.5532733Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-08T10:41:20.5556202Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-08T10:41:20.5945843Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-08T10:41:20.5975453Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-08T10:41:20.6329433Z Cleaning up orphan processes
+2026-12-08T10:41:20.6622020Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684, actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

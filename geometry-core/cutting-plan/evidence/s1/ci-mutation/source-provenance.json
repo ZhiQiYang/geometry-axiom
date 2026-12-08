@@ -1,0 +1,72 @@
+{
+  "schema": "r05-s1-mutation-adoption-provenance/1",
+  "repository": "ZhiQiYang/geometry-axiom",
+  "head": "59f9094691e972309b50dc7abe7e56192ae06908",
+  "run": {
+    "id": 48037241535,
+    "attempt": 1,
+    "event": "workflow_dispatch",
+    "conclusion": "success",
+    "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48037241535"
+  },
+  "verify_job": {
+    "id": 147400804715,
+    "conclusion": "success",
+    "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48037241535/job/147400804715"
+  },
+  "aggregate_artifact": {
+    "id": 16160032256,
+    "name": "mutation-complete-evidence",
+    "bytes": 2626068,
+    "zip_sha256": "dd2ff5021d516df76dcee868f85dab67e27003f9857a8d5a8b19cb3c2eab2c79",
+    "url": "https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48037241535/artifacts/16160032256"
+  },
+  "incoming": {
+    "table_size": 152,
+    "active": 149,
+    "counts": {
+      "killed": 143,
+      "crashed": 1,
+      "survived": 0,
+      "equivalent": 5,
+      "invalid": 0,
+      "stale": 0,
+      "blocked": 0,
+      "retired": 3,
+      "unrun": 0
+    },
+    "binary_bytes_verified": true,
+    "full_table_strict_exit": 0,
+    "ledger_sha256": "bcef897f1e1ecd6e6982115f8636a78123f2dda92d35d0bc0d55d66f610e464b",
+    "summary_sha256": "078900bcefb4e0d1ae5f2fa10710c779124130c608136c4abe514da0dca96fbc"
+  },
+  "original_store_origin": {
+    "path": ".github/evidence/mutations/origins/078900bcefb4e0d1ae5f2fa10710c779124130c608136c4abe514da0dca96fbc.json",
+    "bytes": 11433,
+    "sha256": "078900bcefb4e0d1ae5f2fa10710c779124130c608136c4abe514da0dca96fbc",
+    "git_blob_sha": "0da29f1f149189cdd1d8f2f4fcefbb42a143aa35",
+    "encoding": "utf-8"
+  },
+  "original_store_compressed_ledger": {
+    "path": ".github/evidence/mutations/ledgers/bcef897f1e1ecd6e6982115f8636a78123f2dda92d35d0bc0d55d66f610e464b.json.gz",
+    "bytes": 2644704,
+    "sha256": "2af8fbd09a685ccee69d6741cf5eca86c15b37bc1e3a8b6783425a10595f2d3f",
+    "git_blob_sha": "1700bf6a9b465ced1e98d06e17f56d2953aa778a",
+    "encoding": "base64"
+  },
+  "local": {
+    "binary_bytes_reverified": false,
+    "immutable_store_files_added": 158,
+    "candidates_added": 78,
+    "objects_added": 78,
+    "origins_added": 1,
+    "ledgers_added": 1,
+    "refs_modified": 0
+  },
+  "historical_seed": {
+    "sha256": "0066e4c0f027edfddb0edd4a9d851596a33ff92e4b5abacffd09086bf8b01ad0",
+    "bytes": 13985837,
+    "restored": true,
+    "git_diff_exit": 0
+  }
+}
