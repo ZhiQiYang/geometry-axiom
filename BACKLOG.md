@@ -7,6 +7,15 @@
 - 新增 `tests/diagnostics/r13_model_name_fields_browser.cjs`，以真 App 的範例建立／重開流程準備 1400×900、390×844，短名、100 字元 ASCII／中文與 50 個 emoji。量測文字行框、內層水平溢出、裁切與全文；`BASE_SHORT_JSON` 比較修前短名幾何，未提供時明示沒有比對。
 - **未驗**：本次 Chromium 啟動失敗，系統啟動檔所指的 `/usr/lib/chromium/chromium` 不存在，沒有取得產品斷言紅燈或任何版面量測。CSS 是待真瀏覽器驗證的候選；修前紅、修後綠、逐項撤回、短名版面及正式 CI 均需要維護方重跑，不宣稱 L4 或可合併。
 
+## 2026-12-08 #550 使用者命名文字水平溢出清查（L1；驗證受阻）
+
+- 出處：2026-12-08 使用者獨立任務，交付至 [#550](https://github.com/ZhiQiYang/geometry-axiom/issues/550)。以 `claude/pr549-summary4-1796529398` 的 `972a9675deef2a8eda12f9626878e45646cfd606` 為固定基底，保留 #549 兩輪既有名稱／摘要修正。
+- 範圍：使用者命名欄位及其各個顯示位置；分開記錄正式資料、合法匯入、未提交草稿、原生控制項及 SVG。依實際 UTF-8／UTF-16 上限產生無斷點 ASCII、CJK、emoji，在 1400／390 px 比較元素及容器 scrollWidth/clientWidth、文字行框，以及短名稱修補前後座標。沒有獨立上限的外部檔名只列壓力案例，不冒稱最長。
+- 已回報的兩處：`#smSourceSummary strong` 與 `#smStatus`。P 候選只對這兩個輸出容器加 `overflow-wrap:anywhere`，沒有套用至本工作樹；其餘顯示面的溢出量、修法及短名稱相容性尚未查證，不能宣稱全面修好。
+- 測試候選：`tests/diagnostics/user_name_layout_browser.cjs` 與 `user_name_layout_{reference,surfaces,extras,more}.cjs`。沿既有 R13 真 App 診斷，以真 validator／原生交易／renderer 建立夾具；有使用公開 API 或載入資料的部分均揭露，不當成純 UI L4 驗收。環境啟動失敗以 `blocked`、exit 3 回報，量測通過數為 0，不能算「先紅」或「轉綠」。
+- 本輪 Chromium 本體缺失，官方安裝下載回 403，套件安裝無可用權限；原始輸出隨 #550 交付。需要維護方在可用且獲授權的瀏覽器環境，先跑未套 P 的 T，保留紅燈原件，再逐項套 CSS、重啟同版服務並跑綠燈及短名比較。原生 input/select、prompt 和已在 SVG renderer 截短的字，不能以 CSS 換行宣稱解決。
+- **拿掉或合併了什麼：無。** 候選只修改既有文字的換行方式，沒有新增入口、按鈕、常駐說明或改寫名稱。公理層未改；本輪沒有推碼、合併、刪分支或刪資料，尚未到 L2–L5。
+
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
 
 - issue #507 W7，交付到 #205。開工 main `f9c911cb17028e1fac633f15a0823f839de00ede`；T／P 疊在 Z2 #497 `39a7217d76c6003460fe31f77d857eb6b4ac2b6d`。產品新增 `flat-ceiling/7`，限定明設水平完成面、單一直通樑、無孔矩形與原第二片固定治具偏好；分開判板層／木層，低面逐支維持 /2，高面取原生 R41 兩分量生成，先沿 RC 貼料再承接跨內通長主支。規則、PF-5／R13 介面與未採納的後續轉角政策見 [R03-BEAM-W7.md](geometry-web/docs/R03-BEAM-W7.md)。
