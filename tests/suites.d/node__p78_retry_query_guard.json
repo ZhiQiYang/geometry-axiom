@@ -1,0 +1,22 @@
+{
+  "execution": {
+    "cmd": [
+      "tests/diagnostics/p78_retry_query_guard.cjs"
+    ],
+    "extra_env": {},
+    "kind": "node-script",
+    "label": "tests/diagnostics/p78_retry_query_guard.cjs",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "mode": "exit-code-only"
+  },
+  "files": [
+    "tests/diagnostics/p78_retry_query_guard.cjs"
+  ],
+  "name": "node:p78_retry_query_guard",
+  "order": "new/node__p78_retry_query_guard",
+  "schema": "geometry-native-suite/1"
+}
