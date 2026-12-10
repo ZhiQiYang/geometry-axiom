@@ -421,8 +421,10 @@ class KernelRuntimeTests(unittest.TestCase):
             mutations = (
                 ("from .base import load_candidate", "from .base import load_base as load_candidate",
                  "default-must-not-load-legacy-snapshot"),
-                ("native_loader=load_candidate,\n                              source_graph=True",
-                 "native_loader=lambda *a, **kw: load_candidate(*a, **kw).legacy_snapshot,\n                              source_graph=False",
+                # H3 (c275b90de) binds the default loader to `loader`, which is
+                # load_candidate unless space_panel_fill selects the D63 provider.
+                ("native_loader=loader,\n                              source_graph=True",
+                 "native_loader=lambda *a, **kw: loader(*a, **kw).legacy_snapshot,\n                              source_graph=False",
                  "default-must-not-build-literal-box"),
             )
             for before, after, marker in mutations:
