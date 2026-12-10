@@ -147,7 +147,9 @@ test('R2054_HISTORICAL_CANVAS_VIEW validates the complete registry then keeps th
     const expected=structuredClone(current.golden);
     expected.sections=Object.fromEntries(Object.entries(expected.sections).filter(([id])=>retained.has(id)));
     expected.total=Object.values(expected.sections).reduce((sum,count)=>sum+count,0);
-    assert.deepEqual(view.golden,expected,'R2054_HISTORY_EXACT_COUNTS');
+    // The historical scope also carries the separately reviewed R550 P420
+    // count amendment (train 2, #579); apply that named contract, nothing else.
+    assert.deepEqual(view.golden,require('../geometry-web/canvas_registry.js').projectHistoricalCounts(current,expected),'R2054_HISTORY_EXACT_COUNTS');
     assert.deepEqual(view.plan.shards,current.plan.shards.map(row=>({...row,sections:row.sections.filter(id=>retained.has(id))})),'R2054_HISTORY_EXACT_ORDER');
     assert.deepEqual(view.plan.boundaries,current.plan.boundaries,'R2054_HISTORY_HANDOFF');
     assert.equal(JSON.stringify(current),before,'R2054_HISTORY_INPUT_UNCHANGED');
@@ -162,7 +164,7 @@ test('R2054_NATIVE_HISTORY rejects a fabricated new row with matching cost but n
   const python=process.env.GEOMETRY_PYTHON||(process.platform==='win32'?'python':'python3');
   const run=require('node:child_process').spawnSync(python,['-B','tests/diagnostics/r03_preview_length_registry_probe.py','baseline'],{cwd:root,encoding:'utf8',timeout:60000});
   assert.equal(run.status,1,'R2054_FAKE_COST_MUST_NOT_EXEMPT\n'+run.stdout+run.stderr);
-  assert.match(run.stderr,/ValueError: R386_NATIVE_(?:EXACT_COST_COVERAGE|STALE_SUITE_SOURCE_OR_EXECUTION)|R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY/,'R2054_FAKE_COST_REJECTED_BY_ORIGINAL_LOADER\n'+run.stderr);
+  assert.match(run.stderr,/ValueError: R386_NATIVE_(?:EXACT_COST_COVERAGE|STALE_SUITE_SOURCE_OR_EXECUTION)|R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS: L4_NATIVE_COSTS_MATCH_VERIFIED_REGISTRY$/m,'R2054_FAKE_COST_REJECTED_BY_ORIGINAL_LOADER\n'+run.stderr);
   // P470-1 will adopt a real census and cost. Simulated in memory (not a
   // receipt): the probe must still fail inside the guarded historical test,
   // and pass once that guard is withdrawn, or this test turns vacuous.

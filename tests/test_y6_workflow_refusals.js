@@ -243,7 +243,9 @@ async function spaceHarness(h) {
     esc:value=>String(value??''),requireTimberCapability:()=>assert.fail('Y6_UNSELECTED_TIMBER_CAPABILITY'),requireProfileRunCapability:()=>assert.fail('Y6_UNSELECTED_PROFILE_CAPABILITY')};
   vm.createContext(sandbox);
   const names=['message','contextId','sourceHistoryToken','sameSourceHistory','faceKey','assertSourceHistory','setTab','validProjection','currentProjection','needsProjection','updateActions',
-    'profileReadRevision','checkProfileSource','assertPlanProjection','readInteger','makeInput','metric','wallRequirementMissing','assertWallRequirement','renderResult','preview','assertEditableRecord'];
+    'profileReadRevision','checkProfileSource','assertPlanProjection','readInteger','makeInput','metric','wallRequirementMissing','assertWallRequirement','renderResult','preview','assertEditableRecord',
+    // train 3 (#570 R13): shipped updateActions also refreshes the reconstruction entry controls.
+    'syncReconstructionControls'];
   vm.runInContext(names.map(name=>shipped(source,name)).join('\n')+'\n$("smPreview").onclick=preview;',sandbox);
   current.history_token=sandbox.sourceHistoryToken();sandbox.updateActions();
   return {$,state,requests,sandbox,source:current,document};

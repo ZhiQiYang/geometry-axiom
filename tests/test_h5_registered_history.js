@@ -7,7 +7,8 @@ const r16=require('./diagnostics/r16_canvas_extension.cjs');
 const root=path.resolve(__dirname,'..');
 const loaded=registry.load(root,{allowCandidates:true});
 function input(){return structuredClone({baseline:loaded.baseline,golden:loaded.golden,
-  plan:loaded.plan,extensions:loaded.extensions,drivers:loaded.drivers,assignment:loaded.assignment});}
+  plan:loaded.plan,extensions:loaded.extensions,drivers:loaded.drivers,assignment:loaded.assignment,
+  countAmendments:loaded.countAmendments});}
 function withPeer(count){
   const c=input(),row=structuredClone(c.extensions.find(r=>r.id==='P1231'));
   row.id='P99991';row.assertions=count;row.order={after:[],before:[]};
@@ -20,7 +21,8 @@ test('H5_HISTORY_FUTURE_FRAGMENT preserves independent frozen scope for zero and
     const c=withPeer(count),before=JSON.stringify(c),view=r16.registeredBeforeTouch(c);
     const keep=new Set([...c.baseline.ids,'P1162','P2052']);
     const sections=Object.fromEntries(Object.entries(c.golden.sections).filter(([id])=>keep.has(id)));
-    assert.deepEqual(view.golden,{...c.golden,sections,total:Object.values(sections).reduce((a,b)=>a+b,0)},'H5_HISTORY_EXACT_COUNTS');
+    // Historical scope also applies the reviewed R550 P420 count amendment (#579).
+    assert.deepEqual(view.golden,registry.projectHistoricalCounts(c,{...c.golden,sections,total:Object.values(sections).reduce((a,b)=>a+b,0)}),'H5_HISTORY_EXACT_COUNTS');
     assert.deepEqual(view.plan.shards,c.plan.shards.map(s=>({...s,sections:s.sections.filter(id=>keep.has(id))})),'H5_HISTORY_EXACT_ORDER');
     assert.deepEqual(view.plan.boundaries,c.baseline.plan.boundaries,'H5_HISTORY_HANDOFF');
     assert.equal(JSON.stringify(c),before,'H5_HISTORY_INPUT_UNCHANGED');

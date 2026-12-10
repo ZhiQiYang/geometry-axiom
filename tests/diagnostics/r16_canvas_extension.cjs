@@ -93,8 +93,15 @@ function registeredView(current, retained = [SECTION]) {
   const legacySet = new Set(legacyIds), baseline = current.baseline;
   assert.deepEqual(current.plan.shards.map(row=>row.index), baseline.plan.shards.map(row=>row.index),
     'H5_HISTORY_LEGACY_OWNERS');
+  // A frozen legacy count may differ from the archive only by a separately
+  // reviewed named amendment (R550 P420). projectHistoricalCounts rejects any
+  // amendment inventory other than that exact contract before it is used here.
+  const registry = require('../../geometry-web/canvas_registry.js');
+  registry.projectHistoricalCounts(current, current.golden);
+  const amendments = current.countAmendments || {};
   for (const id of legacyIds)
-    assert.equal(current.golden.sections[id], baseline.golden.sections[id], 'H5_HISTORY_LEGACY_COUNT:' + id);
+    assert.equal(current.golden.sections[id], amendments[id] ? amendments[id].after : baseline.golden.sections[id],
+      'H5_HISTORY_LEGACY_COUNT:' + id);
   for (const shard of current.plan.shards) {
     const old = baseline.plan.shards.find(row=>row.index===shard.index);
     assert.deepEqual(shard.sections.filter(id=>legacySet.has(id)), old.sections, 'H5_HISTORY_LEGACY_ORDER');
