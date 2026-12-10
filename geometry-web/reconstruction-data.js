@@ -155,15 +155,18 @@
     });
   }
   // I63a（:1931）只以精確值檢查相容性，不自定容差；不同基準的位置不相減（D51c :1018）。
-  const comparable=record=>['bottom','top'].every(key=>record.fields[key].basis.kind==='world-z');
   function relationCheck(record){
     const values=relationValues(record);
-    if(values.every(value=>value!==null)&&comparable(record))K.check(...values);
+    if(values.every(value=>value!==null)&&['bottom','top'].every(key=>record.fields[key].basis.kind==='world-z'))K.solve(...values);
   }
   // D51c（:1020）三個已提供值矛盾：只判斷，不拋錯。解析不出值、單位未選或基準不是世界 Z 的值無從比較（D51c :1016、:1018）。
   function relationConflict(record){
-    const values=relationValues(record);
-    return values.every(value=>value!==null)&&comparable(record)&&K.residual(...values).units!==0n;
+    if(!['bottom','top'].every(key=>record.fields[key].basis.kind==='world-z'))return false;
+    const exactValues=relationValues(record);
+    if(exactValues.some(value=>value===null))return false;
+    // 化成同一個十進位刻度的 BigInt 再比，不經浮點。
+    const values=K.common(exactValues).units;
+    return values[0]+values[1]!==values[2];
   }
   function omittedField(record,key,datum){
     const field=record.fields[key];
