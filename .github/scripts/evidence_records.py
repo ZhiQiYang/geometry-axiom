@@ -314,28 +314,62 @@ class OriginalJudge:
                 result[f"{kind}-{index + 1}"] = ids[index::count]
         return result
 
+    @contextlib.contextmanager
+    def reuse_hashes(self):
+        """An explicit scope in which repeated whole-checkout hashes are computed once.
+
+        Opened by _select around its candidate batches and by each evaluate();
+        a nested scope joins the open one. Nothing is reused outside a scope:
+        two separate evaluate() calls share no hash. When the outermost scope
+        ends normally, every reused value is recomputed once by the original
+        function; any difference (the checkout changed inside the scope) is
+        refused, so a stale result can never be served from this cache.
+        """
+        if self.__dict__.get("_hash_scope") is not None:
+            yield
+            return
+        scope = self._hash_scope = {}
+        try:
+            yield
+        finally:
+            self._hash_scope = None
+        self._verify_hash_scope(scope)
+
+    @staticmethod
+    def _verify_hash_scope(scope):
+        changed = [key for key, (value, compute) in scope.items() if compute() != value]
+        _require(not changed, "EVIDENCE_JUDGE_HASH_CHANGED: the checkout changed while the judge was "
+                 "reusing its hashes; refusing the result: " + "; ".join(" ".join(key[:1] + key[2:])
+                                                                          for key in changed[:6]))
+
     def _memo(self, key, compute):
         # Only successful results are kept: a failing hash raises again, exactly as uncached.
-        cache = self.__dict__.setdefault("_whole_checkout_hashes", {})
-        if key not in cache:
-            cache[key] = compute()
-        return cache[key]
+        scope = self.__dict__.get("_hash_scope")
+        if scope is None:
+            return compute()
+        if key not in scope:
+            scope[key] = (compute(), compute)
+        return scope[key][0]
 
     @contextlib.contextmanager
     def _memoized_hashes(self, records):
-        """Reuse the unchanged judge's whole-checkout hashes for this judge's lifetime.
+        """Route the unchanged judge's whole-checkout hashes through the open reuse scope.
 
         tool_hash / compile_hash / oracle_hash and the bridge oracle_hash(m, root)
         reread every tests/*.py, *.c, fixture scene and fragment on each call, once
-        per candidate and per batch. A judge only reads the checkout (stores live
-        elsewhere), so the same inputs give the same bytes: each distinct call is
-        computed once by the original function and its exact result is reused.
+        per candidate and per batch. Inside one reuse_hashes() scope each distinct
+        call is computed once by the original function and its exact result is
+        reused; the scope's end recomputes and compares every one of them.
         Nothing else in the judge is replaced, and the originals are restored.
         """
         mt, bridge = self.mt, None
         if any(isinstance(records.get(m["id"]), dict) and m.get("binary") == "bridge" for m in mt.MUTANTS):
             # The original evaluator runs this same import statement for exactly these records.
-            import mutation_bridge as bridge
+            # If it fails here, nothing is patched and the original raises it at its own point.
+            try:
+                import mutation_bridge as bridge
+            except Exception:
+                bridge = None
         saved = [(mt, name, getattr(mt, name)) for name in ("tool_hash", "compile_hash", "oracle_hash")]
         if bridge is not None:
             saved.append((bridge, "oracle_hash", bridge.oracle_hash))
@@ -354,7 +388,7 @@ class OriginalJudge:
                     try:
                         key = ("bridge_oracle_hash", str(Path(root).resolve()),
                                json.dumps(m["tests"], ensure_ascii=False))
-                    except (KeyError, TypeError, ValueError, OSError):
+                    except (KeyError, TypeError, ValueError, OSError, RuntimeError):
                         return bridge_oracle(m, root)   # unkeyable input: the original decides, uncached
                     return self._memo(key, lambda: bridge_oracle(m, root))
                 bridge.oracle_hash = bridge_oracle_hash
@@ -367,7 +401,7 @@ class OriginalJudge:
         old_path = sys.path[:]
         try:
             sys.path.insert(0, str(self.root / "tests"))
-            with self._memoized_hashes(records):
+            with self.reuse_hashes(), self._memoized_hashes(records):
                 table = self.mt.evaluate_table(self.mt.MUTANTS, records, self.mt.Sources(self.root),
                                               "", self.mt.oracle_hash(), require_execution=True)
             counts = self.mt.tally(table)
@@ -642,11 +676,13 @@ def _select(root, store, judge=None, evaluate=False):
     # files once per historical receipt. The evaluator, not the input directory,
     # decides applicability. Missing IDs remain visible in plan/strict below.
     depth = max((len(items) for items in needs.values()), default=0)
-    for index in range(depth):
-        batch = {rid: items[index]["record"] for rid, items in needs.items() if index < len(items)}
-        table = judge.evaluate(batch)["table"]
-        for rid in batch:
-            needs[rid][index]["effective"] = table.get(rid)
+    # One explicit hash-reuse scope spans the batches; its end recomputes every reused hash.
+    with getattr(judge, "reuse_hashes", contextlib.nullcontext)():
+        for index in range(depth):
+            batch = {rid: items[index]["record"] for rid, items in needs.items() if index < len(items)}
+            table = judge.evaluate(batch)["table"]
+            for rid in batch:
+                needs[rid][index]["effective"] = table.get(rid)
     selected, trace = {}, {}
     for rid, items in choices.items():
         chosen = items[0]
