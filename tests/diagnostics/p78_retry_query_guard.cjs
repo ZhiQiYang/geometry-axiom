@@ -4,6 +4,8 @@
 // Wiring/race judge only: evaluate the real GridTrial.mount options closure.
 // validateDraftPins, stillSame and apiRequest are explicit test doubles. This
 // does not load the App, verify real source-pin semantics, or exercise Chromium.
+// The trial is a read-only query (R32); draft persistence/pin checks belong to
+// formal preview and confirm (R54/D57), so they must not gate the trial query.
 // Usage: node tests/diagnostics/p78_retry_query_guard.cjs [--source FILE] [--json FILE]
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -34,12 +36,6 @@ const report = {
   cases: []
 };
 
-function deferred() {
-  let resolve;
-  const promise = new Promise(done => { resolve = done; });
-  return {promise, resolve};
-}
-
 function extractOptions(source) {
   const start = "GridTrial.mount($('igSourceForm'),";
   assert.equal(source.split(start).length, 2, 'one identifiable production mount is required');
@@ -51,7 +47,7 @@ function extractOptions(source) {
 }
 
 function fixture(compiled, record, hooks = {}) {
-  const s = {mode: 'source'}, owner = {live: true}, connection = {phase: hooks.phase || 'ready'};
+  const s = {mode: 'source', rawError: hooks.rawError || null}, owner = {live: true}, connection = {phase: hooks.phase || 'ready'};
   const calls = record.calls = [];
   const nodes = new Map();
   const context = {
@@ -60,6 +56,8 @@ function fixture(compiled, record, hooks = {}) {
     current: value => value === s,
     validateDraftPins: async value => {
       assert.equal(value, s); calls.push({name: 'validateDraftPins'});
+      // Mirrors the production first line: an unsaved draft (e.g. the 16-draft cap) is an error there.
+      if (s.rawError) throw Error(s.rawError);
       if (hooks.validate) await hooks.validate();
     },
     stillSame: async value => {
@@ -78,6 +76,12 @@ function fixture(compiled, record, hooks = {}) {
   const options = compiled.runInNewContext(context);
   assert.equal(typeof options.query, 'function');
   return {options, owner, connection, calls, query: () => options.query(command, () => owner.live)};
+}
+
+function sentOnce(calls, response) {
+  assert.deepEqual(calls, [{name: 'apiRequest', command, extraArguments: 0}],
+    'the trial must send the original command once, without consulting draft pins or source sameness');
+  assert.equal(response, success);
 }
 
 function noTrial(calls) {
@@ -104,29 +108,6 @@ async function check(name, run) {
   }
 }
 
-async function cancelledDuring(compiled, record, stage) {
-  const entered = deferred(), release = deferred();
-  const h = fixture(compiled, record, {[stage]: async () => {
-    entered.resolve(); await release.promise;
-  }});
-  const settled = Promise.resolve(h.query()).then(
-    response => ({kind: 'settled', response}), error => ({kind: 'threw', error})
-  );
-  try {
-    const first = await Promise.race([
-      entered.promise.then(() => ({kind: 'entered'})), settled
-    ]);
-    assert.equal(first.kind, 'entered', `${stage} must run before trial dispatch`);
-    h.owner.live = false;
-  } finally {
-    release.resolve();
-  }
-  const outcome = await settled;
-  if (outcome.kind === 'threw') throw outcome.error;
-  record.response = outcome.response;
-  noTrial(h.calls);
-}
-
 async function main() {
   const sourceBytes = fs.readFileSync(sourcePath);
   report.sourceSha256 = sha256(sourceBytes);
@@ -134,19 +115,17 @@ async function main() {
   report.optionsSha256 = sha256(optionsSource);
   const compiled = new vm.Script(`(${optionsSource})`, {filename: sourcePath + ':GridTrial.mount-options'});
 
-  await check('source pins reject: no trial, nontransport error', async record => {
+  await check('draft pins would reject: trial still sent unchanged', async record => {
     const h = fixture(compiled, record, {validate: async () => { throw Error('stub source pins changed'); }});
-    const r = record.response = await h.query();
-    noTrial(h.calls);
-    assert.equal(r.ok, false); assert.equal(r.transport, false);
-    assert.equal(r.error, 'stub source pins changed');
+    sentOnce(h.calls, record.response = await h.query());
   });
-  await check('stillSame rejects: no trial, nontransport error', async record => {
+  await check('source definition changed: trial still sent unchanged', async record => {
     const h = fixture(compiled, record, {stillSame: async () => { throw Error('stub source definition changed'); }});
-    const r = record.response = await h.query();
-    noTrial(h.calls);
-    assert.equal(r.ok, false); assert.equal(r.transport, false);
-    assert.equal(r.error, 'stub source definition changed');
+    sentOnce(h.calls, record.response = await h.query());
+  });
+  await check('unsaved draft at cap: trial still sent unchanged', async record => {
+    const h = fixture(compiled, record, {rawError: '未完成的網格草稿已有 16 份（上限），這份輸入沒有保存。請先完成或捨棄其中一份。'});
+    sentOnce(h.calls, record.response = await h.query());
   });
   await check('offline connection uses existing api transport gate', async record => {
     const h = fixture(compiled, record, {phase: 'error'});
@@ -155,18 +134,17 @@ async function main() {
     assert.equal(h.calls.length, 1);
     assert.equal(h.calls[0].name, 'apiRequest'); assert.equal(h.calls[0].command, command);
   });
-  await check('owns expires during source-pin await: no trial', record =>
-    cancelledDuring(compiled, record, 'validate'));
-  await check('owns expires during stillSame await: no trial', record =>
-    cancelledDuring(compiled, record, 'stillSame'));
+  await check('owns already expired: no trial, nontransport cancel', async record => {
+    const h = fixture(compiled, record);
+    h.owner.live = false;
+    const r = record.response = await h.query();
+    noTrial(h.calls);
+    assert.equal(h.calls.length, 0);
+    assert.equal(r.ok, false); assert.notEqual(r.transport, true);
+  });
   await check('valid current source sends original command once', async record => {
     const h = fixture(compiled, record);
-    const r = record.response = await h.query();
-    assert.equal(r, success);
-    assert.deepEqual(h.calls, [
-      {name: 'validateDraftPins'}, {name: 'stillSame'},
-      {name: 'apiRequest', command, extraArguments: 0}
-    ]);
+    sentOnce(h.calls, record.response = await h.query());
   });
   report.passed = report.cases.filter(row => row.status === 'pass').length;
   report.failed = report.cases.filter(row => row.status === 'fail').length;

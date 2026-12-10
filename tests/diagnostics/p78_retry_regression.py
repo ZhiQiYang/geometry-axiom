@@ -6,7 +6,7 @@ No test-runner registration or historical golden count is changed here.
 """
 import argparse
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[2]
 # Execute the exact app capture guard in the isolated browser; the rest of app.js
@@ -27,7 +27,7 @@ SETUP = '''() => {
   const redraw=()=>{if(!fixture.alive)return;view.replaceChildren();trial.render({svg,label:(p,x,y,t,a)=>{svg('text',{x,y,...a},p).textContent=t;},plot:view,px:x=>x,py:y=>y,scale:1},'grid-system 0 name-hex 41 main-along none u repeat 0 600 v repeat 0 400','', 'fixture-source');};
   const trial=GridTrial.mount(document.getElementById('host'),{
     view,current:()=>fixture.alive&&dialog.open,redraw,point:()=>[0,0],inPlot:()=>true,fit:()=>{},
-    query:async cmd=>{fixture.calls.push(cmd);if(fixture.reply==='transport'){connection.phase='error';return {ok:false,transport:true,error:'fixture abort'};}if(fixture.reply==='capacity')return {ok:false,code:'QUERY_CAPACITY'};return exact;},
+    query:async cmd=>{fixture.calls.push(cmd);if(connection.phase!=='ready')return {ok:false,transport:true,error:'fixture gate: 無法連上服務'};if(fixture.reply==='transport'){connection.phase='error';return {ok:false,transport:true,error:'fixture abort'};}if(fixture.reply==='capacity')return {ok:false,code:'QUERY_CAPACITY'};return exact;},
     recover:async()=>{fixture.recoveries++;if(fixture.hold)await new Promise(r=>fixture.release=r);if(fixture.recoverReady)connection.phase='ready';return fixture.recoverReady;}
   });
   fixture.redraw=redraw;fixture.dispose=()=>{fixture.alive=false;trial.dispose();dialog.close();};
@@ -100,6 +100,25 @@ def exercise(page, keyboard):
     page.evaluate('fixture.dispose();fixture.release()')
     page.wait_for_timeout(300)
     require(page.evaluate('fixture.calls.length===1'), 'P78_DISPOSED_GENERATION_NOT_REPLAYED')
+    # Input edited while recovery is held: that new trial hits the offline gate.
+    # Once recovery is ready, the current input must be queried without another press.
+    setup(page)
+    page.evaluate('fixture.hold=true;fixture.reply="exact"')
+    retry.click()
+    page.wait_for_function('fixture.release !== null', timeout=5000)
+    page.locator('#igTrialWidth').fill('1200')
+    page.wait_for_function('fixture.calls.length===2', timeout=5000)
+    state(page, 'error')
+    page.evaluate('fixture.release()')
+    try:
+        page.wait_for_function("document.getElementById('igTrial').dataset.trialState==='ready'", timeout=3000)
+    except PlaywrightTimeout:
+        pass  # judged by the named assertion below
+    calls=page.evaluate('fixture.calls.slice()')
+    note=page.locator('#igTrialNote').text_content()
+    require(len(calls)==3 and calls[2]==calls[1] and calls[2]!=calls[0] and page.evaluate('fixture.recoveries===1')
+            and not retry.is_visible() and '無法連上' not in note and page.locator('#igTrialWidth').input_value()=='1200',
+            'P78_CHANGED_INPUT_REQUERIED_AFTER_RECOVERY', {'calls':calls,'note':note,'state':page.evaluate("document.getElementById('igTrial').dataset.trialState")})
 
 
 def main():

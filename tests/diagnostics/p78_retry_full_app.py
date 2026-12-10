@@ -14,7 +14,12 @@ not a reproduction or explanation of the historical natural P78 timeout.
 --action cancel checks real Tab/Escape after the failure and retains the draft.
 --action stale creates a native source, edits its name through the UI, then
 injects a legal external preview/confirm changing the source from 600 to 700 mm.
-The retry must reject that stale base without changing the retained raw draft.
+The trial is a read-only query (R32), not a formal preview (R54/D57): the retry
+must query the current inputs as before and become ready, without writing the
+World or the retained raw draft.
+--action stale-direct and --action draft-limit hold no reply (no fault). They
+check that the trial behaves as before #572: an externally updated source, or an
+unsaved 17th draft (16-draft cap), must not block the read-only trial query.
 --width 1400 or 390 narrows a diagnostic; omit it for both required viewports.
 
 The test uses real clicks / Enter, with 1400x1000 and 390x844 viewports. Every
@@ -102,6 +107,45 @@ APP_VALUE = r"""async() => {
 }"""
 
 
+NO_FAULT=("stale-direct","draft-limit")
+
+
+async def external_source_change(context,url,case_dir,source_id,before,emit,check):
+    definition=f"grid-system {source_id} name-hex 503738 main-along none u repeat 0 700 v repeat 0 400"
+    preview=await (await context.request.post(url+"api",data={"cmd":"line preview "+definition})).json()
+    save(case_dir/"external-preview.json",preview)
+    if not preview.get("preview",{}).get("valid"):
+        raise RuntimeError("P78_EXTERNAL_FIXTURE_PREVIEW_INVALID: "+json.dumps(preview,ensure_ascii=False))
+    command="line confirm "+str(preview["preview"]["token"])
+    external_change=await (await context.request.post(url+"api",data={"cmd":command})).json()
+    emit("injection.external-source-change",command=command,result=external_change)
+    check("P78_EXTERNAL_SOURCE_CHANGED",external_change.get("ok"),external_change)
+    dump=await (await context.request.post(url+"api",data={"cmd":"dump"})).json()
+    engineering=await (await context.request.post(url+"api",data={"cmd":"engineering-read"})).json()
+    external={"dump":dump.get("text"),"nativeRevision":engineering.get("revision")}
+    save(case_dir/"after-external.json",external)
+    check("P78_EXTERNAL_IS_DIFFERENT_WORLD",external["dump"]!=before["dump"] and "u repeat 0 700" in external["dump"],external)
+    return external
+
+
+async def make_draft_cap(page,emit):
+    # 16 new-source opens/closes keep 16 unsaved-source drafts (MAX_GRID_DRAFTS).
+    for i in range(16):
+        if not await page.locator("#btnNewGridSystem").is_visible():
+            await page.locator("#toggleLeft").click()
+        await page.locator("#btnNewGridSystem").click(timeout=10000)
+        await page.wait_for_function("document.getElementById('infiniteGridWorkspace')?.open||document.getElementById('gridDraftChooser')?.open",timeout=15000)
+        if await page.evaluate("!!document.getElementById('gridDraftChooser')?.open"):
+            await page.locator("#gridDraftChooser button",has_text="建立新來源").click()
+        await page.wait_for_function("document.getElementById('infiniteGridWorkspace')?.open&&document.getElementById('igTrialEnabled')&&!document.getElementById('infiniteGridWorkspace').classList.contains('ig-busy')",timeout=15000)
+        await page.wait_for_timeout(300)
+        await page.locator("#igClose").click()
+        await page.wait_for_function("!document.getElementById('infiniteGridWorkspace')?.open",timeout=15000)
+    count=await page.evaluate("ReferenceWorkspace.readGridDrafts().drafts.length")
+    emit("fixture.draft-cap",drafts=count)
+    return count
+
+
 async def run_case(browser, url, out, width, height, action):
     case_dir=out/f"{width}x{height}"
     case_dir.mkdir()
@@ -114,6 +158,7 @@ async def run_case(browser, url, out, width, height, action):
     context=await browser.new_context(viewport={"width":width,"height":height})
     page=await context.new_page()
     page.on("pageerror",lambda error: errors.append(str(error)))
+    page.on("dialog",lambda dialog: asyncio.ensure_future(dialog.accept()))
     started=time.monotonic()
     def emit(event, **data):
         row={"event":event,"seconds":time.monotonic()-started,**data}
@@ -144,7 +189,7 @@ async def run_case(browser, url, out, width, height, action):
             parsed=json.loads(body)
             replies.append(parsed)
             save(case_dir/("withheld-native-reply.json" if index==1 else f"native-reply-{index}.json"),parsed)
-            if index!=1:
+            if index!=1 or action in NO_FAULT:
                 emit("trial.native-reply",index=index,status=reply.status,ok=parsed.get("ok"),exact=parsed.get("exact"),mode=parsed.get("mode"))
                 await route.fulfill(response=reply,body=body)
                 return
@@ -165,18 +210,24 @@ async def run_case(browser, url, out, width, height, action):
     try:
         await page.goto(url,wait_until="load")
         await page.wait_for_function("typeof connection==='object'&&connection.phase==='ready'",timeout=30000)
-        if action=="stale":
+        if action in ("stale","stale-direct"):
             fixture=f"line grid-system {source_id} name-hex 503738 main-along none u repeat 0 600 v repeat 0 400"
             created=await page.evaluate("async fixture=>{const result=await apiRequest(fixture.command);if(result.ok){await renderObjects();centerOnNode('grid-system',fixture.id);}return result;}",{"command":fixture,"id":source_id})
             emit("fixture.native-source",command=fixture,result=created)
             check("P78_STALE_FIXTURE_CREATED",created.get("ok"),created)
             await page.locator(f'.ocard[data-kind="grid-system"][data-id="{source_id}"]').dblclick()
         else:
+            if action=="draft-limit":
+                count=await make_draft_cap(page,emit)
+                check("P78_DRAFT_CAP_FIXTURE",count==16,count)
             if not await page.locator("#btnNewGridSystem").is_visible():
                 await page.locator("#toggleLeft").click()
             await page.locator("#btnNewGridSystem").click(timeout=10000)
+            if action=="draft-limit":
+                await page.wait_for_function("document.getElementById('gridDraftChooser')?.open",timeout=15000)
+                await page.locator("#gridDraftChooser button",has_text="建立新來源").click()
         await page.wait_for_function("document.getElementById('infiniteGridWorkspace')?.open&&document.getElementById('igTrialEnabled')",timeout=15000)
-        if action=="stale":
+        if action in ("stale","stale-direct"):
             # A real UI name edit establishes the raw draft/baseRef whose
             # accepted source pin must survive the injected external mutation.
             await page.locator("#igName").fill("P78 草稿")
@@ -185,6 +236,31 @@ async def run_case(browser, url, out, width, height, action):
         await page.evaluate("window.__p78Owner={dialog:document.getElementById('infiniteGridWorkspace'),trial:document.getElementById('igTrial'),context:ReferenceWorkspace.context(),frame:ReferenceWorkspace.history.frame}")
         before=await page.evaluate(APP_VALUE)
         save(case_dir/"before.json",before)
+        if action in NO_FAULT:
+            external=None
+            if action=="stale-direct":
+                external=await external_source_change(context,url,case_dir,source_id,before,emit,check)
+            else:
+                note=await page.evaluate("document.getElementById('igDraftNote')?.textContent")
+                emit("fixture.draft-note",note=note)
+                check("P78_DRAFT_CAP_UNSAVED",note and "上限" in note,note)
+            await page.locator("#igTrialEnabled").click()
+            await page.wait_for_function("['ready','error'].includes(document.getElementById('igTrial')?.dataset.trialState)",timeout=30000)
+            await page.wait_for_timeout(500)
+            state=await page.evaluate(UI_STATE)
+            save(case_dir/"trial-state.json",state)
+            name="P78_STALE_DIRECT_TRIAL_READY" if action=="stale-direct" else "P78_DRAFT_LIMIT_TRIAL_READY"
+            check(name,state["trial"]=="ready" and state["ghosts"]>0 and len(queries)==1 and (state["retry"] is None or state["retry"]["hidden"]),{"state":state,"queries":queries})
+            after=await page.evaluate(APP_VALUE)
+            save(case_dir/"after.json",after)
+            if external:
+                check("P78_STALE_DIRECT_NO_WORLD_WRITE",all(after[k]==external[k] for k in ["dump","nativeRevision"]),{"afterExternal":external,"after":{k:after[k] for k in external}})
+            else:
+                check("P78_DRAFT_LIMIT_NO_WORLD_WRITE",all(after[k]==before[k] for k in ["dump","nativeRevision"]),{"before":before,"after":after})
+            check("P78_NO_LOCAL_WRITE",all(after[k]==before[k] for k in ["project","history","draft"]),{"before":before,"after":after})
+            check("P78_NO_JS_EXCEPTIONS",not errors,errors)
+            result.update(passed=True,queries=len(queries),trial=state["trial"],ghosts=state["ghosts"])
+            return result
         await page.locator("#igTrialEnabled").click()
         await page.wait_for_function("document.getElementById('igTrial')?.dataset.trialState==='error'&&connection.phase==='error'",timeout=21000)
         failure=await page.evaluate(UI_STATE)
@@ -197,20 +273,7 @@ async def run_case(browser, url, out, width, height, action):
         check("P78_FAILED_TRIAL_NO_GHOSTS",failure["ghosts"]==0,failure["ghosts"])
         external=None
         if action=="stale":
-            definition=f"grid-system {source_id} name-hex 503738 main-along none u repeat 0 700 v repeat 0 400"
-            preview=await (await context.request.post(url+"api",data={"cmd":"line preview "+definition})).json()
-            save(case_dir/"external-preview.json",preview)
-            if not preview.get("preview",{}).get("valid"):
-                raise RuntimeError("P78_EXTERNAL_FIXTURE_PREVIEW_INVALID: "+json.dumps(preview,ensure_ascii=False))
-            command="line confirm "+str(preview["preview"]["token"])
-            external_change=await (await context.request.post(url+"api",data={"cmd":command})).json()
-            emit("injection.external-source-change",command=command,result=external_change)
-            check("P78_EXTERNAL_SOURCE_CHANGED",external_change.get("ok"),external_change)
-            dump=await (await context.request.post(url+"api",data={"cmd":"dump"})).json()
-            engineering=await (await context.request.post(url+"api",data={"cmd":"engineering-read"})).json()
-            external={"dump":dump.get("text"),"nativeRevision":engineering.get("revision")}
-            save(case_dir/"after-external.json",external)
-            check("P78_EXTERNAL_IS_DIFFERENT_WORLD",external["dump"]!=before["dump"] and "u repeat 0 700" in external["dump"],external)
+            external=await external_source_change(context,url,case_dir,source_id,before,emit,check)
         if action=="cancel":
             focused=await page.evaluate("document.activeElement?.id")
             await page.keyboard.press("Tab")
@@ -252,14 +315,14 @@ async def run_case(browser, url, out, width, height, action):
             await retry.click()
         await page.wait_for_function("connection.phase==='ready'",timeout=20000)
         if action=="stale":
-            # Wait for recovery and its pin validation to settle, with an
-            # explicit bound. A ready result is a product failure here.
+            # The read-only trial is not a formal preview: after recovery it
+            # queries the unchanged current inputs once and shows the result.
             await page.wait_for_function("document.getElementById('igTrial')?.dataset.trialState!=='pending'&&!document.getElementById('igTrialRetry')?.disabled",timeout=20000)
             if pending:
                 await asyncio.gather(*tuple(pending),return_exceptions=True)
             state=await page.evaluate(UI_STATE)
             save(case_dir/"stale-state.json",state)
-            check("P78_STALE_SOURCE_REFUSED",state["trial"]=="error" and state["ghosts"]==0 and len(queries)==1 and state["retry"]["hidden"] and any(word in state["note"] for word in ["來源","變更","遺失"]),{"state":state,"queries":queries})
+            check("P78_STALE_SOURCE_TRIAL_READY",state["trial"]=="ready" and state["ghosts"]>0 and len(queries)==2 and queries[0]==queries[1] and state["retry"]["hidden"],{"state":state,"queries":queries})
             after=await page.evaluate(APP_VALUE)
             save(case_dir/"after.json",after)
             check("P78_STALE_RAW_DRAFT_RETAINED",after["draft"]==before["draft"],{"before":before["draft"],"after":after["draft"]})
@@ -326,7 +389,7 @@ def main():
     parser.add_argument("--out",required=True,type=Path)
     parser.add_argument("--browser",required=True,type=Path)
     parser.add_argument("--native-dir",type=Path,default=Path(tempfile.gettempdir())/"p78-retry-native")
-    parser.add_argument("--action",choices=["retry","cancel","stale"],default="retry")
+    parser.add_argument("--action",choices=["retry","cancel","stale","stale-direct","draft-limit"],default="retry")
     parser.add_argument("--width",type=int,choices=[1400,390],help="omit to run both required viewports")
     args=parser.parse_args()
     args.out=args.out.resolve();args.browser=args.browser.resolve()
