@@ -30,6 +30,16 @@ App 先恢復同服務的編輯 Web Lock，再執行 `preview-recover-exclusive`
 原生命令只丟棄獨占候選，不轉交 token、不改正式 World、定義、ID 狀態或歷史，也不清 soft preview。
 正常表單仍使用原 token／ownerKey 精確取消。
 
+## 依據與授權
+
+排他候選（R03、角材編輯、互頂、PF-6、PF-4B 快照）待確認時，新的預覽一律回 `PENDING`，第一份仍可確認。
+main 上原生同樣只有一個候選槽，但角材編輯的第二次預覽會取代第一份；本片改成先到的保留、後到的被拒。
+
+- 這是宿主層的排程，不是條文要求。I8／I8a 規定只能確認看過的那一份、確認時不得換成另一份；沒有規定第二次預覽要被拒還是取代。條文既不要求也不禁止獨占。
+- 條文規定的結果沒有變：只有看過的那份能確認，World 只在確認時改變。R56「有未確認預覽不是拒絕啟用的理由」照舊成立。
+- 使用者授權：2026-12-10 獨立複審查過 `決策佇列.md`、`需求帳.md`、`BACKLOG.md` 與 #498、#516、#562、#382、#128 的留言，沒有找到使用者對這個政策的指定。本片不宣稱它是使用者指定的。
+- 真 App（1400 與 390）上，互頂與一般角材編輯兩個方向在 main 與本片的每一步結果與 API 序列相同，表單流程走不到原生 `PENDING`。跨工作區的交錯（角材編輯與 R03／PF-6／PF-4B 之間）沒有在真 App 走過。
+
 `prepareExternalPreview({kind,owner})` 先核本機狀態，等待 R14 的
 `InfiniteGridWorkspace.retireForExternalPreview()`，再核 context、frame、project/native revision 與 session。
 等待期間不取得新 lease。HTTP 前第二次核對必須收到同一個 owner 物件，kind 相同不足以授權。

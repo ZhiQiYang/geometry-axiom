@@ -393,8 +393,9 @@ class BoundaryPairHostNative(unittest.TestCase):
         self.assertEqual(before, self.snapshot(), 'R17_HOST_FOREIGN_PENDING_PRESERVED')
         self.ok('timber-edit-confirm ' + str(token))
         # #531 M531-1 曾把「第二次角材編輯預覽取代第一份」當觀察值釘住（未決定政策）。
-        # #562 H4-01 依 I8a（公理層.md:1313「不得靜默換成另一份候選」、:1297 只能提交
-        # 同一候選）改為獨占：第一份待確認時，第二次預覽回 PENDING、不寫入，第一份仍可確認。
+        # #562 H4-01 改為獨占：第一份待確認時，第二次預覽回 PENDING、不寫入，第一份仍可確認。
+        # 依據是宿主層仲裁（tests/H4-ARBITRATION.md「依據與授權」），不是條文：I8a 管的是
+        # 確認時不得換成另一份候選，沒有規定第二次預覽要被拒還是取代第一份。
         first = self.ordinary_preview(26)
         marker = 'TX_TIMBER_EDIT_REPREVIEW_REFUSED_WHILE_OWN_PENDING: '
         self.assertTrue(first.get('ok') and first['preview']['valid'], marker + repr(first)[:300])
