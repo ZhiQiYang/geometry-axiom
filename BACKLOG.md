@@ -1,5 +1,19 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-10 NSN：native 分片六片改十二片（時間預算；疊在列車三上）
+
+- 依據：`決策佇列.md` 🔒 2026-11-02「native job 拆成並行、不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。
+- 原因：R378 預算 `max(片負載)+120000+30000 < 1200000` 在六片下，自列車四段三起放不下（段三 head `8488669b` 成本集六片 1275.9 s，整疊包絡總和約 7.6–7.8 M ms，大於 6×1050 s）。整疊再加 #567 九套按高估，九片 1255.5 s（下界 1211.2 s）也放不下，十二片 1024.7 s。
+- 改動：
+  - `tests/native_shards.py`：`CI_SHARD_COUNT = 12`（片數單一來源）；envelope 退路由 `count == 6` 改為 `count >= 6`，三片／四片凍結回放不變；反證用的規劃快取（鍵含規劃器程式碼指紋）。
+  - `.github/workflows/integration-tests.yml`：matrix 1–12、`native (i/12)`、`max-parallel 12`、`--shard i/12`、`--parts 12`。
+  - `tests/test_unittest_runner.py`：五處接線由 `CI_SHARD_COUNT` 推導並釘住；R378 六片區塊凍結為 fixture；envelope 退路、規劃快取隔離、重複片號收據測試。`tests/native_sharding_mutation_check.py` 共 14 組 NSN 具名反證（81 組全 0/1/0）。
+  - coverage 反證本機整疊規模 775.1 s → 206.2 s，換算 CI 約 141–155 s（5 分鐘上限不變）。
+  - 審查後續（同日）：快取鍵加入 `native_shards.py` 整檔 sha256（CRLF→LF）、函式預設值與被替換的內建函式；讀回時驗證是這批套件的合法分配且各片負載／最大負載與記錄一致；快取改放系統暫存目錄、開始清空、結束刪除，不隨產物上傳；`CI_SHARD_COUNT == 12` 獨立值釘。新增 10 組 NSN 反證（共 24 組 NSN、91 組全 0/1/0）。殘餘風險（自洽但較差的偽造分配會被採用）寫在 `tests/NATIVE-SHARDING.md`。
+- 不變：35 分鐘、1200 s 收據上限、120 s／30 s 扣除、coverage 5 分鐘、子程序 60 秒、並行 2；成本收據與 `planning_upper_ms` 未動；沒有略過測試。非 UI 變更，不涉及 UI 減重。
+- 待維護方：Mutation evidence 與 Architecture evidence 重產；若 required checks 用 `native (i/6)` 列管，要改成十二個 `native (i/12)`（未查證）。
+- 層級：L2（未進 main）。
+
 ## 2026-12-10 裁切對話框與方案表的派生宿主名稱（列車三，使用者回報「承載面 2 沒建過」）
 
 - 依據：D4（`公理層.md:124`）衍生承載面保存來源 D42 試排 id；D42（:867）試排保存完成面 id；D41（:851）完成面保存 D3 邊界引用。原生 `scheduleScopes` 已逐筆宣告這條鏈。#555 只改了料單列與左欄（「面 1 的鋪排（承載面 2）」），裁切對話框與方案表仍寫「承載面 2」／「2」。

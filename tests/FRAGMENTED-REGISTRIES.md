@@ -57,9 +57,9 @@ python3 -B tests/run_all.py --build --only py:test_gdi_contract
 
 修訂寫在 `tests/registry-evidence/native-amendments/<套件鍵>.json`，一個 suite 一檔（同一 suite 被兩張 PR 修訂就是真衝突，要正常合流）。只准改 `expected.count`、**增加** `needs`、`timeout`、`label`；改 kind、cmd、files、extra_env、needs_node、order、mode、unit 一律 `R386_NATIVE_AMENDMENT_FIELD`。要換執行方式就新增一個新 suite。目前不支援退休既有 suite；真的需要時要擴充這個具名修訂流程並另外審查。
 
-## native 六片
+## native 分片（原六片，NSN 起十二片）
 
-遷移讀當前 checkout 的真 `build_suites()` 與 expected，不把開工時的名單硬寫進工具。舊 suite 保留原執行順序，新增 suite 按穩定識別碼排序。六片繼續用原多情境、有界交換規劃器；完整四輪觀測保留為四個不同情境，不平均掉慢 runner，片內仍保留 runner 原順序。
+遷移讀當前 checkout 的真 `build_suites()` 與 expected，不把開工時的名單硬寫進工具。舊 suite 保留原執行順序，新增 suite 按穩定識別碼排序。分片繼續用原多情境、有界交換規劃器；完整四輪觀測保留為四個不同情境，不平均掉慢 runner，片內仍保留 runner 原順序。
 
 開工基底的 `native_shard_timings.json` 和三份追加證據保留原路徑，原 bytes 另存內容定址來源。工具也辨識後續已採納的 `native_shard_added_receipts.json` v1，沿用其原 count-mode／exit／來源／margin 條件；不是把來源數固定成四個。新增 suite 不再改這些歷史檔或 loader 常數。歷史 scalar 三片重播的預設權重只屬原歷史測法；正式六片遇到未量測 suite 必須拒絕，不能用 1000 ms 補值。
 
@@ -81,7 +81,7 @@ main #438（R03）新增的 `native_shard_added_evidence_r03.json` 是另一種�
    python3 -B tests/native_registry.py --init-suite node:example_script --kind node-script --file tests/example_script.js
    ```
    unittest／node-test 的 expected 是 `pending-ci-census`；python-script／node-script 直接是 `exit-code-only`，cmd 由工具固定成「執行該檔」，不能自行加別的指令。
-2. **本機只能量測，不能驗收。** `python3 -B tests/run_all.py --build --measure-suite EXACT_NAME --report OUT.json` 能讀 pending；正式 runner、六片、complete 都拒絕 pending 與沒有成本的 suite（`R386_NATIVE_EXACT_EXPECTED`／`R386_NATIVE_EXACT_COST_COVERAGE`）。
+2. **本機只能量測，不能驗收。** `python3 -B tests/run_all.py --build --measure-suite EXACT_NAME --report OUT.json` 能讀 pending；正式 runner、各片、complete 都拒絕 pending 與沒有成本的 suite（`R386_NATIVE_EXACT_EXPECTED`／`R386_NATIVE_EXACT_COST_COVERAGE`）。
 3. **在 CI 真量測。** 推送分支後，派發 `Native suite measurement`，ref 選你的分支，`suite` 填完整名稱。需要 #434 已在 main（見上方前提 1）。artifact 名稱是 `native-suite-measurement`，ZIP 內的 report 成員是 `report.json`。report 是 `acceptance=false`，不是六片全過。
 4. **導入（由 grokbot 或本機 Claude 做，見上方前提 2）。** 四個 ID 從該 run 取得：run id、量測 job id、artifact id；`--planning-upper-ms` 必須嚴格大於 report 裡的實測毫秒且小於 1200000，是規劃上界，不是實測。`--out` 必須是 checkout 外的新空目錄。
    ```bash
@@ -257,8 +257,8 @@ apply 先在完整來源副本覆蓋候選並驗原守門，再核來源未變�
 
 ## CI、path scope、相關補丁
 
-- native 仍六片、max-parallel 6、各 35 分鐘；原 receipt verifier 檢完整互斥。新基礎設施契約測試是 workflow 明確跑、記錄計數/log 的獨立 gate，不冒充有成本的新 native suite。
-- `registry-contract` 在自己的 5 分鐘 job 執行完整 `check --self-test`，以 Node 24、兩層 Git 歷史與原 sparse 排除讀取來源，保存原 `registry-contract.json`。`native-complete` 的原反證、archive 與六片收據核對仍共用原 5 分鐘；它等待 native 和 registry 兩邊，並明確要求 registry 結果為 success，因此 `always()` 不會把失敗、取消或略過的新 gate 隱藏成綠燈。新 job 不占用原 coverage 的驗證預算，也不改六片或八組 browser 排程。
+- native 原為六片、max-parallel 6；NSN（2026-12-10）起十二片（`CI_SHARD_COUNT`）、max-parallel 12，仍各 35 分鐘；原 receipt verifier 檢完整互斥。新基礎設施契約測試是 workflow 明確跑、記錄計數/log 的獨立 gate，不冒充有成本的新 native suite。
+- `registry-contract` 在自己的 5 分鐘 job 執行完整 `check --self-test`，以 Node 24、兩層 Git 歷史與原 sparse 排除讀取來源，保存原 `registry-contract.json`。`native-complete` 的原反證、archive 與各片收據核對仍共用原 5 分鐘；它等待 native 和 registry 兩邊，並明確要求 registry 結果為 success，因此 `always()` 不會把失敗、取消或略過的新 gate 隱藏成綠燈。新 job 不占用原 coverage 的驗證預算，也不改 native 片數或八組 browser 排程。
 - canvas 仍兩片，原八組 browser、各 job 時限、complete 5 分鐘、child 60 秒及既有 assertions 不變。新收集 workflow 只取真量測，不取代完整驗收。
 - 純 native suite/cost/原件仍只需 native；canvas module／片段／原件、共同 layout/migrator 與 architecture 來源片段觸發完整 browser 路徑。未知、刪除、分類失敗、main push 保持原保守規則。
 - 11/15 issue #386 四路 browser／native 單次建置補丁負責排程及 binary 傳遞，本片負責 registry。`build_suites()`、`load_expected()` 預設介面保留，build producer 的 needs 聯集仍從真 registry 取。兩份文字補丁需一次 `run_all.py`／workflow 接線合流，不能稱任意套用順序零衝突。本片不另改四路排程或 binary archive 協定。
