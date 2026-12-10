@@ -63,8 +63,9 @@ test('PF5_INTAKE_CEILING_COPY_EXACT_FRAME_AND_SINGLE_TRANSACTION',async()=>{
   assert.equal(dispatched,0,'PF5_INTAKE_RECHECK_BEFORE_WRITE');
 
   const s={snapshot:{finishSurfaces:[]},ids:{finishSurface:7},spaceFace:{frame:source.frame}};
-  const placementHelpers=excerpt('panel-fill-workspace.js','  const axisWord=','  const parameters=');
-  vm.runInNewContext(placementHelpers+excerpt('panel-fill-workspace.js','  function selectFinish(','  function selectFill(')+'\nselectFinish(s,"new");',
+  // 列車三已依決策包第 6 題第 2 項拿掉普通面的放置預填 helper；這裡只核對停用中的 spaceFace 值。
+  assert.equal(fs.readFileSync(path.join(web,'panel-fill-workspace.js'),'utf8').indexOf('  const axisWord='),-1,'PF5_INTAKE_NO_ORDINARY_PLACEMENT_HELPERS');
+  vm.runInNewContext(excerpt('panel-fill-workspace.js','  function selectFinish(','  function selectFill(')+'\nselectFinish(s,"new");',
     {s,list:v=>Array.isArray(v)?v:[],A:{definition:value=>value},clone,finishRecords:value=>value.snapshot.finishSurfaces,selectFill(){}});
   assert.deepEqual(clone([s.draft.origin,s.draft.U,s.draft.V,s.draft.N]),[['17','-23','2800'],'+X','+Y','+Z'],'PF5_INTAKE_FORM_EXACT_FRAME');
   assert.equal(s.draft.side,'','PF5_INTAKE_SIDE_EXPLICIT');assert.deepEqual(clone(s.draft.obstacles),[],'PF5_INTAKE_OBSTACLES_EXPLICIT');

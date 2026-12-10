@@ -166,9 +166,9 @@ withProduct('PF5_SPACE_FORM_PREFILL: the real finish selector keeps exact copied
   const code=fs.readFileSync(path.join(web,'panel-fill-workspace.js'),'utf8'),start=code.indexOf('  function selectFinish('),end=code.indexOf('  function selectFill(',start);
   assert.ok(start>=0&&end>start);
   const s={snapshot:{finishSurfaces:[]},ids:{finishSurface:7},spaceFace:{frame:fixture().reply.hosts[0].frame}};
-  const axes=code.indexOf('  const axisWord='),afterAxes=code.indexOf('  const parameters=',axes);
-  assert.ok(axes>=0&&afterAxes>axes,'SPACE11_REAL_NATIVE_PLACEMENT_HELPERS');
-  vm.runInNewContext(code.slice(axes,afterAxes)+code.slice(start,end)+'\nselectFinish(s,"new");',{s,list:v=>Array.isArray(v)?v:[],A:{definition:r=>r},clone,finishRecords:s=>s.snapshot.finishSurfaces,selectFill(){}});
+  // 列車三已依決策包第 6 題第 2 項拿掉 axisWord／placementFrame（普通面不預填框架），只抽 selectFinish。
+  assert.equal(code.indexOf('  const axisWord='),-1,'SPACE11_NO_ORDINARY_PLACEMENT_HELPERS');
+  vm.runInNewContext(code.slice(start,end)+'\nselectFinish(s,"new");',{s,list:v=>Array.isArray(v)?v:[],A:{definition:r=>r},clone,finishRecords:s=>s.snapshot.finishSurfaces,selectFill(){}});
   assert.equal(s.draft.origin[2],'2800','PF5_SPACE_FORM_EXACT_CEILING_HEIGHT');
   assert.deepEqual(clone([s.draft.origin,s.draft.U,s.draft.V,s.draft.N]),[['17','-23','2800'],'+X','+Y','+Z'],'PF5_SPACE_FORM_COPIES_EXACT_FRAME');
   assert.equal(s.draft.side,'','PF5_SPACE_SIDE_HAS_NO_DEFAULT');assert.deepEqual(clone(s.draft.obstacles),[],'PF5_SPACE_NO_AUTO_OBSTACLE');
@@ -330,18 +330,20 @@ test('SPACE11_VALIDATED_COPY_DOES_NOT_QUERY_THE_ORDINARY_PLACEMENT_FALLBACK',asy
   const ordinary=fixture({placements:[placement]}),ordinaryReads=observeOrdinaryPlacementReads(ordinary);
   ordinary.oc.focus={t:'face',id:71,placementId:71};
   assert.equal(await ordinary.panel.open(71,null),true);
-  assert.ok(ordinaryReads()>0,'SPACE11_ORDINARY_FACE_STILL_READS_PLACEMENT_PREFILL');
+  // 決策包第 6 題第 2 項（D41 公理層.md:853「沒有高度預設」）：普通面不讀放置、不預填框架。
+  assert.equal(ordinaryReads(),0,'SPACE11_ORDINARY_FACE_HAS_NO_PLACEMENT_PREFILL');
   const draft=s=>[s.draft.origin,s.draft.U,s.draft.V,s.draft.N,s.draft.side];
   assert.deepEqual(clone(draft(copied.sessions.at(-1))),[['17','-23','2800'],'+X','+Y','+Z','']);
-  assert.deepEqual(clone(draft(ordinary.sessions.at(-1))),clone(draft(copied.sessions.at(-1))));
+  assert.deepEqual(clone(draft(ordinary.sessions.at(-1))),[['','',''],'','','',''],'SPACE11_ORDINARY_FACE_FRAME_STAYS_EXPLICIT');
 });
 
 test('SPACE11_B183_GENUINE_BOOKMARK_SURVIVES_FOREIGN_CONTINUATION',async()=>{
   const f=fixture({placements:[placement]});f.oc.focus={t:'face',id:71,placementId:71};
   assert.equal(await f.panel.open(71,null),true);
   const draft=f.sessions.at(-1).draft;
-  assert.deepEqual(clone(draft.origin),['17','-23','2800'],'SPACE11_B183_ORDINARY_PLACEMENT_FALLBACK');
-  assert.deepEqual([draft.U,draft.V,draft.N,draft.side],['+X','+Y','+Z','']);
+  // 決策包第 6 題第 2 項：普通面的框架不預填；本測試只核對書籤續接。
+  assert.deepEqual(clone(draft.origin),['','',''],'SPACE11_B183_ORDINARY_FACE_NO_FRAME_PREFILL');
+  assert.deepEqual([draft.U,draft.V,draft.N,draft.side],['','','','']);
   f.sessions.at(-1).draft.name='未提交的原草稿';await f.window.materialAction();
   assert.equal(f.panel.isOpen,false);assert.equal(f.sessions.length,1);
   const impostor={boundaryId:71,spaceFace:{frame},isCurrent:()=>true};
