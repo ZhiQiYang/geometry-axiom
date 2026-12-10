@@ -14,6 +14,17 @@ window.PanelFillWorkspace = (() => {
   const fillRecords=(s,id)=>s.snapshot.panelFills.filter(r=>r.definition.finishSurfaceId===id);
   const hostRecords=(s,id)=>s.snapshot.derivedPlacements.filter(r=>r.definition.fillId===id);
   const gridRecords=(s,id)=>list(s.snapshot.fillGrids).filter(r=>r.definition.hostId===id);
+  function refusalPresentation(s){
+    const diagnostic=s.candidate?{violations:s.candidate.violations,errors:s.candidate.uiContract.errors}:s.refusalDiagnostics;
+    if(!diagnostic)return {diagnostic:null,messages:[]};
+    const seen=new Set(),messages=[];
+    for(const item of [...list(diagnostic.errors),...list(diagnostic.violations)]){
+      const message=window.NativeWorkflowRefusals?.explain(item?.message,{flow:'panel-fill',
+        fillId:item?.recordType==='panel-fill'?item.id:undefined});
+      if(message&&!seen.has(message.raw)){seen.add(message.raw);messages.push(message);}
+    }
+    return {diagnostic,messages};
+  }
   const parameters=s=>list(s.sources?.parameters).flatMap(p=>list(p.fields).filter(f=>f.type==='dimension').map(f=>({
     key:p.id+':'+f.id,label:`${p.name} / ${f.name}（${p.id}:${f.id}）`,parameterId:p.id,fieldId:f.id,value:f.value})));
   function sourceDraft(value,host=false) {
@@ -288,13 +299,15 @@ window.PanelFillWorkspace = (() => {
     const focusField=focused?.dataset.pfField,focusAction=focused?.dataset.pfAction,focusObstacle=focused?.dataset.pfObstacle;
     const focusTitle=focused?.id==='pfTitle',selection=focused?.tagName==='INPUT'?[focused.selectionStart,focused.selectionEnd]:null;
     const first=!previous;
+    const refusal=refusalPresentation(s);
     pane.innerHTML=`<section class="pf-workspace" data-pf-workspace="${s.boundaryId}" aria-labelledby="pfTitle"><div class="pf-heading"><h2 id="pfTitle" tabindex="-1">完成面與鋪排</h2><button type="button" data-pf-action="close"${['confirming','unknown'].includes(s.phase)?' disabled':''}>返回面設定</button></div>
       <label>面內工作<select data-face-product-mode${s.dirty||['loading','previewing','confirmable','confirming','unknown'].includes(s.phase)?' disabled':''}><option value="finish">完成面與鋪排</option><option value="framing">平釘天花骨架（矩形第一片）</option><option value="framing-fixed">平釘天花骨架（政策 A 固定治具）</option><option value="framing-beam">平釘天花骨架（單一直樑）</option></select></label>
       <p class="pf-status" data-pf-status="${s.phase}" role="status" aria-live="polite">${esc(s.reason)}</p>
+      ${refusal.messages.map(message=>`<section data-y6-native-message role="alert"><p>${esc(message.text)}</p><details data-y6-native-diagnostic><summary>原始診斷與條文</summary><pre data-y6-native-raw>${esc(message.raw)}</pre></details></section>`).join('')}
       ${s.draft?form(s):''}
       <details class="pf-source-preparation"><summary>來源與本片能力</summary><p>材料與尺寸參數須先在既有工程規格獨立確認。取消本次鋪排不會撤回先前已正式確認的來源。</p><button type="button" data-pf-action="sources"${['confirming','unknown'].includes(s.phase)?' disabled':''}>前往既有工程規格準備來源</button><p>本片：完成面、鋪排、板縫支撐與派生宿主（PF1–3＋PF-H）${s.contract?.supportedActions.includes('create-from-fill-grid')?'，以及既有宿主的跟隨鋪排主格（PF-4A）':''}。PF-6 角材建議、PF-4 獨立網格快照、PF-5 空間流程尚未提供，沒有可執行動作。整體 complete:false。</p><p>服務支援：${esc(s.contract?.supportedActions.join('、')??'尚未取得相容契約')}；範圍完整：${s.contract?String(s.contract.completeForScope):'未知'}。</p></details>
       ${s.draft?results(s):''}
-      ${(s.candidate?.violations?.length||s.candidate?.uiContract.errors.length)?`<section class="pf-diagnostics" role="alert"><h3>原生診斷</h3><pre>${esc(JSON.stringify({violations:s.candidate?.violations,errors:s.candidate?.uiContract.errors},null,2))}</pre></section>`:''}
+      ${(refusal.diagnostic?.violations?.length||refusal.diagnostic?.errors?.length)?(refusal.messages.length?`<details class="pf-diagnostics"><summary>完整原生診斷（代碼與條文）</summary><pre>${esc(JSON.stringify(refusal.diagnostic,null,2))}</pre></details>`:`<section class="pf-diagnostics" role="alert"><h3>原生診斷</h3><pre>${esc(JSON.stringify(refusal.diagnostic,null,2))}</pre></section>`):''}
       <div class="pf-actions"><button type="button" data-pf-action="preview"${!s.draft||(s.retired&&!s.resumeBookmark)||['loading','previewing','confirming','unknown'].includes(s.phase)?' disabled':''}>${s.resumeBookmark?'重新讀取來源':'預覽'}</button><button type="button" data-pf-action="confirm"${s.phase!=='confirmable'||s.retired?' disabled':''}>確認一次變更</button><button type="button" data-pf-action="cancel"${['confirming','unknown'].includes(s.phase)?' disabled':''}>取消／返回</button></div></section>`;
     const region=pane.querySelector('[data-pf-workspace]');
     s.renderedRegion=region;
@@ -345,6 +358,7 @@ window.PanelFillWorkspace = (() => {
       region.querySelector('[data-pf-action="preview"]').disabled=false;
       region.querySelector('[data-pf-status]').textContent=s.reason;region.querySelector('[data-pf-status]').dataset.pfStatus=s.phase;
       region.querySelector('.pf-results')?.remove();region.querySelector('.pf-diagnostics')?.remove();
+      region.querySelectorAll('[data-y6-native-message]').forEach(node=>node.remove());
       const sourceKey=key?.split('.')[0],output=region.querySelector(`[data-pf-source="${sourceKey}"]`);
       if(output){let value;try{value=sourceValue(s.draft[sourceKey],sourceKey==='h');}catch(_){value={kind:s.draft[sourceKey].kind,input:s.draft[sourceKey].value};}output.textContent='定義來源：'+JSON.stringify(value);}
     }

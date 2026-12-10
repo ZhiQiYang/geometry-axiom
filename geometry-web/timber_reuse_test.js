@@ -444,7 +444,14 @@ module.exports=async function timberReuseTests({send,eval_,sleep,click,waitForUI
       // Adversarial selection reorder during an actual in-flight native reply.
       // This is the production selection API; no candidate/adapter is replaced.
       await page(()=>{feSetTimberSelection([7,0]);renderFaceInspector();});
-      await page(()=>window.__r116.gate.release());await settled();await page(()=>{window.__r116.gate=null;});
+      await page(()=>window.__r116.gate.release());
+      // A wrongly retained candidate itself blocks getEvidenceState(). Do not
+      // require its absence before the assertion which must detect it. Wait
+      // for either the enabled confirmation or the completed cancellation;
+      // keep the global native-operation/history settled() guard unchanged.
+      const releasedPreviewExpression="window.__r116.gate?.phase==='released'&&window.__r116.gate.claims===1&&(()=>{const rows=window.__r116.rows.slice("+baseline.from+").filter(r=>r.path==='/timber-edit/preview');return rows.length===1&&rows[0].settled&&rows[0].result?.ok===true;})()";
+      await wait('C06_RELEASED_PREVIEW_HANDLED',releasedPreviewExpression+"&&("+baseSettleExpression+")&&((document.getElementById('timberEditConfirm')?.hidden===false&&document.getElementById('timberEditConfirm')?.disabled===false)||ReferenceWorkspace.getEvidenceState().blocked===false)");
+      await page(()=>{window.__r116.gate=null;});
       check('C06_LATE_REPLY_CANNOT_REOPEN_CONFIRM',await page(()=>document.getElementById('timberEditConfirm')?.hidden!==false));
       check('C06_SELECTION_ORDER_RETAINED',same(await selection(),[7,0]));
       check('C06_LATE_REPLY_CANCELS_OWN_TOKEN', (await rows(baseline.from)).some(r=>r.command.startsWith('timber-edit-cancel '))&&!(await rows(baseline.from)).some(r=>r.command.startsWith('timber-edit-confirm ')));

@@ -35,7 +35,7 @@
   }
   function derive(references,surface,ids=null){
     if(!references?.ok || !/^[a-f0-9]{64}$/.test(references.sourceFingerprint || '') || !timberId(surface) || !Array.isArray(references.timbers))
-      throw failure('REFERENCES_UNVERIFIED','無法核對原生角材來源，料單尚未就緒。');
+      throw failure('REFERENCES_UNVERIFIED','位置：角材料單／來源核對。\n原因：目前承載面或角材來源資料無法核對，尚不能列出可靠的料單。\n修改：重新開啟此承載面，等待角材清單載入後再查看料單；若仍失敗，保留以下診斷供查核。\n診斷：REFERENCES_UNVERIFIED；無法核對原生角材來源，料單尚未就緒。');
     const selected=ids===null?null:new Set(ids),seen=new Set(),rows=[];
     if(selected && [...selected].some(id=>!timberId(id)))throw failure('SCOPE_ID_INVALID','料單範圍身分不合法。');
     for(const t of references.timbers){
@@ -44,7 +44,7 @@
       if(g?.surface!==surface || selected && !selected.has(t.id))continue;
       if(![g.A,g.B,g.length].every(positive)||!['+u','-u','+v','-v'].includes(g.dir)||!['+n','-n'].includes(g.side)||
           !g.origin?.every(Number.isSafeInteger)||g.origin.length!==3||!g.axes?.[0]?.every(Number.isSafeInteger))
-        throw failure('NOT_EVALUATED',`角材 ${t.id} 的正式完成尺寸尚未求值，未加入料單。`);
+        throw failure('NOT_EVALUATED',`位置：角材料單／角材 ${t.id}。\n原因：正式完成尺寸、位置或方向資料不完整，無法可靠列入料單。\n修改：回到此面的角材清單，核對該角材的放置及尺寸來源，重新開啟此面取得求值結果後再查看料單。\n診斷：NOT_EVALUATED；角材 ${t.id} 的正式完成尺寸尚未求值，未加入料單。`);
       const assembly=assemblySource(references,t,g);
       const sources=assembly?.sources || (references.engineeringSources || []).filter(s=>s.target?.kind==='timber'&&s.target.id===t.id);
       const finish=g.origin.map((v,i)=>v+g.axes[0][i]*g.length);
@@ -53,7 +53,7 @@
         origin:[...g.origin],finish,anchor:t.definition?.anchor || '未提供',selector:t.definition?.selector || '依 R6 自動推導；支撐身分未提供',
         sources:JSON.parse(JSON.stringify(sources)),assembly:assembly?.provenance || null,sourceFingerprint:references.sourceFingerprint});
     }
-    if(selected && rows.length!==selected.size)throw failure('SELECTION_STALE','所選角材已移除或不在此承載面，請重新選定範圍。');
+    if(selected && rows.length!==selected.size)throw failure('SELECTION_STALE',`位置：承載面 ${surface} 的角材料單／選取範圍。\n原因：範圍內有角材已移除或不在此面。\n修改：在此面的角材清單重新選取仍存在的角材，再把料單範圍設為「所選角材集合」；也可明選「此承載面的全部角材」。\n診斷：SELECTION_STALE；所選角材已移除或不在此承載面，請重新選定範圍。`);
     return {schema:'native-timber-schedule/1',surface,scope:ids===null?'surface':'selection',ids:rows.map(r=>r.id),rows,
       sourceFingerprint:references.sourceFingerprint};
   }
@@ -79,7 +79,7 @@
     const selected=ids===null?null:new Set(ids),rows=[];
     for(const host of hosts)for(const row of deriveHost(references,host).rows)if(!selected||selected.has(row.id))rows.push(row);
     rows.sort((a,b)=>a.id-b.id);
-    if(selected&&rows.length!==selected.size)throw failure('SELECTION_STALE','所選角材已移除或不在此來源範圍，請重新選定範圍。');
+    if(selected&&rows.length!==selected.size)throw failure('SELECTION_STALE',`位置：承載面 ${surface} 與來源宿主的角材料單／選取範圍。\n原因：所選集合內有角材已移除，或不在此面及其來源宿主的範圍。\n修改：在此面的角材清單重新選取仍存在的角材，再選「所選角材集合」；也可明選「此承載面的全部角材」，或在選單提供時明選「本承載面與此邊界的派生宿主」。\n診斷：SELECTION_STALE；所選角材已移除或不在此來源範圍，請重新選定範圍。`);
     return {schema:'native-timber-schedule/1',surface,boundaryId:scope.boundaryId,scope:ids===null?'source':'selection',
       hosts:scope.hosts.map(h=>({...h})),ids:rows.map(r=>r.id),rows,sourceFingerprint:references.sourceFingerprint};
   }

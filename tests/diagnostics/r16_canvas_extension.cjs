@@ -88,6 +88,42 @@ function registeredView(current, retained = [SECTION]) {
     assert.ok(Number.isSafeInteger(row.assertions) && row.assertions >= 0, 'R16_REGISTERED_COUNT');
     assert.equal(current.golden.sections[row.id], row.assertions, 'R16_REGISTERED_COUNT:' + row.id);
   }
+  // Check the complete program before any later fragment leaves this view.
+  // Frozen counts/order/handoff do not depend on the set of arriving PRs.
+  const legacySet = new Set(legacyIds), baseline = current.baseline;
+  assert.deepEqual(current.plan.shards.map(row=>row.index), baseline.plan.shards.map(row=>row.index),
+    'H5_HISTORY_LEGACY_OWNERS');
+  for (const id of legacyIds)
+    assert.equal(current.golden.sections[id], baseline.golden.sections[id], 'H5_HISTORY_LEGACY_COUNT:' + id);
+  for (const shard of current.plan.shards) {
+    const old = baseline.plan.shards.find(row=>row.index===shard.index);
+    assert.deepEqual(shard.sections.filter(id=>legacySet.has(id)), old.sections, 'H5_HISTORY_LEGACY_ORDER');
+  }
+  const observedBoundary = clone(current.plan.boundaries);
+  assert.equal(observedBoundary[0].after, current.plan.shards[0].sections.at(-1), 'H5_HISTORY_HANDOFF_TAIL');
+  observedBoundary[0].after = baseline.plan.boundaries[0].after;
+  assert.deepEqual(observedBoundary, baseline.plan.boundaries, 'H5_HISTORY_HANDOFF');
+  const fullOrder = current.plan.shards.flatMap(row=>row.sections);
+  for (const row of extensions) {
+    const shard = current.plan.shards.find(part=>part.sections.includes(row.id));
+    const owner = row.unit === 'auto' ? current.assignment[row.id] : row.unit;
+    assert.equal(shard.index, owner, 'H5_HISTORY_REGISTERED_OWNER:' + row.id);
+    const at = shard.sections.indexOf(row.id);
+    if (row.execution.kind === 'module') {
+      const old = baseline.plan.shards.find(part=>part.index===owner).sections;
+      const anchor = owner === 1 ? old.at(-1) : old.at(-2);
+      assert.ok(at > shard.sections.indexOf(anchor) &&
+        (owner === 1 || at < shard.sections.indexOf('P359')), 'H5_HISTORY_REGISTERED_SLOT:' + row.id);
+      for (const after of row.order.after || [])
+        assert.ok(fullOrder.indexOf(after) < fullOrder.indexOf(row.id), 'H5_HISTORY_REGISTERED_ORDER:' + row.id);
+      for (const before of row.order.before || [])
+        assert.ok(fullOrder.indexOf(row.id) < fullOrder.indexOf(before), 'H5_HISTORY_REGISTERED_ORDER:' + row.id);
+    } else {
+      const anchor = row.order.anchor;
+      assert.ok(shard.sections.indexOf(anchor.after) < at && at < shard.sections.indexOf(anchor.before),
+        'H5_HISTORY_REGISTERED_DRIVER:' + row.id);
+    }
+  }
   const other = new Set(extensions.filter(row=>!retained.includes(row.id)).map(row=>row.id));
   const plan = clone(current.plan), golden = clone(current.golden);
   for (const shard of plan.shards) shard.sections = shard.sections.filter(id=>!other.has(id));

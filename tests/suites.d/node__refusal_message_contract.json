@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_refusal_message_contract.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_refusal_message_contract.js",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "count": 14,
+    "mode": "count",
+    "unit": "node test"
+  },
+  "files": [
+    "tests/test_refusal_message_contract.js"
+  ],
+  "name": "node:refusal_message_contract",
+  "order": "new/node__refusal_message_contract",
+  "schema": "geometry-native-suite/1"
+}
