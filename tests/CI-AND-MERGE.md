@@ -35,9 +35,11 @@
   同目錄的 `product-architecture.json` 仍是來源 manifest；它的衝突或來源 pin 不符須先審查、修正來源，
   再跑原 scanner 與架構驗證，產生器不會修復來源 manifest。正典閱讀器 HTML 衝突仍走下方「正典重建與驗證」。
 - **合併**：由本機 Claude 合併（使用者 2026-10-14 授權），或由雲端 Claude 合併（使用者 2026-12-09 授權 🔒，見 `決策佇列.md`）。
-  合併前要同時滿足：有一則針對當下 head × 當下 main 的獨立終審，正文寫著兩者完整 SHA，結論沒有阻擋，
-  審查者不是該 PR 的實作者（2026-12-05 第 3 題 🔒；ChatGPT 已停用，終審由雲端 Claude 的獨立審查者做，
-  並依 `.github/prompts/adversarial-review.md` 的 A–F 六項逐項判定）；checks 全部通過，或只有 browser 依上面的路徑規則略過；
+  合併前要同時滿足下列條件。其中三項是使用者 2026-12-09 同意的原條件：checks 全綠、獨立審查者沒有阻擋、
+  PR 不含任何等使用者決定的題目；「審查者不是該 PR 的實作者」與「末行 A–F」出自 2026-12-05 第 3 題 🔒；其餘是 Claude 自訂的守門，不是使用者原話。
+  條件：有一則針對當下 head × 當下 main 的獨立終審，正文寫著兩者完整 SHA，結論沒有阻擋，
+  依 `.github/prompts/adversarial-review.md` 的 A–F 六項逐項判定且末行寫「A–F 全部不成立：是」，審查者不是該 PR 的實作者
+  （ChatGPT 已停用，終審由雲端 Claude 的獨立審查者做）；checks 全部通過，或只有 browser 依上面的路徑規則略過；
   該審查之後沒有新的阻擋留言；沒有 CHANGES_REQUESTED；PR 不含任何等使用者決定的題目。
   合併用 merge commit，一律比對 head（`--match-head-commit <head>` 或 REST 的 `sha`），合併後在 PR 留合併紀錄並回報使用者。
   main 每前進一次，其餘 PR 都要對新 main 重新終審。
