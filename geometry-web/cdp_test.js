@@ -152,7 +152,7 @@ function startBrowser() {
   const child=spawn(CHROME, [
   "--headless=new", "--disable-gpu", "--no-first-run", `--remote-debugging-port=${PORT}`,
   "--window-size=1400,900", `--user-data-dir=${profile}`, ...EXTRA_FLAGS, "about:blank"
-  ]);
+  ], {env:{...process.env,LANG:'C.UTF-8',LC_ALL:'C.UTF-8'}});
   child.stderr.on('data',chunk=>{
     _log('CHROME_STARTUP_STDERR '+JSON.stringify({utc:new Date().toISOString(),monotonicNs:process.hrtime.bigint().toString(),pid:child.pid,text:chunk.toString()}));
     browserStartupOutput=(browserStartupOutput+chunk.toString()).slice(-8192);

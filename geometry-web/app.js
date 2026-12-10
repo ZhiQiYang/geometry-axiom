@@ -6557,7 +6557,7 @@ async function feCommitDraft(pts, dropped = []) {
       hint.querySelector("#referenceNextPlace").addEventListener("click", () => {
         fiShowTab("prop");
         if (innerWidth <= 680) openPanel("right", $("workspaceToggleRight"));
-        $("placeOX")?.focus();
+        $("faceInspectorContent")?.querySelector("#placeOX")?.focus();
       });
     }
     /* GEO-193:自動補角把草稿裡畫過的轉折併掉(共線去點)時只提示、不擋——

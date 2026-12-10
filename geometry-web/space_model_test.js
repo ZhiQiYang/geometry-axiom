@@ -780,7 +780,7 @@ async function connect() {
   let portInUse = false;
   try { await fetch(`http://127.0.0.1:${PORT}/json/version`, { signal: AbortSignal.timeout(500) }); portInUse = true; } catch {}
   if (portInUse) throw Error('CDP port is already in use; choose GEOMETRY_CDP_PORT.');
-  chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--remote-debugging-port=${PORT}`, '--window-size=1400,900', `--user-data-dir=${PROFILE}`, ...EXTRA_FLAGS, 'about:blank']);
+  chrome = spawn(CHROME, ['--headless=new', '--disable-gpu', '--no-first-run', '--no-default-browser-check', `--remote-debugging-port=${PORT}`, '--window-size=1400,900', `--user-data-dir=${PROFILE}`, ...EXTRA_FLAGS, 'about:blank'], {env:{...process.env,LANG:'C.UTF-8',LC_ALL:'C.UTF-8'}});
   let spawnError;
   chrome.on('error', error => { spawnError = error; });
   chrome.stderr.on('data', data => fs.appendFileSync(path.join(RUN_DIR, 'chrome.stderr.log'), data));
