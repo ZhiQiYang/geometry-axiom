@@ -19,6 +19,16 @@ API_ADDITION=(b'    if isinstance(case, dict) and case.get("schema") == "r03-com
  b'        return evaluate_beam(case)\n')
 ADAPTER_NOTE=(b'    # #533 adds only the /2 beam dispatch; Q still supplies /1 cases.\n'
  b'    # The old /1 evaluator body and the other six source pins are unchanged.\n')
+# Stack merge (train 4 section 3 H3 #563 x section 5-1 H2): the adapter's expected
+# member geometry also carries the three H3 source-range keys. Exact inverse:
+ADAPTER_H3_CALL=(b"                axes=[length_axis,cross_axis,[0,0,1]],**_source_range(member))\n",
+ b"                axes=[length_axis,cross_axis,[0,0,1]])\n")
+ADAPTER_H3_START=b"\n\n# Every Q case seeds exactly `line surface 1`"
+ADAPTER_H3_END=b"max=[r[2], r[3], member['z1']]))\n"
+def adapter_without_h3(adapter):
+ assert adapter.count(ADAPTER_H3_CALL[0])==1 and adapter.count(ADAPTER_H3_START)==1 and adapter.count(ADAPTER_H3_END)==1,"H2_Q_SEED_EXACT_ADAPTER_H3_INVERSE"
+ start=adapter.index(ADAPTER_H3_START);end=adapter.index(ADAPTER_H3_END)+len(ADAPTER_H3_END)
+ return (adapter[:start]+adapter[end:]).replace(*ADAPTER_H3_CALL)
 def sha(data): return hashlib.sha256(data).hexdigest()
 def check(root):
  root=Path(root).resolve(); frozen=(root/GOLDEN).read_bytes(); golden=json.loads(frozen)
@@ -27,7 +37,7 @@ def check(root):
  assert sha(api)==NEW_API,"H2_Q_SEED_CURRENT_API_PIN"
  assert api.count(API_ADDITION)==1,"H2_Q_SEED_EXACT_API_INVERSE"
  assert adapter.count(ADAPTER_NOTE)==1 and adapter.count(NEW_API.encode())==1,"H2_Q_SEED_EXACT_ADAPTER_INVERSE"
- old={API:api.replace(API_ADDITION,b""),ADAPTER:adapter.replace(ADAPTER_NOTE,b"").replace(NEW_API.encode(),OLD_API.encode())}
+ old={API:api.replace(API_ADDITION,b""),ADAPTER:adapter_without_h3(adapter).replace(ADAPTER_NOTE,b"").replace(NEW_API.encode(),OLD_API.encode())}
  assert sha(old[API])==OLD_API==golden["sources"][API],"H2_Q_SEED_OLD_API_BYTES"
  with tempfile.TemporaryDirectory(prefix="h2-q-verified-history-") as folder:
   history=Path(folder)

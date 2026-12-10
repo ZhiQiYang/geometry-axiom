@@ -11,10 +11,13 @@ function renderCandidate(members){
   const source=fs.readFileSync(path.join(root,'geometry-web/framing-template-workspace.js'),'utf8');
   const anchor='  return {open,close,render,';
   assert.equal(source.split(anchor).length,2,'R2054_RENDERER_EXPORT_SITE');
-  const sandbox={window:{GeometryFramingRecipes:{},GeometryFramingSession:{Session:class{}},addEventListener(){}},
+  // The renderer names members through the real template profile (H2 #566), so
+  // the harness loads the shipping recipe/session modules and the shipped /1 tuple.
+  const F=require('../geometry-web/framing-recipes.js'),S=require('../geometry-web/framing-template-session.js');
+  const sandbox={window:{GeometryFramingRecipes:F,GeometryFramingSession:S,addEventListener(){}},
     ReferenceWorkspace:{escape:value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')}};
   vm.runInNewContext(source.replace(anchor,'  window.renderCandidateForTest=results;\n'+anchor),sandbox);
-  return sandbox.window.renderCandidateForTest({session:{candidate:{members},readResult:{source:{outer:[[0,0],[3740,0],[3740,3301],[0,3301]]}}}});
+  return sandbox.window.renderCandidateForTest({session:{template:F.TEMPLATE,candidate:{members},readResult:{source:{outer:[[0,0],[3740,0],[3740,3301],[0,3301]]}}}});
 }
 function cells(fragment){return [...fragment.matchAll(/<(td|th)\b([^>]*)>([^<]*)<\/\1>/g)].map(m=>({tag:m[1],attrs:m[2],text:m[3],marked:/\bdata-ft-length(?:\s|=|$)/.test(m[2])}));}
 const members=[{kind:'main',rect:[0,0,27,3247],length:3247,A:27,B:33},{kind:'boundary',rect:[0,0,3740,27],length:3740,A:27,B:33}];

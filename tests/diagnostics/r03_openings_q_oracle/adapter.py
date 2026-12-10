@@ -260,7 +260,29 @@ def _geometry(case, member):
     cross_axis = [-length_axis[1],length_axis[0],0]
     return dict(centerline=r[1-axis]+p['w']//2,length=member['length'],u=u,v=v,
                 dir=direction,side='+n',A=p['w'],B=p['h'],origin=[u,v,member['z0']],
-                axes=[length_axis,cross_axis,[0,0,1]])
+                axes=[length_axis,cross_axis,[0,0,1]],**_source_range(member))
+
+
+# Every Q case seeds exactly `line surface 1` (FramingTemplateHarness.surface and
+# the explicit commands in test_framing_openings.py), i.e. boundary 1 with its one
+# ordinary placement 1.
+CASE_BOUNDARY_ID, CASE_PLACEMENT_IDS = 1, [1]
+
+
+def _source_range(member):
+    """H3 source range and world box (#563 d2 P, reference_bridge.inc:55-77),
+    derived from the case alone, as tests/property_y7_oracle.py does.
+
+    Every R03 member lives on the derived host made from the fill on the
+    finish surface of the case boundary (finish-surface -> panel-fill ->
+    derived-placement; D41 keeps a D3 boundary reference), so its source
+    boundary is that boundary and its source placements are the ordinary
+    placements on it, ascending. worldBounds is the axis-aligned box of the
+    oracle's own member: the +X/+Y host rect and the oracle wood-layer Z.
+    """
+    r = member['rect']
+    return dict(sourceBoundaryId=CASE_BOUNDARY_ID, sourcePlacementIds=list(CASE_PLACEMENT_IDS),
+                worldBounds=dict(min=[r[0], r[1], member['z0']], max=[r[2], r[3], member['z1']]))
 
 
 def support_rows(case, oracle, repo=ROOT):
