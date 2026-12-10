@@ -392,18 +392,18 @@ class BoundaryPairHostNative(unittest.TestCase):
             self.assertEqual('TOKEN', self.cmd('boundary-pair-%s %s %s' % (action, token, '0' * 64))['code'])
         self.assertEqual(before, self.snapshot(), 'R17_HOST_FOREIGN_PENDING_PRESERVED')
         self.ok('timber-edit-confirm ' + str(token))
-        # Observed policy, pinned without deciding it (#531 M531-1): a timber
-        # candidate carries no owner key, so a second timber-edit preview is its
-        # own family restaging. It supersedes the first; the first token ends.
-        first, second = self.ordinary_preview(26), self.ordinary_preview(27)
-        marker = 'TX_TIMBER_EDIT_REPREVIEW_SUPERSEDES_OWN_FAMILY: '
-        self.assertTrue(first.get('ok') and second.get('ok') and second['preview']['valid'], marker + repr(second)[:300])
-        self.assertEqual(first['preview']['token'] + 1, second['preview']['token'], marker + 'one token per staging')
+        # #531 M531-1 曾把「第二次角材編輯預覽取代第一份」當觀察值釘住（未決定政策）。
+        # #562 H4-01 依 I8a（公理層.md:1313「不得靜默換成另一份候選」、:1297 只能提交
+        # 同一候選）改為獨占：第一份待確認時，第二次預覽回 PENDING、不寫入，第一份仍可確認。
+        first = self.ordinary_preview(26)
+        marker = 'TX_TIMBER_EDIT_REPREVIEW_REFUSED_WHILE_OWN_PENDING: '
+        self.assertTrue(first.get('ok') and first['preview']['valid'], marker + repr(first)[:300])
         before = self.snapshot()
-        self.assertFalse(self.ok('timber-edit-cancel ' + str(first['preview']['token']))['cancelled'], marker + 'first token ended')
-        self.assertEqual('TOKEN', self.cmd('timber-edit-confirm ' + str(first['preview']['token'])).get('code'), marker + 'first token ended')
+        second = self.ordinary_preview(27)
+        self.assertFalse(second.get('ok'), marker + repr(second)[:300])
+        self.assertEqual(('PENDING', 'timber-edit'), (second.get('code'), second.get('pendingOwner')), marker + repr(second)[:300])
         self.assertEqual(before, self.snapshot(), marker + 'zero write')
-        self.assertEqual([0], self.ok('timber-edit-confirm ' + str(second['preview']['token']))['changedIds'], marker + 'second settles')
+        self.assertEqual([0], self.ok('timber-edit-confirm ' + str(first['preview']['token']))['changedIds'], marker + 'first settles')
 
     def test_H07_pair_pending_survives_timber_preview_and_cancel(self):
         self.seed_ordinary()
