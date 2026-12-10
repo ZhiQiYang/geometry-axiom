@@ -18,23 +18,22 @@ function renderFaces(){
   vm.runInNewContext(source.slice(start,end)+'\nrenderResult(result);',{...context,result:{summary:{...f.record.result.summary,closed:true,face_count:2,bottom:0,top:2800},space:{}}});
   return node('smGeneratedFaces').innerHTML;
 }
-test('PF5_SPACE_CEILING_IS_ENTERABLE_FACE: the real saved-model renderer exposes the selected actual ceiling',()=>{
+// 列車四（段三）：決策包第 10 題 H4-9 不帶入。保存空間模型的面清單不呈現任何
+// 完成面／複製入口（含停用的範圍說明按鈕）；UI 減重 🔒 不留沒有作用的可見控制。
+test('H4_9_NO_SPACE_FACE_ENTRY: the real saved-model renderer lists faces without any finish or copy entry',()=>{
   const html=renderFaces();
-  assert.match(html,/data-sm-finish-face="902"/,'PF5_SPACE_CEILING_ENTRY_REQUIRED');
-  assert.doesNotMatch(html,/data-sm-finish-face="903"/,'PF5_SPACE_CALCULATION_CAP_HAS_NO_ENTRY');
+  assert.match(html,/#902/,'H4_9_RENDERER_STILL_LISTS_REAL_CEILING');
+  assert.match(html,/#903/,'H4_9_RENDERER_STILL_LISTS_CALCULATION_CAP');
+  assert.doesNotMatch(html,/data-sm-finish-face/,'H4_9_NO_FINISH_FACE_ENTRY');
+  assert.doesNotMatch(html,/<button/,'H4_9_NO_BUTTON_IN_FACE_LIST');
+  assert.doesNotMatch(html,/完成面與鋪排|這一版未開放|複製/,'H4_9_NO_ENTRY_WORDING');
 });
 // Decision package item 10 (H4-9 with 562-2): copying a saved-model face into a
 // new D3/D4 and prefilling the model frame into the finish draft is not derivable
-// before D41a lands. The existing entry stays visible only as a disabled scope
-// statement, and no click path may reach the copy controller.
-test('H4_9_SPACE_FACE_ENTRY_DISABLED_UNTIL_D41A: the existing entry is disabled and no click reaches the copy controller',()=>{
-  const html=renderFaces();
-  const button=html.match(/<button[^>]*data-sm-finish-face="902"[^>]*>([^<]*)<\/button>/);
-  assert.ok(button,'H4_9_EXISTING_ENTRY_STILL_LOCATED');
-  assert.match(button[0],/\sdisabled(\s|>|=)/,'H4_9_ENTRY_DISABLED');
-  assert.match(button[1],/這一版未開放/,'H4_9_ENTRY_TEXT_IS_SCOPE');
-  assert.match(button[0],/title="[^"]*D41a[^"]*決策包第 10 題[^"]*"/,'H4_9_SCOPE_CITES_DECISION');
-  assert.doesNotMatch(html,/複製為獨立面/,'H4_9_NO_COPY_WORDING');
+// before D41a lands. No entry is rendered (train 4 segment 3), and no click path
+// may reach the copy controller.
+test('H4_9_SPACE_FACE_COPY_UNREACHABLE_UNTIL_D41A: no rendered entry and no forced click reaches the copy controller',()=>{
+  assert.doesNotMatch(renderFaces(),/data-sm-finish-face/,'H4_9_NO_RENDERED_ENTRY');
   const source=fs.readFileSync(path.join(web,'space-workspace.js'),'utf8');
   const gate=source.match(/^\s*const SPACE_FACE_COPY_ENABLED=(true|false);/m);
   assert.ok(gate,'H4_9_SINGLE_NAMED_GATE');

@@ -894,7 +894,7 @@ window.SpaceModelWorkspace = (() => {
     const wallSummary=wallMissing?'要求的材料牆未完整產生':result.walls?`材料牆 ${state.input?.settings?.wall_thickness} mm`:s.wall_diagnostics?.length?'材料牆未能建立':'未建立材料牆';
     $('smCommitSummary').textContent=`${scopeNotice}${s.closed?'封閉空間':'開放空間，體積未定'} · ${s.face_count} 個面${typeof s.bottom==='number'?` · z ${s.bottom}～${s.top} mm`:''}。${purposeSummary?purposeSummary+'。':''}${wallSummary}；角材 ${count} 支${runCount?`，拉伸件 ${runCount} 條 · 來源快照`:""}。`;
     $('smReviewFaces').open=false;
-    $("smGeneratedFaces").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||"放置面 #"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?"−1":"+1"} · ${f.purpose==="calculation-cap"?"僅作體積計算封口":"實際邊界"}</span>${state.input?.mode==='plan'&&f.purpose==='boundary'?`<button type="button" class="sm-button" data-sm-finish-face="${f.placement_id}" disabled title="從保存空間模型的面建立獨立完成面，這一版未開放；待 D41a 條文落地後依條文重做（決策包第 10 題）。">完成面與鋪排（這一版未開放）</button>`:''}</li>`).join(""); // PF5_SPACE_CEILING_ENTRY
+    $("smGeneratedFaces").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||"放置面 #"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?"−1":"+1"} · ${f.purpose==="calculation-cap"?"僅作體積計算封口":"實際邊界"}</span></li>`).join(""); // H4_9_NO_SPACE_FACE_ENTRY：決策包第 10 題，D41a 落地前不呈現任何完成面／複製入口
     const missing=[...(s.missing||[]),...(s.wall_diagnostics||[]).map(d=>typeof d==="string"?d:d.message||d.code||"材料牆尚未確定"),...(wallMissing?['此保存模型要求材料牆，但結果未完整包含材料牆。原記錄保留；不能把它當成已完成材料的模型。']:[])];
     $("smMissing").hidden=!missing.length; $("smMissing").innerHTML=missing.map(d=>`<p>${esc(d)}</p>`).join("");
     for(const option of $("smExportKind").options)option.disabled=!result[option.value];

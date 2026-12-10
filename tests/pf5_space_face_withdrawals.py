@@ -22,10 +22,11 @@ FORM = 'geometry-web/panel-fill-workspace.js'
 FILES = [TEST, MODULE, SPACE, FORM]
 SOURCE_TEST = 'PF5_SPACE_EXACT_FRAME_AND_REGION: selected native face is copied without model-to-World identity inference'
 CASES = [
-    {'id': 'PF5_SPACE_WITHDRAW_CEILING_ENTRY', 'test': 'PF5_SPACE_CEILING_IS_ENTERABLE_FACE: the real saved-model renderer exposes the selected actual ceiling',
-     'path': SPACE, 'before': 'data-sm-finish-face="${f.placement_id}"', 'after': 'data-sm-finish-removed="${f.placement_id}"',
-     'marker': 'PF5_SPACE_CEILING_ENTRY_REQUIRED', 'assertion_source': 'assert.match(html,/data-sm-finish-face="902"/,\'PF5_SPACE_CEILING_ENTRY_REQUIRED\')',
-     'operator': 'match', 'expected': {'kind': 'regexp', 'source': 'data-sm-finish-face="902"', 'flags': ''}},
+    {'id': 'H4_9_WITHDRAW_NO_SPACE_FACE_ENTRY', 'test': 'H4_9_NO_SPACE_FACE_ENTRY: the real saved-model renderer lists faces without any finish or copy entry',
+     'path': SPACE, 'before': '實際邊界"}</span></li>`).join(""); // H4_9_NO_SPACE_FACE_ENTRY',
+     'after': '實際邊界"}</span><button type="button" class="sm-button" data-sm-finish-face="${f.placement_id}" disabled>完成面與鋪排（這一版未開放）</button></li>`).join(""); // H4_9_NO_SPACE_FACE_ENTRY',
+     'marker': 'H4_9_NO_FINISH_FACE_ENTRY', 'assertion_source': "assert.doesNotMatch(html,/data-sm-finish-face/,'H4_9_NO_FINISH_FACE_ENTRY')",
+     'operator': 'doesNotMatch', 'expected': {'kind': 'regexp', 'source': 'data-sm-finish-face', 'flags': ''}},
     {'id': 'PF5_SPACE_WITHDRAW_EXACT_NATIVE_FRAME', 'test': SOURCE_TEST, 'path': MODULE,
      'before': 'frame:checkedFrame(host.frame)', 'after': 'frame:checkedFrame({...host.frame,origin:[0,0,0]})',
      'marker': 'PF5_SPACE_EXACT_CEILING_HEIGHT', 'assertion_source': "assert.equal(source.frame.origin[2],2800,'PF5_SPACE_EXACT_CEILING_HEIGHT')",

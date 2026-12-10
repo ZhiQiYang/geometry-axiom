@@ -39,7 +39,7 @@
 
 ## H4／PF-5 V1：保存空間面明示副本
 
-- 2026-12-05 決策包第 10 題（H4-9／562-2）：D41a 落地前，`[data-sm-finish-face]` 一律 `disabled`，文字「完成面與鋪排（這一版未開放）」，title 寫範圍說明；兩個 click handler 由 `SPACE_FACE_COPY_ENABLED=false` 擋下。下列三條是停用前的契約，重做時依 D41a 改寫。
+- 2026-12-05 決策包第 10 題（H4-9／562-2）：D41a 落地前不提供此入口。2026-12-10 列車四（段三）起 `#smGeneratedFaces` 不渲染 `[data-sm-finish-face]`（原停用按鈕已拿掉，`H4_9_NO_SPACE_FACE_ENTRY`）；兩個 click handler 仍由 `SPACE_FACE_COPY_ENABLED=false` 擋下。下列三條是停用前的契約，重做時依 D41a 改寫。
 - 已建立 plan 模型的 `#smGeneratedFaces [data-sm-finish-face="placementId"]` 對應真保存包內 `purpose=boundary` 的面；計算封口沒有該控制，未建立／修改中的模型不允許複製。點擊沿 Q38 `/section-profile/hosts` 讀取驗證來源，選面本身零 World 寫入。
 - `#smFinishFaceSource` 僅在選面時顯示完整來源語意與精確框架。`[data-sm-finish-copy]` 明示一筆獨立 D3＋D4 的複製，`[data-sm-finish-cancel]` 取消來源核對。副本不跟隨模型；後續 PF 取消保留已確認副本，不能誤稱整個流程零歷史。
 - 成功後進入同一 `[data-pf-workspace="newBoundaryId"]`，原點、U/V/N 必須等於所選頂面的原生框架，side 保持空、障礙保持未選。各 await 守 source/model/frame/session/navigation；late 結果不開另一個視圖。沿既有 PF 預覽／確認／取消，不增全域工作區。

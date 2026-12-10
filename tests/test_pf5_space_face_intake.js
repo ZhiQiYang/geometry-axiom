@@ -35,8 +35,8 @@ test('PF5_INTAKE_CEILING_COPY_EXACT_FRAME_AND_SINGLE_TRANSACTION',async()=>{
     result:{summary:{...f.record.result.summary,closed:true,face_count:2,bottom:0,top:2800},space:{}}};
   vm.runInNewContext(excerpt('space-workspace.js','  function renderResult(','  function drawResult(')+'\nrenderResult(result);',context);
   const html=node('smGeneratedFaces').innerHTML;
-  assert.match(html,/data-sm-finish-face="902"/,'PF5_INTAKE_CEILING_ENTRY');
-  assert.doesNotMatch(html,/data-sm-finish-face="903"/,'PF5_INTAKE_CALCULATION_CAP_REJECTED');
+  // 決策包第 10 題 H4-9 不帶入：面清單沒有任何入口；下面只核對停用中的副本模組本身。
+  assert.doesNotMatch(html,/data-sm-finish-face/,'PF5_INTAKE_H4_9_NO_ENTRY');
 
   const product=require(path.join(web,'panel-fill-space-face.js'));
   const source=product.select(f.record,902,f.reply);
