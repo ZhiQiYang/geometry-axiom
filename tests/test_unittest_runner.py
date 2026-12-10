@@ -260,6 +260,24 @@ H7_ADDED_SUITES = frozenset(H7_ADDED_COUNTS)
 H7_ADDED_ORDERS = {name: 'new/' + name.replace(':', '__') for name in H7_ADDED_SUITES}
 H7_ADDED_COSTS = dict.fromkeys(H7_ADDED_SUITES, 2000)
 
+# R15-S2: exact formal census; costs are planning bounds above the CI observations.
+R15_ADDED_SUITES = frozenset({
+    'py:test_r15_second_template_direction',
+    'py:test_r15_suspended_ceiling_native',
+})
+R15_ADDED_ORDERS = {
+    'py:test_r15_second_template_direction': 'new/py__test_r15_second_template_direction',
+    'py:test_r15_suspended_ceiling_native': 'new/py__test_r15_suspended_ceiling_native',
+}
+R15_ADDED_COUNTS = {
+    'py:test_r15_second_template_direction': 8,
+    'py:test_r15_suspended_ceiling_native': 18,
+}
+R15_ADDED_COSTS = {
+    'py:test_r15_second_template_direction': 10000,
+    'py:test_r15_suspended_ceiling_native': 5000,
+}
+
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
 
@@ -520,6 +538,22 @@ class NativeShardCoverage(unittest.TestCase):
                          'H1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
         self.assertEqual(H1_ADDED_SUITES, set(added) & H1_ADDED_SUITES,
                          'H1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        # R15-S2 (#576) is a current-registry contract like H7: its suites are
+        # absent from the frozen 321-suite replay. cohorts['new'] in
+        # test_workspace_historical_budget already accounts for them and runs
+        # the strict receipt validator; these keep the exact identity/census/cost.
+        r15_rows = [row for row in rows if row['name'] in R15_ADDED_SUITES]
+        self.assertEqual(len(R15_ADDED_SUITES), len(r15_rows),
+                         'R15_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(R15_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in r15_rows},
+                         'R15_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(R15_ADDED_COUNTS,
+                         {row['name']: row['expected'].get('count') for row in r15_rows},
+                         'R15_NEW_SUITES_EXACT_CENSUS')
+        self.assertEqual(R15_ADDED_COSTS,
+                         {name: added.get(name) for name in R15_ADDED_SUITES},
+                         'R15_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
 
     def _assert_rejected_trial_capacity_and_ties(self):
         # Count actual scoring work, not runner seconds. Every shard is

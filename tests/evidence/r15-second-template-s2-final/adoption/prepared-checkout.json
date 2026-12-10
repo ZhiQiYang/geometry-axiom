@@ -1,0 +1,25 @@
+{
+  "target": "/home/agent/r15-evidence-adoption-20261209",
+  "head": "499d0c6af98f4998a04889106cf4bcef1d8a18fd",
+  "execution_head": "725ba1c7621fae67cf10c535ff1550dba11ad5fa",
+  "expected_materialized_files": 15986,
+  "all_materialized_files_match_git_blob": true,
+  "complete_stores": {
+    ".github/evidence/mutations/": {
+      "files": 6257,
+      "bytes": 619593875
+    },
+    ".github/evidence/architecture/": {
+      "files": 610,
+      "bytes": 33485306
+    }
+  },
+  "excluded": [
+    "evidence/",
+    "tests/evidence/",
+    "geometry-guide/witness/"
+  ],
+  "original_checkout_unchanged": true,
+  "alternates": "/tmp/r15-second-template-s2-20261209/.git/objects",
+  "free_bytes": 3883147264
+}

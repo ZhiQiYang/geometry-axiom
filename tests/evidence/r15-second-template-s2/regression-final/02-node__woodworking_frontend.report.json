@@ -1,0 +1,52 @@
+{
+  "schema": "geometry-native-measurement/1",
+  "shard": null,
+  "commit_sha": "7de48218d0fa98d49f7f4d4ab7663dde09d9f8f5",
+  "universe": [
+    "node:woodworking_frontend"
+  ],
+  "selected": [
+    "node:woodworking_frontend"
+  ],
+  "rows": [
+    {
+      "name": "node:woodworking_frontend",
+      "counted": true,
+      "total": 23,
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.35798168182373047,
+      "ran": true,
+      "process_exit_code": 0,
+      "allowed_skips": 0,
+      "env_problem": false,
+      "crashed": false,
+      "expected_problem": ""
+    }
+  ],
+  "exit_code": 0,
+  "seconds": 79.14532321600018,
+  "registry_errors": [],
+  "expected_problems": [],
+  "expected_sha256": "46d7f40fa9ee48c5397e5afcddea7f51339aee7832b4bd7e1ce2d7f604f4e2df",
+  "timings_sha256": null,
+  "acceptance": false,
+  "census_pending": false,
+  "expected_candidate": null,
+  "suite_binding": {
+    "name": "node:woodworking_frontend",
+    "declaration_sha256": "5d9ea4ad4594b05073a86d846f3b2e5416b86370ad5e0f9d3cf998819e0c0d01",
+    "files": {
+      "tests/test_woodworking_frontend.js": {
+        "bytes": 26594,
+        "sha256": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8",
+        "lf_sha256": "1261448b230dd2216924c5502ec021a382a120a47a2aa76bfa8cac41cce66db8"
+      }
+    }
+  },
+  "source_stable": true,
+  "ci_run_id": null,
+  "ci_run_attempt": null,
+  "ci_job": null
+}

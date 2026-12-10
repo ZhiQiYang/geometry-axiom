@@ -1,0 +1,12 @@
+{
+  "cwd": "/tmp/r15-second-template-s2-20261209",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "tests/run_all.py",
+    "--measure-suite",
+    "py:test_rectangular_template",
+    "--report",
+    "/tmp/r15-research/regression-final/retry-rectangular/30-py__test_rectangular_template.report.json"
+  ]
+}

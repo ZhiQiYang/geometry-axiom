@@ -1,0 +1,14 @@
+test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget) ... FAIL
+
+======================================================================
+FAIL: test_workspace_historical_budget (test_unittest_runner.NativeShardCoverage.test_workspace_historical_budget)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r15-second-template-s2-20261209/tests/test_unittest_runner.py", line 1068, in test_workspace_historical_budget
+    self.assertEqual(
+AssertionError: frozenset({'node:workspace_view_state', '[90 chars]te'}) != {'node:workspace_view_state', 'py:test_r1[160 chars]ion'} : R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS
+
+----------------------------------------------------------------------
+Ran 1 test in 0.395s
+
+FAILED (failures=1)
