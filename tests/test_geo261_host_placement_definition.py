@@ -284,6 +284,8 @@ CAPACITY_SCENES = {
     # 同上，但 World 裡有 boundary-pair：試跑的重驗另要一塊 World 大小的暫存。
     'pair-trial-then-echo': PAIR_WORLD.decode('ascii').splitlines() + [
         'timber 3 27 20 role boundary', 'place 3 on 1 at-face e4 +u +n', 'guide 9 1 v spec:CAPACITY:'],
+    # 合法場景：boundary-pair World 再宣告一根游離柱；第 10 行的重驗要一塊 boundary-pair 暫存。
+    'pair-column': PAIR_WORLD.decode('ascii').splitlines() + ['column 1 at 2000 2000 size 10 10 z 0 100'],
 }
 SNAPSHOT_REFUSALS = {
     'placement': ['line 2: 重宣告後有物件失效（參考線/角材/空間沒全過）: placement 1: CAPACITY: placement snapshot unavailable'],
@@ -437,6 +439,20 @@ class LoadfileCapacityClassification(unittest.TestCase):
         refusals = self.sweep('preview', 'placement')
         self.assertEqual(['line 0: CAPACITY: Cannot allocate scene import candidate'], [reply['error'] for _, reply in refusals])
         self.assert_capacity('placement', refusals, lambda error: True)
+
+    def test_capacity_cause_is_classified_by_the_check_not_by_the_reply_text(self):
+        # D24（公理層.md 求值狀態「由檢查推出」）與 I33（資源不足是 UNSUPPORTED／CAPACITY，不誤報 INVALID）：
+        # 柱宣告後的重驗在 boundary-pair 暫存配置失敗，回報沿用固定的柱宣告訊息，文字不帶診斷碼。
+        # 分類要跟著配置失敗這個檢查走，不能因為訊息字串沒有 CAPACITY 就降回幾何 INVALID
+        # （決策佇列 2026-12-10 第 15 項：拿掉條文推不出的文字交集守門）。
+        (control,), fired, _ = self.load('world', -1, 'pair-column', 10)
+        self.assertFalse(fired)
+        self.assertIs(True, control['ok'], control)
+        refusals = self.sweep('world', 'pair-column', 10)
+        self.assertEqual(1, len(refusals), refusals)
+        for n, reply in refusals:
+            self.assertNotIn('CAPACITY', reply['error'], 'precondition: this case covers a reply text without the code')
+            self.assertEqual(CAPACITY, self.verdict(reply), 'I33_CAPACITY_CLASS_NOT_FROM_TEXT: %r' % ((n, reply),))
 
     def test_capacity_refusal_does_not_leak_into_the_next_load(self):
         (first, second), fired, _ = self.load('world', 3, 'placement', then='echo')

@@ -5488,7 +5488,6 @@ static char g_revalidate_error[256] = "";
  * 公開回覆（bridge 的 loadfile）據此分類。讀取端在動作開始前自行清旗標。
  * 靜音的批次試跑（GEO-300）失敗後一律不靜音重跑、重新診斷，試跑的診斷不留；
  * 否則試跑時的配置失敗會把重跑後真正的幾何拒絕標成容量。
- * 另要求最後回報的文字仍帶診斷碼：分類與文字一致，其他被容忍的失敗也不會外洩成容量。
  * 固定的回滾訊息會蓋掉重驗原因，所以原因是容量時把它接在後面（scene_error_rollback）。
  */
 static bool g_scene_capacity_cause;
@@ -5498,7 +5497,7 @@ static void scene_capacity_note(void)
 }
 static bool scene_capacity_refused(void)
 {
-    return g_scene_capacity_cause && strstr(g_scene_last_error, "CAPACITY") != NULL;
+    return g_scene_capacity_cause;
 }
 
 /*
