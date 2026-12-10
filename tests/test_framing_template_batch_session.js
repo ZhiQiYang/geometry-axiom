@@ -196,3 +196,27 @@ test('H2_BH19 workspace clears sources when the original cancellation receipt pr
 // p=>p.faces[0]=null
 // This must still yield FT_BATCH_PREVIEW_CONTRACT and exactly one owned cancel.
 
+
+// P488-2 (ported from #567 without the H2-05 generator): a confirmed batch is one
+// native history entry; undoing it must restore every feature attachment in its
+// original snapshot slot, including an R13 record that precedes the recipes.
+test('H2_BH20 undo after a batch confirm keeps every attachment in its original slot',()=>{
+  const P=require('../geometry-web/project-store.js'),{make,R}=require('./fixtures/r13_rc_n1.cjs');
+  let data=make('rc-column',{x:1200,y:600,width:450,depth:450,bottom:0,top:3000,height:3000});
+  data=R.edit(data,{type:'edit',id:'rd-1',fields:{width:{raw:data.records[0].fields.width.raw,unit:data.records[0].fields.width.unit,basis:{kind:'distance',note:'P488-2 原始量測備註'}}}});
+  data=R.edit(data,{type:'confirm',id:'rd-1',field:'width'});
+  const recipes=F.upsert(null,F.create('p488-batch','既有明示配方',clone(F.DEFAULTS),{corner:'min-min',lengthAlong:'u'},F.TEMPLATES.find(t=>key(t)==='flat-ceiling/2')));
+  const records=[P.Features.record(R.KIND,data),P.Features.record(F.KIND,recipes)];
+  P.Features.validate({schema:P.Features.SCHEMA,records},true);
+  for(const command of ['framing-template-batch-confirm 17 '+OWNER,'framing-template-confirm 17 '+OWNER]){
+    const history=new P.ContextHistory(()=>({id:'p488-batch-context',sources:new Map(),groups:new Map(),models:[],featureAttachments:structuredClone(records)}));
+    const before=structuredClone(history.frame.context.featureAttachments);
+    history.observe(command,{ok:true,history_changed:true,transaction_id:17});
+    assert.equal(history.undo.length,1,'P488_2_ONE_COMPLETED_HISTORY_ENTRY '+command);
+    assert.deepEqual(history.frame.context.featureAttachments,before,'P488_2_CONFIRM_FULL_ATTACHMENTS '+command);
+    history.observe('line undo',{ok:true});
+    const after=history.frame.context.featureAttachments;
+    assert.deepEqual(after.map(r=>r.kind),before.map(r=>r.kind),'P488_2_KIND_AT_SLOT '+command);
+    assert.deepEqual(after,before,'P488_2_UNDO_FULL_ATTACHMENTS_IN_ORIGINAL_ORDER '+command);
+  }
+});
