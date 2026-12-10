@@ -1087,7 +1087,7 @@ window.SpaceModelWorkspace = (() => {
   window.addEventListener("space-models-changed",refresh);
   window.addEventListener("face-projections-changed",projectionChanged);
   $("btnSpaceModelTrial")?.addEventListener("click",()=>openExample());$("btnSpaceModels")?.addEventListener("click",openLibrary);
-  window.addEventListener("project-info-changed",()=>{invalidateLiveSource();refreshReconstructionSummaries();syncModelReadPresentation();});
+  window.addEventListener("project-info-changed",()=>{invalidateLiveSource();if(window.ReconstructionWorkspace?.reviewSummary)refreshReconstructionSummaries();syncModelReadPresentation();});
   window.addEventListener("geometry-definition-changed",()=>invalidateLiveSource(true));
   syncModelReadPresentation();
   probeCapabilities();
