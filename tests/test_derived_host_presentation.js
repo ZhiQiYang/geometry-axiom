@@ -324,7 +324,7 @@ test('R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE',as
 
 // 列車四（段三）：全集 pin 原本放在下一項 R205D_HISTORY 的開頭。test_l4_canvas_history 會以
 // 「加了無關新段」的結構 current 呼叫那一項（L4_CANVAS_UNRELATED_REGISTERED_ADDITIONS…），pin 必然不符，
-// 列車三起 node:l4_canvas_history 3 紅。pin 移到獨立一項，只讀真實登錄；數值與斷言訊息不變。
+// 列車二（#579）起 node:l4_canvas_history 3 紅（列車二 f16ccaea6、列車三 c3e269771 已各自同樣修正）。pin 移到獨立一項，只讀真實登錄；數值與斷言訊息不變。
 test('R205D_R01_R54_CURRENT_FULL_UNION_PINNED',()=>{
   const registry=require('../geometry-web/canvas_registry.js'),current=registry.load(root,{allowCandidates:true});
   // Current union after train 2 (actual cdp_sections.d): main 9766e5a9 109/7347;
