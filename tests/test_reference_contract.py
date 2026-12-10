@@ -756,6 +756,80 @@ class ReferenceContract(unittest.TestCase):
         self.assertEqual(before, self.dump(), 'I9 rejected replay must preserve the current World')
         self.assertEqual(refs, self.refs())
 
+    def test_apply_proj_item_33_missing_rejects_entire_transaction(self):
+        """#118 審查第 2 項：apply-proj 第 33 個項目起不得被靜默截掉（R15、I33）。"""
+        self.ok('reset')
+        self.ok('surface 1 origin 0 0 0 u +x v +y outline 0,0 1000,0 1000,1000 0,1000')
+        self.ok('column 1 at 100 100 size 50 50 z 0 100')
+        for i in range(1, 32):
+            self.ok(f'beam {i} along x from 0 to 1000 at 500 width 100 depth 100 top 0')
+        prefix = 'apply-proj 1 ' + ' '.join([f'b{i}' for i in range(1, 32)] + ['c1'])
+        before = self.dump()
+        result = self.line(prefix + ' b999')
+        self.assertFalse(result['ok'], 'R15: item 33 (b999) does not exist; the whole transaction must be rejected')
+        self.assertFalse(result.get('history_changed'), result)
+        self.assertEqual(before, self.dump(), 'R15 rejection must leave the World untouched')
+        self.ok(prefix)  # positive control: the 32-item prefix itself is legal
+        self.assertIn('hole ', self.dump())
+
+    def apply_proj_full_fixture(self):
+        """32 beams and 2 columns: `b1 … b32 c1 c2` is the longest item list the command accepts (34 items)."""
+        self.ok('reset')
+        self.ok('surface 1 origin 0 0 0 u +x v +y outline 0,0 1000,0 1000,1000 0,1000')
+        self.ok('column 1 at 100 100 size 50 50 z 0 100')
+        self.ok('column 2 at 700 100 size 50 50 z 0 100')
+        for i in range(1, 33):
+            self.ok(f'beam {i} along x from 0 to 1000 at 500 width 100 depth 100 top 0')
+        return 'apply-proj 1 ' + ' '.join(f'b{i}' for i in range(1, 33))
+
+    def test_apply_proj_items_33_and_34_are_executed(self):
+        """#528：第 33、34 項合法時真的被執行（各留下自己的洞），不是只有「不存在會被拒」。"""
+        prefix = self.apply_proj_full_fixture()
+        self.assertNotIn('hole ', self.dump())
+        result = self.ok(prefix + ' c1 c2')
+        self.assertTrue(result.get('history_changed'), result)
+        boundary = [line for line in self.dump().splitlines() if line.startswith('boundary 1 ')]
+        self.assertEqual(['boundary 1 outline 0,0 1000,0 1000,1000 0,1000'
+                          ' hole 100,100 150,100 150,150 100,150 hole 700,100 750,100 750,150 700,150'], boundary)
+
+    def test_apply_proj_item_34_missing_rejects_entire_transaction(self):
+        """#528：第 34 項不存在時整筆拒絕，連合法的第 33 項也不得落地。"""
+        prefix = self.apply_proj_full_fixture()
+        before = self.dump()
+        result = self.line(prefix + ' c1 c999')
+        self.assertFalse(result['ok'], result)
+        self.assertIn('不存在', result.get('error', ''))
+        self.assertFalse(result.get('history_changed'), result)
+        self.assertEqual(before, self.dump())
+
+    def test_apply_proj_item_35_is_refused_by_the_command_field_count(self):
+        """#528：第 35 項到不了 apply-proj 本身；指令表的欄位數上限先擋下，回的是一般的欄位數錯誤。"""
+        prefix = self.apply_proj_full_fixture()
+        before = self.dump()
+        for extra in ('c1', 'cut-strip'):
+            with self.subTest(item_35=extra):
+                result = self.line(prefix + ' c1 c2 ' + extra)
+                self.assertFalse(result['ok'], result)
+                self.assertIn('欄位數不對，用法：apply-proj', result.get('error', ''))
+                self.assertFalse(result.get('history_changed'), result)
+                self.assertEqual(before, self.dump())
+
+    def test_horizontal_column_split_never_spawns_face_at_column_y_as_z(self):
+        """#118 審查第 3 項：水平面上的柱拆片只得兩片原平面面片，不得把柱的 Y 當 Z 生成第三片。"""
+        for normal, outline, origin in (('+y', '0,0 1000,0 1000,1000 0,1000', '0 0 0'),
+                                        ('-y', '0,0 1000,0 1000,-1000 0,-1000', '0 0 100')):
+            with self.subTest(v=normal):
+                self.ok('reset')
+                self.ok(f'surface 1 origin {origin} u +x v {normal} outline {outline}')
+                self.ok('column 1 at 0 400 size 1000 100 z 0 100')
+                self.assertEqual('split', self.s.send('obstacles 1')['items'][0]['cls'])
+                self.ok('apply-proj 1 c1')
+                placements = [line for line in self.dump().splitlines() if line.startswith('placement ')]
+                self.assertEqual(2, len(placements),
+                                 'horizontal column split must yield exactly the two split pieces: %r' % placements)
+                for line in placements:
+                    self.assertIn('origin ' + origin + ' ', line)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -1,0 +1,29 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_r09b_carrier_store.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_r09b_carrier_store.js",
+    "needs": [
+      "bridge",
+      "model-base"
+    ],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "count": 12,
+    "mode": "count",
+    "unit": "node test"
+  },
+  "files": [
+    "tests/test_r09b_carrier_store.js"
+  ],
+  "name": "node:test_r09b_carrier_store",
+  "order": "new/node__test_r09b_carrier_store",
+  "schema": "geometry-native-suite/1"
+}
