@@ -75,6 +75,12 @@ const ReferenceWorkspace = (() => {
   }
   function assertWritableLease(){assertAssemblyIdle();assertEditorLease();}
   function assertEditable(transactionOwner=null){assertWritableLease();if((sceneTransaction&&sceneTransaction!==transactionOwner)||preparingSceneLoad||pendingLoad)throw new Error("場景載入結果尚未確認，請先等候結果或重新連線，再編輯或復原。");if(contextConflict)throw new Error("另一個分頁已變更目前場景。請先開啟正確的 .gcanvas 專案或建立新專案，再編輯或保存。");}
+  // A derived view retains its source boundary id for provenance. It must not
+  // grant reference metadata writes through that id; save/history stay global.
+  function assertReferenceEditable() {
+    assertEditable();
+    if (oc.edit?.readonly) throw new Error("這一版還沒開放在派生承載面上編輯參考資料；此頁僅供查看。");
+  }
   function beginSceneTransaction(){assertWritableLease();if(sceneTransaction||preparingSceneLoad||pendingLoad)throw new Error("請先確認上一筆場景載入結果再開啟。");return sceneTransaction={};}
   function finishSceneTransaction(owner){if(sceneTransaction===owner){sceneTransaction=null;schedulePresentation();}}
   const context = () => history.frame.context;
@@ -170,7 +176,7 @@ const ReferenceWorkspace = (() => {
   function finishAssemblyConfirmation(stamp){if(assemblyConfirmation===stamp){assemblyConfirmation=null;schedulePresentation();scheduleRecovery();}}
   const safe = fn => async (...args) => { try { return await fn(...args); } catch (e) { toast(e.message || "參考資料操作失敗"); } };
   function group(bid, create = false) {
-    if(create)assertEditable();
+    if(create)assertReferenceEditable();
     if (!history.frame.ids.has(bid) && create) history.frame.ids.set(bid, uuid());
     const key = history.frame.ids.get(bid);
     if (!key) return null;
@@ -853,6 +859,7 @@ const ReferenceWorkspace = (() => {
     return getFaceProjections(bid).find(record => record.placement_id === placementId)?.projection || null;
   }
   function setFaceProjection(bid, placementId, projection) {
+    assertReferenceEditable();
     assertModelReady();
     if (oc.busy) throw new Error("請先完成目前的操作再變更平面投影定義。");
     const key = history.frame.ids.get(bid);
@@ -1175,7 +1182,7 @@ const ReferenceWorkspace = (() => {
         r.source.bytes.some((b,i)=>b!==lease.source.bytes[i])) throw new Error("證據原 PDF bytes 已變更，未定位。");
     const [rx,ry,rw,rh]=region,crop=p.crop;
     const visible=rx>=crop[0]&&ry>=crop[1]&&rx+rw<=crop[0]+crop[2]&&ry+rh<=crop[1]+crop[3];
-    if (r.bid !== null && oc.edit?.bid === r.bid && oc.focus?.t === "face" && visible) {
+    if (!oc.edit?.readonly && r.bid !== null && oc.edit?.bid === r.bid && oc.focus?.t === "face" && visible) {
       if (r.group) {
         const groups = new Map(context().groups);groups.set(history.frame.ids.get(r.bid),{...r.group,activePageId:p.id});
         assertMetadataCapacity({groups});
@@ -1212,13 +1219,13 @@ const ReferenceWorkspace = (() => {
     return {ok:true};
   }
   function addPage(bid, p) {
-    assertEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
+    assertReferenceEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
     assertPageCapacity(bid,p,{append:true});
     const g = group(bid, true); cancelSelection(context(), g); g.pages.push(p); g.activePageId = p.id;
     dirty(); sync(); return p;
   }
   function adoptLegacy(bid, ul) {
-    assertEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
+    assertReferenceEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
     const c = context(), frame = history.frame,
       page = {...ul,id:uuid(),sourceId:"pending",page:1,crop:[0,0,ul.imgW,ul.imgH],calibration:null,reviewRequired:false,records:[]};
     // Budget the future hash/asset entry before the synchronous legacy display
@@ -1231,7 +1238,7 @@ const ReferenceWorkspace = (() => {
     const pending = (async () => {
       const blob = await fetch(p.src).then(r => r.blob());
       const s = await sourceFromFile(new File([blob], "參考圖片", { type: blob.type }));
-      assertEditable();assertContext(c);
+      assertReferenceEditable();assertContext(c);
       if (history.frame !== frame || group(bid) !== g || active(bid) !== p) throw new Error("底圖來源結果晚到，未改動目前圖頁。");
       const sources = new Map(c.sources);sources.set(s.meta.id,s);
       assertPageCapacity(bid,{...p,sourceId:s.meta.id},{sources});
@@ -1240,7 +1247,7 @@ const ReferenceWorkspace = (() => {
     c.pending.add(pending); pending.then(() => c.pending.delete(pending), () => {});
   }
   function calibrated(bid, points, distMm, inputValue = distMm, inputUnit = "mm") {
-    assertEditable();
+    assertReferenceEditable();
     const p = active(bid); if (!p) return;
     if (sharedRoom(bid)) return RoomCollectionWorkspace.changeBasis(bid, {mmPerPx:p.mmPerPx},
       {points:points.map(v => [...v]),distanceMm:distMm,inputValue,inputUnit});
@@ -1250,13 +1257,13 @@ const ReferenceWorkspace = (() => {
     p.reviewRequired = true; dirty();
   }
   function changed(bid, recheck = false) {
-    assertEditable(); const p = active(bid);
+    assertReferenceEditable(); const p = active(bid);
     if (sharedRoom(bid)) return RoomCollectionWorkspace.changeView(bid, {crop:p.crop,opacity:p.opacity,locked:p.locked,x:p.x,y:p.y,rot:p.rot,mmPerPx:p.mmPerPx});
     if (p) assertPageCapacity(bid,{...p,reviewRequired:recheck ? true : p.reviewRequired});
     if (p && recheck) p.reviewRequired = true; dirty();
   }
   function remove(bid) {
-    assertEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
+    assertReferenceEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
     const g = group(bid); if (!g) return;
     cancelSelection(context(), g);
     g.pages = g.pages.filter(p => p.id !== g.activePageId); g.activePageId = g.pages[0]?.id || "";
@@ -1293,7 +1300,7 @@ const ReferenceWorkspace = (() => {
     assertCurrent();
   }
   async function selectPage(bid, pageId) {
-    assertEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
+    assertReferenceEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
     const g = group(bid), p = g?.pages.find(p => p.id === pageId); if (!p) return;
     const c = context(), proposedGroups = new Map(c.groups);
     proposedGroups.set(history.frame.ids.get(bid),{...g,activePageId:p.id});
@@ -1307,7 +1314,7 @@ const ReferenceWorkspace = (() => {
     try {
       if (!p.src) await preparePage(p, c.sources.get(p.sourceId));
       if (context() !== c || group(bid) !== g || g.selection !== request) return;
-      assertEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
+      assertReferenceEditable(); assertLegacyTarget(bid); assertRoomDraftIdle();
       const groups = new Map(c.groups);groups.set(history.frame.ids.get(bid),{...g,activePageId:p.id});
       assertMetadataCapacity({groups});
       g.activePageId = p.id; fe.ulCalib = null; fe.ulDrag = null; dirty(); redraw(); fitReference();
@@ -1340,7 +1347,7 @@ const ReferenceWorkspace = (() => {
     return r.basis===P.reviewBasis(p) && r.geometry===P.outlineFingerprint(oc.bmap[bid]) ? "confirmed" : "recheck";
   }
   function markReconstructionReviewed(bid, {method="manual", warnings=[], local=true, expectedBasis=null}={}) {
-    assertEditable(); assertLegacyTarget(bid); const p=active(bid);
+    assertReferenceEditable(); assertLegacyTarget(bid); const p=active(bid);
     if (!p?.calibration || !oc.bmap[bid]?.[0]?.verts?.length) throw new Error("請先校準來源並完成合法輪廓，再核對。");
     if (expectedBasis && expectedBasis!==P.reviewBasis(p)) throw new Error("來源對位已變更，請重新核對；正式面尺寸保持原值。");
     const receipt = {basis:P.reviewBasis(p),geometry:P.outlineFingerprint(oc.bmap[bid]),method,warnings:[...warnings],confirmedAt:new Date().toISOString()},
@@ -1366,7 +1373,7 @@ const ReferenceWorkspace = (() => {
     pane.querySelector("#refConfirmChecked")?.addEventListener("click", safe(() => { markReconstructionReviewed(bid); redraw(); }));
     pane.querySelector("#refFit")?.addEventListener("click", fitReference);
     pane.querySelector("#refRecordAdd")?.addEventListener("click", safe(() => {
-      assertEditable();
+      assertReferenceEditable();
       const raw = pane.querySelector("#refRecordValue").value, value = raw.trim()==="" ? null : Number(raw);
       const label = pane.querySelector("#refRecordLabel").value.trim();
       if (!label || (value !== null && (!Number.isFinite(value) || Math.abs(value)>1e8))) { toast("請填項目名稱及有效數值；未知值可留空。"); return; }
@@ -1376,16 +1383,16 @@ const ReferenceWorkspace = (() => {
       dirty(); redraw(); document.getElementById("refRecordDetails").open = true;
     }));
     for (const b of pane.querySelectorAll("[data-ref-remove-record]")) b.addEventListener("click", safe(() => {
-      assertEditable();
+      assertReferenceEditable();
       const p = active(bid); p.records = p.records.filter(r => r.id !== b.dataset.refRemoveRecord); dirty(); redraw(); document.getElementById("refRecordDetails").open = true;
     }));
   }
   function chooseFile(bid = null) {
-    assertEditable(); assertRoomDraftIdle(); if (bid !== null && sharedRoom(bid)) bid = null;
+    assertReferenceEditable(); assertRoomDraftIdle(); if (bid !== null && sharedRoom(bid)) bid = null;
     const input = document.getElementById("referenceFile"); input.dataset.bid = bid ?? ""; input.value = ""; input.click();
   }
   async function openSource(source, bid = null) {
-    assertEditable(); assertRoomDraftIdle(); if (bid !== null && sharedRoom(bid)) bid = null;
+    assertReferenceEditable(); assertRoomDraftIdle(); if (bid !== null && sharedRoom(bid)) bid = null;
     if (busy || oc.busy) throw new Error("操作進行中，請稍候。");
     if (modal) closeSource();
     const dialog = document.getElementById("referenceDialog"), token = ++sequence;
@@ -1462,7 +1469,7 @@ const ReferenceWorkspace = (() => {
     return [Math.max(0,Math.min(modal.width,(e.clientX-b.left)/b.width*modal.width)),Math.max(0,Math.min(modal.height,(e.clientY-b.top)/b.height*modal.height))];
   }
   async function applySource() {
-    assertEditable(); assertRoomDraftIdle();
+    assertReferenceEditable(); assertRoomDraftIdle();
     if (!modal?.ready || modal.evidence || busy) return;
     // Keep exactly the page and crop confirmed before asynchronous face creation.
     const m={...modal,crop:[...modal.crop]}, dialog=document.getElementById("referenceDialog");
@@ -1475,7 +1482,7 @@ const ReferenceWorkspace = (() => {
         rot:0,opacity:0.5,locked:false,calibration:null,reviewRequired:false,records:[],src:m.render.src});
       let bid=document.getElementById("refTarget").value;
       if (bid==="new") { bid=await objNewPolyFace({beforeCreate:allocated => {
-        assertContext(m.context);assertEditable();assertRoomDraftIdle();
+        assertContext(m.context);assertReferenceEditable();assertRoomDraftIdle();
         assertPageCapacity(allocated,pageFor([0,0,4000,3000]),{append:true,sources});
       }}); if (!bid) throw new Error("建立描繪用面失敗。"); }
       else {
@@ -1486,7 +1493,7 @@ const ReferenceWorkspace = (() => {
         if (history.frame.ids.get(bid)!==m.targets.get(bid)) throw new Error("目標面已變更，請重新選擇來源。");
       }
       assertContext(m.context);
-      assertEditable();
+      assertReferenceEditable();
       if (!oc.edit || oc.edit.bid!==bid) throw new Error("目標面已不存在，請重新選擇。");
       assertLegacyTarget(bid); assertRoomDraftIdle();
       const page = pageFor(loopsBBox(oc.bmap[bid]));
@@ -2354,13 +2361,13 @@ const ReferenceWorkspace = (() => {
     document.getElementById("btnOpenProject").onclick=safe(()=>{assertWritableLease();if(mayLeave()){const i=document.getElementById("projectFile");i.value="";i.click();}});
     document.getElementById("projectFile").onchange=safe(async e=>{const f=e.target.files[0];if(!f)return;if(f.size>P.MAX_PACKAGE)throw new Error("專案檔案超過 256 MB。");try{await openProject(async()=>new Uint8Array(await f.arrayBuffer()),f.name);}finally{e.target.value="";}});
     document.getElementById("referenceFile").onchange=safe(async e=>{
-      assertEditable();
+      assertReferenceEditable();
       const input=e.target, f=input.files[0], c=context(), bid=input.dataset.bid===""?null:Number(input.dataset.bid);
       if(!f)return;
       const key=history.frame.ids.get(bid), request=++sequence; input.value="";
       const source=await sourceFromFile(f);
       if(request!==sequence)return;
-      assertEditable();
+      assertReferenceEditable();
       assertContext(c);
       if(bid!==null && history.frame.ids.get(bid)!==key)throw new Error("目標面已變更，請重新選擇來源。");
       await openSource(source,bid);

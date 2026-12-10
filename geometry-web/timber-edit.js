@@ -16,7 +16,13 @@
   // Keep its token/lease until an affirmative reply, including through the
   // caller's synchronous handoff to the next mutation.
   let retiringCandidate = null, mutationPreflight = null;
-  const selectedIds = () => fe.timberSelection.size ? [...fe.timberSelection] : fe.sel?.kind === 'timber' ? [fe.sel.id] : [];
+  // 範圍限制（決策包第 10 題 H3-3），不是條文規定：D45 921 確認後的是一般 D7 角材，R41 2597 允許在派生承載面上放置。
+  function readonlyReason() {
+    if (oc.edit?.readonly) return '這一版還沒開放在派生承載面上編輯角材；此頁僅供查看。';
+    if (fe.sel?.kind === 'skeleton') return '這一版還沒開放從骨架疊圖編輯這支角材；疊圖僅供查看。';
+    return '';
+  }
+  const selectedIds = () => readonlyReason() ? [] : fe.timberSelection.size ? [...fe.timberSelection] : fe.sel?.kind === 'timber' ? [fe.sel.id] : [];
   function snapshot() {
     return {context:ReferenceWorkspace.context(), frame:ReferenceWorkspace.history.frame,
       edit:oc.edit, focus:oc.focus, boundaryId:oc.edit?.bid, placementId:feSid(oc.edit?.bid),
@@ -24,7 +30,7 @@
       selection:JSON.stringify(selectedIds()), selected:JSON.stringify(fe.sel), tool:fe.tool};
   }
   function sameOwner(stamp) {
-    return !!stamp && stamp.context === ReferenceWorkspace.context() && stamp.frame === ReferenceWorkspace.history.frame &&
+    return !readonlyReason() && !!stamp && stamp.context === ReferenceWorkspace.context() && stamp.frame === ReferenceWorkspace.history.frame &&
       stamp.edit === oc.edit && stamp.focus === oc.focus && oc.focus?.t === 'face' && stamp.boundaryId === oc.edit?.bid &&
       stamp.placementId === feSid(oc.edit?.bid) && stamp.session === connection.session && stamp.epoch === connectionEpoch;
   }
@@ -35,6 +41,7 @@
   const selectionCurrent = stamp => stamp.selection === JSON.stringify(selectedIds()) && stamp.selected === JSON.stringify(fe.sel) && stamp.tool === fe.tool;
   const live = value => form === value && current(value.stamp) && !value.closed;
   function writeReason() {
+    if (readonlyReason()) return readonlyReason();
     if(window.BoundaryPairWorkspace?.hasWork)return '互頂輸入或候選尚未保存；請先確認或取消，再修改或重用單支角材';
     if (connection.phase !== 'ready' || oc.busy) return '請先等候目前操作或重新連線';
     try { ReferenceWorkspace.assertEditable(); }
@@ -115,6 +122,8 @@
     return current(value.stamp, false) ? '' : '來源或工作世代已變更，請重新複製或建立';
   }
   function menuItems() {
+    const blocked = readonlyReason();
+    if (blocked) return {copy:blocked,paste:blocked,repeat:blocked,batch:blocked};
     const ids = selectedIds(), ready = menuRead && current(menuRead.stamp) && canonical(menuRead.ids) === canonical(ids);
     const reason = !ids.length ? '請選取同面單支普通已放置角材' : !ready ? '正在核對原生資格' : menuRead.result.reason || '';
     const copyReason = ids.length !== 1 ? '複製只支援單支普通已放置角材' : connection.phase !== 'ready' ? '請先重新連線' : reason;
@@ -122,6 +131,7 @@
       repeat:writeReason() || recipeReason(repeat,'本工作世代尚無成功建立的角材'), batch:writeReason() || reason};
   }
   async function prepareMenu() {
+    if (readonlyReason()) return;
     const ids = selectedIds(), stamp = snapshot();
     if (!ids.length || connection.phase !== 'ready') return;
     if (menuRead && current(menuRead.stamp) && canonical(menuRead.ids) === canonical(ids)) return;
@@ -136,6 +146,7 @@
     }
   }
   async function copy() {
+    const reason = readonlyReason(); if (reason) throw Error(reason);
     const ids = selectedIds(), stamp = snapshot();
     if (ids.length !== 1 || connection.phase !== 'ready') throw Error('請選取同面單支普通已放置角材。');
     const initial = await read(ids,stamp);
@@ -340,6 +351,7 @@
     pane.innerHTML = batchHTML(value); bind(value);
   }
   async function openBatch() {
+    const reason = writeReason(); if (reason) throw Error(reason);
     if (!selectedIds().length) throw Error('請先選取角材。');
     const value = start('batch');
     fiShowTab('timber');renderBatch(value);
@@ -348,6 +360,7 @@
     if (live(value)) $('timberEditForm')?.querySelector('[data-timber-patch]')?.focus();
   }
   function openCreate(action) {
+    const blocked = writeReason(); if (blocked) throw Error(blocked);
     const recipe = action === 'repeat' ? repeat : clipboard;
     const reason = recipeReason(recipe,action === 'repeat' ? '本工作世代尚無成功建立的角材' : '尚未複製本面角材');
     if (reason) throw Error(reason);
@@ -359,6 +372,7 @@
   }
   const cloneRecipe = value => ({...value,definition:clone(value.definition),effective:clone(value.effective)});
   function renderInspector(pane) {
+    if (readonlyReason()) {if(form && !form.confirming)close(false);return false;}
     if(window.BoundaryPairWorkspace?.hasWork)return false;
     if (form && !live(form) && !form.confirming) close(false);
     if (form?.confirming && (!sameOwner(form.stamp) || !selectionCurrent(form.stamp))) return false;
@@ -477,6 +491,7 @@
     toast('角材變更已一次套用，可復原整筆操作。');
   }
   async function recordCreated(id,boundaryId) {
+    if (readonlyReason()) return;
     const stamp=snapshot();if(stamp.boundaryId!==boundaryId || connection.phase!=='ready')return;
     try {
       const initial=await read([id],stamp,false),{result,catalog}=await readCatalog([id],stamp,initial,false);
@@ -534,6 +549,8 @@
     else {form=null;value.closed=true;toast(result.error || '這次候選未提交，請重新選取。');}
   }
   async function applyLegacyFields(id, releasePreflight = () => {}) {
+    // A handled refusal must not fall through to the legacy command writer.
+    const blocked = readonlyReason(); if (blocked) {toast(blocked);return true;}
     const stamp=snapshot(), ids=selectedIds();if(ids.length!==1||ids[0]!==id)return false;
     const input=Object.fromEntries(['A','B','Dir','Side','Role','Pri','Anchor','Selector'].map(key=>[key,$('tbEdit'+key)?.value ?? '']));
     const priorityEdited=input.Pri!==$('tbEditPri')?.getAttribute('value');
@@ -580,6 +597,7 @@
     const key=event.key.toLowerCase();
     if(!(event.ctrlKey||event.metaKey) || event.altKey || !['c','v','d'].includes(key))return;
     event.preventDefault();event.stopImmediatePropagation();
+    const reason=readonlyReason();if(reason){toast(reason);return;}
     safe(()=>key==='c'?copy():openCreate(key==='v'?'paste':'repeat'));
   },true);
   window.addEventListener('geometry-definition-changed',()=>invalidate());

@@ -47,10 +47,34 @@ static void json_reference_geometry(const World *w,int i)
         a->placement_id,(long long)center,(long long)t->length,(long long)a->uv.u,(long long)a->uv.v,
         length_dir_word(a->length_direction),depth_side_word(a->depth_side),(long long)t->size_a,(long long)t->size_b,
         (long long)t->origin.x,(long long)t->origin.y,(long long)t->origin.z);
-    printf(",\"axes\":[[%lld,%lld,%lld],[%lld,%lld,%lld],[%lld,%lld,%lld]]}",
+    printf(",\"axes\":[[%lld,%lld,%lld],[%lld,%lld,%lld],[%lld,%lld,%lld]]",
         (long long)t->axis_length.x,(long long)t->axis_length.y,(long long)t->axis_length.z,
         (long long)t->axis_a.x,(long long)t->axis_a.y,(long long)t->axis_a.z,
         (long long)t->axis_b.x,(long long)t->axis_b.y,(long long)t->axis_b.z);
+    /* D41 supplies a boundary, never a preferred placement or proximity match. */
+    const PanelFill *fill=p->derived_fill_id?pf_find(w,p->derived_fill_id):NULL;
+    const FinishSurface *finish=fill?fs_find(w,fill->finish_id):NULL;
+    uint32_t boundary=finish?finish->boundary_id:p->boundary_id;
+    fputs(",\"sourceBoundaryId\":",stdout);
+    if(boundary)printf("%u",boundary);else fputs("null",stdout);
+    fputs(",\"sourcePlacementIds\":[",stdout);bool first_source=true;
+    if(!p->derived_fill_id)printf("%u",p->id);
+    else if(finish){
+        /* Sort without mutating the World; at most the existing D4 capacity. */
+        uint32_t last=0;bool have_last=false;
+        for(;;){uint32_t next=0;bool found=false;
+            for(size_t k=0;k<world_placement_count(w);++k){const PlacementSurface *candidate=world_placement_at(w,k);
+                if(candidate->derived_fill_id||candidate->boundary_id!=boundary||(have_last&&candidate->id<=last))continue;
+                if(!found||candidate->id<next){next=candidate->id;found=true;}}
+            if(!found)break;printf("%s%u",first_source?"":",",next);first_source=false;last=next;have_last=true;}
+    }
+    Point3 low=t->origin,high=t->origin;
+    for(int face=0;face<TIMBER_FACE_COUNT;++face){Quad3 quad;timber_get_face_room(t,(TimberFaceId)face,&quad);
+        for(size_t vertex=0;vertex<4;++vertex){Point3 q=quad.vertices[vertex];
+            if(q.x<low.x)low.x=q.x;if(q.y<low.y)low.y=q.y;if(q.z<low.z)low.z=q.z;
+            if(q.x>high.x)high.x=q.x;if(q.y>high.y)high.y=q.y;if(q.z>high.z)high.z=q.z;}}
+    printf("],\"worldBounds\":{\"min\":[%lld,%lld,%lld],\"max\":[%lld,%lld,%lld]}}",
+        (long long)low.x,(long long)low.y,(long long)low.z,(long long)high.x,(long long)high.y,(long long)high.z);
 }
 static void json_reference_guide(const World *w,size_t i)
 {

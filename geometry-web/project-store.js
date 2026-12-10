@@ -806,6 +806,66 @@
         result.summary.profile_overlap_checked !== false)
       fail("拉伸件清單、構件數、材料量或未扣重疊註記不一致。");
   }
+  function timberSnapshotHosts(input, source, pkg) {
+    if (!/^\s*derived-placement\s/m.test(input.base_scene)) return null;
+    if (pkg.manifest.generator.name !== "geometry-axiom-space-panel-fill" ||
+        !pkg.manifest.capabilities.includes(PANEL_FILL_CAPABILITY))
+      fail("派生宿主的角材須使用明確支援此來源的產製器。");
+    assertPanelFillDefinitions(input.base_scene, pkg.definitions.base_scene);
+    // Read only typed declaration links, not UV coordinates or box geometry.
+    // Native verify/replay remains responsible for every derived value. These
+    // maps live within one validation call, so changed content cannot be stale.
+    function links(scene) {
+      const hosts=new Map(), fills=new Map(), finishes=new Map(), placed=new Map(), timbers=new Map();
+      function put(map,id,value,replace=false) {
+        if (!uint(id) || (!replace && map.has(id))) fail("角材來源定義重複或編號不合法。");
+        map.set(id,value);
+      }
+      for (const raw of scene.replace(/\r\n/g,"\n").split("\n")) {
+        const line=raw.split("#",1)[0].trim().replace(/\s+/g," ");
+        let match=line.match(/^(derived-placement|panel-fill) (\d+) definition-hex ([0-9a-fA-F]+)$/);
+        if (match) {
+          let value;
+          try {
+            if (match[3].length % 2) throw new Error("hex");
+            value=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(
+              Uint8Array.from(match[3].match(/../g),byte=>parseInt(byte,16))));
+          } catch (_) { fail("派生宿主或鋪排的來源定義無法讀取。"); }
+          const field=match[1]==="derived-placement"?"fillId":"finishSurfaceId";
+          if (!object(value) || value.id !== +match[2] || !uint(value[field]))
+            fail("派生宿主與鋪排的來源編號不一致。");
+          put(match[1]==="derived-placement"?hosts:fills,+match[2],value[field]);
+          continue;
+        }
+        match=line.match(/^finish-surface (\d+) on boundary (\d+)(?: |$)/);
+        if (match) {put(finishes,+match[1],+match[2]);continue;}
+        match=line.match(/^place (\d+) on (\d+)(?: |$)/);
+        if (match) {put(placed,+match[1],{host:+match[2],line},true);continue;}
+        match=line.match(/^timber (\d+)(?: |$)/);
+        if (match) put(timbers,+match[1],line,true);
+      }
+      return {hosts,fills,finishes,placed,timbers,ordinary:sceneProjectionRefs(scene).placements};
+    }
+    const before=links(input.base_scene),after=links(pkg.definitions.base_scene),result=new Map();
+    for (const ref of input.timbers) {
+      const a=before.placed.get(ref.id),b=after.placed.get(ref.id);
+      // Native replay owns complete definitions and their canonical spelling;
+      // this read-only link check preserves the selected timber's actual host.
+      if (!a || !b || a.host!==b.host || !before.timbers.has(ref.id) || !after.timbers.has(ref.id))
+        fail("角材宿主或來源定義與模型快照不一致。");
+      if (a.host===input.placement_id && !before.hosts.has(a.host)) {
+        result.set(ref.id,{placement:a.host,boundary:source.boundary_id});
+        continue;
+      }
+      const fill=before.hosts.get(a.host),finish=before.fills.get(fill),boundary=before.finishes.get(finish);
+      if (before.ordinary.has(a.host) || !before.hosts.has(a.host) || !before.fills.has(fill) ||
+          !before.finishes.has(finish) || boundary!==source.boundary_id ||
+          before.ordinary.get(input.placement_id)?.bid!==boundary)
+        fail("角材派生宿主未沿鋪排與完成面連到所選來源邊界。");
+      result.set(ref.id,{placement:a.host,boundary:null});
+    }
+    return result;
+  }
   function validateTimberModel(record) {
     const {input, source, result} = record, pkg = result.timbers, refs = input.timbers;
     if (input.mode !== "plan" || !Array.isArray(refs) || !refs.length || refs.length > 512 ||
@@ -822,6 +882,7 @@
     // These are original-scene timber roots, not generated walls or shell members.
     validateFaceProjectionRefs([{bid:source.boundary_id,placement_id:input.placement_id}], input.base_scene);
     validateFaceProjectionRefs([{bid:source.boundary_id,placement_id:input.placement_id}], pkg.definitions.base_scene);
+    const snapshotHosts=timberSnapshotHosts(input,source,pkg);
     const present = new Set();
     let volume = 0n;
     for (const mesh of pkg.derived.objects) {
@@ -829,10 +890,11 @@
           mesh.role !== "geometry" || mesh.status !== "COMPLETE" || mesh.closure !== "closed" || !mesh.triangles.length ||
           mesh.volume_mm3 === null || BigInt(mesh.volume_mm3) <= 0n) fail("角材套件缺少完整實體，或含有未選取的角材。");
       present.add(mesh.root.id); volume += BigInt(mesh.volume_mm3);
+      const host=snapshotHosts?.get(mesh.root.id) || {placement:input.placement_id,boundary:source.boundary_id};
       for (const face of mesh.face_sources) {
         if (!face.length || face.some(ref => !keys(ref, ["origin", "feature", "placement_id", "boundary_id", "loop_index", "edge_index", "operation_path", "role", "normal_sign"]) ||
             !keys(ref.origin, ["kind", "id"]) || ref.origin.kind !== "timber" || ref.origin.id !== mesh.root.id ||
-            ref.placement_id !== input.placement_id || ref.boundary_id !== source.boundary_id || !str(ref.feature, 100) || !ref.feature ||
+            ref.placement_id !== host.placement || ref.boundary_id !== host.boundary || !str(ref.feature, 100) || !ref.feature ||
             ref.loop_index !== -1 || ref.edge_index !== -1 || !Array.isArray(ref.operation_path) || ref.operation_path.length ||
             ref.role !== "boundary" || ![1, -1].includes(ref.normal_sign))) fail("角材網格來源與所選角材或放置面不一致。");
       }

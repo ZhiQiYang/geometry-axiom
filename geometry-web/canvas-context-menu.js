@@ -101,11 +101,12 @@
     if (target.kind) {
       const o = ocFind(target.kind, target.id);
       const name = o?.name ? `${kindName(target.kind,target.id)}「${o.name}」` : `${kindName(target.kind,target.id)} ${target.id}`;
-      const openReason = target.kind === 'placement' ? `${kindName(target.kind,target.id)}沒有可直接編輯的邊界` : navigable();
+      const derived = target.kind === 'placement' && o?.derived === true;
+      const openReason = target.kind === 'placement' && !derived ? `${kindName(target.kind,target.id)}沒有可直接編輯的邊界` : navigable();
       const deleteReason = deletable(target.kind) ? blocked : '這類卡片請在右欄處理';
       return {title:name, meta:`${kindName(target.kind,target.id)} · 編號 ${target.id}`, chip:'',
         typeIcon:KIND_ICONS[target.kind] || 'inspect',
-        tiles:[item('open','開啟','edit',openReason,{level:'nav'}), view('locate','定位','locate'),
+        tiles:[item('open',derived?'唯讀開啟':'開啟',derived?'inspect':'edit',openReason,{level:'nav'}), view('locate','定位','locate'),
                item('delete','刪除','trash',deleteReason,{danger:true})],
         groups:[[view('props','在右欄查看','inspect')]],
         submenus:{}};
