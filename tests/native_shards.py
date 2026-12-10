@@ -19,6 +19,17 @@ ADDED_R12_RECEIPTS = Path(__file__).with_name('native_shard_added_receipts_r12.j
 ADDED_PF4A_EVIDENCE = Path(__file__).with_name('native_shard_added_evidence_pf4a.json')
 ADDED_R03_EVIDENCE = Path(__file__).with_name('native_shard_added_evidence_r03.json')
 
+# The one source for the CI native job count. integration-tests.yml repeats it
+# in its matrix, job name, max-parallel, runner --shard and coverage --parts;
+# NativeShardCoverage pins every one of those sites to this value. Each job
+# keeps 35 minutes and every receipt stays strictly below 1200 s; the count is
+# an implementation detail (決策佇列 🔒 2026-11-02). R378 used six shards.
+CI_SHARD_COUNT = 9
+# Since R378 every CI plan uses the 20-minute envelope gate in _scenario_owners.
+# Below six shards are the frozen three/four-shard replays, which keep their
+# original plans unchanged.
+ENVELOPE_GATE_MIN_SHARDS = 6
+
 
 def _legacy_added_suite_costs():
     return _added_evidence_costs(ADDED_EVIDENCE)
@@ -378,8 +389,8 @@ def _scenario_owners(suites, count, profiles):
     costs = {s.name: [p[s.name] for p in profiles] for s in suites}
     parts, loads = _greedy_scenarios(costs, count)
     _improve_scenarios(parts, loads, costs)
-    if count == 6:
-        # Six-shard CI allows 20 minutes, including 120 s overhead and 30 s margin.
+    if count >= ENVELOPE_GATE_MIN_SHARDS:
+        # Each CI shard allows 20 minutes, including 120 s overhead and 30 s margin.
         # Keep the measured plan when it also fits the per-suite worst-case gate.
         usable_ms = (20 * 60 - 120 - 30) * 1000
         envelope = {name: max(observations) for name, observations in costs.items()}
@@ -411,7 +422,7 @@ def partition_suites(suites, count, weights=None):
     else:
         # Historical scalar replay only: its original 224-entry table and
         # default remain frozen for the old budget regressions. The production
-        # six-shard scenario route above never invents a missing suite's cost.
+        # CI scenario route above never invents a missing suite's cost.
         costs = {s.name: weights.get(s.name, 1000) for s in suites}
         loads, owners = [0] * count, {}
         for suite in sorted(suites, key=lambda s: (-costs[s.name], s.name)):

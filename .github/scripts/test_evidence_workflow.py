@@ -54,7 +54,11 @@ class EvidenceWorkflowTests(unittest.TestCase):
                       "run_all pins tests/mutants_results.json; it must read the checked repo store view")
         self.assertLess(native.index(command), native.index("python3 tests/run_all.py --build"))
         self.assertIn("timeout-minutes: 35", native)
-        self.assertIn("shard: [1, 2, 3, 4, 5, 6]", native)
+        # NS9: the matrix follows the single CI_SHARD_COUNT in tests/native_shards.py.
+        count = re.search(r"(?m)^CI_SHARD_COUNT = ([1-9][0-9]*)$",
+                          (ROOT / "tests/native_shards.py").read_text(encoding="utf-8"))
+        self.assertIsNotNone(count, "NS9_CI_SHARD_COUNT_SINGLE_SOURCE")
+        self.assertIn("shard: [" + ", ".join(str(i) for i in range(1, int(count[1]) + 1)) + "]", native)
         self.assertNotIn("MUTATE_RESULTS", native)
         self.assertIn("timeout-minutes: 5", job(text, "native-complete"))
 

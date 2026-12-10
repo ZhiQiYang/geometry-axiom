@@ -44,12 +44,14 @@ if mode == 'capacity-baseline' or mode in capacity_modes:
         replacement = 'if False:' if withdrawal == 'restore' else anchor.replace(' > ', ' >= ')
         exec(compile(source.replace(anchor, replacement), '<' + mode + '>', 'exec'),
              native_shards.__dict__)
-if mode in ('drop-one-suite', 'R348_FOUR_SHARD_DROP_ONE_SUITE', 'R378_SIX_SHARD_DROP_ONE_SUITE'):
+if mode in ('drop-one-suite', 'R348_FOUR_SHARD_DROP_ONE_SUITE', 'R378_SIX_SHARD_DROP_ONE_SUITE',
+            'NS9_CI_SHARD_DROP_ONE_SUITE'):
     original = run_all.partition_suites
     def mutated(suites, count, weights=None):
         parts = original(suites, count, weights)
         if (mode == 'drop-one-suite' or mode == 'R348_FOUR_SHARD_DROP_ONE_SUITE' and count == 4
-                or mode == 'R378_SIX_SHARD_DROP_ONE_SUITE' and count == 6):
+                or mode == 'R378_SIX_SHARD_DROP_ONE_SUITE' and count == 6
+                or mode == 'NS9_CI_SHARD_DROP_ONE_SUITE' and count == native_shards.CI_SHARD_COUNT):
             removed.append(parts[0].pop(0).name)
         return parts
     run_all.partition_suites = mutated
@@ -67,7 +69,9 @@ historical_workflow_replacements = {
     'R348_REVERT_COVERAGE_PARTS': [('--parts 4', '--parts 3')],
     'R348_RELAX_NATIVE_JOB_TIMEOUT': [('timeout-minutes: 35', 'timeout-minutes: 36')],
 }
-current_workflow_replacements = {
+# NS9 froze R378's six-shard blocks as HISTORICAL_SIX_NATIVE_WORKFLOW; its
+# original named mutants keep their exact anchors against that fixture.
+historical_six_workflow_replacements = {
     'R378_REVERT_TO_FOUR_NATIVE_SHARDS': [
         ('matrix.shard }}/6', 'matrix.shard }}/4'),
         ('max-parallel: 6', 'max-parallel: 4'),
@@ -84,6 +88,27 @@ current_workflow_replacements = {
     'R378_RELAX_NATIVE_JOB_TIMEOUT': [('timeout-minutes: 35', 'timeout-minutes: 36')],
     'R378_NATIVE_ALLOW_SKIP': [('python3 tests/run_all.py --build --shard',
                                'python3 tests/run_all.py --allow-skip --build --shard')],
+}
+# NS9: live-workflow mutants derive their anchors from the one CI_SHARD_COUNT.
+_n = native_shards.CI_SHARD_COUNT
+_matrix = 'shard: [' + ', '.join(str(i) for i in range(1, _n + 1)) + ']'
+current_workflow_replacements = {
+    'NS9_REVERT_TO_SIX_NATIVE_SHARDS': [
+        ('matrix.shard }}/%d' % _n, 'matrix.shard }}/6'),
+        ('max-parallel: %d' % _n, 'max-parallel: 6'),
+        (_matrix, 'shard: [1, 2, 3, 4, 5, 6]'),
+        ('--parts %d' % _n, '--parts 6')],
+    'NS9_REVERT_NATIVE_JOB_NAME': [('name: native (${{ matrix.shard }}/%d)' % _n,
+                                   'name: native (${{ matrix.shard }}/6)')],
+    'NS9_REVERT_NATIVE_RUNNER_DENOMINATOR': [("--shard '${{ matrix.shard }}/%d'" % _n,
+                                            "--shard '${{ matrix.shard }}/6'")],
+    'NS9_DROP_LAST_MATRIX_ENTRY': [(_matrix, _matrix.replace(', %d]' % _n, ']'))],
+    'NS9_REVERT_COVERAGE_PARTS': [('--parts %d' % _n, '--parts %d' % (_n - 1))],
+    'NS9_REVERT_MAX_PARALLEL': [('max-parallel: %d' % _n, 'max-parallel: 6')],
+    'NS9_RELAX_NATIVE_JOB_TIMEOUT': [('timeout-minutes: 35', 'timeout-minutes: 36')],
+    'NS9_NATIVE_ALLOW_SKIP': [('python3 tests/run_all.py --build --shard',
+                              'python3 tests/run_all.py --allow-skip --build --shard')],
+    'NS9_NARROW_RECEIPT_DOWNLOAD': [('pattern: native-shard-*', 'pattern: native-shard-1*')],
     # #391 F2: the browser path-scope gate and canvas-complete skipped branch.
     'R391_BROWSER_GATE_TRUE_ONLY': [("if: needs.path-scope.outputs.browser != 'false'",
                                      "if: needs.path-scope.outputs.browser == 'true'")],
@@ -122,6 +147,17 @@ if mode in ('provenance-baseline', 'R379_ALLOW_DUPLICATE_SOURCE',
     target = 'test_unittest_runner.NativeShardCoverage.test_added_suite_provenance_rejects_named_mutations'
 if mode == 'path-scope-baseline' or mode.startswith('R391_'):
     target = path_scope_target
+if mode == 'NS9_RESTRICT_ENVELOPE_GATE_TO_SIX':
+    # Withdraw only the generalization: the gate is again tied to six shards.
+    import inspect
+    source = inspect.getsource(native_shards._scenario_owners)
+    anchor = 'if count >= ENVELOPE_GATE_MIN_SHARDS:'
+    assert source.count(anchor) == 1, 'NS9_ENVELOPE_GATE_WITHDRAWAL_SITE'
+    exec(compile(source.replace(anchor, 'if count == 6:'), '<' + mode + '>', 'exec'),
+         native_shards.__dict__)
+if mode == 'NS9_REVERT_CI_COUNT_TO_SIX':
+    # The single source disagrees with the live workflow's nine sites.
+    native_shards.CI_SHARD_COUNT = 6
 if mode == 'r03-provenance-baseline' or mode.startswith('R03_'):
     target = 'test_unittest_runner.NativeShardCoverage.test_r03_workspace_cost_provenance'
     import native_shard_workspace as workspace
@@ -599,13 +635,21 @@ if mode in ('receipt-baseline', 'R378_RELAX_RECEIPT_LIMIT', 'R378_ACCEPT_RECEIPT
 import test_unittest_runner
 if mode in historical_workflow_replacements:
     # Preserve every old four-shard mutation against the frozen four-shard
-    # fixture; six-shard wiring mutations above operate on the live workflow.
+    # fixture; R378 six-shard mutants use the frozen six-shard fixture below and
+    # NS9 mutants operate on the live workflow.
     value = test_unittest_runner.HISTORICAL_FOUR_NATIVE_WORKFLOW
     for before, after in historical_workflow_replacements[mode]:
         if before not in value:
             raise RuntimeError('historical mutation anchor missing: ' + before)
         value = value.replace(before, after)
     test_unittest_runner.HISTORICAL_FOUR_NATIVE_WORKFLOW = value
+if mode in historical_six_workflow_replacements:
+    value = test_unittest_runner.HISTORICAL_SIX_NATIVE_WORKFLOW
+    for before, after in historical_six_workflow_replacements[mode]:
+        if before not in value:
+            raise RuntimeError('historical six mutation anchor missing: ' + before)
+        value = value.replace(before, after)
+    test_unittest_runner.HISTORICAL_SIX_NATIVE_WORKFLOW = value
 suite = unittest.defaultTestLoader.loadTestsFromName(target)
 result = unittest.TextTestRunner(verbosity=2).run(suite)
 markers = ('R443_NATIVE_SWAP_REJECTED_TRIAL_CAPACITY',
@@ -640,7 +684,10 @@ markers = ('R443_NATIVE_SWAP_REJECTED_TRIAL_CAPACITY',
            'R03_CI_GUARD_DUPLICATE', 'R03_CI_GUARD_BINARY_SOURCE', 'R03_CI_GUARD_ORIGINAL_ROW',
            'R03_CI_GUARD_RUNNER', 'R03_CI_GUARD_SOURCE_REQUIRED', 'R03_CI_GUARD_CROSS_SOURCE',
            'R03_CI_GUARD_PROFILE_DIGEST', 'R03_PRIOR_324_REGISTRY_UNCHANGED',
-           'R03_HISTORICAL_WEIGHT_UNIVERSE', 'R03_CI_GUARD_CHILD_REPORT', 'R03_CI_GUARD_RUNTIME_SOURCE')
+           'R03_HISTORICAL_WEIGHT_UNIVERSE', 'R03_CI_GUARD_CHILD_REPORT', 'R03_CI_GUARD_RUNTIME_SOURCE',
+           'NS9_CI_NATIVE_WORKFLOW', 'NS9_CI_SHARDS_COVER_FULL_REGISTRY',
+           'NS9_ENVELOPE_GATE_EVERY_CI_COUNT', 'NS9_CI_MEASURED_RECEIPT_BUDGET',
+           'NS9_CI_NATIVE_RECEIPTS_REQUIRED', 'NS9_CI_NATIVE_RECEIPT_LIMIT')
 row = dict(tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),
            skips=len(result.skipped), failure_ids=[case.id() for case,_ in result.failures],
            assertion_failure=all('AssertionError' in text for _,text in result.failures), removed=removed,
@@ -761,6 +808,18 @@ def main():
         'R378_LOWER_FOURTH_MEASUREMENT': ('measured-baseline', 'R378_RETAINED_MEASURED_EVIDENCE'),
         'R378_RELAX_RECEIPT_LIMIT': ('receipt-baseline', 'R378_SIX_NATIVE_RECEIPT_LIMIT'),
         'R378_ACCEPT_RECEIPT_AT_LIMIT': ('receipt-baseline', 'R378_SIX_NATIVE_RECEIPT_LIMIT'),
+        'NS9_REVERT_TO_SIX_NATIVE_SHARDS': ('baseline', 'NS9_CI_NATIVE_WORKFLOW'),
+        'NS9_REVERT_NATIVE_JOB_NAME': ('baseline', 'NS9_CI_NATIVE_WORKFLOW'),
+        'NS9_REVERT_NATIVE_RUNNER_DENOMINATOR': ('baseline', 'NS9_CI_NATIVE_WORKFLOW'),
+        'NS9_DROP_LAST_MATRIX_ENTRY': ('baseline', 'NS9_CI_NATIVE_WORKFLOW'),
+        'NS9_REVERT_COVERAGE_PARTS': ('baseline', 'NS9_CI_NATIVE_WORKFLOW'),
+        'NS9_REVERT_MAX_PARALLEL': ('baseline', 'NS9_CI_NATIVE_WORKFLOW'),
+        'NS9_RELAX_NATIVE_JOB_TIMEOUT': ('baseline', 'NS9_CI_NATIVE_WORKFLOW'),
+        'NS9_NATIVE_ALLOW_SKIP': ('baseline', 'NS9_CI_NATIVE_WORKFLOW'),
+        'NS9_NARROW_RECEIPT_DOWNLOAD': ('baseline', 'NS9_CI_NATIVE_WORKFLOW'),
+        'NS9_REVERT_CI_COUNT_TO_SIX': ('baseline', 'NS9_CI_NATIVE_WORKFLOW'),
+        'NS9_CI_SHARD_DROP_ONE_SUITE': ('baseline', 'NS9_CI_SHARDS_COVER_FULL_REGISTRY'),
+        'NS9_RESTRICT_ENVELOPE_GATE_TO_SIX': ('baseline', 'NS9_ENVELOPE_GATE_EVERY_CI_COUNT'),
         'R391_BROWSER_GATE_TRUE_ONLY': ('path-scope-baseline', 'R391_BROWSER_PATH_SCOPE_WIRING'),
         'R391_DROP_BROWSER_NEEDS_PATH_SCOPE': ('path-scope-baseline', 'R391_BROWSER_PATH_SCOPE_WIRING'),
         'R391_DROP_CANVAS_SKIPPED_BRANCH': ('path-scope-baseline', 'R391_BROWSER_PATH_SCOPE_WIRING'),

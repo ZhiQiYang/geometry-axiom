@@ -6,7 +6,7 @@
 
 本節只整理目前實際在用的流程與文件位置，不新增規則；細節以所連文件為準。
 
-- **CI 組成**：`Geometry integration`（`.github/workflows/integration-tests.yml`）＝path scope、native 6 片加
+- **CI 組成**：`Geometry integration`（`.github/workflows/integration-tests.yml`）＝path scope、native 9 片（片數單一來源 `tests/native_shards.py` 的 `CI_SHARD_COUNT`）加
   `native complete coverage`、browser 矩陣（canvas 2 片、assembly、documents、grid、space、timber），以及
   `browser (canvas) complete coverage`。只有 PR 的全部變更都被 `.github/scripts/ci_path_scope.py` 判為
   native-only 的文件或測試時，才略過 browser 矩陣；公理層、實際供瀏覽器使用的文件、瀏覽器測試相依檔仍全跑，

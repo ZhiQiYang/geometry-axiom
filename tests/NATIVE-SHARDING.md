@@ -2,7 +2,16 @@
 
 ## R386 後續來源格式
 
-完成片段遷移後，套件宣告／精確計數改讀 `suites.d/`，新成本改讀 `native-costs.d/` 與 `registry-evidence/native/`；下文四份歷史原件及其原值保留。正式六片拒絕缺成本，不以歷史 scalar replay 的 1000 ms 預設替新 suite 補值。新增流程、真 CI census／成本匯入、來源到期承繼、確定性遷移及與單次建置補丁的關係見 [FRAGMENTED-REGISTRIES.md](FRAGMENTED-REGISTRIES.md)。
+完成片段遷移後，套件宣告／精確計數改讀 `suites.d/`，新成本改讀 `native-costs.d/` 與 `registry-evidence/native/`；下文四份歷史原件及其原值保留。正式 CI 分片（現為九片，見下節 NS9）拒絕缺成本，不以歷史 scalar replay 的 1000 ms 預設替新 suite 補值。新增流程、真 CI census／成本匯入、來源到期承繼、確定性遷移及與單次建置補丁的關係見 [FRAGMENTED-REGISTRIES.md](FRAGMENTED-REGISTRIES.md)。
+
+## NS9：六片改九片（2026-12-10）
+
+- 原因：時間預算 `max(片負載) + 120000 + 30000 < 1200000`（R378 原式，`test_profile_balances_measured_work`）在六片下，列車四段三以後放不下。段三 head `8488669b` 的成本集六片最重 1275.9 s（逐套包絡 1422.6 s），段五之一 `e7cae92f` 包絡 1240.3 s；整疊（列車三＋段一～段五之一）的包絡總和約 7.6–7.8 M ms，六片容量上限 6 × 1050 s。改規劃、等量測都放不下。
+- 做法：片數改為 9。單一來源是 `tests/native_shards.py` 的 `CI_SHARD_COUNT`；workflow 的 matrix、job 名、`max-parallel`、`--shard i/N`、`--parts N` 五處由 `NativeShardCoverage._assert_ci_native_workflow` 逐一釘住，`.github/scripts/test_evidence_workflow.py` 也讀同一個常數。
+- 規劃器：envelope 退路原本只在 `count == 6` 啟用，改為 `count >= ENVELOPE_GATE_MIN_SHARDS`（6）。三片／四片的凍結回放不受影響。
+- 不變：每個 native job 35 分鐘、每片收據 `0 <= seconds < 1200`、120 s 開銷與 30 s 餘裕、coverage job 5 分鐘、反證子程序 60 秒與並行 2；所有成本收據與 `planning_upper_ms` 未動；沒有略過或停用任何測試。依據是 `決策佇列.md` 🔒 2026-11-02：拆成並行 job、不放寬時限，片數屬實作細節。
+- 歷史保留：R378 的六片 native／native-complete 區塊逐字凍結為 `HISTORICAL_SIX_NATIVE_WORKFLOW`，原 R378 具名反證改打這份 fixture；六片完整覆蓋與合成六片收據測試照跑。四片 fixture 與 R348 反證不變。
+- 新增 12 組 NS9 具名反證（全部 0/1/0）：回退六片、job 名、runner 分母、少最後一個 matrix 項、coverage `--parts N-1`、`max-parallel`、放寬 job 時限、allow-skip、只下載部分收據、常數改回 6、CI 片數少一個 suite、envelope 退路改回只限六片。
 
 ## 2026-12-05 收緊 7 個未釘值的 ci-report 上限
 
@@ -157,21 +166,18 @@ native suite 跑，不因完整 0／1／0 另有指令而略過正式 CI 守門�
 
 ## 原配置與歷史證據
 
-目前配置為六個native矩陣job，每個`timeout-minutes: 35`保持，各片收據仍須嚴格小於1200秒。2026-11-02依P-186授權建立的三片為歷史安排；R348在2026-11-12的慢runner收據超時後，先改為下方的完整三輪／四片規劃；後續保留#378完整第四輪，並合流R380兩套、R379三套、R396四套獨立來源；最新六片324套配置見本文末節，正式CI驗收另核對。原始main `405f8c5e1a637a16cbe47470faf5ae1fa02b8676` 的[GitHub native job](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/40185639126/job/124015759512)量測繼續保留；不延長期限、不豁免失敗。
+目前配置為九個native矩陣job（NS9，片數見 `native_shards.CI_SHARD_COUNT`；下文「六片」各段是當時的歷史紀錄），每個`timeout-minutes: 35`保持，各片收據仍須嚴格小於1200秒。2026-11-02依P-186授權建立的三片為歷史安排；R348在2026-11-12的慢runner收據超時後，先改為下方的完整三輪／四片規劃；後續保留#378完整第四輪，並合流R380兩套、R379三套、R396四套獨立來源；最新六片324套配置見本文末節，正式CI驗收另核對。原始main `405f8c5e1a637a16cbe47470faf5ae1fa02b8676` 的[GitHub native job](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/40185639126/job/124015759512)量測繼續保留；不延長期限、不豁免失敗。
 
 `native_shard_timings.json`保留完整來源SHA／run／job／原log SHA256及原main的224個suite實測毫秒；這224筆是上述main來源的量測，不改造為其他分支的套件數。初版按耗時遞減、名稱破同分，指派至目前累計最小的片（再以片號破同分）；此規則仍供明確傳入`weights`的呼叫使用。正式預設沿用R348情境分配器及R379等價計分修正，輸入完整四輪量測與R380／R379／R396共九套獨立觀測上界。片內保留原完整runner的順序；未量測新suite仍用1000ms且必分到某片，但當前預算測試要求量測集合完整覆蓋registry，新增套件須同步補齊量測。配置不依本機cache、即時耗時、亂數或Python hash seed。
 
 ```sh
-python3 tests/run_all.py --build --shard 1/6 --report /tmp/native/shard-1.json
-python3 tests/run_all.py --build --shard 2/6 --report /tmp/native/shard-2.json
-python3 tests/run_all.py --build --shard 3/6 --report /tmp/native/shard-3.json
-python3 tests/run_all.py --build --shard 4/6 --report /tmp/native/shard-4.json
-python3 tests/run_all.py --build --shard 5/6 --report /tmp/native/shard-5.json
-python3 tests/run_all.py --build --shard 6/6 --report /tmp/native/shard-6.json
-python3 tests/native_shard_receipts.py --input /tmp/native --parts 6 --output /tmp/native-complete.json
+for i in 1 2 3 4 5 6 7 8 9; do
+  python3 tests/run_all.py --build --shard $i/9 --report /tmp/native/shard-$i.json
+done
+python3 tests/native_shard_receipts.py --input /tmp/native --parts 9 --output /tmp/native-complete.json
 ```
 
-上述六個runner命令由不同GitHub job執行。單一片只代表該片，不能獨自宣稱完整驗收。`native complete coverage`下載六份原始收據，核對同一完整checkout SHA、耗時表／expected雜湊、計畫與實跑套件清單；每列必實跑、無fail／crash／環境問題、數量等於原expected、計數守恆。各片suite聯集必須等於原完整registry，且彼此不重疊。六份收據缺一、重複、漏列、來源不同、片內耗時達20分鐘均拒絕。GitHub各job由setup至complete的時間另外直接由Actions API核對，不把suite時間冒稱全部job時間。
+上述九個runner命令由不同GitHub job執行。單一片只代表該片，不能獨自宣稱完整驗收。`native complete coverage`下載九份原始收據，核對同一完整checkout SHA、耗時表／expected雜湊、計畫與實跑套件清單；每列必實跑、無fail／crash／環境問題、數量等於原expected、計數守恆。各片suite聯集必須等於原完整registry，且彼此不重疊。九份收據缺一、重複、漏列、來源不同、片內耗時達20分鐘均拒絕。GitHub各job由setup至complete的時間另外直接由Actions API核對，不把suite時間冒稱全部job時間。
 
 分片本身保留各checkout拆分前的完整suite清單，不增減suite。224個suite及「只有runner案例1改12」是原main基底的實測範例；其他PR以各自完整registry／expected及全部分片實跑聯集為準，不能固定宣稱224個。R396與R379本次合流的`py:test_unittest_runner`整檔實跑為17項，expected由指定main的15更新為17；下方13／14項等記錄屬各自歷史版本；各分支另有自身功能與驗證案例的expected變動，仍須逐項通過原嚴格數量核對。`check_registry`仍在每片執行；selected suite逐列嚴格比數量，另以完整universe檢查expected中已不存在的suite。`mutation:check`保留原套件、原指令、原退出碼及嚴格度，恰在某一片執行；不因分片跳過它。
 

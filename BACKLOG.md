@@ -1,5 +1,17 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-10 NS9：native 分片六片改九片（時間預算；疊在列車三上）
+
+- 依據：`決策佇列.md` 🔒 2026-11-02「native job 拆成並行、不放寬時限」：每個 job 仍 35 分鐘，片數屬實作細節。
+- 原因：R378 預算 `max(片負載)+120000+30000 < 1200000` 在六片下，自列車四段三起放不下（段三 head `8488669b` 成本集六片 1275.9 s，整疊包絡總和約 7.6–7.8 M ms，大於 6×1050 s）。
+- 改動：
+  - `tests/native_shards.py`：新增 `CI_SHARD_COUNT = 9`（片數單一來源）；envelope 退路由 `count == 6` 改為 `count >= 6`，三片／四片凍結回放不變。
+  - `.github/workflows/integration-tests.yml`：matrix 1–9、`native (i/9)`、`max-parallel 9`、`--shard i/9`、`--parts 9`。
+  - `tests/test_unittest_runner.py`：五處接線由 `CI_SHARD_COUNT` 推導並釘住；R378 六片區塊凍結為 fixture；新增 envelope 退路測試。`tests/native_sharding_mutation_check.py` 加 12 組 NS9 具名反證。
+- 不變：35 分鐘、1200 s 收據上限、120 s／30 s 扣除、coverage 5 分鐘；成本收據與 `planning_upper_ms` 未動；沒有略過測試。非 UI 變更，不涉及 UI 減重。
+- 待維護方：Mutation evidence 與 Architecture evidence 重產；若 required checks 用 `native (i/6)` 列管，要改成九個 `native (i/9)`（未查證）。
+- 層級：L2（未進 main）。
+
 ## 2026-12-10 裁切對話框與方案表的派生宿主名稱（列車三，使用者回報「承載面 2 沒建過」）
 
 - 依據：D4（`公理層.md:124`）衍生承載面保存來源 D42 試排 id；D42（:867）試排保存完成面 id；D41（:851）完成面保存 D3 邊界引用。原生 `scheduleScopes` 已逐筆宣告這條鏈。#555 只改了料單列與左欄（「面 1 的鋪排（承載面 2）」），裁切對話框與方案表仍寫「承載面 2」／「2」。

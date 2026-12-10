@@ -30,7 +30,7 @@ import native_shard_receipts
 from native_shard_receipts import validate_rows
 
 # Exact native job blocks from f3ee80cf: frozen four-shard regression fixture.
-# Historical mutants change this fixture, never the live six-shard workflow.
+# Historical mutants change this fixture, never the live CI workflow.
 HISTORICAL_FOUR_NATIVE_WORKFLOW = r'''
   native:
     name: native (${{ matrix.shard }}/4)
@@ -103,6 +103,95 @@ HISTORICAL_FOUR_NATIVE_WORKFLOW = r'''
           if-no-files-found: error
           retention-days: 14
 
+
+'''
+
+# Exact native and native-complete blocks from c3e26977 (R378 six-shard CI),
+# frozen when NS9 moved CI to native_shards.CI_SHARD_COUNT shards. The R378
+# wiring assertions and their named mutants now run against this fixture.
+HISTORICAL_SIX_NATIVE_WORKFLOW = r'''
+  native:
+    name: native (${{ matrix.shard }}/6)
+    runs-on: ubuntu-latest
+    # R378: retain all measured runs; six native shards, still 35 minutes each.
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Materialize the checked repo ledger for the original mutation gate
+        run: python3 -B .github/scripts/evidence_records.py materialize --root .
+      - name: Build and run assigned non-browser suites
+        run: |
+          ulimit -s 16384
+          python3 tests/run_all.py --build --shard '${{ matrix.shard }}/6' --report '${{ runner.temp }}/native-shard-${{ matrix.shard }}/shard-${{ matrix.shard }}.json'
+      - name: Preserve original shard receipts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-shard-${{ matrix.shard }}
+          path: ${{ runner.temp }}/native-shard-${{ matrix.shard }}/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve original suite logs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-logs-${{ matrix.shard }}
+          path: /tmp/geometry-tests/run_all-logs/
+          if-no-files-found: error
+          retention-days: 14
+
+  native-complete:
+    name: native complete coverage
+    runs-on: ubuntu-latest
+    needs: [native, registry-contract]
+    if: always()
+    timeout-minutes: 5
+    steps:
+      - name: Require registry contract success
+        env:
+          REGISTRY_RESULT: ${{ needs.registry-contract.result }}
+        run: test "$REGISTRY_RESULT" = success
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+      - name: Prove real coverage test kills a removed suite
+        run: python3 -B tests/native_sharding_mutation_check.py --output '${{ runner.temp }}/native-sharding-proof'
+      - name: Prove archive capability guards with the original mutation judge
+        run: python3 geometry-core/card-reference/run_archive_mutations.py --output '${{ runner.temp }}/archive-mutations'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          pattern: native-shard-*
+          path: ${{ runner.temp }}/native-shards
+          merge-multiple: true
+      - name: Verify complete disjoint actual execution
+        run: python3 -B tests/native_shard_receipts.py --input '${{ runner.temp }}/native-shards' --parts 6 --output '${{ runner.temp }}/native-complete.json'
+      - name: Preserve coverage and mutation proof
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: native-complete-coverage
+          path: |
+            ${{ runner.temp }}/native-sharding-proof/
+            ${{ runner.temp }}/native-complete.json
+            ${{ runner.temp }}/archive-mutations/
+          if-no-files-found: error
+          retention-days: 14
 
 '''
 
@@ -346,7 +435,7 @@ class BrowserPathScopeWiring(unittest.TestCase):
 
 
 class NativeShardCoverage(unittest.TestCase):
-    def _native_workflow(self, workflow=None, marker='R378_SIX_NATIVE_WORKFLOW'):
+    def _native_workflow(self, workflow=None, marker='NS9_CI_NATIVE_WORKFLOW'):
         if workflow is None:
             workflow = (Path(__file__).parent.parent / '.github/workflows/integration-tests.yml').read_text(
                 encoding='utf-8')
@@ -380,7 +469,8 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertIn("--parts 4 --output ", command, marker)
 
     def _assert_six_native_workflow(self):
-        native, complete, matrix = self._native_workflow()
+        native, complete, matrix = self._native_workflow(
+            HISTORICAL_SIX_NATIVE_WORKFLOW, 'R378_SIX_NATIVE_WORKFLOW')
         marker = 'R378_SIX_NATIVE_WORKFLOW'
         self.assertEqual(matrix, [1, 2, 3, 4, 5, 6], marker)
         for line in ('    name: native (${{ matrix.shard }}/6)',
@@ -398,6 +488,34 @@ class NativeShardCoverage(unittest.TestCase):
         command = next((line.strip() for line in complete.splitlines()
                         if line.strip().startswith('run: python3 -B tests/native_shard_receipts.py ')), '')
         self.assertIn("--parts 6 --output ", command, marker)
+
+    def _assert_ci_native_workflow(self):
+        # NS9: every count site in the live workflow follows the single
+        # native_shards.CI_SHARD_COUNT; job and receipt limits are unchanged.
+        native, complete, matrix = self._native_workflow()
+        marker = 'NS9_CI_NATIVE_WORKFLOW'
+        count = native_shards.CI_SHARD_COUNT
+        self.assertEqual(matrix, list(range(1, count + 1)), marker)
+        for line in ('    name: native (${{ matrix.shard }}/%d)' % count,
+                     '    timeout-minutes: 35', '      fail-fast: false',
+                     '      max-parallel: %d' % count):
+            self.assertIn('\n' + line + '\n', '\n' + native, marker)
+        command = next((line.strip() for line in native.splitlines()
+                        if line.strip().startswith('python3 tests/run_all.py ')), '')
+        self.assertIn("--build --shard '${{ matrix.shard }}/%d' --report " % count, command, marker)
+        for flag in ('--only', '--extra-py', '--allow-skip', '--simulate-missing', '--update-expected'):
+            self.assertNotIn(flag, command, marker)
+        self.assertNotIn('continue-on-error:', native + complete, marker)
+        # Each matrix job uploads its own receipt artifact; coverage downloads
+        # every one of them and requires exactly CI_SHARD_COUNT receipts.
+        self.assertIn('\n          name: native-shard-${{ matrix.shard }}\n', '\n' + native, marker)
+        for line in ('    name: native complete coverage',
+                     '    needs: [native, registry-contract]', '    if: always()',
+                     '          pattern: native-shard-*', '          merge-multiple: true'):
+            self.assertIn('\n' + line + '\n', '\n' + complete, marker)
+        command = next((line.strip() for line in complete.splitlines()
+                        if line.strip().startswith('run: python3 -B tests/native_shard_receipts.py ')), '')
+        self.assertIn("--parts %d --output " % count, command, marker)
         # This verification job needs the current source tree, not archived
         # root evidence bundles. Keep its original five-minute contract.
         self.assertIn('\n    timeout-minutes: 5\n', '\n' + complete,
@@ -503,13 +621,23 @@ class NativeShardCoverage(unittest.TestCase):
                          'R348_FOUR_SHARDS_COVER_FULL_REGISTRY')
         self.assertEqual(sum(map(len, four)), len(suites))
         self._assert_four_native_workflow()
-        _, _, matrix = self._native_workflow()
-        six = run_all.partition_suites(suites, len(matrix))
+        six = run_all.partition_suites(suites, 6)
         self.assertEqual(Counter(s.name for part in six for s in part),
                          Counter({name: 1 for name in expected['suites']}),
                          'R378_SIX_SHARDS_COVER_FULL_REGISTRY')
         self.assertEqual(sum(map(len, six)), len(suites))
         self._assert_six_native_workflow()
+        # NS9: the live matrix length is the CI count; every suite in exactly one shard.
+        _, _, matrix = self._native_workflow()
+        self.assertEqual(len(matrix), native_shards.CI_SHARD_COUNT, 'NS9_CI_NATIVE_WORKFLOW')
+        ci = run_all.partition_suites(suites, len(matrix))
+        self.assertEqual(len(ci), native_shards.CI_SHARD_COUNT, 'NS9_CI_SHARDS_COVER_FULL_REGISTRY')
+        self.assertEqual(Counter(s.name for part in ci for s in part),
+                         Counter({name: 1 for name in expected['suites']}),
+                         'NS9_CI_SHARDS_COVER_FULL_REGISTRY')
+        self.assertEqual(sum(map(len, ci)), len(suites), 'NS9_CI_SHARDS_COVER_FULL_REGISTRY')
+        self._assert_ci_native_workflow()
+        self._assert_envelope_gate_every_ci_count()
         self._assert_rejected_trial_capacity_and_ties()
         # H7 is a current-registry contract. Keep these exact assertions out
         # of the frozen 321-suite replay used by L4 and R205D adversaries.
@@ -555,12 +683,41 @@ class NativeShardCoverage(unittest.TestCase):
                          {name: added.get(name) for name in R15_ADDED_SUITES},
                          'R15_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
 
+    def _assert_envelope_gate_every_ci_count(self):
+        # NS9: the 20-minute envelope gate is not tied to six shards. Force a
+        # scenario plan whose per-suite maxima overrun one shard: A and B are
+        # complementary across scenarios, so pairing them balances every
+        # observed run but their envelope is 1200 s. Every count from six up
+        # (including CI_SHARD_COUNT) must replace it with an envelope plan
+        # below 1050 s; frozen three/four-shard replays keep the given plan.
+        marker = 'NS9_ENVELOPE_GATE_EVERY_CI_COUNT'
+        usable_ms = (20 * 60 - 120 - 30) * 1000
+        costs = {'gate-a': [600000, 1], 'gate-b': [1, 600000],
+                 'gate-c': [360000, 360000], 'gate-d': [360000, 360000]}
+        profiles = [{name: values[r] for name, values in costs.items()} for r in range(2)]
+        suites = [SimpleNamespace(name=name) for name in sorted(costs)]
+        def scenario_plan(parts, loads, costs_):
+            forced = [{'gate-a', 'gate-b'}, {'gate-c', 'gate-d'}] + [set() for _ in parts[2:]]
+            parts[:] = forced
+            loads[:] = [[sum(costs_[n][r] for n in part) for r in range(2)] for part in forced]
+        counts = sorted({3, 4, 6, 7, 8, native_shards.CI_SHARD_COUNT, 10, 12})
+        for count in counts:
+            with self.subTest(envelope_gate_count=count), \
+                    mock.patch.object(native_shards, '_improve_scenarios', scenario_plan):
+                owners = native_shards._scenario_owners(suites, count, profiles)
+                loads = [sum(max(costs[n]) for n in owners if owners[n] == i) for i in range(count)]
+                if count >= 6:
+                    self.assertLess(max(loads), usable_ms, marker + ': %d shards' % count)
+                else:
+                    self.assertEqual(owners['gate-a'], owners['gate-b'],
+                                     marker + ': frozen %d-shard replay' % count)
+
     def _assert_rejected_trial_capacity_and_ties(self):
         # Count actual scoring work, not runner seconds. Every shard is
         # balanced at [100, 100], while every cross-shard swap or two-for-one
         # exchange exceeds 100 in at least one scenario. Such a trial cannot
         # improve the descending score and must not sort its full score.
-        for count in (2, 4, 6):
+        for count in sorted({2, 4, 6, native_shards.CI_SHARD_COUNT}):
             parts = [{'s-%d-a' % i, 's-%d-b' % i} for i in range(count)]
             costs = {name: ([i + 1, 99 - i] if name.endswith('-a')
                             else [99 - i, i + 1])
@@ -634,6 +791,11 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual([set(s.name for s in p) for p in six], [set(s.name for s in p) for p in reverse])
         for part in six:
             self.assertEqual(part, [suite for suite in suites if suite in part])
+        ci = partition_suites(suites, native_shards.CI_SHARD_COUNT)
+        reverse = partition_suites(list(reversed(suites)), native_shards.CI_SHARD_COUNT)
+        self.assertEqual([set(s.name for s in p) for p in ci], [set(s.name for s in p) for p in reverse])
+        for part in ci:
+            self.assertEqual(part, [suite for suite in suites if suite in part])
 
         self._assert_score_sweeps_match_full_reference()
 
@@ -643,7 +805,7 @@ class NativeShardCoverage(unittest.TestCase):
         randomizer = random.Random(379)
         sweeps = (('_swap_scenarios', 'R379_NATIVE_SWAP_LOCAL_SCORE'),
                   ('_exchange_scenarios', 'R379_NATIVE_EXCHANGE_LOCAL_SCORE'))
-        for count in (2, 3, 4, 6, 12):
+        for count in sorted({2, 3, 4, 6, native_shards.CI_SHARD_COUNT, 12}):
             for scenarios in (1, 2, 4):
                 for case in range(4):
                     parts, costs = [], {}
@@ -855,19 +1017,29 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertLess(max(replay) + 120000 + 30000, 1200000,
                         'R348_MEASURED_RECEIPT_BUDGET: per-suite maximum across all runs')
         self._assert_four_native_workflow()
-        # The current plan uses every scenario plus independent R379/R380/R396 upper
-        # bounds. Keep the strict 1200s ceiling, 120s overhead and 30s margin.
-        _, _, matrix = self._native_workflow()
-        six = partition_suites(suites, len(matrix))
-        for measured in profiles:
-            replay = [sum(measured[s.name] for s in part) for part in six]
-            self.assertLess(max(replay) + 120000 + 30000, 1200000,
-                            'R378_MEASURED_RECEIPT_BUDGET: six-shard observed run')
-        envelope = {s.name: max(measured[s.name] for measured in profiles) for s in suites}
-        replay = [sum(envelope[s.name] for s in part) for part in six]
-        self.assertLess(max(replay) + 120000 + 30000, 1200000,
-                        'R378_MEASURED_RECEIPT_BUDGET: per-suite maximum across all runs')
         self._assert_six_native_workflow()
+        # The current plan uses every scenario plus independent R379/R380/R396 upper
+        # bounds. Keep R378's strict 1200s ceiling, 120s overhead and 30s margin;
+        # NS9 applies them at the live workflow's CI_SHARD_COUNT shards.
+        _, _, matrix = self._native_workflow()
+        self.assertEqual(len(matrix), native_shards.CI_SHARD_COUNT, 'NS9_CI_NATIVE_WORKFLOW')
+        self._assert_ci_measured_budget(suites, profiles, len(matrix))
+        self._assert_ci_native_workflow()
+
+    def _assert_ci_measured_budget(self, suites, profiles, count):
+        # Same rule as R378's six-shard proof; only the shard count follows CI.
+        # Kept separate so a supplied cost set can be replayed at any count.
+        plan = partition_suites(suites, count)
+        for measured in profiles:
+            replay = [sum(measured[s.name] for s in part) for part in plan]
+            self.assertLess(max(replay) + 120000 + 30000, 1200000,
+                            'R378_MEASURED_RECEIPT_BUDGET NS9_CI_MEASURED_RECEIPT_BUDGET: '
+                            '%d-shard observed run' % count)
+        envelope = {s.name: max(measured[s.name] for measured in profiles) for s in suites}
+        replay = [sum(envelope[s.name] for s in part) for part in plan]
+        self.assertLess(max(replay) + 120000 + 30000, 1200000,
+                        'R378_MEASURED_RECEIPT_BUDGET NS9_CI_MEASURED_RECEIPT_BUDGET: '
+                        '%d-shard per-suite maximum across all runs' % count)
 
     def test_r14_historical_budget(self):
         # Preserve R379's original 318-suite regression independently of the
@@ -1570,15 +1742,16 @@ class NativeShardCoverage(unittest.TestCase):
                          'R03_CI_GUARD_PROFILE_DIGEST')
 
     def test_invalid_shards_are_rejected(self):
-        for value in ['0/2', '1/0', '4/3', '5/4', '7/6', 'a/2', '1/2/3', '-1/3']:
+        for value in ['0/2', '1/0', '4/3', '5/4', '7/6', '10/9', 'a/2', '1/2/3', '-1/3']:
             with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
                 parse_shard(value)
         self.assertEqual(parse_shard('2/3'), (2, 3))
         self.assertEqual(parse_shard('4/4'), (4, 4))
         self.assertEqual(parse_shard('6/6'), (6, 6))
+        self.assertEqual(parse_shard('9/9'), (9, 9))
 
     def test_shards_cannot_update_or_filter_expected(self):
-        for shard in ('1/3', '1/4', '1/6', '6/6'):
+        for shard in ('1/3', '1/4', '1/6', '6/6', '1/9', '9/9'):
             for extra in [['--only', 'bridge'], ['--extra-py', 'unused.py'],
                           ['--simulate-missing', 'GEOMETRY_MODEL_BASE'], ['--update-expected']]:
                 with self.subTest(shard=shard, extra=extra), mock.patch.object(run_all, 'run') as child, contextlib.redirect_stdout(io.StringIO()):
@@ -1614,7 +1787,17 @@ class NativeShardCoverage(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '缺少或重複suite'):
             validate_rows(['a','b'], [row], expected)
         # These are synthetic validator fixtures, not execution/timing evidence.
-        suites = [run_all.Suite('fixture-%d' % i, 'unittest', []) for i in range(1, 7)]
+        # R378's six-shard proof stays; NS9 repeats it at CI_SHARD_COUNT.
+        for parts_count, required, limit in (
+                (6, 'R378_SIX_NATIVE_RECEIPTS_REQUIRED', 'R378_SIX_NATIVE_RECEIPT_LIMIT'),
+                (native_shards.CI_SHARD_COUNT, 'NS9_CI_NATIVE_RECEIPTS_REQUIRED',
+                 'R378_SIX_NATIVE_RECEIPT_LIMIT NS9_CI_NATIVE_RECEIPT_LIMIT')):
+            with self.subTest(receipt_parts=parts_count):
+                self._assert_synthetic_receipts(parts_count, required, limit)
+
+    def _assert_synthetic_receipts(self, parts_count, required_marker, limit_marker):
+        suites = [run_all.Suite('fixture-%d' % i, 'unittest', [])
+                  for i in range(1, parts_count + 1)]
         expected = {'suites': {s.name: {'mode': 'count', 'count': 1} for s in suites}}
         with tempfile.TemporaryDirectory(prefix='native-six-receipt-fixture-') as temp:
             directory = Path(temp)
@@ -1624,7 +1807,7 @@ class NativeShardCoverage(unittest.TestCase):
             # Explicit synthetic fixture weights are not production CI costs.
             fixture_profiles = [{s.name: 1 for s in suites}] * 2
             with mock.patch.object(native_shards, 'measured_profiles', return_value=fixture_profiles):
-                plans = partition_suites(suites, 6)
+                plans = partition_suites(suites, parts_count)
             reports = []
             for i, part in enumerate(plans, 1):
                 rows = []
@@ -1632,7 +1815,7 @@ class NativeShardCoverage(unittest.TestCase):
                     row = vars(run_all.Row(suite.name))
                     row.update(ran=True, total=1, passed=1, process_exit_code=0)
                     rows.append(row)
-                reports.append(dict(schema='geometry-native-shard/1', shard=[i, 6],
+                reports.append(dict(schema='geometry-native-shard/1', shard=[i, parts_count],
                     commit_sha='f' * 40, universe=[s.name for s in suites],
                     selected=[s.name for s in part], rows=rows, exit_code=0, seconds=1.0,
                     registry_errors=[], expected_problems=[], expected_sha256=expected_sha,
@@ -1642,7 +1825,7 @@ class NativeShardCoverage(unittest.TestCase):
                     (directory / ('shard-%d.json' % i)).write_text(json.dumps(report), encoding='utf-8')
             def verify():
                 with mock.patch.object(sys, 'argv', ['receipts', '--input', str(directory),
-                        '--parts', '6', '--output', str(directory / 'complete.json')]), \
+                        '--parts', str(parts_count), '--output', str(directory / 'complete.json')]), \
                         mock.patch.object(run_all, 'check_registry', return_value=[]), \
                         mock.patch.object(run_all, 'build_suites', return_value=suites), \
                         mock.patch.object(run_all, 'load_expected', return_value=(expected, '')), \
@@ -1653,20 +1836,21 @@ class NativeShardCoverage(unittest.TestCase):
                     native_shard_receipts.main()
             write_reports()
             verify()
-            self.assertEqual(json.loads((directory / 'complete.json').read_text())['executed_suites'], 6)
-            for missing in (5, 6):
+            self.assertEqual(json.loads((directory / 'complete.json').read_text())['executed_suites'],
+                             parts_count, required_marker)
+            for missing in (parts_count - 1, parts_count):
                 (directory / ('shard-%d.json' % missing)).unlink()
                 with self.assertRaisesRegex(ValueError, '缺少原始分片收據',
-                                            msg='R378_SIX_NATIVE_RECEIPTS_REQUIRED'):
+                                            msg=required_marker):
                     verify()
                 write_reports()
             for seconds in (1200, 1200.001, float('nan'), float('inf'), -1):
-                reports[5]['seconds'] = seconds
+                reports[-1]['seconds'] = seconds
                 write_reports()
                 with self.assertRaisesRegex(ValueError, '分片身分／規劃／真實退出不符',
-                                            msg='R378_SIX_NATIVE_RECEIPT_LIMIT'):
+                                            msg=limit_marker):
                     verify()
-            reports[5]['seconds'] = 1199.999
+            reports[-1]['seconds'] = 1199.999
             write_reports()
             verify()
 
