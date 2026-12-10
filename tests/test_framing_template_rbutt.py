@@ -554,9 +554,15 @@ class FramingTemplateRbutt(FramingTemplateHarness):
 
     def test_R12_capacity_counts_shift_guides_without_raising_limits(self):
         self.ok('line spec r03r_existing_guide 100')
-        matches = re.findall(r'^#define\s+WORLD_MAX_GUIDES\s+(\d+)\s*$',
+        # H1 (#543) declares WORLD_MAX_GUIDES through the kernel's
+        # GEO_GUIDE_CAPACITY; follow exactly that one named indirection.
+        matches = re.findall(r'^#define\s+WORLD_MAX_GUIDES\s+(\d+|GEO_GUIDE_CAPACITY)\s*$',
                              (ROOT / 'current_geometry.c').read_text(), re.M)
         self.assertEqual(1, len(matches), 'R03R_NATIVE_GUIDE_CAPACITY_DECLARATION')
+        if matches[0] == 'GEO_GUIDE_CAPACITY':
+            matches = re.findall(r'^#define\s+GEO_GUIDE_CAPACITY\s+(\d+)\s*$',
+                                 (ROOT / 'geometry-core/kernel/guides.h').read_text(), re.M)
+            self.assertEqual(1, len(matches), 'R03R_NATIVE_GUIDE_CAPACITY_DECLARATION')
         capacity = int(matches[0])
         self.assertGreaterEqual(capacity, 4, 'R03R_NATIVE_GUIDE_CAPACITY_DECLARATION')
         for identifier in range(capacity - 4):
@@ -564,7 +570,10 @@ class FramingTemplateRbutt(FramingTemplateHarness):
         before = self.snapshot()
         refused = self.preview()
         self.assertFalse(refused.get('ok'), 'R03R_SHIFT_GUIDE_CAPACITY')
-        self.assertIn('CAPACITY', refused.get('error', ''), 'R03R_SHIFT_GUIDE_CAPACITY')
+        # H1 (#543) reports the capacity refusal as code CAPACITY with a named
+        # guide message instead of a "CAPACITY:" text prefix.
+        self.assertEqual('CAPACITY', refused.get('code'), 'R03R_SHIFT_GUIDE_CAPACITY')
+        self.assertIn('輔助線', refused.get('error', ''), 'R03R_SHIFT_GUIDE_CAPACITY')
         self.assertEqual(before, self.snapshot(), 'R03R_CAPACITY_ZERO_WRITE')
         self.configure(self.case(60000))
         before = self.snapshot()
