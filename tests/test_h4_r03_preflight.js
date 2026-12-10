@@ -68,21 +68,27 @@ test('H4_R03_POST_EXACT_OWNER actual Workspace transport refuses a same-kind str
 async function workspaceInputFixture(){
   const f=await fixture({session:'h4-r03-ui'}),calls=[],gate=deferred(),sessions=[],previews=[];
   let region=null,html='';
-  function element(dataset={}){
+  function element(dataset={},parent=null){
     const listeners=new Map();
-    return {dataset,value:'',checked:false,disabled:false,textContent:'',isConnected:true,
+    return {dataset,parentNode:parent,value:'',checked:false,disabled:false,textContent:'',isConnected:true,
       addEventListener(name,handler){if(!listeners.has(name))listeners.set(name,[]);listeners.get(name).push(handler);},
       fire(name,event){for(const handler of listeners.get(name)||[])handler(event);},
       focus(){},setAttribute(name){if(name==='disabled')this.disabled=true;},
       closest(selector){return selector==='[data-ft-action]'&&this.dataset.ftAction?this:null;},
-      contains(){return false;}};
+      contains(){return false;},
+      // Element.remove(): detach from the parent so later queries no longer find it.
+      remove(){this.parentNode?.removeChild(this);}};
   }
   function makeRegion(){
     const result=element(),controls=new Map();
+    result.removeChild=node=>{
+      for(const [selector,child] of controls)if(child===node)controls.set(selector,null);
+      node.parentNode=null;node.isConnected=false;return node;
+    };
     result.querySelector=selector=>{
       if(!controls.has(selector)){
         const action=selector.match(/^\[data-ft-action="([^"]+)"\]$/)?.[1];
-        const node=element(action?{ftAction:action}:{});
+        const node=element(action?{ftAction:action}:{},result);
         if(action)node.disabled=/\bdisabled\b/.test(html.match(new RegExp('data-ft-action="'+action+'"([^>]*)>'))?.[1]||'');
         if(selector==='[data-face-product-mode]')node.disabled=/\bdisabled\b/.test(html.match(/<select data-face-product-mode([^>]*)>/)?.[1]||'');
         controls.set(selector,node);
