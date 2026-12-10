@@ -142,31 +142,28 @@
     }
     capacity(record,MAX_RECORD_BYTES,'R13_RECORD_CAPACITY');return record;
   }
-  function relationCheck(record){
-    const values=relationFor(record).map(key=>{
+  // D51c（公理層.md:1016）字面合法且單位已選的原字串有精確十進位值；不是整數 mm 或超出 D1 範圍只是不可確認，
+  // 仍是 :1020 的已提供值。解析不出值（字面不合法）或單位未選者無值可比，回 null。
+  function relationValues(record){
+    return relationFor(record).map(key=>{
       const field=record.fields[key];
       if(field.raw!==''){
-        try{return directValue(field,key);}
-        catch(error){if(['EXACT_DECIMAL_LITERAL','EXACT_DECIMAL_UNIT','EXACT_INTEGER_MM','EXACT_DOMAIN'].includes(error.code))return null;throw error;}
+        try{return K.exact(field.raw,field.unit);}
+        catch(error){if(['EXACT_DECIMAL_LITERAL','EXACT_DECIMAL_UNIT'].includes(error.code))return null;throw error;}
       }
       return field.confirmation?.kind==='derived'?field.confirmation.value:null;
     });
-    // Only exact, comparable observations participate in the relation. Unusable optional
-    // observations remain explicit omissions; confirmed supply is validated separately.
-    if(values.every(value=>value!==null)&&['bottom','top'].every(key=>record.fields[key].basis.kind==='world-z'))K.solve(...values);
   }
-  // D51c（公理層.md:1020）三個已提供值矛盾：只判斷，不拋錯。不能解析或基準不是世界 Z 的值無從比較（D51c :1016、:1018）。
+  // I63a（:1931）只以精確值檢查相容性，不自定容差；不同基準的位置不相減（D51c :1018）。
+  const comparable=record=>['bottom','top'].every(key=>record.fields[key].basis.kind==='world-z');
+  function relationCheck(record){
+    const values=relationValues(record);
+    if(values.every(value=>value!==null)&&comparable(record))K.check(...values);
+  }
+  // D51c（:1020）三個已提供值矛盾：只判斷，不拋錯。解析不出值、單位未選或基準不是世界 Z 的值無從比較（D51c :1016、:1018）。
   function relationConflict(record){
-    if(!['bottom','top'].every(key=>record.fields[key].basis.kind==='world-z'))return false;
-    const values=[];
-    for(const key of relationFor(record)){
-      const field=record.fields[key];let value=null;
-      if(field.raw!==''){try{value=directValue(field,key);}catch{return false;}}
-      else if(field.confirmation?.kind==='derived')value=field.confirmation.value;
-      if(value===null)return false;
-      values.push(BigInt(value));
-    }
-    return values[0]+values[1]!==values[2];
+    const values=relationValues(record);
+    return values.every(value=>value!==null)&&comparable(record)&&K.residual(...values).units!==0n;
   }
   function omittedField(record,key,datum){
     const field=record.fields[key];

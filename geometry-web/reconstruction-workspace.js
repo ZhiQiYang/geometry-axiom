@@ -124,9 +124,10 @@
   // I63a（公理層.md:1937）衝突必列出涉及欄位、各自來源、預期關係與實際差異。編輯區與模型核對摘要共用這一句。
   function relationText(record){
     const middle=record.kind==='rc-beam'?'depth':'height',labels=record.kind==='rc-beam'?['樑底','樑深','樑頂']:['底高','高度','頂高'];
-    const number=key=>{const field=record.fields[key];return field.raw===''?field.confirmation.value:K.decimal(field.raw,field.unit,key===middle);};
-    const bottom=number('bottom'),height=number(middle),top=number('top'),expected=bottom+height;
-    return `關係：${labels[0]}＋${labels[1]}＝${labels[2]}。${labels[0]} ${bottom} mm（人工輸入）＋${labels[1]} ${height} mm（人工輸入）＝${expected} mm，與${labels[2]} ${top} mm（人工輸入）不符；${labels[2]}－（${labels[0]}＋${labels[1]}）的實際差值為 ${top-expected} mm`;
+    // D51c（:1016）以精確十進位值換算：不可確認的小數也照精確值寫出頂高與差值，不捨入、不截斷。
+    const number=key=>{const field=record.fields[key];return field.raw===''?field.confirmation.value:K.exact(field.raw,field.unit);};
+    const bottom=number('bottom'),height=number(middle),top=number('top'),expected=K.add(bottom,height),mm=K.text;
+    return `關係：${labels[0]}＋${labels[1]}＝${labels[2]}。${labels[0]} ${mm(bottom)} mm（人工輸入）＋${labels[1]} ${mm(height)} mm（人工輸入）＝${mm(expected)} mm，與${labels[2]} ${mm(top)} mm（人工輸入）不符；${labels[2]}－（${labels[0]}＋${labels[1]}）的實際差值為 ${mm(K.residual(bottom,height,top))} mm`;
   }
   function update(){
     if(!binding||binding.context!==ReferenceWorkspace.context())return;
