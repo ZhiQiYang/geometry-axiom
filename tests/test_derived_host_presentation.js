@@ -291,7 +291,10 @@ test('R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE',as
   assert.ok(closeError?.includes('R205D_PAN_CONTROL_UNREACHABLE')&&closeFails.events.length===0,'R205D_PAN_REJECTS_UNDISMISSED_LESSON');
 });
 
-test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
+// 全集 pin 原本寫在下一項 R205D_HISTORY 的開頭。test_l4_canvas_history 會用「加了無關新段」的
+// 結構 current 呼叫那一項（L4_CANVAS_UNRELATED_REGISTERED_ADDITIONS…），pin 必然不符，
+// node:l4_canvas_history 因此 3 紅。pin 移到獨立一項，只讀真實登錄；數值與斷言訊息不變。
+test('R205D_R01_R54_CURRENT_FULL_UNION_PINNED',()=>{
   const registry=require('../geometry-web/canvas_registry.js'),current=registry.load(root,{allowCandidates:true});
   // Current union after train 2 (actual cdp_sections.d): main 9766e5a9 109/7347;
   // #579 P420 124->187 (+63), P5454 +19; #543 P5091 +57; #570 P4313 +40,
@@ -300,6 +303,9 @@ test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   assert.deepEqual({sections:Object.keys(current.golden.sections).length,total:current.golden.total,
     P420:current.golden.sections.P420,P5454:current.golden.sections.P5454},
     {sections:116,total:7653,P420:187,P5454:19},'R205D_R01_R54_CURRENT_FULL_UNION');
+});
+test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
+  const registry=require('../geometry-web/canvas_registry.js'),current=registry.load(root,{allowCandidates:true});
   // Explicit structural fixture counts; no measured artifact or fragment is written.
   const own=current.drivers.find(row=>row.id==='P2055');current.golden.total+=53-own.assertions;own.assertions=53;current.golden.sections.P2055=53;
   const extra=structuredClone(current.extensions[0]);extra.id='P9998';extra.assertions=2;current.extensions.push(extra);current.golden.sections.P9998=2;current.golden.total+=2;
