@@ -37,7 +37,7 @@ function structuralCurrent(base){
 }
 function addModule(current,id,count){
   assert.ok(!Object.hasOwn(current.golden.sections,id),'L4_FIXTURE_FRESH_ID');
-  const row={id,assertions:count,unit:2,execution:{kind:'module'}};
+  const row={id,assertions:count,unit:2,order:{after:[],before:[]},execution:{kind:'module'}}; // order 照 cdp_sections.d schema（H5 的 r16 檢查會讀）
   current.extensions.push(row);current.fragments.push(clone(row));current.plan.shards[1].sections.splice(-1,0,id);
   current.golden.sections[id]=count;current.golden.total+=count;
 }
@@ -84,7 +84,8 @@ test('L4_R205D_HISTORICAL_COUNT_DRIFT_STILL_REJECTED',()=>{
   withLegacyRepo(base=>{
     const current=structuralCurrent(base),id=current.baseline.ids[0];current.golden.sections[id]++;current.golden.total++;
     assert.throws(()=>callbacks('tests/test_derived_host_presentation.js',current,base).one(derivedTitle)(),
-      /R205D_HISTORY_EXACT_LEGACY_COUNTS/,'L4_R205D_FROZEN_COUNT_REJECTED');
+      // H5（#561）的 r16 結構檢查在同一呼叫更早就拒絕凍結計數漂移；兩個具名拒絕都算。
+      /R205D_HISTORY_EXACT_LEGACY_COUNTS|H5_HISTORY_LEGACY_COUNT:/,'L4_R205D_FROZEN_COUNT_REJECTED');
   });
 });
 test('L4_R205D_HISTORICAL_REMOVAL_STILL_REJECTED',()=>{
