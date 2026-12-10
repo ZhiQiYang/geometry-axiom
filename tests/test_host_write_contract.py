@@ -62,6 +62,12 @@ class HostWriteContract(unittest.TestCase):
                     streams.append(value)
                     return value
                 def ask_bridge(command):
+                    # #543 H1：workspace_view 送出前先讀原生既有容量宣告（不帶檔案、
+                    # 不是交接）。在擁有任何暫存檔之前回答它，其餘仍是唯一交接。
+                    if name == 'workspace_view_transport' and command == 'view-capabilities':
+                        self.assertEqual([], streams, 'H6_HOST_CAPABILITY_READ_BEFORE_OWNED_FILE')
+                        return encoded({'ok': True, 'schema': 'workspace-view-capabilities/1',
+                                        'workspace_view': {'schema': 'workspace-view/1', 'maxHiddenRoots': 128}})
                     calls.append(command)
                     self.assertEqual(1, len(streams), 'H6_HOST_ONE_OWNED_FILE')
                     self.assertTrue(streams[0].real.closed, 'H6_HOST_CLOSE_BEFORE_HANDOFF')
