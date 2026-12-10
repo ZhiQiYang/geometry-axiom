@@ -12,8 +12,8 @@
       "after": "/* R123H_SIDEBAR_CLEARANCE_BEGIN: padding is still painted by the z=10\n * sidebar over the z=7 dock. A margin reserves the same lane outside its\n * border box; the library's content width and the canvas rectangle stay put.\n */\nbody:is(.canvas-composition, .v3-mode) #app > .workspace > .sidebar-left {\n  padding-inline-end: var(--r123h-dock);\n}\n/* R123H_SIDEBAR_CLEARANCE_END */"
     }
   ],
-  "beforeBytes": 19618,
-  "beforeSha256": "58841b1263c4379f0108adf89904e2b6abea43811552a51bac4416a4e69516fa",
-  "afterBytes": 19619,
-  "afterSha256": "f0b2bba0927b6ef6af9872bfc5537a24fca5a0532d2ef9ed132a4227c0a15b0b"
+  "beforeBytes": 20026,
+  "beforeSha256": "c51777b3531dd13090640315ed2e09649dd20cefee32ff90638406e96404b1fd",
+  "afterBytes": 20027,
+  "afterSha256": "ee078e68134ed25957d7e67cc716012344be1f9d96e1a00806bd116d44989a37"
 }

@@ -15,6 +15,7 @@ J3 已核對兩基底間所有五個目標檔的完整差異，實際只有
 原 13 個 R16 定義，再逐片核全部 19 個來源與撤回 pin；不以重新算 hash 取代瀏覽器實跑。
 原13個R16定義取自`tests/diagnostics/r16_height_mutations.py:63`，仍是P1231完整矩陣；追加3個高度錯誤。
 #448新增固定高度／控件專道與既有R11、R03等合流，不推論每個排版宣告已有獨立突變。
+整疊（列車三＋列車四段一～五之一）合流：段三改了 `framing-template-workspace.js` 的結果表（`<td data-ft-length>`），段五之一把 `emptySources` 改成吃 session；兩個 R03 片段原錨點已不存在，改綁到同一位置的現行文字，唯一語義變異不變（`m.length`→`m.A`；`on:''`→`on:'1'`）。段三改了 `workspace-height*.css` 與 `panel-fill-workspace.css`，16 個片段只依內容重算 before/after 的 bytes 與 sha256；changes 以外欄位不動。瀏覽器實跑未查證。
 
 | ID | 原 O1 基底目標行 | 原裁判 | 類型 |
 |---|---|---|---|

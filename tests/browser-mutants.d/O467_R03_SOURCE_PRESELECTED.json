@@ -8,14 +8,14 @@
   "changes": [
     {
       "file": "geometry-web/framing-template-workspace.js",
-      "before": "const emptySources=()=>({on:'',panel:'',threshold:'',obstacles:'',materials:false});",
-      "after": "const emptySources=()=>({on:'1',panel:'',threshold:'',obstacles:'',materials:false});"
+      "before": "const emptySources=session=>({on:'',panel:'',threshold:'',obstacles:'',materials:false,",
+      "after": "const emptySources=session=>({on:'1',panel:'',threshold:'',obstacles:'',materials:false,"
     }
   ],
-  "beforeBytes": 25330,
-  "beforeSha256": "cd97ca45b5a68bf7a78fd2138d5e0f28e4137622a646969602561fac4f1cd4b5",
-  "afterBytes": 25331,
-  "afterSha256": "a4fb378b272fb73ad9834ba40e1a3c8d1606d236ef37cfb2329dc0dc5b299baf",
+  "beforeBytes": 34505,
+  "beforeSha256": "1ac9bbaeb25141cd32b1aba5e94566646c30e6893b8c78eb35032bb0f7cd53d7",
+  "afterBytes": 34506,
+  "afterSha256": "4e17b44f1e4a3fe18d13c148167bac3ada9b88c8da4806b9b7ced164bf56ab57",
   "legacyPlan": {
     "selector": "GEOMETRY_FRAMING_JIG_ONLY=1",
     "test": "node geometry-web/cdp_test.js",
