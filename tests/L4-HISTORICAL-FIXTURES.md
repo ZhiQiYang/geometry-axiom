@@ -133,7 +133,7 @@ shallow、缺 blob、缺 PR head 或歷史均明示不完整，不能把未確�
 同名、同測試數不能免掉這個步驟。mutation／architecture freshness 亦走原
 workflow／evidence 工具；沒有任何本片腳本可把 pending 或 stale 直接重標成通過。
 
-正式完整 registry、native 六片、complete、必要 browser 與 mutation／architecture
+正式完整 registry、native 十二片、complete、必要 browser 與 mutation／architecture
 結果仍由原 CI 決定。本片不改 `.github/`、公理層、正典閱讀器、時限、預算、
 既有 golden 或既有 byte pin；不提供自動推送或合併入口。
 

@@ -220,7 +220,7 @@ J3 當期宣告保持待量測，不附任何成本或採入原件。以下只�
 
 可主張的範圍：
 
-- 那份量測報告是 `acceptance=false`、只量這一個 suite。它證明該 checkout 上 6 個測試通過及其耗時，不等於六個 native 分片與 `native complete coverage` 全過；後者以各 head 當次 `Geometry integration` 的分片收據為準，本文件不代為宣稱。
+- 那份量測報告是 `acceptance=false`、只量這一個 suite。它證明該 checkout 上 6 個測試通過及其耗時，不等於十二個 native 分片與 `native complete coverage` 全過；後者以各 head 當次 `Geometry integration` 的分片收據為準，本文件不代為宣稱。
 - 收據綁定 suite 宣告與 `tests/test_geometry_properties.py` 的內容雜湊。改動那個檔案或宣告後，registry 會以 `R386_NATIVE_STALE_SUITE_SOURCE_OR_EXECUTION` 拒絕，必須重新量測並匯入。`tests/property_geometry/` 下的生成器、述詞與差分模組不在這個綁定內，改動它們不會讓收據過期，但也表示收據量到的耗時不含之後的改動。
 - 新 suite 已有宣告，不要重新執行 `--init-suite` 覆蓋它。
 

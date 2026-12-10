@@ -55,6 +55,6 @@ python3 -B tests/diagnostics/project_save_compat_withdrawals.py --out /tmp/x2-wi
 python3 -B tests/native_registry.py --init-suite node:project_save_compat --kind node-test --file tests/test_project_save_compat.js
 ```
 
-交付中的 `tests/suites.d/node__project_save_compat.json` 保持工具產生的 `pending-ci-census`。不能手填 count 或成本；正式 registry／六片會在未量測時拒絕。套用端依 `tests/FRAGMENTED-REGISTRIES.md` 派發 **Native suite measurement**，使用 `node:project_save_compat`，再由可下載官方 artifact 的既定執行者用 `--import-suite` 匯入真正 census／cost、原樣採入 stage，跑 registry contract、正式六片與 complete。本機 30 項綠不替代這些 gate。
+交付中的 `tests/suites.d/node__project_save_compat.json` 保持工具產生的 `pending-ci-census`。不能手填 count 或成本；正式 registry／十二片會在未量測時拒絕。套用端依 `tests/FRAGMENTED-REGISTRIES.md` 派發 **Native suite measurement**，使用 `node:project_save_compat`，再由可下載官方 artifact 的既定執行者用 `--import-suite` 匯入真正 census／cost、原樣採入 stage，跑 registry contract、正式十二片與 complete。本機 30 項綠不替代這些 gate。
 
 沒有改動 `.github/`、公理層、既有測試、golden、時限、byte pin、架構收據或正典閱讀器；本片不需要受限路徑的第二片補丁。

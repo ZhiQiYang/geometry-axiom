@@ -88,7 +88,7 @@ P5091 保留真 Chromium 的 1400／390 px 三面流程：三面各 53 根角材
 另見 [V1 真瀏覽器與冷開入口](../tests/diagnostics/V1-BROWSER.md)。
 
 最後來源仍須正式重跑 Mutation evidence、Architecture evidence、原 freshness 守門、
-native 六片及 complete、完整 browser 矩陣與 canvas complete、Win32。
+native 十二片及 complete、完整 browser 矩陣與 canvas complete、Win32。
 不搬 #526 舊 `.github/evidence/` 原件冒充新來源，也不手改歷史帳本或成本。
 
 閱讀器由套用端執行：

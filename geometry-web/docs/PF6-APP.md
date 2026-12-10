@@ -137,7 +137,7 @@ H4 真 bridge 交錯；另有 P1286 strict module 與本片架構 source／exclu
 
 由套用端先跑七個新 suite 的正式 census／cost 導入，再跑 Canvas section measurement
 量測 P1286；因 `serve.py` 在 P2052 driver identity 內，P2052 也須正式重新量測／導入。
-之後完整 native 六片、canvas 兩片、complete coverage、其他 browser gate、ME、AE 及
+之後完整 native 十二片、canvas 兩片、complete coverage、其他 browser gate、ME、AE 及
 API 對抗審查全部仍照原守門。候選 0/null／pending 記錄在正式導入前被拒絕是預期，不能續綠。
 
 新的服務層自動裁判由 HTTP suggest → select → confirm → dump，停止舊服務後，

@@ -172,7 +172,7 @@ S1 新 validate 自己接受外部 selection／carrier_ids，不依賴 D1 的弱
 實跑命令、退出碼、stdout/stderr、具名失敗與來源雜湊另附交付索引及作者證據包。
 
 新 suite 由 native_registry --init-suite 產生；正式計數／成本由 Native suite measurement
-採入，pending/缺成本仍阻擋正式六片與 complete。ME／AE 依既有 workflow 真重產，
+採入，pending/缺成本仍阻擋正式十二片與 complete。ME／AE 依既有 workflow 真重產，
 不手寫收據、固定帳本、architecture scan／report、閱讀器或既有 golden。
 
 本片交付時只有作者補丁及本地驗證，沒有自己的 PR，不能記 L2／L3／L4／L5。

@@ -81,6 +81,6 @@
 | PF4B-14 | **基底已綠**的原生未知覆寫拒絕；不算新增反例 |
 | PF4B-15／16 | 交丁平移 anchor 超 D1 拒絕；大負 δ 與 0 縫寬保留原值 |
 
-suite 片段由原 `tests/native_registry.py --init-suite` 產生，保持 `pending-ci-census`。本機實跑、紅回歸及具名撤回原件由工作包交付索引列出；正式 CI 必須先量測與原工具導入 count/cost，再跑六片及 complete，不能以這份本機紀錄填入正式 CI 收據。architecture 新 H helper 片段由原 `fragment_manifest_files` encoder 產生；沒有手寫 AE 衍生收據或刷新舊 pin。
+suite 片段由原 `tests/native_registry.py --init-suite` 產生，保持 `pending-ci-census`。本機實跑、紅回歸及具名撤回原件由工作包交付索引列出；正式 CI 必須先量測與原工具導入 count/cost，再跑十二片及 complete，不能以這份本機紀錄填入正式 CI 收據。architecture 新 H helper 片段由原 `fragment_manifest_files` encoder 產生；沒有手寫 AE 衍生收據或刷新舊 pin。
 
 本機如因 GCC 記憶體回收時機而被系統終止，可僅調整 GCC `ggc-min-expand`／`ggc-min-heapsize`，仍保留原 `-std=c11 -O2`。必須記錄實際編譯器、flags、binary bytes/hash 與原 sidecar；在原 build lock 內複製到任務獨立路徑，沿原 freshness verifier 讀取。缺 binary、編譯失敗或跳過不是通過，本新 suite 會將既有 helper 的 SkipTest 轉成 `PF4B_BUILD_REQUIRED` 失敗。

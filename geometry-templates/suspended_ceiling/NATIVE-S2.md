@@ -80,11 +80,11 @@ A 的料單明細是：周邊 2400×2、3600×2；主架 2400×3；橫副架 600
 | [Architecture evidence 48031133910](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48031133910) | success；原完整架構命令通過 | 不可變 bundle 原樣新增採入，原 `evidence_architecture.py check` exit0；固定歷史三檔不動。 |
 | [完整 Mutation evidence 48034578420](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/48034578420) | 七個分片與原 aggregate verify 全部 success；152 ID／149 active | 原完整帳本為143 killed、1 crashed、5 equivalent、3 retired；stale／blocked／unrun／invalid／survived全0。原執行核驗 binary bytes，採入後原 freshness 入口亦通過。 |
 
-兩份量測仍標 `acceptance=false`，不代表完整六片驗收。採入後，原共用歷史預算測試在 R396 對兩個未列名稱產生普通斷言紅；只加本片兩套的精確 name/order/count/cost 後，同一測試轉綠，歷史集合與等式不變。未知第三套即使有同名正成本，在已驗證 timing_profile 的 checkpoint 之後仍被原 R396 普通斷言擋住（0/1/0）。這是守門擴充，沒有放寬木工測試。
+兩份量測仍標 `acceptance=false`，不代表完整十二片驗收。採入後，原共用歷史預算測試在 R396 對兩個未列名稱產生普通斷言紅；只加本片兩套的精確 name/order/count/cost 後，同一測試轉綠，歷史集合與等式不變。未知第三套即使有同名正成本，在已驗證 timing_profile 的 checkpoint 之後仍被原 R396 普通斷言擋住（0/1/0）。這是守門擴充，沒有放寬木工測試。
 
 新增根層測試改變 bridge mutation 的 oracle 閉包，因此已用來源凍結 head `725ba1c7621fae67cf10c535ff1550dba11ad5fa` 真跑上述完整 Mutation 工作流程。官方 artifact `16158342803` 的 ZIP digest 逐 bytes 相符；在程式／oracle／工具輸入相同的 `499d0c6af98f4998a04889106cf4bcef1d8a18fd` 上，原 `adopt`、`check`、`materialize`、`mutate --check` 四個入口皆 exit0，152 筆 strict 通過。採入保留74筆有效舊引用、更新78筆過期引用，只新增158份不可變 store 原件，沒有替換或刪除既有原件；固定 `tests/mutants_results.json` seed 在物化檢查後逐 bytes 還原。
 
-原 CI 的 `origin_binary_bytes_verified=true` 與本次採入的 `binary_bytes_reverified=false` 分開保留：前者是真執行時的二進位核驗，後者是本次來源／收據新鮮度核對，沒有宣稱在採入環境又重跑一次二進位。官方 API、digest、命令、輸出、來源同一性與158檔差異清單見[最後補證封存](../../tests/evidence/r15-second-template-s2-final/README.md)。首輪 F 的 native 在物化步驟被78筆 stale 擋住的原 logs 亦保留；整張 PR 的 freshness／六片／browser 仍以當前 head 的正式 CI 判斷，不能將單套量測或完整 Mutation 綠燈改稱完整整合 CI 綠燈。
+原 CI 的 `origin_binary_bytes_verified=true` 與本次採入的 `binary_bytes_reverified=false` 分開保留：前者是真執行時的二進位核驗，後者是本次來源／收據新鮮度核對，沒有宣稱在採入環境又重跑一次二進位。官方 API、digest、命令、輸出、來源同一性與158檔差異清單見[最後補證封存](../../tests/evidence/r15-second-template-s2-final/README.md)。首輪 F 的 native 在物化步驟被78筆 stale 擋住的原 logs 亦保留；整張 PR 的 freshness／十二片／browser 仍以當前 head 的正式 CI 判斷，不能將單套量測或完整 Mutation 綠燈改稱完整整合 CI 綠燈。
 
 重跑本片測試：
 

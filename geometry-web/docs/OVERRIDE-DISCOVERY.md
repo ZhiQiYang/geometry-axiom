@@ -73,7 +73,7 @@ P4549 是獨立 module。390×844／1400×900 檢完整裁切祖先與五個命�
 2. `Native suite measurement`：suite=`node:d09_override_discovery`。取得官方 ZIP 原件，沿 `FRAGMENTED-REGISTRIES.md` 的 `--import-suite` 產生 stage，原樣採入。
 3. `Canvas section measurement`：section=`P4549`。下載官方原 ZIP 後執行 `python3 tests/diagnostics/d09_discovery_registry.py import-canvas --artifact-id ID --artifact ORIGINAL.zip`。這只轉呼叫正式 `canvas_registry.js import-cost`；真 count/cost 由原件決定，沒有自訂 golden 寫入器。
 4. 真冷開：設定 `GEOMETRY_TEST_URL`、`GEOMETRY_FEEDBACK_DIR`、`GEOMETRY_D09_DISCOVERY_EVIDENCE`、`GEOMETRY_CHROME` 及專屬 `GEOMETRY_CDP_PORT`，執行 `node tests/integration/d09_override_discovery_browser.cjs`。driver 要求非預設 loopback port、checkout 外新證據目錄，拒絕污染現有證據。保留完整 `results.json`、stdout、所有首屏 PNG／JSON 和 `.gcanvas`。
-5. 導入後跑 registry contract、原生六片、canvas 兩片與 complete coverage。P4549 固定原新 module 尾 slot；本片不申請 auto balance，不改兩片分界。新增 architecture exclusion 只指名這支測試 module；產品來源原本的 H 登錄不變。
+5. 導入後跑 registry contract、原生十二片、canvas 兩片與 complete coverage。P4549 固定原新 module 尾 slot；本片不申請 auto balance，不改兩片分界。新增 architecture exclusion 只指名這支測試 module；產品來源原本的 H 登錄不變。
 
 L4 操作路徑：檔案 → 試用工程規格現成專案 → 本面縫寬 literal 4 → 預覽／取消（World 與歷史不變）→ 再預覽／核對／確認 → 復原／重做 → 保存 → 關閉瀏覽器 → 390 實機／桌面各開檔 → 檔案／工程規格。先不滾動，核對頂部已套用覆寫摘要與 4 mm；展開摘要，按檢視後確認欄位可讀、焦點及全控制未被 footer 擋。未編輯預覽是 0 項變更，取消無寫入。手機真觸控與作業系統原生 picker 不由 headless CDP 代證。
 

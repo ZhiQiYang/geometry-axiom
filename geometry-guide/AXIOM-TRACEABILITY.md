@@ -126,7 +126,7 @@ Python 方法名取 AST，JS 名稱只保守辨識字面 test/it 與 braced call
 新 `py:test_axiom_traceability` 的 suite fragment 由 `tests/native_registry.py --init-suite`
 產生。交付時是 `pending-ci-census`，不手填計數或成本。套用者先推候選，再派發
 `Native suite measurement`，由可下載官方 artifact 的人用 `--import-suite` 採入原件。
-正式六片仍須通過；本機量測不等於 acceptance。
+正式十二片仍須通過；本機量測不等於 acceptance。
 
 ```sh
 python3 -B tests/run_all.py --build --measure-suite py:test_axiom_traceability --report /tmp/x4-native-measurement.json

@@ -61,7 +61,7 @@ python3 -B tests/run_all.py --build --only py:test_gdi_contract
 
 遷移讀當前 checkout 的真 `build_suites()` 與 expected，不把開工時的名單硬寫進工具。舊 suite 保留原執行順序，新增 suite 按穩定識別碼排序。分片繼續用原多情境、有界交換規劃器；完整四輪觀測保留為四個不同情境，不平均掉慢 runner，片內仍保留 runner 原順序。
 
-開工基底的 `native_shard_timings.json` 和三份追加證據保留原路徑，原 bytes 另存內容定址來源。工具也辨識後續已採納的 `native_shard_added_receipts.json` v1，沿用其原 count-mode／exit／來源／margin 條件；不是把來源數固定成四個。新增 suite 不再改這些歷史檔或 loader 常數。歷史 scalar 三片重播的預設權重只屬原歷史測法；正式六片遇到未量測 suite 必須拒絕，不能用 1000 ms 補值。
+開工基底的 `native_shard_timings.json` 和三份追加證據保留原路徑，原 bytes 另存內容定址來源。工具也辨識後續已採納的 `native_shard_added_receipts.json` v1，沿用其原 count-mode／exit／來源／margin 條件；不是把來源數固定成四個。新增 suite 不再改這些歷史檔或 loader 常數。歷史 scalar 三片重播的預設權重只屬原歷史測法；正式十二片遇到未量測 suite 必須拒絕，不能用 1000 ms 補值。
 
 main #438（R03）新增的 `native_shard_added_evidence_r03.json` 是另一種歷史來源：`native-shard-workspace-suite-evidence/2`，明寫 `kind: workspace`，不是 GitHub CI 收據。遷移時它歸為 `historical-workspace`：頂層 JSON 照樣原 bytes 內容定址存進 `registry-evidence/native/`；它指名的 stdout／receipt／child 原件留在 `tests/native_shard_evidence/` 原位，每次讀 registry 都複製到隔離目錄，交給 main 原封不動的 `native_shard_workspace.load()` 全量驗（來源 pin、binary 指紋、row、餘裕）。可信 base 推導時原件取自 base 的 Git 物件。這只是承認已採納的歷史來源，新 suite 仍走真 CI。
 
@@ -82,7 +82,7 @@ main #438（R03）新增的 `native_shard_added_evidence_r03.json` 是另一種�
    ```
    unittest／node-test 的 expected 是 `pending-ci-census`；python-script／node-script 直接是 `exit-code-only`，cmd 由工具固定成「執行該檔」，不能自行加別的指令。
 2. **本機只能量測，不能驗收。** `python3 -B tests/run_all.py --build --measure-suite EXACT_NAME --report OUT.json` 能讀 pending；正式 runner、各片、complete 都拒絕 pending 與沒有成本的 suite（`R386_NATIVE_EXACT_EXPECTED`／`R386_NATIVE_EXACT_COST_COVERAGE`）。
-3. **在 CI 真量測。** 推送分支後，派發 `Native suite measurement`，ref 選你的分支，`suite` 填完整名稱。需要 #434 已在 main（見上方前提 1）。artifact 名稱是 `native-suite-measurement`，ZIP 內的 report 成員是 `report.json`。report 是 `acceptance=false`，不是六片全過。
+3. **在 CI 真量測。** 推送分支後，派發 `Native suite measurement`，ref 選你的分支，`suite` 填完整名稱。需要 #434 已在 main（見上方前提 1）。artifact 名稱是 `native-suite-measurement`，ZIP 內的 report 成員是 `report.json`。report 是 `acceptance=false`，不是十二片全過。
 4. **導入（由 grokbot 或本機 Claude 做，見上方前提 2）。** 四個 ID 從該 run 取得：run id、量測 job id、artifact id；`--planning-upper-ms` 必須嚴格大於 report 裡的實測毫秒且小於 1200000，是規劃上界，不是實測。`--out` 必須是 checkout 外的新空目錄。
    ```bash
    GH_TOKEN=... python3 -B tests/native_registry.py --import-suite py:test_example \
@@ -93,7 +93,7 @@ main #438（R03）新增的 `native_shard_added_evidence_r03.json` 是另一種�
    - `tests/registry-evidence/native/<SHA-256>.json`：原 API JSON＋原 ZIP（內容定址）
    - `tests/native-costs.d/<套件鍵>.json`：成本指標
    - 只有 pending 時：`tests/suites.d/<套件鍵>.json`，expected 換成原件的真計數
-5. **採入 stage。** 原樣複製進 checkout（`cp -R /tmp/native-import-stage/tests/. tests/`），不要手改任何一個 byte，再跑 `python3 -B tests/registry_migrate.py check --trusted-base <main 完整 SHA> --self-test` 與 `python3 -B tests/run_all.py --build --only <名稱>`，推送後等正式六片與 complete。既有 expected 不被首次計數工具修改。
+5. **採入 stage。** 原樣複製進 checkout（`cp -R /tmp/native-import-stage/tests/. tests/`），不要手改任何一個 byte，再跑 `python3 -B tests/registry_migrate.py check --trusted-base <main 完整 SHA> --self-test` 與 `python3 -B tests/run_all.py --build --only <名稱>`，推送後等正式十二片與 complete。既有 expected 不被首次計數工具修改。
 
 新成本逐次綁目前 suite script 與 execution；同名、同 count、不同測試不能借舊成本。只釘必要的套件自身來源，不把每個產品變動當作全部成本失效。原四份歷史資料保留原本跨 head 的觀察規則。每片仍須嚴格小於 1200 秒，所有原 job／child 時限保持。
 

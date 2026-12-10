@@ -119,7 +119,7 @@ python3 -B tests/diagnostics/d06_snap_labels_golden.py \
 另輸出確定性 golden 投影及雜湊；舊段 fragment bytes 必須全部不變。
 新 native 套件 `node:d06_snap_labels` 也由 `Native suite measurement` 取得真 census／成本後導入。
 缺這些原件時正式全套守門應繼續拒絕；不得以局部 Node 綠燈取代。
-接著須跑合併全集的兩片 canvas／完整 coverage、原既有 browser 組、native 六片及架構／官方突變檢查。
+接著須跑合併全集的兩片 canvas／完整 coverage、原既有 browser 組、native 十二片及架構／官方突變檢查。
 三份架構衍生證據、正典閱讀器及官方突變收據由既有工具／CI 重產，本補丁不手寫。
 
 ## 層級、實機核對與未驗項

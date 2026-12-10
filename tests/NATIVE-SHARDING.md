@@ -150,7 +150,7 @@ CI 收據 1200 秒上限，也不是對所有 CPU／配額組合的保證。
 新增來源 validator 逐一拒絕：缺來源／stdout、原件 hash 不符、來源閉包或 native
 fingerprint 不符、失敗 child、布林退出碼、非有限耗時、假計數、未留餘裕、重複 suite、
 原 row 不符與把本機來源改稱 GitHub。現有 `profile_digest()` 同時綁定新頂層資料、
-來源清單、逐列原 stdout／JSON；六片彙總使用的指紋不會漏掉這份來源。
+來源清單、逐列原 stdout／JSON；分片彙總使用的指紋不會漏掉這份來源。
 
 現行 default coverage 反證保留原 41 個具名撤回及起始覆蓋三步，共 126 個 child；
 每個 child 的 60 秒上限、兩個 workers 與 workflow 五分鐘上限均不變。本片的額外
@@ -176,14 +176,14 @@ native suite 跑，不因完整 0／1／0 另有指令而略過正式 CI 守門�
 套的完整 assignment 對照證明，不能用此純計算證據冒稱正式 CI job 已完成。
 
 這份本機量測只補足新 suite 的排程成本來源。正式容量仍須由採用後同一最新 head 的
-六片原收據、native complete coverage 與其餘必要 checks 判定。若未取得正式 CI，
+十二片原收據、native complete coverage 與其餘必要 checks 判定。若未取得正式 CI，
 回報必須明寫未驗；不能用本表或本機 0／1／0 宣稱 Geometry 已綠。
 
 以下保留各歷史版本的原紀錄與當時範圍，不能把舊計數當成當前 registry。
 
 ## 原配置與歷史證據
 
-目前配置為十二個native矩陣job（NSN，片數見 `native_shards.CI_SHARD_COUNT`；下文「六片」各段是當時的歷史紀錄），每個`timeout-minutes: 35`保持，各片收據仍須嚴格小於1200秒。2026-11-02依P-186授權建立的三片為歷史安排；R348在2026-11-12的慢runner收據超時後，先改為下方的完整三輪／四片規劃；後續保留#378完整第四輪，並合流R380兩套、R379三套、R396四套獨立來源；最新六片324套配置見本文末節，正式CI驗收另核對。原始main `405f8c5e1a637a16cbe47470faf5ae1fa02b8676` 的[GitHub native job](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/40185639126/job/124015759512)量測繼續保留；不延長期限、不豁免失敗。
+目前配置為十二個native矩陣job（NSN，片數見 `native_shards.CI_SHARD_COUNT`；下文「六片」各段是當時的歷史紀錄），每個`timeout-minutes: 35`保持，各片收據仍須嚴格小於1200秒。2026-11-02依P-186授權建立的三片為歷史安排；R348在2026-11-12的慢runner收據超時後，先改為下方的完整三輪／四片規劃；後續保留#378完整第四輪，並合流R380兩套、R379三套、R396四套獨立來源；六片時期的最後配置見本文末節（現行十二片見上方 NSN 節），正式CI驗收另核對。原始main `405f8c5e1a637a16cbe47470faf5ae1fa02b8676` 的[GitHub native job](https://github.com/ZhiQiYang/geometry-axiom/actions/runs/40185639126/job/124015759512)量測繼續保留；不延長期限、不豁免失敗。
 
 `native_shard_timings.json`保留完整來源SHA／run／job／原log SHA256及原main的224個suite實測毫秒；這224筆是上述main來源的量測，不改造為其他分支的套件數。初版按耗時遞減、名稱破同分，指派至目前累計最小的片（再以片號破同分）；此規則仍供明確傳入`weights`的呼叫使用。正式預設沿用R348情境分配器及R379等價計分修正，輸入完整四輪量測與R380／R379／R396共九套獨立觀測上界。片內保留原完整runner的順序；未量測新suite仍用1000ms且必分到某片，但當前預算測試要求量測集合完整覆蓋registry，新增套件須同步補齊量測。配置不依本機cache、即時耗時、亂數或Python hash seed。
 

@@ -132,7 +132,7 @@ H4 納入四個新增 suite，各自獨立登錄，沿用上游各 90 秒，不�
 | `py:test_y7_runner_contracts` | 90 s | 減例 marker／前置、CLI 原件保留與 infrastructure 分類；純測具控制 |
 | `py:test_y7_leases` | 90 s | 真 JS＋官方 bridge；每 child 30 s |
 
-宣告由官方 `--init-suite` 產生，僅為新 suite 設上述預算。全部仍為 `pending-ci-census`，未手填計數、成本或正式收據。套用端須待產品具名紅修正後，由真 `Native suite measurement` 導入 census/cost，再跑正式六片／complete；不得為容納本片增加舊 job 時限或跳過紅測試。
+宣告由官方 `--init-suite` 產生，僅為新 suite 設上述預算。全部仍為 `pending-ci-census`，未手填計數、成本或正式收據。套用端須待產品具名紅修正後，由真 `Native suite measurement` 導入 census/cost，再跑正式十二片／complete；不得為容納本片增加舊 job 時限或跳過紅測試。
 
 ## 已知紅與未驗項
 

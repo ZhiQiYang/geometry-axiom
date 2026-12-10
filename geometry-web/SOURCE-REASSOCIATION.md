@@ -190,6 +190,6 @@ D1–D6 沒有 plan 模型角材根的產品片，F4b 該部分來源證明依 R
 ## 8. 正式量測與未驗項
 
 新 suite 走 tests/suites.d 獨立片段，由 Native suite measurement 真量測後原樣採入。
-pending-ci-census 或缺成本時，正式六片與 complete 的拒絕仍有效；不得手填計數或成本。
+pending-ci-census 或缺成本時，正式十二片與 complete 的拒絕仍有效；不得手填計數或成本。
 本片沒有 canvas 段；沒有 Chromium、一般 App、Windows 或 .gcanvas 冷開實跑宣稱。
 ME/AE 依原工具重跑及採入，固定歷史帳本、架構衍生檔、閱讀器與既有 golden 都不改。
