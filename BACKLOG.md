@@ -174,6 +174,25 @@
   - 2026-10-18 🔒 凹角沿牆料選項 C：**不適用**。本片只收四邊軸向矩形（`framing_template_bridge.inc:342–343`、`:354`），沒有凹角延伸段，也沒有沿牆料。
   - 超出第一片共同範圍的新增（不是 🔒 項）：主支在承接 ≥ X 內平移、貼住平行 RC 邊材（R-butt）。依據是已核定 oracle 的 G3 R-butt（`framing_oracle.py:18`），該處自註是 Claude 由 2026-10-16 原則推論，不是使用者原話。授權來源（2026-12-10 複審查證）：決策佇列、需求帳、本檔與 oracle README 都沒有使用者對 R-butt 的原話；它在 2026-10-18 進入 oracle（commit `6078590650d1`），早於 🔒 2026-11-21，政策 A 採的是「沿用目前已核定 oracle 版本」整體，R-butt 含在其中；推導依據落在 🔒 2026-10-15 使用者交代「這類細節由協調 agent 依物理目標自行推導」的範圍。本片是使用者要明選的獨立模式，不是預設。兩側同距取負向（`flat_ceiling_rbutt.h:27`，oracle「同分貼 − 側」`:776`）。原板縫不動，主支保留原縫身分加具名位移（`flat_ceiling_rbutt.h:51–52`）。相鄰主支互貼不在本片，明確拒絕（`:39–44`）。
 
+## 2026-12-10 H2 第 06 片：矩形多面整批（自 #567 重播）
+
+- 範圍：#567 第 06 片 T `2fae1d8be`、P `d2b8abd65` 重播到列車疊層 `b09a99eff`，分支 `claude/h2-06-replay-1796920466`。整批只收完整 `flat-ceiling/1`、`flat-ceiling/2`（原生 `framing_template_batch_bridge.inc:95`、前端 `framing-template-batch-session.js:9`）。其他配方、L 形、R-butt、孔、樑、柱一律整批拒絕。05 單柱不帶：`flat-ceiling-rc-column/1` 仍停用（`framing_template_bridge.inc:26` 最後一欄 false）；#567 的 `/22` 格式與 `reconstruction-rc-data/1` 能力不帶。層級 L2（分支，未開 PR、未進 main）。
+- 同分支另兩項自 #567 搬來，各自先紅後綠：底圖調整控制項包進單一 `data-underlay-controls` owner（`app.js:8104`，測試 `tests/test_h2_r13_underlay_owner.py`）；`ContextHistory.restore` 讓附件留在原槽位（`project-store.js:1357–1364`，測試 `node:framing_template_batch_session` 的 `H2_BH20`）。
+- 與整疊相容的修正（各附先紅後綠）：單面骨架匯出點保留一行字面（`node:r03_preview_length` 的 `R2054_RENDERER_EXPORT_SITE`）；退役時回傳單面取消的 promise（`node:z3_native_session` 的 `Z3_SERIAL_NATIVE_REQUESTS`）；共用段抽出後保留 X7 觀察點與 X1 突變錨點（`py:test_x7_performance`）。架構排除與路由雜湊、兩個 O467 瀏覽器突變來源釘、R205D 聯集（136 段／8632）依倉庫檢查器的算法重算。
+- **拿掉／合併（GEO-219）**：「平釘天花骨架（多面整批）」是既有「面內工作」`data-face-product-mode` 下拉選單的一個選項，三處都排最後（面設定 `panel-fill-workspace.js:330`；骨架模式表 `framing-template-workspace.js:23`；整批工作區自己的選單沿用同一份模式表，`framing-template-batch-workspace.js:28`）。選了之後由同一個 `open(bid,trigger,mode)` 轉交整批工作區（`framing-template-workspace.js:177`），在同一個面設定屬性欄內取代原內容，返回後回到原面設定；不新增常駐工具列、第二個專案入口、全域按鈕或頂層分頁。整批工作區的常駐說明 2 段（範圍一段、「需要新配方…先回單面骨架」一段，`framing-template-batch-workspace.js:27`）；原生容量表是收合的 `<details>`，每列一句起鋪角／板長是該面的資料，狀態列不計。2026-12-10 在本分支用真 Chrome 1400 與 390 兩寬實數（未加列、加兩列、預覽後三個時點），都是 2 段；選單順序三處相同（截圖與計數原件在交付報告）。照 `/2` 前例記錄，沒有另外拿掉東西。
+- **第 06 片 相對既有 🔒 決定的實際變更**（🔒 2026-11-21 第 3 項要求的前置清單；行號以本分支為準，決策佇列行號為 LF）：
+  - FT-S1 A（保存配方意圖，確認後成為一般正式物件）：**不變**。整批只讀已保存的配方（`framing-template-batch-session.js:19`），不新增配方 schema，不保存生成結果或整批 owner。測試 `test_framing_template_batch.py` 的 `test_W803_one_commit_one_undo_redo_and_cold_ordinary_definitions`（`W8_NO_BATCH_OWNER_OR_RESULT_CACHE`、`W8_COLD_NO_GENERATOR`、`W8_COLD_ORDINARY_DEFINITIONS`）。
+  - §十全文：**不變**。`公理層.md` 相對 `b09a99eff` 零差異。整批在同一個私有候選分三段，每段跑一次完整 `world_revalidate`（`framing_template_batch_bridge.inc:132`、`:139`、`:142`），確認前封印同一候選（`:193`）。測試 `test_W804_later_scope_and_native_failure_are_atomic`。
+  - 短格同一治具 367：**不變**。每面走單面同一個 parser、scope 與生成器（`framing_template_batch_bridge.inc:100`、`:107`；生成器 `framing_template_bridge.inc:395–396`）。測試 `test_W802_small_combinations_equal_singles_and_oracle`（`W8_BATCH_EQUALS_SINGLE_ALL_VALUES`，四個起鋪角、兩面全部非空子集與順序）；`test_h2_batch_scope.py` 的 `test_H2_BATCH_plain_each_face_matches_every_unified_oracle_member`。
+  - 27 mm 短料（2026-10-18 🔒，決策佇列 LF 1396 起）：**不變**。生成器與單面相同，測試同上。整批沒有專屬短料測試。
+  - 累積退距：**不變**。不退縫；守門仍是 `flat_ceiling_jig.h:36–37`。整批沒有專屬退縫測試。
+  - 2026-10-16 🔒 縫上副支挪位（決策佇列 LF 1362 起）：**不適用**。`/1`、`/2` 只收無孔矩形、World 無柱樑（`framing_template_bridge.inc:344`）。沒有專屬測試。
+  - 2026-10-18 🔒 凹角沿牆料選項 C（決策佇列 LF 1378 起）：**不適用**。只收四邊矩形（同上）。
+  - 2026-10-15 第 16 項（決策佇列 LF 1220 起）：**不適用**。World 有柱或樑就拒絕（同上）。測試 `test_H2_BATCH_COLUMN_formal_column_world_is_not_batch_authority`、`test_H2_BATCH_BEAM_actual_formal_measured_obstacle_is_not_batch_authority`。
+  - 🔒 2026-11-21 第 3 項「第一片 #438 維持原範圍」（決策佇列 LF 831）：**每面範圍不變**。整批收 `flat-ceiling/1`，只是把多個 `/1` 面放進同一筆歷史；每面輸出與單面逐支相同，所以每面範圍不變。依據：`W8_BATCH_EQUALS_SINGLE_ALL_VALUES`（W802 的面 1 是 `/1`、面 2 是 `/2`）；`test_H2_BATCH_plain_each_face_matches_every_unified_oracle_member` 的 `/1` 面對統一 oracle `legacy_common` 逐支相同。
+  - 超出第一片共同範圍的新增（不是 🔒 項）：N 面同一筆歷史、一次復原（`test_W803…`、`test_W811_identity_settles_once_without_preview_serial_consumption`）；`/1`、`/2` 同批混用（W802）；共牆兩房各自生成（`test_W812_shared_wall_keeps_independent_objects_and_face_sources`）；逐資源容量預檢（`test_W807_global_512_exact_boundary_and_first_overflow_face`、`test_W808_guide_and_placement_limits_are_not_timber_capacity`）；同批重複邊界拒絕（`framing_template_batch_bridge.inc:104`，`test_W806_duplicate_boundary_including_other_frame_rejected`）；整批候選在時其他預覽回 PENDING 並指名持有者（`transactions.inc:28`，`test_W818`～`test_W820`）。
+- 未驗：P2058 仍是候選段（未採納）。本機真 Chrome 1400 px 19/19 走完；390 px 走到一次復原／重做（16/19）後，重進面時右上「檢查器」鈕被頂出畫面外（x≈456，畫面寬 390），驅動找不到而停；同一步在另一次執行中通過，觸發條件未查證；頂列不是本片改的，是否為整疊既有問題未查證。另未驗正式 native 計數與成本、同 head CI、獨立終審。#510 fixed56-4 歷史 185.637619 ms > 180 ms 仍未結案，本片沒有放寬門檻。
+
 ## 2026-12-02 H2 第 04 片：普通孔 Q 接續完整配方分派
 
 - 承接 #503 head `f4149b1152cfe18334fce7bc1c87e4f65340d7fd` 與必修測試分支 `618ba3e3b38347bbe3ec24cda1bd4f1f24d73ec5`；接在 H2 第 03 片 R-butt 之後，以完整 `(id, version)` profile 接上 `flat-ceiling/4`。不搬回舊分支的共享 dispatcher、oracle、正式證據或成本。
