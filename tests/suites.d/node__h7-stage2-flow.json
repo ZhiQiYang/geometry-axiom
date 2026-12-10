@@ -1,0 +1,26 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/diagnostics/stage2_flow_contract_selftest.cjs"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/diagnostics/stage2_flow_contract_selftest.cjs",
+    "needs": [],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "count": 44,
+    "mode": "count",
+    "unit": "node test"
+  },
+  "files": [
+    "tests/diagnostics/stage2_flow_contract_selftest.cjs"
+  ],
+  "name": "node:h7-stage2-flow",
+  "order": "new/node__h7-stage2-flow",
+  "schema": "geometry-native-suite/1"
+}

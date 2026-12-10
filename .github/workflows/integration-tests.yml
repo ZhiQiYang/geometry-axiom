@@ -23,14 +23,12 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 2
-      - name: Prove evidence storage, source selection and CI entry points
-        run: |
-          python3 -B .github/scripts/test_evidence_records.py
-          python3 -B .github/scripts/test_evidence_candidates.py
-          python3 -B .github/scripts/test_evidence_train.py
-          python3 -B .github/scripts/test_evidence_candidate_monotonic.py
-          python3 -B .github/scripts/test_evidence_architecture.py
-          python3 -B .github/scripts/test_evidence_workflow.py
+          # 頂層 evidence/ 是歷史交付封存；正式原件在 .github/evidence/。
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
       - name: Require immutable base candidates to remain in the head tree
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -44,10 +42,30 @@ jobs:
           fi
           python3 -B .github/scripts/evidence_candidate_monotonic.py \
             --root . --base "$BASE_SHA" --head "$HEAD_SHA"
-      - name: Require complete fresh mutation records and global architecture evidence
+      - name: Verify evidence self-tests and checkout freshness
         run: |
-          python3 -B .github/scripts/evidence_records.py check --root .
-          python3 -B .github/scripts/evidence_architecture.py check --root .
+          (
+            set -e
+            python3 -B .github/scripts/test_evidence_records.py
+            python3 -B .github/scripts/test_evidence_candidates.py
+            python3 -B .github/scripts/test_evidence_train.py
+            python3 -B .github/scripts/test_evidence_candidate_monotonic.py
+            python3 -B .github/scripts/test_evidence_architecture.py
+            python3 -B .github/scripts/test_evidence_workflow.py
+          ) &
+          selftest_pid=$!
+          (
+            set -e
+            python3 -B .github/scripts/evidence_records.py check --root .
+            python3 -B .github/scripts/evidence_architecture.py check --root .
+          ) &
+          freshness_pid=$!
+          selftest_rc=0
+          freshness_rc=0
+          wait "$selftest_pid" || selftest_rc=$?
+          wait "$freshness_pid" || freshness_rc=$?
+          printf 'evidence self-tests exit=%s; checkout freshness exit=%s\n' "$selftest_rc" "$freshness_rc"
+          (( selftest_rc == 0 && freshness_rc == 0 ))
 
   native:
     name: native (${{ matrix.shard }}/6)
@@ -168,6 +186,27 @@ jobs:
   # 或與瀏覽器 job 無關的測試檔時略過 browser 系列；native 一律照跑。分類規則與
   # 例外（公理層.md、白話、正典閱讀器、App 直接提供的文件、瀏覽器 job 參照的
   # tests/ 檔）見 .github/scripts/ci_path_scope.py。push 到 main 與任何判不準一律全跑。
+  agent-text:
+    # Repo invariants that replaced prose in AGENTS.md. Kept out of tests/*.py and the native registry on
+    # purpose: the bridge mutation oracle hashes every tests/*.py, so a suite there would expire stored
+    # bridge mutation records although it judges no mutant.
+    name: agent text contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/evidence/
+            !/tests/evidence/
+            !/tests/release-evidence/
+      - name: AGENTS.md stays lean, one axiom reader, ledgers keep their shape
+        run: python3 -B tests/agent_text/test_agent_text_contract.py -v
+
   path-scope:
     name: path scope (文件／測試類 PR 只跑 native)
     runs-on: ubuntu-latest
@@ -194,6 +233,9 @@ jobs:
             !/tests/evidence/
       - name: Prove the path classifier on fixed cases
         run: python3 -B .github/scripts/ci_path_scope.py --selftest
+      - name: A newly recorded L0 requirement is not implemented in the same change
+        if: github.event_name == 'pull_request'
+        run: python3 -B tests/agent_text/check_requirement_scope.py --base HEAD^1 --head HEAD
       - name: Classify this change
         id: scope
         env:

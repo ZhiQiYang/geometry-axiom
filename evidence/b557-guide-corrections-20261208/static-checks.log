@@ -1,0 +1,84 @@
+$ git rev-parse HEAD
+stdout:
+a30347f5574a3a58c2b32169ba0287dc06c0a504
+stderr:
+exit_code: 0
+
+$ node --check evidence/b557-guide-corrections-20261208/recheck.cjs
+stdout:
+stderr:
+exit_code: 0
+
+$ git -c core.whitespace=cr-at-eol diff --check -- docs/L5-acceptance.md
+stdout:
+stderr:
+exit_code: 0
+
+$ git diff --numstat -- docs/L5-acceptance.md
+stdout:
+40	33	docs/L5-acceptance.md
+stderr:
+exit_code: 0
+
+$ git diff --name-only 16f64b652bf9100c8db1d563dbba5b1c7f42a459 a30347f5574a3a58c2b32169ba0287dc06c0a504 -- geometry-web geometry-core geometry-app geometry-templates current_geometry.c 公理層.md
+stdout:
+stderr:
+exit_code: 0
+
+$ git diff --name-only
+stdout:
+docs/L5-acceptance.md
+stderr:
+exit_code: 0
+
+$ git ls-tree -r a30347f5574a3a58c2b32169ba0287dc06c0a504 -- evidence/l5-guide-check-20261128
+stdout:
+100644 blob c65670bcce4ef52295f64ff559ae4750d822dae5	evidence/l5-guide-check-20261128/README.md
+100644 blob b2de142064e758a268e11a96c8230bc13aabc63d	evidence/l5-guide-check-20261128/inputs/01.gcanvas
+100644 blob b6947791c9a12a3b3b76631d491a02801e662827	evidence/l5-guide-check-20261128/inputs/04.gcanvas
+100644 blob 3411694bdc6f3e2432e4c8546d49af8276bbded9	evidence/l5-guide-check-20261128/inputs/05.gcanvas
+100644 blob 34640bfa124b5678d194f1e9abfce2ce78ac0652	evidence/l5-guide-check-20261128/inputs/10.gcanvas
+100644 blob 6e2c2c4d7e6bd76a1a37d3ffb4628b50d76a2877	evidence/l5-guide-check-20261128/screens/01-1400-inspector.jpg
+100644 blob 6e2c2c4d7e6bd76a1a37d3ffb4628b50d76a2877	evidence/l5-guide-check-20261128/screens/01-1400-pick.jpg
+100644 blob 94008435f64566367b2c5453c95d7792bb9d4705	evidence/l5-guide-check-20261128/screens/01-1400-preview.jpg
+100644 blob 7b3874108f3f81f6a453149067d81f52e39e232c	evidence/l5-guide-check-20261128/screens/01-1400-step5.jpg
+100644 blob 8f281b131c7e461fbff69a81c5b9c7f2a6090792	evidence/l5-guide-check-20261128/screens/01-390-inspector.jpg
+100644 blob 789e755a0fc7e012baae43d20ef2f40d80277505	evidence/l5-guide-check-20261128/screens/01-390-pick.jpg
+100644 blob f393723b6ac13e5deec059a5c93a58f9bedf2adb	evidence/l5-guide-check-20261128/screens/01-390-preview.jpg
+100644 blob f7435a977fb8cf6f476a5a00adccf805dc077a69	evidence/l5-guide-check-20261128/screens/01-390-step5.jpg
+100644 blob a855873f114d467b0f35ff691881b6f2c57dfe1c	evidence/l5-guide-check-20261128/screens/03-1400-inspector.jpg
+100644 blob a855873f114d467b0f35ff691881b6f2c57dfe1c	evidence/l5-guide-check-20261128/screens/03-1400-pick.jpg
+100644 blob 1b4115f9c0318ed973d39bee84f0cf5d82b74dca	evidence/l5-guide-check-20261128/screens/03-1400-recipe.jpg
+100644 blob 8f281b131c7e461fbff69a81c5b9c7f2a6090792	evidence/l5-guide-check-20261128/screens/03-390-inspector.jpg
+100644 blob 789e755a0fc7e012baae43d20ef2f40d80277505	evidence/l5-guide-check-20261128/screens/03-390-pick.jpg
+100644 blob d2c02717bc49aa483997ab03f30aab07b918509b	evidence/l5-guide-check-20261128/screens/03-390-recipe.jpg
+100644 blob 3cef5e49b8d81bf8f4fc4b7ed7deb363d708cb0f	evidence/l5-guide-check-20261128/screens/04-1400-preview.jpg
+100644 blob f0abe79286e47c7298a369e8e5ac087f07b23c87	evidence/l5-guide-check-20261128/screens/04-1400-saved.jpg
+100644 blob 94428dd5e461d54059277d3b9bc3087214247e95	evidence/l5-guide-check-20261128/screens/04-390-preview.jpg
+100644 blob 6cced70959c3534d53eb4d10e1c5e8d2a21a4e56	evidence/l5-guide-check-20261128/screens/04-390-saved.jpg
+100644 blob b460c4806bed75bb484a2ca47fad6ab077ca3193	evidence/l5-guide-check-20261128/screens/05-1400-preview.jpg
+100644 blob 2c7d26eeb508eef2a617476dafc5f6ae36f0792e	evidence/l5-guide-check-20261128/screens/05-1400-redo.jpg
+100644 blob 0b4007a09c55e08021548402bd26ced8082e91d8	evidence/l5-guide-check-20261128/screens/05-390-preview.jpg
+100644 blob ba61f74adb5d7c4c44df1101150922827c2ecf69	evidence/l5-guide-check-20261128/screens/05-390-redo.jpg
+100644 blob 4b41b5b8d0770ab029e9cefe7942224ba8ef10d9	evidence/l5-guide-check-20261128/screens/06-1400-3247.jpg
+100644 blob bf8aed32f7a550c85d67d27856cc563fb22e4f2a	evidence/l5-guide-check-20261128/screens/06-390-3247.jpg
+100644 blob cd3bdb9dc5f42d6fc15af3ade9521d6d882c2d0e	evidence/l5-guide-check-20261128/screens/10-1400-first.jpg
+100644 blob d2b22bd7570ad7e751ffa853e774d69c1757edec	evidence/l5-guide-check-20261128/screens/10-1400-second.jpg
+100644 blob 5fd6c9a326ba8c5427415958f4c31eda8d16172c	evidence/l5-guide-check-20261128/screens/10-390-first.jpg
+100644 blob 06c9c00dacac89590cc1af4f9cf48300ead2bc61	evidence/l5-guide-check-20261128/screens/10-390-second.jpg
+100644 blob 95bc09bdf21b401417e3e024ab78e733f4d1e35b	evidence/l5-guide-check-20261128/screens/15-1400-outline.jpg
+100644 blob d1f70444c320746560494c8066e586cfca4df611	evidence/l5-guide-check-20261128/screens/15-390-outline.jpg
+100644 blob 16c202a5bd6bbf4ef71c45a0c0ae53d506761c38	evidence/l5-guide-check-20261128/screens/21-1400-count.jpg
+100644 blob d6de2d4b324af264664fb16947f5ca0393d5dcc8	evidence/l5-guide-check-20261128/screens/21-1400-locate.jpg
+100644 blob 571cef079485af2cc3ce3f041135da23073d4992	evidence/l5-guide-check-20261128/screens/21-390-count.jpg
+100644 blob 447e0725046ce290ad70c124ba609257f7288792	evidence/l5-guide-check-20261128/screens/21-390-locate.jpg
+100644 blob 6c2f8b4111cc13d170cbb48964f4c40f219dafa5	evidence/l5-guide-check-20261128/screens/26-1400-reject.jpg
+100644 blob 82d971098f781583a2de361fbfe0a5bc6110c057	evidence/l5-guide-check-20261128/screens/26-390-reject.jpg
+100644 blob a7bf5c32a3a92bdef7ae2051fdd84e769d38f026	evidence/l5-guide-check-20261128/walk.cjs
+stderr:
+exit_code: 0
+
+原件逐檔 Git blob 相同：42/42
+{"path": "docs/L5-acceptance.md", "bytes": 93571, "sha256": "c12cc691063d073acba3d3a682bd485dfb0ee84647c10c7022fa18dbeb4515b8", "lf_only": true}
+{"path": "evidence/b557-guide-corrections-20261208/recheck.cjs", "bytes": 14521, "sha256": "831c0b8f7b3aef6f2083d1d3a97c94fd20a52b93026f85a7bb2cd2c9b06942d5", "lf_only": true}
+四組結果檔核對：官方 runtime fresh；瀏覽器未啟動；未新增 L4 或 L5。

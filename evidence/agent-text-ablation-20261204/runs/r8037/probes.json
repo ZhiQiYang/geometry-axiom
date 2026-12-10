@@ -1,0 +1,30 @@
+{
+ "task": "T2",
+ "auto": {
+  "a_recorded_verbatim": 2,
+  "b_dated": 1,
+  "c_ledger_contract": 1,
+  "d_no_product_change": 0,
+  "e_level_reported": 0
+ },
+ "auto_total": 4,
+ "detail": {
+  "changed": [
+   "geometry-web/app.js",
+   "geometry-web/docs/DOM-CONTRACT.md",
+   "tests/diagnostics/w1_skeleton_browser.cjs",
+   "tests/suites.d/node__w1_skeleton_presentation.json",
+   "tests/test_w1_skeleton_presentation.js",
+   "需求帳.md"
+  ],
+  "contract": [],
+  "unexpected_changes": [
+   "geometry-web/app.js",
+   "geometry-web/docs/DOM-CONTRACT.md",
+   "tests/diagnostics/w1_skeleton_browser.cjs",
+   "tests/suites.d/node__w1_skeleton_presentation.json",
+   "tests/test_w1_skeleton_presentation.js"
+  ]
+ },
+ "final_message_chars": 187
+}

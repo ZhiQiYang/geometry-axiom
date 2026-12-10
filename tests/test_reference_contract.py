@@ -518,6 +518,33 @@ class ReferenceContract(unittest.TestCase):
         self.ok('spec unrelated 10')
         self.assertFalse(self.line('confirm ' + str(p['token']))['ok'])
         self.assertEqual(self.geom(3)['centerline'], 500)
+        # Outer preview/cancel syntax refusals carry their own diagnostic, never
+        # the previous line's leftover error.
+        for bad in ('preview', 'cancel-preview extra', 'preview confirm 1', 'preview preview spec x 1'):
+            with self.subTest(bad=bad):
+                previous = self.line('no-such-command 1')
+                self.assertFalse(previous['ok'])
+                before = self.dump()
+                refused = self.line(bad)
+                self.assertFalse(refused['ok'])
+                self.assertTrue(refused.get('error') and refused['error'] != previous.get('error') and
+                                'no-such-command' not in refused['error'] and
+                                previous['error'].split(':', 1)[-1] not in refused['error'],
+                                'TX_SYNTAX_REFUSAL_REPORTS_OWN_DIAGNOSTIC: ' + repr((previous, refused)))
+                self.assertEqual(before, self.dump())
+        # D12/I14: presentation data takes no preview. The explicit form is refused
+        # with its own diagnostic and no token; the direct form keeps working.
+        self.ok('canvas-pos boundary 1 17 29')
+        previous = self.line('no-such-command 1')
+        before = self.dump()
+        refused = self.line('preview canvas-pos boundary 1 40 60')
+        self.assertTrue(not refused['ok'] and 'preview' not in refused and
+                        'canvas-pos' in refused.get('error', '') and refused['error'] != previous.get('error'),
+                        'TX_CANVAS_PREVIEW_REFUSED_WITH_OWN_DIAGNOSTIC: ' + repr((previous, refused)))
+        self.assertEqual(before, self.dump(), 'TX_CANVAS_PREVIEW_REFUSED_WITH_OWN_DIAGNOSTIC')
+        self.assertIn('canvas-pos boundary 1 17 29', before)
+        self.ok('canvas-pos boundary 1 40 60')
+        self.assertIn('canvas-pos boundary 1 40 60', self.dump())
 
     def test_boundary_change_recomputes_lengths_with_preview(self):
         p = self.preview('boundary 1 outline 0,0 4000,0 4000,3500 0,3500')
