@@ -49,7 +49,11 @@
       const seq=serial;retrying=true;retry.disabled=true;
       try{
         const ready=await options.recover();
-        if(disposed||seq!==serial||!options.current()||!enabled())return;
+        if(disposed||!options.current()||!enabled())return;
+        // Inputs edited during recovery: that newer trial may have hit the
+        // offline gate. Once ready, query the current inputs instead of
+        // leaving a stale connection error behind.
+        if(seq!==serial){if(ready&&transportFailed&&!pending)invalidate();return;}
         if(ready)invalidate();else error='仍無法連線，請再試一次。';
       }catch(e){if(!disposed&&seq===serial&&options.current())error=e.message||'仍無法連線，請再試一次。';}
       finally{retrying=false;if(!disposed&&options.current()){retry.disabled=false;if(seq===serial){options.redraw();if(!retry.hidden)retry.focus();}}}
