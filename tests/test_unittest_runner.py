@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import argparse
 import ast
+import inspect
 from collections import Counter
 from copy import deepcopy
 import contextlib
@@ -107,7 +108,7 @@ HISTORICAL_FOUR_NATIVE_WORKFLOW = r'''
 '''
 
 # Exact native and native-complete blocks from c3e26977 (R378 six-shard CI),
-# frozen when NS9 moved CI to native_shards.CI_SHARD_COUNT shards. The R378
+# frozen when NSN moved CI to native_shards.CI_SHARD_COUNT shards. The R378
 # wiring assertions and their named mutants now run against this fixture.
 HISTORICAL_SIX_NATIVE_WORKFLOW = r'''
   native:
@@ -435,7 +436,7 @@ class BrowserPathScopeWiring(unittest.TestCase):
 
 
 class NativeShardCoverage(unittest.TestCase):
-    def _native_workflow(self, workflow=None, marker='NS9_CI_NATIVE_WORKFLOW'):
+    def _native_workflow(self, workflow=None, marker='NSN_CI_NATIVE_WORKFLOW'):
         if workflow is None:
             workflow = (Path(__file__).parent.parent / '.github/workflows/integration-tests.yml').read_text(
                 encoding='utf-8')
@@ -490,10 +491,10 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertIn("--parts 6 --output ", command, marker)
 
     def _assert_ci_native_workflow(self):
-        # NS9: every count site in the live workflow follows the single
+        # NSN: every count site in the live workflow follows the single
         # native_shards.CI_SHARD_COUNT; job and receipt limits are unchanged.
         native, complete, matrix = self._native_workflow()
-        marker = 'NS9_CI_NATIVE_WORKFLOW'
+        marker = 'NSN_CI_NATIVE_WORKFLOW'
         count = native_shards.CI_SHARD_COUNT
         self.assertEqual(matrix, list(range(1, count + 1)), marker)
         for line in ('    name: native (${{ matrix.shard }}/%d)' % count,
@@ -627,15 +628,15 @@ class NativeShardCoverage(unittest.TestCase):
                          'R378_SIX_SHARDS_COVER_FULL_REGISTRY')
         self.assertEqual(sum(map(len, six)), len(suites))
         self._assert_six_native_workflow()
-        # NS9: the live matrix length is the CI count; every suite in exactly one shard.
+        # NSN: the live matrix length is the CI count; every suite in exactly one shard.
         _, _, matrix = self._native_workflow()
-        self.assertEqual(len(matrix), native_shards.CI_SHARD_COUNT, 'NS9_CI_NATIVE_WORKFLOW')
+        self.assertEqual(len(matrix), native_shards.CI_SHARD_COUNT, 'NSN_CI_NATIVE_WORKFLOW')
         ci = run_all.partition_suites(suites, len(matrix))
-        self.assertEqual(len(ci), native_shards.CI_SHARD_COUNT, 'NS9_CI_SHARDS_COVER_FULL_REGISTRY')
+        self.assertEqual(len(ci), native_shards.CI_SHARD_COUNT, 'NSN_CI_SHARDS_COVER_FULL_REGISTRY')
         self.assertEqual(Counter(s.name for part in ci for s in part),
                          Counter({name: 1 for name in expected['suites']}),
-                         'NS9_CI_SHARDS_COVER_FULL_REGISTRY')
-        self.assertEqual(sum(map(len, ci)), len(suites), 'NS9_CI_SHARDS_COVER_FULL_REGISTRY')
+                         'NSN_CI_SHARDS_COVER_FULL_REGISTRY')
+        self.assertEqual(sum(map(len, ci)), len(suites), 'NSN_CI_SHARDS_COVER_FULL_REGISTRY')
         self._assert_ci_native_workflow()
         self._assert_envelope_gate_every_ci_count()
         self._assert_rejected_trial_capacity_and_ties()
@@ -684,13 +685,13 @@ class NativeShardCoverage(unittest.TestCase):
                          'R15_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
 
     def _assert_envelope_gate_every_ci_count(self):
-        # NS9: the 20-minute envelope gate is not tied to six shards. Force a
+        # NSN: the 20-minute envelope gate is not tied to six shards. Force a
         # scenario plan whose per-suite maxima overrun one shard: A and B are
         # complementary across scenarios, so pairing them balances every
         # observed run but their envelope is 1200 s. Every count from six up
         # (including CI_SHARD_COUNT) must replace it with an envelope plan
         # below 1050 s; frozen three/four-shard replays keep the given plan.
-        marker = 'NS9_ENVELOPE_GATE_EVERY_CI_COUNT'
+        marker = 'NSN_ENVELOPE_GATE_EVERY_CI_COUNT'
         usable_ms = (20 * 60 - 120 - 30) * 1000
         costs = {'gate-a': [600000, 1], 'gate-b': [1, 600000],
                  'gate-c': [360000, 360000], 'gate-d': [360000, 360000]}
@@ -798,6 +799,61 @@ class NativeShardCoverage(unittest.TestCase):
             self.assertEqual(part, [suite for suite in suites if suite in part])
 
         self._assert_score_sweeps_match_full_reference()
+        self._assert_plan_cache_isolation()
+
+    def _assert_plan_cache_isolation(self):
+        # NSN: the coverage proof shares scenario plans between child processes.
+        # A stored plan may serve only the identical planner code and costs; a
+        # withdrawn planner must recompute, and a forged entry is refused.
+        marker = 'NSN_PLAN_CACHE_ISOLATION'
+        rng = random.Random(592)
+        suites = [SimpleNamespace(name='cache-%02d' % i) for i in range(24)]
+        profiles = [{s.name: rng.randrange(1, 100) for s in suites} for _ in range(3)]
+        fresh = {'hits': 0, 'misses': 0, 'bypass': 0, 'rejected': 0}
+        with tempfile.TemporaryDirectory(prefix='native-plan-cache-') as temp, \
+                mock.patch.object(native_shards, 'PLAN_CACHE_DIR', temp), \
+                mock.patch.dict(native_shards.PLAN_CACHE_STATS, fresh):
+            stats = native_shards.PLAN_CACHE_STATS
+            with mock.patch.object(native_shards, 'PLAN_CACHE_DIR', None):
+                direct = native_shards._scenario_owners(suites, 4, profiles)
+            first = native_shards._scenario_owners(suites, 4, profiles)
+            self.assertEqual(first, direct, marker + ': cached plan equals uncached plan')
+            self.assertEqual((stats['hits'], stats['misses']), (0, 1), marker + ': first plan stored')
+            self.assertEqual(native_shards._scenario_owners(suites, 4, profiles), first, marker)
+            self.assertEqual(stats['hits'], 1, marker + ': identical input reused')
+            # Withdrawn planner variants: a replaced function and an exec'd
+            # source edit under the same name. Neither may read the stored plan.
+            source = inspect.getsource(native_shards._swap_scenarios)
+            anchor = 'if improved < current:'
+            self.assertEqual(source.count(anchor), 1, marker)
+            edited = {}
+            exec(compile(source.replace(anchor, 'if improved > current:'), '<plan-cache>', 'exec'),
+                 native_shards.__dict__, edited)
+            for label, name, value in (
+                    ('no improvement pass', '_improve_scenarios', lambda parts, loads, costs: None),
+                    ('edited swap source', '_swap_scenarios', edited['_swap_scenarios'])):
+                with mock.patch.object(native_shards, name, value):
+                    withdrawn = native_shards._scenario_owners(suites, 4, profiles)
+                    with mock.patch.object(native_shards, 'PLAN_CACHE_DIR', None):
+                        uncached = native_shards._scenario_owners(suites, 4, profiles)
+                self.assertEqual(stats['hits'], 1, marker + ': withdrawn planner read a stored plan (%s)' % label)
+                self.assertEqual(withdrawn, uncached, marker + ': ' + label)
+            self.assertNotEqual(uncached, first, marker + ': fixture distinguishes the edited planner')
+            # Different costs, and a different count, are different keys.
+            changed = [dict(profile, **{'cache-00': profile['cache-00'] + 1}) for profile in profiles]
+            native_shards._scenario_owners(suites, 4, changed)
+            native_shards._scenario_owners(suites, 5, profiles)
+            self.assertEqual(stats['hits'], 1, marker + ': costs and count bind the key')
+            # A Mock reachable from the planner cannot be fingerprinted: bypass.
+            with mock.patch.object(native_shards, '_greedy_scenarios',
+                                   mock.Mock(wraps=native_shards._greedy_scenarios)):
+                native_shards._scenario_owners(suites, 4, profiles)
+            self.assertEqual((stats['hits'], stats['bypass']), (1, 1), marker + ': opaque planner bypasses')
+            # A stored plan that drops a suite is refused and recomputed.
+            for path in Path(temp).glob('*.json'):
+                path.write_text(json.dumps({'cache-00': 0}), encoding='utf-8')
+            self.assertEqual(native_shards._scenario_owners(suites, 4, profiles), first, marker)
+            self.assertGreaterEqual(stats['rejected'], 1, marker + ': forged plan refused')
 
     def _assert_score_sweeps_match_full_reference(self):
         # Compare the complete resulting partitions and load vectors with the
@@ -1020,9 +1076,9 @@ class NativeShardCoverage(unittest.TestCase):
         self._assert_six_native_workflow()
         # The current plan uses every scenario plus independent R379/R380/R396 upper
         # bounds. Keep R378's strict 1200s ceiling, 120s overhead and 30s margin;
-        # NS9 applies them at the live workflow's CI_SHARD_COUNT shards.
+        # NSN applies them at the live workflow's CI_SHARD_COUNT shards.
         _, _, matrix = self._native_workflow()
-        self.assertEqual(len(matrix), native_shards.CI_SHARD_COUNT, 'NS9_CI_NATIVE_WORKFLOW')
+        self.assertEqual(len(matrix), native_shards.CI_SHARD_COUNT, 'NSN_CI_NATIVE_WORKFLOW')
         self._assert_ci_measured_budget(suites, profiles, len(matrix))
         self._assert_ci_native_workflow()
 
@@ -1033,12 +1089,12 @@ class NativeShardCoverage(unittest.TestCase):
         for measured in profiles:
             replay = [sum(measured[s.name] for s in part) for part in plan]
             self.assertLess(max(replay) + 120000 + 30000, 1200000,
-                            'R378_MEASURED_RECEIPT_BUDGET NS9_CI_MEASURED_RECEIPT_BUDGET: '
+                            'R378_MEASURED_RECEIPT_BUDGET NSN_CI_MEASURED_RECEIPT_BUDGET: '
                             '%d-shard observed run' % count)
         envelope = {s.name: max(measured[s.name] for measured in profiles) for s in suites}
         replay = [sum(envelope[s.name] for s in part) for part in plan]
         self.assertLess(max(replay) + 120000 + 30000, 1200000,
-                        'R378_MEASURED_RECEIPT_BUDGET NS9_CI_MEASURED_RECEIPT_BUDGET: '
+                        'R378_MEASURED_RECEIPT_BUDGET NSN_CI_MEASURED_RECEIPT_BUDGET: '
                         '%d-shard per-suite maximum across all runs' % count)
 
     def test_r14_historical_budget(self):
@@ -1742,16 +1798,17 @@ class NativeShardCoverage(unittest.TestCase):
                          'R03_CI_GUARD_PROFILE_DIGEST')
 
     def test_invalid_shards_are_rejected(self):
-        for value in ['0/2', '1/0', '4/3', '5/4', '7/6', '10/9', 'a/2', '1/2/3', '-1/3']:
+        for value in ['0/2', '1/0', '4/3', '5/4', '7/6', '10/9', '13/12', 'a/2', '1/2/3', '-1/3']:
             with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
                 parse_shard(value)
         self.assertEqual(parse_shard('2/3'), (2, 3))
         self.assertEqual(parse_shard('4/4'), (4, 4))
         self.assertEqual(parse_shard('6/6'), (6, 6))
         self.assertEqual(parse_shard('9/9'), (9, 9))
+        self.assertEqual(parse_shard('12/12'), (12, 12))
 
     def test_shards_cannot_update_or_filter_expected(self):
-        for shard in ('1/3', '1/4', '1/6', '6/6', '1/9', '9/9'):
+        for shard in ('1/3', '1/4', '1/6', '6/6', '1/9', '9/9', '1/12', '12/12'):
             for extra in [['--only', 'bridge'], ['--extra-py', 'unused.py'],
                           ['--simulate-missing', 'GEOMETRY_MODEL_BASE'], ['--update-expected']]:
                 with self.subTest(shard=shard, extra=extra), mock.patch.object(run_all, 'run') as child, contextlib.redirect_stdout(io.StringIO()):
@@ -1787,11 +1844,11 @@ class NativeShardCoverage(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, '缺少或重複suite'):
             validate_rows(['a','b'], [row], expected)
         # These are synthetic validator fixtures, not execution/timing evidence.
-        # R378's six-shard proof stays; NS9 repeats it at CI_SHARD_COUNT.
+        # R378's six-shard proof stays; NSN repeats it at CI_SHARD_COUNT.
         for parts_count, required, limit in (
                 (6, 'R378_SIX_NATIVE_RECEIPTS_REQUIRED', 'R378_SIX_NATIVE_RECEIPT_LIMIT'),
-                (native_shards.CI_SHARD_COUNT, 'NS9_CI_NATIVE_RECEIPTS_REQUIRED',
-                 'R378_SIX_NATIVE_RECEIPT_LIMIT NS9_CI_NATIVE_RECEIPT_LIMIT')):
+                (native_shards.CI_SHARD_COUNT, 'NSN_CI_NATIVE_RECEIPTS_REQUIRED',
+                 'R378_SIX_NATIVE_RECEIPT_LIMIT NSN_CI_NATIVE_RECEIPT_LIMIT')):
             with self.subTest(receipt_parts=parts_count):
                 self._assert_synthetic_receipts(parts_count, required, limit)
 
@@ -1808,6 +1865,9 @@ class NativeShardCoverage(unittest.TestCase):
             fixture_profiles = [{s.name: 1 for s in suites}] * 2
             with mock.patch.object(native_shards, 'measured_profiles', return_value=fixture_profiles):
                 plans = partition_suites(suites, parts_count)
+            # NSN: the registry digest is identical for every verify() below;
+            # compute it once (it re-reads the full registry each call).
+            digest = native_shards.profile_digest()
             reports = []
             for i, part in enumerate(plans, 1):
                 rows = []
@@ -1819,7 +1879,7 @@ class NativeShardCoverage(unittest.TestCase):
                     commit_sha='f' * 40, universe=[s.name for s in suites],
                     selected=[s.name for s in part], rows=rows, exit_code=0, seconds=1.0,
                     registry_errors=[], expected_problems=[], expected_sha256=expected_sha,
-                    timings_sha256=native_shards.profile_digest()))
+                    timings_sha256=digest))
             def write_reports():
                 for i, report in enumerate(reports, 1):
                     (directory / ('shard-%d.json' % i)).write_text(json.dumps(report), encoding='utf-8')
@@ -1832,6 +1892,7 @@ class NativeShardCoverage(unittest.TestCase):
                         mock.patch.object(run_all, 'EXPECTED_FILE', expected_file), \
                         mock.patch.object(native_shards, 'measured_profiles', return_value=fixture_profiles), \
                         mock.patch.object(native_shard_receipts.subprocess, 'check_output', return_value='f' * 40), \
+                        mock.patch.object(native_shard_receipts, 'profile_digest', return_value=digest), \
                         contextlib.redirect_stdout(io.StringIO()):
                     native_shard_receipts.main()
             write_reports()
@@ -1844,6 +1905,16 @@ class NativeShardCoverage(unittest.TestCase):
                                             msg=required_marker):
                     verify()
                 write_reports()
+            # NSN: a second receipt for an index already seen is refused at the
+            # identity stage and names that file, not only later by the row
+            # Counter. The duplicate replaces the last shard, so the file count
+            # still equals --parts.
+            (directory / ('shard-%d.json' % parts_count)).write_text(json.dumps(reports[0]), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, '分片身分／規劃／真實退出不符：.*shard-%d\\.json' % parts_count,
+                                        msg='NSN_DUPLICATE_SHARD_RECEIPT_IDENTITY'):
+                verify()
+            write_reports()
+            verify()
             for seconds in (1200, 1200.001, float('nan'), float('inf'), -1):
                 reports[-1]['seconds'] = seconds
                 write_reports()

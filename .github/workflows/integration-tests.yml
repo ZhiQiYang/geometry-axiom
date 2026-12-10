@@ -68,16 +68,16 @@ jobs:
           (( selftest_rc == 0 && freshness_rc == 0 ))
 
   native:
-    name: native (${{ matrix.shard }}/9)
+    name: native (${{ matrix.shard }}/12)
     runs-on: ubuntu-latest
-    # R378: retain all measured runs; still 35 minutes each. NS9: nine native
+    # R378: retain all measured runs; still 35 minutes each. NSN: twelve native
     # shards (tests/native_shards.py CI_SHARD_COUNT; tests pin every site).
     timeout-minutes: 35
     strategy:
       fail-fast: false
-      max-parallel: 9
+      max-parallel: 12
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -90,7 +90,7 @@ jobs:
       - name: Build and run assigned non-browser suites
         run: |
           ulimit -s 16384
-          python3 tests/run_all.py --build --shard '${{ matrix.shard }}/9' --report '${{ runner.temp }}/native-shard-${{ matrix.shard }}/shard-${{ matrix.shard }}.json'
+          python3 tests/run_all.py --build --shard '${{ matrix.shard }}/12' --report '${{ runner.temp }}/native-shard-${{ matrix.shard }}/shard-${{ matrix.shard }}.json'
       - name: Preserve original shard receipts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -170,7 +170,7 @@ jobs:
           path: ${{ runner.temp }}/native-shards
           merge-multiple: true
       - name: Verify complete disjoint actual execution
-        run: python3 -B tests/native_shard_receipts.py --input '${{ runner.temp }}/native-shards' --parts 9 --output '${{ runner.temp }}/native-complete.json'
+        run: python3 -B tests/native_shard_receipts.py --input '${{ runner.temp }}/native-shards' --parts 12 --output '${{ runner.temp }}/native-complete.json'
       - name: Preserve coverage and mutation proof
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

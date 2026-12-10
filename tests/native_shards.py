@@ -5,8 +5,10 @@ from itertools import chain, combinations
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 import re
+import types
 import native_registry
 import native_shard_workspace
 
@@ -23,12 +25,25 @@ ADDED_R03_EVIDENCE = Path(__file__).with_name('native_shard_added_evidence_r03.j
 # in its matrix, job name, max-parallel, runner --shard and coverage --parts;
 # NativeShardCoverage pins every one of those sites to this value. Each job
 # keeps 35 minutes and every receipt stays strictly below 1200 s; the count is
-# an implementation detail (決策佇列 🔒 2026-11-02). R378 used six shards.
-CI_SHARD_COUNT = 9
+# an implementation detail (決策佇列 🔒 2026-11-02). R378 used six shards;
+# NSN went to nine and then twelve (stacked train plus #567 under the high
+# cost assumption needs more than nine).
+CI_SHARD_COUNT = 12
 # Since R378 every CI plan uses the 20-minute envelope gate in _scenario_owners.
 # Below six shards are the frozen three/four-shard replays, which keep their
 # original plans unchanged.
 ENVELOPE_GATE_MIN_SHARDS = 6
+
+# Opt-in, cross-process cache of scenario plans. Only the coverage proof
+# (native_sharding_mutation_check.py) sets PLAN_CACHE_DIR, for its children.
+# The key binds the suite names in order, the count, every cost the planner
+# reads, and the code of every function reachable from _scenario_owners in this
+# module; a withdrawn planner therefore never reads an unwithdrawn plan.
+# Anything that cannot be fingerprinted (e.g. a Mock) bypasses the cache, and a
+# stored plan that does not cover exactly the suites with valid indices is
+# refused and recomputed. Production CI never sets the directory.
+PLAN_CACHE_DIR = None
+PLAN_CACHE_STATS = {'hits': 0, 'misses': 0, 'bypass': 0, 'rejected': 0}
 
 
 def _legacy_added_suite_costs():
@@ -382,11 +397,89 @@ def _greedy_scenarios(costs, count, colocated=()):
     return parts, loads
 
 
+def _code_names(code, h, names):
+    h.update(code.co_code)
+    h.update(repr(code.co_names).encode())
+    names.update(code.co_names)
+    for const in code.co_consts:
+        if isinstance(const, types.CodeType):
+            _code_names(const, h, names)
+        else:
+            h.update(repr(const).encode())
+
+
+def _plan_fingerprint(root):
+    """Digest of root's code and every module global it can reach; None if opaque."""
+    module = globals()
+    h, seen, pending = hashlib.sha256(), set(), [('_scenario_owners', root)]
+    while pending:
+        name, value = pending.pop()
+        if name in seen:
+            continue
+        seen.add(name)
+        h.update(b'\0' + name.encode() + b'\0')
+        if isinstance(value, types.FunctionType):
+            names = set()
+            _code_names(value.__code__, h, names)
+            for i, cell in enumerate(value.__closure__ or ()):
+                pending.append(('%s<cell%d>' % (name, i), cell.cell_contents))
+            pending.extend((n, module[n]) for n in sorted(names)
+                           if n in module and not n.startswith('PLAN_CACHE'))
+        elif isinstance(value, (types.ModuleType, type, types.BuiltinFunctionType)):
+            h.update(repr(value).encode())
+        elif callable(value):
+            return None
+        elif isinstance(value, (int, float, str, bytes, bool, type(None), tuple, frozenset, Path)):
+            h.update(repr(value).encode())
+        else:
+            return None
+    return h.hexdigest()
+
+
+def _plan_cache_key(costs, count):
+    if PLAN_CACHE_DIR is None:
+        return None
+    fingerprint = _plan_fingerprint(globals()['_scenario_owners'])
+    if fingerprint is None:
+        PLAN_CACHE_STATS['bypass'] += 1
+        return None
+    payload = json.dumps([fingerprint, count, list(costs.items())], separators=(',', ':'))
+    return hashlib.sha256(payload.encode('utf-8')).hexdigest()
+
+
+def _plan_cache_read(key, costs, count):
+    path = Path(PLAN_CACHE_DIR) / (key + '.json')
+    try:
+        owners = json.loads(path.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        PLAN_CACHE_STATS['misses'] += 1
+        return None
+    if (type(owners) is not dict or owners.keys() != costs.keys()
+            or any(type(i) is not int or not 0 <= i < count for i in owners.values())):
+        PLAN_CACHE_STATS['rejected'] += 1
+        return None
+    PLAN_CACHE_STATS['hits'] += 1
+    return owners
+
+
+def _plan_cache_write(key, owners):
+    directory = Path(PLAN_CACHE_DIR)
+    directory.mkdir(parents=True, exist_ok=True)
+    temp = directory / ('%s.%d.tmp' % (key, os.getpid()))
+    temp.write_text(json.dumps(owners, sort_keys=True), encoding='utf-8')
+    os.replace(temp, directory / (key + '.json'))
+
+
 def _scenario_owners(suites, count, profiles):
     missing = sorted({s.name for s in suites if any(s.name not in p for p in profiles)})
     if missing:
         raise ValueError('R386_NATIVE_NO_UNMEASURED_COST: ' + ', '.join(missing))
     costs = {s.name: [p[s.name] for p in profiles] for s in suites}
+    cache_key = _plan_cache_key(costs, count)
+    if cache_key is not None:
+        cached = _plan_cache_read(cache_key, costs, count)
+        if cached is not None:
+            return cached
     parts, loads = _greedy_scenarios(costs, count)
     _improve_scenarios(parts, loads, costs)
     if count >= ENVELOPE_GATE_MIN_SHARDS:
@@ -400,7 +493,10 @@ def _scenario_owners(suites, count, profiles):
             candidate, peaks = _greedy_scenarios({name: [ms] for name, ms in envelope.items()}, count)
             if all(peak[0] < usable_ms for peak in peaks):
                 parts = candidate
-    return {name: i for i, part in enumerate(parts) for name in part}
+    owners = {name: i for i, part in enumerate(parts) for name in part}
+    if cache_key is not None:
+        _plan_cache_write(cache_key, owners)
+    return owners
 
 
 def validate_partition(suites, partitions):
