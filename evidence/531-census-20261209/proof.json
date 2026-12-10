@@ -1,0 +1,72 @@
+{
+  "acceptance": false,
+  "head": "47addb859c7604d8b8a741ad44ac2ce4b7662401",
+  "original_runner_sha256": "9fc2f54676c8f9227b211d15bc5c8234fd03bc75f580a657606d18c6fb276282",
+  "patched_runner_sha256": "91c22c2bcd7b9027834164c94cbff2f6a0d0e2a24efd7fa6c99977719a348275",
+  "declared_host_test_count": 20,
+  "added_test": "test_H02b_dsl_route_settles_host_built_pair_by_token",
+  "marker": "R17_COMPLETE_EXPECTED_REGISTRY",
+  "rows": [
+    {
+      "phase": "original-count20-red",
+      "testsRun": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "sha256": "ffad3cf793d1dd5d8bca6d103f9b37938751914bff7980921e6520f981cee008"
+    },
+    {
+      "phase": "patched-count20-green",
+      "testsRun": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "sha256": "1a84b6bb30b8b9a223b8a0a1094a7d91a79a659b49b9bb5a57aaedb6810cead7"
+    },
+    {
+      "phase": "withdrawn-count19-red",
+      "testsRun": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "sha256": "e72ae0bee89f7266c20b18329e63a2a20301e6f0639b370cecd0a3d9ec209d0f"
+    },
+    {
+      "phase": "restored-count20-after19-green",
+      "testsRun": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "sha256": "3db4b249327e4e744ede8fa6b222e211f5500d2dea550c543c26fa6a55db470b"
+    },
+    {
+      "phase": "withdrawn-count21-red",
+      "testsRun": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "sha256": "06c7babeae51bcca72319f86acc0581f21f68ff138428df10ae6e072d0bfc188"
+    },
+    {
+      "phase": "restored-count20-after21-green",
+      "testsRun": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "sha256": "6d47ce159a43704d9b6b190511139518734228da9b18a36938304472d7d16c4d"
+    }
+  ],
+  "native_binaries_executed": false
+}

@@ -17,12 +17,11 @@ test('R03_BROWSER_DISPATCH executes the actual guarded statement once only in it
  const run=new (async function(){}).constructor('inSequence','process','require','send','eval_','sleep','click','dblclick','waitForUI','excN',statement);
  for(const [mode,index,flag,want] of [['full',null,false,1],['shard',1,false,0],['shard',2,false,1],['partial',null,true,1],['partial',null,false,0]]){const calls=[],noop=()=>{};await run(n=>mode==='full'||mode==='shard'&&n===index,{env:flag?{GEOMETRY_FRAMING_TEMPLATE_ONLY:'1'}:{}},name=>async()=>calls.push(name),noop,noop,noop,noop,noop,noop,0);assert.equal(calls.length,want,'R03_BROWSER_EXACT_ROUTING');}
 });
-function synthetic(){const r03a=require('./diagnostics/r03a_framing_canvas_extension.cjs'),current=withoutLaterNarrowGolden(r03a.projectGolden(shards.loadGolden())),old=Object.hasOwn(current.sections,'P205')?extension.projectGolden(current):current;return {old,golden:{...structuredClone(old),total:old.total+extension.COUNT,sections:{...old.sections,P205:extension.COUNT}},plan:withoutLaterNarrow(r03a.projectPlan(shards.loadPlan()))};}
-// P20551 (PR #504, delivery B) is dispatched after P1284 and before P205 but is a
-// later independent section; like r03a above, only remove it from the historical
-// view. The R03 owner/order judge itself is unchanged.
-function withoutLaterNarrowGolden(golden){const result=structuredClone(golden);if(Object.hasOwn(result.sections,'P20551')){result.total-=result.sections.P20551;delete result.sections.P20551;}return result;}
-function withoutLaterNarrow(plan){const result=structuredClone(plan);for(const shard of result.shards)shard.sections=shard.sections.filter(id=>id!=='P20551');return result;}
+function synthetic(){const current=require('../geometry-web/canvas_registry.js').legacyView(),old=extension.projectGolden(current.golden);return {old,golden:{...structuredClone(old),total:old.total+extension.COUNT,sections:{...old.sections,P205:extension.COUNT}},plan:current.plan};}
+// The original strict loader validates every current fragment and cost before
+// selecting its immutable historical scope. Missing legacy IDs are rejected;
+// newly registered drivers/modules need no hand-maintained subtraction list.
+// R03A keeps its independent exact-count/owner/order tests below.
 test('R03_BROWSER_EXTENSION preserves every prior count and boundary in synthetic fixtures',()=>{
  const {old,golden,plan}=synthetic(),before=extension.projectPlan(plan);assert.equal(extension.COUNT,25,'R03_BROWSER_DECLARED_ASSERTIONS');assert.deepEqual(extension.projectGolden(golden),old);assert.deepEqual(before.boundaries,plan.boundaries);assert.deepEqual(before.shards[0],plan.shards[0]);assert.equal(before.shards[1].sections.at(-1),'P359');assert.deepEqual(shards.validatePlan(plan,golden),[]);
 });

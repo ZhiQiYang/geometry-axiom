@@ -1,11 +1,21 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-02 狀態校正（18-9）
+
+固定核對 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459`。下列切片說明保留交付當日的歷史；本節補上合併與限定實機原件。
+
+- R03 W7單一直樑已由 [#511](https://github.com/ZhiQiYang/geometry-axiom/pull/511) merge `f0db40a39a3b2feef8ec679f96e608cb0f1936de` 採入，L3；原11/29的L2／draft／證據待收已過期。樑不由單房直排走查取得L4；側封、樑下面、交叉／斜樑與組合仍分片。
+- 派生宿主A1已由 [#504](https://github.com/ZhiQiYang/geometry-axiom/pull/504) merge `43d7e01f98515d894cbd3a539391efcb0cc51e7c` 採入；W1／A2、X1-S1、U1由 [#533](https://github.com/ZhiQiYang/geometry-axiom/pull/533) merge `16f64b652bf9100c8db1d563dbba5b1c7f42a459` 整合。#512本身closed、merged=false，記內容採入；#501／#521原PR已標merged。單一矩形房直排的限定L4採 [#547](https://github.com/ZhiQiYang/geometry-axiom/pull/547) head `4041ccc0acd9faa7098c3592dea526204c8edc15` [合併後原件](evidence/stage1-main-20261202/README.md)；宿主卡尺寸、X使用處、保存3D帶骨架、第三面容量與其他未列變體不因而升級。
+- [#497](https://github.com/ZhiQiYang/geometry-axiom/pull/497) merge `d5c1718060f552266b7b48c31ad69f823b3be129` 是研究／測試L3；[#505](https://github.com/ZhiQiYang/geometry-axiom/pull/505) merge `1090260dc1899946af741d32275b9ca69d628f93` 是證據工具L3；[#506](https://github.com/ZhiQiYang/geometry-axiom/pull/506) merge `c788e9cb10592bb9ce7daf6c9f7e2c6a7bd8e728` 保全11/28全鏈缺口；[#529](https://github.com/ZhiQiYang/geometry-axiom/pull/529) merge `d2a94dc612630f489d5ea5de923990b224a921ea`、[#530](https://github.com/ZhiQiYang/geometry-axiom/pull/530) merge `2676756a2223923df033a6cb94c059e71ae6f114` 的工程規格／儲存修正已L3，沒有新增AppL4。
+- [#509](https://github.com/ZhiQiYang/geometry-axiom/issues/509) 的其他World容量須單獨處理：固定main的boundary／placement／guide／grid各16、RC32；角材512不解除輔助線限制。[#543](https://github.com/ZhiQiYang/geometry-axiom/pull/543) head `b749e9ad8b1f7773008f772ed2319c3a2db1a1ed` 的16→128整合仍L2，取代 [#526](https://github.com/ZhiQiYang/geometry-axiom/pull/526)，未進main。
+- R05全文採納沿革依 [11/29查核](https://github.com/ZhiQiYang/geometry-axiom/issues/47#issuecomment-7243940997)、[#538](https://github.com/ZhiQiYang/geometry-axiom/pull/538) head `6b8f562679d93546efc891765ec8f51c2ed3b28b` 的12/02 J8紀錄及待採入 [#540](https://github.com/ZhiQiYang/geometry-axiom/pull/540)；#472診斷與U1料單接線不等於跨表示去重App全鏈。本文件不提高實作優先序或修改公理。
+
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
 
 - issue #507 W7，交付到 #205。開工 main `f9c911cb17028e1fac633f15a0823f839de00ede`；T／P 疊在 Z2 #497 `39a7217d76c6003460fe31f77d857eb6b4ac2b6d`。產品新增 `flat-ceiling/7`，限定明設水平完成面、單一直通樑、無孔矩形與原第二片固定治具偏好；分開判板層／木層，低面逐支維持 /2，高面取原生 R41 兩分量生成，先沿 RC 貼料再承接跨內通長主支。規則、PF-5／R13 介面與未採納的後續轉角政策見 [R03-BEAM-W7.md](geometry-web/docs/R03-BEAM-W7.md)。
 - **拿掉／合併（GEO-219）**：新樑模式併入既有「面內工作」選單、同一配方／來源／預覽／確認區。此模式將舊模板的兩段範圍說明合成一段，樑來源併入既有「本次明選來源」fieldset，結果併入既有候選圖表；不另建常駐工具列、第二候選面板或操作列。其他模式原有說明維持不動。
 - 正式來源僅採 World 的明選 bN；無障礙也須明選。樑深不補預設，R13 研究候選不冒充正式 RC 身分，PF-5 唯讀包絡不冒充高低面／側封建構器。既有 /1、/2 policy、舊專案與 SSOT 不變。
-- 上一行是 ChatGPT 交付當時的狀態。套用後的現況：**L2**，在 PR #511（draft，base 是 #497 的分支），未進 main；`需求帳.md` R03 已分列「樑第一片 L2」，R03 其餘仍是 L1。局部真 Chromium 兩寬與交易驗收、oracle／native 比對及具名撤回詳見 PR 與交付原件；最終 head 的正式量測（`node:framing_beam_session`、`py:test_r03_beam_native`）、Mutation evidence、Architecture evidence 與全量 CI 尚未完成，完成前不得升 L3。
+- 2026-11-29 套用後的歷史狀態（已由本檔 18-9 現況索引更新）：**L2**，在 PR #511（draft，base 是 #497 的分支），未進 main；`需求帳.md` R03 已分列「樑第一片 L2」，R03 其餘仍是 L1。局部真 Chromium 兩寬與交易驗收、oracle／native 比對及具名撤回詳見 PR 與交付原件；最終 head 的正式量測（`node:framing_beam_session`、`py:test_r03_beam_native`）、Mutation evidence、Architecture evidence 與全量 CI 尚未完成，完成前不得升 L3。
 - 側封的轉角政策：使用者已於 2026-11-29 決定方向（每個轉角由使用者明選；「水平板通長、側封退讓」放成第一個快速選項，仍須確認），紀錄在 `決策佇列.md`。**條文全文尚未寫入 `公理層.md`**，寫入前仍須逐條給使用者看過並取得明示同意；側封與樑下面尚未實作，與本片的水平子域分開。
 
 ## 2026-11-27 issue #461 R1：派生宿主 A1 v3 與 A2 交接
@@ -16,7 +26,7 @@
 - PF-5 的派生宿主呈現／typed 面內路由由工作包 A2 承接；PF-5 空間完成面、高度／方向／結構側／樑分層仍屬後片。工作包 C 承接 PF-6 建議與外層候選，不重做 A2 路由；工作包 B 保有 R03 生成規則／oracle。一般面與派生面的角材縮圖及選取尺寸摘要同屬 A2，不把它們誤列為 bbox 修復的自動效果。
 - **`#paramUsage` 使用處清單（PR #504，2026-11-28）**：來源檢查器重用 `#paramUsage` 時不再移除 `<ul>`；使用處按鈕 `[data-param-use]` 保留在同一個共用「來源／影響與參數交換」disclosure 內，來源本體接在清單之後。沒有新增入口、工作區或常駐說明，GEO-238 的合併仍成立（仍是同一個 disclosure），只是不再把清單內容拿掉。紅測 `R205D_PARAM_USAGE_SURVIVES_SOURCE_INSPECTOR_MOUNT`。
 - **W1／A2 確認後骨架呈現（PR #512）拿掉／合併（GEO-219）**：依使用者 2026-11-29 D16 決定 A，骨架支數與構件清單併入既有「詳細資料」`#mainFaceTechnicalDetails`，原先獨立的「確認後骨架 · n 支」常駐區塊拿掉；只有選中單支角材時才出現暫時唯讀資訊（L、A×B、角色、來源鏈）。不新增入口或常駐說明。
-- A1 v3 為待套用補丁；v2 的 X 卡有正確文字但未過可見／命中裁判，v3 以既有中鍵平移導覽後沿原裁判核對，實際遮擋成因尚未確認。獨立 A-table 已成 PR #470，另交基於該 PR head 的增量；不得把兩套補丁重複套用。本登記不升 R02／R03 層級。Chrome、正式量測／ME／架構收據及 App L4 待最終來源實跑；A2 等 A1 套用結果後再交。A-table 只以長度欄語意標記覆蓋 R03 局部折行，不改共用 PF 表格規則。
+- 2026-11-27 交付時的歷史狀態（A1／W1／A2採入及限定L4見本檔18-9索引）：A1 v3 為待套用補丁；v2 的 X 卡有正確文字但未過可見／命中裁判，v3 以既有中鍵平移導覽後沿原裁判核對，實際遮擋成因尚未確認。獨立 A-table 已成 PR #470，另交基於該 PR head 的增量；不得把兩套補丁重複套用。本登記不升 R02／R03 層級。Chrome、正式量測／ME／架構收據及 App L4 待最終來源實跑；A2 等 A1 套用結果後再交。A-table 只以長度欄語意標記覆蓋 R03 局部折行，不改共用 PF 表格規則。
 
 ## 2026-11-28 Z7／X1-S1：R02 正式鋪排接 R03（ChatGPT 實作候選）
 

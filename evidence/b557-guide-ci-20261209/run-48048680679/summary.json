@@ -1,0 +1,390 @@
+{
+  "schema": "b557-guide-ci/1",
+  "passed": true,
+  "cases": [
+    {
+      "name": "01-1400-original",
+      "command": [
+        "node",
+        "evidence/b557-guide-corrections-20261208/recheck.cjs",
+        "01",
+        "1400",
+        "--original-guide"
+      ],
+      "verified": true,
+      "returncode": 1,
+      "result": {
+        "schema": "b557-guide-recheck/1",
+        "card": "01",
+        "viewport": {
+          "width": 1400,
+          "height": 900
+        },
+        "guide": "original",
+        "repo": "/home/runner/work/geometry-axiom/geometry-axiom",
+        "url": "http://127.0.0.1:18757/",
+        "startedAt": "2026-12-08T11:29:54.702Z",
+        "stage": "card",
+        "status": "failed",
+        "input": "evidence/l5-guide-check-20261128/inputs/01.gcanvas",
+        "newL4": false,
+        "l5": false,
+        "inputSha256": "ec761ff2595d0875d94bb9223189b54ec18a76f4bad85af9ea227900d35753a7",
+        "head": "1813c4d29a8ed1203192c5b6020712405b235bf1",
+        "runtimeProbeExit": 0,
+        "runtime": {
+          "schema": "geometry-runtime/1",
+          "version": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "fresh": true,
+          "root": "/home/runner/work/geometry-axiom/geometry-axiom",
+          "pid": 2619,
+          "session": "74188c24436f4d488c693209043abfd7"
+        },
+        "browser": "158.0.8127.88",
+        "completed": false,
+        "error": "TimeoutError: locator.click: Timeout 5500ms exceeded.\nCall log:\n  - waiting for locator('#btnObj').first()\n    - locator resolved to <button id=\"btnObj\" class=\"seg\" title=\"三視圖\" type=\"button\" aria-label=\"三視圖\" aria-pressed=\"false\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    11 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n",
+        "step": "5 原導覽：返回面設定 → 三視圖",
+        "finishedAt": "2026-12-08T11:30:16.152Z",
+        "exitCode": 1
+      }
+    },
+    {
+      "name": "01-390-original",
+      "command": [
+        "node",
+        "evidence/b557-guide-corrections-20261208/recheck.cjs",
+        "01",
+        "390",
+        "--original-guide"
+      ],
+      "verified": true,
+      "returncode": 1,
+      "result": {
+        "schema": "b557-guide-recheck/1",
+        "card": "01",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "guide": "original",
+        "repo": "/home/runner/work/geometry-axiom/geometry-axiom",
+        "url": "http://127.0.0.1:18757/",
+        "startedAt": "2026-12-08T11:30:16.216Z",
+        "stage": "card",
+        "status": "failed",
+        "input": "evidence/l5-guide-check-20261128/inputs/01.gcanvas",
+        "newL4": false,
+        "l5": false,
+        "inputSha256": "ec761ff2595d0875d94bb9223189b54ec18a76f4bad85af9ea227900d35753a7",
+        "head": "1813c4d29a8ed1203192c5b6020712405b235bf1",
+        "runtimeProbeExit": 0,
+        "runtime": {
+          "schema": "geometry-runtime/1",
+          "version": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "fresh": true,
+          "root": "/home/runner/work/geometry-axiom/geometry-axiom",
+          "pid": 2619,
+          "session": "74188c24436f4d488c693209043abfd7"
+        },
+        "browser": "158.0.8127.88",
+        "completed": false,
+        "error": "TimeoutError: locator.click: Timeout 5500ms exceeded.\nCall log:\n  - waiting for locator('#btnObj').first()\n    - locator resolved to <button id=\"btnObj\" class=\"seg\" title=\"三視圖\" type=\"button\" aria-label=\"三視圖\" aria-pressed=\"false\">…</button>\n  - attempting click action\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n    - waiting 20ms\n    2 × waiting for element to be visible, enabled and stable\n      - element is not visible\n    - retrying click action\n      - waiting 100ms\n    11 × waiting for element to be visible, enabled and stable\n       - element is not visible\n     - retrying click action\n       - waiting 500ms\n",
+        "step": "5 原導覽：返回面設定 → 三視圖",
+        "finishedAt": "2026-12-08T11:30:36.093Z",
+        "exitCode": 1
+      }
+    },
+    {
+      "name": "05-1400-original",
+      "command": [
+        "node",
+        "evidence/b557-guide-corrections-20261208/recheck.cjs",
+        "05",
+        "1400",
+        "--original-guide"
+      ],
+      "verified": true,
+      "returncode": 1,
+      "result": {
+        "schema": "b557-guide-recheck/1",
+        "card": "05",
+        "viewport": {
+          "width": 1400,
+          "height": 900
+        },
+        "guide": "original",
+        "repo": "/home/runner/work/geometry-axiom/geometry-axiom",
+        "url": "http://127.0.0.1:18757/",
+        "startedAt": "2026-12-08T11:30:36.179Z",
+        "stage": "card",
+        "status": "failed",
+        "input": "evidence/l5-guide-check-20261128/inputs/05.gcanvas",
+        "newL4": false,
+        "l5": false,
+        "inputSha256": "0fa81e81303802fe67ecae49d39a10a3f9e3224571e7777acd333d090512c0de",
+        "head": "1813c4d29a8ed1203192c5b6020712405b235bf1",
+        "runtimeProbeExit": 0,
+        "runtime": {
+          "schema": "geometry-runtime/1",
+          "version": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "fresh": true,
+          "root": "/home/runner/work/geometry-axiom/geometry-axiom",
+          "pid": 2619,
+          "session": "74188c24436f4d488c693209043abfd7"
+        },
+        "browser": "158.0.8127.88",
+        "completed": false,
+        "error": "AssertionError [ERR_ASSERTION]: B557-02：原導覽要求完成面比較表，但本前置只有三筆變更；未放寬原期待",
+        "step": "5 復原與重做，同一份主格",
+        "finishedAt": "2026-12-08T11:30:54.444Z",
+        "exitCode": 1
+      }
+    },
+    {
+      "name": "05-390-original",
+      "command": [
+        "node",
+        "evidence/b557-guide-corrections-20261208/recheck.cjs",
+        "05",
+        "390",
+        "--original-guide"
+      ],
+      "verified": true,
+      "returncode": 1,
+      "result": {
+        "schema": "b557-guide-recheck/1",
+        "card": "05",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "guide": "original",
+        "repo": "/home/runner/work/geometry-axiom/geometry-axiom",
+        "url": "http://127.0.0.1:18757/",
+        "startedAt": "2026-12-08T11:30:54.535Z",
+        "stage": "card",
+        "status": "failed",
+        "input": "evidence/l5-guide-check-20261128/inputs/05.gcanvas",
+        "newL4": false,
+        "l5": false,
+        "inputSha256": "0fa81e81303802fe67ecae49d39a10a3f9e3224571e7777acd333d090512c0de",
+        "head": "1813c4d29a8ed1203192c5b6020712405b235bf1",
+        "runtimeProbeExit": 0,
+        "runtime": {
+          "schema": "geometry-runtime/1",
+          "version": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "fresh": true,
+          "root": "/home/runner/work/geometry-axiom/geometry-axiom",
+          "pid": 2619,
+          "session": "74188c24436f4d488c693209043abfd7"
+        },
+        "browser": "158.0.8127.88",
+        "completed": false,
+        "error": "AssertionError [ERR_ASSERTION]: B557-02：原導覽要求完成面比較表，但本前置只有三筆變更；未放寬原期待",
+        "step": "5 復原與重做，同一份主格",
+        "finishedAt": "2026-12-08T11:31:13.065Z",
+        "exitCode": 1
+      }
+    },
+    {
+      "name": "01-1400-corrected",
+      "command": [
+        "node",
+        "evidence/b557-guide-corrections-20261208/recheck.cjs",
+        "01",
+        "1400"
+      ],
+      "verified": true,
+      "returncode": 0,
+      "result": {
+        "schema": "b557-guide-recheck/1",
+        "card": "01",
+        "viewport": {
+          "width": 1400,
+          "height": 900
+        },
+        "guide": "corrected",
+        "repo": "/home/runner/work/geometry-axiom/geometry-axiom",
+        "url": "http://127.0.0.1:18757/",
+        "startedAt": "2026-12-08T11:31:13.139Z",
+        "stage": "card",
+        "status": "passed",
+        "input": "evidence/l5-guide-check-20261128/inputs/01.gcanvas",
+        "newL4": false,
+        "l5": false,
+        "inputSha256": "ec761ff2595d0875d94bb9223189b54ec18a76f4bad85af9ea227900d35753a7",
+        "head": "1813c4d29a8ed1203192c5b6020712405b235bf1",
+        "runtimeProbeExit": 0,
+        "runtime": {
+          "schema": "geometry-runtime/1",
+          "version": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "fresh": true,
+          "root": "/home/runner/work/geometry-axiom/geometry-axiom",
+          "pid": 2619,
+          "session": "74188c24436f4d488c693209043abfd7"
+        },
+        "browser": "158.0.8127.88",
+        "completed": true,
+        "finishedAt": "2026-12-08T11:31:28.924Z",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "01-390-corrected",
+      "command": [
+        "node",
+        "evidence/b557-guide-corrections-20261208/recheck.cjs",
+        "01",
+        "390"
+      ],
+      "verified": true,
+      "returncode": 0,
+      "result": {
+        "schema": "b557-guide-recheck/1",
+        "card": "01",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "guide": "corrected",
+        "repo": "/home/runner/work/geometry-axiom/geometry-axiom",
+        "url": "http://127.0.0.1:18757/",
+        "startedAt": "2026-12-08T11:31:29.000Z",
+        "stage": "card",
+        "status": "passed",
+        "input": "evidence/l5-guide-check-20261128/inputs/01.gcanvas",
+        "newL4": false,
+        "l5": false,
+        "inputSha256": "ec761ff2595d0875d94bb9223189b54ec18a76f4bad85af9ea227900d35753a7",
+        "head": "1813c4d29a8ed1203192c5b6020712405b235bf1",
+        "runtimeProbeExit": 0,
+        "runtime": {
+          "schema": "geometry-runtime/1",
+          "version": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "fresh": true,
+          "root": "/home/runner/work/geometry-axiom/geometry-axiom",
+          "pid": 2619,
+          "session": "74188c24436f4d488c693209043abfd7"
+        },
+        "browser": "158.0.8127.88",
+        "completed": true,
+        "finishedAt": "2026-12-08T11:31:45.037Z",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "05-1400-corrected",
+      "command": [
+        "node",
+        "evidence/b557-guide-corrections-20261208/recheck.cjs",
+        "05",
+        "1400"
+      ],
+      "verified": true,
+      "returncode": 0,
+      "result": {
+        "schema": "b557-guide-recheck/1",
+        "card": "05",
+        "viewport": {
+          "width": 1400,
+          "height": 900
+        },
+        "guide": "corrected",
+        "repo": "/home/runner/work/geometry-axiom/geometry-axiom",
+        "url": "http://127.0.0.1:18757/",
+        "startedAt": "2026-12-08T11:31:45.104Z",
+        "stage": "card",
+        "status": "passed",
+        "input": "evidence/l5-guide-check-20261128/inputs/05.gcanvas",
+        "newL4": false,
+        "l5": false,
+        "inputSha256": "0fa81e81303802fe67ecae49d39a10a3f9e3224571e7777acd333d090512c0de",
+        "head": "1813c4d29a8ed1203192c5b6020712405b235bf1",
+        "runtimeProbeExit": 0,
+        "runtime": {
+          "schema": "geometry-runtime/1",
+          "version": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "fresh": true,
+          "root": "/home/runner/work/geometry-axiom/geometry-axiom",
+          "pid": 2619,
+          "session": "74188c24436f4d488c693209043abfd7"
+        },
+        "browser": "158.0.8127.88",
+        "completed": true,
+        "finishedAt": "2026-12-08T11:32:03.445Z",
+        "exitCode": 0
+      }
+    },
+    {
+      "name": "05-390-corrected",
+      "command": [
+        "node",
+        "evidence/b557-guide-corrections-20261208/recheck.cjs",
+        "05",
+        "390"
+      ],
+      "verified": true,
+      "returncode": 0,
+      "result": {
+        "schema": "b557-guide-recheck/1",
+        "card": "05",
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "guide": "corrected",
+        "repo": "/home/runner/work/geometry-axiom/geometry-axiom",
+        "url": "http://127.0.0.1:18757/",
+        "startedAt": "2026-12-08T11:32:03.513Z",
+        "stage": "card",
+        "status": "passed",
+        "input": "evidence/l5-guide-check-20261128/inputs/05.gcanvas",
+        "newL4": false,
+        "l5": false,
+        "inputSha256": "0fa81e81303802fe67ecae49d39a10a3f9e3224571e7777acd333d090512c0de",
+        "head": "1813c4d29a8ed1203192c5b6020712405b235bf1",
+        "runtimeProbeExit": 0,
+        "runtime": {
+          "schema": "geometry-runtime/1",
+          "version": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+          "fresh": true,
+          "root": "/home/runner/work/geometry-axiom/geometry-axiom",
+          "pid": 2619,
+          "session": "74188c24436f4d488c693209043abfd7"
+        },
+        "browser": "158.0.8127.88",
+        "completed": true,
+        "finishedAt": "2026-12-08T11:32:22.013Z",
+        "exitCode": 0
+      }
+    }
+  ],
+  "run_id": "48048680679",
+  "run_attempt": "1",
+  "pr_head_sha": "94ef306c68352d38e026939730dc4bf571839b2a",
+  "base_sha": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "execution_sha": "1813c4d29a8ed1203192c5b6020712405b235bf1",
+  "newL4": false,
+  "l5": false,
+  "parents": [
+    "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+    "94ef306c68352d38e026939730dc4bf571839b2a"
+  ],
+  "server_command": [
+    "/usr/bin/python3",
+    "-B",
+    "-u",
+    "geometry-web/start_local.py",
+    "--port",
+    "18757"
+  ],
+  "identity": {
+    "execution_sha": "1813c4d29a8ed1203192c5b6020712405b235bf1",
+    "root": "/home/runner/work/geometry-axiom/geometry-axiom",
+    "runtime_version": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+    "inputs": {
+      "01": "ec761ff2595d0875d94bb9223189b54ec18a76f4bad85af9ea227900d35753a7",
+      "05": "0fa81e81303802fe67ecae49d39a10a3f9e3224571e7777acd333d090512c0de"
+    }
+  }
+}

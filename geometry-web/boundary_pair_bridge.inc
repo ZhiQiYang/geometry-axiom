@@ -208,6 +208,9 @@ static void cmd_boundary_pair_token(const char *arg,bool cancel)
     uint64_t before=g_definition_revision;char line[80];
     snprintf(line,sizeof line,cancel?"boundary-pair cancel":"boundary-pair confirm %u",token);
     bool ok=feed_line("boundary-pair-host",++g_input_line_no,line,&g_world);
+    /* R4: a failed confirm retires its token. A confirm refused before the
+     * route reached the candidate leaves it staged: end it with its owner key. */
+    if(g_preview.ready&&g_preview.pair_batch&&g_preview.token==token)boundary_pair_discard_preview();
     memset(&g_boundary_pair_host_pending,0,sizeof g_boundary_pair_host_pending);
     printf("{\"ok\":%s,\"history_changed\":%s,\"revision\":\"%llu\",\"before_revision\":\"%llu\",\"transaction_id\":%u",ok?"true":"false",ok&&before!=g_definition_revision?"true":"false",(unsigned long long)g_definition_revision,(unsigned long long)before,token);
     if(cancel)printf(",\"cancelled\":%s",ok?"true":"false");
