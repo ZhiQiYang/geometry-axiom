@@ -314,12 +314,62 @@ class OriginalJudge:
                 result[f"{kind}-{index + 1}"] = ids[index::count]
         return result
 
+    def _memo(self, key, compute):
+        # Only successful results are kept: a failing hash raises again, exactly as uncached.
+        cache = self.__dict__.setdefault("_whole_checkout_hashes", {})
+        if key not in cache:
+            cache[key] = compute()
+        return cache[key]
+
+    @contextlib.contextmanager
+    def _memoized_hashes(self, records):
+        """Reuse the unchanged judge's whole-checkout hashes for this judge's lifetime.
+
+        tool_hash / compile_hash / oracle_hash and the bridge oracle_hash(m, root)
+        reread every tests/*.py, *.c, fixture scene and fragment on each call, once
+        per candidate and per batch. A judge only reads the checkout (stores live
+        elsewhere), so the same inputs give the same bytes: each distinct call is
+        computed once by the original function and its exact result is reused.
+        Nothing else in the judge is replaced, and the originals are restored.
+        """
+        mt, bridge = self.mt, None
+        if any(isinstance(records.get(m["id"]), dict) and m.get("binary") == "bridge" for m in mt.MUTANTS):
+            # The original evaluator runs this same import statement for exactly these records.
+            import mutation_bridge as bridge
+        saved = [(mt, name, getattr(mt, name)) for name in ("tool_hash", "compile_hash", "oracle_hash")]
+        if bridge is not None:
+            saved.append((bridge, "oracle_hash", bridge.oracle_hash))
+        originals = {(id(owner), name): function for owner, name, function in saved}
+        try:
+            for name in ("tool_hash", "compile_hash"):
+                original = originals[(id(mt), name)]
+                setattr(mt, name, lambda original=original, name=name: self._memo((name,), original))
+            oracle = originals[(id(mt), "oracle_hash")]
+            mt.oracle_hash = lambda *args, **kwargs: (
+                self._memo(("oracle_hash",), oracle) if not args and not kwargs else oracle(*args, **kwargs))
+            if bridge is not None:
+                bridge_oracle = originals[(id(bridge), "oracle_hash")]
+
+                def bridge_oracle_hash(m, root):
+                    try:
+                        key = ("bridge_oracle_hash", str(Path(root).resolve()),
+                               json.dumps(m["tests"], ensure_ascii=False))
+                    except (KeyError, TypeError, ValueError, OSError):
+                        return bridge_oracle(m, root)   # unkeyable input: the original decides, uncached
+                    return self._memo(key, lambda: bridge_oracle(m, root))
+                bridge.oracle_hash = bridge_oracle_hash
+            yield
+        finally:
+            for owner, name, function in saved:
+                setattr(owner, name, function)
+
     def evaluate(self, records):
         old_path = sys.path[:]
         try:
             sys.path.insert(0, str(self.root / "tests"))
-            table = self.mt.evaluate_table(self.mt.MUTANTS, records, self.mt.Sources(self.root),
-                                          "", self.mt.oracle_hash(), require_execution=True)
+            with self._memoized_hashes(records):
+                table = self.mt.evaluate_table(self.mt.MUTANTS, records, self.mt.Sources(self.root),
+                                              "", self.mt.oracle_hash(), require_execution=True)
             counts = self.mt.tally(table)
             return {"exit_code": self.mt.exit_code(counts, strict=True), "counts": counts, "table": table}
         finally:

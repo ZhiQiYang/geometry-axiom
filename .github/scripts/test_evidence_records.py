@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from unittest import mock
@@ -465,6 +466,43 @@ class OriginalJudgeRoundTrip(unittest.TestCase):
             process = subprocess.run([os.sys.executable, "-B", "tests/mutate.py", "--check"],
                                      cwd=ROOT, env=environment, capture_output=True, text=True, timeout=120)
             self.assertEqual(process.returncode, 0, process.stdout + process.stderr)
+
+    def test_batches_reuse_unchanged_whole_checkout_hashes_without_changing_the_table(self):
+        """Candidate batches of one judge share each distinct original hash; the table is unchanged.
+
+        Before this reuse, every batch reread the whole tests/ closure once per bridge
+        candidate; with the repository's candidate depth that alone exceeded the
+        five-minute freshness job.
+        """
+        value = module()
+        judge = value.OriginalJudge(ROOT)
+        bridge_mutants = [m for m in judge.mt.MUTANTS if m.get("binary") == "bridge"][:3]
+        records = {m["id"]: {"verdict": "killed", "desc": m["desc"]} for m in bridge_mutants}
+        old_path = sys.path[:]
+        try:
+            sys.path.insert(0, str(ROOT / "tests"))
+            import mutation_bridge
+            original_bridge, original_tool = mutation_bridge.oracle_hash, judge.mt.tool_hash
+            calls = []
+
+            def counted(m, root):
+                calls.append(m["id"])
+                return original_bridge(m, root)
+            with mock.patch.object(mutation_bridge, "oracle_hash", counted):
+                first = judge.evaluate(records)["table"]
+                second = judge.evaluate(records)["table"]
+                batch_calls = len(calls)
+                self.assertIs(mutation_bridge.oracle_hash, counted, "judge must restore the bridge module")
+                uncached = judge.mt.evaluate_table(judge.mt.MUTANTS, records, judge.mt.Sources(ROOT), "",
+                                                   judge.mt.oracle_hash(), require_execution=True)
+        finally:
+            sys.path[:] = old_path
+        self.assertIs(judge.mt.tool_hash, original_tool, "judge must restore the original mutate module")
+        self.assertEqual(first, uncached, "memoized table must equal the unchanged evaluator's table")
+        self.assertEqual(second, uncached)
+        self.assertEqual(batch_calls, len({json.dumps(m["tests"]) for m in bridge_mutants}),
+                         "EVIDENCE_JUDGE_HASH_REUSE: one original bridge oracle hash per distinct test list, "
+                         "not one per candidate and batch")
 
     def test_existing_cache_tamper_is_not_hidden_by_adapter(self):
         value = module()

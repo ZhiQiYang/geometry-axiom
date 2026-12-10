@@ -44,28 +44,49 @@ jobs:
             --root . --base "$BASE_SHA" --head "$HEAD_SHA"
       - name: Verify evidence self-tests and checkout freshness
         run: |
-          (
-            set -e
-            python3 -B .github/scripts/test_evidence_records.py
-            python3 -B .github/scripts/test_evidence_candidates.py
-            python3 -B .github/scripts/test_evidence_train.py
-            python3 -B .github/scripts/test_evidence_candidate_monotonic.py
-            python3 -B .github/scripts/test_evidence_architecture.py
-            python3 -B .github/scripts/test_evidence_workflow.py
-          ) &
-          selftest_pid=$!
-          (
+          # The six self-tests and the freshness check are independent, so they
+          # run in parallel, each with its own log. Every exit code is waited
+          # on and reported; any non-zero exit fails this step.
+          logs="$RUNNER_TEMP/evidence-checks"
+          mkdir -p "$logs"
+          names=()
+          pids=()
+          start() {
+            local name=$1
+            shift
+            "$@" > "$logs/$name.log" 2>&1 &
+            names+=("$name")
+            pids+=("$!")
+          }
+          freshness() (
             set -e
             python3 -B .github/scripts/evidence_records.py check --root .
             python3 -B .github/scripts/evidence_architecture.py check --root .
-          ) &
-          freshness_pid=$!
-          selftest_rc=0
-          freshness_rc=0
-          wait "$selftest_pid" || selftest_rc=$?
-          wait "$freshness_pid" || freshness_rc=$?
-          printf 'evidence self-tests exit=%s; checkout freshness exit=%s\n' "$selftest_rc" "$freshness_rc"
-          (( selftest_rc == 0 && freshness_rc == 0 ))
+          )
+          start records python3 -B .github/scripts/test_evidence_records.py
+          start candidates python3 -B .github/scripts/test_evidence_candidates.py
+          start train python3 -B .github/scripts/test_evidence_train.py
+          start candidate_monotonic python3 -B .github/scripts/test_evidence_candidate_monotonic.py
+          start architecture python3 -B .github/scripts/test_evidence_architecture.py
+          start workflow python3 -B .github/scripts/test_evidence_workflow.py
+          start freshness freshness
+          failed=()
+          for index in "${!pids[@]}"; do
+            name=${names[$index]}
+            rc=0
+            wait "${pids[$index]}" || rc=$?
+            if (( rc == 0 )); then
+              echo "::group::$name exit=0"
+              cat "$logs/$name.log"
+              echo "::endgroup::"
+            else
+              echo "::error::evidence check $name exit=$rc"
+              cat "$logs/$name.log"
+              failed+=("$name=$rc")
+            fi
+          done
+          printf 'evidence checks: %s of %s failed: %s\n' "${#failed[@]}" "${#pids[@]}" "${failed[*]}"
+          (( ${#failed[@]} == 0 ))
 
   native:
     name: native (${{ matrix.shard }}/12)
