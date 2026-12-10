@@ -1,0 +1,47 @@
+{
+  "schema": "w8-calibrated-budget/1",
+  "frozenAtUTC": "2026-11-28T17:58:48.835194+00:00",
+  "scope": "Diagnostic calibration for an independent verified-binary run; not an approved product acceptance gate or X7 house budget",
+  "calibrationReport": "/tmp/geometry-w8-evidence/native-timing-final/report.json",
+  "calibrationReportSha256": "ae9a0f65d979f64404ee799c29dd236bd046d2be6b53a104e5827d6774e97399",
+  "calibrationBinarySha256": "ffc2307d4acb4fc32b074ef2289a8ab79e77381fd90b99d7641650006a1d9da2",
+  "formula": "max(25,ceil((maxMs*3+5)/5)*5)",
+  "cases": {
+    "scaled-1": {
+      "preview": 225,
+      "confirm": 90
+    },
+    "scaled-2": {
+      "preview": 275,
+      "confirm": 120
+    },
+    "scaled-4": {
+      "preview": 125,
+      "confirm": 105
+    },
+    "scaled-8": {
+      "preview": 430,
+      "confirm": 130
+    },
+    "fixed56-1": {
+      "preview": 160,
+      "confirm": 100
+    },
+    "fixed56-2": {
+      "preview": 225,
+      "confirm": 100
+    },
+    "fixed56-4": {
+      "preview": 180,
+      "confirm": 125
+    },
+    "fixed56-8": {
+      "preview": 250,
+      "confirm": 155
+    },
+    "capacity512": {
+      "preview": 1630,
+      "confirm": 1340
+    }
+  }
+}
