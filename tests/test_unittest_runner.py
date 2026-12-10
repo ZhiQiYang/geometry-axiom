@@ -173,6 +173,19 @@ Z2_ADDED_COSTS = {
     'py:test_r03_composition': 120000,
 }
 
+V1_ADDED_ORDERS = {
+    'py:test_v1_guide_capacity': 'new/py__test_v1_guide_capacity',
+    'py:test_v1_guide_import': 'new/py__test_v1_guide_import',
+    'py:test_x7_performance': 'new/py__test_x7_performance',
+}
+V1_ADDED_SUITES = frozenset(V1_ADDED_ORDERS)
+
+H1_ADDED_ORDERS = {
+    'py:test_reference_dump_ready': 'new/py__test_reference_dump_ready',
+    'py:test_h1_capacity_contract': 'new/py__test_h1_capacity_contract',
+}
+H1_ADDED_SUITES = frozenset(H1_ADDED_ORDERS)
+
 U1_ADDED_ORDERS = {
     'node:source_schedule_app': 'new/node__source_schedule_app',
     'node:source_timber_schedule': 'new/node__source_timber_schedule',
@@ -475,6 +488,20 @@ class NativeShardCoverage(unittest.TestCase):
                          'H7_NEW_SUITES_EXACT_CENSUS')
         self.assertEqual(H7_ADDED_COSTS, {name: added.get(name) for name in H7_ADDED_SUITES},
                          'H7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        # V1/H1 (#543) are current-registry contracts too: same reason as H7,
+        # they stay out of the frozen 321-suite replay.
+        v1_rows = [row for row in rows if row['name'] in V1_ADDED_SUITES]
+        self.assertEqual(len(V1_ADDED_SUITES), len(v1_rows), 'V1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(V1_ADDED_ORDERS, {row['name']: row['order'] for row in v1_rows},
+                         'V1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(V1_ADDED_SUITES, set(added) & V1_ADDED_SUITES,
+                         'V1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        h1_rows = [row for row in rows if row['name'] in H1_ADDED_SUITES]
+        self.assertEqual(len(H1_ADDED_SUITES), len(h1_rows), 'H1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(H1_ADDED_ORDERS, {row['name']: row['order'] for row in h1_rows},
+                         'H1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(H1_ADDED_SUITES, set(added) & H1_ADDED_SUITES,
+                         'H1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
 
     def _assert_rejected_trial_capacity_and_ties(self):
         # Count actual scoring work, not runner seconds. Every shard is
@@ -1098,6 +1125,12 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,
             'W7_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        self.assertFalse(
+            (set(added) & V1_ADDED_SUITES) - fragment_additions,
+            'V1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        self.assertFalse(
+            (set(added) & H1_ADDED_SUITES) - fragment_additions,
+            'H1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
         self.assertEqual(
             R396_ADDED_SUITES,
             historical_additions
@@ -1112,6 +1145,8 @@ class NativeShardCoverage(unittest.TestCase):
             - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES
             - R03_ADDED_SUITES,
             'Z2_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        # This equality guards an injected/replaced cost mapping at the seam.
+        # classify() above re-reads the strict timing_profile (original receipts).
         self.assertEqual(verified, added,
                          'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY')
         historical_names = set(profiles[0]) - set(added)
