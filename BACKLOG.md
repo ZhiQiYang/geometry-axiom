@@ -188,6 +188,27 @@
   - 2026-10-18 🔒 凹角沿牆料選項 C：**不適用**。本片只收四邊軸向矩形（`framing_template_bridge.inc:342–343`、`:354`），沒有凹角延伸段，也沒有沿牆料。
   - 超出第一片共同範圍的新增（不是 🔒 項）：主支在承接 ≥ X 內平移、貼住平行 RC 邊材（R-butt）。依據是已核定 oracle 的 G3 R-butt（`framing_oracle.py:18`），該處自註是 Claude 由 2026-10-16 原則推論，不是使用者原話。授權來源（2026-12-10 複審查證）：決策佇列、需求帳、本檔與 oracle README 都沒有使用者對 R-butt 的原話；它在 2026-10-18 進入 oracle（commit `6078590650d1`），早於 🔒 2026-11-21，政策 A 採的是「沿用目前已核定 oracle 版本」整體，R-butt 含在其中；推導依據落在 🔒 2026-10-15 使用者交代「這類細節由協調 agent 依物理目標自行推導」的範圍。本片是使用者要明選的獨立模式，不是預設。兩側同距取負向（`flat_ceiling_rbutt.h:27`，oracle「同分貼 − 側」`:776`）。原板縫不動，主支保留原縫身分加具名位移（`flat_ceiling_rbutt.h:51–52`）。相鄰主支互貼不在本片，明確拒絕（`:39–44`）。
 
+## 2026-12-10 H2 第 05 片：獨立 RC 柱照 R⟨FT2⟩（自 #567 移植）
+
+- 範圍：#567 第 05 片移植到 #594（第 06 片重播）之上，分支 `claude/h2-05-rc-column-1796935339`。身分沿用 `flat-ceiling-rc-column/1`，不發 `/2`；政策描述與指紋改為 R⟨FT2⟩ 版（`flat_ceiling_rc_column.h:9–10`，指紋 `0d996e5e…fe53`）。接受域：無孔矩形房，零支或多支互不相接的獨立柱（W-C1）；每支柱要在 R13 N1 紀錄中明選。#567 的 `/22` 格式與 `reconstruction-rc-data/1` 能力不帶。層級 L2（分支，未開 PR、未進 main）。
+- 對 #567 的行為改動（各附先紅後綠，條文依據在交付報告）：主支穿柱或擦柱邊料改回 `MAIN_COLUMN_CONFLICT`，detail 為 `RC_COLUMN`／`COLUMN_EDGE_MEMBER`，附逐項明細（W-C4；`flat_ceiling_rc_column.h:171–187`）；柱邊料帶重疊回 `COLUMN_EDGE_NO_ROOM`，相切照收、其餘交完整驗證（W-C6；`:123–154`）；柱邊料短於料寬回 `COLUMN_SHORT_SIDE`，等於照收（`:157–166`）；柱邊料已托到的板縫列不重放、不挪（W-C5；`:222–261`）；只在骨架層有體積的柱照收，只碰面材層回 `COLUMN_LAYER_SCOPE`（W-C1；`framing_template_bridge.inc:531`）；生成順序改為邊界、牆、平行柱邊、垂直柱邊、主支、副支（W-C3；`flat_ceiling_rc_column.h:192–209`）；柱邊料來源鍵 `[["c<id>:<side>",0,1]]`（W-C2；`framing_template_bridge.inc:980`）；平行柱邊料為主支層 2、垂直為副支層 3（W-C2）；死碼 `PARTIAL_ROW` 分支刪除。
+- **拿掉／合併（GEO-219）**：「平釘天花骨架（獨立 RC 柱）」是既有「面內工作」`data-face-product-mode` 下拉選單的一個選項（`panel-fill-workspace.js:330`；骨架模式表 `framing-template-workspace.js:19`），不新增常駐工具列、全域按鈕或頂層分頁。#567 原本的「RC 紀錄」「RC 目標」兩個選單拿掉，合併成每支柱一個選單「柱 c<id>（不選＝不納入）」（`framing-template-workspace.js:103`）。柱範圍說明是 1 塊（`:96`）。柱衝突明細是錯誤訊息下的收合 `<details>`（`:98`），只在拒絕時出現，屬錯誤訊息，不計入常駐說明。照 02／03 片的算法（`.ft-scope`＋配方區與來源區各一段，狀態列不計），常駐說明 3 塊；2026-12-10 本分支真 Chrome 1400 與 390 兩寬、就緒與可確認兩個時點實數都是 3 塊，頁面無橫向捲動。可確認時預覽表上方另有一句「圖與表逐項來自本次原生候選」，是各模式共用的表頭說明，不是本片新增。拒絕訊息先說哪支主支（座標與第幾支）或哪根柱哪一側、原因、需要與可用寬度，再說下一步（改起鋪角或板長方向，或確認 R13 柱紀錄）。
+- **第 05 片 相對既有 🔒 決定的實際變更**（🔒 2026-11-21 第 3 項要求的前置清單；行號以本分支為準，決策佇列行號為 LF）：
+  - FT-S1 A（保存配方意圖，確認後成為一般正式物件）：**不變**。只新增模板身分（`framing-recipes.js:12`、`:23`），配方不存柱的選擇（「本次明選來源（不存入配方）」，`framing-template-workspace.js:103`）。測試 `test_framing_template_rc_column.py` 的 `test_X5_N04_confirm_one_history_and_cold_replay`；`test_framing_rc_column_session.js` 的 `X5_RC_H09`。
+  - §十全文：**不變**。`公理層.md` 相對 `fbd44fc4b` 零差異。確認前仍跑完整原生重驗與逐縫 R43（`framing_template_bridge.inc:826`、`:1093`、`:1125`、`:1136`）。柱離牆比一支料寬多一點（x=60）時，產品不自己判，交給 R43 拒絕（W-C6「其餘交完整驗證」）：測試 `test_X5_E03_narrow_gap_left_to_complete_validation`。
+  - 短格同一治具 367：**不變**。先跑 `/2` 同一個 `wood_flat_jig_build`（`flat_ceiling_rc_column.h:113`）；零支柱時輸出與 `/2` 相同（`test_X5_M05_zero_columns_is_the_fixed_jig`、`test_zero_columns_is_the_fixed_jig`）。柱邊料放好後若留下超過 M−w 的空檔，整組拒絕、不補（`:77`）。
+  - 27 mm 短料（2026-10-18 🔒，決策佇列 LF 1396 起）與「RC 柱面短段也適用」：**決定不變，不套到四支柱邊料**（2026-12-10 選項 1，決策佇列 LF 583 起）。一般副支窄縫 < 料寬仍不放（`flat_ceiling_rc_column.h:222`）；柱邊料短於料寬改回 `COLUMN_SHORT_SIDE`，整組不生成（`:157–166`）。測試 `test_X5_E02_short_side_equal_accepted`、`test_narrow_strip_gets_no_sliver_and_short_side_is_scope`。
+  - 累積退距：**不變**。不退縫，描述含 `no-retreat`。沒有專屬退縫測試。
+  - 2026-10-16 🔒 縫上副支挪位（決策佇列 LF 1362 起）：**本模板接受域縮小；決定本身沒改。** 副支已被垂直柱邊料托到就不重放；托不夠時整組拒絕，不挪、不補（`flat_ceiling_rc_column.h:255`）。這是 J8 第 4 項 A（決策佇列 LF 727）。測試 `test_cap_over_mark_row_supplies_it_without_moving_marks`。
+  - 2026-10-18 🔒 凹角沿牆料選項 C（決策佇列 LF 1378 起）：**不適用**。只收無孔四邊矩形。
+  - 2026-10-15 第 16 項（主支遇柱算衝突、整支連續；RC 預設有邊界材）：**不變**。主支碰柱或柱邊料整組拒絕，不切兩段（W-C4）。測試 `test_X5_N06_r41_layer_scope_and_main_conflict_codes`、`test_X5_N06c_main_conflict_lists_w_c4_items`、`test_X5_N06d_main_grazing_column_edge_member`、`test_main_crossing_is_main_column_conflict_never_split`。
+  - 🔒 2026-11-21 第 3 項「第一片 #438 維持原範圍」：**不變**。`/1`、`/2` 的 profile 列、`flat_ceiling_jig.h` 與 `公理層.md` 相對 `fbd44fc4b` 都零差異；其他配方遇未明選的柱仍拒絕（`test_h2_column_scope.py` 的 `test_H2_C1_04_unselected_effective_beam_and_column_are_never_omitted`）。
+  - 相對已核定 oracle 的差異（不是 🔒 項，照決策佇列 LF 599 起逐項）：主支穿柱與擦柱邊料，oracle 讓主支斷開或挪開，本片拒絕；柱離牆不到一支料寬，本片 `COLUMN_EDGE_NO_ROOM`；剛好一支料寬（相切）兩支各放、不共用；兩柱對齊 `COLUMN_EDGE_NO_ROOM`；兩柱錯位（一柱的平行柱邊料穿過另一柱）本片也報 `COLUMN_EDGE_NO_ROOM`（決策佇列這一點只寫「整候選拒絕」、沒有碼，W-C6 第一段的「與其他柱正面積重疊」字面上涵蓋，交審查方確認）；兩柱相接 `COMPOSITE_RC_BOUNDARY`。oracle 與它的標準答案不改（W-C8）。
+  - 超出第一片共同範圍的新增（不是 🔒 項）：每支柱四支柱邊料；多支互不相接的柱；每柱明選 R13 N1 紀錄並與正式柱逐端點核對。
+- 第一版刻意較窄、條文允許但本片仍拒絕：B14／B15（非矩形外環、帶孔的柱面）照原 `UNSUPPORTED_SCOPE`；料寬不是 27 時拒絕；X 大於料寬時拒絕（`framing_template_bridge.inc:277`）。W-C2 第 2 段「沿用同一宿主上已有的相符構件」在本片沒有可沿用的對象：模板不重用宿主，已有骨架的邊界在生成前就拒絕（`:597`），測試 `test_X5_K01_no_existing_host_so_no_member_to_keep`。
+- geo314：`tests/test_geo314_commit_paths.py` 不改。本分支 3 個紅，缺的列與底 `fbd44fc4b` 完全相同（`framing_template_batch_bridge.inc` 的整批重驗與基線、`framing_template_token` 改名、`apply_scene_line_candidate` 多一處），都來自 #594 與更早的疊層；本片沒有新增 commit 路徑列。
+- 未驗：正式 native 計數與成本、P2056 正式 canvas 計數、同 head CI、獨立終審。
+
 ## 2026-12-10 H2 第 06 片：矩形多面整批（自 #567 重播）
 
 - 範圍：#567 第 06 片 T `2fae1d8be`、P `d2b8abd65` 重播到列車疊層 `b09a99eff`，分支 `claude/h2-06-replay-1796920466`。整批只收完整 `flat-ceiling/1`、`flat-ceiling/2`（原生 `framing_template_batch_bridge.inc:95`、前端 `framing-template-batch-session.js:9`）。其他配方、L 形、R-butt、孔、樑、柱一律整批拒絕。05 單柱不帶：`flat-ceiling-rc-column/1` 仍停用（`framing_template_bridge.inc:26` 最後一欄 false）；#567 的 `/22` 格式與 `reconstruction-rc-data/1` 能力不帶。層級 L2（分支，未開 PR、未進 main）。

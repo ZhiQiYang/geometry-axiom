@@ -26,7 +26,7 @@ Z2 不依賴 #468 的產品碼，也不把人工資料 adapter 當正式 RC 身�
 | `flat-ceiling`, `3`（#477） | `8d734a5128ac6e9e7ed486dbd7f86fc22997bb9a0f38cefd2ad314ecf14f87fc` | 矩形／單凹口 L；無孔柱樑；無退縫、R-butt、補位或併料；不能因診斷 oracle 能處理 U 而擴大入口。 |
 | `flat-ceiling-rbutt`, `1`（#478） | `2e4d5dc2507d00558dfd5a02389391101210c999bed8265bbee0a2656e2b9de7` | 矩形固定治具、有限主支側向貼合；原板縫不動；仍無 FT02／孔柱樑。原生交付不等於 App 已接線。 |
 | `flat-ceiling`, `4`（退回的 Q 候選） | `48b9a2a1800955ccaa9c2b1421c5d94698021770d27292f0e7fcf34609185225` | 矩形零或一個普通矩形孔；輕型孔避骨不加框，較大孔以既有完整主支承接四框；設備拒絕；無退縫、R-butt、柱樑。 |
-| `flat-ceiling-rc-column`, `1`（退回的 C1 候選） | `c168340bcb42fda02fc7b5207db0e33ee08a5d404153b731a5e568ed9091dbbf` | 有限單內柱、固定框架、w／min_piece=27；柱在原主支之間；無普通孔、退縫、R-butt、補位。跨主支柱的拒絕是此產品子域，不取消 FT03 真 RC 可分段。 |
+| `flat-ceiling-rc-column`, `1`（第 05 片，依 R⟨FT2⟩ 重做） | `0d996e5ee5f0ff98faa8d57120bc6a434e122d03948408c08b2d075c642cfe53` | 無孔矩形、固定框架、w／min_piece=27；零或多根互離獨立柱，每邊一支完整柱邊料（平行 primary、垂直 secondary）；主支穿柱或碰柱邊料回 MAIN_COLUMN_CONFLICT，柱邊料放不下回 COLUMN_EDGE_NO_ROOM；無普通孔、退縫、R-butt、補位。G 只在條文一致處比對。 |
 
 建議未來以固定 tuple 對應**唯讀能力表**：房型、普通孔用途、RC 類型與層模型、記號政策、退縫與 R-butt、容量、來源／保存能力各自明列。請求超出能力就具名拒絕，不選最大 version 或靜默換 family。新組合能力須取得自己的完整身分及指紋；它可共用幾何計算，不能回頭改舊 tuple 的語意。
 
