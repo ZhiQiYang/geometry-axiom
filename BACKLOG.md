@@ -86,13 +86,19 @@
 - [#509](https://github.com/ZhiQiYang/geometry-axiom/issues/509) 的其他World容量須單獨處理：固定main的boundary／placement／guide／grid各16、RC32；角材512不解除輔助線限制。[#543](https://github.com/ZhiQiYang/geometry-axiom/pull/543) head `b749e9ad8b1f7773008f772ed2319c3a2db1a1ed` 的16→128整合仍L2，取代 [#526](https://github.com/ZhiQiYang/geometry-axiom/pull/526)，未進main。
 - R05全文採納沿革依 [11/29查核](https://github.com/ZhiQiYang/geometry-axiom/issues/47#issuecomment-7243940997)、[#538](https://github.com/ZhiQiYang/geometry-axiom/pull/538) head `6b8f562679d93546efc891765ec8f51c2ed3b28b` 的12/02 J8紀錄及待採入 [#540](https://github.com/ZhiQiYang/geometry-axiom/pull/540)；#472診斷與U1料單接線不等於跨表示去重App全鏈。本文件不提高實作優先序或修改公理。
 
+## 2026-12-10 補記 H2 第 02、03 片：政策 A L 形與沿 RC 對接（#566，隨 #590）
+
+- 範圍：#566 的第 02 片 `flat-ceiling/3`（政策 A，矩形或單一凹角 L 形）與第 03 片 `flat-ceiling-rbutt/1`（無孔矩形，主支沿 RC 對接）。兩片的 BACKLOG 原本只在第 04 條提到，本節補上 GEO-219 紀錄。層級 L2（隨 #590，未進 main）。
+- **第 02 片 拿掉／合併（GEO-219）**：「平釘天花骨架（政策 A L 形第一片）」是既有「面內工作」`data-face-product-mode` 下拉選單的一個選項（`geometry-web/panel-fill-workspace.js:292`、`geometry-web/framing-template-workspace.js:10` 的 `MODES`）。選了之後由同一個 `open(bid,trigger,mode)` 開同一個工作區（`framing-template-workspace.js:79`），共用同一配方、來源、預覽／取消／確認區；不新增面入口、頂層工具、獨立版本按鈕或常駐教學卡。此模式的範圍說明放在同一個 `.ft-scope`，按所選版本與其他模式的說明互相取代（`framing-template-workspace.js:67`）。常駐說明維持 3 塊：`.ft-scope`＋配方區與來源區各一個 `.ft-source-note`（`:71`、`:73`；狀態列不計）。2026-12-10 獨立預審用真瀏覽器在 1400 與 390 兩寬實數，都是 3 塊。照 `/2` 前例記錄，沒有另外拿掉東西。
+- **第 03 片 拿掉／合併（GEO-219）**：「平釘天花骨架（沿 RC 對接）」同樣是上述同一份選單的一個選項（同兩處），由同一個 `open` 開同一個工作區，共用同一配方、來源、預覽／取消／確認區；不新增入口、工具列、按鈕或常駐教學卡。範圍說明放在同一個 `.ft-scope` 互相取代（`framing-template-workspace.js:67`）。常駐說明維持 3 塊，預審在 1400 與 390 實數相同。照 `/2` 前例記錄，沒有另外拿掉東西。
+
 ## 2026-12-02 H2 第 04 片：普通孔 Q 接續完整配方分派
 
 - 承接 #503 head `f4149b1152cfe18334fce7bc1c87e4f65340d7fd` 與必修測試分支 `618ba3e3b38347bbe3ec24cda1bd4f1f24d73ec5`；接在 H2 第 03 片 R-butt 之後，以完整 `(id, version)` profile 接上 `flat-ceiling/4`。不搬回舊分支的共享 dispatcher、oracle、正式證據或成本。
 - 本次是 issue #205 的 **L1 可套用 T／P 交付**，沒有推送或建立新 PR，尚未進 main。歷史 #503 自身為 L2，不能把其局部 Chromium 120 項回報當成這份新整合來源的 L3／L4；本輪 Chromium 明確未實跑，正式 suite census、P20550 成本、Mutation／Architecture evidence 與完整 integration 由套用端對最終來源執行原流程。
 - 必修：Q05／Q06 精確分辨輕型單板與侵料原因；Q17 釘低側／高側／40 mm 無完整主支跨；Q05／Q07／Q13／Q15／Q16 釘專屬拒絕碼，保留精確 X、完整原生 R43 與零寫入。隔離撤回只承認實際 unittest 的具名 AssertionError 及精確失敗集合，編譯／逾時／import／其他斷言不得算 kill。
 - **拿掉／合併（GEO-219）**：普通孔併入原「面內工作」選單、共用配方／來源／預覽／確認區；此模式把原兩段來源說明合為同一段，開口用途與分類依據置於既有來源區。不新增常駐工具列、第二預覽工作區或永久操作列。
-- **拿掉／合併（GEO-219），第 02、03 片（2026-12-10 補記）**：同一張 #566 在同一選單另加「平釘天花骨架（政策 A L 形第一片）」「平釘天花骨架（沿 RC 對接）」兩個選項，diff 沒有拿掉或合併任何東西，寫不出減項；已入 `決策佇列.md`「DQ-590-01」，待使用者決定。
+- **拿掉／合併（GEO-219），第 02、03 片**：見上方「2026-12-10 補記 H2 第 02、03 片」各片的「拿掉／合併」條。2026-12-10 一度寫成「寫不出減項」並入 `決策佇列.md`「DQ-590-01」；同日依獨立預審撤回該題，不需使用者決定。
 - J8 第 26 項沿已授權的 Q 有界政策；第 3B 的 W-C6 柱件門檻不改 Q 既有短殘段政策。Q 不切主支、不移孔、不自動移治具補支撐；孔框短於料寬拒絕，既有短殘段省略仍須通過原雙側真承接條件、M−A 與完整候選驗證。L 形／柱／樑／退縫／R-butt 組合仍依各版本明確拒絕；擴充 FTG1 行為標為 **待 #540**，不依尚未合併的條文實作。
 
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
