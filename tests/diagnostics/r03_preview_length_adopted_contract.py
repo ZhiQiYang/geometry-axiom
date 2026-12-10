@@ -20,8 +20,12 @@ from unittest import mock
 NAME = 'node:r03_preview_length'
 PEERS = ('node:face_length_overlay', 'node:engineering_override_display')
 PENDING_PEERS = ('node:r2054_contract_pending_a', 'node:r2054_contract_pending_b')
+# #560 194fd5225 moved the strict receipt guard into historical_native_registry.classify.
 GUARD_TRACE = (r'test_unittest_runner\.py", line \d+, in test_workspace_historical_budget\n'
-               r'\s+verified = native_registry\.timing_profile\(')
+               r'\s+cohorts = historical_native_registry\.classify\(run_all\.ROOT, rows, added\)\n'
+               r'(?:\s*[~^]+\n)?'
+               r'\s+File "[^"\n]*historical_native_registry\.py", line \d+, in classify\n'
+               r'\s+verified = native_registry\.timing_profile\(root\)')
 CASES = {
     'existing-own-cost': 'R2054_ADOPTED_EXISTING_COST_REPLACED',
     'pending-peers': 'R2054_PENDING_PEERS_ISOLATED',

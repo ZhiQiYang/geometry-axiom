@@ -72,6 +72,7 @@ class H5NativeHistory(unittest.TestCase):
         with diagnostic_view() as (rows,profile,suites):
             costs=dict(profile['added']);costs['node:workspace_view_state']+=1
             with mock.patch.object(runner.native_shards,'added_suite_costs',return_value=costs):
-                with self.assertRaisesRegex(AssertionError,'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY'):replay()
+                # #560 194fd5225: classify() rejects the drift before the later equality.
+                with self.assertRaisesRegex(AssertionError,'R396_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS: L4_NATIVE_COSTS_MATCH_VERIFIED_REGISTRY$'):replay()
 
 if __name__=='__main__':unittest.main()

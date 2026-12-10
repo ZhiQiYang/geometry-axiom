@@ -63,10 +63,10 @@ withdrawals.append(mutate('R2054_RESTORE_PER_PR_CANVAS_EXCEPTION','tests/test_ca
  b'const touchInput = r16Extension.registeredBeforeTouch(registered);',
  b"const lengthInput = lengthExtension.project(golden, plan);\nconst touchInput = r16Extension.beforeTouch(lengthInput.golden, lengthInput.plan);",
  history))
-# The historical-call probe resolves only the captured caller lines; the
-# restored old helper binding is supplied by that probe as in the old file.
-withdrawals.append(mutate('R2054_SKIP_ORIGINAL_NATIVE_RECEIPT','tests/test_unittest_runner.py',
- b"verified = native_registry.timing_profile(run_all.ROOT)['added']",
+# The strict receipt guard lives in historical_native_registry.classify since
+# #560 194fd5225; test_workspace_historical_budget reaches it only through there.
+withdrawals.append(mutate('R2054_SKIP_ORIGINAL_NATIVE_RECEIPT','tests/historical_native_registry.py',
+ b"verified = native_registry.timing_profile(root)['added']",
  b'verified = added',native))
 withdrawals.append(mutate('R2054_OMIT_SERVICE_PID_PROOF','tests/diagnostics/r03_preview_length_withdrawals.py',
  b"runtime.get('pid') == process.pid and runtime.get('fresh') is True",

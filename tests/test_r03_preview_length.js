@@ -169,7 +169,9 @@ test('R2054_NATIVE_HISTORY rejects a fabricated new row with matching cost but n
   for(const [mode,status] of [['guard',1],['withdrawn',0]]){
     const sim=require('node:child_process').spawnSync(python,['-B','tests/diagnostics/r03_preview_length_adopted_probe.py',mode],{cwd:root,encoding:'utf8',timeout:60000});
     assert.equal(sim.status,status,'R2054_NATIVE_HISTORY_SURVIVES_ADOPTION_'+mode+'\n'+sim.stdout+sim.stderr);
-    if(status)assert.match(sim.stderr,/test_unittest_runner\.py\", line \d+, in test_workspace_historical_budget\n\s+verified = native_registry\.timing_profile\(/,'R2054_NATIVE_HISTORY_FAILS_AT_GUARD\n'+sim.stderr);
+    // #560 194fd5225 moved the strict receipt guard from the method body into
+    // historical_native_registry.classify; pin the exact caller->guard frames.
+    if(status)assert.match(sim.stderr,/test_unittest_runner\.py\", line \d+, in test_workspace_historical_budget\n\s+cohorts = historical_native_registry\.classify\(run_all\.ROOT, rows, added\)\n(?:\s*[~^]+\n)?\s+File \"[^"\n]*historical_native_registry\.py\", line \d+, in classify\n\s+verified = native_registry\.timing_profile\(root\)/,'R2054_NATIVE_HISTORY_FAILS_AT_GUARD\n'+sim.stderr);
   }
   const contract=require('node:child_process').spawnSync(python,['-B','tests/diagnostics/r03_preview_length_adopted_contract.py'],{cwd:root,encoding:'utf8',timeout:60000});
   assert.equal(contract.status,0,'R2054_NATIVE_ADOPTION_CONTRACT\n'+contract.stdout+contract.stderr);
