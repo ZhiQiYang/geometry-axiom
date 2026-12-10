@@ -104,6 +104,43 @@
 - **拿掉／合併（GEO-219）**：去掉簡式 label 的獨立色值，重用原 DOM 與主鈕；沒有新增入口或常駐說明。43 項介面統一仍按原需求帳逐項追蹤。
 - 保留 P4541、Python／Node 裁判與九項具名撤回。套件與畫布段由官方 initializer 重建為待量測，舊來源成本／突變與架構收據不搬入；最終整車來源交套用端正式量測。Chromium 未實跑，不上調需求帳層級。
 
+## 2026-12-05 H4-9 待 D41a 落地後重做（決策包第 10 題）
+
+- 使用者 2026-12-05 對決策包回「都照你的建議，推」。第 10 題：H4-9「從保存空間模型的 boundary 面複製為獨立面並開啟鋪排」與 562-2「模型 frame 預填進完成面草稿」條文推不出（D63:1186「不回寫 World」、:1190；D41:853「沒有高度預設」）。#540 的候選 D41a（head `b3b21eb8`，`公理層.md:865–877`）正是這條的條文，等它合併後照 D41a 重做。
+- 現況：`space-workspace.js` 的 `SPACE_FACE_COPY_ENABLED=false`。面清單上既有的「完成面與鋪排…」入口改為停用狀態，文字「完成面與鋪排（這一版未開放）」，title 寫範圍說明。兩個 click handler 都不再進到複製控制器，所以 `openFinishFaceCopy` → `PanelFillWorkspace.open(…,{spaceFace})` 與返回書籤帶 `spaceFace` 的預填都走不到。`panel-fill-space-face.js` 與工作區內的 `spaceFace` 程式碼保留未刪，重做時依下列差異改寫，不是直接打開開關。
+- **拿掉／合併**：沒有新增入口、按鈕或常駐說明；既有入口改成停用，選面後的來源說明窗格因此不再出現。
+- **拿掉（驗證補修）**：PF 工作區「來源與本片能力」展開區原有一句「保存空間的實際邊界面可明示複製為獨立完成面來源。」，入口停用後是假宣稱，整句拿掉，不換新句。守門 `H4_9_DISCLOSURE_NO_COPY_CLAIM`（`tests/test_panel_fill_spatial_ui.js` 的 `PF5_UI_EXISTING_ENTRY`）。
+- 現做法不符 D41a（#540 head `b3b21eb8` 行號）：
+  - 867：要支援 `saved-space-finish-copy/1`，來源要有完整模型輸入、來源快照與具型別鍵。現做法沒有這個能力標記，也沒有具型別鍵。
+  - 871：使用者要明選新面名稱、邊界分類、各邊 fixity、結構側 s，以及必填的退縮距離 d（未填不得預設 0，也不得產生可確認候選）。現做法的 `surface` 命令不寫 fixity，所以全邊 FIXED；沒有 s 與 d 的明選。
+  - 873：同一步新建 D3、D4、D41 三份定義，兩個面採相同目標框架 O_t=O_s−d·n。現做法只建 D3＋D4，另開完成面表單並把模型 frame 原樣預填（562-2），D41 不在同一步。
+  - 877：同一歷史步驟保存取值說明（來源模型 id、指紋、生成面鍵、s、d、O_s、O_t、新建目標 id 等）。現做法沒有。
+- 562-2（模型 frame 預填進完成面草稿）隨入口停用一起處理。已查證沒有其他路徑：`geometry-web/*.js` 產品檔只有 `panel-fill-workspace.js` 與 `space-workspace.js` 帶 `spaceFace`；表單的 `s.spaceFace` 只由 `open()` 的 options 設定，書籤只轉帶自己的值；space 端唯一來源在 `openFinishFaceCopy`，它只接到複製控制器，控制器只在兩個已擋下的 handler 內呼叫；其他 `PanelFillWorkspace.open` 呼叫都不帶 options。測試 `H4_9_562_2_NO_OTHER_MODEL_FRAME_PREFILL_PATH` 鎖住這個閉包。
+- 文件：`geometry-web/docs/PF5-SPATIAL.md:7` 原寫「這是 D63 允許的明示值副本」，D63 沒有這句；重做時改引 D41a。
+- 另：B183 的 placement frame 預填（`panel-fill-workspace.js:62` `B183_FRAME_PREFILL`）是決策包第 6 題 #560 第 2 項，不在本筆範圍。
+
+## 2026-12-05 H4-10 只留單一 fill 診斷（決策包第 10 題）
+
+- 兩份 fill 之間的共同邊、接觸維度、`minimumL1Gap`、四種層組合交疊體積在條文推不出（R41:2573、I53:1799 只定義單一 fill；D13:393、D41:847、R43:2624、§四:2889 反向），已從原生、前端、獨立 constructor／checker 拿掉。
+- **拿掉／合併**：PF 結果區的「鋪排 #a、#b 的交界」卡片整塊拿掉；標題由「雙層與交界」改為「雙層」。沒有新增可見入口。
+- **拿掉（驗證補修）**：PF 工作區外框只要有 spatial wire 就常駐一句「PF-5 提供雙層、交界及原生三視圖診斷；角材層是可用包絡，接法仍未選。」，宣稱已拿掉的交界與 joinPolicy。整句拿掉，不換新句；包絡說明原本就在雙層區標頭（`panel-fill-spatial.js:121`）。守門 `PF5_UI_ENTRY_NO_PAIR_CLAIM` 檢查工作區實際輸出。
+
+## 2026-12-02 H4／PF-5 V1：空間面明示副本與原生雙層核對（待套用）
+
+- 以 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459` 的 H4 前綴重建 #486 自有 spatial、兩層與三視圖來源，保留 #533 的 framing-beam 共用欄位；沿既有仲裁、PF-6、PF-4B 前綴串接，不搬其舊版本。完整來源與限制見 [PF5-SPATIAL.md](geometry-web/docs/PF5-SPATIAL.md)。
+- 已保存 plan 模型的實際邊界面清單提供「完成面與鋪排…」。明選面後沿 Q38 原生驗包取得全部輪廓、孔及框架；使用者明示「複製為獨立面並開啟鋪排」，由 `newid 1` 與單行 `surface` 在既有一筆歷史交易建立 D3＋D4。副本不跟隨模型，不把模型 id 或相同內容當 World 身分；計算封口沒有入口。完成面表單帶入真框架，結構側、材料、h、障礙繼續明選。2026-12-05 起此入口停用（決策包第 10 題 H4-9），見上方「H4-9 待 D41a 落地後重做」。
+- **拿掉／合併（GEO-219）**：完成面與宿主的分散來源 details 合併到一個可展開來源區，空間面原純文字列合併成同列來源動作；移除面清單下重複的保存／牆高說明，沿用既有建模導引與保存提示。新增複製說明僅在選面時出現，沒有全域按鈕、頂層分頁或第二個 PF 確認列。
+- 複製來源是一筆明示可復原歷史；稍後取消鋪排保留該副本。所有非同步讀取與導航守 model、frame、project revision、native revision、session、history、navigation；拒絕晚到重送及跨交易取消。
+- #547 原 `walk_flow.js` 由 T 搬入並把 S4 升為正式核對：真保存頂面、明示完整副本、精確框架、後續鋪排同一副本；另附相對原 blob 的差異。Node／oracle／native 的原始命令與撤回證據由 H4 交付索引列示。Chromium 1400／390、正式量測導入、完整 native 六片／canvas 兩片、ME／AE 與 App 冷開均未由此文字宣稱完成，不提升需求帳等級。
+
+## 2026-12-02 H4：R02 PF-4B App 獨立 D29 快照整合候選
+
+- 固定 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459`，依序接 H4-01、PF-6 App、PF-4B 原生片。只移植 #515 自身差異與審查修正，不帶舊 B 相依來源。原 PR #515 已存在，固定來源 `d0025eb225b08f0179883b6ebd9b10e79e401442` 為 L2；本輪未推送／合流，完整 R44 與使用者核收未完成。
+- **拿掉／合併（GEO-219）**：各正式鋪排原常駐「建議角材」按鈕，與新快照動作合併到同一「鋪排 #N 動作」展開區；表單沿原 inspector 取代原動作列，返回恢復原動作區及焦點。不增頂層工作區、全域常駐按鈕或第二候選面板。
+- 明設名稱與主支方向，顯示 native 普通 D29 候選值；取消零寫入，確認一筆歷史，來源鋪排與快照各自修改。僅支援原生接受的週期子集，不保存活引用或暗建配置／宿主。規格、路徑與未驗邊界見 [PF4B-APP.md](geometry-web/docs/PF4B-APP.md)。
+- 沿 H4 中央 preflight 先等待再取得租約，Session 經正式 transport 傳精確 owner，POST 等待後再 assert 同一 owner；PENDING 無本次 token 釋放新 lease，未知／缺 token 保留原回執與清理責任，畸形回執不餓死其它有效回執。reload 孤兒候選沿 H4-01 typed recovery 清理。
+- T／P 路徑分離，具名撤回使用完整 suite 的 0／1／0 原件。新 Native／Canvas 由官方 initializer 產 pending，正式 census／成本／CI／ME／AE 留套用端核收，不改舊 golden 或手填收據。已撰寫 1400／390 Chromium 與冷開測試碼，本輪尚未實跑，不宣稱 L3／L4。
+
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
 
 - issue #507 W7，交付到 #205。開工 main `f9c911cb17028e1fac633f15a0823f839de00ede`；T／P 疊在 Z2 #497 `39a7217d76c6003460fe31f77d857eb6b4ac2b6d`。產品新增 `flat-ceiling/7`，限定明設水平完成面、單一直通樑、無孔矩形與原第二片固定治具偏好；分開判板層／木層，低面逐支維持 /2，高面取原生 R41 兩分量生成，先沿 RC 貼料再承接跨內通長主支。規則、PF-5／R13 介面與未採納的後續轉角政策見 [R03-BEAM-W7.md](geometry-web/docs/R03-BEAM-W7.md)。

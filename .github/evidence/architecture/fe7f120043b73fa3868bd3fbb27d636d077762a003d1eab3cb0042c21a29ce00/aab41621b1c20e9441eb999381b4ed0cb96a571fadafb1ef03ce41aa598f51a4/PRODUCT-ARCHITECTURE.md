@@ -1,0 +1,16 @@
+# Product architecture — GitHub 新來源收據
+
+來源 `66f97dbde41b7ca37ea370da2f5f3d929597d1ff`；採入 main `8f82b207e87c086705a1d8b7a00e2f215c07cbcf`；Actions run `48066791327`。
+
+這份衍生資料來自原 scanner CLI 與原兩支 unittest 的實際執行；三命令均 exit 0、零 skip。它只證明靜態依賴契約，不能替代演算法責任審查、原生／突變／瀏覽器或 SSOT 驗證。
+
+本次 706 inputs、384 owned、322 exclusions、878 edges、0 diagnostics；architecture-unit=205、architecture-product=18。完整命令、原始輸出與雜湊在同 artifact。
+
+| Layer | Sources |
+|---|---:|
+| H | 236 |
+| K | 70 |
+| W | 72 |
+| vendor | 6 |
+
+main 的歷史收據保留在 Git `8f82b207e87c086705a1d8b7a00e2f215c07cbcf`，本次沒有改寫其來源或沿用其綠燈。
