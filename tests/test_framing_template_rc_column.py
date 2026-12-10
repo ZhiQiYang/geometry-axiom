@@ -230,16 +230,36 @@ class FramingRcColumnNative(FramingRcColumnHarness):
 
     def test_X5_N06b_timber_layer_only_column_is_independent(self):
         """W-C1: the definition needs positive volume with q∈[t,t+h] only; a column
-        that only touches the panel layer is not in the refused list."""
-        self.surface(3740, 3301)
-        self.values = {**VALUES, 'bottom': 2506, 'height': 494}
-        self.put_column()
-        result = self.preview()
-        self.assertTrue(result.get('ok'), 'X5_TIMBER_ONLY_COLUMN_ACCEPTED: ' + repr(result))
-        column = result['preview']['columns'][0]
-        self.assertEqual(('c1', False), (column['ref'], column['panelIntersects']), 'X5_TIMBER_ONLY_EVIDENCE')
-        self.assertEqual(4, len(column['edges']), 'X5_FOUR_EDGES')
-        self.assertTrue(self.terminal(result, cancel=True)['ok'])
+        that only touches the panel layer is not in the refused list.
+        B1 (W-C5 para 2, W-C3 para 2, W-C5 para 1): the panel stays continuous
+        under such a column and has no timber there; the bare RC underside does
+        not support it. That run is held to the fixed jig's M−w = 340 limit:
+        equal is accepted, 341 and the earlier 450 case are refused with the
+        fixed jig's POLICY_RULE_CONFLICT and a GAP item naming the column."""
+        for depth, ok in ((340, True), (341, False), (450, False)):
+            with self.subTest(depth=depth):
+                self.surface(3740, 3301)
+                self.values = {**VALUES, 'bottom': 2506, 'height': 494, 'depth': depth}
+                self.put_column()
+                before = self.snapshot()
+                result = self.preview()
+                if ok:
+                    self.assertTrue(result.get('ok'), 'X5_TIMBER_ONLY_COLUMN_WITHIN_LIMIT_ACCEPTED: ' + repr(result))
+                    column = result['preview']['columns'][0]
+                    self.assertEqual(('c1', False), (column['ref'], column['panelIntersects']), 'X5_TIMBER_ONLY_EVIDENCE')
+                    self.assertEqual(4, len(column['edges']), 'X5_FOUR_EDGES')
+                    self.assertTrue(self.terminal(result, cancel=True)['ok'])
+                    continue
+                self.assertEqual(('POLICY_RULE_CONFLICT', None), (result.get('code'), result.get('detail')),
+                                 'X5_B1_TIMBER_ONLY_GAP_REFUSED: ' + repr(result))
+                item = result['diagnostic']['items'][0]
+                self.assertEqual(('c1', [600, 600 + depth], depth, 340, True),
+                                 (item.get('column'), item['unsupported'], item['gap'], item['limit'], item.get('panelUnderColumn')),
+                                 'X5_B1_GAP_ITEM_COLUMN_SPAN_LIMIT')
+                self.assertRegex(result['error'], rf'柱 c1 只在角材層.*空檔 {depth} mm 超過間距上限 340 mm.*請確認 R13 柱紀錄的柱底高度',
+                                 'X5_B1_USER_MESSAGE_COLUMN_GAP_LIMIT_NEXT_STEP')
+                self.assertNotIn('preview', result)
+                self.assertEqual(before, self.snapshot(), 'X5_B1_REFUSAL_ZERO_WRITE')
 
     def test_X5_N06c_main_conflict_lists_w_c4_items(self):
         """W-C4: list fillId, host, the main's full source key, direction, A/B, J,
@@ -330,6 +350,15 @@ class FramingRcColumnNative(FramingRcColumnHarness):
         self.assertEqual('COLUMN_EDGE_NO_ROOM', result.get('code'), 'X5_OFFSET_NO_ROOM: ' + repr(result))
         kinds = {item['other']['kind'] for item in result['diagnostic']['items']}
         self.assertIn('column', kinds, 'X5_EDGE_THROUGH_OTHER_RC_LISTED')
+        # N1 / W-C6: offset columns overlap the band at the face; available is 0,
+        # the other column is named, and no negative width is shown.
+        items = result['diagnostic']['items']
+        self.assertTrue(all(item['have'] >= 0 for item in items), 'X5_N1_NO_NEGATIVE_HAVE: ' + repr(items))
+        first = items[0]
+        self.assertEqual(('c1', 'u+', 'column', 'c2', 27, 0), (first['column'], first['side'], first['other']['kind'],
+                         first['other'].get('column'), first['need'], first['have']), 'X5_N1_OFFSET_ITEM')
+        self.assertNotRegex(result['error'], r'可用 -\d', 'X5_N1_MESSAGE_NO_NEGATIVE_WIDTH')
+        self.assertRegex(result['error'], r'柱 c1 的 u\+ 側柱邊料放不下：料帶與柱 c2 重疊（需要 27 mm，可用 0 mm）', 'X5_N1_MESSAGE_NAMES_OTHER_COLUMN')
 
     def test_X5_M04_touching_columns_composite(self):
         """W-C1 第二段: touching columns form a composite hole."""
@@ -347,6 +376,22 @@ class FramingRcColumnNative(FramingRcColumnHarness):
         self.assertEqual([], result['preview']['columns'])
         self.assertTrue(self.terminal(result, cancel=True)['ok'])
 
+    def test_X5_E01b_wall_overlap_reports_zero_not_negative(self):
+        """N1 / W-C6: a column whose edge band overlaps the wall member has 0 mm
+        available; the reply and the message never show a negative width."""
+        self.surface(3740, 3301)
+        self.values = {**VALUES, 'x': 10}
+        self.put_column()
+        before = self.snapshot()
+        result = self.preview()
+        self.assertEqual('COLUMN_EDGE_NO_ROOM', result.get('code'), repr(result))
+        self.assertTrue(all(item['have'] >= 0 for item in result['diagnostic']['items']), 'X5_N1_NO_NEGATIVE_HAVE')
+        self.assertEqual((27, 0, [['e3', 0, 1]]), (result['diagnostic']['items'][0]['need'], result['diagnostic']['items'][0]['have'],
+                         result['diagnostic']['items'][0]['other'].get('sourceKey')), 'X5_N1_WALL_OVERLAP_ZERO_TYPED')
+        self.assertNotRegex(result['error'], r'可用 -\d', 'X5_N1_MESSAGE_NO_NEGATIVE_WIDTH')
+        self.assertRegex(result['error'], r'柱 c1 的 u- 側柱邊料放不下：料帶與牆邊料重疊（需要 27 mm，可用 0 mm）', 'X5_N1_MESSAGE_NAMES_OVERLAP')
+        self.assertEqual(before, self.snapshot())
+
     def test_X5_E01_wall_proximity_both_axes(self):
         """W-C6 / B3 / B4: overlap with a wall member -> COLUMN_EDGE_NO_ROOM (never
         re-read as a wall column); tangency g=0 is not a collision, on both axes."""
@@ -362,6 +407,10 @@ class FramingRcColumnNative(FramingRcColumnHarness):
                     self.assertEqual((code, code), (result.get('code'), result.get('detail')), 'X5_WALL_NO_ROOM: ' + repr(result))
                     item = result['diagnostic']['items'][0]
                     self.assertIn(item['other']['kind'], ('wall', 'boundary'), 'X5_WALL_SOURCE_TYPED')
+                    # N6 / W-C6: the wall side names its R41 outer-ring key (outline
+                    # 0,0 3740,0 3740,3301 0,3301: e0 is v=0, e3 is u=0).
+                    self.assertEqual([['e3' if 'x' in change else 'e0', 0, 1]], item['other'].get('sourceKey'),
+                                     'X5_N6_WALL_SIDE_R41_OUTER_KEY')
                     self.assertEqual((27, 13), (item['need'], item['have']), 'X5_NEED_AND_AVAILABLE_WIDTH')
                     self.assertRegex(result['error'], r'柱 c1 的 \S+ 側柱邊料放不下：離牆太近（需要 27 mm，可用 13 mm）.*請確認 R13 柱紀錄',
                                      'X5_USER_MESSAGE_NO_ROOM_NEXT_STEP')
@@ -392,6 +441,10 @@ class FramingRcColumnNative(FramingRcColumnHarness):
         refused = self.packet('framing-template-preview', request)
         self.assertFalse(refused.get('ok'), 'X5_K_EXISTING_NOT_ACCEPTED: ' + repr(refused))
         self.assertNotEqual('COLUMN_MEMBER_CONFLICT', refused.get('code'))
+        # N4: the refusal names this template, not flat-ceiling/7; the code is unchanged.
+        self.assertEqual('UNSUPPORTED_SCOPE', refused.get('code'), 'X5_N4_EXISTING_SCOPE_CODE')
+        self.assertIn('flat-ceiling-rc-column/1 不沿用既有鏈', refused.get('error', ''), 'X5_N4_EXISTING_NAMES_THIS_TEMPLATE')
+        self.assertNotIn('flat-ceiling/7', refused.get('error', ''), 'X5_N4_EXISTING_NOT_BEAM_TEMPLATE')
 
     def test_X5_E03_narrow_gap_left_to_complete_validation(self):
         """W-C6 last sentence + 2026-10-18 🔒: a 0<g<27 strip gets no sliver
@@ -426,6 +479,94 @@ class FramingRcColumnNative(FramingRcColumnHarness):
                     self.assertEqual(26, result['diagnostic']['items'][0]['length'])
                     self.assertRegex(result['error'], r'柱 c1 的 \S+ 側柱邊料只有 26 mm.*請確認 R13 柱紀錄',
                                      'X5_USER_MESSAGE_SHORT_NEXT_STEP')
+
+    def test_X5_N16_column_touching_beam_or_hole_is_composite(self):
+        """N5 / W-C1 para 2: a column touching or crossing an RC beam or an
+        original hole forms a mixed hole: UNSUPPORTED_SCOPE + COMPOSITE_RC_BOUNDARY
+        naming both typed sources. A hole apart from the column keeps the
+        original rectangle-only refusal without that detail."""
+        outline = 'line surface 1 origin 0 0 2500 u +x v +y outline 0,0 3740,0 3740,3301 0,3301'
+        cases = (
+            ('beam-touch', None, 'line beam 2 along x from 0 to 3740 at 1200 width 300 depth 295 top 2800',
+             'COMPOSITE_RC_BOUNDARY', {'kind': 'beam', 'ref': 'b2'}, [1200, 1050, 1650, 1050]),
+            ('hole-touch', ' hole 1650,700 1850,700 1850,900 1650,900', None,
+             'COMPOSITE_RC_BOUNDARY', {'kind': 'hole', 'ref': 'h0'}, [1650, 700, 1650, 900]),
+            ('hole-cross', ' hole 1600,700 1850,700 1850,900 1600,900', None,
+             'COMPOSITE_RC_BOUNDARY', {'kind': 'hole', 'ref': 'h0'}, [1600, 700, 1650, 900]),
+            ('hole-apart', ' hole 1700,700 1850,700 1850,900 1700,900', None, None, None, None))
+        for name, hole, command, detail, other, cut in cases:
+            with self.subTest(case=name):
+                self.surface(3740, 3301)
+                if hole:
+                    self.ok(outline + hole)
+                self.put_column()
+                if command:
+                    self.ok(command)
+                before = self.snapshot()
+                result = self.preview()
+                self.assertEqual(('UNSUPPORTED_SCOPE', detail), (result.get('code'), result.get('detail')),
+                                 'X5_N5_COMPOSITE_DETAIL: ' + repr(result))
+                self.assertNotIn('preview', result)
+                self.assertEqual(before, self.snapshot(), 'X5_N5_ZERO_WRITE')
+                if not detail:
+                    self.assertNotIn('diagnostic', result, 'X5_N5_NO_DETAIL_WITHOUT_EXACT_CONTACT')
+                    continue
+                item = result['diagnostic']['items'][0]
+                self.assertEqual(('COMPOSITE_RC_BOUNDARY', 'c1', other, cut),
+                                 (item['detail'], item['column'], item['other'], item['intersection']), 'X5_N5_TWO_TYPED_SOURCES')
+                self.assertRegex(result['error'], r'柱 c1 與(樑 b2|原孔 h0) 相接或相交，形成混合孔', 'X5_N5_USER_MESSAGE')
+
+    def test_X5_N17_preview_lists_executed_search_range(self):
+        """N3 / W-C7: the preview lists the executed search range. This template
+        does not search; the range is exactly the one explicitly selected layout."""
+        for corner, along in (('min-min', 'v'), ('max-max', 'v')):
+            with self.subTest(corner=corner, along=along):
+                result = self.preview(corner=corner, along=along)
+                self.assertTrue(result.get('ok'), repr(result))
+                self.assertEqual({'kind': 'none', 'layouts': [{'corner': corner, 'lengthAlong': along}]},
+                                 result['preview'].get('search'), 'X5_N3_SEARCH_RANGE_IS_THE_SELECTED_LAYOUT')
+                self.assertTrue(self.terminal(result, cancel=True)['ok'])
+
+    def test_X5_N18_preview_lists_supplied_rows(self):
+        """R10 / W-C5 + W-C7: a mark row over a perpendicular edge is supplied by
+        it, not re-placed; the preview lists it as a kept row."""
+        self.surface(3740, 3301)
+        self.values = {**VALUES, 'depth': 490}  # v+ edge [1090,1117] over the mark row at 1097
+        self.put_column()
+        result = self.preview()
+        self.assertTrue(result.get('ok'), repr(result))
+        self.assertEqual([{'kind': 'secondary:mark', 'center': 1097, 'column': 'c1', 'side': 'v+'}],
+                         result['preview']['columnSupplied'], 'X5_R10_PREVIEW_SUPPLIED_ROW')
+        self.assertFalse(any(row['kind'] == 'secondary:mark' and row['rect'] == [1200, 1084, 1650, 1111] for row in result['preview']['members']),
+                         'X5_R10_SUPPLIED_ROW_NOT_REPLACED')
+        self.assertTrue(self.terminal(result, cancel=True)['ok'])
+
+    def test_X5_N19_selected_zero_volume_column_is_not_layer_scope(self):
+        """R12 / W-C1: a selected column with no volume in either layer (wholly
+        above or below them) is not an independent column of this face:
+        UNSUPPORTED_SCOPE without the COLUMN_LAYER_SCOPE detail, which is only
+        for touch-only or single-layer columns."""
+        for values in ({'bottom': 2600, 'height': 400}, {'top': 2400, 'height': 2400}):
+            with self.subTest(values=values):
+                self.surface(3740, 3301)
+                self.values = {**VALUES, **values}
+                self.put_column()
+                before = self.snapshot()
+                result = self.preview()
+                self.assertEqual(('UNSUPPORTED_SCOPE', None), (result.get('code'), result.get('detail')),
+                                 'X5_R12_ZERO_VOLUME_NOT_LAYER_SCOPE: ' + repr(result))
+                self.assertIn('兩層都沒有相交', result['error'], 'X5_R12_REASON')
+                self.assertEqual(before, self.snapshot())
+
+    def test_X5_N20_gap_limit_m_minus_w_native(self):
+        """R06 / W-C5: the 351 mm run beside the column (u axis, max-max) is over
+        M−w = 340; POLICY_RULE_CONFLICT with the GAP item, zero write."""
+        before = self.snapshot()
+        result = self.preview(corner='max-max', along='u')
+        self.assertEqual('POLICY_RULE_CONFLICT', result.get('code'), 'X5_R06_GAP_351_REFUSED: ' + repr(result))
+        item = result['diagnostic']['items'][0]
+        self.assertEqual(([822, 1173], 351, 340), (item['unsupported'], item['gap'], item['limit']), 'X5_R06_GAP_ITEM')
+        self.assertEqual(before, self.snapshot())
 
     def test_X5_N08_rotated_or_translated_world_frame_refuse(self):
         self.ok('line surface 1 origin 10 0 2500 u +x v +y outline 0,0 3740,0 3740,3301 0,3301')

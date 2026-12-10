@@ -152,5 +152,80 @@ class RcColumnPureW(unittest.TestCase):
                 self.assertEqual('UNSUPPORTED_SCOPE', result['code'])
                 self.assertIn(reason, result['reason'])
 
+    def test_timber_only_column_span_is_checked_against_gap_limit(self):
+        """B1 / W-C5 para 2 / W-C3 para 2 / W-C5 para 1: a column only in the
+        timber layer leaves the panel continuous beneath it. That board run has
+        no timber, so the fixed jig's M−w limit applies to it; the bare RC
+        underside is not timber. Equal to the limit is accepted, limit+1 refused
+        with the GAP item naming the column (POLICY_RULE_CONFLICT, no new code)."""
+        def timber_only(depth):
+            case = self.case(); column = case['obstacles'][0]
+            column['rect'] = [1200, 600, 1650, 600 + depth]; column['bottom_z'] = case['ceiling_z'] + case['params']['t']
+            return probe(self.binary, case)
+        limit = self.case()['params']['M'] - self.case()['params']['w']
+        self.assertEqual(340, limit, 'X5_W_B1_LIMIT_IS_M_MINUS_W')
+        equal = timber_only(limit)
+        self.assertTrue(equal['ok'], 'X5_W_B1_TIMBER_ONLY_GAP_EQUAL_LIMIT_ACCEPTED: ' + repr(equal['reason']))
+        self.assertEqual(4, sum(m['kind'] in (5, 6) for m in equal['members']), 'X5_W_B1_FOUR_EDGES')
+        for depth in (limit + 1, 450, 1700):
+            with self.subTest(depth=depth):
+                result = timber_only(depth)
+                self.assertFalse(result['ok'], 'X5_W_B1_TIMBER_ONLY_GAP_OVER_LIMIT_REFUSED: ' + repr(result['reason']))
+                self.assertEqual('POLICY_RULE_CONFLICT', result['code'], 'X5_W_B1_FIXED_JIG_CODE')
+                issue = result['issues'][0]
+                self.assertEqual((5, 0, limit, depth, [1200, 600, 1650, 600 + depth]),
+                                 (issue['what'], issue['column'], issue['need'], issue['have'], issue['rect']),
+                                 'X5_W_B1_GAP_ITEM_NAMES_COLUMN_SPAN_AND_LIMIT')
+        both = self.case(); both['obstacles'][0]['rect'] = [1200, 600, 1650, 1050]
+        self.assertTrue(probe(self.binary, both)['ok'], 'X5_W_B1_TWO_LAYER_COLUMN_UNCHANGED')
+
+    def test_gap_limit_is_m_minus_w_not_m(self):
+        """R06 / W-C5: the fixed jig's unsupported-run limit is M−w (340), not M
+        (367): a 351 mm run beside the column (u axis, max-max) is refused."""
+        case = self.case(); case['layout'] = dict(A='y', a_start='max', b_start='max')
+        result = probe(self.binary, case)
+        self.assertFalse(result['ok'], 'X5_W_R06_GAP_351_OVER_M_MINUS_W_REFUSED: ' + repr(result['reason']))
+        self.assertEqual('POLICY_RULE_CONFLICT', result['code'])
+        issue = result['issues'][0]
+        self.assertEqual((5, 340, 351), (issue['what'], issue['need'], issue['have']), 'X5_W_R06_GAP_AND_LIMIT')
+
+    def test_main_tangent_to_column_is_not_rc_column(self):
+        """R03 / W-C4 para 3: zero-area contact is not a collision. A main tangent
+        to the column face still enters that face's edge band -> COLUMN_EDGE_MEMBER
+        (not RC_COLUMN); a main tangent to the edge band is accepted."""
+        case = self.case(); case['obstacles'][0]['rect'][0] = 930
+        result = probe(self.binary, case)
+        self.assertEqual(('MAIN_COLUMN_CONFLICT', 'COLUMN_EDGE_MEMBER'), (result['code'], result['detail']),
+                         'X5_W_R03_TANGENT_COLUMN_NOT_RC_COLUMN')
+        case = self.case(); case['obstacles'][0]['rect'][0] = 957
+        self.accepted(case)
+
+    def test_one_side_board_at_cut_column_edge(self):
+        """R05 / W-C5 para 2: at a column that cuts the panel, only one board
+        exists at a seam on the column face; the cap supplies that board edge's
+        X and the row is not re-placed. With the column only in the timber
+        layer both boards exist, the cap cannot supply the far edge -> refused."""
+        case = self.case(); case['obstacles'][0]['rect'] = [1200, 1831, 1650, 2281]
+        result = self.accepted(case)
+        self.assertEqual(1, result['supplied'], 'X5_W_R05_ONE_SIDE_BOARD_SUPPLIED_BY_CAP')
+        case = self.case(); column = case['obstacles'][0]
+        column['rect'] = [1200, 1831, 1650, 2131]; column['bottom_z'] = case['ceiling_z'] + case['params']['t']
+        result = probe(self.binary, case)
+        self.assertEqual('POLICY_RULE_CONFLICT', result['code'], 'X5_W_R05_TWO_BOARDS_UNDER_TIMBER_ONLY_COLUMN')
+        self.assertEqual(4, result['issues'][0]['what'], 'X5_W_R05_ROW_ITEM')
+
+    def test_no_room_available_width_is_never_negative(self):
+        """N1 / W-C6: actual need and available width. Overlapping a wall member
+        or another column leaves 0 mm, never a negative width."""
+        case = self.case(); r = case['obstacles'][0]['rect']; r[0], r[2] = 10, 460
+        result = probe(self.binary, case)
+        self.assertEqual('COLUMN_EDGE_NO_ROOM', result['code'])
+        self.assertEqual((27, 0), (result['issues'][0]['need'], result['issues'][0]['have']), 'X5_W_N1_WALL_OVERLAP_ZERO')
+        case = self.case(); case['obstacles'].append({**deepcopy(case['obstacles'][0]), 'id': 'column-2', 'rect': [1400, 2000, 1850, 2450]})
+        result = probe(self.binary, case)
+        self.assertEqual('COLUMN_EDGE_NO_ROOM', result['code'])
+        self.assertTrue(all(issue['have'] >= 0 for issue in result['issues']), 'X5_W_N1_NO_NEGATIVE_AVAILABLE: ' + repr(result['issues']))
+        self.assertIn((3, 0), {(issue['otherKind'], issue['have']) for issue in result['issues']}, 'X5_W_N1_OFFSET_COLUMN_OVERLAP_ZERO')
+
 if __name__ == '__main__':
     unittest.main()

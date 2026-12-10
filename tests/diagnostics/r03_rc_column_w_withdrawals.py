@@ -64,6 +64,27 @@ MUTANTS = (
      'wood_flat_add_ab(p,source?4:3,a,a,low,bottom,high,top,center)',
      'wood_flat_add_ab(p,source?4:3,a,a,low,bottom+1,high,top+1,center+1)',
      'test_literal_74_rows_and_immutable_policy', 'X5_W_G_EVERY_MEMBER', 'W-C5'),
+    # w596fix: B1 and the review's still-green withdrawals R03/R05/R06, N1.
+    ('X5_W_B1_TIMBER_ONLY_SPAN_EXCLUDED',
+     'if(c&&columns[central].panel_cut){ /* the column cuts the panel',
+     'if(c){ /* the column cuts the panel',
+     'test_timber_only_column_span_is_checked_against_gap_limit', 'X5_W_B1_TIMBER_ONLY_GAP_OVER_LIMIT_REFUSED', 'B1'),
+    ('X5_W_R03_MAIN_TANGENT_COUNTED_AS_RC_COLUMN',
+     'if(wood_flat_rc_column_overlap(m->rect,columns[k].rect)){\n                WoodRcIssue *is=wood_flat_rc_issue(info,"RC_COLUMN"',
+     'if(wood_flat_rc_column_touch(m->rect,columns[k].rect)){\n                WoodRcIssue *is=wood_flat_rc_issue(info,"RC_COLUMN"',
+     'test_main_tangent_to_column_is_not_rc_column', 'X5_W_R03_TANGENT_COLUMN_NOT_RC_COLUMN', 'R03'),
+    ('X5_W_R05_PANEL_CUT_CLAMP_REMOVED',
+     '                            if(columns[central].panel_cut){', '                            if(false){',
+     'test_one_side_board_at_cut_column_edge', 'X5_W_COMPLETE_COLUMN_AVAILABLE', 'R05'),
+    ('X5_W_R06_GAP_LIMIT_M_NOT_M_MINUS_W',
+     'const int64_t gap_limit=v->maximum-w;', 'const int64_t gap_limit=v->maximum;',
+     'test_gap_limit_is_m_minus_w_not_m', 'X5_W_R06_GAP_351_OVER_M_MINUS_W_REFUSED', 'R06'),
+    ('X5_W_N1_WALL_NEGATIVE_AVAILABLE',
+     'if(is->have<0)is->have=0; /* N1: overlapping the member', '; /* N1: overlapping the member',
+     'test_no_room_available_width_is_never_negative', 'X5_W_N1_WALL_OVERLAP_ZERO', 'N1'),
+    ('X5_W_N1_OFFSET_NEGATIVE_AVAILABLE',
+     'if(is->have<0)is->have=0; /* N1: offset columns', '; /* N1: offset columns',
+     'test_no_room_available_width_is_never_negative', 'X5_W_N1_NO_NEGATIVE_AVAILABLE', 'N1'),
 )
 
 

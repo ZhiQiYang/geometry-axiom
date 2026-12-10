@@ -66,6 +66,30 @@ test('X5_RC_H11 W-C4/W-C6 detail and itemized diagnostic reach the session uncha
  const plain=await ready({preview:()=>({ok:false,code:'NATIVE_INVALID',error:'R43: …'})});await plain.s.selectRcSource('rd-1','c12');
  const other=await plain.s.preview().then(()=>null,e=>e);assert.equal(other.code,'NATIVE_INVALID');assert.equal(Object.hasOwn(other,'detail'),false);assert.equal(plain.s.failure,null,'X5_RC_NO_DETAIL_UNCHANGED');
 });
+test('X5_RC_H12 a refusal detail never outlives the refused preview (N2)',async()=>{
+ const diagnostic={fillId:3,hostId:2,gridId:1,items:[{detail:'RC_COLUMN',column:'c12'}]};
+ for(const reason of ['來源已變更，舊候選不得確認。','專案或面已切換，舊候選不可確認。']){
+  const {s,state}=await ready({preview:()=>({ok:false,code:'MAIN_COLUMN_CONFLICT',detail:'RC_COLUMN',diagnostic,error:'W-C4: 主支穿過柱 c12'})});
+  await s.selectRcSource('rd-1','c12');await s.preview().catch(()=>{});
+  assert.equal(s.phase,'rejected');assert.deepEqual(s.failure,{code:'MAIN_COLUMN_CONFLICT',detail:'RC_COLUMN',diagnostic},'X5_RC_DETAIL_WHILE_REFUSED');
+  if(reason.startsWith('專案'))s.retire();else s.invalidate(reason); // geometry-definition-changed / face switch
+  assert.equal(s.reason,reason);assert.equal(s.failure,null,'X5_RC_N2_NO_STALE_DETAIL_AFTER_INVALIDATE');assert.equal(state.commits,0);
+ }
+});
+test('X5_RC_H13 the executed search range is one row of the candidate table, not a standing note (N3)',()=>{
+ const source=fs.readFileSync(path.join(__dirname,'../geometry-web/framing-template-workspace.js'),'utf8'),anchor='  return {open,close,render,';
+ assert.equal(source.split(anchor).length,2,'X5_RC_RENDERER_EXPORT_SITE');
+ const S=require('../geometry-web/framing-template-session.js'),sandbox={window:{GeometryFramingRecipes:F,GeometryFramingSession:S,addEventListener(){}},
+  ReferenceWorkspace:{escape:value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')}};
+ vm.runInNewContext(source.replace(anchor,'  window.renderCandidateForTest=results;\n'+anchor),sandbox);
+ const members=[{kind:'boundary',role:'boundary',rect:[0,0,27,3301],length:3301,A:27,B:33}],outer={source:{outer:[[0,0],[3740,0],[3740,3301],[0,3301]]}};
+ const html=sandbox.window.renderCandidateForTest({session:{template:TEMPLATE,readResult:outer,candidate:{members,search:{kind:'none',layouts:[{corner:'max-min',lengthAlong:'u'}]}}}});
+ const rows=[...html.matchAll(/<tr data-ft-search="none"><td colspan="4">([^<]*)<\/td><\/tr>/g)];
+ assert.equal(rows.length,1,'X5_RC_N3_ONE_SEARCH_ROW');assert.match(rows[0][1],/已執行搜索範圍：不搜索.*起鋪角 max-min、板長沿 u/,'X5_RC_N3_SEARCH_ROW_TEXT');
+ assert.match(html,/<\/tbody><tfoot><tr data-ft-search/,'X5_RC_N3_ROW_IN_CANDIDATE_TABLE');
+ const plain=sandbox.window.renderCandidateForTest({session:{template:TEMPLATE,readResult:outer,candidate:{members}}});
+ assert.doesNotMatch(plain,/data-ft-search/,'X5_RC_N3_NO_ROW_WITHOUT_NATIVE_FIELD');
+});
 test('X5_RC_H03 missing selections, unconfirmed data and invalid frames cannot produce a native request',async()=>{
  const {s,state}=await ready();await assert.rejects(()=>s.preview(),/FT_RC_SOURCE_REQUIRED/);assert.equal(state.previews,0);
  await assert.rejects(()=>s.selectRcSource('rd-1','c999'),/FT_RC_SOURCE_REQUIRED/);await assert.rejects(()=>s.selectRcSource('rd-1','b12'),/FT_RC_SOURCE_REQUIRED/);
