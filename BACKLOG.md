@@ -192,6 +192,7 @@
   - 🔒 2026-11-21 第 3 項「第一片 #438 維持原範圍」（決策佇列 LF 831）：**每面範圍不變**。整批收 `flat-ceiling/1`，只是把多個 `/1` 面放進同一筆歷史；每面輸出與單面逐支相同，所以每面範圍不變。依據：`W8_BATCH_EQUALS_SINGLE_ALL_VALUES`（W802 的面 1 是 `/1`、面 2 是 `/2`）；`test_H2_BATCH_plain_each_face_matches_every_unified_oracle_member` 的 `/1` 面對統一 oracle `legacy_common` 逐支相同。
   - 超出第一片共同範圍的新增（不是 🔒 項）：N 面同一筆歷史、一次復原（`test_W803…`、`test_W811_identity_settles_once_without_preview_serial_consumption`）；`/1`、`/2` 同批混用（W802）；共牆兩房各自生成（`test_W812_shared_wall_keeps_independent_objects_and_face_sources`）；逐資源容量預檢（`test_W807_global_512_exact_boundary_and_first_overflow_face`、`test_W808_guide_and_placement_limits_are_not_timber_capacity`）；同批重複邊界拒絕（`framing_template_batch_bridge.inc:104`，`test_W806_duplicate_boundary_including_other_frame_rejected`）；整批候選在時其他預覽回 PENDING 並指名持有者（`transactions.inc:28`，`test_W818`～`test_W820`）。
 - 未驗：P2058 仍是候選段（未採納）。本機真 Chrome 1400 px 19/19 走完；390 px 走到一次復原／重做（16/19）後，重進面時右上「檢查器」鈕被頂出畫面外（x≈456，畫面寬 390），驅動找不到而停；同一步在另一次執行中通過，觸發條件未查證；頂列不是本片改的，是否為整疊既有問題未查證。另未驗正式 native 計數與成本、同 head CI、獨立終審。#510 fixed56-4 歷史 185.637619 ms > 180 ms 仍未結案，本片沒有放寬門檻。
+- 待審：`py:test_geo314_commit_paths` 在本片為 12 中 3 敗（底全過）。I24 已審提交路徑清冊還沒有列入多面整批的路徑，包括：發布點移到共用的 `framing_template_token`（`framing_template_bridge.inc:950`）；`framing_batch_evaluate` 3 次 `world_revalidate`（`framing_template_batch_bridge.inc:132、139、142`）；`b->before`／`previous` 基準設定與還原（同檔 :129、:152）。清冊由審查方核定後補，本片沒有改這份測試。
 
 ## 2026-12-02 H2 第 04 片：普通孔 Q 接續完整配方分派
 
