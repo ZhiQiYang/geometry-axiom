@@ -306,6 +306,14 @@ jobs:
           sparse-checkout: |
             /*
             !/evidence/
+      - name: Set up Node 24 for the R01/R54 grid regression
+        if: matrix.suite == 'grid'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Run R01/R54 same-draft reopening regression
+        if: matrix.suite == 'grid'
+        run: node --test tests/diagnostics/r01_new_binding_reopen_vm.cjs
       - name: Build current native executables
         run: npm run build
       - name: Use the supported Node version for browser diagnostics
