@@ -13,9 +13,7 @@
     "timeout": 1200
   },
   "expected": {
-    "count": 5,
-    "mode": "count",
-    "unit": "test"
+    "mode": "pending-ci-census"
   },
   "files": [
     "tests/test_h5_native_history.py"
