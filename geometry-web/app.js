@@ -7889,6 +7889,17 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
       r.prepend(open);
     }
   } else emptyGroup("參考線", "尚無參考線 · 開啟建立表單", "guide");
+  let schedule;
+  try { schedule = feTimberScheduleSnapshot(); }
+  catch (error) {
+    const note = document.createElement("p");
+    note.id = "timberScheduleStatus";
+    note.textContent = error.message;
+    schedulePane?.append(note);
+  }
+  const derivedHosts = new Set((schedule?.availableHosts || [])
+    .filter(host => host.surface !== schedule.surface)
+    .map(host => host.surface));
   if ((fe.timbers || []).length) {
     group("角材");
     for(const timber of fe.timbers){
@@ -7901,15 +7912,19 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
         fe.panX=vp.clientWidth/2-(box[0]+box[2])/2*fe.zoom;fe.panY=vp.clientHeight/2-(box[1]+box[3])/2*fe.zoom;feApplyZoom();};
       r.onmouseenter=()=>{fe.hoverTimber=timber.id;drawFaceEditor();};r.onmouseleave=()=>{fe.hoverTimber=null;drawFaceEditor();};
     }
-  } else emptyGroup("角材", "此承載面沒有直屬角材 · 設定並放置", "timber");
+  } else {
+    const derivedCount = (fe.timberReferenceData?.timbers || [])
+      .filter(timber => derivedHosts.has(timber.geometry?.surface)).length;
+    const copy = derivedCount
+      ? `面 ${e.bid} 的鋪排承載面上有 ${derivedCount} 支角材 · 前往角材`
+      : "此承載面沒有直屬角材 · 設定並放置";
+    emptyGroup("角材", copy, "timber");
+  }
   {
-    let schedule;
-    try { schedule=feTimberScheduleSnapshot(); }
-    catch(error) { const note=document.createElement("p");note.id="timberScheduleStatus";note.textContent=error.message;schedulePane?.append(note); }
     const view=fe.scheduleView;
     const controls=document.createElement("div");controls.className="timber-schedule-controls";
     const related=(schedule?.availableHosts?.length||0)>1;
-    controls.innerHTML='<label>範圍<select id="timberScheduleScope">'+(related?'<option value="source">本承載面與此邊界的派生宿主</option>':'')+'<option value="surface">此承載面的全部角材</option><option value="selection">所選角材集合</option></select></label><label>顯示單位<select id="timberScheduleUnit"><option>mm</option><option>cm</option></select></label><label>料單檢視<select id="timberScheduleOrder"><option value="id">構件身分</option><option value="length">完成長度</option><option value="cutting">裁切與採購…</option></select></label><button type="button" id="timberScheduleCSV" class="btn">匯出精確 mm CSV</button>';
+    controls.innerHTML='<label>範圍<select id="timberScheduleScope">'+(related?'<option value="source">本承載面與此邊界的派生宿主</option>':'')+'<option value="surface">此承載面的全部角材</option><option value="selection">所選角材集合</option></select></label><label>顯示單位<select id="timberScheduleUnit"><option>mm</option><option>cm</option></select></label><label>料單檢視<select id="timberScheduleOrder"><option value="id">構件身分</option><option value="length">完成長度</option><option value="cutting">裁切與採購…</option></select></label><button type="button" id="timberScheduleCSV" class="btn">匯出角材料單（精確 mm CSV）</button>';
     schedulePane?.append(controls);
     controls.querySelector('#timberScheduleScope').value=view.ids!==null?'selection':related&&view.includeDerived!==false?'source':'surface';
     controls.querySelector('#timberScheduleScope').onchange=ev=>{
@@ -7938,7 +7953,10 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
       const copy=document.createElement('span');copy.className='face-layer-copy';
       const pick=document.createElement('button');pick.type='button';pick.className='timber-schedule-pick';pick.dataset.scheduleTimber=item.id;
       pick.setAttribute('aria-pressed',String(selT));pick.setAttribute('aria-label',`定位角材 ${item.id}`);
-      const name=document.createElement('strong');name.textContent=`角材 ${item.id} · 承載面 ${item.surface}`;
+      const name=document.createElement('strong');
+      name.textContent = derivedHosts.has(item.surface)
+        ? `角材 ${item.id} · 面 ${e.bid} 的鋪排（承載面 ${item.surface}）`
+        : `角材 ${item.id} · 承載面 ${item.surface}`;
       const dims=document.createElement('small');dims.textContent=`完成 L ${TimberSchedule.dimension(item.L,view.unit)} × A ${TimberSchedule.dimension(item.A,view.unit)} × B ${TimberSchedule.dimension(item.B,view.unit)} ${view.unit} · ${item.dir}${item.side}`;
       pick.append(name,dims);copy.append(pick);
       const details=document.createElement('details');details.className='timber-schedule-source';
@@ -9171,7 +9189,7 @@ function renderFaceInspector() {
   const tbAllAnchorsOccupied = tbAnchorEntries.length > 0 && tbAnchorEntries.every(a => a.occupied != null);
   const tbPrevDir = saved?.drafts.find(([id]) => id === "tbDir")?.[1] || "+u";
   const tbPrevRole = saved?.drafts.find(([id]) => id === "tbRole")?.[1] || "primary";
-  html += `<section data-component-section="timber"><h2 class="component-heading">角材</h2>` +
+  html += `<section data-component-section="timber" aria-label="角材"><button class="btn" type="button" id="timberScheduleCutting">裁切與採購…</button>` +
     feTbSelectedHTML(bid) +
     `<div class="inspector-block"><div class="ib-title">角材放置</div>` +
     `<label>放置方式<select id="tbPlacementMode"${surf ? "" : " disabled"}><option value="single">單支角材</option><option value="boundary-pair">兩支互頂壁邊材</option></select></label><div id="tbSinglePlacement">` +
@@ -9223,6 +9241,7 @@ function renderFaceInspector() {
     origin?.scrollIntoView({ block: "center" });
     setStatus("設定這片面的位置與朝向，再按「放置」。完成後可選角材工具。");
   });
+  pane.querySelector("#timberScheduleCutting").addEventListener("click", feOpenScheduleCutting);
   pane.querySelector("#tbPlace").addEventListener("click", () => fePlaceTimberFromForm(bid));
   pane.querySelector("#tbUseSuggestion").addEventListener("click", () => {
     feTimberSuggestForm({ forceRole: true }); feTimberHintRefresh(); drawFaceEditor();
