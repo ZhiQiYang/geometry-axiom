@@ -161,11 +161,13 @@ class DomainSourcePins(unittest.TestCase):
         data = {"record": record, "current_scene": "", "selection": {"placement_id": 1, "boundary_id": 1,
                 "edges": [0], "obstacles": [], "timbers": [], "profile_runs": [], "projection": None}}
         before = canonical_bytes(data)
-        base = {"base_scene": "", "placements": [{"id": 1, "boundary_id": 1}]}
+        base = {"base_scene": "", "placements": [{"id": 1, "boundary_id": 1}], "solids": []}
         def changed(*args, **kwargs):
             self.change_same_stat(DOMAINS[2])
             return deepcopy(result)
-        with mock.patch.object(update, "load_base", return_value=base), \
+        # H3 (c275b90de) routes prepare_update through load_space_base, the D63
+        # space-base admission; stub that entry point, not the plain loader.
+        with mock.patch.object(update, "load_space_base", return_value=base), \
                 mock.patch.object(update.space_modeling, "replay_stored", return_value=deepcopy(result)), \
                 mock.patch.object(update.space_modeling, "preview", side_effect=changed), \
                 mock.patch.object(update, "_graph", return_value={}), \
