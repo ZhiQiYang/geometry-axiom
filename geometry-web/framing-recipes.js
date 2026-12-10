@@ -20,7 +20,7 @@
     'flat-ceiling/3':Object.freeze({enabled:true,readVersion:3,generator:'notch',reuse:false,scope:'rectangle-or-single-notch-l-centered-no-retreat',readTemplate:true,versionedPreview:true,beam:false,ready:'矩形／單凹室 L 形：明選來源與材料，保留主骨通長及固定治具。'}),
     'flat-ceiling-rbutt/1':Object.freeze({enabled:true,readVersion:2,generator:'rbutt',reuse:false,scope:'rectangle-rc-parallel-rbutt-no-retreat',readTemplate:true,versionedPreview:true,beam:false,ready:'矩形 R-butt：明選來源及承接門檻，預覽原生完整候選後再確認。'}),
     'flat-ceiling/4':Object.freeze({enabled:true,readVersion:4,generator:'openings',reuse:false,scope:'rectangle-ordinary-openings-no-obstacles',readTemplate:true,versionedPreview:true,beam:false,ready:'普通孔：明選孔的用途與分類來源，再預覽整組骨架。'}),
-    'flat-ceiling-rc-column/1':Object.freeze({enabled:false,readVersion:2,generator:'column',reuse:false,scope:'rectangle-explicit-rc-column',readTemplate:true,versionedPreview:true,beam:false,ready:'獨立 RC 柱：明選已核對紀錄與目前正式柱，再預覽四周邊料。'}),
+    'flat-ceiling-rc-column/1':Object.freeze({enabled:true,readVersion:2,generator:'column',reuse:false,scope:'rectangle-explicit-rc-column',readTemplate:true,versionedPreview:true,beam:false,ready:'獨立 RC 柱：明選已核對紀錄與目前正式柱，再預覽四周邊料。'}),
   });
   const DEFAULTS=Object.freeze({panelWidth:915,panelLength:1830,gap:2,timberWidth:27,timberDepth:33,maxSecondarySpacing:367});
   const SLOTS=Object.freeze(['boundary','frame','material-semantics','panel-version','support-threshold']);

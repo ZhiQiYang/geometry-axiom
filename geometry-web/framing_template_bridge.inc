@@ -24,7 +24,7 @@ static const FramingTemplateProfile g_framing_profiles[]={
     {"flat-ceiling",3,3,"8d734a5128ac6e9e7ed486dbd7f86fc22997bb9a0f38cefd2ad314ecf14f87fc","rectangle-or-single-notch-l-centered-no-retreat",true,FRAMING_GENERATOR_NOTCH,true,false,true,false},
     {"flat-ceiling-rbutt",1,2,"2e4d5dc2507d00558dfd5a02389391101210c999bed8265bbee0a2656e2b9de7","rectangle-rc-parallel-rbutt-no-retreat",true,FRAMING_GENERATOR_RBUTT,true,false,true,false},
     {"flat-ceiling",4,4,"48b9a2a1800955ccaa9c2b1421c5d94698021770d27292f0e7fcf34609185225","rectangle-ordinary-openings-no-obstacles",true,FRAMING_GENERATOR_OPENINGS,true,false,true,false},
-    {"flat-ceiling-rc-column",1,2,WOOD_FLAT_RC_COLUMN_POLICY,"rectangle-explicit-rc-column",true,FRAMING_GENERATOR_COLUMN,true,false,false,false},
+    {"flat-ceiling-rc-column",1,2,WOOD_FLAT_RC_COLUMN_POLICY,"rectangle-explicit-rc-column",true,FRAMING_GENERATOR_COLUMN,true,false,true,false},
 };
 #define FRAMING_PROFILE_COUNT (sizeof g_framing_profiles/sizeof *g_framing_profiles)
 typedef struct {
