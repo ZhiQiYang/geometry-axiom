@@ -2,7 +2,7 @@
 static bool g_pair_internal;   /* D16a: set only while a boundary-pair route re-enters the parser */
 typedef struct {
     bool ready, valid;
-    bool engineering_batch, assembly_batch, profile_batch, finish_batch, definition_import, timber_batch, pair_batch, pf6_batch;
+    bool engineering_batch, assembly_batch, profile_batch, finish_batch, definition_import, timber_batch, pair_batch, pf6_batch, panel_fill_snapshot_batch;
     AsmDiagnostic assembly_diagnostic;
     uint64_t revision;
     uint32_t token;
@@ -16,6 +16,22 @@ typedef struct {
 } ReferencePreview;
 static ReferencePreview g_preview;
 static uint32_t g_preview_serial;
+/* These retained candidates have an exclusive host lease and their own exact
+ * cancellation capability. A feature tag identifies the cancellation route,
+ * never authority for another request from that same feature to replace it.
+ * Ordinary/reference and batch previews retain their existing soft replacement
+ * contract. Scene load owns a separate slot and is deliberately absent here. */
+static const char *reference_preview_exclusive_owner(void)
+{
+    if(!g_preview.ready)return NULL;
+    if(g_preview.engineering_batch&&!strcmp(g_preview.command,"framing-template-transaction"))return "framing-template"; /* Y3_TYPED_R03_OWNER */
+    if(g_preview.timber_batch)return "timber-edit";
+    if(g_preview.pair_batch)return "boundary-pair";
+    if(g_preview.pf6_batch)return "panel-fill-builder";
+    if(g_preview.engineering_batch&&g_preview.panel_fill_snapshot_batch)return "panel-fill-snapshot";
+    return NULL;
+}
+static bool g_reference_preview_blocked;
 static bool reference_preview_pending(void) { return g_preview.ready; }
 static bool reference_preview_valid(void) { return g_preview.ready && g_preview.valid; }
 static uint32_t reference_preview_token(void) { return g_preview.token; }
@@ -525,13 +541,17 @@ static bool parameter_reference_edit(const World *w,char **tokens,int count)
 }
 static bool reference_stage(AppWorldCandidate *transaction,char **tokens,int count,bool valid)
 {
+    /* Last atomic barrier: no caller may destroy or retag an exclusive owner,
+     * allocate a replacement token, or implicitly supersede its own family. */
+    g_reference_preview_blocked=reference_preview_exclusive_owner()!=NULL;
+    if(g_reference_preview_blocked)return false; /* Y3_RETAIN_EXCLUSIVE_SLOT */
     /* Every public preview/load token shares this non-reusing namespace. */
     if(g_preview_serial==UINT32_MAX)return false;
     if(g_preview.transaction!=transaction)app_world_candidate_destroy(g_preview.transaction);
     g_preview.transaction=transaction;
     g_preview.ready=true; g_preview.valid=valid; g_preview.token=++g_preview_serial;
     g_preview.assembly_diagnostic=(AsmDiagnostic){0};
-    g_preview.engineering_batch=false; g_preview.assembly_batch=false; g_preview.profile_batch=false; g_preview.finish_batch=false; g_preview.definition_import=false; g_preview.timber_batch=false; g_preview.pair_batch=false; g_preview.pf6_batch=false; g_preview.revision=g_definition_revision;
+    g_preview.engineering_batch=false; g_preview.assembly_batch=false; g_preview.profile_batch=false; g_preview.finish_batch=false; g_preview.definition_import=false; g_preview.timber_batch=false; g_preview.pair_batch=false; g_preview.pf6_batch=false; g_preview.panel_fill_snapshot_batch=false; g_preview.revision=g_definition_revision;
     g_preview.issue_count=g_reference_issue_count;
     memcpy(g_preview.issues,g_reference_issues,g_preview.issue_count*sizeof(ReferenceIssue));
     if (!valid && !g_preview.issue_count) {
@@ -654,7 +674,8 @@ static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens
     if (!strcmp(tokens[0],"cancel-preview")) {
         if (count!=1) {scene_error(path,line_no,"I8a: cancel-preview takes no arguments");return false;}
         if(g_preview.ready&&g_preview.pf6_batch){scene_error(path,line_no,"PF-6 cancellation requires its own token");return false;}
-        if(g_preview.ready&&!strcmp(g_preview.command,"framing-template-transaction")){scene_error(path,line_no,"Framing template cancellation requires its own token and owner key");return false;}
+        if(g_preview.ready&&g_preview.engineering_batch&&g_preview.panel_fill_snapshot_batch){scene_error(path,line_no,"PF-4B snapshot cancellation requires its own engineering token");return false;}
+        if(g_preview.ready&&g_preview.engineering_batch&&!strcmp(g_preview.command,"framing-template-transaction")){scene_error(path,line_no,"Framing template cancellation requires its own token and owner key");return false;} /* Y3_TYPED_R03_CANCEL */
         if(g_preview.ready&&g_preview.timber_batch){scene_error(path,line_no,"Timber cancellation requires its own token");return false;}
         if(g_preview.ready&&g_preview.pair_batch&&!g_pair_internal){scene_error(path,line_no,"D16a: boundary-pair 預覽請用 boundary-pair cancel");return false;}
         g_preview.ready=false;
@@ -729,7 +750,9 @@ static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens
         if(ok&&!app_world_candidate_seal(transaction)){ok=false;scene_error(path,line_no,"I8: candidate seal failed; World unchanged");}
         if(!ok)transaction->after=g_reference_trial;
         if(!reference_stage(transaction,tokens,count,ok)){
-            scene_error(path,line_no,"I8a: preview token capacity exhausted; restart service before another preview (World unchanged)");
+            scene_error(path,line_no,g_reference_preview_blocked?
+                "目前有待確認候選；請回原操作確認或取消後再預覽。":
+                "I8a: preview token capacity exhausted; restart service before another preview (World unchanged)");
             return false;
         }
         *retained=true;
@@ -993,6 +1016,7 @@ static bool boundary_pair_route(const char *path,int line_no,char *tokens[],int 
 }
 static bool apply_scene_line(const char *path,int line_no,char *tokens[],int count,World *world)
 {
+    g_reference_preview_blocked=false;
     {bool handled;bool routed=boundary_pair_route(path,line_no,tokens,count,world,&handled);if(handled)return routed;}
     if(app_scene_file_line_eligible(world,tokens,count)){
         AppSceneFileReplay *frame=g_scene_file_replay;char text[APP_SCENE_DEFER_LINE];

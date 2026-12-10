@@ -8,7 +8,58 @@ window.SpaceModelWorkspace = (() => {
   const EXAMPLE_PROJECTION = {kind:"space-boundary-plan",view:"top",region:"interior",wallSide:"outside"};
   const state = { source: null, reconstruction: null, result: null, input: null, revision: 0, previewRevision: -1, sequence: 0, phase: "empty", createdId: null, examples: null, viewer: null, controller: null, readonly: false, editing: null, committingId: null, recordSignature: null, projectionPending: false, projectionSequence: 0 };
   let draft = null, viewerLoad = null, viewerOpenSequence = 0;
-  let savedContext=null, snapshotNavigation=null, libraryLease=null;
+  let savedContext=null, snapshotNavigation=null, libraryLease=null, finishFaceEntry=null;
+  // H4-9 (decision package item 10): copying a saved-model face into a new D3/D4
+  // and prefilling its frame into a finish draft (562-2) is not derivable until
+  // D41a lands; redo it per D41a then. Until then the entry is a disabled scope note.
+  // renderResult paints the entry disabled with this scope note.
+  const SPACE_FACE_COPY_ENABLED=false;
+  function finishFaceRecord(){
+    if(!dialog.open||$('smMain').hidden||state.editing||!state.createdId)return null;
+    const records=ReferenceWorkspace.getSpaceModels().filter(record=>record.id===state.createdId);
+    return records.length===1&&JSON.stringify(records[0])===state.recordSignature?records[0]:null;
+  }
+  function finishFaceOperationState(){
+    const h=ReferenceWorkspace.history,p=ReferenceWorkspace.getProjectState(),e=ReferenceWorkspace.getEvidenceState();
+    return {context:ReferenceWorkspace.context(),session:connection.session,phase:connection.phase,
+      frame:h.frame,view:dialog.open?state.sequence:null,navigation:oc.navigationSequence,undo:h.undo.at(-1),redo:h.redo.at(-1),group:h.group,
+      projectId:p.id,contextToken:p.contextToken,projectRevision:p.revision,nativeRevision:e.nativeRevision};
+  }
+  function renderFinishFaceSource(value){
+    const pane=$('smFinishFaceSource');pane.hidden=value.phase==='empty';
+    const source=value.source,busy=value.phase==='copying'||value.phase==='loading';
+    pane.innerHTML=`<p role="status">${esc(value.reason)}</p>${source?`<p><strong>${esc(source.modelName)}／${esc(source.label)}</strong> · 模型面 #${source.sourcePlacementId}</p><p>複製此面的完整輪廓、孔與框架為獨立面，邊界採預設固定。副本不跟隨空間模型；原模型保持不變。</p><p>原點 ${source.frame.origin.map(esc).join('、')} mm；U ${esc(source.frame.U)}、V ${esc(source.frame.V)}、N ${esc(source.frame.N)}。</p><p>複製本身是一筆可復原的操作。稍後取消鋪排不會刪除這個副本；結構側、材料、厚度與障礙仍需明選。</p><button type="button" class="sm-button sm-primary" data-sm-finish-copy${busy||value.uncertain?' disabled':''}>${value.copiedId===null?'複製為獨立面並開啟鋪排':'開啟已建立的獨立面'}</button>`:''}<button type="button" class="sm-button" data-sm-finish-cancel${busy||value.uncertain?' disabled':''}>返回面清單</button>`;
+    for(const button of $('smGeneratedFaces').querySelectorAll('[data-sm-finish-face]'))button.disabled=busy||value.uncertain;
+  }
+  function finishFaceController(){
+    if(finishFaceEntry)return finishFaceEntry;
+    finishFaceEntry=PanelFillSpaceFace.create({getRecord:finishFaceRecord,getState:finishFaceOperationState,
+      assertEditable(){ReferenceWorkspace.assertEditable();if(ReferenceWorkspace.getEvidenceState().blocked)throw new Error('請先完成目前操作，再複製空間面。');},
+      readHosts:packageValue=>request('/section-profile/hosts',packageValue),allocate:()=>apiRequest('newid 1'),
+      mutate:(command,operation)=>mutate([command],{operation}),onChange:renderFinishFaceSource,
+      openCopied:openFinishFaceCopy});
+    return finishFaceEntry;
+  }
+  async function openFinishFaceCopy(source,id,operation){
+    const pin=finishFaceOperationState(),record=finishFaceRecord();if(!record||!operation.ownsPresentation())return false;
+    const signature=JSON.stringify(record),modelCurrent=()=>{
+      const records=ReferenceWorkspace.getSpaceModels().filter(value=>value.id===record.id);
+      return records.length===1&&JSON.stringify(records[0])===signature;
+    };
+    const sourceCurrent=()=>{const now=finishFaceOperationState();return modelCurrent()&&
+      now.context===pin.context&&now.session===pin.session&&now.phase==='ready'&&now.frame===pin.frame&&
+      now.projectId===pin.projectId&&now.contextToken===pin.contextToken&&now.projectRevision===pin.projectRevision&&
+      now.nativeRevision===pin.nativeRevision&&now.undo===pin.undo&&now.redo===pin.redo&&now.group===null&&state.sequence===pin.view;};
+    const beforeNavigation=()=>sourceCurrent()&&oc.navigationSequence===pin.navigation&&operation.ownsPresentation();
+    await renderObjects({persistPositions:false,current:beforeNavigation});if(!beforeNavigation())return false;
+    close();if(!sourceCurrent()||oc.navigationSequence!==pin.navigation)return false;
+    const pending=enterFocus('face',id),focus=oc.focus,navigation=oc.navigationSequence;
+    const current=()=>sourceCurrent()&&navigation===pin.navigation+1&&oc.navigationSequence===navigation&&oc.focus===focus&&focus?.t==='face'&&focus.id===id;
+    await pending;if(!current()||oc.edit?.bid!==id)return false;
+    fiShowTab('prop');const opened=await PanelFillWorkspace.open(id,null,null,{spaceFace:source,isCurrent:current});
+    if(!current()||!opened)return false;
+    if(innerWidth<=680)openPanel('right',$('workspaceToggleRight'));return true;
+  }
   function clearSnapshotNavigation(){snapshotNavigation=null;state.viewer?.setSelectableRoots([]);state.viewer?.selectRoot(null);}
   function snapshotRecord(){
     if(!dialog.open||$('smMain').hidden||!state.readonly||state.editing||savedContext!==ReferenceWorkspace.context())return null;
@@ -49,11 +100,11 @@ window.SpaceModelWorkspace = (() => {
         <details class="sm-guide" open><summary>第一次使用？照這 3 步就能完成</summary><ol><li>點上方「試用角材骨架範例」，直接載入 z=2500、角材厚 33 mm、牆高 3000 mm 的模型。</li><li>查看 3D 預覽；可用「角材與拉伸件」開關獨立檢視。修改牆高、角材納入或邊界後，按「更新預覽」。</li><li>勾選核對面清單，按「建立空間」，再「保存專案」。之後從「已建立空間」重開。</li></ol><p>要用自己的圖：在畫布開啟一個已放置的面，再點面工具列的「建立空間」。先「設定平面投影」，明定俯視／仰視、輪廓內為淨空、牆在外側。圖面 z 是位置；牆底須另外填寫，牆高預設 3000 mm，可事後修改。</p></details>
         <section class="sm-section"><div class="sm-section-heading"><span>01</span><h2>來源與建模方式</h2></div><div id="smSourceSummary" class="sm-source-summary">尚未選擇來源，先試範例或使用目前面。</div><p id="smReconstructionEntry" class="sm-help" hidden></p><label id="smReconstructionSubsetWrap" class="sm-check" hidden><input id="smReconstructionSubset" type="checkbox"><span>只建立已定資料；仍有待補／待核對欄位，結果僅在本次範圍內成立。</span></label><p id="smReconstructionSummary" class="sm-help" hidden></p><p id="smIdentityNote" class="sm-help" hidden></p><button id="smActivateIdentity" class="sm-button" type="button" hidden>啟用物件身分追蹤</button><section id="smProjectionCallout" class="sm-projection-callout" hidden><div id="smProjectionSummary"></div><button id="smSetProjection" class="sm-button" type="button">設定平面投影</button></section><label class="sm-field">建模方式<select id="smMode"><option value="plan">由平面輪廓建立空間</option><option value="faces">組合已有的放置面</option></select></label><label id="smSourceSelectWrap" class="sm-field" hidden>來源放置面<select id="smSourceSelect"></select></label><label class="sm-field">空間名稱<input id="smModelName" maxlength="100" placeholder="例如：客廳空間" autocomplete="off"></label></section>
         <section id="smHeightEditPanel" class="sm-section sm-height-editor" hidden><div class="sm-section-heading"><span>02</span><h2>修改已建立空間</h2></div><p id="smHeightEditSummary" class="sm-help"></p><label class="sm-field">新牆高 <span>mm</span><input id="smEditHeight" type="number" min="1" step="1" inputmode="numeric" aria-describedby="smHeightEditSummary"></label><label id="smReleaseReconstructionWrap" class="sm-check" hidden><input id="smReleaseReconstruction" type="checkbox"><span>這次更新解除原房間高度核對；補資料保留，可一步復原模型與核對。</span></label><button id="smCurrentSourceUpdate" class="sm-button" type="button">採用現行來源…</button><button id="smCancelHeightEdit" class="sm-button" type="button">取消修改，保留原模型</button></section><fieldset id="smSettings" disabled><div id="smPlanSettings">
-          <section class="sm-section"><div class="sm-section-heading"><span>02</span><h2>高度與空間邊界</h2></div><div class="sm-field-pair"><label class="sm-field">牆底標高 <span>mm</span><input id="smBottom" type="number" step="1" inputmode="numeric" placeholder="請明確填寫" aria-describedby="smBottomHelp"></label><label class="sm-field">牆高 <span>mm</span><input id="smHeight" type="number" min="1" step="1" inputmode="numeric" value="3000" placeholder="預設 3000"></label></div><p id="smBottomHelp" class="sm-help">牆底標高是牆開始的位置；若從 z=0 起請填 0，不能以圖面 z 代替。</p><p class="sm-help">牆高預設 3000 mm，建立前可改，建立後可從「已建立空間 → 修改模型」調整。牆頂 = 牆底 + 牆高；圖面 z 不代替牆底。</p><div id="smPlanOutline" class="sm-plan-outline" aria-label="來源輪廓及邊編號"></div><p id="smOutlineViewHelp" class="sm-help"></p><div class="sm-field-label">哪些外環邊形成空間邊界？</div><p class="sm-help">逐邊勾選，未勾選處保持開放。FREE 邊初始不選，請依實際用途決定。</p><div id="smEdges" class="sm-edge-list"></div><div class="sm-field-pair"><label class="sm-field">底面用途<select id="smFloor"><option value="">尚未指定（請先確認用途）</option><option value="boundary">實際邊界</option><option value="calculation-cap">僅作體積計算封口</option><option value="none">不建立</option></select></label><label class="sm-field">頂面用途<select id="smCeiling"><option value="">尚未指定（請先確認用途）</option><option value="boundary">實際邊界</option><option value="calculation-cap">僅作體積計算封口</option><option value="none">不建立</option></select></label></div><details id="smTimberSettings" class="sm-timber-settings" open><summary>一併納入</summary><label class="sm-check"><input id="smIncludeTimbers" type="checkbox" disabled><span>一併納入此面角材（<b id="smTimberCount">0</b> 支）</span></label><p class="sm-help">沿用各支已放置角材的真實尺寸、位置與方向；修改牆高不會搬移或拉伸角材。只納入這個放置面的角材。</p><div id="smTimberCandidateDetails" hidden><ul id="smTimberCandidates" class="sm-timber-list"></ul></div><div id="smTimberEmpty" class="sm-help">此放置面沒有已放置角材。可先建立空間，或返回面內工作區，在「構件 → 角材」完成放置再重新使用目前面。</div><button id="smBackToTimbers" class="sm-button" type="button">返回面內放置角材</button><div id="smProfileCandidates" class="sm-profile-candidates"></div><p id="smProfileUnavailable" class="sm-help"></p></details><div id="smHolesWrap" hidden><label class="sm-field">平面孔洞的用途<select id="smHoles"><option value="none">尚未指定（請先確認用途）</option><option value="through">形成上下貫通孔</option></select></label><p class="sm-help">孔洞不自動當成門窗或柱。選擇貫通孔會明確生成孔邊內壁。</p></div></section>
+          <section class="sm-section"><div class="sm-section-heading"><span>02</span><h2>高度與空間邊界</h2></div><div class="sm-field-pair"><label class="sm-field">牆底標高 <span>mm</span><input id="smBottom" type="number" step="1" inputmode="numeric" placeholder="請明確填寫" aria-describedby="smBottomHelp"></label><label class="sm-field">牆高 <span>mm</span><input id="smHeight" type="number" min="1" step="1" inputmode="numeric" value="3000" placeholder="預設 3000"></label></div><p id="smBottomHelp" class="sm-help">牆底標高是牆開始的位置；若從 z=0 起請填 0，不能以圖面 z 代替。</p><p class="sm-help">牆高預設 3000 mm，建立前可改，建立後可從「已建立空間 → 修改模型」調整。牆頂 = 牆底 + 牆高；圖面 z 不代替牆底。</p><div id="smPlanOutline" class="sm-plan-outline" aria-label="來源輪廓及邊編號"></div><p id="smOutlineViewHelp" class="sm-help"></p><div class="sm-field-label">哪些外環邊形成空間邊界？</div><p class="sm-help">逐邊勾選，未勾選處保持開放。FREE 邊初始不選，請依實際用途決定。</p><div id="smEdges" class="sm-edge-list"></div><div class="sm-field-pair"><label class="sm-field">底面用途<select id="smFloor"><option value="">尚未指定（請先確認用途）</option><option value="boundary">實際邊界</option><option value="calculation-cap">僅作體積計算封口</option><option value="none">不建立</option></select></label><label class="sm-field">頂面用途<select id="smCeiling"><option value="">尚未指定（請先確認用途）</option><option value="boundary">實際邊界</option><option value="calculation-cap">僅作體積計算封口</option><option value="none">不建立</option></select></label></div><details id="smTimberSettings" class="sm-timber-settings" open><summary>一併納入</summary><label class="sm-check"><input id="smIncludeTimbers" type="checkbox" disabled><span>一併納入來源角材（<b id="smTimberCount">0</b> 支）</span></label><p class="sm-help">納入此面及其面材骨架的已放置角材；清單顯示各支的實際承載面。保留真實尺寸、位置與方向，修改牆高不會搬移或拉伸角材。</p><div id="smTimberCandidateDetails" hidden><ul id="smTimberCandidates" class="sm-timber-list"></ul></div><div id="smTimberEmpty" class="sm-help">此放置面沒有已放置角材。可先建立空間，或返回面內工作區，在「構件 → 角材」完成放置再重新使用目前面。</div><button id="smBackToTimbers" class="sm-button" type="button">返回面內放置角材</button><div id="smProfileCandidates" class="sm-profile-candidates"></div><p id="smProfileUnavailable" class="sm-help"></p></details><div id="smHolesWrap" hidden><label class="sm-field">平面孔洞的用途<select id="smHoles"><option value="none">尚未指定（請先確認用途）</option><option value="through">形成上下貫通孔</option></select></label><p class="sm-help">孔洞不自動當成門窗或柱。選擇貫通孔會明確生成孔邊內壁。</p></div></section>
           <section class="sm-section"><div class="sm-section-heading"><span>03</span><h2>材料牆 <small>選用</small></h2></div><label class="sm-check"><input id="smWallsEnabled" type="checkbox" checked><span>同時建立有厚度的牆</span></label><label class="sm-field">牆厚 <span>mm</span><input id="smThickness" type="number" value="100" min="1" step="1" inputmode="numeric"></label><p id="smWallThicknessHelp" class="sm-help">朝空間外側加厚，採方角接合，保留輪廓內的淨尺寸。100 mm 是可修改的工作預設。</p></section>
         </div><section id="smFaceSettings" class="sm-section" hidden><div class="sm-section-heading"><span>02</span><h2>明確選取空間的各個面</h2></div><p class="sm-help">只使用下方勾選的已有放置面。方向是相對該面法向的正負；封閉空間的方向須朝外。</p><div id="smFaceUses"></div></section>
         <details class="sm-obstacles"><summary>納入淨空計算的柱樑 <span id="smObstacleCount">0</span></summary><p class="sm-help">只扣除明確選取且幾何完整的障礙物，不自動加入附近物件。</p><div id="smObstacles"></div></details></fieldset>
-        <section id="smPreviewDetails" class="sm-section" hidden><div class="sm-section-heading"><span>04</span><h2>核對預覽結果</h2></div><p id="smPreviewDescription" class="sm-help"></p><ul id="smGeneratedFaces" class="sm-face-summary"></ul><div id="smTimberReview" class="sm-timber-review"></div><div id="smTimberReviewList" class="sm-timber-list" hidden></div><div id="smProfileReview" class="sm-timber-review" hidden></div><div id="smProfileReviewList" class="sm-timber-list" hidden></div><div id="smMissing" class="sm-missing" hidden></div><label class="sm-check sm-confirm"><input id="smConfirmFaces" type="checkbox"><span>我已核對以上各面、朝向與用途</span></label><p class="sm-help">建立時保存這次的明確定義。牆高可事後修改；來源面的修改不會自動套入，可由「修改模型」明選現行來源並核對新舊差異。</p></section>
+        <section id="smPreviewDetails" class="sm-section" hidden><div class="sm-section-heading"><span>04</span><h2>核對預覽結果</h2></div><p id="smPreviewDescription" class="sm-help"></p><ul id="smGeneratedFaces" class="sm-face-summary"></ul><div id="smTimberReview" class="sm-timber-review"></div><div id="smTimberReviewList" class="sm-timber-list" hidden></div><div id="smProfileReview" class="sm-timber-review" hidden></div><div id="smProfileReviewList" class="sm-timber-list" hidden></div><div id="smMissing" class="sm-missing" hidden></div><label class="sm-check sm-confirm"><input id="smConfirmFaces" type="checkbox"><span>我已核對以上各面、朝向與用途</span></label></section>
       </div><footer class="sm-setup-footer"><div id="smStatus" class="sm-status" role="status" aria-live="polite">選一個範例即可開始，無須先畫圖。</div><button id="smReviewJump" class="sm-review-jump" type="button" hidden>查看面清單並確認 ↓</button><div class="sm-footer-actions"><button id="smPreview" class="sm-button" type="button" disabled>更新預覽</button><button id="smCreate" class="sm-button sm-primary" type="button" disabled>建立空間</button></div><div id="smCreatedActions" hidden><button id="smEditHeightButton" class="sm-button sm-edit-height-button" type="button" hidden>修改模型</button><div class="sm-export"><select id="smExportKind" aria-label="要匯出的模型"><option value="space">空間邊界</option><option value="volume">空間實體</option><option value="clearance">扣除後淨空</option><option value="walls">材料牆</option><option value="timbers">角材結構</option></select><button id="smExport" class="sm-button" type="button">匯出 .model.json</button></div><p>保存後可由「檔案 → 開啟 .gcanvas 專案」還原全部模型。</p></div></footer></aside>
     </div>
     <section id="smLibraryPanel" class="sm-library-panel" hidden><header><div><p class="sm-eyebrow">專案空間</p><h2>3D 模型庫</h2><p>模型保存在目前專案中；保存 .gcanvas 後可再次開啟。</p></div><button id="smBackToBuild" class="sm-button" type="button">返回建模</button></header><div id="smLibraryList"></div></section>`;
@@ -89,7 +140,7 @@ window.SpaceModelWorkspace = (() => {
     const material=$('smWallsEnabled').closest('.sm-section');material.classList.add('sm-material-common');material.querySelector('.sm-section-heading').remove();
     material.querySelector('.sm-help').textContent='材料牆向外增加，保留室內淨尺寸；牆厚可修改。';
     const timber=$('smTimberSettings'),holes=$('smHolesWrap');
-    timber.querySelector('.sm-help').textContent='角材沿用此面；拉伸件逐條明選同一來源的已定位內容。保留原尺寸、方向及位置，修改牆高不搬移。';
+    timber.querySelector('.sm-help').textContent='角材包含此面及其面材骨架，清單保留各支的實際承載面；拉伸件逐條明選已定位內容。保留原尺寸、方向及位置，修改牆高不搬移。';
     const boundarySummary=document.createElement('p');boundarySummary.id='smBoundarySummary';boundarySummary.className='sm-boundary-summary';
     const boundaryWarning=document.createElement('p');boundaryWarning.id='smBoundaryWarning';boundaryWarning.className='sm-missing';boundaryWarning.hidden=true;
     common.append(material,timber,boundarySummary,boundaryWarning,holes,boundary);
@@ -549,11 +600,10 @@ window.SpaceModelWorkspace = (() => {
   const timberRole = role => ({boundary:"邊界材",primary:"主支",secondary:"副支",unspecified:"未指定角色"}[role]||role||"未指定角色");
   function sourceTimbers(references,placementId) {
     if(!references.ok||!Array.isArray(references.timbers))throw new Error(references.error||"無法讀取已放置角材，請重新讀取目前面。");
-    return references.timbers.filter(t=>t.geometry?.surface===placementId).map(t=>{
+    return SourceInspector.timbersForPlacement(references,placementId,{worldBounds:true}).map(t=>{
       const g=t.geometry,dimensions=[g.length,g.A,g.B];
       if(!Number.isInteger(t.id)||t.id<0||t.id>4294967295||!dimensions.every(n=>Number.isSafeInteger(n)&&n>0)||!Array.isArray(g.origin)||g.origin.length!==3||!g.origin.every(Number.isSafeInteger)||!Array.isArray(g.axes)||g.axes.length!==3||!g.axes.every(a=>Array.isArray(a)&&a.length===3&&a.every(Number.isSafeInteger)))throw new Error(`角材 #${t.id} 的幾何資料不完整，請返回面內檢查放置。`);
-      const dz=g.axes.map((axis,i)=>axis[2]*dimensions[i]);
-      return {id:t.id,role:t.role,A:g.A,B:g.B,length:g.length,placement_id:placementId,z_min:g.origin[2]+dz.reduce((sum,n)=>sum+Math.min(0,n),0),z_max:g.origin[2]+dz.reduce((sum,n)=>sum+Math.max(0,n),0)};
+      return {id:t.id,role:t.role,A:g.A,B:g.B,length:g.length,placement_id:g.surface,z_min:g.worldBounds.min[2],z_max:g.worldBounds.max[2]};
     });
   }
   function renderTimberCandidates(source) {
@@ -788,7 +838,7 @@ window.SpaceModelWorkspace = (() => {
       if(validProjection(source.projection)){const next=$("smBottom").value.trim()?$("smPreview"):$("smBottom");next.scrollIntoView({block:"center"});next.focus();message("平面投影已設定。請填寫牆底標高（若從 z=0 起請填 0），再按「更新預覽」。");}
     }});}catch(e){message(e.message,"error");}
   }
-  function readInteger(id, label, positive = false) { const raw=$(id).value.trim(),number=Number(raw); if(!raw||!Number.isSafeInteger(number)||(positive&&number<=0)){setTab("setup");$(id).scrollIntoView({block:"center"});$(id).focus();throw new Error(id==="smBottom"?"請明確填寫牆底標高；若從 z=0 起請填 0。圖面 z 是位置，不能代替牆底。":`請填寫${label}${positive?"（大於 0 的整數 mm）":"（整數 mm）"}。`);} return number; }
+  function readInteger(id, label, positive = false) { const raw=$(id).value.trim(),number=Number(raw); if(!raw||!Number.isSafeInteger(number)||(positive&&number<=0)){setTab("setup");$(id).scrollIntoView({block:"center"});$(id).focus();throw new Error(id==="smBottom"?"位置：建立空間／牆底標高。\n原因：尚未填入可用的整數 mm；圖面 z 只表示來源位置。\n修改：在「牆底標高」明填整數 mm，從 z=0 起請填 0，再按「更新預覽」。\n診斷：請明確填寫牆底標高；若從 z=0 起請填 0。圖面 z 是位置，不能代替牆底。":`位置：空間設定／${label}。\n原因：目前輸入不符合${positive?"大於 0 的整數 mm":"整數 mm"}要求。\n修改：在「${label}」填入${positive?"大於 0 的":"可用的"}整數 mm，再按「更新預覽」。\n診斷：請填寫${label}${positive?"（大於 0 的整數 mm）":"（整數 mm）"}。`);} return number; }
   function makeInput() {
     if(!state.source)throw new Error("請先選擇來源。");
     if(state.editing) { assertEditableRecord(); const input=copy(state.editing.record.input); input.settings.height=readInteger("smEditHeight","新牆高",true); return input; }
@@ -844,7 +894,7 @@ window.SpaceModelWorkspace = (() => {
     const wallSummary=wallMissing?'要求的材料牆未完整產生':result.walls?`材料牆 ${state.input?.settings?.wall_thickness} mm`:s.wall_diagnostics?.length?'材料牆未能建立':'未建立材料牆';
     $('smCommitSummary').textContent=`${scopeNotice}${s.closed?'封閉空間':'開放空間，體積未定'} · ${s.face_count} 個面${typeof s.bottom==='number'?` · z ${s.bottom}～${s.top} mm`:''}。${purposeSummary?purposeSummary+'。':''}${wallSummary}；角材 ${count} 支${runCount?`，拉伸件 ${runCount} 條 · 來源快照`:""}。`;
     $('smReviewFaces').open=false;
-    $("smGeneratedFaces").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||"放置面 #"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?"−1":"+1"} · ${f.purpose==="calculation-cap"?"僅作體積計算封口":"實際邊界"}</span></li>`).join("");
+    $("smGeneratedFaces").innerHTML=(s.generated_faces||[]).map(f=>`<li><strong>${esc(f.label||"放置面 #"+f.placement_id)}</strong><span>#${f.placement_id} · ${f.orientation===-1?"−1":"+1"} · ${f.purpose==="calculation-cap"?"僅作體積計算封口":"實際邊界"}</span></li>`).join(""); // H4_9_NO_SPACE_FACE_ENTRY：決策包第 10 題，D41a 落地前不呈現任何完成面／複製入口
     const missing=[...(s.missing||[]),...(s.wall_diagnostics||[]).map(d=>typeof d==="string"?d:d.message||d.code||"材料牆尚未確定"),...(wallMissing?['此保存模型要求材料牆，但結果未完整包含材料牆。原記錄保留；不能把它當成已完成材料的模型。']:[])];
     $("smMissing").hidden=!missing.length; $("smMissing").innerHTML=missing.map(d=>`<p>${esc(d)}</p>`).join("");
     for(const option of $("smExportKind").options)option.disabled=!result[option.value];
@@ -941,7 +991,7 @@ window.SpaceModelWorkspace = (() => {
         assertSourceHistory();assertPlanProjection();assertReconstructionEntry(true,record.input);
         ReferenceWorkspace.commitReconstructionModel(prepared);
       }else ReferenceWorkspace.addSpaceModel(record);
-      draft=null;state.createdId=record.id;state.recordSignature=JSON.stringify(record);state.phase="created";message(`「${record.name}」已加入目前專案，尚未保存成檔案。請按「保存專案 .gcanvas」，之後可完整重開。`,"success");refresh();
+      draft=null;state.createdId=record.id;state.recordSignature=JSON.stringify(record);state.phase="created";message(`「${record.name}」已加入目前專案，尚未保存成檔案。請按「保存專案 .gcanvas」，之後可完整重開。`,"success");renderResult(state.result,false);refresh();
     }catch(e){if(seq===state.sequence){state.phase="error";state.previewRevision=-1;message(e.message,"error");}}
     finally{updateActions();}
   }
@@ -1011,7 +1061,7 @@ window.SpaceModelWorkspace = (() => {
     const editing=state.editing;
     if(!editing||editing.context_id!==contextId())throw new Error("專案已切換，這次修改已失效。請重新開啟要修改的模型。");
     const current=ReferenceWorkspace.getSpaceModels().find(m=>m.id===editing.record.id);
-    if(!current||JSON.stringify(current)!==JSON.stringify(editing.record))throw new Error("原模型已被修改、移除或復原。請重新開啟模型後再修改牆高。");
+    if(!current||JSON.stringify(current)!==JSON.stringify(editing.record))throw new Error("位置：已建立空間／修改牆高。\n原因：原記錄與開始修改時不一致，或已不存在，這次設定無法套用。\n修改：從「已建立空間」重新開啟要修改的模型，核對目前牆高後重新輸入，再按「更新預覽」。\n診斷：原模型已被修改、移除或復原。請重新開啟模型後再修改牆高。");
     if(editing.reconstructionOwner)assertCreationOwner(editing.reconstructionOwner);
   }
   function beginHeightEdit(id = state.createdId) {
@@ -1083,6 +1133,17 @@ window.SpaceModelWorkspace = (() => {
   $("smSettings").addEventListener("input",()=>{stale();$("smObstacleCount").textContent=String(dialog.querySelectorAll("[data-sm-obstacle]:checked").length);});
   $("smModelName").addEventListener("input",()=>{if(state.createdId)message("若要以新名稱建立模型，請重新選擇來源。此處不會改動已保存的模型。","warning");});
   $("smExport").onclick=exportModel;
+  const finishFacePane=document.createElement('section');finishFacePane.id='smFinishFaceSource';finishFacePane.hidden=true;finishFacePane.className='sm-section';finishFacePane.setAttribute('aria-label','複製空間面輪廓');$('smGeneratedFaces').after(finishFacePane);
+  $('smGeneratedFaces').addEventListener('click',event=>{
+    const button=event.target.closest('[data-sm-finish-face]');if(!SPACE_FACE_COPY_ENABLED||!button||button.disabled)return;
+    void finishFaceController().prepare(Number(button.dataset.smFinishFace)).catch(error=>message(error.message,'error'));
+  });
+  finishFacePane.addEventListener('click',event=>{
+    if(!SPACE_FACE_COPY_ENABLED)return;
+    if(event.target.closest('[data-sm-finish-copy]'))void finishFaceController().copy().catch(error=>message(error.message,'error'));
+    if(event.target.closest('[data-sm-finish-cancel]'))finishFaceController().cancel();
+  });
+  dialog.addEventListener('close',()=>{finishFaceEntry?.cancel();});
   $("smLibraryList").addEventListener("click",e=>{const open=e.target.closest("[data-sm-open-model]"),edit=e.target.closest("[data-sm-edit-height]")||e.target.closest("[data-sm-edit-model]"),remove=e.target.closest("[data-sm-remove-model]"),trial=e.target.closest("[data-sm-library-trial]");if(!(open||edit||remove||trial)||!libraryActionAllowed(remove?'remove':'view'))return;if(open)openRecord(open.dataset.smOpenModel);else if(edit)beginHeightEdit(edit.dataset.smEditHeight||edit.dataset.smEditModel);else if(remove){ReferenceWorkspace.removeSpaceModel(remove.dataset.smRemoveModel);refresh();}else if(trial)openExample();});
   window.addEventListener("space-models-changed",refresh);
   window.addEventListener("face-projections-changed",projectionChanged);

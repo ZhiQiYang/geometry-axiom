@@ -826,7 +826,7 @@ MUTANTS += [
          tests=[PF6_OWNER_JUDGE + "test_general_batch_cannot_consume_pf6_or_framing_candidates"]),
     dict(id="PF6_OWNER_FRAMING_TEMPLATE_REJECTS_LINE_CANCEL", desc="I8a/FT1：撤掉無 token 通用取消的 owner 守門，不得丟棄 framing 原候選", binary="bridge",
          file="geometry-core/transactions.inc",
-         old='if(g_preview.ready&&!strcmp(g_preview.command,"framing-template-transaction")){scene_error(path,line_no,"Framing template cancellation requires its own token and owner key");return false;}',
+         old='if(g_preview.ready&&g_preview.engineering_batch&&!strcmp(g_preview.command,"framing-template-transaction")){scene_error(path,line_no,"Framing template cancellation requires its own token and owner key");return false;} /* Y3_TYPED_R03_CANCEL */',
          new='/* mutation: let foreign generic cancellation discard framing candidate */',
          tests=[PF6_OWNER_JUDGE + "test_other_terminal_owners_preserve_builder_candidates"]),
     dict(id="PF6_OWNER_SHARED_LOAD_TOKEN", desc="I8a/PF-6/FT1：撤回共享配號，不同 owner 的雙活候選不得同號而誤收確認或取消", binary="bridge",

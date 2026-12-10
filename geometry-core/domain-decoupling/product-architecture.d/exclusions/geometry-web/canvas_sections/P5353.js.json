@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/canvas_sections/P5353.js",
+    "reason": "H3 走查與正式 canvas 的共用核對器；只由測試入口載入，不由產品執行入口載入。",
+    "sha256": "88d9931e33637a48915e2a9d042ad711fd60c1119bafde56a1d73c866de72b2c"
+  },
+  "schema": "geometry-architecture-entry/1"
+}

@@ -1,15 +1,69 @@
 # DOM 合約(測試依賴清單)
 
+## 2026-12-02 H3(a) 面內骨架與派生承載面唯讀（取代 #527，待正式採證）
+
+基底是 main `16f64b652bf9100c8db1d563dbba5b1c7f42a459`。本片整合 U3 與 G2-45 的 UI 收尾；套用本片後不再另套 G2-45 重疊補丁。來源契約、作者端實跑與正式 census／Chromium 分開，不提升需求完成層級。
+
+> 註（決策包第 10 題 H3-3）：本節的「唯讀」除了下面列的條文限制（D4 對派生承載面本身、I53 對其上角材），都是這一版的範圍限制，不是條文規則。
+> 條文允許在派生承載面上放一般 D7（R41，`公理層.md:2597`），確認後的骨架也是一般 D7 角材（D45，`:921`）。
+> 條文對派生承載面本身的限制在 D4：frame 與有效範圍不可直接編輯（`:127`）；h 之後只可明確重宣告、來源試排建立後不可改指，每份試排至多一個衍生承載面（`:128`）；同一 id 不可藉重宣告轉換變體（`:129`）；不是 D5／D21 成員，不作 D20 擠出、D38 定位的宿主或 D30 配置的邊界，不接受 D28 面套用、apply-proj 或 R13 拆分（`:132`）。D4 以外，I53 要求其上每支角材的 B 有效值等於 h、B 向朝該面 +N，不符就拒絕（V_DERIVED_TIMBER，`:1810`）。範圍限制的拒絕與提示文字以「這一版還沒開放……」開頭，派生承載面頁結尾是「；此頁僅供查看。」，骨架疊圖結尾是「；疊圖僅供查看。」；不寫成規則，也不叫人回來源面修改角材。
+
+- 來源面的面內工作區讀 `surfaces` 的派生 host `timbers[].sourceRect`；派生工作區讀 `timbers[].rect`。
+  兩者均由原生求值。JS 不依第一個 ordinary placement 或 frame 重算座標、不從 SVG 長寬推角材長度。
+  `timbers[].length/A/B` 是尺寸；`measureEdges[]` 是原生邊識別、端點與邊長；`components[]` 保留全部分量、孔與合法空範圍。
+- `#faceEditorRoot [data-face-skeleton-visual="<timber id>"]` 只供顯示；
+  `[data-face-skeleton-timber="<timber id>"]` 是相同矩形的命中目標。
+  `fe.sel.kind="skeleton"` 與普通角材 `fe.timberSelection` 分離。
+  骨架顯示／命中位於底圖、背景格點、面輪廓之後，輔助線、普通角材與活動把手之前；標註最後。
+  選取以外的繪圖工具不攔截骨架；重疊採 R1 的 SVG 繪製順序。本基底沒有一般面材鋪排的常駐面內繪圖 hook。
+- 選中後 `#faceInspectorContent [data-face-skeleton-inspector="<id>"]` 顯示
+  `[data-face-skeleton-length]`、`[data-face-skeleton-section]` 與 `[data-face-skeleton-source]`。
+  來源鏈是角材 → 派生承載面 → 鋪排 → 完成面 → 來源面。此選取不開啟修改／刪除／複製普通角材的入口。
+  既有面內物件清單以 `[data-face-skeleton-list-member]` 提供相同的唯讀選取；有骨架時不誤稱「尚無角材」。
+- 派生 placement 沿原卡片、清單與 `#inspEnter` 開啟面內工作區；
+  `oc.focus={t:"face",id:<source boundary>,derivedHost:<placement>}`，
+  `oc.edit` 另帶 `readonly:true`。不能因為使用來源 boundary 的身分而變成來源面的編輯器。
+  `[data-derived-readonly]` 明示唯讀與來源，`[data-derived-source]` 返回普通來源面。
+  派生輪廓逐 component 依 native outline／holes 畫 `evenodd` path；空域不以外接矩形代替。
+- `[data-derived-edge]` 使用 native `measureEdges[].key` 的 JSON 序列化身分；選中後 `[data-derived-edge-length]` 顯示原生長度。
+  「量測」限於輪廓邊長及角材 L/A/B，不宣稱任意兩點量尺。
+  派生頁可選取、平移、縮放、全圖；編輯工具、表單、快捷鍵、右鍵及底圖來源修改入口均受唯讀限制（本版範圍限制，見本節開頭的註）。
+  全域復原／重做維持既有歷史；host 消失時清掉選取與舊快照，返回來源面。
+- `feLoadGuides` 的既有讀取世代保護涵蓋 U3：來源變更、歷史、導航與連線切換後不得發佈舊資料。
+  來源面沒有 ordinary placement 時仍可顯示由 finish frame 推得的疊圖。
+  `fe.skeleton.status` 區分 `loading`／`ready`／`unavailable`；只有成功讀取後確認 host 不存在，才在入口、模型刷新或重連時回來源。
+  讀取失敗清除舊幾何並維持唯讀，畫面明示資料未取得；native 真正存在的空 host 才顯示空有效範圍。
+- 真 Chromium 段 `canvas_sections/P5193.js` 使用下角材確認、清單、檢查器與實際 pointer／keyboard，覆蓋 1400 與 390 px、33 根 native 骨架、長度、復原／重做、唯讀與返回來源。
+  作者診斷 `tests/diagnostics/u3_face_skeleton_browser.cjs` 執行同一段。
+  新段與 suite 使用分片註冊；計數、成本與正式收據由現有工具／runner 產生，不能由本文件代替。
+
+## H4／PF-5 V1：保存空間面明示副本
+
+- 2026-12-05 決策包第 10 題（H4-9／562-2）：D41a 落地前不提供此入口。2026-12-10 列車四（段三）起 `#smGeneratedFaces` 不渲染 `[data-sm-finish-face]`（原停用按鈕已拿掉，`H4_9_NO_SPACE_FACE_ENTRY`）；兩個 click handler 仍由 `SPACE_FACE_COPY_ENABLED=false` 擋下。下列三條是停用前的契約，重做時依 D41a 改寫。
+- 已建立 plan 模型的 `#smGeneratedFaces [data-sm-finish-face="placementId"]` 對應真保存包內 `purpose=boundary` 的面；計算封口沒有該控制，未建立／修改中的模型不允許複製。點擊沿 Q38 `/section-profile/hosts` 讀取驗證來源，選面本身零 World 寫入。
+- `#smFinishFaceSource` 僅在選面時顯示完整來源語意與精確框架。`[data-sm-finish-copy]` 明示一筆獨立 D3＋D4 的複製，`[data-sm-finish-cancel]` 取消來源核對。副本不跟隨模型；後續 PF 取消保留已確認副本，不能誤稱整個流程零歷史。
+- 成功後進入同一 `[data-pf-workspace="newBoundaryId"]`，原點、U/V/N 必須等於所選頂面的原生框架，side 保持空、障礙保持未選。各 await 守 source/model/frame/session/navigation；late 結果不開另一個視圖。沿既有 PF 預覽／確認／取消，不增全域工作區。
+- P1285 的待驗全綠預期是 109 個斷言（兩寬各 54，加共用例外核對 1）。移入 T 的 #547 `walk_flow.js` 待驗 A/B/C 各 18/23/5 個正式核對，每寬 46，1400／390 合計 92；observations、失敗分支 `_REACHED` 不混入全綠預期。walk_flow 的 92 是 A/B/C 全流程在停用前的規劃，不是現行全綠預期：決策包第 10 題（H4-9）停用入口後，S4 的明示複製走不到，S4 起照預期會紅。P1285 的 109 不受影響：H4-10（`68deea704`）只把一個交界核對換成 `PF5_EXPLICIT_STEP_SINGLE_FILL_ONLY`，一換一。這些數字只供 L1 必要檢查規劃，不是測得 census、cost、golden 或完成收據；Chromium 全部未驗。
+
+## R02／PF-5 V1：同一候選的雙層（P1285 候選）
+
+- 入口、草稿欄位及 `[data-pf-action]` 預覽／取消／確認沿現有 PF 表單；沒有新增全域工作區或 WorkspaceView root。`panel-fill-spatial.js` 先於 adapter／workspace 載入，只驗證及呈現原生空間 wire，不生成幾何。
+- `[data-pf5-spatial="panel-fill-spatial/1"]` 是目前正式讀取或目前候選 after 的唯讀結果。`[data-pf5-finish="fillId"]` 保留正式 fill／finish／host 身分；`[data-pf5-field]` 的 `[data-pf5-value]` 保留原生十進位字串。缺 h 明列尚未求值，不顯示 0 或預設值。
+- `[data-pf5-view="top"|"front"|"side"]` 各含 `.pf5-projection`，座標軸分別 X/Y、X/Z、Y/Z；`[data-pf5-layer="panel"|"timber"]`、`[data-pf5-component]`、`[data-pf5-depth="near"|"far"]` 保留全部原生投影輪廓與孔，`[data-pf5-connector]` 連同一原生頂點的近／遠面。明選障礙用 `[data-pf5-rc]`。不能只畫 bbox 或首分量，也不把角材包絡說成實際角材。
+- 決策包第 10 題（H4-10）：不輸出兩份 fill 之間的交界。`[data-pf5-junction]`、`[data-pf5-pair-layer]`、`[data-pf5-shared-edges]`、`[data-pf5-join-policy]` 已拿掉，wire 帶 `junctions` 時 UI 判為不一致。
+- `[data-pf5-native-details]` 收合完整精確原文；原完成面／宿主兩組來源展示合併一份來源 disclosure。未提供 spatial 的舊服務保留原結果。缺值／unsupported／診斷失敗只顯示理由；malformed wire 用 `[data-pf5-unavailable]`，不把唯讀診斷不完整變成合法 World 的新拒絕規則。confirm 仍只沿既有原生 valid／uiContract／候選 owner 守門。
+- `P1285` 為獨立 module，使用既有 CDP dispatcher／fixture 隔離，測 1400×900 與 390×844 的真輸入路徑。新面經 bridge `newid` 配發，先處理手機物件庫／屬性欄的可見狀態，再點面設定進入，不能用會覆寫既有 boundary／placement 的固定 surface id。正式 count／cost 由原 measurement／import 取得；此文件不手填 golden，不宣稱本機跑過 Chromium。
+
 ## 2026-12-02 確認後骨架唯讀呈現 W1／A2（L2；正式段 P5121，G2 補充段 P5344 待量測）
 
 - 物件卡 `.ocard[data-kind="boundary"|"placement"]` 的預覽區內，`g.oc-skeleton[data-skeleton-card="<kind>:<id>"]` 畫出派生宿主上全部已確認角材：
   `rect[data-skeleton-visual]` 只供顯示（`pointer-events:none`），`rect.oc-skeleton-hit[data-skeleton-timber="<timber id>"]` 是命中目標。
-  宿主卡用宿主 UV；來源面卡直接用原生 `sourceVSign` 作 R41 的 (u, v) → (u, s·v) 映射，不假設 +1，也不取同邊界上其他一般 placement 的 frame。
+  新原生讀模型下，宿主卡直接用 `timbers[].rect`，來源面卡直接用同支的 `sourceRect`；長度與截面同取原生，不取其他一般 placement 的 frame。只有完全未宣告 `readModel` 的舊 bridge 保留原 `sourceVSign` 相容路徑；已宣告但不完整的讀模型不得退回猜測。
 - 單擊命中目標 = 選取該卡並記 `oc.skeletonPick`（與面內 `fe.timberSelection` 無關）；檢查器 `#inspectorContent [data-skeleton-inspector="<id>"]`
   只顯示 `[data-skeleton-length]`、`[data-skeleton-section]`、角色與 `[data-skeleton-source]`（角材→派生宿主→鋪排→完成面→來源面）。
   選取後捲入視野；任何選取變更（含從物件清單改選）都清除所選的一支。
 - **D16 決定 A（2026-11-29 使用者拍板，#512 7254126737）**：支數 `[data-skeleton-count]` 與構件清單 `[data-skeleton-list] [data-skeleton-member]` 併入既有 `#mainFaceTechnicalDetails`「詳細資料」，不另設常駐骨架區塊；逐支選取是重疊或窄版時的替代路徑。卡片含骨架清單時，「詳細資料」的展開狀態依專案識別與 `<kind>:<id>` 分別記錄，在該卡的檢查器重繪後保留；其他卡片或新專案的同號卡不沿用它的展開狀態。只有選中單支時才多出暫時唯讀的 `[data-skeleton-inspector]` 區塊。
-- 上述來源面映射不依賴一般 placement 是否存在；來源鏈一律是派生宿主 → 鋪排 → 完成面 → 來源邊界。
+- 上述原生投影不依賴一般 placement 是否存在；來源鏈一律是派生宿主 → 鋪排 → 完成面 → 來源邊界。
 - 唯讀：已選一支骨架時 Delete／Backspace（`ocDeleteKey`）只提示「確認後骨架為唯讀」，不刪角材、宿主或卡片；未選骨架時沿用原本刪卡行為。
 - 正式 canvas：`geometry-web/canvas_sections/P5121.js`（1400／390，確認後讀取、命中選取、Delete 零寫入與讀取失敗）；`P5344.js` 補 390 px 既有控制可點及依卡片展開狀態，宣告維持 candidate，待正式量測。作者端診斷 `tests/diagnostics/w1_skeleton_browser.cjs` 另含復原／重做與新服務＋新 Chromium 冷開；Node：`tests/test_w1_skeleton_presentation.js`、`tests/test_g2_w1_followup.js`。候選段與 Node 通過不等同 L4。
 
@@ -361,6 +415,8 @@ P73 `uiux_review_test.js` 透過 `cdp_test.js` 驗證本節，也可用 `GEOMETR
 | `#gridObjectOpen` / `#gridObjectNewBinding` / `#gridObjectDelete` | 開啟同一個完整網格工作區、從所選來源建立配置、刪除所選物件。建立配置只在無限雙軸來源且沒有未保存的底部來源草稿時可用；刪除仍受原生依賴守門 |
 
 `grid-inspector.js` 擴充既有 `InfiniteGridWorkspace.renderInspector/disposeInspector`，不另存一份來源或配置。來源／邊界／專案已變更、選取被切換或較舊的讀取回應返回時，不能提交舊草稿。來源與配置卡片的畫布位置仍只是顯示資料；移動卡片不改幾何對齊。
+
+R16 v2 的 label／keyboard focus、實測捲軸頁尾與保留原密度契約見 [GRID-FORM-CONSISTENCY.md](GRID-FORM-CONSISTENCY.md)。新 P4541 核 390／680／1400 px，區分 navigation 五點可達與表單完整裁切；唯讀歷史零步，真編輯／捨棄草稿各一個 local step，World 不變。既有 P72／P1231、所有歷史段計數與 pin 不變；本輪 Chromium 待實跑。
 
 回歸入口為 `cdp_test.js` P72 的 `composition_canvas_test.js`，可用 `GEOMETRY_COMPOSITION_ONLY=1` 單跑，也納入完整 CDP。它以實際指標／鍵盤操作檢查入口、分組、連線、就地編輯與窄螢幕；此處列測試契約，通過狀態以實際執行紀錄為準。
 
@@ -875,6 +931,8 @@ Esc 關單，以及 sheet 的 `home`／`fit`／`snap`／`grid`／`locate`／`cle
 
 ## GEO-190 面內底圖臨摹(cdp_test §P42)
 
+外環吸附的來源／游標標籤契約及獨立 390／1400 px `P1236` 段見 [D06-SNAP-LABELS.md](D06-SNAP-LABELS.md)；舊段計數不改，新增段由真 CI 量測導入。
+
 > 原本僅限本次工作階段；2026-09-26 使用者核准 GEO-198：底圖、校準及來源紀錄可隨 `.gcanvas` 保存。
 > `oc.underlays[bid]` 是目前場景作用中圖頁的投影；不寫 `.scene`/`localStorage`，`api("dump")` 不含底圖資訊。
 
@@ -1240,6 +1298,7 @@ centerline, length, u, v, dir, side, A, B, origin, axes}}`(`json_reference_geome
 
 ## GEO-211 正式工程規格與缺口修补
 
+- D09 已套用覆寫摘要的首屏、來源計數與明示檢視契約見 [OVERRIDE-DISCOVERY.md](OVERRIDE-DISCOVERY.md)。`#ewOverrideOverview` 共用於套用及材料排格；原底部唯讀來源 disclosure 合併至頂部，未確認草稿不計為已套用。本輪真瀏覽器收據仍待執行，不以 DOM 有值宣稱首屏可見。
 - `#btnEngineeringSpecs` 與 `[data-engineering-open]` 開啟 `#ewWorkspace`；放置面／主格入口透過 `data-placement-id`／`data-grid-id` 對準本次物件。`#ewTitle` 與版號標示正式工作區身份。
 - `.ew-nav [data-ew-section]` 切換套用、材料、做法與工程包；`#ewPreview` 建立核心候選，`#ewReviewed` 核對完整影響，`#ewConfirm` 確認单次交易。`#ewCancelPreview` 保留表單但取消候選。
 - GEO-218 統一由 `#projectBar [data-project-action="save"]` 的原使用者手勢直接呼叫完整專案保存；未發布表單經 ReferenceWorkspace 草稿 API 保存，與原生 World 分開。單純表單輸入不造成核心 undo 步驟。

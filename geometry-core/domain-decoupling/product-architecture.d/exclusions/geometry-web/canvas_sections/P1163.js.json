@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/canvas_sections/P1163.js",
+    "reason": "R11 T1 browser driver; production uses face/space adapters, not this test module",
+    "sha256": "13d79f2206317befc3ee86f9f7ec6cfe09d93f8af165e78a11ba273e660877a2"
+  },
+  "schema": "geometry-architecture-entry/1"
+}

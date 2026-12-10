@@ -139,7 +139,10 @@ class W1DerivedHostProjection(unittest.TestCase):
         def between(start, end):
             a = app.index(start)
             return app[a:app.index(end, a + len(start))]
-        source = between('function emptyConfirmedSkeleton', 'function skeletonPickFor') + between('function feTimberRect', '\n}\n') + '\n}\n'
+        # H3 (#563): buildConfirmedSkeleton validates each declared read model with the shipping helpers.
+        source = (between('function faceDerivedEdgeKey', 'async function feReturnIfDerivedGone')
+                  + between('function faceDerivedHostVerified', 'function faceSkeletonSnapshot')
+                  + between('function emptyConfirmedSkeleton', 'function skeletonPickFor') + between('function feTimberRect', '\n}\n') + '\n}\n')
         for side in (-1, 1):
             with self.subTest(side=side):
                 case = self.fixture(hosts.PanelFillHost)

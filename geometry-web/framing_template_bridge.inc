@@ -677,7 +677,7 @@ static void framing_template_json_preview(const FramingTemplateCall *c,const Wor
 static void cmd_framing_template_preview(const char *path)
 {
     if(g_history.grouping){eng_bridge_error("HISTORY_GROUP","請先結束目前歷史群組");return;}
-    if(g_preview.ready||g_pair_interactive.active){eng_bridge_error("PENDING","已有待確認候選，請先確認或取消");return;}
+    if(g_preview.ready||g_pair_interactive.active){preview_pending_error();return;}
     GeoJson j;char *text;if(!framing_template_document(path,&j,&text))return;
     FramingTemplateCall *c=calloc(1,sizeof *c);if(!c){eng_bridge_error("CAPACITY","候選記憶體不足");goto done;}
     c->failure_code="SCHEMA";g_engineering_error[0]=0;g_revalidate_error[0]=0;g_scene_last_error[0]=0;g_reference_issue_count=0;
@@ -697,7 +697,7 @@ static void cmd_framing_template_preview(const char *path)
     char *label="framing-template-transaction";
     if(!reference_stage(transaction,&label,1,true)){
         app_world_candidate_destroy(transaction);identity_drop_serials();
-        eng_bridge_error("CAPACITY","Preview token capacity exhausted; restart the service");goto free_call;
+        if(g_reference_preview_blocked)preview_pending_error();else eng_bridge_error("CAPACITY","Preview token capacity exhausted; restart the service");goto free_call;
     }
     g_preview.engineering_batch=true;g_framing_token=g_preview.token;
     printf("{\"ok\":true,\"history_changed\":false,\"ownerKey\":\"%s\",\"preview\":",g_framing_owner);framing_template_json_preview(c,&transaction->after);fputs("}\n",stdout);
