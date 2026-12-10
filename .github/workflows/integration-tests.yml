@@ -314,6 +314,9 @@ jobs:
       - name: Run R01/R54 same-draft reopening regression
         if: matrix.suite == 'grid'
         run: node --test tests/diagnostics/r01_new_binding_reopen_vm.cjs
+      - name: Run DQ-550-01 committed-binding apply wording regression
+        if: matrix.suite == 'grid'
+        run: node --test tests/diagnostics/dq550_01_apply_wording_vm.cjs
       - name: Build current native executables
         run: npm run build
       - name: Use the supported Node version for browser diagnostics
