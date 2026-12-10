@@ -223,7 +223,7 @@ window.FramingWorkspace=(()=>{
   // site stays one literal so the shipped renderer harness can still find it.
   const own={close,render,invalidate,retireContext,recoverRetired,settleRecovered,isRecoveryCancel},batch=()=>window.FramingBatchWorkspace;
   {const close=()=>own.close()&&(!batch()||batch().close()),render=(...args)=>own.render(...args)||!!batch()?.render(...args);
-  const invalidate=reason=>{own.invalidate(reason);batch()?.invalidate(reason);},retireContext=()=>{own.retireContext();batch()?.retireContext();};
+  const invalidate=reason=>{own.invalidate(reason);batch()?.invalidate(reason);},retireContext=()=>{const retiring=own.retireContext();batch()?.retireContext();return retiring;};
   const recoverRetired=async()=>{await own.recoverRetired();await batch()?.recoverRetired?.();};
   const settleRecovered=async(command,result)=>await own.settleRecovered(command,result)||!!(await batch()?.settleRecovered(command,result));
   const isRecoveryCancel=command=>own.isRecoveryCancel(command)||!!batch()?.isRecoveryCancel(command);
