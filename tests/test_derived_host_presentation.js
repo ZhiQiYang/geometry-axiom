@@ -334,10 +334,13 @@ test('R205D_R01_R54_CURRENT_FULL_UNION_PINNED',()=>{
   // P1163 +97, P1236 +49, P2054 +15, P4541 +346, P4549 +84, P4924 +39,
   // P4956 +74, P5355 +0 (candidate, cost pending) -> 124/8357. #563 (H3): P5193 +59,
   // P5353 +0 (candidate); #562 (H4): P1285, P1286, P4923, P4953, P5073, P5354 +0
-  // (candidates, cost pending) -> 132/8416.
+  // (candidates, cost pending) -> 132/8416. Sections 1, 2 and 4 (#587, #589, #591)
+  // register no canvas section. Train 4 section 5-1 #566 (H2 02-04, via #590):
+  // P2053 +51, P20531 +45, P20550 +120 -> 135/8632 (stack branch, recounted
+  // from the merged cdp_sections.d).
   assert.deepEqual({sections:Object.keys(current.golden.sections).length,total:current.golden.total,
     P420:current.golden.sections.P420,P5454:current.golden.sections.P5454},
-    {sections:132,total:8416,P420:187,P5454:19},'R205D_R01_R54_CURRENT_FULL_UNION');
+    {sections:135,total:8632,P420:187,P5454:19},'R205D_R01_R54_CURRENT_FULL_UNION');
 });
 test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   const registry=require('../geometry-web/canvas_registry.js'),current=registry.load(root,{allowCandidates:true});

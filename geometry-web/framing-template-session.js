@@ -13,13 +13,9 @@
    * its read shape, scope and candidate contract. There is no default branch: a pair not
    * listed here is refused by name before any request, never routed to another version.
    * X1 reuse of a confirmed R02 chain is defined for /1 and /2 only (obstacle-free rectangle). */
-  const PROFILES=Object.freeze({
-    'flat-ceiling/1':Object.freeze({reuse:true,scope:'rectangle-common-policy',readTemplate:false,versionedPreview:false,beam:false,ready:'矩形第一片：先保存配方，再明選本次框架與材料語意。'}),
-    'flat-ceiling/2':Object.freeze({reuse:true,scope:'rectangle-fixed-jig-no-retreat',readTemplate:true,versionedPreview:true,beam:false,ready:'政策 A 固定治具：先保存配方，再明選本次框架與材料語意；需退縫或貼邊移主支的排法仍拒絕。'}),
-    'flat-ceiling/7':Object.freeze({reuse:false,scope:'single-through-beam',readTemplate:true,versionedPreview:true,beam:true,ready:'單一直樑：明選完成面框架與正式 RC 樑；保留原高度與起鋪，預覽逐層檢查。'}),
-  });
+  const PROFILES=F.PROFILES;
   const templateKey=t=>t&&typeof t==='object'&&typeof t.id==='string'&&Number.isSafeInteger(t.version)?t.id+'/'+t.version:null;
-  const profile=t=>{const key=templateKey(t);if(key===null||!Object.hasOwn(PROFILES,key))throw fail('FT_TEMPLATE_DISPATCH','此模板 id／版本組合不在本版的明列對照表內；不送讀取、不改走其他版本或生成器。');return PROFILES[key];};
+  const profile=t=>{const key=templateKey(t),known=F.TEMPLATES.find(v=>v.id===t?.id&&v.version===t?.version);if(key===null||!Object.hasOwn(PROFILES,key)||!PROFILES[key].enabled||!known||t.policyFingerprint!==known.policyFingerprint)throw fail('FT_TEMPLATE_DISPATCH','此模板 id／版本／政策尚未在本版啟用；不送讀取、不改走其他版本或生成器。');return PROFILES[key];};
   const validRect=r=>Array.isArray(r)&&r.length===4&&r.every(Number.isSafeInteger)&&r[0]<r[2]&&r[1]<r[3];
   const validBeamCandidate=(p,s)=>{
     if(!profile(s.template).beam)return true;
@@ -32,6 +28,38 @@
   // With the exact token and owner from this service's preview, native TOKEN
   // means that pair no longer names a live R03 candidate, not that it can retry.
   const missingCandidate=result=>result.ok===false&&!result.stale&&!result.transport&&result.code==='TOKEN';
+  // Generation admits only rectangle/L. Read can describe an unsupported
+  // orthogonal ring; keep contract damage distinct from this slice's scope.
+  function notchOuter(outer,allowUnsupported=false){
+    if(!Array.isArray(outer)||(allowUnsupported?outer.length<4:![4,6].includes(outer.length))||!outer.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isSafeInteger))||new Set(outer.map(p=>p.join(','))).size!==outer.length)return false;
+    const edges=outer.map((a,i)=>({a,b:outer[(i+1)%outer.length]}));
+    if(edges.some(({a,b},i)=>(a[0]===b[0])===(a[1]===b[1])||(a[1]===b[1])===(edges[(i+1)%edges.length].a[1]===edges[(i+1)%edges.length].b[1])))return false;
+    for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++){
+      if(j===i+1||(i===0&&j===edges.length-1))continue;
+      const a=edges[i],b=edges[j];
+      if([0,1].every(axis=>Math.max(Math.min(a.a[axis],a.b[axis]),Math.min(b.a[axis],b.b[axis]))<=Math.min(Math.max(a.a[axis],a.b[axis]),Math.max(b.a[axis],b.b[axis]))))return false;
+    }
+    return true;
+  }
+  const notchRole=m=>m.role==='boundary'?m.priority===1:m.role==='primary'?m.priority===2:m.role==='secondary'?m.priority===3:m.role==='custom'&&[3,4].includes(m.priority);
+  // H2 R03R_HOST_SHIFT_CONTRACT: display only native relocation facts.
+  const validRbuttCandidate=(p,s)=>{
+    if(templateKey(s.template)!=='flat-ceiling-rbutt/1')return true;
+    const rows=p?.rbuttShifts,layout=p?.panelLayout;
+    return Array.isArray(rows)&&new Set(rows.map(row=>row?.guideId)).size===rows.length&&rows.every(row=>row&&same(Object.keys(row).sort(),['axis','guideId','k','seamCenter','shift'])&&['u','v'].includes(row.axis)&&Number.isSafeInteger(row.k)&&Number.isSafeInteger(row.seamCenter)&&Number.isSafeInteger(row.shift)&&row.shift!==0&&Number.isInteger(row.guideId)&&row.guideId>=0&&row.guideId<=4294967295&&p.seams?.[row.axis]?.includes(row.seamCenter))&&!!layout&&typeof layout==='object'&&!Array.isArray(layout)&&Array.isArray(layout.tiles);
+  };
+  const openingKinds=Object.freeze(['light_recessed','large_opening','loaded_equipment']);
+  function validOpeningSources(source){
+    const rows=source?.openings;
+    return Number.isSafeInteger(source?.holes)&&source.holes>=0&&source.holes<=1&&Array.isArray(rows)&&rows.length===source.holes&&rows.every((row,i)=>row&&Object.keys(row).length===2&&row.key==='h'+i&&Array.isArray(row.rect)&&row.rect.length===4&&row.rect.every(Number.isSafeInteger)&&row.rect[0]<row.rect[2]&&row.rect[1]<row.rect[3]);
+  }
+  function selectedOpenings(source,rows){
+    if(source.openings.length>1)throw fail('UNSUPPORTED_SCOPE','本片只處理零或一個矩形真孔；未生成部分孔的骨架。');
+    if(!Array.isArray(rows)||rows.length!==source.openings.length)throw fail('FT_OPENING_REQUIRED','每個目前真孔都須明選用途及適用依據，不會猜測或沿用舊孔。');
+    if(rows.some((row,i)=>!row||Object.keys(row).sort().join(',')!=='classificationSource,key,kind'||row.key!==source.openings[i].key||!openingKinds.includes(row.kind)||typeof row.classificationSource!=='string'||!row.classificationSource.trim()||new TextEncoder().encode(row.classificationSource).length>512||/[\u0000-\u001f\u007f]/.test(row.classificationSource)))
+      throw fail('FT_OPENING_FIELDS','請明選本次孔用途及簡短依據；不接受空白或過長描述、重複或過期孔鍵、另一份孔座標。');
+    return clone(rows);
+  }
   class Session {
     previewGeneration=0;
     constructor({host,transport,boundaryId,template=F.TEMPLATE}){this.host=host;this.transport=transport;this.boundaryId=boundaryId;this.template=clone(template);this.phase='idle';this.reason='先保存配方，再明選本次來源並預覽。';this.collection=F.empty();this.currentRecipe=null;this.selectedSource=null;this.readResult=null;this.candidate=null;this.ownerKey=null;this.lease=null;this.pendingCommand=null;this.cancelRejection=null;this.retired=false;this.owner=this.stamp();}
@@ -53,19 +81,26 @@
       this.collection=clone(next);this.currentRecipe=clone(recipe);this.owner=this.stamp();this.selectedSource=null;this.phase='ready';this.reason='配方已保存為一筆專案紀錄，尚未新增骨架。';return clone(recipe);
     }
     remove(id){this.assertIdle();this.assertCurrent();this.host.assertEditable();const next=F.remove(this.collection,id);this.host.setFeatureAttachment(F.KIND,next,this.owner.contextToken);this.collection=clone(next);this.currentRecipe=null;this.selectedSource=null;this.owner=this.stamp();this.reason='配方已刪除；既有正式物件保持不變。';}
-    validateRead(r){
-      const version=this.template.version,{scope,beam,reuse}=profile(this.template);
+    validateRead(r,allowUnsupported=false){
+      const {readVersion:version,scope,beam,reuse}=profile(this.template);const notch=templateKey(this.template)==='flat-ceiling/3',rbutt=templateKey(this.template)==='flat-ceiling-rbutt/1';const openings=profile(this.template).generator==='openings';
       if(beam&&!validBeamSources(r?.sources?.beams))return false;
       if(r?.source?.existing!==undefined&&(!reuse||!Array.isArray(r.source.existing)||!r.source.existing.every(p=>p&&existingIds({fillId:p.fillId,hostId:p.hostId,gridId:p.gridId})&&same(Object.keys(p).sort(),['fillId','gridId','hostId','on','sources'])&&r.source.placements?.some(frame=>frame.id===p.on)&&p.sources?.panel&&p.sources?.threshold)))return false;
-      return r?.ok===true&&r.schema==='framing-template-read-result/'+version&&typeof r.revision==='string'&&/^(0|[1-9]\d{0,19})$/.test(r.revision)&&hash(r.contextKey)&&hash(r.definitionFingerprint)&&r.source?.boundaryId===this.boundaryId&&Array.isArray(r.source.outer)&&r.source.outer.length===4&&r.source.outer.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isSafeInteger))&&r.source.holes===0&&Array.isArray(r.source.placements)&&r.source.placements.every(p=>Number.isSafeInteger(p.id)&&p.id>=0&&p.frame&&Array.isArray(p.frame.origin)&&p.frame.origin.length===3&&p.frame.origin.every(Number.isSafeInteger)&&['+x','-x','+y','-y','+z','-z'].includes(p.frame.u)&&['+x','-x','+y','-y','+z','-z'].includes(p.frame.v))&&same({id:r.generator?.id,version:r.generator?.version,policyFingerprint:r.generator?.policyFingerprint},this.template)&&r.generator.scope===scope&&same(r.generator.defaults,F.DEFAULTS)&&Array.isArray(r.sources?.panels)&&Array.isArray(r.sources?.parameters);
+      return r?.ok===true&&r.schema==='framing-template-read-result/'+version&&typeof r.revision==='string'&&/^(0|[1-9]\d{0,19})$/.test(r.revision)&&hash(r.contextKey)&&hash(r.definitionFingerprint)&&r.source?.boundaryId===this.boundaryId&&(notch?notchOuter(r.source.outer,allowUnsupported):rbutt&&allowUnsupported?notchOuter(r.source.outer,true):Array.isArray(r.source.outer)&&r.source.outer.length===4&&r.source.outer.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isSafeInteger)))&&((notch||rbutt)&&allowUnsupported?Number.isSafeInteger(r.source.holes)&&r.source.holes>=0:openings?validOpeningSources(r.source):r.source.holes===0)&&Array.isArray(r.source.placements)&&r.source.placements.every(p=>Number.isSafeInteger(p.id)&&p.id>=0&&p.frame&&Array.isArray(p.frame.origin)&&p.frame.origin.length===3&&p.frame.origin.every(Number.isSafeInteger)&&['+x','-x','+y','-y','+z','-z'].includes(p.frame.u)&&['+x','-x','+y','-y','+z','-z'].includes(p.frame.v))&&same({id:r.generator?.id,version:r.generator?.version,policyFingerprint:r.generator?.policyFingerprint},this.template)&&r.generator.scope===scope&&same(r.generator.defaults,F.DEFAULTS)&&Array.isArray(r.sources?.panels)&&Array.isArray(r.sources?.parameters);
     }
     async open(template=this.template){
       this.assertIdle();if(!F.availability({template}).canGenerate)throw fail('FT_GENERATOR_UNAVAILABLE','請明選目前可用的不可變模板版本。');const chosen=profile(template);this.template=clone(template);this.restore();this.host.assertEditable();this.phase='reading';this.reason='正在讀取本次封閉面與可明選框架。';
-      const schema='framing-template-read/'+this.template.version,request=chosen.readTemplate?{schema,boundaryId:this.boundaryId,template:clone(this.template)}:{schema,boundaryId:this.boundaryId};
-      try{const r=await this.transport.post('/framing-template/read',request);this.assertCurrent();if(!this.validateRead(r))throw fail(r?.code||'FT_READ_CONTRACT',r?.error||'來源或不可變模板契約不完整；未提供生成動作。');this.readResult=clone(r);this.phase='ready';this.reason=chosen.ready;return clone(r);}
+      const schema='framing-template-read/'+chosen.readVersion,request=chosen.readTemplate?{schema,boundaryId:this.boundaryId,template:clone(this.template)}:{schema,boundaryId:this.boundaryId};
+      try{const r=await this.transport.post('/framing-template/read',request);this.assertCurrent();if(!this.validateRead(r)){
+        // R03B_SCOPE_REASON_FROM_READ: no lease, preview, candidate or World write.
+        if(templateKey(this.template)==='flat-ceiling/3'&&this.validateRead(r,true))throw fail('UNSUPPORTED_SCOPE',r.source.holes>0?'本面含孔；政策 A L 形第一片尚未支援孔，未提供生成動作。':'本面是 U 形或多凹角輪廓；政策 A L 形第一片只接受矩形或單一凹角 L 形，未提供生成動作。');
+        if(templateKey(this.template)==='flat-ceiling-rbutt/1'&&this.validateRead(r,true))throw fail('UNSUPPORTED_SCOPE',r.source.holes>0?'本面含孔；沿 RC 對接第一片只接受無孔矩形，未提供生成動作。':'本面為 L 形或其他非矩形輪廓；沿 RC 對接第一片只接受無孔矩形，未提供生成動作。');
+        throw fail(r?.code||'FT_READ_CONTRACT',r?.error||'來源或不可變模板契約不完整；未提供生成動作。');
+      }this.readResult=clone(r);this.phase='ready';this.reason=chosen.ready;return clone(r);}
       catch(error){this.phase=error.code==='FT_STALE'?'stale':'rejected';this.reason=error.message;throw error;}
     }
     selectSource(on,material,sources,existing){
+      // The complete profile gives the fourth argument its one explicit meaning.
+      let openings;if(profile(this.template).generator==='openings'){openings=existing;existing=undefined;}
       this.assertIdle();this.assertCurrent();this.selectedSource=null;if(!this.readResult?.source.placements.some(p=>p.id===on))throw fail('FT_SOURCE_REQUIRED','請明選這個面目前的放置框架；保存的提示不會自動綁定。');
       if(!same(material,{boundary:'rc',timber:'literal'}))throw fail('FT_MATERIAL_REQUIRED','請明示 RC 邊界與本配方整數角材尺寸。');
       const panel=this.readResult.sources.panels.map(p=>p.value||p).find(p=>p.id===sources?.panel?.id&&p.version===sources?.panel?.version&&p.kind==='panel');
@@ -78,7 +113,8 @@
         if(!Array.isArray(refs)||refs.length>1||refs.some(ref=>!this.readResult.sources.beams.some(b=>b.ref===ref)))throw fail('FT_BEAM_SOURCE_REQUIRED','請明選一根現有正式 RC 樑，或明選本次無障礙；不從位置推測，也不補樑深。');
         chosen.obstacles=clone(refs); // W7_EXPLICIT_BEAM_SOURCE
       }
-      this.selectedSource={on,material:clone(material),sources:chosen,...(existing===undefined?{}:{existing:clone(existing)})};return clone(this.selectedSource);
+      const selected=profile(this.template).generator==='openings'?{openings:selectedOpenings(this.readResult.source,openings)}:{};
+      this.selectedSource={on,material:clone(material),sources:chosen,...selected,...(existing===undefined?{}:{existing:clone(existing)})};return clone(this.selectedSource);
     }
     payload(){
       this.assertCurrent();F.assertGeneratable(this.currentRecipe);if(!same(this.currentRecipe,this.collection.recipes.find(r=>r.id===this.currentRecipe.id)))throw fail('FT_RECIPE_UNSAVED','請先保存這份配方，再生成。');
@@ -86,9 +122,9 @@
       if(!this.readResult||!this.selectedSource)throw fail('FT_SOURCE_REQUIRED','每次生成都要明選目前來源、放置框架與材料語意。');
       const panel=this.readResult.sources.panels.map(p=>p.value||p).find(p=>p.id===this.selectedSource.sources.panel.id&&p.version===this.selectedSource.sources.panel.version);
       if(panel.width!==this.currentRecipe.defaults.panelWidth||panel.length!==this.currentRecipe.defaults.panelLength)throw fail('FT_PANEL_MISMATCH','配方板寬／板長與明選固定板材不同；請明設並保存符合來源的配方，不會自動換尺寸。');
-      return {schema:'framing-template-generate/1',expectedRevision:this.readResult.revision,contextKey:this.readResult.contextKey,boundaryId:this.boundaryId,on:this.selectedSource.on,definitionFingerprint:this.readResult.definitionFingerprint,template:clone(this.currentRecipe.template),parameters:clone(this.currentRecipe.defaults),layout:clone(this.currentRecipe.preference),material:clone(this.selectedSource.material),sources:clone(this.selectedSource.sources),...(this.selectedSource.existing===undefined?{}:{existing:clone(this.selectedSource.existing)})};
+      return {schema:'framing-template-generate/1',expectedRevision:this.readResult.revision,contextKey:this.readResult.contextKey,boundaryId:this.boundaryId,on:this.selectedSource.on,definitionFingerprint:this.readResult.definitionFingerprint,template:clone(this.currentRecipe.template),parameters:clone(this.currentRecipe.defaults),layout:clone(this.currentRecipe.preference),material:clone(this.selectedSource.material),sources:clone(this.selectedSource.sources),...(this.selectedSource.existing===undefined?{}:{existing:clone(this.selectedSource.existing)}),...(profile(this.template).generator==='openings'?{openings:selectedOpenings(this.readResult.source,this.selectedSource.openings)}:{})};
     }
-    validCandidate(r){if(!validBeamCandidate(r?.preview,this))return false;const p=r?.preview;return r?.ok===true&&hash(r.ownerKey)&&p?.schema==='framing-template-preview/1'&&(!profile(this.template).versionedPreview||same(p.template,this.currentRecipe?.template)&&hash(p.definitionFingerprint))&&Number.isInteger(p.token)&&p.token>0&&p.token<=4294967295&&p.valid===true&&p.revision===this.readResult?.revision&&Array.isArray(p.members)&&p.members.length>0&&p.members.every(m=>m&&typeof m.kind==='string'&&typeof m.role==='string'&&Array.isArray(m.rect)&&m.rect.length===4&&m.rect.every(Number.isSafeInteger)&&m.rect[0]<m.rect[2]&&m.rect[1]<m.rect[3]&&Number.isSafeInteger(m.length)&&m.length>0&&Number.isSafeInteger(m.A)&&m.A>0&&Number.isSafeInteger(m.B)&&m.B>0)&&Array.isArray(p.seams?.u)&&Array.isArray(p.seams?.v)&&Array.isArray(p.marks)&&same(p.definitionChain,DEFINITION_CHAIN)&&same(p.sources,this.selectedSource?.sources)&&same(p.existing,this.selectedSource?.existing)&&p.supportComplete===true&&Array.isArray(p.support)&&p.support.every(s=>['u','v'].includes(s.axis)&&typeof s.k==='string'&&/^-?(0|[1-9]\d*)$/.test(s.k)&&Array.isArray(s.range)&&s.range.length===2&&s.range.every(Number.isSafeInteger)&&s.range[0]<s.range[1]&&Number.isSafeInteger(s.left)&&s.left>=0&&Number.isSafeInteger(s.right)&&s.right>=0&&s.supported===true);}
+    validCandidate(r){if(profile(this.template).generator==='openings'&&!same(r?.preview?.openings,this.selectedSource?.openings))return false;if(!validBeamCandidate(r?.preview,this)||!validRbuttCandidate(r?.preview,this))return false;const p=r?.preview;return r?.ok===true&&hash(r.ownerKey)&&p?.schema==='framing-template-preview/1'&&(!profile(this.template).versionedPreview||same(p.template,this.currentRecipe?.template)&&hash(p.definitionFingerprint))&&Number.isInteger(p.token)&&p.token>0&&p.token<=4294967295&&p.valid===true&&p.revision===this.readResult?.revision&&Array.isArray(p.members)&&p.members.length>0&&p.members.every(m=>m&&typeof m.kind==='string'&&typeof m.role==='string'&&(templateKey(this.template)!=='flat-ceiling/3'||notchRole(m))&&Array.isArray(m.rect)&&m.rect.length===4&&m.rect.every(Number.isSafeInteger)&&m.rect[0]<m.rect[2]&&m.rect[1]<m.rect[3]&&Number.isSafeInteger(m.length)&&m.length>0&&Number.isSafeInteger(m.A)&&m.A>0&&Number.isSafeInteger(m.B)&&m.B>0)&&Array.isArray(p.seams?.u)&&Array.isArray(p.seams?.v)&&Array.isArray(p.marks)&&same(p.definitionChain,DEFINITION_CHAIN)&&same(p.sources,this.selectedSource?.sources)&&same(p.existing,this.selectedSource?.existing)&&p.supportComplete===true&&Array.isArray(p.support)&&p.support.every(s=>['u','v'].includes(s.axis)&&typeof s.k==='string'&&/^-?(0|[1-9]\d*)$/.test(s.k)&&Array.isArray(s.range)&&s.range.length===2&&s.range.every(Number.isSafeInteger)&&s.range[0]<s.range[1]&&Number.isSafeInteger(s.left)&&s.left>=0&&Number.isSafeInteger(s.right)&&s.right>=0&&s.supported===true);}
     release(){this.host.finishTimberPreview(this.lease);this.lease=null;this.candidate=null;this.ownerKey=null;this.pendingCommand=null;this.cancelRejection=null;}
     async preview(isCurrent=()=>true){
       this.assertIdle();const payload=this.payload(),generation=++this.previewGeneration;

@@ -327,7 +327,7 @@ window.PanelFillWorkspace = (() => {
     const first=!previous;
     const refusal=refusalPresentation(s);
     pane.innerHTML=`<section class="pf-workspace" data-pf-workspace="${s.boundaryId}" aria-labelledby="pfTitle"><div class="pf-heading"><h2 id="pfTitle" tabindex="-1">完成面與鋪排</h2><button type="button" data-pf-action="close"${['confirming','unknown'].includes(s.phase)?' disabled':''}>返回面設定</button></div>
-      <label>面內工作<select data-face-product-mode${s.dirty||['loading','previewing','confirmable','confirming','unknown'].includes(s.phase)?' disabled':''}><option value="finish">完成面與鋪排</option><option value="framing">平釘天花骨架（矩形第一片）</option><option value="framing-fixed">平釘天花骨架（政策 A 固定治具）</option><option value="framing-beam">平釘天花骨架（單一直樑）</option></select></label>
+      <label>面內工作<select data-face-product-mode${s.dirty||['loading','previewing','confirmable','confirming','unknown'].includes(s.phase)?' disabled':''}><option value="finish">完成面與鋪排</option><option value="framing">平釘天花骨架（矩形第一片）</option><option value="framing-fixed">平釘天花骨架（政策 A 固定治具）</option><option value="framing-beam">平釘天花骨架（單一直樑）</option><option value="framing-notch">平釘天花骨架（政策 A L 形第一片）</option><option value="framing-rbutt">平釘天花骨架（沿 RC 對接）</option><option value="framing-openings">平釘天花骨架（普通孔）</option></select></label>
       <p class="pf-status" data-pf-status="${s.phase}" role="status" aria-live="polite">${esc(s.reason)}</p>
       ${refusal.messages.map(message=>`<section data-y6-native-message role="alert"><p>${esc(message.text)}</p><details data-y6-native-diagnostic><summary>原始診斷與條文</summary><pre data-y6-native-raw>${esc(message.raw)}</pre></details></section>`).join('')}
       ${s.spaceFace?`<p data-pf-space-source>獨立副本來源：${esc(s.spaceFace.modelName)}／${esc(s.spaceFace.label)}。框架已核對；副本不跟隨空間模型，結構側與物理來源仍需明選。</p>`:''}
@@ -338,7 +338,7 @@ window.PanelFillWorkspace = (() => {
       <div class="pf-actions"><button type="button" data-pf-action="preview"${!s.draft||(s.retired&&!s.resumeBookmark)||['loading','previewing','confirming','unknown'].includes(s.phase)?' disabled':''}>${s.resumeBookmark?'重新讀取來源':'預覽'}</button><button type="button" data-pf-action="confirm"${s.phase!=='confirmable'||s.retired?' disabled':''}>確認一次變更</button><button type="button" data-pf-action="cancel"${['confirming','unknown'].includes(s.phase)?' disabled':''}>取消／返回</button></div></section>`;
     const region=pane.querySelector('[data-pf-workspace]');
     s.renderedRegion=region;
-    region.querySelector('[data-face-product-mode]').addEventListener('change',event=>{const mode=event.target.value;if(['framing','framing-fixed','framing-beam'].includes(mode)&&active===s&&close())window.FramingWorkspace?.open(s.boundaryId,s.trigger,mode);});
+    region.querySelector('[data-face-product-mode]').addEventListener('change',event=>{const mode=event.target.value;if(['framing','framing-fixed','framing-beam','framing-notch','framing-rbutt','framing-openings'].includes(mode)&&active===s&&close())window.FramingWorkspace?.open(s.boundaryId,s.trigger,mode);});
     region.addEventListener('input',event=>update(s,event));region.addEventListener('change',event=>update(s,event));
     region.addEventListener('click',event=>{const button=event.target.closest('[data-pf-action]');if(button&&!button.disabled){event.preventDefault();act(s,button.dataset.pfAction,button);}});
     region.addEventListener('keydown',event=>{

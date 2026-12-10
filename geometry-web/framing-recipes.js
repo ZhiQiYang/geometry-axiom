@@ -6,7 +6,22 @@
   const TEMPLATE=Object.freeze({id:'flat-ceiling',version:1,policyFingerprint:POLICY_FINGERPRINT});
   const POLICY_A_TEMPLATE=Object.freeze({id:'flat-ceiling',version:2,policyFingerprint:'3641dec4060cfcf062e2f1d55f341ecb5ae5023da4a4d8a3aba2c3c4110b6d58'});
   const TEMPLATE_V7=Object.freeze({id:'flat-ceiling',version:7,policyFingerprint:'927938b689f2422c2ad5ab2f30870b4fbd504fc81047c0b4874dfd8702ba4f15'});
-  const TEMPLATES=Object.freeze([TEMPLATE,POLICY_A_TEMPLATE,TEMPLATE_V7]);
+  const TEMPLATE_V3=Object.freeze({id:'flat-ceiling',version:3,policyFingerprint:'8d734a5128ac6e9e7ed486dbd7f86fc22997bb9a0f38cefd2ad314ecf14f87fc'});
+  const RBUTT_TEMPLATE=Object.freeze({id:'flat-ceiling-rbutt',version:1,policyFingerprint:'2e4d5dc2507d00558dfd5a02389391101210c999bed8265bbee0a2656e2b9de7'});
+  const TEMPLATE_V4=Object.freeze({id:'flat-ceiling',version:4,policyFingerprint:'48b9a2a1800955ccaa9c2b1421c5d94698021770d27292f0e7fcf34609185225'});
+  const RC_COLUMN_TEMPLATE=Object.freeze({id:'flat-ceiling-rc-column',version:1,policyFingerprint:'c168340bcb42fda02fc7b5207db0e33ee08a5d404153b731a5e568ed9091dbbf'});
+  const TEMPLATES=Object.freeze([TEMPLATE,POLICY_A_TEMPLATE,TEMPLATE_V7,TEMPLATE_V3,RBUTT_TEMPLATE,TEMPLATE_V4,RC_COLUMN_TEMPLATE]);
+  // H2: registration does not ship a generator. Each feature slice explicitly enables its own pair.
+  // Read protocols are independent identities: R-butt/1 and RC-column/1 use read/2.
+  const PROFILES=Object.freeze({
+    'flat-ceiling/1':Object.freeze({enabled:true,readVersion:1,generator:'common',reuse:true,scope:'rectangle-common-policy',readTemplate:false,versionedPreview:false,beam:false,ready:'矩形第一片：先保存配方，再明選本次框架與材料語意。'}),
+    'flat-ceiling/2':Object.freeze({enabled:true,readVersion:2,generator:'fixed-jig',reuse:true,scope:'rectangle-fixed-jig-no-retreat',readTemplate:true,versionedPreview:true,beam:false,ready:'政策 A 固定治具：先保存配方，再明選本次框架與材料語意；需退縫或貼邊移主支的排法仍拒絕。'}),
+    'flat-ceiling/7':Object.freeze({enabled:true,readVersion:7,generator:'beam',reuse:false,scope:'single-through-beam',readTemplate:true,versionedPreview:true,beam:true,ready:'單一直樑：明選完成面框架與正式 RC 樑；保留原高度與起鋪，預覽逐層檢查。'}),
+    'flat-ceiling/3':Object.freeze({enabled:true,readVersion:3,generator:'notch',reuse:false,scope:'rectangle-or-single-notch-l-centered-no-retreat',readTemplate:true,versionedPreview:true,beam:false,ready:'矩形／單凹室 L 形：明選來源與材料，保留主骨通長及固定治具。'}),
+    'flat-ceiling-rbutt/1':Object.freeze({enabled:true,readVersion:2,generator:'rbutt',reuse:false,scope:'rectangle-rc-parallel-rbutt-no-retreat',readTemplate:true,versionedPreview:true,beam:false,ready:'矩形 R-butt：明選來源及承接門檻，預覽原生完整候選後再確認。'}),
+    'flat-ceiling/4':Object.freeze({enabled:true,readVersion:4,generator:'openings',reuse:false,scope:'rectangle-ordinary-openings-no-obstacles',readTemplate:true,versionedPreview:true,beam:false,ready:'普通孔：明選孔的用途與分類來源，再預覽整組骨架。'}),
+    'flat-ceiling-rc-column/1':Object.freeze({enabled:false,readVersion:2,generator:'column',reuse:false,scope:'rectangle-explicit-rc-column',readTemplate:true,versionedPreview:true,beam:false,ready:'獨立 RC 柱：明選已核對紀錄與目前正式柱，再預覽四周邊料。'}),
+  });
   const DEFAULTS=Object.freeze({panelWidth:915,panelLength:1830,gap:2,timberWidth:27,timberDepth:33,maxSecondarySpacing:367});
   const SLOTS=Object.freeze(['boundary','frame','material-semantics','panel-version','support-threshold']);
   const CORNERS=Object.freeze(['min-min','max-min','min-max','max-max']);
@@ -19,8 +34,9 @@
   function exact(v,fields){return !!v&&typeof v==='object'&&!Array.isArray(v)&&Object.getOwnPropertySymbols(v).length===0&&Object.keys(v).length===fields.length&&fields.every(k=>{const d=Object.getOwnPropertyDescriptor(v,k);return d?.enumerable&&Object.hasOwn(d,'value');});}
   function availability(recipe){
     const t=recipe?.template,known=TEMPLATES.find(v=>t?.id===v.id&&t?.version===v.version);
-    return {canGenerate:!!known&&t.policyFingerprint===known.policyFingerprint,
-      reason:known?'':'此不可變模板版本目前不可用；配方原樣保留，只能查看。'};
+    const enabled=known&&PROFILES[known.id+'/'+known.version]?.enabled===true;
+    return {canGenerate:!!enabled&&t.policyFingerprint===known.policyFingerprint,
+      reason:enabled&&t.policyFingerprint===known.policyFingerprint?'':'此不可變模板身分尚未啟用或政策指紋不符；配方原樣保留，只能查看。'};
   }
   function validateRecipe(r){
     if(!exact(r,['id','name','template','defaults','preference','sourceSlots','sourceHints'])||!ident(r.id)||typeof r.name!=='string'||!r.name.trim()||r.name.length>160)
@@ -60,6 +76,6 @@
     const shipped=LEGACY_VERSIONS[selector];return table.includes(shipped)?shipped:null;
   }
   function create(id,name,defaults={...DEFAULTS},preference={corner:'min-min',lengthAlong:'v'},version=1){
-    const template=resolveTemplate(version);if(!template)fail('FT_GENERATOR_UNAVAILABLE','請明選可用的不可變模板版本。');return validateRecipe({id,name,template:{...template},defaults:clone(defaults),preference:clone(preference),sourceSlots:[...SLOTS],sourceHints:[]});}
-  return Object.freeze({KIND,SCHEMA,CAPABILITY,POLICY_FINGERPRINT,TEMPLATE,POLICY_A_TEMPLATE,TEMPLATE_V7,TEMPLATES,DEFAULTS,SLOTS,CORNERS,MAX_RECIPES,validate,validateRecipe,availability,assertGeneratable,empty,upsert,remove,create,resolveTemplate});
+    const template=resolveTemplate(version);if(!template||!availability({template}).canGenerate)fail('FT_GENERATOR_UNAVAILABLE','請明選可用的不可變模板版本。');return validateRecipe({id,name,template:{...template},defaults:clone(defaults),preference:clone(preference),sourceSlots:[...SLOTS],sourceHints:[]});}
+  return Object.freeze({KIND,SCHEMA,CAPABILITY,POLICY_FINGERPRINT,TEMPLATE,POLICY_A_TEMPLATE,TEMPLATE_V7,TEMPLATE_V3,RBUTT_TEMPLATE,TEMPLATE_V4,RC_COLUMN_TEMPLATE,TEMPLATES,PROFILES,DEFAULTS,SLOTS,CORNERS,MAX_RECIPES,validate,validateRecipe,availability,assertGeneratable,empty,upsert,remove,create,resolveTemplate});
 });
