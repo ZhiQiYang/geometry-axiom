@@ -56,9 +56,11 @@ static void wood_flat_rc_column_edges(const int64_t bounds[4],const int64_t c[4]
     kind[0]=kind[1]=WOOD_FLAT_RC_COLUMN_SIDE;kind[2]=kind[3]=WOOD_FLAT_RC_COLUMN_CAP;
     side[0]=2*a;side[1]=2*a+1;side[2]=2*b;side[3]=2*b+1;
 }
-/* Unsupported run along the main axis inside one strip, after all actual rows. */
+/* Unsupported run along the main axis inside one strip, after all actual rows.
+ * column >= 0: the strip runs under a column that does not cut the panel layer;
+ * a run over that column's own span is reported against it (B1). */
 static bool wood_flat_rc_column_gap(WoodFlatPlan *p,WoodRcInfo *info,int a,int b,
-    int64_t lo,int64_t hi,int64_t begin,int64_t end,int64_t maximum)
+    int64_t lo,int64_t hi,int64_t begin,int64_t end,int64_t maximum,const WoodRcColumn *columns,int column)
 {
     int64_t cursor=begin;
     while(cursor<end){
@@ -73,7 +75,10 @@ static bool wood_flat_rc_column_gap(WoodFlatPlan *p,WoodRcInfo *info,int a,int b
         if(covered>cursor){cursor=covered;continue;}
         if(nearest-cursor>maximum){
             WoodRcIssue *i=wood_flat_rc_issue(info,NULL,WOOD_RC_ISSUE_GAP,-1,-1);
-            if(i){i->rect[a]=lo;i->rect[a+2]=hi;i->rect[b]=cursor;i->rect[b+2]=nearest;i->need=maximum;i->have=nearest-cursor;}
+            if(i){i->rect[a]=lo;i->rect[a+2]=hi;i->rect[b]=cursor;i->rect[b+2]=nearest;i->need=maximum;i->have=nearest-cursor;
+                if(column>=0&&cursor<columns[column].rect[b+2]&&nearest>columns[column].rect[b])i->column=column;}
+            if(i&&i->column>=0)
+                return wood_flat_fail(p,"POLICY_RULE_CONFLICT","W-C5: 柱只在角材層、柱下面材連續；柱下無角材的空檔超過固定治具間距上限（M−w）；本版本不以柱底面承接面材，不補副支");
             return wood_flat_fail(p,"POLICY_RULE_CONFLICT","W-C5: 柱邊料已放後，固定治具留下超過間距上限的無支承空檔；首版不自動平移、縮短、拆分或補副支");
         }
         cursor=nearest;
@@ -114,6 +119,7 @@ static bool wood_flat_rc_column_build(const int64_t bounds[4],const WoodRcColumn
     int a=1-v->length_axis,b=v->length_axis;
     int64_t w=v->width,lh=w/2,hh=w-lh,gl=v->gap/2,gu=v->gap-gl;
     if(v->maximum<w)return wood_flat_fail(p,"UNSUPPORTED_SCOPE","X5_RC_COLUMN_SPACING: 間距上限不得小於角材寬");
+    const int64_t gap_limit=v->maximum-w; /* the fixed jig's unsupported-run limit M−w */
     int64_t edges[WOOD_RC_COLUMNS_MAX][4][4];int kinds[4],sides[4];
     for(size_t k=0;k<n;++k)wood_flat_rc_column_edges(bounds,columns[k].rect,a,b,w,edges[k],kinds,sides);
 
@@ -128,8 +134,10 @@ static bool wood_flat_rc_column_build(const int64_t bounds[4],const WoodRcColumn
             if(is){int axis=m->kind==2?a:b;
                 is->other_kind=m->kind==2?WOOD_RC_OTHER_WALL:WOOD_RC_OTHER_BOUNDARY;
                 is->other_side=2*axis+(m->rect[axis]>columns[k].rect[axis]);
+                is->center=m->center; /* N6: the outer R41 edge this wall/boundary member is at-face to */
                 wood_flat_rc_column_cut(r,m->rect,is->rect);is->need=w;
                 is->have=is->other_side&1?m->rect[axis]-columns[k].rect[axis+2]:columns[k].rect[axis]-m->rect[axis+2];
+                if(is->have<0)is->have=0; /* N1: overlapping the member leaves 0 mm, never a negative width */
                 is->span[0]=r[1-axis];is->span[1]=r[1-axis+2];}
         }
         for(size_t q=0;q<n;++q){if(q==k)continue;
@@ -137,6 +145,7 @@ static bool wood_flat_rc_column_build(const int64_t bounds[4],const WoodRcColumn
                 WoodRcIssue *is=wood_flat_rc_issue(info,"COLUMN_EDGE_NO_ROOM",WOOD_RC_ISSUE_EDGE,(int)k,sides[e]);
                 if(is){is->other_kind=WOOD_RC_OTHER_COLUMN;is->other=(int)q;wood_flat_rc_column_cut(r,columns[q].rect,is->rect);is->need=w;
                     int axis=sides[e]/2;is->have=sides[e]&1?columns[q].rect[axis]-columns[k].rect[axis+2]:columns[k].rect[axis]-columns[q].rect[axis+2];
+                    if(is->have<0)is->have=0; /* N1: offset columns: the other RC lies in the band at the face */
                     is->span[0]=r[1-axis];is->span[1]=r[1-axis+2];}
             }
             if(q<k)for(int f=0;f<4;++f)if(wood_flat_rc_column_overlap(r,edges[q][f])){
@@ -265,10 +274,13 @@ static bool wood_flat_rc_column_build(const int64_t bounds[4],const WoodRcColumn
                 info->member_column[p->count-1]=-1;info->member_side[p->count-1]=-1;
             }
         }
-        if(c){
-            if(!wood_flat_rc_column_gap(p,info,a,b,low,high,bounds[b]+w,c[b]-w,v->maximum-w)||
-               !wood_flat_rc_column_gap(p,info,a,b,low,high,c[b+2]+w,bounds[b+2]-w,v->maximum-w))return false;
-        }else if(!wood_flat_rc_column_gap(p,info,a,b,low,high,bounds[b]+w,bounds[b+2]-w,v->maximum-w))return false;
+        /* B1 / W-C5 para 2 / W-C3 para 2: a timber-layer-only column leaves the
+         * panel continuous beneath it; that board run is checked like any other
+         * and the bare RC underside never stands in for timber (W-C5 para 1). */
+        if(c&&columns[central].panel_cut){ /* the column cuts the panel: no board under it */
+            if(!wood_flat_rc_column_gap(p,info,a,b,low,high,bounds[b]+w,c[b]-w,gap_limit,columns,-1)||
+               !wood_flat_rc_column_gap(p,info,a,b,low,high,c[b+2]+w,bounds[b+2]-w,gap_limit,columns,-1))return false;
+        }else if(!wood_flat_rc_column_gap(p,info,a,b,low,high,bounds[b]+w,bounds[b+2]-w,gap_limit,columns,central))return false;
     }
     /* Secondaries keep the jig's (kind, rect) order. */
     for(size_t i=first_row+1;i<p->count;++i)for(size_t j=i;j>first_row&&wood_flat_member_order(&p->members[j],&p->members[j-1])<0;--j){

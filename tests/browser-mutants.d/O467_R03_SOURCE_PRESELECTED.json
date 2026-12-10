@@ -12,10 +12,10 @@
       "after": "const emptySources=session=>({on:'1',panel:'',threshold:'',obstacles:'',materials:false,"
     }
   ],
-  "beforeBytes": 37645,
-  "beforeSha256": "e88c0208cd5e6e264d10937781f0cabf1cae510eb925822a2ab152a9d5eb0b79",
-  "afterBytes": 37646,
-  "afterSha256": "8f121fd2f750fcc1ee88cec8b7736483bf9a43b41ddb3f5150abfa28d8c9d22e",
+  "beforeBytes": 38068,
+  "beforeSha256": "d598770b623893261f4c0ceaa328bd149987f57603d0b54d28956674e40a3078",
+  "afterBytes": 38069,
+  "afterSha256": "298212f3a26a74e94b3ee7a3d78b77dc83a099c012b7d09d185a71e2f652210f",
   "legacyPlan": {
     "selector": "GEOMETRY_FRAMING_JIG_ONLY=1",
     "test": "node geometry-web/cdp_test.js",

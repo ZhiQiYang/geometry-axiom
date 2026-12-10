@@ -259,7 +259,7 @@
       }else{this.release();this.phase='rejected';this.reason=result?.error||'已核對原預覽未成功，未寫入場景。';}
       return true;
     }
-    invalidate(reason='來源已變更，舊候選不得確認。'){++this.previewGeneration;this.reason=reason;if(['confirming','cancelling','unknown','previewing'].includes(this.phase))return;this.phase=this.candidate?'stale':'rejected';if(!this.candidate)this.readResult=null;this.selectedSource=null;this.rcRecord=null;}
+    invalidate(reason='來源已變更，舊候選不得確認。'){++this.previewGeneration;this.reason=reason;this.failure=null; /* N2: an old refusal's detail never stays beside the new state */if(['confirming','cancelling','unknown','previewing'].includes(this.phase))return;this.phase=this.candidate?'stale':'rejected';if(!this.candidate)this.readResult=null;this.selectedSource=null;this.rcRecord=null;}
     retire(){this.retired=true;this.invalidate('專案或面已切換，舊候選不可確認。');}
   }
   return Object.freeze({Session,DEFINITION_CHAIN:Object.freeze(DEFINITION_CHAIN),PROFILES,templateKey,profile,previewCleanupComplete});
