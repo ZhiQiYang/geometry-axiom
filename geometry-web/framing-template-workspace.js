@@ -20,7 +20,7 @@ window.FramingWorkspace=(()=>{
   const modeRow=template=>{const key=S.templateKey(template),row=MODES.find(m=>m[1]===key);if(!row)throw Object.assign(Error('FT_TEMPLATE_DISPATCH：此模板 id／版本組合沒有對應的面內工作；不改用其他版本。'),{code:'FT_TEMPLATE_DISPATCH'});return row;};
   const modeFor=template=>modeRow(template)[0];
   const templateForMode=mode=>{const row=MODES.find(m=>m[0]===mode);return row&&F.TEMPLATES.find(t=>S.templateKey(t)===row[1])||null;};
-  const framingModes=MODES.map(([mode,,label])=>[mode,label]);
+  const framingModes=[...MODES.map(([mode,,label])=>[mode,label]),['framing-batch','平釘天花骨架（多面整批）']];
   const stableOwner=bid=>({context:ReferenceWorkspace.context(),incarnation:ReferenceWorkspace.history.frame.ids.get(bid),session:connection.session,bid});
   const owns=o=>o.context===ReferenceWorkspace.context()&&o.incarnation===ReferenceWorkspace.history.frame.ids.get(o.bid)&&o.session===connection.session&&connection.phase==='ready';
   async function post(path,body,originSession=connection.session,owner=null,beforeSend=null){
@@ -32,7 +32,7 @@ window.FramingWorkspace=(()=>{
         throw Error('等候期間骨架輸入或服務工作階段已變更，未送出原預覽。');
       beforeSend?.();
     }
-    const requestId=path==='/framing-template/preview'?crypto.randomUUID():null;
+    const previewCommand=({'/framing-template/preview':'framing-template-preview','/framing-template/batch-preview':'framing-template-batch-preview'})[path],requestId=previewCommand?crypto.randomUUID():null;
     try{
       const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-Geometry-Version':pageRuntimeVersion,...(requestId?{'X-Geometry-Request-Id':requestId,'X-Geometry-Session':session}:{})},body:JSON.stringify(body),signal:AbortSignal.timeout(30000)});
       checkApiSession(response);
@@ -41,7 +41,7 @@ window.FramingWorkspace=(()=>{
       if(requestId&&result.ok&&!S.previewCleanupComplete(result))throw Error('骨架預覽回應缺少有效的清理身分。'); // H4_R03_VALIDATE_BEFORE_ACK
       if(requestId)acknowledgedApiResults.add(requestId);return result;
     }catch(error){
-      if(requestId){const command='framing-template-preview '+requestId;pendingApiResults.set(requestId,command);
+      if(requestId){const command=previewCommand+' '+requestId;pendingApiResults.set(requestId,command);
         try{
           if(session!==connection.session)throw error;const result=await readApiReceipt(requestId);
           if(result.ok&&!S.previewCleanupComplete(result))throw Error('骨架預覽回執缺少有效的清理身分。'); // H4_R03_VALIDATE_RECOVERED_PREVIEW
@@ -174,7 +174,7 @@ window.FramingWorkspace=(()=>{
       if(active===v)display();ReferenceWorkspace.present();
     }catch(error){if(active===v){s.reason=(s.phase==='committed'?'骨架已確認，但畫面重新讀取未完成；請重新讀取來源。':'')+error.message;display();}}finally{if(s.retired)await finishRetirement(s);}
   }
-  async function open(bid,trigger,mode='framing'){if(active&&!close())return false;const template=templateForMode(mode);if(!template)return false;const s=new Session({host:ReferenceWorkspace,transport,boundaryId:Number(bid),template}),v={session:s,recipe:draft(template),sources:emptySources(s),dirty:false,trigger};active=v;display();try{const pending=s.open();display();await pending;if(active!==v||s.retired)return false;v.sources=emptySources(s);const recipes=s.recipes,selected=recipes.find(r=>S.templateKey(r.template)===S.templateKey(template))||(mode==='framing'?recipes.find(r=>!F.availability(r).canGenerate):null);if(selected){v.recipe=s.select(selected.id);}display();return true;}catch(error){if(active===v){s.reason=error.message;display();}return false;}finally{if(s.retired)await finishRetirement(s);}}
+  async function open(bid,trigger,mode='framing'){if(active&&!close())return false;if(mode==='framing-batch')return window.FramingBatchWorkspace.open(bid,trigger);if(window.FramingBatchWorkspace?.isOpen&&!window.FramingBatchWorkspace.close())return false;const template=templateForMode(mode);if(!template)return false;const s=new Session({host:ReferenceWorkspace,transport,boundaryId:Number(bid),template}),v={session:s,recipe:draft(template),sources:emptySources(s),dirty:false,trigger};active=v;display();try{const pending=s.open();display();await pending;if(active!==v||s.retired)return false;v.sources=emptySources(s);const recipes=s.recipes,selected=recipes.find(r=>S.templateKey(r.template)===S.templateKey(template))||(mode==='framing'?recipes.find(r=>!F.availability(r).canGenerate):null);if(selected){v.recipe=s.select(selected.id);}display();return true;}catch(error){if(active===v){s.reason=error.message;display();}return false;}finally{if(s.retired)await finishRetirement(s);}}
   function close(){const v=active;if(!v)return true;const s=v.session;if(s.pending){s.reason='請先按取消本次生成；結果未明時須先重新連線核對原回執。';display();return false;}active=null;renderFaceInspector();const entry=document.querySelector(`[data-face-settings="${s.boundaryId}"]`);(entry||(v.trigger?.isConnected?v.trigger:null))?.focus({preventScroll:true});ReferenceWorkspace.present();return true;}
   function invalidate(reason){if(active){active.session.invalidate(reason);display();}}
   function reportRetiredRefusal(s){
@@ -219,5 +219,16 @@ window.FramingWorkspace=(()=>{
   function isRecoveryCancel(command){return [...(active?[active.session]:[]),...retired].some(s=>s.candidate&&command===`framing-template-cancel ${s.candidate.token} ${s.ownerKey}`);}
   window.addEventListener('geometry-definition-changed',event=>{if(active?.session.pendingCommand===event.detail?.command)return;invalidate('定義來源已變更，舊候選不可確認；請取消並重新讀取來源。');});
   window.addEventListener('space-models-changed',()=>{if(active&&!active.session.current()&&!['confirming','cancelling','unknown'].includes(active.session.phase))invalidate('專案或歷史已改變，請取消並重新讀取來源。');});
-  return {open,close,render,invalidate,retireContext,recoverRetired,settleRecovered,isRecoveryCancel,activeFor:bid=>active?.session.boundaryId===Number(bid),get pending(){return !!active&&(active.session.pending||active.dirty)||[...retired].some(s=>s.pending);},get isOpen(){return !!active;}};
+  // The batch workspace shares this menu and lifecycle; the single-face export
+  // site stays one literal so the shipped renderer harness can still find it.
+  const own={close,render,invalidate,retireContext,recoverRetired,settleRecovered,isRecoveryCancel},batch=()=>window.FramingBatchWorkspace;
+  {const close=()=>own.close()&&(!batch()||batch().close()),render=(...args)=>own.render(...args)||!!batch()?.render(...args);
+  const invalidate=reason=>{own.invalidate(reason);batch()?.invalidate(reason);},retireContext=()=>{const retiring=own.retireContext();batch()?.retireContext();return retiring;};
+  const recoverRetired=async()=>{await own.recoverRetired();await batch()?.recoverRetired?.();};
+  const settleRecovered=async(command,result)=>await own.settleRecovered(command,result)||!!(await batch()?.settleRecovered(command,result));
+  const isRecoveryCancel=command=>own.isRecoveryCancel(command)||!!batch()?.isRecoveryCancel(command);
+  return {open,close,render,invalidate,retireContext,recoverRetired,settleRecovered,isRecoveryCancel,transport,modes:framingModes,
+    activeFor:bid=>active?.session.boundaryId===Number(bid)||!!batch()?.activeFor(bid),
+    get pending(){return !!active&&(active.session.pending||active.dirty)||[...retired].some(s=>s.pending)||!!batch()?.pending;},
+    get isOpen(){return !!active||!!batch()?.isOpen;}};}
 })();
