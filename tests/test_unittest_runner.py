@@ -209,6 +209,24 @@ W7_ADDED_COSTS = {
     'py:test_r03_beam_oracle': 60000,
 }
 
+# B570-07 replanned these eight receipts' planning_upper_ms (120000 -> 5000 or
+# 60000). The fixed offline history replayed by test_l4_native_history
+# (BASE 43d7e01f) keeps the costs as originally receipted, so a replay of that
+# fixture is judged against the original value, never against today's replan.
+B570_07_ORIGINAL_COSTS = {name: 120000 for name in (
+    'node:engineering_override_display', 'node:face_length_overlay',
+    'node:framing_beam_session', 'node:x1_existing_fill_session',
+    'py:test_r03_beam_native', 'py:test_r03_beam_oracle',
+    'py:test_r03_composition', 'py:test_x1_existing_fill')}
+_LIVE_ROOT = Path(run_all.ROOT).resolve()
+
+
+def _planned_costs(current):
+    if Path(run_all.ROOT).resolve() == _LIVE_ROOT:
+        return current
+    return {name: B570_07_ORIGINAL_COSTS.get(name, cost) for name, cost in current.items()}
+
+
 # X1-S1 (#501): the two existing-fill suites, with their adopted formal census and costs.
 X1_ADDED_SUITES = frozenset({
     'node:x1_existing_fill_session',
@@ -1061,7 +1079,7 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_ORDERS,
                          {row['name']: row['order'] for row in r443_rows},
                          'R443_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
-        self.assertEqual(R443_ADDED_COSTS,
+        self.assertEqual(_planned_costs(R443_ADDED_COSTS),
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
         w1_rows = [row for row in rows if row['name'] in W1_ADDED_SUITES]
@@ -1086,7 +1104,7 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(Z2_ADDED_ORDERS,
                          {row['name']: row['order'] for row in z2_rows},
                          'Z2_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
-        self.assertEqual(Z2_ADDED_COSTS,
+        self.assertEqual(_planned_costs(Z2_ADDED_COSTS),
                          {name: added.get(name) for name in Z2_ADDED_SUITES},
                          'Z2_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
         w7_rows = [row for row in rows if row['name'] in W7_ADDED_SUITES]
@@ -1095,7 +1113,7 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(W7_ADDED_ORDERS,
                          {row['name']: row['order'] for row in w7_rows},
                          'W7_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
-        self.assertEqual(W7_ADDED_COSTS,
+        self.assertEqual(_planned_costs(W7_ADDED_COSTS),
                          {name: added.get(name) for name in W7_ADDED_SUITES},
                          'W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
         x1_rows = [row for row in rows if row['name'] in X1_ADDED_SUITES]
@@ -1107,7 +1125,7 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(X1_ADDED_COUNTS,
                          {row['name']: row['expected'].get('count') for row in x1_rows},
                          'X1_NEW_SUITES_EXACT_CENSUS')
-        self.assertEqual(X1_ADDED_COSTS,
+        self.assertEqual(_planned_costs(X1_ADDED_COSTS),
                          {name: added.get(name) for name in X1_ADDED_SUITES},
                          'X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
         # Validate all receipts first, then derive additions from the immutable
