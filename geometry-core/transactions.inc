@@ -25,6 +25,7 @@ static const char *reference_preview_exclusive_owner(void)
 {
     if(!g_preview.ready)return NULL;
     if(g_preview.engineering_batch&&!strcmp(g_preview.command,"framing-template-transaction"))return "framing-template"; /* Y3_TYPED_R03_OWNER */
+    if(g_preview.engineering_batch&&!strcmp(g_preview.command,"framing-template-batch-transaction"))return "framing-template-batch"; /* W8_OWNER_PRESERVED */
     if(g_preview.timber_batch)return "timber-edit";
     if(g_preview.pair_batch)return "boundary-pair";
     if(g_preview.pf6_batch)return "panel-fill-builder";
@@ -676,6 +677,7 @@ static bool apply_scene_line_candidate(const char *path,int line_no,char *tokens
         if(g_preview.ready&&g_preview.pf6_batch){scene_error(path,line_no,"PF-6 cancellation requires its own token");return false;}
         if(g_preview.ready&&g_preview.engineering_batch&&g_preview.panel_fill_snapshot_batch){scene_error(path,line_no,"PF-4B snapshot cancellation requires its own engineering token");return false;}
         if(g_preview.ready&&g_preview.engineering_batch&&!strcmp(g_preview.command,"framing-template-transaction")){scene_error(path,line_no,"Framing template cancellation requires its own token and owner key");return false;} /* Y3_TYPED_R03_CANCEL */
+        if(g_preview.ready&&g_preview.engineering_batch&&!strcmp(g_preview.command,"framing-template-batch-transaction")){scene_error(path,line_no,"Framing template cancellation requires its own token and owner key");return false;} /* W8_TYPED_BATCH_CANCEL */
         if(g_preview.ready&&g_preview.timber_batch){scene_error(path,line_no,"Timber cancellation requires its own token");return false;}
         if(g_preview.ready&&g_preview.pair_batch&&!g_pair_internal){scene_error(path,line_no,"D16a: boundary-pair 預覽請用 boundary-pair cancel");return false;}
         g_preview.ready=false;

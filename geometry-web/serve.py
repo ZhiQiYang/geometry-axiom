@@ -66,6 +66,9 @@ POST_MAX_BYTES = {
     "/boundary-pair/cancel": 1024,
     "/framing-template/read": 1024 * 1024,
     "/framing-template/preview": 1024 * 1024,
+    "/framing-template/batch-preview": 1024 * 1024,
+    "/framing-template/batch-confirm": 1024,
+    "/framing-template/batch-cancel": 1024,
     "/engineering/validate-project": 1024 * 1024,
     "/engineering/read": 1024 * 1024,
     "/definition-import/read": 16 * 1024 * 1024,
@@ -211,7 +214,7 @@ def ask_bridge(cmd: str) -> bytes:
         return err_json("指令不得含換行或 NUL")
     if cmd.split(" ", 1)[0] == "identity-epoch":
         return err_json("配號區段只由宿主設定。")
-    for prefix in ("loadfile ", "load-prepare ", "engineering-preview ", "engineering-validate ", "assembly-preview ", "assembly-generation-preview ", "section-profile-preview ", "panel-fill-preview ", "source-inspect-file ", "definition-import-read ", "definition-import-preview ", "timber-edit-read ", "timber-edit-preview ", "view-read ", "view-pick ", "boundary-pair-read ", "boundary-pair-preview ", "framing-template-read ", "framing-template-preview ", "pf6-suggest ", "pf6-select "):
+    for prefix in ("loadfile ", "load-prepare ", "engineering-preview ", "engineering-validate ", "assembly-preview ", "assembly-generation-preview ", "section-profile-preview ", "panel-fill-preview ", "source-inspect-file ", "definition-import-read ", "definition-import-preview ", "timber-edit-read ", "timber-edit-preview ", "view-read ", "view-pick ", "boundary-pair-read ", "boundary-pair-preview ", "framing-template-read ", "framing-template-preview ", "framing-template-batch-preview ", "pf6-suggest ", "pf6-select "):
         if cmd.startswith(prefix):
             cmd = prefix + to_bridge_path(cmd[len(prefix):])
             break
@@ -759,6 +762,24 @@ class Handler(http.server.BaseHTTPRequestHandler):
             except OSError:
                 self._send(err_json('無法建立建議角材暫存檔，專案未變更。'))
             return
+        if self.path in {"/framing-template/batch-preview", "/framing-template/batch-confirm", "/framing-template/batch-cancel"}:
+            from framing_template_batch_transport import request
+            try:
+                mode = self.path.rsplit('-', 1)[-1]
+                request_id = self.headers.get('X-Geometry-Request-Id')
+                session = self.headers.get('X-Geometry-Session')
+                if request_id is not None or session is not None:
+                    if request_id is None or session is None:
+                        self._send(err_json('整批骨架回執需要請求識別及服務 session。'))
+                        return
+                    receipt = {'cmd': 'framing-template-batch-' + mode + ':' + hashlib.sha256(body).hexdigest(),
+                               'requestId': request_id, 'session': session}
+                    self._send(recorded_api(receipt, execute=lambda: request(body, ask_bridge, mode=mode)))
+                else:
+                    self._send(request(body, ask_bridge, mode=mode))
+            except OSError:
+                self._send(err_json('無法建立整批骨架暫存檔，專案未變更。'))
+            return
         if self.path in {"/framing-template/read", "/framing-template/preview"}:
             from framing_template_transport import request
             try:
@@ -900,6 +921,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 if (isinstance(raw_command, str) and raw_command.split() and
                         raw_command.split()[0] in {"view-read", "view-pick", "pf6-suggest", "pf6-select"}):
                     self._send(err_json("視圖或角材建議只接受其受控 JSON 端點，不接受客戶端檔案路徑。"))
+                    return
+                if (isinstance(raw_command, str) and raw_command.split() and
+                        raw_command.split()[0] == "framing-template-batch-preview"):
+                    self._send(err_json('整批骨架只接受 /framing-template/batch-preview 的 JSON，不接受客戶端檔案路徑。'))
                     return
                 if "receipt" in data:
                     self._send(recorded_api(data))
