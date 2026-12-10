@@ -1,0 +1,33 @@
+{
+  "schema": "b557-guide-recheck/1",
+  "card": "01",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "guide": "corrected",
+  "repo": "/tmp/b557-guide-repo",
+  "url": "http://127.0.0.1:18757/",
+  "startedAt": "2026-12-08T08:32:32.894Z",
+  "stage": "browser",
+  "status": "not_completed",
+  "input": "evidence/l5-guide-check-20261128/inputs/01.gcanvas",
+  "newL4": false,
+  "l5": false,
+  "inputSha256": "ec761ff2595d0875d94bb9223189b54ec18a76f4bad85af9ea227900d35753a7",
+  "head": "a30347f5574a3a58c2b32169ba0287dc06c0a504",
+  "runtimeProbeExit": 0,
+  "runtime": {
+    "schema": "geometry-runtime/1",
+    "version": "8cba4770e03fb2fceec40680fbccf612136a1aef082e290bc4ad70cf79b4343b",
+    "fresh": true,
+    "root": "/tmp/b557-guide-repo",
+    "pid": 6,
+    "session": "4671a94b96824ffdbec2ec979c40da6a"
+  },
+  "completed": false,
+  "error": "Error: browserType.launch: Target page, context or browser has been closed\nBrowser logs:\n\n<launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-oTtOXv --remote-debugging-pipe --no-startup-window\n<launched> pid=53\n[pid=53][err] /usr/bin/chromium: 9: [: 5225701376: unexpected operator\n[pid=53][err] /usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found\nCall log:\n\u001b[2m  - <launching> /usr/bin/chromium --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-client-side-phishing-detection --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,BoundaryEventDispatchTracksNodeRemoval,DestroyProfileOnBrowserClose,DialMediaRouteProvider,GlobalMediaControls,HttpsUpgrades,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,BlockOriginHeaderModificationOnRedirect,Translate,AutoDeElevate,OptimizationHints,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion --enable-features=CDPScreenshotNewSurface --allow-pre-commit-input --disable-hang-monitor --disable-ipc-flooding-protection --disable-popup-blocking --disable-prompt-on-repost --disable-renderer-backgrounding --disable-updater-scheduler --force-color-profile=srgb --metrics-recording-only --no-first-run --password-store=basic --use-mock-keychain --no-service-autorun --export-tagged-pdf --disable-search-engine-choice-screen --unsafely-disable-devtools-self-xss-warnings --edge-skip-compat-layer-relaunch --disable-infobars --disable-search-engine-choice-screen --disable-sync --enable-unsafe-swiftshader --headless --hide-scrollbars --mute-audio --blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4 --no-sandbox --no-sandbox --user-data-dir=/tmp/playwright_chromiumdev_profile-oTtOXv --remote-debugging-pipe --no-startup-window\u001b[22m\n\u001b[2m  - <launched> pid=53\u001b[22m\n\u001b[2m  - [pid=53][err] /usr/bin/chromium: 9: [: 5225701376: unexpected operator\u001b[22m\n\u001b[2m  - [pid=53][err] /usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found\u001b[22m\n\u001b[2m  - [pid=53] <gracefully close start>\u001b[22m\n\u001b[2m  - [pid=53] <kill>\u001b[22m\n\u001b[2m  - [pid=53] <will force kill>\u001b[22m\n\u001b[2m  - [pid=53] exception while trying to kill process: Error: kill ESRCH\u001b[22m\n\u001b[2m  - [pid=53] <process did exit: exitCode=127, signal=null>\u001b[22m\n\u001b[2m  - [pid=53] starting temporary directories cleanup\u001b[22m\n\u001b[2m  - [pid=53] finished temporary directories cleanup\u001b[22m\n\u001b[2m  - [pid=53] <gracefully close end>\u001b[22m\n",
+  "step": "前置",
+  "finishedAt": "2026-12-08T08:32:33.459Z",
+  "exitCode": 2
+}
