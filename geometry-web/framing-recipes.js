@@ -9,7 +9,7 @@
   const TEMPLATE_V3=Object.freeze({id:'flat-ceiling',version:3,policyFingerprint:'8d734a5128ac6e9e7ed486dbd7f86fc22997bb9a0f38cefd2ad314ecf14f87fc'});
   const RBUTT_TEMPLATE=Object.freeze({id:'flat-ceiling-rbutt',version:1,policyFingerprint:'2e4d5dc2507d00558dfd5a02389391101210c999bed8265bbee0a2656e2b9de7'});
   const TEMPLATE_V4=Object.freeze({id:'flat-ceiling',version:4,policyFingerprint:'48b9a2a1800955ccaa9c2b1421c5d94698021770d27292f0e7fcf34609185225'});
-  const RC_COLUMN_TEMPLATE=Object.freeze({id:'flat-ceiling-rc-column',version:1,policyFingerprint:'c168340bcb42fda02fc7b5207db0e33ee08a5d404153b731a5e568ed9091dbbf'});
+  const RC_COLUMN_TEMPLATE=Object.freeze({id:'flat-ceiling-rc-column',version:1,policyFingerprint:'0d996e5ee5f0ff98faa8d57120bc6a434e122d03948408c08b2d075c642cfe53'});
   const TEMPLATES=Object.freeze([TEMPLATE,POLICY_A_TEMPLATE,TEMPLATE_V7,TEMPLATE_V3,RBUTT_TEMPLATE,TEMPLATE_V4,RC_COLUMN_TEMPLATE]);
   // H2: registration does not ship a generator. Each feature slice explicitly enables its own pair.
   // Read protocols are independent identities: R-butt/1 and RC-column/1 use read/2.
