@@ -127,7 +127,7 @@ static bool framing_batch_evaluate(void *after,GeoEvalContext *sources,void *opa
     (void)sources;FramingBatchCall *b=opaque;World *w=after;bool ok=true;size_t at=0;
     const World *previous=g_subgrid_before;bool capturing=g_reference_capturing,deferred=g_reference_validation_deferred;
     g_subgrid_before=b->before;g_reference_capturing=true;
-    for(at=0;at<b->count&&ok;++at)ok=framing_template_put_host(w,&b->faces[at].call);
+    for(at=0;at<b->count&&ok;++at)ok=b->faces[at].call.reuse||framing_template_put_host(w,&b->faces[at].call);
     if(!ok){--at;goto failed;}
     if(!(ok=world_revalidate(w)))goto failed; /* W8_HOSTS_COMPLETE */
     /* Only ordinary spec/guide parsing is deferred, on this private candidate.

@@ -692,7 +692,6 @@ static bool framing_template_opening_guide(World *w,const FramingTemplateCall *c
  * only flat-ceiling/1 and /2. */
 static bool framing_template_put_host(World *w,FramingTemplateCall *c)
 {
-    if(c->reuse)return true; /* X1_REUSE_CHAIN: retain authored R02 definitions and IDs. */
     const PlacementSurface *source=world_find_placement(c->before,c->on);
     char text[4096];
     WORLD_NEXT_ID(c->finish,w->wood.finish_surfaces.items,w->wood.finish_surfaces.count,false);
@@ -724,7 +723,7 @@ static bool framing_template_put_grid(World *w,FramingTemplateCall *c,bool stage
 static bool framing_template_put_marks(World *w,FramingTemplateCall *c)
 {
     char text[4096];bool ok=true;int main_cross=1-c->parameters.length_axis;
-    if(!framing_template_marks(w,c))return false;
+    if(!(ok=framing_template_marks(w,c)))goto done; /* stack site kept for the X7 observer */
     for(size_t k=0;k<c->plan.seam_count[main_cross]&&ok;++k)if(c->main_shifts[k]){
         WORLD_NEXT_ID(c->main_guides[k],geo_guides_values(&w->geo.guide_lines),geo_guides_count(&w->geo.guide_lines),false);
         char name[64];unsigned suffix=0;
@@ -738,6 +737,7 @@ static bool framing_template_put_marks(World *w,FramingTemplateCall *c)
             (long long)framing_template_k(c,main_cross,c->plan.seams[main_cross][k]),name); /* R03R_LIVE_ORIGINAL_SEAM */
         ok=framing_template_line(w,text);
     }
+done:
     return ok;
 }
 static bool framing_template_put_members(World *w,FramingTemplateCall *c)
@@ -845,8 +845,8 @@ static bool framing_template_evaluate(void *after,GeoEvalContext *sources,void *
             ok=eng_fail(text);goto done;
         }
     }
-    if(!(ok=framing_template_put_host(w,c)))goto done;
-    if(!c->reuse){
+    if(!c->reuse){ /* X1_REUSE_CHAIN: retain authored R02 definitions and IDs. */
+        if(!(ok=framing_template_put_host(w,c)))goto done;
         if(!(ok=world_revalidate(w)))goto done;
         if(c->profile->beam){
             if(!(ok=framing_template_beam_plan(w,c)))goto done;
