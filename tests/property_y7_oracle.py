@@ -261,6 +261,23 @@ def _geometry(case, member):
                 axes=[length_axis, across, [0, 0, 1]])
 
 
+def _source_range(case, vertices):
+    """H3 source range and world box, derived from the case alone (#563 d2 P).
+
+    Every R03 member lives on the derived host made from the fill on the
+    finish surface of case["boundary_id"] (CHAIN; D41 keeps a D3 boundary
+    reference). Its source boundary is therefore that boundary, and its
+    candidate source placements are every ordinary (non-derived) placement on
+    it, ascending: the fresh one-face World seeds exactly case["placement_id"].
+    worldBounds is the axis-aligned box of the oracle's own eight prism
+    vertices, never of the native geometry under test.
+    """
+    return dict(sourceBoundaryId=case["boundary_id"],
+                sourcePlacementIds=[case["placement_id"]],
+                worldBounds=dict(min=[min(v[d] for v in vertices) for d in range(3)],
+                                 max=[max(v[d] for v in vertices) for d in range(3)]))
+
+
 def _project(case, result):
     projected = []
     for m in result.get("members", []):
@@ -273,6 +290,7 @@ def _project(case, result):
                                                          (m["rect"][1], m["rect"][3]), (m["z0"], m["z1"])))
         if geometry_vertices(geometry) != expected_vertices:
             raise AssertionError("Y7_ORACLE_SOLID_PROJECTION: oriented solid is not the exact oracle prism")
+        geometry.update(_source_range(case, expected_vertices))
         projected.append(dict(kind=kind, role=m["role"], rect=m["rect"], length=m["length"],
                               A=geometry["A"], B=geometry["B"], geometry=geometry,
                               priority=m["priority"], vertices=expected_vertices))
