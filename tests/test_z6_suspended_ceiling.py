@@ -90,7 +90,9 @@ def reference_violations(template, core):
             continue
         source = re.sub(r"/\*.*?\*/|//[^\n]*", "", path.read_text(encoding="utf-8"), flags=re.S)
         for include in re.findall(r"^\s*#\s*include\s+([^\n]+)", source, re.M):
-            if include.strip() not in ('"../../geometry-core/kernel/grid.h"', '<errno.h>', '<inttypes.h>', '<stdio.h>', '<stdlib.h>'):
+            # 閉合清單：K 的 grid.h、本模板自己的 native.h、C 標準標頭。其他模板與宿主的標頭一律不在內。
+            if include.strip() not in ('"../../geometry-core/kernel/grid.h"', '"native.h"', '<errno.h>', '<inttypes.h>',
+                                       '<stdint.h>', '<stdio.h>', '<stdlib.h>', '<string.h>'):
                 errors.append("Z6_TEMPLATE_NATIVE_INCLUDE: " + path.name + ":" + include.strip())
         if re.search(r"woodworking|geometry_wood|wood_|\b(system|popen|dlopen|LoadLibrary)\s*\(", source):
             errors.append("Z6_TEMPLATE_NATIVE_REFERENCE: " + path.name)
@@ -330,6 +332,11 @@ class SuspendedCeiling(unittest.TestCase):
             self.assertEqual([], reference_violations(template, core))
             c.write_text('#include "../../geometry-templates/woodworking/native/panel_support.h"\n', encoding="utf-8")
             self.assertTrue(reference_violations(template, core)[0].startswith("Z6_TEMPLATE_NATIVE_INCLUDE:"))
+            c.write_text('#include "native.h"\n#include <stdint.h>\n#include <string.h>\n', encoding="utf-8")
+            self.assertEqual([], reference_violations(template, core))
+            for foreign in ('"../woodworking/native.h"', '"../woodworking/native/native.h"', '"../../geometry-app/native/native.h"', '<native.h>'):
+                c.write_text('#include ' + foreign + '\n', encoding="utf-8")
+                self.assertIn("Z6_TEMPLATE_NATIVE_INCLUDE: client.c:" + foreign, reference_violations(template, core))
             c.write_text('#include "../../geometry-core/kernel/grid.h"\n', encoding="utf-8")
             self.assertEqual([], reference_violations(template, core))
             a.write_text("from geometry_woodworking import contract\n", encoding="utf-8")
