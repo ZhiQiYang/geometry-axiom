@@ -8101,7 +8101,7 @@ function feUnderlayPaneHTML(bid) {
   if (ul) {
     const calibOn = !!fe.ulCalib;
     const npts = calibOn ? fe.ulCalib.pts.length : 0;
-    html += `<section class="calibration-task" aria-labelledby="calibrationTitle"><h3 id="calibrationTitle">校準尺寸</h3>` +
+    html += `<div data-underlay-controls><section class="calibration-task" aria-labelledby="calibrationTitle"><h3 id="calibrationTitle">校準尺寸</h3>` +
       ReferenceWorkspace.statusHTML(bid, false) +
       `<button class="btn calibration-start" type="button" id="ulCalibStart"${ul.locked ? " disabled" : ""}>${calibOn ? "重新選取兩點" : "在底圖上選取兩點"}</button>` +
       `<div class="calibration-points${npts === 2 ? " ready" : ""}"><span>第一點 <b>${npts > 0 ? "已選取" : "待選取"}</b></span><span>第二點 <b>${npts > 1 ? "已選取" : "待選取"}</b></span></div>` +
@@ -8118,7 +8118,7 @@ function feUnderlayPaneHTML(bid) {
       [0, 90, 180, 270].map(r => `<option value="${r}"${ul.rot === r ? " selected" : ""}>${r}°</option>`).join("") +
       `</select></label></div>` +
       `<div class="kv"${ReferenceWorkspace.context().sources.get(ul.sourceId)?.meta.type === "application/pdf" ? " hidden" : ""}><span>比例尺</span><b id="ulScale">${ul.mmPerPx.toFixed(4)} mm/px</b></div>` +
-      (window.RoomCollectionWorkspace?.roomForBoundary(bid) ? "" : `<button class="btn" type="button" id="ulRemove">移除目前底圖</button>`) + `</details>`;
+      (window.RoomCollectionWorkspace?.roomForBoundary(bid) ? "" : `<button class="btn" type="button" id="ulRemove">移除目前底圖</button>`) + `</details></div>`;
   }
   html += window.RoomCollectionWorkspace?.roomForBoundary(bid) ? RoomCollectionWorkspace.paneHTML(bid) : RoomOutlineWorkspace.paneHTML(bid) + ReferenceWorkspace.paneHTML(bid) + (window.RoomCollectionWorkspace?.paneHTML(bid) || "");
   html += `<details class="ref-section rd-source-group" id="rdSourceGroup" open><summary>來源與補資料</summary>${window.ReconstructionWorkspace?.paneHTML(bid) || ""}</details>`;
