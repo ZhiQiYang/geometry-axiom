@@ -35,7 +35,7 @@ window.SpaceModelWorkspace = (() => {
   dialog.setAttribute("aria-labelledby", "smTitle");
   dialog.innerHTML = `
     <header class="sm-header"><div class="sm-brand"><span class="sm-mark" aria-hidden="true">▱</span><div><h1 id="smTitle">空間建模 <span id="smVersion">正在確認建模服務</span></h1></div></div><button id="smClose" class="sm-button sm-close" type="button" aria-label="返回畫布">返回畫布</button></header>
-    <nav class="sm-source-actions" aria-label="選擇建模來源"><button id="smTryTimberFrame" class="sm-button" type="button">試用角材骨架範例</button><button id="smTryRectangle" class="sm-button" type="button">試用矩形範例</button><button id="smTryLShape" class="sm-button" type="button">試用 L 形範例</button><button id="smUseCurrent" class="sm-button" type="button">使用目前面</button><button id="smLibrary" class="sm-button sm-library-button" type="button">已建立空間 <span id="smModelCount">0</span></button></nav>
+    <nav class="sm-source-actions" aria-label="選擇建模來源"><button id="smTryTimberFrame" class="sm-button" type="button">試用角材骨架範例</button><button id="smTryRectangle" class="sm-button" type="button">試用矩形範例</button><button id="smTryLShape" class="sm-button" type="button">試用 L 形範例</button><button id="smUseCurrent" class="sm-button" type="button">使用目前面</button><button id="smLibrary" class="sm-button sm-library-button" type="button">已建立空間 <span id="smModelCount" aria-live="polite">載入中</span></button></nav>
     <ol class="sm-steps" aria-label="建立空間的三個步驟"><li data-sm-step="1"><span>1</span><div><strong>選擇來源</strong><small>從平面輪廓或既有面開始</small></div></li><li data-sm-step="2"><span>2</span><div><strong>補齊幾何資料</strong><small>明確指定高度、邊界與厚度</small></div></li><li data-sm-step="3"><span>3</span><div><strong>預覽並建立</strong><small>核對各面，保存到專案</small></div></li></ol>
     <div class="sm-mobile-tabs" role="tablist" aria-label="建模工作區"><button id="smTabPreview" role="tab" aria-selected="true" type="button">3D 預覽</button><button id="smTabSetup" role="tab" aria-selected="false" type="button">設定與建立</button></div>
     <div id="smMain" class="sm-layout" data-tab="preview">
@@ -945,10 +945,19 @@ window.SpaceModelWorkspace = (() => {
     }catch(e){if(seq===state.sequence){state.phase="error";state.previewRevision=-1;message(e.message,"error");}}
     finally{updateActions();}
   }
+  let libraryReadSignature = "";
+  function syncModelReadPresentation() {
+    const read=ReferenceWorkspace.getModelReadState?.() || {phase:"ready",message:""};
+    if(libraryReadSignature!==JSON.stringify(read))sectionProfileLibraryList();
+  }
   function sectionProfileLibraryList() {
     const list = $("smLibraryList"), models = ReferenceWorkspace.getSpaceModels?.() || [], runs = window.SectionProfileWorkspace?.runCount || 0;
-    $("smModelCount").textContent = String(models.length + runs);
-    if ($("spaceModelCount")) $("spaceModelCount").textContent = String(models.length + runs);
+    const read=ReferenceWorkspace.getModelReadState?.() || {phase:"ready",message:""};
+    libraryReadSignature=JSON.stringify(read);
+    const count=read.phase==="loading"?"載入中":read.phase==="unavailable"?"未載回":String(models.length+runs);
+    $("smModelCount").textContent=count;
+    if($("spaceModelCount"))$("spaceModelCount").textContent=count;
+    list.setAttribute("aria-busy",String(read.phase==="loading"));
     // A late profile read must not replace saved-model cards or their open source inspectors.
     for (const button of list.querySelectorAll("[data-sp-open-run]")) button.closest(".sm-model-card")?.remove();
     list.querySelector(".sm-library-empty")?.remove();
@@ -962,7 +971,9 @@ window.SpaceModelWorkspace = (() => {
           close(); SectionProfileWorkspace.open(profile, run).catch(error => toast(error.message));
         };
       }
-    } else if (!models.length) list.innerHTML = '<div class="sm-library-empty"><h3>還沒有建立空間</h3><p>選一個範例，核對預覽後按「建立空間」，它就會出現在這裡。</p><button class="sm-button sm-primary" data-sm-library-trial type="button">試用矩形範例 →</button></div>';
+    }
+    if(read.phase!=="ready")list.insertAdjacentHTML("beforeend",'<div class="sm-library-empty" role="status"><h3>'+(read.phase==="loading"?"正在載入 3D 模型…":"3D 模型尚未載回")+'</h3><p>'+esc(read.message)+'</p></div>');
+    else if (!models.length && !runs) list.innerHTML = '<div class="sm-library-empty"><h3>還沒有建立空間</h3><p>選一個範例，核對預覽後按「建立空間」，它就會出現在這裡。</p><button class="sm-button sm-primary" data-sm-library-trial type="button">試用矩形範例 →</button></div>';
   }
   function refreshReconstructionSummaries() {
     const summary=id=>window.ReconstructionWorkspace?.reviewSummary?.(id)||'';
@@ -1076,8 +1087,9 @@ window.SpaceModelWorkspace = (() => {
   window.addEventListener("space-models-changed",refresh);
   window.addEventListener("face-projections-changed",projectionChanged);
   $("btnSpaceModelTrial")?.addEventListener("click",()=>openExample());$("btnSpaceModels")?.addEventListener("click",openLibrary);
-  window.addEventListener("project-info-changed",()=>{invalidateLiveSource();refreshReconstructionSummaries();});
+  window.addEventListener("project-info-changed",()=>{invalidateLiveSource();refreshReconstructionSummaries();syncModelReadPresentation();});
   window.addEventListener("geometry-definition-changed",()=>invalidateLiveSource(true));
+  syncModelReadPresentation();
   probeCapabilities();
   if(["#space-model-v1","#timber-space-v1"].includes(location.hash)) { const deadline=Date.now()+30000; const autoOpen=()=>{if(connection.phase==="ready")openExample(location.hash==="#timber-space-v1"?"timber-frame":"rectangle");else if(Date.now()<deadline)setTimeout(autoOpen,150);};setTimeout(autoOpen,0); }
   return {openCurrentFace,openReconstruction,openLibrary,openExample,close,refresh,snapshotRecord,authorizeSnapshotSchedule,selectSnapshotTimber,snapshot:()=>({phase:state.phase,sourceKind:state.source?.kind||null,reconstructionRecordId:state.reconstruction?.recordId||null,resultSummary:state.result?copy(state.result.summary):null,createdId:state.createdId,editingId:state.editing?.record.id||null,supportsTimbers,supportsProfileRuns,timberCandidates:copy(state.source?.timbers||[]),profileRunCandidates:copy(state.source?.profileRuns||[]),profileUnavailable:state.source?.profileUnavailable||0,stale:state.previewRevision!==state.revision,previewRevision:state.previewRevision,inputRevision:state.revision,viewer:state.viewer?.getState()||null})};

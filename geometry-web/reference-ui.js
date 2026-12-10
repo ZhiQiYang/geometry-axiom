@@ -604,14 +604,16 @@ async function openDatumManager() {
       const p = document.createElement('p'); p.textContent = `線 ${g.id} → 基準 ${g.datum}／面 ${g.surface} · ${g.segments.length ? `可見 ${g.segments.length} 段` : '目前不可見，定義仍保留'}`; guides.append(p);
     }
   };
-  const submit = async command => {
+  const submit = async (command, notice = () => '') => {
     const feedback = find('datum-feedback'); feedback.textContent = '正在驗證…';
     if (dialog.dataset.busy === 'true') return;
     dialog.dataset.busy = 'true';
     const buttons = [...dialog.querySelectorAll('button')].map(b => [b, b.disabled]); buttons.forEach(([b]) => b.disabled = true);
     try {
+      if (typeof command === 'function') command = await command();
+      if (!command) return;
       const result = await api(`line ${command}`);
-      feedback.textContent = result.ok ? '已儲存。所有引用已重新驗證。' : result.error || '變更未套用';
+      feedback.textContent = result.ok ? `已儲存。所有引用已重新驗證。${notice()}` : result.error || '變更未套用';
       if (result.ok) { await refreshActive(); if (oc.edit) await feAfterChange(); }
       await reload();
     } catch (error) { feedback.textContent = error.message; }
@@ -628,8 +630,25 @@ async function openDatumManager() {
   };
   find('datum-form').onsubmit = event => { event.preventDefault(); submit(`datum ${find('datum-id').value} ${find('datum-axis').value.toLowerCase()} ${find('datum-expression').value}`); };
   find('datum-attach-form').onsubmit = async event => { event.preventDefault();
-    const ids = await apiRequest('newid');
-    if (ids.ok) submit(`guide ${ids.guide} ${find('datum-surface').value} datum ${find('datum-select').value}`);
+    const surface = find('datum-surface').value, datum = find('datum-select').value;
+    const context = ReferenceWorkspace.context(), token = ReferenceWorkspace.getProjectState().contextToken;
+    const owned = () => dialog.isConnected && dialog.open && ReferenceWorkspace.context() === context && ReferenceWorkspace.getProjectState().contextToken === token;
+    // 公理層未規定同一承載面不得重複引用同一 datum（D6／D6c／I7a），核心也接受；只提示，不阻擋（決策包 2026-12-05 第 6 題第 1 項）。
+    // 預讀 references 只為算提示：讀不到就不帶提示、照常寫入，不因提示算不出而拒絕。
+    let notice = '';
+    await submit(async () => {
+      if (!/^\d+$/.test(surface) || !/^\d+$/.test(datum)) throw new Error('請選擇基準與承載面。');
+      let latest = null;
+      try { latest = await apiRequest('references'); } catch { latest = null; }
+      if (!owned()) return null;
+      const existing = latest?.ok && Array.isArray(latest.guides)
+        ? latest.guides.find(g => g.source === 'datum' && String(g.surface) === surface && String(g.datum) === datum) : null;
+      const ids = await apiRequest('newid');
+      if (!owned()) return null;
+      if (!ids.ok || ids.guide == null) throw new Error(ids.error || '無法取得參考線編號，未加入。');
+      if (existing) notice = `此面原已引用基準 ${datum}（參考線 ${existing.id}），已另加參考線 ${ids.guide}。`;
+      return `guide ${ids.guide} ${surface} datum ${datum}`;
+    }, () => notice);
   };
   const close = () => { if (dialog.dataset.busy === 'true') return; dialog.close(); dialog.remove(); };
   find('datum-close').onclick = close;

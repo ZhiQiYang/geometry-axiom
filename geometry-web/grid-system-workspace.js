@@ -124,6 +124,8 @@
     const owned=ReferenceWorkspace.readGridDrafts().drafts.find(d=>d.draftId===s.draftId);
     for(const ref of owned?.inputRefs||[])if(ref.lost && s.inputPins.has(pinKey(ref)))s.inputPins.get(pinKey(ref)).lost=true;
     const form=rawForm(s),hasDraft=!!owned;
+    // 決策包第 6 題第 5 項：回 main 16f64b652。D56（公理層.md:1089）原始輸入「可為空」，
+    // R54（:2737）對新建沒有「首次輸入才建立」；只有已提交目標的未改編輯不建草稿。
     if(!hasDraft&&!s.ruleDraft&&JSON.stringify(form)===s.initialRaw&&!!(s.mode==='source'?s.source:s.binding))return;
     const full=draftCapacityError(ReferenceWorkspace.readGridDrafts().drafts.length,hasDraft,F.MAX_GRID_DRAFTS);if(full)throw Error(full);
     const value=rawValue(s);ReferenceWorkspace.setGridDraft(s.draftId,value,s.contextToken);s.rawError=null;return value;

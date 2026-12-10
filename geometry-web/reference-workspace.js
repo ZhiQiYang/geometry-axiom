@@ -10,6 +10,7 @@ const ReferenceWorkspace = (() => {
   const revisions = new WeakMap(), selections = new WeakMap(), contextTokens = new WeakMap();
   const modelOperationIdentities = new WeakMap();
   let pdfLib, modal = null, busy = false, busyLabel = "", busyShort = "處理中", sequence = 0, pendingLoad = null;
+  let modelRead = null;
   let importRenderingContext = null;
   let assemblyConfirmation = null, preparingSceneLoad = false, sceneTransaction = null;
   let timberPreview = null;
@@ -278,7 +279,9 @@ const ReferenceWorkspace = (() => {
     }
     let initial={context:context(),frame:history.frame,revision:revision(context())},epoch=externalEpoch;
     const assertInitial=()=>{if(externalEpoch!==epoch || !unchanged(initial))throw new Error("檢查恢復資料期間目前專案已變更，未套用舊資料。");};
-    busy=true;busyLabel="正在檢查本分頁的恢復資料…";present();
+    const reading={context:initial.context,frame:initial.frame,message:"正在檢查本分頁的恢復資料…"};
+    modelRead=reading;
+    busy=true;busyLabel=reading.message;present();
     let preparedContext=null;
     try {
       const serviceSession=typeof connection!=="undefined"?connection.session:null;
@@ -297,7 +300,8 @@ const ReferenceWorkspace = (() => {
           // A reader's displayed world may have changed many times. Establish
           // an unknown predecessor before checking this tab's recovery package.
           history.undo=[];history.redo=[];history.group=null;history.blockCoreRedo=false;
-          history.frame={context:fresh(),ids:new Map()};contextConflict=false;sync();
+          history.frame={context:fresh(),ids:new Map()};contextConflict=false;
+          reading.context=context();reading.frame=history.frame;sync();
           initial={context:context(),frame:history.frame,revision:revision(context())};epoch=externalEpoch;
         }
       }
@@ -351,7 +355,7 @@ const ReferenceWorkspace = (() => {
       if(record.version!==1 || !session || record.session!==session){
         recoveryMessage("mismatch","先前專案與目前服務工作階段或場景不一致，未恢復附件、草稿及專案身份，也未覆寫目前場景。請開啟正確的 .gcanvas 檔案。");return {...recovery};
       }
-      const stage=label=>{busyLabel=label;present();};
+      const stage=label=>{reading.message=label;busyLabel=label;present();};
       stage("正在檢查專案完整性…");
       const loaded=await P.unpack(record.bytes,fflate);assertInitial();
       const archiveHash=await sceneFingerprint(loaded.scene);assertInitial();
@@ -391,7 +395,7 @@ const ReferenceWorkspace = (() => {
     } catch(error) {
       if(editorLease!=="owned")editorLease="unavailable";
       if(!contextConflict)recoveryMessage("unavailable","未恢復本機專案："+(error.message || "儲存空間不可用")+"目前場景未被覆寫，請開啟 .gcanvas 檔案。");return {...recovery};
-    } finally {await releaseDetachedPDFContext(preparedContext);busy=false;busyLabel="";present();if(recoveryReady)scheduleRecovery();}
+    } finally {await releaseDetachedPDFContext(preparedContext);if(modelRead===reading)modelRead=null;busy=false;busyLabel="";present();if(recoveryReady)scheduleRecovery();}
   }
   async function retryRecovery() {
     if(busy)throw new Error("請先等目前操作完成。");
@@ -423,6 +427,13 @@ const ReferenceWorkspace = (() => {
   function present() {
     const c = context();
     const state = statusText(c);
+    // The connection notice remains visible while narrow-screen drawers and
+    // editing controls are inert. Reuse it instead of adding another overlay.
+    if(typeof connection!=="undefined" && connection.phase==="loading") {
+      const read=getModelReadState(),title=document.getElementById("connectionTitle"),message=document.getElementById("connectionMessage");
+      if(title)title.textContent=read.phase==="loading"?"正在載入 3D 模型…":"正在讀取場景";
+      if(message)message.textContent=read.phase==="loading"?read.message:"連線完成後即可編輯。";
+    }
     const short = busy ? busyShort : contextConflict || editorLease==="readonly" || editorLease==="unavailable" ? "唯讀" : fe.draft?.pts?.length || fe.ulCalib?.pts?.length ? "有草稿" : c.downloaded ? "已下載" : c.dirty || !c.saved ? "未保存" : "已保存";
     document.querySelectorAll("[data-project-name]").forEach(el => { const name = c.name + ".gcanvas"; if (el.textContent !== name) { el.textContent = name; el.title = name; } });
     document.querySelectorAll("[data-project-status]").forEach(el => { if (el.textContent !== state) el.textContent = state; el.dataset.statusShort = short; el.title = state; el.setAttribute("aria-label", state); });
@@ -532,6 +543,21 @@ const ReferenceWorkspace = (() => {
     sync();
   }
   function getSpaceModels() { return JSON.parse(JSON.stringify(context().models)); }
+  function getModelReadState() {
+    // Presentation only: the committed model array stays the sole authority.
+    // A late read/finally cannot describe or clear a different context/frame.
+    const c=context();
+    if(modelRead && modelRead.context===c && modelRead.frame===history.frame)
+      return {phase:"loading",message:modelRead.message};
+    // A failed checkpoint write must keep its project warning without making
+    // already confirmed models look unreadable again.
+    if(c.provenance?.kind==="server" && !recoveryReady) {
+      if(recovery.state==="pending")return {phase:"loading",message:"正在讀取本分頁的 3D 模型…"};
+      if(["unavailable","mismatch","readonly","external","scenario-blocked"].includes(recovery.state))
+        return {phase:"unavailable",message:recovery.message};
+    }
+    return {phase:"ready",message:""};
+  }
   function getAssemblyDrafts() { return structuredClone(context().assemblyDrafts || []); }
   function readFeatureAttachment(kind, expectedContextToken) {
     P.Features.assertKind(kind);
@@ -2003,8 +2029,10 @@ const ReferenceWorkspace = (() => {
       if (!unchanged(stamp)) throw new Error("開啟專案期間目前工程已有變更，未替換目前專案；請再次開啟。");
     };
     const indicator=document.getElementById("busyIndicator"), previousHTML=indicator?.innerHTML;
+    const reading={context:stamp.context,frame:stamp.frame,message:"正在讀取專案…"};
+    modelRead=reading;
     const stage=(label,short="讀取中")=>{
-      busyLabel=label;busyShort=short;
+      reading.message=label;busyLabel=label;busyShort=short;
       if(indicator){indicator.innerHTML='<span class="busy-spinner"></span><span>'+escape(label)+'</span>';indicator.hidden=false;}
       present();setStatus(label);
     };
@@ -2021,6 +2049,7 @@ const ReferenceWorkspace = (() => {
     } catch(error) {
       setStatus("未能完成開啟專案："+(error.message || "請重試。"));throw error;
     } finally {
+      if(modelRead===reading)modelRead=null;
       busy=false;busyLabel="";busyShort="處理中";
       if(indicator){indicator.hidden=true;indicator.innerHTML=previousHTML;}
       present();scheduleRecovery();
@@ -2357,7 +2386,7 @@ const ReferenceWorkspace = (() => {
   return { getEvidenceState,getEvidenceNavigationStamp,beginNativeOperation,observeNativeRevision,readEvidenceDocument,getReferenceNavigationStamp,prepareReferencePage,commitPreparedReferencePage,validateEvidenceClosure,
     init,observe,adoptLegacy,calibrated,changed,remove,paneHTML,statusHTML,present,bindPane,active,group,context,history,
     reconstructionState,reconstructionStatusHTML,markReconstructionReviewed,documentFor,library,tracingFeatures,sourceFromFile,openSource,renderPage,preparePage,addPage,selectPage,chooseFile,fitReference,
-    addSpaceModel,updateSpaceModel,removeSpaceModel,getSpaceModels,tryLocalHistory,
+    addSpaceModel,updateSpaceModel,removeSpaceModel,getSpaceModels,getModelReadState,tryLocalHistory,
     reconstructionEdit,prepareReconstructionModel,commitReconstructionModel,
     getFaceProjection,getFaceProjections,setFaceProjection,
     readFeatureAttachment,setFeatureAttachment,prepareFeatureAttachment,commitPreparedFeatureAttachment,validateRuleCaseClosure,getRoomIntegration:()=>roomIntegration,

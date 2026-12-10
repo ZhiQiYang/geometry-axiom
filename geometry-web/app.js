@@ -2221,7 +2221,7 @@ const oc = {
   selection: [],          /* GEO-209:展示選取；多選時 sel=null，不把單物件編輯套給其中一張 */
   skeleton: null,         /* W1/A2：確認後骨架的唯讀投影（每次 renderObjects 由原生 references 重建） */
   skeletonPick: null,     /* W1/A2：所選的一支確認後角材 {kind,id,timber}；獨立於面內角材選取；任何選取變更即清除 */
-  skeletonListOpen: false, /* W1/A2：「確認後骨架」清單的展開狀態，檢查器重繪後保留 */
+  skeletonListOpen: new Map(), /* W1/A2：依專案與卡片記錄「確認後骨架」清單，檢查器重繪後保留 */
   navigationSequence: 0,  /* 暫時導航意圖；不屬於專案或 native identity */
   groupOn: { sources: true, bindings: true, structures: true },
   search: "",             /* 搜尋過濾字串 */
@@ -2310,8 +2310,8 @@ function loopsBBox(loops) {
 /* ---- 卡片 ---- */
 /* W1/A2 confirmed skeleton: every derived-host timber footprint from native
    references (length/A/B/u/v/dir/side), on the host card in host UV and on the
-   source boundary card through world coordinates (R41 board-back keeps U and
-   maps v by the structure side, so the frames, not a +1 guess, decide). */
+   source boundary card using the native sourceVSign (R41 board-back keeps U
+   and maps v by the structure side, not by an unrelated ordinary placement). */
 function emptyConfirmedSkeleton() { return { timbers: new Map(), cards: new Map() }; }
 function buildConfirmedSkeleton(surfs, timbers) {
   const out = emptyConfirmedSkeleton(), hosts = new Map(surfs.filter(s => s.derived).map(s => [s.id, s]));
@@ -2380,9 +2380,13 @@ function skeletonTechnicalHTML(sel) {
     return `<li><button type="button" class="btn" data-skeleton-member="${r.id}" aria-pressed="${pick?.id === r.id}">角材 ${r.id} · ${t.length} mm</button></li>`; }).join("");
   return `<div data-skeleton-list="${sel.kind}:${sel.id}"><div class="kv"><span>確認後骨架</span><b data-skeleton-count="${rows.length}">${rows.length} 支（唯讀）</b></div><ul class="skeleton-members">${items}</ul></div>`;
 }
-/* 「詳細資料」 keeps its open state across inspector redraws only while it holds a skeleton list. */
+/* Disclosure state is presentation-only. Typed card ids are project-local;
+   the same timber shown on its source and host cards does not share a toggle. */
+function skeletonTechnicalKey(cardKey) {
+  return JSON.stringify([ReferenceWorkspace.context().id, cardKey]);
+}
 function skeletonTechnicalOpen(sel) {
-  return oc.skeletonListOpen && oc.skeleton?.cards.get(sel.kind + ":" + sel.id)?.length ? " open" : "";
+  return oc.skeletonListOpen.get(skeletonTechnicalKey(sel.kind + ":" + sel.id)) === true && oc.skeleton?.cards.get(sel.kind + ":" + sel.id)?.length ? " open" : "";
 }
 /* Delete／Backspace on the object canvas. A picked confirmed-skeleton member is
    read-only: nothing (timber, host or card) is deleted. Returns true when handled. */
@@ -2401,7 +2405,7 @@ async function ocDeleteKey(e) {
 /* Single click on a card: select it; a hit on a confirmed-skeleton member also picks
    that member (after the selection, which clears any earlier pick). */
 function ocCardClickSelect(c) {
-  selectObject(c.kind === "space" ? "space" : c.kind, c.id, c.additive);
+  if (selectObject(c.kind === "space" ? "space" : c.kind, c.id, c.additive) === false) return;
   const pick = !c.additive && c.skeleton != null && oc.selection.length === 1 && oc.sel?.kind === c.kind && oc.sel.id === c.id
     ? { kind: c.kind, id: c.id, timber: +c.skeleton } : null;
   if (!pick) return;
@@ -2417,7 +2421,8 @@ function pickConfirmedSkeleton(kind, id, timber) {
 }
 /* The list re-renders with the inspector; keep its open state (toggle does not bubble). */
 document.addEventListener("toggle", e => {
-  if (e.target?.matches?.("#mainFaceTechnicalDetails") && e.target.querySelector("[data-skeleton-list]")) oc.skeletonListOpen = e.target.open;
+  const list = e.target?.matches?.("#mainFaceTechnicalDetails") && e.target.querySelector("[data-skeleton-list]");
+  if (list) oc.skeletonListOpen.set(skeletonTechnicalKey(list.dataset.skeletonList), e.target.open);
 }, true);
 document.addEventListener("click", e => {
   const b = e.target.closest?.("#inspectorContent [data-skeleton-member]");
@@ -7843,6 +7848,7 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
     const b = document.createElement("button"); b.type = "button"; b.className = "fl-empty"; b.textContent = copy;
     b.addEventListener("click", () => { if (tab === "grid") GridEditor.open(); else fiShowTab(tab); if (innerWidth <= 680) openPanel("right", $("workspaceToggleRight")); });
     list.appendChild(b);
+    return b;
   };
   const row = (iconTxt, name, sub, onDel) => {
     const r = document.createElement("div");
@@ -7923,7 +7929,15 @@ function renderFaceLayers(projectionDraft = feProjectionDraft()) {
     const copy = derivedCount
       ? `面 ${e.bid} 的鋪排承載面上有 ${derivedCount} 支角材 · 前往角材`
       : "此承載面沒有直屬角材 · 設定並放置";
-    emptyGroup("角材", copy, "timber");
+    const link = emptyGroup("角材", copy, "timber");
+    if (derivedCount) link.addEventListener("click", () => {
+      if (fe.fiTab !== "timber") return;
+      const view = fe.scheduleView;
+      if (view.includeDerived !== false && view.ids === null) return;
+      view.includeDerived = true;
+      view.ids = null;
+      renderFaceLayers();
+    });
   }
   {
     const view=fe.scheduleView;
@@ -10004,8 +10018,7 @@ window.addEventListener("keydown", event => {
     event.preventDefault(); event.stopImmediatePropagation(); toast(face ? "本版不提供批次刪除；請單選要刪除的角材。" : "多選僅供選取；請先單選一個物件，再編輯或刪除");
     return;
   }
-  if ((event.key === 'Delete' || event.key === 'Backspace') && face && fe.sel?.kind === 'timber' &&
-      window.BoundaryPairWorkspace?.groupFor(fe.sel.id)) {
+  if ((event.key === 'Delete' || event.key === 'Backspace') && face && fe.sel?.kind === 'timber') {
     event.preventDefault();event.stopImmediatePropagation();feDeleteTimber(fe.sel.id);
   }
 }, true);
@@ -10192,9 +10205,16 @@ function keepObjectVisible(o) {
   const width=box.w*oc.zoom,height=(oc.zoom < OC_COMPACT_ZOOM ? 40 : box.h)*oc.zoom;
   const controls=document.querySelector('.canvas-controls[aria-label="縮放控制"]');
   const controlInset=controls ? rect.bottom-controls.getBoundingClientRect().top+8 : 72;
+  /* 手機普通檢查器是浮在畫布上的底部面板。它的可見上緣與縮放列
+     同樣是取景下界；只調相機，不改卡片 canvas-pos、幾何或歷史。 */
+  const inspector=document.querySelector('body.canvas-composition.canvas-has-inspector .sidebar-right');
+  const sheet=inspector?.getBoundingClientRect();
+  const sheetInset=innerWidth<=680 && sheet?.width>0 && sheet?.height>0 &&
+    sheet.top>rect.top && sheet.top<rect.bottom && sheet.right>rect.left && sheet.left<rect.right
+    ? rect.bottom-sheet.top+8 : 0;
   // Retain the established selected-card/zoom-row separation after docking.
   // Camera panning is presentation only; card coordinates and history stay put.
-  const bottomMargin=Math.min(Math.max(margin,rect.height-height-margin),Math.max(margin,controlInset));
+  const bottomMargin=Math.min(Math.max(margin,rect.height-height-margin),Math.max(margin,controlInset,sheetInset));
   const topMargin=rect.height >= height+80+bottomMargin ? 80 : margin;
   if (left < margin) oc.panX += margin-left;
   else if(left+width > rect.width-margin) oc.panX -= Math.min(left-margin,left+width-rect.width+margin);
@@ -10209,6 +10229,9 @@ function renderInspector() {
   syncParameterEditingLayout();
   /* 右側欄使畫布變窄：剛進入參數編輯時，選中的卡不能被欄蓋住。 */
   if (!wasEditing && document.body.classList.contains("parameter-editing")) keepSelectedCardVisible();
+  /* 普通選取也會顯示手機底部面板；版面定案後讓卡片的進入鈕可見。
+     拖卡、平移與框選仍持有相機，不在手勢途中自動取景。 */
+  else if (innerWidth<=680 && !oc.card && !oc.pan && !canvasMarquee) keepSelectedCardVisible();
 }
 /* GEO-224: parameter editing (create or edit a card) puts the inspector in a right-hand column on wide screens. */
 function syncParameterEditingLayout() {
