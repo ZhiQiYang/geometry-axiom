@@ -47,12 +47,14 @@ CONTROLS = [
         'assertion': 'R187C_X_ONE_ACTUAL_USE_NOT_ZERO_OR_DUPLICATED',
     },
     {
-        'name': 'CAP-reject-history',
-        'path': 'geometry-web/framing_template_bridge.inc',
-        'before': '{ok=eng_fail("CAPACITY: full candidate exceeds existing World member/guide capacity");goto done;}',
-        'after': '{history_record(&g_world);ok=eng_fail("CAPACITY: full candidate exceeds existing World member/guide capacity");goto done;}',
-        'test': 'test_R187CAP_third_face_3_plus_8_plus_8_guides_rejected_zero_write_until_543',
-        'assertion': 'R187CAP_REJECT_ZERO_HISTORY_text',
+        # #543 landed: withdraw it (guide capacity back to 16) and the
+        # 19-guide third face must fail its named acceptance preview.
+        'name': 'CAP-withdraw-543',
+        'path': 'geometry-core/kernel/guides.h',
+        'before': '#define GEO_GUIDE_CAPACITY 128\n',
+        'after': '#define GEO_GUIDE_CAPACITY 16 /* 18-7 negative control: withdraw #543. */\n',
+        'test': 'test_R187CAP_third_face_3_plus_8_plus_8_guides_accepted_after_543',
+        'assertion': 'R187_PREVIEW_ACCEPTED',
     },
 ]
 

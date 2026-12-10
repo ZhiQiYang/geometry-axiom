@@ -138,15 +138,15 @@ class Stage1NativeRegression(unittest.TestCase):
                 # second "framing" row would count the same parameter slot twice.
                 self.assertEqual(before, flow.snapshot(), 'R187C_READS_ZERO_WRITE')
 
-    def test_R187CAP_third_face_3_plus_8_plus_8_guides_rejected_zero_write_until_543(self):
-        """Current main guide cap is 16. Update to acceptance when #543 lands.
+    def test_R187CAP_third_face_3_plus_8_plus_8_guides_accepted_after_543(self):
+        """#543 landed (guide capacity 16 -> 128): the 19-guide third face succeeds.
 
-        Three small flow-A rooms use 9 guides and succeed; rejection below is
-        specifically this 19-guide workload, not a universal third-face rule.
+        The README design requires flipping this case to expected success after
+        #543, never loosening it to "accept or reject". The valid-control phase
+        still proves the same third face previews alone; the capacity phase now
+        requires a zero-write preview, a one-step confirm and exact undo/redo.
         """
         for viewport in (1400, 390):
-            # Same third face succeeds when there is room: the later rejection
-            # cannot be attributed to its shape, IDs, panel, or X reference.
             with self.subTest(viewport=viewport, phase='valid-control'), NativeFlow(
                     self, self.binary, viewport, suffix='.valid-control') as control:
                 control.ok('line ' + LARGE_SURFACES[20])
@@ -165,22 +165,20 @@ class Stage1NativeRegression(unittest.TestCase):
                 self.assertTrue(flow.confirm(second)['ok'], 'R187CAP_SECOND_CONFIRM')
                 refs = flow.references()
                 self.assertEqual((48, 11), (len(refs['timbers']), len(refs['guides'])), 'R187CAP_TWO_ROOMS_48_AND_11')
-                before_source = flow.snapshot()
                 flow.ok('line ' + LARGE_SURFACES[20])
                 before = flow.snapshot()
-                third = flow.preview(boundary=20, on=20)
-                self.assertFalse(third['ok'], 'R187CAP_THIRD_ROOM_REJECTED_UNTIL_543')
-                self.assertEqual('NATIVE_INVALID', third['code'], 'R187CAP_NATIVE_STATUS')
-                self.assertIn('CAPACITY:', third['error'], 'R187CAP_EXPLICIT_CAPACITY_REASON')
-                self.assertEqual(before, flow.snapshot(), 'R187CAP_REJECT_ZERO_WORLD_REVISION_ID_WRITE')
+                third = self.accepted(flow, boundary=20, on=20, count=33, guides=8)
+                self.assertEqual(before, flow.snapshot(), 'R187CAP_THIRD_ROOM_PREVIEW_ZERO_WRITE')
+                confirmed = flow.confirm(third)
+                self.one_step(confirmed, before['revision'], 'R187CAP_THIRD_ROOM_ACCEPTED_AFTER_543')
                 refs = flow.references()
-                self.assertEqual((48, 11), (len(refs['timbers']), len(refs['guides'])), 'R187CAP_NO_PARTIAL_MEMBERS')
-                self.one_step(flow.command('line undo'), before['revision'], 'R187CAP_UNDO_SOURCE_ONLY')
+                self.assertEqual((81, 19), (len(refs['timbers']), len(refs['guides'])), 'R187CAP_THREE_ROOMS_81_AND_19')
+                after = flow.snapshot()
+                self.one_step(flow.command('line undo'), after['revision'], 'R187CAP_THIRD_UNDO_ONE_STEP')
                 undone = flow.snapshot()
-                self.equal_world(before_source, undone, 'R187CAP_REJECT_ZERO_HISTORY')
-                self.one_step(flow.command('line redo'), undone['revision'], 'R187CAP_REDO_SOURCE_ONLY')
-                self.equal_world(before, flow.snapshot(), 'R187CAP_REJECT_REDO_EXACT')
-
+                self.equal_world(before, undone, 'R187CAP_THIRD_UNDO_EXACT')
+                self.one_step(flow.command('line redo'), undone['revision'], 'R187CAP_THIRD_REDO_ONE_STEP')
+                self.equal_world(after, flow.snapshot(), 'R187CAP_THIRD_REDO_EXACT')
 
 if __name__ == '__main__':
     unittest.main()

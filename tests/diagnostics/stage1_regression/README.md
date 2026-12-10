@@ -11,11 +11,11 @@
 | R187A | 冷開 flow-A 後確認 15 支；一次 undo 回到 0 支、一次 redo 回到 15 支。dump、定義雜湊、配號讀值逐一回到原狀。每步 revision 加一，再耗盡原生 undo／redo 堆疊，核對只有 load 與 confirm 兩筆紀錄。 |
 | R187B | 宿主 2 的原生有效區域是 `[320,320]` 到 `[2280,1480]`，實際尺寸 1960×1160 mm。objects 卡片 bbox 等於 surfaces components 的範圍，讀取不改 World／revision／配號。 |
 | R187C | X 卡 1 欄 1 的值是 8/1 mm，唯一直接使用處是 fill 1 的 threshold。其 canvasTargets 是 boundary 1 與 host 2，15 支真 timber references 全部位於 host 2。正確計數為 1 處，不把 15 支角材膨脹成 15 或 16 處使用。 |
-| R187CAP | 本 main 的 guide 容量是 16。首面 15 支／3 guides，另加 1960×3301 面後總計 48 支／11 guides；同樣第三面需另 8 guides，預覽以 CAPACITY 拒絕，World／revision／配號／history 不變。先核對該第三面在空餘容量下能成功預覽，排除形狀或來源失效。 |
+| R187CAP | #543 已落地（guide 容量 16→128）。首面 15 支／3 guides，另加 1960×3301 面後總計 48 支／11 guides；同樣第三面另需 8 guides，現在預覽必須成功且零寫入，確認恰好一步 history，總計 81 支／19 guides，undo／redo 逐一回到原狀。先核對該第三面在空餘容量下能單獨成功預覽。 |
 
-R187CAP 是明示的 19-guide 工作量，不是「所有第三面都失敗」：三份小 flow-A 房只有
-9 guides，現行 main 可以全部建立。PR #543 落地（16→128）後，容量案例必須改成預期成功，
-不能放寬為「成功或拒絕都算過」。這裡不改核心容量，也不擴大產品行為。
+R187CAP 是明示的 19-guide 工作量。#543 落地前它以 CAPACITY 拒絕；列車三（#584 已含 #543）
+依本設計改成預期成功，不放寬為「成功或拒絕都算過」。對應的負控制改為撤回 #543
+（`GEO_GUIDE_CAPACITY` 改回 16），該測試必須在 `R187_PREVIEW_ACCEPTED` 失敗。這裡不改核心容量。
 
 R33 要求使用清單由真實引用反推；本案例的骨架經 `X → fill 1 → host 2 → 15 timbers`
 使用 X，沒有另外一個保存的「framing X 槽」。本測試同時核對 typed owner、欄位、targets
