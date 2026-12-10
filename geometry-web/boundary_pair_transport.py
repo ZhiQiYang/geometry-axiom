@@ -101,8 +101,8 @@ def request(body, ask_bridge, *, mode):
     path = None
     try:
         with tempfile.NamedTemporaryFile('wb', suffix='.json', delete=False) as stream:
-            path = Path(stream.name)
             stream.write(body)
+            path = Path(stream.name)
         return ask_bridge(f'boundary-pair-{mode} {path}')
     finally:
         if path is not None:

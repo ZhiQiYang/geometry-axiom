@@ -1816,16 +1816,15 @@ $("v3ToolbarSurf").addEventListener("change", () => {
   $("workSurf").dispatchEvent(new Event("change"));
 });
 $("btnExport").onclick = async () => {
-  let url;
-  try {
-    const r = await api("dump-deidentified");
-    if (!r.ok) throw new Error(r.error || "場景文字寫出失敗，未建立下載");
-    if (typeof r.text !== "string") throw new Error("場景文字不完整，未建立下載");
-    url = URL.createObjectURL(new Blob([r.text], { type: "text/plain;charset=utf-8" }));
-    const a = document.createElement("a");a.href=url;a.download="canvas_export.scene";a.click();
-    setStatus("已產生 canvas_export.scene 下載；請確認下載完成。");
-  } catch(error) { setStatus("✗ 匯出失敗："+(error?.message || "無法建立下載")); }
-  finally { if(url)URL.revokeObjectURL(url); }
+  const r = await api("dump-deidentified");
+  if (!r.ok) { setStatus("✗ " + (r.error || "")); return; }
+  const blob = new Blob([r.text], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "canvas_export.scene";
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus("✓ 已匯出 canvas_export.scene");
 };
 window.addEventListener("keydown", async e => {
   /* Native modal dialogs own keyboard input, including their cancel event.
@@ -7798,7 +7797,6 @@ async function feLocateScheduleTimber(id,snapshot=feTimberScheduleSnapshot()) {
   } catch(error) {toast(error.message);return false;}
 }
 async function feExportTimberSchedule() {
-  let url;
   try {
     const edit=oc.edit, context=ReferenceWorkspace.context(), view=fe.scheduleView, snapshot=feTimberScheduleSnapshot();
     const referenceData=fe.timberReferenceData,loadSeq=fe.guidesLoadSeq;
@@ -7813,11 +7811,10 @@ async function feExportTimberSchedule() {
       await feLoadGuides(); renderFaceLayers();
       throw new Error("原生來源已變更，料單已更新；請核對後再匯出。");
     }
-    const bytes=TimberSchedule.csv(snapshot,view.order);url=URL.createObjectURL(new Blob([bytes],{type:"text/csv;charset=utf-8"}));
+    const bytes=TimberSchedule.csv(snapshot,view.order),url=URL.createObjectURL(new Blob([bytes],{type:"text/csv;charset=utf-8"}));
     const a=document.createElement("a");a.href=url;a.download=`timbers-surface-${snapshot.surface}.csv`;a.click();
-    return true;
-  } catch(error) {toast("料單匯出失敗："+error.message);return false;}
-  finally {if(url)setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    setTimeout(()=>URL.revokeObjectURL(url),1000);return true;
+  } catch(error) {toast(error.message);return false;}
 }
 const faceProjectionDrafts = new WeakMap();
 function feProjectionDraft() {

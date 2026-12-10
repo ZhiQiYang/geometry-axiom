@@ -1,5 +1,24 @@
 # BACKLOG — current_geometry.c 工單庫
 
+## 2026-12-10 B570-02：#549 的 IO 片 09–15 改回 main（決策包第 13 題，PR #570 終審阻擋）
+
+- 依據：決策包第 13 題拍板「IO 片 09–15 擬條文給使用者核，或改回原樣」，本條選改回原樣，不寫新條文，`公理層.md` 未動。條文推得出的部分保留，其餘回到 main `16f64b652` 的樣子。
+- 改回（產品）：
+  - 片 09：dump 拒絕不帶 `code`，文字回到 main 的「暫存檔失敗」與「場景文字寫出失敗」（`web_bridge.c:1049`、`:1079`）；暫存關檔失敗不再另判失敗。
+  - 片 10：拿掉 `geometry-app/native/atomic_output.inc`；命令列 SVG 與桌面「匯出場景檔」回到直接寫檔，狀態列回到「✓ 已匯出 .scene」「✗ 無法寫入檔案」（`current_geometry.c:4758`、`:4760`）；橋接回覆寫不出不再停機。架構登錄同步拿掉 `atomic_output.inc` 與 `unistd.h`。
+  - 片 11：場景匯出回到「✓ 已匯出 canvas_export.scene」（`app.js:1827`）、拒絕「✗ <錯誤>」；保存失敗不另寫「✗ 專案未保存」；寫入中止、恢復資料交易、料單 CSV／裁切 CSV／參數包／做法包／來源快照 CSV／筆記／空間模型／斷面模型的下載匯出回到 main。
+  - 片 12：建模執行器暫存關檔失敗不再另判失敗（`model_base.c:516`）。
+  - 片 13：6 個 transport 回到 main 的寫入順序（寫到一半失敗時暫存檔可能殘留）。
+  - 片 14：回報視窗送出失敗回到 main 文字「寫入失敗(已暫存在瀏覽器,伺服器恢復後自動補送):」。
+  - 片 15：`scenario_verify.py` 回到片 15 之前（`991c76b2c^`）。
+- 保留（條文推得出）：
+  - 片 09 的拒絕本體：暫存寫出或讀回失敗回 `ok:false`、不帶 `text`，不回空或截斷的場景文字。R4 `公理層.md:2139–2140`「dump = World → DSL 序列化：…全部輸出，重放逐字相同」。
+  - 片 12 的 `stdout` 清空失敗以非零結束（`model_base.c:538–540`）。I31 `公理層.md:1583–1584`「整個請求失敗，不輸出冒充完整的成功包」。
+- 測試：新增 `tests/test_io_main_restore.js`（`node:io_main_restore`，11 項）鎖 main 的可見文字；`test_dump_io_contract.py` 改驗 main 形狀。撤除只驗被改回行為的 `test_atomic_output_contract.py`、`dump_close_harness.c`、`atomic_output_harness.c`、`test_write_safety.js`、`test_scenario_cleanup_contract.py` 與 canvas 段 `P5356`；`test_model_output_contract.py` 撤關檔一項（3→2）；`test_host_write_contract.py` 寫入中途一項不再驗暫存檔清除（數不變）。
+- **拿掉／合併（GEO-219）**：拿掉 IO 片帶進來的 5 種可見文字（場景匯出、專案未保存、各匯出失敗前綴、回報未能暫存、桌面匯出原檔未變更）；沒有新增入口、按鈕或常駐說明。
+- 待維護方：`node:io_main_restore`、`py:test_model_output_contract` 為 pending-ci-census，要派 `Native suite measurement` 後 `--import-suite`；內容變了但數不變的 `py:test_dump_io_contract`、`py:test_host_write_contract`、`node:derived_host_presentation` 成本要重量；架構與突變證據重產。
+- 層級：L2（未進 main）。IO 行為若之後要回來，先擬條文給使用者核（草稿 I78 不在條文內）。
+
 ## 2026-12-10 R13 B570-01：可精確換算但不可確認的頂高照列矛盾（PR #570 終審阻擋）
 
 - 現象（`98f8aabd3` 起）：底高 0 mm、高度 2700 mm 已確認，頂高世界 Z、單位已選時，未確認的 `2701` mm 擋並列差值 1 mm，但 `2700.1` mm、`270.05` cm、`100000001` mm 只標「頂高：非法值」放行，畫面沒有矛盾與差值。

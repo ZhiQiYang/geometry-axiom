@@ -513,9 +513,7 @@ int main(int argc, char **argv)
         size_t n = strlen(line); memcpy(canonical + used, line, n); used += n;
     }
     if (ferror(dump)) { free(canonical); fclose(dump); return model_error("UNSUPPORTED", "BASE_IO", "I32", "Could not read canonical scene."); }
-    if (fclose(dump) != 0) {
-        free(canonical); return model_error("UNSUPPORTED", "BASE_IO", "I32", "Could not close canonical scene.");
-    }
+    fclose(dump);
     while (used && (canonical[used - 1] == '\n' || canonical[used - 1] == '\r')) --used;
     canonical[used++] = '\n'; canonical[used] = '\0';
     ModelSources sources={0};

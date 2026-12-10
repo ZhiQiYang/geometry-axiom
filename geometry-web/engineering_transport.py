@@ -49,8 +49,8 @@ def file_request(body, ask_bridge, *, validate_scene=False, assembly=False, gene
     path = None
     try:
         with tempfile.NamedTemporaryFile('wb', suffix='.scene' if validate_scene else '.json', delete=False) as stream:
-            path = Path(stream.name)
             stream.write(body)
+            path = Path(stream.name)
         return ask_bridge(f'{command} {path}')
     finally:
         if path is not None:

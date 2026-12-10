@@ -33,18 +33,6 @@ class ModelOutputContract(unittest.TestCase):
                              'H6_MODEL_SOURCE_DIRECTORY_UNCHANGED')
             return run
 
-    def test_canonical_close_failure_refuses_success(self):
-        for neutral in (False, True):
-            with self.subTest(neutral=neutral):
-                run = self.run_output('close', neutral)
-                self.assertEqual(1, run.returncode, 'H6_MODEL_CANONICAL_CLOSE_EXIT')
-                value = json.loads(run.stdout)
-                self.assertFalse(value['ok'], 'H6_MODEL_CANONICAL_CLOSE_NOT_SUCCESS')
-                self.assertEqual('BASE_IO', value.get('code'), 'H6_MODEL_CANONICAL_CLOSE_IO')
-                self.assertTrue(value.get('message'), 'H6_MODEL_CANONICAL_CLOSE_MESSAGE')
-                self.assertNotIn('base_scene', value, 'H6_MODEL_CANONICAL_CLOSE_NO_SCENE')
-                self.assertNotIn('legacySnapshot', value, 'H6_MODEL_CANONICAL_CLOSE_NO_SNAPSHOT')
-
     def test_stdout_flush_failure_exits_nonzero(self):
         for neutral in (False, True):
             with self.subTest(neutral=neutral):

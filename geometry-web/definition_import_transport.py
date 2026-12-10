@@ -47,8 +47,8 @@ def read_request(body, ask_bridge):
     path = None
     try:
         with tempfile.NamedTemporaryFile("wb", suffix=".scene", delete=False) as stream:
-            path = Path(stream.name)
             stream.write(body)
+            path = Path(stream.name)
         return ask_bridge(f"definition-import-read {path}")
     finally:
         if path is not None:

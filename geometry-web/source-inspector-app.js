@@ -7,9 +7,9 @@
   const read=()=>apiRequest('source-inspect');
   async function readSnapshot(scene,signal){const r=await fetch('/sources/snapshot',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:scene,signal});if(!r.ok)throw Error('來源快照尚未檢查；服務能力不足。');return r.json();}
   function exportSnapshotCSV(csv,snapshot){
-    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
-    try{const link=document.createElement('a');link.href=url;link.download=`model-snapshot-${snapshot.modelId}.csv`;link.click();}
-    finally{setTimeout(()=>URL.revokeObjectURL(url),0);}
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
+    link.href=url;link.download=`model-snapshot-${snapshot.modelId}.csv`;
+    try{link.click();}finally{setTimeout(()=>URL.revokeObjectURL(url),0);}
   }
   async function navigate(n,g,{isCurrent=()=>true,beginNavigation=()=>true}={}){
     const id=Number(n.id);

@@ -502,16 +502,15 @@
 
     function exportNotes() {
       if (!bundle) return;
-      let url, a;
-      try {
-        const text = serializeNotes(bundle, currentNotes());
-        url = URL.createObjectURL(new Blob([text], { type: 'application/json' })); downloads.add(url);
-        a = el('a'); a.href = url; a.download = 'geometry-case-notes-' + new Date().toISOString().slice(0, 10) + '.json';
-        root.append(a); a.click();
-        // A download click cannot prove that the file was saved. Retain the unload warning.
-        report('已準備本機筆記 JSON 下載。請確認下載完成；重新整理或關閉網頁後不保留工作階段筆記。');
-      } catch (error) { report('無法匯出筆記：' + error.message, true); }
-      finally { a?.remove();if(url)setTimeout(() => { URL.revokeObjectURL(url); downloads.delete(url); }, 1000); }
+      let text;
+      try { text = serializeNotes(bundle, currentNotes()); }
+      catch (error) { report('無法匯出筆記：' + error.message, true); return; }
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' })); downloads.add(url);
+      const a = el('a'); a.href = url; a.download = 'geometry-case-notes-' + new Date().toISOString().slice(0, 10) + '.json';
+      root.append(a); a.click(); a.remove();
+      // A download click cannot prove that the file was saved. Retain the unload warning.
+      setTimeout(() => { URL.revokeObjectURL(url); downloads.delete(url); }, 1000);
+      report('已準備本機筆記 JSON 下載。請確認下載完成；重新整理或關閉網頁後不保留工作階段筆記。');
     }
     function showCase(c) {
       selectedCase = c; clearPanes(); renderList(); main.replaceChildren(); main.scrollTop = 0;

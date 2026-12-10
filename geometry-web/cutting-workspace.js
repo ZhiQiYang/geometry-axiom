@@ -46,7 +46,7 @@
  function open({workspace,references,scope,scopes,locate}){
   activeDialog?.remove();
   const host={state:()=>({...workspace.getProjectState(),context:workspace.context()}),settings:()=>workspace.readFeatureAttachment(Settings.KIND),references,
-   download:csv=>{const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));try{const a=document.createElement('a');a.href=url;a.download='cutting-plan.csv';a.click();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}}};
+   download:csv=>{const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='cutting-plan.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}};
   if(!activeSession)activeSession=createSession(host);else Object.assign(activeSession.host,host);
   const session=activeSession;for(const selected of scopes||[scope])session.addScope(selected);const contextToken=workspace.getProjectState().contextToken;
   let draft=copy(host.settings()||Settings.empty()),baseSettings=Settings.canonical(draft),edited=false,calculating=false;

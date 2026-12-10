@@ -61,14 +61,6 @@
           "layers": [
             "H"
           ],
-          "name": "unistd.h",
-          "purpose": "POSIX getpid() for the H6 atomic_output.inc same-directory temporary output name; exact platform header, not available to K/W"
-        },
-        {
-          "language": "c",
-          "layers": [
-            "H"
-          ],
           "name": "windows.h",
           "purpose": "Exact existing application platform/process header; not available to K/W"
         },

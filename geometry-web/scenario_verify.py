@@ -21,7 +21,6 @@ import subprocess
 import sys
 import tempfile
 import threading
-import time
 
 import space_modeling
 import model_carrier_store
@@ -202,48 +201,12 @@ def _source_receipt(path, *, base=False):
     return info.fingerprint
 
 
-def _linux_process_identity(pid):
-    """Read identity, including names containing spaces or closing parentheses."""
-    try:
-        raw = (Path("/proc") / str(pid) / "stat").read_text(encoding="utf-8", errors="replace")
-    except (FileNotFoundError, ProcessLookupError):
-        return None
-    try:
-        fields = raw.rsplit(") ", 1)[1].split()
-        if int(raw.split(" ", 1)[0]) != pid:
-            raise ValueError("process namespace mismatch")
-        return {"pid": pid, "state": fields[0], "group": int(fields[2]),
-                "session": int(fields[3]), "start": int(fields[19])}
-    except (IndexError, ValueError) as error:
-        raise OSError("Cannot identify the owned native process.") from error
-
-
-def _live_owned_group(process, owner):
-    """Observe only this call's Linux session/group; never signal scanned PIDs."""
-    leader = _linux_process_identity(process.pid)
-    if leader is not None and leader["start"] != owner["start"]:
-        raise OSError("Owned native process-group identity was reused.")
-    members = []
-    for entry in Path("/proc").iterdir():
-        if not entry.name.isdigit():
-            continue
-        row = _linux_process_identity(int(entry.name))
-        if (row is not None and row["group"] == owner["group"]
-                and row["session"] == owner["session"] and row["state"] not in ("Z", "X", "x")):
-            members.append(row)
-    return members
-
-
-def _stop_owned_process(process, owns_process_group=True, *, owner=None, timeout=5):
+def _stop_owned_process(process, owns_process_group=True):
     """Stop only this verifier's child group, including model adapter children."""
     if not owns_process_group:
         if process.poll() is None:
             process.kill()
     elif os.name == "posix":
-        if owner is not None:
-            leader = _linux_process_identity(process.pid)
-            if leader is not None and leader["start"] != owner["start"]:
-                raise OSError("Owned native process-group identity was reused; refusing to signal it.")
         try:
             os.killpg(process.pid, signal.SIGKILL)
         except ProcessLookupError:
@@ -252,7 +215,7 @@ def _stop_owned_process(process, owns_process_group=True, *, owner=None, timeout
         # Child trees belong to this call; never address an existing live bridge.
         try:
             subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
-                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout, check=False)
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5, check=False)
         except (OSError, subprocess.TimeoutExpired):
             process.kill()
 
@@ -271,43 +234,6 @@ def _run_bounded(command, payload, *, cwd, timeout, output_limit=None, allowed_e
     except OSError:
         _fail("SCENARIO_NATIVE_EXECUTABLE", "Cannot launch isolated verification.", status="UNSUPPORTED")
 
-    linux_group = owns_process_group and sys.platform.startswith("linux")
-    owner = None
-    cleanup_failed = threading.Event()
-    if linux_group:
-        try:
-            current = _linux_process_identity(os.getpid())
-            owner = _linux_process_identity(process.pid)
-            if (current is None or current["group"] != os.getpgrp() or current["session"] != os.getsid(0)
-                    or owner is None or owner["group"] != process.pid or owner["session"] != process.pid):
-                raise OSError("Cannot observe the owned native process namespace.")
-        except OSError:
-            cleanup_failed.set()
-    cleanup_deadline = None
-    stop_sent = False
-    cleanup_lock = threading.RLock()
-
-    def remaining():
-        nonlocal cleanup_deadline
-        with cleanup_lock:
-            if cleanup_deadline is None:
-                cleanup_deadline = time.monotonic() + 5
-            return max(0, cleanup_deadline - time.monotonic())
-
-    def stop():
-        nonlocal stop_sent
-        with cleanup_lock:
-            budget = remaining()
-            if stop_sent:
-                return
-            # SIGKILL needs no retransmission. In particular, never signal a
-            # numeric group again after its members have been reaped.
-            stop_sent = True
-            try:
-                _stop_owned_process(process, owns_process_group, owner=owner, timeout=budget)
-            except OSError:
-                cleanup_failed.set()
-
     def read(pipe, target, limit):
         try:
             while True:
@@ -316,7 +242,7 @@ def _run_bounded(command, payload, *, cwd, timeout, output_limit=None, allowed_e
                     break
                 if len(target) + len(chunk) > limit:
                     overflow.set()
-                    stop()
+                    _stop_owned_process(process, owns_process_group)
                     break
                 target.extend(chunk)
         finally:
@@ -341,41 +267,19 @@ def _run_bounded(command, payload, *, cwd, timeout, output_limit=None, allowed_e
         process.wait(timeout=timeout)
     except subprocess.TimeoutExpired:
         timed_out = True
-        stop()
+        _stop_owned_process(process, owns_process_group)
+        process.wait(timeout=5)
     finally:
         if owns_process_group and os.name == "posix":
             # The model adapter inherits the disposable worker's group. Even
             # an adapter that outlives its parent cannot survive this call.
-            stop()
-        elif process.poll() is None:
-            stop()
-        try:
-            process.wait(timeout=remaining())
-        except subprocess.TimeoutExpired:
-            cleanup_failed.set()
+            _stop_owned_process(process)
         for thread in [*readers, writer]:
-            thread.join(timeout=min(1, remaining()))
+            thread.join(timeout=1)
         if any(thread.is_alive() for thread in readers):
-            stop()
+            _stop_owned_process(process, owns_process_group)
             for thread in readers:
-                thread.join(timeout=min(1, remaining()))
-        if linux_group and owner is not None:
-            # wait() reaps only the immediate worker. Its native descendant can
-            # still be running after SIGKILL and after all pipes reached EOF.
-            # Linux provides a read-only completion barrier for our own SID/PGID.
-            # Other POSIX systems retain the existing signal/wait behavior.
-            pause = threading.Event()
-            try:
-                while _live_owned_group(process, owner):
-                    budget = remaining()
-                    if budget <= 0:
-                        cleanup_failed.set()
-                        break
-                    pause.wait(min(0.01, budget))
-            except OSError:
-                cleanup_failed.set()
-    if cleanup_failed.is_set() or process.poll() is None or any(thread.is_alive() for thread in [*readers, writer]):
-        _fail("SCENARIO_NATIVE_EXIT", "Isolated verifier cleanup did not complete within its existing budget.", status="UNSUPPORTED")
+                thread.join(timeout=1)
     if overflow.is_set():
         _fail("SCENARIO_NATIVE_CAPACITY", "Isolated verifier exceeded output capacity.", status="UNSUPPORTED")
     if timed_out:
