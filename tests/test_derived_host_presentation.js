@@ -297,9 +297,10 @@ test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   // #579 P420 124->187 (+63), P5454 +19; #543 P5091 +57; #570 P4313 +40,
   // P4314 +44, P4635 +8 (its P5356 was withdrawn in #570 itself); #580 none.
   // Train 3 (#560 line 4 stage 1) registers P5341 (52) and P5344 (23): 114/7578 -> 116/7653.
+  // Train 4 #566 (H2 02-04) registers P2053 (51), P20531 (45), P20550 (120): 116/7653 -> 119/7869.
   assert.deepEqual({sections:Object.keys(current.golden.sections).length,total:current.golden.total,
     P420:current.golden.sections.P420,P5454:current.golden.sections.P5454},
-    {sections:116,total:7653,P420:187,P5454:19},'R205D_R01_R54_CURRENT_FULL_UNION');
+    {sections:119,total:7869,P420:187,P5454:19},'R205D_R01_R54_CURRENT_FULL_UNION');
   // Explicit structural fixture counts; no measured artifact or fragment is written.
   const own=current.drivers.find(row=>row.id==='P2055');current.golden.total+=53-own.assertions;own.assertions=53;current.golden.sections.P2055=53;
   const extra=structuredClone(current.extensions[0]);extra.id='P9998';extra.assertions=2;current.extensions.push(extra);current.golden.sections.P9998=2;current.golden.total+=2;
