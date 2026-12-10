@@ -219,15 +219,16 @@ window.FramingWorkspace=(()=>{
   function isRecoveryCancel(command){return [...(active?[active.session]:[]),...retired].some(s=>s.candidate&&command===`framing-template-cancel ${s.candidate.token} ${s.ownerKey}`);}
   window.addEventListener('geometry-definition-changed',event=>{if(active?.session.pendingCommand===event.detail?.command)return;invalidate('定義來源已變更，舊候選不可確認；請取消並重新讀取來源。');});
   window.addEventListener('space-models-changed',()=>{if(active&&!active.session.current()&&!['confirming','cancelling','unknown'].includes(active.session.phase))invalidate('專案或歷史已改變，請取消並重新讀取來源。');});
-  return {open,transport,modes:framingModes,
-    close:()=>close()&&(!window.FramingBatchWorkspace||window.FramingBatchWorkspace.close()),
-    render:(...args)=>render(...args)||!!window.FramingBatchWorkspace?.render(...args),
-    invalidate:reason=>{invalidate(reason);window.FramingBatchWorkspace?.invalidate(reason);},
-    retireContext:()=>{retireContext();window.FramingBatchWorkspace?.retireContext();},
-    recoverRetired:async()=>{await recoverRetired();await window.FramingBatchWorkspace?.recoverRetired?.();},
-    settleRecovered:async(command,result)=>await settleRecovered(command,result)||!!(await window.FramingBatchWorkspace?.settleRecovered(command,result)),
-    isRecoveryCancel:command=>isRecoveryCancel(command)||!!window.FramingBatchWorkspace?.isRecoveryCancel(command),
-    activeFor:bid=>active?.session.boundaryId===Number(bid)||!!window.FramingBatchWorkspace?.activeFor(bid),
-    get pending(){return !!active&&(active.session.pending||active.dirty)||[...retired].some(s=>s.pending)||!!window.FramingBatchWorkspace?.pending;},
-    get isOpen(){return !!active||!!window.FramingBatchWorkspace?.isOpen;}};
+  // The batch workspace shares this menu and lifecycle; the single-face export
+  // site stays one literal so the shipped renderer harness can still find it.
+  const own={close,render,invalidate,retireContext,recoverRetired,settleRecovered,isRecoveryCancel},batch=()=>window.FramingBatchWorkspace;
+  {const close=()=>own.close()&&(!batch()||batch().close()),render=(...args)=>own.render(...args)||!!batch()?.render(...args);
+  const invalidate=reason=>{own.invalidate(reason);batch()?.invalidate(reason);},retireContext=()=>{own.retireContext();batch()?.retireContext();};
+  const recoverRetired=async()=>{await own.recoverRetired();await batch()?.recoverRetired?.();};
+  const settleRecovered=async(command,result)=>await own.settleRecovered(command,result)||!!(await batch()?.settleRecovered(command,result));
+  const isRecoveryCancel=command=>own.isRecoveryCancel(command)||!!batch()?.isRecoveryCancel(command);
+  return {open,close,render,invalidate,retireContext,recoverRetired,settleRecovered,isRecoveryCancel,transport,modes:framingModes,
+    activeFor:bid=>active?.session.boundaryId===Number(bid)||!!batch()?.activeFor(bid),
+    get pending(){return !!active&&(active.session.pending||active.dirty)||[...retired].some(s=>s.pending)||!!batch()?.pending;},
+    get isOpen(){return !!active||!!batch()?.isOpen;}};}
 })();
