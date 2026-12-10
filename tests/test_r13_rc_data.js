@@ -52,6 +52,14 @@ for(const kind of ['rc-column','rc-beam']){
   assert.equal(record(value).fields.top.raw,String(defaults[kind].top+1),'R13_N1_CONFLICT_RETENTION');
   const extra=clone(value);extra.records[0].fields.top.confirmation=null;
   assert.throws(()=>R.rcValues(record(extra)),undefined,'R13_N1_UNCONFIRMED_CONFLICT_NOT_ADOPTED');
+  // B570-01。D51c（公理層.md:1016）字面合法、單位已選的原字串有精確十進位值，不是整數 mm 只是不可確認；
+  // 三值矛盾（:1020）以精確值判斷、不自定容差（I63a :1931）：差 0.5 mm 照樣是 SUM_CONFLICT，不降成「尚未確認」。
+  // 精確相等的小數寫法不是矛盾，仍只因未確認而不可取值。
+  {const half=defaults[kind].top+'.5',apart=change(value,{top:{raw:half,unit:'mm'}});
+   assert.throws(()=>R.rcValues(record(apart)),e=>e.code==='SUM_CONFLICT','R13_N1_B570_01_EXACT_FRACTION_CONFLICT_BLOCKS');
+   assert.equal(record(apart).fields.top.raw,half,'R13_N1_B570_01_CONFLICT_RETENTION');
+   const equal=change(value,{top:{raw:(defaults[kind].top/10)+'.0',unit:'cm'}});
+   assert.throws(()=>R.rcValues(record(equal)),e=>e.code==='R13_RC_CONFIRMATION','R13_N1_B570_01_EXACT_EQUAL_IS_ONLY_UNCONFIRMED');}
   // D51c（公理層.md:1018）基準尚未知不得採用、不同基準不得相減；I63a（:1931）相減的位置須可比較。
   // 底高或頂高基準未知、或兩者都未知（「同為未知」不是同一基準）時，數值不合也不相減：拒絕是基準錯誤，不是 SUM_CONFLICT。
   // 條文只規定「不得採用、不得相減」，不指定錯誤碼名；這裡釘現行的基準錯誤碼 R13_DATUM_ADOPTION（自然排除 SUM_CONFLICT）。

@@ -26,6 +26,12 @@ test('R13_N1_U04 axis switch keeps focused controls raw basis and cancels only d
 test('R13_N1_U05 beam relation conflict names depth not height and retains all originals',()=>{
  const f=create('rc-beam');fill(f,'rc-beam');f.input('rdTopRaw','2801');const msg=f.e('rdPlanStatus').textContent;
  assert.match(msg,/樑底.*樑深.*樑頂/s,'R13_N1_BEAM_RELATION_VISIBLE');assert.match(msg,/人工輸入/);assert.match(msg,/1\s*mm/,'R13_N1_CONFLICT_DIFFERENCE');assert.equal(f.value.records[0].fields.top.raw,'2801');assert.equal(f.e('rdAdopt').hidden,true);
+ // B570-01：樑頂是字面合法的小數（不可確認）仍有精確值（D51c 公理層.md:1016），矛盾照列（:1020），差值照精確值寫出（I63a :1931、:1937）。
+ f.input('rdTopRaw','2800.25');
+ assert.equal(f.e('rdPlanStatus').textContent,'關係：樑底＋樑深＝樑頂。樑底 2539 mm（人工輸入）＋樑深 261 mm（人工輸入）＝2800 mm，與樑頂 2800.25 mm（人工輸入）不符；樑頂－（樑底＋樑深）的實際差值為 0.25 mm。請核對三欄原件；不自動選擇或覆蓋任何一欄。','R13_N1_B570_01_BEAM_EXACT_FRACTION_CONFLICT_TEXT');
+ assert.equal(f.value.records[0].fields.top.raw,'2800.25','R13_N1_B570_01_BEAM_RAW_RETAINED');
+ const c=create('rc-column');fill(c,'rc-column');c.input('rdTopRaw','279.95');c.change('rdTopUnit','cm');
+ assert.equal(c.e('rdPlanStatus').textContent,'關係：底高＋高度＝頂高。底高 -20 mm（人工輸入）＋高度 2820 mm（人工輸入）＝2800 mm，與頂高 2799.5 mm（人工輸入）不符；頂高－（底高＋高度）的實際差值為 -0.5 mm。請核對三欄原件；不自動選擇或覆蓋任何一欄。','R13_N1_B570_01_COLUMN_EXACT_FRACTION_CONFLICT_TEXT');
 });
 test('R13_N1_U06 raw flush IME failed save and history keep visible uncommitted text',()=>{
  const f=create('rc-column');f.e('rdXRaw').value='待量';f.UI.flush();assert.equal(f.value.records[0].fields.x.raw,'待量','R13_N1_RC_FOCUSED_RAW_FLUSH');

@@ -213,10 +213,11 @@ test('R13_E1_SCOPE missing or unreviewed fields are explicit and confirmed top i
   assert.equal(review.scope[0].checks[0].value,2700);assert.ok(!review.scope[0].uses.some(use=>use.field==='top'),'R13_E1_TOP_NEVER_SUPPLIES_SETTING');
   assert.ok(!Object.hasOwn(saved.input.settings,'top'),'R13_E1_PRODUCER_TOP_UNCHANGED');
   const bad=input(value,{top:'2701'});rejection(()=>R.plan(bad,id),'R13_E1_CONTRADICTORY_TOP_BLOCKED');
-  // D51a / D51b / R58b: an invalid observation is retained and explicitly omitted;
-  // it is not a third comparable value and cannot veto the confirmed bottom/height subset.
+  // D51a / D51b / R58b: an observation that cannot be parsed has no value (D51c 公理層.md:1016); it is retained and
+  // explicitly omitted, is not a third comparable value and cannot veto the confirmed bottom/height subset.
+  // 字面合法但不可確認的值（2700.1、100000001…）有精確值，屬下方 B570-01 的矛盾組，不在這裡。
   for(const [raw,code] of [['?','EXACT_DECIMAL_LITERAL'],['非法頂高','EXACT_DECIMAL_LITERAL'],['2,700','EXACT_DECIMAL_LITERAL'],
-      ['2700.1','EXACT_INTEGER_MM'],['1e3','EXACT_DECIMAL_LITERAL'],['100000001','EXACT_DOMAIN']]){
+      ['1e3','EXACT_DECIMAL_LITERAL'],['abc','EXACT_DECIMAL_LITERAL'],[' ','EXACT_DECIMAL_LITERAL']]){
     const invalid=input(value,{top:raw}),before=clone(invalid);let subset;
     assert.doesNotThrow(()=>{subset=R.plan(invalid,id);},'R13_549_15_INVALID_TOP_DEFINED_SUBSET '+raw);
     assert.deepEqual(invalid,before,'R13_549_15_RAW_AND_CONFIRMATIONS_UNCHANGED');
@@ -250,6 +251,42 @@ test('R13_E1_SCOPE missing or unreviewed fields are explicit and confirmed top i
     assert.throws(()=>R.plan(conflict,id),error=>error.code==='SUM_CONFLICT','R13_549_15_COMPARABLE_CONFLICT_BLOCKED');
     assert.deepEqual(conflict,before,'R13_549_15_CONFLICT_PRESERVES_ALL_VALUES');
   }
+  // B570-01。D51c（公理層.md:1016）以精確十進位值換算：字面合法、單位已選的原字串有精確值，只是不可確認作幾何入值
+  // （不是整數 mm，或超出 D1 範圍）。D51c（:1020）三個已提供值矛盾時保留三者、列出矛盾並阻擋相關採用；
+  // I63a（:1931）只以精確值檢查相容性，不自定容差。所以它照樣參與「底高＋高度＝頂高」的精確比較：
+  // 差 0.1 mm 與差 1 mm 同樣是矛盾，不能改列「非法值」放行。寫入端（plan、makeReview）與讀取端（validate、verifyReviews）一致。
+  const topInput=(raw,unit,kind='world-z')=>R.edit(value,{type:'edit',id,fields:{top:{raw,unit,basis:{...basis('top'),kind}}}});
+  const donor=input(value,{top:'?'}),savedDonor=model(donor),donorReceipt=await R.makeReview(donor,id,savedDonor);
+  for(const [raw,unit,code] of [['2700.1','mm','EXACT_INTEGER_MM'],['270.05','cm','EXACT_INTEGER_MM'],['100000001','mm','EXACT_DOMAIN'],
+      ['-0.5','mm','EXACT_INTEGER_MM'],['2699.9','mm','EXACT_INTEGER_MM'],['-100000001','mm','EXACT_DOMAIN'],
+      // 浮點會把這個差當成 0（2700.00000000000000001 與 2700 是同一個 double）；精確值仍是矛盾。
+      ['2700.00000000000000001','mm','EXACT_INTEGER_MM']]){
+    const conflict=topInput(raw,unit),before=clone(conflict),tag=' '+raw+' '+unit;
+    assert.throws(()=>R.plan(conflict,id),error=>error.code==='SUM_CONFLICT','R13_B570_01_EXACT_UNCONFIRMABLE_TOP_CONFLICT_BLOCKED'+tag);
+    await assert.rejects(()=>R.makeReview(conflict,id,savedDonor),error=>error.code==='SUM_CONFLICT','R13_B570_01_WRITER_MAKES_NO_REVIEW'+tag);
+    assert.deepEqual(conflict,before,'R13_B570_01_CONFLICT_PRESERVES_ALL_VALUES'+tag);
+    assert.equal(record(conflict).fields.top.raw,raw,'R13_B570_01_RAW_NOT_ROUNDED'+tag);
+    assert.throws(()=>confirm(conflict,'top'),error=>error.code===code,'R13_B570_01_UNCONFIRMABLE_TOP_STILL_CANNOT_CONFIRM'+tag);
+    // 讀取端：修正前的寫入端對這筆資料產出的核對列（頂高列為非法值）不能開；它其實與另兩值矛盾。
+    const filed=clone(conflict),scope=clone(donorReceipt.scope[0]);
+    scope.snapshot=clone(record(conflict));scope.revision=scope.snapshot.revision;scope.omitted=[{field:'top',reason:'invalid-value',detail:code}];
+    filed.reviews.push({...clone(donorReceipt),scope:[scope]});
+    assert.throws(()=>R.validate(filed),error=>error.code==='SUM_CONFLICT','R13_B570_01_READER_REJECTS_CONFLICT_FILED_AS_INVALID'+tag);
+    await assert.rejects(()=>R.verifyReviews(filed,[savedDonor]),error=>error.code==='SUM_CONFLICT','R13_B570_01_READER_DOES_NOT_OPEN_CONFLICT_FILED_AS_INVALID'+tag);
+  }
+  // 精確相等不是矛盾：小數寫法或 cm 只要精確等於底高＋高度，維持原行為（未確認列需複核；可確認為 2700）。
+  for(const [raw,unit] of [['2700.0','mm'],['270.0','cm'],['+2700.000','mm'],['270','cm']]){
+    const equal=topInput(raw,unit),tag=' '+raw+' '+unit;let subset;
+    assert.doesNotThrow(()=>{subset=R.plan(equal,id);},'R13_B570_01_EXACT_EQUAL_TOP_NOT_CONFLICT'+tag);
+    assert.deepEqual(subset.omitted,[{field:'top',reason:'needs-review',detail:'unconfirmed'}],'R13_B570_01_EXACT_EQUAL_TOP_STAYS_NEEDS_REVIEW'+tag);
+    const checked=R.plan(confirm(equal,'top'),id);
+    assert.deepEqual(checked.checks.map(row=>row.value),[2700],'R13_B570_01_EXACT_EQUAL_TOP_CONFIRMS_2700'+tag);
+    assert.equal(checked.completeness,'selected-scope-reviewed','R13_B570_01_EXACT_EQUAL_TOP_FULL_SCOPE'+tag);
+  }
+  // 單位未選（R58 :2801 不假設為 mm）或基準未知（D51c :1018 不同基準不得相減；I63a :1931 相減的位置須可比較）時無從比較：
+  // 同一個 2700.1 維持不擋，逐欄列出原因。
+  assert.deepEqual(R.plan(topInput('2700.1',null),id).omitted,[{field:'top',reason:'needs-review',detail:'unit-unconfirmed'}],'R13_B570_01_UNIT_UNSELECTED_NOT_COMPARED');
+  assert.deepEqual(R.plan(topInput('2700.1','mm','unknown'),id).omitted,[{field:'top',reason:'invalid-value',detail:'EXACT_INTEGER_MM'}],'R13_B570_01_UNKNOWN_BASIS_NOT_SUBTRACTED');
 });
 
 test('R13_E1_SCOPE_FORGERY review completeness, omitted reasons and top confirmation cannot be forged',async()=>{
@@ -788,4 +825,40 @@ test('R13_I63C_ROW_RELATIONS every adopted row lists contradictions; only relate
   //     條文只規定「不得採用、不得相減」，不指定錯誤碼名；這裡沿用 7n 寫法釘現行的基準錯誤碼 R13_DATUM_ADOPTION。
   {let v=R.edit(R.empty(),{type:'create',name:'甲'});v=fill(v,'rd-1',{bottom:0,height:2700,top:9999},undefined,{bottom:'unknown'});
     await assert.rejects(()=>R.makeReview(v,'rd-1',modelOf(null)),error=>error.code==='R13_DATUM_ADOPTION','R13_I63C_WRITER_UNKNOWN_BOTTOM_MISMATCH_IS_BASIS_ERROR');}
+  // 7p. B570-01。D51c（:1016）字面合法、單位已選的原字串有精確十進位值，不可確認（非整數 mm、超出 D1 範圍）也照樣是「已提供值」；
+  //     I63a（:1931）只以精確值檢查相容性，不自定容差。讀取端與寫入端共用同一判斷（D51c :1020）：
+  //     僅核對來源、只供牆厚的列逐欄列矛盾；供底高或高度的列整份拒絕。只把頂高列成非法值、放過另兩欄的核對列不能開。
+  const unconfirmedTop=(value,id,raw,unit)=>R.edit(value,{type:'edit',id,fields:{top:{raw,unit,basis:{kind:'world-z',note:''}}}});
+  for(const [raw,unit,code] of [['2700.1','mm','EXACT_INTEGER_MM'],['270.05','cm','EXACT_INTEGER_MM'],['100000001','mm','EXACT_DOMAIN'],['-0.5','mm','EXACT_INTEGER_MM']]){
+    const near=unconfirmedTop(two({bottom:0,height:2700,top:2700,wallThickness:120},{bottom:0,height:2700,wallThickness:120}),'rd-2',raw,unit);
+    const first=row(near,'rd-1',['bottom','height','wallThickness'],['top'],[]),filedTop={field:'top',reason:'invalid-value',detail:code},tag=' '+raw+' '+unit;
+    await opens(review(near,[first,row(near,'rd-2',[],['wallThickness'],[clash('bottom'),clash('top'),clash('height')])]),saved,'R13_B570_01_SOURCE_ONLY_EXACT_CONTRADICTION_LISTED'+tag);
+    assert.equal(near.records[1].fields.top.raw,raw,'R13_B570_01_SOURCE_ONLY_RAW_KEPT'+tag);
+    assert.throws(()=>R.validate(review(near,[first,row(near,'rd-2',[],['bottom','height','wallThickness'],[filedTop])])),
+      error=>error.code==='R13_REVIEW_COMPLETENESS','R13_B570_01_SOURCE_ONLY_CONFLICT_NOT_FILED_AS_INVALID'+tag);
+    await opens(review(near,[row(near,'rd-1',['bottom','height'],['top','wallThickness'],[]),row(near,'rd-2',['wallThickness'],[],[clash('bottom'),clash('top'),clash('height')])]),
+      saved,'R13_B570_01_WALL_ROW_EXACT_CONTRADICTION_LISTED'+tag);
+    assert.throws(()=>R.validate(review(near,[row(near,'rd-2',['bottom','height','wallThickness'],[],[filedTop])])),
+      error=>error.code==='SUM_CONFLICT','R13_B570_01_RELATED_SUPPLY_EXACT_CONTRADICTION_BLOCKED'+tag);
+  }
+  // 7q. 精確相等不是矛盾：未確認的高度 2700.5 與頂高 2700.5（底高 0）在精確值下相符，兩欄各自列非法值（不可確認），不列矛盾；
+  //     改寫成矛盾的核對列反而不能開。小數值不是一律算矛盾。
+  {let exact=two({bottom:0,height:2700,top:2700,wallThickness:120},{bottom:0,wallThickness:120});
+    exact=R.edit(exact,{type:'edit',id:'rd-2',fields:{height:{raw:'2700.5',unit:'mm',basis:{kind:'distance',note:''}}}});exact=unconfirmedTop(exact,'rd-2','270.05','cm');
+    const first=row(exact,'rd-1',['bottom','height','wallThickness'],['top'],[]),odd=field=>({field,reason:'invalid-value',detail:'EXACT_INTEGER_MM'});
+    await opens(review(exact,[first,row(exact,'rd-2',[],['bottom','wallThickness'],[odd('top'),odd('height')])]),saved,'R13_B570_01_EXACT_EQUAL_FRACTIONS_NOT_CONTRADICTION');
+    assert.throws(()=>R.validate(review(exact,[first,row(exact,'rd-2',[],['wallThickness'],[clash('bottom'),clash('top'),clash('height')])])),
+      error=>error.code==='R13_REVIEW_COMPLETENESS','R13_B570_01_EXACT_EQUAL_FRACTIONS_NOT_LISTED_AS_CONTRADICTION');}
+  // 7r. RC 柱、RC 樑走同一判斷：頂高／樑頂是字面合法的小數時，僅核對來源的列同樣逐欄列矛盾。
+  {let column=R.edit(clone(clashed),{type:'create',kind:'rc-column',name:'小數柱'});
+    column=unconfirmedTop(fill(column,'rd-3',{x:0,y:0,width:400,depth:400,bottom:0,height:2531}),'rd-3','2531.5','mm');
+    const first=row(column,'rd-1',['bottom','height','wallThickness'],['top'],[]);
+    await opens(review(column,[first,row(column,'rd-3',[],['x','y','width','depth'],[clash('bottom'),clash('top'),clash('height')])]),saved,'R13_B570_01_RC_COLUMN_EXACT_CONTRADICTION_LISTED');
+    assert.throws(()=>R.validate(review(column,[first,row(column,'rd-3',[],['x','y','width','depth','bottom','height'],[{field:'top',reason:'invalid-value',detail:'EXACT_INTEGER_MM'}])])),
+      error=>error.code==='R13_REVIEW_COMPLETENESS','R13_B570_01_RC_COLUMN_CONFLICT_NOT_FILED_AS_INVALID');
+    let beam=R.edit(clone(clashed),{type:'create',kind:'rc-beam',name:'小數樑'});beam=R.edit(beam,{type:'edit',id:'rd-3',axis:'x'});
+    beam=unconfirmedTop(fill(beam,'rd-3',{start:0,end:3000,center:0,width:300,depth:600,bottom:2000},undefined,{start:'world-x',end:'world-x',center:'world-y'}),'rd-3','260.05','cm');
+    await opens(review(beam,[first,row(beam,'rd-3',[],['start','end','center','width'],[clash('depth'),clash('bottom'),clash('top')])]),saved,'R13_B570_01_RC_BEAM_EXACT_CONTRADICTION_LISTED');
+    assert.throws(()=>R.validate(review(beam,[first,row(beam,'rd-3',[],['start','end','center','width','depth','bottom'],[{field:'top',reason:'invalid-value',detail:'EXACT_INTEGER_MM'}])])),
+      error=>error.code==='R13_REVIEW_COMPLETENESS','R13_B570_01_RC_BEAM_CONFLICT_NOT_FILED_AS_INVALID');}
 });

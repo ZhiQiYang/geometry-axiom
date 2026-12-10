@@ -134,6 +134,23 @@ test('R13 three provided heights visibly list their conflict, sources, relation 
   assert.equal(f.e('rdAdopt').disabled,true,'R13_CONFLICT_ADOPTION_REMAINS_BLOCKED');
   assert.equal(f.value.records[0].fields.top.raw,'2800','R13_CONFLICT_ALL_ORIGINALS_RETAINED');
   assert.equal(f.value.records[0].fields.top.confirmation,null,'R13_UNCONFIRMED_THIRD_STILL_PARTICIPATES');
+  // B570-01。D51c（公理層.md:1016）以精確十進位值換算、cm 為精確十倍 mm；D51c（:1020）列出矛盾並阻擋；
+  // I63a（:1931）不自定容差、（:1937）列出預期關係與實際差異。字面合法但不可確認的頂高照樣列矛盾，
+  // 頂高與差值以精確十進位 mm 寫出，不捨入成 0、不截斷；句型沿用上面那一句。
+  for(const [raw,unit,shown,difference] of [['2700.1','mm','2700.1','0.1'],['270.05','cm','2700.5','0.5'],['100000001','mm','100000001','99997301'],
+      ['-0.5','mm','-0.5','-2700.5'],['2699.999','mm','2699.999','-0.001'],['2701.0','mm','2701','1'],
+      ['2700.00000000000000001','mm','2700.00000000000000001','0.00000000000000001']]){
+    f.input('rdTopRaw',raw);f.change('rdTopUnit',unit);
+    assert.equal(f.e('rdPlanStatus').textContent,`關係：底高＋高度＝頂高。底高 0 mm（人工輸入）＋高度 2700 mm（人工輸入）＝2700 mm，與頂高 ${shown} mm（人工輸入）不符；頂高－（底高＋高度）的實際差值為 ${difference} mm。請核對三欄原件；不自動選擇或覆蓋任何一欄。`,'R13_B570_01_EDITOR_EXACT_CONFLICT_TEXT '+raw+' '+unit);
+    assert.equal(f.e('rdAdopt').disabled,true,'R13_B570_01_EDITOR_CONFLICT_ADOPTION_BLOCKED '+raw+' '+unit);
+    assert.deepEqual([f.value.records[0].fields.top.raw,f.value.records[0].fields.top.unit],[raw,unit],'R13_B570_01_EDITOR_ORIGINAL_RETAINED');
+  }
+  // 精確相等（2700.0 mm、270.0 cm）不是矛盾：維持可帶入的已定子集提示。解析不出值的字串與未選單位也維持不擋。
+  for(const [raw,unit] of [['2700.0','mm'],['270.0','cm'],['2,700','mm'],['abc','mm'],['2700.1','']]){
+    f.input('rdTopRaw',raw);f.change('rdTopUnit',unit);
+    assert.equal(f.e('rdPlanStatus').textContent,'本筆仍有待補或待核對欄位；在建模頁明選「只建立已定資料」後，才能建立條件結果。','R13_B570_01_EDITOR_NO_CONFLICT_TEXT '+raw+' '+unit);
+    assert.equal(f.e('rdAdopt').disabled,false,'R13_B570_01_EDITOR_NO_CONFLICT_ADOPTABLE '+raw+' '+unit);
+  }
 });
 test('R13 blocked raw flush preserves the exact editor text when the pane is rebound',()=>{
   const f=fixture();f.click('rdAdd');f.input('rdHeightRaw','2500');
@@ -454,6 +471,13 @@ test('R13_I63C_ROW_RELATIONS saved-model status lists each row\'s pending and co
     assert.equal(f.R.reviewStatus(gone,gone.reviews[0]),'missing');
     assert.match(f.UI.reviewSummary('display-model'),clash,'R13_I63A_MISSING_SUMMARY_KEEPS_SNAPSHOT_DIFFERENCE');
     assert.doesNotMatch(f.UI.reviewSummary('display-model'),/rd-2/,'R13_I63A_MISSING_SUMMARY_NAMES_FROM_SNAPSHOT');}
+  // B570-01：頂高是字面合法的小數（不可確認、未確認）時同樣是矛盾列；摘要照精確十進位 mm 寫出頂高與差值（D51c :1016；I63a :1931、:1937）。
+  {let fraction=fill(R.edit(structuredClone(room),{type:'create',kind:'rc-column',name:'小數柱'}),'rd-2',{bottom:0,height:2531});
+    fraction=R.edit(fraction,{type:'edit',id:'rd-2',fields:{top:{raw:'253.15',unit:'cm',basis:basis('top')}}});
+    const scope=row(fraction,'rd-2',[],[],[['x'],['y'],['width'],['depth'],['bottom','clash'],['top','clash'],['height','clash']]);
+    fraction.reviews[0].scope.push(scope);fraction.reviews[0].completeness='defined-subset';f.value=fraction;
+    assert.doesNotThrow(()=>f.R.validate(fraction),'R13_B570_01_FRACTION_CLASH_FIXTURE_VALID');
+    assert.match(f.UI.reviewSummary('display-model'),/。小數柱矛盾，關係：底高＋高度＝頂高。底高 0 mm（人工輸入）＋高度 2531 mm（人工輸入）＝2531 mm，與頂高 2531\.5 mm（人工輸入）不符；頂高－（底高＋高度）的實際差值為 0\.5 mm$/,'R13_B570_01_SUMMARY_EXACT_FRACTION_DIFFERENCE');}
   // RC 樑沿用樑的關係名稱（D51c :1020「樑頂＝樑底＋樑深」），差值可為負。
   {let beam=fill(R.edit(structuredClone(room),{type:'create',kind:'rc-beam',name:'核對樑'}),'rd-2',{depth:600,bottom:2000,top:2500});
     beam.reviews[0].scope.push(row(beam,'rd-2',[],[],[['start'],['end'],['center'],['width'],['depth','clash'],['bottom','clash'],['top','clash']]));
