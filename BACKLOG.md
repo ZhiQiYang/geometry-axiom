@@ -86,6 +86,13 @@
 - [#509](https://github.com/ZhiQiYang/geometry-axiom/issues/509) 的其他World容量須單獨處理：固定main的boundary／placement／guide／grid各16、RC32；角材512不解除輔助線限制。[#543](https://github.com/ZhiQiYang/geometry-axiom/pull/543) head `b749e9ad8b1f7773008f772ed2319c3a2db1a1ed` 的16→128整合仍L2，取代 [#526](https://github.com/ZhiQiYang/geometry-axiom/pull/526)，未進main。
 - R05全文採納沿革依 [11/29查核](https://github.com/ZhiQiYang/geometry-axiom/issues/47#issuecomment-7243940997)、[#538](https://github.com/ZhiQiYang/geometry-axiom/pull/538) head `6b8f562679d93546efc891765ec8f51c2ed3b28b` 的12/02 J8紀錄及待採入 [#540](https://github.com/ZhiQiYang/geometry-axiom/pull/540)；#472診斷與U1料單接線不等於跨表示去重App全鏈。本文件不提高實作優先序或修改公理。
 
+## 2026-12-08 issue #209：試擺逾時後恢復第一片（送審候選）
+
+- 舊 T／P 從 `c788e9cb` 重定基底到指定 main `16f64b652`，只處理當前 `grid-trial-query` 的明示重試及取消。I8／I8a、D9／D57、I37／I68、R32／R54／R56 的逐條界線、未實作項目與原始證據見 [第一片核對紀錄](tests/evidence/issue209-trial-recover-20261209/README.md)。公理層保持原件。
+- **合併（GEO-219）**：把失敗後原需「離開工作區 → 全域重新連線 → 重開／改輸入才觸發查詢」的操作合成目前試擺錯誤區內的一次明示重試。新增按鈕僅在傳輸失敗時顯示，沿用原狀態段落，成功、容量／來源拒絕與未啟用時隱藏；沒有刪除現有控制或另建常駐操作列。鍵盤沿既有返回／取消流程保留原始草稿，不另建取消入口。
+- 重試前重用既有草稿 pin 與來源本體核對；驗證 await 期間取消／改輸入不再送舊查詢。沒有自動重取來源、改綁、清除 lost／orphan、放寬期限或重送正式修改。
+- 本片僅為 L2 送審範圍；未合併、不升為 L3／L4／L5。原 P78 自然逾時根因仍未確認，#209 的其他時間型失敗未在本片閉合。
+
 ## 2026-11-29 R03 W7：單一直樑第一片（ChatGPT T／P 候選）
 
 - issue #507 W7，交付到 #205。開工 main `f9c911cb17028e1fac633f15a0823f839de00ede`；T／P 疊在 Z2 #497 `39a7217d76c6003460fe31f77d857eb6b4ac2b6d`。產品新增 `flat-ceiling/7`，限定明設水平完成面、單一直通樑、無孔矩形與原第二片固定治具偏好；分開判板層／木層，低面逐支維持 /2，高面取原生 R41 兩分量生成，先沿 RC 貼料再承接跨內通長主支。規則、PF-5／R13 介面與未採納的後續轉角政策見 [R03-BEAM-W7.md](geometry-web/docs/R03-BEAM-W7.md)。
