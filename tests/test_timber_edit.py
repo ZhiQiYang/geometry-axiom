@@ -422,9 +422,14 @@ class TimberEditNative(unittest.TestCase):
         self.line('spec temporary 1')
         self.line('undo')
         self.assertEqual(before[0], self.snapshot()[0])
-        stale = self.preview([self.create(recipe)])
-        self.assertFalse(stale['ok'], killer('recipe-revision-bound'))
+        # Under the exclusive preview policy (#562 H4-01) a held candidate makes
+        # any second preview return PENDING before the recipe is examined. The
+        # expired token is therefore judged first; its rejected confirm releases
+        # the candidate, so the stale recipe below reaches the recipe check.
         self.assertFalse(self.command('timber-edit-confirm ' + str(pending['preview']['token']))['ok'])
+        stale = self.preview([self.create(recipe)])
+        self.assertNotEqual('PENDING', stale.get('code'), 'R11_C06_STALE_RECIPE_REACHES_RECIPE_CHECK')
+        self.assertFalse(stale['ok'], killer('recipe-revision-bound'))
         self.assertEqual(before[0], self.snapshot()[0])
         self.assertNotEqual(before[1], self.snapshot()[1])
         self.assertFalse(self.preview([patch(0, A=direct(29))], revision=str(before[1]))['ok'])
