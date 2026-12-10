@@ -9,17 +9,24 @@
 - 原因：時間預算 `max(片負載) + 120000 + 30000 < 1200000`（R378 原式，`test_profile_balances_measured_work`）在六片下，列車四段三以後放不下。段三 head `8488669b` 的成本集六片最重 1275.9 s（逐套包絡 1422.6 s），段五之一 `e7cae92f` 包絡 1240.3 s；整疊（列車三＋段一～段五之一）的包絡總和約 7.6–7.8 M ms，六片容量上限 6 × 1050 s。改規劃、等量測都放不下。
 - 為什麼是十二不是九：整疊再加 #567 的九套（未量測，按高估每套 py 60 s／node 20 s），九片最重 1255.5 s，下界已是 1211.2 s，九片在數學上放不下；十片 1147.0 s、十一片 1076.6 s、十二片 1024.7 s。十二片在同一高估下留 175 s 餘裕。低／中估及各段單獨成本集，十二片最重都是單一最大套件加 150 s＝905.2 s，已到下界。
 - 做法：片數單一來源是 `tests/native_shards.py` 的 `CI_SHARD_COUNT`（12）；workflow 的 matrix、job 名、`max-parallel`、`--shard i/N`、`--parts N` 五處由 `NativeShardCoverage._assert_ci_native_workflow` 逐一釘住，`.github/scripts/test_evidence_workflow.py` 也讀同一個常數。測試名與反證名不寫死片數（`NSN_*`）。
+- 值本身另有獨立的釘：`test_partition_covers_actual_suite_registry_once` 斷言 `CI_SHARD_COUNT == 12`（`NSN_CI_SHARD_COUNT_PINNED`）。常數與 workflow 五處一起改成 13 時，上面的接線檢查全綠，只有這條紅（反證 `NSN_SHIFT_COUNT_WITH_WORKFLOW`）。改片數要連這一行一起改、一起審。
 - 規劃器：envelope 退路原本只在 `count == 6` 啟用，改為 `count >= ENVELOPE_GATE_MIN_SHARDS`（6）。三片／四片的凍結回放、六片歷史回放逐片不變。
 - 不變：每個 native job 35 分鐘、每片收據 `0 <= seconds < 1200`、120 s 開銷與 30 s 餘裕、coverage job 5 分鐘、反證子程序 60 秒與並行 2；所有成本收據與 `planning_upper_ms` 未動；沒有略過或停用任何測試。依據是 `決策佇列.md` 🔒 2026-11-02：拆成並行 job、不放寬時限，片數屬實作細節。
 - 歷史保留：R378 的六片 native／native-complete 區塊逐字凍結為 `HISTORICAL_SIX_NATIVE_WORKFLOW`，原 R378 具名反證改打這份 fixture；六片完整覆蓋與合成六片收據測試照跑。四片 fixture 與 R348 反證不變。
-- NSN 具名反證 14 組（全部 0/1/0）：回退六片、job 名、runner 分母、少最後一個 matrix 項、coverage `--parts N-1`、`max-parallel`、放寬 job 時限、allow-skip、只下載部分收據、常數改回 6、CI 片數少一個 suite、envelope 退路改回只限六片、規劃快取不看程式碼、收據核對拿掉 `index in seen`。
+- NSN 具名反證 24 組（全部 0/1/0）：回退六片、job 名、runner 分母、少最後一個 matrix 項、coverage `--parts N-1`、`max-parallel`、放寬 job 時限、allow-skip、只下載部分收據、常數改回 6、常數與 workflow 一起改成 13、CI 片數少一個 suite、envelope 退路改回只限六片、收據核對拿掉 `index in seen`，以及規劃快取的十組（見下節）。
 - 重複片號：原本只拿掉 `native_shard_receipts.py` 的 `index in seen` 不會讓任何測試變紅。`_assert_synthetic_receipts` 現在把第一片收據另存成最後一片的檔名，要求以「分片身分／規劃／真實退出不符」拒絕（`NSN_DUPLICATE_SHARD_RECEIPT_IDENTITY`）。
 
 ### coverage 反證加速（5 分鐘不放寬）
 
 - 片數變多後，反證子程序重複規劃真 registry，complete job 會超過 5 分鐘。做法是減少重複工作，不放寬時限、不提高並行、不刪反證。
-- 規劃快取：`native_shards._scenario_owners` 在 `PLAN_CACHE_DIR` 有值時，把結果存成檔案給其他子程序讀。鍵是規劃器程式碼指紋（從 `_scenario_owners` 出發，經 `co_names`、閉包追到的函式位元碼與常數）、片數與全部成本。只有 `native_sharding_mutation_check.py` 設定這個目錄，每次執行用自己 `--output` 下的新目錄，不跨執行、不跨 checkout；runner 與一般測試不開。
-- 不讓改壞的一輪讀到好的快取：改壞規劃器的反證會改變指紋，因此不命中；被換成 Mock 或無法雜湊的函式時直接不用快取；檔案內容與成本鍵不符或片號越界時拒用並重算。`_assert_plan_cache_isolation` 檢查這些行為，`NSN_PLAN_CACHE_IGNORE_CODE`（指紋改成常數）必須讓它變紅；另外五組改規劃器的反證，被改壞的那一輪快取命中數必須是 0（`NSN_PLAN_CACHE_MUTANT_ISOLATION`），收據記下 `plan_cache_totals`。
+- 規劃快取：`native_shards._scenario_owners` 在 `PLAN_CACHE_DIR` 有值時，把結果存成檔案給其他子程序讀。鍵包含：
+  - `native_shards.py` 整檔 bytes 的 sha256（CRLF→LF）：磁碟上的任何改動（含改預設參數）一定換鍵。
+  - 執行中的規劃器指紋：從 `_scenario_owners` 出發，經 `co_names`、閉包、`__defaults__`／`__kwdefaults__` 追到的函式位元碼與常數；不是模組全域的名稱改查 builtins，被換掉的內建函式照樣進指紋（Mock 則不用快取）。集合常數（frozenset）排序後才雜湊，鍵不隨各子程序的雜湊種子變。記憶體裡的撤回因此也換鍵。
+  - 片數與全部成本。
+- 位置：只有 `native_sharding_mutation_check.py` 設定這個目錄。它用 `plan_cache_dir(--output)`：放在系統暫存目錄（`tempfile.gettempdir()`）下、以 `--output` 路徑雜湊命名，開始時先清空，結束時由 `atexit` 刪除；不在 `--output` 底下，所以不會跟著 `native-complete-coverage` 產物上傳。runner、收據彙總、workflow 與一般測試都不設定，`PLAN_CACHE_DIR` 預設 `None`。
+- 內容校驗：檔案存 `count`、`owners`、每片各情境負載 `loads`、最大負載 `peak`。讀回時要全部成立才採用，否則拒用並重算：JSON 沒有重複的套件名（重複不會被默默合併）、`owners` 恰好是這批套件、片號都在 `0..count-1`、`count` 相符、每片負載等於成員成本和、`peak` 等於這些負載的最大值。
+- 殘餘風險：格式與內容都自洽、但比重算差的偽造分配會被採用。要證明「不劣於重算」就得重算一次，等於沒有快取，所以不做。可接受的理由：快取只在同一次反證內由同一份程式碼寫入，開始時清空、結束時刪除，正式分片路徑不讀；能寫這個目錄的人也能直接改反證程式。
+- 守門：`_assert_plan_cache_isolation` 檢查以上行為。十組快取反證各自讓它變紅：指紋改成常數、集合常數照雜湊種子順序雜湊、檔案雜湊改成常數、指紋不看預設值、不追 builtins、只驗格式不驗內容、重複套件名被合併、開始時不清空、快取放回 `--output` 底下、正式 runner 讀快取；另外五組改規劃器的反證，被改壞的那一輪快取命中數必須是 0（`NSN_PLAN_CACHE_MUTANT_ISOLATION`），收據記下 `plan_cache_totals`。
 - 收據測試：`profile_digest()` 原本在合成收據測試裡算 124 次，改成每個情境算一次再傳入。
 - 量測（本機，整疊聯集規模 519 套，in-memory 補 pending／stale，同一台機器）：九片版 775.1 s（子程序合計 1516.0 s，最慢 46.5 s）；十二片加速後 206.2 s（子程序合計 393.4 s，最慢 11.8 s）。以 CI／本機比例 0.49–0.56 換算 step 約 101–115 s，加 job 其餘約 40 s，約 141–155 s，低於 200 s。分支本身 registry 規模為 177.2 s。CI 實測以合流後 job 為準。
 

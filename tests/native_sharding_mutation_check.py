@@ -1,12 +1,16 @@
 """在CI用真覆蓋／預算測試反證：各具名撤回必須正常AssertionError紅，恢復綠。"""
 import argparse
+import atexit
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
+import tempfile
 from threading import Lock
 import time
 
@@ -158,14 +162,90 @@ if mode == 'NSN_RESTRICT_ENVELOPE_GATE_TO_SIX':
     assert source.count(anchor) == 1, 'NSN_ENVELOPE_GATE_WITHDRAWAL_SITE'
     exec(compile(source.replace(anchor, 'if count == 6:'), '<' + mode + '>', 'exec'),
          native_shards.__dict__)
-if mode == 'plan-cache-baseline' or mode == 'NSN_PLAN_CACHE_IGNORE_CODE':
+# Each value: (module, function, anchor, replacement, ...) for one exec'd
+# source edit that withdraws exactly one plan-cache guard.
+plan_cache_source_modes = {
+    # Default arguments no longer reach the fingerprint.
+    'NSN_PLAN_CACHE_IGNORE_DEFAULTS': [
+        ('native_shards', '_plan_fingerprint', 'enumerate(value.__defaults__ or ())', 'enumerate(())',
+         'sorted((value.__kwdefaults__ or {}).items())', 'sorted({}.items())')],
+    # A set literal's constant is hashed in hash-seed order again.
+    'NSN_PLAN_CACHE_SEED_DEPENDENT_KEY': [
+        ('native_shards', '_code_names',
+         "        elif isinstance(const, frozenset):\n"
+         "            # A set literal's repr follows the per-process hash seed.\n"
+         "            h.update(repr(sorted(const, key=repr)).encode())\n", '')],
+    # Names that resolve to builtins are no longer followed.
+    'NSN_PLAN_CACHE_IGNORE_BUILTINS': [
+        ('native_shards', '_plan_fingerprint', 'if n not in module and n in builtin)', 'if False)')],
+    # Only the format is checked; recorded loads/peak are trusted.
+    'NSN_PLAN_CACHE_SKIP_CONTENT_CHECK': [
+        ('native_shards', '_plan_cache_valid',
+         "return stored['loads'] == loads and stored['peak'] == max(max(load) for load in loads)",
+         'return True')],
+    # A repeated suite name collapses to its last value instead of refusing.
+    'NSN_PLAN_CACHE_ALLOW_DUPLICATE_SUITE': [
+        ('native_shards', '_plan_cache_read', ", object_pairs_hook=_unique_pairs)", ')')],
+    # The proof reuses whatever an earlier run left in its cache directory.
+    'NSN_PLAN_CACHE_KEEP_STALE': [
+        ('native_sharding_mutation_check', 'plan_cache_dir',
+         'shutil.rmtree(directory, ignore_errors=True)', 'pass')],
+    # The cache lands inside the uploaded proof directory again.
+    'NSN_PLAN_CACHE_UNDER_OUTPUT': [
+        ('native_sharding_mutation_check', 'plan_cache_dir',
+         "Path(tempfile.gettempdir()) / ('native-plan-cache-' + digest)", "Path(output) / 'plan-cache'")],
+}
+if mode == 'plan-cache-baseline' or mode.startswith('NSN_PLAN_CACHE_'):
     target = 'test_unittest_runner.NativeShardCoverage._assert_plan_cache_isolation'
     if mode == 'NSN_PLAN_CACHE_IGNORE_CODE':
         # Withdraw the code binding: every planner variant shares one key.
         native_shards._plan_fingerprint = lambda root: 'withdrawn'
+    elif mode == 'NSN_PLAN_CACHE_IGNORE_SOURCE':
+        # Withdraw the on-disk binding: editing the planner file keeps the key.
+        native_shards._planner_source_digest = lambda: 'withdrawn'
+    elif mode == 'NSN_PLAN_CACHE_PRODUCTION_READS':
+        # The production runner starts reading the proof's cache directory.
+        _run_all_path = pathlib.Path(run_all.__file__).resolve()
+        _original_runner_read = pathlib.Path.read_text
+        def runner_reads_cache(path, *args, **kwargs):
+            value = _original_runner_read(path, *args, **kwargs)
+            if path.resolve() == _run_all_path:
+                value += "\nnative_shards.PLAN_CACHE_DIR = os.environ.get('NATIVE_PLAN_CACHE')\n"
+            return value
+        pathlib.Path.read_text = runner_reads_cache
+    elif mode in plan_cache_source_modes:
+        import importlib, inspect
+        for module_name, function, *edits in plan_cache_source_modes[mode]:
+            module = importlib.import_module(module_name)
+            source = inspect.getsource(getattr(module, function))
+            for anchor, replacement in zip(edits[::2], edits[1::2]):
+                assert source.count(anchor) == 1, (mode, 'withdrawal site', anchor)
+                source = source.replace(anchor, replacement)
+            exec(compile(source, '<' + mode + '>', 'exec'), module.__dict__)
 if mode == 'NSN_REVERT_CI_COUNT_TO_SIX':
     # The single source disagrees with the live workflow's count sites.
     native_shards.CI_SHARD_COUNT = 6
+if mode == 'NSN_SHIFT_COUNT_WITH_WORKFLOW':
+    # The single source and every live workflow count site move together to
+    # 13: only the independent value pin can notice.
+    _old, _new = native_shards.CI_SHARD_COUNT, native_shards.CI_SHARD_COUNT + 1
+    _workflow_path = pathlib.Path('.github/workflows/integration-tests.yml').resolve()
+    _shift_replacements = [
+        ('shard: [' + ', '.join(str(i) for i in range(1, _old + 1)) + ']',
+         'shard: [' + ', '.join(str(i) for i in range(1, _new + 1)) + ']'),
+        ('matrix.shard }}/%d' % _old, 'matrix.shard }}/%d' % _new),
+        ('max-parallel: %d' % _old, 'max-parallel: %d' % _new),
+        ('--parts %d' % _old, '--parts %d' % _new)]
+    _original_workflow_read = pathlib.Path.read_text
+    def shifted_workflow(path, *args, **kwargs):
+        value = _original_workflow_read(path, *args, **kwargs)
+        if path.resolve() == _workflow_path:
+            for before, after in _shift_replacements:
+                assert before in value, ('NSN_SHIFT_COUNT_WITH_WORKFLOW anchor', before)
+                value = value.replace(before, after)
+        return value
+    pathlib.Path.read_text = shifted_workflow
+    native_shards.CI_SHARD_COUNT = _new
 if mode == 'r03-provenance-baseline' or mode.startswith('R03_'):
     target = 'test_unittest_runner.NativeShardCoverage.test_r03_workspace_cost_provenance'
     import native_shard_workspace as workspace
@@ -702,7 +782,8 @@ markers = ('R443_NATIVE_SWAP_REJECTED_TRIAL_CAPACITY',
            'NSN_CI_NATIVE_WORKFLOW', 'NSN_CI_SHARDS_COVER_FULL_REGISTRY',
            'NSN_ENVELOPE_GATE_EVERY_CI_COUNT', 'NSN_CI_MEASURED_RECEIPT_BUDGET',
            'NSN_CI_NATIVE_RECEIPTS_REQUIRED', 'NSN_CI_NATIVE_RECEIPT_LIMIT',
-           'NSN_PLAN_CACHE_ISOLATION', 'NSN_DUPLICATE_SHARD_RECEIPT_IDENTITY')
+           'NSN_PLAN_CACHE_ISOLATION', 'NSN_DUPLICATE_SHARD_RECEIPT_IDENTITY',
+           'NSN_CI_SHARD_COUNT_PINNED')
 row = dict(tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),
            skips=len(result.skipped), failure_ids=[case.id() for case,_ in result.failures],
            assertion_failure=all('AssertionError' in text for _,text in result.failures), removed=removed,
@@ -713,6 +794,15 @@ row = dict(tests=result.testsRun, failures=len(result.failures), errors=len(resu
 pathlib.Path(output).write_text(json.dumps(row, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 raise SystemExit(0 if result.wasSuccessful() else 1)
 '''
+
+
+def plan_cache_dir(output):
+    """NSN: an emptied plan cache for one proof run, outside the uploaded --output."""
+    digest = hashlib.sha256(str(Path(output).resolve()).encode('utf-8')).hexdigest()[:16]
+    directory = Path(tempfile.gettempdir()) / ('native-plan-cache-' + digest)
+    shutil.rmtree(directory, ignore_errors=True)
+    directory.mkdir(parents=True, exist_ok=True)
+    return directory
 
 
 def main():
@@ -728,9 +818,13 @@ def main():
     proof_started = time.monotonic()
     proof_started_at = datetime.now(timezone.utc).isoformat()
     rows = []
-    # NSN: one plan cache per proof run, never reused across runs or checkouts.
+    # NSN: one plan cache per proof run, emptied at the start, kept outside
+    # the uploaded --output, and removed when the proof ends.
+    # (atexit keeps main() a single function: R396 reads its catalog by AST.)
+    cache = plan_cache_dir(args.output)
+    atexit.register(shutil.rmtree, cache, ignore_errors=True)
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE='1', PYTHONIOENCODING='utf-8',
-               NATIVE_PLAN_CACHE=str((args.output / 'plan-cache').resolve()))
+               NATIVE_PLAN_CACHE=str(cache))
     clock_lock = Lock()
 
     def run_child(stem, mode):
@@ -839,6 +933,16 @@ def main():
         'NSN_CI_SHARD_DROP_ONE_SUITE': ('baseline', 'NSN_CI_SHARDS_COVER_FULL_REGISTRY'),
         'NSN_RESTRICT_ENVELOPE_GATE_TO_SIX': ('baseline', 'NSN_ENVELOPE_GATE_EVERY_CI_COUNT'),
         'NSN_PLAN_CACHE_IGNORE_CODE': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_IGNORE_SOURCE': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_IGNORE_DEFAULTS': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_IGNORE_BUILTINS': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_SKIP_CONTENT_CHECK': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_ALLOW_DUPLICATE_SUITE': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_KEEP_STALE': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_UNDER_OUTPUT': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_PRODUCTION_READS': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_PLAN_CACHE_SEED_DEPENDENT_KEY': ('plan-cache-baseline', 'NSN_PLAN_CACHE_ISOLATION'),
+        'NSN_SHIFT_COUNT_WITH_WORKFLOW': ('baseline', 'NSN_CI_SHARD_COUNT_PINNED'),
         'NSN_ALLOW_DUPLICATE_SHARD_INDEX': ('receipt-baseline', 'NSN_DUPLICATE_SHARD_RECEIPT_IDENTITY'),
         'R391_BROWSER_GATE_TRUE_ONLY': ('path-scope-baseline', 'R391_BROWSER_PATH_SCOPE_WIRING'),
         'R391_DROP_BROWSER_NEEDS_PATH_SCOPE': ('path-scope-baseline', 'R391_BROWSER_PATH_SCOPE_WIRING'),

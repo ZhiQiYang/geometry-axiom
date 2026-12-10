@@ -9,6 +9,7 @@
   - `.github/workflows/integration-tests.yml`：matrix 1–12、`native (i/12)`、`max-parallel 12`、`--shard i/12`、`--parts 12`。
   - `tests/test_unittest_runner.py`：五處接線由 `CI_SHARD_COUNT` 推導並釘住；R378 六片區塊凍結為 fixture；envelope 退路、規劃快取隔離、重複片號收據測試。`tests/native_sharding_mutation_check.py` 共 14 組 NSN 具名反證（81 組全 0/1/0）。
   - coverage 反證本機整疊規模 775.1 s → 206.2 s，換算 CI 約 141–155 s（5 分鐘上限不變）。
+  - 審查後續（同日）：快取鍵加入 `native_shards.py` 整檔 sha256（CRLF→LF）、函式預設值與被替換的內建函式；讀回時驗證是這批套件的合法分配且各片負載／最大負載與記錄一致；快取改放系統暫存目錄、開始清空、結束刪除，不隨產物上傳；`CI_SHARD_COUNT == 12` 獨立值釘。新增 10 組 NSN 反證（共 24 組 NSN、91 組全 0/1/0）。殘餘風險（自洽但較差的偽造分配會被採用）寫在 `tests/NATIVE-SHARDING.md`。
 - 不變：35 分鐘、1200 s 收據上限、120 s／30 s 扣除、coverage 5 分鐘、子程序 60 秒、並行 2；成本收據與 `planning_upper_ms` 未動；沒有略過測試。非 UI 變更，不涉及 UI 減重。
 - 待維護方：Mutation evidence 與 Architecture evidence 重產；若 required checks 用 `native (i/6)` 列管，要改成十二個 `native (i/12)`（未查證）。
 - 層級：L2（未進 main）。

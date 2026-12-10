@@ -7,6 +7,7 @@ import tempfile
 import unittest
 import argparse
 import ast
+import builtins
 import inspect
 from collections import Counter
 from copy import deepcopy
@@ -638,6 +639,10 @@ class NativeShardCoverage(unittest.TestCase):
                          'NSN_CI_SHARDS_COVER_FULL_REGISTRY')
         self.assertEqual(sum(map(len, ci)), len(suites), 'NSN_CI_SHARDS_COVER_FULL_REGISTRY')
         self._assert_ci_native_workflow()
+        # NSN: an independent pin on the value itself. CI_SHARD_COUNT and every
+        # workflow count site may move together and still agree with each
+        # other (checked above); changing the count must also change this line in review.
+        self.assertEqual(native_shards.CI_SHARD_COUNT, 12, 'NSN_CI_SHARD_COUNT_PINNED')
         self._assert_envelope_gate_every_ci_count()
         self._assert_rejected_trial_capacity_and_ties()
         # H7 is a current-registry contract. Keep these exact assertions out
@@ -854,6 +859,137 @@ class NativeShardCoverage(unittest.TestCase):
                 path.write_text(json.dumps({'cache-00': 0}), encoding='utf-8')
             self.assertEqual(native_shards._scenario_owners(suites, 4, profiles), first, marker)
             self.assertGreaterEqual(stats['rejected'], 1, marker + ': forged plan refused')
+            self._assert_plan_cache_binds_defaults_builtins_and_file(suites, profiles, stats, marker)
+            self._assert_plan_cache_checks_content(suites, profiles, first, stats, temp, marker)
+        self._assert_plan_cache_directory(marker)
+
+    def _assert_plan_cache_binds_defaults_builtins_and_file(self, suites, profiles, stats, marker):
+        # A changed default argument, a patched builtin and an edited planner
+        # file are different planners: none may read the stored plan.
+        # A set literal compiles to a frozenset constant whose iteration order
+        # follows the per-process hash seed; equal constants must give one key
+        # in every child process.
+        code = compile("name in {'a', 'b'}", '<plan-cache-seed>', 'eval')
+        digests = set()
+        for const in (frozenset([-1, -2]), frozenset([-2, -1])):
+            self.assertEqual(const, frozenset([-1, -2]), marker)
+            digest = hashlib.sha256()
+            native_shards._code_names(code.replace(co_consts=tuple(
+                const if isinstance(c, frozenset) else c for c in code.co_consts)), digest, set())
+            digests.add(digest.hexdigest())
+        self.assertEqual(len(digests), 1, marker + ': key follows the hash seed')
+        native_shards._scenario_owners(suites, 4, profiles)
+        hits = stats['hits']
+        self.assertEqual(native_shards._greedy_scenarios.__defaults__, ((),), marker)
+        with mock.patch.object(native_shards._greedy_scenarios, '__defaults__', (('cache-03',),)):
+            native_shards._scenario_owners(suites, 4, profiles)
+        self.assertEqual(stats['hits'], hits, marker + ': changed default argument read a stored plan')
+        original_max = builtins.max
+        with mock.patch.object(builtins, 'max', lambda *args, **kwargs: original_max(*args, **kwargs)):
+            native_shards._scenario_owners(suites, 4, profiles)
+        self.assertEqual(stats['hits'], hits, marker + ': patched builtin read a stored plan')
+        source = Path(native_shards.__file__).read_text(encoding='utf-8')
+        anchor = 'def _greedy_scenarios(costs, count, colocated=()):'
+        self.assertEqual(source.count(anchor), 1, marker)
+        with tempfile.TemporaryDirectory(prefix='native-planner-copy-') as copy_dir:
+            copy = Path(copy_dir) / 'native_shards.py'
+            copy.write_text(source, encoding='utf-8', newline='\n')
+            with mock.patch.object(native_shards, '_PLANNER_SOURCE', copy):
+                native_shards._scenario_owners(suites, 4, profiles)
+                native_shards._scenario_owners(suites, 4, profiles)
+                self.assertEqual(stats['hits'], hits + 1, marker + ': identical planner file reused')
+                # CRLF checkouts hash like LF checkouts.
+                copy.write_bytes(source.replace('\n', '\r\n').encode('utf-8'))
+                native_shards._scenario_owners(suites, 4, profiles)
+                self.assertEqual(stats['hits'], hits + 2, marker + ': CRLF planner file reused')
+                # An on-disk default edit, never loaded into memory, still misses.
+                copy.write_text(source.replace(anchor, "def _greedy_scenarios(costs, count, colocated=('cache-03',)):"),
+                                encoding='utf-8', newline='\n')
+                native_shards._scenario_owners(suites, 4, profiles)
+                self.assertEqual(stats['hits'], hits + 2, marker + ': edited planner file read a stored plan')
+
+    def _assert_plan_cache_checks_content(self, suites, profiles, first, stats, temp, marker):
+        # A well-formed file must also be a valid plan for exactly this input:
+        # every suite once, `count` parts, each recorded part load equal to its
+        # members' cost sum, and the recorded peak equal to their maximum.
+        costs = {s.name: [p[s.name] for p in profiles] for s in suites}
+        native_shards._scenario_owners(suites, 4, profiles)
+        path = Path(temp) / (native_shards._plan_cache_key(costs, 4) + '.json')
+        genuine = json.loads(path.read_text(encoding='utf-8'))
+        self.assertEqual(genuine['owners'], first, marker)
+        loads = [[sum(costs[n][r] for n, i in first.items() if i == part) for r in range(3)]
+                 for part in range(4)]
+        self.assertEqual((genuine['count'], genuine['loads'], genuine['peak']),
+                         (4, loads, max(map(max, loads))), marker + ': stored plan records its loads')
+        moved = dict(first, **{'cache-00': (first['cache-00'] + 1) % 4})
+        duplicate = json.dumps(genuine)
+        index = duplicate.index('"cache-00": ')
+        duplicate = duplicate[:index] + '"cache-00": %d, ' % moved['cache-00'] + duplicate[index:]
+        forgeries = (
+            ('suite moved to another part', json.dumps(dict(genuine, owners=moved))),
+            ('peak rewritten', json.dumps(dict(genuine, peak=genuine['peak'] - 1))),
+            ('part load rewritten', json.dumps(dict(genuine, loads=[[ms + 1 for ms in load]
+                                                                    for load in genuine['loads']]))),
+            ('wrong count', json.dumps(dict(genuine, count=5, loads=genuine['loads'] + [[0, 0, 0]]))),
+            ('suite listed twice', duplicate),
+            ('suite missing', json.dumps(dict(genuine, owners={n: i for n, i in first.items()
+                                                               if n != 'cache-00'}))),
+        )
+        for label, text in forgeries:
+            path.write_text(text, encoding='utf-8')
+            hits, rejected = stats['hits'], stats['rejected']
+            self.assertEqual(native_shards._scenario_owners(suites, 4, profiles), first, marker + ': ' + label)
+            self.assertEqual((stats['hits'], stats['rejected']), (hits, rejected + 1),
+                             marker + ': forged plan accepted (%s)' % label)
+        # The genuine file, rewritten by the recompute, is accepted again.
+        hits = stats['hits']
+        native_shards._scenario_owners(suites, 4, profiles)
+        self.assertEqual(stats['hits'], hits + 1, marker + ': genuine plan reused')
+
+    def _assert_plan_cache_directory(self, marker):
+        # The proof empties its cache at the start and keeps it out of the
+        # uploaded native-complete-coverage artifact.
+        import native_sharding_mutation_check as proof
+        workflow = (Path(__file__).parent.parent / '.github/workflows/integration-tests.yml').read_text(
+            encoding='utf-8')
+        complete = BrowserPathScopeWiring._job(workflow, 'native-complete')
+        self.assertIn("\n        run: python3 -B tests/native_sharding_mutation_check.py "
+                      "--output '${{ runner.temp }}/native-sharding-proof'\n", complete, marker)
+        upload = re.search(r'^          name: native-complete-coverage\n          path: \|\n((?:            \S.*\n)+)',
+                           complete, re.M)
+        self.assertIsNotNone(upload, marker + ': coverage upload paths')
+        with tempfile.TemporaryDirectory(prefix='native-runner-temp-') as runner_temp:
+            output = Path(runner_temp) / 'native-sharding-proof'
+            cache = proof.plan_cache_dir(output)
+            try:
+                (cache / 'stale.json').write_text('{}', encoding='utf-8')
+                self.assertEqual(proof.plan_cache_dir(output), cache, marker)
+                self.assertEqual(sorted(cache.iterdir()), [], marker + ': stale plan cache survived')
+                for line in (line.strip() for line in upload[1].splitlines()):
+                    uploaded = Path(line.replace('${{ runner.temp }}', runner_temp)).resolve()
+                    self.assertFalse(cache.resolve().is_relative_to(uploaded),
+                                     marker + ': plan cache inside uploaded ' + line)
+            finally:
+                shutil.rmtree(cache, ignore_errors=True)
+        main = inspect.getsource(proof.main)
+        for wiring in ('cache = plan_cache_dir(args.output)',
+                       'atexit.register(shutil.rmtree, cache, ignore_errors=True)',
+                       'NATIVE_PLAN_CACHE=str(cache)'):
+            self.assertIn(wiring, main, marker + ': proof wiring')
+        # Production sharding never reads a stored plan: only the proof sets
+        # the directory, and its default stays None.
+        root = Path(__file__).resolve().parent.parent
+        self.assertIn('\nPLAN_CACHE_DIR = None\n', Path(native_shards.__file__).read_text(encoding='utf-8'),
+                      marker + ': production default')
+        proof_files = {'native_sharding_mutation_check.py', 'test_unittest_runner.py'}
+        for path in sorted([*root.glob('tests/*.py'), *root.glob('tests/suites.d/*'),
+                            *root.glob('.github/workflows/*.yml'), *root.glob('.github/scripts/*.py')]):
+            if path.name in proof_files or not path.is_file():
+                continue
+            text = path.read_text(encoding='utf-8')
+            self.assertFalse('NATIVE_PLAN_CACHE' in text, marker + ': production reads plan cache: ' + path.name)
+            if path.name != 'native_shards.py':
+                self.assertFalse('PLAN_CACHE_DIR' in text, marker + ': production sets plan cache: ' + path.name)
 
     def _assert_score_sweeps_match_full_reference(self):
         # Compare the complete resulting partitions and load vectors with the
