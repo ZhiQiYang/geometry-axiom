@@ -7739,6 +7739,7 @@ async function feOpenScheduleCutting() {
     const scopes=TimberSchedule.cuttingScopes(snapshot),context=ReferenceWorkspace.context(),
       contextToken=ReferenceWorkspace.getProjectState().contextToken,session=connection.session;
     CuttingWorkspace.open({workspace:ReferenceWorkspace,references:()=>apiRequest('references'),scopes,
+      labels:CuttingWorkspace.surfaceLabels(latest),
       locate:(piece,plan)=>{
         if(ReferenceWorkspace.context()!==context||ReferenceWorkspace.getProjectState().contextToken!==contextToken||
           connection.session!==session||connection.phase!=='ready'){

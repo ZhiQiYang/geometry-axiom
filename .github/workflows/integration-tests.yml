@@ -317,6 +317,14 @@ jobs:
       - name: Run DQ-550-01 committed-binding apply wording regression
         if: matrix.suite == 'grid'
         run: node --test tests/diagnostics/dq550_01_apply_wording_vm.cjs
+      - name: Set up Node 24 for the train-3 cutting surface label regression
+        if: matrix.suite == 'timber'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Run train-3 cutting dialog derived-host surface label regression
+        if: matrix.suite == 'timber'
+        run: node --test tests/diagnostics/train3_cutting_surface_label_vm.cjs
       - name: Build current native executables
         run: npm run build
       - name: Use the supported Node version for browser diagnostics

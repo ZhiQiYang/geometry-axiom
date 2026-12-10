@@ -148,6 +148,8 @@ module.exports=async helpers=>{
     const purchase=await read("document.querySelector('#cuttingExport').textContent.trim()");
     check('V533_PURCHASE_CSV_NAME '+width,purchase==='匯出採購裁切表（精確 mm CSV）',purchase);
   }
+  // 列車三 (b)：方案表「承載面」欄對衍生宿主寫「面 1 的鋪排（承載面 M）」（D4 :124、D42 :867、D41 :851）；
+  // 直屬承載面 1 仍寫 1。CSV 的 surface_id 不變（R50 :2706），由 G2_F1 的 CSV 檢查守。
   async function calculateExact(width,phase,expected,before){
     const previous=await read("document.getElementById('cuttingStatus').textContent");await ctl('#cuttingCalculate');
     // Accept ANY changed terminal message for observation, then require
@@ -167,7 +169,7 @@ module.exports=async helpers=>{
     }
     check('G2_F1_'+phase+'_EXACT_NATIVE_IDS_HOSTS_LENGTHS '+width,
       same(result.rows.map(row=>Number(row.at(0))).sort((a,b)=>a-b),ids(expected))&&
-      result.rows.every(row=>{const t=expected.find(item=>item.id===Number(row.at(0)));return t&&Number(row.at(1))===t.geometry.surface&&Number(row.at(2))===t.geometry.length&&Number(row.at(3))===t.geometry.length;}),result);
+      result.rows.every(row=>{const t=expected.find(item=>item.id===Number(row.at(0)));return t&&row.at(1)===(t.geometry.surface===1?'1':`面 1 的鋪排（承載面 ${t.geometry.surface}）`)&&Number(row.at(2))===t.geometry.length&&Number(row.at(3))===t.geometry.length;}),result);
     check('G2_F1_'+phase+'_ZERO_WRITE '+width,same(await state(),before));
     await ctl('#cuttingDialog [aria-label="關閉裁切與採購"]');
   }
