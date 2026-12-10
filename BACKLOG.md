@@ -113,7 +113,7 @@
 ## 2026-12-02 H2 第 04 片：普通孔 Q 接續完整配方分派
 
 - 承接 #503 head `f4149b1152cfe18334fce7bc1c87e4f65340d7fd` 與必修測試分支 `618ba3e3b38347bbe3ec24cda1bd4f1f24d73ec5`；接在 H2 第 03 片 R-butt 之後，以完整 `(id, version)` profile 接上 `flat-ceiling/4`。不搬回舊分支的共享 dispatcher、oracle、正式證據或成本。
-- 本次是 issue #205 的 **L1 可套用 T／P 交付**，沒有推送或建立新 PR，尚未進 main。歷史 #503 自身為 L2，不能把其局部 Chromium 120 項回報當成這份新整合來源的 L3／L4；本輪 Chromium 明確未實跑，正式 suite census、P20550 成本、Mutation／Architecture evidence 與完整 integration 由套用端對最終來源執行原流程。
+- 原為 issue #205 的 L1 可套用 T／P 交付；之後隨 [#566](https://github.com/ZhiQiYang/geometry-axiom/pull/566) 成為實作 PR，2026-12-10 再隨 [#590](https://github.com/ZhiQiYang/geometry-axiom/pull/590)（列車四段五之一，draft）合流，**L2**，尚未進 main。歷史 #503 自身為 L2，不能把其局部 Chromium 120 項回報當成這份新整合來源的 L3／L4；本輪 Chromium 明確未實跑，正式 suite census、P20550 成本、Mutation／Architecture evidence 與完整 integration 由套用端對最終來源執行原流程。
 - 必修：Q05／Q06 精確分辨輕型單板與侵料原因；Q17 釘低側／高側／40 mm 無完整主支跨；Q05／Q07／Q13／Q15／Q16 釘專屬拒絕碼，保留精確 X、完整原生 R43 與零寫入。隔離撤回只承認實際 unittest 的具名 AssertionError 及精確失敗集合，編譯／逾時／import／其他斷言不得算 kill。
 - **拿掉／合併（GEO-219）**：普通孔併入原「面內工作」選單、共用配方／來源／預覽／確認區；此模式把原兩段來源說明合為同一段，開口用途與分類依據置於既有來源區。不新增常駐工具列、第二預覽工作區或永久操作列。
 - **拿掉／合併（GEO-219），第 02、03 片**：見上方「2026-12-10 補記 H2 第 02、03 片」各片的「拿掉／合併」條。2026-12-10 一度寫成「寫不出減項」並入 `決策佇列.md`「DQ-590-01」；同日依獨立預審撤回該題，不需使用者決定。
