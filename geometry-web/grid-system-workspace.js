@@ -578,7 +578,11 @@
     $('igZoomIn').onclick = () => zoom(s, .7); $('igZoomOut').onclick = () => zoom(s, 1/.7);
     $('igFit').onclick = () => { s.base = [0n,0n]; s.camera = homeCamera(s); drawGrid(s); };
     if(s.mode==='source')s.trial=GridTrial.mount($('igSourceForm'),{
-      view:$('igGridView'),current:()=>current(s),query:apiRequest,
+      view:$('igGridView'),current:()=>current(s),
+      // Read-only trial query (R32), not a formal preview: draft pins and
+      // source sameness gate preview/confirm only, never this query.
+      query:(command,owns)=>owns&&!owns()?Promise.resolve({ok:false,error:'試擺已取消。'}):apiRequest(command),
+      recover:async()=>{if(!current(s))return false;if(connection.phase!=='ready')await recoverConnection();return current(s)&&connection.phase==='ready';},
       redraw:()=>drawGrid(s),point:e=>cameraPoint(s,e),inPlot,
       fit:r=>{s.base=[0n,0n];const pad=Math.max(r[2]-r[0],r[3]-r[1])*.12+40;s.camera=[r[0]-pad,r[1]-pad,r[2]+pad,r[3]+pad];drawGrid(s);$('igGridView').scrollIntoView({block:'center'});}
     });
