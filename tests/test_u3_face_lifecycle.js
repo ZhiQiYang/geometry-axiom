@@ -31,7 +31,7 @@ function fixture({readonly=true,read=async()=>({ok:true,surfaces:[nativeHost()]}
     skeleton:{status:'ready',host:oldHost,members:[{...oldHost.timbers[0],host:7}]}};
   const connection={phase:'ready',session:'session',recovering:false};
   const ReferenceWorkspace={context:()=>contextKey,history:{frame},escape:String,
-    recoverLoad:async()=>true,restoreSession:async()=>{},sync(){effects.push('sync');}};
+    recoverLoad:async()=>true,restoreSession:async()=>{},recoverExclusivePreview:async()=>{},sync(){effects.push('sync');}};
   const sandbox={console,oc,fe,connection,ReferenceWorkspace,window:{},Map,Set,JSON,
     GridRuleLines:{clear(){}},ReferenceVisibility:{prune(){}},
     feSid:()=>null, // There is no ordinary placement for this D3 source boundary.

@@ -49,7 +49,7 @@ function fixture({snap = true, points = [], segments = [], calibrated = true} = 
     'feDraftSample', 'feSyncDraftMirror', 'feDraftPreviewMove',
     'cxFeSceneToVp', 'cxResolveFace', 'cxRender', 'feMove', 'fePinchRect',
     'feApplyGhostDrag', 'loopsBBox', 'fePtInLoop', 'feEdges', 'feCorners',
-    'feCurLoops', 'feRectFromMeta', 'feEdgeRect', 'feOpRect'];
+    'feCurLoops', 'feRectFromMeta', 'feEdgeRect', 'feOpRect', 'feReadonly'];
   vm.runInContext(names.map(shipped).join('\n'), context, {filename:'app.js (shipped declarations)'});
   const host = {vp, svg:node(), marks:node(), cur:node(), resolve:context.cxResolveFace};
   context.cxUI.fe = host;
@@ -243,7 +243,7 @@ function renderedHandles(zoom, width=600, height=600, menu=false) {
     facePaintScheduler:{cancel:()=>null},renderSelectionSummary(){},feRefreshLatticeViewport(){},
     GridRuleLines:{refresh(){},draw(){}},ReferenceVisibility:{update(){},visible:()=>true},
     feCalibrationPrompt(){},feUpdateBackgroundGrid(){},feFeats:()=>[],
-    feOpKind:()=> 'sub',feDrawEdgeDimensions(){},GridEditor:{draw(){}},fePlaceOverlays(){},
+    feOpKind:()=> 'sub',feDrawEdgeDimensions(){},GridEditor:{draw(){}},fePlaceOverlays(){},drawFaceSkeleton(){},
     el(tag,attrs,parent){const e=dom(tag,attrs);nodes.push(e);if(parent)parent.appendChild(e);return e;},
   });
   f.context.oc.focus={t:'face'};f.context.oc.underlays={};
