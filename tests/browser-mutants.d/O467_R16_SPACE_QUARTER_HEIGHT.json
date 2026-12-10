@@ -1,0 +1,19 @@
+{
+  "id": "O467_R16_SPACE_QUARTER_HEIGHT",
+  "case": "P1231",
+  "assertions": [
+    "R123H_HEIGHT"
+  ],
+  "meaning": "Shrink the active plan/projection pane to one quarter of the adopted drawing height.",
+  "changes": [
+    {
+      "file": "geometry-web/workspace-height.css",
+      "before": ".space-workspace-stage > .ss-pane { grid-area: 1 / 1; height: 100%; min-width: 0; }",
+      "after": ".space-workspace-stage > .ss-pane { grid-area: 1 / 1; height: 25%; min-width: 0; }"
+    }
+  ],
+  "beforeBytes": 19292,
+  "beforeSha256": "b8cf9923f530a7a1de066bd2a2072e1ed22af2a4f537fbc18b4ab29ace2c2832",
+  "afterBytes": 19291,
+  "afterSha256": "86cb60d2df8b88d106861f22a9768c0aa4dc602911b50936c6d4c945375fbd06"
+}

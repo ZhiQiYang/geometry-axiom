@@ -35,7 +35,14 @@ GENERIC_SOURCE_INDEX_KERNEL_HEAD = "81b6c388f8b73e9aaf885b1d948e5f306b77bafd"
 # remain unchanged; the full K tree still includes every file, byte and mode.
 # V1-G: apply only the reviewed #509 P guides.h hunk to the R381 tree.
 # See the I24 tree derivation in tests/diagnostics/V1-VERIFICATION.md.
-REVIEWED_KERNEL_TREE = "338958e3eb030c9fbd6fd0d29ab7ddd6d404cdf0"
+# J3/X3-1 on bbaf1df5abb66883f0e6b9417423b2a451290974 adopts the reviewed
+# neutral rectangle-section union and continuous edge-coverage API. The full
+# 61-file K tree differs only in geometry.c/geometry.h; W policy stays in W.
+# REVALIDATE_SITES and the full-tree byte/mode equality below remain unchanged.
+# Train 4 merge: the two reviewed trees combined. Against V1-G 338958e3 the
+# result differs only by the X3-1 geometry.c/geometry.h additions; against
+# X3-1 1a8864d1 it differs only by the V1-G guides.h hunk. No other K byte.
+REVIEWED_KERNEL_TREE = "22a2deaddc7c6f8e24a9db4463788d1acd3508a4"
 
 
 def _ensure_pinned_commits(*shas):
