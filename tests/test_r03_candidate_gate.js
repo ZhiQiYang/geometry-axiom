@@ -10,7 +10,7 @@ const only=process.env.GEOMETRY_R2054_GATE_CASE,cases=new Map();
 const fragment=id=>'geometry-web/cdp_sections.d/'+id+'.json';
 const encode=value=>Buffer.from(JSON.stringify(value,null,2)+'\n');
 const reads=['existsSync','lstatSync','realpathSync','readFileSync','readdirSync'];
-function view(changes){
+function rawView(changes){
   const buffers=new Map(Object.entries(changes).map(([file,raw])=>[path.join(root,file),Buffer.from(raw)]));
   const exemplar=path.join(root,'geometry-web/canvas_sections/P2054.js');
   return Object.freeze({
@@ -30,6 +30,13 @@ function view(changes){
     }
   });
 }
+// f95d0cbcc adopted P2054 (ci-capture with a cost receipt). The diagnostic
+// isolates pending peers only while P2054 is a candidate, so the candidate
+// cases below restore P2054's original 1ced3f4ac declaration in their
+// read-only view; R2054_OWN_GATE_WITH_PENDING_PEER also pins the adopted path.
+const ownFile=fragment('P2054'),ownRow=JSON.parse(fs.readFileSync(path.join(root,ownFile),'utf8'));
+const ownCandidate={[ownFile]:encode({...ownRow,assertions:0,provenance:{kind:'candidate'},cost:null})};
+const view=changes=>rawView({...ownCandidate,...changes});
 function pendingPeer(id='P00000',overrides={}){
   assert.ok(!complete.fragments.some(row=>row.id===id),'R2054_FIXTURE_NEW_PEER');
   const row={schema:'geometry-canvas-section/1',id,assertions:0,unit:2,order:{after:[],before:[]},
@@ -43,6 +50,9 @@ cases.set('R2054_OWN_GATE_WITH_PENDING_PEER',()=>{
   for(const id of ['P00000','P99999'])assert.throws(
     ()=>loadCandidateGate(root,{fileSystem:view(pendingPeer(id))}),
     /R386_CANVAS_COST_RECEIPT_REQUIRED: P2054/,'R2054_OWN_GATE_WITH_PENDING_PEER');
+  assert.equal(complete.extensions.find(row=>row.id==='P2054')?.provenance.kind,'ci-capture','R2054_OWN_ADOPTED');
+  assert.throws(()=>loadCandidateGate(root,{fileSystem:rawView(pendingPeer('P00000'))}),
+    /R386_CANVAS_COST_RECEIPT_REQUIRED: P00000$/,'R2054_ADOPTED_OWN_GATE_DOES_NOT_ISOLATE');
 });
 cases.set('R2054_COUNTED_PEER_WITHOUT_COST',()=>{
   assert.throws(()=>loadCandidateGate(root,{fileSystem:view(pendingPeer('P00000',{assertions:3}))}),

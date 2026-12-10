@@ -38,6 +38,9 @@ function fixture(options = {}) {
     ReferenceWorkspace: {
       recoverLoad: options.recoverLoad || (async () => { calls.push(['recoverLoad']); return true; }),
       restoreSession: options.restoreSession || (async () => calls.push(['restoreSession'])),
+      // H4-01 (app.js recoverConnection) recovers this tab's exclusive preview
+      // after the session restore and before the scene read.
+      recoverExclusivePreview: options.recoverExclusivePreview || (async () => calls.push(['recoverExclusivePreview'])),
       sync: () => calls.push(['sync']),
       assertAssemblyIdle: () => {},
       assertEditable: () => {},
@@ -64,6 +67,8 @@ test('successful recovery clears the previous failure only after the complete re
   assert.equal(box.connection.recovering, false);
   assert.equal(box.connection.error, '', `successful recovery kept stale error: ${box.connection.error}`);
   assert.equal(box.calls.some(row => row[0] === 'drawObjects'), true);
+  const order = box.calls.map(row => row[0]).filter(name => ['restoreSession', 'recoverExclusivePreview', 'renderObjects'].includes(name));
+  assert.deepEqual(order, ['restoreSession', 'recoverExclusivePreview', 'renderObjects']);
 });
 
 test('initial read still completes the handshake and publishes a known ready state', async () => {
