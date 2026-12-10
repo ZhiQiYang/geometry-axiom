@@ -3,7 +3,7 @@
 Companion of tests/test_y7_io_failures.py (Y7 seed 7002 case 11).  That file pins the
 `dump` reply; this one pins the second caller of the same native routine
 (`dump-deidentified`, used by the App's save handshake) and one refusal contract for every
-I/O failure of that routine: `ok:false`, `code:"IO"`, a non-empty error and no `text`
+I/O failure of that routine: `ok:false`, a non-empty error and no `text`
 field, so no caller can read an empty string as "the scene is empty".
 
 Two deterministic faults, both applied to the bridge child only; the registry-built binary
@@ -106,9 +106,10 @@ class DumpIOContract(unittest.TestCase):
                       name + ": write failure must not be reported as a successful save: "
                       + json.dumps(reply, ensure_ascii=False))
         self.assertNotIn("text", reply, "DUMP_IO_REFUSAL_HAS_NO_TEXT: " + json.dumps(reply, ensure_ascii=False))
-        self.assertEqual("IO", reply.get("code"), "DUMP_IO_REFUSAL_CODE_IS_IO: " + json.dumps(reply, ensure_ascii=False))
+        # B570-02：拒絕本體依 R4（公理層.md:2139–2140）保留；形狀回到 main，不帶 code。
+        self.assertNotIn("code", reply, "DUMP_IO_REFUSAL_MAIN_SHAPE_NO_CODE: " + json.dumps(reply, ensure_ascii=False))
         self.assertIsInstance(reply.get("error"), str, "DUMP_IO_REFUSAL_HAS_ERROR")
-        self.assertTrue(reply["error"].strip(), "DUMP_IO_REFUSAL_HAS_ERROR")
+        self.assertIn(reply["error"], ("暫存檔失敗", "場景文字寫出失敗"), "DUMP_IO_REFUSAL_MAIN_TEXT")
 
     def assert_world_untouched(self, before, after):
         self.assertIs(before.get("ok"), True)
