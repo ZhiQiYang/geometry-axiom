@@ -14,7 +14,7 @@
       "timeout": 1200
     },
     "expected": {
-      "count": 11,
+      "count": 24,
       "mode": "count",
       "unit": "test"
     },
@@ -25,6 +25,6 @@
   },
   "before_sha256": "e4ec9e8b3fc5609f4738940d23f0b9afa37f6d8eeeef3f6c41fb63187baf9f4d",
   "name": "py:test_geo261_host_placement_definition",
-  "reason": "#118 審查查證與 PR #528 兩輪同 head 審查新增的具名測試，tests/test_geo261_host_placement_definition.py 預期數 7→11（實跑 tests/run_all.py --only py:test_geo261_host_placement_definition：11 通過、0 失敗）。未改 timeout、檔案集合或執行命令。",
+  "reason": "PR #528 審查阻擋 B528-01（I33 公開 loadfile 分類）：tests/test_geo261_host_placement_definition.py 預期數 7→11（#118 審查查證與 PR #528 兩輪同 head 審查）→14（PublicLoadfileCapacity 三個具名測試，來自 78f14e808）→24（LoadfileCapacityClassification 十個具名測試）。實跑 tests/_unittest_runner.py：24 通過、0 失敗。未改 timeout、檔案集合或執行命令。",
   "schema": "geometry-native-legacy-amendment/1"
 }

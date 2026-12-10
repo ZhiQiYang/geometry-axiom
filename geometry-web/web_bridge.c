@@ -422,7 +422,7 @@ static bool app_scene_load_evaluate(void *after,GeoEvalContext *sources,void *op
 {
     (void)sources;const char *path=opaque;
     ReferencePreview *saved=malloc(sizeof *saved);
-    if(!saved){scene_error(path,0,"Cannot allocate scene import candidate");return false;}
+    if(!saved){scene_capacity_note();scene_error(path,0,"CAPACITY: Cannot allocate scene import candidate");return false;}
     memset(after,0,sizeof(World));
     *saved=g_preview;memset(&g_preview,0,sizeof g_preview);
     uint32_t serial=g_preview_serial;uint64_t revision=g_definition_revision;
@@ -458,6 +458,7 @@ static void cmd_loadfile(const char *path)
     AppWorldCandidate *transaction=app_world_candidate_create(&g_world);
     if(!transaction){fputs("{\"ok\":false,\"error\":\"Candidate memory unavailable\"}\n",stdout);return;}
     g_fs_diagnostic=FS_DIAGNOSTIC_INVALID;
+    g_scene_capacity_cause=false;
     bool loaded=app_world_candidate_evaluate(transaction,app_scene_load_evaluate,(void*)path)==GEO_CANDIDATE_OK;
     if(loaded)loaded=app_world_candidate_seal(transaction);
     if (loaded) {
@@ -476,8 +477,10 @@ static void cmd_loadfile(const char *path)
     } else {
         fputs("{\"ok\":false,\"error\":", stdout);
         js_string(scene_last_error());
-        fputs(",\"status\":",stdout);js_string(g_fs_diagnostic==FS_DIAGNOSTIC_CAPACITY?"UNSUPPORTED":"INVALID");
-        fputs(",\"code\":",stdout);js_string(g_fs_diagnostic==FS_DIAGNOSTIC_CAPACITY?"CAPACITY":"SCENE_INVALID");
+        /* I33：配置失敗的拒絕與既有的完成面容量同一個公開分類，不報成幾何 INVALID。 */
+        bool capacity=g_fs_diagnostic==FS_DIAGNOSTIC_CAPACITY||scene_capacity_refused();
+        fputs(",\"status\":",stdout);js_string(capacity?"UNSUPPORTED":"INVALID");
+        fputs(",\"code\":",stdout);js_string(capacity?"CAPACITY":"SCENE_INVALID");
         fputs("}\n", stdout);
     }
     app_world_candidate_destroy(transaction);

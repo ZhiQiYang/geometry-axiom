@@ -204,7 +204,7 @@ static bool parameter_kernel_error(const World *w,const GeoParameterError *error
     case GEO_PARAMETER_JSON:parameter_fail("I38 JSON: %s",!strcmp(error->detail,"NUL is not allowed in JSON")?"NUL is not allowed in engineering JSON":error->detail);break;
     case GEO_PARAMETER_FIELD_UNIT:parameter_fail("I38 UNIT: result unit does not match field type");break;
     case GEO_PARAMETER_COUNT_VALUE:parameter_fail("I38 COUNT: quantity must be a nonnegative integer");break;
-    case GEO_PARAMETER_MEMORY:parameter_fail("UNSUPPORTED/CAPACITY: parameter evaluation memory");break;
+    case GEO_PARAMETER_MEMORY:scene_capacity_note();parameter_fail("UNSUPPORTED/CAPACITY: parameter evaluation memory");break;
     case GEO_PARAMETER_EXACT:parameter_exact_status(error->exact);break;
     case GEO_PARAMETER_DUPLICATE_FIELD:parameter_fail("I38 DUPLICATE: field identity/name in parameter %u",id);break;
     case GEO_PARAMETER_REUSED_FIELD:parameter_fail("I38 ID: deleted field identities cannot be reused");break;

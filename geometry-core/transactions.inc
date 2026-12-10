@@ -830,7 +830,7 @@ static bool app_scene_file_line(const char *path,int line_no,char **tokens,int c
     }
     if(!ok){
         memcpy(world,frame->before,sizeof *world);
-        if(!g_scene_last_error[0])scene_error(path,line_no,"I8: invalid definition/reference; World unchanged");
+        if(!g_scene_last_error[0])scene_error_rollback(path,line_no,"I8: invalid definition/reference; World unchanged");
     }
     return ok;
 }
