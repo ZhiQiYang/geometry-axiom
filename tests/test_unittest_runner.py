@@ -488,6 +488,20 @@ class NativeShardCoverage(unittest.TestCase):
                          'H7_NEW_SUITES_EXACT_CENSUS')
         self.assertEqual(H7_ADDED_COSTS, {name: added.get(name) for name in H7_ADDED_SUITES},
                          'H7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        # V1/H1 (#543) are current-registry contracts too: same reason as H7,
+        # they stay out of the frozen 321-suite replay.
+        v1_rows = [row for row in rows if row['name'] in V1_ADDED_SUITES]
+        self.assertEqual(len(V1_ADDED_SUITES), len(v1_rows), 'V1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(V1_ADDED_ORDERS, {row['name']: row['order'] for row in v1_rows},
+                         'V1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(V1_ADDED_SUITES, set(added) & V1_ADDED_SUITES,
+                         'V1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        h1_rows = [row for row in rows if row['name'] in H1_ADDED_SUITES]
+        self.assertEqual(len(H1_ADDED_SUITES), len(h1_rows), 'H1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(H1_ADDED_ORDERS, {row['name']: row['order'] for row in h1_rows},
+                         'H1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(H1_ADDED_SUITES, set(added) & H1_ADDED_SUITES,
+                         'H1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
 
     def _assert_rejected_trial_capacity_and_ties(self):
         # Count actual scoring work, not runner seconds. Every shard is
@@ -1027,18 +1041,6 @@ class NativeShardCoverage(unittest.TestCase):
         # These positive contracts are not an ever-growing exclusion allowlist.
         rows = (native_registry.load_registry(run_all.ROOT)
                 if native_registry.active(run_all.ROOT) else [])
-        v1_rows = [row for row in rows if row['name'] in V1_ADDED_SUITES]
-        self.assertEqual(len(V1_ADDED_SUITES), len(v1_rows), 'V1_NEW_SUITES_REGISTERED_ONCE')
-        self.assertEqual(V1_ADDED_ORDERS, {row['name']: row['order'] for row in v1_rows},
-                         'V1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
-        self.assertEqual(V1_ADDED_SUITES, set(added) & V1_ADDED_SUITES,
-                         'V1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
-        h1_rows = [row for row in rows if row['name'] in H1_ADDED_SUITES]
-        self.assertEqual(len(H1_ADDED_SUITES), len(h1_rows), 'H1_NEW_SUITES_REGISTERED_ONCE')
-        self.assertEqual(H1_ADDED_ORDERS, {row['name']: row['order'] for row in h1_rows},
-                         'H1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
-        self.assertEqual(H1_ADDED_SUITES, set(added) & H1_ADDED_SUITES,
-                         'H1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
         u1_rows = [row for row in native_registry.load_registry(run_all.ROOT) if row['name'] in U1_ADDED_SUITES]
         self.assertEqual(len(U1_ADDED_SUITES), len(u1_rows), 'U1_NEW_SUITES_REGISTERED_ONCE')
         self.assertEqual(U1_ADDED_ORDERS, {row['name']: row['order'] for row in u1_rows},
