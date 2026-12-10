@@ -337,7 +337,10 @@ function historyCompletionHarness(verb){
   const context={oc:{busy:false,on:true,focus:{t:'face',id:4313},faces:[{kind:'boundary',id:4313}],spaces:[]},
     document:{body:{classList:{add:key=>classes.add(key),remove:key=>classes.delete(key)}}},
     window:{},fe:{},history,busy:false,sceneTransaction:null,preparingSceneLoad:false,pendingLoad:null,
-    nativePending:0,nativeRevision:1,nativeSession:'session-r13',connection:{phase:'ready',session:'session-r13'},
+    nativePending:0,nativeRevision:1,nativeSession:'session-r13',
+    // reference-workspace.js observeNativeRevision keeps the exact decimal text of the
+    // latest observed native revision beside the numeric copy (same session, same value).
+    nativeDefinitionRevision:'1',connection:{phase:'ready',session:'session-r13'},
     modelOperationIdentities:new WeakMap(),uuid:()=>String(++serial),context:()=>state,
     getProjectState:()=>({id:state.id,contextToken:'context-r13',revision:1}),assertModelReady(){},assertEditable(){},
     ReferenceWorkspace:{context:()=>state,historyActionLabel:()=>null,getSpaceModels:()=>state.models,
