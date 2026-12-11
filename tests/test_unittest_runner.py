@@ -141,8 +141,8 @@ R443_ADDED_ORDERS = {
     'node:face_length_overlay': 'new/node__face_length_overlay',
 }
 R443_ADDED_COSTS = {
-    'node:engineering_override_display': 120000,
-    'node:face_length_overlay': 120000,
+    'node:engineering_override_display': 5000,
+    'node:face_length_overlay': 5000,
 }
 
 W1_ADDED_SUITES = frozenset({
@@ -170,8 +170,21 @@ Z2_ADDED_ORDERS = {
     'py:test_r03_composition': 'new/py__test_r03_composition',
 }
 Z2_ADDED_COSTS = {
-    'py:test_r03_composition': 120000,
+    'py:test_r03_composition': 60000,
 }
+
+V1_ADDED_ORDERS = {
+    'py:test_v1_guide_capacity': 'new/py__test_v1_guide_capacity',
+    'py:test_v1_guide_import': 'new/py__test_v1_guide_import',
+    'py:test_x7_performance': 'new/py__test_x7_performance',
+}
+V1_ADDED_SUITES = frozenset(V1_ADDED_ORDERS)
+
+H1_ADDED_ORDERS = {
+    'py:test_reference_dump_ready': 'new/py__test_reference_dump_ready',
+    'py:test_h1_capacity_contract': 'new/py__test_h1_capacity_contract',
+}
+H1_ADDED_SUITES = frozenset(H1_ADDED_ORDERS)
 
 U1_ADDED_ORDERS = {
     'node:source_schedule_app': 'new/node__source_schedule_app',
@@ -191,10 +204,28 @@ W7_ADDED_ORDERS = {
     'py:test_r03_beam_oracle': 'new/py__test_r03_beam_oracle',
 }
 W7_ADDED_COSTS = {
-    'node:framing_beam_session': 120000,
-    'py:test_r03_beam_native': 120000,
-    'py:test_r03_beam_oracle': 120000,
+    'node:framing_beam_session': 5000,
+    'py:test_r03_beam_native': 60000,
+    'py:test_r03_beam_oracle': 60000,
 }
+
+# B570-07 replanned these eight receipts' planning_upper_ms (120000 -> 5000 or
+# 60000). The fixed offline history replayed by test_l4_native_history
+# (BASE 43d7e01f) keeps the costs as originally receipted, so a replay of that
+# fixture is judged against the original value, never against today's replan.
+B570_07_ORIGINAL_COSTS = {name: 120000 for name in (
+    'node:engineering_override_display', 'node:face_length_overlay',
+    'node:framing_beam_session', 'node:x1_existing_fill_session',
+    'py:test_r03_beam_native', 'py:test_r03_beam_oracle',
+    'py:test_r03_composition', 'py:test_x1_existing_fill')}
+_LIVE_ROOT = Path(run_all.ROOT).resolve()
+
+
+def _planned_costs(current):
+    if Path(run_all.ROOT).resolve() == _LIVE_ROOT:
+        return current
+    return {name: B570_07_ORIGINAL_COSTS.get(name, cost) for name, cost in current.items()}
+
 
 # X1-S1 (#501): the two existing-fill suites, with their adopted formal census and costs.
 X1_ADDED_SUITES = frozenset({
@@ -206,8 +237,8 @@ X1_ADDED_ORDERS = {
     'py:test_x1_existing_fill': 'new/py__test_x1_existing_fill',
 }
 X1_ADDED_COSTS = {
-    'node:x1_existing_fill_session': 120000,
-    'py:test_x1_existing_fill': 120000,
+    'node:x1_existing_fill_session': 5000,
+    'py:test_x1_existing_fill': 60000,
 }
 X1_ADDED_COUNTS = {
     'node:x1_existing_fill_session': 5,
@@ -228,6 +259,24 @@ H7_ADDED_COUNTS = {
 H7_ADDED_SUITES = frozenset(H7_ADDED_COUNTS)
 H7_ADDED_ORDERS = {name: 'new/' + name.replace(':', '__') for name in H7_ADDED_SUITES}
 H7_ADDED_COSTS = dict.fromkeys(H7_ADDED_SUITES, 2000)
+
+# R15-S2: exact formal census; costs are planning bounds above the CI observations.
+R15_ADDED_SUITES = frozenset({
+    'py:test_r15_second_template_direction',
+    'py:test_r15_suspended_ceiling_native',
+})
+R15_ADDED_ORDERS = {
+    'py:test_r15_second_template_direction': 'new/py__test_r15_second_template_direction',
+    'py:test_r15_suspended_ceiling_native': 'new/py__test_r15_suspended_ceiling_native',
+}
+R15_ADDED_COUNTS = {
+    'py:test_r15_second_template_direction': 8,
+    'py:test_r15_suspended_ceiling_native': 18,
+}
+R15_ADDED_COSTS = {
+    'py:test_r15_second_template_direction': 10000,
+    'py:test_r15_suspended_ceiling_native': 5000,
+}
 
 class BrowserPathScopeWiring(unittest.TestCase):
     """#391 審查 F2：釘住「文件／測試類 PR 只跑 native」的 workflow 接線。
@@ -475,6 +524,36 @@ class NativeShardCoverage(unittest.TestCase):
                          'H7_NEW_SUITES_EXACT_CENSUS')
         self.assertEqual(H7_ADDED_COSTS, {name: added.get(name) for name in H7_ADDED_SUITES},
                          'H7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
+        # V1/H1 (#543) are current-registry contracts too: same reason as H7,
+        # they stay out of the frozen 321-suite replay.
+        v1_rows = [row for row in rows if row['name'] in V1_ADDED_SUITES]
+        self.assertEqual(len(V1_ADDED_SUITES), len(v1_rows), 'V1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(V1_ADDED_ORDERS, {row['name']: row['order'] for row in v1_rows},
+                         'V1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(V1_ADDED_SUITES, set(added) & V1_ADDED_SUITES,
+                         'V1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        h1_rows = [row for row in rows if row['name'] in H1_ADDED_SUITES]
+        self.assertEqual(len(H1_ADDED_SUITES), len(h1_rows), 'H1_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(H1_ADDED_ORDERS, {row['name']: row['order'] for row in h1_rows},
+                         'H1_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(H1_ADDED_SUITES, set(added) & H1_ADDED_SUITES,
+                         'H1_NEW_SUITES_HAVE_INDEPENDENT_CI_RECEIPTS')
+        # R15-S2 (#576) is a current-registry contract like H7: its suites are
+        # absent from the frozen 321-suite replay. cohorts['new'] in
+        # test_workspace_historical_budget already accounts for them and runs
+        # the strict receipt validator; these keep the exact identity/census/cost.
+        r15_rows = [row for row in rows if row['name'] in R15_ADDED_SUITES]
+        self.assertEqual(len(R15_ADDED_SUITES), len(r15_rows),
+                         'R15_NEW_SUITES_REGISTERED_ONCE')
+        self.assertEqual(R15_ADDED_ORDERS,
+                         {row['name']: row['order'] for row in r15_rows},
+                         'R15_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
+        self.assertEqual(R15_ADDED_COUNTS,
+                         {row['name']: row['expected'].get('count') for row in r15_rows},
+                         'R15_NEW_SUITES_EXACT_CENSUS')
+        self.assertEqual(R15_ADDED_COSTS,
+                         {name: added.get(name) for name in R15_ADDED_SUITES},
+                         'R15_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
 
     def _assert_rejected_trial_capacity_and_ties(self):
         # Count actual scoring work, not runner seconds. Every shard is
@@ -1034,7 +1113,7 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(R443_ADDED_ORDERS,
                          {row['name']: row['order'] for row in r443_rows},
                          'R443_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
-        self.assertEqual(R443_ADDED_COSTS,
+        self.assertEqual(_planned_costs(R443_ADDED_COSTS),
                          {name: added.get(name) for name in R443_ADDED_SUITES},
                          'R443_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
         w1_rows = [row for row in rows if row['name'] in W1_ADDED_SUITES]
@@ -1059,7 +1138,7 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(Z2_ADDED_ORDERS,
                          {row['name']: row['order'] for row in z2_rows},
                          'Z2_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
-        self.assertEqual(Z2_ADDED_COSTS,
+        self.assertEqual(_planned_costs(Z2_ADDED_COSTS),
                          {name: added.get(name) for name in Z2_ADDED_SUITES},
                          'Z2_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
         w7_rows = [row for row in rows if row['name'] in W7_ADDED_SUITES]
@@ -1068,7 +1147,7 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(W7_ADDED_ORDERS,
                          {row['name']: row['order'] for row in w7_rows},
                          'W7_NEW_SUITES_REGISTERED_IN_NEW_FRAGMENT')
-        self.assertEqual(W7_ADDED_COSTS,
+        self.assertEqual(_planned_costs(W7_ADDED_COSTS),
                          {name: added.get(name) for name in W7_ADDED_SUITES},
                          'W7_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
         x1_rows = [row for row in rows if row['name'] in X1_ADDED_SUITES]
@@ -1080,7 +1159,7 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertEqual(X1_ADDED_COUNTS,
                          {row['name']: row['expected'].get('count') for row in x1_rows},
                          'X1_NEW_SUITES_EXACT_CENSUS')
-        self.assertEqual(X1_ADDED_COSTS,
+        self.assertEqual(_planned_costs(X1_ADDED_COSTS),
                          {name: added.get(name) for name in X1_ADDED_SUITES},
                          'X1_REGISTERED_NEW_SUITES_HAVE_INDEPENDENT_COSTS')
         # Validate all receipts first, then derive additions from the immutable
@@ -1098,6 +1177,12 @@ class NativeShardCoverage(unittest.TestCase):
         self.assertFalse(
             (set(added) & W7_ADDED_SUITES) - fragment_additions,
             'W7_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        self.assertFalse(
+            (set(added) & V1_ADDED_SUITES) - fragment_additions,
+            'V1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        self.assertFalse(
+            (set(added) & H1_ADDED_SUITES) - fragment_additions,
+            'H1_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
         self.assertEqual(
             R396_ADDED_SUITES,
             historical_additions
@@ -1112,6 +1197,8 @@ class NativeShardCoverage(unittest.TestCase):
             - R17_ADDED_SUITES - R12_ADDED_SUITES - PF4A_ADDED_SUITES
             - R03_ADDED_SUITES,
             'Z2_NEW_SUITES_HAVE_EXPLICIT_ACCOUNTING')
+        # This equality guards an injected/replaced cost mapping at the seam.
+        # classify() above re-reads the strict timing_profile (original receipts).
         self.assertEqual(verified, added,
                          'R396_CURRENT_COSTS_MATCH_VERIFIED_REGISTRY')
         historical_names = set(profiles[0]) - set(added)

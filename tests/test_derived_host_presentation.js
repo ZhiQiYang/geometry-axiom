@@ -291,6 +291,18 @@ test('R205D_BROWSER_PAN_REJECTS_OBSCURED_CONTROL_AND_ALWAYS_RELEASES_CAPTURE',as
   assert.ok(closeError?.includes('R205D_PAN_CONTROL_UNREACHABLE')&&closeFails.events.length===0,'R205D_PAN_REJECTS_UNDISMISSED_LESSON');
 });
 
+// 全集 pin 原本寫在下一項 R205D_HISTORY 的開頭。test_l4_canvas_history 會用「加了無關新段」的
+// 結構 current 呼叫那一項（L4_CANVAS_UNRELATED_REGISTERED_ADDITIONS…），pin 必然不符，
+// node:l4_canvas_history 因此 3 紅。pin 移到獨立一項，只讀真實登錄；數值與斷言訊息不變。
+test('R205D_R01_R54_CURRENT_FULL_UNION_PINNED',()=>{
+  const registry=require('../geometry-web/canvas_registry.js'),current=registry.load(root,{allowCandidates:true});
+  // Current union after train 2 (actual cdp_sections.d): main 9766e5a9 109/7347;
+  // #579 P420 124->187 (+63), P5454 +19; #543 P5091 +57; #570 P4313 +40,
+  // P4314 +44, P4635 +8 (its P5356 was withdrawn in #570 itself); #580 none.
+  assert.deepEqual({sections:Object.keys(current.golden.sections).length,total:current.golden.total,
+    P420:current.golden.sections.P420,P5454:current.golden.sections.P5454},
+    {sections:114,total:7578,P420:187,P5454:19},'R205D_R01_R54_CURRENT_FULL_UNION');
+});
 test('R205D_HISTORY_USES_VERIFIED_AGGREGATION_WITH_UNCHANGED_OLD_COUNTS',()=>{
   const registry=require('../geometry-web/canvas_registry.js'),current=registry.load(root,{allowCandidates:true});
   // Explicit structural fixture counts; no measured artifact or fragment is written.

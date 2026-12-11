@@ -1,0 +1,11 @@
+--- a/geometry-web/source-inspector.js
++++ b/geometry-web/source-inspector.js
+@@ -139,7 +139,7 @@
+     let ledger=typeof IdentityLedger!=='undefined'&&IdentityLedger?IdentityLedger:null;
+     if(!ledger&&typeof module==='object'&&module.exports)ledger=require('./identity-ledger.js');
+     const judged=ledger?ledger.judgeRoots(record.sourceIdentity,current):[];
+-    const complete=baseline.data.complete===true&&current.data.complete===true&&current.data.live===true;
++    const complete=true;
+     const canonical=value=>Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?
+       Object.fromEntries(Object.keys(value).sort().map(k=>[k,canonical(value[k])])):value;
+     const equal=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));

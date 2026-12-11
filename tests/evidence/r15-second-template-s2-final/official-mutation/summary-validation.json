@@ -1,0 +1,36 @@
+{
+  "original_summary_validator": "evidence_records._summary",
+  "source_head": "725ba1c7621fae67cf10c535ff1550dba11ad5fa",
+  "run_id": 48034578420,
+  "run_attempt": 1,
+  "artifact_id": 16158342803,
+  "verify_job_id": 147390704913,
+  "table_size": 152,
+  "active": 149,
+  "counts": {
+    "killed": 143,
+    "crashed": 1,
+    "survived": 0,
+    "equivalent": 5,
+    "invalid": 0,
+    "stale": 0,
+    "blocked": 0,
+    "retired": 3,
+    "unrun": 0
+  },
+  "full_table_strict_exit": 0,
+  "binary_bytes_verified": true,
+  "summary_sha256": "cc2e19d262104ad06a3d5d9736001975d596b06bc024fbb43fcee1f24a481aba",
+  "ledger_sha256": "07cfecc50af0fc5b17d6b483b68ebc86179747469102666f5d6f8c0bccab7a5a",
+  "ledger_bytes": 14855719,
+  "shards": {
+    "bridge-1": 26,
+    "bridge-2": 26,
+    "bridge-3": 26,
+    "core-1": 19,
+    "core-2": 19,
+    "core-3": 18,
+    "core-4": 18
+  },
+  "source_run_artifact_job_match": true
+}

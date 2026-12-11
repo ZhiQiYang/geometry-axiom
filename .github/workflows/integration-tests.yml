@@ -236,6 +236,8 @@ jobs:
       - name: A newly recorded L0 requirement is not implemented in the same change
         if: github.event_name == 'pull_request'
         run: python3 -B tests/agent_text/check_requirement_scope.py --base HEAD^1 --head HEAD
+      - name: Prove browser diagnostics dispatch and failure propagation
+        run: python3 -B .github/scripts/test_browser_diagnostics.py
       - name: Classify this change
         id: scope
         env:
@@ -274,7 +276,11 @@ jobs:
             timeout: 15
           - suite: timber
             timeout: 20
+          - suite: diagnostics
+            timeout: 15
     env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
       GEOMETRY_TEST_URL: http://127.0.0.1:18839/
       GEOMETRY_FEEDBACK_DIR: /tmp/geometry-integration-feedback
       GEOMETRY_CHROME: /usr/bin/google-chrome
@@ -300,8 +306,27 @@ jobs:
           sparse-checkout: |
             /*
             !/evidence/
+      - name: Set up Node 24 for the R01/R54 grid regression
+        if: matrix.suite == 'grid'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Run R01/R54 same-draft reopening regression
+        if: matrix.suite == 'grid'
+        run: node --test tests/diagnostics/r01_new_binding_reopen_vm.cjs
+      - name: Run DQ-550-01 committed-binding apply wording regression
+        if: matrix.suite == 'grid'
+        run: node --test tests/diagnostics/dq550_01_apply_wording_vm.cjs
       - name: Build current native executables
         run: npm run build
+      - name: Use the supported Node version for browser diagnostics
+        if: matrix.suite == 'diagnostics'
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+      - name: Install locked browser diagnostics dependency
+        if: matrix.suite == 'diagnostics'
+        run: npm ci --prefix .github/browser-diagnostics --ignore-scripts --no-audit --no-fund
       - name: Install Chinese fonts for visual verification
         # 原 8 分鐘時限保留在這一步（涵蓋快取還原＋安裝），不放寬。
         timeout-minutes: 8
@@ -373,6 +398,27 @@ jobs:
             space) GEOMETRY_CDP_PORT=9347 node geometry-web/space_model_test.js ;;
             timber) GEOMETRY_CDP_PORT=9348 GEOMETRY_TIMBER_ONLY=1 node geometry-web/space_model_test.js ;;
             documents) GEOMETRY_CDP_PORT=9366 node geometry-web/documents_browser_test.js ;;
+            diagnostics)
+              raw="$RUNNER_TEMP/browser-diagnostics"
+              mkdir -p "$raw"
+              export NODE_PATH="$PWD/.github/browser-diagnostics/node_modules"
+              diagnostics_status=0
+              for script in \
+                tests/diagnostics/r13_summary_long_name_browser.cjs \
+                tests/diagnostics/r13_library_card_layout_browser.cjs
+              do
+                log="$raw/$(basename "$script" .cjs).log"
+                node "$script" 2>&1 | tee "$log"
+                pipeline_status=("${PIPESTATUS[@]}")
+                printf '\nR550_DIAGNOSTIC_EXIT script=%s child=%s capture=%s\n' \
+                  "$script" "${pipeline_status[0]}" "${pipeline_status[1]}" | tee -a "$log"
+                exit_log_status=$?
+                if [ "${pipeline_status[0]}" -ne 0 ] || [ "${pipeline_status[1]}" -ne 0 ] || [ "$exit_log_status" -ne 0 ]; then
+                  diagnostics_status=1
+                fi
+              done
+              test "$diagnostics_status" -eq 0
+              ;;
             *) echo "Unknown browser suite"; exit 2 ;;
           esac
           status=$?
@@ -409,6 +455,16 @@ jobs:
           path: |
             ${{ runner.temp }}/r14-panel/
             /tmp/geometry-r14-screens/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve browser diagnostics original output
+        if: always() && matrix.suite == 'diagnostics'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-diagnostics
+          path: |
+            ${{ runner.temp }}/browser-diagnostics/
+            /tmp/geometry-integration-server.log
           if-no-files-found: error
           retention-days: 14
       - name: Preserve assembly authoring screenshots

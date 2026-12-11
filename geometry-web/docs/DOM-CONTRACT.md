@@ -23,6 +23,27 @@
 兩者都沿原檢查器，不藉此開啟尚未提供的派生面內編輯。直接使用清單、卡片與左列計數、關係線共用 objects.parameterUses。
 讀取零寫入以 renderObjects 已處理既有 canvas-pos 後為基線；復原、重做及真冷開另核完整 World。
 P2055 以既有中鍵平移將選中的 X 卡移入畫布中央，再用原文字／可見性／elementFromPoint 命中裁判核對；不改畫布物件位置或 DOM 樣式。v2 的實際遮擋原因未確認。v3 的真命中、卡片可見性、UI 歷史及新服務／新 Chrome 冷開待雲端實跑；Node／native 綠不等於 L4。
+## R13 N1：人工 RC 資料（P4314，未量測候選）
+
+- 延續面內「底圖」→「來源與補資料」的 `#rdPanel`，標題改為「補資料紀錄」。`#rdKind` 只選新增種類 `room-height|rc-column|rc-beam`，`#rdAdd` 建所選模板；既有房間預設入口與 ID 不變。種類選擇不是數值預設，也不改已建立紀錄種類。
+- RC 柱欄位 `X/Y/Width/Depth/Bottom/Top/Height`；RC 樑欄位 `Start/End/Center/Width/Depth/Bottom/Top`，各保留 `rd<Stem>Raw/Unit/Basis/Note/State` 與 `rdConfirm<Stem>`。距離不顯示 Basis/Note。柱 X/Y 是負側起點；只有樑 Center 是橫向中線，禁止混稱中心。
+- `#rdAxis` 僅樑可見，空值或明選 x/y；修改後不替換正在使用的 select，保留原文字與原基準，取消 start/end/center 確認。`#rdSpaceId` 是空值或明選正 D5 id 的意圖，未核存在或身分；0 不當作已明選 D5。
+- RC 的 `#rdAdopt` 隱藏；偽造該事件仍被資料層的 room-only guard 拒絕，沒有正式 RC 採用入口。`#rdPlanStatus` 只報資料核對／研究用途，不能稱 World 合法。樑衝突顯示「樑底＋樑深＝樑頂」及三個人工來源和精確差額；原文完整保留。
+- 原 flush、busy/no-op、同 context 歷史、保留未保存原文及 IME 規則沿用現行 E1；新欄位使用相同的寫入通路。原文使用 textarea，保留 CR／CRLF 的未改顯示投影；切案保留舊 context 草稿並解除舊面板綁定，不阻擋新案保存或跨案回寫。P4314 三處 undo／redo 等待原資料條件與完整 owner idle；切換紀錄時用可信鍵盤輸入並逐步重新取得 render 後控制項。P4314 待真 Chrome，Node DOM seams 不稱 L4；新 document 重開不冒稱另啟 native/Chrome 程序。
+- 完整資料與版本範圍見 [RECONSTRUCTION-N1-CONTRACT.md](RECONSTRUCTION-N1-CONTRACT.md)。下節 E1 的四欄與房間採用語意繼續適用於 room-height；RC 是本節明列的新增分支。
+
+## R13 C／D 第一產品片 v2：人工房間高度（P4313，候選待真 Chrome）
+
+- 一般路徑：面內「底圖」→ `#rdSourceGroup`「來源與補資料」→ `#rdPanel`「房間高度補資料」。一般面原有可編輯的「來源紀錄與待補資訊」、D13 共用房間原有唯讀的「原頁歷史紀錄與核對」保持原義；有 `#refRecordDetails` 時保留其原節點，沒有歷史與 PDF 證據時不假造該節點。兩路都從 `feUnderlayPaneHTML`／`feBindUnderlayPane` 的共同外層接同一新編輯器；不增加主工具列或第二份保存鈕。
+- `#rdAdd` 只建立四欄空白、單位皆 null 的人工紀錄；`#rdSelect` 明選本次紀錄，冷開後不自動宣稱選中／核對。清單屬專案全域，不因進入哪個面而自動關聯或篩除紀錄。`#rdName` 是名稱；`#rdBottomRaw`、`#rdTopRaw`、`#rdHeightRaw`、`#rdWallThicknessRaw` 為可顯示換行的 `textarea`；回填到控制項時若換行被瀏覽器正規化，未改的文字仍以專案原文保存。各欄 `Unit` 初始「尚未選單位」，須明選 mm／cm；位置另有 `Basis`（unknown／world-z）及選填 `Note`。未完成原字串可保存，不把 type=number 的消毒結果當原件。
+- `#rdConfirmBottom/Top/Height/WallThickness` 逐欄確認。`#rdDerivation` 顯示唯一空白第三值候選，`#rdConfirmDerived` 是獨立確認。`#rdAdopt` 明選紀錄及目前已放置面，呼叫 `SpaceModelWorkspace.openReconstruction`；不能以圖面 z、舊手動草稿、3000 mm 或 100 mm 代填缺值。`#rdStatus` 解釋未確認、錯誤及未保存文字；IME 中可存 raw，但不能確認／帶入。
+- 直接確認只證明當下觀察原字、單位、基準及版本；unknown 基準的位置可先確認，但不能當 World 座標採用或推導。明選 world-z 後須重新確認；文字備註本身不建立轉換。推導的唯一空白目標不必明選單位，結果以整數 mm 保存。
+- `ReconstructionWorkspace.flush()` 由所有專案保存入口在取得保存 stamp 前收目前聚焦欄位；容量／舊 context／外部歷史衝突須傳出失敗。DOM 輸入事件缺最後一筆也要捕獲；不能因換頁後丟掉未保存的原字串。
+- `#rdPlanStatus` 逐項顯示衝突的原值、人工來源、關係式及實際差額。拒絕收集的文字保留在原 context；`#rdReload` 明示捨棄這份未保存文字後重讀，不能因切換、重畫或刪除紀錄而暗中丟棄／重建。合法的本機復原／重做只更新同一 context 的憑證；外部歷史仍拒絕舊憑證。保存先收文字再進入 busy；busy 中僅允許 context、版本、快照、原字串全相同的無寫入 flush，選檔等待期間新增文字必須拒絕該次保存。
+- R13 的 3D 入口沿用 `#smWorkspace`，只把本次有效底高／高度／選用牆厚交給既有 plan producer。供值欄鎖定；底面與頂面用途初始「尚未指定」，其他邊／孔／投影用途仍明選核對。`#smReconstructionEntry` 列供值、頂高的人工核對用途及逐欄未納入原因；有缺值／需複核欄位時須明選 `#smReconstructionSubset` 才能建立已定子集，預覽及結果皆標條件結果。實際預覽、prepare 及提交都再次驗資料、明選模式與 owner。`#smReleaseReconstruction`、`#muReleaseReconstruction` 只在修改已有核對模型時顯示，必須明示解除後才允許牆高／現行來源更新；模型與解除在同一筆歷史。模型庫及明細分開已定子集／明選範圍已核對與目前有效／過期／缺失，不稱整圖完整。
+- 模型與補資料核對紀錄的候選須通過原有模型雜湊、原生模型驗證與完整空間重放，且每個 await 後重核 owner；只有驗證完成的完整候選能一起提交。改頂點、重算表面雜湊、混入其他高度的合法模型皆須拒絕，零模型、零核對紀錄、零歷史寫入。
+- Node DOM seams 是合成事件測試；P4313 是待真 Chrome 的一般控制驗收，390×844 走 D13 共用底圖，1400×900 走一般底圖。保存冷開是新 browser document＋實際 ZIP 載入，不冒稱另啟 Chrome／原生程序。獨立 `space_model_test.js` 另接 `space_reconstruction_test.js` 的專屬群組；原群組順序／數值不變。真 pointer 可達性、原生 select、重開、undo／redo、實體 IME 及 exception 閘須由套用端實跑。
+- 完整資料、保存與互動契約見 [RECONSTRUCTION-E1-CONTRACT.md](RECONSTRUCTION-E1-CONTRACT.md)；機讀預期在 `tests/oracles/r13_e1_contract.json`，不是從 UI 實測回填的 expected。
 
 ## R17 host／App 第一片：兩支互頂（P335）
 
@@ -233,7 +254,7 @@ GEO-219 實際減項：移除新建 ready 與 Resume-ready 分支在同一 `#sce
 `#faceLayerList` 的 `[data-timber-id]` 列保留定位／選取與刪除；料單控制及完成尺寸移入構件→角材的唯一 `#faceTimberSchedule`，不另建清單工作區。
 `[data-schedule-timber]` 是可鍵盤操作的定位按鈕，`aria-pressed` 與畫布角材選取同步。
 `#timberScheduleScope` 明選承載面全部或當次選取的 ID 集合；`#timberScheduleUnit` 只格式化 mm/cm；
-`#timberScheduleOrder` 合併為「料單檢視」：`id`／`length` 按身分或完成長度排序，`cutting` 開啟裁切並加入當次範圍。`#timberScheduleCSV` 導出同一集合的精確 mm，
+「構件 → 角材」頂端的 `#timberScheduleCutting` 以目前料單範圍開啟裁切。`#timberScheduleOrder` 保留「料單檢視」：`id`／`length` 按身分或完成長度排序，`cutting` 開啟裁切並加入當次範圍。`#timberScheduleCSV` 導出同一集合的精確 mm，
 `#timberScheduleStatus` 顯示正式件數／失效原因。來源細節在 `.timber-schedule-source` 展開。
 數據契約與剩餘追溯限制見 [TIMBER-SCHEDULE.md](TIMBER-SCHEDULE.md)。
 
@@ -1230,12 +1251,12 @@ centerline, length, u, v, dir, side, A, B, origin, axes}}`(`json_reference_geome
 ## GEO-215 無限網格與配置
 
 - `#infiniteGridWorkspace` 為完整編輯工作區；建立新來源或配置時使用它，主畫布已選物件的常用修改另見上方 2026-09-28 就地編輯契約。`#igGridView` 可平移、縮放與拾取 cell；攝影機不寫入模型。`#igDensity` 明示抽樣。
-- R01 整卡解除：已保存整卡來源的 `#igCardRef` 內有收合的 `#igCardUnbind`；`#igCardUnbindParameter`／`#igCardUnbindDirect` 明選轉逐欄引用／當下直接值。尚有原始草稿或來源已變更時拒絕，不隱含提交草稿。兩者只送一項原生 `unbind-grid-card-reference`，使用 `.reference-impact`／`#impact-confirm`，確認與取消均帶本次 engineering token。`[data-impact-card-capture]` 顯示原生 direct 捕捉來源、兩軸值與取值步驟。既有整卡時停用 `#igCard` 的空來源選項；解除確認後才可逐軸編輯。取消不改場景、metadata 或 history。
+- R01 整卡解除：已保存整卡來源的 `#igCardRef` 內有收合的 `#igCardUnbind`；`#igCardUnbindParameter`／`#igCardUnbindDirect` 明選轉逐欄引用／當下直接值。依 D56，原始草稿（含來源規則草稿，不論有效或過期）不阻擋解除：按下時先把畫面上的原始輸入存進同一份草稿，存不進去（例如份數已滿）才拒絕；解除不提交、改寫或刪除草稿，確認後重開同一份草稿，依 D57 顯示過期與 `#igRepinDraft`，復原後回到有效。兩者只送一項原生 `unbind-grid-card-reference`，使用 `.reference-impact`／`#impact-confirm`，確認與取消均帶本次 engineering token。`[data-impact-card-capture]` 顯示原生 direct 捕捉來源、兩軸值與取值步驟。既有整卡時停用 `#igCard` 的空來源選項；解除確認後才可逐軸編輯。取消不改場景、metadata 或 history。
 - `#igName`、`#igMainAlong`（GEO-222 起為 `role=radiogroup` 的分段選擇，內含 `input[name=igMainAlong][value=none|u|v]`，元素本身仍可讀寫 `.value`）與 `#igUSource`／`#igVSource` 定義來源（2a 起兩者與 `#igMainAlong` 一樣是 `role=radiogroup` 的分段選擇，內含 `input[name=igUSource|igVSource][value=repeat|repeat-panel|none]`，元素本身仍可讀寫 `.value`，未知的還原值照舊保留並要求明選）；`#igSaveSource` 預覽後確認。只新增 repeat／repeat-panel／none，沒有條數。
 - GEO-229：`#igUStagger`／`#igVStagger` 是「相鄰格子相位差 mm」。空白或 0 不寫入 stagger。非零時工作區把該軸畫成停在另一軸格子邊界的段，段帶 `data-ig-segment-band`。底部檢查器不加輸入欄；非零時既有「第 0 線座標」那一行帶出數字。不新增工作區或常駐說明。有相位差的主格上 `#subgridNew` 停用。
 - `#igNewBinding` 選邊界建立配置。`#igBoundaryView` 與 `#igVertex` 選實際外環或孔環頂點；`#igCellI`／`#igCellJ` 使用十進位字串及 BigInt，`[data-ig-anchor]` 選 cell 內九宮位置。`#igSaveBinding` 保存明確引用。
-- `#igResultView` 只繪核心 query 回傳的裁切線段。`#igApplyBinding` 明確套用到同邊界承載面；未套用配置不暗建面。
-- `#igKeyedVertices`、四側 `#igGrowLeft/Right/Top/Bottom` 和 `#igSaveBoundary` 保留穩定頂點身分，預覽確認後提交。
+- `#igResultView` 只繪核心 query 回傳的裁切線段。`#igApplyBinding` 明確套用到同邊界承載面；未套用配置不暗建面。`#igApplications` 內每列 `[data-ig-detach]`「解除套用」只送一筆原生 `delete grid N`。依 D56（決策包第 8 題）配置原始草稿不阻擋：按下時先把畫面原始輸入存進同一份草稿，存不進去（例如份數已滿）且畫面確有配置變更（去頭尾空白後比對）才拒絕；只差空白時照常預覽，不因既有草稿已滿而擋（D56 `公理層.md:1087`）。確認後重開同一份草稿（R54），狀態由 D57 指紋判定。未確認的邊界頂點編輯與承載面選擇仍先處理（第 11 題）。`#igApplyBinding`「預覽套用」同一規則：配置原始草稿不阻擋，按下時先存進同一份草稿，拒絕條件同上；確認後重開同一份，套用不改草稿的 D57 狀態；未確認的邊界頂點編輯仍先處理（第 11 題）。
+- `#igKeyedVertices`、四側 `#igGrowLeft/Right/Top/Bottom` 和 `#igSaveBoundary` 保留穩定頂點身分，預覽確認後提交。依 D56（決策包第 8 題）配置原始草稿不阻擋「預覽邊界變更」：按下時先存進同一份草稿，拒絕條件同解除套用；確認後重開同一份草稿，邊界指紋已變，依 D57 顯示過期。已選未套用的承載面仍先處理（第 11 題）。
 - `grid-binding` 為獨立物件種類；卡片、選取、清單、位置、刪除與保存均使用其獨立 ID。`#gridBindingOpen` 從面內開啟配置。
 - 面內 `gridLineEntries()` 將抽樣位置轉為真正的 signed 索引；命中區、角材選項、隱藏偏好均沿用此索引。子線仍為 ordinal。`feRefreshLatticeViewport()` 隨平移／縮放查詢目前範圍，`#feLatticeDensity` 明示稀疏顯示；過期回應核對專案、面、網格實例與範圍後捨棄。未抽到的合法線仍由 lattice 定義精確求值，點選新出現的格線會先補入角材選項。
 - lattice 子格使用 `[data-subgrid-cell="lattice:i:j"]` 真 cell；`#subgridCellI`／`#subgridCellJ`／`#subgridUseLatticeCell` 可直接指定密集格的索引。不以外接框或抽樣間距假造 cell。

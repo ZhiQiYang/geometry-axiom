@@ -2736,7 +2736,7 @@ static bool path_beside_source(char *buffer, size_t size, const char *name)
  */
 #define WORLD_MAX_BOUNDARIES  16
 #define WORLD_MAX_PLACEMENTS  16
-#define WORLD_MAX_GUIDES      16
+#define WORLD_MAX_GUIDES      GEO_GUIDE_CAPACITY
 #define WORLD_MAX_GRIDS       16
 #define WORLD_MAX_TIMBERS     WOOD_MEMBER_CAPACITY
 #define WORLD_MAX_SPACES      GEO_ENCLOSURE_CAPACITY
@@ -2952,6 +2952,7 @@ static bool apply_scene_line(
  * 由互動入口（interactive_apply_line / web feed_line）攔截。
  */
 static void scene_error(const char *path, int line_no, const char *message);
+static void scene_guide_capacity_error(const char *path, int line_no, size_t used, size_t capacity);
 
 #include "geometry-app/native/history_unity.inc"
 #define HISTORY_MAX 32
@@ -6342,6 +6343,23 @@ static bool app_boundary_replace(World *world,const SpaceBoundarySurface *value)
 static bool app_placement_replace(World *world,const PlacementSurface *value)
 {World *backup=malloc(sizeof *backup);if(!backup){set_revalidate_error("CAPACITY: placement snapshot unavailable");return false;}*backup=*world;
  bool ok=app_placement_stage(world,value)&&world_revalidate(world);if(!ok)*world=*backup;free(backup);return ok;}
+/* #118：承載面重宣告的失敗一律經這裡回報，底層原因（含 CAPACITY）接在固定前綴之後，
+ * 不被固定訊息蓋掉。`placement`、無 outline 的 `surface`、合體 `surface` 三個入口共用。 */
+static void scene_error_redeclare(const char *path,int line_no,const char *kind,uint32_t id)
+{
+    char detail[512];
+    snprintf(detail,sizeof detail,"重宣告後有物件失效（參考線/角材/空間沒全過）: %s %u: %s",
+        kind,id,g_revalidate_error[0]?g_revalidate_error:"dependent objects invalid");
+    scene_error(path, line_no, detail);
+}
+static bool scene_placement_redeclare(const char *path,int line_no,World *world,const PlacementSurface *value)
+{
+    /* 分段拒絕不會走到重驗；先清掉前一道指令留下的診斷。 */
+    g_revalidate_error[0] = '\0';
+    if (app_placement_replace(world,value)) return true;
+    scene_error_redeclare(path,line_no,"placement",value->id);
+    return false;
+}
 
 /*
  * World 全量重驗：
@@ -7037,12 +7055,7 @@ static bool apply_placement_line(
 
     for (size_t i = 0; i < world_placement_count(world); ++i) {
         if (geo_placements_at(&world->geo.placement_data,i)->id == id) {
-            if (!app_placement_replace(world,&candidate)) {
-                scene_error(path, line_no,
-                    "重宣告後有物件失效（參考線/角材/空間沒全過）");
-                return false;
-            }
-            return true;
+            return scene_placement_redeclare(path,line_no,world,&candidate);
         }
     }
 
@@ -7137,12 +7150,7 @@ static bool apply_surface_combined_line(
 
         for (size_t i = 0; i < world_placement_count(world); ++i) {
             if (geo_placements_at(&world->geo.placement_data,i)->id == id) {
-                if (!app_placement_replace(world,&candidate)) {
-                    scene_error(path, line_no,
-                        "重宣告後有物件失效");
-                    return false;
-                }
-                return true;
+                return scene_placement_redeclare(path,line_no,world,&candidate);
             }
         }
 
@@ -7274,10 +7282,10 @@ static bool apply_surface_combined_line(
         *world=*backup;return false;
     }
 
+    g_revalidate_error[0] = '\0';
     if (!world_revalidate(world)) {
         *world = *backup;
-        scene_error(path, line_no,
-            "重宣告後有物件失效（參考線/角材/空間沒全過）");
+        scene_error_redeclare(path,line_no,"surface",id);
         return false;
     }
 
@@ -7772,6 +7780,15 @@ static bool identity_accept_requires(const char *path, int line_no, World *world
 #include "geometry-core/assembly_generation.inc"
 #include "geometry-core/section_profiles.inc"
 #include "geometry-core/finish_surfaces.inc"
+static void scene_guide_capacity_error(const char *path, int line_no, size_t used, size_t capacity)
+{
+    char message[512];
+    g_fs_diagnostic=FS_DIAGNOSTIC_CAPACITY;
+    snprintf(message,sizeof message,
+        "D6: guide capacity exceeded (CAPACITY). 位置：輔助線。原因：目前 %zu 條，上限 %zu 條，本次需要新增 1 條。"
+        "修改：請刪除未被引用的輔助線，或拆分專案。",used,capacity);
+    scene_error(path,line_no,message);
+}
 #include "geometry-core/panel_fill_layout.inc"
 #include "geometry-core/derived_placements.inc"
 #include "geometry-core/panel_fill_support.inc"
@@ -9205,8 +9222,10 @@ static bool proj_apply_one(
         }
         proj_space_drop_member(world, b->id);
 
-        /* 立面貼牆柱:柱露出側面生成新立面(同牆平面/法向) */
-        if (!it->is_beam) {
+        /* 立面貼牆柱:柱露出側面生成新立面(同牆平面/法向)。
+         * #118：水平面(±Z)的柱拆片不是貼牆柱，沒有這個側面；
+         * 否則會把柱的 Y 區間當成 Z 高程生成虛構的水平面。 */
+        if (!it->is_beam && axis_index(pl->frame.normal) != 2) {
             const RcColumn *c = NULL;
             for (size_t i = 0; i < world->wood.column_count; ++i)
                 if (world->wood.columns[i].id == it->id) c = &world->wood.columns[i];
@@ -9253,6 +9272,18 @@ static bool proj_apply_one(
     }
 }
 
+#define APPLYPROJ_MAX_TOKENS 36
+/* #118：apply-proj 的固定容量集中在這裡，並在編譯期綁到它們要涵蓋的上限
+ * （typedef 陣列而非 _Static_assert：MSVC 預設 C 模式沒有後者）。數值不變。 */
+#define APPLYPROJ_MAX_ITEMS (APPLYPROJ_MAX_TOKENS - 2)   /* 指令字與面 id 之外的每個欄位 */
+#define APPLYPROJ_MAX_OBSTACLES 64                        /* 一個面上的全部柱與樑 */
+#define APPLYPROJ_MAX_PARTS 32                            /* 原面片加拆分出的新面片 */
+typedef char applyproj_items_cover_dispatcher_check[APPLYPROJ_MAX_ITEMS==34?1:-1];
+typedef char applyproj_obstacles_cover_world_check[
+    sizeof(((World *)0)->wood.columns)/sizeof(((World *)0)->wood.columns[0])+
+    sizeof(((World *)0)->wood.beams)/sizeof(((World *)0)->wood.beams[0])<=APPLYPROJ_MAX_OBSTACLES?1:-1];
+typedef char applyproj_parts_cover_boundaries_check[APPLYPROJ_MAX_PARTS>=WORLD_MAX_BOUNDARIES?1:-1];
+typedef char applyproj_parts_cover_placements_check[APPLYPROJ_MAX_PARTS>=WORLD_MAX_PLACEMENTS?1:-1];
 /* 公理 R12：項目 id 加 c/b 前綴消歧（柱樑共用數值 id 空間）。
  * 公理 R15：列出的每個 id 都必須匹配到項目，否則整筆拒絕回滾——
  *           不靜默忽略、不部分套用。 */
@@ -9296,11 +9327,16 @@ static bool apply_applyproj_line(
     }
 
     bool cut_strip = false;
-    uint32_t ids[32];
-    int types[32];   /* -1=不限,0=柱,1=樑;柱樑 id 空間相同,需型別消歧 */
+    /* #118：容量涵蓋 dispatcher 允許的全部項目；超出就拒絕，不截斷。 */
+    uint32_t ids[APPLYPROJ_MAX_ITEMS];
+    int types[APPLYPROJ_MAX_ITEMS];   /* -1=不限,0=柱,1=樑;柱樑 id 空間相同,需型別消歧 */
     size_t nids = 0;
-    for (int i = 2; i < count && nids < 32; ++i) {
+    for (int i = 2; i < count; ++i) {
         if (strcmp(tokens[i], "cut-strip") == 0) { cut_strip = true; continue; }
+        if (nids == sizeof ids / sizeof ids[0]) {
+            scene_error(path, line_no, "CAPACITY: apply-proj 項目過多（整筆拒絕）");
+            return false;
+        }
         int t = -1;
         const char *num = tokens[i];
         if (num[0] == 'c') { t = 0; ++num; }
@@ -9319,8 +9355,8 @@ static bool apply_applyproj_line(
 
     World *backup = world_snapshot_take(snapshot, world);
     if (backup == NULL) { scene_error(path, line_no, WORLD_SNAPSHOT_UNAVAILABLE); return false; }
-    FaceObstacle items[64];
-    size_t n = world_face_obstacles(world, b, items, 64);
+    FaceObstacle items[APPLYPROJ_MAX_OBSTACLES];
+    size_t n = world_face_obstacles(world, b, items, APPLYPROJ_MAX_OBSTACLES);
     if (n == SIZE_MAX) {
         scene_error(path, line_no, "面未放置，推不出障礙物");
         return false;
@@ -9328,10 +9364,10 @@ static bool apply_applyproj_line(
 
     /* 面片清單:拆分產生的新片與原片同平面同框,後續項要套到
        含它的那片(一筆交易內多條帶的情境)。 */
-    SpaceBoundarySurface boundary_parts[32];
-    PlacementSurface placement_parts[32];
-    SpaceBoundarySurface *pb[32];
-    const PlacementSurface *pp[32];
+    SpaceBoundarySurface boundary_parts[APPLYPROJ_MAX_PARTS];
+    PlacementSurface placement_parts[APPLYPROJ_MAX_PARTS];
+    SpaceBoundarySurface *pb[APPLYPROJ_MAX_PARTS];
+    const PlacementSurface *pp[APPLYPROJ_MAX_PARTS];
     size_t np = 1;
     pb[0] = b; pp[0] = pl;
 
@@ -9388,7 +9424,7 @@ static bool apply_applyproj_line(
             }
             if(!app_boundary_stage(world,tb)){*world=*backup;return false;}
             ++applied;
-            if (new_bid != 0 && np < 32) {
+            if (new_bid != 0 && np < APPLYPROJ_MAX_PARTS) {
                 pb[np] = NULL; pp[np] = NULL;
                 for (size_t j = 0; j < world_boundary_count(world); ++j) {
                     if (geo_regions_at(&world->geo.region_data,j)->id == new_bid) {
@@ -10239,7 +10275,7 @@ static const struct {
         apply_beam_line_with_snapshot
     },
     {
-        "apply-proj", 3, 36, false,
+        "apply-proj", 3, APPLYPROJ_MAX_TOKENS, false,
         "apply-proj 邊界面id 項目id… [cut-strip]",
         apply_applyproj_line_with_snapshot
     },
@@ -10303,6 +10339,23 @@ static bool apply_scene_line_unchecked(const char *path, int line_no, char *toke
 
 #include "geometry-core/transactions.inc"
 
+/* 與 fgets 同語意（讀到換行或 cap-1 位元組為止），但回報實際讀到的位元組數，
+ * 讓內嵌 NUL 不會被 strlen 藏起來。回 false = 沒讀到任何位元組（EOF 或讀取錯誤，
+ * 由呼叫端以 ferror 區分）。回 true 也可能是讀到一半才失敗，呼叫端用這一行之前要先看 ferror。 */
+static bool scene_read_line(FILE *in, char *buf, size_t cap, size_t *length)
+{
+    size_t n = 0;
+    while (n + 1 < cap) {
+        int c = getc(in);
+        if (c == EOF) break;
+        buf[n++] = (char)c;
+        if (c == '\n') break;
+    }
+    buf[n] = '\0';
+    *length = n;
+    return n > 0;
+}
+
 /*
  * 一行一筆，由上往下套用。id 要先宣告才能被引用，
  * 所以「place 寫在 timber 前面」這種錯誤自然變成「id 不存在」，不必另外規定。
@@ -10344,10 +10397,23 @@ static bool parse_scene_file(const char *path, World *out_world)
     int line_no = 0;
     bool ok = true;
 
-    while (ok && fgets(line, sizeof line, in) != NULL) {
+    size_t length = 0;
+    while (ok && scene_read_line(in, line, sizeof line, &length)) {
         ++line_no;
 
-        size_t length = strlen(line);
+        /* #118：讀到一半才失敗時，手上只有殘缺的前綴；不解析、不套用，直接回報讀取失敗。 */
+        if (ferror(in)) {
+            scene_error(path, line_no, "讀取場景檔失敗（未讀完），整份拒絕");
+            ok = false;
+            break;
+        }
+
+        /* #118：NUL 之後的內容 strlen 看不到，會被靜默丟掉。 */
+        if (memchr(line, '\0', length) != NULL) {
+            scene_error(path, line_no, "這一行含 NUL 位元組（場景 DSL 是文字），整份拒絕");
+            ok = false;
+            break;
+        }
 
         if (length > 0 && line[length - 1] != '\n' && !feof(in)) {
             scene_error(path, line_no, "這一行太長");
@@ -10418,6 +10484,11 @@ static bool parse_scene_file(const char *path, World *out_world)
         /* R32: requirements accumulate across replay, including later deletes,
          * reset or an explicit change back from PANEL to REPEAT. */
         if(ok && grid_subdivision_panel_used(out_world))g_rule_scene_panel_encountered=true;
+    }
+    /* #118：讀取錯誤不是 EOF；已讀前綴不能冒充完整場景。 */
+    if (ok && ferror(in)) {
+        scene_error(path, line_no, "讀取場景檔失敗（未讀完），整份拒絕");
+        ok = false;
     }
     {
         /* GEO-300: a buffered invalid line still wins over a later lexical error. */

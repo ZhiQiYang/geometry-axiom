@@ -593,7 +593,7 @@ class BoundaryPairNative(unittest.TestCase):
             ("pair-impacts", "geometry-web/reference_bridge.inc", "    json_timber_impacts();\n", "",
              downstream_impact_run, assert_downstream_impact, "BOUNDARY_PAIR_DOWNSTREAM_IMPACT"),
             ("pair-guide-order", "geometry-core/references.inc",
-             "        if (ti>=0 && !placed[ti] && boundary_pair_index(w,(uint32_t)id)>=0) return false;\n", "",
+             "        if (ti<ready->timber_count && !placed[ti] && ready->grouped[ti]) goto waiting;\n", "",
              guide_roundtrip_run, assert_guide_roundtrip, "BOUNDARY_PAIR_GUIDE_ROUNDTRIP"),
         )
         bridge = _bridge.find_bridge()

@@ -1,0 +1,102 @@
+{
+  "mode": "local non-acceptance --measure-suite; not formal CI",
+  "suite_count": 30,
+  "totals": {
+    "total": 320,
+    "passed": 320,
+    "failed": 0,
+    "skipped": 0
+  },
+  "source_stable": true,
+  "returncodes": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    2,
+    2
+  ],
+  "env_problems": [],
+  "crashed": [],
+  "all_reports_non_acceptance": false,
+  "initial_attempt": {
+    "completed_suites": 24,
+    "passed_tests": 290,
+    "blocked_before_test_suites": [
+      "py:test_geo261_wood_supports",
+      "py:test_geo261_wood_supports_product",
+      "py:test_geo261_wood_world_validation",
+      "py:test_rectangular_bridge",
+      "py:test_rectangular_python",
+      "py:test_rectangular_template"
+    ],
+    "reason": "original runner exit 2: concurrent build.lock; original raw artifacts retained"
+  },
+  "retry_attempt_count": 6,
+  "selected_reports": {
+    "py:test_geo261_default_native": "01-py__test_geo261_default_native.report.json",
+    "node:woodworking_frontend": "02-node__woodworking_frontend.report.json",
+    "py:test_domain_decoupling_compatibility": "03-py__test_domain_decoupling_compatibility.report.json",
+    "py:test_geo261_assembly_sources": "04-py__test_geo261_assembly_sources.report.json",
+    "py:test_geo261_contact_sources": "05-py__test_geo261_contact_sources.report.json",
+    "py:test_geo261_domain_product": "06-py__test_geo261_domain_product.report.json",
+    "py:test_geo261_finish_sources": "07-py__test_geo261_finish_sources.report.json",
+    "py:test_geo261_panel_native": "08-py__test_geo261_panel_native.report.json",
+    "py:test_geo261_wood_assembly": "09-py__test_geo261_wood_assembly.report.json",
+    "py:test_geo261_wood_contact_world": "10-py__test_geo261_wood_contact_world.report.json",
+    "py:test_geo261_wood_contacts": "11-py__test_geo261_wood_contacts.report.json",
+    "py:test_geo261_wood_contacts_product": "12-py__test_geo261_wood_contacts_product.report.json",
+    "py:test_geo261_wood_derived_placement": "13-py__test_geo261_wood_derived_placement.report.json",
+    "py:test_geo261_wood_engineering": "14-py__test_geo261_wood_engineering.report.json",
+    "py:test_geo261_wood_engineering_operations": "15-py__test_geo261_wood_engineering_operations.report.json",
+    "py:test_geo261_wood_finish": "16-py__test_geo261_wood_finish.report.json",
+    "py:test_geo261_wood_grid_application": "17-py__test_geo261_wood_grid_application.report.json",
+    "py:test_geo261_wood_grid_cells": "18-py__test_geo261_wood_grid_cells.report.json",
+    "py:test_geo261_wood_grid_engineering": "19-py__test_geo261_wood_grid_engineering.report.json",
+    "py:test_geo261_wood_member_declaration": "20-py__test_geo261_wood_member_declaration.report.json",
+    "py:test_geo261_wood_members": "21-py__test_geo261_wood_members.report.json",
+    "py:test_geo261_wood_product": "22-py__test_geo261_wood_product.report.json",
+    "py:test_geo261_wood_report_policy": "23-py__test_geo261_wood_report_policy.report.json",
+    "py:test_geo261_wood_section_profile": "24-py__test_geo261_wood_section_profile.report.json",
+    "py:test_geo261_wood_supports": "retry/25-py__test_geo261_wood_supports.report.json",
+    "py:test_geo261_wood_supports_product": "retry/26-py__test_geo261_wood_supports_product.report.json",
+    "py:test_geo261_wood_world_validation": "retry/27-py__test_geo261_wood_world_validation.report.json",
+    "py:test_rectangular_bridge": "retry/28-py__test_rectangular_bridge.report.json",
+    "py:test_rectangular_python": "retry/29-py__test_rectangular_python.report.json",
+    "py:test_rectangular_template": "retry/30-py__test_rectangular_template.report.json"
+  },
+  "binary_verification": {
+    "bridge": {
+      "fingerprint_matches_sidecar": false,
+      "sha256_matches_sidecar": false
+    },
+    "model-base": {
+      "fingerprint_matches_sidecar": true,
+      "sha256_matches_sidecar": true
+    }
+  }
+}

@@ -1,0 +1,24 @@
+✔ R05_F4B_NATIVE_DIAGNOSTIC_ROWS: native two-root checks are readonly, not physical identity (13.908097ms)
+✔ R05_F4B_EQUAL_DISTINCT_ROOTS: two ordinary timbers stay two diagnostics and two rows (4.842694ms)
+✔ R05_F4B_OLD_MODEL_UNKNOWN: no retroactive pins and historical CSV remains usable (3.685258ms)
+✔ R05_F4B_LOCAL_IDENTITY: activation, placement and same-id recreation are separate checks (3.772415ms)
+✔ R05_F4B_SEPARATE_AXES: real same-value source change cannot pass definition checks (2.464349ms)
+✔ R05_F4B_TYPED_SOURCE_CLOSURE: referenced closure is checked beyond the two roots (2.47799ms)
+✔ R05_F4B_SUPPORT_AXIS: exact native endpoint changes do not hide behind opaque pins (3.060619ms)
+✔ R05_F4B_INCOMPLETE_READ: incomplete or missing facts never certify equal source (6.031658ms)
+✔ R05_F4B_TYPED_PLACEMENT_ROOT_REQUIRED: a present key whose node kind/id differs is not a typed root (17.475819ms)
+✔ R05_F4B_NO_MERGE_AUTHORITY: repeated saved representations remain independent (3.585581ms)
+✔ J5_R05_LOCAL_TYPED_ROOT: malformed baseline/current roots never certify the same mark (20.946982ms)
+✔ J5_R05_LEDGER_TYPED_GRAPH: true native nodes must match key/kind/string-id before continuous (6.810973ms)
+✔ J5_R05_FIXTURE_ORIGINAL_BYTES: the historical native fixture is unchanged (2.320855ms)
+✔ R05_S1_INVALID_READ_CANNOT_PREVIEW: unreadable roots cannot use the manual unknown path (1.214018ms)
+✔ R05_S1_INVALID_READ_CANNOT_CONFIRM: unchanged unknown marks cannot hide a late read fault (0.607858ms)
+✔ R05_S1_READ_FAULT_MESSAGE: invalid reads request another read, not retarget or remove (3.479786ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 175.241078

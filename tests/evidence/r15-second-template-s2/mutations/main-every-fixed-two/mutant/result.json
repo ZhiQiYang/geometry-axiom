@@ -1,0 +1,14 @@
+{
+  "phase": "mutant",
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python",
+    "-B",
+    "/tmp/r15-research/mutations/main-every-fixed-two/mutant/source/tests/test_r15_suspended_ceiling_native.py",
+    "SuspendedCeilingNative.test_rectangle_1200_all_members_and_bom"
+  ],
+  "cwd": "/tmp/r15-research/mutations/main-every-fixed-two/mutant/source",
+  "returncode": 1,
+  "expected": 1,
+  "providerSha256": "b2f497c68f6b7853f63f1e988230cf8bc69986fba2a0361f82bc30fcc61f9ee1",
+  "testSha256": "cb20427a501ecb1e5b5221fb8c170f3827012699d29d9af046000c18ef9e2a62"
+}

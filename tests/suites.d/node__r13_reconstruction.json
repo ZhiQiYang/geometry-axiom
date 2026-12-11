@@ -1,0 +1,28 @@
+{
+  "execution": {
+    "cmd": [
+      "--test",
+      "--test-reporter=spec",
+      "tests/test_r13_reconstruction.js"
+    ],
+    "extra_env": {},
+    "kind": "node-test",
+    "label": "tests/test_r13_reconstruction.js",
+    "needs": [
+      "model-base"
+    ],
+    "needs_node": true,
+    "timeout": 300
+  },
+  "expected": {
+    "count": 25,
+    "mode": "count",
+    "unit": "node test"
+  },
+  "files": [
+    "tests/test_r13_reconstruction.js"
+  ],
+  "name": "node:r13_reconstruction",
+  "order": "new/node__r13_reconstruction",
+  "schema": "geometry-native-suite/1"
+}

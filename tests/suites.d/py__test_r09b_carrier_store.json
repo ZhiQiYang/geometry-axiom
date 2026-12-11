@@ -1,0 +1,29 @@
+{
+  "execution": {
+    "cmd": [
+      "{python}",
+      "{root}/tests/_unittest_runner.py",
+      "{root}/tests/test_r09b_carrier_store.py"
+    ],
+    "extra_env": {},
+    "kind": "unittest",
+    "label": "tests/test_r09b_carrier_store.py",
+    "needs": [
+      "bridge",
+      "model-base"
+    ],
+    "needs_node": false,
+    "timeout": 1200
+  },
+  "expected": {
+    "count": 16,
+    "mode": "count",
+    "unit": "test"
+  },
+  "files": [
+    "tests/test_r09b_carrier_store.py"
+  ],
+  "name": "py:test_r09b_carrier_store",
+  "order": "new/py__test_r09b_carrier_store",
+  "schema": "geometry-native-suite/1"
+}
