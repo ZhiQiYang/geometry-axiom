@@ -1,0 +1,1181 @@
+{
+  "schema": "geometry-r15-analysis-amendments/1",
+  "axiom_sha256_lf": "480708e9b2547b31bd29164bc0310cb69007d9112d6b3bc4376d5c9a7b1bcecd",
+  "main": "16f64b652bf9100c8db1d563dbba5b1c7f42a459",
+  "historical_analysis_head": "02086a3689d27d41fbfac470f707e4d6b17b7e70",
+  "historical_axiom_base": "f6a1589153ce1f910cbec5d705b5b3bf9df6488d",
+  "historical_analysis_sha256": "a6591731732b5771ab397e64d2c84f35f1557ddf5e0f8140530affee984f13cc",
+  "historical_axiom_sha256_lf": "7794a7782ea87347c8b1b2f3721287c954ee3a3fa74caab570f87f066d1f892d",
+  "adoption_boundary": "四類分析方法已決；這54列對現行全文的分類與理由為本次呈閱建議，不宣稱使用者逐條核過，不改正式 K/W/H/M 或公理文字。",
+  "scope_boundary": "FT1三條與R09b九條的正式分層未列，維持未確認；本次分析分類不替它們填正式scope。",
+  "criteria_notes": [
+    "共同機制與木工契約以條文責任判斷，不因出現材料名稱或引用木工條號就整條改類。",
+    "K＋H也可出現在歷史混合清單（如I8/I8a）；混合的後段必保留真實H責任，不硬叫木工。",
+    "D60/I32/R56新增D16a段屬既有宿主交易、能力、配號的具名適用映射，沒有把角色、端面或裁切策略交給宿主，故維持宿主。",
+    "D⟨FT1⟩/R⟨FT1⟩管理可重用的配方意圖及保存生命週期，不是僅保存木工幾何結果；I⟨FT1⟩另外含固定木工生成資格，因此列混合。"
+  ],
+  "entries": [
+    {
+      "id": "D7",
+      "source_sha256_lf": "1379bbf3183f9b317ab96b344f8d8330593ccfcfc6ef141fd39f5870d95e07dd",
+      "classification": "混合",
+      "reason": "新增互頂組先按來源求區間再驗跨距及木工適用說明，仍同條結合通用掃掠機制與固定木工放材資格。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L227-L247",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "7c5700b9207c6934f532d18f90a6e7588fad7e31ff90615991550263edb5fc89",
+      "current_lines": [
+        227,
+        247
+      ]
+    },
+    {
+      "id": "D9",
+      "source_sha256_lf": "1dd1e89a3519e9aafdb80bc944050813c11d694e130c00cc046bf4b391658d38",
+      "classification": "混合",
+      "reason": "新增有限縫中心覆寫、互頂組與來源保存，仍把共用定義／衍生原則與木工具體適用資料寫在同條。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L257-L292",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "869f9dd55679ca4d9e17f62c43b7c9fb289cdd42a88930d8f58948f536b87fee",
+      "current_lines": [
+        257,
+        292
+      ]
+    },
+    {
+      "id": "D10",
+      "source_sha256_lf": "046b114bd6fcfb05594b2c14612b3c0bd0e063c7dda4b2bbbfb4f6f81777a368",
+      "classification": "混合",
+      "reason": "新增有效中心、相鄰中心差與 from-fill 活引用條件，仍保留通用格網求值與完成面來源政策的混合。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L293-L343",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "857a159d127227a4d393984366110a1abf230698d6a7ed7977371c1a6216305d",
+      "current_lines": [
+        293,
+        343
+      ]
+    },
+    {
+      "id": "D11",
+      "source_sha256_lf": "e7e14628660b3024ddbb768ac181f09603e88e14795b8d056e765bc691b9bd1e",
+      "classification": "混合",
+      "reason": "新增完整端面與部分接觸分界及互頂組候選資格，核心精確接觸判式與模板來源／角色放行仍須分述。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L373-L390",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "09c340f2620d416d3fa2e405a437a4c326ad4bd9d6934750daeb7c6e7e03da18",
+      "current_lines": [
+        373,
+        390
+      ]
+    },
+    {
+      "id": "D16a",
+      "source_sha256_lf": "ddf2ae8e6e8310df8748c02ad80a20e419d7af9afee18be0562d756f1c2afe0f",
+      "classification": "木工",
+      "reason": "兩支普通 boundary 沿 FIXED 外環邊互頂的有限接法、資格與組關係只對固定木工模板有對象，通用幾何與交易由既有契約承接。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L441-L450",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "定義推論",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        441,
+        450
+      ],
+      "formal_scope_status": "以公理正文及文首明列作用域另行對照；本分類不取代正式作用域"
+    },
+    {
+      "id": "D19a",
+      "source_sha256_lf": "5707ccf6bd843b712147316abf932803b8071f2d8bb5268904193e833a6049ed",
+      "classification": "核心",
+      "reason": "新增 REPEAT_PANEL 完整 pitch 的精確等分與能力區分，沒有新增材料角色或施工政策，來源規則仍是共用幾何與來源機制。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L487-L502",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "核心",
+      "historical_source_sha256_lf": "a3b1840c1803147182734198cf0347db49ff79d64e4c73bed5bb96224aa55532",
+      "current_lines": [
+        487,
+        502
+      ]
+    },
+    {
+      "id": "D42",
+      "source_sha256_lf": "3fcc2367e74f2af33274d62190093e295778dd43b5dcab7af94c9f464daa4898",
+      "classification": "混合",
+      "reason": "新增有限 signed 中心覆寫的通用求值與板材試排保存資格，原有 K 與 W 責任同條保留。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L859-L881",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "bebd18fc2bc9bd391a0ddcedd83163948bc1a4800bf9eed7f163eba928a7b1ce",
+      "current_lines": [
+        859,
+        881
+      ]
+    },
+    {
+      "id": "D43",
+      "source_sha256_lf": "ccfe362caeab663e9b307f66738bfe5b8c50eec50fd968ae4d0cc6fc9917ae9d",
+      "classification": "混合",
+      "reason": "新增有效中心的精確本體／間隙與穩定索引，同條仍含面材接縫及交丁適用定義。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L882-L900",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "03503705f226a40da176f6c85bd3740550c94e1a1a0ffe42984b9fce05d6a08f",
+      "current_lines": [
+        882,
+        900
+      ]
+    },
+    {
+      "id": "D51",
+      "source_sha256_lf": "93e4ef2ef2f086c2e558fcd82ee53ed711e7d81877458edabb4e0d0cad1e3dd4",
+      "classification": "宿主",
+      "reason": "僅擴充專案附件的具名種類，不使專案資料成為 World 幾何來源，仍是沒有木工政策的宿主完整專案機制。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L982-L991",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "宿主",
+      "historical_source_sha256_lf": "a49314484699978312243716a70f51ce46d667929e1d1f69f79d8bf5c41ce383",
+      "current_lines": [
+        982,
+        991
+      ]
+    },
+    {
+      "id": "D51a",
+      "source_sha256_lf": "00fbcaabca8e97fecdb47f5a71935b147f48cebc9146a1675724a7125b798a36",
+      "classification": "宿主",
+      "reason": "保存未完成輸入、來源版本、確認及有限關聯，並禁止成為 World 定義或來源，是沒有木工政策的宿主紀錄機制。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L992-L1001",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "定義推論",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        992,
+        1001
+      ],
+      "formal_scope_status": "以公理正文及文首明列作用域另行對照；本分類不取代正式作用域"
+    },
+    {
+      "id": "D51b",
+      "source_sha256_lf": "19488440940a0a7a4ecf171100609060979009548365bc5c29c83abb52d1be4b",
+      "classification": "宿主",
+      "reason": "核對採用與模型版本的供值、範圍、指紋及歷史狀態，不新增幾何或材料規則，是沒有木工政策的宿主收據機制。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1002-L1011",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "定義推論",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        1002,
+        1011
+      ],
+      "formal_scope_status": "以公理正文及文首明列作用域另行對照；本分類不取代正式作用域"
+    },
+    {
+      "id": "D51c",
+      "source_sha256_lf": "52be2a4b7eed7cdeb12ac1c677e4027c2b59c9aa198d906f7f9cf7dd080363a4",
+      "classification": "木工",
+      "reason": "房間高度、RC 柱樑的有限欄位、單位與推導白名單及可採用目標，明定由固定木工模板提供。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1012-L1027",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "定義推論",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        1012,
+        1027
+      ],
+      "formal_scope_status": "以公理正文及文首明列作用域另行對照；本分類不取代正式作用域"
+    },
+    {
+      "id": "D⟨FT1⟩",
+      "source_sha256_lf": "24970789b95436c7874070b203e685e904d5845a0523fc62ea59f53ad6f548d5",
+      "classification": "宿主",
+      "reason": "本條保存配方意圖、版本及專案層身分，並與 World、輸出及未提交表單分開，沒有木工角色或幾何政策，屬宿主機制。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1028-L1030",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        1028,
+        1030
+      ],
+      "formal_scope_status": "未確認：現行正式分層列未列此條"
+    },
+    {
+      "id": "I⟨FT1⟩",
+      "source_sha256_lf": "4e05980d543fad6d6788813740e835ac67f496a2b1468157f05f754d4706b37b",
+      "classification": "混合",
+      "reason": "同條包含通用 DAG 求值與候選原子性、宿主配方歷史，以及固定木工的來源材料語意與完整合法候選選法，須分述責任。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1031-L1035",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        1031,
+        1035
+      ],
+      "formal_scope_status": "未確認：現行正式分層列未列此條"
+    },
+    {
+      "id": "R⟨FT1⟩",
+      "source_sha256_lf": "bc9c687ca57e50da40c4ac9aa0b3a3437fba9b0a728b43f2bd8ae85a87bbbe7f",
+      "classification": "宿主",
+      "reason": "本條規定配方的可攜格式、能力、版本指紋、唯讀保留及不重跑生成的重開生命週期，沒有新增木工求值政策，屬宿主機制。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1036-L1041",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        1036,
+        1041
+      ],
+      "formal_scope_status": "未確認：現行正式分層列未列此條"
+    },
+    {
+      "id": "D54",
+      "source_sha256_lf": "825c0046529fb25d7bd8b867ddcd5d26a881d4547722aad5eaddae18014a08fc",
+      "classification": "混合",
+      "reason": "配方 id 加入專案層身分類別，通用身分區別與既有具體型別對應仍同條保留。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1061-L1075",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "38fd111b3a41d185dbde24df08db57d8a992c9a801c5c65051b2939632cb370f",
+      "current_lines": [
+        1061,
+        1075
+      ]
+    },
+    {
+      "id": "D60",
+      "source_sha256_lf": "9e8a2b95d235c5e6d4f9c37ed7ae8275c210dec76480c64efa29bfc776a00d92",
+      "classification": "宿主",
+      "reason": "互頂組新增的是明示操作到存在期／提交單位的宿主映射，端面、角色及裁切政策仍在 D16a 等原條文，故保留宿主分析類。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1142-L1156",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "宿主",
+      "historical_source_sha256_lf": "c5a9ee1c4ba281e9ee4f116f074cf418aaeb20ee3e9f8d0955106ea97e747f2d",
+      "current_lines": [
+        1142,
+        1156
+      ]
+    },
+    {
+      "id": "D62",
+      "source_sha256_lf": "a3ef48ae58ecef45ea9172f36fb9461db43d863f7713d2607d527115dd16deab",
+      "classification": "宿主",
+      "reason": "新增重新關聯足跡與當下身分重判，未加入木工選材或幾何政策，仍屬宿主外部引用。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1168-L1182",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "宿主",
+      "historical_source_sha256_lf": "0b027df20acb8058e1369311c018ed7f0234ab04b1b02ba06b5bb8e8c62996d2",
+      "current_lines": [
+        1168,
+        1182
+      ]
+    },
+    {
+      "id": "D63",
+      "source_sha256_lf": "ab6caa7ab484b8edbd0fc960ef6b505d21f64f21efdd7cf88d221cbfdc2d1d84",
+      "classification": "混合",
+      "reason": "新增核對紀錄與載體列的完整快照更新，不移除同條的共用來源／交換機制及具體模型與木工結果限制。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1183-L1200",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "1088956832addf08f1d6957fbc7030829b34883a42b36a0f3d42f8c9d93fb461",
+      "current_lines": [
+        1183,
+        1200
+      ]
+    },
+    {
+      "id": "D65",
+      "source_sha256_lf": "526793378e42f134b1d234d12f0d65919cef57903cfa57660121e935fc748ddd",
+      "classification": "宿主",
+      "reason": "穩定列鍵描述專案消費者對來源的使用關係與設定歸屬；faces 的用途朝向沿既有 D21，不在本條新增幾何或木工政策。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1209-L1215",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        1209,
+        1215
+      ],
+      "formal_scope_status": "未確認：現行正式分層列未列此條"
+    },
+    {
+      "id": "D66",
+      "source_sha256_lf": "34de70d0253723dd8fc3830cbbaef85d17e1ff8d27687055259275d498a06ae6",
+      "classification": "宿主",
+      "reason": "有限端點對照與明示改用收據只記操作證據和授權範圍，不轉移存在期或新增切分種類，是沒有木工政策的宿主證據機制。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1216-L1226",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        1216,
+        1226
+      ],
+      "formal_scope_status": "未確認：現行正式分層列未列此條"
+    },
+    {
+      "id": "D67",
+      "source_sha256_lf": "8ee726774c07506786511a1a6c35f5abbfb3a9ca8427ddb90ce5a989dbe10326",
+      "classification": "宿主",
+      "reason": "重新關聯計畫只封存本次候選的來源、世代、列鍵與未解項，禁止提前寫正式狀態，是沒有木工政策的宿主候選生命週期。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1227-L1232",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        1227,
+        1232
+      ],
+      "formal_scope_status": "未確認：現行正式分層列未列此條"
+    },
+    {
+      "id": "I8",
+      "source_sha256_lf": "5f6ff30ccf93b06e4a5970d259b2e29b34139788eb4c63666b894048425bcdeb",
+      "classification": "混合",
+      "reason": "新增互頂包的提交結算單位與適用說明，通用原子候選及具體宿主／木工使用契約仍並存。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1279-L1294",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "c181b37c3d64883f2a3573fe27c33b4cf3c4816168ecdf5b5ebae448c19fe316",
+      "current_lines": [
+        1279,
+        1294
+      ]
+    },
+    {
+      "id": "I8a",
+      "source_sha256_lf": "2687a16b5e698adee024df68b6cd2f6111aa7ae81f8b359662c0e53872c24d74",
+      "classification": "混合",
+      "reason": "新增互頂組預覽內容及身分帳未啟用時處理，仍是共用候選新鮮度與具體產品影響展示的同條分層。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1295-L1336",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "d0df45f5ee6e3c3d7967fe2912eb9cc1ee98039fdc56406b5aa7fd5facc0d3dc",
+      "current_lines": [
+        1295,
+        1336
+      ]
+    },
+    {
+      "id": "I9",
+      "source_sha256_lf": "cea73173f1f92811e51ecd9bd1702a0431197fdf2d60ffc2101b7e473467e59d",
+      "classification": "混合",
+      "reason": "新增互頂包共同求值與約束驗證，未改來源圖無環和候選原子性，仍含固定木工包的適用規則。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1337-L1350",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "6cba4953e627806ce0c4bbb8bab75603ef5cf0a22a4ae269bd8ec6f8fb559777",
+      "current_lines": [
+        1337,
+        1350
+      ]
+    },
+    {
+      "id": "I19",
+      "source_sha256_lf": "6666bad3d9a7bd1b922d99410cd1cb69442b3de79e6969628086dab18965b56c",
+      "classification": "木工",
+      "reason": "新增 boundary 固定段端面的有限例外與互頂接觸資格，全條仍以木工角色、固定段及 RC 接法為對象。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1442-L1463",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "木工",
+      "historical_source_sha256_lf": "f46f0143436e2cf782bf3d966846ec46974261fed44397ab52e497f57e515c9c",
+      "current_lines": [
+        1442,
+        1463
+      ]
+    },
+    {
+      "id": "I25a",
+      "source_sha256_lf": "0457bb9025519683b07f4a6856a1d050253f3358dada87c6c4ba4358c8f17faa",
+      "classification": "混合",
+      "reason": "新增完整 pitch 等分、/2 能力及拒絕自動修正，精確等分機制與具體來源能力／相容限制仍同條存在。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1536-L1547",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "7b6b19fee0754cb042e9658003df6687755d007bda858f20914f6ce27b6b9a1a",
+      "current_lines": [
+        1536,
+        1547
+      ]
+    },
+    {
+      "id": "I32",
+      "source_sha256_lf": "f23560fb35d16f4aa3441259c9ab0c8ec6f20670a796dcd58e340774a82f7e96",
+      "classification": "宿主",
+      "reason": "新增 boundary-pair 的能力宣告與不可降級規則是在登記能力的宿主拒絕入口，沒有新增角色或裁切政策，故保留宿主分析類。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1590-L1603",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "宿主",
+      "historical_source_sha256_lf": "eb3c308debc036155888847966fc9d2e424fd2585d53181a756b09360f2e3488",
+      "current_lines": [
+        1590,
+        1603
+      ]
+    },
+    {
+      "id": "I52",
+      "source_sha256_lf": "b0477ef99f0189c625693f699e95d0ad1cb85b56a04062cd0acc84aa1cddba5d",
+      "classification": "混合",
+      "reason": "新增有限中心守門與同一原板片裁後上限，仍結合精確幾何驗證和面材適用範圍。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1784-L1798",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "75e5c89e6cefbeed41c7d2057acab59fee8f3bc124a008691bebe0d68542be45",
+      "current_lines": [
+        1784,
+        1798
+      ]
+    },
+    {
+      "id": "I55",
+      "source_sha256_lf": "7f362e504ba3da1ebd780168604f8d64f1cb299d40cdafffb9915500633e7073",
+      "classification": "混合",
+      "reason": "新增有限覆寫的完整依賴重驗與禁止重新生成替代引用，仍是共用來源交易與木工試排依賴的混合。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1815-L1828",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "e8cd8e197524f03e95deed966a1e74677bee30214498be5cc1acfedd25b66379",
+      "current_lines": [
+        1815,
+        1828
+      ]
+    },
+    {
+      "id": "I56",
+      "source_sha256_lf": "bdf29cc5dd340529b17f3878bdc638151d6ed43cd9b94442cff2977485876b53",
+      "classification": "木工",
+      "reason": "新增 seamOverrides 的能力、canonical 保存和重開拒絕，仍只定木工試排及已確認角材結果的保存對象。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1829-L1839",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "木工",
+      "historical_source_sha256_lf": "6b5917e751284f65b9caa604752d95926f2f26872b053b11701285ad1973c343",
+      "current_lines": [
+        1829,
+        1839
+      ]
+    },
+    {
+      "id": "I57",
+      "source_sha256_lf": "20685779ec4c86424ed76ad4097927d1c1b0f41f3f45bdcb66d288aa9afaf1a4",
+      "classification": "混合",
+      "reason": "新增有限中心的共用求值與 from-fill 能力邊界，通用單一算法要求與面材／格網適用限制仍並存。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1840-L1852",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "9c15b1585278b2c83806a147f33b39304e86522154900a4292519f25bfe87b12",
+      "current_lines": [
+        1840,
+        1852
+      ]
+    },
+    {
+      "id": "I63a",
+      "source_sha256_lf": "9a867507b6664df8ddbf20504e835547546d6afa55cfd728ca89cfa9d6896019",
+      "classification": "混合",
+      "reason": "條文明分精確單位／有限關係／完整候選的 K 與原始資料確認、失效及採用資格的 H，並由 D51c 提供領域目標。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1929-L1938",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "定義推論",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        1929,
+        1938
+      ],
+      "formal_scope_status": "以公理正文及文首明列作用域另行對照；本分類不取代正式作用域"
+    },
+    {
+      "id": "I63b",
+      "source_sha256_lf": "d1389f11ce0f86cc9f14dd0d2f5bfd76d3980bd4444ca2c2d98abebdf8aa2569",
+      "classification": "宿主",
+      "reason": "核對修訂、高水位、來源失聯、歷史缺失與候選過期相互分離，是沒有木工政策的宿主版本和身分管理。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1939-L1948",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "定義推論",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        1939,
+        1948
+      ],
+      "formal_scope_status": "以公理正文及文首明列作用域另行對照；本分類不取代正式作用域"
+    },
+    {
+      "id": "I63c",
+      "source_sha256_lf": "f3d11a56f6f910883615b63b6f89c2d39b6f54f8f9093b24cff6793f00c41b00",
+      "classification": "宿主",
+      "reason": "封閉附件格式、容量、來源閉包、核對完整性與舊案相容皆屬沒有木工政策的宿主可攜保存守門。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L1949-L1964",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "定義推論",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        1949,
+        1964
+      ],
+      "formal_scope_status": "以公理正文及文首明列作用域另行對照；本分類不取代正式作用域"
+    },
+    {
+      "id": "I72",
+      "source_sha256_lf": "a3c666d8717e269ecd39220bd4458ac04000c67b463a77f19cf50fb56a6dd0dd",
+      "classification": "宿主",
+      "reason": "新增專案層重新關聯／載體能力及去身分界線，沒有木工政策，仍屬宿主保存與相容。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2065-L2077",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "宿主",
+      "historical_source_sha256_lf": "88c8bfa081f0317f1005b20ff69e87a83454ff7cee822a9d7cf0949ad786c734",
+      "current_lines": [
+        2065,
+        2077
+      ]
+    },
+    {
+      "id": "I75",
+      "source_sha256_lf": "53f21dafc95b05247d1777e9e0fa1b89d7007c99a7415bda806a0dfe3b4645ab",
+      "classification": "宿主",
+      "reason": "重新關聯須核來源、typed 端點、身分證據與當次明示意圖；幾何合法性沿消費者既有條件，沒有新增木工政策。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2097-L2106",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        2097,
+        2106
+      ],
+      "formal_scope_status": "未確認：現行正式分層列未列此條"
+    },
+    {
+      "id": "I76",
+      "source_sha256_lf": "13d7b2c8c0b1d21aef8f33d4f23d3146136eebe385f23f4dd553d035cb7988cc",
+      "classification": "宿主",
+      "reason": "穩定載體清單、用途確認、同源完整模型、批次提交與過期重驗屬消費者的宿主守門，精確幾何仍交既有核心與 producer。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2107-L2115",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        2107,
+        2115
+      ],
+      "formal_scope_status": "未確認：現行正式分層列未列此條"
+    },
+    {
+      "id": "I77",
+      "source_sha256_lf": "a3d0686e534c56b5d868da5be388784da7876402c3ae30a8c7b5e11c9d77881a",
+      "classification": "宿主",
+      "reason": "新舊紀錄版本、能力、完整見證、保存重開與復原不復活授權，都是沒有木工政策的宿主相容責任。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2116-L2123",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        2116,
+        2123
+      ],
+      "formal_scope_status": "未確認：現行正式分層列未列此條"
+    },
+    {
+      "id": "R4",
+      "source_sha256_lf": "a86c15143d16ad37292801b26071247dd402099ebaf1f44c9b4c5ac608d94efe",
+      "classification": "混合",
+      "reason": "新增完整互頂包語法、載入順序和互動候選生命週期，通用重建與具體木工命令白名單仍需分述。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2139-L2174",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "8d0d4897725129250a908859118a9f7f3787f2d6a7b5431d1450b48863fa4218",
+      "current_lines": [
+        2139,
+        2174
+      ]
+    },
+    {
+      "id": "R6",
+      "source_sha256_lf": "a955bd1532e7d7978e1c6fe46c54c0b8a1147f1a27fa799f6097f3ca4bd5a40d",
+      "classification": "混合",
+      "reason": "新增木工端面例外與成組同步佔用資格，通用精確求跨距和固定模板接觸／選段政策仍同條保留。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2179-L2215",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "28f2011f40d464764579bbc6a92a3852ea598f9e957ac9b22c15abe9a279a954",
+      "current_lines": [
+        2179,
+        2215
+      ]
+    },
+    {
+      "id": "R32",
+      "source_sha256_lf": "b53502561c56063958f10654734a221b4a957ea3fe624cd74ccdd54ae55829be",
+      "classification": "混合",
+      "reason": "新增 /2 來源排法、引用及能力的完整保存重放，通用來源格機制與具體格式／能力責任仍同條存在。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2443-L2485",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "a8ccd9d734c4efb8893edff4dce4cf7cbd37617db4cc4694c3438a4e89685f89",
+      "current_lines": [
+        2443,
+        2485
+      ]
+    },
+    {
+      "id": "R42",
+      "source_sha256_lf": "625716480f5aa298b01e8ec8bc64a6791a78ca51fbea719b4e95e0ded921da6b",
+      "classification": "混合",
+      "reason": "新增有效中心與受影響索引列舉，仍結合共用精確裁片算法和板片材料上限／分類。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2598-L2617",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "6bfe142928f49b4564cb5a2f86c6f9e4b9d4e4ab8723749bffca0556ec67c6df",
+      "current_lines": [
+        2598,
+        2617
+      ]
+    },
+    {
+      "id": "R43",
+      "source_sha256_lf": "658d00a4f4aa0ed16aa3f79d13202b002f98ddef693e103ed4afad3b730079be",
+      "classification": "混合",
+      "reason": "新增承接必須使用有效中心的真實板分片，共用幾何比較與板縫承接政策仍同條存在。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2618-L2635",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "78e9973de1e7671b242270c61da0509e7905f21cc0e1052310eb12eca1e896c0",
+      "current_lines": [
+        2618,
+        2635
+      ]
+    },
+    {
+      "id": "R44",
+      "source_sha256_lf": "bdf51b21fd319ec806adac5ea1dc1aacb991d4d85b65449c4201234fb69f5610",
+      "classification": "混合",
+      "reason": "新增有效中心與值快照可表示性拒絕，仍含共用來源投影機制和完成面／普通網格的具體能力邊界。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2636-L2651",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "混合",
+      "historical_source_sha256_lf": "1ee716964515b98f7e043651149f852dcf5303d120c913ac78b4959efde40e6d",
+      "current_lines": [
+        2636,
+        2651
+      ]
+    },
+    {
+      "id": "R53",
+      "source_sha256_lf": "edf26da1bfff66187fb64d19763287ba0d967e721d0211b65645a6fea8111ab6",
+      "classification": "宿主",
+      "reason": "新增成功匯入的有限端點收據，不新增匯入型別或轉移木工政策，仍是沒有木工政策的宿主配號與交換。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2724-L2734",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "宿主",
+      "historical_source_sha256_lf": "4af5ecc875f802b837437a1d306829a8bc5c5388201e1c9c734d83fec4ce2d9d",
+      "current_lines": [
+        2724,
+        2734
+      ]
+    },
+    {
+      "id": "R56",
+      "source_sha256_lf": "b0d79bc104369f35680d4f488952381357ebe81826a26995dad4797ef54cc895",
+      "classification": "宿主",
+      "reason": "新增互頂包到確認、重載及存在期結算的映射，既有配號算法與啟用條件不變，木工幾何資格仍委由 D16a 等條文。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2766-L2787",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "宿主",
+      "historical_source_sha256_lf": "3a195f6fbeba17bffac4e28ec0ee03fb3e78ce95a3fb9819f0bde6e8f56210ec",
+      "current_lines": [
+        2766,
+        2787
+      ]
+    },
+    {
+      "id": "R57",
+      "source_sha256_lf": "e89dd6376912f4c1a15f637c6472e2ba641db685431ef8876fd2719fb42431a7",
+      "classification": "宿主",
+      "reason": "新增可提案但不可自動宣稱延續的重新關聯程序，五態判定與人工意圖分開，仍屬宿主身分驗證。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2788-L2796",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "宿主",
+      "historical_source_sha256_lf": "3699c14870bcd61bac1863dbfe8433ca1b5670d2236579014e8388f65c1c45c3",
+      "current_lines": [
+        2788,
+        2796
+      ]
+    },
+    {
+      "id": "R58",
+      "source_sha256_lf": "bc70ac28301de3167969a00d4516b177c0651201dbdb7e14f8ec6fad1becd698",
+      "classification": "宿主",
+      "reason": "新增兩種採用入口的分離及改綁後重新核對，不在本條新增模板目標白名單或裁切規則，仍屬宿主觀察值採用。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2797-L2806",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析（新增句逐條核對後維持分類）",
+      "change_kind": "retained-after-current-source-review",
+      "historical_classification": "宿主",
+      "historical_source_sha256_lf": "3c09cae043b4656611af463039c8148213c398f20ddce4d294e82580437168f5",
+      "current_lines": [
+        2797,
+        2806
+      ]
+    },
+    {
+      "id": "R58a",
+      "source_sha256_lf": "09bd67d0a02970df1a8939266f13cd8aaaa04bff771889abdfbed2e3147707fd",
+      "classification": "宿主",
+      "reason": "在模板已限定的目標內組織明示採用、原生預覽、回執結算及同一步正式結果與附件歷史，不另定木工幾何政策。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2807-L2818",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "定義推論",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        2807,
+        2818
+      ],
+      "formal_scope_status": "以公理正文及文首明列作用域另行對照；本分類不取代正式作用域"
+    },
+    {
+      "id": "R58b",
+      "source_sha256_lf": "7daf55d2c75b267ba8ac795e15765d2df4e75cc35b78c16b9dfb244c8dd6e6ef",
+      "classification": "宿主",
+      "reason": "把明選核對範圍、缺值及條件結果接入既有 faces／plan 生產與模型歷史，既有幾何和模板限制均沿用，屬宿主接續流程。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2819-L2834",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "定義推論",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        2819,
+        2834
+      ],
+      "formal_scope_status": "以公理正文及文首明列作用域另行對照；本分類不取代正式作用域"
+    },
+    {
+      "id": "R61",
+      "source_sha256_lf": "1bc6bf6d596d8261c36d59b4e04dedb9d76c6ec4860163af99114ecf654ea3a2",
+      "classification": "宿主",
+      "reason": "對非延續來源提出有限對照、明選用途並重驗後建立新引用，不改原記號或幾何規則，是沒有木工政策的宿主關聯流程。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2866-L2874",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        2866,
+        2874
+      ],
+      "formal_scope_status": "未確認：現行正式分層列未列此條"
+    },
+    {
+      "id": "R62",
+      "source_sha256_lf": "cffa01dc42d40fac4fa3d519cc121729c0c87ba659768175d20b21980a4dfa30",
+      "classification": "宿主",
+      "reason": "同模型的載體編輯、完整 producer 重求、差異呈現及整筆取代都管理消費者快照，不新增木工角色或幾何算法。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2875-L2880",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        2875,
+        2880
+      ],
+      "formal_scope_status": "未確認：現行正式分層列未列此條"
+    },
+    {
+      "id": "R63",
+      "source_sha256_lf": "a0b7d17753fd86f7c25f8a842fda7ecc9a78a76d03f93d53b1e59062d3d3ec49",
+      "classification": "宿主",
+      "reason": "改綁保留圖面觀察並清除新目標的舊核對資格，匯入對照不轉移授權，是沒有木工政策的宿主證據與匯入界線。",
+      "decision_sources": [
+        "https://github.com/ZhiQiYang/geometry-axiom/blob/16f64b652bf9100c8db1d563dbba5b1c7f42a459/公理層.md#L2881-L2886",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+        "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416"
+      ],
+      "status": "proposed-current-analysis",
+      "determination_label": "本次分析",
+      "change_kind": "new-clause-since-historical-analysis",
+      "historical_classification": null,
+      "current_lines": [
+        2881,
+        2886
+      ],
+      "formal_scope_status": "未確認：現行正式分層列未列此條"
+    }
+  ],
+  "review_summary": {
+    "historical_clause_count": 207,
+    "current_clause_count": 228,
+    "historical_source_unchanged_count": 174,
+    "historical_source_changed_count": 33,
+    "new_clause_count": 21,
+    "changed_historical_classification_ids": [],
+    "new_mixed_ids": [
+      "I⟨FT1⟩",
+      "I63a"
+    ],
+    "effective_counts": {
+      "核心": 35,
+      "混合": 106,
+      "宿主": 48,
+      "木工": 39
+    },
+    "formal_scope_unlisted_count": 12
+  },
+  "decision_comment_pins": [
+    {
+      "kind": "comments",
+      "issue": 331,
+      "id": 6368586510,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6368586510",
+      "author_login": "ZhiQiYang",
+      "created_at": "2026-10-23T15:34:58Z",
+      "updated_at": "2026-10-23T15:34:58Z",
+      "body_file": "comments/331/6368586510.md",
+      "body_bytes": 1688,
+      "body_sha256": "45803530c39a5a4672c55c16f2892bafd6e93ad1de301d829cff1566ed0a3739"
+    },
+    {
+      "kind": "comments",
+      "issue": 331,
+      "id": 6370008416,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6370008416",
+      "author_login": "ZhiQiYang",
+      "created_at": "2026-10-23T16:46:31Z",
+      "updated_at": "2026-10-23T16:46:31Z",
+      "body_file": "comments/331/6370008416.md",
+      "body_bytes": 2223,
+      "body_sha256": "af8567d672a0dce073987c57961283587d401092cb125f708367df283a65cdd8"
+    },
+    {
+      "kind": "comments",
+      "issue": 331,
+      "id": 6372046107,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6372046107",
+      "author_login": "ZhiQiYang",
+      "created_at": "2026-10-23T18:33:46Z",
+      "updated_at": "2026-10-23T18:33:46Z",
+      "body_file": "comments/331/6372046107.md",
+      "body_bytes": 1742,
+      "body_sha256": "8eb847e0b038b78b8a189d3cdd6a20b67bdf50506435897fea76dc91f0748559"
+    },
+    {
+      "kind": "comments",
+      "issue": 331,
+      "id": 6671189491,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6671189491",
+      "author_login": "ZhiQiYang",
+      "created_at": "2026-11-05T22:28:01Z",
+      "updated_at": "2026-11-05T22:28:01Z",
+      "body_file": "comments/331/6671189491.md",
+      "body_bytes": 2224,
+      "body_sha256": "f0867a29ab3968f08593817fbed0072116a17341ca4af9c6691e1c4b5bdb0795"
+    },
+    {
+      "kind": "comments",
+      "issue": 331,
+      "id": 6872284705,
+      "url": "https://github.com/ZhiQiYang/geometry-axiom/pull/331#issuecomment-6872284705",
+      "author_login": "ZhiQiYang",
+      "created_at": "2026-11-14T05:18:09Z",
+      "updated_at": "2026-11-14T05:18:09Z",
+      "body_file": "comments/331/6872284705.md",
+      "body_bytes": 31685,
+      "body_sha256": "2bbc34708a47c161a13dc4763c9af0204584618a34fd42dd5e231718f4f8d862"
+    }
+  ],
+  "source_diff_file": "current-source-changes.json"
+}
