@@ -12,14 +12,23 @@ module.exports=async helpers=>{
   const frames=()=>read('new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true))))');
   const key=async(name,code,vk,modifiers=0)=>{for(const type of ['keyDown','keyUp'])await send('Input.dispatchKeyEvent',{type,key:name,code,windowsVirtualKeyCode:vk,modifiers});};
   let gesture='wheel',tag='';
+  // Every physical start must pass immediately. Report the three checks
+  // once per matrix case: scroll inertia can change the number of moves.
+  let starts;
+  const verifyStart=(name,ok,details)=>{
+    if(!ok)check(name+' '+tag,false,details);
+    starts[name]++;
+  };
   const gestureAt=async(origin,delta,initialDock=false)=>{
-    check('W2_GESTURE_HIT '+tag,origin.insideLayout&&!origin.insideCanvas&&origin.room>=32,origin);
+    starts.total++;
+    verifyStart('W2_GESTURE_HIT',origin.insideLayout&&!origin.insideCanvas&&origin.room>=32,origin);
     const distance=gesture==='touch'?Math.sign(delta)*Math.min(Math.abs(delta),origin.room*.7,140):0,
       start=origin.y+distance/2,requireDock=initialDock||origin.owner==='dock';
     const actual=await call(pointProbe,origin.x,start);
     console.log('P5355_GESTURE_START '+JSON.stringify({tag,gesture,delta,requireDock,origin,actual}));
-    check('W2_GESTURE_START_HIT '+tag,pointWithinScrollOwner(actual),actual);
-    if(requireDock)check('W2_GESTURE_START_DOCK '+tag,pointWithinScrollOwner(actual,true),actual);
+    verifyStart('W2_GESTURE_START_HIT',pointWithinScrollOwner(actual),actual);
+    if(requireDock)starts.required++;
+    if(requireDock)verifyStart('W2_GESTURE_START_DOCK',pointWithinScrollOwner(actual,true),actual);
     if(gesture==='wheel')await send('Input.dispatchMouseEvent',{type:'mouseWheel',x:origin.x,y:origin.y,deltaX:0,deltaY:delta});
     else{
       await send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:origin.x,y:start,id:0}]});
@@ -45,7 +54,20 @@ module.exports=async helpers=>{
   const select=async(selector,value)=>{
     const options=await read(`Array.from(document.querySelector(${JSON.stringify(selector)}).options).map(o=>({value:o.value,disabled:o.disabled}))`);
     const available=options.filter(o=>!o.disabled),index=available.findIndex(o=>o.value===String(value));
-    check('W2_REAL_OPTION '+tag+' '+selector,index>=0,{value,options});await ctl(selector);
+    check('W2_REAL_OPTION '+tag+' '+selector,index>=0,{value,options});
+    if(/^#ig[UV](Step|Phase|Panel|Gap|Anchor|Stagger)Source$/.test(selector)){
+      // The painted control is the parameter icon/name. The transparent
+      // native select above it must receive all five actual pointer hits.
+      await reach('.ig-pf-main:has(select'+selector+')',selector);
+      const face=await call(controlProbe,'.ig-pf-main:has(select'+selector+') .ig-pf-ref');
+      const native=await call(controlProbe,selector);
+      const point=face.points?.[0];
+      check('W2_REFERENCE_BUTTON '+tag+' '+selector,face.visible&&face.fullyInsideClip&&
+        native.exists&&!native.disabled&&native.fullyInsideClip&&native.points.length===5&&
+        native.points.every(p=>p.hit)&&await call((sel,x,y)=>document.elementFromPoint(x,y)===document.querySelector(sel),
+          selector,point.x,point.y),{face,native});
+      await click(point.x,point.y);await sleep(80);await frames();
+    }else await ctl(selector);
     await key('Home','Home',36);for(let i=0;i<index;i++)await key('ArrowDown','ArrowDown',40);await key('Enter','Enter',13);await frames();
     check('W2_SELECTED_VALUE '+tag+' '+selector,await read(`document.querySelector(${JSON.stringify(selector)}).value`)===String(value));
   };
@@ -128,7 +150,8 @@ module.exports=async helpers=>{
     check('W2_NO_ARRIVAL_HISTORY '+tag,JSON.stringify(await history())===JSON.stringify(counts));await unchanged('first-arrival',before);
     await ctl('#igName');await key('Tab','Tab',9);check('W2_TAB_ORDER '+tag,await read(`document.activeElement.id==='igCard'`));
     await key('Tab','Tab',9,8);check('W2_SHIFT_TAB_ORDER '+tag,await read(`document.activeElement.id==='igName'`));
-    const ax=await send('Accessibility.getFullAXTree');
+    const {result:ax}=await send('Accessibility.getFullAXTree');
+    check('W2_ACCESSIBILITY_TREE '+tag,Array.isArray(ax?.nodes)&&ax.nodes.length>0);
     console.log('P5355_ACCESSIBILITY '+JSON.stringify({tag,nodes:ax.nodes.filter(n=>n.name?.value==='長度來源'||n.name?.value==='名稱')}));
     check('W2_ACCESSIBILITY_CONTROLS '+tag,ax.nodes.some(n=>n.role?.value==='textbox'&&n.name?.value==='名稱')&&ax.nodes.some(n=>n.role?.value==='combobox'&&n.name?.value==='長度來源'));
     check('W2_DOM_ORDER '+tag,await read(`!!($('igName').compareDocumentPosition($('igCard'))&Node.DOCUMENT_POSITION_FOLLOWING)`));
@@ -194,6 +217,7 @@ module.exports=async helpers=>{
   const storage='geometry-tool-lessons-v1',prior=await call(k=>localStorage.getItem(k),storage);
   try{
     for(const size of [{width:390,height:844},{width:320,height:568}])for(const input of ['wheel','touch'])for(const teaching of [true,false]){
+      starts={total:0,required:0,W2_GESTURE_HIT:0,W2_GESTURE_START_HIT:0,W2_GESTURE_START_DOCK:0};
       gesture=input;tag=size.width+'x'+size.height+'-'+input+'-'+(teaching?'教學':'正常');
       await call((k,show)=>{const seen=JSON.parse(localStorage.getItem(k)||'[]').filter(x=>x!=='grid:infinite-first');if(!show)seen.push('grid:infinite-first');localStorage.setItem(k,JSON.stringify(seen));return true;},storage,teaching);
       await reload();await send('Emulation.setDeviceMetricsOverride',{...size,deviceScaleFactor:1,mobile:true});await send('Emulation.setTouchEmulationEnabled',{enabled:input==='touch'});await sleep(220);await frames();
@@ -202,7 +226,11 @@ module.exports=async helpers=>{
       for(const mode of ['Direct','Parameter']){
         await enter('card');await ctl('#igCardUnbind > summary');await cancel('#igCardUnbind'+mode,before);await ctl('#igClose');
       }
-      await bindingWalk(before);console.log('P5355_MATRIX_COMPLETE '+tag);
+      await bindingWalk(before);
+      check('W2_GESTURE_HIT '+tag,starts.total>0&&starts.W2_GESTURE_HIT===starts.total,starts);
+      check('W2_GESTURE_START_HIT '+tag,starts.W2_GESTURE_START_HIT===starts.total,starts);
+      check('W2_GESTURE_START_DOCK '+tag,starts.required>0&&starts.W2_GESTURE_START_DOCK===starts.required,starts);
+      console.log('P5355_MATRIX_COMPLETE '+tag+' '+JSON.stringify(starts));
     }
     tag='1400x900-control';gesture='wheel';await send('Emulation.setTouchEmulationEnabled',{enabled:false});await send('Emulation.setDeviceMetricsOverride',{width:1400,height:900,deviceScaleFactor:1,mobile:false});await sleep(220);await enter('source');
     const desktop=await call(scrollProbe,'#igName');check('W2_DESKTOP_CONTAINMENT '+tag,desktop.dockStyle.x==='contain'&&desktop.dockStyle.y==='contain',desktop);
