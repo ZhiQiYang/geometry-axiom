@@ -1,0 +1,44 @@
+name: Check the complete measured canvas union and its exact predecessor
+on:
+  push:
+    branches: ['codex/line4-593-count-03976c06']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 03976c064ace12cbf891848e5885d7f9f104af45
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - name: Rebuild registry and check original, updated, withdrawn and recovered totals
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 9166a9c1bd4127792ddd383bae6e0e2175e8d21e
+          target=tests/test_derived_host_presentation.js
+          test "$(git diff --name-only HEAD^ HEAD)" = "$target"
+          node geometry-web/canvas_registry.js check > "$RUNNER_TEMP/registry.txt"
+          node -e "const g=require('./geometry-web/canvas_registry.js').load(process.cwd()).golden; console.log({sections:Object.keys(g.sections).length,total:g.total,P420:g.sections.P420,P5454:g.sections.P5454}); if (g.total!==12109)process.exit(1)"
+          run_suite() { node --test --test-reporter=spec "$target" tests/diagnostics/derived_host_canvas_contract.cjs; }
+          red() {
+            git show "HEAD^:$target" > "$target"
+            if run_suite > "$RUNNER_TEMP/old" 2>&1; then echo 'previous pin went green'; exit 1; fi
+            grep 'R205D_R01_R54_CURRENT_FULL_UNION' "$RUNNER_TEMP/old"
+            grep -E 'fail 1$' "$RUNNER_TEMP/old"
+            grep -E 'total: (8632|12109)' "$RUNNER_TEMP/old"
+          }
+          green() {
+            git show "HEAD:$target" > "$target"
+            run_suite
+            git diff --exit-code
+          }
+          red
+          green
+          red
+          green
