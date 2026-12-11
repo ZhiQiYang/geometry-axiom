@@ -51,7 +51,7 @@ function fixture(){
  const fe={draft:{pts:[]}},outline={hasWork:false,reset(){},paneHTML:()=>'',collect:async()=>{},loadCandidate(){}};
  const sandbox={GeometryRoomCandidateDraft:D,GeometrySourcePlane:S,GeometryRoomCollection:R,ReferenceWorkspace:W,structuredClone,crypto:webcrypto,window,oc,connection,
   performance,AbortSignal,CustomEvent,document:{getElementById:()=>null},fe,RoomOutlineWorkspace:outline,
-  pendingApiResults:new Map(),pendingAssemblyConfirmations:new Map(),acknowledgedApiResults:new Set(),pageRuntimeVersion:'test',checkApiSession(){},
+  pendingApiResults:new Map(),pendingApiSessions:new Map(),pendingApiSnapshotRequests:new Set(),pendingAssemblyConfirmations:new Map(),acknowledgedApiResults:new Set(),pageRuntimeVersion:'test',checkApiSession(){},
   connectionFailed(){},renderFaceInspector(){},PolyDraft:{createState:()=>({pts:[]})},feSyncDraftMirror(){},feLenShow(){},drawFaceEditor(){},feSetTool(){},fiShowTab(){},setStatus(){},innerWidth:1000,toast(){},confirm:()=>true,
   feUlImgToMm:(_,x,y)=>[x,y],RoomOutline:{integerProposal:points=>({points,deviation:0}),canonicalLoop:JSON.stringify},
   fetch:async(_,options)=>{
