@@ -275,6 +275,8 @@ jobs:
           - suite: timber
             timeout: 20
     env:
+      LANG: C.UTF-8
+      LC_ALL: C.UTF-8
       GEOMETRY_TEST_URL: http://127.0.0.1:18839/
       GEOMETRY_FEEDBACK_DIR: /tmp/geometry-integration-feedback
       GEOMETRY_CHROME: /usr/bin/google-chrome
