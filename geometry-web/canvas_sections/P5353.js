@@ -41,6 +41,9 @@ module.exports = async helpers => {
     for(let i=0;i<index;i++)await key('ArrowDown','ArrowDown',40);
     await key('Enter','Enter',13);await frame();
     await wait('document.querySelector('+JSON.stringify(selector)+').value==='+JSON.stringify(text));
+    // The placement value changes before its native source reads finish.
+    // Wait for the fieldset, then let H3 compare the entire candidate list.
+    if(selector==='#muPlacement')await wait(`!!document.querySelector('#muDialog[open][aria-busy="false"] #muChoices:not([hidden]):enabled')&&document.querySelector('#muPlacement').value===${JSON.stringify(text)}`);
   }
   async function checkbox(selector,value){
     if(await read('document.querySelector('+JSON.stringify(selector)+').checked')!==value)await ctl(selector);
