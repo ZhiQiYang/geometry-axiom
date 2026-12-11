@@ -1,0 +1,10 @@
+{
+  "collection": "exclusions",
+  "entry": {
+    "hashMode": "lf",
+    "path": "geometry-web/canvas_sections/P1164.js",
+    "reason": "R11 face-canvas touch browser driver; production uses the face touch adapter, not this test module",
+    "sha256": "454fa5d7f295addcba2e92f755b83bdfddd0f4e880cbc94b2f7cf6f96a5c8226"
+  },
+  "schema": "geometry-architecture-entry/1"
+}
