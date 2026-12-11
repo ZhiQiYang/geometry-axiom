@@ -901,6 +901,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         raw_command.split()[0] in {"view-read", "view-pick", "pf6-suggest", "pf6-select"}):
                     self._send(err_json("視圖或角材建議只接受其受控 JSON 端點，不接受客戶端檔案路徑。"))
                     return
+                if (isinstance(raw_command, str) and raw_command.split() and
+                        raw_command.split()[0] == "space-finish-copy-preview"):
+                    # D41a/I52a: source values come only from the server's rebuilt saved model.
+                    self._send(err_json("空間面一次取值只接受伺服器重建核對後的來源，不接受客戶端檔案路徑。"))
+                    return
                 if "receipt" in data:
                     self._send(recorded_api(data))
                     return

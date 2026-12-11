@@ -13,6 +13,7 @@
  *   grid-preview grid|subgrid ... → 在 World 副本上驗證並推導格線，不寫入場景或 undo
  *   panel-fill-read              → D41 完成面定義＋每次重算的 R_k／q／平面關係（推導值不存檔）
  *   panel-fill-preview <json檔>  → panel-fill-transaction/1 候選預覽；panel-fill-confirm|cancel <token>
+ *   space-finish-copy-read|preview <json檔>|confirm|cancel → D41a 由保存空間模型面一次取值（只接伺服器轉接）
  *
  * ops 串流就是 DrawTarget 回呼的逐字序列化：begin/rect/poly/line/text/end。
  * 幾何本體在 current_geometry.c；本檔只做 stdin/JSON 橋。
@@ -36,6 +37,7 @@ static void json_engineering_capabilities(const World *);
 static bool eng_definition_hash(const World *,char[65]);
 static void json_section_profile_state(const World *);
 static void json_section_profile_impact(const World *,const World *);
+static void json_space_finish_copy_confirmed(uint32_t);
 
 /* ---------------- JSON 輸出小工具 ---------------- */
 
@@ -1301,6 +1303,7 @@ static void cmd_host_gate_check(const char *arg)
 #include "definition_import_bridge.inc"
 #include "section_profile_bridge.inc"
 #include "panel_fill_bridge.inc"
+#include "space_finish_copy_bridge.inc"
 #include "scene-import-bridge.inc"
 #include "assembly_bridge.inc"
 #include "source-inspector-bridge.inc"
@@ -1405,6 +1408,14 @@ int GEOMETRY_BRIDGE_ENTRYPOINT(void)
             cmd_panel_fill_confirm(arg);
         } else if (strcmp(line,"panel-fill-cancel")==0) {
             cmd_panel_fill_cancel(arg);
+        } else if (strcmp(line,"space-finish-copy-read")==0 && !arg) {
+            cmd_space_finish_copy_read();
+        } else if (strcmp(line,"space-finish-copy-preview")==0 && arg) {
+            cmd_space_finish_copy_preview(arg);
+        } else if (strcmp(line,"space-finish-copy-confirm")==0) {
+            cmd_space_finish_copy_confirm(arg);
+        } else if (strcmp(line,"space-finish-copy-cancel")==0) {
+            cmd_space_finish_copy_cancel(arg);
         } else if (strcmp(line,"section-profile-read")==0) {
             cmd_section_profile_read();
         } else if (strcmp(line,"section-profile-preview")==0 && arg) {
