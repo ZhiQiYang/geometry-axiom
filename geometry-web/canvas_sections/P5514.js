@@ -108,6 +108,14 @@ module.exports=async helpers=>{
       await cancelDialog();await release();await sleep(300);await frames();
       check(tag+'_LATE_REPLY_DROPPED',await read(`document.querySelectorAll('.ig-candidate-overlay,.ig-candidate-after').length===0`)&&(await dump())===world);
 
+      // 2b. Lines arriving must not move the dialog buttons under the pointer.
+      await gate();await ctl('#igRulePreview');await waitForUI(dialogOpen,15000);
+      await until(tag+'_LAYOUT_LOADING',`document.querySelector('dialog.reference-impact[open] .ig-candidate-overlay')?.dataset.candidateState==='loading'`);
+      const actionsRect=`JSON.stringify(document.querySelector('dialog.reference-impact[open] #impact-cancel').getBoundingClientRect())`;
+      const r0=await read(actionsRect);await release();await until(tag+'_LAYOUT_READY',ready);await frames();const r1=await read(actionsRect);
+      check(tag+'_LINES_DO_NOT_MOVE_ACTIONS',r0===r1,{r0,r1});
+      await cancelDialog();
+
       // 3. Replaced candidate (fixture: another ordinary preview soft-replaces it) → stale, no lines.
       await read('window.__p5514.log.length=0;true');await gate();await ctl('#igRulePreview');await waitForUI(dialogOpen,15000);
       const own=(await overlay()).token;
